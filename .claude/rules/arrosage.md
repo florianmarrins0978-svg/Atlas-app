@@ -608,6 +608,17 @@ raccords. La limite d'un réseau est donc **le plus petit** de :
 | ce que la source donne | débit au seau × 0,85 |
 | ce que le tuyau passe | **1,53 m³/h en Ø25** (ses tubes 25×3.0) |
 
+**CE PLAFOND DU TUYAU EST RETIRÉ DEPUIS LE 16 OCTOBRE 2026, sur sa décision**
+(`calcul.js`, « PLUS DE PLAFOND DE VITESSE ») : *« je ne veux pas que tu brides
+les réseaux […] la seule chose à prendre en compte, c'est la perte de charge
+dans le tuyau »*. La limite d'un réseau est la source × 0,85, puis la pression
+au dernier arroseur. Ce paragraphe et le critère de vitesse plus bas décrivent
+la règle d'avant ; constaté le 29 novembre 2026 en faisant tourner le calcul
+(un réseau Ø25 y porte 1,92 m³/h). Rain Bird tient 1,5 m/s pour la règle de la
+profession (manuel, p. 6) : c'est le point 3 resté ouvert de
+`docs/arrosage-manuel-rain-bird.md`, et `docs/arrosage-arroseurs-par-reseau.md`
+en chiffre l'effet.
+
 **Le 1,76 était faux, corrigé le 16 octobre 2026 avec son accord.** Il venait
 d'un diamètre intérieur supposé (20,4 mm). Ses tubes photographiés : Ø25
 Elydan Polybleu 25×3.0, donc 19,0 mm de passage ; Ø32 Alfatubo 32×3.0, donc

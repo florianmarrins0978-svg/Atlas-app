@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Combien d'arroseurs sur un réseau : la règle du fournisseur, vérifiée</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="combien-darroseurs-sur-un-réseau--la-règle-du-fournisseur-vérifiée">Combien d'arroseurs sur un réseau : la règle du fournisseur, vérifiée</h1>
+<p><em>29 novembre 2026. Sa question : un fournisseur compte les arroseurs par le débit (une Rain Bird 3500 = 400 L/h, donc 4 têtes au plus avec 2 m³/h, et plus de m³/h permet plus de têtes). Est-ce juste ?</em></p>
+<h2 id="le-verdict">Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>La méthode est la bonne, c'est celle de Rain Bird, et l'appli la fait déjà.</strong> Trois raccourcis de la phrase sont faux ou incomplets, et l'un des trois change le nombre de têtes.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qu'il dit</th>
+<th>Verdict</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>on compte par le débit, pas par un nombre fixe</td>
+<td><strong>juste</strong></td>
+<td>Rain Bird fait exactement ça</td>
+</tr>
+<tr>
+<td>une 3500 = 400 L/h</td>
+<td><strong>vrai pour UNE buse</strong></td>
+<td>la 3504 va de 0,12 à 1,04 m³/h selon la buse et la pression</td>
+</tr>
+<tr>
+<td>2 m³/h : 4 têtes au plus</td>
+<td><strong>juste, mais pas par la division</strong></td>
+<td>2 ÷ 0,4 = 5 ; le 4 vient d'une marge</td>
+</tr>
+<tr>
+<td>plus de m³/h, plus de têtes</td>
+<td><strong>vrai jusqu'à un plafond</strong></td>
+<td>en Ø25, la perte de charge arrête le compte</td>
+</tr>
+</tbody></table></div>
+<h2 id="1-la-méthode--la-somme-des-débits-ne-dépasse-pas-le-débit-disponible">1. La méthode : la somme des débits ne dépasse pas le débit disponible</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rain Bird, page grand public : <em>« In order to determine how many heads you can use per zone, you need to know your water pressure and flow rate. »</em> Son exemple : une 5000 buse 3,0 à 35 psi (2,4 bar) consomme 3,11 GPM ; avec 10 GPM, <em>« you could place 3 heads per zone »</em>.</p>
+<p>Rain Bird France, extrait de son manuel de conception : <em>« La valeur 3,18 m³/h (ou 0,88 l/s) étant supérieure au débit disponible de 2,27 m³/h (ou 0,63 l/s), il est nécessaire d'utiliser deux vannes. »</em></p>
+<p><strong>C'est déjà sa règle, écrite le 22 novembre 2026</strong> (<code>.claude/rules/arrosage.md</code>, « IL N'Y A PAS DE NOMBRE MAXIMUM DE TURBINES PAR RÉSEAU ») : <em>« Le nombre de têtes d'un réseau est le débit disponible divisé par le débit d'une tête à sa pression, et c'est ce que fait déjà le découpage. »</em> Le fournisseur et l'appli disent la même chose.</p>
+<h2 id="2--une-3500--400-lh---vrai-pour-la-buse-20-autour-de-25-à-3-bar">2. « Une 3500 = 400 L/h » : vrai pour la buse 2,0, autour de 2,5 à 3 bar</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Tableau officiel Rain Bird de la série 3500, en métrique (catalogue, p. 48). Débit en m³/h ; la portée entre parenthèses, en mètres.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Buse</th>
+<th>2,0 bar</th>
+<th>2,5 bar</th>
+<th>3,0 bar</th>
+</tr></thead><tbody>
+<tr>
+<td>0,75</td>
+<td>0,13 (4,8)</td>
+<td>0,16 (5,2)</td>
+<td>0,17 (5,2)</td>
+</tr>
+<tr>
+<td>1,0</td>
+<td>0,19 (6,2)</td>
+<td>0,21 (6,4)</td>
+<td>0,24 (6,4)</td>
+</tr>
+<tr>
+<td>1,5</td>
+<td>0,26 (7,0)</td>
+<td>0,30 (7,0)</td>
+<td>0,33 (7,3)</td>
+</tr>
+<tr>
+<td>2,0</td>
+<td>0,34 (8,2)</td>
+<td><strong>0,39</strong> (8,2)</td>
+<td><strong>0,43</strong> (8,2)</td>
+</tr>
+<tr>
+<td>3,0</td>
+<td>0,53 (9,1)</td>
+<td>0,60 (9,4)</td>
+<td>0,67 (9,4)</td>
+</tr>
+<tr>
+<td>4,0</td>
+<td>0,73 (9,7)</td>
+<td>0,83 (10,1)</td>
+<td>0,92 (10,6)</td>
+</tr>
+</tbody></table></div>
+<p>Les valeurs à 2,5 bar sont <strong>identiques</strong> à celles du catalogue Aqua Plus déjà relevé dans <code>appli/arrosage-catalogue.js</code> : le relevé est juste.</p>
+<p>Ce que ça change sur 2 m³/h, au débit seul (2 × 0,85 = 1,70 m³/h, la marge de l'appli), têtes à 2,5 bar :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Buse</th>
+<th>Têtes au plus</th>
+</tr></thead><tbody>
+<tr>
+<td>0,75</td>
+<td>10</td>
+</tr>
+<tr>
+<td>1,0</td>
+<td>8</td>
+</tr>
+<tr>
+<td>1,5</td>
+<td>5</td>
+</tr>
+<tr>
+<td>2,0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>3,0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4,0</td>
+<td>2</td>
+</tr>
+</tbody></table></div>
+<p>Une règle « 4 Rain Bird 3500 » appliquée à une buse 0,75 en ferait poser 4 là où 10 tiennent ; appliquée à une buse 4,0, elle en ferait poser 4 là où 2 seulement se lèvent. <strong>C'est le couple buse et pression qui compte, jamais le corps.</strong></p>
+<h2 id="3-pourquoi-4-et-pas-5--la-marge">3. Pourquoi 4 et pas 5 : la marge</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>5 × 400 L/h = 2 000 L/h, soit <strong>100 %</strong> de ce que donne le seau. Personne ne dimensionne là : le seau se remplit robinet grand ouvert, sans contre-pression ; quand les arroseurs travaillent à 2 ou 3 bar, la même source donne moins. Le fournisseur garde donc une marge, environ 80 % (1,6 ÷ 0,4 = 4).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Qui</th>
+<th>La marge</th>
+<th>Où elle se prend</th>
+</tr></thead><tbody>
+<tr>
+<td>le fournisseur</td>
+<td>environ 80 %</td>
+<td>sur le débit, par réseau</td>
+</tr>
+<tr>
+<td><strong>l'appli</strong></td>
+<td><strong>85 %</strong> (<code>MARGE</code>, <code>calcul.js</code>)</td>
+<td>sur le seau, par réseau</td>
+</tr>
+<tr>
+<td>Rain Bird, page grand public</td>
+<td>aucune écrite</td>
+<td>son exemple charge 9,33 GPM sur 10, soit 93 %</td>
+</tr>
+<tr>
+<td>Rain Bird, manuel professionnel</td>
+<td>en amont</td>
+<td>le débit disponible est le plus petit de trois règles (75 % du débit sûr du compteur, 10 % de la pression perdue dans le compteur, vitesse dans le branchement), puis les réseaux vont jusqu'à 100 % de ce chiffre</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le calcul de l'appli sur son cas exact</strong> (2 m³/h, 3 bar au compteur, 3504 buse 2,0 imposée, pelouse de 30 × 24) : <strong>4 têtes par réseau</strong>, comme le fournisseur. Elles reçoivent 2,05 bar après les pertes, donc boivent 0,35 m³/h chacune (1,40 m³/h par réseau, sous la limite de 1,70).</p>
+<h2 id="4--plus-de-m³h-plus-de-têtes---vrai-jusquau-plafond-du-tuyau">4. « Plus de m³/h, plus de têtes » : vrai jusqu'au plafond du tuyau</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Même pelouse, même buse, réseaux en Ø25, le calcul de l'appli joué le 29 novembre 2026 :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Source</th>
+<th>Pression</th>
+<th>Têtes par réseau</th>
+<th>Réseaux</th>
+<th>Ce qui limite</th>
+</tr></thead><tbody>
+<tr>
+<td>2 m³/h</td>
+<td>3 bar</td>
+<td>4</td>
+<td>5</td>
+<td>le débit</td>
+</tr>
+<tr>
+<td>3 m³/h</td>
+<td>3 bar</td>
+<td>5</td>
+<td>4</td>
+<td>la pression au bout</td>
+</tr>
+<tr>
+<td>4 m³/h</td>
+<td>3 bar</td>
+<td><strong>5</strong></td>
+<td>4</td>
+<td>la pression au bout</td>
+</tr>
+<tr>
+<td>2 m³/h</td>
+<td>2,5 bar</td>
+<td>5</td>
+<td>6</td>
+<td>le débit, têtes moins gourmandes à basse pression</td>
+</tr>
+</tbody></table></div>
+<p><strong>De 3 à 4 m³/h, pas une tête de plus.</strong> La perte de charge croît comme le débit puissance 1,85 : deux fois plus d'eau dans le même tuyau, c'est 3,6 fois plus de perte. Passé un certain débit, c'est la pression au dernier arroseur qui décide, plus la source. Pour aller plus loin, il faut un réseau en Ø32 (son choix, réseau par réseau) ou plus de pression.</p>
+<p>Dernière ligne : <strong>moins de pression peut mettre plus de têtes sur un réseau</strong> (chacune boit moins), mais elles portent moins loin, donc il en faut plus en tout (6 réseaux au lieu de 5). La règle du fournisseur ne voit pas ce cas.</p>
+<h2 id="5-ce-que-rain-bird-dit-de-la-vitesse-et-lécart-avec-lappli">5. Ce que Rain Bird dit de la vitesse, et l'écart avec l'appli</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Manuel de conception Rain Bird, p. 6 : <em>« The industry has established 5 ft/s (1,5 m/s) as an acceptable maximum velocity. Velocities less than 5 ft/s (1,5 m/s) are less likely to cause damaging surge pressures. »</em> Sa fiche « water supply » ajoute que ce chiffre convient au tuyau plastique, et ne tolère 2,3 m/s que pour le branchement métallique.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>En Ø25 (19 mm de passage)</th>
+</tr></thead><tbody>
+<tr>
+<td>à 1,5 m/s, règle Rain Bird</td>
+<td>1,53 m³/h, soit 4 têtes de buse 2,0 à 0,38 m³/h</td>
+</tr>
+<tr>
+<td>l'appli depuis le 16 octobre 2026</td>
+<td>jusqu'à 1,92 m³/h (5 têtes à 0,38), soit <strong>1,9 m/s</strong></td>
+</tr>
+</tbody></table></div>
+<p>Ce plafond a été retiré le 16 octobre 2026, sur sa décision (<em>« je ne veux pas que tu brides les réseaux »</em>). La question de garder ce retrait, de le remettre, ou d'écrire seulement une réserve sous le plan sans ajouter de vanne est le <strong>point 3 resté ouvert</strong> de <code>docs/arrosage-manuel-rain-bird.md</code>. La phrase du fournisseur est exactement l'endroit où il joue : c'est lui qui borne « plus de m³/h, plus de têtes ».</p>
+<h2 id="6-ce-que-le-tableau-officiel-apprend-en-plus">6. Ce que le tableau officiel apprend en plus</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>La loi du débit de l'appli tombe juste.</strong> Elle corrige le débit d'une buse par la racine de la pression : 0,39 à 2,5 bar donne 0,35 à 2 bar (tableau : 0,34) et 0,43 à 3 bar (tableau : 0,43).</li>
+<li><strong>La portée, elle, est sous-estimée sous 2,5 bar.</strong> Le tableau garde 8,2 m pour la buse 2,0 de 1,7 à 3 bar ; l'estimation de l'appli (portée selon la racine cubique de la pression) donne environ 7,2 m à 1,7 bar. C'est le sens sûr, mais il peut ajouter des têtes. Remplacer l'estimation par le tableau officiel suivrait sa règle (« aucune valeur ne se devine ») ; ce n'est pas demandé, donc pas fait.</li>
+</ul>
+<h2 id="7-ce-qui-na-pas-pu-être-lu-ici">7. Ce qui n'a pas pu être lu ici</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le réseau de cet environnement refuse le site de Hunter (son guide de conception en français), Castorama et les catalogues hébergés chez Shopify. Les sources lues sont toutes de Rain Bird ; aucune ne contredit le fournisseur sur la méthode.</p>
+<p><strong>Observé en passant, à vérifier</strong> (confiance faible) : à 4 m³/h et 4 bar, le calcul a rendu 4 réseaux de 6, 6, 7 et 1 tête pour 20 têtes. Si 7 têtes tiennent sur un réseau, 3 réseaux de 7, 7 et 6 seraient possibles ; la géométrie de la pelouse l'interdit peut-être. Rien n'a été modifié.</p>
+<h2 id="sources">Sources</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>Rain Bird, <em>How many sprinklers can be used per zone or valve?</em>, https://www.rainbird.com/homeowners/how-many-sprinklers-can-be-used-zone-or-valve</li>
+<li>Rain Bird, <em>Irrigation Design Tip: Determining Water Supply Requirements</em>, https://www.rainbird.com/irrigation-design-tip-water-supply</li>
+<li>Rain Bird France, <em>Conseil de conception</em>, https://www.rainbird.com/fr/agence/conseil-conception-arrosage-identification-vanne-programmateur</li>
+<li>Rain Bird, <em>3500 Nozzle Performance</em>, tableau métrique, https://www.rainbird.com/sites/default/files/media/documents/2018-02/chart_3500.pdf</li>
+<li>Rain Bird, <em>Landscape Irrigation Design Manual</em> (p. 6, 27 et 28, 55), https://www.rainbird.com/media/4214</li>
+</ul>
+</main>
+</body>
+</html>

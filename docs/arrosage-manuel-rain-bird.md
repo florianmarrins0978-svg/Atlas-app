@@ -121,7 +121,7 @@ sur SON tube.
 4. **L'espacement : TRANCHÉ le 22 novembre 2026**, *« Non prend les écartement
    de rainbird »*, confirmé devant son coût (*« Oui, Rain Bird »*), *« Toujours
    sans vent »*, et pour les turbines seulement (*« Mes 7 en quinconce »* pour
-   les tuyères). Pas encore codé.
+   les tuyères). Codé le 22 novembre 2026 (`poseRainBird`).
 
 5. **Le réseau alimenté par le milieu.** Une façon de gagner de la pression
    sans ajouter de réseau ni passer le réseau en Ø32. Elle change le calcul et
