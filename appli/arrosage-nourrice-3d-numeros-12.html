@@ -11,13 +11,18 @@
   leurs pièces (nourrice-3d/reperes.js, AUTOUR). Sa réponse du 29 novembre : « fais-moi le tout dans
   l'ordre ».
 
-  TROIS FAÇONS, à comparer sur la même nourrice :
+  SA RÉPONSE DU 29 NOVEMBRE : « c'est une à la fois », la C (montées, les deux nourrices côte à côte ;
+  éclatées, une seule, au choix). Puis, sur les numéros : « est-ce qu'on peut pas mettre un numéro, par
+  exemple le 5 pour une pièce, et toutes les pièces du 5 d'une certaine couleur ? [...] Ça, c'est
+  seulement pour la partie éclatée. Faut pas changer la couleur lorsque la nourrice est en version
+  normale. Mais si tu trouves que tu as une meilleure option à me proposer, je t'écoute. »
+
+  TROIS FAÇONS DE POSER LES NUMÉROS, en éclaté seulement :
     A. Aujourd'hui : un numéro sur chaque pièce posée.
-    B. Un par pièce : le numéro une seule fois, sur la première voie où la pièce se pose. La liste dit
-       combien il y en a.
-    C. Une nourrice à la fois : à deux nourrices, montées, elles restent côte à côte (son choix du
-       23 novembre) ; éclatées, une seule se montre, au choix, à la taille d'une seule. Ses numéros sont
-       ceux de la liste des deux.
+    B. Un par pièce : le numéro une seule fois, sur la première voie où la pièce se pose ; toucher sa
+       ligne dans la liste allume toutes les pièces de ce modèle (« Voir », déjà dans l'appli).
+    C. Couleurs (son idée) : un numéro par pièce, et chaque modèle dans sa couleur, la pastille et la
+       ligne de la liste aussi. Montée, les vraies matières reviennent.
   Les mots du bas sont ceux qu'il a choisis (GAG, le décalage), recopiés ici comme sur la planche GAG.
 -->
 <!-- La carte des imports passe AVANT tout chargement de module : posée après, le navigateur l'ignore. -->
@@ -62,7 +67,8 @@
   .voies.grille{display:grid;grid-template-columns:repeat(6,1fr)}
   .voies[hidden]{display:none}
   .liste{margin:14px 0 0;padding:14px;border-radius:6px;background:var(--atlas-card);list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:14px;line-height:1.35}
-  .liste li{display:flex;align-items:flex-start;gap:8px}
+  .liste button{display:flex;align-items:flex-start;gap:8px;width:100%;min-height:40px;padding:4px 0;border:0;background:none;color:var(--atlas-ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .liste button[aria-pressed="true"] span{color:var(--atlas-orTexte,#8b6835);font-weight:600}
   .liste b{flex:none;display:flex;align-items:center;justify-content:center;width:22px;height:22px;margin-top:-1px;border-radius:50%;background:var(--atlas-ink);color:var(--atlas-card);font-size:12px}
   #goutte{display:grid}
   #goutte button:first-child{grid-column:span 2}
@@ -72,7 +78,7 @@
 <body data-charte="origine">
 <div class="entete">
   <h1>Les numéros à douze voies</h1>
-  <p>Vue éclatée, les numéros s’entassent. Trois façons de les poser.</p>
+  <p>Une nourrice à la fois une fois éclatée, votre choix. Trois façons d’y poser les numéros.</p>
 </div>
 <main class="ecran">
   <h2 id="titre">Nourrice</h2>
@@ -82,9 +88,9 @@
     <div id="numeros" aria-hidden="true"></div>
     <div class="attente" id="attente" role="status">Chargement</div>
   </div>
-  <span class="caps" id="l-mode">Les numéros</span>
-  <div class="voies" role="group" aria-labelledby="l-mode">
-    <button type="button" data-mode="a" aria-pressed="true">A, aujourd’hui</button><button type="button" data-mode="b" aria-pressed="false">B, un par pièce</button><button type="button" data-mode="c" aria-pressed="false">C, une à la fois</button>
+  <span class="caps" id="l-numeros">Les numéros, en éclaté</span>
+  <div class="voies" role="group" aria-labelledby="l-numeros">
+    <button type="button" data-numeros="pose" aria-pressed="false">A, aujourd’hui</button><button type="button" data-numeros="piece" aria-pressed="true">B, un par pièce</button><button type="button" data-numeros="couleurs" aria-pressed="false">C, couleurs</button>
   </div>
   <div class="voies" id="laquelle" role="group" aria-label="Quelle nourrice" hidden>
     <button type="button" data-laquelle="0" aria-pressed="true">Nourrice 1</button><button type="button" data-laquelle="1" aria-pressed="false">Nourrice 2</button>
@@ -136,6 +142,7 @@ window.addEventListener("unhandledrejection", function () { refuser(REFUS.charge
 import { ouvrirNourrice } from "./nourrice-3d/vue.js";
 import { composer } from "./nourrice-3d/composition.js";
 import { creerPieces } from "./nourrice-3d/pieces/index.js";
+import * as THREE from "three";
 
 // ── LES REPÈRES PROPOSÉS : nourrice-3d/reperes.js, avec ses deux changements (l'en-tête le dit) ─────────
 // LES REPÈRES SUR LA NOURRICE EN 3D : le numéro de la liste sur chaque pièce, et au bout des colonnes la
@@ -307,7 +314,7 @@ function poserReperesPropose(couche, v, o) {
 
 // ── LA PLANCHE ──────────────────────────────────────────────────────────────────────────────────────────
 var $ = function (id) { return document.getElementById(id); }, toile = $("scene"), CAT = window.CATALOGUE;
-var etat = { voies: 12, goutte: 0, eclatee: false, vue: "biais", mode: "a", laquelle: 0 }, V = null, R = null, couche = null;
+var etat = { voies: 12, goutte: 0, eclatee: false, vue: "biais", numeros: "piece", laquelle: 0, choisi: 0 }, V = null, R = null, couche = null;
 
 // AU-DELÀ DE SIX VOIES, DEUX NOURRICES (sa règle du 23 novembre 2026) : moitié-moitié, le goutte-à-goutte
 // sur la seconde d'abord, la seconde posée à côté de la première. L'écran du plan le fait par
@@ -344,10 +351,10 @@ var vue = {
   // Les numéros de la liste des deux nourrices (`ordre`), quelle que soit celle qui est posée.
   numeros: function () {
     var tous = V.numeros().map(function (e) { e.numero = ordre.indexOf(e.cle) + 1; return e; });
-    // A et B : la seconde nourrice ne porte que ses pièces à elle, comme l'écran du plan.
-    if (etat.mode !== "c") tous = tous.filter(function (e) { return e.indice < premiere.pieces || !premiere.modeles[e.cle]; });
-    if (etat.mode !== "b") return tous;
-    // B : la première pose de chaque pièce, et elle seule.
+    // Deux nourrices montées : la seconde ne porte que ses pièces à elle, comme l'écran du plan.
+    tous = tous.filter(function (e) { return e.indice < premiere.pieces || !premiere.modeles[e.cle]; });
+    if (etat.numeros === "pose") return tous;
+    // B et C : la première pose de chaque pièce, et elle seule.
     var vu = {};
     return tous.slice().sort(function (a, b) { return a.indice - b.indice; }).filter(function (e) { if (vu[e.cle]) return false; vu[e.cle] = true; return true; });
   },
@@ -371,10 +378,13 @@ function boutons() {
   document.querySelectorAll("[data-voies]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.voies) === etat.voies)); });
   document.querySelectorAll("[data-montage]").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.montage === "eclatee") === etat.eclatee)); });
   document.querySelectorAll("[data-vue]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.vue === etat.vue)); });
-  document.querySelectorAll("[data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === etat.mode)); });
+  document.querySelectorAll("[data-numeros]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.numeros === etat.numeros)); });
+  document.querySelectorAll("[data-numero]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.numero) === etat.choisi)); });
+  // La pastille de la liste prend la couleur de sa pièce en C, en éclaté seulement, comme la 3D.
+  document.querySelectorAll(".liste b").forEach(function (b, i) { b.style.background = etat.numeros === "couleurs" && etat.eclatee ? COULEURS_PIECES[i % COULEURS_PIECES.length] : ""; });
   document.querySelectorAll("[data-laquelle]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.laquelle) === etat.laquelle)); });
   // « Nourrice 1, Nourrice 2 » : seulement en C, éclatée, et seulement quand il y en a deux.
-  $("laquelle").hidden = !(etat.mode === "c" && nn.length > 1 && etat.eclatee);
+  $("laquelle").hidden = !(nn.length > 1 && etat.eclatee);
   var gg = "";
   for (var j = 0; j <= etat.voies; j++) gg += '<button type="button" data-goutte="' + j + '" aria-pressed="' + (j === etat.goutte) + '">' + (j ? j : "Aucune") + "</button>";
   $("goutte").innerHTML = gg;
@@ -391,9 +401,10 @@ function reposer() {
   // La liste : chaque pièce dans l'ordre où elle se pose sur les deux nourrices, comme la légende de l'écran.
   ordre = []; var combien = {};
   tout.pieces.forEach(function (p) { if (ordre.indexOf(p.cle) < 0) ordre.push(p.cle); combien[p.cle] = (combien[p.cle] || 0) + 1; });
-  $("liste").innerHTML = ordre.map(function (cle, i) { return "<li><b>" + (i + 1) + "</b><span>" + combien[cle] + "x " + nomDe(cle) + "</span></li>"; }).join("");
-  // C, éclatée : une nourrice seule, à la taille d'une seule ; ses R suivent ceux des deux.
-  var une = etat.mode === "c" && c.length > 1 && etat.eclatee;
+  if (etat.choisi > ordre.length) etat.choisi = 0;
+  $("liste").innerHTML = ordre.map(function (cle, i) { return '<li><button type="button" data-numero="' + (i + 1) + '"><b>' + (i + 1) + "</b><span>" + combien[cle] + "x " + nomDe(cle) + "</span></button></li>"; }).join("");
+  // Éclatée : une nourrice seule, à la taille d'une seule (sa C) ; ses R suivent ceux des deux.
+  var une = c.length > 1 && etat.eclatee;
   if (etat.laquelle >= c.length) etat.laquelle = 0;
   compo = une ? c[etat.laquelle] : tout;
   offset = une && etat.laquelle ? nn[0].voies : 0;
@@ -401,7 +412,36 @@ function reposer() {
   if (!une && c.length > 1) c[0].pieces.forEach(function (p) { premiere.modeles[p.cle] = true; });
   V.scene.poser(compo, defs);
   V.scene.regarder(etat.vue || "biais", false);
+  colories = false; choisir();
   boutons(); R.placer();
+}
+
+// LA LIGNE TOUCHÉE allume toutes les pièces de son modèle, les autres se voilent : « Voir », de l'appli.
+function choisir() { var cle = etat.choisi ? ordre[etat.choisi - 1] : null; V.choisir(cle); if (R) R.choisir(cle); }
+
+// C, SON IDÉE : chaque modèle dans sa couleur, en éclaté seulement. Douze teintes franches, foncées
+// assez pour un chiffre blanc. Montée, les vraies matières reviennent (la scène les garde, `voiler`).
+var COULEURS_PIECES = ["#C0392B", "#2E86C1", "#27AE60", "#8E44AD", "#D35400", "#16A085", "#B7950B", "#C2185B", "#5D6D7E", "#6E2C00", "#1A5276", "#7D8A2E"];
+var matieresCouleurs = {}, colories = false;
+function matiereDe(cle) {
+  var i = ordre.indexOf(cle);
+  return matieresCouleurs[i] || (matieresCouleurs[i] = new THREE.MeshStandardMaterial({ color: COULEURS_PIECES[i % COULEURS_PIECES.length], roughness: 0.55, metalness: 0 }));
+}
+function colorier() {
+  var interne = V.scene.interne.etat, voulu = etat.numeros === "couleurs" && V.scene.etat().t > 0.55;
+  var cleChoisie = etat.choisi ? ordre[etat.choisi - 1] : null;
+  if (voulu) {
+    var change = false;
+    interne.lots.forEach(function (l) {
+      if (cleChoisie && l.cle !== cleChoisie) return;   // les autres restent sous le voile
+      var m = matiereDe(l.cle);
+      if (l.maille.material !== m) { if (!l.maille.userData.matiere) l.maille.userData.matiere = l.maille.material; l.maille.material = m; change = true; }
+    });
+    colories = true;
+    if (change) V.scene.demander();
+  } else if (colories) { colories = false; V.scene.choisir(cleChoisie); }
+  // La pastille du numéro, de la couleur de sa pièce.
+  document.querySelectorAll(".n3d-num").forEach(function (d) { d.style.background = voulu ? COULEURS_PIECES[(Number(d.textContent) - 1) % COULEURS_PIECES.length] : ""; });
 }
 
 document.addEventListener("click", function (e) {
@@ -411,7 +451,8 @@ document.addEventListener("click", function (e) {
   else if (b.dataset.goutte) { etat.goutte = Number(b.dataset.goutte); reposer(); }
   else if (b.dataset.montage) V.eclater(b.dataset.montage === "eclatee");  // C se recompose dans surEtat
   else if (b.dataset.vue) V.regarder(b.dataset.vue);
-  else if (b.dataset.mode) { etat.mode = b.dataset.mode; reposer(); }
+  else if (b.dataset.numeros) { etat.numeros = b.dataset.numeros; boutons(); colorier(); if (R) R.placer(); }
+  else if (b.dataset.numero) { var n = Number(b.dataset.numero); etat.choisi = etat.choisi === n ? 0 : n; if (etat.choisi && !etat.eclatee) V.eclater(true); colories = false; choisir(); boutons(); }
   else if (b.dataset.laquelle) { etat.laquelle = Number(b.dataset.laquelle); reposer(); }
 });
 
@@ -420,12 +461,12 @@ try {
   couche = $("numeros"); vue.scene = V.scene;
   poser();
   // Les repères suivent les pièces à chaque image, quelle que soit la version posée.
-  V.scene.surImage(function () { if (R) R.placer(); });
+  V.scene.surImage(function () { if (R) R.placer(); colorier(); });
   // En C, monter ou éclater (au bouton comme au toucher) change ce qui se montre : une nourrice ou deux.
   V.surEtat(function (e) {
     var change = e.eclatee !== etat.eclatee;
     etat.eclatee = e.eclatee; etat.vue = e.vue;
-    if (change && etat.mode === "c" && nn.length > 1) reposer(); else boutons();
+    if (change && nn.length > 1) reposer(); else boutons();
   });
   reposer();
   NOURRICE_3D.prete = true; toile.style.visibility = "";

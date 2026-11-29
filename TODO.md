@@ -287,8 +287,11 @@ avec les deux nourrices : il arrive sur `main` avec leur batterie, sur son accor
 numéros des pièces s'entassent sur un téléphone. Les deux nourrices côte à côte rendent les pièces
 minuscules, et les pastilles de 22 px se repoussent loin d'elles (`reperes.js`, `AUTOUR`). Les mots du
 bas, eux, ne se chevauchent plus. **Planche posée le 29 novembre** (`appli/arrosage-nourrice-3d-numeros-12.html`) :
-A comme aujourd'hui (34 numéros), B un par pièce (10), C une nourrice à la fois une fois éclatée. **À lui
-de choisir.**
+A comme aujourd'hui (34 numéros), B un par pièce (10), C une nourrice à la fois une fois éclatée.
+~~**À lui de choisir.**~~ Sa réponse : *« c'est une à la fois »* (la C). Puis son idée : *« un numéro, et
+toutes les pièces du 5 d'une certaine couleur [...] seulement pour la partie éclatée »*. La planche
+montre, sur la C : A un numéro par pose, B un par pièce (toucher sa ligne allume ses pièces), C ses
+couleurs. **À lui de choisir** entre A, B et C.
 
 ## ⚠️ LA BARRE DU BAS FIGÉE : LES BOUTONS FLOTTANTS DES PLANCHES PASSENT SOUS ELLE SUR IPHONE (vu le 23 novembre 2026)
 
