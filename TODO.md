@@ -292,7 +292,9 @@ A comme aujourd'hui (34 numéros), B un par pièce (10), C une nourrice à la fo
 ~~**À lui de choisir.**~~ Sa réponse : *« c'est une à la fois »* (la C). Puis son idée : *« un numéro, et
 toutes les pièces du 5 d'une certaine couleur [...] seulement pour la partie éclatée »*. La planche
 montre, sur la C : A un numéro par pose, B un par pièce (toucher sa ligne allume ses pièces), C ses
-couleurs. **À lui de choisir** entre A, B et C.
+couleurs. ~~**À lui de choisir** entre A, B et C.~~ Sa réponse : *« B un par pièces »*. Codé sur
+`claude/laughing-wright-xxntzg` (`nourrice-3d/numeros.js`, `vue.js`, « Nourrice 1, Nourrice 2 » sous la vue), part avec la
+batterie de fin, sur son accord.
 
 ## ⚠️ LA BARRE DU BAS FIGÉE : LES BOUTONS FLOTTANTS DES PLANCHES PASSENT SOUS ELLE SUR IPHONE (vu le 23 novembre 2026)
 
