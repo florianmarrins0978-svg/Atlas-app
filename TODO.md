@@ -13,25 +13,22 @@ six, les photos, ses mots sur les phrases de moi (`docs/qui-sommes-nous.md`).
 **La 3D n'a pas été jouée sur Safari d'iPhone** : à regarder chez lui en
 premier, c'est la forme qui risque le plus.
 
-## ⏳ DEUX PLANCHES À REGARDER : LES COINS DU TICKET, ET LE FEC EN DEUX CAS (29 novembre 2026)
+## ✅ LES COINS DU TICKET ET LA PHOTO FLOUE : CODÉS (29 novembre 2026)
 
-**Sa demande :** *« et en parallèle fais les planches »*, pour ce qui restait
-du dossier en trois fichiers.
+**Sa réponse sur la planche** `appli/soignee/ticket-coins-au-doigt.html` :
+*« oui pour les coins, oui pour floue »*. Quand le téléphone doute, la feuille
+des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
+de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
+(`ARCHITECTURE.md` §612). **Batterie : à jouer, sur son « oui ».**
 
-- `appli/soignee/ticket-coins-au-doigt.html` : quand le téléphone doute, une
-  feuille montre la photo et ses quatre coins, à poser du doigt avec une loupe ;
-  sûr de lui, il ne demande rien. Le calcul est celui de l'appli
-  (`redresser-ticket.js`, assemblé depuis `src/lib/redresser-ticket.ts` :
-  une règle changée là se réassemble là-bas). Proposé en plus : la photo floue
-  dite à la prise de vue, avec « Reprendre la photo ».
-- `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation
-  (4452 et 44566, au taux des travaux) et le paiement en espèces (journal de
-  caisse, 531, puis le dépôt de la caisse à la banque).
+## ⏳ LE FEC, DEUX CAS : RENSEIGNÉ EN LIGNE, PAS CODÉ (29 novembre 2026)
 
-**Ce qui l'attend :** son choix sur les coins ; la photo floue à la prise de
-vue ou dans la feuille de l'achat ; pour le FEC, la réponse de son comptable
-(ses sous-traitants sont-ils en autoliquidation ? le compte de caisse ?), et où
-se dit l'autoliquidation (sur la facture reçue, ou sur le fournisseur).
+`appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
+et 44566) et le paiement en espèces (journal de caisse, 531). **Il n'a pas de
+comptable** (sa réponse du 29) : *« va sur internet chercher l'info »*. Les
+réponses trouvées et leurs sources : `docs/coins-du-ticket-et-fec.md`. Ce qui
+reste à décider par lui : où se dit l'autoliquidation (sur la facture reçue,
+ou sur le fournisseur).
 
 ## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
@@ -55,10 +52,8 @@ FEC prennent chacun une ligne de fichier sous celle du PDF, qui ne bouge pas.
 
 **Ce qui reste, et n'est pas fait :**
 
-- **ajuster les coins du ticket au doigt quand le téléphone doute.** Annoncé le
-  24 au soir comme décidé ; pas codé : c'est un écran neuf dans la prise de
-  photo, il passe par une planche (`CLAUDE.md` §3 bis). En attendant, quand le
-  téléphone doute, seule l'originale part et le dossier n'a pas de vignette ;
+- ~~**ajuster les coins du ticket au doigt quand le téléphone doute.**~~ Codé
+  le 29 novembre sur sa planche (`ARCHITECTURE.md` §612) ;
 - **la sous-traitance en autoliquidation** (terrassement, clôture) : le FEC
   n'ajoute pas encore la TVA de chaque côté (point « À trancher » de la
   planche) ;

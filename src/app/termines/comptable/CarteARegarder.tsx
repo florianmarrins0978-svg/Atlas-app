@@ -8,7 +8,8 @@ import { ecartDeMontant, ecartEnMots, justesDAbord, libelleMotif, motifsDuSens, 
 import { enEuros } from "@/lib/euros";
 import { ACCEPT_PHOTOS } from "@/lib/exif";
 import { jourIso } from "@/lib/jour";
-import { preparerPhotoDuTicket } from "@/components/atlas/nettoyer-photo";
+import { photoRedresseeOuEntiere } from "@/components/atlas/nettoyer-photo";
+import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
 import FeuilleAchat, { type DepartDeLaFeuille } from "../tva/FeuilleAchat";
 import { rangerTicketAction } from "../tva/actions";
 import {
@@ -87,6 +88,7 @@ export default function CarteARegarder({
   const [totalTape, setTotalTape] = useState("");
   const objectif = useRef<HTMLInputElement>(null);
   const fichierHorsAtlas = useRef<HTMLInputElement>(null);
+  const priseDuTicket = usePriseDuTicket(() => objectif.current?.click());
   // **La photo se prend ICI, pour CETTE ligne** (lot 5, 24 octobre 2026) :
   // la même feuille que Ma TVA, et le ticket rejoint sa ligne à l'enregistrement.
   const [feuille, setFeuille] = useState<(DepartDeLaFeuille & { aujourdHui: string }) | null>(null);
@@ -124,8 +126,10 @@ export default function CarteARegarder({
   function photographier(fichier: File) {
     setRefus(null);
     demarrer(async () => {
+      // La prise du ticket, la même que dans Ma TVA (`PriseDuTicket.tsx`).
+      const photo = await priseDuTicket.prendre(fichier);
+      if (!photo) return;
       const fd = new FormData();
-      const photo = await preparerPhotoDuTicket(fichier);
       fd.set("ticket", photo.originale);
       if (photo.nette) fd.set("ticketNet", photo.nette);
       const r = await rangerTicketAction(fd);
@@ -135,7 +139,6 @@ export default function CarteARegarder({
           ? {
               photoCle: r.cle,
               photoNetteCle: r.cleNette,
-              avis: photo.avis,
               lu: r.lu,
               lecture: r.lecture,
               refus: null,
@@ -144,7 +147,6 @@ export default function CarteARegarder({
           : {
               photoCle: null,
               photoNetteCle: null,
-              avis: null,
               lu: null,
               lecture: null,
               refus: r.raison,
@@ -163,8 +165,7 @@ export default function CarteARegarder({
       fd.set("mouvementId", a.id);
       // Une facture photographiée part redressée quand le téléphone la trouve
       // avec assurance, entière sinon : une seule pièce, comme avant.
-      const photo = fichier.type.startsWith("image/") ? await preparerPhotoDuTicket(fichier) : null;
-      fd.set("fichier", photo ? (photo.nette ?? photo.originale) : fichier);
+      fd.set("fichier", fichier.type.startsWith("image/") ? await photoRedresseeOuEntiere(fichier) : fichier);
       const r = await deposerFactureHorsAtlasAction(fd);
       if (r.ok) return fini(r.fait);
       if (r.piece && r.ecart) {
@@ -588,6 +589,7 @@ export default function CarteARegarder({
           if (f) deposer(f);
         }}
       />
+      {priseDuTicket.feuille}
       {feuille && (
         <FeuilleAchat
           ouverte

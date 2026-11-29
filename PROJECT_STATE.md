@@ -2,9 +2,13 @@
 
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
+## LES COINS DU TICKET AU DOIGT ET LA PHOTO FLOUE À LA PRISE DE VUE : CODÉS (29 novembre 2026), EN ATTENTE DE SA BATTERIE
+
+Ses « oui » du 29 sur la planche. Quand le téléphone doute, la feuille des coins ; une photo floue ou un ticket trop loin s'arrêtent à la prise de vue, « Reprendre la photo » rouvre l'appareil. Ma TVA et la carte du relevé, par un seul crochet (`PriseDuTicket.tsx`, `ARCHITECTURE.md` §612). Joué ici dans l'appli : `test-coins-du-ticket-e2e.ts` (4/4), `test-photo-du-check-up-e2e.ts` (4/4). Le FEC en deux cas : renseigné en ligne, pas codé (`docs/coins-du-ticket-et-fec.md`).
+
 ## LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
-Ses choix du 24 et son « on code tout ». Le PDF : registre des ventes, une page par catégorie sous son numéro de compte, chaque pièce numérotée (A 041), le ticket réécrit lisible avec sa photo nettoyée dessous (B). L'Excel à quatre onglets et le FEC d'import, rangés avec lui (migration 0200), sous lui dans Mes dossiers. Les numéros de compte dans Réglages, la catégorie d'une ligne choisie sur le relevé. Le ticket recadré dans le téléphone par la règle de la planche, l'originale gardée. Une seule batterie pour l'ensemble, avec le flux de publication des planches en deux jobs. Reste : les coins au doigt (planche), l'autoliquidation, la caisse (`TODO.md`).
+Ses choix du 24 et son « on code tout ». Le PDF : registre des ventes, une page par catégorie sous son numéro de compte, chaque pièce numérotée (A 041), le ticket réécrit lisible avec sa photo nettoyée dessous (B). L'Excel à quatre onglets et le FEC d'import, rangés avec lui (migration 0200), sous lui dans Mes dossiers. Les numéros de compte dans Réglages, la catégorie d'une ligne choisie sur le relevé. Le ticket recadré dans le téléphone par la règle de la planche, l'originale gardée. Une seule batterie pour l'ensemble, avec le flux de publication des planches en deux jobs. Reste : l'autoliquidation, la caisse (`TODO.md`). Les coins au doigt : codés le 29 (ci-dessus).
 
 ## DEUX LOTS RÉUNIS SUR `claude/laughing-wright-xxntzg` (23 novembre 2026) : LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD
 

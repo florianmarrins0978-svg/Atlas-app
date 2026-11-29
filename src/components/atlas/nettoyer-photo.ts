@@ -1,4 +1,4 @@
-import { avisSurLaPhoto, nettoyerTicket, type ImageRvba } from "@/lib/redresser-ticket";
+import { avisSurLaPhoto, nettoyerTicket, redresser, trouverLeTicket, type Coins, type ImageRvba, type TicketTrouve } from "@/lib/redresser-ticket";
 
 /** La photo d'origine part réduite : 1 600 pixels suffisent à la garder comme pièce, sans peser un mégaoctet. */
 const COTE_ORIGINALE = 1600;
@@ -24,29 +24,40 @@ function toile(largeur: number, hauteur: number): { toile: HTMLCanvasElement; ct
   return ctx ? { toile: t, ctx } : null;
 }
 
+/** Une image en pixels, posée sur une toile : pour l'envoyer, ou pour la montrer. */
+export function versToile(img: ImageRvba): HTMLCanvasElement | null {
+  const t = toile(img.largeur, img.hauteur);
+  if (!t) return null;
+  t.ctx.putImageData(new ImageData(new Uint8ClampedArray(img.data), img.largeur, img.hauteur), 0, 0);
+  return t.toile;
+}
+
 /** Ce qui part au serveur pour un ticket photographié. */
 export type PhotoDuTicket = {
   /** La photo telle que prise, réduite : c'est la pièce. */
   originale: File;
-  /** Le ticket seul, redressé et nettoyé comme un scan ; `null` quand le téléphone n'est pas sûr de lui. */
+  /** Le ticket seul, redressé et nettoyé comme un scan ; `null` quand il n'est pas gardé. */
   nette: File | null;
-  /** Ce que la photo ne donnera jamais : floue, ou ticket trop loin. Dit avant de la garder. */
-  avis: string | null;
 };
 
 /**
- * La photo d'un ticket, prête à partir : l'originale réduite, et à côté le
- * ticket trouvé sur le fond, redressé, nettoyé (`redresser-ticket.ts`). Tout
- * se calcule dans le téléphone : **aucun jeton d'IA** (sa question du
- * 24 novembre 2026, « ça coûte de l'IA ou pas ? »).
- *
- * **Quand le ticket ne se trouve pas avec assurance, seule l'originale part** :
- * un ticket mal découpé perdrait une ligne de la preuve. Et quand le
- * navigateur ne sait pas la décoder (certains HEIC), elle part telle quelle :
- * le serveur sait la refuser avec la bonne phrase (`photo-entrante.ts`), ce que
- * ce module ne saurait pas dire.
+ * La photo lue dans le téléphone : l'originale prête à partir, ses pixels, et
+ * ce que la règle y a trouvé. `image` est `null` quand le navigateur ne sait pas
+ * la décoder (certains HEIC) : elle part alors entière, et le serveur sait la
+ * refuser avec la bonne phrase (`photo-entrante.ts`), ce que ce module ne
+ * saurait pas dire.
  */
-export async function preparerPhotoDuTicket(fichier: File): Promise<PhotoDuTicket> {
+export type PhotoLue = {
+  originale: File;
+  nom: string;
+  image: ImageRvba | null;
+  /** La photo lue, sur une toile : la feuille des coins la montre, et sa loupe y lit. */
+  toile: HTMLCanvasElement | null;
+  trouve: TicketTrouve | null;
+};
+
+export async function lirePhotoDuTicket(fichier: File): Promise<PhotoLue> {
+  const nom = fichier.name || "ticket";
   let image: ImageBitmap;
   try {
     // L'orientation de la prise de vue est appliquée par défaut
@@ -55,28 +66,45 @@ export async function preparerPhotoDuTicket(fichier: File): Promise<PhotoDuTicke
   } catch {
     // Le navigateur ne sait pas lire ce format : la photo part entière, le
     // serveur dira quoi faire.
-    return { originale: fichier, nette: null, avis: null };
+    return { originale: fichier, nom, image: null, toile: null, trouve: null };
   }
-  const nom = fichier.name || "ticket";
   const dessiner = (cote: number) => {
     const e = Math.min(1, cote / Math.max(image.width, image.height));
     const t = toile(Math.round(image.width * e), Math.round(image.height * e));
     t?.ctx.drawImage(image, 0, 0, t.toile.width, t.toile.height);
     return t;
   };
-
   const petite = dessiner(COTE_ORIGINALE);
   const lue = dessiner(COTE_LU);
   image.close();
   const originale = (petite && (await enJpeg(petite.toile, nom))) ?? fichier;
-  if (!lue) return { originale, nette: null, avis: null };
-
+  if (!lue) return { originale, nom, image: null, toile: null, trouve: null };
   const pixels = lue.ctx.getImageData(0, 0, lue.toile.width, lue.toile.height);
   const img: ImageRvba = { data: pixels.data, largeur: pixels.width, hauteur: pixels.height };
-  const propre = nettoyerTicket(img);
-  if (!propre) return { originale, nette: null, avis: null };
-  const sortie = toile(propre.image.largeur, propre.image.hauteur);
-  if (!sortie) return { originale, nette: null, avis: null };
-  sortie.ctx.putImageData(new ImageData(new Uint8ClampedArray(propre.image.data), propre.image.largeur, propre.image.hauteur), 0, 0);
-  return { originale, nette: await enJpeg(sortie.toile, `${nom.replace(/\.[^.]+$/, "")}-net`), avis: avisSurLaPhoto(propre) };
+  return { originale, nom, image: img, toile: lue.toile, trouve: trouverLeTicket(img) };
+}
+
+/**
+ * Le ticket redressé sur des coins, nettoyé, prêt à partir, et ce que le
+ * téléphone dit de la photo (floue, ticket trop loin). Les coins sont ceux que
+ * la règle a trouvés, ou ceux qu'il a posés du doigt.
+ */
+export async function ticketSurSesCoins(lue: PhotoLue, coins: Coins): Promise<{ nette: File | null; avis: string | null; apercu: HTMLCanvasElement | null }> {
+  if (!lue.image) return { nette: null, avis: null, apercu: null };
+  const r = redresser(lue.image, coins);
+  const apercu = versToile(r.image);
+  return { nette: apercu ? await enJpeg(apercu, `${lue.nom.replace(/\.[^.]+$/, "")}-net`) : null, avis: avisSurLaPhoto(r), apercu };
+}
+
+/**
+ * Une photo de facture, sans feuille ni question : redressée quand le téléphone
+ * la trouve avec assurance, entière sinon. Une seule pièce part, comme avant
+ * (la facture faite hors de Cause jointe à un virement).
+ */
+export async function photoRedresseeOuEntiere(fichier: File): Promise<File> {
+  const lue = await lirePhotoDuTicket(fichier);
+  if (!lue.image) return lue.originale;
+  const propre = nettoyerTicket(lue.image);
+  const t = propre ? versToile(propre.image) : null;
+  return (t && (await enJpeg(t, `${lue.nom.replace(/\.[^.]+$/, "")}-net`))) ?? lue.originale;
 }

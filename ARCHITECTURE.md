@@ -38442,3 +38442,24 @@ certification ISO 27001 (ou SecNumCloud).
 **L'Excel s'écrit à la main** (`src/lib/xlsx.ts`, sur `archive-zip.ts`), pour la raison de `lire-classeur.ts` : une dépendance qui sait tout Office pour quatre onglets de chiffres serait une surface d'attaque. Son onglet Comptes est la balance tirée des écritures du FEC : elle doit retomber à zéro, et `test-dossier-trois-fichiers.ts` le vérifie.
 
 **Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à 2 400 pixels, netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
+
+## §612 : La prise d'un ticket demande les coins quand le téléphone doute, et dit le flou tout de suite
+
+**Ses choix du 29 novembre 2026** sur `appli/soignee/ticket-coins-au-doigt.html` : *« oui pour les coins, oui pour floue »*.
+
+**Un seul crochet pour les deux portes** (`src/components/atlas/PriseDuTicket.tsx`, `usePriseDuTicket`). Ma TVA (`AchatsTva.tsx`) et la carte du relevé (`CarteARegarder.tsx`) photographient le même ticket : deux prises de vue finiraient par poser des questions différentes sur la même photo. `prendre(fichier)` rend la photo à envoyer (l'originale, et le ticket nettoyé s'il est gardé), ou `null` quand il reprend la photo ou ferme la feuille : rien ne part alors au serveur.
+
+| ce que lit le téléphone | ce qu'il voit |
+|---|---|
+| sûr de lui (`trouve.sur`), photo nette | rien : la feuille de l'achat vient directement, comme avant |
+| sûr de lui, photo floue ou ticket trop loin (`avisSurLaPhoto`) | « Photo floue » ou « Ticket trop loin », l'aperçu, « Reprendre la photo » (l'appareil se rouvre) ou « Garder quand même » |
+| il doute | la photo et ses quatre ronds, posés là où la règle les a mis, une loupe sous le doigt ; « Garder ce ticket », « Garder la photo entière », « Reprendre la photo » |
+| il a posé les coins | le ticket redressé, « Continuer », ou « Reprendre les coins » ; le flou se dit ensuite, s'il y a lieu |
+
+**L'avis sur le flou a quitté la feuille de l'achat** (`FeuilleAchat.tsx`) : dit après coup, il venait quand la photo ne pouvait plus se reprendre sans tout ressaisir.
+
+**Les coins posés au doigt redressent par la même règle** (`ticketSurSesCoins`, `redresser` de `src/lib/redresser-ticket.ts`) : seuls les coins viennent de lui. La photo lue (`lirePhotoDuTicket`) sert à la fois à trouver le ticket, à le montrer et à la loupe, sans la relire.
+
+**La facture faite hors de Cause** jointe à un virement ne passe pas par ces feuilles (`photoRedresseeOuEntiere`) : une seule pièce part, redressée si le téléphone est sûr, entière sinon, comme avant.
+
+**Les photos fabriquées des suites ressemblent à un vrai ticket** (`scripts/_photo-de-ticket.ts`) : grand dans la photo, texte serré. L'ancienne (440 pixels de large, une raie tous les 36) passait pour floue et trop loin dès que la prise de vue s'est mise à le dire, et `test-photo-du-check-up-e2e.ts` serait resté bloqué sur la feuille du flou. `test-coins-du-ticket-e2e.ts` joue les trois cas depuis Ma TVA, et vérifie que le ticket posé au doigt est rangé aux proportions du ticket, pas des deux papiers.
