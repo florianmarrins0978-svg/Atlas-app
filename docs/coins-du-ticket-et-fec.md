@@ -180,3 +180,21 @@ Ta demande : *« va chercher les informations qu'il te manque »*. Lu en entier 
 | le logiciel de caisse : le journal où rien ne s'efface, puis l'attestation (section 6) | toi ; je te propose de l'ajouter au document « à faire » |
 
 Rien n'est codé pour le FEC ni pour les espèces : les planches d'abord.
+
+## 7. Les espèces dans le FEC : codé
+
+Ta validation du 29 : *« je valide la planche du FEC corrigée »*.
+
+| | |
+|---|---|
+| **un paiement noté « espèces »** | il entre en caisse (530) le jour où tu le reçois ; la facture se solde, sa TVA devient due |
+| **le dépôt à la banque** | sur la ligne de la banque, une réponse de plus : « Espèces déposées ». L'argent passe de la caisse à la banque par le 58 |
+| **la caisse sous zéro** | le dossier refuse de s'arrêter, et dit le jour et ce qui manque : « La caisse passerait sous zéro le 05/03/2026 : il manque 300,00 € d'espèces reçues. » |
+| **Mon année** | un dépôt d'espèces n'y compte plus comme une vente (il y comptait, en recopiant une liste à la main) |
+
+**Pas codé, et pourquoi :**
+- les espèces que tu gardes pour toi (le 108) : il faudrait un geste pour le dire, il n'existe pas. En attendant, elles restent en caisse, ce que le plan comptable permet ;
+- l'autoliquidation : elle attend que tu regardes la planche de l'interrupteur.
+
+**Éprouvé ici :** les écritures (17 sur 17), l'arrêt du dossier en base, refusé puis accepté (16 sur 16), « Mon année », le PDF. **Pas regardé ici :** la réponse « Espèces déposées » à l'écran, la base de démonstration de ce poste ayant été vidée par une suite. La batterie la parcourra.
+

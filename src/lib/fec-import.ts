@@ -1,5 +1,5 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
-import { codeDuTiers, tauxEnMots, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
+import { codeDuTiers, tauxEnMots, tvaDuPaiement, type EncaissementEnEspeces, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
 
 /**
  * LE FEC D'IMPORT DU DOSSIER : les écritures en partie double, au format du
@@ -13,9 +13,17 @@ import { codeDuTiers, tauxEnMots, type LigneComptable, type RangDuRegistre } fro
  * colonne ValidDate reste vide pour la même raison : ce n'est pas Cause qui
  * valide une écriture, c'est le comptable.
  *
- * **Trois journaux**, ceux de la planche : VT les ventes, HA les factures de
- * fournisseur, BQ la banque. Un ticket ou un prélèvement payé sur le moment va
+ * **Quatre journaux** : VT les ventes, HA les factures de fournisseur, BQ la
+ * banque, CA la caisse. Un ticket ou un prélèvement payé sur le moment va
  * droit de la banque à son compte : il n'a jamais été une dette.
+ *
+ * **Les espèces passent par la caisse** (sa planche « Le FEC, deux cas »,
+ * validée le 29 novembre 2026) : un paiement noté « espèces » entre au 530
+ * au jour où il est reçu, et la TVA qu'il rend due passe comme pour un
+ * virement ; déposé à la banque, il sort de la caisse et arrive au 512 par le
+ * compte des virements internes (58), qui revient à zéro (plan comptable
+ * 2026, art. 1215-58). Le 531 « Caisse siège social » n'existe plus dans le
+ * plan comptable de 2026 : le 530 est la subdivision du 53.
  *
  * **La TVA d'une vente suit son régime.** Aux encaissements (les travaux, le
  * cas courant), elle attend au 44574 que le client paie, puis passe au 44571
@@ -24,16 +32,15 @@ import { codeDuTiers, tauxEnMots, type LigneComptable, type RangDuRegistre } fro
  *
  * **Le lettrage** relie une facture à ce qui la solde dans CE fichier : la
  * facture de fournisseur et son paiement, la vente et les virements de son
- * client quand ils la soldent ici, avoirs compris. Une facture payée par un
- * moyen que la banque ne voit pas (des espèces) reste ouverte : la lettrer
- * mentirait.
+ * client et ses espèces quand ils la soldent ici, avoirs compris. Une facture
+ * que ce fichier ne solde pas reste ouverte : la lettrer mentirait.
  */
 
-export type Journal = "VT" | "HA" | "BQ";
-const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "Banque" };
+export type Journal = "VT" | "HA" | "BQ" | "CA";
+const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "Banque", CA: "Caisse" };
 
 /** Les numéros des comptes que le dossier emploie hors des catégories de dépenses. */
-export type ComptesDuDossier = Record<"clients" | "fournisseurs" | "banque" | "ventes" | "tvaCollectee" | "tvaEnAttente", string>;
+export type ComptesDuDossier = Record<"clients" | "fournisseurs" | "banque" | "caisse" | "ventes" | "tvaCollectee" | "tvaEnAttente", string>;
 
 export type EcritureFec = {
   journal: Journal;
@@ -62,6 +69,8 @@ export type EntreeDuFec = {
   /** Les ventes de la période, avoirs compris (`registreDesVentes`). */
   ventes: readonly RangDuRegistre[];
   lignes: readonly LigneComptable[];
+  /** Les paiements reçus en espèces de la période (`encaissementsEnEspeces`). */
+  especes: readonly EncaissementEnEspeces[];
 };
 
 export const COLONNES_FEC = [
@@ -122,16 +131,18 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
   const tvaDeVente = e.exigibilite === "encaissements" ? C.tvaEnAttente : C.tvaCollectee;
   let lettres = 0;
 
-  // ─── Ce qui solde une vente ICI : ses avoirs de la période et ses virements du dossier.
-  const virementsDe = new Map<string, LigneComptable[]>();
-  for (const l of e.lignes) if (l.facture) virementsDe.set(l.facture.numero, [...(virementsDe.get(l.facture.numero) ?? []), l]);
+  // ─── Ce qui solde une vente ICI : ses avoirs de la période, ses virements et ses espèces du dossier.
+  const recusDe = new Map<string, { jour: string; montant: number }[]>();
+  const recu = (numero: string, jour: string, montant: number) => recusDe.set(numero, [...(recusDe.get(numero) ?? []), { jour, montant }]);
+  for (const l of e.lignes) if (l.facture) recu(l.facture.numero, l.jour, l.ttc);
+  for (const x of e.especes) recu(x.facture.numero, x.jour, x.montant);
   const lettreDeLaFacture = new Map<string, { lettre: string; date: string }>();
   for (const v of e.ventes.filter((r) => r.genre === "facture")) {
     const avoirs = e.ventes.filter((r) => r.genre === "avoir" && r.facture === v.numero);
-    const recus = virementsDe.get(v.numero) ?? [];
-    const solde = v.ttc + avoirs.reduce((s, a) => s + a.ttc, 0) - recus.reduce((s, l) => s + l.ttc, 0);
+    const recus = recusDe.get(v.numero) ?? [];
+    const solde = v.ttc + avoirs.reduce((s, a) => s + a.ttc, 0) - recus.reduce((s, r) => s + r.montant, 0);
     if (solde === 0 && (recus.length > 0 || avoirs.length > 0)) {
-      const dates = [...avoirs.map((a) => a.date), ...recus.map((l) => l.jour)].sort();
+      const dates = [...avoirs.map((a) => a.date), ...recus.map((r) => r.jour)].sort();
       lettreDeLaFacture.set(v.numero, { lettre: lettreDe(lettres++), date: dates.at(-1)! });
     }
   }
@@ -161,6 +172,23 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     }
   }
 
+  // Aux encaissements, la TVA de ce que le client paie devient due, au prorata
+  // de la facture après ses avoirs (`exigibilite-tva.ts`) : un virement ou des
+  // espèces, la même règle.
+  const partDue = (montant: number, f: { tva: number; ttc: number }) => (!e.franchise && e.exigibilite === "encaissements" ? tvaDuPaiement(montant, f) : 0);
+
+  // ─── CA : les paiements reçus en espèces, au journal de caisse.
+  for (const x of e.especes) {
+    const lettre = lettreDuClient(x.facture.numero);
+    const part = partDue(x.montant, x.facture);
+    ecrire("CA", x.jour, x.facture.numero, x.jour, `Règlement en espèces, ${x.facture.client}`, [
+      { compte: C.caisse, debit: x.montant },
+      { compte: C.clients, aux: codeDuTiers(x.facture.client), auxLib: x.facture.client, credit: x.montant, lettre: lettre?.lettre, dateLettre: lettre?.date },
+      { compte: C.tvaEnAttente, debit: part },
+      { compte: C.tvaCollectee, credit: part },
+    ]);
+  }
+
   // ─── Les lignes de la banque.
   for (const l of e.lignes) {
     const lib = l.libelle || nomCategorie(l.cle);
@@ -168,9 +196,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       if (l.cle === "clients") {
         const client = l.facture?.client ?? l.tiers;
         const lettre = l.facture ? lettreDuClient(l.facture.numero) : undefined;
-        // Aux encaissements, la TVA de ce que le client paie devient due, au
-        // prorata de la facture après ses avoirs (`exigibilite-tva.ts`).
-        const part = l.facture && !e.franchise && e.exigibilite === "encaissements" && l.facture.ttc > 0 ? Math.round((l.ttc * l.facture.tva) / l.facture.ttc) : 0;
+        const part = l.facture ? partDue(l.ttc, l.facture) : 0;
         ecrire("BQ", l.jour, l.ref, l.jour, lib, [
           { compte: C.banque, debit: l.ttc },
           { compte: C.clients, aux: codeDuTiers(client), auxLib: client ?? "Divers", credit: l.ttc, lettre: lettre?.lettre, dateLettre: lettre?.date },
@@ -182,6 +208,14 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
           { compte: C.banque, debit: l.ttc },
           { compte: l.compte, lib: intitule(l.compte, l.cle), credit: l.ttc },
         ]);
+        // Les espèces déposées : l'autre moitié du virement interne, la
+        // caisse qui se vide du même montant, le même jour.
+        if (l.cle === "especesDeposees") {
+          ecrire("CA", l.jour, l.ref, l.jour, lib, [
+            { compte: l.compte, lib: intitule(l.compte, l.cle), debit: l.ttc },
+            { compte: C.caisse, credit: l.ttc },
+          ]);
+        }
       }
       continue;
     }
@@ -209,10 +243,10 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
   // se numérote sans trou dans cet ordre (un achat se date de sa facture, qui
   // peut précéder la ligne de banque d'avant lui). Le numéro porte le premier
   // jour du dossier : deux dossiers n'en partagent jamais un.
-  const rangDuJournal: Record<Journal, number> = { VT: 0, HA: 1, BQ: 2 };
+  const rangDuJournal: Record<Journal, number> = { VT: 0, HA: 1, BQ: 2, CA: 3 };
   brutes.sort((a, b) => rangDuJournal[a.journal] - rangDuJournal[b.journal] || a.date.localeCompare(b.date) || a.ordre - b.ordre);
   const numeros = new Map<number, string>();
-  const compte: Record<Journal, number> = { VT: 0, HA: 0, BQ: 0 };
+  const compte: Record<Journal, number> = { VT: 0, HA: 0, BQ: 0, CA: 0 };
   const prefixe = e.du.replace(/-/g, "");
   return brutes.map(({ ordre: o, ...b }) => {
     if (!numeros.has(o)) numeros.set(o, `${b.journal}${prefixe}${String(++compte[b.journal]).padStart(4, "0")}`);

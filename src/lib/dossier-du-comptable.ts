@@ -1,4 +1,6 @@
 import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
+import { enEuros } from "./euros";
+import { jourNumerique } from "./jour";
 
 /**
  * LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : ce que le PDF, l'Excel et le FEC
@@ -146,8 +148,71 @@ export type FactureDuDossier = {
   ttc: number;
   avoirs: { numero: string; date: string; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number }[];
   /** Tous ses règlements, banque ou non : un chèque déposé, des espèces. */
-  paiements: { date: string; montant: number }[];
+  paiements: { date: string; montant: number; especes: boolean }[];
 };
+
+/** Ce que vaut une facture après TOUS ses avoirs : c'est sur ce total que se compte la part de TVA d'un paiement. */
+export type FactureApresAvoirs = { numero: string; client: string; tva: number; ttc: number };
+
+export function factureApresAvoirs(f: FactureDuDossier): FactureApresAvoirs {
+  return {
+    numero: f.numero,
+    client: f.client,
+    tva: f.tva - f.avoirs.reduce((s, a) => s + a.tva, 0),
+    ttc: f.ttc - f.avoirs.reduce((s, a) => s + a.ttc, 0),
+  };
+}
+
+/**
+ * La part de TVA qu'un paiement rend due, aux encaissements : la TVA de la
+ * facture au prorata de ce qu'il paie. La même pour un virement et pour des
+ * espèces : deux calculs finiraient par donner au comptable deux TVA.
+ */
+export function tvaDuPaiement(montant: number, f: { tva: number; ttc: number }): number {
+  return f.ttc > 0 ? Math.round((montant * f.tva) / f.ttc) : 0;
+}
+
+/** Un paiement reçu en espèces : il entre en caisse, jamais par la banque. */
+export type EncaissementEnEspeces = { jour: string; montant: number; facture: FactureApresAvoirs };
+
+/**
+ * LES ESPÈCES DE LA PÉRIODE : les paiements notés « espèces » sur les
+ * factures, par jour (sa planche « Le FEC, deux cas », validée le 29 novembre
+ * 2026). Un paiement que la banque voit n'en est jamais un.
+ */
+export function encaissementsEnEspeces(factures: readonly FactureDuDossier[], du: string, au: string): EncaissementEnEspeces[] {
+  return factures
+    .flatMap((f) => f.paiements.filter((p) => p.especes && p.date >= du && p.date <= au).map((p) => ({ jour: p.date, montant: p.montant, facture: factureApresAvoirs(f) })))
+    .sort((a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero));
+}
+
+/**
+ * LE PREMIER JOUR OÙ LA CAISSE PASSERAIT SOUS ZÉRO, ou `null`.
+ *
+ * Le plan comptable le dit du compte 53 : « son solde est soit débiteur soit
+ * nul » (ANC 2014-03, art. 1215-53, version 2026). Une caisse créditrice fait
+ * écarter la comptabilité au contrôle (BOI-CF-IOR-10-20 § 90) : un dossier qui
+ * en porterait une ne part pas.
+ *
+ * `mouvements` : positifs ce qui entre (des espèces reçues), négatifs ce qui
+ * sort (un dépôt à la banque). Le même jour, ce qui entre passe d'abord :
+ * reçues le matin, déposées le soir, les espèces ne manquent pas.
+ */
+export function jourOuLaCaisseManque(avant: number, mouvements: readonly { jour: string; montant: number }[]): { jour: string; manque: number } | null {
+  const tries = [...mouvements].sort((a, b) => a.jour.localeCompare(b.jour) || b.montant - a.montant);
+  let solde = avant;
+  for (const m of tries) {
+    solde += m.montant;
+    if (solde < 0) return { jour: m.jour, manque: -solde };
+  }
+  return null;
+}
+
+/** La phrase qui refuse un dossier dont la caisse passerait sous zéro : le jour, ce qui manque, et quoi faire. */
+export function refusDeLaCaisse(m: { jour: string; manque: number } | null): string | null {
+  if (!m) return null;
+  return `La caisse passerait sous zéro le ${jourNumerique(m.jour)} : il manque ${enEuros(m.manque / 100)} d'espèces reçues. Notez le paiement en espèces, ou rangez ce dépôt autrement.`;
+}
 
 /** Une rangée du registre : une facture, ou un avoir qui la corrige (en négatif). */
 export type RangDuRegistre = {
@@ -275,7 +340,7 @@ export type LigneComptable = {
   /** Une facture de fournisseur : elle passe au journal des achats, puis se paie en banque. */
   achat: boolean;
   /** La facture de Cause que la ligne paie, ce qu'elle vaut après ses avoirs : sa part de TVA devient due. */
-  facture: { numero: string; client: string; tva: number; ttc: number } | null;
+  facture: FactureApresAvoirs | null;
   justificatif: Justificatif;
   /** Les mots du justificatif, pour l'onglet Achats : « Facture 2026-418 », « Par sa nature : un loyer ». */
   pieceEnMots: string;

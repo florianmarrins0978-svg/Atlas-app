@@ -101,10 +101,12 @@ export const CATEGORIES_COMPTABLES = {
   pretRecu: { nom: "Prêt reçu", famille: "entrees", propose: "164", tva: null, couleur: "recu", pourquoi: "Le prêt versé par la banque." },
   aide: { nom: "Aide, subvention", famille: "entrees", propose: "741", tva: null, couleur: "recu", pourquoi: "Une aide à l'embauche, une subvention de la région." },
   entreComptes: { nom: "Entre mes comptes", famille: "entrees", propose: "580", tva: null, couleur: "recu", pourquoi: "De votre livret à votre compte courant : ni une vente, ni une dépense." },
+  especesDeposees: { nom: "Espèces déposées", famille: "entrees", propose: "580", tva: null, couleur: "recu", pourquoi: "Les espèces de vos clients, déposées à la banque : elles quittent la caisse." },
   remboursement: { nom: "Remboursement", famille: "entrees", propose: "471", tva: null, couleur: "recu", pourquoi: "Un fournisseur ou une assurance vous rembourse : votre comptable le range." },
   ventes: { nom: "Ventes, travaux et prestations", famille: "tiers", propose: "706", tva: null, couleur: "recu", pourquoi: "Vos factures de travaux et d'entretien. Votre comptable peut préférer le 704, travaux, pour la création." },
   clients: { nom: "Clients", famille: "tiers", propose: "411", tva: null, couleur: "recu", pourquoi: "Ce que vos clients vous doivent." },
   fournisseurs: { nom: "Fournisseurs", famille: "tiers", propose: "401", tva: null, couleur: "virement", pourquoi: "Ce que vous devez à vos fournisseurs." },
+  caisse: { nom: "Caisse", famille: "tiers", propose: "530", tva: null, couleur: "recu", pourquoi: "Les espèces reçues de vos clients, jusqu'à leur dépôt à la banque." },
   banque: { nom: "Banque", famille: "tiers", propose: "512", tva: null, couleur: "recu", pourquoi: "Votre compte en banque." },
   tvaCollectee: { nom: "TVA due", famille: "tva", propose: "44571", tva: null, couleur: "virement", pourquoi: "La TVA de vos ventes, due quand le client a payé." },
   tvaEnAttente: { nom: "TVA en attente du paiement", famille: "tva", propose: "44574", tva: null, couleur: "virement", pourquoi: "La TVA de vos travaux est due à l'encaissement : elle attend ici que le client paie. Le 44574 est d'usage, il n'est pas dans le plan comptable." },
@@ -220,6 +222,8 @@ export function categorieProposee(l: {
         return "aide";
       case "entre_comptes":
         return "entreComptes";
+      case "especes":
+        return "especesDeposees";
       case "remboursement":
         return "remboursement";
       default:
@@ -297,6 +301,7 @@ export const INTITULES_PCG: Readonly<Record<string, string>> = {
   "4551": "Associés, comptes courants, principal",
   "471": "Compte d'attente",
   "512": "Banques",
+  "530": "Caisse",
   "580": "Virements internes",
   "601": "Achats stockés, matières premières et fournitures",
   "604": "Achats d'études et prestations de services",

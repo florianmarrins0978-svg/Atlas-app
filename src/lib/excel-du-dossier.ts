@@ -152,6 +152,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     [e.comptes.clients, "Clients"],
     [e.comptes.fournisseurs, "Fournisseurs"],
     [e.comptes.banque, "Banque"],
+    [e.comptes.caisse, nomCategorie("caisse")],
     [e.compteDesVentes, nomCategorie("ventes")],
     [e.comptes.tvaCollectee, nomCategorie("tvaCollectee")],
     [e.comptes.tvaEnAttente, nomCategorie("tvaEnAttente")],

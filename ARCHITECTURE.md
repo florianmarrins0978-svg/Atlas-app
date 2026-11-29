@@ -38463,3 +38463,17 @@ certification ISO 27001 (ou SecNumCloud).
 **La facture faite hors de Cause** jointe à un virement ne passe pas par ces feuilles (`photoRedresseeOuEntiere`) : une seule pièce part, redressée si le téléphone est sûr, entière sinon, comme avant.
 
 **Les photos fabriquées des suites ressemblent à un vrai ticket** (`scripts/_photo-de-ticket.ts`) : grand dans la photo, texte serré. L'ancienne (440 pixels de large, une raie tous les 36) passait pour floue et trop loin dès que la prise de vue s'est mise à le dire, et `test-photo-du-check-up-e2e.ts` serait resté bloqué sur la feuille du flou. `test-coins-du-ticket-e2e.ts` joue les trois cas depuis Ma TVA, et vérifie que le ticket posé au doigt est rangé aux proportions du ticket, pas des deux papiers.
+
+## §613 : Les espèces passent par la caisse du FEC, et la caisse ne passe jamais sous zéro
+
+**Sa planche « Le FEC, deux cas »** (`appli/soignee/fec-deux-cas.html`), corrigée puis validée le 29 novembre 2026 : *« je valide la planche du FEC corrigée »*.
+
+**Un paiement noté « espèces » entre en caisse** (`encaissementsEnEspeces`, `src/lib/dossier-du-comptable.ts`) : journal CA, la caisse (530) au débit, le client (411) au crédit, au jour où il est reçu. Sa part de TVA passe du 44574 au 44571 par **la même règle qu'un virement** (`tvaDuPaiement`), sur la facture après ses avoirs (`factureApresAvoirs`, qui remplace le calcul que `pourLeDossier` faisait de son côté). Une facture que ses espèces soldent ici se lettre.
+
+**Le dépôt à la banque est une réponse de la ligne** : « Espèces déposées » (`especes`, migration 0201 qui élargit la contrainte de 0150), catégorie `especesDeposees` au 580. Le FEC en écrit les deux moitiés : BQ 512 contre 580, CA 580 contre 530 ; le 58 revient à zéro (plan comptable 2026, art. 1215-58). **Le 530, pas le 531** : le plan comptable de 2026 ne connaît que le 53, sans sous-compte.
+
+**La caisse ne passe jamais sous zéro** (`jourOuLaCaisseManque`) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : les espèces reçues depuis toujours, moins celles déjà déposées) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`). Le même jour, ce qui entre passe avant ce qui sort.
+
+**« Mon année » lit `MOTIFS_RECUS`**, au lieu d'une liste recopiée : la copie aurait compté comme une vente les espèces déposées, déjà comptées quand le client a payé.
+
+**Pas encore codé** : les espèces gardées pour soi (108 contre 530) demandent un geste qui n'existe pas ; d'ici là, elles restent en caisse, au débit, ce que le plan comptable permet. L'autoliquidation attend sa planche (`appli/soignee/autoliquidation.html`).

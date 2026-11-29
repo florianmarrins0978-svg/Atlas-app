@@ -45,8 +45,12 @@ export type MotifVirement = (typeof MOTIFS_VIREMENT)[number];
  * choix du 25 octobre 2026 sur `appli/soignee/termines-comptable.html` : sans
  * elles, l'accueil ne posait aucune question (`questionsDesVirements` ne garde
  * que les virements qu'une facture explique) et le dossier ne s'arrêtait plus.
+ *
+ * `especes` : les espèces de ses clients déposées à la banque. Elles quittent
+ * la caisse du dossier (sa planche « Le FEC, deux cas », validée le
+ * 29 novembre 2026, migration 0201).
  */
-export const MOTIFS_RECUS = ["remboursement", "perso", "pret", "aide", "entre_comptes"] as const;
+export const MOTIFS_RECUS = ["remboursement", "perso", "pret", "aide", "entre_comptes", "especes"] as const;
 export type MotifRecu = (typeof MOTIFS_RECUS)[number];
 
 export type Motif = MotifVirement | MotifRecu;
@@ -66,6 +70,7 @@ const LIBELLE_RECU: Record<MotifRecu, string> = {
   pret: "Un prêt",
   aide: "Une aide, une subvention",
   entre_comptes: "Entre mes comptes",
+  especes: "Espèces déposées",
 };
 
 /** Les réponses qu'une ligne propose, selon qu'elle entre ou qu'elle sort. */

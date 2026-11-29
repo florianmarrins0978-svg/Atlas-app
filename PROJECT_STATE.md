@@ -2,6 +2,10 @@
 
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
+## LES ESPÈCES DANS LE FEC D'IMPORT : CODÉES (29 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Sa planche « Le FEC, deux cas », validée le 29. Journal de caisse (530), dépôt « Espèces déposées » par le 58 (migration 0201), dossier refusé si la caisse passerait sous zéro (`ARCHITECTURE.md` §613). Vert ici : `test-dossier-trois-fichiers.ts` (17/17), `test-dossiers-comptables-db.ts` (16/16), `test-mon-annee.ts`, `test-dossier-comptable-pdf.ts`. L'autoliquidation attend la planche de l'interrupteur.
+
 ## LES COINS DU TICKET AU DOIGT ET LA PHOTO FLOUE À LA PRISE DE VUE : CODÉS (29 novembre 2026), EN ATTENTE DE SA BATTERIE
 
 Ses « oui » du 29 sur la planche. Quand le téléphone doute, la feuille des coins ; une photo floue ou un ticket trop loin s'arrêtent à la prise de vue, « Reprendre la photo » rouvre l'appareil. Ma TVA et la carte du relevé, par un seul crochet (`PriseDuTicket.tsx`, `ARCHITECTURE.md` §612). Joué ici dans l'appli : `test-coins-du-ticket-e2e.ts` (4/4), `test-photo-du-check-up-e2e.ts` (4/4). Batterie : une seule à la fin, pour l'ensemble des lots (sa consigne du 29). Le FEC en deux cas : renseigné en ligne, pas codé (`docs/coins-du-ticket-et-fec.md`).

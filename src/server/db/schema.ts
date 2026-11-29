@@ -4749,7 +4749,7 @@ export const mouvementsBancaires = pgTable("mouvements_bancaires", {
   justification: text("justification", { enum: ["ticket", "facture", "ticket_perdu", "motif", "facture_hors_atlas"] }),
   achatId: uuid("achat_id"),
   factureRecueId: uuid("facture_recue_id"),
-  motif: text("motif", { enum: ["fournisseur", "salaire", "loyer", "impots", "pret", "perso", "remboursement", "aide", "entre_comptes"] }),
+  motif: text("motif", { enum: ["fournisseur", "salaire", "loyer", "impots", "pret", "perso", "remboursement", "aide", "entre_comptes", "especes"] }),
   /**
    * La facture faite hors d'Atlas qui justifie un virement reçu (migration
    * 0150) : son fichier, sa forme, et le total LU dessus. Vides sinon.

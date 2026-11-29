@@ -36,7 +36,7 @@ coder** (`docs/A-FAIRE.md` §19) : un journal où rien ne s'efface
 annuelle, l'attestation au modèle BOI-LETTRE-000242. Niveau 3 : migration et
 argent.
 
-## ⏳ LE FEC, DEUX CAS : RENSEIGNÉ EN LIGNE, PAS CODÉ (29 novembre 2026)
+## ⏳ LE FEC, DEUX CAS : LES ESPÈCES CODÉES (29 novembre 2026), L'AUTOLIQUIDATION ATTEND SA PLANCHE
 
 `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
 et 44566, au jour du paiement, 20 %) et le paiement en espèces (journal de
@@ -46,6 +46,15 @@ comptable** (sa réponse du 29) : *« va sur internet chercher l'info »*, puis
 leurs sources : `docs/coins-du-ticket-et-fec.md`. La planche disait faux sur
 trois points (10 % en sous-traitance, TVA datée de la facture, dépôt direct) :
 corrigée le 29.
+
+**Sa validation du 29 :** *« je valide la planche du FEC corrigée »*. **Les
+espèces sont codées** (`ARCHITECTURE.md` §613) : journal de caisse 530, dépôt
+par la réponse « Espèces déposées » (migration 0201) et le 58, dossier refusé
+si la caisse passerait sous zéro. **Pas codé :** les espèces gardées pour soi
+(108), faute d'un geste pour le dire ; l'autoliquidation, qui attend la
+planche de l'interrupteur. **Pas regardé ici :** la réponse « Espèces
+déposées » à l'écran du Check up (la base de démonstration de ce poste avait
+été vidée par une suite) ; la batterie la parcourt.
 
 **Où se dit l'autoliquidation : tranché par moi**, à sa demande (*« je n'en
 sais rien, va te renseigner, fais au mieux »*) : sur la facture reçue, allumé
