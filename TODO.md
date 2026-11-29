@@ -68,7 +68,10 @@ sais rien, va te renseigner, fais au mieux »*) : sur la facture reçue, allumé
 par la lecture de la mention, le fournisseur s'en souvient pour la suivante.
 Planche sur la vraie feuille de l'achat : `appli/soignee/autoliquidation.html`.
 L'alerte au-delà de 1 000 € en espèces (son « oui » du 29) :
-`appli/soignee/especes-plafond.html`, sur l'écran « Il vous a payé ». **Ce
+`appli/soignee/especes-plafond.html`, sur l'écran « Il vous a payé ». **Validée
+puis codée le 29** (`ARCHITECTURE.md` §614), dans les trois écrans où se note
+un paiement ; `test-plafond-des-especes-e2e.ts` attend la batterie (une suite
+navigateur ré-amorce la base : pas sans son « oui »). **Ce
 qui l'attend :** regarder les deux planches. **Puis à coder** : l'interrupteur
 (FeuilleAchat, la lecture, le FEC, Ma TVA), l'alerte dans les TROIS écrans où
 se note un paiement (`PaiementClient.tsx`, `EnAttenteDePaiement.tsx`,

@@ -40,6 +40,34 @@ export const LIBELLES_MOYEN: Record<MoyenDePaiement, string> = {
 };
 
 /**
+ * LE PLAFOND DES ESPÈCES, en centimes : 1 000 € pour un client domicilié en
+ * France, particulier ou entreprise (code monétaire et financier, art. L112-6
+ * et D112-3 ; service-public, fiche F10999).
+ */
+const PLAFOND_DES_ESPECES_CENTIMES = 100_000;
+
+const centimes = (euros: number | string) => Math.round(Number(euros) * 100);
+
+/**
+ * Vrai quand, avec ce paiement, les espèces reçues pour UNE facture
+ * dépasseraient 1 000 € : celles déjà notées comptent, les autres moyens non.
+ * Deux moyens se combinent « en respectant le plafond des espèces » (INC).
+ *
+ * Sa planche du 29 novembre 2026 (`appli/soignee/especes-plafond.html`) :
+ * l'écran prévient, il n'empêche rien. L'argent est reçu ; refuser de le
+ * noter ferait mentir les comptes.
+ */
+export function especesAuDelaDuPlafond(
+  moyen: MoyenDePaiement,
+  montant: number | null,
+  deja: readonly { moyen: MoyenDePaiement | null; montant: string }[]
+): boolean {
+  if (moyen !== "especes" || montant === null) return false;
+  const avant = deja.filter((p) => p.moyen === "especes").reduce((s, p) => s + centimes(p.montant), 0);
+  return avant + centimes(montant) > PLAFOND_DES_ESPECES_CENTIMES;
+}
+
+/**
  * Un moyen venu du navigateur est-il l'un des nôtres ? La base le refuserait
  * aussi, mais en LEVANT : le refus doit revenir en valeur (`AGENTS.md`).
  */

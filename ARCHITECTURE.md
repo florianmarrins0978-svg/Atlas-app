@@ -38477,3 +38477,11 @@ certification ISO 27001 (ou SecNumCloud).
 **« Mon année » lit `MOTIFS_RECUS`**, au lieu d'une liste recopiée : la copie aurait compté comme une vente les espèces déposées, déjà comptées quand le client a payé.
 
 **Pas encore codé** : les espèces gardées pour soi (108 contre 530) demandent un geste qui n'existe pas ; d'ici là, elles restent en caisse, au débit, ce que le plan comptable permet. L'autoliquidation attend sa planche (`appli/soignee/autoliquidation.html`).
+
+## §614 : Plus de 1 000 € en espèces se dit sous le montant, et n'empêche rien
+
+**Sa planche** `appli/soignee/especes-plafond.html`, validée le 29 novembre 2026 : *« la planche 1000 euros en espèce validée, tu peux coder »*.
+
+**Une règle, trois écrans.** `especesAuDelaDuPlafond` (`src/lib/acomptes-facture.ts`) dit si, avec ce paiement, les espèces d'UNE facture dépasseraient 1 000 € : celles déjà notées comptent, les autres moyens non (deux moyens se combinent « en respectant le plafond des espèces », INC). `PlafondDesEspeces` l'affiche, toujours le même, là où chaque écran dit ses refus : « Il vous a payé » (`PaiementClient.tsx`, sous le montant), la carte de Ma TVA (`EnAttenteDePaiement.tsx`, sous « Payé par » avant le paiement d'un appui, et dans la saisie d'une partie), les acomptes de la facture (`ReglementsRecus.tsx`, sous la liste).
+
+**Il n'empêche rien.** L'argent est reçu : refuser de le noter ferait mentir le relevé de TVA et le journal de caisse (§613). La loi : code monétaire et financier, art. L112-6 et D112-3 ; l'amende, jusqu'à 5 %, se partage entre le client et le professionnel (service-public, F10999). Ce que Cause ne sait pas, il ne le suppose pas : un client domicilié à l'étranger (plafond de 10 000 ou 15 000 €) ou sans compte en banque (pas de plafond) lit la même phrase, qui dit « quand le client vit en France ».

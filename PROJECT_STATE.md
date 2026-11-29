@@ -2,6 +2,10 @@
 
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
+## PLUS DE 1 000 € EN ESPÈCES : CODÉ (29 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Sa planche validée le 29. Un avertissement sous le montant, dans les trois écrans où se note un paiement, par une seule règle (`especesAuDelaDuPlafond`) ; il n'empêche rien (`ARCHITECTURE.md` §614). Vert ici : `test-plafond-des-especes.ts` (5/5). `test-plafond-des-especes-e2e.ts` écrit, pas joué : il attend la batterie.
+
 ## LES ESPÈCES DANS LE FEC D'IMPORT : CODÉES (29 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
 Sa planche « Le FEC, deux cas », validée le 29. Journal de caisse (530), dépôt « Espèces déposées » par le 58 (migration 0201), dossier refusé si la caisse passerait sous zéro (`ARCHITECTURE.md` §613). Vert ici : `test-dossier-trois-fichiers.ts` (17/17), `test-dossiers-comptables-db.ts` (16/16), `test-mon-annee.ts`, `test-dossier-comptable-pdf.ts`. L'autoliquidation attend la planche de l'interrupteur.
