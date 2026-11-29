@@ -36,6 +36,17 @@ prend `categorie` `ravageur`, le climat `stress_abiotique`, `carence` ou
 avec la page. **Manque au modèle** : aucun `agentType` pour un mammifère ou le gui
 (`inconnu` en attendant).
 
+**Puis tout le reste, sa demande du même jour** : *« Je veux tout. Les maladies, les
+champignons, même les maladies sur les arbustes […] les gazons […] tout sur champignons
+et autres pathogènes et insectes acariens. »* Pages 198 à 349 : l'application
+VigiJardin de l'INRAE (54 fiches d'insectes et acariens, 47 de maladies : ornement,
+fruitiers, potager, gazon) et VigiHorti (51 organismes de quarantaine : chancre coloré
+du platane, feu bactérien, Popillia…). Onze pages sont des doublons d'une fiche déjà
+écrite et ne se refont pas. Ces pages sont en onglets : `lire-ephytia.mjs` les suit
+tous. **Il vérifie tout sur sa page, puis seulement on code** (sa règle du jour).
+Pas pris : les applications professionnelles (pommier, prunier, kiwi, vigne, légumes),
+à lui proposer.
+
 **Où il vérifie : une page PRIVÉE** (https://claude.ai/artifact/8PX6o5pUoNqJg9syfyrB78),
 et non une planche dans `appli/` : les mentions légales d'Ephytia interdisent
 de recopier ses pages, et `appli/` est publié sur un site public. La capture
