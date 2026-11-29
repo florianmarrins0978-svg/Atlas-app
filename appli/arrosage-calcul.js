@@ -631,19 +631,30 @@ function longueurMaxEn(budgetBar, debitM3h, dInterieurMm){
   return budgetBar * 10.2 * Math.pow(d, 4.87) / (10.67 * Math.pow(q / 150, 1.852));
 }
 
-/* ══ PLUS DE PLAFOND DE VITESSE : LA PRESSION AU BOUT DÉCIDE SEULE ═════════
+/* ══ LE PLAFOND DE VITESSE : 1,5 m/s DANS CHAQUE TUYAU ══════════════════════
 
-   **Sa décision du 16 octobre 2026 :** *« je ne veux pas que tu brides les
-   réseaux. Je veux que tu prennes le calcul de débit pression […] la seule
-   chose à prendre en compte, c'est la perte de charge dans le tuyau. »*
+   **Sa réponse du 29 novembre 2026 : « Remet le plafond »**, devant le manuel
+   de conception Rain Bird (p. 6) : *« The industry has established 5 ft/s
+   (1,5 m/s) as an acceptable maximum velocity. Velocities less than 5 ft/s
+   (1,5 m/s) are less likely to cause damaging surge pressures. »*
 
-   Jusque-là, un réseau ne portait jamais plus que 1,5 m/s dans son tuyau
-   (1,53 m³/h en Ø25, 2,87 en Ø32), règle de l'art des fournisseurs contre le
-   coup de bélier. Rien ne bride l'eau dans un tuyau : ce plafond était le
-   NÔTRE, et il ajoutait des vannes là où la pression tenait. Ce qui reste,
-   et suffit à ce que tout se lève : la source moins sa marge
-   (`limiteParVoie`), et la pression mini de chaque tête au bout de la pire
-   ligne, pertes comprises (`decouper`, `seLeve`). */
+   Il l'avait retiré le 16 octobre 2026 (*« je ne veux pas que tu brides les
+   réseaux »*), sur un commentaire d'ici qui le disait « le NÔTRE » : c'était
+   faux, c'est la règle écrite du fabricant (`docs/arrosage-manuel-rain-bird.md`).
+   Au-delà, l'eau cogne à chaque fermeture de vanne, et ce sont l'électrovanne
+   et les raccords qui fatiguent, sous terre.
+
+   Le débit au plafond se lit sur le passage du tube : 1,53 m³/h dans son Ø25
+   (19,0 mm), 2,87 dans son Ø32 (26,0 mm). Il s'ajoute à ce qui bornait déjà un
+   réseau, sans rien en retirer : la source moins sa marge (`limiteParVoie`),
+   puis la pression mini de chaque tête au bout de la pire ligne (`decouper`,
+   `seLeve`). Chez lui, à 1,80 m³/h au seau, la source donnait déjà 1,53 : rien
+   n'y change. */
+var VITESSE_MAX = 1.5;   // m/s, manuel de conception Rain Bird, p. 6
+function debitAuPlafond(tuyau){
+  var d = tuyau && tuyau.dInterieur > 0 ? tuyau.dInterieur / 1000 : 0;
+  return Math.PI * d * d / 4 * VITESSE_MAX * 3600;
+}
 
 /* ══ CE QUE LE RÉSEAU LUI-MÊME MANGE, DU REGARD AU DERNIER ARROSEUR ═════════
 
@@ -808,11 +819,14 @@ function amenee(d){
   var source = Number(etat.pression) || 0;
   var budget = source - exigee;
 
-  // **La longueur seule fait passer en Ø32** depuis le 16 octobre 2026 : la
-  // perte cumulée mange le budget. La vitesse n'est plus un motif.
+  // **La longueur fait passer en Ø32** : la perte cumulée mange le budget.
+  // **La vitesse aussi**, depuis le 29 novembre 2026 (« Remet le plafond ») :
+  // l'amenée porte chaque réseau à son tour, et un réseau qu'il a choisi en
+  // Ø32 peut y faire passer plus que les 1,53 m³/h du Ø25 (`limiteParVoie`).
+  var tropVite = pire > debitAuPlafond(t25) + 1e-9;
   var tropLoin = longueur > 0 && pire > 0 && exigee > 0 && (source - perte25 < exigee);
-  var suffit = !tropLoin;
-  var motif = tropLoin ? 'longueur' : null;
+  var suffit = !tropLoin && !tropVite;
+  var motif = tropVite ? 'vitesse' : (tropLoin ? 'longueur' : null);
   // **L'outil PROPOSE, il peut refuser** — sa règle du 20 octobre 2026 : le
   // Ø32 que l'outil propose sur l'amenée, il peut le remettre en Ø25 (et
   // l'inverse). La perte comptée est celle du tuyau RETENU : un plan posé en
@@ -1323,10 +1337,26 @@ var SURPRESSION_ADMISE = 0.2; // bar : au plus 5 % de débit en plus qu'affiché
    sa marge. **Sortie en fonction le 23 août 2026** parce que le CHOIX DE LA
    BUSE en a besoin lui aussi : deux façons de calculer la même limite
    finiraient par choisir une buse pour un plafond que le découpage n'applique
-   pas. */
-function limiteParVoie(){
+   pas.
+
+   **Et ce que ses tuyaux passent à 1,5 m/s**, depuis le 29 novembre 2026
+   (`debitAuPlafond`) : la limite est le plus petit des deux. Le tuyau est
+   celui du réseau `i`, Ø25 sauf s'il a choisi le Ø32 pour ce réseau-là
+   (`tuyauDuReseau`). Sans numéro (le choix d'une buse, qui ne sait pas encore
+   sur quel réseau elle ira), c'est le Ø25 : celui de tous les réseaux tant
+   qu'il n'a rien choisi, et le sens sûr s'il en a mis un en Ø32 (une tête de
+   moins par vanne, jamais une de trop).
+
+   **L'amenée porte chaque réseau à son tour.** Gardée en Ø25 sur son choix,
+   elle plafonne tous les réseaux à 1,53, Ø32 ou non ; sinon c'est elle qui
+   suit, et l'outil la propose en Ø32 dès qu'un réseau passe 1,53 (`amenee`). */
+function limiteParVoie(i){
   var deLaSource = debitDisponible() * MARGE;
-  return LIMITE_IMPOSEE !== null ? Math.min(deLaSource, LIMITE_IMPOSEE) : deLaSource;
+  var duTuyau = debitAuPlafond(typeof i === 'number' ? tuyauDuReseau(i) : CATALOGUE.tuyaux.pe25);
+  var choix = etat.diametres && etat.diametres.amenee;
+  if (choix === 25) duTuyau = Math.min(duTuyau, debitAuPlafond(CATALOGUE.tuyaux.pe25));
+  var limite = deLaSource > 0 ? Math.min(deLaSource, duTuyau) : duTuyau;
+  return LIMITE_IMPOSEE !== null ? Math.min(limite, LIMITE_IMPOSEE) : limite;
 }
 
 // Posée par `decouper` quand la pression oblige à charger moins chaque vanne,
@@ -1357,8 +1387,10 @@ function decouper(){
   /* **UNE VANNE DE PLUS, TANT QUE LA PRESSION NE TIENT PAS** — sa règle du
      16 octobre 2026 : le moins de réseaux possible, mais *« il faut que les
      arroseurs se lèvent, sans exception »*. Le plafond de vitesse (1,53 m³/h
-     en Ø25) retirait ce cas sans le dire ; sans lui, une source de 9 m³/h
-     posait tout sur UNE vanne, qui ne laissait rien au bout. On retire donc
+     en Ø25, retiré du 16 octobre au 29 novembre 2026) cachait ce cas ; sans
+     lui, une source de 9 m³/h posait tout sur UNE vanne, qui ne laissait rien
+     au bout. Rétabli, il ne suffit pas pour autant : une longue ligne à 1,53
+     peut encore ne rien laisser à sa dernière tête. On retire donc
      de la charge à chaque vanne, une vanne à la fois, jusqu'à ce que toutes
      les têtes se lèvent. */
   var demande = d.demande;
@@ -1384,7 +1416,6 @@ function chercherUnPlan(source){
   // dernier arroseur (les trois épreuves ci-dessous). Le réseau perd TOUJOURS au moins l'électrovanne (`perteDuReseau`) : aucune
   // pression au-dessus de la source moins cette perte ne peut arriver au bout,
   // on n'y cherche donc pas.
-  var limite = limiteParVoie();
   // La vanne perd au moins ce que sa fiche donne au plus petit débit.
   var depart = Math.round((source - perteElectrovanne(0) + TOLERANCE_CHOIX) * 100) / 100;
 
@@ -1414,9 +1445,9 @@ function chercherUnPlan(source){
     // changement de buse ; au-delà, le plan est d'un autre jardin.
     var horsMarge = arrive > p + SURPRESSION_ADMISE;
     // Et chaque vanne doit encore tenir sous la limite d'une voie au débit
-    // réel.
+    // réel, celle de SON tuyau (`limiteParVoie`).
     var gonfle = arrive - p > TOLERANCE_CHOIX ? Math.sqrt(arrive / p) : 1;
-    if (tient && limite > 0 && essai.secteurs.some(function(s){ return s.debit * gonfle > limite + 1e-9; })) tient = false;
+    if (tient && essai.secteurs.some(function(s, i){ var l = limiteParVoie(i); return l > 0 && s.debit * gonfle > l + 1e-9; })) tient = false;
     if (!tient) return { p: p, tient: false, signature: signature };
     return { d: essai, p: p, tient: true, horsMarge: horsMarge, signature: signature,
              vannes: essai.secteurs.length,
@@ -1528,18 +1559,45 @@ function finirLePlan(d, source, tient){
    `elements` : les têtes dans l'ordre où le tuyau les visite, chacune avec son
    `debit`. Rend les paquets, un par vanne, dans le même ordre. */
 function couperEnVannes(elements, limite){
+  /* **La limite peut changer d'une vanne à l'autre** (29 novembre 2026) : un
+     réseau choisi en Ø32 passe 2,87 m³/h quand ses voisins en Ø25 n'en passent
+     que 1,53. Elle se donne alors par le rang de la vanne dans la coupe, et
+     chaque vanne vise sa part au prorata de sa limite. Des limites toutes
+     égales retombent exactement sur la coupe d'avant. */
+  var limiteDe = typeof limite === 'function' ? limite : function(){ return limite; };
   var total = elements.reduce(function(s,x){ return s + x.debit; }, 0);
-  var combien = limite > 0 ? Math.max(1, Math.ceil(total / limite)) : 1;
-  var visee = total / combien;
-  var paquets = [[]], debits = [0];
+  var egales = elements.every(function(_, k){ return limiteDe(k) === limiteDe(0); });
+  var combien, viseeDe;
+  if (egales){
+    var l0 = limiteDe(0);
+    combien = l0 > 0 ? Math.max(1, Math.ceil(total / l0)) : 1;
+    var visee = total / combien;
+    viseeDe = function(){ return visee; };
+  } else {
+    // Le moins de vannes dont les limites, mises bout à bout, portent le total.
+    combien = 1;
+    var portees = limiteDe(0);
+    while (portees < total - 1e-9 && combien < elements.length){ portees += limiteDe(combien); combien++; }
+    viseeDe = function(k){ return total * limiteDe(k) / portees; };
+  }
+  var paquets = [[]], debits = [0], range = 0;
   elements.forEach(function(x){
     var i = paquets.length - 1;
     var trop = debits[i] + x.debit;
-    var ouvrirUnAutre = paquets[i].length > 0 && (
-      (paquets.length < combien && trop > visee + 1e-9) ||   // l'équilibre visé
-      (limite > 0 && trop > limite + 1e-9)                   // le garde-fou dur
-    );
-    if (ouvrirUnAutre){ paquets.push([]); debits.push(0); i++; }
+    var plafond = limiteDe(i);
+    var vise = paquets.length < combien && trop > viseeDe(i) + 1e-9;   // l'équilibre visé
+    /* **Des limites inégales : on ne ferme sur la visée que si le reste tient
+       encore dans les vannes prévues après.** Une tête ne se partage pas : la
+       part au prorata tombait entre deux têtes, et le réseau en Ø32 se fermait
+       une tête trop tôt. Sur 30 × 20 à 4 m³/h, il rendait 7, 4 et 1 têtes, trois
+       vannes, là où 8 et 4 en tiennent deux : son Ø32 ne faisait rien gagner. */
+    if (vise && !egales){
+      var apres = 0;
+      for (var k = i + 1; k < combien; k++) apres += limiteDe(k);
+      if (total - range - debits[i] > apres + 1e-9) vise = false;
+    }
+    var ouvrirUnAutre = paquets[i].length > 0 && (vise || (plafond > 0 && trop > plafond + 1e-9));   // ou le garde-fou dur
+    if (ouvrirUnAutre){ range += debits[i]; paquets.push([]); debits.push(0); i++; }
     paquets[i].push(x); debits[i] += x.debit;
   });
   return paquets;
@@ -1676,7 +1734,8 @@ function decouperUneFois(){
     if (!suite.length){
       // Goutte-à-goutte : pas de têtes à répartir, la gaine se coupe où l'on
       // veut. La division en parts égales reste juste pour elle.
-      var n = limite > 0 ? Math.max(1, Math.ceil(g.debit / limite)) : 1;
+      var limiteGoutte = limiteParVoie(premier);
+      var n = limiteGoutte > 0 ? Math.max(1, Math.ceil(g.debit / limiteGoutte)) : 1;
       for (var i=0;i<n;i++){
         ajouter(g.debit / n, n, i+1, null);
         g.membres.forEach(function(mb){ noterZone(mb.zoneId, premier + i); });
@@ -1686,7 +1745,8 @@ function decouperUneFois(){
 
     // La coupe elle-même vit dans `couperEnVannes` : le choix des buses s'en
     // sert aussi, et deux façons de compter les vannes finiraient par diverger.
-    var paquets = couperEnVannes(suite, limite);
+    // La limite se lit vanne par vanne : chacune a son tuyau (`limiteParVoie`).
+    var paquets = couperEnVannes(suite, function(k){ return limiteParVoie(premier + k); });
     var debits = paquets.map(function(pq){ return pq.reduce(function(t,x){ return t + x.debit; }, 0); });
     paquets.forEach(function(pq, i){
       ajouter(debits[i], paquets.length, i+1, pq.map(function(x){ return x.pt; }), pq);

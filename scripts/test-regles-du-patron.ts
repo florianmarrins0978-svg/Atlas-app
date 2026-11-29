@@ -400,7 +400,12 @@ regle("16 octobre 2026", "« je ne veux pas que tu brides les réseaux » — un
   // plafonné à 1,53 ; la pression, elle, tient à plus.
   const genereux = calculerPlan({ seau: 10, temps: 12, pression: 4, compteur: "non", zones: [{ id: 1, type: "gazon", nom: "P", x: 0, y: 0, L: 30, l: 20 }] } as never) as Plan & { pressionTropBasse: boolean; limite: number };
   exige(!genereux.pressionTropBasse, "à 4 bar, la pression doit tenir");
-  exige(genereux.secteurs.some((s: { debit: number }) => s.debit > 1.53 + 0.01), `aucune vanne au-delà de 1,53 m³/h : le réseau est encore bridé (${genereux.secteurs.map((s: { debit: number }) => s.debit.toFixed(2)).join(", ")})`);
+  // ~~UNE VANNE AU-DELÀ DE 1,53 m³/h~~ BARRÉ le 29 novembre 2026, sur sa
+  // décision : *« Remet le plafond »*, devant la règle de Rain Bird (1,5 m/s,
+  // manuel de conception p. 6). La règle datée du 29 novembre, sous le repère,
+  // tient ce qui la remplace. Le 1,53 reste, comme la trace du 16 octobre.
+  const brideLe29Novembre = true;
+  exige(genereux.secteurs.some((s: { debit: number }) => s.debit > 1.53 + 0.01) !== brideLe29Novembre, `une vanne au-delà de 1,53 m³/h en Ø25 : le plafond du 29 novembre n'est pas tenu (${genereux.secteurs.map((s: { debit: number }) => s.debit.toFixed(2)).join(", ")})`);
   // 10 L en 4 s à 3 bar : 9 m³/h. Sur UNE vanne il ne resterait rien au bout :
   // le calcul en ajoute jusqu'à ce que tout se lève.
   const enorme = calculerPlan({ seau: 10, temps: 4, pression: 3, compteur: "non", zones: [{ id: 1, type: "gazon", nom: "P", x: 0, y: 0, L: 30, l: 20 }] } as never) as Plan & { pressionTropBasse: boolean };
@@ -526,6 +531,38 @@ regle("18 octobre 2026", "« si on descend du robinet et qu'on a un réseau qui 
 });
 
 // ── LA PROCHAINE RÈGLE S'AJOUTE ICI, sous ce repère — jamais au-dessus ──────
+
+// ── La vitesse dans le tuyau : 1,5 m/s, la règle de Rain Bird ──────────────
+// Sa réponse du 29 novembre 2026, devant le manuel Rain Bird (p. 6 : « The
+// industry has established 5 ft/s (1,5 m/s) as an acceptable maximum
+// velocity ») : « Remet le plafond ». Elle remplace sa décision du 16 octobre
+// (« je ne veux pas que tu brides les réseaux »), barrée plus haut.
+regle("29 novembre 2026", "« Remet le plafond » : 1,5 m/s au plus dans chaque réseau, soit 1,53 m³/h en Ø25 et 2,87 en Ø32, le Ø32 sur son choix", () => {
+  const aLaVitesse = (dInterieurMm: number) => Math.PI * Math.pow(dInterieurMm / 2000, 2) * 1.5 * 3600;
+  exige(Math.abs(aLaVitesse(19.0) - 1.53) < 0.01, `son Ø25 de 19,0 mm passe ${aLaVitesse(19.0).toFixed(2)} m³/h à 1,5 m/s, pas 1,53`);
+  exige(Math.abs(aLaVitesse(26.0) - 2.87) < 0.01, `son Ø32 de 26,0 mm passe ${aLaVitesse(26.0).toFixed(2)} m³/h à 1,5 m/s, pas 2,87`);
+  const pelouse = [{ id: 1, type: "gazon", nom: "P", x: 0, y: 0, L: 30, l: 20 }];
+  // 3 m³/h à 4 bar, 4 m³/h à 3 bar, 9 m³/h à 3 bar : la source passe le tuyau.
+  let vus = 0;
+  for (const [temps, pression] of [[12, 4], [9, 3], [4, 3]]) {
+    const p = calculerPlan({ seau: 10, temps, pression, compteur: "non", zones: pelouse } as never) as Plan;
+    for (const s of p.secteurs as { debit: number }[]) {
+      vus++;
+      exige(s.debit <= 1.53 + 0.01, `${s.debit.toFixed(2)} m³/h dans un réseau en Ø25 (source ${(36 / temps).toFixed(1)} m³/h, ${pression} bar) : plus de 1,5 m/s`);
+    }
+  }
+  exige(vus > 0, "aucun réseau mesuré");
+  // Le Ø32 choisi sur le premier réseau lui rend 2,87 ; les autres restent en Ø25.
+  const avec32 = calculerPlan({ seau: 10, temps: 9, pression: 4, compteur: "non", diametres: { reseaux: { 0: 32 } }, zones: pelouse } as never) as Plan;
+  const [premier, ...suivants] = avec32.secteurs as { debit: number }[];
+  exige(premier && premier.debit <= 2.87 + 0.01, `${premier?.debit.toFixed(2)} m³/h dans son réseau en Ø32 : plus de 1,5 m/s`);
+  exige(suivants.every((s) => s.debit <= 1.53 + 0.01), `un réseau resté en Ø25 dépasse 1,53 m³/h : ${suivants.map((s) => s.debit.toFixed(2)).join(", ")}`);
+  // L'amenée porte ce réseau-là aussi : au-delà de 1,53, l'outil la propose en Ø32.
+  exige(premier.debit <= 1.53 + 0.01 || avec32.amenee.propose === 32, `${premier.debit.toFixed(2)} m³/h passent par une amenée proposée en Ø${avec32.amenee.propose}`);
+  // Et s'il la garde en Ø25, elle plafonne chaque réseau à 1,53, Ø32 ou non.
+  const amenee25 = calculerPlan({ seau: 10, temps: 9, pression: 4, compteur: "non", diametres: { amenee: 25, reseaux: { 0: 32 } }, zones: pelouse } as never) as Plan;
+  exige((amenee25.secteurs as { debit: number }[]).every((s) => s.debit <= 1.53 + 0.01), `une amenée gardée en Ø25 laisse passer ${(amenee25.secteurs as { debit: number }[]).map((s) => s.debit.toFixed(2)).join(", ")} m³/h`);
+});
 
 // ── Les écartements de Rain Bird, pour les turbines ────────────────────────
 // Ses réponses du 22 novembre 2026, devant le manuel de conception Rain Bird

@@ -115,9 +115,9 @@ sur SON tube.
    de la hauteur du dernier arroseur par rapport à la nourrice. Tant qu'il n'est
    pas compté, sa règle 3 veut qu'une réserve le dise sous le plan (l'écran n'a
    pas été regardé le 22 novembre : pas vérifié s'il le dit déjà).
-3. **La vitesse.** Le plafond retiré était la règle du fabricant. Son retrait
-   tient tant qu'il le décide ; une réserve « plus de 1,5 m/s dans ce réseau »,
-   qui n'ajoute aucune vanne, serait l'entre-deux.
+3. **La vitesse : TRANCHÉ le 29 novembre 2026**, *« Remet le plafond »*.
+   1,5 m/s dans chaque tuyau : 1,53 m³/h par réseau en Ø25, 2,87 en Ø32
+   (`debitAuPlafond`, `ARCHITECTURE.md` §612). Codé le même jour.
 4. **L'espacement : TRANCHÉ le 22 novembre 2026**, *« Non prend les écartement
    de rainbird »*, confirmé devant son coût (*« Oui, Rain Bird »*), *« Toujours
    sans vent »*, et pour les turbines seulement (*« Mes 7 en quinconce »* pour

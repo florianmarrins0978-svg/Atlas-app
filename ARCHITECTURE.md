@@ -38442,3 +38442,17 @@ certification ISO 27001 (ou SecNumCloud).
 **L'Excel s'écrit à la main** (`src/lib/xlsx.ts`, sur `archive-zip.ts`), pour la raison de `lire-classeur.ts` : une dépendance qui sait tout Office pour quatre onglets de chiffres serait une surface d'attaque. Son onglet Comptes est la balance tirée des écritures du FEC : elle doit retomber à zéro, et `test-dossier-trois-fichiers.ts` le vérifie.
 
 **Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à 2 400 pixels, netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
+
+## §612 : 1,5 m/s au plus dans chaque tuyau d'arrosage, le Ø32 sur son choix
+
+**Sa réponse du 29 novembre 2026 : « Remet le plafond »**, devant le manuel de conception Rain Bird (p. 6 : *« The industry has established 5 ft/s (1,5 m/s) as an acceptable maximum velocity. Velocities less than 5 ft/s (1,5 m/s) are less likely to cause damaging surge pressures. »*). Il l'avait retiré le 16 octobre ; un commentaire de `calcul.js` le disait « le NÔTRE », ce qui était faux (`docs/arrosage-manuel-rain-bird.md`, point 3).
+
+**Une limite par réseau, lue sur son tuyau.** `limiteParVoie(i)` rend le plus petit de la source × 0,85 et de `debitAuPlafond(tuyauDuReseau(i))` : 1,53 m³/h dans son Ø25 (19,0 mm), 2,87 dans son Ø32 (26,0 mm). Sans numéro de réseau (le choix d'une buse, qui ne sait pas encore où elle ira), c'est le Ø25 : une tête de moins par vanne, jamais une de trop. Sans débit de source connu, le tuyau borne seul ; avant, une limite nulle ne bornait rien.
+
+**L'amenée porte chaque réseau à son tour.** Gardée en Ø25 sur son choix (`diametres.amenee === 25`), elle plafonne tous les réseaux à 1,53. Sinon c'est elle qui suit : `amenee()` la propose en Ø32 avec le motif `vitesse` dès qu'un réseau passe 1,53. La vitesse redevient donc un motif, à côté de la longueur.
+
+**La coupe accepte des limites inégales** (`couperEnVannes`, une fonction du rang de la vanne). Des limites toutes égales retombent exactement sur la coupe d'avant : 180 plans à 1,2, 1,5 et 1,8 m³/h, de 2 à 4 bar, identiques avant et après. Inégales, chaque vanne vise sa part au prorata de sa limite, et ne se ferme sur cette visée que si le reste tient dans les vannes prévues après : une tête ne se partage pas, et la part au prorata fermait le réseau Ø32 une tête trop tôt (30 × 20 à 4 m³/h : 7, 4 et 1 têtes, trois vannes, au lieu de 8 et 4).
+
+**Ce qui le tient** : la règle datée du 29 novembre dans `scripts/test-regles-du-patron.ts` (celle du 16 octobre barrée), `scripts/test-arrosage-calcul.ts` (l'amenée Ø32 pour la vitesse, la vanne gagnée par le Ø32), `scripts/test-arrosage-postes.ts` (son jardin d'exemple à 2 m³/h passe de 4 à 5 réseaux).
+
+**Ce qui n'est pas plafonné, et reste à lui demander** : l'antenne Ø16 de 2 m (12,4 mm de passage) passe 0,65 m³/h à 1,5 m/s, et quatre buses du catalogue boivent plus (3504 buse 4,0, 5000 Plus buse 3,0 u+, 3,0 et 6,0 Portée+).

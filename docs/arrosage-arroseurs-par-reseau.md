@@ -122,12 +122,26 @@ tolère 2,3 m/s que pour le branchement métallique.
 | à 1,5 m/s, règle Rain Bird | 1,53 m³/h, soit 4 têtes de buse 2,0 à 0,38 m³/h |
 | l'appli depuis le 16 octobre 2026 | jusqu'à 1,92 m³/h (5 têtes à 0,38), soit **1,9 m/s** |
 
-Ce plafond a été retiré le 16 octobre 2026, sur sa décision (*« je ne veux pas
-que tu brides les réseaux »*). La question de garder ce retrait, de le
-remettre, ou d'écrire seulement une réserve sous le plan sans ajouter de vanne
-est le **point 3 resté ouvert** de `docs/arrosage-manuel-rain-bird.md`. La
-phrase du fournisseur est exactement l'endroit où il joue : c'est lui qui borne
-« plus de m³/h, plus de têtes ».
+Ce plafond avait été retiré le 16 octobre 2026, sur sa décision (*« je ne veux
+pas que tu brides les réseaux »*). **Il est rétabli le 29 novembre 2026, sur sa
+réponse « Remet le plafond »** (`ARCHITECTURE.md` §612). C'est lui qui borne
+« plus de m³/h, plus de têtes » : en Ø25, un réseau ne passe jamais 1,53 m³/h,
+quelle que soit la source.
+
+Avec le plafond, le calcul de l'appli rend, sur la même pelouse de 30 × 24 en
+3504 buse 2,0 :
+
+| Source | Pression | Têtes par réseau | Réseaux |
+|---|---|---|---|
+| 2, 3 ou 4 m³/h | 3 bar | 4 | 5 |
+| 4 m³/h | 4 bar | 3 | 7 |
+| 4 m³/h | 4 bar, un réseau en Ø32 | 6 sur lui, 3 sur les autres | 6 |
+
+À 4 bar, chaque tête boit plus (0,44 m³/h) : il en tient moins dans 1,53.
+
+**Le plafond borne le débit d'un réseau, quel que soit le modèle.** Une 5000
+se pose en Ø25 comme une 3500, en moins d'exemplaires par réseau (5000 Plus
+buse 1,0 u+ : 6 ; buse 2,0 u+ : 3 ; buse 3,0 Portée+ : 1, à 2,5 bar).
 
 ## 6. Ce que le tableau officiel apprend en plus
 

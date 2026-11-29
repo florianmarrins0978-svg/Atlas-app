@@ -1,5 +1,9 @@
 # État du projet
 
+## LE PLAFOND DE 1,5 m/s REVIENT DANS LE CALCUL D'ARROSAGE (29 novembre 2026) : CODÉ, BATTERIE À JOUER
+
+Sa réponse *« Remet le plafond »*, devant le manuel Rain Bird. Un réseau en Ø25 porte 1,53 m³/h au plus, 2,87 en Ø32 sur son choix ; l'amenée suit (`ARCHITECTURE.md` §612). Rien ne change à 1,80 m³/h au seau ; à 2 m³/h, une voie perd 0,17 m³/h. Suites d'arrosage pures vertes, page publiée verte (77/77). Niveau 3 : la batterie attend son oui, le lot attend sur `claude/inspiring-babbage-lxryzs`.
+
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
 ## LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)

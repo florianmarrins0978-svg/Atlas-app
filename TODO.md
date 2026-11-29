@@ -1,5 +1,12 @@
 # Prochaines tâches
 
+## ⏳ LE PLAFOND DE 1,5 m/s DANS L'ARROSAGE : SA BATTERIE, PUIS `main` (29 novembre 2026)
+
+Sa réponse *« Remet le plafond »*. Le code et ses contrôles sont sur `claude/inspiring-babbage-lxryzs` (`ARCHITECTURE.md` §612). Niveau 3 (`src/lib/arrosage/calcul.js`) : `npm run verifier:avant-livraison`, à lancer sur son oui, puis `main`.
+
+- **À lui demander** : l'antenne Ø16 de 2 m passe 0,65 m³/h à 1,5 m/s ; la 3504 buse 4,0 (0,83), la 5000 Plus buse 3,0 u+ (0,71), 3,0 Portée+ (0,92) et 6,0 Portée+ (1,36) la dépassent. Plafonner l'antenne aussi, ou non ?
+- **Trouvé en passant** : `appli/tests/essai-arrosage-detaille.cjs` cherche Chromium à un chemin écrit en dur (`chromium-1194`), absent de ce poste ; il ne passe qu'avec `PLAYWRIGHT_EXECUTABLE_PATH`. À faire passer par `cheminDuNavigateur()` (`ARCHITECTURE.md` §554).
+
 ## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN SIX FORMES (24 et 29 novembre 2026)
 
 **Sa demande du 29 novembre**, devant les trois premières : *« fais-moi 3

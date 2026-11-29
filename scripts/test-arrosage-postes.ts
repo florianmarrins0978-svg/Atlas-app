@@ -52,11 +52,13 @@ exige(dessin, "le jardin d'exemple doit se dessiner");
 const d = dessin!;
 const composer = (retouches = RETOUCHES_VIERGES) => composerLesPostes({ plan, dessin: d, compteur: true, amenee: null, retouches });
 
-cas("quatre réseaux, le goutte-à-goutte en dernier, et chaque réseau a ses postes", () => {
+cas("cinq réseaux, le goutte-à-goutte en dernier, et chaque réseau a ses postes", () => {
+  // **5 réseaux depuis le 29 novembre 2026** (sa réponse « Remet le plafond ») :
+  // à 2 m³/h, une voie portait 1,70 m³/h ; le Ø25 n'en passe que 1,53 à 1,5 m/s.
   const p = composer();
-  exige(plan.secteurs.length === 4, `${plan.secteurs.length} réseaux, il en faut 4`);
-  exige(p.reseaux[3].goutte && p.reseaux[3].rail.length >= 3, "le réseau 4 est le goutte-à-goutte, avec son rail");
-  exige(p.reseaux.slice(0, 3).every((r) => r.plan && r.plan.poses.length > 0 && r.chaine), "chaque réseau d'arroseurs a son plan de pièces et sa chaîne");
+  exige(plan.secteurs.length === 5, `${plan.secteurs.length} réseaux, il en faut 5`);
+  exige(p.reseaux[4].goutte && p.reseaux[4].rail.length >= 3, "le réseau 5 est le goutte-à-goutte, avec son rail");
+  exige(p.reseaux.slice(0, 4).every((r) => r.plan && r.plan.poses.length > 0 && r.chaine), "chaque réseau d'arroseurs a son plan de pièces et sa chaîne");
 });
 
 cas("« Sur ce plan » nomme aussi les SBE, pour chaque réseau : 7 têtes au couloir, 7 SBE 3/4\" et 7 SBE 1/2\"", () => {
@@ -233,7 +235,7 @@ cas("une ligne de la liste : trois en moins, la ligne reste et le dit", () => {
   const titre = groupeNourrice(plan, p, RETOUCHES_VIERGES).nom;
   const r = ligneSupprimer(RETOUCHES_VIERGES, `${titre}|union`, 3);
   const g = groupesDeLaListe(plan, p, r, true)[1];
-  exige(g.lignes["union"] && g.lignes["union"].enMoins === 3 && g.lignes["union"].q === 5 - 3, `la ligne union : ${JSON.stringify(g.lignes["union"])}`);
+  exige(g.lignes["union"] && g.lignes["union"].enMoins === 3 && g.lignes["union"].q === 6 - 3, `la ligne union : ${JSON.stringify(g.lignes["union"])}`);
 });
 
 cas("le message au fournisseur additionne tout, sans prix", () => {
@@ -293,7 +295,7 @@ cas("au nez de robinet, les réseaux partent du robinet ; avec la nourrice, du r
   exige(nez.plan.secteurs.length === avec.plan.secteurs.length && nez.plan.pressionAuxArroseurs === avec.plan.pressionAuxArroseurs, "le calcul est le même dans les deux montages");
 });
 
-cas("la pile au nez de robinet : programmateur, raccord, tuyau ; pas de nourrice dans la liste ; il manque 3 voies", () => {
+cas("la pile au nez de robinet : programmateur, raccord, tuyau ; pas de nourrice dans la liste ; il manque 4 voies", () => {
   const { plan: p, dessin: dd } = calculerEtDessiner(AU_ROBINET("nez"), null);
   const robinet = { montage: "nez" as const, double: false, depart: null };
   const postes = composerLesPostes({ plan: p, dessin: dd, compteur: false, amenee: null, robinet, retouches: RETOUCHES_VIERGES });
@@ -303,7 +305,7 @@ cas("la pile au nez de robinet : programmateur, raccord, tuyau ; pas de nourrice
   const groupes = groupesDeLaListe(p, postes, RETOUCHES_VIERGES, false, robinet);
   exige(groupes[0].titre === "Au robinet" && !groupes.some((g) => g.titre.startsWith("Nourrice")), `les groupes : ${groupes.map((g) => g.titre).join(" | ")}`);
   exige(groupes[0].lignes.SP1151?.q === 1 && groupes[0].lignes.OPL70302520?.q === 1, "le programmateur et le raccord se comptent une fois");
-  exige(voiesManquantes(p, "nez") === 3 && phraseDuManque(p, "nez") === "Il manque 3 voies : il en a 1, ce jardin demande 4 réseaux.", `le manque : ${phraseDuManque(p, "nez")}`);
+  exige(voiesManquantes(p, "nez") === 4 && phraseDuManque(p, "nez") === "Il manque 4 voies : il en a 1, ce jardin demande 5 réseaux.", `le manque : ${phraseDuManque(p, "nez")}`);
   exige(voiesManquantes(p, "nourrice") === 0, "avec la nourrice, aucune voie ne manque");
 });
 
@@ -362,7 +364,7 @@ cas("une pièce supprimée sur le plan reste dans la liste, barrée, et sort du 
   exige(turbines(r1) === turbines(avant) - 1, `turbines comptées : ${turbines(r1)} au lieu de ${turbines(avant) - 1}`);
 });
 
-cas("un réseau supprimé : ses pièces barrées, la liste vide, la nourrice passe de 4 à 3 voies avec le collecteur du dessous", () => {
+cas("un réseau supprimé : ses pièces barrées, la liste vide, la nourrice passe de 5 à 4 voies avec le collecteur du dessous", () => {
   const r = blocSupprimer(RETOUCHES_VIERGES, "1");
   const p = composer(r);
   const g = groupesDeLaListe(plan, p, r, true);
@@ -370,11 +372,11 @@ cas("un réseau supprimé : ses pièces barrées, la liste vide, la nourrice pas
   exige(Object.keys(r2.lignes).length === 0 && Object.keys(r2.barrees).length > 3, `réseau 2 : ${Object.keys(r2.lignes).length} lignes vivantes, ${Object.keys(r2.barrees).length} barrées`);
   exige(p.reseaux[1].plan!.poses.every((x) => x.pieces.every((q) => q.retiree)), "sur le plan, ses pièces sont grisées");
   const n4 = groupeNourrice(plan, composer(), RETOUCHES_VIERGES), n3 = groupeNourrice(plan, p, r);
-  exige(/4 voies/.test(n4.nom) && /3 voies/.test(n3.nom), `nourrice : ${n4.nom} puis ${n3.nom}`);
-  exige(n3.voies.join(",") === "0,2,3", `les voies gardent leur réseau : ${n3.voies.join(",")}`);
+  exige(/5 voies/.test(n4.nom) && /4 voies/.test(n3.nom), `nourrice : ${n4.nom} puis ${n3.nom}`);
+  exige(n3.voies.join(",") === "0,2,3,4", `les voies gardent leur réseau : ${n3.voies.join(",")}`);
   const ev = (n: typeof n4) => Object.values(n.lignes).filter((l) => /Électrovanne/.test(l.nom)).reduce((s, l) => s + l.q, 0);
   exige(ev(n3) === ev(n4) - 1, `électrovannes : ${ev(n4)} puis ${ev(n3)}`);
-  exige(composerNourrice(n3.voies.length, 1)!.etiquettes.filter((e) => "reseau" in e).length === 3, "trois voies dessinées");
+  exige(composerNourrice(n3.voies.length, 1)!.etiquettes.filter((e) => "reseau" in e).length === 4, "quatre voies dessinées");
 });
 
 cas("le piquage et la nourrice se suppriment d'un bloc, et tout sort du message", () => {

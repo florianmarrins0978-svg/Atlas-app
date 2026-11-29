@@ -608,16 +608,23 @@ raccords. La limite d'un réseau est donc **le plus petit** de :
 | ce que la source donne | débit au seau × 0,85 |
 | ce que le tuyau passe | **1,53 m³/h en Ø25** (ses tubes 25×3.0) |
 
-**CE PLAFOND DU TUYAU EST RETIRÉ DEPUIS LE 16 OCTOBRE 2026, sur sa décision**
-(`calcul.js`, « PLUS DE PLAFOND DE VITESSE ») : *« je ne veux pas que tu brides
-les réseaux […] la seule chose à prendre en compte, c'est la perte de charge
-dans le tuyau »*. La limite d'un réseau est la source × 0,85, puis la pression
-au dernier arroseur. Ce paragraphe et le critère de vitesse plus bas décrivent
-la règle d'avant ; constaté le 29 novembre 2026 en faisant tourner le calcul
-(un réseau Ø25 y porte 1,92 m³/h). Rain Bird tient 1,5 m/s pour la règle de la
-profession (manuel, p. 6) : c'est le point 3 resté ouvert de
-`docs/arrosage-manuel-rain-bird.md`, et `docs/arrosage-arroseurs-par-reseau.md`
-en chiffre l'effet.
+**CE PLAFOND EST RÉTABLI LE 29 NOVEMBRE 2026, sur sa réponse « Remet le
+plafond »**, devant le manuel Rain Bird (p. 6 : *« The industry has established
+5 ft/s (1,5 m/s) as an acceptable maximum velocity »*). Il l'avait retiré le
+16 octobre (*« je ne veux pas que tu brides les réseaux »*) ; ce jour-là, un
+réseau Ø25 montait à 1,92 m³/h. **Ne pas le retirer à nouveau sans sa phrase.**
+
+| | |
+|---|---|
+| un réseau en Ø25 | 1,53 m³/h au plus (`debitAuPlafond`, `limiteParVoie`) |
+| un réseau qu'il a choisi en Ø32 | 2,87 m³/h au plus, et l'amenée passe en Ø32 (motif `vitesse`) |
+| une amenée qu'il garde en Ø25 | elle plafonne tous les réseaux à 1,53, Ø32 ou non |
+
+**Ce qu'il coûte** : rien à 1,80 m³/h au seau (1,80 × 0,85 = 1,53, la source
+bridait déjà là). À 2 m³/h, le débit d'office d'un compteur non mesuré, une voie
+passe de 1,70 à 1,53 m³/h : le jardin d'exemple de `test-arrosage-postes.ts`
+passe de 4 à 5 réseaux. Le Ø32 sur un réseau fait gagner une vanne (30 × 20 à
+4 m³/h : 3 réseaux, 2 avec lui). `docs/arrosage-arroseurs-par-reseau.md`.
 
 **Le 1,76 était faux, corrigé le 16 octobre 2026 avec son accord.** Il venait
 d'un diamètre intérieur supposé (20,4 mm). Ses tubes photographiés : Ø25

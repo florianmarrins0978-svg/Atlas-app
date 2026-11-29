@@ -189,17 +189,32 @@ dire(
     `le Ø32 tient plus loin (${auSeuil.amenee.longueurMax32.toFixed(0)} m) que le Ø25 (${seuil.toFixed(0)} m)`,
   );
 
-  // **LA VITESSE NE FAIT PLUS PASSER EN Ø32** (sa décision du 16 octobre 2026,
-  // « je ne veux pas que tu brides les réseaux ») : seule la perte, donc la
-  // longueur, décide. Une amenée courte reste en Ø25 même sous un gros débit.
-  // 10 L en 8 s font 4,50 m³/h.
+  // **UNE AMENÉE COURTE RESTE EN Ø25 SOUS UN GROS DÉBIT**, tant que ses
+  // réseaux sont en Ø25 : le plafond de 1,5 m/s, rétabli le 29 novembre 2026
+  // sur sa réponse « Remet le plafond », les borne à 1,53 m³/h, et l'amenée ne
+  // porte qu'un réseau à la fois. 10 L en 8 s font 4,50 m³/h.
   const gros = calculerPlan({
     seau: 10, temps: 8, pression: 3, amenee: 5,
     zones: [{ type: "gazon", nom: "Grande pelouse", L: 40, l: 30 }],
   });
   dire(
-    !("debitMax25" in gros.amenee) && gros.amenee.motif !== "debit",
-    `plus aucun plafond de vitesse sur l'amenée (motif : ${gros.amenee.motif})`,
+    !("debitMax25" in gros.amenee) && gros.amenee.motif !== "debit" && gros.amenee.diametre === 25,
+    `une amenée de 5 m sous des réseaux en Ø25 reste en Ø25 (Ø${gros.amenee.diametre}, motif : ${gros.amenee.motif})`,
+  );
+  // **Un réseau choisi en Ø32 fait passer l'amenée en Ø32, pour la vitesse**,
+  // et il fait gagner une vanne. Rouge avant la coupe du 29 novembre : la part
+  // au prorata fermait le réseau Ø32 une tête trop tôt (7, 4 et 1 têtes).
+  const pelouse = [{ id: 1, type: "gazon", nom: "P", x: 0, y: 0, L: 30, l: 20 }];
+  const enO25 = calculerPlan({ seau: 10, temps: 9, pression: 4, compteur: "non", zones: pelouse });
+  const unO32 = calculerPlan({ seau: 10, temps: 9, pression: 4, compteur: "non", zones: pelouse, diametres: { reseaux: { 0: 32 } } });
+  dire(
+    unO32.amenee.diametre === 32 && unO32.amenee.motif === "vitesse",
+    `un réseau Ø32 à ${unO32.secteurs[0].debit.toFixed(2)} m³/h passe par une amenée Ø${unO32.amenee.diametre} (motif : ${unO32.amenee.motif})`,
+  );
+  dire(
+    unO32.secteurs.length < enO25.secteurs.length,
+    `le Ø32 sur le premier réseau fait gagner une vanne (${enO25.secteurs.length} en Ø25, ` +
+      `${unO32.secteurs.length} avec lui : ${unO32.secteurs.map((s: { points?: unknown[] }) => s.points?.length ?? 0).join(", ")} têtes)`,
   );
   dire(
     gros.amenee.longueurMax25 > 0,
