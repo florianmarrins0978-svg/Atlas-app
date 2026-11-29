@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le FEC, deux cas</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/*
+  LE FEC, DEUX CAS QU'IL NE SAIT PAS ENCORE ÉCRIRE (25 novembre 2026), restés
+  ouverts au codage du dossier en trois fichiers (TODO.md) :
+
+    LE SOUS-TRAITANT EN AUTOLIQUIDATION. Dans le bâtiment, le sous-traitant
+    facture sans TVA (CGI, art. 283, 2 nonies) : c'est l'entreprise qui la
+    déclare, et la déduit dans le même mouvement. Aujourd'hui le FEC passe la
+    facture hors taxe et n'écrit aucune TVA : la déclaration ne la voit pas.
+    Aucun texte ne nomme l'aménagement paysager ; l'élagage seul n'y est pas
+    soumis (rescrit BOI-RES-TVA-000269). D'où le geste : c'est lui qui dit
+    qu'une facture est en autoliquidation, jamais Cause qui le devine.
+
+    LE CLIENT QUI PAIE EN ESPÈCES. Le registre la dit payée, mais l'argent ne
+    passe pas par la banque : le FEC laisse la facture ouverte au 411 et sa
+    TVA en attente au 44574. Puis le dépôt à la banque arrive comme une entrée
+    sans facture. Proposé : un journal de caisse (CA, compte 531), et le
+    dépôt rangé « Espèces déposées », de la caisse à la banque.
+
+  Les montants sont inventés, les écritures sont celles que src/lib/fec-import.ts
+  écrirait : chaque écriture équilibrée, débit égal crédit.
+*/
+.pl-charte-bouton, .pl-chartes { display: none !important; }
+.pl-scene { grid-template-columns: minmax(0, 1fr) !important; }
+.pl-notes { margin: 8px auto 0 !important; }
+.scene { display: grid; gap: 14px; max-width: 760px; margin: 0 auto; width: 100%; }
+.pl-etats { justify-content: center; }
+.rang { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.bouton-doux { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; font: 600 15px/1 var(--sans);
+               color: #2f3b2f; background: #faf9f5; box-shadow: inset 0 0 0 1px rgba(28,28,26,0.12); cursor: pointer; }
+.bouton-doux[aria-pressed="true"] { background: #2f3b2f; color: #faf9f5; box-shadow: none; }
+.bouton-doux:focus-visible, .pl-etats button:focus-visible { outline: 2px solid #8b6835; outline-offset: 2px; }
+.dit { min-height: 22px; margin: 0; text-align: center; font-size: 15px; line-height: 1.45; font-weight: 600; color: #1c1c1a; }
+
+/* ─── La situation, en une phrase, puis les écritures ──────────────────────── */
+.situation { margin: 0; padding: 14px 16px; border-radius: 16px; background: #faf9f5; font-size: 16px; line-height: 1.5; color: #1c1c1a;
+             box-shadow: inset 0 0 0 1px rgba(28,28,26,0.08); }
+.situation b { font-weight: 700; }
+.ecriture { display: grid; gap: 6px; }
+.ecriture h3 { margin: 6px 0 0; font: 400 19px/1.3 var(--serif); color: #1c1c1a; }
+.ecriture .pourquoi { margin: 0; font-size: 14.5px; line-height: 1.45; color: #1c1c1a; }
+.fec { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; background: #fff; border-radius: 12px; overflow: hidden;
+       box-shadow: 0 1px 0 rgba(28,28,26,0.06), inset 0 0 0 1px rgba(28,28,26,0.08); }
+.fec th { text-align: left; font: 700 11px/1.2 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: #1c1c1a; padding: 9px 10px; border-bottom: 1px solid #1c1c1a; }
+.fec td { padding: 9px 10px; border-bottom: 1px solid rgba(28,28,26,0.08); color: #1c1c1a; vertical-align: top; }
+.fec td.n, .fec th.n { text-align: right; white-space: nowrap; }
+.fec td.c { font-weight: 700; white-space: nowrap; }
+.fec tr.ajoute td { background: #fbf6ea; }
+.fec tr.ajoute td.c { color: #8b6835; }
+.fec tr.total td { font-weight: 700; border-bottom: 0; }
+.fec .j { font-weight: 700; }
+.fec .court { display: none; }
+@media (max-width: 520px) { .fec .court { display: inline; } }
+.manque { margin: 0; padding: 10px 14px; border-radius: 12px; background: #f6ecd8; color: #6b4d1f; font-size: 14.5px; line-height: 1.45; }
+@media (max-width: 520px) {
+  .scene { padding: 0 16px; }
+  .fec { font-size: 13px; }
+  .fec { table-layout: fixed; }
+  .fec th, .fec td { padding: 8px 5px; }
+  .fec th:nth-child(1) { width: 34px; } .fec th:nth-child(2) { width: 56px; }
+  .fec .long { display: none; }
+  .fec th:nth-child(4), .fec th:nth-child(5) { width: 74px; }
+  .fec td.lib { font-size: 12.5px; line-height: 1.3; overflow-wrap: anywhere; }
+  .fec th.lib { overflow: hidden; text-overflow: ellipsis; }
+}
+</style>
+</head>
+<body class="pl">
+
+<header class="pl-tete">
+  <a class="pl-sommaire" href="comptable-trois-fichiers.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Trois fichiers pour le comptable</a>
+  <h1 class="pl-titre">Le FEC, deux cas</h1>
+  <p class="pl-verdict">Deux situations que le FEC d'import <b>n'écrit pas encore juste</b> : le sous-traitant qui facture sans TVA, et le client qui paie en espèces. Ici, ce qu'il écrit aujourd'hui, et ce qui est proposé.</p>
+</header>
+
+<main class="pl-scene">
+  <div class="scene">
+    <div class="pl-etats" id="cas" role="group" aria-label="Le cas montré">
+      <button type="button" data-cas="auto" aria-pressed="true">Sous-traitant sans TVA</button>
+      <button type="button" data-cas="especes" aria-pressed="false">Payé en espèces</button>
+    </div>
+    <div class="rang" role="group" aria-label="Aujourd'hui ou proposé">
+      <button type="button" class="bouton-doux" data-quand="aujourdhui" aria-pressed="false">Aujourd'hui</button>
+      <button type="button" class="bouton-doux" data-quand="propose" aria-pressed="true">Proposé</button>
+    </div>
+    <div class="rang" id="taux" role="group" aria-label="Le taux de la TVA autoliquidée">
+      <button type="button" class="bouton-doux" data-taux="20" aria-pressed="true">TVA 20 %</button>
+      <button type="button" class="bouton-doux" data-taux="10" aria-pressed="false">10 %</button>
+      <button type="button" class="bouton-doux" data-taux="5.5" aria-pressed="false">5,5 %</button>
+    </div>
+    <p class="dit" id="dit" aria-live="polite"></p>
+    <p class="situation" id="situation"></p>
+    <div id="ecritures"></div>
+  </div>
+
+  <section class="pl-notes">
+    <h2>Comment ça marche</h2>
+    <ul>
+      <li><b>Sous-traitant sans TVA.</b> Sur la facture reçue, un interrupteur « Autoliquidation » et son taux. Allumé, le FEC écrit la TVA due au 4452 et la même déduite au 44566 : la déclaration la voit, et elle ne coûte rien.</li>
+      <li><b>Payé en espèces.</b> Un règlement noté « espèces » passe au journal de caisse, du client à la caisse (531), et sa TVA devient due. Le dépôt à la banque se range « Espèces déposées » : de la caisse à la banque.</li>
+    </ul>
+    <h2>Ce qui ne bouge pas</h2>
+    <ul class="garde">
+      <li>Le FEC d'import reste celui qui remplit le logiciel du comptable ; le FEC de l'exercice reste le sien.</li>
+      <li>Rien ne se devine : sans son geste, une facture sans TVA reste hors taxe, comme aujourd'hui.</li>
+    </ul>
+    <h2>À trancher</h2>
+    <ul class="a-trancher">
+      <li>Avec votre comptable : vos sous-traitants (terrassement, clôture, maçonnerie) facturent-ils en autoliquidation ? L'élagage seul n'y est pas soumis.</li>
+      <li>Où se dit l'autoliquidation : sur chaque facture reçue, ou une fois pour toutes sur le fournisseur.</li>
+      <li>Le compte de caisse : 531, ou celui de votre comptable.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="pl-pied">
+  <a href="comptable-trois-fichiers.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Trois fichiers</a>
+  <a href="ticket-coins-au-doigt.html">Les coins du ticket<svg class="ico ico-p" aria-hidden="true"><use href="#i-suivant"/></svg></a>
+</footer>
+
+<script src="kit.js"></script>
+<script>
+(function () {
+  "use strict";
+  var cas = "auto", quand = "propose", taux = 20;
+  var HT = 240000; /* 2 400,00 € HT, en centimes */
+  function eur(c) { var s = (Math.abs(c) / 100).toFixed(2).split("."); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "," + s[1] + " €"; }
+  function table(titre, pourquoi, lignes) {
+    var d = 0, c = 0;
+    lignes.forEach(function (l) { d += l.d || 0; c += l.c || 0; });
+    return '<div class="ecriture"><h3>' + titre + "</h3>" + (pourquoi ? '<p class="pourquoi">' + pourquoi + "</p>" : "") +
+      '<table class="fec"><thead><tr><th><span class="long">Journal</span><span class="court" aria-hidden="true">Jnl</span></th><th>Compte</th><th class="lib">Intitulé</th><th class="n">Débit</th><th class="n">Crédit</th></tr></thead><tbody>' +
+      lignes.map(function (l) {
+        return '<tr class="' + (l.ajoute ? "ajoute" : "") + '"><td class="j">' + l.j + '</td><td class="c">' + l.compte + '</td><td class="lib">' + l.lib + '</td><td class="n">' + (l.d ? eur(l.d) : "") + '</td><td class="n">' + (l.c ? eur(l.c) : "") + "</td></tr>";
+      }).join("") +
+      '<tr class="total"><td></td><td></td><td class="lib">Équilibre</td><td class="n">' + eur(d) + '</td><td class="n">' + eur(c) + "</td></tr></tbody></table></div>";
+  }
+  function auto() {
+    var tva = Math.round(HT * taux / 100);
+    var html = "";
+    document.getElementById("situation").innerHTML = "Terrassement Martin, votre sous-traitant sur un chantier, facture <b>" + eur(HT) + " hors taxe</b>, avec la mention « autoliquidation ». Vous le payez par virement.";
+    var achat = [
+      { j: "HA", compte: "604", lib: "Achats d'études et prestations de services", d: HT },
+      { j: "HA", compte: "44566", lib: "TVA déductible", d: tva, ajoute: true },
+      { j: "HA", compte: "4452", lib: "TVA due, autoliquidée", c: tva, ajoute: true },
+      { j: "HA", compte: "401", lib: "Fournisseurs, TERRASSEMENTMARTIN", c: HT }
+    ];
+    if (quand === "aujourdhui") {
+      html += table("La facture reçue", "", achat.filter(function (l) { return !l.ajoute; }));
+      html += '<p class="manque">Aucune TVA écrite : la déclaration ne voit pas les ' + eur(tva) + " que vous devez déclarer, et déduire.</p>";
+    } else {
+      html += table("La facture reçue", "La TVA due et la TVA déduite, du même montant : elle ne coûte rien, mais elle se déclare.", achat);
+    }
+    html += table("Son paiement", "", [
+      { j: "BQ", compte: "401", lib: "Fournisseurs, TERRASSEMENTMARTIN", d: HT },
+      { j: "BQ", compte: "512", lib: "Banques", c: HT }
+    ]);
+    return html;
+  }
+  function especes() {
+    var ht = 60000, tva = 6000, ttc = 66000, html = "";
+    document.getElementById("situation").innerHTML = "Mme Garnier règle sa facture F-2026-050, <b>" + eur(ttc) + "</b> dont " + eur(tva) + " de TVA à 10 %, <b>en espèces</b>. Une semaine plus tard, vous déposez l'argent à la banque.";
+    html += table("La facture", "", [
+      { j: "VT", compte: "411", lib: "Clients, GARNIER", d: ttc },
+      { j: "VT", compte: "706", lib: "Prestations de services", c: ht },
+      { j: "VT", compte: "44574", lib: "TVA sur encaissements, en attente, 10 %", c: tva }
+    ]);
+    if (quand === "aujourdhui") {
+      html += '<p class="manque">Le règlement en espèces n\'est écrit nulle part : la facture reste ouverte au 411, et sa TVA reste en attente.</p>';
+      html += table("Le dépôt à la banque", "Rangé « Remboursement », faute de mieux : votre comptable le reclasse.", [
+        { j: "BQ", compte: "512", lib: "Banques", d: ttc },
+        { j: "BQ", compte: "471", lib: "Compte d'attente", c: ttc }
+      ]);
+    } else {
+      html += table("Le règlement en espèces", "Au journal de caisse : la facture se solde, sa TVA devient due.", [
+        { j: "CA", compte: "531", lib: "Caisse", d: ttc, ajoute: true },
+        { j: "CA", compte: "411", lib: "Clients, GARNIER", c: ttc, ajoute: true },
+        { j: "CA", compte: "44574", lib: "TVA sur encaissements, en attente", d: tva, ajoute: true },
+        { j: "CA", compte: "44571", lib: "TVA collectée", c: tva, ajoute: true }
+      ]);
+      html += table("Le dépôt à la banque", "Rangé « Espèces déposées » : de la caisse à la banque.", [
+        { j: "BQ", compte: "512", lib: "Banques", d: ttc },
+        { j: "BQ", compte: "531", lib: "Caisse", c: ttc, ajoute: true }
+      ]);
+    }
+    return html;
+  }
+  function phraseDuQuand() { return quand === "aujourdhui" ? "Ce que le FEC d'import écrit aujourd'hui." : "Les lignes ajoutées sont sur fond sable."; }
+  function rendre(phrase) {
+    document.getElementById("taux").hidden = cas !== "auto";
+    document.getElementById("ecritures").innerHTML = cas === "auto" ? auto() : especes();
+    document.getElementById("dit").textContent = phrase || "";
+    document.querySelectorAll("[data-cas]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-cas") === cas)); });
+    document.querySelectorAll("[data-quand]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-quand") === quand)); });
+    document.querySelectorAll("[data-taux]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-taux")) === taux)); });
+  }
+  document.querySelectorAll("[data-cas]").forEach(function (b) {
+    b.addEventListener("click", function () { cas = b.getAttribute("data-cas"); rendre(phraseDuQuand()); });
+  });
+  document.querySelectorAll("[data-quand]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      quand = b.getAttribute("data-quand");
+      rendre(phraseDuQuand());
+    });
+  });
+  document.querySelectorAll("[data-taux]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      taux = Number(b.getAttribute("data-taux"));
+      rendre("Le taux est celui des travaux : 10 % pour une rénovation de logement, 20 % sinon.");
+    });
+  });
+  rendre(phraseDuQuand());
+})();
+</script>
+</body>
+</html>

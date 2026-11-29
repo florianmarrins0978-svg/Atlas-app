@@ -13,6 +13,26 @@ six, les photos, ses mots sur les phrases de moi (`docs/qui-sommes-nous.md`).
 **La 3D n'a pas été jouée sur Safari d'iPhone** : à regarder chez lui en
 premier, c'est la forme qui risque le plus.
 
+## ⏳ DEUX PLANCHES À REGARDER : LES COINS DU TICKET, ET LE FEC EN DEUX CAS (29 novembre 2026)
+
+**Sa demande :** *« et en parallèle fais les planches »*, pour ce qui restait
+du dossier en trois fichiers.
+
+- `appli/soignee/ticket-coins-au-doigt.html` : quand le téléphone doute, une
+  feuille montre la photo et ses quatre coins, à poser du doigt avec une loupe ;
+  sûr de lui, il ne demande rien. Le calcul est celui de l'appli
+  (`redresser-ticket.js`, assemblé depuis `src/lib/redresser-ticket.ts` :
+  une règle changée là se réassemble là-bas). Proposé en plus : la photo floue
+  dite à la prise de vue, avec « Reprendre la photo ».
+- `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation
+  (4452 et 44566, au taux des travaux) et le paiement en espèces (journal de
+  caisse, 531, puis le dépôt de la caisse à la banque).
+
+**Ce qui l'attend :** son choix sur les coins ; la photo floue à la prise de
+vue ou dans la feuille de l'achat ; pour le FEC, la réponse de son comptable
+(ses sous-traitants sont-ils en autoliquidation ? le compte de caisse ?), et où
+se dit l'autoliquidation (sur la facture reçue, ou sur le fournisseur).
+
 ## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
 **Ses réponses, à ne pas lui redemander :** *« B ticket, 2 catégories

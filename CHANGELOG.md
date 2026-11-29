@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-11-29
 
+- **Deux planches pour ce qui reste du dossier en trois fichiers** (sa demande du 29, « en parallèle fais les planches »). *Les coins du ticket* : quand le téléphone doute, il montre la photo et ses quatre coins, à poser du doigt sous une loupe ; le calcul est celui de l'appli, assemblé depuis `src/lib/redresser-ticket.ts`. *Le FEC, deux cas* : l'autoliquidation d'un sous-traitant et le paiement en espèces, écritures d'aujourd'hui contre écritures proposées. Rien dans `src/`.
 - **Planche « Qui sommes-nous, en mouvement », trois autres formes** (`appli/vente/qui-sommes-nous-2.html`, sa demande du 29 : *« 3 autres versions, garde celle-là, plus jolie et plus spectaculaire, quelque chose de dynamique »*). Le chantier : un jardin en 3D (three.js, celui de la nourrice), qui passe du matin à la nuit à chaque étape (la tonte, les fleurs, une branche élaguée qui tombe, le couchant, le camion allumé), les étapes en sous-titres. Le plan : la page est un plan de paysagiste qui se trace trait après trait, sa légende raconte l'équipe et allume sa zone, son cartouche dit qui l'a dessiné. Les mots : des mots géants qui défilent et accélèrent avec le doigt, un texte qui s'allume en lisant, un mot qui roule jusqu'à « artisans ». La première planche n'a pas bougé. Un piège trouvé en la regardant : Chrome ne redessine pas un tracé SVG visé par l'attribut `pathLength` dans un sélecteur quand la classe de son parent change ; le plan restait vide (écrit dans `HANDOVER.md`).
 
 ## 2026-11-25
