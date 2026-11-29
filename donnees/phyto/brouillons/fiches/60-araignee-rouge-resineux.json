@@ -1,0 +1,236 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-araignee-rouge-resineux",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Araignée rouge des résineux (Oligonychus ununguis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/21262/Forets-Araignee-rouge",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "araignee-rouge-resineux",
+      "nomCommun": "Araignée rouge des résineux",
+      "nomScientifique": "Oligonychus ununguis",
+      "categorie": "ravageur",
+      "agentCausal": "Un acarien, Oligonychus ununguis (l’araignée rouge des résineux), que la page nomme aussi Tetranychus ununguis. C’est une bête minuscule à huit pattes, qui ne dépasse pas un demi-millimètre.",
+      "agentType": "acarien",
+      "partiesAtteintes": [
+        "aiguille"
+      ],
+      "quandCaSeVoit": "Les jeunes larves sortent des œufs de la mi-avril à la mi-mai, au moment où les bourgeons s’ouvrent. Les adultes apparaissent de la fin mai au début juin, et plusieurs générations se suivent jusqu’en août. Les œufs qui passeront l’hiver sont pondus à partir de septembre, et jusque tard en automne.",
+      "autresEssences": "La page nomme comme hôtes habituels l’épicéa, le pin sylvestre, le mélèze et le douglas.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 11,
+      "explicationCourte": "Un acarien minuscule et rouge, qui vit sur les aiguilles de l’épicéa, du pin sylvestre, du mélèze et du douglas. Il tisse sur les aiguilles une toile très fine. Les aiguilles jaunissent, brunissent et tombent, et les jeunes arbres en souffrent beaucoup.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Sur de jeunes plantations, cet acarien peut faire de très gros dégâts. Les piqûres des larves font tomber les aiguilles, et l’arbre s’affaiblit tout entier. Les aiguilles abîmées peuvent aussi laisser s’installer un champignon du genre Cladosporium.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "aiguille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet acarien. Regardez de près les aiguilles qui jaunissent : une toile très fine, avec de minuscules points rouges qui bougent, signale l’acarien. Surveillez surtout les jeunes arbres, car c’est sur eux que les dégâts peuvent être très importants.",
+      "prevention": null,
+      "commentCaArrive": "Les larves se nourrissent en suçant les jeunes aiguilles, et elles virent alors au rouge foncé. Elles restent larves 18 à 22 jours. Les femelles adultes pondent ensuite des œufs d’été, jaune très pâle, et plusieurs générations se suivent jusqu’en août.",
+      "gestion": "L’acarien passe l’hiver sous forme d’œufs rouge carmin, pondus à la base des aiguilles, sur les bourgeons ou dans les fentes de l’écorce. Les jeunes larves, rouge très clair, en sortent au printemps, quand les bourgeons s’ouvrent.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "toile",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Une toile très fine et serrée sur les aiguilles. On y voit de petites peaux vides, blanc argenté, laissées par les acariens."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les aiguilles jaunissent, puis brunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles des arbres attaqués tombent."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De minuscules bêtes rouge carmin, de moins d’un demi-millimètre, qui se déplacent sur les rameaux et les aiguilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "possible",
+          "libelle": "En hiver, des œufs rouge carmin à la base des aiguilles, sur les bourgeons ou dans les fentes de l’écorce."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une toile très fine et serrée sur les aiguilles, où l’on voit de petites peaux vides blanc argenté.",
+        "Les aiguilles jaunissent, puis brunissent et tombent.",
+        "De minuscules bêtes rouge carmin, de moins d’un demi-millimètre, qui se déplacent sur les rameaux et les aiguilles.",
+        "À la loupe, l’adulte a huit pattes et il est rouge brun."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les jeunes plantations, sur lesquelles les dégâts peuvent être très importants."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Pour voir l’acarien lui-même, il faut une loupe qui grossit beaucoup : l’adulte a huit pattes, il est rouge brun et mesure de 0,28 à 0,5 mm.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-araignee-rouge-resineux",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "methode_confirmation",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544047",
+          "fichier": "donnees/phyto/brouillons/images/araignee-rouge-resineux-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Un rameau d’épicéa commun aux aiguilles jaunies et brunies, sous une fine toile."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544049",
+          "fichier": "donnees/phyto/brouillons/images/araignee-rouge-resineux-aiguille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "De très près, les acariens et leurs petites peaux blanches entre les aiguilles d’un épicéa commun."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/0949039",
+          "fichier": "donnees/phyto/brouillons/images/araignee-rouge-resineux-aiguille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service (Region 4, Intermountain), Bugwood.org",
+          "partie": "aiguille",
+          "legende": "La toile de l’acarien tendue sur le bout d’une pousse, avec ses débris."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}
