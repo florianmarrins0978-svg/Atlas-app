@@ -167,6 +167,34 @@ calcul a rendu 4 réseaux de 6, 6, 7 et 1 tête pour 20 têtes. Si 7 têtes
 tiennent sur un réseau, 3 réseaux de 7, 7 et 6 seraient possibles ; la
 géométrie de la pelouse l'interdit peut-être. Rien n'a été modifié.
 
+## 8. À 2 m³/h mesurés à 2,5 bar : le Ø25 et le Ø32 côte à côte
+
+Sa demande du 29 novembre 2026, pour la montrer à son fournisseur
+(https://claude.ai/artifact/KtZtHbVFtc12Fb7g3xVEGK). **En Ø25, c'est le tuyau
+qui limite** : 1,53 m³/h, sous les 1,70 que la source permet (2 × 0,85). **En
+Ø32, c'est la source** : le tuyau passerait 2,87 m³/h, mais la mesure n'en
+donne que 2. Il pensait d'abord que le Ø32 portait 2,87 ; corrigé avec lui.
+
+| Buse (2,5 bar) | L/h | Ø25 | Ø32 |
+|---|---|---|---|
+| 3504 buse 0,75 | 160 | 9 | 10 |
+| 3504 buse 1,0 | 210 | 7 | 8 |
+| 3504 buse 1,5 | 300 | 5 | 5 |
+| 3504 buse 2,0 | 390 | 3 | 4 |
+| 3504 buse 3,0 | 600 | 2 | 2 |
+| 3504 buse 4,0 | 830 | 1 | 2 |
+| 5000 Plus buse 1,0 u+ | 220 | 6 | 7 |
+| 5000 Plus buse 1,5 u+ | 280 | 5 | 6 |
+| 5000 Plus buse 2,0 u+ | 450 | 3 | 3 |
+| 5000 Plus buse 3,0 u+ | 710 | 2 | 2 |
+| 5000 Plus buse 1,5 Portée+ | 390 | 3 | 4 |
+| 5000 Plus buse 3,0 Portée+ | 920 | 1 | 1 |
+| 5000 Plus buse 6,0 Portée+ | 1 360 | 1 | 1 |
+
+Le « 4 Rain Bird 3500 sur 2 m³/h » du fournisseur est la colonne Ø32 : il ne
+compte pas les 1,5 m/s du Ø25, ou son tube a une paroi plus fine que le
+25 × 3,0 du patron.
+
 ## Sources
 
 - Rain Bird, *How many sprinklers can be used per zone or valve?*,
