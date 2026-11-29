@@ -34,6 +34,81 @@ Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimu
 - **Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».
 - **Les instantanés des planches d'arrosage** ne portent aucune de ces règles (ligne Rain Bird, plus bas).
 
+## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN TROIS FORMES (24 novembre 2026)
+
+**Sa demande :** *« sur le site internet, il faudrait créer une page qui
+suis-je : nous sommes une équipe d'artisans, paysagistes et élagueurs, qui
+avons créé et développé une application pour répondre le plus près possible
+aux besoins des artisans ; une application créée par des artisans pour des
+artisans »*. À « quelle forme ? » : *« fais les 3, je choisirai après »* ; à
+« des photos ? » : *« oui, je les enverrai »*.
+
+`appli/vente/qui-sommes-nous.html`, liée depuis `appli/essais.html`. Trois
+formes dans une page, le bandeau noir du haut passe de l'une à l'autre : la
+journée, la lettre, nos mains. Le détail, ce qui vient de lui et ce qui vient
+de moi : `docs/qui-sommes-nous.md`. Rien dans `src/`, le site retenu n'a pas
+bougé.
+
+**Ce qui l'attend, et rien d'autre :** la forme retenue ; les photos (une de
+l'équipe, deux de chantier) ; ses mots sur les phrases écrites par moi (les
+heures de la journée, « nos soirées, trop souvent, à refaire des devis »,
+« un outil qui tienne dans la poche », les cinq outils de l'établi).
+**Une fois choisie** : les deux autres formes et le bandeau partent, et la
+page entre dans le site par un lien « Qui sommes-nous » dans la barre, le menu
+et le pied de `cause-2-visite.html` (et `appli/tests/e2e.js`, « le site
+retenu », l'ajoute à sa liste). Pas regardée sur Safari.
+
+## ⏳ UNE PLANCHE À REGARDER : LE TICKET LISIBLE (24 novembre 2026)
+
+**Sa remarque :** *« quand je prenais un ticket en photo et que tu le recréais
+dans l'application, on voyait quasiment rien »*, puis *« garder seulement le
+ticket, c'est faisable ? Beaucoup de tickets vont être pris sur les genoux ou
+dans une main. Ça coûte de l'IA ou pas ? »*
+
+**Lu dans le code :** le dossier PDF réécrit le ticket en Courier de 7,6 points
+(`dossier-comptable-pdf.ts`, `rang`, police standard à trait fin) dans une
+colonne de 186 points ; sur un téléphone, environ 5 pixels. La page du
+comptable (`Reconstituee`, `Verification.tsx`) l'écrit en 11,5 px. Où il l'a
+vu au juste n'a pas été regardé sur son écran (question posée, sans réponse :
+le PDF supposé).
+
+**Planche :** `appli/soignee/ticket-lisible.html`. Le recadrage y tourne pour
+de vrai, dans le navigateur, sans IA : le papier est clair et peu coloré, la
+plus grande tache claire est gardée, ses bords prolongés retrouvent un coin
+caché sous le pouce, une homographie redresse, une division par le fond efface
+les ombres. 20 à 40 ms sur la photo d'essai ; il peut l'essayer sur ses photos.
+**Éprouvé sur SA photo du 24 novembre** (un long ticket Leclerc froissé, sur un
+parquet, sous une lampe) : le premier calcul collait le reflet de la lampe au
+ticket. Corrigé : deux seuils (le second, pris dans le clair, sépare le papier
+d'un reflet), les trous du texte bouchés, et la tache la plus pleine gagne.
+Trouvé en 69 ms, lisible. **Sa photo n'est pas dans le dépôt**, qui est public.
+**Sa réponse : « la photo était floue, du coup on voit rien ».** Deux causes,
+mesurées : le ticket redressé était plafonné à 1 100 px de haut (un long
+ticket y perdait la moitié de sa finesse : plafond monté à 2 400) ; et sa photo
+est arrivée ici en 1 512 px (l'appli de conversation réduit ; son téléphone en
+prend sans doute 4 032, non vérifié), le ticket n'y fait que 490 px de large.
+Ajouté : une mesure de netteté (contours rapportés au contraste, à la taille
+des lettres) et de taille du ticket, qui demandent de reprendre la photo ;
+vérifiée sur sa photo floutée (2,4 et 1,9 contre 9,9 nette, seuil 6). Et les
+bords parallèles à leur vis-à-vis, qui retrouvent un coin sous le pouce.
+**À vérifier dans l'appli au codage :** que la photo du ticket part en pleine
+taille (aucune réduction trouvée côté téléphone dans `AchatsTva.tsx`).
+**Sa remarque suivante : « le montant c'est pas 85, c'est 47 ».** Le 85,50 €
+était le ticket d'exemple (Leroy Merlin, inventé), mais la variante B posait
+SA photo Leclerc sous ce texte : corrigé, « Dans le dossier » ne montre plus que
+l'exemple, texte et photo. La planche ne lit pas les tickets (aucune IA ici).
+Son ticket : total 57,82 € TTC, dont 47,63 € HT à 5,5 % et 6,31 € HT à 20 %.
+Puis le ticket du dossier : A (réécrit lisible, écriture pleine, total plus
+grand), B (A, plus la photo nettoyée dessous).
+
+**Refusé, et dit :** une photo « réaliste » générée par l'IA (faux
+justificatif dans un dossier comptable, et un coût par image). **Gardé :** la
+photo d'origine telle quelle, c'est la pièce ; la version nettoyée sert à lire.
+
+**À trancher par lui :** A ou B ; ajuster les coins à chaque photo ou seulement
+quand la détection doute. Rien dans `src/` avant son choix. Au codage, le même
+calcul (fonction pure, `src/lib/`) sert au téléphone et au serveur.
+
 ## ⏳ UNE PLANCHE À REGARDER : LE DOSSIER DU COMPTABLE EN TROIS FICHIERS, RANGÉ PAR CATÉGORIE (24 novembre 2026)
 
 **Ses choix du 24 novembre, à ne pas lui redemander :** trois fichiers séparés
@@ -68,9 +143,17 @@ vide. Planche et PDF le disent.
 que c'est des documents comptables, il faut que ça soit lisible facilement. Tout
 ce qui est gris clair, tu le mets en noir. Ce que tu veux faire ressortir, soit
 tu modifies la police, soit tu mets en gras. »* Appliqué à la planche le jour
-même. **Au codage**, `src/server/pdf/dossier-comptable-pdf.ts` écrit encore en
-`DOUX` et en `GRIS` (dates, sous-lignes, pied de page, étiquettes) : tout passe
-en `ENCRE`.
+même. **Le vrai PDF aussi, sur sa demande du même soir** (*« va vérifier dans le
+document comptable qu'on a déjà ; pareil, tout ce qui est en gris, passe-le en
+noir »*) : `DOUX` et `GRIS` retirés de `src/server/pdf/dossier-comptable-pdf.ts`
+(83 textes), et `test-dossier-comptable-pdf.ts` refuse désormais tout texte
+gris (vu rouge avant, vert après). **L'attestation du comptable aussi**, sur son « oui, passe en noir » :
+`DOUX` retiré de `attestation-comptable-pdf.ts` (14 textes), même contrôle dans
+`test-attestation-comptable.ts`, la relecture des couleurs étant partagée
+(`scripts/_couleurs-du-texte-pdf.ts`). **Sur `main` le 24 novembre au soir**,
+sur son « oui » : niveau 2 au vert (`npm run verifier:avant-fusion`, cinq suites
+navigateur : jours-dans-equipe, pages-publiques-sans-navigation,
+photo-du-check-up, retour-comptable, verification-comptable).
 
 **Sa question du même soir, et la réponse :** *« est-ce que tu es sûr d'avoir
 tous les numéros, qu'il manque rien ? Loyer, achat de petites fournitures »*.
@@ -1779,7 +1862,7 @@ dans la page elle-même ; rien de tout cela n'est commencé) :
 
 | Ce qui manque | Où cela se voit | Qui peut le faire |
 |---|---|---|
-| le nom de domaine : l'Afnic examine toujours cause.fr, **sans réponse au 22 novembre** (*« ça me saoule »*) | l'adresse est celle des planches, et `contact@cause.fr` n'existe pas | lui, auprès de son bureau d'enregistrement. Aucun délai publié trouvé pour cet examen. Un second nom, pris ailleurs en attendant, débloquerait aussi l'envoi des devis par e-mail (`docs/A-FAIRE.md` §16) : proposé le 22, à lui de dire |
+| le nom de domaine : l'Afnic examine toujours cause.fr. **Sa réponse, reçue avant le 27 novembre** : elle a demandé des justificatifs le 16 novembre (maquette, bon de commande, plan d'affaires, démarches engagées), et **son bureau d'enregistrement ne les lui a jamais transmis**. Le dossier est en attente de ces pièces, qui passent par le bureau d'enregistrement, pas par l'Afnic directement. La maquette à lui remettre : `appli/vente/cause.html` | l'adresse est celle des planches, et `contact@cause.fr` n'existe pas | lui, auprès de son bureau d'enregistrement. Aucun délai publié trouvé pour cet examen. Un second nom, pris ailleurs en attendant, débloquerait aussi l'envoi des devis par e-mail (`docs/A-FAIRE.md` §16) : proposé le 22, à lui de dire |
 | où mène « Essayer 15 jours gratuits » | tous les boutons d'essai pointent sur `#essayer`, la section elle-même. L'appli a son écran « Créer un compte » (`/creer-un-compte`), mais **elle n'est hébergée nulle part** : personne d'autre que lui ne peut s'en servir (`docs/A-FAIRE.md` §3). **L'hébergeur est déjà choisi, Scaleway** (`docs/lot-sauvegarde-cloture.md`) : c'est l'installation qui reste, pas le choix, et on ne le lui redemande pas. **C'est ce point, plus que le domaine, qui empêche de vendre** | lui : dire quand on installe chez Scaleway (le compte et le paiement sont les siens ; je ne sais pas s'il l'a ouvert) ; puis la liste à dérouler (`docs/lot-sauvegarde-cloture.md` §11) ; puis moi : brancher les boutons sur la création de compte |
 | le formulaire de contact | il répond « Maquette : ce formulaire n'envoie encore rien. » | moi, une fois le domaine et l'adresse d'envoi là |
 | son téléphone, son adresse | « à compléter » dans Contact | lui |
@@ -3406,7 +3489,49 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      prêt, prérequis ISO 27001. Ordre de grandeur, confiance faible : 10 000
      à 30 000 € la première année. **Trois questions à la DGFiP avant tout
      achat** : périmètre de l'ISO 27001 en marque blanche, SecNumCloud pour
-     notre hébergeur, et nos fournisseurs hors UE (IA, sessions de code) ; Seconde capture, même soir : la
+     notre hébergeur, et nos fournisseurs hors UE (IA, sessions de code) ;
+   - **réponse de Super PDP, reçue le 26 novembre** (leur page
+     « Authentification », recopiée par lui) : OAuth 2.1, `authorization_code`
+     pour nos artisans (aucune portée, adresse de retour déclarée dans leur
+     interface), `client_id` et `client_secret` pris dans leur interface ;
+     jeton d'accès de 30 minutes, jeton de rafraîchissement d'un an **qui
+     change à chaque usage** (garder le nouveau à chaque fois, sinon
+     l'artisan est déconnecté) ; révocation `https://api.superpdp.tech/oauth2/revoke`.
+     Préremplissage de `/oauth2/authorize` : `login_hint`, le SIREN
+     (`superpdp_company_number` + `_scheme=fr_siren`, ou `sandbox` en essai),
+     et `superpdp_send_and_receive` (`receive` force l'inscription à
+     l'annuaire pour recevoir ses factures fournisseurs, obligatoire depuis
+     le 1er septembre 2026). Exemple : github.com/superpdp/examples, `erp.go`.
+     **Suite du mail (Tristan Pontet, Super PDP)** : sandbox gratuite en
+     créant un compte ; une seule application OAuth, celle de Cause, et
+     chaque artisan fait lui-même le flux ; **prix = la grille publique pour
+     tout le monde**, Super PDP ne facture que l'éditeur (factures émises et
+     reçues de ses clients, et KYC/KYB de chacun), la marge est libre ;
+     **contrat = leurs conditions générales** (superpdp.tech/legal/11),
+     acceptées en créant l'application de production. Lues le 26 novembre :
+     mois reconduit tacitement, sans engagement ; prix changés seulement le
+     1er du mois ; résiliation par eux avec 30 jours de préavis (impayé,
+     manquement, faillite) ; réversibilité gratuite des données sous 3 mois ;
+     responsabilité plafonnée à ce que Cause a payé sur 12 mois ; prélèvement
+     SEPA ou carte ; Cause garantit Super PDP contre un usage non conforme ;
+   - **assurance RC pro et cyber** (projet Dattak par Assur'Up, reçu le
+     26 novembre, valable jusqu'au 23 février 2027) : 833,81 € TTC par an,
+     plafond 250 000 € toutes garanties confondues, franchise 1 000 €. Ses
+     conditions touchent Cause : **sauvegarde au moins tous les 7 jours, hors
+     ligne ou dans un nuage protégé par double authentification** ; aucune
+     clause limitant sa responsabilité ou l'aggravant acceptée sans le
+     déclarer (or les CGU de Cause plafonnent la nôtre, celles de Super PDP
+     plafonnent la leur et nous font les garantir) ; la transmission des
+     factures électroniques n'y est pas nommée. Questions posées à lui de
+     transmettre au courtier avant signature ; **Corrigé après lecture des conditions
+     générales (CG-CS Dattak 202510)** : les clauses de nos contrats clients
+     et d'hébergement sont admises (Partie 5, « Conventions usuelles ») ; le
+     doute reste pour Super PDP, qui n'est pas un hébergeur. Le vrai trou :
+     amendes et pénalités exclues (Cyber n° 14 et n° 28, « réglementation
+     fiscale »), donc une pénalité fiscale subie par un artisan après une
+     erreur de transmission n'est sûre d'être couverte que si le courtier
+     l'écrit. Sinistre cyber : plainte sous 72 heures ; tout sinistre déclaré
+     sous 15 jours ; Seconde capture, même soir : la
      page s'ouvre, mais avec le seul onglet « Intégrations » (« Gérer les
      accès accordés aux applications tierces », vide) et **aucun onglet
      Développeurs**, donc pas de jeton possible sur sa formule. Cette page
