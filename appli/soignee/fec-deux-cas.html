@@ -21,7 +21,7 @@
     LE CLIENT QUI PAIE EN ESPÈCES. Le registre la dit payée, mais l'argent ne
     passe pas par la banque : le FEC laisse la facture ouverte au 411 et sa
     TVA en attente au 44574. Puis le dépôt à la banque arrive comme une entrée
-    sans facture. Proposé : un journal de caisse (CA, compte 531), et le
+    sans facture. Proposé : un journal de caisse (CA, compte 530), et le
     dépôt rangé « Espèces déposées », de la caisse à la banque.
 
   Les montants sont inventés, les écritures sont celles que src/lib/fec-import.ts
@@ -107,7 +107,7 @@
     <h2>Comment ça marche</h2>
     <ul>
       <li><b>Sous-traitant sans TVA.</b> Sur la facture reçue, un interrupteur « Autoliquidation » et son taux. Allumé, le FEC écrit au jour du paiement la TVA due au 4452 et la même déduite au 44566 : la déclaration la voit, et elle ne coûte rien. 20 % d'office ; le 10 % ne vaut plus en sous-traitance.</li>
-      <li><b>Payé en espèces.</b> Un règlement noté « espèces » passe au journal de caisse, du client à la caisse (531), et sa TVA devient due. Déposé, il passe de la caisse à la banque par le compte des virements internes (58). Gardé pour vous, il sort de la caisse vers le compte de l'exploitant (108).</li>
+      <li><b>Payé en espèces.</b> Un règlement noté « espèces » passe au journal de caisse, du client à la caisse (530), et sa TVA devient due. Déposé, il passe de la caisse à la banque par le compte des virements internes (58). Gardé pour vous, il sort de la caisse vers le compte de l'exploitant (108).</li>
       <li><b>La caisse ne passe jamais en négatif.</b> Un contrôleur fiscal y voit des recettes cachées : Cause le dit avant d’arrêter le dossier, avec le jour.</li>
     </ul>
     <h2>Ce qui ne bouge pas</h2>
@@ -187,7 +187,7 @@
       }
     } else {
       html += table("Le règlement en espèces", "Au journal de caisse : la facture se solde, sa TVA devient due.", [
-        { j: "CA", compte: "531", lib: "Caisse", d: ttc, ajoute: true },
+        { j: "CA", compte: "530", lib: "Caisse", d: ttc, ajoute: true },
         { j: "CA", compte: "411", lib: "Clients, GARNIER", c: ttc, ajoute: true },
         { j: "CA", compte: "44574", lib: "TVA sur encaissements, en attente", d: tva, ajoute: true },
         { j: "CA", compte: "44571", lib: "TVA collectée", c: tva, ajoute: true }
@@ -195,7 +195,7 @@
       if (argent === "depot") {
         html += table("Le dépôt à la banque", "Rangé « Espèces déposées ». L'argent sort de la caisse, puis arrive à la banque, par le compte des virements internes, qui revient à zéro.", [
           { j: "CA", compte: "58", lib: "Virements internes", d: ttc, ajoute: true },
-          { j: "CA", compte: "531", lib: "Caisse", c: ttc, ajoute: true }
+          { j: "CA", compte: "530", lib: "Caisse", c: ttc, ajoute: true }
         ]) + table("", "", [
           { j: "BQ", compte: "512", lib: "Banques", d: ttc },
           { j: "BQ", compte: "58", lib: "Virements internes", c: ttc, ajoute: true }
@@ -203,7 +203,7 @@
       } else {
         html += table("L'argent gardé pour vous", "Un prélèvement de l'exploitant : il sort de la caisse vers votre compte de l'exploitant. Une écriture par mois suffit.", [
           { j: "CA", compte: "108", lib: "Compte de l'exploitant", d: ttc, ajoute: true },
-          { j: "CA", compte: "531", lib: "Caisse", c: ttc, ajoute: true }
+          { j: "CA", compte: "530", lib: "Caisse", c: ttc, ajoute: true }
         ]);
       }
     }
