@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les coins du ticket</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/*
+  LES COINS DU TICKET, AU DOIGT, QUAND LE TÉLÉPHONE DOUTE.
+
+  Ce qui est vrai aujourd'hui, lu dans le code (25 novembre 2026) : à la photo
+  d'un ticket, le téléphone cherche le papier (src/lib/redresser-ticket.ts).
+  Sûr de lui, il garde l'originale ET le ticket nettoyé ; s'il doute, seule
+  l'originale part, et le dossier n'a pas de ticket nettoyé sous la ligne.
+  Aucun écran ne s'ouvre dans les deux cas.
+
+  Proposé : quand il doute, une feuille montre la photo et ses quatre coins.
+  Il les pose du doigt, une loupe montre le coin sous le doigt, puis il garde
+  le ticket. Sûr de lui, le téléphone ne demande rien, comme aujourd'hui.
+
+  Le calcul de cette planche EST celui de l'appli : redresser-ticket.js est
+  src/lib/redresser-ticket.ts, assemblé tel quel par esbuild (voir son
+  en-tête). Aucune IA, rien ne sort du téléphone.
+
+  Photos d'essai dessinées pour la planche : ticket-sur-le-genou.jpg, et
+  ticket-et-carte.jpg (la même, une carte de visite glissée contre le
+  ticket : le téléphone prend les deux papiers pour un, et doute).
+*/
+.pl-charte-bouton, .pl-chartes { display: none !important; }
+.pl-scene { grid-template-columns: minmax(0, 1fr) !important; }
+.pl-notes { margin: 8px auto 0 !important; }
+.scene { display: grid; gap: 12px; max-width: 760px; margin: 0 auto; width: 100%; justify-items: center; }
+.pl-etats { justify-content: center; }
+.rang { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.bouton-doux { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; font: 600 15px/1 var(--sans);
+               color: #2f3b2f; background: #faf9f5; box-shadow: inset 0 0 0 1px rgba(28,28,26,0.12); cursor: pointer; }
+.bouton-doux .ico { width: 18px; height: 18px; }
+.bouton-doux:focus-visible, .pl-etats button:focus-visible { outline: 2px solid #8b6835; outline-offset: 2px; }
+.dit { min-height: 22px; margin: 0; max-width: 34em; text-align: center; font-size: 15px; line-height: 1.45; font-weight: 600; color: #1c1c1a; }
+input[type="file"] { display: none; }
+
+/* ─── Derrière la feuille : l'écran d'où part la photo, sous son voile ────── */
+.fond { flex: 1; background: var(--atlas-cream); }
+
+/* ─── La feuille des coins : presque tout l'écran, la photo d'abord ──────── */
+.feuille.coins { max-height: 95%; }
+.feuille.coins .feuille-dedans { padding-top: 4px; }
+.feuille.coins .feuille-titre { margin: 4px 0 4px; }
+.consigne { margin: 0 0 12px; font-size: 15.5px; line-height: 1.4; color: var(--atlas-ink); }
+.scene-photo { position: relative; border-radius: 16px; overflow: hidden; background: #1c1c1a; touch-action: none; user-select: none; -webkit-user-select: none; }
+.scene-photo canvas { display: block; width: 100%; height: auto; }
+.scene-photo svg.cadre-ticket { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.poignee { cursor: grab; }
+.poignee:active { cursor: grabbing; }
+.poignee:focus-visible { outline: none; }
+.poignee:focus-visible circle + circle { stroke: #e8c27a; }
+/* La loupe : le coin sous le doigt, trois fois plus grand, au dessus du doigt. */
+.loupe { position: absolute; width: 104px; height: 104px; border-radius: 50%; pointer-events: none; opacity: 0;
+         box-shadow: 0 6px 18px -4px rgba(13,14,12,0.55), inset 0 0 0 3px #faf9f5; transform: scale(0.85);
+         transition: opacity 160ms var(--courbe), transform 220ms var(--courbe); overflow: hidden; background: #1c1c1a; }
+.loupe.vue { opacity: 1; transform: scale(1); }
+.loupe canvas { display: block; width: 100%; height: 100%; border-radius: 50%; }
+.gestes-coins { display: grid; gap: 2px; margin-top: 14px; }
+.gestes-coins .bouton-texte { justify-content: center; width: 100%; }
+.garde-net { display: grid; place-items: center; padding: 12px; border-radius: 16px; background: var(--atlas-rustTint); }
+.garde-net canvas { display: block; max-width: 100%; max-height: 380px; width: auto; height: auto; background: #fff; box-shadow: 0 6px 16px -8px rgba(28,28,26,0.45); }
+.signal { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; font-size: 15px; line-height: 1.4;
+          background: var(--atlas-carteAmbreFond, #f6ecd8); color: var(--atlas-carteAmbreTexte, #6b4d1f); }
+.scene-photo.floue canvas { filter: blur(2.6px); }
+
+/* ─── Quand le téléphone est sûr : rien ne s'ouvre ───────────────────────── */
+.sur { display: grid; gap: 12px; width: 100%; max-width: 560px; }
+.paire { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+.paire figure { margin: 0; display: grid; gap: 6px; }
+.paire figcaption { font-size: 14px; font-weight: 600; text-align: center; color: #1c1c1a; }
+.paire canvas, .paire img { display: block; width: 100%; height: auto; border-radius: 12px; background: #fff; }
+</style>
+</head>
+<body class="pl">
+
+<header class="pl-tete">
+  <a class="pl-sommaire" href="ticket-lisible.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Le ticket lisible</a>
+  <h1 class="pl-titre">Les coins du ticket</h1>
+  <p class="pl-verdict">Quand le téléphone doute, <b>il montre la photo et ses quatre coins</b> : vous les posez du doigt, et il garde le ticket. Sûr de lui, il ne demande rien. <b>Aucun jeton d'IA.</b></p>
+</header>
+
+<main class="pl-scene">
+  <div class="scene">
+    <div class="pl-etats" id="cas" role="group" aria-label="Le cas montré">
+      <button type="button" data-cas="doute" aria-pressed="true">Il doute</button>
+      <button type="button" data-cas="sur" aria-pressed="false">Il est sûr</button>
+      <button type="button" data-cas="floue" aria-pressed="false">Photo floue</button>
+    </div>
+    <div class="rang">
+      <button type="button" class="bouton-doux" id="ma-photo"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg>Essayer avec ma photo</button>
+    </div>
+    <input type="file" id="fichier" accept="image/*">
+    <p class="dit" id="dit" aria-live="polite"></p>
+
+    <!-- Le téléphone : la feuille monte au dessus de l'écran d'où part la photo. -->
+    <div class="cadre" id="telephone">
+      <div class="ecran" id="ecran">
+        <div class="fond" aria-hidden="true"></div>
+
+        <!-- Il doute : les quatre coins -->
+        <div class="feuille coins" id="feuille-coins" aria-hidden="true" role="dialog" aria-labelledby="titre-coins">
+          <div class="feuille-poignee"></div>
+          <div class="feuille-dedans">
+            <h2 class="feuille-titre" id="titre-coins">Les quatre coins</h2>
+            <p class="consigne">Posez chaque rond sur un coin du ticket.</p>
+            <div class="scene-photo" id="scene-photo">
+              <canvas id="toile-photo"></canvas>
+              <svg class="cadre-ticket" id="cadre-ticket" aria-label="Les quatre coins du ticket, à poser du doigt"></svg>
+              <div class="loupe" id="loupe" aria-hidden="true"><canvas id="toile-loupe" width="208" height="208"></canvas></div>
+            </div>
+            <div class="gestes-coins">
+              <button class="bouton bouton-plein" type="button" id="garder">Garder ce ticket</button>
+              <button class="bouton-texte" type="button" id="entiere">Garder la photo entière</button>
+              <button class="bouton-texte or" type="button" id="reprendre">Reprendre la photo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ce qui est gardé -->
+        <div class="feuille coins" id="feuille-garde" aria-hidden="true" role="dialog" aria-labelledby="titre-garde">
+          <div class="feuille-poignee"></div>
+          <div class="feuille-dedans">
+            <h2 class="feuille-titre" id="titre-garde">Le ticket gardé</h2>
+            <div class="garde-net"><canvas id="toile-garde"></canvas></div>
+            <div class="gestes-coins">
+              <button class="bouton bouton-plein" type="button" id="continuer">Continuer</button>
+              <button class="bouton-texte or" type="button" id="recadrer">Reprendre les coins</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo floue : se reprend, le ticket encore en main -->
+        <div class="feuille coins" id="feuille-floue" aria-hidden="true" role="dialog" aria-labelledby="titre-floue">
+          <div class="feuille-poignee"></div>
+          <div class="feuille-dedans">
+            <h2 class="feuille-titre" id="titre-floue">Photo floue</h2>
+            <p class="signal">Le texte ne se lira pas mieux. Reprenez-la sans bouger, avec plus de lumière.</p>
+            <div class="scene-photo floue"><canvas id="toile-floue"></canvas></div>
+            <div class="gestes-coins">
+              <button class="bouton bouton-plein" type="button" id="reprendre-floue">Reprendre la photo</button>
+              <button class="bouton-texte" type="button" id="garder-floue">Garder quand même</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Il est sûr : rien ne s'ouvre, voici ce qui part -->
+    <div class="sur" id="vue-sur" hidden>
+      <div class="paire">
+        <figure><img id="img-sur" src="ticket-sur-le-genou.jpg" alt="La photo prise, le ticket sur le genou"><figcaption>La photo, gardée telle quelle</figcaption></figure>
+        <figure><canvas id="toile-sur"></canvas><figcaption>Le ticket nettoyé, à côté</figcaption></figure>
+      </div>
+      <div class="rang"><button type="button" class="bouton-doux" id="voir-coins">Voir les coins quand même</button></div>
+    </div>
+  </div>
+
+  <section class="pl-notes">
+    <h2>Comment ça marche</h2>
+    <ul>
+      <li>Vous photographiez le ticket depuis Ma TVA ou depuis une ligne du Check up, comme aujourd'hui.</li>
+      <li>Le téléphone cherche le papier. Sûr de lui, il ne vous demande rien : la feuille de l'achat s'ouvre, comme aujourd'hui.</li>
+      <li>S'il doute (deux papiers qui se touchent, un reflet, un coin hors de la photo), cette feuille monte : posez chaque rond sur un coin, la loupe montre ce qui est sous votre doigt.</li>
+      <li>« Garder ce ticket » : le ticket redressé et nettoyé part à côté de la photo, puis la feuille de l'achat s'ouvre.</li>
+      <li>« Garder la photo entière » : seule la photo part, comme aujourd'hui quand le téléphone doute.</li>
+    </ul>
+    <h2>Ce qui ne bouge pas</h2>
+    <ul class="garde">
+      <li>La photo d'origine reste gardée telle quelle : c'est elle la pièce.</li>
+      <li>Le calcul est celui de l'appli, dans le téléphone : aucun jeton d'IA.</li>
+    </ul>
+    <h2>Ajouté sans que vous l'ayez demandé</h2>
+    <ul>
+      <li>La loupe : sur un téléphone, le doigt cache le coin qu'il déplace.</li>
+      <li>La photo floue dite à la prise de vue, avec « Reprendre la photo » : aujourd'hui, l'appli l'écrit dans la feuille de l'achat, quand le ticket est peut-être déjà rangé.</li>
+    </ul>
+    <h2>À trancher</h2>
+    <ul class="a-trancher">
+      <li>La photo floue à la prise de vue, comme ici, ou dans la feuille de l'achat, comme aujourd'hui.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="pl-pied">
+  <a href="ticket-lisible.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Le ticket lisible</a>
+  <a href="comptable-trois-fichiers.html">Trois fichiers<svg class="ico ico-p" aria-hidden="true"><use href="#i-suivant"/></svg></a>
+</footer>
+
+<script src="kit.js"></script>
+<script src="redresser-ticket.js"></script>
+<script>
+(function () {
+  "use strict";
+  var R = window.RedresserTicket;
+  var dit = document.getElementById("dit");
+  var ecran = document.getElementById("ecran");
+  var toile = document.getElementById("toile-photo");
+  var cadre = document.getElementById("cadre-ticket");
+  var loupe = document.getElementById("loupe");
+  var toileLoupe = document.getElementById("toile-loupe");
+  /* La photo lue comme dans l'appli (`COTE_LU`, nettoyer-photo.ts) : la largeur du ticket s'y mesure. */
+  var COTE = 4000;
+  var NOMS = ["haut gauche", "haut droit", "bas droit", "bas gauche"];
+
+  /* La photo en mémoire, et les coins en fraction de l'image. */
+  var photo = { image: null, pixels: null, largeur: 0, hauteur: 0 };
+  var coins = null;
+
+  function charger(src) {
+    return new Promise(function (ok, ko) {
+      var img = new Image();
+      img.onload = function () {
+        var e = Math.min(1, COTE / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * e); c.height = Math.round(img.naturalHeight * e);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        photo = { image: c, pixels: c.getContext("2d").getImageData(0, 0, c.width, c.height), largeur: c.width, hauteur: c.height };
+        ok();
+      };
+      img.onerror = ko;
+      img.src = src;
+    });
+  }
+  function rvba() { return { data: photo.pixels.data, largeur: photo.largeur, hauteur: photo.hauteur }; }
+  function enFractions(t) { return t.coins.map(function (p) { return [p[0] / photo.largeur, p[1] / photo.hauteur]; }); }
+
+  /* La photo et son cadre */
+  function dessinerPhoto(cible) {
+    var t = cible || toile;
+    var e = Math.min(1, 900 / Math.max(photo.largeur, photo.hauteur));
+    t.width = Math.round(photo.largeur * e); t.height = Math.round(photo.hauteur * e);
+    t.getContext("2d").drawImage(photo.image, 0, 0, t.width, t.height);
+  }
+  function dessinerCadre() {
+    var W = toile.width, H = toile.height;
+    cadre.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var r = Math.max(W, H) / 30;
+    var pts = coins.map(function (p) { return (p[0] * W).toFixed(1) + "," + (p[1] * H).toFixed(1); }).join(" ");
+    cadre.innerHTML = '<polygon points="' + pts + '" fill="rgba(185,139,71,0.18)" stroke="#e8c27a" stroke-width="' + (r / 3.2) + '" stroke-linejoin="round"/>' +
+      coins.map(function (p, i) {
+        /* Le rond se voit ; la zone qu'on touche est deux fois plus large. */
+        return '<g class="poignee" data-coin="' + i + '" role="slider" tabindex="0" aria-label="Coin ' + NOMS[i] + '" aria-valuetext="' + Math.round(p[0] * 100) + ' %, ' + Math.round(p[1] * 100) + ' %">' +
+          '<circle cx="' + p[0] * W + '" cy="' + p[1] * H + '" r="' + r * 2 + '" fill="transparent"/>' +
+          '<circle cx="' + p[0] * W + '" cy="' + p[1] * H + '" r="' + r + '" fill="rgba(28,28,26,0.38)" stroke="#faf9f5" stroke-width="' + (r / 3.4) + '"/></g>';
+      }).join("");
+  }
+
+  /* Les coins au doigt, avec la loupe */
+  var tenu = -1;
+  function versFraction(e) {
+    var b = toile.getBoundingClientRect();
+    return [Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)), Math.max(0, Math.min(1, (e.clientY - b.top) / b.height))];
+  }
+  function poserLoupe(p) {
+    var b = toile.getBoundingClientRect();
+    var x = p[0] * b.width, y = p[1] * b.height;
+    /* Au dessus du doigt, du côté où il y a la place. */
+    loupe.style.left = (x < b.width / 2 ? x + 28 : x - 132) + "px";
+    loupe.style.top = Math.max(6, y - 132) + "px";
+    var cx = toileLoupe.getContext("2d"), cote = 208, zoom = 3;
+    var champ = (cote / zoom) * (photo.largeur / b.width) / 2;
+    var sx = p[0] * photo.largeur, sy = p[1] * photo.hauteur;
+    cx.fillStyle = "#1c1c1a"; cx.fillRect(0, 0, cote, cote);
+    cx.drawImage(photo.image, sx - champ / 2, sy - champ / 2, champ, champ, 0, 0, cote, cote);
+    cx.strokeStyle = "#e8c27a"; cx.lineWidth = 3;
+    cx.beginPath(); cx.moveTo(cote / 2 - 18, cote / 2); cx.lineTo(cote / 2 + 18, cote / 2); cx.moveTo(cote / 2, cote / 2 - 18); cx.lineTo(cote / 2, cote / 2 + 18); cx.stroke();
+  }
+  cadre.addEventListener("pointerdown", function (e) {
+    var g = e.target.closest(".poignee");
+    if (!g) return;
+    tenu = Number(g.getAttribute("data-coin"));
+    cadre.setPointerCapture(e.pointerId);
+    loupe.classList.add("vue");
+    poserLoupe(coins[tenu]);
+    e.preventDefault();
+  });
+  cadre.addEventListener("pointermove", function (e) {
+    if (tenu < 0) return;
+    coins[tenu] = versFraction(e);
+    dessinerCadre();
+    poserLoupe(coins[tenu]);
+  });
+  function lacher() {
+    if (tenu < 0) return;
+    dit.textContent = "Coin " + NOMS[tenu] + " posé. « Garder ce ticket » le redresse.";
+    tenu = -1;
+    loupe.classList.remove("vue");
+  }
+  cadre.addEventListener("pointerup", lacher);
+  cadre.addEventListener("pointercancel", lacher);
+  /* Au clavier : les flèches déplacent le coin choisi. */
+  cadre.addEventListener("keydown", function (e) {
+    var g = e.target.closest(".poignee"); if (!g) return;
+    var i = Number(g.getAttribute("data-coin")), pas = 4 / toile.width;
+    var d = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] }[e.key];
+    if (!d) return;
+    coins[i] = [Math.max(0, Math.min(1, coins[i][0] + d[0])), Math.max(0, Math.min(1, coins[i][1] + d[1]))];
+    dessinerCadre(); cadre.querySelector('[data-coin="' + i + '"]').focus(); e.preventDefault();
+  });
+
+  /* Garder : le calcul de l'appli, sur les coins posés */
+  function garder(cible) {
+    var q = coins.map(function (p) { return [p[0] * photo.largeur, p[1] * photo.hauteur]; });
+    var r = R.redresser(rvba(), q);
+    cible.width = r.image.largeur; cible.height = r.image.hauteur;
+    cible.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(r.image.data), r.image.largeur, r.image.hauteur), 0, 0);
+    return r;
+  }
+
+  /* Les feuilles */
+  function ouvrir(id) { Kit.fermerFeuilles(ecran); setTimeout(function () { Kit.ouvrirFeuille(id); }, 60); }
+  function poserBoutons(c) {
+    document.querySelectorAll("[data-cas]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-cas") === c)); });
+    document.getElementById("telephone").hidden = c === "sur";
+    document.getElementById("vue-sur").hidden = c !== "sur";
+  }
+  function montrerDoute(phrase) {
+    poserBoutons("doute");
+    dessinerPhoto();
+    var t = R.trouverLeTicket(rvba());
+    coins = t ? enFractions(t) : [[0.15, 0.12], [0.85, 0.12], [0.85, 0.88], [0.15, 0.88]];
+    dessinerCadre();
+    ouvrir("feuille-coins");
+    dit.textContent = phrase;
+  }
+  function montrerFloue(phrase) {
+    poserBoutons("floue");
+    dessinerPhoto(document.getElementById("toile-floue"));
+    ouvrir("feuille-floue");
+    dit.textContent = phrase;
+  }
+  function montrerSur(src, phrase) {
+    poserBoutons("sur");
+    Kit.fermerFeuilles(ecran);
+    coins = enFractions(R.trouverLeTicket(rvba()));
+    document.getElementById("img-sur").src = src;
+    garder(document.getElementById("toile-sur"));
+    dit.textContent = phrase;
+  }
+  function poserCas(c) {
+    var src = c === "doute" ? "ticket-et-carte.jpg" : "ticket-sur-le-genou.jpg";
+    charger(src).then(function () {
+      if (c === "doute") montrerDoute("Le téléphone a pris la carte de visite pour une partie du ticket : posez les coins sur le ticket seul.");
+      else if (c === "floue") montrerFloue("Mesurée dans le téléphone : une photo nette donne autour de 10, une floue moins de 6.");
+      else montrerSur(src, "Rien ne s'ouvre : la photo et le ticket nettoyé partent ensemble, puis la feuille de l'achat s'ouvre, comme aujourd'hui.");
+    });
+  }
+
+  document.querySelectorAll("[data-cas]").forEach(function (b) {
+    b.addEventListener("click", function () { poserCas(b.getAttribute("data-cas")); });
+  });
+  document.getElementById("garder").addEventListener("click", function () {
+    var r = garder(document.getElementById("toile-garde"));
+    ouvrir("feuille-garde");
+    dit.textContent = R.avisSurLaPhoto(r) || "Redressé et nettoyé dans le téléphone : il se lira.";
+  });
+  document.getElementById("entiere").addEventListener("click", function () {
+    Kit.fermerFeuilles(ecran);
+    dit.textContent = "Seule la photo part, telle quelle, comme aujourd'hui. Le dossier n'aura pas de ticket nettoyé sous cette ligne.";
+  });
+  document.getElementById("reprendre").addEventListener("click", function () {
+    Kit.fermerFeuilles(ecran);
+    dit.textContent = "L'appareil photo se rouvre. Rien n'est gardé de cette photo.";
+  });
+  document.getElementById("continuer").addEventListener("click", function () {
+    Kit.fermerFeuilles(ecran);
+    dit.textContent = "Ici s'ouvre la feuille de l'achat, comme aujourd'hui, avec ce que la lecture a trouvé.";
+  });
+  document.getElementById("recadrer").addEventListener("click", function () {
+    ouvrir("feuille-coins");
+    dessinerCadre();
+    dit.textContent = "Les coins posés sont gardés : déplacez celui qui ne va pas.";
+  });
+  document.getElementById("reprendre-floue").addEventListener("click", function () {
+    Kit.fermerFeuilles(ecran);
+    dit.textContent = "L'appareil photo se rouvre, le ticket encore en main.";
+  });
+  document.getElementById("garder-floue").addEventListener("click", function () {
+    Kit.fermerFeuilles(ecran);
+    dit.textContent = "La photo part quand même, telle quelle. La feuille de l'achat s'ouvre, comme aujourd'hui.";
+  });
+  document.getElementById("voir-coins").addEventListener("click", function () {
+    montrerDoute("Sur cette photo, le téléphone était sûr de lui : voici ses coins.");
+  });
+
+  /* Avec sa photo : le calcul décide, comme dans l'appli */
+  document.getElementById("ma-photo").addEventListener("click", function () { document.getElementById("fichier").click(); });
+  document.getElementById("fichier").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    charger(url).then(function () {
+      var t = R.trouverLeTicket(rvba());
+      if (t && t.sur) {
+        var r = R.redresser(rvba(), t.coins);
+        var avis = R.avisSurLaPhoto(r);
+        if (avis) montrerFloue(avis);
+        else montrerSur(url, "Sur votre photo, le téléphone est sûr de lui : rien ne s'ouvre.");
+      } else {
+        montrerDoute(t ? "Sur votre photo, le téléphone doute : posez les coins." : "Le téléphone ne trouve pas de ticket : posez les quatre coins à la main.");
+      }
+    }).catch(function () { dit.textContent = "Cette image ne s'ouvre pas ici."; });
+  });
+
+  poserCas("doute");
+})();
+</script>
+</body>
+</html>

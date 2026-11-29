@@ -11,7 +11,7 @@ rappel trois jours avant le premier prélèvement (il attend l'envoi d'e-mails d
 L'article 14.2 des conditions (« sans saisie de moyen de paiement ») se corrige dans la version 4.
 
 **Codé le 24 novembre 2026** sur sa demande (*« Code tout ce que tu peux coder déjà ne lance pas de batterie »*),
-`ARCHITECTURE.md` §617, migration 0199 : la garde, `/essai` (« Votre essai », « Il manque votre carte », le salarié
+`ARCHITECTURE.md` §618, migration 0199 : la garde, `/essai` (« Votre essai », « Il manque votre carte », le salarié
 qui attend), le paiement de Réglages, Abonnement avec l'essai, la session retenue, « C'est fait » avec l'essai,
 l'article 14.2 réécrit. **Notre décision, à lui dire** : sans choix venu du site, la formule la moins chère au mois
 (« Changer » mène aux trois formules). **Reste :**
@@ -27,7 +27,7 @@ l'article 14.2 réécrit. **Notre décision, à lui dire** : sans choix venu du 
   de côté pour l'instant. Et joue les batteries pour tout ce qu'il y a à mettre sur main. »* La version 4 part avec
   FR37133027037, qui sera valide quand les impôts auront traité son option ;
 - ~~regarder `/essai` et « C'est fait »~~ **regardés le 29 novembre 2026** (deux défauts corrigés, `ARCHITECTURE.md`
-  §617). Reste une suite navigateur qui ouvre `/essai` avec le faux prestataire (`ATLAS_PAIEMENT_BASE_URL`) : elle
+  §618). Reste une suite navigateur qui ouvre `/essai` avec le faux prestataire (`ATLAS_PAIEMENT_BASE_URL`) : elle
   demande au lanceur des suites un serveur à part, avec une clé de paiement, pour ne pas changer les autres inscriptions ;
 - un vrai paiement sur son espace, avec une clé de test Stripe ;
 - l'e-mail de rappel (domaine OVH) ;
@@ -36,40 +36,95 @@ l'article 14.2 réécrit. **Notre décision, à lui dire** : sans choix venu du 
 
 ## ⏳ LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
 
-Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, le surpresseur proposé), une vanne de plus dès 0,1 bar, deux nourrices au-delà de six voies (`ARCHITECTURE.md` §615, `.claude/rules/arrosage.md`). Sa réponse à la batterie : *« Et jouer la batterie »*.
+Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, le surpresseur proposé), une vanne de plus dès 0,1 bar, deux nourrices au-delà de six voies (`ARCHITECTURE.md` §616, `.claude/rules/arrosage.md`). Sa réponse à la batterie : *« Et jouer la batterie »*.
 
 - **Reste** : la batterie (niveau 3), puis `main`.
-- ~~**La nourrice en 3D et la vue éclatée du PDF avec deux nourrices** : à lui de choisir sur la planche, puis coder.~~ **Choisie et codée le 23 novembre 2026** : *« Sur la nourrice de gauche, il n'y a pas la flèche pour arriver d'eau. Tu peux la rajouter. Sinon après, c'est bon, tu peux coder. Ne lance pas de batterie. »* À côté, une flèche par nourrice, l'amenée en schéma, et le PDF en deux photos (`ARCHITECTURE.md` §615). Comprise dans la batterie du lot.
+- ~~**La nourrice en 3D et la vue éclatée du PDF avec deux nourrices** : à lui de choisir sur la planche, puis coder.~~ **Choisie et codée le 23 novembre 2026** : *« Sur la nourrice de gauche, il n'y a pas la flèche pour arriver d'eau. Tu peux la rajouter. Sinon après, c'est bon, tu peux coder. Ne lance pas de batterie. »* À côté, une flèche par nourrice, l'amenée en schéma, et le PDF en deux photos (`ARCHITECTURE.md` §616). Comprise dans la batterie du lot.
 - **Le montage d'un devis de fournisseur au-delà de six électrovannes** (`montageDuDevis`, `devis-du-plan.ts`) : il ne compose qu'une nourrice, et sept électrovannes n'en montrent aucune (sans erreur, comme avant ce lot). À passer à `composerLesNourrices` dans un lot à lui ; vu le 23 novembre 2026.
 - ~~**Les mots « goutte-à-goutte » de deux voies voisines se chevauchent** sur la nourrice en 3D, à corriger dans le module.~~ Sa réponse du 23 novembre 2026 : GAG et l'escalier, planche `appli/arrosage-nourrice-3d-gag.html`, puis *« c'est bien »* et *« pareil pour 12 vannes »*. **Codé** (`reperes.js`, et l'écran de secours `Dessin`) : sa section plus haut.
 - **Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».
 - **Les instantanés des planches d'arrosage** ne portent aucune de ces règles (ligne Rain Bird, plus bas).
 
-## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN TROIS FORMES (24 novembre 2026)
+## ⏳ UNE PLANCHE À REGARDER : LA PIÈCE CHANGÉE EN 3D (29 novembre 2026)
 
-**Sa demande :** *« sur le site internet, il faudrait créer une page qui
-suis-je : nous sommes une équipe d'artisans, paysagistes et élagueurs, qui
-avons créé et développé une application pour répondre le plus près possible
-aux besoins des artisans ; une application créée par des artisans pour des
-artisans »*. À « quelle forme ? » : *« fais les 3, je choisirai après »* ; à
-« des photos ? » : *« oui, je les enverrai »*.
+Sa demande : *« fais-moi le tout dans l'ordre »*. La 3D (nourrice et pile du robinet) dessine une pièce
+changée telle qu'elle était proposée ; et sur la nourrice elle ne grise pas une pièce supprimée. Planche :
+`appli/arrosage-nourrice-3d-changee.html`. Le gris, pose par pose, suit sa réponse du 24 (*« grise-la »*).
+**À lui de choisir** pour la pièce changée : A comme proposée, ou B en or (la couleur de la liste et du
+dessin de secours). La pile du robinet suivra le même choix.
 
-`appli/vente/qui-sommes-nous.html`, liée depuis `appli/essais.html`. Trois
-formes dans une page, le bandeau noir du haut passe de l'une à l'autre : la
-journée, la lettre, nos mains. Le détail, ce qui vient de lui et ce qui vient
-de moi : `docs/qui-sommes-nous.md`. Rien dans `src/`, le site retenu n'a pas
-bougé.
+## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN SIX FORMES (24 et 29 novembre 2026)
 
-**Ce qui l'attend, et rien d'autre :** la forme retenue ; les photos (une de
-l'équipe, deux de chantier) ; ses mots sur les phrases écrites par moi (les
-heures de la journée, « nos soirées, trop souvent, à refaire des devis »,
-« un outil qui tienne dans la poche », les cinq outils de l'établi).
-**Une fois choisie** : les deux autres formes et le bandeau partent, et la
-page entre dans le site par un lien « Qui sommes-nous » dans la barre, le menu
-et le pied de `cause-2-visite.html` (et `appli/tests/e2e.js`, « le site
-retenu », l'ajoute à sa liste). Pas regardée sur Safari.
+**Sa demande du 29 novembre**, devant les trois premières : *« fais-moi 3
+autres versions, garde celle-là, je veux plus jolie et plus spectaculaire, tu
+peux même faire quelque chose de dynamique »*. `appli/vente/qui-sommes-nous-2.html`,
+à côté de la première, qui n'a pas bougé : le chantier (un jardin en 3D,
+three.js, qui passe du matin à la nuit), le plan (un plan de paysagiste qui se
+trace), les mots (des mots géants qui défilent). Le bandeau mène aussi à la
+« Version 1 ». Ce qui l'attend ne change pas : choisir UNE forme parmi les
+six, les photos, ses mots sur les phrases de moi (`docs/qui-sommes-nous.md`).
+**La 3D n'a pas été jouée sur Safari d'iPhone** : à regarder chez lui en
+premier, c'est la forme qui risque le plus.
 
-## ⏳ UNE PLANCHE À REGARDER : LE TICKET LISIBLE (24 novembre 2026)
+## ⏳ DEUX PLANCHES À REGARDER : LES COINS DU TICKET, ET LE FEC EN DEUX CAS (29 novembre 2026)
+
+**Sa demande :** *« et en parallèle fais les planches »*, pour ce qui restait
+du dossier en trois fichiers.
+
+- `appli/soignee/ticket-coins-au-doigt.html` : quand le téléphone doute, une
+  feuille montre la photo et ses quatre coins, à poser du doigt avec une loupe ;
+  sûr de lui, il ne demande rien. Le calcul est celui de l'appli
+  (`redresser-ticket.js`, assemblé depuis `src/lib/redresser-ticket.ts` :
+  une règle changée là se réassemble là-bas). Proposé en plus : la photo floue
+  dite à la prise de vue, avec « Reprendre la photo ».
+- `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation
+  (4452 et 44566, au taux des travaux) et le paiement en espèces (journal de
+  caisse, 531, puis le dépôt de la caisse à la banque).
+
+**Ce qui l'attend :** son choix sur les coins ; la photo floue à la prise de
+vue ou dans la feuille de l'achat ; pour le FEC, la réponse de son comptable
+(ses sous-traitants sont-ils en autoliquidation ? le compte de caisse ?), et où
+se dit l'autoliquidation (sur la facture reçue, ou sur le fournisseur).
+
+## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
+
+**Ses réponses, à ne pas lui redemander :** *« B ticket, 2 catégories
+cotisation. On code tout et à la fin on jouera une seule batterie pour
+l'ensemble, ne me pose plus la question. »* Le détail, verdict par verdict :
+`docs/dossier-comptable-trois-fichiers.md`. L'architecture : `ARCHITECTURE.md`
+§611.
+
+| | |
+|---|---|
+| **les catégories et leurs numéros** | `src/lib/categories-comptables.ts` ; Réglages, « Numéros de compte » ; la catégorie d'une ligne se choisit sur le relevé (migration 0200) |
+| **le PDF** | registre des ventes, puis une page par catégorie sous son compte, chaque pièce numérotée (A 041), le ticket réécrit lisible et sa photo nettoyée dessous (B) |
+| **l'Excel et le FEC d'import** | rangés avec le PDF au même instant, sous lui dans Mes dossiers |
+| **le ticket** | recadré dans le téléphone par la règle de la planche, l'originale gardée à côté |
+| **la batterie** | UNE seule pour l'ensemble, avec le flux de publication en deux jobs, sur son « oui » donné d'avance |
+
+**Décidé par moi, faute de planche, et à lui dire :** le geste qui donne sa
+catégorie à une ligne suit celui qui existe pour la justifier ; l'Excel et le
+FEC prennent chacun une ligne de fichier sous celle du PDF, qui ne bouge pas.
+
+**Ce qui reste, et n'est pas fait :**
+
+- **ajuster les coins du ticket au doigt quand le téléphone doute.** Annoncé le
+  24 au soir comme décidé ; pas codé : c'est un écran neuf dans la prise de
+  photo, il passe par une planche (`CLAUDE.md` §3 bis). En attendant, quand le
+  téléphone doute, seule l'originale part et le dossier n'a pas de vignette ;
+- **la sous-traitance en autoliquidation** (terrassement, clôture) : le FEC
+  n'ajoute pas encore la TVA de chaque côté (point « À trancher » de la
+  planche) ;
+- **un règlement en espèces** n'a pas de journal de caisse dans le FEC : la
+  facture reste ouverte au 411, et le registre la dit payée ;
+- **la page du comptable** (`/comptable/[jeton]`) ne propose ni l'Excel ni le
+  FEC : le patron les lui envoie depuis Mes dossiers ;
+- **la date d'une facture reçue** n'est pas lue : son achat au journal HA se
+  date du jour de la banque.
+
+## ✅ LE TICKET LISIBLE : B CHOISI LE 24, CODÉ LE 25 NOVEMBRE 2026
+
+**Choisi (B) et codé : voir l'entrée du haut.** Ce qui suit est le chemin de la planche.
 
 **Sa remarque :** *« quand je prenais un ticket en photo et que tu le recréais
 dans l'application, on voyait quasiment rien »*, puis *« garder seulement le
@@ -120,7 +175,9 @@ photo d'origine telle quelle, c'est la pièce ; la version nettoyée sert à lir
 quand la détection doute. Rien dans `src/` avant son choix. Au codage, le même
 calcul (fonction pure, `src/lib/`) sert au téléphone et au serveur.
 
-## ⏳ UNE PLANCHE À REGARDER : LE DOSSIER DU COMPTABLE EN TROIS FICHIERS, RANGÉ PAR CATÉGORIE (24 novembre 2026)
+## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS, RANGÉ PAR CATÉGORIE : CODÉ LE 25 NOVEMBRE 2026
+
+**Codé : voir l'entrée du haut.** Ce qui suit est le chemin de la planche.
 
 **Ses choix du 24 novembre, à ne pas lui redemander :** trois fichiers séparés
 dans le même envoi (PDF, Excel, FEC), le comptable prend celui qu'il veut ; le
@@ -271,6 +328,16 @@ s'arrêtait à six voies, celle des deux nourrices à quatre en goutte-à-goutte
 pas de l'appli). Codé dans `appli/nourrice-3d/reperes.js`, et dans `Dessin` pour l'écran de secours, dans le
 lot des deux nourrices : il sort avec lui, et sa batterie.
 
+**Ouvert, vu le 23 novembre 2026 sur la planche à 12 voies** : en vue éclatée, surtout du dessus, les
+numéros des pièces s'entassent sur un téléphone. Les deux nourrices côte à côte rendent les pièces
+minuscules, et les pastilles de 22 px se repoussent loin d'elles (`reperes.js`, `AUTOUR`). Les mots du
+bas, eux, ne se chevauchent plus. **Planche posée le 29 novembre** (`appli/arrosage-nourrice-3d-numeros-12.html`) :
+A comme aujourd'hui (34 numéros), B un par pièce (10), C une nourrice à la fois une fois éclatée.
+~~**À lui de choisir.**~~ Sa réponse : *« c'est une à la fois »* (la C). Puis son idée : *« un numéro, et
+toutes les pièces du 5 d'une certaine couleur [...] seulement pour la partie éclatée »*. La planche
+montre, sur la C : A un numéro par pose, B un par pièce (toucher sa ligne allume ses pièces), C ses
+couleurs. **À lui de choisir** entre A, B et C.
+
 ## ⚠️ LA BARRE DU BAS FIGÉE : LES BOUTONS FLOTTANTS DES PLANCHES PASSENT SOUS ELLE SUR IPHONE (vu le 23 novembre 2026)
 
 Sa capture, sur « Changer de formule » : *« Passer à Entreprise flottant, il
@@ -302,7 +369,7 @@ Batterie complète au vert, puis le complément d'après-fusion (types, lint), p
 
 **Le module Paysage y est réuni depuis le 24 novembre 2026** (son « oui » :
 même écran, une seule version 4). Ce que la réunion a tranché, **déduit de ses
-règles et non dit par lui** (`ARCHITECTURE.md` §614 et §616) :
+règles et non dit par lui** (`ARCHITECTURE.md` §615 et §617) :
 
 | | |
 |---|---|
@@ -314,11 +381,11 @@ règles et non dit par lui** (`ARCHITECTURE.md` §614 et §616) :
 | les conditions version 4 | 14.1 (les outils à 6 €, Artisan pour une seule personne), 14.2 (l'essai), 14.6 |
 
 La migration du module est renumérotée **0198** (0187 était pris sur `main`),
-et porte aussi `modules_prevus`. Son paragraphe d'architecture devient §616.
+et porte aussi `modules_prevus`. Son paragraphe d'architecture devient §617.
 
 
 **Codé sur son « tu peux coder et ne lance pas de batterie »** (`ARCHITECTURE.md`
-§614). Niveau 3 (argent, migration 0197) : rien ne part sur `main` sans la
+§615). Niveau 3 (argent, migration 0197) : rien ne part sur `main` sans la
 batterie entière, sur son « oui ». Joué ici, sans base : types, style, les
 suites pures (`test-changement-de-formule`, `test-feuille-du-changement`,
 `test-paiement-stripe` contre un faux Stripe, 61 cas), la migration sur la base
@@ -1111,7 +1178,7 @@ dépôt distant n'a pas pu être joint ». Ne rien corriger avant de l'avoir lu.
 
 **Réuni le 24 novembre 2026 au changement de formule** (`claude/ecstatic-einstein-g0dncn`, son « oui »), voir « CHANGER DE FORMULE » plus haut : une seule batterie, une seule version 4 des conditions. Le refus d'une équipe trop grande ne vaut plus que pour s'abonner.
 
-**Codé le 19 novembre** sur la branche `claude/happy-cannon-2rci5s` (`ARCHITECTURE.md` §616), sur ses planches choisies. **Niveau 3, batterie NON jouée à sa demande** (« code mais pas de batterie ») : elle attend son « oui », puis `main`. Avant toute vente : la version 4 des conditions générales, sa décision. Ce qui suit est l'historique des décisions.
+**Codé le 19 novembre** sur la branche `claude/happy-cannon-2rci5s` (`ARCHITECTURE.md` §617), sur ses planches choisies. **Niveau 3, batterie NON jouée à sa demande** (« code mais pas de batterie ») : elle attend son « oui », puis `main`. Avant toute vente : la version 4 des conditions générales, sa décision. Ce qui suit est l'historique des décisions.
 
 `appli/soignee/abonnement-module-paysage.html`, posée sur le vrai écran
 Abonnement (figé avec `scripts/planche-figee/`). Le détail et ce que le code
@@ -1760,19 +1827,19 @@ la coder dans l'accueil (un drapeau par compte, « vue ou refusée »), la visit
 fois au premier accueil, et qu'il puisse, s'il ne veut pas, enlever le
 bouton »*. **Codée le 23 novembre, pas encore éprouvée** : la carte sur
 l'accueil, retenue par personne (migration 0194), la visite servie par l'appli
-pour que « Quitter » ramène à Chantiers (`ARCHITECTURE.md` §611). Niveau 3
+pour que « Quitter » ramène à Chantiers (`ARCHITECTURE.md` §612). Niveau 3
 (migration) : la batterie entière attend son oui. Déjà vert : types, style,
 pansements, tirets, nom, couches, code mort, accès par rôle.
 
 **⏳ UN ESSAI PAR ENTREPRISE, PAS PAR ADRESSE E-MAIL : tranché le 23 novembre,
 le SIREN seul ; en cours de codage, sur son « tu peux coder ça, pas de
 batterie ».** Fait le 23 novembre, pas encore éprouvé par la batterie : la clé
-du SIRET, et un essai par SIREN (migration 0195, `ARCHITECTURE.md` §612). Les
+du SIRET, et un essai par SIREN (migration 0195, `ARCHITECTURE.md` §613). Les
 comptes d'avant 0195 ne sont pas inscrits (aucun rattrapage, l'appli n'est pas
 vendue). Fait le même soir, pas éprouvé non plus : le message sous la case du SIRET
 avant la création du compte, et le registre des entreprises (un SIRET qu'il
 n'a pas confirmé n'envoie ni devis ni facture, migration 0196,
-`ARCHITECTURE.md` §613). L'écran d'inscription a été regardé dans ses cinq
+`ARCHITECTURE.md` §614). L'écran d'inscription a été regardé dans ses cinq
 états, sur son oui. Le registre écrit en majuscules : l'adresse qu'il remplit
 part ainsi sur les devis tant qu'il ne la retape pas. « Ce n'est pas votre entreprise ?
 Écrivez-nous. » est posé le 24 novembre, vers son adresse de contact provisoire (`src/lib/contact-cause.ts`).
@@ -3723,7 +3790,7 @@ par le lot des Réglages, qui touche l'en-tête.
 
 **SALARIÉ ABSENT : LA C, CODÉE LE 27 OCTOBRE 2026, SUR `main` LE 29** (sa réponse « tu peux coder la C, pas de batterie » ; livrée par l'intégration du 28 octobre, `5d9c8d13`, après la batterie entière ; `ARCHITECTURE.md` §528). Historique de la planche : le lot du planning soigné (§514) n'a pas codé la feuille de `appli/soignee/planning.html` (« Absent le … ? », un interrupteur par salarié) : `PasLaCeJour.tsx` garde la liste « Julien, Antoine, annuler ». Oubli, pas un choix. Planche `appli/soignee/salarie-absent.html` : **A** la feuille, et Matin, Après-midi, Journée sous celui qui manque ; **B** la journée seule (perd la demi-journée de septembre) ; **C**, proposée le soir même sur sa demande « propose mieux », puis rendue « plus jolie » : ni interrupteur, une piste par salarié, Présent, Matin, Après-midi, Journée (les moments de `BasculeDuMoment`), un curseur qui se glisse au doigt ou se pose d'un appui (sa demande du même soir), et dès qu'il quitte la première case « Présent » y devient « Absent » ; ambre (`carteAmbre`) quand il manque, les initiales de Vos clients ; une absence de plusieurs jours (Réglages, Équipe) se lit sous le nom, et le geste ne touche qu'au jour regardé. Attend sa réponse. Avant de la lui redemander, chercher `Absent le` dans `src/app/planning/`.
 
-**Suite au décor capricieux, vue le 27 octobre 2026 :** `test-planning-e2e.ts` (l. 141) cherche le devis du chantier qu'il vient de créer par l'écran, ne le trouve pas toujours encore, en insère un second, et `devis_chantier_version_uk` refuse. Rouge deux fois sur quatre sur `lot/salarie-absent-c`, vert sur `main` et vert deux fois ensuite : c'est l'ordre d'écriture, pas le produit. À corriger dans le décor (attendre le devis que la création pose), lot à part, niveau 2.
+**Suite au décor capricieux, vue le 27 octobre 2026 :** `test-planning-e2e.ts` (l. 141) cherche le devis du chantier qu'il vient de créer par l'écran, ne le trouve pas toujours encore, en insère un second, et `devis_chantier_version_uk` refuse. Rouge deux fois sur quatre sur `lot/salarie-absent-c`, vert sur `main` et vert deux fois ensuite : c'est l'ordre d'écriture, pas le produit. ~~À corriger dans le décor (attendre le devis que la création pose), lot à part, niveau 2.~~ **Corrigé le 29 novembre 2026** : l'écran du chantier a son `loading.tsx`, l'adresse change avant que le rendu crée le devis ; le décor attend le titre du devis peint, et ne crée plus de devis lui-même.
 
 **Petit défaut vu en codant la C, hors lot :** `libelleAbsence` (`src/lib/absences-equipe.ts`) écrit « du 1 au 5 mars » au lieu de « du 1er au 5 mars ». Il s'affiche déjà dans Réglages, Équipe et, depuis la C, sous le nom dans la feuille. Lot à part, niveau 2, test rouge d'abord.
 

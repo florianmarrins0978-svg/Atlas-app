@@ -38427,7 +38427,23 @@ contradictoire : Super PDP d'abord, la candidature ensuite. Les exigences
 officielles sont relevées dans `TODO.md` ; la première qui pèse est la
 certification ISO 27001 (ou SecNumCloud).
 
-## §611 : La visite guidée est servie par l'appli elle-même, depuis le fichier du site
+## §611 : Le dossier du comptable sort en trois fichiers d'un seul modèle
+
+**Ses choix du 24 novembre 2026** (`appli/soignee/comptable-trois-fichiers.html`, `appli/soignee/ticket-lisible.html`, `TODO.md`) : le PDF rangé par catégorie avec son registre des ventes, l'Excel à quatre onglets, le FEC d'import ; chaque pièce numérotée du même numéro dans les trois.
+
+**Un seul modèle, trois écritures.** `arreterLeDossier` (`src/server/dossier-comptable.ts`) calcule une fois, pour chaque ligne de banque, sa catégorie (`categorieDeLaLigneComptable`), son numéro de compte (`numeroDuCompte`, le sien s'il l'a changé dans Réglages), le numéro de sa pièce (`numerosDesPieces`), son hors taxe et sa TVA (`montantsDeLaLigne`), et le registre des ventes (`registreDesVentes`). Le PDF (`dossier-comptable-pdf.ts`), le FEC (`fec-import.ts`) et l'Excel (`excel-du-dossier.ts`) ne font qu'écrire ce modèle : deux calculs du hors taxe d'une même ligne finiraient par donner au comptable deux chiffres. Les trois fichiers se rangent au même instant (`dossiers_comptables.excel_cle`, `fec_cle`, migration 0200), et la table ne se met toujours pas à jour : un dossier d'avant n'a que son PDF.
+
+**Le TTC est celui de la banque.** Une pièce d'un autre total (un écart accepté) voit sa TVA ramenée au prorata du payé. Une pièce dont la TVA n'a pas été lue rend zéro ET le dit (`tvaNonLue`, « TVA à lire sur la pièce ») : un zéro muet serait une déduction perdue en silence. Ne déduisent jamais : une entrée, une franchise, une catégorie sans TVA, un ticket perdu.
+
+**Le numéro de pièce** repart à A 001 chaque 1er janvier et compte les lignes de l'année rangées depuis le tout premier dossier (`premierJourDesDossiers`) : compter les lignes d'avant ferait commencer le premier dossier à A 061 sans qu'A 001 existe. Une ligne payée par une facture de Cause porte le numéro de la facture. Limite connue : un dossier à cheval sur deux années peut porter deux A 001, que leur date distingue.
+
+**Le FEC d'import n'est pas le FEC de l'exercice.** Son nom n'imite jamais `SirenFECAAAAMMJJ` (`nomDuFec`), sa colonne ValidDate reste vide : seul le logiciel qui tient la comptabilité produit le FEC légal et valide une écriture. Trois journaux : VT les ventes (TVA au 44574 aux encaissements, passée au 44571 au prorata de chaque paiement ; au 44571 dès la facture aux débits ; rien en franchise), HA les factures de fournisseur (puis leur paiement en BQ, lettrés), BQ le reste, droit de la banque au compte. Une vente ne se lettre que si ce fichier la solde, avoirs compris : une facture payée en espèces reste ouverte, la lettrer mentirait.
+
+**L'Excel s'écrit à la main** (`src/lib/xlsx.ts`, sur `archive-zip.ts`), pour la raison de `lire-classeur.ts` : une dépendance qui sait tout Office pour quatre onglets de chiffres serait une surface d'attaque. Son onglet Comptes est la balance tirée des écritures du FEC : elle doit retomber à zéro, et `test-dossier-trois-fichiers.ts` le vérifie.
+
+**Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à 2 400 pixels, netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
+
+## §612 : La visite guidée est servie par l'appli elle-même, depuis le fichier du site
 
 **Le 23 novembre 2026**, deux phrases de lui fixent le comportement : *« une seule fois au premier
 accueil ; et qu'il puisse, s'il ne veut pas la faire, enlever le bouton »*, puis *« pour les
@@ -38456,7 +38472,7 @@ ne montre que des données d'essai. Et la porte « Créer un devis » se mesure 
 (`test-accueil-vide-porte-e2e.ts`, `mesurer-porte-accueil-vide.mts`) : la carte la fait descendre
 tant qu'elle est là, comme sur la planche qu'il a validée, puis la porte revient au tiers.
 
-## §612 : Un essai par entreprise, reconnue à son SIREN, et que l'appli ne lit jamais
+## §613 : Un essai par entreprise, reconnue à son SIREN, et que l'appli ne lit jamais
 
 **Le 23 novembre 2026**, il tranche : *« on part sur le SIREN »*, et contre la carte bancaire :
 *« si un patron décide de payer l'abonnement à quelqu'un d'autre, il va être bloqué ; il faut que
@@ -38505,11 +38521,11 @@ inscrits dans la table (aucun rattrapage : l'appli n'est pas encore vendue) ; le
 création du compte, le registre des entreprises et l'identité attachée au SIRET sont les tranches
 suivantes (`TODO.md`).
 
-## §613 : Le registre des entreprises confirme le SIRET ; ce qu'il ne confirme pas n'envoie rien
+## §614 : Le registre des entreprises confirme le SIRET ; ce qu'il ne confirme pas n'envoie rien
 
 **Le 23 novembre 2026**, sa question : *« il n'y a pas moyen de tricher, de taper un numéro au
 pif ? »*, et sa règle : *« il ne faut pas le bloquer ; il ne faut pas non plus qu'il puisse créer des
-comptes gratuits à tire-larigot »*. La clé de Luhn (§612) arrête neuf numéros inventés sur dix ; le
+comptes gratuits à tire-larigot »*. La clé de Luhn (§613) arrête neuf numéros inventés sur dix ; le
 registre public (« Recherche d'entreprises », `recherche-entreprises.api.gouv.fr`, gratuit, sans
 clé) arrête le dixième.
 
@@ -38553,7 +38569,7 @@ pour fermé ou non publié, le côté sûr. Les suites parlent à un faux regist
 (`REGISTRE_ENTREPRISES_BASE`) ; seule la suite d'inscription, sur son espace, joint le vrai, et elle
 passe par « Mon entreprise vient d'être créée » quand il ne connaît pas son numéro d'essai.
 
-## §614 : Changer de formule débite ce que la feuille annonce, et descendre attend l'échéance
+## §615 : Changer de formule débite ce que la feuille annonce, et descendre attend l'échéance
 
 *23 novembre 2026, ses décisions après un vrai paiement de test.* L'ancien
 changement (`changerLaFormule`, `proration_behavior=create_prorations`) passait
@@ -38603,7 +38619,7 @@ anciens gardent leur place, le compte et ses documents restent à l'entreprise.
 page publiée. Elle ne dit pas encore Cause, ni les cases « Qui édite » : il
 voulait les faire dans une même version.
 
-## §615 : Le tuyau au plus court en PE, les parts égales, la pression au bout, deux nourrices
+## §616 : Le tuyau au plus court en PE, les parts égales, la pression au bout, deux nourrices
 
 **Ses corrections du 23 novembre 2026**, données devant son jardin de 12 × 12 et 8 × 8 recalculé,
 puis question par question le même soir. Le détail, mot pour mot, est dans
@@ -38690,10 +38706,10 @@ rajouter. Sinon après, c'est bon, tu peux coder. »*
 
 **Conditions générales version 4** : l'article 14.6, déduit de la page
 publiée, et depuis le 24 novembre les articles 14.1 et 14.2 du module Paysage
-(§616). Elle ne dit pas encore Cause, ni les cases « Qui édite » : il voulait
+(§617). Elle ne dit pas encore Cause, ni les cases « Qui édite » : il voulait
 les faire dans une même version.
 
-**Le module Paysage réuni, 24 novembre 2026** (§616, son « oui »). Un choix
+**Le module Paysage réuni, 24 novembre 2026** (§617, son « oui »). Un choix
 porte ses modules : `Choix` = formule, rythme, modules, et ce qui est
 au-dessus se juge au PRIX du mois, outils compris. Ajouter les outils est une
 montée, les retirer une descente ; aucun changement plus cher ne baisse la
@@ -38705,9 +38721,9 @@ feuille avertit. `lesComptesQuiPartent` suit les deux plafonds du module
 `modules_prevus` (migration 0198) accompagne la formule prévue, et les phases
 du calendrier redisent l'étiquette des modules.
 
-## §616 : Les outils de paysage, un module ; Artisan pour une seule personne ; un plan et un diagnostic offerts
+## §617 : Les outils de paysage, un module ; Artisan pour une seule personne ; un plan et un diagnostic offerts
 
-*Écrit §591 sur sa branche le 19 novembre 2026, renuméroté le 24 novembre en le réunissant au changement de formule (§614) : §591 était pris sur `main`, et §611 à §615 par les lots réunis pour la même batterie.*
+*Écrit §591 sur sa branche le 19 novembre 2026, renuméroté le 24 novembre en le réunissant au changement de formule (§615) : §591 était pris sur `main`, et §612 à §616 par les lots réunis pour la même batterie.*
 
 *18 et 19 novembre 2026, ses demandes et ses planches choisies : `appli/soignee/abonnement-module-paysage.html` (« A, trois lignes, en doré ») et `appli/soignee/paysage-plan-offert.html`. Le détail de ses réponses : `docs/abonnement-module-paysage.md`.*
 
@@ -38731,7 +38747,7 @@ du calendrier redisent l'étiquette des modules.
 
 **Pas vérifiable ici :** un vrai paiement avec les outils (aucun compte Stripe ; éprouvé contre le faux prestataire de `test-paiement-stripe.ts`), la lecture réelle d'un croquis ou d'une plante (aucune clé de vision sur ce poste).
 
-## §617 : L'essai avec la carte : l'appli fermée jusqu'à la carte, le paiement de Réglages, la session retenue
+## §618 : L'essai avec la carte : l'appli fermée jusqu'à la carte, le paiement de Réglages, la session retenue
 
 *24 novembre 2026, le modèle A : sa validation du 23 (*« tu peux coder la page cause 2 formule du coup c'est validé »*), sa planche du 24 (`appli/soignee/essai-avec-carte.html`) et ses réponses : *« Oui appli fermée ! »*, *« pour arrêter avant et ne rien payer »*, *« Code tout ce que tu peux coder déjà ne lance pas de batterie »*. Migration 0199.*
 
@@ -38754,4 +38770,3 @@ du calendrier redisent l'étiquette des modules.
 - **un SIRET tapé APRÈS la carte ne raccourcit pas l'essai du prestataire** : la ligne en base le dit fini, Stripe non. Peu probable (la porte demande le SIRET), à trancher avec lui ;
 - un vrai paiement : aucune clé Stripe ici. Éprouvé contre le faux prestataire (`test-paiement-stripe.ts`) et sous `atlas_app` (`test-essai-avec-carte-db.ts`). À jouer sur son espace avec une clé de test ;
 - **l'écran `/essai` a été regardé le 29 novembre 2026**, sur son accord, sur une base jetable et un faux prestataire : les conditions, « Votre essai », un autre écran qui ramène à « Il manque votre carte », « Changer », la carte, « C'est fait » avec l'essai, puis l'appli ouverte ; et « Plus tard » qui ferme la session. Deux défauts vus et corrigés : la barre du bas s'y affichait et recouvrait « Plus tard » (`ECRANS_DU_PATRON_SANS_NAVIGATION`), et « Résilier » se coupait après le guillemet (espaces insécables). **Aucune suite navigateur ne l'ouvre encore** : le serveur des suites n'a pas de clé de paiement, et lui en donner une ferait passer toutes les inscriptions par la carte.
-

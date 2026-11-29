@@ -334,6 +334,11 @@ export function rubriquesReglages(
         // quand elle est reliée, sa place du 1er novembre.
         { nom: "Mon année", icone: "euro" as const, href: "/reglages/mon-annee" },
         ...ENTREPRISE,
+        // **Numéros de compte, au bout du paquet** : sa demande du 24 novembre
+        // 2026, « un numéro de compte à côté de chaque catégorie, proposé par
+        // Cause et modifiable dans Réglages ». Au bout, pour qu'aucune rubrique
+        // ne change de place (son ordre du 25 octobre, `test-rubriques-reglages.ts`).
+        { nom: "Numéros de compte", icone: "registre" as const, href: "/reglages/comptes" },
       ]),
     },
     { titre: "Pour les devis", cote: "entreprise" as const, rubriques: garder(POUR_LES_DEVIS) },

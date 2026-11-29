@@ -2,15 +2,17 @@
 
 ## LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
 
-Le tuyau au plus court en PE (`trace.ts`), les parts égales (`partsEgales`), un modèle de turbine par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, et le surpresseur proposé quand il manque), une vanne de plus dès qu'elle y donne 0,1 bar (`avecLaPression`), deux nourrices au-delà de six voies (`fichesNourrices`). `ARCHITECTURE.md` §615. Ses décisions notées dans `.claude/rules/arrosage.md` : le PE reste à 150, Darcy et le 140 n'entrent pas ; la 3504 d'office. Les deux nourrices à l'écran (3D à côté, une flèche chacune, l'amenée en schéma) et sur le PDF (deux photos), sur sa planche choisie `appli/arrosage-deux-nourrices.html`. Reste : la batterie, sur son accord.
+Le tuyau au plus court en PE (`trace.ts`), les parts égales (`partsEgales`), un modèle de turbine par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, et le surpresseur proposé quand il manque), une vanne de plus dès qu'elle y donne 0,1 bar (`avecLaPression`), deux nourrices au-delà de six voies (`fichesNourrices`). `ARCHITECTURE.md` §616. Ses décisions notées dans `.claude/rules/arrosage.md` : le PE reste à 150, Darcy et le 140 n'entrent pas ; la 3504 d'office. Les deux nourrices à l'écran (3D à côté, une flèche chacune, l'amenée en schéma) et sur le PDF (deux photos), sur sa planche choisie `appli/arrosage-deux-nourrices.html`. Reste : la batterie, sur son accord.
 
 ## ✅ LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD : SUR `main` (23 novembre 2026)
 
 Batterie complète au vert, complément d'après-fusion au vert. L'écran du plan au robinet n'a pas encore été regardé.
 
-## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 novembre 2026) : UNE PLANCHE EN TROIS FORMES, À CHOISIR
+## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
-`appli/vente/qui-sommes-nous.html` : la journée, la lettre, nos mains. Rien dans `src/`, le site retenu inchangé. Attend sa forme, ses photos et ses mots sur les phrases écrites par moi (`docs/qui-sommes-nous.md`).
+## LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
+
+Ses choix du 24 et son « on code tout ». Le PDF : registre des ventes, une page par catégorie sous son numéro de compte, chaque pièce numérotée (A 041), le ticket réécrit lisible avec sa photo nettoyée dessous (B). L'Excel à quatre onglets et le FEC d'import, rangés avec lui (migration 0200), sous lui dans Mes dossiers. Les numéros de compte dans Réglages, la catégorie d'une ligne choisie sur le relevé. Le ticket recadré dans le téléphone par la règle de la planche, l'originale gardée. Une seule batterie pour l'ensemble, avec le flux de publication des planches en deux jobs. Reste : les coins au doigt (planche), l'autoliquidation, la caisse (`TODO.md`).
 
 ## DEUX LOTS RÉUNIS SUR `claude/laughing-wright-xxntzg` (23 novembre 2026) : LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD, DEPUIS SUR `main`
 
@@ -64,11 +66,11 @@ Sur la branche `claude/intelligent-ptolemy-qviel9`. La marge se tape en pour cen
 Rouverte, la feuille repart de sa ligne ; « Changer la main d’œuvre » la change (une seule ligne de son équipe par TVA), un partenaire pose la sienne, « Répartis » retire sa ligne. Migration 0187 (les hommes de sa ligne). Batterie verte (une rouge venue d’ailleurs, rejouée verte des deux côtés). `ARCHITECTURE.md` §591.
 ## L'ESSAI AVEC LA CARTE : CODÉ, PAS SUR `main` (24 novembre 2026)
 
-Sur la branche `claude/modest-pascal-l7ma19`, sur sa planche `appli/soignee/essai-avec-carte.html` : quand le paiement est branché, la porte demande la carte après les conditions (« Votre essai », quinze jours, rien de débité), et l'appli reste fermée jusqu'à elle (« Il manque votre carte »). Les comptes d'avant ne se ferment jamais. Migration 0199 (expand), `ARCHITECTURE.md` §617. **Niveau 3, batterie non jouée à sa demande.** Contrôles purs, faux prestataire et suites base du domaine verts (sur une base jetable) ; l'écran n'a pas été regardé.
+Sur la branche `claude/modest-pascal-l7ma19`, sur sa planche `appli/soignee/essai-avec-carte.html` : quand le paiement est branché, la porte demande la carte après les conditions (« Votre essai », quinze jours, rien de débité), et l'appli reste fermée jusqu'à elle (« Il manque votre carte »). Les comptes d'avant ne se ferment jamais. Migration 0199 (expand), `ARCHITECTURE.md` §618. **Niveau 3, batterie non jouée à sa demande.** Contrôles purs, faux prestataire et suites base du domaine verts (sur une base jetable) ; l'écran n'a pas été regardé.
 
 ## LES OUTILS DE PAYSAGE EN MODULE, ARTISAN POUR UNE SEULE PERSONNE, UN PLAN ET UN DIAGNOSTIC OFFERTS : CODÉ, PAS SUR `main` (19 novembre 2026)
 
-Sur la branche `claude/happy-cannon-2rci5s`, sur ses planches choisies (`appli/soignee/abonnement-module-paysage.html`, « A, trois lignes, en doré » ; `appli/soignee/paysage-plan-offert.html`). Les outils de paysage (arrosage, diagnostic, fiches de chantier) s'ajoutent à n'importe quelle formule pour 6 € HT par mois, 60 € à l'année ; Entreprise et Illimité ne les comprennent plus ; Artisan est un seul accès, salariés compris ; un plan d'arrosage et un diagnostic sont offerts une fois par entreprise, essai compris. Migration 0187 (expand), `ARCHITECTURE.md` §616, `docs/abonnement-module-paysage.md`. **Niveau 3 (argent, migration) : la batterie n'est pas jouée, à sa demande (« code mais pas de batterie »).** Les contrôles purs, le faux prestataire et la suite base des offres sont verts ; les écrans ont été regardés. Restent sa batterie, la version 4 des conditions générales (sa décision), et le premier essai avec une vraie clé de paiement.
+Sur la branche `claude/happy-cannon-2rci5s`, sur ses planches choisies (`appli/soignee/abonnement-module-paysage.html`, « A, trois lignes, en doré » ; `appli/soignee/paysage-plan-offert.html`). Les outils de paysage (arrosage, diagnostic, fiches de chantier) s'ajoutent à n'importe quelle formule pour 6 € HT par mois, 60 € à l'année ; Entreprise et Illimité ne les comprennent plus ; Artisan est un seul accès, salariés compris ; un plan d'arrosage et un diagnostic sont offerts une fois par entreprise, essai compris. Migration 0187 (expand), `ARCHITECTURE.md` §617, `docs/abonnement-module-paysage.md`. **Niveau 3 (argent, migration) : la batterie n'est pas jouée, à sa demande (« code mais pas de batterie »).** Les contrôles purs, le faux prestataire et la suite base des offres sont verts ; les écrans ont été regardés. Restent sa batterie, la version 4 des conditions générales (sa décision), et le premier essai avec une vraie clé de paiement.
 
 ## DEUX DÉFAUTS CORRIGÉS, SUR `main` (19 novembre 2026)
 

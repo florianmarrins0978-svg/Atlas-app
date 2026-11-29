@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f1e6">
+<title>Cause, qui sommes-nous, en mouvement</title>
+<meta name="description" content="Planche : la page Qui sommes-nous du site de Cause, trois formes en mouvement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<!--
+  QUI SOMMES-NOUS, EN MOUVEMENT : TROIS AUTRES FORMES. Posée le 29 novembre
+  2026 À CÔTÉ de qui-sommes-nous.html, qui ne bouge pas. Rien n'est codé
+  dans l'application, le site retenu (cause-2-visite.html) n'a pas bougé.
+
+  Sa demande, depuis son téléphone, devant les trois premières : « fais-moi
+  3 autres versions, garde celle-là, je veux plus jolie et plus
+  spectaculaire, tu peux même faire quelque chose de dynamique ».
+
+  LES TROIS FORMES, à choisir dans le bandeau noir (l'adresse garde la
+  forme : #chantier, #plan, #mots ; « Version 1 » rouvre la première page) :
+    · LE CHANTIER : un jardin en 3D, posé comme une maquette. En descendant,
+      la journée passe (le matin, la tonte, l'élagage d'une branche qui
+      tombe, le couchant) jusqu'à la nuit, où le camion s'allume. Dessiné
+      avec three.js, celui de la nourrice en 3D (../vendor/three), chargé
+      seulement quand cette forme se montre ;
+    · LE PLAN : la page est le plan d'un jardin, tracé à la main comme le
+      trace un paysagiste (houppiers festonnés, haie, pas japonais,
+      vivaces en semis, le nord, l'échelle) ; il se dessine trait après
+      trait, sa légende raconte l'équipe et allume sa zone sur le plan, et
+      son cartouche dit qui l'a dessiné ;
+    · LES MOTS : des mots géants qui défilent (paysagistes, élagueurs,
+      artisans) et accélèrent avec le doigt, un texte qui s'allume au fil
+      de la lecture, la photo de l'équipe qui s'ouvre, et un mot qui roule
+      jusqu'à « artisans ».
+
+  CE QUI NE BOUGE PAS : le monde du site (crème, vert nuit, vert feuille,
+  or, Instrument Serif et Hanken Grotesk, la barre, le menu, les boutons,
+  les bandes nuit en feuilles, le pied et son grand nom). Les règles de ses
+  retours passés tiennent : rien n'est dessiné sur un écran de l'appli,
+  aucun geste d'écran n'est lié au défilement (le défilement ne commande
+  que le décor : le jour qui passe, les mots qui défilent, le texte qui
+  s'allume), pas de papier froissé.
+
+  CE QUI VIENT DE LUI : une équipe d'artisans, paysagistes et élagueurs ;
+  l'appli créée et développée au plus près des besoins des artisans ;
+  « créée par des artisans, pour des artisans ». Les photos : à venir,
+  leurs places marquées d'un viseur d'or.
+  CE QUI EST DE MOI, à valider par lui (docs/qui-sommes-nous.md) : « le
+  soir, il restait les devis », « nos mains sont dans la terre et dans
+  les arbres », le jardin du plan et de la 3D (un jardin donné en exemple,
+  aucun chantier réel), la liste des métiers du mot qui roule (celle du
+  site).
+  CE QUI N'EST PAS ÉCRIT : aucun nombre, aucun prénom, aucun lieu, aucun
+  témoignage (PRODUCT.md, « Evidence on Hand »).
+-->
+<script>
+(function(d){
+  var calme = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  d.classList.add("js");
+  if (!calme && "IntersectionObserver" in window && d.animate && window.Promise) d.classList.add("anime");
+  setTimeout(function(){ if (!window.causePret) d.classList.remove("anime"); }, 4000);
+})(document.documentElement);
+</script>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.min.js" } }</script>
+<style>
+:root{
+  --fond:#f5f1e6;--papier:#fcfaf3;--encre:#12261b;--encre-2:#4b5a50;--trait:#e0d9c7;
+  --sauge:#e4ebda;--sauge-2:#d3dfc5;--sable:#efe6d3;--sable-2:#e5d8bd;
+  --action:#1d7a3c;--action-survol:#186a33;--action-texte:#ffffff;
+  --feuille:#237a3c;--or:#95600f;--or-clair:#f0b43c;
+  --nuit:#0e2a1b;--nuit-2:#0a2015;--sur-nuit:#f3efe3;--sur-nuit-2:#b9cbbd;--trait-nuit:rgba(243,239,227,.14);
+  --ombre:18,38,27;
+  --display:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --texte:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --large:1200px;
+  --sortie:cubic-bezier(.16,1,.3,1);
+  --va-et-vient:cubic-bezier(.65,0,.35,1);
+  --coin:28px;
+  --haut:120px;
+  color-scheme:light;
+}
+@media (min-width:960px){:root{--coin:44px}}
+*{box-sizing:border-box}
+html{overflow-x:hidden;overflow-x:clip;scroll-padding-top:calc(var(--haut) + 12px);scrollbar-color:color-mix(in srgb,var(--encre-2) 45%,transparent) var(--fond);accent-color:var(--action)}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 18px/1.55 var(--texte);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:color-mix(in srgb,var(--or-clair) 42%,transparent);color:inherit}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--action);outline-offset:3px;border-radius:8px}
+.nuit :focus-visible,.pied :focus-visible{outline-color:var(--or-clair)}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;letter-spacing:-.015em;line-height:.95;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+em{font-style:italic}
+.large{width:min(100% - 32px,var(--large));margin-inline:auto}
+section{padding:clamp(88px,12vw,150px) 0}
+[hidden]{display:none !important}
+.lu{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tient,.tient .mi{white-space:nowrap}
+
+/* ── Les titres montent mot à mot (le site) ──────────────────────────── */
+html.anime [data-monte] .mt{display:inline-block;overflow:hidden;vertical-align:top;padding:.16em .12em .18em;margin:-.16em -.12em -.18em}
+html.anime [data-monte] .mi{display:inline-block;transform:translateY(140%) rotate(5deg);transform-origin:0 100%;transition:transform .8s var(--sortie);transition-delay:calc(var(--i,0) * 34ms)}
+html.anime [data-monte].vu .mi{transform:none}
+.chapo{font-size:clamp(19px,2vw,22px);line-height:1.45;color:var(--encre-2)}
+.nuit .chapo{color:var(--sur-nuit-2)}
+html.anime .entre{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform 1s var(--sortie);transition-delay:var(--d,0ms)}
+html.anime .entre.vu{opacity:1;transform:none}
+
+/* ── Le vert nuit et les bandes en feuilles (le site) ─────────────────── */
+.nuit,.pied{position:relative;isolation:isolate;background:radial-gradient(90% 70% at 85% -10%,rgba(240,180,60,.11),transparent 62%),var(--nuit);color:var(--sur-nuit)}
+.nuit::before,.pied::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+.nappe{position:relative;margin-top:calc(var(--coin) * -1);border-radius:var(--coin) var(--coin) 0 0}
+html.anime .nuit.nappe.entre-etroite{-webkit-clip-path:inset(0 calc(var(--e,0) * 6%) 0 calc(var(--e,0) * 6%) round calc(var(--coin) + var(--e,0) * 22px) calc(var(--coin) + var(--e,0) * 22px) 0 0);clip-path:inset(0 calc(var(--e,0) * 6%) 0 calc(var(--e,0) * 6%) round calc(var(--coin) + var(--e,0) * 22px) calc(var(--coin) + var(--e,0) * 22px) 0 0)}
+.papier{background:var(--papier)}
+
+/* ── Le bandeau de la planche : il n'appartient pas au site ───────────── */
+.formes{position:fixed;left:0;right:0;top:64px;z-index:19;display:flex;gap:6px;padding:8px 12px;background:#141414;overflow-x:auto;scrollbar-width:none}
+.formes::-webkit-scrollbar{display:none}
+.formes button,.formes a{flex:none;display:inline-flex;align-items:center;white-space:nowrap;font:600 14px/1 var(--texte);color:#e8e8e8;background:transparent;border:1px solid #4a4a4a;border-radius:999px;padding:0 18px;min-height:40px;cursor:pointer;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.formes > :first-child{margin-left:auto}.formes > :last-child{margin-right:auto}
+.formes button:hover,.formes a:hover{border-color:#8a8a8a}
+.formes button[aria-pressed="true"]{background:#e8e8e8;color:#141414;border-color:#e8e8e8}
+.formes a{color:#a8a8a8;border-style:dashed}
+.formes :focus-visible{outline-color:#e8e8e8}
+
+/* ── La barre et le menu (le site) ────────────────────────────────────── */
+.barre{position:fixed;inset:0 0 auto 0;z-index:20;height:64px;background:color-mix(in srgb,var(--fond) 84%,transparent);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid transparent;transition:border-color .3s}
+.barre.posee{border-bottom-color:var(--trait)}
+.barre .large{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.fil{position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--or-clair);transform:scaleX(0);transform-origin:0 50%;pointer-events:none;z-index:1}
+.marque{font:400 30px/1 var(--display);text-decoration:none;letter-spacing:-.01em}
+.liens{display:none;gap:30px;font-size:15.5px}
+.liens a{position:relative;text-decoration:none;color:var(--encre-2);transition:color .2s}
+.liens a::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:0 50%;transition:transform .45s var(--sortie)}
+.liens a:hover,.liens a[aria-current="page"]{color:var(--encre)}
+.liens a:hover::after,.liens a[aria-current="page"]::after{transform:scaleX(1)}
+.barre .droite{display:flex;align-items:center;gap:6px}
+.ouvre-menu{border:0;background:transparent;color:var(--encre);font:500 15.5px/1 var(--texte);padding:10px 12px;min-height:44px;cursor:pointer}
+.lien-demo{font:600 14.5px/1 var(--texte);text-decoration:none;padding:13px 18px;border-radius:999px;background:var(--action);color:var(--action-texte);transition:background .2s}
+.lien-demo:hover{background:var(--action-survol)}
+@media (min-width:960px){.liens{display:flex}.ouvre-menu{display:none}}
+.menu{position:fixed;inset:0;z-index:30;background:var(--fond);padding:92px 24px 32px;display:flex;flex-direction:column;visibility:hidden;pointer-events:none}
+.menu.ouvert{visibility:visible;pointer-events:auto}
+html.anime .menu{clip-path:circle(0 at calc(100% - 150px) 32px);transition:clip-path .38s var(--va-et-vient),visibility 0s linear .38s}
+html.anime .menu.ouvert{clip-path:circle(150% at calc(100% - 150px) 32px);transition:clip-path .8s var(--sortie),visibility 0s}
+html.anime .menu a{opacity:0;transform:translateY(24px);transition:opacity .18s ease,transform .18s ease}
+html.anime .menu.ouvert a{opacity:1;transform:none;transition:opacity .5s ease calc(var(--i,0) * 60ms + .14s),transform .85s var(--sortie) calc(var(--i,0) * 60ms + .14s)}
+.menu a{font:400 clamp(40px,11vw,64px)/1.15 var(--display);text-decoration:none;padding:8px 0;border-bottom:1px solid var(--trait)}
+.menu a[aria-current="page"]{font-style:italic;color:var(--feuille)}
+.menu .ferme{position:absolute;top:10px;right:max(16px,env(safe-area-inset-right));border:0;background:transparent;color:var(--encre);font:500 15.5px/1 var(--texte);padding:12px;min-height:44px;cursor:pointer}
+.menu .bouton{margin-top:32px;font:600 17px/1 var(--texte);border:0}
+
+/* ── Les boutons (le site) ────────────────────────────────────────────── */
+.bouton{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;border-radius:999px;background:var(--action);color:var(--action-texte);font:600 17px/1 var(--texte);text-decoration:none;border:0;cursor:pointer;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 10px 24px -14px rgba(var(--ombre),.7);transition:transform .3s var(--sortie),box-shadow .3s var(--sortie),background .2s}
+.bouton:hover{background:var(--action-survol);transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 18px 32px -16px rgba(var(--ombre),.75)}
+.bouton:active{transform:translateY(0) scale(.985)}
+.bouton::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 36%,rgba(255,255,255,.3) 50%,transparent 64%);transform:translateX(-130%);pointer-events:none}
+@media (hover:hover){.bouton:hover::after{transform:translateX(130%);transition:transform .95s var(--sortie)}}
+.nuit .bouton{background:var(--or-clair);color:var(--nuit);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 18px 40px -18px rgba(240,180,60,.55)}
+.nuit .bouton:hover{background:#f5c25a}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.rassure{margin-top:16px;font-size:15px;color:var(--encre-2)}
+.nuit .rassure{color:var(--sur-nuit-2)}
+
+/* ── Le téléphone, la feuille, la profondeur (le site) ────────────────── */
+.appareil{position:relative;width:min(70vw,300px);padding:9px;border-radius:48px;background:linear-gradient(155deg,#26302a,#0d120f 40%);box-shadow:0 60px 90px -46px rgba(var(--ombre),.7),0 22px 34px -22px rgba(var(--ombre),.45),inset 0 0 0 1.5px #39433c,inset 0 0 0 3px #0b0f0c}
+.appareil > img{border-radius:39px;width:100%;aspect-ratio:1170/1992;object-fit:cover;object-position:top;background:var(--papier)}
+.nuit .appareil{box-shadow:0 60px 90px -40px rgba(0,0,0,.75),0 22px 34px -22px rgba(0,0,0,.6),inset 0 0 0 1.5px #39433c,inset 0 0 0 3px #0b0f0c}
+.feuille{margin:0;border-radius:4px;overflow:hidden;background:#fbfaf6;box-shadow:0 50px 80px -44px rgba(0,0,0,.6),0 4px 10px rgba(0,0,0,.12)}
+.socle{position:relative}
+html.anime .tourne{transform:perspective(1200px) translateY(calc(var(--t,0) * 64px)) rotateX(calc(var(--t,0) * 21deg)) rotateY(calc(var(--t,0) * var(--cote,-19deg))) scale(calc(1 - var(--tp,0) * .1))}
+html.anime .socle.repos > .tourne{transform:none}
+
+/* ── La place d'une photo qu'il enverra ───────────────────────────────── */
+.photo{position:relative;margin:0;display:grid;place-content:center;justify-items:center;gap:8px;aspect-ratio:4/3;border-radius:22px;padding:28px;text-align:center;background:var(--sauge);color:var(--encre-2);box-shadow:inset 0 0 0 1px rgba(var(--ombre),.06)}
+.photo .coin{position:absolute;width:26px;height:26px;border:0 solid var(--or)}
+.photo .coin:nth-child(1){top:16px;left:16px;border-width:2px 0 0 2px;border-top-left-radius:8px}
+.photo .coin:nth-child(2){top:16px;right:16px;border-width:2px 2px 0 0;border-top-right-radius:8px}
+.photo .coin:nth-child(3){bottom:16px;left:16px;border-width:0 0 2px 2px;border-bottom-left-radius:8px}
+.photo .coin:nth-child(4){bottom:16px;right:16px;border-width:0 2px 2px 0;border-bottom-right-radius:8px}
+.photo svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--feuille)}
+.photo b{font:400 clamp(24px,5.4vw,30px)/1.1 var(--display);color:var(--encre);font-weight:400}
+.photo span{font-size:15px}
+.nuit .photo{background:rgba(243,239,227,.06);color:var(--sur-nuit-2);box-shadow:inset 0 0 0 1px var(--trait-nuit)}
+.nuit .photo .coin{border-color:var(--or-clair)}
+.nuit .photo svg{color:var(--or-clair)}
+.nuit .photo b{color:var(--sur-nuit)}
+
+/* La fin de chaque forme : l'essai. */
+.fin{text-align:center;padding:clamp(110px,15vw,170px) 0 calc(clamp(110px,15vw,170px) + var(--coin))}
+.fin h2{font-size:clamp(50px,11.5vw,104px);line-height:.98;max-width:11em;margin-inline:auto}
+.fin h2 em{color:var(--feuille)}
+.nuit.fin h2 em{color:var(--or-clair)}
+.fin .actions{justify-content:center;margin-top:44px}
+
+/* ═══ PREMIÈRE FORME : LE CHANTIER, EN 3D ═════════════════════════════════ */
+/* Un jardin posé comme une maquette sur la table. La scène reste à l'écran
+   pendant que les cartes défilent par-dessus ; chaque carte qui passe au
+   milieu de l'écran fait avancer la journée, et la scène y va dans le temps,
+   jamais au pas du doigt. Sans 3D (ou sans script), il reste les cartes, sur
+   le vert pâle du site. */
+.chantier3d{position:relative;padding:var(--haut) 0 0;background:linear-gradient(#ece3cf,var(--fond) 70%)}
+.scene-fixe{position:sticky;top:var(--haut);height:calc(100vh - var(--haut));height:calc(100svh - var(--haut));overflow:hidden;background:linear-gradient(var(--ciel-haut,#e8d6bd),var(--ciel-bas,#f8dcb4))}
+.scene-fixe canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.2s ease}
+.chantier3d.pret canvas{opacity:1}
+.titre3d{position:absolute;left:0;right:0;top:clamp(20px,4.5vh,52px);z-index:1;pointer-events:none;transition:opacity .9s ease,transform 1.1s var(--sortie)}
+.chantier3d:not([data-etape="0"]) .titre3d{opacity:0;transform:translateY(-18px)}
+.titre3d h1{font-size:clamp(46px,11.8vw,96px);line-height:.93;max-width:10em}
+.titre3d h1 em{color:var(--feuille)}
+.etapes3d{list-style:none;margin:calc((100vh - var(--haut)) * -1) 0 0;margin-top:calc((100svh - var(--haut)) * -1);padding:0;position:relative;z-index:2}
+.etapes3d > li{min-height:calc(100vh - var(--haut));min-height:calc(92svh - var(--haut));display:flex;align-items:flex-end;padding:0 0 clamp(18px,4vh,48px)}
+.carte3d{width:min(100% - 32px,440px);margin-left:max(16px,calc((100% - var(--large)) / 2));padding:20px 22px 22px;border-radius:22px;background:color-mix(in srgb,var(--papier) 90%,transparent);backdrop-filter:blur(12px) saturate(1.1);-webkit-backdrop-filter:blur(12px) saturate(1.1);box-shadow:0 30px 60px -36px rgba(var(--ombre),.55),0 0 0 1px rgba(var(--ombre),.06)}
+.carte3d h2{font-size:clamp(32px,7.6vw,46px);line-height:1}
+.carte3d h2 em{color:var(--feuille)}
+.carte3d p{margin-top:10px;font-size:17px;line-height:1.5;color:var(--encre-2)}
+/* Avec le mouvement, les étapes deviennent les sous-titres de la scène :
+   une seule carte à la fois, posée en bas, qui change quand la journée
+   avance. Les cartes du fil restent lues par un lecteur d'écran. Sur
+   téléphone, défilant par-dessus le jardin, elles le cachaient. */
+.sous-titres{position:absolute;left:0;right:0;bottom:clamp(14px,3.2vh,40px);z-index:2;display:grid;pointer-events:none}
+.sous-titres .carte3d{grid-area:1 / 1;align-self:end;opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .8s var(--sortie)}
+.sous-titres .carte3d.montre{opacity:1;transform:none;transition-delay:.2s}
+.film .etapes3d .carte3d{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.film .etapes3d > li{min-height:calc(86vh - var(--haut));min-height:calc(86svh - var(--haut))}
+.sans-3d .scene-fixe{background:radial-gradient(70% 55% at 30% 20%,rgba(255,255,255,.55),transparent 70%),var(--sauge)}
+.equipe3d{padding-bottom:calc(clamp(88px,12vw,150px) + var(--coin))}
+.equipe-grille{display:grid;gap:44px}
+.equipe-grille h2{font-size:clamp(50px,11.5vw,96px);line-height:.93}
+.equipe-grille h2 em{color:var(--or-clair)}
+.equipe-grille .chapo{margin-top:24px;max-width:24em;font-size:clamp(20px,4.6vw,24px);line-height:1.42}
+@media (min-width:960px){.equipe-grille{grid-template-columns:.95fr 1.05fr;gap:72px;align-items:center}}
+
+/* ═══ DEUXIÈME FORME : LE PLAN ════════════════════════════════════════════ */
+/* La page est la feuille d'un plan de jardin, sur papier millimétré. Le plan
+   se trace trait après trait comme à la main ; les fonds (pelouse, massif,
+   hachures de la maison) se posent ensuite ; les repères d'or tombent en
+   dernier. La légende raconte l'équipe : toucher une ligne allume sa zone
+   sur le plan. Le cartouche, comme sur tout plan, dit qui l'a dessiné. */
+.feuille-plan{padding-top:calc(var(--haut) + clamp(32px,6vw,72px));padding-bottom:calc(clamp(88px,12vw,140px) + var(--coin));background:linear-gradient(rgba(35,122,60,.07) 1px,transparent 1px) 0 0/100% 24px,linear-gradient(90deg,rgba(35,122,60,.07) 1px,transparent 1px) 0 0/24px 100%,linear-gradient(rgba(35,122,60,.1) 1px,transparent 1px) 0 0/100% 120px,linear-gradient(90deg,rgba(35,122,60,.1) 1px,transparent 1px) 0 0/120px 100%,#fbfaf4}
+.v-plan h1{font-size:clamp(54px,14vw,112px);line-height:.92}
+.v-plan h1 em{color:var(--feuille)}
+.v-plan .tete .chapo{margin-top:20px;max-width:25em}
+.plan-grille{display:grid;gap:clamp(32px,5vw,56px);margin-top:clamp(32px,5vw,56px)}
+@media (min-width:960px){.plan-grille{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start;gap:64px}.cote-plan{position:sticky;top:calc(var(--haut) + 24px)}}
+.plan{display:block;width:100%;height:auto;overflow:visible}
+.plan .trait{fill:none;stroke:var(--encre);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.plan .trait.fin{stroke-width:.9;stroke:var(--encre-2)}
+.plan .trait.haie{stroke:var(--feuille);stroke-width:1.2}
+.plan .pierre{fill:#efe6d3;stroke:var(--encre-2);stroke-width:.9}
+.plan .houppier{fill:color-mix(in srgb,var(--sauge-2) 70%,transparent);stroke:var(--feuille);stroke-width:1.3;stroke-linejoin:round}
+.plan .tronc{fill:var(--encre);stroke:var(--encre);stroke-width:.6}
+.plan .ombre-arbre{fill:rgba(18,38,27,.08)}
+.plan .fond-pelouse{fill:var(--sauge)}
+.plan .fond-massif{fill:#efe6d3}
+.plan .fond-terrasse{fill:var(--sable-2)}
+.plan .hachures{fill:url(#hachure)}
+.plan pattern path{stroke:var(--encre-2);stroke-width:.7}
+.plan .vivaces .v1{fill:var(--or-clair)}
+.plan .vivaces .v2{fill:var(--feuille)}
+.plan text{font:600 8.5px/1 var(--texte);letter-spacing:.14em;text-transform:uppercase;fill:var(--encre-2);text-anchor:middle}
+.plan .echelle{font-weight:500;letter-spacing:.02em;text-transform:none}
+.plan .nord{fill:var(--encre)}
+.plan .repere-plan circle{fill:var(--or-clair);stroke:var(--papier);stroke-width:2}
+.plan .repere-plan text{font:600 11px/1 var(--texte);letter-spacing:0;fill:var(--nuit)}
+.plan .repere-plan{cursor:pointer}
+/* La zone allumée par la légende. */
+.plan .zone{transition:fill .5s ease,filter .5s ease}
+.plan[data-allume="2"] .fond-pelouse,.plan[data-allume="2"] .fond-massif{fill:color-mix(in srgb,var(--or-clair) 30%,var(--sauge))}
+.plan .fond-maison{fill:transparent}
+.plan[data-allume="3"] .fond-maison{fill:color-mix(in srgb,var(--or-clair) 55%,transparent)}
+.plan[data-allume="3"] .maison{stroke:var(--or);stroke-width:2.4}
+.plan[data-allume="1"] .houppier{fill:color-mix(in srgb,var(--or-clair) 42%,var(--sauge-2));stroke:var(--or)}
+.plan .maison,.plan .houppier{transition:stroke .4s ease,stroke-width .4s ease,fill .5s ease}
+.plan[data-allume] .repere-plan{opacity:.7;transition:opacity .3s}
+.plan[data-allume="1"] .repere-plan[data-zone="1"],.plan[data-allume="2"] .repere-plan[data-zone="2"],.plan[data-allume="3"] .repere-plan[data-zone="3"]{opacity:1}
+/* Les traits se dessinent : une classe, jamais l'attribut pathLength dans
+   le sélecteur. Chrome ne recalcule pas un tracé visé par un attribut à
+   majuscule quand la classe de son plan change, et le plan restait vide. */
+html.anime .plan .t{stroke-dasharray:1 2;stroke-dashoffset:1.02}
+html.anime .plan.trace .t{stroke-dashoffset:0;transition:stroke-dashoffset 1.1s cubic-bezier(.45,0,.2,1) calc(var(--i,0) * 90ms)}
+html.anime .plan.trace .maison{transition:stroke-dashoffset 1.1s cubic-bezier(.45,0,.2,1) calc(var(--i,0) * 90ms),stroke .4s ease,stroke-width .4s ease}
+html.anime .plan .fond-pelouse,html.anime .plan .fond-massif,html.anime .plan .fond-terrasse,html.anime .plan .hachures,html.anime .plan .ombre-arbre,html.anime .plan .vivaces circle,html.anime .plan text{opacity:0;transition:opacity .9s ease}
+html.anime .plan.trace .fond-pelouse,html.anime .plan.trace .fond-massif,html.anime .plan.trace .fond-terrasse,html.anime .plan.trace .hachures,html.anime .plan.trace .ombre-arbre,html.anime .plan.trace text{opacity:1;transition-delay:2.2s}
+html.anime .plan.trace .vivaces circle{opacity:1;transition-delay:calc(2.4s + var(--i,0) * 22ms)}
+html.anime .plan .houppier{fill-opacity:0}
+html.anime .plan.trace .houppier{fill-opacity:1;transition:stroke-dashoffset 1.1s cubic-bezier(.45,0,.2,1) calc(var(--i,0) * 90ms),fill-opacity .8s ease 2.3s,fill .5s ease,stroke .4s ease}
+html.anime .plan.trace.pose .houppier{transition:fill .5s ease,stroke .4s ease}
+html.anime .plan .repere-plan{opacity:0;transition:opacity .5s ease}
+html.anime .plan.trace .repere-plan{opacity:1;transition-delay:calc(3s + var(--i,0) * 160ms)}
+html.anime .plan.trace.pose .repere-plan{transition-delay:0s}
+html.anime .plan.trace[data-allume] .repere-plan{opacity:.7}
+html.anime .plan.trace[data-allume="1"] .repere-plan[data-zone="1"],html.anime .plan.trace[data-allume="2"] .repere-plan[data-zone="2"],html.anime .plan.trace[data-allume="3"] .repere-plan[data-zone="3"]{opacity:1}
+.legende{list-style:none;margin:0;padding:0;display:grid}
+.legende button{display:grid;grid-template-columns:34px 1fr;gap:4px 14px;align-items:start;width:100%;text-align:left;padding:18px 4px 18px 0;border:0;border-bottom:1px solid var(--trait);background:transparent;color:var(--encre);font:inherit;cursor:pointer;border-radius:0;transition:background .3s}
+.legende li:first-child button{border-top:1px solid var(--trait)}
+.legende .num{grid-row:1 / span 2;display:grid;place-items:center;width:30px;height:30px;margin-top:2px;border-radius:50%;background:var(--or-clair);color:var(--nuit);font:600 14px/1 var(--texte);transition:transform .4s var(--sortie)}
+.legende b{font:400 clamp(26px,5.8vw,32px)/1.05 var(--display);font-weight:400}
+.legende span:last-child{font-size:16.5px;line-height:1.45;color:var(--encre-2)}
+.legende button[aria-pressed="true"]{background:linear-gradient(90deg,color-mix(in srgb,var(--or-clair) 16%,transparent),transparent)}
+.legende button[aria-pressed="true"] .num{transform:scale(1.15)}
+.cartouche{margin-top:28px;border:1.5px solid var(--encre);background:var(--papier);display:grid}
+.cartouche > div{display:grid;grid-template-columns:7.4em 1fr;border-top:1px solid var(--encre)}
+.cartouche > div:first-child{border-top:0}
+.cartouche span{padding:10px 12px;border-right:1px solid var(--encre);font:600 11.5px/1.3 var(--texte);letter-spacing:.1em;text-transform:uppercase;color:var(--encre-2)}
+.cartouche b{padding:8px 12px;font:400 20px/1.2 var(--display);font-weight:400}
+.cartouche .projet b{font-size:30px;font-style:italic;color:var(--feuille)}
+.punaise{position:relative;margin-top:36px;transform:rotate(-2deg)}
+.punaise .photo{aspect-ratio:3/2;background:var(--sable);box-shadow:0 18px 30px -20px rgba(var(--ombre),.55),0 0 0 6px #fff,0 0 0 7px rgba(var(--ombre),.08)}
+.punaise::before,.punaise::after{content:"";position:absolute;z-index:1;top:-12px;width:74px;height:24px;background:rgba(229,216,189,.82);box-shadow:0 1px 2px rgba(var(--ombre),.12)}
+.punaise::before{left:18px;transform:rotate(-8deg)}
+.punaise::after{right:18px;transform:rotate(7deg)}
+.du-jardin{padding-bottom:calc(clamp(88px,12vw,150px) + var(--coin))}
+.du-jardin-grille{display:grid;gap:44px;align-items:center}
+.du-jardin h2{font-size:clamp(48px,11vw,92px);line-height:.94}
+.du-jardin h2 em{color:var(--or-clair)}
+.du-jardin .chapo{margin-top:22px;max-width:22em;font-size:clamp(20px,4.6vw,24px)}
+.plateau{position:relative;height:clamp(430px,118vw,540px)}
+.plateau .pose-feuille{position:absolute;width:62%;right:2%;top:10px;transform:rotate(4deg)}
+.plateau .pose-appareil{position:absolute;width:min(60vw,250px);left:4%;top:70px}
+.plateau .appareil{width:100%}
+html.anime .plateau .pose-feuille{opacity:0;transform:translate3d(-40%,10%,0) rotate(-8deg) scale(.86)}
+html.anime .plateau.vu .pose-feuille{opacity:1;transform:rotate(4deg);transition:opacity .5s ease .35s,transform 1.25s var(--sortie) .35s}
+html.anime .plateau .pose-appareil{opacity:0;transform:perspective(1400px) translate3d(0,24%,0) rotateX(26deg) rotateY(-22deg) rotateZ(7deg) scale(.86)}
+html.anime .plateau.vu .pose-appareil{opacity:1;transform:none;transition:opacity .4s ease .1s,transform 1.4s var(--sortie) .1s}
+@media (min-width:960px){.du-jardin-grille{grid-template-columns:1fr 1fr;gap:72px}.plateau{height:600px}.plateau .pose-appareil{width:290px}}
+
+/* ═══ TROISIÈME FORME : LES MOTS ══════════════════════════════════════════ */
+/* Des mots géants qui défilent, et qui accélèrent quand le doigt descend ;
+   un texte qui s'allume au fil de la lecture ; la photo de l'équipe qui
+   s'ouvre ; un mot qui roule jusqu'à « artisans ». Ce sont des mots, jamais
+   un écran de l'appli : le défilement peut les commander. */
+.defile{padding-top:calc(var(--haut) + clamp(20px,4vw,44px));padding-bottom:clamp(56px,8vw,96px);overflow:hidden}
+.rangs{display:grid;gap:clamp(0px,1vw,8px);user-select:none;-webkit-user-select:none}
+.rang{display:flex;overflow:hidden;font:400 clamp(78px,21vw,156px)/1.02 var(--display);letter-spacing:-.03em;white-space:nowrap;transform:skewX(calc(var(--penche,0) * 1deg))}
+.rang .piste{display:flex;flex:none;gap:.3em;padding-right:.3em}
+html.anime .rang .piste{animation:defile var(--duree,46s) linear infinite}
+html.anime .rang.envers .piste{animation-direction:reverse}
+@keyframes defile{to{transform:translateX(-100%)}}
+.rang .creux{color:transparent;-webkit-text-stroke:1.5px var(--or)}
+.rang .vert{font-style:italic;color:var(--feuille)}
+.rang .penche{font-style:italic}
+.v-mots .tete{margin-top:clamp(28px,5vw,56px)}
+.v-mots h1{font-size:clamp(46px,11vw,92px);line-height:.94;max-width:11em}
+.v-mots h1 em{color:var(--feuille)}
+.v-mots .tete .chapo{margin-top:20px;max-width:26em}
+.manifeste{padding-top:clamp(64px,9vw,120px)}
+.manifeste p{font:400 clamp(34px,8vw,72px)/1.1 var(--display);letter-spacing:-.015em;max-width:15em;text-wrap:pretty}
+.manifeste b{font-weight:400;font-style:italic}
+.manifeste b.vert{color:var(--feuille)}
+.manifeste b.or{color:var(--or)}
+.manifeste .w{color:var(--encre)}
+.manifeste .w.vert{color:var(--feuille);font-style:italic}
+.manifeste .w.or{color:var(--or);font-style:italic}
+html.anime .manifeste .w{color:color-mix(in srgb,var(--encre) 16%,var(--fond));transition:color .35s ease}
+html.anime .manifeste .w.lu-la{color:var(--encre)}
+html.anime .manifeste .w.vert.lu-la{color:var(--feuille)}
+html.anime .manifeste .w.or.lu-la{color:var(--or)}
+.ouvre-photo{padding-top:0}
+.ouvre-photo .photo{aspect-ratio:4/5;border-radius:30px}
+@media (min-width:760px){.ouvre-photo .photo{aspect-ratio:16/8}}
+html.anime .ouvre-photo .photo{clip-path:inset(18% 16% 18% 16% round 30px);transform:scale(.96);transition:clip-path 1.5s var(--sortie),transform 1.5s var(--sortie)}
+html.anime .ouvre-photo .photo.vu{clip-path:inset(0 round 30px);transform:none}
+.roule{text-align:center;padding:clamp(120px,16vw,190px) 0 calc(clamp(110px,15vw,170px) + var(--coin))}
+.roule h2{font-size:clamp(44px,10.6vw,100px);line-height:1.02;max-width:12em;margin-inline:auto}
+.tambour{display:inline-block;position:relative;height:1.06em;overflow:hidden;vertical-align:bottom;text-align:left;color:var(--or-clair);font-style:italic;transition:width .6s var(--sortie)}
+.tambour .bande{display:flex;flex-direction:column;align-items:flex-start}
+.tambour .bande span{display:block;width:max-content;height:1.06em;line-height:1.06em;white-space:nowrap}
+html:not(.anime) .tambour .bande span:not(:last-child){display:none}
+.roule .actions{justify-content:center;margin-top:48px}
+
+/* ── Le pied (le site) ────────────────────────────────────────────────── */
+.pied{background:var(--nuit-2);padding:72px 0 0;overflow:hidden}
+.pied-grille{display:grid;gap:44px}
+.pied .marque{font-size:36px;color:var(--sur-nuit)}
+.pied .devise{margin-top:10px;color:var(--sur-nuit-2);font-size:16px}
+.pied nav{display:grid;grid-template-columns:1fr 1fr;gap:32px 24px}
+.pied h3{font:600 12.5px/1 var(--texte);letter-spacing:.12em;text-transform:uppercase;color:var(--or-clair)}
+.pied ul{list-style:none;padding:0;margin:14px 0 0}
+.pied li a{display:block;padding:7px 0;color:var(--sur-nuit);text-decoration:none;font-size:16px}
+.pied li a:hover{text-decoration:underline}
+.pied li a[aria-current="page"]{color:var(--or-clair)}
+.pied .bas{margin-top:52px;padding-top:20px;border-top:1px solid var(--trait-nuit);color:var(--sur-nuit-2);font-size:14px}
+.geant{margin:40px 0 0;padding-bottom:calc(8px + env(safe-area-inset-bottom));font:400 clamp(150px,41vw,560px)/.78 var(--display);letter-spacing:-.03em;text-align:center;white-space:nowrap;overflow:hidden;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--or-clair) 62%,transparent);user-select:none;-webkit-user-select:none}
+.geant span{display:block}
+html.anime .geant span{transform:translateY(62%);transition:transform 1.6s var(--sortie)}
+html.anime .geant.vu span{transform:none}
+@media (min-width:900px){.pied-grille{grid-template-columns:1fr 1.6fr}.pied nav{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){.bouton,.formes button,.carte3d{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="barre" id="barre">
+  <div class="large">
+    <a class="marque" href="cause-2-visite.html">Cause</a>
+    <nav class="liens" aria-label="Rubriques">
+      <a href="cause-2-visite.html#fonctionnement">Comment ça marche</a>
+      <a href="cause-2-visite.html#prix">Les prix</a>
+      <a href="cause-2-visite.html#questions">Vos questions</a>
+      <a href="qui-sommes-nous-2.html" aria-current="page">Qui sommes-nous</a>
+      <a href="cause-2-visite.html#contact">Contact</a>
+    </nav>
+    <div class="droite">
+      <button type="button" class="ouvre-menu" aria-expanded="false" aria-controls="menu">Menu</button>
+      <a class="lien-demo" href="cause-2-visite.html#prix">Essai gratuit</a>
+    </div>
+  </div>
+  <span class="fil" aria-hidden="true"></span>
+</header>
+
+<nav class="formes" aria-label="Les formes de la planche">
+  <button type="button" data-forme="chantier" aria-pressed="true">Le chantier</button>
+  <button type="button" data-forme="plan" aria-pressed="false">Le plan</button>
+  <button type="button" data-forme="mots" aria-pressed="false">Les mots</button>
+  <a href="qui-sommes-nous.html">Version 1</a>
+</nav>
+
+<nav class="menu" id="menu" aria-label="Rubriques">
+  <button type="button" class="ferme">Fermer</button>
+  <a href="cause-2-visite.html#fonctionnement" style="--i:0">Comment ça marche</a>
+  <a href="cause-2-visite.html#prix" style="--i:1">Les prix</a>
+  <a href="cause-2-visite.html#questions" style="--i:2">Vos questions</a>
+  <a href="qui-sommes-nous-2.html" aria-current="page" style="--i:3">Qui sommes-nous</a>
+  <a href="cause-2-visite.html#contact" style="--i:4">Contact</a>
+  <a class="bouton" href="cause-2-visite.html#prix" style="--i:5">Essayer 15 jours gratuits</a>
+</nav>
+
+<!-- ═══ LE CHANTIER, EN 3D ═══ -->
+<main class="v-chantier" data-forme="chantier">
+
+<section class="chantier3d" id="chantier3d" data-etape="0">
+  <div class="scene-fixe">
+    <canvas id="toile3d" aria-hidden="true"></canvas>
+    <div class="titre3d"><div class="large"><h1 data-monte>Créée par des artisans, <em>pour des artisans.</em></h1></div></div>
+  </div>
+  <ol class="etapes3d">
+    <li data-etape="0"><div class="carte3d"><h2>Nous sommes paysagistes et <em>élagueurs.</em></h2></div></li>
+    <li data-etape="1"><div class="carte3d"><h2>Les jardins, nous les créons <em>et les entretenons.</em></h2></div></li>
+    <li data-etape="2"><div class="carte3d"><h2>Les arbres, nous les <em>taillons.</em></h2></div></li>
+    <li data-etape="3"><div class="carte3d"><h2>Le soir, il restait <em>les devis.</em></h2><p>Les factures, la TVA.</p></div></li>
+    <li data-etape="4"><div class="carte3d"><h2>Alors nous avons créé <em>Cause.</em></h2><p>Vous dictez le chantier. Cause écrit le devis, votre client l'accepte sur son téléphone.</p></div></li>
+  </ol>
+</section>
+
+<section class="equipe3d nuit nappe">
+  <div class="large equipe-grille">
+    <div>
+      <h2 data-monte>Une équipe d'artisans, <em>pour tous les artisans.</em></h2>
+      <p class="chapo entre" style="--d:220ms">Nous avons créé et développé Cause pour répondre au plus près aux besoins des artisans&nbsp;: ce sont les nôtres.</p>
+    </div>
+    <figure class="photo entre" style="--d:120ms"><span class="coin"></span><span class="coin"></span><span class="coin"></span><span class="coin"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8.5 7l1.6-2.6h3.8L15.5 7"/><circle cx="12" cy="13.5" r="3.6"/></svg>
+      <b>Photo de l'équipe</b><span>à venir</span>
+    </figure>
+  </div>
+</section>
+
+<section class="fin nappe">
+  <div class="large">
+    <h2 data-monte>Essayez-la sur <em>vos chantiers.</em></h2>
+    <div class="actions"><a class="bouton" href="cause-2-visite.html#prix">Essayer 15 jours gratuits</a></div>
+    <p class="rassure">0 € pendant 15 jours. Sans engagement.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══ LE PLAN ═══ -->
+<main class="v-plan" data-forme="plan" hidden>
+
+<section class="feuille-plan">
+  <div class="large">
+    <div class="tete">
+      <h1 data-monte>Qui <em class="tient">sommes-nous&nbsp;?</em></h1>
+      <p class="chapo entre" style="--d:180ms">Le plan d'un jardin, tracé comme nous le traçons. La légende, c'est nous.</p>
+    </div>
+    <div class="plan-grille">
+      <div class="cote-dessin">
+        <svg class="plan" viewBox="0 0 360 500" role="img" aria-label="Le plan d'un jardin, dessiné comme le dessine un paysagiste : la maison, la terrasse, la pelouse, un massif, la haie et quatre arbres.">
+          <defs><pattern id="hachure" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5"/></pattern></defs>
+          <g class="dessin">
+            <path class="fond-pelouse zone" data-zone="2" d="M40 186C80 176 150 182 196 176C250 170 296 178 300 214C304 254 296 300 302 350C308 400 272 426 220 428C160 430 90 432 52 422C30 414 28 380 34 340C40 300 30 236 40 186Z"/>
+            <path class="trait t" pathLength="1" d="M214 440H340V20H20V440H190"/>
+            <path class="trait pelouse t" pathLength="1" d="M40 186C80 176 150 182 196 176C250 170 296 178 300 214C304 254 296 300 302 350C308 400 272 426 220 428C160 430 90 432 52 422C30 414 28 380 34 340C40 300 30 236 40 186Z"/>
+            <path class="fond-maison zone" data-zone="3" d="M34 34H186V124H34Z"/>
+            <path class="hachures" d="M34 34H186V124H34Z"/>
+            <path class="trait maison t" pathLength="1" d="M34 34H186V124H34Z"/>
+            <path class="fond-terrasse" d="M44 124H176V164H44Z"/>
+            <path class="trait fin t" pathLength="1" d="M44 124H176V164H44ZM66 124V164M88 124V164M110 124V164M132 124V164M154 124V164M44 144H176"/>
+            <path class="fond-massif zone" data-zone="2" d="M50 262C70 240 120 248 126 278C132 306 110 316 112 336C114 356 70 360 52 340C36 322 34 284 50 262Z"/>
+            <path class="trait massif t" pathLength="1" d="M50 262C70 240 120 248 126 278C132 306 110 316 112 336C114 356 70 360 52 340C36 322 34 284 50 262Z"/>
+            <g class="vivaces"><circle cx="71.2" cy="266" r="1.6" class="v1"/><circle cx="98.7" cy="257.7" r="1.6" class="v2"/><circle cx="89" cy="288.8" r="2" class="v1"/><circle cx="48.9" cy="303.8" r="2.4" class="v2"/><circle cx="47.1" cy="296" r="2" class="v2"/><circle cx="79.7" cy="337.6" r="2" class="v2"/><circle cx="54.4" cy="273.7" r="1.6" class="v1"/><circle cx="92.5" cy="292" r="2" class="v2"/><circle cx="116.1" cy="280.7" r="2" class="v2"/><circle cx="69.9" cy="336.5" r="2" class="v1"/><circle cx="59.2" cy="311.6" r="1.6" class="v1"/><circle cx="97.7" cy="289.5" r="2.4" class="v2"/><circle cx="90" cy="256.7" r="2.4" class="v2"/><circle cx="101.2" cy="295.3" r="2" class="v2"/><circle cx="70.4" cy="312.1" r="1.6" class="v2"/><circle cx="82.1" cy="281.8" r="1.6" class="v1"/><circle cx="110.7" cy="324.1" r="2.4" class="v2"/><circle cx="64.5" cy="310.9" r="1.6" class="v2"/><circle cx="88.1" cy="342.8" r="2.4" class="v1"/><circle cx="105.3" cy="280.5" r="2.4" class="v2"/><circle cx="79.1" cy="330.3" r="2.4" class="v1"/><circle cx="56.8" cy="301.8" r="2.4" class="v2"/><circle cx="117.5" cy="283.3" r="2.4" class="v2"/><circle cx="102.4" cy="313" r="1.6" class="v2"/><circle cx="92.7" cy="298.4" r="1.6" class="v2"/><circle cx="83.8" cy="320.4" r="2.4" class="v2"/><circle cx="113" cy="280.2" r="2" class="v2"/><circle cx="76.4" cy="320.9" r="1.6" class="v2"/><circle cx="45.9" cy="298.9" r="1.6" class="v1"/><circle cx="54.9" cy="276.2" r="2" class="v2"/><circle cx="76.8" cy="342.4" r="1.6" class="v1"/><circle cx="50.8" cy="297.6" r="2.4" class="v2"/><circle cx="90.2" cy="343.6" r="2" class="v2"/><circle cx="67.4" cy="294" r="1.6" class="v1"/><circle cx="74.1" cy="343.7" r="2" class="v2"/><circle cx="58.8" cy="274.6" r="2" class="v1"/><circle cx="63.6" cy="301.4" r="2.4" class="v2"/><circle cx="93.5" cy="277.9" r="2" class="v2"/><circle cx="75" cy="310" r="2.4" class="v2"/><circle cx="87.3" cy="315.5" r="2" class="v1"/><circle cx="100.8" cy="255.7" r="1.6" class="v1"/><circle cx="77" cy="292.3" r="1.6" class="v2"/><circle cx="52.7" cy="317.2" r="1.6" class="v2"/><circle cx="61.5" cy="267.2" r="1.6" class="v2"/><circle cx="72.6" cy="255.6" r="2.4" class="v2"/><circle cx="52.5" cy="288.5" r="1.6" class="v2"/></g>
+            <g class="pas"><path class="pierre t" pathLength="1" d="M107 171h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" transform="rotate(177 112 176)"/><path class="pierre t" pathLength="1" d="M110.8 213.9h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" transform="rotate(172.8 115.8 218.9)"/><path class="pierre t" pathLength="1" d="M117.6 254.4h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" transform="rotate(168.1 122.6 259.4)"/><path class="pierre t" pathLength="1" d="M127.4 292.7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" transform="rotate(163 132.4 297.7)"/><path class="pierre t" pathLength="1" d="M140.3 328.7h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" transform="rotate(157.6 145.3 333.7)"/><path class="pierre t" pathLength="1" d="M156.2 362.4h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" transform="rotate(151.9 161.2 367.4)"/><path class="pierre t" pathLength="1" d="M175.1 393.9h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" transform="rotate(146 180.1 398.9)"/><path class="pierre t" pathLength="1" d="M197 423h10a4 4 0 0 1 4 4v2a4 4 0 0 1-4 4h-10a4 4 0 0 1-4-4v-2a4 4 0 0 1 4-4z" transform="rotate(140.1 202 428)"/></g>
+            <path class="trait haie t" pathLength="1" d="M312.5 38a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 55a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 72a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 89a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 106a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 123a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 140a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 157a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 174a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 191a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 208a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 225a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 242a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 259a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 276a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 293a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 310a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 327a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 344a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 361a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 378a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 395a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 412a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0 M312.5 429a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0"/>
+            <g class="arbres zone" data-zone="1"><path class="ombre-arbre" d="M194 244a50 46 0 1 0 100 0a50 46 0 1 0 -100 0"/><path class="houppier t" pathLength="1" d="M238 188 A13.1 13.1 0 0 1 259.7 193 A13.1 13.1 0 0 1 277.1 206.8 A13.1 13.1 0 0 1 286.7 226.9 A13.1 13.1 0 0 1 286.7 249.1 A13.1 13.1 0 0 1 277.1 269.2 A13.1 13.1 0 0 1 259.7 283 A13.1 13.1 0 0 1 238 288 A13.1 13.1 0 0 1 216.3 283 A13.1 13.1 0 0 1 198.9 269.2 A13.1 13.1 0 0 1 189.3 249.1 A13.1 13.1 0 0 1 189.3 226.9 A13.1 13.1 0 0 1 198.9 206.8 A13.1 13.1 0 0 1 216.3 193 A13.1 13.1 0 0 1 238 188Z"/><path class="tronc t" pathLength="1" d="M234.8 238a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0"/><path class="ombre-arbre" d="M66 410a26 23.9 0 1 0 52 0a26 23.9 0 1 0 -52 0"/><path class="houppier t" pathLength="1" d="M86 378 A9.5 9.5 0 0 1 101.3 383 A9.5 9.5 0 0 1 110.7 396 A9.5 9.5 0 0 1 110.7 412 A9.5 9.5 0 0 1 101.3 425 A9.5 9.5 0 0 1 86 430 A9.5 9.5 0 0 1 70.7 425 A9.5 9.5 0 0 1 61.3 412 A9.5 9.5 0 0 1 61.3 396 A9.5 9.5 0 0 1 70.7 383 A9.5 9.5 0 0 1 86 378Z"/><path class="tronc t" pathLength="1" d="M82.8 404a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0"/><path class="ombre-arbre" d="M242 390a32 29.4 0 1 0 64 0a32 29.4 0 1 0 -64 0"/><path class="houppier t" pathLength="1" d="M268 352 A9.8 9.8 0 0 1 284 356.3 A9.8 9.8 0 0 1 295.7 368 A9.8 9.8 0 0 1 300 384 A9.8 9.8 0 0 1 295.7 400 A9.8 9.8 0 0 1 284 411.7 A9.8 9.8 0 0 1 268 416 A9.8 9.8 0 0 1 252 411.7 A9.8 9.8 0 0 1 240.3 400 A9.8 9.8 0 0 1 236 384 A9.8 9.8 0 0 1 240.3 368 A9.8 9.8 0 0 1 252 356.3 A9.8 9.8 0 0 1 268 352Z"/><path class="tronc t" pathLength="1" d="M264.8 384a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0"/><path class="ombre-arbre" d="M220 80a22 20.2 0 1 0 44 0a22 20.2 0 1 0 -44 0"/><path class="houppier t" pathLength="1" d="M236 52 A8.9 8.9 0 0 1 250.1 57.1 A8.9 8.9 0 0 1 257.7 70.2 A8.9 8.9 0 0 1 255.1 85 A8.9 8.9 0 0 1 243.5 94.7 A8.9 8.9 0 0 1 228.5 94.7 A8.9 8.9 0 0 1 216.9 85 A8.9 8.9 0 0 1 214.3 70.2 A8.9 8.9 0 0 1 221.9 57.1 A8.9 8.9 0 0 1 236 52Z"/><path class="tronc t" pathLength="1" d="M232.8 74a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0"/></g>
+            <text class="etiquette" x="110" y="83">Maison</text>
+            <text class="etiquette" x="196" y="320">Pelouse</text>
+            <text class="etiquette" x="110" y="190">Terrasse</text>
+            <path class="trait fin t" pathLength="1" d="M20 470H120M20 465V475M70 467V473M120 465V475"/>
+            <text class="echelle" x="20" y="490">0</text><text class="echelle" x="120" y="490">5 m</text>
+            <path class="trait fin t" pathLength="1" d="M310 470a12 12 0 1 0 24 0a12 12 0 1 0-24 0"/>
+            <path class="nord" d="M322 458l6 17-6-4-6 4z"/>
+            <text class="echelle nord-n" x="322" y="496">N</text>
+          </g>
+          <g class="reperes" aria-hidden="true">
+            <g class="repere-plan" data-zone="1" transform="translate(284 196)"><circle r="11"/><text dy="4">1</text></g>
+            <g class="repere-plan" data-zone="2" transform="translate(58 244)"><circle r="11"/><text dy="4">2</text></g>
+            <g class="repere-plan" data-zone="3" transform="translate(200 50)"><circle r="11"/><text dy="4">3</text></g>
+          </g>
+        </svg>
+      </div>
+      <div class="cote-plan">
+        <ul class="legende" aria-label="Légende du plan">
+          <li><button type="button" data-zone="1" aria-pressed="false"><span class="num" aria-hidden="true">1</span><b>Les arbres</b><span>Nous les taillons et nous les soignons&nbsp;: nous sommes élagueurs.</span></button></li>
+          <li><button type="button" data-zone="2" aria-pressed="false"><span class="num" aria-hidden="true">2</span><b>Les jardins</b><span>Nous les créons et nous les entretenons&nbsp;: nous sommes paysagistes.</span></button></li>
+          <li><button type="button" data-zone="3" aria-pressed="false"><span class="num" aria-hidden="true">3</span><b>La maison, le soir</b><span>Il restait les devis. Alors nous avons créé Cause.</span></button></li>
+        </ul>
+        <div class="cartouche entre">
+          <div class="projet"><span>Projet</span><b>Cause</b></div>
+          <div><span>Dessiné par</span><b>une équipe d'artisans, paysagistes et élagueurs</b></div>
+          <div><span>Pour</span><b>tous les artisans</b></div>
+        </div>
+        <div class="punaise entre" style="--d:160ms">
+          <figure class="photo"><span class="coin"></span><span class="coin"></span><span class="coin"></span><span class="coin"></span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8.5 7l1.6-2.6h3.8L15.5 7"/><circle cx="12" cy="13.5" r="3.6"/></svg>
+            <b>Photo de l'équipe</b><span>à venir</span>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="du-jardin nuit nappe">
+  <div class="large du-jardin-grille">
+    <div>
+      <h2 data-monte>Du jardin au devis, <em>sans rien retaper.</em></h2>
+      <p class="chapo entre" style="--d:220ms">Vous dictez le chantier sur place. Cause écrit le devis, votre client l'accepte sur son téléphone.</p>
+    </div>
+    <div class="plateau" data-vu="0.3" aria-hidden="true">
+      <div class="pose-feuille"><figure class="feuille"><img src="images/nov-devis.jpg" alt="" width="1654" height="2339" loading="lazy" decoding="async"></figure></div>
+      <div class="pose-appareil"><div class="appareil"><img src="images/nov-film-micro-fin.jpg" alt="" width="780" height="1328" loading="lazy" decoding="async"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="fin papier nappe">
+  <div class="large">
+    <h2 data-monte>Créée par des artisans. <em>Pour des artisans.</em></h2>
+    <div class="actions"><a class="bouton" href="cause-2-visite.html#prix">Essayer 15 jours gratuits</a></div>
+    <p class="rassure">0 € pendant 15 jours. Sans engagement.</p>
+  </div>
+</section>
+
+</main>
+
+<!-- ═══ LES MOTS ═══ -->
+<main class="v-mots" data-forme="mots" hidden>
+
+<section class="defile">
+  <div class="rangs" aria-hidden="true">
+    <div class="rang" style="--duree:52s"><div class="piste"><span>Paysagistes</span><span class="creux">Élagueurs</span><span>Paysagistes</span><span class="creux">Élagueurs</span></div><div class="piste"><span>Paysagistes</span><span class="creux">Élagueurs</span><span>Paysagistes</span><span class="creux">Élagueurs</span></div></div>
+    <div class="rang envers" style="--duree:40s"><div class="piste"><span class="vert">par des artisans</span><span class="creux penche">pour des artisans</span><span class="vert">par des artisans</span><span class="creux penche">pour des artisans</span></div><div class="piste"><span class="vert">par des artisans</span><span class="creux penche">pour des artisans</span><span class="vert">par des artisans</span><span class="creux penche">pour des artisans</span></div></div>
+    <div class="rang" style="--duree:58s"><div class="piste"><span class="creux">Artisans</span><span>Artisans</span><span class="creux">Artisans</span><span>Artisans</span></div><div class="piste"><span class="creux">Artisans</span><span>Artisans</span><span class="creux">Artisans</span><span>Artisans</span></div></div>
+  </div>
+  <div class="large tete">
+    <h1 data-monte>Une équipe d'artisans, <em>pour tous les artisans.</em></h1>
+    <p class="chapo entre" style="--d:180ms">Paysagistes et élagueurs, nous avons créé Cause pour répondre au plus près aux besoins des artisans.</p>
+  </div>
+</section>
+
+<section class="manifeste papier nappe">
+  <div class="large">
+    <p id="manifeste">Nous sommes <b class="vert">paysagistes</b> et <b class="vert">élagueurs.</b> Le jour, nos mains sont dans la terre et dans les arbres. Le soir, il restait <b class="or">les devis, les factures, la TVA.</b> Alors nous avons créé <b class="vert">Cause</b>&nbsp;: vous dictez le chantier, et tout le reste suit.</p>
+  </div>
+</section>
+
+<section class="ouvre-photo papier">
+  <div class="large">
+    <figure class="photo" data-vu="0.35"><span class="coin"></span><span class="coin"></span><span class="coin"></span><span class="coin"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8.5 7l1.6-2.6h3.8L15.5 7"/><circle cx="12" cy="13.5" r="3.6"/></svg>
+      <b>Photo de l'équipe</b><span>à venir</span>
+    </figure>
+  </div>
+</section>
+
+<section class="roule nuit nappe">
+  <div class="large">
+    <h2 aria-label="Créée par des artisans, pour des artisans.">Créée par des artisans, pour des <span class="tambour" id="tambour" aria-hidden="true"><span class="bande"><span>paysagistes</span><span>élagueurs</span><span>maçons</span><span>plombiers</span><span>électriciens</span><span>menuisiers</span><span>peintres</span><span>couvreurs</span><span>artisans.</span></span></span></h2>
+    <div class="actions"><a class="bouton" href="cause-2-visite.html#prix">Essayer 15 jours gratuits</a></div>
+    <p class="rassure">0 € pendant 15 jours. Sans engagement.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="pied nappe">
+  <div class="large">
+    <div class="pied-grille">
+      <div>
+        <a class="marque" href="cause-2-visite.html">Cause</a>
+        <p class="devise">Le logiciel des artisans.</p>
+      </div>
+      <nav aria-label="Pied de page">
+        <div><h3>Cause</h3><ul>
+          <li><a href="cause-2-visite.html#fonctionnement">Comment ça marche</a></li>
+          <li><a href="cause-2-visite.html#prix">Les prix</a></li>
+          <li><a href="cause-2-visite.html#prix">Essai gratuit</a></li>
+          <li><a href="qui-sommes-nous-2.html" aria-current="page">Qui sommes-nous</a></li>
+        </ul></div>
+        <div><h3>Aide</h3><ul>
+          <li><a href="cause-2-visite.html#questions">Vos questions</a></li>
+          <li><a href="cause-2-visite.html#contact">Contact</a></li>
+        </ul></div>
+        <div><h3>Légal</h3><ul>
+          <li><a href="mentions-legales-cause.html#mentions">Mentions légales</a></li>
+          <li><a href="mentions-legales-cause.html#conditions">Conditions générales</a></li>
+          <li><a href="mentions-legales-cause.html#donnees">Données personnelles</a></li>
+          <li><a href="mentions-legales-cause.html#cookies">Cookies</a></li>
+        </ul></div>
+      </nav>
+    </div>
+    <p class="bas">© 2026 Cause. Prix hors taxes.</p>
+  </div>
+  <div class="geant" data-vu="0.35" aria-hidden="true"><span>Cause</span></div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var racine = document.documentElement, anime = racine.classList.contains("anime");
+  var un = function(s, c){ return (c || document).querySelector(s); };
+  var tous = function(s, c){ return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+  var borne = function(v, a, b){ return v < a ? a : v > b ? b : v; };
+  var lisse = function(a, b, v){ var x = borne((v - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+
+  // ── CE QUI SERT AVEC OU SANS MOUVEMENT ────────────────────────────────
+
+  var menu = document.getElementById("menu"), ouvre = un(".ouvre-menu");
+  var basculer = function(ouvert, rendre){
+    menu.classList.toggle("ouvert", ouvert); ouvre.setAttribute("aria-expanded", String(ouvert));
+    racine.style.overflow = ouvert ? "hidden" : "";
+    if (ouvert) un(".ferme", menu).focus(); else if (rendre) ouvre.focus();
+  };
+  ouvre.addEventListener("click", function(){ basculer(true); });
+  un(".ferme", menu).addEventListener("click", function(){ basculer(false, true); });
+  tous("a", menu).forEach(function(a){ a.addEventListener("click", function(){ basculer(false); }); });
+  addEventListener("keydown", function(e){ if (e.key === "Escape" && menu.classList.contains("ouvert")) basculer(false, true); });
+
+  // Les trois formes. L'adresse garde celle qu'on regarde. La 3D écoute
+  // l'événement « forme » : elle ne charge rien tant qu'on ne la montre pas.
+  var boutonsForme = tous(".formes button"), formes = tous("main[data-forme]");
+  var surChangement = [];
+  var montrer = function(nom, garderPlace){
+    if (!formes.some(function(m){ return m.dataset.forme === nom; })) nom = "chantier";
+    formes.forEach(function(m){ m.hidden = m.dataset.forme !== nom; });
+    boutonsForme.forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.forme === nom)); });
+    if (location.hash !== "#" + nom && history.replaceState) history.replaceState(null, "", "#" + nom);
+    if (!garderPlace) window.scrollTo(0, 0);
+    window.causeForme = nom;
+    document.dispatchEvent(new CustomEvent("forme", {detail: nom}));
+    surChangement.forEach(function(fn){ fn(nom); });
+  };
+  boutonsForme.forEach(function(b){ b.addEventListener("click", function(){ montrer(b.dataset.forme); }); });
+  addEventListener("hashchange", function(){ montrer(location.hash.slice(1)); });
+
+  // La légende du plan allume sa zone : un toucher sur une ligne, ou sur son
+  // repère d'or dans le plan. Un second toucher l'éteint.
+  var plan = un(".plan"), lignes = tous(".legende button");
+  var allumer = function(zone){
+    if (zone) plan.setAttribute("data-allume", zone); else plan.removeAttribute("data-allume");
+    lignes.forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.zone === zone)); });
+  };
+  // Un toucher allume toujours sa zone ; il ne l'éteint que si c'est lui,
+  // déjà, qui l'avait allumée (la visite du début ne compte pas).
+  var parLaMain = false, allumeeALaMain = null;
+  var toucher = function(zone){
+    var eteindre = allumeeALaMain === zone;
+    parLaMain = true; allumeeALaMain = eteindre ? null : zone; allumer(allumeeALaMain);
+  };
+  lignes.forEach(function(b){ b.addEventListener("click", function(){ toucher(b.dataset.zone); }); });
+  tous(".repere-plan", plan).forEach(function(r){ r.addEventListener("click", function(){ toucher(r.dataset.zone); }); });
+
+  // La 3D, si elle ne peut pas venir, laisse les cartes. Elles changent
+  // d'étape seules, sans elle.
+  var chantier = document.getElementById("chantier3d");
+  if ("IntersectionObserver" in window){
+    var veilleEtape = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ chantier.setAttribute("data-etape", e.target.dataset.etape); document.dispatchEvent(new CustomEvent("etape", {detail: Number(e.target.dataset.etape)})); } });
+    }, {rootMargin:"-48% 0px -48% 0px"});
+    tous(".etapes3d > li").forEach(function(li){ veilleEtape.observe(li); });
+  }
+
+  // La boucle du défilement, la seule de la page.
+  var barre = document.getElementById("barre"), fil = un(".fil", barre);
+  var proches = new Set(), prevue = false, dernierY = scrollY, dernierT = performance.now(), vitesse = 0;
+  var passe = function(){
+    prevue = false;
+    var vh = innerHeight, y = scrollY, total = racine.scrollHeight - vh, lus = [], t = performance.now();
+    vitesse = (y - dernierY) / Math.max(16, t - dernierT); dernierY = y; dernierT = t;
+    proches.forEach(function(el){ if (el.offsetParent !== null) lus.push([el, el.getBoundingClientRect()]); });
+    barre.classList.toggle("posee", y > 8);
+    fil.style.transform = "scaleX(" + (total > 0 ? borne(y / total, 0, 1) : 0).toFixed(4) + ")";
+    lus.forEach(function(l){ l[0].auDefilement(l[1], vh); });
+  };
+  var demander = function(){ if (!prevue){ prevue = true; requestAnimationFrame(passe); } };
+  addEventListener("scroll", demander, {passive:true});
+  addEventListener("resize", demander);
+  surChangement.push(demander);
+
+  if (!anime){
+    window.causePret = true;
+    montrer(location.hash.slice(1), true);
+    return;
+  }
+
+  // ── LE MOUVEMENT ───────────────────────────────────────────────────────
+
+  var grand = window.matchMedia && matchMedia("(min-width:960px)").matches;
+  var veilleProche = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting) proches.add(e.target); else proches.delete(e.target); });
+    demander();
+  }, {rootMargin:"30% 0px 30% 0px"});
+  var suivre = function(el, fn){ el.auDefilement = fn; veilleProche.observe(el); };
+
+  var decouper = function(el){
+    var rang = 0, entier = el.textContent.replace(/\s+/g, " ").trim();
+    var traiter = function(noeud){
+      Array.prototype.slice.call(noeud.childNodes).forEach(function(n){
+        if (n.nodeType === 3){
+          var frag = document.createDocumentFragment();
+          n.textContent.split(/([ \n\t]+)/).forEach(function(m){
+            if (!m) return;
+            if (/^[ \n\t]+$/.test(m)){ frag.appendChild(document.createTextNode(" ")); return; }
+            var cache = document.createElement("span"), mot = document.createElement("span");
+            cache.className = "mt"; mot.className = "mi"; mot.style.setProperty("--i", rang++); mot.textContent = m;
+            cache.appendChild(mot); frag.appendChild(cache);
+          });
+          noeud.replaceChild(frag, n);
+        } else if (n.nodeType === 1) traiter(n);
+      });
+    };
+    traiter(el);
+    if (/^H[1-6]$/.test(el.tagName)) el.setAttribute("aria-label", entier);
+  };
+  tous("[data-monte]").forEach(decouper);
+
+  var guets = {};
+  var guetter = function(el, seuil, fn){
+    var cle = String(seuil);
+    if (!guets[cle]) guets[cle] = new IntersectionObserver(function(es, o){
+      es.forEach(function(e){ if (e.isIntersecting){ o.unobserve(e.target); e.target.classList.add("vu"); if (e.target.quandVu) e.target.quandVu(); } });
+    }, {rootMargin:"0px 0px " + (grand ? "-8%" : "-12%") + " 0px", threshold:seuil});
+    if (fn) el.quandVu = fn;
+    guets[cle].observe(el);
+  };
+  tous("[data-monte]").forEach(function(el){ guetter(el, 0.35); });
+  tous(".entre").forEach(function(el){ guetter(el, 0.2); });
+  tous("[data-vu]").forEach(function(el){ guetter(el, Number(el.getAttribute("data-vu")) || 0.2); });
+  // Les sous-titres : une copie de chaque carte, posée dans la scène.
+  (function(){
+    var scene = un(".scene-fixe", chantier), sous = document.createElement("div");
+    sous.className = "sous-titres"; sous.setAttribute("aria-hidden", "true");
+    tous(".etapes3d .carte3d", chantier).forEach(function(c, n){ var copie = c.cloneNode(true); copie.dataset.etape = n; sous.appendChild(copie); });
+    scene.appendChild(sous); chantier.classList.add("film");
+    var montrerCarte = function(n){ tous(".carte3d", sous).forEach(function(c){ c.classList.toggle("montre", Number(c.dataset.etape) === n); }); };
+    montrerCarte(Number(chantier.dataset.etape) || 0);
+    document.addEventListener("etape", function(e){ montrerCarte(e.detail); });
+  })();
+
+  // Les bandes nuit montent étroites et s'élargissent (le site).
+  tous(".nuit.nappe").forEach(function(bande){
+    suivre(bande, function(r, vh){
+      var e = 1 - lisse(vh * .34, vh, vh * 1.34 - r.top);
+      bande.style.setProperty("--e", e.toFixed(3));
+      bande.classList.toggle("entre-etroite", e > .001 && r.top < vh);
+    });
+  });
+  tous("[data-t]").forEach(function(socle){
+    suivre(socle, function(r, vh){
+      var h = Math.min(r.height, vh * .8);
+      var entre = borne((vh - r.top) / h, 0, 1), sorti = borne((72 - r.top) / r.height, 0, 1);
+      var t = (1 - lisse(0, .75, entre)) - .3 * lisse(.3, 1, sorti);
+      socle.style.setProperty("--t", t.toFixed(3)); socle.style.setProperty("--tp", Math.max(0, t).toFixed(3));
+      socle.classList.toggle("repos", Math.abs(t) < .0005);
+    });
+  });
+
+  // ── Le plan se trace, puis sa légende se montre une fois d'elle-même ──
+  tous(".plan .t").forEach(function(p, n){ p.style.setProperty("--i", n); });
+  tous(".plan .vivaces circle").forEach(function(c, n){ c.style.setProperty("--i", n); });
+  tous(".plan .repere-plan").forEach(function(r, n){ r.style.setProperty("--i", n); });
+  guetter(plan, 0.25, function(){
+    plan.classList.add("trace");
+    setTimeout(function(){ plan.classList.add("pose"); }, 3700);
+    // Une fois tracé, chaque ligne de la légende allume sa zone, l'une après
+    // l'autre, puis tout s'éteint. Un toucher arrête la visite.
+    [["1", 3900], ["2", 5300], ["3", 6700], [null, 8100]].forEach(function(p){
+      setTimeout(function(){ if (!parLaMain) allumer(p[0]); }, p[1]);
+    });
+  });
+
+  // ── Les mots : ils défilent seuls, et le doigt les pousse ─────────────
+  // La vitesse du défilement accélère les rangs et les penche un peu, dans
+  // le sens où l'on va ; à l'arrêt, ils reviennent à leur pas.
+  var rangs = tous(".rang"), elan = 0;
+  var animationsDesRangs = function(){ return rangs.map(function(r){ return r.getAnimations ? r.getAnimations({subtree:true}) : []; }); };
+  var pousser = function(){
+    elan += (vitesse * 2.2 - elan) * .12; vitesse *= .9;
+    var a = animationsDesRangs(), v = borne(elan, -6, 6);
+    a.forEach(function(anims, n){ var sens = rangs[n].classList.contains("envers") ? -1 : 1; anims.forEach(function(an){ an.playbackRate = 1 + Math.abs(v) * 2.4 * (v * sens >= 0 ? 1 : .6); }); });
+    rangs.forEach(function(r){ r.style.setProperty("--penche", (-v * 2.2).toFixed(2)); });
+    if (window.causeForme === "mots") requestAnimationFrame(pousser); else rangs.forEach(function(r){ r.style.setProperty("--penche", "0"); });
+  };
+  surChangement.push(function(nom){ if (nom === "mots") requestAnimationFrame(pousser); });
+
+  // Le texte s'allume au fil de la lecture : la ligne des yeux, aux deux
+  // tiers de l'écran, avance mot après mot.
+  var manifeste = document.getElementById("manifeste"), motsLus = [];
+  (function(){
+    var morceaux = [];
+    Array.prototype.slice.call(manifeste.childNodes).forEach(function(n){
+      var classe = n.nodeType === 1 ? n.className : "";
+      n.textContent.split(/(\s+)/).forEach(function(m){ if (m) morceaux.push([m, classe]); });
+    });
+    var entier = manifeste.textContent.replace(/\s+/g, " ").trim();
+    manifeste.textContent = "";
+    var lu = document.createElement("span"); lu.className = "lu"; lu.textContent = entier; manifeste.appendChild(lu);
+    morceaux.forEach(function(m){
+      if (/^\s+$/.test(m[0])){ manifeste.appendChild(document.createTextNode(" ")); return; }
+      var s = document.createElement("span"); s.className = "w" + (m[1] ? " " + m[1] : ""); s.textContent = m[0]; s.setAttribute("aria-hidden", "true");
+      manifeste.appendChild(s); motsLus.push(s);
+    });
+  })();
+  suivre(manifeste, function(r, vh){
+    var p = borne((vh * .72 - r.top) / (r.height * .92), 0, 1), n = Math.round(p * motsLus.length);
+    motsLus.forEach(function(s, i){ s.classList.toggle("lu-la", i < n); });
+  });
+
+  // Le mot qui roule : les métiers défilent de plus en plus lentement, et
+  // s'arrêtent sur « artisans. ». La case prend la largeur du mot montré.
+  var tambour = document.getElementById("tambour"), bande = un(".bande", tambour), mots = tous("span", bande);
+  var largeurDe = function(i){ return mots[i].scrollWidth; };
+  var poser = function(i, duree){
+    bande.style.transition = duree ? "transform " + duree + "ms cubic-bezier(.3,.1,.3,1)" : "none";
+    bande.style.transform = "translateY(" + (-i * 1.06) + "em)";
+    tambour.style.width = largeurDe(i) + "px";
+  };
+  var rouler = function(){
+    var pas = [150, 150, 160, 180, 210, 260, 330, 460], i = 0;
+    (function suivant(){
+      if (i >= mots.length - 1) return;
+      i++; poser(i, pas[i - 1]); setTimeout(suivant, pas[i - 1] + 40);
+    })();
+  };
+  surChangement.push(function(nom){ if (nom === "mots") requestAnimationFrame(function(){ poser(0, 0); }); });
+  guetter(tambour.closest("h2"), 0.6, function(){ setTimeout(rouler, 450); });
+
+  montrer(location.hash.slice(1), true);
+  demander();
+  window.causePret = true;
+})();
+</script>
+
+<script type="module">
+// ═══ LE CHANTIER, EN 3D ═══════════════════════════════════════════════════
+// three.js, celui de la nourrice en 3D. Rien ne se charge tant que la forme
+// n'est pas montrée. La scène ne se dessine que quand elle est à l'écran.
+// Chaque étape fixe un moment de la journée et une place de la caméra ; la
+// scène y va dans le temps, par un amorti, quelle que soit la vitesse du
+// doigt. Sans mouvement demandé, elle saute à l'état de l'étape.
+const section = document.getElementById("chantier3d");
+const toile = document.getElementById("toile3d");
+const scene3d = toile.parentElement;
+const calme = !document.documentElement.classList.contains("anime");
+let lancee = false;
+
+const ETATS = [
+  { jour: .06, pos: [12, 9.5, 14.5], vise: [0, .4, 0] },
+  { jour: .32, pos: [-10.5, 7, 10.5], vise: [-2.4, .3, 1] },
+  { jour: .5, pos: [-5.5, 7.2, 11.5], vise: [1.4, 1.5, -.6] },
+  { jour: .8, pos: [13, 6, 10.5], vise: [3.2, .9, 2.4] },
+  { jour: 1, pos: [11.5, 7, 12.5], vise: [1.2, .7, 1] },
+];
+// Le ciel, la lumière : des repères de la journée, entre lesquels on glisse.
+const JOURNEE = [
+  { t: 0, haut: "#e8d6bd", bas: "#f8dcb4", soleil: "#ffcf8f", force: 2.3, ciel: "#f6e6cf", sol: "#6b5a44", hemi: .85, az: -70, el: 9 },
+  { t: .32, haut: "#c9ddd0", bas: "#eef0e1", soleil: "#fff4e0", force: 3.1, ciel: "#eef3e6", sol: "#5f6b4e", hemi: 1.05, az: -28, el: 52 },
+  { t: .55, haut: "#d3e0cd", bas: "#f4ead4", soleil: "#ffe9c4", force: 2.8, ciel: "#f1efe2", sol: "#5f6b4e", hemi: .95, az: 18, el: 38 },
+  { t: .8, haut: "#c7876a", bas: "#f7b479", soleil: "#ff9a58", force: 2.1, ciel: "#f3c49d", sol: "#4a3a31", hemi: .7, az: 62, el: 7 },
+  { t: 1, haut: "#0a2015", bas: "#16402a", soleil: "#a9c0d4", force: .35, ciel: "#2c4a3c", sol: "#0a1510", hemi: .45, az: 78, el: 36 },
+];
+
+document.addEventListener("forme", (e) => { if (e.detail === "chantier") lancer(); });
+if ((window.causeForme || "chantier") === "chantier") lancer();
+
+async function lancer() {
+  if (lancee) return; lancee = true;
+  let THREE, RoundedBoxGeometry, rendu;
+  try {
+    THREE = await import("three");
+    ({ RoundedBoxGeometry } = await import("../vendor/three/geometries/RoundedBoxGeometry.js"));
+    rendu = new THREE.WebGLRenderer({ canvas: toile, antialias: true, alpha: true, powerPreference: "high-performance" });
+  } catch (erreur) {
+    section.classList.add("sans-3d");
+    return;
+  }
+  const telephone = () => toile.clientWidth / Math.max(1, toile.clientHeight) < .9;
+  rendu.setPixelRatio(Math.min(window.devicePixelRatio || 1, telephone() ? 1.75 : 2));
+  rendu.shadowMap.enabled = true;
+  rendu.shadowMap.type = THREE.PCFSoftShadowMap;
+  rendu.outputColorSpace = THREE.SRGBColorSpace;
+  rendu.toneMapping = THREE.ACESFilmicToneMapping;
+  rendu.toneMappingExposure = 1.02;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, .5, 120);
+  const matiere = (couleur, plus = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: couleur, roughness: .92, metalness: 0, flatShading: true }, plus));
+  const poser = (maille, x, y, z, parent = scene) => { maille.position.set(x, y, z); maille.castShadow = true; maille.receiveShadow = true; parent.add(maille); return maille; };
+  // Un hasard qui donne toujours le même jardin.
+  let graine = 7; const hasard = () => ((graine = (graine * 16807) % 2147483647) / 2147483647);
+
+  // Le ciel est le fond de la page, derrière une toile transparente : ses
+  // couleurs sont celles du site, sans l'étalonnage de la 3D, qui virait le
+  // vert de la nuit au brun.
+  rendu.setClearColor(0x000000, 0);
+  scene.fog = new THREE.Fog("#f3e6cf", 34, 70);
+
+  // L'île du jardin : la terre, puis la pelouse qui se tond.
+  const ile = new THREE.Mesh(new RoundedBoxGeometry(12.4, 1.5, 9.4, 4, .45), matiere("#7a5a3c", { flatShading: false }));
+  ile.position.y = -.76; ile.receiveShadow = true; scene.add(ile);
+  const herbeToile = document.createElement("canvas"); herbeToile.width = 512; herbeToile.height = 512;
+  const herbe = herbeToile.getContext("2d");
+  const peindreHerbe = (tondu) => {
+    herbe.fillStyle = "#6e8c56"; herbe.fillRect(0, 0, 512, 512);
+    const bandes = 9, l = 512 / bandes;
+    for (let i = 0; i < bandes; i++) {
+      const fait = Math.max(0, Math.min(1, tondu * bandes - i)); if (!fait) continue;
+      herbe.fillStyle = i % 2 ? "#89a86e" : "#7b9b62";
+      const h = 512 * fait; herbe.fillRect(i * l, i % 2 ? 512 - h : 0, l + 1, h);
+    }
+  };
+  peindreHerbe(0);
+  const herbeTexture = new THREE.CanvasTexture(herbeToile); herbeTexture.colorSpace = THREE.SRGBColorSpace;
+  const pelouse = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 8.6), new THREE.MeshStandardMaterial({ map: herbeTexture, roughness: 1 }));
+  pelouse.rotation.x = -Math.PI / 2; pelouse.position.y = .005; pelouse.receiveShadow = true; scene.add(pelouse);
+
+  // La maison du client, en coupe, au fond : son mur, sa porte, sa fenêtre
+  // qui s'allumera le soir.
+  const maison = new THREE.Group(); maison.position.set(-2.7, 0, -3.55); scene.add(maison);
+  poser(new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.7, 2), matiere("#efe8d8")), 0, 1.35, 0, maison);
+  [-1, 1].forEach((cote) => {
+    const pan = poser(new THREE.Mesh(new THREE.BoxGeometry(5.6, .14, 1.62), matiere("#4d5a52")), 0, 3.12, cote * .62, maison);
+    pan.rotation.x = cote * .62;
+  });
+  const pignon = new THREE.Shape(); pignon.moveTo(-1, 0); pignon.lineTo(1, 0); pignon.lineTo(0, .78); pignon.closePath();
+  [-2.6, 2.6].forEach((x) => { const p = poser(new THREE.Mesh(new THREE.ShapeGeometry(pignon), matiere("#e6dcc8", { side: THREE.DoubleSide })), x, 2.7, 0, maison); p.rotation.y = Math.PI / 2; });
+  poser(new THREE.Mesh(new THREE.BoxGeometry(.9, 1.9, .06), matiere("#8a6a4a")), -1.4, .95, 1.01, maison);
+  const vitre = new THREE.MeshStandardMaterial({ color: "#a9bfb2", roughness: .35, emissive: "#ffc56d", emissiveIntensity: 0 });
+  [.1, 1.5].forEach((x) => poser(new THREE.Mesh(new THREE.BoxGeometry(.95, .85, .06), vitre), x, 1.65, 1.01, maison));
+  poser(new THREE.Mesh(new THREE.BoxGeometry(5.2, .1, 1.5), matiere("#d7cdb7")), -2.7, .05, -1.85);
+
+  // Les pas japonais, de la terrasse vers l'avant.
+  for (let i = 0; i < 6; i++) {
+    const t = i / 5, x = -2 + t * 2.8 + Math.sin(t * 3) * .5, z = -.7 + t * 4.6;
+    const pierre = poser(new THREE.Mesh(new THREE.CylinderGeometry(.36, .38, .07, 14), matiere("#e3dac6")), x, .035, z);
+    pierre.scale.set(1.25, 1, .9); pierre.rotation.y = hasard() * 3;
+  }
+
+  // Le massif : de la terre, des arbustes, des fleurs qui sortiront.
+  const massif = poser(new THREE.Mesh(new THREE.CylinderGeometry(1, 1.05, .12, 28), matiere("#4d3a2a")), -3.7, .06, 1.7);
+  massif.scale.set(1.7, 1, 1.15);
+  const fleurs = [];
+  for (let i = 0; i < 26; i++) {
+    const a = hasard() * Math.PI * 2, r = Math.sqrt(hasard());
+    const x = -3.7 + Math.cos(a) * r * 1.45, z = 1.7 + Math.sin(a) * r * .95;
+    const arbuste = i % 3 === 0;
+    const maille = new THREE.Mesh(new THREE.IcosahedronGeometry(arbuste ? .3 : .13, arbuste ? 1 : 0),
+      matiere(arbuste ? "#3e6a44" : ["#f0b43c", "#f6efe0", "#e3a24a", "#f6efe0"][i % 4]));
+    poser(maille, x, arbuste ? .3 : .34, z); maille.scale.setScalar(.001);
+    fleurs.push({ maille, retard: hasard() * .9, tige: arbuste ? null : poser(new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, .3, 4), matiere("#4f7a4a")), x, .2, z) });
+  }
+  fleurs.forEach((f) => { if (f.tige) f.tige.scale.set(1, .001, 1); });
+
+  // La haie, le long du bord : des boules serrées.
+  for (let i = 0; i < 11; i++) {
+    const boule = poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.66, 1), matiere(i % 2 ? "#2f5a3a" : "#335f3d")), 5.35 + (hasard() - .5) * .12, .62, -4 + i * .76);
+    boule.scale.set(1, .95 + hasard() * .15, 1); boule.rotation.set(hasard(), hasard(), 0);
+  }
+
+  // Le grand arbre, et la branche que l'élagueur coupera.
+  const arbre = new THREE.Group(); arbre.position.set(1.6, 0, -1.3); scene.add(arbre);
+  poser(new THREE.Mesh(new THREE.CylinderGeometry(.19, .3, 3, 9), matiere("#6b4a32")), 0, 1.5, 0, arbre);
+  [[0, 3.55, 0, 1.45, "#3f6b46"], [.9, 3.15, .55, 1.05, "#4b7a4e"], [-.8, 3.2, -.35, 1.12, "#456f47"], [.1, 4.35, .15, .95, "#4f804f"], [-.3, 3.05, .9, .9, "#3a6441"]]
+    .forEach(([x, y, z, r, c]) => poser(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), matiere(c)), x, y, z, arbre));
+  // La branche part à gauche, vers la pelouse dégagée : tombée du côté de
+  // la haie, son feuillage se confondait avec elle et l'on ne voyait qu'une
+  // bûche. Son feuillage est plus clair que celui de l'arbre.
+  const branche = new THREE.Group(); branche.position.set(-.22, 1.9, .12); branche.rotation.set(.3, 0, 1.05); arbre.add(branche);
+  poser(new THREE.Mesh(new THREE.CylinderGeometry(.07, .13, 2.3, 7), matiere("#6b4a32")), 0, 1.15, 0, branche);
+  // Le feuillage est allongé le long du bois et aplati : une fois tombée,
+  // la branche se lit d'un seul tenant, pas comme un arbuste à côté d'un bâton.
+  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 1), matiere("#6f9d52")), 0, 2.4, 0, branche).scale.set(.6, 1.45, .95);
+  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.6, 1), matiere("#86ad5e")), .05, 1.55, .35, branche).scale.set(.55, 1.35, .9);
+  // La plaie de coupe : un disque de bois clair, tourné vers la gauche, qui
+  // reste sur le tronc une fois la branche tombée.
+  const plaie = new THREE.Mesh(new THREE.CylinderGeometry(.23, .23, .06, 16), matiere("#f7e6bc", { flatShading: false, emissive: "#f7e6bc", emissiveIntensity: .25 }));
+  plaie.position.set(-.27, 1.9, .12); plaie.rotation.set(.3, 0, 1.05); plaie.visible = false; arbre.add(plaie);
+  const anneau = new THREE.Mesh(new THREE.TorusGeometry(.22, .035, 8, 24), new THREE.MeshBasicMaterial({ color: "#f0b43c", transparent: true, opacity: 0 }));
+  anneau.position.set(-.24, 1.9, .12); anneau.rotation.y = Math.PI / 2; arbre.add(anneau);
+
+  // Un conifère au fond, à gauche.
+  const sapin = new THREE.Group(); sapin.position.set(-5.1, 0, -1.4); scene.add(sapin);
+  poser(new THREE.Mesh(new THREE.CylinderGeometry(.1, .14, .7, 6), matiere("#5d402b")), 0, .35, 0, sapin);
+  poser(new THREE.Mesh(new THREE.ConeGeometry(.95, 1.8, 8), matiere("#2f5a3a")), 0, 1.4, 0, sapin);
+  poser(new THREE.Mesh(new THREE.ConeGeometry(.72, 1.4, 8), matiere("#376641")), 0, 2.25, 0, sapin);
+
+  // L'allée de gravier, et notre camion.
+  poser(new THREE.Mesh(new THREE.BoxGeometry(4.4, .06, 2.8), matiere("#cbbfa6")), 3.55, .03, 3.05);
+  const camion = new THREE.Group(); camion.position.set(3.65, 0, 3.05); scene.add(camion);
+  const blanc = matiere("#f3efe3", { flatShading: false, roughness: .55 });
+  poser(new THREE.Mesh(new RoundedBoxGeometry(2.6, 1.6, 1.5, 3, .18), blanc), .38, 1.08, 0, camion);
+  poser(new THREE.Mesh(new RoundedBoxGeometry(1.15, 1.18, 1.48, 3, .22), blanc), -1.22, .88, 0, camion);
+  poser(new THREE.Mesh(new THREE.BoxGeometry(2.62, .13, 1.53), matiere("#c08a2e", { flatShading: false, roughness: .5 })), .38, .74, 0, camion);
+  const verre = new THREE.MeshStandardMaterial({ color: "#26332c", roughness: .2, metalness: .2, emissive: "#f0a63c", emissiveIntensity: 0 });
+  const pareBrise = poser(new THREE.Mesh(new THREE.BoxGeometry(.06, .5, 1.22), verre), -1.8, 1.14, 0, camion); pareBrise.rotation.z = .22;
+  poser(new THREE.Mesh(new THREE.BoxGeometry(.66, .42, .04), verre), -1.16, 1.15, .755, camion);
+  poser(new THREE.Mesh(new THREE.BoxGeometry(.66, .42, .04), verre), -1.16, 1.15, -.755, camion);
+  [[-1.15, .69], [-1.15, -.69], [1.05, .69], [1.05, -.69]].forEach(([x, z]) => {
+    const roue = poser(new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .24, 18), matiere("#1c211b", { flatShading: false })), x, .34, z, camion);
+    roue.rotation.x = Math.PI / 2;
+  });
+  const lampeCabine = new THREE.PointLight("#ffc56d", 0, 5, 1.6); lampeCabine.position.set(-1.25, 1.25, 0); camion.add(lampeCabine);
+  const lampeMaison = new THREE.PointLight("#ffc56d", 0, 6, 1.5); lampeMaison.position.set(.8, 1.7, 1.7); maison.add(lampeMaison);
+
+  // Le soleil, puis la lune ; et les étoiles de la nuit.
+  const astre = new THREE.Mesh(new THREE.SphereGeometry(1.1, 24, 16), new THREE.MeshBasicMaterial({ color: "#ffd08a", fog: false }));
+  scene.add(astre);
+  const etoilesPos = [];
+  for (let i = 0; i < 320; i++) {
+    const a = hasard() * Math.PI * 2, h = .15 + hasard() * .85, r = 52;
+    etoilesPos.push(Math.cos(a) * r * Math.sqrt(1 - h * h), h * r, Math.sin(a) * r * Math.sqrt(1 - h * h));
+  }
+  const etoilesGeo = new THREE.BufferGeometry(); etoilesGeo.setAttribute("position", new THREE.Float32BufferAttribute(etoilesPos, 3));
+  const etoiles = new THREE.Points(etoilesGeo, new THREE.PointsMaterial({ color: "#f3efe3", size: .22, transparent: true, opacity: 0, fog: false, depthWrite: false }));
+  scene.add(etoiles);
+
+  const hemi = new THREE.HemisphereLight("#eef3e6", "#5f6b4e", 1); scene.add(hemi);
+  const soleil = new THREE.DirectionalLight("#fff4e0", 3); soleil.castShadow = true;
+  soleil.shadow.mapSize.set(telephone() ? 1024 : 2048, telephone() ? 1024 : 2048);
+  Object.assign(soleil.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 60 });
+  soleil.shadow.bias = -.0004; soleil.shadow.normalBias = .03;
+  scene.add(soleil); scene.add(soleil.target);
+
+  // ── La journée : un moment, et tout ce qui en dépend ──────────────────
+  const c1 = new THREE.Color(), c2 = new THREE.Color();
+  const melange = (a, b, k) => c1.set(a).lerp(c2.set(b), k).getStyle();
+  const momentDe = (t) => {
+    let i = 0; while (i < JOURNEE.length - 2 && t > JOURNEE[i + 1].t) i++;
+    const a = JOURNEE[i], b = JOURNEE[i + 1], k = Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t)));
+    const m = {}; for (const cle in a) m[cle] = typeof a[cle] === "number" ? a[cle] + (b[cle] - a[cle]) * k : melange(a[cle], b[cle], k);
+    return m;
+  };
+  const lisse = (a, b, v) => { const x = Math.max(0, Math.min(1, (v - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const appliquer = (t) => {
+    const m = momentDe(t);
+    scene3d.style.setProperty("--ciel-haut", m.haut); scene3d.style.setProperty("--ciel-bas", m.bas);
+    scene.fog.color.set(m.bas);
+    soleil.color.set(m.soleil); soleil.intensity = m.force;
+    hemi.color.set(m.ciel); hemi.groundColor.set(m.sol); hemi.intensity = m.hemi;
+    const az = m.az * Math.PI / 180, el = m.el * Math.PI / 180;
+    soleil.position.set(Math.sin(az) * Math.cos(el) * 26, Math.sin(el) * 26, Math.cos(az) * Math.cos(el) * 26 * -1 + 6);
+    astre.position.copy(soleil.position).multiplyScalar(1.7);
+    astre.material.color.set(m.soleil);
+    const nuit = lisse(.82, .98, t);
+    etoiles.material.opacity = nuit;
+    vitre.emissiveIntensity = 1.8 * lisse(.72, .9, t);
+    lampeMaison.intensity = 7 * lisse(.72, .9, t);
+    verre.emissiveIntensity = 1.3 * nuit;
+    lampeCabine.intensity = 9 * nuit;
+    rendu.toneMappingExposure = 1.02 + nuit * .25;
+  };
+
+  // ── Ce qui se passe dans le jardin, une fois chacun ───────────────────
+  let tonte = 0, tondre = false, pousse = -1, coupe = -1;
+  const chute = { y: 0, v: 0, rot: 0, pose: false };
+  const etapeA = (n) => {
+    if (n >= 1 && !tondre) { tondre = true; pousse = performance.now(); }
+    if (n >= 2 && coupe < 0) coupe = performance.now();
+  };
+
+  // ── La caméra : on glisse vers la place de l'étape ───────────────────
+  const pos = new THREE.Vector3(...ETATS[0].pos), vise = new THREE.Vector3(...ETATS[0].vise);
+  const posCible = pos.clone(), viseCible = vise.clone();
+  let jour = ETATS[0].jour, jourCible = jour, etape = 0;
+  const allerA = (n, aussitot) => {
+    etape = n; const e = ETATS[n];
+    posCible.set(...e.pos); viseCible.set(...e.vise); jourCible = e.jour; etapeA(n);
+    if (aussitot) { pos.copy(posCible); vise.copy(viseCible); jour = jourCible; tonte = tondre ? 1 : 0; }
+  };
+  document.addEventListener("etape", (e) => allerA(e.detail, calme));
+  allerA(Number(section.dataset.etape) || 0, true);
+
+  // Sur un téléphone l'écran est haut : on recule, et le jardin remonte
+  // entre le titre et la carte du bas.
+  const cadrer = () => {
+    const l = toile.clientWidth, h = toile.clientHeight;
+    rendu.setSize(l, h, false);
+    camera.aspect = l / h;
+    camera.fov = camera.aspect < .9 ? 44 : 34;
+    camera.updateProjectionMatrix();
+  };
+  cadrer(); addEventListener("resize", cadrer);
+
+  let pointeurX = 0, pointeurY = 0;
+  addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { pointeurX = e.clientX / innerWidth - .5; pointeurY = e.clientY / innerHeight - .5; } }, { passive: true });
+
+  const p = new THREE.Vector3(), v = new THREE.Vector3(), droite = new THREE.Vector3(), regard = new THREE.Vector3();
+  let decalX = 0, decalY = 0;
+  let avant = performance.now(), visible = false, tourne = false;
+  const image = (maintenant) => {
+    const dt = Math.min(.05, (maintenant - avant) / 1000); avant = maintenant;
+    const k = calme ? 1 : 1 - Math.exp(-dt * 1.5), kj = calme ? 1 : 1 - Math.exp(-dt * 1.2);
+    pos.lerp(posCible, k); vise.lerp(viseCible, k); jour += (jourCible - jour) * kj;
+    appliquer(jour);
+    // La tonte, bande après bande ; les fleurs sortent l'une après l'autre.
+    if (tondre && tonte < 1) { tonte = calme ? 1 : Math.min(1, tonte + dt / 2.2); peindreHerbe(tonte); herbeTexture.needsUpdate = true; }
+    if (pousse > 0) fleurs.forEach((f) => {
+      const x = calme ? 1 : Math.max(0, Math.min(1, ((maintenant - pousse) / 1000 - .5 - f.retard) / .7));
+      const s = x === 0 ? .001 : 1 + Math.sin(x * Math.PI) * .25 * (1 - x);
+      f.maille.scale.setScalar(Math.max(.001, x * s));
+      if (f.tige) f.tige.scale.set(1, Math.max(.001, x), 1);
+    });
+    // L'élagage : un anneau d'or marque la coupe, puis la branche tombe et
+    // se pose dans l'herbe.
+    if (coupe > 0 && !chute.pose) {
+      const s = (maintenant - coupe) / 1000 - (calme ? 0 : .9);
+      anneau.material.opacity = calme ? 0 : Math.max(0, Math.min(1, (s + .5) * 3)) * (s < .2 ? 1 : Math.max(0, 1 - (s - .2) * 3));
+      anneau.scale.setScalar(1 + Math.max(0, s) * 2);
+      if (s > 0 || calme) {
+        if (branche.parent === arbre) { scene.attach(branche); plaie.visible = true; }
+        if (calme) { branche.position.set(.2, .14, .9); branche.rotation.set(0, -.5, 1.57); chute.pose = true; }
+        else {
+          chute.v -= 9.8 * dt; branche.position.y += chute.v * dt; branche.position.x -= .45 * dt; branche.position.z += 1.1 * dt;
+          branche.rotation.z = Math.min(1.57, branche.rotation.z + dt * 1.4);
+          if (branche.position.y <= .14) { branche.position.y = .14; chute.v = -chute.v * .22; if (Math.abs(chute.v) < .4) { chute.pose = true; branche.rotation.z = 1.57; } }
+        }
+      }
+    }
+    // La caméra respire un peu, et suit la souris sur un ordinateur.
+    const t = maintenant / 1000, souffle = calme ? 0 : 1, tel = camera.aspect < .9;
+    p.copy(pos).sub(vise);
+    p.applyAxisAngle(v.set(0, 1, 0), (Math.sin(t * .18) * .05 + pointeurX * .12) * souffle);
+    p.y += pointeurY * -.8 * souffle;
+    if (tel) p.multiplyScalar(1.3);
+    camera.position.copy(vise).add(p);
+    const veutX = tel ? 0 : (etape === 0 ? 3.4 : 2.6), veutY = tel ? (etape === 0 ? .2 : 1.5) : .3;
+    decalX += (veutX - decalX) * k; decalY += (veutY - decalY) * k;
+    droite.copy(p).negate().normalize().cross(v.set(0, 1, 0)).normalize();
+    regard.copy(vise).addScaledVector(droite, -decalX * p.length() / 16); regard.y -= decalY * p.length() / 16;
+    camera.lookAt(regard);
+    rendu.render(scene, camera);
+  };
+  const boucle = (maintenant) => {
+    if (!visible || document.hidden) { tourne = false; return; }
+    image(maintenant); requestAnimationFrame(boucle);
+  };
+  const reprendre = () => { if (visible && !tourne && !document.hidden) { tourne = true; avant = performance.now(); requestAnimationFrame(boucle); } };
+  new IntersectionObserver((es) => { visible = es[0].isIntersecting; reprendre(); }, { rootMargin: "10% 0px" }).observe(section);
+  document.addEventListener("visibilitychange", reprendre);
+  document.addEventListener("forme", (e) => { if (e.detail === "chantier") requestAnimationFrame(() => { cadrer(); reprendre(); }); });
+  image(performance.now());
+  section.classList.add("pret");
+}
+</script>
+</body>
+</html>
