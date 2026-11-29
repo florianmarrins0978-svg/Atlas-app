@@ -134,26 +134,23 @@ async function main() {
   //
   // **On PREND le devis existant, on n'en crée pas un second.** Depuis le
   // 21 août, `creerPuisFiche` passe par l'écran du devis — la création en pose
-  // donc déjà un, en version 1. Le décor qui en insérait un de plus butait sur
-  // `devis_chantier_version_uk`, et l'erreur accusait la contrainte plutôt que
-  // le décor. Un décor doit partir de ce que le produit vient de faire, pas de
-  // ce qu'il faisait l'avant-veille.
+  // donc déjà un, en version 1.
+  //
+  // **Et on l'ATTEND, peint à l'écran, avant de le chercher en base** (29 novembre
+  // 2026). L'écran du chantier a son écran d'attente (`loading.tsx`) : l'adresse
+  // change AVANT que le serveur ait fini de rendre la page, donc avant qu'il ait
+  // créé le devis (`getOuCreerDevisBrouillon`). Le décor le cherchait dans cet
+  // intervalle, n'en trouvait pas, en insérait un, et la page posait ensuite le
+  // sien : `devis_chantier_version_uk` refusait, une fois sur deux, et accusait
+  // la contrainte. Le titre du devis peint prouve que le rendu est fini ; le
+  // décor ne crée plus jamais de devis lui-même.
+  await page.locator('[data-atlas="titre-devis"]').waitFor({ timeout: 60_000 });
   const dejaLa = await pool.query(
     `SELECT id FROM devis WHERE chantier_id = $1 ORDER BY numero_version DESC LIMIT 1`,
     [chantierId]
   );
-  const devisId = (dejaLa.rowCount
-    ? dejaLa
-    : await pool.query(
-        `INSERT INTO devis (entreprise_id, chantier_id, numero_commercial, numero_version,
-                            statut, entreprise_nom, date_emission, total_ht, total_tva, total_ttc)
-         SELECT c.entreprise_id, c.id, 'D-PLANCHE-' || substr(c.id::text, 1, 8), 1,
-                'brouillon', 'Atelier Démo', CURRENT_DATE, 1000, 200, 1200
-           FROM chantiers c WHERE c.id = $1
-         RETURNING id`,
-        [chantierId]
-      )
-  ).rows[0].id as string;
+  if (!dejaLa.rowCount) throw new Error("L'écran du devis est peint, et la création n'a posé aucun devis en base.");
+  const devisId = dejaLa.rows[0].id as string;
 
   // **Les lignes AVANT l'envoi** : `empecher_modification_lignes_devis_envoye`
   // refuse toute ligne sur un devis parti — c'est l'invariant du dépôt
