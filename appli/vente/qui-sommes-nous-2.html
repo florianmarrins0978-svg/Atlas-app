@@ -995,15 +995,19 @@ async function lancer() {
   poser(new THREE.Mesh(new THREE.CylinderGeometry(.19, .3, 3, 9), matiere("#6b4a32")), 0, 1.5, 0, arbre);
   [[0, 3.55, 0, 1.45, "#3f6b46"], [.9, 3.15, .55, 1.05, "#4b7a4e"], [-.8, 3.2, -.35, 1.12, "#456f47"], [.1, 4.35, .15, .95, "#4f804f"], [-.3, 3.05, .9, .9, "#3a6441"]]
     .forEach(([x, y, z, r, c]) => poser(new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), matiere(c)), x, y, z, arbre));
-  const branche = new THREE.Group(); branche.position.set(.2, 1.9, .1); branche.rotation.set(.35, 0, -1.05); arbre.add(branche);
+  // La branche part à gauche, vers la pelouse dégagée : tombée du côté de
+  // la haie, son feuillage se confondait avec elle et l'on ne voyait qu'une
+  // bûche. Son feuillage est plus clair que celui de l'arbre.
+  const branche = new THREE.Group(); branche.position.set(-.22, 1.9, .12); branche.rotation.set(.3, 0, 1.05); arbre.add(branche);
   poser(new THREE.Mesh(new THREE.CylinderGeometry(.07, .13, 2.3, 7), matiere("#6b4a32")), 0, 1.15, 0, branche);
-  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.78, 1), matiere("#4b7a4e")), 0, 2.45, 0, branche);
-  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.55, 1), matiere("#5a8a55")), .35, 1.85, .25, branche);
-  // La plaie de coupe : un disque de bois clair, qui reste sur le tronc.
-  const plaie = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, .04, 12), matiere("#ecd6a6", { flatShading: false }));
-  plaie.position.set(.2, 1.9, .1); plaie.rotation.set(.35, 0, -1.05); plaie.visible = false; arbre.add(plaie);
+  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 1), matiere("#6f9d52")), 0, 2.45, 0, branche);
+  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.58, 1), matiere("#86ad5e")), -.3, 1.8, .3, branche);
+  // La plaie de coupe : un disque de bois clair, tourné vers la gauche, qui
+  // reste sur le tronc une fois la branche tombée.
+  const plaie = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .05, 14), matiere("#f1dcae", { flatShading: false }));
+  plaie.position.set(-.24, 1.9, .12); plaie.rotation.set(.3, 0, 1.05); plaie.visible = false; arbre.add(plaie);
   const anneau = new THREE.Mesh(new THREE.TorusGeometry(.22, .035, 8, 24), new THREE.MeshBasicMaterial({ color: "#f0b43c", transparent: true, opacity: 0 }));
-  anneau.position.set(.2, 1.9, .1); anneau.rotation.y = Math.PI / 2; arbre.add(anneau);
+  anneau.position.set(-.24, 1.9, .12); anneau.rotation.y = Math.PI / 2; arbre.add(anneau);
 
   // Un conifère au fond, à gauche.
   const sapin = new THREE.Group(); sapin.position.set(-5.1, 0, -1.4); scene.add(sapin);
@@ -1135,11 +1139,11 @@ async function lancer() {
       anneau.scale.setScalar(1 + Math.max(0, s) * 2);
       if (s > 0 || calme) {
         if (branche.parent === arbre) { scene.attach(branche); plaie.visible = true; }
-        if (calme) { branche.position.set(3.2, .14, .6); branche.rotation.set(0, .5, -1.57); chute.pose = true; }
+        if (calme) { branche.position.set(.2, .14, .9); branche.rotation.set(0, -.5, 1.57); chute.pose = true; }
         else {
-          chute.v -= 9.8 * dt; branche.position.y += chute.v * dt; branche.position.x += .55 * dt; branche.position.z += .9 * dt;
-          branche.rotation.z = Math.max(-1.57, branche.rotation.z - dt * 1.4);
-          if (branche.position.y <= .14) { branche.position.y = .14; chute.v = -chute.v * .22; if (Math.abs(chute.v) < .4) { chute.pose = true; branche.rotation.z = -1.57; } }
+          chute.v -= 9.8 * dt; branche.position.y += chute.v * dt; branche.position.x -= .45 * dt; branche.position.z += 1.1 * dt;
+          branche.rotation.z = Math.min(1.57, branche.rotation.z + dt * 1.4);
+          if (branche.position.y <= .14) { branche.position.y = .14; chute.v = -chute.v * .22; if (Math.abs(chute.v) < .4) { chute.pose = true; branche.rotation.z = 1.57; } }
         }
       }
     }
