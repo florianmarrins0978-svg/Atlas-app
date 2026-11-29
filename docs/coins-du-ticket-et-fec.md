@@ -29,7 +29,7 @@
 | `scripts/test-coins-du-ticket-e2e.ts` | 4 sur 4 : les coins posés au doigt, le ticket rangé à ses proportions (pas celles du ticket et de la carte voisine), la photo floue reprise, la photo nette sans question |
 | `scripts/test-photo-du-check-up-e2e.ts` | 4 sur 4, après correction de sa photo d'essai (voir 4) |
 | types, style, tirets, flèches, code mort, couches, pansements | verts |
-| **la batterie** | à jouer, sur ton « oui » |
+| **la batterie** | une seule, à la fin, pour l'ensemble des lots (ta consigne du 29) |
 
 ## 4. Ce que j'avais faux
 
@@ -97,12 +97,45 @@ Un logiciel qui note les paiements de **clients particuliers** en dehors de la c
 
 **Ce que je n'ai pas vérifié** : si Cause tient déjà ces quatre conditions aujourd'hui (un paiement noté peut-il s'effacer sans trace ?). C'est à regarder dans le code avant toute attestation.
 
+### Où se règle l'autoliquidation : tranché par moi, à ta demande
+
+Ta réponse du 29 : *« je n'en sais rien, va te renseigner, fais au mieux »*.
+
+| La décision | Pourquoi |
+|---|---|
+| **Sur la facture reçue**, dans la feuille de l'achat : un interrupteur « Autoliquidation » | la facture du sous-traitant **doit** porter la mention (BOI-TVA-DECLA-10-10-20 § 536) : c'est elle qui fait foi |
+| **La lecture l'allume** quand la facture dit « Autoliquidation » | la mention est écrite, elle se lit ; rien ne se devine |
+| **Le fournisseur s'en souvient** : sa facture suivante arrive allumée, et se change | le même artisan peut faire un terrassement (concerné) et un élagage seul (pas concerné) : la facture décide, le fournisseur propose. Pennylane fait pareil |
+| **20 % d'office**, 5,5 % au choix | le 10 % ne vaut plus en sous-traitance (BOFiP du 9 septembre 2026) |
+| **La date devient « Payée le »** | la TVA autoliquidée se déclare au paiement (rescrit, question 8.4) |
+| **Dans Ma TVA**, la même somme due et déduite | elle se déclare des deux côtés ; elle ne coûte rien |
+
+Cherché en plus : Tiime, Axonaut, Obat et les autres ne documentent pas où ils le règlent (aucune source trouvée).
+
+**La planche, sur ta vraie feuille de l'achat :**
+https://florianmarrins0978-svg.github.io/Atlas-app/soignee/autoliquidation.html
+
+### Plus de 1 000 € en espèces : la planche
+
+Sur ton vrai écran « Il vous a payé », un avertissement sous le montant, dès que les espèces dépassent 1 000 €. **Il n'empêche rien** : l'argent est reçu, refuser de le noter ferait mentir les comptes.
+
+https://florianmarrins0978-svg.github.io/Atlas-app/soignee/especes-plafond.html
+
+| Ce qui est sûr | La source |
+|---|---|
+| 1 000 € pour un paiement d'un particulier à un professionnel, ou entre professionnels | service-public.gouv.fr, fiche F10999 (lue le 29 novembre 2026) |
+| l'amende, jusqu'à 5 % des sommes, payée moitié par le client, moitié par le professionnel | même fiche |
+| 15 000 € ou 10 000 € pour un client domicilié à l'étranger, pour une dépense personnelle | même fiche |
+| pas de plafond pour un client sans compte bancaire | même fiche |
+
+**Pas tranché, faute de texte lu** : une facture de plus de 1 000 € payée en partie en espèces (1 000 €) et le reste par chèque. L'article L112-6 parle du « paiement d'une dette supérieure » à 1 000 € ; Légifrance refuse la lecture automatique depuis ce poste. La planche prévient dès que **les espèces d'une même facture** dépassent 1 000 €, ce qui est sûr.
+
 ### Ce qui reste ouvert
 
 | | qui tranche |
 |---|---|
-| où se dit l'autoliquidation : sur la facture reçue, sur le fournisseur, ou les deux (proposé : les deux, comme Pennylane) | toi, sur la planche |
-| prévenir quand un paiement en espèces dépasse 1 000 € | toi, sur une planche à faire |
+| les deux planches : les garder, les retoucher | toi |
+| un artisan en franchise qui reçoit une facture en autoliquidation : il paie la TVA sans la déduire (lecture des textes, confiance moyenne) | à coder avec l'interrupteur, une fois la planche choisie |
 | le logiciel de caisse : vérifier Cause, puis l'attestation à remettre aux artisans | toi ; je te propose de l'ajouter au document « à faire » |
 
-Rien n'est codé pour le FEC : la planche d'abord.
+Rien n'est codé pour le FEC ni pour les espèces : les planches d'abord.

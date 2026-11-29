@@ -4,7 +4,7 @@
 
 ## LES COINS DU TICKET AU DOIGT ET LA PHOTO FLOUE À LA PRISE DE VUE : CODÉS (29 novembre 2026), EN ATTENTE DE SA BATTERIE
 
-Ses « oui » du 29 sur la planche. Quand le téléphone doute, la feuille des coins ; une photo floue ou un ticket trop loin s'arrêtent à la prise de vue, « Reprendre la photo » rouvre l'appareil. Ma TVA et la carte du relevé, par un seul crochet (`PriseDuTicket.tsx`, `ARCHITECTURE.md` §612). Joué ici dans l'appli : `test-coins-du-ticket-e2e.ts` (4/4), `test-photo-du-check-up-e2e.ts` (4/4). Le FEC en deux cas : renseigné en ligne, pas codé (`docs/coins-du-ticket-et-fec.md`).
+Ses « oui » du 29 sur la planche. Quand le téléphone doute, la feuille des coins ; une photo floue ou un ticket trop loin s'arrêtent à la prise de vue, « Reprendre la photo » rouvre l'appareil. Ma TVA et la carte du relevé, par un seul crochet (`PriseDuTicket.tsx`, `ARCHITECTURE.md` §612). Joué ici dans l'appli : `test-coins-du-ticket-e2e.ts` (4/4), `test-photo-du-check-up-e2e.ts` (4/4). Batterie : une seule à la fin, pour l'ensemble des lots (sa consigne du 29). Le FEC en deux cas : renseigné en ligne, pas codé (`docs/coins-du-ticket-et-fec.md`).
 
 ## LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 

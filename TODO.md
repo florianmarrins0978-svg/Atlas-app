@@ -19,7 +19,7 @@ premier, c'est la forme qui risque le plus.
 *« oui pour les coins, oui pour floue »*. Quand le téléphone doute, la feuille
 des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
 de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
-(`ARCHITECTURE.md` §612). **Batterie : à jouer, sur son « oui ».**
+(`ARCHITECTURE.md` §612). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
 
 ## ⏳ LE FEC, DEUX CAS : RENSEIGNÉ EN LIGNE, PAS CODÉ (29 novembre 2026)
 
@@ -32,9 +32,17 @@ leurs sources : `docs/coins-du-ticket-et-fec.md`. La planche disait faux sur
 trois points (10 % en sous-traitance, TVA datée de la facture, dépôt direct) :
 corrigée le 29.
 
-**Ce qui reste à décider par lui :** où se dit l'autoliquidation (proposé :
-sur le fournisseur, et la facture peut le changer) ; prévenir au-delà de
-1 000 € payés en espèces (une planche à faire).
+**Où se dit l'autoliquidation : tranché par moi**, à sa demande (*« je n'en
+sais rien, va te renseigner, fais au mieux »*) : sur la facture reçue, allumé
+par la lecture de la mention, le fournisseur s'en souvient pour la suivante.
+Planche sur la vraie feuille de l'achat : `appli/soignee/autoliquidation.html`.
+L'alerte au-delà de 1 000 € en espèces (son « oui » du 29) :
+`appli/soignee/especes-plafond.html`, sur l'écran « Il vous a payé ». **Ce
+qui l'attend :** regarder les deux planches. **Puis à coder** : l'interrupteur
+(FeuilleAchat, la lecture, le FEC, Ma TVA), l'alerte dans les TROIS écrans où
+se note un paiement (`PaiementClient.tsx`, `EnAttenteDePaiement.tsx`,
+`ReglementsRecus.tsx`), par une seule règle pure. **La batterie : une seule à
+la fin, pour l'ensemble des lots** (sa consigne du 29).
 
 **Trouvé en cherchant, à lui proposer pour `docs/A-FAIRE.md` :** Cause note
 les paiements de particuliers, c'est donc un logiciel de caisse au sens du

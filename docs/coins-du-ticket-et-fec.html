@@ -126,7 +126,7 @@
 </tr>
 <tr>
 <td><strong>la batterie</strong></td>
-<td>à jouer, sur ton « oui »</td>
+<td>une seule, à la fin, pour l'ensemble des lots (ta consigne du 29)</td>
 </tr>
 </tbody></table></div>
 <h2 id="4-ce-que-javais-faux">4. Ce que j'avais faux</h2>
@@ -269,25 +269,83 @@
 </tr>
 </tbody></table></div>
 <p><strong>Ce que je n'ai pas vérifié</strong> : si Cause tient déjà ces quatre conditions aujourd'hui (un paiement noté peut-il s'effacer sans trace ?). C'est à regarder dans le code avant toute attestation.</p>
+<h3 id="où-se-règle-lautoliquidation--tranché-par-moi-à-ta-demande">Où se règle l'autoliquidation : tranché par moi, à ta demande</h3>
+<p>Ta réponse du 29 : <em>« je n'en sais rien, va te renseigner, fais au mieux »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>La décision</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Sur la facture reçue</strong>, dans la feuille de l'achat : un interrupteur « Autoliquidation »</td>
+<td>la facture du sous-traitant <strong>doit</strong> porter la mention (BOI-TVA-DECLA-10-10-20 § 536) : c'est elle qui fait foi</td>
+</tr>
+<tr>
+<td><strong>La lecture l'allume</strong> quand la facture dit « Autoliquidation »</td>
+<td>la mention est écrite, elle se lit ; rien ne se devine</td>
+</tr>
+<tr>
+<td><strong>Le fournisseur s'en souvient</strong> : sa facture suivante arrive allumée, et se change</td>
+<td>le même artisan peut faire un terrassement (concerné) et un élagage seul (pas concerné) : la facture décide, le fournisseur propose. Pennylane fait pareil</td>
+</tr>
+<tr>
+<td><strong>20 % d'office</strong>, 5,5 % au choix</td>
+<td>le 10 % ne vaut plus en sous-traitance (BOFiP du 9 septembre 2026)</td>
+</tr>
+<tr>
+<td><strong>La date devient « Payée le »</strong></td>
+<td>la TVA autoliquidée se déclare au paiement (rescrit, question 8.4)</td>
+</tr>
+<tr>
+<td><strong>Dans Ma TVA</strong>, la même somme due et déduite</td>
+<td>elle se déclare des deux côtés ; elle ne coûte rien</td>
+</tr>
+</tbody></table></div>
+<p>Cherché en plus : Tiime, Axonaut, Obat et les autres ne documentent pas où ils le règlent (aucune source trouvée).</p>
+<p><strong>La planche, sur ta vraie feuille de l'achat :</strong> https://florianmarrins0978-svg.github.io/Atlas-app/soignee/autoliquidation.html</p>
+<h3 id="plus-de-1-000--en-espèces--la-planche">Plus de 1 000 € en espèces : la planche</h3>
+<p>Sur ton vrai écran « Il vous a payé », un avertissement sous le montant, dès que les espèces dépassent 1 000 €. <strong>Il n'empêche rien</strong> : l'argent est reçu, refuser de le noter ferait mentir les comptes.</p>
+<p>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/especes-plafond.html</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui est sûr</th>
+<th>La source</th>
+</tr></thead><tbody>
+<tr>
+<td>1 000 € pour un paiement d'un particulier à un professionnel, ou entre professionnels</td>
+<td>service-public.gouv.fr, fiche F10999 (lue le 29 novembre 2026)</td>
+</tr>
+<tr>
+<td>l'amende, jusqu'à 5 % des sommes, payée moitié par le client, moitié par le professionnel</td>
+<td>même fiche</td>
+</tr>
+<tr>
+<td>15 000 € ou 10 000 € pour un client domicilié à l'étranger, pour une dépense personnelle</td>
+<td>même fiche</td>
+</tr>
+<tr>
+<td>pas de plafond pour un client sans compte bancaire</td>
+<td>même fiche</td>
+</tr>
+</tbody></table></div>
+<p><strong>Pas tranché, faute de texte lu</strong> : une facture de plus de 1 000 € payée en partie en espèces (1 000 €) et le reste par chèque. L'article L112-6 parle du « paiement d'une dette supérieure » à 1 000 € ; Légifrance refuse la lecture automatique depuis ce poste. La planche prévient dès que <strong>les espèces d'une même facture</strong> dépassent 1 000 €, ce qui est sûr.</p>
 <h3 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h3>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>qui tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>où se dit l'autoliquidation : sur la facture reçue, sur le fournisseur, ou les deux (proposé : les deux, comme Pennylane)</td>
-<td>toi, sur la planche</td>
+<td>les deux planches : les garder, les retoucher</td>
+<td>toi</td>
 </tr>
 <tr>
-<td>prévenir quand un paiement en espèces dépasse 1 000 €</td>
-<td>toi, sur une planche à faire</td>
+<td>un artisan en franchise qui reçoit une facture en autoliquidation : il paie la TVA sans la déduire (lecture des textes, confiance moyenne)</td>
+<td>à coder avec l'interrupteur, une fois la planche choisie</td>
 </tr>
 <tr>
 <td>le logiciel de caisse : vérifier Cause, puis l'attestation à remettre aux artisans</td>
 <td>toi ; je te propose de l'ajouter au document « à faire »</td>
 </tr>
 </tbody></table></div>
-<p>Rien n'est codé pour le FEC : la planche d'abord.</p>
+<p>Rien n'est codé pour le FEC ni pour les espèces : les planches d'abord.</p>
 </main>
 </body>
 </html>
