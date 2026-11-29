@@ -45,13 +45,24 @@ Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimu
 - **Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».
 - **Les instantanés des planches d'arrosage** ne portent aucune de ces règles (ligne Rain Bird, plus bas).
 
-## ⏳ UNE PLANCHE À REGARDER : LA PIÈCE CHANGÉE EN 3D (29 novembre 2026)
+## ⏳ UNE PLANCHE À REGARDER : LES DEUX REGARDS (29 novembre 2026)
+
+Sa réponse : *« ça peut être les deux, soit côte à côte, soit ailleurs dans le jardin. Donc il faut que
+l'utilisateur puisse choisir et mettre la distance qui sépare les deux regards. »* Planche :
+`appli/arrosage-deux-regards.html`. Dans l'amenée : « Côte à côte » ou « Ailleurs », puis la distance
+tapée ; le tuyau du té au second regard la prend (schéma et liste), vide il reste « à mesurer ».
+« Ailleurs » : le plan trace encore les réseaux du second regard depuis le premier, et le dit. **À lui
+de la valider** ; à coder ensuite dans `NourriceEclatee.tsx` (`Amenee`), `pieces.ts` (`pe-second-regard`)
+et la pression des réseaux du second regard.
+
+## ✅ LA PIÈCE CHANGÉE EN 3D : SA A, ET LE GRIS POSE PAR POSE CODÉ SUR LA BRANCHE DE L'ARROSAGE (29 novembre 2026)
 
 Sa demande : *« fais-moi le tout dans l'ordre »*. La 3D (nourrice et pile du robinet) dessine une pièce
 changée telle qu'elle était proposée ; et sur la nourrice elle ne grise pas une pièce supprimée. Planche :
 `appli/arrosage-nourrice-3d-changee.html`. Le gris, pose par pose, suit sa réponse du 24 (*« grise-la »*).
-**À lui de choisir** pour la pièce changée : A comme proposée, ou B en or (la couleur de la liste et du
-dessin de secours). La pile du robinet suivra le même choix.
+~~**À lui de choisir**~~ : *« je choisis la A »*, la pièce changée reste dessinée telle que proposée. Le gris
+pose par pose est codé sur `claude/laughing-wright-xxntzg` (`grisees.js`, `scene.js`), et part avec la
+batterie de fin, sur son accord.
 
 ## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN SIX FORMES (24 et 29 novembre 2026)
 
@@ -336,7 +347,9 @@ A comme aujourd'hui (34 numéros), B un par pièce (10), C une nourrice à la fo
 ~~**À lui de choisir.**~~ Sa réponse : *« c'est une à la fois »* (la C). Puis son idée : *« un numéro, et
 toutes les pièces du 5 d'une certaine couleur [...] seulement pour la partie éclatée »*. La planche
 montre, sur la C : A un numéro par pose, B un par pièce (toucher sa ligne allume ses pièces), C ses
-couleurs. **À lui de choisir** entre A, B et C.
+couleurs. ~~**À lui de choisir** entre A, B et C.~~ Sa réponse : *« B un par pièces »*. Codé sur
+`claude/laughing-wright-xxntzg` (`nourrice-3d/numeros.js`, `vue.js`, « Nourrice 1, Nourrice 2 » sous la vue), part avec la
+batterie de fin, sur son accord.
 
 ## ⚠️ LA BARRE DU BAS FIGÉE : LES BOUTONS FLOTTANTS DES PLANCHES PASSENT SOUS ELLE SUR IPHONE (vu le 23 novembre 2026)
 
