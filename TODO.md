@@ -275,6 +275,11 @@ s'arrêtait à six voies, celle des deux nourrices à quatre en goutte-à-goutte
 pas de l'appli). Codé dans `appli/nourrice-3d/reperes.js` sur la branche `claude/laughing-wright-xxntzg`,
 avec les deux nourrices : il arrive sur `main` avec leur batterie, sur son accord.
 
+**Ouvert, vu le 23 novembre 2026 sur la planche à 12 voies** : en vue éclatée, surtout du dessus, les
+numéros des pièces s'entassent sur un téléphone. Les deux nourrices côte à côte rendent les pièces
+minuscules, et les pastilles de 22 px se repoussent loin d'elles (`reperes.js`, `AUTOUR`). Les mots du
+bas, eux, ne se chevauchent plus. Une planche d'abord, s'il le veut.
+
 ## ⚠️ LA BARRE DU BAS FIGÉE : LES BOUTONS FLOTTANTS DES PLANCHES PASSENT SOUS ELLE SUR IPHONE (vu le 23 novembre 2026)
 
 Sa capture, sur « Changer de formule » : *« Passer à Entreprise flottant, il
