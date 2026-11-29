@@ -1,5 +1,6 @@
 import { composer } from "../appli/nourrice-3d/composition.js";
 import { aCote } from "../appli/nourrice-3d/deux-nourrices.js";
+import { griserLesPoses } from "../appli/nourrice-3d/grisees.js";
 import { creerPieces } from "../appli/nourrice-3d/pieces/index.js";
 import { CATALOGUE } from "../src/lib/arrosage/catalogue.js";
 import { composerLesNourrices, composerNourrice, ordreDesNourrices } from "../src/lib/arrosage/nourrice-eclatee";
@@ -72,6 +73,21 @@ for (let voies = 7; voies <= 12; voies++) {
   }
 }
 dire(deux >= 20, `au moins vingt paires confrontées (${deux})`);
+
+console.log("\n=== Les poses grisées : celles que la liste supprime, et elles seules ===\n");
+{
+  // Sa réponse du 24 novembre 2026, « grise-la », puis sa planche du 29 : sur deux nourrices, « 2 en moins »
+  // grise les deux premières électrovannes, sur la première, et rien d'autre.
+  const parts = composerLesNourrices(7, 0)!;
+  const [a, b] = parts.map((p) => compose(CAT.ficheNourrice(p.voies, p.goutte), p.voies, p.goutte, pieces));
+  const compo = cote(a, b);
+  const griser = griserLesPoses as unknown as (c: Compo, n: Record<string, number>) => { pieces: { cle: string; grisee?: boolean; indice: number }[] };
+  const g = griser(compo, { "electrovanne-100dv": 2 }).pieces.filter((p) => p.grisee);
+  dire(g.length === 2 && g.every((p) => p.cle === "electrovanne-100dv" && p.indice < a.pieces.length), `deux électrovannes en moins : ${g.length} grisée(s), sur la première nourrice`);
+  const toutes = griser(compo, { union: Infinity }).pieces;
+  dire(toutes.filter((p) => p.grisee).length === toutes.filter((p) => p.cle === "union").length, "le numéro entier : toutes ses poses, sur les deux nourrices");
+  dire(griser(compo, {}).pieces.every((p) => !p.grisee), "rien de supprimé : rien de grisé");
+}
 
 console.log(echecs ? `\n✗ ${echecs} écart(s).\n` : "\n✓ La 3D numérote comme la légende.\n");
 process.exit(echecs ? 1 : 0);

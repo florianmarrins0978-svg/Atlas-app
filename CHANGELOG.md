@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-11-29
 
+- **La nourrice en 3D grise une pièce supprimée, pose par pose** (sa planche du 29, sa réponse : la pièce changée reste dessinée telle que proposée, *« je choisis la A »*). « 2 en moins » sur les électrovannes grise les deux premières et elles seules : une pose grisée a son lot à elle dans la scène (`grisees.js`, `scene.js`), et la règle de compte est celle du dessin de secours (`supprimeesParModele`). La pile du robinet passe par le même mécanisme. Corrigé au passage : avec deux nourrices, le dessin de secours grisait « 2 en moins » sur chacune.
 - **Les calculs des planches d'arrosage suivent ses règles** : les cinq instantanés (`appli/arrosage-*-calcul.js`) dataient du 21 novembre, avant les écartements de Rain Bird, les parts égales et les noms sans marque. Reconstruits d'un coup par `scripts/reconstruire-instantanes-arrosage.mjs`, à rejouer après toute retouche du calcul ; les onze planches qui s'en servent s'ouvrent sans erreur.
 - **Le montage d'un devis de fournisseur va jusqu'à douze électrovannes** (`devis-du-plan.ts`, `DepuisUnDevis.tsx`) : au-delà de six, les deux nourrices de l'écran du plan, moitié-moitié, le goutte-à-goutte sur la seconde, et ce qui manque compté sur les deux fiches (deux regards, deux programmateurs). Sept électrovannes ne montraient aucune nourrice. Sa demande du 29 : *« fais-moi le tout dans l'ordre »*.
 

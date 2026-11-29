@@ -22,7 +22,8 @@ import { departEn3D, type Depart, type RoleEn3D } from "@/lib/arrosage/robinet";
  * **Une pièce supprimée de la liste se grise dans la 3D** (sa réponse du
  * 24 novembre 2026 : « grise-la »), sous le voile de « Voir », et reste à sa
  * place dans la pile. **Une pièce changée**, elle, reste dessinée telle qu'elle
- * était proposée (`TODO.md`) : la liste dessous dit laquelle part.
+ * était proposée, son choix du 29 novembre (« je choisis la A ») : la liste
+ * dessous dit laquelle part.
  *
  * **Quand l'appareil ne sait pas afficher la 3D** (WebGL 2 absent, chargement
  * raté, une pile qui ne se compose pas), l'écran montre la pile en photos d'avant

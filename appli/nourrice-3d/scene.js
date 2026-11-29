@@ -112,7 +112,7 @@ export function creerScene(toile, o) {
 
   // LES PIÈCES, EN INSTANCES. Une couche (une matière d'un modèle de pièce) se dessine une seule fois
   // pour toutes les pièces de ce modèle ; une pièce retournée bout pour bout reste le même modèle.
-  var etat = { compo: null, definitions: null, t: 0, vue: "biais", lots: [], boite: new THREE.Box3(), bas: 0, choisie: null, grisees: {} };
+  var etat = { compo: null, definitions: null, t: 0, vue: "biais", lots: [], boite: new THREE.Box3(), bas: 0, choisie: null };
   var M = new THREE.Matrix4(), demiTour = new THREE.Matrix4().makeRotationY(Math.PI), T = new THREE.Matrix4();
   function matrice(pose, t, sortie) {
     var p = place(pose, t);
@@ -129,19 +129,21 @@ export function creerScene(toile, o) {
     // La fiche change en plein éclaté : les pièces finissent leur trajet, mais le cadre visé était celui
     // de l'ancienne fiche. On le lâche, celui qui pose la nouvelle fiche recadre.
     if (mouvement && mouvement.pieces) mouvement.libre = true;
-    var parCle = {};
-    compo.pieces.forEach(function (p) { (parCle[p.cle] = parCle[p.cle] || []).push(p); });
-    Object.keys(parCle).forEach(function (cle) {
-      var d = etat.definitions[cle], poses = parCle[cle];
+    // Un lot par modèle, et un de plus pour ses poses grisées (`grisee`, nourrice-3d/grisees.js) : une
+    // matière vaut pour tout un lot, et c'est CETTE électrovanne qui sort, pas ses voisines.
+    var parGroupe = {};
+    compo.pieces.forEach(function (p) { var g = p.cle + (p.grisee ? "|grisee" : ""); (parGroupe[g] = parGroupe[g] || []).push(p); });
+    Object.keys(parGroupe).forEach(function (groupe) {
+      var poses = parGroupe[groupe], cle = poses[0].cle, d = etat.definitions[cle];
       d.couches.forEach(function (c) {
         var m = new THREE.InstancedMesh(c.geometrie, matieres[c.matiere] || matieres.pvc, poses.length);
         m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        racine.add(m); etat.lots.push({ maille: m, poses: poses, cle: cle });
+        racine.add(m); etat.lots.push({ maille: m, poses: poses, cle: cle, groupe: groupe, grisee: !!poses[0].grisee });
       });
     });
     // Le dessous de la nourrice, quelle que soit la composition : les lampes se placent par rapport à lui.
     var bas = Infinity;
-    Object.keys(parCle).forEach(function (cle) { etat.definitions[cle].couches.forEach(function (c) { bas = Math.min(bas, c.geometrie.boundingBox.min.y); }); });
+    Object.keys(parGroupe).forEach(function (g) { etat.definitions[parGroupe[g][0].cle].couches.forEach(function (c) { bas = Math.min(bas, c.geometrie.boundingBox.min.y); }); });
     etat.bas = bas - 1.2;
     voiler();
     regler(etat.t);
@@ -151,20 +153,18 @@ export function creerScene(toile, o) {
   // couleur et toutes les autres se grisent »). `null` rend la couleur à tout. Le choix survit à une
   // nouvelle fiche : les lots se refont, le voile se repose sur eux.
   //
-  // UNE PIÈCE SUPPRIMÉE de la liste passe sous le même voile, et y reste (sa réponse du 24 novembre 2026,
-  // devant la double sortie supprimée qui restait en couleur sur la pile du robinet : « grise-la »). Par
-  // modèle : tout le modèle sort. C'est juste sur la pile du robinet, où chaque pièce est seule ; une
-  // nourrice dont une électrovanne sur cinq sort demanderait une matière par pose.
+  // UNE POSE SUPPRIMÉE de la liste passe sous le même voile, et y reste (sa réponse du 24 novembre 2026,
+  // devant la double sortie supprimée qui restait en couleur sur la pile du robinet : « grise-la »). Elle
+  // a son lot à elle (`poser`), si bien que les autres poses du même modèle gardent leur couleur.
   function voiler() {
     etat.lots.forEach(function (l) {
       var m = l.maille;
       if (!m.userData.matiere) m.userData.matiere = m.material;
-      m.material = (etat.choisie && l.cle !== etat.choisie) || etat.grisees[l.cle] ? matieres.voile : m.userData.matiere;
+      m.material = l.grisee || (etat.choisie && l.cle !== etat.choisie) ? matieres.voile : m.userData.matiere;
     });
     demander();
   }
   function choisir(cle) { etat.choisie = cle || null; voiler(); }
-  function griser(cles) { etat.grisees = {}; (cles || []).forEach(function (c) { etat.grisees[c] = true; }); voiler(); }
   var boitePiece = new THREE.Box3();
   function boiteA(t, sortie) {
     sortie.makeEmpty();
@@ -413,7 +413,7 @@ export function creerScene(toile, o) {
   function mesurer() {
     var pire = 0, ou = "", manquants = [], lignes = [], v = new THREE.Vector3(), lu = new THREE.Matrix4();
     etat.lots.forEach(function (l) {
-      if (l.maille !== etat.lots.filter(function (x) { return x.cle === l.cle; })[0].maille) return;   // une couche par modèle suffit
+      if (l.maille !== etat.lots.filter(function (x) { return x.groupe === l.groupe; })[0].maille) return;   // une couche par lot suffit
       l.poses.forEach(function (p, i) {
         l.maille.getMatrixAt(i, lu);
         boutsDe(p.cle).forEach(function (b) {
@@ -454,7 +454,7 @@ export function creerScene(toile, o) {
   }
 
   return {
-    pret: pret, detruire: detruire, poser: poser, choisir: choisir, griser: griser, regler: regler, eclater: eclater, regarder: regarder, recadrer: function () { if (!mouvement || mouvement.pieces) { regarderSansBouger(); commandes.update(); demander(); } }, touche: touche, ecran: ecran, mesurer: mesurer, demander: demander,
+    pret: pret, detruire: detruire, poser: poser, choisir: choisir, regler: regler, eclater: eclater, regarder: regarder, recadrer: function () { if (!mouvement || mouvement.pieces) { regarderSansBouger(); commandes.update(); demander(); } }, touche: touche, ecran: ecran, mesurer: mesurer, demander: demander,
     surVue: function (f) { ecoutes.vue.push(f); }, surImage: function (f) { ecoutes.image.push(f); },
     etat: function () {
       var tri = 0; etat.lots.forEach(function (l) { tri += l.maille.count * l.maille.geometry.index.count / 3; });

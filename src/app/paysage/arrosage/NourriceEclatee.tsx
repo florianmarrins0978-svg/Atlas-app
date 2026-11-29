@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { OMBRE_VIGNETTE } from "./Vignette";
 import Nourrice3D from "./Nourrice3D";
-import { composerLesNourrices, etatsDesPoses, HAUT, ordreDesNourrices, resteDesNourrices, type EtatPose, type NourriceComposee } from "@/lib/arrosage/nourrice-eclatee";
+import { composerLesNourrices, etatsDesNourrices, HAUT, ordreDesNourrices, resteDesNourrices, supprimeesParModele, type EtatPose, type NourriceComposee } from "@/lib/arrosage/nourrice-eclatee";
 import { PHOTOS_NOURRICE } from "@/lib/arrosage/photos-nourrice";
 import { photoDe } from "@/lib/arrosage/photos";
 import type { Retouches } from "@/lib/arrosage/retouches";
@@ -81,6 +81,9 @@ export default function NourriceEclatee({
   }
   const deux = parts.length > 1;
   const ordre = ordreDesNourrices(parts), reste = resteDesNourrices(parts);
+  // Les poses supprimées de la liste, comptées sur les deux nourrices à la suite : le dessin de secours et
+  // la 3D grisent les mêmes.
+  const etats = etatsDesNourrices(parts.map((p) => p.n.poses), retouches);
   // Les voies de chaque nourrice, dans l'ordre du dessin : la première prend les premiers réseaux.
   const voiesDe = (i: number) => voies.slice(i ? parts[0].voies : 0, i ? undefined : parts[0].voies);
   const NOMS: Record<string, string> = { "coude-mf": "Coude MF 1\"", mamelon: "Mamelon réduit MM 1\" x 3/4\"", "vanne-purge": "Vanne 3/4\" FF", pehd: "PEHD Ø25" };
@@ -103,6 +106,7 @@ export default function NourriceEclatee({
         voies={parts[0].voies}
         nbGoutte={parts[0].goutte}
         seconde={deux ? { voies: parts[1].voies, nbGoutte: parts[1].goutte } : undefined}
+        retirees={supprimeesParModele(ordre, retouches)}
         // R1, R2… au bout des colonnes : le numéro du réseau que la voie alimente, dans sa couleur, comme le dessin.
         reseaux={voies.map((r) => ({ nom: `R${r + 1}`, couleur: couleurs[r] ?? "#4a4a44" }))}
         montree={montree}
@@ -112,7 +116,7 @@ export default function NourriceEclatee({
           <div className="flex flex-col gap-2">
             {parts.map((p, i) => (
               <div key={i} className="overflow-hidden rounded-[6px] py-2" style={{ backgroundColor: "#ffffff", boxShadow: `inset 0 0 0 1px ${colors.line}` }}>
-                <Dessin n={p.n} couleurs={couleurs} etats={etatsDesPoses(p.n.poses, retouches)} reseauDeVoie={voiesDe(i)} motEntier={i === parts.findIndex((x) => x.goutte > 0)} />
+                <Dessin n={p.n} couleurs={couleurs} etats={etats[i]} reseauDeVoie={voiesDe(i)} motEntier={i === parts.findIndex((x) => x.goutte > 0)} />
               </div>
             ))}
           </div>

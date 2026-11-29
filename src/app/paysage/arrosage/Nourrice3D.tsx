@@ -43,7 +43,7 @@ import { CATALOGUE } from "@/lib/arrosage/catalogue.js";
  */
 type Vue = "biais" | "dessus" | "face" | "";
 type NourriceOuverte = {
-  montrer(voies: number, goutte: number, seconde?: { voies: number; goutte: number }): unknown;
+  montrer(voies: number, goutte: number, seconde?: { voies: number; goutte: number } | null, retirees?: Record<string, number>): unknown;
   eclater(oui: boolean): void;
   regarder(vue: Vue): void;
   choisir(cle: string | null): void;
@@ -67,6 +67,7 @@ export default function Nourrice3D({
   voies,
   nbGoutte,
   seconde,
+  retirees = {},
   repli,
   reseaux,
   montree,
@@ -77,6 +78,12 @@ export default function Nourrice3D({
   nbGoutte: number;
   /** La seconde nourrice, au-delà de six voies : posée à côté de la première. */
   seconde?: { voies: number; nbGoutte: number };
+  /**
+   * Les pièces supprimées de la liste, par modèle : combien de poses sortent
+   * (Infinity : toutes). Elles restent dessinées, grisées (sa réponse du
+   * 24 novembre 2026, « grise-la », et la planche du 29 pour la nourrice).
+   */
+  retirees?: Record<string, number>;
   repli: ReactNode;
   reseaux: Reseau3D[];
   /** La pièce qu'il a demandé à voir (« Voir », dans sa feuille) ; un nouvel objet à chaque demande. */
@@ -99,7 +106,9 @@ export default function Nourrice3D({
   // Les dernières voies demandées : si elles changent pendant le chargement, c'est elles que la scène pose.
   // La seconde, en deux nombres : un objet neuf à chaque rendu relancerait la composition pour rien.
   const voies2 = seconde?.voies ?? 0, goutte2 = seconde?.nbGoutte ?? 0;
-  const demandees = useRef({ voies, nbGoutte, voies2, goutte2 });
+  // Les pièces grisées en un mot : un objet neuf à chaque rendu recomposerait la nourrice pour rien.
+  const grisees = Object.entries(retirees).sort().map(([ref, n]) => `${ref}:${n}`).join(",");
+  const demandees = useRef({ voies, nbGoutte, voies2, goutte2, retirees });
 
   useEffect(() => {
     const canvas = toile.current, calque = couche.current;
@@ -123,7 +132,7 @@ export default function Nourrice3D({
           if (!e.eclatee) derniers.current.onRendre();
         });
         const d = demandees.current;
-        v.montrer(d.voies, d.nbGoutte, d.voies2 ? { voies: d.voies2, goutte: d.goutte2 } : undefined);
+        v.montrer(d.voies, d.nbGoutte, d.voies2 ? { voies: d.voies2, goutte: d.goutte2 } : null, d.retirees);
         let vue = false;
         v.scene.surImage(() => {
           if (vue) return;
@@ -171,17 +180,22 @@ export default function Nourrice3D({
   }, [etat, onPrete]);
 
   useEffect(() => {
-    demandees.current = { voies, nbGoutte, voies2, goutte2 };
+    const lues: Record<string, number> = {};
+    for (const x of grisees ? grisees.split(",") : []) {
+      const i = x.lastIndexOf(":");
+      lues[x.slice(0, i)] = Number(x.slice(i + 1));
+    }
+    demandees.current = { voies, nbGoutte, voies2, goutte2, retirees: lues };
     const v = ouverte.current;
     if (!v) return;
     // Par une promesse, comme l'ouverture : un refus de recomposer prend le même chemin vers le repli.
     Promise.resolve()
-      .then(() => v.montrer(voies, nbGoutte, voies2 ? { voies: voies2, goutte: goutte2 } : undefined))
+      .then(() => v.montrer(voies, nbGoutte, voies2 ? { voies: voies2, goutte: goutte2 } : null, lues))
       .catch((erreur: unknown) => {
         console.error("La nourrice en 3D ne se recompose pas, le dessin la remplace :", erreur);
         setEtat("repli");
       });
-  }, [voies, nbGoutte, voies2, goutte2]);
+  }, [voies, nbGoutte, voies2, goutte2, grisees]);
 
   if (etat === "repli") return <>{repli}</>;
 
