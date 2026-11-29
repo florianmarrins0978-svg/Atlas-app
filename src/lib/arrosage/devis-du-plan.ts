@@ -1,6 +1,6 @@
 import { CATALOGUE } from "./catalogue.js";
 import { toutesLesPieces } from "./choix-de-pieces";
-import { composerNourrice } from "./nourrice-eclatee";
+import { composerLesNourrices, resteDesNourrices, type NourriceComposee } from "./nourrice-eclatee";
 import { normaliserPourRecherche } from "../recherche-client";
 import { auMetreLineaire } from "../prix-achat";
 import type { LigneDevisLue } from "../devis-fournisseur-lu";
@@ -25,7 +25,7 @@ type Cat = {
   piece(ref: string): { nom: string; marque?: string } | null;
   referenceDe(ref: string): string | null;
   buses: { ref: string; nom: string }[];
-  ficheNourrice(n: number, goutte: number): { nom: string; pieces: { ref: string; q: number }[] } | null;
+  fichesNourrices(n: number, goutte: number): { nom: string; pieces: { ref: string; q: number }[] } | null;
 };
 const CAT = CATALOGUE as unknown as Cat;
 
@@ -80,13 +80,16 @@ export function reconnaitreLeDevis(lignes: readonly LigneDevisLue[]): { connues:
 export type MontageDuDevis = {
   voies: number;
   goutte: number;
-  /** « La nourrice 3 voies ». */
+  /** « La nourrice 3 voies », ou « Deux nourrices, 4 et 3 voies ». */
   titre: string;
   /** « 3 électrovannes sur le devis, donc 3 réseaux, dont 1 en goutte-à-goutte. » */
   phrase: string;
-  nourrice: NonNullable<ReturnType<typeof composerNourrice>> | null;
-  /** Les poses du dessin que le devis n'apporte pas : elles se grisent. */
-  absentes: Set<number>;
+  /**
+   * La nourrice, ou les deux au-delà de six voies (sa règle du 23 novembre 2026),
+   * chacune avec les poses de son dessin que le devis n'apporte pas : elles se
+   * grisent. Vide au-delà de douze voies, où rien ne se compose.
+   */
+  nourrices: { voies: number; goutte: number; n: NourriceComposee; absentes: Set<number> }[];
   /** Les pièces posées avec la nourrice (le bac), et celles que le devis n'apporte pas. */
   bac: { cle: string; nom: string; q: number; absente: boolean }[];
   /** Ce que la fiche de la nourrice demande et que le devis ne porte pas. */
@@ -97,7 +100,9 @@ const nomCourt = (cle: string) => CAT.piece(cle)?.nom ?? cle;
 
 /**
  * Le montage du devis : la nourrice validée (`composerNourrice`, jamais
- * redessinée), au nombre de voies que donnent ses électrovannes. Une
+ * redessinée), au nombre de voies que donnent ses électrovannes ; au-delà de
+ * six, les deux nourrices de l'écran du plan (`composerLesNourrices`,
+ * `fichesNourrices` : moitié-moitié, le goutte-à-goutte sur la seconde). Une
  * électrovanne FF, une voie de goutte-à-goutte (sa fiche du 18 octobre 2026).
  * `completee` : il a ajouté ce qui manque, tout est apporté.
  */
@@ -107,32 +112,37 @@ export function montageDuDevis(connues: readonly PieceDuDevis[], completee: bool
   const mm = a[ELECTROVANNE_MM] ?? 0;
   const ff = a[ELECTROVANNE_FF] ?? 0;
   const voies = mm + ff;
-  const n = composerNourrice(voies, ff);
-  const fiche = CAT.ficheNourrice(voies, ff);
+  const parts = composerLesNourrices(voies, ff);
+  const fiche = CAT.fichesNourrices(voies, ff);
   const base = {
     voies,
     goutte: ff,
-    titre: `La nourrice ${voies} voies`,
+    titre: parts && parts.length > 1 && fiche ? fiche.nom : `La nourrice ${voies} voies`,
     phrase: `${voies} électrovannes sur le devis, donc ${voies} réseaux${ff ? `, dont ${ff} en goutte-à-goutte.` : "."}`,
   };
-  if (!n || !fiche) return { ...base, nourrice: null, absentes: new Set(), bac: [], manque: [] };
+  if (!parts || !fiche) return { ...base, nourrices: [], bac: [], manque: [] };
+  // Les pièces du devis se posent sur la première nourrice, puis sur la seconde : ce qui manque se grise
+  // là où il manque. Les fiches comptent les deux (`fichesNourrices`), regards et programmateurs compris.
   const reste: Record<string, number> = {};
   for (const x of fiche.pieces) reste[x.ref] = completee ? x.q : Math.min(x.q, a[x.ref] ?? 0);
-  const absentes = new Set<number>();
-  n.poses.forEach((p, i) => {
-    // Le départ en PEHD dessiné sous chaque vanne n'est pas une pièce de la
-    // fiche : il se compte avec le tuyau des réseaux, jamais grisé ici.
-    if (!(p.ref in reste)) return;
-    if (reste[p.ref] > 0) reste[p.ref]--;
-    else absentes.add(i);
+  const nourrices = parts.map((p) => {
+    const absentes = new Set<number>();
+    p.n.poses.forEach((pose, i) => {
+      // Le départ en PEHD dessiné sous chaque vanne n'est pas une pièce de la
+      // fiche : il se compte avec le tuyau des réseaux, jamais grisé ici.
+      if (!(pose.ref in reste)) return;
+      if (reste[pose.ref] > 0) reste[pose.ref]--;
+      else absentes.add(i);
+    });
+    return { voies: p.voies, goutte: p.goutte, n: p.n, absentes };
   });
-  const bac = Object.entries(n.reste)
+  const bac = Object.entries(resteDesNourrices(parts))
     .filter(([, q]) => q > 0)
     .map(([cle, q]) => ({ cle, nom: nomCourt(cle), q, absente: (reste[cle] ?? 0) < q }));
   const manque = fiche.pieces
     .filter((x) => (a[x.ref] ?? 0) < x.q)
     .map((x) => ({ cle: x.ref, nom: nomCourt(x.ref), q: x.q - (a[x.ref] ?? 0) }));
-  return { ...base, nourrice: n, absentes, bac, manque };
+  return { ...base, nourrices, bac, manque };
 }
 
 /** Le message au fournisseur : ce qui manque à son devis, puis ce qu'il a ajouté, marque devant, référence derrière. */

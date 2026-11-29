@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-11-29
+
+- **Le montage d'un devis de fournisseur va jusqu'à douze électrovannes** (`devis-du-plan.ts`, `DepuisUnDevis.tsx`) : au-delà de six, les deux nourrices de l'écran du plan, moitié-moitié, le goutte-à-goutte sur la seconde, et ce qui manque compté sur les deux fiches (deux regards, deux programmateurs). Sept électrovannes ne montraient aucune nourrice. Sa demande du 29 : *« fais-moi le tout dans l'ordre »*.
+
 ## 2026-11-24
 
 - **La 3D du robinet grise une pièce supprimée de la liste** (sa réponse du 24 : *« grise-la »*, devant la double sortie supprimée qui restait en couleur). Elle reste à sa place dans la pile, sous le voile de « Voir ». `Robinet3D` reçoit le rôle des étages supprimés (`roleEn3D`), la composition donne la pièce (`piecesDesRoles`), la scène la grise (`griser`). Vingt-quatre piles éprouvées dans `test-robinet-3d.ts`, qui sait rougir.
