@@ -49,7 +49,21 @@ reste ouverte au 411) ; la date d'une facture reçue n'est pas lue (son achat se
 banque) ; la page du comptable ne propose pas l'Excel ni le FEC (vous les lui envoyez depuis Mes
 dossiers).
 
-**Les chiffres de la batterie :** BATTERIE_A_REMPLIR
+**Les chiffres de la batterie** (une seule pour l'ensemble, le 29 novembre 2026) : types, style,
+mémoire du dépôt, construction et connexion derrière un proxy au vert ; **621 suites de dépôt sur
+621** ; **216 suites navigateur sur 218**. Les deux rouges (`test-planning-e2e`,
+`test-poser-une-date-e2e`) le sont aussi sur `main` seul, rejoués par `verifier-rouge-prealable.ts` :
+ils ne viennent pas de ce lot, et `TODO.md` les connaît (un décor qui n'attend pas le devis de
+l'écran, un calendrier de fin de mois).
+
+Une première batterie, le 25, a été coupée par un redémarrage de la machine ; elle avait trouvé six
+rouges, tous de ce lot, tous corrigés à leur racine : les nouvelles adresses fermées au commercial
+comme la facturation, un bouton arrondi, la mention de franchise prise de sa seule règle (elle change
+au 1er janvier 2027), les trois nouvelles colonnes de fichiers déclarées pour la sauvegarde, l'écran
+des numéros préchauffé, et la rubrique posée au bout de son paquet pour qu'aucune autre ne change de
+place. En regardant le vrai fichier d'un dossier arrêté, un défaut de plus : l'onglet Comptes nommait
+le 44574 avec un taux ; corrigé. La migration a été renumérotée 0200 : deux branches voisines avaient
+pris 0198.
 
 ## Ce que la planche montre
 
