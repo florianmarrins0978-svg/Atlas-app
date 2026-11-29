@@ -10,7 +10,7 @@ l'ensemble, ne me pose plus la question. »* Le détail, verdict par verdict :
 
 | | |
 |---|---|
-| **les catégories et leurs numéros** | `src/lib/categories-comptables.ts` ; Réglages, « Numéros de compte » ; la catégorie d'une ligne se choisit sur le relevé (migration 0198) |
+| **les catégories et leurs numéros** | `src/lib/categories-comptables.ts` ; Réglages, « Numéros de compte » ; la catégorie d'une ligne se choisit sur le relevé (migration 0200) |
 | **le PDF** | registre des ventes, puis une page par catégorie sous son compte, chaque pièce numérotée (A 041), le ticket réécrit lisible et sa photo nettoyée dessous (B) |
 | **l'Excel et le FEC d'import** | rangés avec le PDF au même instant, sous lui dans Mes dossiers |
 | **le ticket** | recadré dans le téléphone par la règle de la planche, l'originale gardée à côté |

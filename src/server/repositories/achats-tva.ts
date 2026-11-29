@@ -127,7 +127,7 @@ export async function creerAchatTva(
     pourquoi?: string | null;
     justificatif?: boolean;
     photoCle?: string | null;
-    /** La photo recadrée et nettoyée au téléphone (migration 0198), à côté de l'originale. */
+    /** La photo recadrée et nettoyée au téléphone (migration 0200), à côté de l'originale. */
     photoNetteCle?: string | null;
     lignesImprimees?: LigneImprimee[] | null;
     saisie: SaisieAchat;

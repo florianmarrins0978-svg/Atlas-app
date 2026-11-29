@@ -149,7 +149,7 @@ export function categoriesDuSens(sens: "entree" | "sortie"): CleCompta[] {
   return CLES_COMPTA.filter((c) => familles.includes(familleDe(c)));
 }
 
-/** Les numéros qu'il a changés, gardés tels quels sur l'entreprise (migration 0198). */
+/** Les numéros qu'il a changés, gardés tels quels sur l'entreprise (migration 0200). */
 export type NumerosChoisis = Partial<Record<CleCompta, string>>;
 
 /** Le numéro qui part dans les trois fichiers : le sien s'il l'a changé, sinon celui de Cause. */

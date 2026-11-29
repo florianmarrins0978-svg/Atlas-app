@@ -47,7 +47,7 @@ export type PieceDeLaLigne =
       totalTtc: string | null;
       tva: string | null;
       photo: Fichier | null;
-      /** La photo recadrée et nettoyée au téléphone (migration 0198), posée sous le ticket réécrit. */
+      /** La photo recadrée et nettoyée au téléphone (migration 0200), posée sous le ticket réécrit. */
       photoNette: Fichier | null;
       /** Le ticket recopié ligne par ligne (lot 5), ou `null` pour un ticket d'avant : il garde alors son résumé. */
       lignes: LigneImprimee[] | null;

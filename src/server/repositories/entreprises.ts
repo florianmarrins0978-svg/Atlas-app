@@ -570,7 +570,7 @@ export async function logoLu(
 }
 
 /**
- * LES NUMÉROS DE COMPTE de l'entreprise (migration 0198) : ceux qu'il a
+ * LES NUMÉROS DE COMPTE de l'entreprise (migration 0200) : ceux qu'il a
  * changés dans Réglages, et la situation qui décide des autres (une société
  * met l'argent du patron au 4551, une entreprise individuelle au 108).
  */

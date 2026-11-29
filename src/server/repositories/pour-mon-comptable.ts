@@ -28,7 +28,7 @@ export type TicketDeLaLigne = {
   tvaDeductible: string;
   /** Le ticket recopié ligne par ligne (migration 0146), `null` pour un ticket d'avant. */
   lignesImprimees: LigneImprimee[] | null;
-  /** La photo recadrée et nettoyée au téléphone (migration 0198), `null` pour un ticket d'avant. */
+  /** La photo recadrée et nettoyée au téléphone (migration 0200), `null` pour un ticket d'avant. */
   photoNetteCle: string | null;
 };
 
@@ -60,7 +60,7 @@ export type LigneDuReleve = {
   ecart: Ecart;
   /** Quand sa justification a été posée : le verdict du comptable s'y rapporte. */
   justifieLe: Date | null;
-  /** La catégorie du comptable que le patron a choisie (migration 0198), `null` s'il n'a rien choisi. */
+  /** La catégorie du comptable que le patron a choisie (migration 0200), `null` s'il n'a rien choisi. */
   categorieChoisie: CleCompta | null;
 };
 

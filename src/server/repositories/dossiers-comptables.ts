@@ -47,7 +47,7 @@ export type DossierRange = {
   lignes: number;
   gardeJusquAu: string;
   arreteLe: Date;
-  /** Son Excel et son FEC d'import (migration 0198) : un dossier d'avant n'a que son PDF. */
+  /** Son Excel et son FEC d'import (migration 0200) : un dossier d'avant n'a que son PDF. */
   excel: boolean;
   fec: boolean;
   bilans: { id: string; fichierNom: string | null; nature: "photo" | "pdf"; ajouteLe: Date }[];

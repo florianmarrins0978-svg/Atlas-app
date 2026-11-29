@@ -196,7 +196,7 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
     absenceNormale: true,
     raisonAbsence: "un achat peut être saisi à la main, sans photo",
   },
-  // Le ticket recadré et nettoyé dans le téléphone, à côté de sa photo (migration 0198).
+  // Le ticket recadré et nettoyé dans le téléphone, à côté de sa photo (migration 0200).
   {
     table: "achats_tva",
     colonne: "photo_nette_cle",
@@ -271,7 +271,7 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
     quoi: "le dossier justifié remis au comptable, en PDF",
     absenceNormale: false,
   },
-  // Son Excel et son FEC d'import, rangés avec lui (migration 0198, 25 novembre 2026).
+  // Son Excel et son FEC d'import, rangés avec lui (migration 0200, 25 novembre 2026).
   {
     table: "dossiers_comptables",
     colonne: "excel_cle",
