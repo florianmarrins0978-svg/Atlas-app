@@ -23,6 +23,7 @@ import { creerPieces } from "./pieces/index.js";
 import { composer } from "./composition.js";
 import { aCote } from "./deux-nourrices.js";
 import { griserLesPoses } from "./grisees.js";
+import { ordreDe, seule, unParModele } from "./numeros.js";
 import { brancherToucher } from "./toucher.js";
 
 // LES PIÈCES, À DEUX FINESSES. La fine sert tant que la nourrice reste sous le plafond de triangles ;
@@ -38,9 +39,9 @@ export function ouvrirNourrice(toile, o) {
   var essai = document.createElement("canvas").getContext("webgl2");
   if (!essai) throw new Error("WebGL 2 absent");
   var matieres = creerMatieres(), S = creerScene(toile, { matieres: matieres, hdri: o.hdri });
-  var jeux = {}, etat = { voies: 0, goutte: 0, eclatee: false, vue: "biais", compo: null }, ecoutes = [];
+  var jeux = {}, etat = { voies: 0, goutte: 0, eclatee: false, vue: "biais", compo: null, tout: null, seules: [], ordre: [], laquelle: 0, choisie: null }, ecoutes = [];
   function pieces(k) { return jeux[k] || (jeux[k] = creerPieces(k)); }
-  function dire() { ecoutes.forEach(function (f) { f({ eclatee: etat.eclatee, vue: etat.vue }); }); }
+  function dire() { ecoutes.forEach(function (f) { f({ eclatee: etat.eclatee, vue: etat.vue, deux: etat.seules.length > 1, laquelle: etat.laquelle }); }); }
 
   // Tourner la vue à la main défait le point de vue choisi.
   S.surVue(function (vue) { etat.vue = vue; dire(); });
@@ -55,20 +56,50 @@ export function ouvrirNourrice(toile, o) {
   }
   // `retirees` : combien de poses de chaque modèle sont supprimées de la liste (grisees.js) ; elles restent
   // dessinées, grisées, les premières de leur modèle sur les deux nourrices.
+  //
+  // DEUX NOURRICES, UNE À LA FOIS UNE FOIS ÉCLATÉES — son choix du 29 novembre 2026 (« c'est une à la
+  // fois ») : montées, elles restent côte à côte (son choix du 23) ; éclatées, une seule se pose, à la
+  // taille d'une seule (`nourrice(k)` dit laquelle). À douze voies, côte à côte et éclatées, leurs pièces
+  // devenaient minuscules et leurs numéros s'entassaient.
   function montrer(voies, goutte, seconde, retirees) {
-    var une = composerUne(voies, goutte), fiche = une.fiche, compo = une.compo;
-    if (seconde) compo = aCote(compo, composerUne(seconde.voies, seconde.goutte).compo, seconde.dessous);
-    compo = griserLesPoses(compo, retirees);
+    var une = composerUne(voies, goutte), fiche = une.fiche, c1 = une.compo;
+    var c2 = seconde ? composerUne(seconde.voies, seconde.goutte).compo : null;
+    etat.tout = griserLesPoses(c2 ? aCote(c1, c2, seconde.dessous) : c1, retirees);
+    etat.seules = c2 ? [seule(etat.tout, c1, 0), seule(etat.tout, c2, c1.pieces.length)] : [etat.tout];
+    etat.voies1 = voies; etat.ordre = ordreDe(etat.tout);
+    if (etat.laquelle >= etat.seules.length) etat.laquelle = 0;
     etat.voies = voies + (seconde ? seconde.voies : 0); etat.goutte = goutte + (seconde ? seconde.goutte : 0);
+    poser();
+    return fiche;
+  }
+  function poser() {
+    var compo = etat.seules.length > 1 && etat.eclatee ? etat.seules[etat.laquelle] : etat.tout;
     etat.compo = compo;
     S.poser(compo, triangles(compo, pieces(1)) > PLAFOND ? pieces(LEGER) : pieces(1));
     if (etat.vue) S.regarder(etat.vue, false); else S.recadrer();
-    return fiche;
   }
-  // L'éclaté : l'état se dit tout de suite, le mouvement suit.
+  function contient(compo, cle) { return compo.pieces.some(function (p) { return p.cle === cle; }); }
+  // L'éclaté : l'état se dit tout de suite, le mouvement suit. À deux nourrices, la composition change
+  // d'abord (une seule, ou les deux) ; la pièce qu'il demande à voir choisit la nourrice qui la porte.
   function eclater(oui) {
     if (oui === etat.eclatee) return;
-    etat.eclatee = oui; dire(); S.eclater(oui ? 1 : 0);
+    etat.eclatee = oui;
+    if (etat.seules.length > 1) {
+      if (oui && etat.choisie && !contient(etat.seules[etat.laquelle], etat.choisie)) etat.laquelle = 1 - etat.laquelle;
+      poser();
+    }
+    dire(); S.eclater(oui ? 1 : 0);
+  }
+  function nourrice(k) {
+    if (k === etat.laquelle || k >= etat.seules.length) return;
+    etat.laquelle = k;
+    if (etat.eclatee) { poser(); S.choisir(etat.choisie); }
+    dire();
+  }
+  function choisir(cle) {
+    etat.choisie = cle || null;
+    if (etat.choisie && etat.eclatee && etat.seules.length > 1 && !contient(etat.seules[etat.laquelle], etat.choisie)) { etat.laquelle = 1 - etat.laquelle; poser(); dire(); }
+    S.choisir(etat.choisie);
   }
   function regarder(vue) { etat.vue = vue; dire(); S.regarder(vue, true); }
 
@@ -86,29 +117,24 @@ export function ouvrirNourrice(toile, o) {
   }
 
   return {
-    scene: S, montrer: montrer, eclater: eclater, regarder: regarder, detruire: detruire, choisir: S.choisir,
+    scene: S, montrer: montrer, eclater: eclater, regarder: regarder, detruire: detruire, choisir: choisir, nourrice: nourrice,
     surEtat: function (f) { ecoutes.push(f); },
-    // LES NUMÉROS : celui de la légende, donné à la première pièce de chaque modèle dans l'ordre de la
-    // composition (la rangée du haut, l'arrivée, puis les voies, le goutte-à-goutte en dernier). C'est
-    // l'ordre du dessin d'avant (src/lib/arrosage/nourrice-eclatee.ts, `numero`) : une électrovanne
-    // porte le même numéro sur chaque voie. Chaque entrée dit où la pièce est à l'écran.
-    //
-    // DEUX NOURRICES : la seconde est la même, ses numéros redoublaient chacun et, deux fois plus petites à
-    // l'écran, les pièces se perdaient sous eux. Elle ne garde que les siens (le goutte-à-goutte, un
-    // collecteur d'une autre taille) ; la numérotation, elle, court sur les deux.
+    // LES NUMÉROS : celui de la légende (l'ordre de la composition des deux nourrices, celui du dessin
+    // d'avant, src/lib/arrosage/nourrice-eclatee.ts), un par modèle, sur sa première pose (numeros.js, son
+    // « B un par pièces » du 29 novembre 2026). Chaque entrée dit où la pièce est à l'écran.
     numeros: function () {
-      var ordre = [], p = etat.compo && etat.compo.premiere;
-      return S.ecran().map(function (e) {
-        var i = ordre.indexOf(e.cle); if (i < 0) { ordre.push(e.cle); i = ordre.length - 1; }
-        e.numero = i + 1; return e;
-      }).filter(function (e) { return !p || e.indice < p.pieces || !p.modeles[e.cle]; });
+      var compo = etat.compo;
+      return unParModele(S.ecran(), etat.ordre, function (i) { return compo && compo.pieces[i] && compo.pieces[i].grisee; });
     },
     // LES COLONNES : l'arrivée, puis une par voie, le goutte-à-goutte en dernier, chacune avec les indices
     // de ses pièces du haut vers le bas. Les mots du bas (« Arrivée d'eau », R1, R2…) s'y accrochent.
+    // `voie` : son rang parmi toutes les voies, pour que la seconde nourrice, seule, garde ses R5, R6…
     colonnes: function () {
-      return etat.compo ? etat.compo.colonnes.map(function (c) { return { arrivee: c.arrivee, goutte: c.goutte, pieces: c.pieces.slice() }; }) : [];
+      if (!etat.compo) return [];
+      var k = 0, decalage = etat.compo === etat.seules[1] ? etat.voies1 : 0;
+      return etat.compo.colonnes.map(function (c) { return { arrivee: c.arrivee, goutte: c.goutte, pieces: c.pieces.slice(), voie: c.arrivee ? null : decalage + k++ }; });
     },
-    etat: function () { return { voies: etat.voies, goutte: etat.goutte, eclatee: etat.eclatee, vue: etat.vue }; },
+    etat: function () { return { voies: etat.voies, goutte: etat.goutte, eclatee: etat.eclatee, vue: etat.vue, deux: etat.seules.length > 1, laquelle: etat.laquelle }; },
     erreurs: function () { return etat.compo ? etat.compo.erreurs : []; }
   };
 }

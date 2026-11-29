@@ -30,8 +30,6 @@ export function aCote(c1, c2, dessous) {
     colonnes: c1.colonnes.concat(c2.colonnes.map(function (c) {
       return Object.assign({}, c, { parent: c.parent + n, xMonte: c.xMonte + dM, xEclate: c.xEclate + dE, pieces: c.pieces.map(function (i) { return i + n; }) });
     })),
-    erreurs: c1.erreurs.concat(c2.erreurs),
-    // La première nourrice : ce que les numéros gardent (vue.js, `numeros`).
-    premiere: { pieces: n, modeles: c1.pieces.reduce(function (m, p) { m[p.cle] = true; return m; }, {}) }
+    erreurs: c1.erreurs.concat(c2.erreurs)
   };
 }

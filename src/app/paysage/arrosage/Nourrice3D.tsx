@@ -47,8 +47,10 @@ type NourriceOuverte = {
   eclater(oui: boolean): void;
   regarder(vue: Vue): void;
   choisir(cle: string | null): void;
+  /** Deux nourrices éclatées : celle qui se montre (0 ou 1). */
+  nourrice(k: number): void;
   detruire(): void;
-  surEtat(f: (e: { eclatee: boolean; vue: Vue }) => void): void;
+  surEtat(f: (e: { eclatee: boolean; vue: Vue; deux: boolean; laquelle: number }) => void): void;
   scene: { surImage(f: () => void): void };
 };
 type Reperes = { placer(): void; choisir(cle: string | null): void; detruire(): void };
@@ -103,6 +105,8 @@ export default function Nourrice3D({
   const [etat, setEtat] = useState<"chargement" | "prete" | "repli">("chargement");
   const [eclatee, setEclatee] = useState(false);
   const [vue, setVue] = useState<Vue>("biais");
+  // Deux nourrices éclatées : une à la fois (son choix du 29 novembre 2026, appli/nourrice-3d/vue.js).
+  const [laquelle, setLaquelle] = useState<number | null>(null);
   // Les dernières voies demandées : si elles changent pendant le chargement, c'est elles que la scène pose.
   // La seconde, en deux nombres : un objet neuf à chaque rendu relancerait la composition pour rien.
   const voies2 = seconde?.voies ?? 0, goutte2 = seconde?.nbGoutte ?? 0;
@@ -129,6 +133,7 @@ export default function Nourrice3D({
         v.surEtat((e) => {
           setEclatee(e.eclatee);
           setVue(e.vue);
+          setLaquelle(e.deux ? e.laquelle : null);
           if (!e.eclatee) derniers.current.onRendre();
         });
         const d = demandees.current;
@@ -242,6 +247,23 @@ export default function Nourrice3D({
           </button>
         ))}
       </div>
+      {laquelle !== null && eclatee && (
+        <div className="mt-1.5 flex gap-1.5" role="group" aria-label="Quelle nourrice">
+          {[0, 1].map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={laquelle === k}
+              data-atlas="nourrice-laquelle"
+              onClick={() => ouverte.current?.nourrice(k)}
+              className="min-h-[44px] min-w-0 flex-1 rounded-full border-0 text-[15px]"
+              style={bouton(laquelle === k)}
+            >
+              Nourrice {k + 1}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="mt-1.5 flex gap-1.5" role="group" aria-label="Point de vue">
         {VUES.map((v) => (
           <button

@@ -80,6 +80,7 @@
   .vue::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 1px var(--atlas-line);pointer-events:none}
   .attente{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:14px;color:var(--atlas-inkSoft);background:#d6d5d2;transition:opacity .35s ease-out}
   .attente[hidden]{display:none}
+  .voies[hidden]{display:none}
   .attente.part{opacity:0;pointer-events:none}
   .attente.refus{font-size:15px;line-height:1.4;color:var(--atlas-ink)}
   .liste{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 14px}
@@ -119,6 +120,7 @@
         <div id="reperes" aria-hidden="true"></div><div class="attente" id="attente" role="status">Chargement</div></div>
       <div class="voies" role="group" aria-label="Disposition"><button type="button" data-disposition="cote" aria-pressed="true">À côté</button><button type="button" data-disposition="dessous" aria-pressed="false">L’une sous l’autre</button></div>
       <div class="voies" role="group" aria-label="Montage"><button type="button" data-montage="montee" aria-pressed="true">Montée</button><button type="button" data-montage="eclatee" aria-pressed="false">Éclatée</button></div>
+      <div class="voies" id="laquelle" role="group" aria-label="Quelle nourrice" hidden><button type="button" data-laquelle="0" aria-pressed="true">Nourrice 1</button><button type="button" data-laquelle="1" aria-pressed="false">Nourrice 2</button></div>
       <div class="voies" role="group" aria-label="Point de vue"><button type="button" data-vue="biais" aria-pressed="true">De biais</button><button type="button" data-vue="dessus" aria-pressed="false">Dessus</button><button type="button" data-vue="face" aria-pressed="false">De face</button></div>
       <ol class="liste" id="liste"></ol>
     </div>
@@ -226,6 +228,9 @@ function boutons() {
   document.querySelectorAll("[data-montage]").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.montage === "eclatee") === etat.eclatee)); });
   document.querySelectorAll("[data-vue]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.vue === etat.vue)); });
   document.querySelectorAll("[data-disposition]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.disposition === etat.disposition)); });
+  // Éclatées, une nourrice à la fois (son choix du 29 novembre 2026, nourrice-3d/vue.js) : laquelle.
+  $("laquelle").hidden = !etat.eclatee;
+  document.querySelectorAll("[data-laquelle]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.laquelle) === (etat.laquelle || 0))); });
   document.querySelectorAll("[data-numero]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.numero) === etat.choisi)); });
 }
 
@@ -234,6 +239,7 @@ document.addEventListener("click", function (e) {
   if (b.dataset.reseaux) { etat.reseaux = Number(b.dataset.reseaux); etat.goutte = Math.min(etat.goutte, etat.reseaux); reposer(); }
   else if (b.dataset.goutte) { etat.goutte = Number(b.dataset.goutte); reposer(); }
   else if (b.dataset.montage) V.eclater(b.dataset.montage === "eclatee");
+  else if (b.dataset.laquelle) V.nourrice(Number(b.dataset.laquelle));
   else if (b.dataset.vue) V.regarder(b.dataset.vue);
   else if (b.dataset.disposition) { etat.disposition = b.dataset.disposition; reposer(); }
   // Une ligne touchée allume ses numéros sur les deux nourrices, grise les autres pièces, et éclate.
@@ -245,7 +251,7 @@ try {
   // Les repères lisent les colonnes de la composition posée : celles des deux nourrices, R1, R2… à la suite.
   R = poserReperes($("reperes"), V, { voie: function (k) { return { nom: "R" + (k + 1), couleur: COULEURS_RESEAU[k % COULEURS_RESEAU.length] }; } });
   V.scene.surImage(R.placer);
-  V.surEtat(function (e) { etat.eclatee = e.eclatee; etat.vue = e.vue; boutons(); });
+  V.surEtat(function (e) { etat.eclatee = e.eclatee; etat.vue = e.vue; etat.laquelle = e.laquelle; boutons(); });
   NOURRICE_3D.prete = true;
   reposer();
   var attente = $("attente"), dejaVue = false;
