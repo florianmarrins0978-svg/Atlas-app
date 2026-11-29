@@ -30,6 +30,18 @@ qui roule (celle du site).
 **Pas vérifiable ICI : la 3D sur ton iPhone.** Elle a tourné dans Chrome sur
 ce poste, pas sur Safari. C'est la forme à regarder en premier chez toi.
 
+**Relue à froid avant de te la donner, huit corrections faites :** la zone 3
+du plan (la maison le soir) ne s'allumait pas au toucher ; la caméra du
+chantier s'approchait au point de remplir l'écran d'un mur ; la maison n'était
+qu'une boîte aux fenêtres noires (elle a maintenant un toit et des fenêtres qui
+s'allument la nuit) ; la branche coupée tombait dans la haie et ne se voyait
+pas ; le ciel de la nuit virait au brun au lieu du vert nuit du site ; des
+étiquettes d'heure inutiles au-dessus des titres (la lumière dit l'heure) ; le
+second rang de mots était trop pâle ; deux repères du plan tombaient sur un
+pas japonais et sur l'angle de la maison. La dernière retouche de la branche,
+sur téléphone, a été vérifiée par moi seul, sur capture : la relecture
+s'arrête à deux tours.
+
 ## Les trois premières formes (24 novembre)
 
 ## Sa demande, et ce qui a été corrigé

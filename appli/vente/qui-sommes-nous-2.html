@@ -1000,12 +1000,14 @@ async function lancer() {
   // bûche. Son feuillage est plus clair que celui de l'arbre.
   const branche = new THREE.Group(); branche.position.set(-.22, 1.9, .12); branche.rotation.set(.3, 0, 1.05); arbre.add(branche);
   poser(new THREE.Mesh(new THREE.CylinderGeometry(.07, .13, 2.3, 7), matiere("#6b4a32")), 0, 1.15, 0, branche);
-  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 1), matiere("#6f9d52")), 0, 2.45, 0, branche);
-  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.58, 1), matiere("#86ad5e")), -.3, 1.8, .3, branche);
+  // Le feuillage est allongé le long du bois et aplati : une fois tombée,
+  // la branche se lit d'un seul tenant, pas comme un arbuste à côté d'un bâton.
+  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.8, 1), matiere("#6f9d52")), 0, 2.4, 0, branche).scale.set(.6, 1.45, .95);
+  poser(new THREE.Mesh(new THREE.IcosahedronGeometry(.6, 1), matiere("#86ad5e")), .05, 1.55, .35, branche).scale.set(.55, 1.35, .9);
   // La plaie de coupe : un disque de bois clair, tourné vers la gauche, qui
   // reste sur le tronc une fois la branche tombée.
-  const plaie = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .05, 14), matiere("#f1dcae", { flatShading: false }));
-  plaie.position.set(-.24, 1.9, .12); plaie.rotation.set(.3, 0, 1.05); plaie.visible = false; arbre.add(plaie);
+  const plaie = new THREE.Mesh(new THREE.CylinderGeometry(.23, .23, .06, 16), matiere("#f7e6bc", { flatShading: false, emissive: "#f7e6bc", emissiveIntensity: .25 }));
+  plaie.position.set(-.27, 1.9, .12); plaie.rotation.set(.3, 0, 1.05); plaie.visible = false; arbre.add(plaie);
   const anneau = new THREE.Mesh(new THREE.TorusGeometry(.22, .035, 8, 24), new THREE.MeshBasicMaterial({ color: "#f0b43c", transparent: true, opacity: 0 }));
   anneau.position.set(-.24, 1.9, .12); anneau.rotation.y = Math.PI / 2; arbre.add(anneau);
 
