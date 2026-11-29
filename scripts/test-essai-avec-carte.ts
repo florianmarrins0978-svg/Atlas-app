@@ -13,6 +13,7 @@ import {
   resumeDeLEssai,
 } from "../src/lib/essai-avec-carte";
 import { FORMULES, etatAffiche } from "../src/lib/abonnements";
+import { estEcranSansNavigation } from "../src/lib/ecrans-sans-navigation";
 
 /**
  * L'ESSAI AVEC LA CARTE — le modèle A, ses décisions du 24 novembre 2026
@@ -76,12 +77,12 @@ async function main() {
     ]);
   });
   await cas("la phrase pour arrêter, et la date est celle du premier prélèvement", () => {
-    assert.equal(phraseArreter(r.premierPrelevement), "Arrêtez avant le 9 décembre : vous ne payez rien. Il suffit de toucher « Résilier » dans Réglages, Abonnement.");
+    assert.equal(phraseArreter(r.premierPrelevement), "Arrêtez avant le 9 décembre : vous ne payez rien. Il suffit de toucher « Résilier » dans Réglages, Abonnement.");
   });
   await cas("« Il manque votre carte » : sa phrase du 24 novembre, et la formule avec ses outils", () => {
     assert.equal(
       phraseSansCarte(15),
-      "Votre essai démarre dès qu’elle est enregistrée. Rien n’est débité avant 15 jours. Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement."
+      "Votre essai démarre dès qu’elle est enregistrée. Rien n’est débité avant 15 jours. Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement."
     );
     assert.deepEqual(ligneDeLaFormule(r), { intitule: "Votre formule", valeur: "Artisan avec les outils", sous: "45 € HT par mois" });
   });
@@ -140,6 +141,11 @@ async function main() {
     for (const ouvert of ['CHEMIN_DE_LA_CARTE = "/essai"', '"/verifier-email"', '"/documents-legaux"', "CHEMIN_COMPTE_FERME", '"/reglages/abonnement"']) {
       assert.ok(garde.includes(ouvert), `${ouvert} manque aux écrans ouverts sans carte`);
     }
+  });
+  // Vu sur l'écran le 29 novembre 2026 : la barre recouvrait « Plus tard », et
+  // chaque onglet ramenait ici.
+  await cas("l'écran de la carte n'a pas de barre du bas", () => {
+    assert.equal(estEcranSansNavigation("/essai"), true);
   });
   await cas("les conditions du compte neuf mènent à « Votre essai » quand la carte reste à poser", () => {
     assert.match(lire("src/app/documents-legaux/actions.ts"), /return "\/essai\?debut=1"/);

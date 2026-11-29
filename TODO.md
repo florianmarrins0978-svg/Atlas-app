@@ -16,8 +16,9 @@ qui attend), le paiement de Réglages, Abonnement avec l'essai, la session reten
 l'article 14.2 réécrit. **Notre décision, à lui dire** : sans choix venu du site, la formule la moins chère au mois
 (« Changer » mène aux trois formules). **Reste :**
 - la batterie (niveau 3 : argent, migration, garde de toutes les pages), sur son « oui » ;
-- **regarder `/essai` et « C'est fait »** (serveur de développement, sur son accord) ; puis une suite navigateur
-  qui ouvre `/essai` avec le faux prestataire (`ATLAS_PAIEMENT_BASE_URL`) ;
+- ~~regarder `/essai` et « C'est fait »~~ **regardés le 29 novembre 2026** (deux défauts corrigés, `ARCHITECTURE.md`
+  §617). Reste une suite navigateur qui ouvre `/essai` avec le faux prestataire (`ATLAS_PAIEMENT_BASE_URL`) : elle
+  demande au lanceur des suites un serveur à part, avec une clé de paiement, pour ne pas changer les autres inscriptions ;
 - un vrai paiement sur son espace, avec une clé de test Stripe ;
 - l'e-mail de rappel (domaine OVH) ;
 - le site qui passe la formule choisie à `/creer-un-compte` (quand il sera en ligne) ;

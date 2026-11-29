@@ -93,13 +93,13 @@ export function resumeDeLEssai(choix: ChoixDeLEssai, jours: number, maintenant: 
 
 /** Sous le relevé de « Votre essai » : comment arrêter, pour ne rien payer. */
 export function phraseArreter(premierPrelevement: Date): string {
-  return `Arrêtez avant le ${jourEtMoisEnLettres(premierPrelevement)} : vous ne payez rien. Il suffit de toucher « Résilier » dans Réglages, Abonnement.`;
+  return `Arrêtez avant le ${jourEtMoisEnLettres(premierPrelevement)} : vous ne payez rien. Il suffit de toucher « Résilier » dans Réglages, Abonnement.`;
 }
 
 /** Sous le titre de « Il manque votre carte » : ce qui se passe, et comment arrêter. */
 export function phraseSansCarte(jours: number): string {
   if (jours <= 0) return "Votre entreprise a déjà eu son essai : l’abonnement commence dès que la carte est enregistrée.";
-  return `Votre essai démarre dès qu’elle est enregistrée. Rien n’est débité avant ${jours} jours. Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement.`;
+  return `Votre essai démarre dès qu’elle est enregistrée. Rien n’est débité avant ${jours} jours. Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement.`;
 }
 
 /** « 39 € », ou « 70,80 € » quand le montant a des centimes. */

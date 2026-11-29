@@ -142,9 +142,9 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     // phrase d'avant (« sans carte bancaire ») est devenue fausse ce jour-là.
     geste:
       `Un compte neuf a ${JOURS_ESSAI} jours d'essai gratuit. Votre carte est demandée au début, et rien n'est prélevé pendant l'essai. ` +
-      "Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement. Sinon, la formule choisie commence à la fin de l'essai.",
+      "Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement. Sinon, la formule choisie commence à la fin de l'essai.",
     source: "src/lib/essai-avec-carte.ts",
-    preuves: ["export function joursDEssaiAuPaiement", "Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement."],
+    preuves: ["export function joursDEssaiAuPaiement", "Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement."],
   },
   {
     id: "abonnement-personnes",

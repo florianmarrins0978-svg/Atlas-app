@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-11-29
+
+- **L'écran de la carte, regardé : deux défauts corrigés** (son accord du 29 : *« L'écran essai je suis d'accord ! »*). Le geste entier joué sur une base jetable avec un faux prestataire passe, de l'acceptation des conditions à l'appli ouverte. La barre du bas s'affichait sur `/essai` et recouvrait « Plus tard », alors que chaque onglet y ramenait : `/essai` rejoint les écrans sans navigation (`ecrans-sans-navigation.ts`, contrôle rouge sans la correction dans `test-essai-avec-carte.ts`). « Résilier » se coupait après son guillemet : espaces insécables dans les deux phrases. Et son numéro dans `CLAUDE.md` est 06 79 98 45 14 (sa réponse du 29), celui des conditions.
+
 ## 2026-11-24
 
 - **L'essai avec la carte : l'appli reste fermée jusqu'à la carte** (le modèle A, sa planche `appli/soignee/essai-avec-carte.html` et sa réponse *« Oui appli fermée ! »*). Après les conditions, « Votre essai » (la formule, 0 € aujourd'hui, le premier prélèvement, le chemin pour résilier dessiné) ; « Ajouter ma carte » ouvre le paiement de Réglages, Abonnement avec quinze jours d'essai ; ensuite tout écran renvoie à « Il manque votre carte » tant qu'elle manque (`garderLaPage`). Seulement quand le paiement est branché : les comptes d'avant ne se ferment jamais. La session de paiement se retient et se relit, pour qu'un onglet fermé après la carte ne laisse ni l'appli fermée ni un second abonnement. « C'est fait » porte l'essai en tête. L'article 14.2 des conditions (version 4) dit la carte au début et comment résilier sans frais. Migration 0199 (expand, trois colonnes), `ARCHITECTURE.md` §617, `test-essai-avec-carte.ts`, `test-essai-avec-carte-db.ts`, et les cas de l'essai dans `test-paiement-stripe.ts`. **Pas de batterie, à sa demande ; l'écran n'a pas été regardé (serveur à son accord).**
