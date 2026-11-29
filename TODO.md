@@ -23,7 +23,7 @@ de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
 
 **À la fusion de `main`, avant de pousser :** la session « Adresse du site
 fini » (branche `claude/modest-pascal-l7ma19`) pose §612 à §619 sur `main`
-(message du 29 novembre au soir). Nos §612 et §613 se renumérotent après les
+(message du 29 novembre au soir). Nos §612, §613 et §614 se renumérotent après les
 siens, et chaque renvoi se relit un par un (CHANGELOG, TODO, PROJECT_STATE,
 HANDOVER, `docs/coins-du-ticket-et-fec.*`, les commentaires du code), jamais
 par un remplacement aveugle (`CLAUDE.md` §6, B).
