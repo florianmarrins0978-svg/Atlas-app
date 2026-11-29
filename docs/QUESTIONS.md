@@ -2096,6 +2096,13 @@ autres ne tranchent pas. Pour en être sûr :
 2. s'il hésite, une **demande de rescrit** depuis votre espace professionnel
    impots.gouv.fr : la réponse écrite engage l'administration.
 
+**Tranché depuis (vérifié le 29 novembre 2026).** Le rescrit
+BOI-RES-TVA-000269 du 9 septembre 2026 et le Conseil d'État (24 février
+2026, n° 497507) : l'entretien **seul**, dans un contrat à part, n'est pas
+concerné ; dans **le même contrat** que des travaux (aménagement,
+terrassement, clôture), il l'est, et tout le contrat s'autoliquide. L'élagage
+seul ne l'est pas. Le détail : `docs/coins-du-ticket-et-fec.md`.
+
 **À savoir aussi :** la facture électronique entre entreprises devient
 obligatoire à l'émission pour les petites entreprises le 1er septembre 2027.
 Depuis le 1er septembre 2026, toutes doivent déjà savoir en recevoir.
