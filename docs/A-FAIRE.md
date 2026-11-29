@@ -46,6 +46,7 @@ qui ne se résoudra pas en codant.
 16. [Prendre un nom de domaine, pour que le devis parte d’Atlas avec un lien cliquable](#16-prendre-un-nom-de-domaine-pour-que-le-devis-parte-datlas-avec-un-lien-cliquable)
 17. [Laisser un client refuser les nouvelles conditions sans perdre ses données](#17-laisser-un-client-refuser-les-nouvelles-conditions-sans-perdre-ses-données)
 18. [Changer la mention de TVA des factures en franchise avant fin 2027](#18-changer-la-mention-de-tva-des-factures-en-franchise-avant-fin-2027)
+19. [Rendre les paiements inaltérables, puis signer l'attestation de caisse](#19-rendre-les-paiements-inaltérables-puis-signer-lattestation-de-caisse)
 
 ---
 
@@ -1317,3 +1318,49 @@ Sources :
 - [BOFiP, conséquences de la franchise](https://bofip.impots.gouv.fr/bofip/1079-PGP.html/identifiant=BOI-TVA-DECLA-40-10-20-20260701)
 - [impots.gouv.fr, micro-entrepreneur et TVA](https://www.impots.gouv.fr/professionnel/questions/en-tant-que-micro-entrepreneur-puis-je-etre-redevable-de-la-tva)
 - [impots.gouv.fr, obligations déclaratives](https://www.impots.gouv.fr/professionnel/questions/je-suis-micro-entrepreneur-ou-la-tete-dune-micro-entreprise-ai-je-des)
+
+## 19. Rendre les paiements inaltérables, puis signer l'attestation de caisse
+
+**Ajouté le 29 novembre 2026, sur votre accord.** **Qui : moi pour le code,
+vous pour la signature.**
+
+### De quoi il s'agit
+
+Un logiciel qui note les paiements de **clients particuliers** est, pour les
+impôts, un « logiciel de caisse ». Cause en est un : on y note « J'ai reçu le
+paiement ». Tout artisan **soumis à la TVA** qui a des particuliers pour clients
+doit pouvoir montrer, en cas de contrôle, une **attestation de l'éditeur** (vous)
+ou un certificat. Sinon : **7 500 € d'amende par logiciel**, à sa charge, sans
+que l'administration ait à prouver une fraude.
+
+Ne sont pas concernés : la franchise en base de TVA, celui qui ne travaille
+qu'avec des entreprises, celui dont tous les paiements passent par la banque.
+
+### Ce qui est vérifié
+
+| | |
+|---|---|
+| l'obligation | CGI, art. 286, I, 3° bis ; BOI-TVA-DECLA-30-10-30 § 10 à 40 (un logiciel de gestion qui suit les encaissements de particuliers « doit être sécurisé ») |
+| l'amende | 7 500 € par logiciel, 60 jours pour se mettre en règle (BOI-CF-INF-20-10-20 § 550 à 580) |
+| l'attestation | modèle officiel BOI-LETTRE-000242 : volet 1 signé par l'éditeur, volet 2 par l'artisan. De nouveau admise depuis le 21 février 2026 (loi de finances pour 2026, art. 125) |
+| une fausse attestation | délit : 3 ans et 45 000 € |
+
+### Ce qui manque à Cause (lu dans le code le 29 novembre 2026)
+
+- « Remettre » efface la trace d'un paiement retiré ;
+- un acompte reçu sur une facture en brouillon se modifie ou se supprime sans trace ;
+- aucune empreinte qui prouve qu'un paiement n'a pas bougé, aucune archive annuelle.
+
+**Tant que ce n'est pas corrigé, l'attestation ne se signe pas.**
+
+### Ce qu'il faut faire
+
+| | Qui | Où en est-on |
+|---|---|---|
+| choisir la forme : la planche `appli/soignee/journal-des-paiements.html` | vous | planche du 29 novembre 2026, à regarder |
+| le journal où rien ne s'efface, l'empreinte chaînée, l'archive annuelle | moi | après votre choix |
+| l'attestation générée pour chaque artisan, dans Mes données | moi | après le journal |
+| signer le volet 1 pour chaque grande version | vous | quand le journal est en place |
+
+Le détail et les sources : `docs/coins-du-ticket-et-fec.md`, section 6.
+

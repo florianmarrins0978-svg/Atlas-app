@@ -21,6 +21,21 @@ des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
 de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
 (`ARCHITECTURE.md` §612). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
 
+## ⏳ UNE PLANCHE À REGARDER : RIEN NE S'EFFACE, LE LOGICIEL DE CAISSE (29 novembre 2026)
+
+**Sa demande :** *« fais une planche du point 1, 2 et 3, surtout pour le
+point 1, que je puisse essayer de A à Z »*. `appli/soignee/journal-des-paiements.html`,
+sur ses vrais écrans figés (`appli/scripts/journal-des-paiements/`) : la carte
+de Ma TVA où un acompte se note, se retire et se remet autant de fois qu'il
+veut, chaque geste écrit avec son heure dessous ; Mes données, « Les
+paiements » : intacts (ou touchés hors de Cause), l'archive de l'année,
+l'attestation de caisse à signer. **Ce qui l'attend :** la regarder. **Puis à
+coder** (`docs/A-FAIRE.md` §19) : un journal où rien ne s'efface
+(`paiements-facture.ts` : `remettrePaiement`, `majReglementRecu`,
+`retirerReglementRecu`, `basculerAcquittee`), une empreinte chaînée, l'archive
+annuelle, l'attestation au modèle BOI-LETTRE-000242. Niveau 3 : migration et
+argent.
+
 ## ⏳ LE FEC, DEUX CAS : RENSEIGNÉ EN LIGNE, PAS CODÉ (29 novembre 2026)
 
 `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
