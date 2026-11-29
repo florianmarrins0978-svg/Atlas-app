@@ -1,6 +1,6 @@
 # Prochaines tâches
 
-## ⏳ L'ESSAI AVEC LA CARTE (LE MODÈLE A) : CODÉ LE 24 NOVEMBRE 2026, PAS SUR `main`, LA BATTERIE À JOUER
+## ⏳ L'ESSAI AVEC LA CARTE (LE MODÈLE A) : BATTERIE VERTE LE 29 NOVEMBRE 2026, ATTEND SON NUMÉRO DE TVA POUR `main`
 
 **Planche** `appli/soignee/essai-avec-carte.html`, sur ses vrais écrans. **Ses décisions, à ne pas lui redemander :**
 après les conditions, « Votre essai » (la formule choisie, 0 € aujourd'hui, la date du premier prélèvement, et
@@ -15,7 +15,15 @@ L'article 14.2 des conditions (« sans saisie de moyen de paiement ») se corrig
 qui attend), le paiement de Réglages, Abonnement avec l'essai, la session retenue, « C'est fait » avec l'essai,
 l'article 14.2 réécrit. **Notre décision, à lui dire** : sans choix venu du site, la formule la moins chère au mois
 (« Changer » mène aux trois formules). **Reste :**
-- la batterie (niveau 3 : argent, migration, garde de toutes les pages), sur son « oui » ;
+- ~~la batterie~~ **jouée le 29 novembre 2026 sur son « oui »** (`081fa7cc4`) : 218/219, le seul rouge
+  (`test-poser-une-date-e2e`, la fin de mois) rouge pareil sur `main` (`verifier-rouge-prealable.ts`, base
+  `641c5713`), le garde-fou ouvre la fusion. **Ne part pas sur `main`** : la version 4 des conditions porte son
+  numéro FR37133027037, que VIES dit **non valide le 29 novembre 2026 à 10 h 58** (sa capture, la deuxième après
+  celle du 24). **NE PLUS LUI DEMANDER DE VÉRIFIER VIES** (sa colère du 29 : *« on a déjà fait ça, tu m'as déjà
+  demandé »*). Le numéro s'active quand son service des impôts aura traité son option pour la TVA (article 293 F) :
+  c'est cette réponse, ou le numéro dans son espace professionnel, qu'il annoncera de lui-même. La session ne
+  peut pas interroger VIES : le mandataire refuse `ec.europa.eu`. `main` aura avancé d'ici là :
+  `verifier-ce-qui-a-bouge.ts` avant la poussée ;
 - ~~regarder `/essai` et « C'est fait »~~ **regardés le 29 novembre 2026** (deux défauts corrigés, `ARCHITECTURE.md`
   §617). Reste une suite navigateur qui ouvre `/essai` avec le faux prestataire (`ATLAS_PAIEMENT_BASE_URL`) : elle
   demande au lanceur des suites un serveur à part, avec une clé de paiement, pour ne pas changer les autres inscriptions ;
