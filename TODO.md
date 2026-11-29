@@ -21,6 +21,13 @@ des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
 de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
 (`ARCHITECTURE.md` §612). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
 
+**À la fusion de `main`, avant de pousser :** la session « Adresse du site
+fini » (branche `claude/modest-pascal-l7ma19`) pose §612 à §619 sur `main`
+(message du 29 novembre au soir). Nos §612 et §613 se renumérotent après les
+siens, et chaque renvoi se relit un par un (CHANGELOG, TODO, PROJECT_STATE,
+HANDOVER, `docs/coins-du-ticket-et-fec.*`, les commentaires du code), jamais
+par un remplacement aveugle (`CLAUDE.md` §6, B).
+
 ## ⏳ UNE PLANCHE À REGARDER : RIEN NE S'EFFACE, LE LOGICIEL DE CAISSE (29 novembre 2026)
 
 **Sa demande :** *« fais une planche du point 1, 2 et 3, surtout pour le
