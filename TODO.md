@@ -1752,7 +1752,7 @@ dans la page elle-même ; rien de tout cela n'est commencé) :
 
 | Ce qui manque | Où cela se voit | Qui peut le faire |
 |---|---|---|
-| le nom de domaine : l'Afnic examine toujours cause.fr, **sans réponse au 22 novembre** (*« ça me saoule »*) | l'adresse est celle des planches, et `contact@cause.fr` n'existe pas | lui, auprès de son bureau d'enregistrement. Aucun délai publié trouvé pour cet examen. Un second nom, pris ailleurs en attendant, débloquerait aussi l'envoi des devis par e-mail (`docs/A-FAIRE.md` §16) : proposé le 22, à lui de dire |
+| le nom de domaine : l'Afnic examine toujours cause.fr. **Sa réponse, reçue avant le 27 novembre** : elle a demandé des justificatifs le 16 novembre (maquette, bon de commande, plan d'affaires, démarches engagées), et **son bureau d'enregistrement ne les lui a jamais transmis**. Le dossier est en attente de ces pièces, qui passent par le bureau d'enregistrement, pas par l'Afnic directement. La maquette à lui remettre : `appli/vente/cause.html` | l'adresse est celle des planches, et `contact@cause.fr` n'existe pas | lui, auprès de son bureau d'enregistrement. Aucun délai publié trouvé pour cet examen. Un second nom, pris ailleurs en attendant, débloquerait aussi l'envoi des devis par e-mail (`docs/A-FAIRE.md` §16) : proposé le 22, à lui de dire |
 | où mène « Essayer 15 jours gratuits » | tous les boutons d'essai pointent sur `#essayer`, la section elle-même. L'appli a son écran « Créer un compte » (`/creer-un-compte`), mais **elle n'est hébergée nulle part** : personne d'autre que lui ne peut s'en servir (`docs/A-FAIRE.md` §3). **L'hébergeur est déjà choisi, Scaleway** (`docs/lot-sauvegarde-cloture.md`) : c'est l'installation qui reste, pas le choix, et on ne le lui redemande pas. **C'est ce point, plus que le domaine, qui empêche de vendre** | lui : dire quand on installe chez Scaleway (le compte et le paiement sont les siens ; je ne sais pas s'il l'a ouvert) ; puis la liste à dérouler (`docs/lot-sauvegarde-cloture.md` §11) ; puis moi : brancher les boutons sur la création de compte |
 | le formulaire de contact | il répond « Maquette : ce formulaire n'envoie encore rien. » | moi, une fois le domaine et l'adresse d'envoi là |
 | son téléphone, son adresse | « à compléter » dans Contact | lui |
@@ -3379,7 +3379,49 @@ pour un particulier et une mairie. **Rien n'est codé.** Reste, dans l'ordre :
      prêt, prérequis ISO 27001. Ordre de grandeur, confiance faible : 10 000
      à 30 000 € la première année. **Trois questions à la DGFiP avant tout
      achat** : périmètre de l'ISO 27001 en marque blanche, SecNumCloud pour
-     notre hébergeur, et nos fournisseurs hors UE (IA, sessions de code) ; Seconde capture, même soir : la
+     notre hébergeur, et nos fournisseurs hors UE (IA, sessions de code) ;
+   - **réponse de Super PDP, reçue le 26 novembre** (leur page
+     « Authentification », recopiée par lui) : OAuth 2.1, `authorization_code`
+     pour nos artisans (aucune portée, adresse de retour déclarée dans leur
+     interface), `client_id` et `client_secret` pris dans leur interface ;
+     jeton d'accès de 30 minutes, jeton de rafraîchissement d'un an **qui
+     change à chaque usage** (garder le nouveau à chaque fois, sinon
+     l'artisan est déconnecté) ; révocation `https://api.superpdp.tech/oauth2/revoke`.
+     Préremplissage de `/oauth2/authorize` : `login_hint`, le SIREN
+     (`superpdp_company_number` + `_scheme=fr_siren`, ou `sandbox` en essai),
+     et `superpdp_send_and_receive` (`receive` force l'inscription à
+     l'annuaire pour recevoir ses factures fournisseurs, obligatoire depuis
+     le 1er septembre 2026). Exemple : github.com/superpdp/examples, `erp.go`.
+     **Suite du mail (Tristan Pontet, Super PDP)** : sandbox gratuite en
+     créant un compte ; une seule application OAuth, celle de Cause, et
+     chaque artisan fait lui-même le flux ; **prix = la grille publique pour
+     tout le monde**, Super PDP ne facture que l'éditeur (factures émises et
+     reçues de ses clients, et KYC/KYB de chacun), la marge est libre ;
+     **contrat = leurs conditions générales** (superpdp.tech/legal/11),
+     acceptées en créant l'application de production. Lues le 26 novembre :
+     mois reconduit tacitement, sans engagement ; prix changés seulement le
+     1er du mois ; résiliation par eux avec 30 jours de préavis (impayé,
+     manquement, faillite) ; réversibilité gratuite des données sous 3 mois ;
+     responsabilité plafonnée à ce que Cause a payé sur 12 mois ; prélèvement
+     SEPA ou carte ; Cause garantit Super PDP contre un usage non conforme ;
+   - **assurance RC pro et cyber** (projet Dattak par Assur'Up, reçu le
+     26 novembre, valable jusqu'au 23 février 2027) : 833,81 € TTC par an,
+     plafond 250 000 € toutes garanties confondues, franchise 1 000 €. Ses
+     conditions touchent Cause : **sauvegarde au moins tous les 7 jours, hors
+     ligne ou dans un nuage protégé par double authentification** ; aucune
+     clause limitant sa responsabilité ou l'aggravant acceptée sans le
+     déclarer (or les CGU de Cause plafonnent la nôtre, celles de Super PDP
+     plafonnent la leur et nous font les garantir) ; la transmission des
+     factures électroniques n'y est pas nommée. Questions posées à lui de
+     transmettre au courtier avant signature ; **Corrigé après lecture des conditions
+     générales (CG-CS Dattak 202510)** : les clauses de nos contrats clients
+     et d'hébergement sont admises (Partie 5, « Conventions usuelles ») ; le
+     doute reste pour Super PDP, qui n'est pas un hébergeur. Le vrai trou :
+     amendes et pénalités exclues (Cyber n° 14 et n° 28, « réglementation
+     fiscale »), donc une pénalité fiscale subie par un artisan après une
+     erreur de transmission n'est sûre d'être couverte que si le courtier
+     l'écrit. Sinistre cyber : plainte sous 72 heures ; tout sinistre déclaré
+     sous 15 jours ; Seconde capture, même soir : la
      page s'ouvre, mais avec le seul onglet « Intégrations » (« Gérer les
      accès accordés aux applications tierces », vide) et **aucun onglet
      Développeurs**, donc pas de jeton possible sur sa formule. Cette page
