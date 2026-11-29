@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-11-29
+
+- **Planche « Qui sommes-nous, en mouvement », trois autres formes** (`appli/vente/qui-sommes-nous-2.html`, sa demande du 29 : *« 3 autres versions, garde celle-là, plus jolie et plus spectaculaire, quelque chose de dynamique »*). Le chantier : un jardin en 3D (three.js, celui de la nourrice), qui passe du matin à la nuit à chaque étape (la tonte, les fleurs, une branche élaguée qui tombe, le couchant, le camion allumé), les étapes en sous-titres. Le plan : la page est un plan de paysagiste qui se trace trait après trait, sa légende raconte l'équipe et allume sa zone, son cartouche dit qui l'a dessiné. Les mots : des mots géants qui défilent et accélèrent avec le doigt, un texte qui s'allume en lisant, un mot qui roule jusqu'à « artisans ». La première planche n'a pas bougé. Un piège trouvé en la regardant : Chrome ne redessine pas un tracé SVG visé par l'attribut `pathLength` dans un sélecteur quand la classe de son parent change ; le plan restait vide (écrit dans `HANDOVER.md`).
+
 ## 2026-11-25
 
 - **Le dossier du comptable sort en trois fichiers** (ses choix du 24, `appli/soignee/comptable-trois-fichiers.html`, et son « on code tout »). Le PDF : le registre des ventes (avoirs en négatif, reste dû au dernier jour, factures d'avant payées pendant), puis une page par catégorie sous son numéro de compte, par date, chaque pièce numérotée (A 041) du même numéro dans l'Excel et le FEC, son hors taxe et sa TVA sous la ligne de banque ; la première page dit ce que range le dossier, compte par compte, avec sa page. L'Excel (Ventes, Achats, Banque, Comptes) et le FEC d'import (18 colonnes, ISO 8859-15, journaux VT, HA, BQ, lettrage, jamais le nom du FEC légal) se rangent au même instant (migration 0200) et se téléchargent sous le PDF dans Mes dossiers. Un seul modèle les nourrit (`src/lib/dossier-du-comptable.ts`, `ARCHITECTURE.md` §611).

@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## QUI SOMMES-NOUS, EN MOUVEMENT : TROIS AUTRES FORMES (29 novembre 2026)
+
+`appli/vente/qui-sommes-nous-2.html`, à côté de la première, qui ne bouge pas. **Avant d'y toucher** : la 3D est un module (`<script type="module">` en bas de page, carte d'import vers `../vendor/three`), chargé seulement quand la forme « le chantier » se montre ; elle écoute deux événements du script classique, `forme` et `etape`, et chaque étape fixe une heure de la journée et une place de caméra (`ETATS`, `JOURNEE`) vers lesquelles la scène glisse dans le temps, jamais au pas du doigt. Avec le mouvement, les cartes du fil sont cachées et copiées en sous-titres dans la scène. **Le piège payé ici** : une règle CSS qui vise `[pathLength]` sous un parent dont la classe change ne s'applique pas dans Chrome (l'attribut à majuscule n'entre pas dans son invalidation), et le plan restait à moitié vide alors que `matches()` disait vrai ; les traits du plan portent donc la classe `t`. Le plan est un SVG écrit une fois pour toutes (houppiers festonnés calculés hors de la page) : le retoucher se fait dans le SVG.
+
 ## LE DOSSIER DU COMPTABLE EN TROIS FICHIERS (25 novembre 2026)
 
 **Avant d'y toucher** : lire `ARCHITECTURE.md` §611. Quatre pièges. **Un chiffre se change dans le modèle, jamais dans un fichier** : `src/lib/dossier-du-comptable.ts` calcule, le PDF, l'Excel et le FEC écrivent. **Le FEC d'import ne prend jamais le nom du FEC légal** (`nomDuFec`, `test-dossier-trois-fichiers.ts` le refuse). **La photo d'un ticket est rangée deux fois** : `photo_cle` l'originale, `photo_nette_cle` le ticket nettoyé ; ne plus jamais remplacer l'une par l'autre. **Le ticket se recadre par une seule règle** (`redresser-ticket.ts`), celle que sa planche a éprouvée sur sa vraie photo : la retoucher, c'est la confronter de nouveau à `appli/soignee/ticket-sur-le-genou.jpg` dans un navigateur, en plus de `test-redresser-ticket.ts`.

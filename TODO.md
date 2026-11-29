@@ -1,6 +1,19 @@
 # Prochaines tâches
 
-## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), sur `claude/dossier-comptable-exports-yzwp5f`
+## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN SIX FORMES (24 et 29 novembre 2026)
+
+**Sa demande du 29 novembre**, devant les trois premières : *« fais-moi 3
+autres versions, garde celle-là, je veux plus jolie et plus spectaculaire, tu
+peux même faire quelque chose de dynamique »*. `appli/vente/qui-sommes-nous-2.html`,
+à côté de la première, qui n'a pas bougé : le chantier (un jardin en 3D,
+three.js, qui passe du matin à la nuit), le plan (un plan de paysagiste qui se
+trace), les mots (des mots géants qui défilent). Le bandeau mène aussi à la
+« Version 1 ». Ce qui l'attend ne change pas : choisir UNE forme parmi les
+six, les photos, ses mots sur les phrases de moi (`docs/qui-sommes-nous.md`).
+**La 3D n'a pas été jouée sur Safari d'iPhone** : à regarder chez lui en
+premier, c'est la forme qui risque le plus.
+
+## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
 **Ses réponses, à ne pas lui redemander :** *« B ticket, 2 catégories
 cotisation. On code tout et à la fin on jouera une seule batterie pour
@@ -35,30 +48,6 @@ FEC prennent chacun une ligne de fichier sous celle du PDF, qui ne bouge pas.
   FEC : le patron les lui envoie depuis Mes dossiers ;
 - **la date d'une facture reçue** n'est pas lue : son achat au journal HA se
   date du jour de la banque.
-
-## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN TROIS FORMES (24 novembre 2026)
-
-**Sa demande :** *« sur le site internet, il faudrait créer une page qui
-suis-je : nous sommes une équipe d'artisans, paysagistes et élagueurs, qui
-avons créé et développé une application pour répondre le plus près possible
-aux besoins des artisans ; une application créée par des artisans pour des
-artisans »*. À « quelle forme ? » : *« fais les 3, je choisirai après »* ; à
-« des photos ? » : *« oui, je les enverrai »*.
-
-`appli/vente/qui-sommes-nous.html`, liée depuis `appli/essais.html`. Trois
-formes dans une page, le bandeau noir du haut passe de l'une à l'autre : la
-journée, la lettre, nos mains. Le détail, ce qui vient de lui et ce qui vient
-de moi : `docs/qui-sommes-nous.md`. Rien dans `src/`, le site retenu n'a pas
-bougé.
-
-**Ce qui l'attend, et rien d'autre :** la forme retenue ; les photos (une de
-l'équipe, deux de chantier) ; ses mots sur les phrases écrites par moi (les
-heures de la journée, « nos soirées, trop souvent, à refaire des devis »,
-« un outil qui tienne dans la poche », les cinq outils de l'établi).
-**Une fois choisie** : les deux autres formes et le bandeau partent, et la
-page entre dans le site par un lien « Qui sommes-nous » dans la barre, le menu
-et le pied de `cause-2-visite.html` (et `appli/tests/e2e.js`, « le site
-retenu », l'ajoute à sa liste). Pas regardée sur Safari.
 
 ## ✅ LE TICKET LISIBLE : B CHOISI LE 24, CODÉ LE 25 NOVEMBRE 2026
 
