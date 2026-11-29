@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-11-29
 
+- **Les calculs des planches d'arrosage suivent ses règles** : les cinq instantanés (`appli/arrosage-*-calcul.js`) dataient du 21 novembre, avant les écartements de Rain Bird, les parts égales et les noms sans marque. Reconstruits d'un coup par `scripts/reconstruire-instantanes-arrosage.mjs`, à rejouer après toute retouche du calcul ; les onze planches qui s'en servent s'ouvrent sans erreur.
 - **Le montage d'un devis de fournisseur va jusqu'à douze électrovannes** (`devis-du-plan.ts`, `DepuisUnDevis.tsx`) : au-delà de six, les deux nourrices de l'écran du plan, moitié-moitié, le goutte-à-goutte sur la seconde, et ce qui manque compté sur les deux fiches (deux regards, deux programmateurs). Sept électrovannes ne montraient aucune nourrice. Sa demande du 29 : *« fais-moi le tout dans l'ordre »*.
 
 ## 2026-11-24

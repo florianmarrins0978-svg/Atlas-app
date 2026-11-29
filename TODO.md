@@ -9,7 +9,8 @@ Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimu
 - ~~**Le montage d'un devis de fournisseur au-delà de six électrovannes** : il ne compose qu'une nourrice.~~ **Codé le 29 novembre 2026** (sa demande : *« fais-moi le tout dans l'ordre »*) : `montageDuDevis` passe par `composerLesNourrices` et `fichesNourrices`, deux nourrices dessinées l'une sous l'autre (`DepuisUnDevis.tsx`), ce qui manque compté sur les deux fiches. `test-devis-du-plan.ts`, vu rouge.
 - ~~**Les mots « goutte-à-goutte » de deux voies voisines se chevauchent** sur la nourrice en 3D, à corriger dans le module.~~ Sa réponse du 23 novembre 2026 : GAG et l'escalier, planche `appli/arrosage-nourrice-3d-gag.html`, puis *« c'est bien »* et *« pareil pour 12 vannes »*. **Codé** (`reperes.js`, et l'écran de secours `Dessin`) : sa section plus haut.
 - **Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».
-- **Les instantanés des planches d'arrosage** ne portent aucune de ces règles (ligne Rain Bird, plus bas).
+- ~~**Les instantanés des planches d'arrosage** ne portent aucune de ces règles.~~ **Reconstruits le 29 novembre 2026** (`scripts/reconstruire-instantanes-arrosage.mjs`, les cinq d'un coup) ; les onze planches qui s'en servent s'ouvrent sans erreur, leurs buses suivent Rain Bird.
+- **`scripts/verifier-maquette-arrosage-plan.mjs` plante** (`TypeError: Cannot read properties of null (reading 'getAttribute')`), avec les anciens instantanés comme avec les neufs : un repère de `appli/arrosage-plan.html` qu'il cherche n'existe plus. Il n'est pas dans la batterie, c'est pourquoi rien ne l'a dit. Vu le 29 novembre 2026.
 
 ## ⏳ UNE PLANCHE À REGARDER : LE DOSSIER DU COMPTABLE EN TROIS FICHIERS, RANGÉ PAR CATÉGORIE (24 novembre 2026)
 
@@ -277,7 +278,7 @@ Le relevé : `docs/arrosage-manuel-rain-bird.md`. **Codé** : les turbines aux
 | ~~**le coefficient du PE à 140**~~ TRANCHÉ le 23 novembre 2026 : il reste à 150, avec les 3 réseaux de son jardin (*« Moi je pense qu'il faut l'actuel à 150 3 réseau »*). Darcy écarté aussi. Ne pas le reproposer | |
 | **un réseau alimenté par le milieu** se calcule comme une seule file (`perteDuReseau`) : perte surestimée, un réseau de trop possible. Demandé le 22 novembre, sans réponse | lui, puis nous |
 | **la vitesse de 1,5 m/s** : son plafond retiré le 16 octobre était la règle écrite du fabricant ; le commentaire de `calcul.js` qui le dit « le nôtre » est faux. Une réserve qui n'ajoute aucune vanne serait l'entre-deux | lui |
-| **les instantanés des planches** (`appli/arrosage-plan-calcul.js`, `arrosage-schema-calcul.js`, `arrosage-planche-calcul.js`, `arrosage-nourrice-calcul.js`) ne sont pas reconstruits : les planches posent encore les turbines à 80 % | nous, à la prochaine planche d'arrosage |
+| ~~**les instantanés des planches** ne sont pas reconstruits~~ **reconstruits le 29 novembre 2026** : `node scripts/reconstruire-instantanes-arrosage.mjs` | fait |
 
 
 Proposé : poser une vraie question avant le plan quand le piquage est sur un robinet (« Garder une sortie libre pour un tuyau d'arrosage ? »), au lieu de l'interrupteur « Double sortie sous le robinet », éteint d'office (`LePlanDuJardin.tsx`). Sa réponse : *« Non »*. Ne pas le reproposer.

@@ -1,3 +1,4 @@
+"use strict";
 var NOURRICE = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -17,9 +18,9 @@ var NOURRICE = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // ../../../AppData/Local/Temp/claude/c--Users-Flori-Desktop-atlas-real-app-atlas-app/4251adad-43ba-4fe8-814f-173f45a18fa4/scratchpad/entree-nourrice/entree.ts
-  var entree_exports = {};
-  __export(entree_exports, {
+  // node_modules/.cache/instantanes-arrosage/arrosage-nourrice-calcul.ts
+  var arrosage_nourrice_calcul_exports = {};
+  __export(arrosage_nourrice_calcul_exports, {
     CATALOGUE: () => CATALOGUE,
     HAUT: () => HAUT,
     PHOTOS_NOURRICE: () => PHOTOS_NOURRICE,
@@ -1841,7 +1842,19 @@ var NOURRICE = (() => {
       // commande sur la désignation. Le 25×25×25 dit déjà qu'il n'est pas taraudé
       // — un taraudé porte son filetage dans son nom (25×3/4"×25).
       "te-25-25-25": { nom: "T\xE9 90\xB0 25\xD725\xD725", marque: "Plasson", aquaplus: "OPL704025" },
-      "pebd16": { nom: "PEBD rigide \xD816 (tube de reprise)", marque: "Dura", unite: "ml" },
+      // **Les mêmes en 32, pour un réseau qu'il passe en Ø32** (sa règle du
+      // 20 octobre 2026). Références lues dans Aqua Plus 2026, p. 30 à 33, et
+      // déjà au relevé (`piecesAjoutables`) : *« je me souviens les avoir validées »*.
+      "te-taraude-32-34-32": { nom: 'T\xE9 90\xB0 taraud\xE9 32\xD73/4"\xD732', marque: "Plasson", aquaplus: "OPL71403220" },
+      "coude-taraude-32-34": { nom: 'Coude 90\xB0 taraud\xE9 32\xD73/4"', marque: "Plasson", aquaplus: "OPL71503220" },
+      "te-32-32-32": { nom: "T\xE9 90\xB0 32\xD732\xD732", marque: "Plasson", aquaplus: "OPL704032" },
+      // **Au compteur, quand l'amenée part en Ø32** : sa réponse du 20 octobre
+      // 2026, « il faut un 25 x 32 x 25 ». La ligne de la maison reste en 25, la
+      // sortie part en 32. Absent du relevé Aqua Plus : sans référence, à sa
+      // règle (« n'importe quel fournisseur sait de quoi on parle »).
+      "te-25-32-25": { nom: "T\xE9 90\xB0 r\xE9duit 25\xD732\xD725", marque: "Plasson" },
+      // Pas un Dura (sa réponse du 22 novembre 2026, « oui retire Dura ») : Aqua Plus le vend sans marque (UPE1116).
+      "pebd16": { nom: "PEBD rigide \xD816 (tube de reprise)", unite: "ml" },
       // **Le grillage avertisseur bleu**, au-dessus des tuyaux enterrés : sa demande
       // du 18 octobre 2026, une case à cocher. Le nom et le rouleau de 100 m sont
       // ceux d'Aqua Plus 2026, p. 58 ; sans référence, à sa demande (« ils sauront
@@ -2448,6 +2461,17 @@ var NOURRICE = (() => {
       { ref: "plasson16-coude", nom: "coude \xE0 compression Plasson 16 x 16, pour 16 rigide", categorie: "raccord PE", marque: "Plasson", diametre: "16", source: "patron", photo: "sa photo du 18 octobre 2026" },
       { ref: "plasson16-manchon-filete", nom: 'manchon filet\xE9 \xE0 compression Plasson 16 x 3/4", pour 16 rigide', categorie: "raccord PE", marque: "Plasson", diametre: "16", filetage: '3/4"', source: "patron", photo: "sa photo du 18 octobre 2026" }
     ],
+    /* ── SES COLLIERS DE FIXATION MURALE, EN Ø16 ET EN Ø25 ────────────────────
+       Sa demande du 12 novembre 2026, photo à l'appui : *« les crochets noirs en
+       diamètre 25 pour accrocher les PE sur un mur »*, puis *« il faudrait
+       l'ajouter au catalogue, les diamètres 16 et les diamètres 25 »*. Absents du
+       relevé Aqua Plus (qui n'a que des colliers de serrage et des crampons de
+       sol) : AUCUNE RÉFÉRENCE, comme ses raccords Plasson du Ø16 rigide. Une même
+       photo pour les deux diamètres, celle qu'il a envoyée. */
+    fixations: [
+      { ref: "collier-mural-16", nom: "collier de fixation murale \xE0 clipser \xD816", categorie: "raccord PE", diametre: "16", source: "patron", photo: "sa photo du 12 novembre 2026" },
+      { ref: "collier-mural-25", nom: "collier de fixation murale \xE0 clipser \xD825", categorie: "raccord PE", diametre: "25", source: "patron", photo: "sa photo du 12 novembre 2026" }
+    ],
     /* ── Le reste du matériel ───────────────────────────────────────────────
          **Ses lignes provisoires sont RETIRÉES, le 16 octobre 2026** (« supprime
          toutes les lignes provisoires ») : électrovanne et regard génériques,
@@ -2533,13 +2557,20 @@ var NOURRICE = (() => {
       // et la pièce en dessous c'est un 25 x 1" »*. L'union MF et le raccord femelle
       // 25 x 3/4" de la veille sont remplacés partout où la fiche les comptait.
       "union": { nom: 'Manchon union 1" FF', marque: "Dura", aquaplus: "ODU329010" },
-      "vanne-purge": { nom: 'Vanne avec vis de purge 3/4"', marque: "Dura", aquaplus: "BVA932" },
+      // Sans marque : ce n'est pas une Dura (sa correction du 22 novembre 2026), et Aqua Plus la vend sans en nommer une.
+      "vanne-purge": { nom: 'Vanne avec vis de purge 3/4"', aquaplus: "BVA932" },
       "electrovanne-100dv": { nom: '\xC9lectrovanne 100 DV 1" MM 9V', marque: "Rain Bird", aquaplus: "REV100DVM9V" },
       "raccord-male25": { nom: 'Raccord m\xE2le 25 x 1"', marque: "Plasson", aquaplus: "OPL70202526" },
-      "regard-rect12": { nom: 'Regard rectangle 12"', marque: "Dura", aquaplus: "RG17100" },
-      "regard-rg17106": { nom: "Regard jumbo RG17106", marque: "Dura", aquaplus: "RG17106" },
-      "regard-jumbo5": { nom: "Regard jumbo 5 voies", marque: "Dura", aquaplus: "RG17106" },
-      "regard-jumbo6": { nom: "Regard jumbo 6 voies", marque: "Dura", aquaplus: "RG17106" },
+      // **Un tuyau en Ø32 se visse par le même raccord en 32** (sa réponse du
+      // 20 octobre 2026, « oui ») : sur la sortie 1" de la vanne d'un réseau en
+      // Ø32, et à l'entrée quand l'amenée est en Ø32. Aqua Plus 2026, p. 29.
+      "raccord-male32": { nom: 'Raccord m\xE2le 32 x 1"', marque: "Plasson", aquaplus: "OPL70203226" },
+      // Les regards ne sont pas des Dura (sa correction du 22 novembre 2026) : Aqua Plus
+      // les range dans sa série VB, sans les dire Dura. Aucune autre marque n'est écrite à leur place.
+      "regard-rect12": { nom: 'Regard rectangle 12"', aquaplus: "RG17100" },
+      "regard-rg17106": { nom: "Regard jumbo RG17106", aquaplus: "RG17106" },
+      "regard-jumbo5": { nom: "Regard jumbo 5 voies", aquaplus: "RG17106" },
+      "regard-jumbo6": { nom: "Regard jumbo 6 voies", aquaplus: "RG17106" },
       // Le nom d'Aqua Plus, sa demande du 18 octobre 2026 (il l'appelait « té 1" MMF ») : c'est sous ce
       // nom que le fournisseur le cherche. La clé reste `te-mmf`, elle ne s'affiche nulle part.
       "te-mmf": { nom: 'T\xE9 1" MFF', marque: "Dura", aquaplus: "ODU301010" },
@@ -2559,7 +2590,8 @@ var NOURRICE = (() => {
          Ces pièces ne remplacent PAS une fiche entière : elles s'appliquent
          PAR VOIE, à celles qui alimentent une zone goutte-à-goutte. Voir
          `CATALOGUE.ficheNourrice`, plus bas, qui fait ce mélange. */
-      "regulateur-ff34": { nom: 'R\xE9gulateur de pression FF 3/4"', marque: "Dura" },
+      // Pas un Dura non plus (sa correction du 22 novembre 2026) : Aqua Plus le vend sans marque (BRP870500).
+      "regulateur-ff34": { nom: 'R\xE9gulateur de pression FF 3/4"' },
       "electrovanne-100dv-ff": { nom: '\xC9lectrovanne 100 DV 1" FF 9V', marque: "Rain Bird", aquaplus: "REV100DV9V" },
       "mamelon-droit-1": { nom: 'Mamelon filet\xE9 MM 1"', marque: "Dura", aquaplus: "ODU8303" }
     },
@@ -2738,6 +2770,53 @@ var NOURRICE = (() => {
     });
     return { nom: base.nom, source: base.source, pieces: piecesFusionnees };
   };
+  CATALOGUE.voiesDesNourrices = function(n) {
+    if (!(n > 0)) return [];
+    if (n <= 6) return [n];
+    if (n > 12) return null;
+    var a = Math.ceil(n / 2);
+    return [a, n - a];
+  };
+  CATALOGUE.partageDesNourrices = function(n, combienGoutte) {
+    var voies = CATALOGUE.voiesDesNourrices(n);
+    if (!voies || !voies.length) return null;
+    var reste = Math.max(0, Math.min(combienGoutte || 0, n));
+    var goutte = voies.slice().reverse().map(function(v) {
+      var x = Math.min(v, reste);
+      reste -= x;
+      return x;
+    }).reverse();
+    return voies.map(function(v, i) {
+      return { voies: v, goutte: goutte[i] };
+    });
+  };
+  CATALOGUE.fichesNourrices = function(n, combienGoutte) {
+    var parts = CATALOGUE.partageDesNourrices(n, combienGoutte);
+    if (!parts) return null;
+    var voies = parts.map(function(p) {
+      return p.voies;
+    });
+    var fiches = parts.map(function(p) {
+      return CATALOGUE.ficheNourrice(p.voies, p.goutte);
+    });
+    if (fiches.some(function(f) {
+      return !f;
+    })) return null;
+    var fusion = {};
+    fiches.forEach(function(f) {
+      f.pieces.forEach(function(p) {
+        fusion[p.ref] = (fusion[p.ref] || 0) + p.q;
+      });
+    });
+    return {
+      nom: fiches.length > 1 ? "Deux nourrices, " + voies.join(" et ") + " voies" : fiches[0].nom,
+      voies,
+      fiches,
+      pieces: Object.keys(fusion).map(function(ref) {
+        return { ref, q: fusion[ref] };
+      })
+    };
+  };
   CATALOGUE.gaines.forEach(function(g) {
     g.debitMetre = g.debitGoutteur / g.ecartGoutteurs / 1e3;
   });
@@ -2782,7 +2861,7 @@ var NOURRICE = (() => {
     CATALOGUE.buses.forEach(function(b) {
       out.push({
         ref: b.ref,
-        nom: "Buse " + b.nom + " \u2014 " + (b.marque || "Rain Bird"),
+        nom: "Buse " + b.nom + " (" + (b.marque || "Rain Bird") + ")",
         detail: "rayon " + String(b.rayon).replace(".", ",") + " m \xE0 " + String(b.pression).replace(".", ",") + " bar" + (b.livreeAvecLArroseur ? ", livr\xE9e avec l'arroseur" : ", par " + b.colisage),
         famille: "Buses"
       });
@@ -2909,6 +2988,7 @@ var NOURRICE = (() => {
     return { w: h * b.w / b.h, h };
   }
   var CAT = CATALOGUE;
+  var arrondi = (x) => Math.round(x * 1e6) / 1e6;
   function composerNourrice(voies, nbGoutte) {
     const fiche = CAT.ficheNourrice(voies, nbGoutte);
     if (!fiche) return null;
@@ -2944,8 +3024,10 @@ var NOURRICE = (() => {
         ax = f.a[0] * b.w;
         ay = f.a[1] * b.h;
         const bx = f.b[0] * b.w, by = f.b[1] * b.h;
-        echelle = f.L / Math.hypot(bx - ax, by - ay);
-        angle = (Math.PI / 2 - Math.atan2(by - ay, bx - ax)) * 180 / Math.PI;
+        ax = arrondi(ax);
+        ay = arrondi(ay);
+        echelle = arrondi(f.L / Math.hypot(bx - ax, by - ay));
+        angle = arrondi((Math.PI / 2 - Math.atan2(by - ay, bx - ax)) * 180 / Math.PI);
       }
       poses.push({ haut: false, ref, numero: numero(ref), x: x2, y: y2, L: f.L, angle, echelle, ax, ay });
       pris(ref);
@@ -3012,5 +3094,5 @@ var NOURRICE = (() => {
     const hauteur = fin + (nbGoutte ? 34 + (nbGoutte > 1 ? 50 : 22) : 34);
     return { nom: fiche.nom, largeur, hauteur, poses, ordre, reste, arrivee: { x: xL, bas: finArrivee }, etiquettes };
   }
-  return __toCommonJS(entree_exports);
+  return __toCommonJS(arrosage_nourrice_calcul_exports);
 })();
