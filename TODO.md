@@ -25,7 +25,7 @@ de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
 
 `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
 et 44566, au jour du paiement, 20 %) et le paiement en espèces (journal de
-caisse 531, dépôt par le 58, espèces gardées au 108). **Il n'a pas de
+caisse 530, dépôt par le 58, espèces gardées au 108 ; le 531 n'existe plus dans le plan comptable de 2026). **Il n'a pas de
 comptable** (sa réponse du 29) : *« va sur internet chercher l'info »*, puis
 *« caisse pour paiement en espèces, c'est normal ? »* (oui). Les réponses et
 leurs sources : `docs/coins-du-ticket-et-fec.md`. La planche disait faux sur
@@ -47,8 +47,13 @@ la fin, pour l'ensemble des lots** (sa consigne du 29).
 **Trouvé en cherchant, à lui proposer pour `docs/A-FAIRE.md` :** Cause note
 les paiements de particuliers, c'est donc un logiciel de caisse au sens du
 BOFiP (BOI-TVA-DECLA-30-10-30) ; un artisan assujetti à la TVA doit pouvoir
-présenter une attestation de l'éditeur. Vérifier d'abord dans le code qu'un
-paiement noté ne s'efface pas sans trace.
+présenter une attestation de l'éditeur (modèle BOI-LETTRE-000242), sinon
+7 500 € d'amende par logiciel. **Vérifié dans le code le 29 : Cause ne tient
+pas ces conditions** : « Remettre » efface la trace d'un paiement retiré, un
+acompte reçu sur une facture en brouillon se modifie ou se supprime sans
+trace (`majReglementRecu`, `retirerReglementRecu`, l'interrupteur
+« acquittée »), et il n'y a ni empreinte chaînée ni archive annuelle. Le
+détail : `docs/coins-du-ticket-et-fec.md`, section 6.
 
 ## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 

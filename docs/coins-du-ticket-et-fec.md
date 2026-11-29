@@ -45,11 +45,11 @@ Lu en entier : le BOFiP, impots.gouv.fr (formulaire et notice de la CA3 2026), l
 
 | La question | Le verdict | La source |
 |---|---|---|
-| Un paiement en espèces va-t-il en caisse ? | **Oui.** Toute entreprise au réel tient ses recettes au jour le jour, en distinguant caisse et banque : 531 au débit, le client (411) au crédit | BOI-BIC-DECLA-30-20-20 § 140 ; PCG 531 « Caisse siège social » *(moteur)* |
-| L'argent déposé à la banque | Il sort de la caisse et arrive à la banque par le compte des virements internes (58), qui revient à zéro | même BOI § 150 ; PCG 945-58 *(moteur)* |
-| L'argent gardé pour soi | Il entre d'abord en caisse, puis en sort vers le compte de l'exploitant (108). Une écriture par mois est admise | même BOI § 150 |
+| Un paiement en espèces va-t-il en caisse ? | **Oui.** Toute entreprise au réel tient ses recettes au jour le jour, en distinguant caisse et banque : la caisse (530) au débit, le client (411) au crédit | BOI-BIC-DECLA-30-20-20 § 140 ; plan comptable 2026, art. 1215-53 |
+| L'argent déposé à la banque | Il sort de la caisse et arrive à la banque par le compte des virements internes (58), qui revient à zéro | même BOI § 150 ; plan comptable 2026, art. 1215-58 |
+| L'argent gardé pour soi | Il entre d'abord en caisse, puis en sort vers le compte de l'exploitant (108). Une écriture par mois est admise | même BOI § 150 ; plan comptable 2026, compte 108 |
 | Une dépense payée de sa poche | Un apport : la charge au débit, le 108 au crédit | même BOI |
-| La caisse en négatif | **Jamais.** Une caisse « fréquemment créditrice » fait écarter la comptabilité au contrôle, et les recettes sont reconstituées | BOI-CF-IOR-10-20 § 90 et § 300 |
+| La caisse en négatif | **Jamais.** Le plan comptable le dit lui-même : son solde « est soit débiteur soit nul ». Une caisse « fréquemment créditrice » fait écarter la comptabilité au contrôle, et les recettes sont reconstituées | plan comptable 2026, art. 1215-53 ; BOI-CF-IOR-10-20 § 90 et § 300 |
 | Le micro-entrepreneur | Ni caisse ni FEC : un livre des recettes, jour par jour, qui distingue les espèces | BOI-BIC-DECLA-30-30 § 10 et § 20 |
 | Le plafond des espèces | **1 000 €** pour un client domicilié en France, particulier ou entreprise. Amende jusqu'à 5 %, payée par les deux | code monétaire et financier, art. D112-3 et L112-6 |
 
@@ -92,10 +92,10 @@ Un logiciel qui note les paiements de **clients particuliers** en dehors de la c
 | **qui est concerné** | tout artisan **assujetti à la TVA** qui a des particuliers pour clients, même s'il fait une facture à chaque chantier |
 | **qui ne l'est pas** | la franchise en base ; celui qui ne travaille qu'avec des entreprises ; celui qui ne reçoit QUE des paiements par banque (un seul paiement en espèces ou par chèque fait tomber cette dispense) |
 | **la preuve** | un certificat d'un organisme accrédité, **ou une attestation individuelle de l'éditeur**, nominative, remise à chaque artisan. L'attestation est de nouveau admise depuis le 21 février 2026 (loi de finances pour 2026, art. 125). C'est Cause, l'éditeur, qui la remet |
-| **la sanction** | une amende à l'artisan contrôlé qui ne la présente pas (CGI, art. 1770 duodecies) ; une fausse attestation est un délit pour l'éditeur |
+| **la sanction** | 7 500 € par logiciel, à l'artisan contrôlé qui ne la présente pas (CGI, art. 1770 duodecies) ; une fausse attestation est un délit pour l'éditeur |
 | **la source** | BOI-TVA-DECLA-30-10-30 (25 mars 2026), § 10, 25, 30, 35, 40 et 320 à 350 |
 
-**Ce que je n'ai pas vérifié** : si Cause tient déjà ces quatre conditions aujourd'hui (un paiement noté peut-il s'effacer sans trace ?). C'est à regarder dans le code avant toute attestation.
+**Vérifié depuis dans le code** : Cause ne tient pas encore ces conditions (section 6).
 
 ### Où se règle l'autoliquidation : tranché par moi, à ta demande
 
@@ -128,7 +128,48 @@ https://florianmarrins0978-svg.github.io/Atlas-app/soignee/especes-plafond.html
 | 15 000 € ou 10 000 € pour un client domicilié à l'étranger, pour une dépense personnelle | même fiche |
 | pas de plafond pour un client sans compte bancaire | même fiche |
 
-**Pas tranché, faute de texte lu** : une facture de plus de 1 000 € payée en partie en espèces (1 000 €) et le reste par chèque. L'article L112-6 parle du « paiement d'une dette supérieure » à 1 000 € ; Légifrance refuse la lecture automatique depuis ce poste. La planche prévient dès que **les espèces d'une même facture** dépassent 1 000 €, ce qui est sûr.
+**Tranché depuis, en confiance moyenne** (section 6) : selon l'INC, deux moyens de paiement se combinent si les espèces restent sous 1 000 €. Le texte d'origine : une facture de plus de 1 000 € payée en partie en espèces (1 000 €) et le reste par chèque. L'article L112-6 parle du « paiement d'une dette supérieure » à 1 000 € ; Légifrance refuse la lecture automatique depuis ce poste. La planche prévient dès que **les espèces d'une même facture** dépassent 1 000 €, ce qui est sûr.
+
+## 6. Ce qui manquait, cherché le 29 novembre au soir
+
+Ta demande : *« va chercher les informations qu'il te manque »*. Lu en entier : le plan comptable officiel de 2026 (anc.gouv.fr), le BOFiP, service-public, l'INC. **Légifrance et economie.gouv.fr refusent la lecture automatique** : je ne contourne pas ce refus.
+
+### Ce que j'avais faux, encore
+
+**Le compte de caisse n'est plus le 531.** Le plan comptable de 2026 (règlement ANC 2014-03, version du 1er janvier 2026) ne connaît que le **53 « Caisse »**, sans sous-compte. Le 531 « Caisse siège social » venait d'un moteur de recherche, sur une version ancienne. Cause écrira **530**, une subdivision du 53, celle que Pennylane emploie. La planche du FEC est corrigée.
+
+### Les réponses
+
+| La question | Le verdict | La source |
+|---|---|---|
+| La caisse en négatif | **Interdit par le plan comptable lui-même** : le compte 53 « est débité du montant des espèces encaissées [...] Son solde est soit débiteur soit nul » | plan comptable 2026, art. 1215-53 |
+| Une facture de plus de 1 000 € payée en partie en espèces | **Permis, si les espèces restent sous 1 000 €**, selon l'INC : « vous pouvez payer un achat en utilisant deux moyens de paiement de façon complémentaire [...] en respectant le plafond des espèces ». Confiance moyenne : ce n'est pas le texte de loi | INC, « Les espèces : vos questions, nos réponses » |
+| L'arrosage enterré, en sous-traitance | **Concerné par l'autoliquidation** : « les travaux de réseaux (électriques, humides, gaz…) constituent des travaux immobiliers » | rescrit BOI-RES-TVA-000269, question 3.1 |
+| L'abattage seul, la plantation seule | **Probablement pas concernés** : le BOFiP range hors des travaux immobiliers « reboisement, déboisement, débroussaillage, dessouchage, ensemencement ». Par analogie, confiance moyenne | BOI-TVA-CHAMP-10-10-40-30 § 110 |
+| Un engin loué avec son chauffeur ; l'évacuation des déchets seule | **Pas concernés.** L'évacuation l'est si elle est dans le même contrat que des travaux | rescrit, questions 7.10 et 7.11 |
+| Un artisan en franchise qui reçoit une facture en autoliquidation | **Il autoliquide et paie, sans déduire.** Le texte vise un « preneur assujetti », et une franchise « n'a aucune incidence » sur cette qualité (dit pour un cas voisin) ; la déduction suit le « droit commun », que la franchise interdit. Confiance moyenne | BOI-TVA-DECLA-10-10-20 § 140 et § 537 |
+| Oublier l'autoliquidation | **Une amende**, même si la TVA ne coûte rien | BOI-TVA-DECLA-10-10-20 § 537 (CGI, art. 1788 A, 4) |
+| Le taux | 20 %. **Le BOFiP se contredit** : le § 538 donne encore un exemple à 10 %, publié le même 9 septembre que le texte qui l'exclut. Le texte l'emporte sur l'exemple | BOI-TVA-LIQ-30-20-90-40 § 20 ; BOI-TVA-DECLA-10-10-20 § 538 |
+| Les autres logiciels | Seul Pennylane documente où il le règle : sur chaque facture, et par défaut sur le fournisseur. Rien trouvé pour Tiime, Indy, Axonaut, Obat, Tolteck | aide de Pennylane |
+
+### Le logiciel de caisse : le chiffre, et l'état de Cause
+
+| | |
+|---|---|
+| **l'amende** | **7 500 € par logiciel**, à l'artisan contrôlé qui ne présente ni certificat ni attestation. L'administration n'a rien à prouver. Il a ensuite 60 jours pour se mettre en règle, sinon l'amende revient (BOI-CF-INF-20-10-20 § 550 à 580) |
+| **le modèle d'attestation** | fixé par l'administration : BOI-LETTRE-000242. Volet 1 signé par l'éditeur (toi), volet 2 signé par l'artisan. Une fausse attestation : 3 ans et 45 000 € |
+| **ce qu'il faut tenir** | chaque paiement enregistré ligne par ligne (numéro, date et heure, montant, mode) ; **une correction s'écrit par une opération de plus ou de moins, jamais en modifiant l'original** ; une preuve qu'aucune donnée n'a bougé (empreinte, chaînage) ; six ans de conservation ; une archive au moins annuelle, dans un format ouvert, avec une notice en français. Un logiciel de facturation est dispensé des clôtures du jour, du mois et de l'année, s'il sait rendre le chiffre d'affaires d'une période (BOI-TVA-DECLA-30-10-30 § 50 à 260) |
+
+**Ce que fait Cause aujourd'hui** (lu dans `src/server/repositories/paiements-facture.ts`) :
+
+| | |
+|---|---|
+| un paiement retiré d'une facture émise | **garde sa trace**, datée, avec qui l'a retiré (`reglements_retires`) |
+| « Remettre » ce paiement | **efface la trace** du retrait |
+| un acompte reçu sur une facture encore en brouillon | **se modifie ou se supprime sans trace** (`majReglementRecu`, `retirerReglementRecu`, l'interrupteur « acquittée ») |
+| une preuve d'intégrité, une archive annuelle | **aucune** |
+
+**Donc Cause ne peut pas signer cette attestation aujourd'hui.** Il faudrait un journal des paiements où rien ne s'efface (chaque correction écrite en plus), une empreinte chaînée, et un export annuel. Ce n'est utile que pour les artisans soumis à la TVA qui ont des particuliers pour clients.
 
 ### Ce qui reste ouvert
 
@@ -136,6 +177,6 @@ https://florianmarrins0978-svg.github.io/Atlas-app/soignee/especes-plafond.html
 |---|---|
 | les deux planches : les garder, les retoucher | toi |
 | un artisan en franchise qui reçoit une facture en autoliquidation : il paie la TVA sans la déduire (lecture des textes, confiance moyenne) | à coder avec l'interrupteur, une fois la planche choisie |
-| le logiciel de caisse : vérifier Cause, puis l'attestation à remettre aux artisans | toi ; je te propose de l'ajouter au document « à faire » |
+| le logiciel de caisse : le journal où rien ne s'efface, puis l'attestation (section 6) | toi ; je te propose de l'ajouter au document « à faire » |
 
 Rien n'est codé pour le FEC ni pour les espèces : les planches d'abord.
