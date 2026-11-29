@@ -18,7 +18,7 @@ const lire = (f) => JSON.parse(readFileSync(`${S}/${f}`, "utf8"));
 // Le geste de l'interrupteur et du taux : la planche répond pour de vrai.
 const GESTES = `
 (() => {
-  const montant = { "20": "480,00 €", "5.5": "132,00 €" };
+  const montant = { "20": "480,00\u00a0€", "5.5": "132,00\u00a0€" };
   let allume = true, taux = "20";
   const peindre = () => {
     document.querySelectorAll('[data-atlas="bascule-autoliquidation"]').forEach((b) => {
@@ -48,7 +48,8 @@ const GESTES = `
       dire(taux === "20" ? "20 % : le taux d'une sous-traitance." : "5,5 % seulement si vous avez certifié, sur le devis ou la facture, une rénovation énergétique qui y a droit.");
     } else {
       allume = !allume;
-      dire(allume ? "Allumé : la TVA est due et déduite du même montant, elle se déclare." : "Éteint : la facture reste hors taxe, sans TVA. Pour l'élagage seul, par exemple.");
+      const franchise = b.closest('[data-planche="franchise"]');
+      dire(!allume ? "Éteint : la facture reste hors taxe, sans TVA. Pour l'élagage seul, par exemple." : franchise ? "Allumé : en franchise, vous la payez sans la déduire." : "Allumé : la TVA est due et déduite du même montant, elle se déclare.");
     }
     peindre();
   }, true);
@@ -74,11 +75,13 @@ await composer({
     { va: "facture", mot: "La facture lue" },
     { va: "ma-tva", mot: "Ma TVA" },
     { va: "suivante", mot: "La suivante" },
+    { va: "franchise", mot: "En franchise" },
   ],
   etats: [
     { nom: "facture", corps: lire("1-feuille.json") },
     { nom: "ma-tva", corps: lire("2-ma-tva.json") },
     { nom: "suivante", corps: lire("1-feuille.json") },
+    { nom: "franchise", corps: lire("1-feuille.json") },
   ],
   scriptEnPlus: GESTES,
   retouches: (etat) => {
@@ -94,7 +97,10 @@ await composer({
     // ─── La feuille de l'achat ───────────────────────────────────────────
     // La même feuille deux fois : la facture où « Autoliquidation » est lu, et
     // la suivante du même fournisseur, allumée parce que la dernière l'était.
-    const feuille = (f, lu) => {
+    // `franchise` : l'artisan en franchise la paie sans pouvoir la déduire
+    // (BOI-TVA-DECLA-10-10-20 § 140 et § 537, confiance moyenne) ; « elle ne
+    // coûte rien » serait faux pour lui, la planche le disait le 29 novembre.
+    const feuille = (f, lu, franchise = false) => {
     // Allumé, la date est celle du paiement : c'est ce jour-là que la TVA se compte.
     const date = parTexte(f, "label > span", "Date");
     date.replaceChildren(html('<span data-si-auto>Payée le</span>'), html('<span data-si-pas-auto hidden>Date</span>'));
@@ -124,7 +130,11 @@ await composer({
       html("<span data-si-pas-auto hidden>Non récupérable</span>")
     );
     recup.parentElement.after(
-      html(`<p class="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style="background-color: var(--atlas-rustTint, #ece9e1); color: var(--atlas-inkSoft, #4a4a44);" data-si-auto>Due et déduite du même montant : elle se déclare, elle ne coûte rien.</p>`)
+      html(
+        franchise
+          ? `<p class="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style="background-color: var(--atlas-carteAmbreFond, #ede3d2); color: var(--atlas-carteAmbreTexte, #806031);" data-si-auto>En franchise, vous la payez sans pouvoir la déduire : elle vous coûte <span data-montant-auto>480,00 €</span>.</p>`
+          : `<p class="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style="background-color: var(--atlas-rustTint, #ece9e1); color: var(--atlas-inkSoft, #4a4a44);" data-si-auto>Due et déduite du même montant : elle se déclare, elle ne coûte rien.</p>`
+      )
     );
     const bandeau = [...f.querySelectorAll("p")].find((p) => p.textContent.includes("Gardez le papier"));
     bandeau.replaceChildren(
@@ -140,6 +150,7 @@ await composer({
     };
     feuille(etat("facture"), "« Autoliquidation » lu sur la facture.");
     feuille(etat("suivante"), "Autoliquidée sur sa dernière facture : vérifiez que celle-ci porte la mention.");
+    feuille(etat("franchise"), "« Autoliquidation » lu sur la facture.", true);
 
     // ─── Ma TVA ──────────────────────────────────────────────────────────
     const m = etat("ma-tva");
@@ -152,7 +163,7 @@ await composer({
     };
     const collectee = remplacerMontant("montant-collectee", "480,00");
     collectee.after(
-      html(`<p class="-mt-1 pb-1 text-[13.5px]" style="color: var(--atlas-inkSoft, #4a4a44);" data-si-auto>Dont <span data-montant-auto>480,00 €</span> autoliquidée.</p>`)
+      html(`<p class="-mt-1 pb-1 text-[13.5px]" style="color: var(--atlas-inkSoft, #4a4a44);" data-si-auto>Dont <span data-montant-auto>480,00 €</span> autoliquidée, sur une base de 2&nbsp;400,00&nbsp;€.</p>`)
     );
     remplacerMontant("montant-deductible", "480,00");
     // La TVA autoliquidée est due : elle se range avec la TVA collectée, au jour du paiement.
