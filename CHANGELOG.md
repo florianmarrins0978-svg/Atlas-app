@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-11-29
+
+- **Planche « Qui sommes-nous, en mouvement », trois autres formes** (`appli/vente/qui-sommes-nous-2.html`, sa demande du 29 : *« 3 autres versions, garde celle-là, plus jolie et plus spectaculaire, quelque chose de dynamique »*). Le chantier : un jardin en 3D (three.js, celui de la nourrice), qui passe du matin à la nuit à chaque étape (la tonte, les fleurs, une branche élaguée qui tombe, le couchant, le camion allumé), les étapes en sous-titres. Le plan : la page est un plan de paysagiste qui se trace trait après trait, sa légende raconte l'équipe et allume sa zone, son cartouche dit qui l'a dessiné. Les mots : des mots géants qui défilent et accélèrent avec le doigt, un texte qui s'allume en lisant, un mot qui roule jusqu'à « artisans ». La première planche n'a pas bougé. Un piège trouvé en la regardant : Chrome ne redessine pas un tracé SVG visé par l'attribut `pathLength` dans un sélecteur quand la classe de son parent change ; le plan restait vide (écrit dans `HANDOVER.md`).
+
 ## 2026-11-24
 
 - **Planche « Qui sommes-nous », en trois formes** (`appli/vente/qui-sommes-nous.html`, sa demande du 24 : *« nous sommes une équipe d'artisans, paysagistes et élagueurs [...] une application créée par des artisans pour des artisans »*, puis *« fais les 3, je choisirai après »*). La journée (un fil d'or et son soleil, de 7 h au soir libre), la lettre (elle s'écrit, puis se signe), nos mains (les outils dessinés au trait, puis le téléphone qui s'allume sur la vraie appli). Dans le monde du site retenu, sans un écart ; les places des photos marquées « à venir ». Aucun nombre, prénom ni témoignage inventé ; ce qui est de moi est listé dans `docs/qui-sommes-nous.md`. Rien dans `src/`, le site n'a pas bougé.

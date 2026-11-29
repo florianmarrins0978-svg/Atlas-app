@@ -1,8 +1,8 @@
 # État du projet
 
-## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 novembre 2026) : UNE PLANCHE EN TROIS FORMES, À CHOISIR
+## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
-`appli/vente/qui-sommes-nous.html` : la journée, la lettre, nos mains. Rien dans `src/`, le site retenu inchangé. Attend sa forme, ses photos et ses mots sur les phrases écrites par moi (`docs/qui-sommes-nous.md`).
+`appli/vente/qui-sommes-nous.html` : la journée, la lettre, nos mains. `appli/vente/qui-sommes-nous-2.html` (29 novembre, « plus spectaculaire ») : le chantier en 3D, le plan, les mots. Rien dans `src/`, le site retenu inchangé. Attend sa forme, ses photos et ses mots sur les phrases écrites par moi (`docs/qui-sommes-nous.md`).
 
 ## DEUX LOTS RÉUNIS SUR `claude/laughing-wright-xxntzg` (23 novembre 2026) : LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD
 

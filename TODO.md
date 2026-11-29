@@ -1,6 +1,18 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN TROIS FORMES (24 novembre 2026)
+## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN SIX FORMES (24 et 29 novembre 2026)
+
+**Sa demande du 29 novembre**, devant les trois premières : *« fais-moi 3
+autres versions, garde celle-là, je veux plus jolie et plus spectaculaire, tu
+peux même faire quelque chose de dynamique »*. `appli/vente/qui-sommes-nous-2.html`,
+à côté de la première, qui n'a pas bougé : le chantier (un jardin en 3D,
+three.js, qui passe du matin à la nuit), le plan (un plan de paysagiste qui se
+trace), les mots (des mots géants qui défilent). Le bandeau mène aussi à la
+« Version 1 ». Ce qui l'attend ne change pas : choisir UNE forme parmi les
+six, les photos, ses mots sur les phrases de moi (`docs/qui-sommes-nous.md`).
+**La 3D n'a pas été jouée sur Safari d'iPhone** : à regarder chez lui en
+premier, c'est la forme qui risque le plus.
+
 
 **Sa demande :** *« sur le site internet, il faudrait créer une page qui
 suis-je : nous sommes une équipe d'artisans, paysagistes et élagueurs, qui

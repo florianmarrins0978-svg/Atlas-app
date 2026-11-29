@@ -1,13 +1,36 @@
-# La page « Qui sommes-nous » du site : trois formes
+# La page « Qui sommes-nous » du site : six formes, en deux planches
 
-Planche du 24 novembre 2026, sur sa demande depuis son téléphone. Rien n'est
-codé dans l'application, et le site retenu (`appli/vente/cause-2-visite.html`)
-n'a pas bougé.
+Rien n'est codé dans l'application, et le site retenu
+(`appli/vente/cause-2-visite.html`) n'a pas bougé.
 
-**L'adresse :** https://florianmarrins0978-svg.github.io/Atlas-app/vente/qui-sommes-nous.html
+| Planche | L'adresse |
+|---|---|
+| **en mouvement** (29 novembre) | https://florianmarrins0978-svg.github.io/Atlas-app/vente/qui-sommes-nous-2.html |
+| **la première** (24 novembre), inchangée | https://florianmarrins0978-svg.github.io/Atlas-app/vente/qui-sommes-nous.html |
 
 Le bandeau noir du haut appartient à la planche : il passe d'une forme à
-l'autre. L'adresse garde la forme regardée (`#journee`, `#lettre`, `#mains`).
+l'autre, et l'adresse garde la forme regardée.
+
+## Les trois formes en mouvement (29 novembre)
+
+> « Fais-moi 3 autres versions, garde celle-là, je veux plus jolie et plus
+> spectaculaire, tu peux même faire quelque chose de dynamique. »
+
+| Forme | Ce qu'elle montre | Ce qui bouge |
+|---|---|---|
+| **Le chantier** | Un jardin en 3D posé comme une maquette : la maison du client, la pelouse, un massif, la haie, un grand arbre, notre camion. Cinq moments : le matin, la journée, l'après-midi, le soir, la nuit | À chaque moment, la lumière change et la caméra se déplace : la pelouse se tond bande après bande, les fleurs sortent, une branche est coupée et tombe dans l'herbe, le soleil se couche, la fenêtre et le camion s'allument |
+| **Le plan** | La page est le plan d'un jardin sur papier millimétré, dessiné comme le dessine un paysagiste. Sa légende raconte l'équipe : 1 les arbres (élagueurs), 2 les jardins (paysagistes), 3 la maison le soir (les devis, donc Cause). Le cartouche dit qui l'a dessiné ; la photo de l'équipe est scotchée à côté | Le plan se trace trait après trait, puis chaque ligne de la légende allume sa zone une fois ; ensuite, un toucher sur une ligne ou sur un repère d'or l'allume |
+| **Les mots** | Des mots géants, « Paysagistes », « Élagueurs », « par des artisans », « Artisans », puis un texte de l'équipe, la photo, et la phrase finale | Les rangs défilent et accélèrent quand le doigt descend ; le texte s'allume mot à mot en lisant ; la photo s'ouvre ; le dernier mot roule (paysagistes, élagueurs, maçons…) et s'arrête sur « artisans » |
+
+**Écrit par moi, à valider :** « le soir, il restait les devis » ; « le jour,
+nos mains sont dans la terre et dans les arbres » ; le jardin de la 3D et du
+plan (un jardin donné en exemple, aucun chantier réel) ; la liste des métiers
+qui roule (celle du site).
+
+**Pas vérifiable ICI : la 3D sur ton iPhone.** Elle a tourné dans Chrome sur
+ce poste, pas sur Safari. C'est la forme à regarder en premier chez toi.
+
+## Les trois premières formes (24 novembre)
 
 ## Sa demande, et ce qui a été corrigé
 

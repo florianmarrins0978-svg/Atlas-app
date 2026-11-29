@@ -966,6 +966,87 @@
         ],
         "createdAt": "2026-11-24T23:58:01.205Z",
         "reason": "faux positif, identique sur cause-2-visite.html : des bandes de pleine largeur dont le contenu est retenu par .large ; les formes cachées mesurent zéro"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.164Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.176Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.188Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.203Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.216Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.227Z",
+        "reason": "faux positif comme sur cause-2-visite.html : bandes pleine largeur retenues par .large, et le cartouche est un tableau de plan dont les cases touchent le cadre par nature"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.240Z",
+        "reason": "sa demande du 29 novembre 2026 (« quelque chose de dynamique ») : les mots qui défilent sont la forme elle-même ; décoratifs (aria-hidden), arrêtés quand le mouvement est réduit"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.252Z",
+        "reason": "le papier millimétré est la matière de la forme « le plan » : la page est la feuille d'un plan de paysagiste"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.263Z",
+        "reason": "titre de 46 à 96 px (texte large, seuil AA 3:1, ici 4,2:1), posé en réalité sur le ciel de la 3D"
       }
     ]
   }
