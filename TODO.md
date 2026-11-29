@@ -1,12 +1,13 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À REGARDER : LA PIÈCE CHANGÉE EN 3D (29 novembre 2026)
+## ✅ LA PIÈCE CHANGÉE EN 3D : SA A, ET LE GRIS POSE PAR POSE CODÉ SUR LA BRANCHE DE L'ARROSAGE (29 novembre 2026)
 
 Sa demande : *« fais-moi le tout dans l'ordre »*. La 3D (nourrice et pile du robinet) dessine une pièce
 changée telle qu'elle était proposée ; et sur la nourrice elle ne grise pas une pièce supprimée. Planche :
 `appli/arrosage-nourrice-3d-changee.html`. Le gris, pose par pose, suit sa réponse du 24 (*« grise-la »*).
-**À lui de choisir** pour la pièce changée : A comme proposée, ou B en or (la couleur de la liste et du
-dessin de secours). La pile du robinet suivra le même choix.
+~~**À lui de choisir**~~ : *« je choisis la A »*, la pièce changée reste dessinée telle que proposée. Le gris
+pose par pose est codé sur `claude/laughing-wright-xxntzg` (`grisees.js`, `scene.js`), et part avec la
+batterie de fin, sur son accord.
 
 ## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN SIX FORMES (24 et 29 novembre 2026)
 
