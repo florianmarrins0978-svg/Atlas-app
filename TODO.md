@@ -25,6 +25,17 @@ d'abord sur la page privée (plein écran, glisser d'une photo à l'autre, une c
 pour fermer). **À coder dans l'appli sur son oui** (`src/app/paysage/diagnostic/[id]/page.tsx`,
 la rangée des photos) : c'est un geste neuf, la page privée en tient lieu de planche.
 
+**La suite du site, lancée le 29 novembre (sa demande : « continue de me faire les
+fiches qui te restent à faire sur le site »)** : après les 55 pages de maladies, la
+rubrique Forêts compte encore 138 pages, numérotées 60 à 197 : insectes des
+feuilles, des bourgeons, de l'écorce, du bois et des racines (dont 23 scolytes),
+20 causes abiotiques (gel, sécheresse, vent…), les mammifères, le gui, le nématode
+du pin, les dépérissements. Mêmes règles que les maladies ; une fiche d'insecte
+prend `categorie` `ravageur`, le climat `stress_abiotique`, `carence` ou
+`degat_mecanique`. Le calendrier des insectes (cases colorées) se lit désormais
+avec la page. **Manque au modèle** : aucun `agentType` pour un mammifère ou le gui
+(`inconnu` en attendant).
+
 **Où il vérifie : une page PRIVÉE** (https://claude.ai/artifact/8PX6o5pUoNqJg9syfyrB78),
 et non une planche dans `appli/` : les mentions légales d'Ephytia interdisent
 de recopier ses pages, et `appli/` est publié sur un site public. La capture
