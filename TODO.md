@@ -278,7 +278,9 @@ avec les deux nourrices : il arrive sur `main` avec leur batterie, sur son accor
 **Ouvert, vu le 23 novembre 2026 sur la planche à 12 voies** : en vue éclatée, surtout du dessus, les
 numéros des pièces s'entassent sur un téléphone. Les deux nourrices côte à côte rendent les pièces
 minuscules, et les pastilles de 22 px se repoussent loin d'elles (`reperes.js`, `AUTOUR`). Les mots du
-bas, eux, ne se chevauchent plus. Une planche d'abord, s'il le veut.
+bas, eux, ne se chevauchent plus. **Planche posée le 29 novembre** (`appli/arrosage-nourrice-3d-numeros-12.html`) :
+A comme aujourd'hui (34 numéros), B un par pièce (10), C une nourrice à la fois une fois éclatée. **À lui
+de choisir.**
 
 ## ⚠️ LA BARRE DU BAS FIGÉE : LES BOUTONS FLOTTANTS DES PLANCHES PASSENT SOUS ELLE SUR IPHONE (vu le 23 novembre 2026)
 
