@@ -186,24 +186,7 @@
           ]
         }
       ],
-      "images": [
-        {
-          "url": "https://www.forestryimages.org/browse/image/4544032",
-          "fichier": "donnees/phyto/brouillons/images/chaleur-canicules-feuille.jpg",
-          "licence": "CC BY 3.0 US",
-          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
-          "partie": "feuille",
-          "legende": "Des feuilles d’érable brûlées par le soleil : le bord sèche et brunit, le reste pâlit."
-        },
-        {
-          "url": "https://www.forestryimages.org/browse/image/3570041",
-          "fichier": "donnees/phyto/brouillons/images/chaleur-canicules-feuille-2.jpg",
-          "licence": "CC BY 3.0 US",
-          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
-          "partie": "feuille",
-          "legende": "Sur un érable, des feuilles dont le bord a séché et roussi sous le soleil."
-        }
-      ],
+      "images": [],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

@@ -1,0 +1,214 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-vert-epicea",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Puceron vert de l’épicéa (Elatobium abietinum), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20334/Forets-Puceron-vert-de-l-epicea",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-vert-epicea",
+      "nomCommun": "Puceron vert de l’épicéa",
+      "nomScientifique": "Elatobium abietinum",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Elatobium abietinum (le puceron vert de l’épicéa), un petit puceron vert.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les premiers pucerons sortent des œufs de la mi-mars au début d’avril, et leur nombre explose au printemps. C’est au printemps que les vieilles aiguilles jaunissent, brunissent et tombent. Les pucerons se font plus rares en juin et en juillet. Après une forte attaque, des pousses peuvent sécher à l’automne.",
+      "autresEssences": "L’épicéa est son hôte habituel : l’épicéa commun, l’épicéa de Sitka, l’épicéa bleu des jardins. La page cite aussi le sapin et le douglas comme hôtes possibles.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 6,
+      "explicationCourte": "Un petit puceron vert qui pique les vieilles aiguilles de l’épicéa, surtout dans le bas de l’arbre, à l’ombre. Au printemps, ces aiguilles se marbrent de jaune, brunissent et tombent, et il ne reste qu’un toupet d’aiguilles neuves au bout des pousses. Des attaques répétées freinent la croissance.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Si les attaques se répètent, l’arbre pousse moins, car il a moins d’aiguilles pour se nourrir, et il perd de sa vigueur. Après une attaque massive, des pousses saines peuvent même sécher à l’automne, tant l’arbre est affaibli.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "aiguille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Au printemps, regardez de près le dessous des vieilles aiguilles, dans le bas de l’arbre : c’est là que se cachent les pucerons.",
+      "commentCaArrive": "Les femelles nées des œufs d’hiver apparaissent de la mi-mars au début d’avril. Trois semaines plus tard, elles deviennent adultes et engendrent seules, sans mâle, au moins sept générations. Chaque jeune grandit en 16 à 19 jours et donne 30 à 70 petits : la population explose au printemps. En juin et en juillet, elle baisse, parce que les aiguilles nourrissent moins bien et que les coccinelles et les syrphes la mangent.",
+      "gestion": "Une génération avec mâles et femelles apparaît d’octobre à décembre. Les femelles pondent leurs œufs un par un sur les aiguilles, plus rarement sur l’écorce des rameaux. L’hiver se passe en œufs, parfois en jeunes pucerons.",
+      "facteursFavorisants": [
+        "Un hiver doux, surtout si les jeunes pucerons apparaissent tôt : la reproduction démarre plus tôt, moins de pucerons meurent et ils se reproduisent plus longtemps.",
+        "Un printemps chaud après un hiver doux, qui fait pulluler les pucerons en quelques semaines.",
+        "Les parties basses de l’arbre, à l’ombre."
+      ],
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au printemps, les vieilles aiguilles du bas de l’arbre deviennent jaunâtres, marbrées, puis brunes. Celles de l’année ne sont pas touchées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les vieilles aiguilles tombent trop tôt, et il ne reste qu’un petit toupet d’aiguilles de l’année au bout des pousses."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "violet"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les aiguilles, de petits pucerons verts, et d’autres plus gros, bruns ou violacés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "À l’automne, après une attaque massive, des pousses non attaquées peuvent sécher."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "L’attaque se voit surtout dans le bas de l’arbre, dans les parties à l’ombre, et seules les aiguilles de plus d’un an sont touchées.",
+        "Au printemps, ces vieilles aiguilles deviennent jaunâtres et marbrées, puis brunes, et tombent trop tôt.",
+        "La perte d’aiguilles n’est que partielle : il reste un petit toupet d’aiguilles de l’année au bout des pousses.",
+        "En regardant de près, on voit sous les aiguilles de petits pucerons verts, et d’autres plus gros, bruns ou violacés."
+      ],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-puceron-vert-epicea",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Elatobium%20abietinum,%20Black%20Isle,%20Ross%20and%20Cromarty,%20Scotland%20485848333.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/puceron-vert-epicea-aiguille.jpg",
+          "licence": "CC0",
+          "credit": "Photo de westerbraenature, via Wikimedia Commons",
+          "partie": "aiguille",
+          "legende": "Des aiguilles marbrées de jaune sur un rameau d’épicéa de Sitka, en Écosse."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544060",
+          "fichier": "donnees/phyto/brouillons/images/puceron-vert-epicea-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des vieilles aiguilles jaunies et brunies sur un épicéa bleu ; celles du bout des pousses restent vertes."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Elatobium%20abietinum,%20Scardroy,%20Highland,%20Scotland%20486464712.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/puceron-vert-epicea-aiguille-2.jpg",
+          "licence": "CC0",
+          "credit": "Photo de westerbraenature, via Wikimedia Commons",
+          "partie": "aiguille",
+          "legende": "De petits pucerons verts sous les aiguilles d’un épicéa de Sitka, en Écosse."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 3
+    }
+  ]
+}
