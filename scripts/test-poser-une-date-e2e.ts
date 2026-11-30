@@ -315,13 +315,40 @@ async function main() {
     // **Un jour OUVRABLE, lu au calendrier** — pas un jour calculé à la main :
     // la fiche d'un samedi ne porte pas de carte, et le contrôle accuserait
     // « Déplacer » d'un défaut qu'il vient de fabriquer.
-    await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
-    const grille = await page.$$eval('[data-atlas="grille-mois"] [data-jour]', (l) =>
-      l.map((e) => e.getAttribute("data-jour"))
-    );
+    //
+    // **ET LE JOUR D'ACCUEIL DOIT ÊTRE DANS LE MÊME MOIS — 30 novembre 2026.**
+    // Ce jour-là était le dernier ouvrable du mois : le chantier en occupait
+    // les deux derniers jours ouvrés, le mois affiché n'offrait plus d'accueil,
+    // et le contrôle rougissait sur un planning sain. On feuillette donc
+    // jusqu'au premier mois qui porte les deux, comme le cas « Sans date »
+    // ci-dessus, et l'on revient à ce mois après chaque rechargement.
     const ouvrable4 = (iso: string) => ![0, 6].includes(new Date(`${iso}T12:00:00Z`).getUTCDay());
-    const jour = grille.find((j): j is string => !!j && ouvrable4(j) && j >= jourDuPatron());
-    if (!jour) throw new Error("aucun jour ouvrable à venir au calendrier");
+    const ouvrirLePlanning = async (feuillets: number) => {
+      await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
+      for (let i = 0; i < feuillets; i++) {
+        await page.click('button[aria-label="Mois suivant"]');
+        await page.waitForTimeout(120);
+      }
+      return page.$$eval('[data-atlas="grille-mois"] [data-jour]', (l) =>
+        l.map((e) => e.getAttribute("data-jour"))
+      );
+    };
+    const accueilHors = (grille: (string | null)[], jour: string) => {
+      const occupes = new Set<string>(joursDuBloc(jour as JourIso, 4));
+      return grille.find((j): j is string => !!j && ouvrable4(j) && j > jour && !occupes.has(j));
+    };
+    let feuillets = 0;
+    let grille = await ouvrirLePlanning(0);
+    const premierJour = (g: (string | null)[]) =>
+      g.find((j): j is string => !!j && ouvrable4(j) && j >= jourDuPatron() && !!accueilHors(g, j));
+    let trouve = premierJour(grille);
+    while (!trouve && feuillets < 3) {
+      feuillets += 1;
+      grille = await ouvrirLePlanning(feuillets);
+      trouve = premierJour(grille);
+    }
+    if (!trouve) throw new Error("aucun jour ouvrable à venir, suivi d'un jour d'accueil, sur quatre mois");
+    const jour: string = trouve;
     // **Le décor pose comme le produit pose.** Depuis la migration 0085, les
     // créneaux disent où le chantier est : écrire `date_planifiee` seule le
     // laisserait à son ancien jour, et l'écran aurait raison contre le décor.
@@ -333,7 +360,7 @@ async function main() {
         WHERE id = $1`,
       [chantierId, jour]
     );
-    await page.goto(`${BASE}/planning`, { waitUntil: "networkidle" });
+    await ouvrirLePlanning(feuillets);
     await page.click(`[data-atlas="grille-mois"] [data-jour="${jour}"]`);
     await page.waitForTimeout(800);
     const carte = page.locator(`[data-atlas="carte-jour"][data-jour="${jour}"]`);
@@ -368,10 +395,7 @@ async function main() {
     // `joursDuBloc` est la règle du produit elle-même : le décor n'a plus sa
     // façon de compter les jours ouvrés, donc plus rien à faire diverger
     // (`CLAUDE.md` §3).
-    const occupesParLeChantier = new Set<string>(joursDuBloc(jour as JourIso, 4));
-    const accueil = grille.find(
-      (j): j is string => !!j && ouvrable4(j) && j > jour && !occupesParLeChantier.has(j)
-    );
+    const accueil = accueilHors(grille, jour);
     if (!accueil) throw new Error("aucun jour d'accueil ouvrable au calendrier");
     await page.click(`[data-atlas="grille-mois"] [data-jour="${accueil}"]`);
     await page.waitForTimeout(400);
