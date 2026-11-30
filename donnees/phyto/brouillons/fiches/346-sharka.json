@@ -267,6 +267,14 @@
           "credit": "Photo de Markus Hagenlocher, via Wikimedia Commons",
           "partie": "feuille",
           "legende": "Une feuille marquée d'anneaux et de taches vert clair, signe de la sharka."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Scharka-Fruchtsymptome.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/sharka-fruit-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Markus Hagenlocher, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Des quetsches mûres marquées de plages rouges et creusées, signe de la sharka."
         }
       ],
       "impactMecanique": "inconnu",
