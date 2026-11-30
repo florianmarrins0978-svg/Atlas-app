@@ -1,0 +1,208 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pyrale-cones-pins",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Pyrale des cônes des pins ou pyrale des bourgeons du douglas (Dioryctria mutatella), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18715/Forets-Pyrale-des-cones-des-pins-ou-pyrale-des-bourgeons-du-douglas",
+      "nature": "officielle",
+      "publieeLe": "2020-12-08",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pyrale-cones-pins",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "Sur les pins, d’autres chenilles creusent aussi les bourgeons et les pousses, en particulier celle de la tordeuse des pousses du pin (Rhyacionia buoliana)."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Pyrale des cônes des pins ou pyrale des bourgeons du Douglas",
+      "nomScientifique": "Dioryctria mutatella",
+      "agentCausal": "Un insecte, Dioryctria mutatella (la pyrale des cônes des pins, aussi appelée pyrale des bourgeons du Douglas). Il porte aussi le nom de Dioryctria simplicella. C’est un papillon, et c’est sa chenille qui fait les dégâts.",
+      "partiesAtteintes": [
+        "bourgeon",
+        "rameau",
+        "fruit",
+        "tronc"
+      ],
+      "quandCaSeVoit": "Les papillons volent de la mi-mai à la fin juin. Les jeunes chenilles attaquent ensuite les bourgeons, les pousses et les cônes, puis quittent les cônes en juillet et en août. Celles de la génération suivante entrent dans des cônes sains et y passent l’hiver, jusqu’en avril ou mai de l’année d’après. Des chenilles sont donc dans l’arbre toute l’année.",
+      "autresEssences": "La page nomme les pins comme hôtes habituels (pin sylvestre, pin à crochets, pins noirs), et le Douglas comme hôte possible. Sur le Douglas, les premiers dégâts ont été vus en 1985, dans une plantation de 10 ans en Ardèche. D’autres ont été repérés depuis 1992 en Limousin, en Auvergne, en Rhône-Alpes et en Bourgogne.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit papillon gris dont la chenille creuse les bourgeons, les pousses et les cônes des pins, et les bourgeons du Douglas. Les bourgeons percés ne débourrent pas, les pousses se dessèchent, et les jeunes cônes attaqués ne grossissent plus.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Sur les pins, les pousses et les bourgeons attaqués par les jeunes chenilles se dessèchent, et les jeunes cônes attaqués ne grossissent plus. Les chenilles de la deuxième génération s’attaquent à des cônes sains de deux ans. Sur le Douglas, la chenille perce et détruit les bourgeons, creuse et dessèche les pousses, et ronge sous l’écorce de la tige à partir des blessures.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "bourgeon",
+        "rameau",
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Pour vérifier, regardez les bourgeons qui ne débourrent pas : un trou entouré de sciure montre le passage de la chenille.",
+      "commentCaArrive": "Le papillon pond ses œufs sur les aiguilles du pin. Les jeunes chenilles s’attaquent aux bourgeons et aux pousses, puis aux cônes déjà attaqués par d’autres insectes. Sur le Douglas, elles s’attaquent aussi aux bourgeons et aux pousses, et creusent sous l’écorce de la tige en partant d’une blessure.",
+      "gestion": "Il y a en général deux générations par an en dessous de 900 m d’altitude, parfois une troisième en partie. En juillet et en août, les chenilles de la première génération quittent les cônes et se transforment dans la litière. Celles de la deuxième génération entrent dans des cônes sains et y passent l’hiver, puis se transforment en avril et en mai de l’année suivante. Selon le temps de l’année, l’insecte peut passer l’hiver à n’importe quel âge de la chenille.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "bourgeon",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Trou entouré de sciure sur les bourgeons, qui débourrent en retard ou pas du tout."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Galerie au cœur des pousses, remplie de sciure tassée."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Pousses et bourgeons attaqués qui se dessèchent."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "sciure",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les cônes des pins, chapelet de grosses crottes jaune clair, mêlées de résine et de soie."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Écailles des cônes rongées par dehors, avec un trou de forme irrégulière. Les jeunes cônes attaqués ne grossissent plus."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Sur le Douglas, sciure au niveau des blessures de la tige, et écorce rongée dessous sur 1 à 2 cm."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les bourgeons attaqués portent un trou entouré de sciure. Ils débourrent en retard, ou pas du tout.",
+        "Les pousses sont creusées en leur cœur d’une galerie pleine de sciure tassée.",
+        "Sur les pins, les cônes portent un chapelet de grosses crottes jaune clair, mêlées de résine et de soie. Leurs écailles sont rongées par dehors, avec un trou irrégulier.",
+        "Sur le Douglas, la sciure sort aussi des blessures de la tige, et l’écorce est rongée dessous sur 1 à 2 cm.",
+        "Sur le Douglas, c’est pour l’instant la seule espèce connue qui creuse les bourgeons.",
+        "La jeune chenille est blanc laiteux, avec la tête brun orangé. Âgée, sur les pins, elle mesure 18 à 22 mm, avec les flancs brun rouge et la tête noire tachée d’orangé. Sur le Douglas, elle mesure 15 à 20 mm, elle est rouge lie-de-vin, et sa tête est noire.",
+        "Le papillon mesure 20 à 25 mm ailes ouvertes. Il est gris cendré, avec les ailes de devant gris bleuté."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2020-12-08",
+      "sources": [
+        {
+          "source": "ephytia-pyrale-cones-pins",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dioryctria%20simplicella%2C%20North%20Wales%2C%20May%202007%20%2819558275483%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pyrale-cones-pins-ensemble.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Janet Graham, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon, gris cendré, photographié au pays de Galles."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dioryctria%20simplicella%20%2841167439832%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pyrale-cones-pins-ensemble-2.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Ilia Ustyantsev, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon vu de côté, ailes repliées."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

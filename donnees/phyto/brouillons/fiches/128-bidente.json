@@ -1,0 +1,156 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-bidente",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Bidenté (Pityogenes bidentatus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20366/Forets-Bidente",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "bidente",
+      "nomCommun": "Bidenté",
+      "nomScientifique": "Pityogenes bidentatus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pityogenes bidentatus (le bidenté), un petit scolyte brun noir et brillant, de 2 à 2,5 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "branche",
+        "rameau",
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Il y a d’ordinaire deux générations par an. Les insectes s’envolent une première fois assez tard, en mai et juin, car il leur faut 19 à 20 °C. Ils s’envolent une deuxième fois en juillet et août. Une troisième sortie peut avoir lieu en septembre et octobre si le temps est très favorable, et les larves passent alors l’hiver.",
+      "autresEssences": "Les pins sont ses arbres habituels. La page cite aussi les épicéas.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit scolyte des pins, qui vit sous l’écorce fine des branches, des rameaux et des jeunes tiges. Il s’installe surtout sur des arbres déjà affaiblis. Par un été chaud et sec, il peut tuer beaucoup de jeunes plants.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il lui faut une écorce fine. Il s’installe surtout dans les branches d’arbres qui dépérissent, ou déjà attaqués par d’autres scolytes comme l’hylésine du pin ou le typographe. Mais par un été chaud et sec, on le trouve aussi sur de jeunes plantations ou des semis de 1 à 10 ans, et là il fait mourir de nombreux plants.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "branche",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Par un été chaud et sec, surveillez les jeunes pins de moins de 10 ans : c’est sur eux qu’il fait mourir le plus de plants. Sur une branche qui meurt, soulevez l’écorce pour voir s’il y a une galerie en étoile.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle creuse l’entrée, une petite chambre assez large. Deux à sept femelles le rejoignent. Après l’accouplement, chacune creuse son couloir de ponte, d’abord vers l’intérieur, puis dans le sens de la branche, et pond dans des encoches de chaque côté. Les larves creusent ensuite des galeries fines et sinueuses, souvent emmêlées, qui s’élargissent jusqu’à une loge creusée dans le bois tendre, sous l’écorce.",
+      "gestion": "Deux générations par an en général. Le premier envol a lieu tard, en mai et juin, car il faut 19 à 20 °C. Le second a lieu en juillet et août. Un troisième peut suivre en septembre et octobre quand le temps s’y prête : la troisième génération reste alors inachevée, et les larves passent l’hiver.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie en étoile avec une chambre centrale large. Les bras, de 4 à 8 cm, se courbent pour suivre la branche ou ondulent en biais. Les galeries des femelles marquent en général le bois."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Par un été chaud et sec, de jeunes plants de 1 à 10 ans meurent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les pins, dans les branches, les rameaux et les jeunes tiges à écorce fine.",
+        "Sous l’écorce, une galerie en étoile avec une chambre centrale large. Ses bras de 4 à 8 cm se courbent pour suivre la branche, ou ondulent en biais.",
+        "Les galeries des femelles marquent en général le bois.",
+        "L’adulte est un petit coléoptère brun noir brillant, de 2 à 2,5 mm. Le mâle porte deux petites dents en crochet au bout des ailes dures."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes du genre Pityogenes, et les Orthotomicus, peuvent lui ressembler."
+      ],
+      "facteursFavorisants": [
+        "Les arbres qui dépérissent, ou déjà attaqués par l’hylésine du pin (Tomicus piniperda) ou le typographe (Ips typographus).",
+        "Un été chaud et sec, où il s’en prend aux jeunes plantations et aux semis de 1 à 10 ans."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Seul l’examen de l’insecte adulte permet de confirmer qu’il s’agit bien du bidenté.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-bidente",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

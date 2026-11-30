@@ -1,0 +1,145 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-carences",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Carences, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20418/Forets-Carences",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "carences",
+      "nomCommun": "Carences minérales",
+      "nomScientifique": null,
+      "categorie": "carence",
+      "agentCausal": "Pas d’organisme : le sol ne donne pas assez d’un ou de plusieurs éléments minéraux (magnésium, potassium, phosphore, cuivre, bore…).",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "feuille",
+        "aiguille",
+        "rameau",
+        "tronc"
+      ],
+      "quandCaSeVoit": null,
+      "autresEssences": "Toutes les essences, feuillus et résineux, peuvent manquer d’un élément. La page cite le douglas, qui manque de cuivre, et le cèdre, qui manque de bore.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Pas d’organisme : le sol ne donne pas assez d’un élément minéral à l’arbre. Selon l’élément et l’essence, la feuille jaunit entre les nervures, les vieilles aiguilles jaunissent, ou la pousse de tête se courbe. L’arbre pousse moins bien, et seule une analyse dit quel élément manque.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "L’arbre pousse moins et perd de sa vigueur : le peuplement végète. Sur de jeunes tiges, le tronc peut se déformer, par exemple sur le douglas quand le cuivre manque, ou sur le cèdre quand le bore manque.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": "Seule une analyse dit quel élément manque. L’analyse des feuilles, en particulier, donne un diagnostic précis de ce que l’arbre tire du sol.",
+      "informationsRequises": [],
+      "photosUtiles": [
+        "feuille",
+        "aiguille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Faites d’abord analyser les feuilles pour savoir quel élément manque. Une fois l’élément connu, l’apporter par un amendement ou une fertilisation permet souvent à l’arbre de repartir, et les signes disparaissent peu à peu.",
+      "prevention": null,
+      "commentCaArrive": "L’arbre puise dans le sol l’eau et les minéraux dont il a besoin. Les feuilles et le bois mort qui tombent et pourrissent les rendent au sol. Quand il en sort plus qu’il n’en rentre, ou quand l’essence demande plus que ce que le sol peut donner, il en manque. Il suffit qu’un seul élément manque pour que les autres servent moins bien, et la croissance baisse.",
+      "gestion": "Le manque vient du sol, ou de ce qu’on en retire. En forêt exploitée, la récolte des troncs, de la litière ou du sous-bois emporte des minéraux, et une culture plus poussée en demande davantage au sol.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Quand le magnésium manque, la feuille d’un feuillu jaunit entre les nervures."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Quand le magnésium manque, ce sont les vieilles aiguilles d’un résineux qui jaunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur le douglas, quand le cuivre manque, la pousse de tête se courbe."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur de jeunes tiges, le tronc se déforme : douglas qui manque de cuivre, cèdre qui manque de bore."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Les signes changent selon l’essence et selon l’élément qui manque.",
+        "Quand le magnésium manque : sur un feuillu, la feuille jaunit entre les nervures ; sur un résineux, ce sont les vieilles aiguilles qui jaunissent.",
+        "Quand le cuivre manque, sur le douglas : la pousse de tête se courbe.",
+        "L’arbre pousse moins bien, et de jeunes tiges peuvent se déformer."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les sols acides des montagnes de granite ou de grès, pour le magnésium.",
+        "Les massifs calcaires comme le Jura, pour le potassium.",
+        "Les sables des Landes, pour le phosphore.",
+        "Une récolte qui emporte plus de minéraux qu’il n’en revient au sol.",
+        "Une essence qui demande plus que ce que le sol peut donner."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-carences",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

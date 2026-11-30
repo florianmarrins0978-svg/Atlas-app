@@ -1,0 +1,178 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-grele",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Grêle, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18545/Forets-Grele",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "grele",
+      "nomCommun": "Grêle",
+      "nomScientifique": null,
+      "categorie": "degat_mecanique",
+      "agentCausal": "Pas d’organisme : la grêle d’un orage.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "branche",
+        "ecorce",
+        "tronc",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Surtout à la saison chaude. Les feuilles hachées et les pousses tombées se voient juste après l’orage ; chez les pins, le feuillage peut sécher et rougir plus tard. La grêle fait le plus de dégâts au printemps et en été, beaucoup moins une fois les pousses durcies.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 9,
+      "autresEssences": "Toutes les essences, plus ou moins. Le frêne et l’érable cicatrisent très vite. Le chêne cicatrise plus lentement, mais en meurt rarement. Le hêtre et les peupliers en sont parfois morts. Chez les résineux, les pins sont les plus sensibles (pin sylvestre, pin maritime, pins noirs), sauf le pin weymouth ; des dégâts sont parfois signalés sur le douglas et les cèdres.",
+      "explicationCourte": "Pas d’organisme : la grêle d’un orage. Juste après, le sol est jonché de feuilles hachées et de pousses, et le houppier paraît clairsemé. Sur le dessus des branches et sur la face du tronc tournée vers l’orage, l’écorce est blessée ; ces plaies deviennent des taches mortes qui ressemblent à des chancres.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Tout de suite, l’arbre perd une partie de ses feuilles, et les jeunes arbres dont la tige est cassée meurent. Plus tard, surtout chez les pins, le feuillage sèche et rougit dans les parties frappées. Les plaies affaiblissent l’arbre et laissent entrer des champignons de blessure (Sphaeropsis sapinea, Discosporium populeum) ou des insectes qui vivent sous l’écorce : l’état du peuplement peut alors se dégrader, brutalement ou peu à peu.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "La grêle casse les rameaux, les petites branches et la tige des jeunes arbres.",
+      "diagnosticPhoto": "possible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "branche",
+        "ecorce",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Surveillez les plaies dans les mois et les années qui suivent : des champignons de blessure ou des insectes qui vivent sous l’écorce peuvent s’y installer.",
+      "prevention": null,
+      "commentCaArrive": "Les grêlons sont des gouttes de pluie gelées qui grossissent en montant et en descendant dans un gros nuage d’orage. Il faut un temps doux et une forte chaleur au sol. Ils peuvent atteindre la taille d’un œuf ou d’une balle de golf. Les dégâts sont plus forts quand l’écorce est fine et pas encore formée, et sur les arbres à grosses branches. Un jeune arbre, plus souple, cicatrise mieux qu’un adulte.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des blessures d’écorce plus ou moins grandes et profondes, surtout sur le dessus des branches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des blessures d’écorce sur la face du tronc tournée vers l’orage."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En cicatrisant, les blessures deviennent des taches mortes qui ressemblent à des chancres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Juste après l’orage, des feuilles hachées et des pousses au sol, et un houppier clairsemé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des feuilles déchirées par les grêlons."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des rameaux et des petites branches cassés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "possible",
+          "libelle": "Plus tard, surtout chez les pins, le feuillage sèche et rougit dans les parties frappées."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Juste après l’orage, des feuilles hachées et des pousses par terre, et un houppier qui paraît clairsemé.",
+        "Des blessures d’écorce plus ou moins grandes et profondes, surtout sur le dessus des branches et sur la face du tronc tournée vers l’orage.",
+        "Ces blessures cicatrisent en taches mortes qui ressemblent à des chancres.",
+        "Chez les pins, le feuillage sèche et rougit plus tard, dans les parties du houppier frappées par la grêle."
+      ],
+      "criteresExclusion": [
+        "Des blessures d’une autre origine peuvent ressembler aux plaies de grêle.",
+        "Un chancre causé par une maladie peut ressembler à une vieille plaie de grêle.",
+        "Des pousses desséchées par un champignon peuvent ressembler au feuillage séché après la grêle."
+      ],
+      "facteursFavorisants": [
+        "Une écorce fine, pas encore bien formée.",
+        "Des arbres à grosses branches.",
+        "Un orage au printemps ou en été, avant que les pousses aient durci.",
+        "Les pins, sauf le pin weymouth."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-grele",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

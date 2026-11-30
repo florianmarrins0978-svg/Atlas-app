@@ -1,0 +1,206 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-stenographe",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Sténographe (Ips sexdentatus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19086/Forets-Stenographe",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "stenographe",
+      "nomCommun": "Sténographe",
+      "nomScientifique": "Ips sexdentatus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Ips sexdentatus (le sténographe), un scolyte brun à noir de 6,5 à 8,2 mm, un des plus grands scolytes de France.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Le premier envol a lieu quand il fait une vingtaine de degrés plusieurs jours de suite, sans pluie ni gelée la nuit, puis des envols se suivent jusqu’en octobre environ. Le calendrier de la page montre les adultes de janvier à juillet puis de septembre à décembre, les pontes en avril et mai puis en juillet, et les larves de mai à septembre.",
+      "autresEssences": "Les pins sont ses arbres habituels. La page cite aussi les épicéas et les sapins.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un grand scolyte des pins. Sous l’écorce du tronc, il creuse de très longues galeries, 40 cm et plus, à 3 à 5 bras. Il tue vite les arbres affaiblis, et quand il pullule, après un chablis ou du bois stocké, il attaque des arbres sains.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il attaque des arbres affaiblis ou dépérissants, et les tue vite en coupant tout le tour des tissus qui portent la sève. Quand il pullule, après des chablis ou du bois coupé laissé sans protection pendant la belle saison, il peut se porter sur des arbres qui semblent sains et en faire mourir beaucoup.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un pin dont la cime jaunit puis brunit, regardez le tronc : des trous d’entrée et de la sciure rousse sont les premiers signes, assez discrets. Plus tard, l’écorce se décolle et montre de très longues galeries.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle creuse la chambre d’accouplement, où viennent deux à cinq femelles. Elles creusent leur galerie dans le sens du bois, et pondent environ 40 œufs dans des encoches sur les côtés. Les larves creusent ensuite des galeries en travers, qui s’élargissent au bout. Leur loge s’enfonce dans le bois. Les larves se développent en 8 à 10 semaines selon le temps.",
+      "gestion": "Deux générations par an en général. Le premier envol a lieu quand il fait une vingtaine de degrés plusieurs jours de suite, sans pluie ni gelée la nuit, puis des envols se suivent jusqu’en octobre environ. Dans le Sud, ou les années très chaudes, une troisième génération peut finir avant l’automne. Les jeunes adultes s’envolent pour aller se nourrir ailleurs avant de pondre. L’hiver se passe sous l’écorce, en larve, nymphe ou jeune adulte, ou bien les adultes vont hiverner dans la litière ou au pied des troncs, dans l’épaisseur de l’écorce, même d’arbres sains.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, des galeries dans le sens du tronc, à 3, 4 ou 5 bras, longues de 40 cm et plus, larges de 2,4 à 3 mm."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les premiers signes, assez discrets : des trous d’entrée."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des rejets de sciure rousse."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "L’écorce se décolle en fin de développement et montre les galeries."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le houppier jaunit et brunit, puis rougit peu à peu, souvent après le départ des insectes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les pins, sur le tronc.",
+        "Sous l’écorce, de très longues galeries dans le sens du tronc, 40 cm et plus, à 3, 4 ou 5 bras, larges de 2,4 à 3 mm.",
+        "Des trous d’entrée et de la sciure rousse, puis l’écorce qui se décolle.",
+        "La cime jaunit et brunit, puis rougit, souvent quand les insectes sont déjà partis.",
+        "L’adulte, brun à noir, mesure 6,5 à 8,2 mm. Le bout de ses ailes dures, creusé, porte six paires de petites dents."
+      ],
+      "criteresExclusion": [
+        "Le typographe (Ips typographus) peut lui ressembler, surtout sur l’épicéa."
+      ],
+      "facteursFavorisants": [
+        "Les arbres affaiblis ou dépérissants.",
+        "Les chablis et le bois coupé laissé sans protection pendant la belle saison.",
+        "Les années très chaudes et le Sud, où une troisième génération peut s’achever."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-stenographe",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 3,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

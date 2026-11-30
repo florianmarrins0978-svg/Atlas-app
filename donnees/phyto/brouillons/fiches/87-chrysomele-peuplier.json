@@ -1,0 +1,211 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chrysomele-peuplier",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Chrysomèle du peuplier (Melasoma populi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20349/Forets-Chrysomele-du-peuplier",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chrysomele-peuplier",
+      "nomCommun": "Chrysomèle du peuplier",
+      "nomScientifique": "Melasoma populi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Melasoma populi (la chrysomèle du peuplier), un coléoptère. On l’appelle aussi Chrysomela populi.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les adultes sortent de la litière au débourrement et pondent aussitôt. Les larves mangent les feuilles pendant un mois environ. Une deuxième génération suit en été, parfois une troisième, et les adultes redescendent au sol à la fin de la saison pour passer l’hiver.",
+      "autresEssences": "Le peuplier est son hôte habituel. La page cite aussi le tremble comme hôte possible.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un coléoptère aux ailes orangées, qui mange les feuilles du peuplier. Ses larves grattent les feuilles jusqu’à leur donner un aspect de parchemin, et les adultes les criblent de petits trous. Une forte attaque dessèche les feuilles et peut affaiblir les jeunes tiges.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les larves et les adultes mangent une partie des feuilles. Quand l’attaque est forte, les feuilles se dessèchent, et les tiges attaquées peuvent s’affaiblir.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez le dessous des feuilles au débourrement : les œufs orangés y sont pondus en groupes.",
+      "commentCaArrive": "Au débourrement, les adultes s’accouplent sur les feuilles, et la femelle pond sous la feuille des groupes de 15 à 30 œufs orangés. Ils éclosent une dizaine de jours plus tard. Les jeunes larves mangent la feuille pendant un mois environ, puis se transforment sur place.",
+      "gestion": "Les adultes passent l’hiver dans la litière, au sol. Au printemps, les nouveaux adultes s’envolent vers d’autres arbres, où ils criblent les feuilles avant de pondre une deuxième génération en été. Il y a deux à trois générations par an.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "orange",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Un coléoptère de 10 à 12 mm, aux ailes orangées et au corselet noir."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Une larve de 12 à 15 mm au dernier stade, noirâtre puis blanche tachée de noir."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "orange"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Sous les feuilles, des groupes de 15 à 30 œufs orangés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Des feuilles grattées par les larves, qui gardent leurs nervures et prennent un aspect de parchemin."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Des feuilles criblées de petits trous, grignotées par les adultes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est forte, les feuilles se dessèchent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les feuilles grattées par les larves gardent leurs nervures et prennent un aspect de parchemin.",
+        "Les adultes criblent les feuilles de petits trous en les grignotant.",
+        "L’adulte est un coléoptère de 10 à 12 mm, aux ailes orangées et au corselet noir.",
+        "La larve mesure 12 à 15 mm au dernier stade. Elle est noirâtre, puis devient blanche avec des taches noires."
+      ],
+      "criteresExclusion": [
+        "Des charançons qui mangent les feuilles, ou d’autres chrysomèles comme les altises, font des dégâts proches.",
+        "Sur le tremble, une espèce voisine, Melasoma tremulae, plus petite (7 à 10 mm) mais d’aspect semblable, fait les mêmes dégâts."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-chrysomele-peuplier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chrysomela%20populi%20larva%20late%20stage%202026-06%20Suedpfalz.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chrysomele-peuplier-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de InsektenDoku, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une larve blanche tachée de noir sur une feuille de peuplier grattée, en Allemagne."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371159",
+          "fichier": "donnees/phyto/brouillons/images/chrysomele-peuplier-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "L’adulte, aux ailes orangées et au corselet noir."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chrysomela%20populi%20eggs.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chrysomele-peuplier-feuille-3.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Siga, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "L’adulte et des œufs orangés pondus en groupe sur une feuille, en Hongrie."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

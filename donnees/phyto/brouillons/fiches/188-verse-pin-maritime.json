@@ -1,0 +1,135 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-verse-pin-maritime",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Verse du pin maritime, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/25573/Forets-Verse-du-pin-maritime",
+      "nature": "officielle",
+      "publieeLe": "2018-01-30",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [
+        "pin des Landes"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "verse-pin-maritime",
+      "nomCommun": "Verse du pin maritime",
+      "nomScientifique": null,
+      "categorie": "degat_mecanique",
+      "agentCausal": "Pas d’organisme : la tige, trop peu rigide, plie sous le poids de sa pousse. La verse est liée au climat, et sans doute aussi aux techniques de reboisement (labour, fertilisation, entretiens).",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "tronc",
+        "rameau",
+        "branche"
+      ],
+      "quandCaSeVoit": "Au printemps, sur les jeunes plants de 2 à 3 ans. À partir de l’été, la tige se redresse, et en fin d’été le redressement est fini.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 9,
+      "autresEssences": "La page ne nomme aucun autre arbre que le pin maritime.",
+      "explicationCourte": "Pas d’organisme : au printemps, la tige des jeunes pins maritimes plie sous le poids de la pousse qui grandit, et le plant se courbe en arc. Sur des arbres plus âgés, les pousses prennent une forme en S. La tige se redresse pendant l’été.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "La tige se redresse pendant l’été. Quand l’arc était léger, il n’en reste presque rien ; les arbres les plus touchés gardent une forme en S plus ou moins marquée sur la tige.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "possible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "tronc",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Regardez en fin d’été : la tige se redresse d’elle-même, et seuls les plants les plus courbés gardent une forme en S.",
+      "prevention": null,
+      "commentCaArrive": "Sous le poids de la pousse en pleine croissance, et sans doute faute de rigidité, la tige plie peu à peu. La verse est liée au climat, et les techniques de reboisement (labour, fertilisation, entretiens) n’y sont sans doute pas étrangères.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Au printemps, la tige des jeunes plants plie en arc ; le bout de la pousse peut toucher le sol."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur des arbres jusqu’à 10 ou 15 ans, la pousse de tête et les branches du haut prennent une forme en S."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "strict"
+        }
+      ],
+      "hotesNonExhaustifs": false,
+      "criteresDiscriminants": [
+        "Au printemps, sur des plants de 2 à 3 ans, la tige plie en arc prononcé ; le bout de la pousse peut toucher le sol.",
+        "Sur des arbres jusqu’à 10 ou 15 ans, la pousse de tête et les branches du haut prennent une forme en S.",
+        "À partir de l’été, la tige se redresse, et en fin d’été c’est fini."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les conditions climatiques.",
+        "Les techniques de reboisement : labour, fertilisation, entretiens."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2018-01-30",
+      "sources": [
+        {
+          "source": "ephytia-verse-pin-maritime",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

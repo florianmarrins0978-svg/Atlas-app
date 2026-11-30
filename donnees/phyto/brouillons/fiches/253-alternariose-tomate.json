@@ -1,0 +1,265 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-alternariose-tomate",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Alternariose de la tomate (Alternaria solani), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18636/VigiJardin-Alternariose-de-la-tomate",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-lycopersicum",
+      "nomScientifique": "Solanum lycopersicum",
+      "nomCommun": "Tomate",
+      "article": "une",
+      "synonymes": [
+        "tomates"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "capsicum",
+      "nomScientifique": "Capsicum",
+      "nomCommun": "Poivron",
+      "article": "un",
+      "synonymes": [
+        "poivrons",
+        "piment"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-melongena",
+      "nomScientifique": "Solanum melongena",
+      "nomCommun": "Aubergine",
+      "article": "une",
+      "synonymes": [
+        "aubergines"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "alternariose-tomate",
+      "nomCommun": "Alternariose de la tomate",
+      "nomScientifique": "Alternaria solani",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Alternaria solani.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fruit"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre. La maladie peut se montrer à tous les stades de la plante.",
+      "autresEssences": "La page nomme aussi la pomme de terre, que le même champignon attaque, et les autres plantes de la famille de la tomate, comme le poivron et l’aubergine.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur la tomate, la pomme de terre et leurs cousines. Des taches noires et rondes, dessinées en cercles comme une cible, apparaissent d’abord sur les vieilles feuilles du bas, puis sur les tiges et au pied des fruits. Une attaque précoce peut détruire toute la culture.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Une attaque précoce peut détruire toute la culture. Une attaque tardive fait moins de mal. Les taches finissent par faire tomber les feuilles, et la récolte baisse parce que la plante a moins de feuillage. Sur les fruits, les taches laissent entrer d’autres champignons et des bactéries, qui les font pourrir. Les dégâts sont souvent plus forts dans le Sud, à cause de la sécheresse. Quand le temps lui convient, la maladie s’étend très vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fruit",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Si l’attaque arrive tard dans la saison, enlevez les premières feuilles touchées : on garde ainsi une récolte correcte. Regardez chaque semaine, d’avril à octobre, les feuilles du bas de tous les pieds de tomate, car c’est là que la maladie commence, par des taches jaunes puis brunes.",
+      "prevention": null,
+      "commentCaArrive": "Dès qu’il fait entre 18 °C et 25 °C, de petites pluies suffisent à contaminer les plantes. La maladie avance ensuite vite, avec de faibles pluies ou des rosées du matin répétées. Le champignon forme ses spores quand l’air est humide, entre 8 °C et 28 °C, et il faut de la rosée ou de la pluie pour qu’elles germent et entrent dans la plante.",
+      "gestion": "Le champignon passe l’hiver dans le sol, sur les restes des cultures précédentes. Ses spores d’hiver résistent très bien : elles survivent plus d’un an à la surface du sol ou dans les débris enfouis. Au printemps, les spores des premières taches sont portées par le vent, la pluie, les insectes ou les oiseaux vers les fruits et les autres plantes. La maladie passe aussi par les graines, surtout quand on les récolte soi-même sur des plantes malades.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir",
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches noires et rondes de 4 à 7 mm, sèches, qui grandissent en cercles concentriques."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les vieilles feuilles du bas de la plante, des taches jaunes qui deviennent brunes et sèches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "possible",
+          "libelle": "Les pétioles, la queue des feuilles, peuvent aussi porter des taches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "À la longue, les taches font tomber les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les tiges, des taches brunes ou grises, allongées, elles aussi en cercles concentriques."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur les fruits, des taches noires en creux de 1 à 2 cm, autour de l’attache du fruit."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "capsicum",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "solanum-melongena",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches noires et rondes de 4 à 7 mm sur les feuilles, qui grandissent en cercles concentriques, comme une cible.",
+        "La maladie commence par les folioles et les pétioles des vieilles feuilles, en bas de la plante : des taches jaunes, puis brunes et sèches.",
+        "Sur les tiges, des taches brunes ou grises, allongées, elles aussi en cercles.",
+        "Sur les fruits, des taches noires en creux de 1 à 2 cm, autour de l’attache du fruit."
+      ],
+      "criteresExclusion": [
+        "L’anthracnose (Colletotrichum coccodes) tache aussi les fruits, mais pas autour de leur attache. Ses taches s’étendent lentement, elles sont en creux, avec un halo jaunâtre et un centre sombre.",
+        "Le mildiou peut donner des taches qui ressemblent. L’alternariose, elle, commence par les folioles et les pétioles des vieilles feuilles du bas.",
+        "Le cul noir des fruits vient d’un arrosage irrégulier : la tache est au bout du fruit, à l’opposé de son attache, et elle reste plutôt sèche, ce qui n’est pas le cas de l’alternariose."
+      ],
+      "facteursFavorisants": [
+        "Des températures douces, entre 18 °C et 25 °C, et un temps pluvieux.",
+        "De faibles pluies ou des rosées du matin répétées.",
+        "La sécheresse dans le Sud, qui rend les dégâts plus forts.",
+        "Des graines récoltées sur des plantes malades."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-alternariose-tomate",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5553630",
+          "fichier": "donnees/phyto/brouillons/images/alternariose-tomate-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Nancy Gregory, University of Delaware, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des taches brunes entourées de jaune sur des folioles de tomate."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1233052",
+          "fichier": "donnees/phyto/brouillons/images/alternariose-tomate-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des taches brunes dessinées en cercles concentriques sur une feuille de tomate."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1234110",
+          "fichier": "donnees/phyto/brouillons/images/alternariose-tomate-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une tache brune allongée sur une tige de tomate."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

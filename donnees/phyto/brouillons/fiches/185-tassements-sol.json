@@ -1,0 +1,131 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tassements-sol",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Tassements du sol, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18550/Forets-Tassements-du-sol",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "tassements-sol",
+      "nomCommun": "Tassements du sol",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme : le sol tassé par le passage d’engins lourds (broyeurs, tracteurs, débusqueurs, porteurs, abatteuses).",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "racine",
+        "branche",
+        "houppier",
+        "ensemble"
+      ],
+      "quandCaSeVoit": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences. Le hêtre, le châtaignier et le douglas sont sensibles au tassement.",
+      "explicationCourte": "Pas d’organisme : des engins lourds tassent le sol, surtout quand il est mouillé. Le sol manque d’air, l’eau y circule mal, et les racines meurent. Les arbres dépérissent sans signe particulier ; des ornières et des plantes de sol humide (joncs, carex, molinie) près des arbres les plus atteints doivent alerter.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Chez les essences sensibles, comme le hêtre, le châtaignier ou le douglas, le dépérissement peut venir vite, avec des morts plus ou moins nombreuses. Les herbes qui envahissent et l’eau qui stagne en surface gênent la repousse naturelle. Le terrain perd de sa valeur : un sol qui convenait bien au hêtre peut ne plus lui convenir après une exploitation.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": "Des sondages à la tarière, dans une zone saine et dans une zone qui dépérit, permettent de comparer le sol de surface et de montrer s’il a perdu ses vides.",
+      "informationsRequises": [
+        "La présence d’ornières ou de traces d’engins près des arbres les plus atteints.",
+        "Une végétation de sol humide (joncs, carex, molinie) qui pousse par bandes, là où les engins sont passés."
+      ],
+      "photosUtiles": [
+        "ensemble",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement contre ce dégât. Évitez de faire passer des engins lourds quand le sol est gorgé d’eau : c’est surtout là qu’il se tasse.",
+      "prevention": null,
+      "commentCaArrive": "Les engins lourds à roues creusent des ornières, décapent la surface, et surtout tassent le sol en dessous, ce qui se voit moins. Les sols limoneux ou argilo-limoneux sont les plus fragiles, et le tassement est pire quand le sol est mouillé. Le sol perd ses vides : l’eau circule mal, et l’air manque. Les petites racines, puis les plus grosses, meurent, surtout par temps pluvieux. Des organismes du sol (Phytophthora) pourraient aussi s’en mêler.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des tiges meurent, et les arbres dépérissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des branches et des rameaux meurent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les petites racines meurent, puis les plus grosses."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Les signes sur l’arbre n’ont rien de particulier : ce sont ceux d’un dépérissement (tiges mortes, branches et rameaux morts, attaques de parasites qui profitent de la faiblesse).",
+        "Des ornières ou des traces d’engins près des arbres les plus atteints doivent alerter.",
+        "Des plantes de sol humide (joncs, carex, molinie) apparaissent par bandes bien nettes, là où les engins sont passés."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le passage d’engins lourds quand le sol est gorgé d’eau.",
+        "Un sol limoneux ou argilo-limoneux.",
+        "Une essence sensible, comme le hêtre, le châtaignier ou le douglas."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-tassements-sol",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "informations_requises",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

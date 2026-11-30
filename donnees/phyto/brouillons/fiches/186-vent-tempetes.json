@@ -1,0 +1,165 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-vent-tempetes",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Vent, tempêtes, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18551/Forets-Vent-tempetes",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "vent-tempetes",
+      "nomCommun": "Vent et tempêtes",
+      "nomScientifique": null,
+      "categorie": "degat_mecanique",
+      "agentCausal": "Pas d’organisme : le vent, des vents forts et réguliers jusqu’aux tempêtes et aux tornades.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "tronc",
+        "houppier",
+        "branche",
+        "rameau",
+        "racine",
+        "ensemble"
+      ],
+      "quandCaSeVoit": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences. La page cite les pins, et parfois les épicéas, pour les cassures liées à la pyrale du tronc, les peupliers pour le charançon de la patience, et le sapin pour la dorge.",
+      "explicationCourte": "Pas d’organisme : le vent. Une tempête casse les cimes, renverse et déracine les arbres, ou les casse en laissant un chicot debout. Un vent fort et régulier fait pousser l’arbre en drapeau et dessèche les pousses. La forme de la cassure peut trahir un autre problème : insecte, chancre, gibier ou lien trop serré.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les tempêtes sont la première cause de dégâts en forêt : de 1982 à 2001, le bois abattu par le vent a représenté plus du quart de la récolte en France. Un arbre penché dont les racines ont peu souffert survit et peut se redresser, mais il garde une forte courbe au pied. Un arbre cassé peut parfois refaire un houppier, selon l’essence et la hauteur de la casse. Un arbre qui paraît indemne peut former des bourrelets sur le côté comprimé du tronc, ce qui le rend plus sensible au vent, à la neige et aux parasites.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Les cimes cassent, les arbres sont renversés, déracinés ou cassés, et un arbre penché garde une courbe au pied. Un arbre qui a formé des bourrelets après une tempête devient plus sensible au vent.",
+      "diagnosticPhoto": "possible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "tronc",
+        "houppier",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Regardez la cassure : sa forme peut révéler un autre problème, comme un insecte du tronc, un chancre, des dégâts de gibier ou un lien trop serré. Un jeune arbre penché peut parfois être redressé.",
+      "prevention": null,
+      "commentCaArrive": "Les dégâts commencent vers 100 km/h. Les tempêtes exceptionnelles, de 100 à 200 km/h, peuvent frapper presque partout. Les rafales d’orage, plus rares, atteignent 300 km/h, avec de la grêle, sur un couloir de quelques kilomètres. Les tornades dépassent parfois 400 km/h sur de petites surfaces. Sur les côtes et en haute montagne, des vents forts et fréquents font perdre de l’eau à l’arbre, le déforment en drapeau et ovalisent son tronc.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des cimes cassées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des arbres cassés, qui laissent un chicot debout et une partie au sol."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des arbres renversés et déracinés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Des arbres penchés, qui gardent ensuite une forte courbe au pied."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Avec un vent fort et régulier, l’arbre pousse en drapeau."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des pousses desséchées en lisière exposée au vent."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Des cimes cassées.",
+        "Des arbres renversés et déracinés, ou cassés en laissant un chicot debout et une partie au sol.",
+        "Des arbres penchés.",
+        "Avec un vent fort et régulier : port en drapeau, pousses desséchées en lisière exposée.",
+        "Une cassure nette avec des boules de résine : signe de la pyrale du tronc (Dioryctria sylvestrella) sur les pins et parfois les épicéas, ou du charançon de la patience (Cryptorrhynchus lapathi) sur les peupliers.",
+        "Une cassure irrégulière au niveau d’un gros chancre, comme la dorge du sapin (Melampsorella caryophyllacearum).",
+        "Une cassure irrégulière avec de l’écorce arrachée par lambeaux, plus ou moins cicatrisée : dégâts de cerfs ou de chevreuils.",
+        "Une cassure nette au niveau d’un étranglement : un lien de protection contre le gibier, un écriteau ou un tuteur trop serré."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les côtes, la haute montagne et les crêtes, où le vent est fort et fréquent.",
+        "Des trouées ouvertes par d’autres problèmes (foudre, armillaire, scolytes), surtout dans les forêts d’une seule essence.",
+        "Des pluies fortes en même temps que le vent.",
+        "La nature du sol, la pente, l’exposition, l’essence, l’âge et la façon dont le peuplement a été conduit."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-vent-tempetes",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

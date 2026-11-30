@@ -1,0 +1,237 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hylesine-frene",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Hylésine du frêne (Hylesinus varius), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19380/Forets-Hylesine-du-frene",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [
+        "charmes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "olea-europaea",
+      "nomScientifique": "Olea europaea",
+      "nomCommun": "Olivier",
+      "article": "un",
+      "synonymes": [
+        "oliviers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "syringa",
+      "nomScientifique": "Syringa",
+      "nomCommun": "Lilas",
+      "article": "un",
+      "synonymes": [
+        "lilas"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hylesine-frene",
+      "nomCommun": "Hylésine du frêne",
+      "nomScientifique": "Hylesinus varius",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Hylesinus varius (l’hylésine du frêne), aussi appelé Leperisinus fraxini. C’est un petit scolyte trapu de 2,5 à 3,5 mm, couvert d’écailles beiges qui dessinent des taches.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "L’envol a lieu en avril. La première génération est complète en juillet, une dizaine de semaines plus tard. L’insecte passe en général l’hiver en adulte, dans de courtes galeries sous l’écorce.",
+      "autresEssences": "Le frêne est son arbre habituel. La page cite aussi les charmes, les chênes, les érables, les oliviers et les lilas.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit scolyte du frêne. Il s’installe surtout sur des frênes coupés ou très affaiblis, et il est plus fréquent sur les frênes touchés par la chalarose. Sous l’écorce, la galerie de ponte forme une accolade en travers. Ses abris d’hiver font sur l’écorce une boursouflure crevassée, la rose du frêne.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Il attaque surtout les arbres coupés et les rondins, et envahit souvent les tas de bois de frêne gardés avec leur écorce. Il s’en prend aussi aux arbres très affaiblis et aux branches qui dépérissent, qu’il aide à faire mourir. Il est devenu plus fréquent sur les arbres debout depuis l’épidémie de chalarose du frêne. Ses galeries d’hiver laissent un défaut dans le bois, visible dehors (la rose du frêne) et dans le bois scié (la barrette).",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un frêne affaibli, cherchez les plages d’écorce arrachées par les pics, plus faciles à voir que les trous ou la sciure rousse. Soulevez l’écorce : une galerie en accolade, en travers, signale ce groupe d’insectes.",
+      "prevention": null,
+      "commentCaArrive": "Après l’accouplement, la femelle creuse une galerie en deux bras, l’un après l’autre, en travers du tronc, en forme d’accolade. Elle pond dans des encoches de chaque côté. La première génération est complète une dizaine de semaines plus tard, en juillet. Après une première ponte, les femelles peuvent repartir et donner d’autres générations.",
+      "gestion": "L’envol a lieu en avril. L’insecte passe en général l’hiver en adulte. Il creuse alors sous l’écorce de petits couloirs de 2 à 3 cm, en long, en travers ou en biais, sur l’écorce verte et lisse : jeunes tiges, haut du tronc, branches, près des cicatrices d’anciens rameaux. Sur une jeune tige, ces abris sont souvent face à face, de chaque côté du tronc. L’arbre réagit par une boursouflure crevassée en tous sens, la rose du frêne.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie en accolade, en travers, aux bras de 2 à 8 cm chacun. Elle est parfois plus irrégulière sur le bois coupé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Des plages d’écorce arrachées par les pics, qui viennent manger les larves, les nymphes et les jeunes adultes."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des trous d’entrée et de la sciure rousse, pendant que les insectes creusent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur l’écorce verte, une boursouflure crevassée en tous sens, la rose du frêne, là où l’insecte a passé l’hiver."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fraxinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "olea-europaea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "syringa",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le frêne surtout, dans le tronc et les branches.",
+        "Sous l’écorce, une galerie en accolade, en travers, aux bras de 2 à 8 cm chacun.",
+        "Des plages d’écorce arrachées par les pics, plus faciles à voir que les trous d’entrée ou la sciure rousse.",
+        "Sur l’écorce verte, une boursouflure crevassée en tous sens : la rose du frêne.",
+        "L’adulte, trapu, mesure 2,5 à 3,5 mm. Ses ailes dures sont couvertes d’écailles beiges, plus ou moins sombres, qui dessinent des taches irrégulières."
+      ],
+      "criteresExclusion": [
+        "D’autres hylésines lui ressemblent : l’hylésine crénelé (Hylesinus crenatus), et surtout Hylesinus wachtli orni, très proche par sa vie et par la forme de ses galeries."
+      ],
+      "facteursFavorisants": [
+        "Les arbres coupés, les rondins et les tas de bois de frêne gardés avec leur écorce.",
+        "Les frênes très affaiblis, ou touchés par la chalarose."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-hylesine-frene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

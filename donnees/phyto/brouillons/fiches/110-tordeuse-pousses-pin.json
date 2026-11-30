@@ -1,0 +1,234 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tordeuse-pousses-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Tordeuse des pousses du pin (Rhyacionia buoliana), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19307/Forets-Tordeuse-des-pousses-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-strobus",
+      "nomScientifique": "Pinus strobus",
+      "nomCommun": "Pin weymouth",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tordeuse-pousses-pin",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "La rouille courbeuse tord aussi la pousse, mais en son milieu et non à la base. Plus tard, la courbure se retrouve entre deux étages de branches."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Tordeuse des pousses du pin",
+      "nomScientifique": "Rhyacionia buoliana",
+      "agentCausal": "Un insecte, Rhyacionia buoliana (la tordeuse des pousses du pin). C’est un petit papillon de la famille des tordeuses, et c’est sa chenille qui vit dans les bourgeons et les pousses.",
+      "partiesAtteintes": [
+        "bourgeon",
+        "rameau",
+        "aiguille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les papillons volent et pondent en juin et en juillet. La chenille vide les bourgeons du début août à la fin octobre, passe l’hiver dans le rameau, puis se remet à manger en avril. Elle se transforme en papillon en mai et en juin. Les pousses jaunissent en été, et les petites masses de résine se voient en automne. La tige tordue reste visible toute l’année.",
+      "autresEssences": "La page nomme seulement les pins : tous, sauf le pin cembro.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit papillon dont la chenille vit dans les bourgeons et les pousses des pins. Elle vide le bourgeon du bout, la pousse jaunit, et la tige se tord en baïonnette quand une pousse de côté prend la relève.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "La chenille détruit en général tout le bourgeon du bout dès l’automne. Une pousse de côté prend alors la place de la flèche, et la tige garde une courbure en baïonnette.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "bourgeon",
+        "rameau",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Pour vérifier, regardez le bourgeon du bout d’une pousse qui jaunit : vidé et percé d’un petit trou, il montre le passage de la chenille.",
+      "commentCaArrive": "Le papillon pond en juin et en juillet sur les bourgeons, ou à la base des aiguilles de l’année, le plus souvent sur les pousses du bout. Dès sa sortie de l’œuf, la chenille ronge les aiguilles. Début août, elle entre dans un bourgeon, le vide, puis passe au suivant. Elle en détruit plusieurs, l’un après l’autre, jusqu’à la fin octobre.",
+      "gestion": "La chenille passe l’hiver dans le rameau, au fond d’une galerie qu’elle creuse au cœur de la pousse, un peu sous un bourgeon vidé. En avril, elle se remet à manger les nouveaux bourgeons et l’intérieur des pousses. Elle se transforme dans une de ces galeries en mai et en juin, et le papillon qui en sort pond à son tour en juin et en juillet.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "bourgeon",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Bourgeon vidé de son contenu, percé d’un petit trou."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Cime d’abord en buisson, puis tige tordue en baïonnette quand une autre pousse reprend la tête."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Rameaux déformés à partir de la base, à cause des attaques des années passées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Pousses qui jaunissent en été."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Rameaux creusés à l’intérieur par la chenille."
+        },
+        {
+          "nature": "signe",
+          "partie": "bourgeon",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Sur le pin laricio, en automne, petites masses de résine mêlées aux crottes de la chenille, sur les bourgeons."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Le bourgeon du bout est vidé, et percé d’un petit trou.",
+        "Les pousses de l’année jaunissent en été, et les rameaux sont creusés à l’intérieur.",
+        "Sur le pin laricio, en automne, de petites masses de résine mêlées aux crottes de la chenille collent aux bourgeons.",
+        "La cime prend d’abord un air de buisson, puis la tige se tord en baïonnette. La courbure part de la base de la pousse.",
+        "La chenille, à la fin de sa croissance, mesure 15 à 22 mm. Elle est d’un brun sale, avec la tête noire.",
+        "Le papillon mesure 20 à 25 mm ailes ouvertes. Ses ailes de devant portent des bandes brun orangé et argentées qui alternent, ses ailes de derrière sont d’un jaune brunâtre."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-strobus",
+          "specificite": "frequent"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-tordeuse-pousses-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100092",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-pousses-pin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une pousse de pin morte et recourbée, vidée par la chenille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1329032",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-pousses-pin-bourgeon.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Andrea Battisti, Universita di Padova, Bugwood.org",
+          "partie": "bourgeon",
+          "legende": "La chenille dans un bourgeon de pin noir d’Autriche, au milieu de la résine."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/12017",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-pousses-pin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Università di Udine, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Le papillon, aux ailes de devant rayées d’orangé et d’argent."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-lapin-lievres",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Lapin, Lièvres (Oryctogalus cuniculus, Lepus europaeus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/21012/Forets-Lapin-Lievres",
+      "nature": "officielle",
+      "publieeLe": "2017-01-02",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "categorie": "ravageur",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": 12,
+      "periodeFinMois": 2,
+      "code": "lapin-lievres",
+      "nomCommun": "Lapin et lièvre",
+      "nomScientifique": "Oryctolagus cuniculus, Lepus europaeus",
+      "agentCausal": "Deux animaux, le lapin de garenne (Oryctolagus cuniculus) et le lièvre d’Europe (Lepus europaeus). La page écrit « Oryctogalus cuniculus », une faute de frappe. Dans les Alpes vit aussi le lièvre variable (Lepus timidus), dont l’impact en forêt est négligeable.",
+      "agentType": "inconnu",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "collet",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Surtout en hiver, sur les jeunes plantations.",
+      "autresEssences": "La page dit que toutes les essences peuvent être touchées, feuillus comme résineux.",
+      "explicationCourte": "Dégâts d’hiver du lapin et du lièvre sur les jeunes plantations. Le lapin ronge l’écorce du pied des jeunes arbres jusqu’à 40 cm de haut. Le lièvre coupe net, en biseau, les pousses et les tiges des très jeunes plants jusqu’à 60 cm de haut. En forêt, ces dégâts restent rares et localisés.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Sur les jeunes plantations, les dégâts d’hiver sont en général rares, mais ils peuvent être forts par endroits. En forêt, ils restent très ponctuels, d’autant que les lapins et les lièvres sont beaucoup moins nombreux qu’il y a quelques dizaines d’années.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "tronc",
+        "collet",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces dégâts. Pour savoir qui est passé, regardez la blessure : le lapin ronge l’écorce du pied jusqu’à 40 cm de haut et laisse de fines stries de dents ; le lièvre coupe net, en biseau, les pousses et les tiges jusqu’à 60 cm de haut.",
+      "commentCaArrive": "Le lapin et le lièvre mangent d’habitude de l’herbe. Ils peuvent manger tout ou partie des jeunes tiges des arbres, surtout en hiver. Le lapin vit en groupes de 2 à 10, dans des milieux variés, ouverts ou avec des arbres, mais pas dans les grands massifs forestiers : on le trouve dans les boisements d’anciennes terres agricoles et en lisière des prairies. Le lièvre vit seul, en prairie comme en forêt, où il est rarement nombreux.",
+      "gestion": "Le lapin vit sur moins de 10 ha, le lièvre sur 10 à 20 ha. Leurs populations ont beaucoup baissé ces dernières dizaines d’années, et elles peuvent chuter d’un coup dans toute une région à cause de maladies : la myxomatose et la VHD chez le lapin, la tularémie chez le lièvre.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "L’écorce des jeunes arbres rongée par le lapin, du pied jusqu’à 40 cm de haut, avec de fines stries de dents sur le bois (moins de 1,5 mm de large)."
+        },
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Au pied de l’arbre, l’écorce rongée et le bois mis à nu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les pousses ou les tiges des très jeunes plants coupées en biseau par le lièvre, jusqu’à 60 cm de haut. La coupe est nette."
+        }
+      ],
+      "hotes": [],
+      "criteresDiscriminants": [
+        "Le lapin ronge l’écorce des jeunes arbres, du pied jusqu’à 40 cm de haut.",
+        "Sur le bois rongé par le lapin, de fines stries : les traces des dents, de moins de 1,5 mm de large.",
+        "Le lièvre coupe en biseau les pousses ou les tiges des très jeunes plants, feuillus ou résineux, jusqu’à 60 cm de haut. La coupe est nette.",
+        "Les dégâts se voient surtout en hiver, sur de jeunes plantations."
+      ],
+      "facteursFavorisants": [
+        "L’hiver : c’est surtout alors qu’ils mangent les jeunes tiges.",
+        "De jeunes plantations, surtout sur d’anciennes terres agricoles ou en lisière de prairie, pour le lapin."
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2,
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rabbit%20damage%20on%20plantation%20trees%20-%20geograph.org.uk%20-%20700792.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/lapin-lievres-tronc.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Brian Green, geograph.org.uk, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "L’écorce rongée par des lapins au pied d’un jeune arbre de plantation, en Angleterre."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Damaging%20factor%20capreolus%20picea%202%20beentree.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/lapin-lievres-rameau.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Beentree, via Wikimedia Commons, recadrée",
+          "partie": "rameau",
+          "legende": "La pousse d’un jeune résineux coupée par un lièvre, en Pologne."
+        }
+      ],
+      "sourcesAJourLe": "2017-01-02",
+      "sources": [
+        {
+          "source": "ephytia-lapin-lievres",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ]
+    }
+  ]
+}

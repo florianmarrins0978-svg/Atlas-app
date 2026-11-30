@@ -1,0 +1,186 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-acumine",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Acuminé (Ips acuminatus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19309/Forets-Acumine",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "acumine",
+      "nomCommun": "Acuminé",
+      "nomScientifique": "Ips acuminatus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Ips acuminatus (l’acuminé), un petit scolyte de 2,2 à 3,5 mm qui vit sous l’écorce.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "branche",
+        "tronc",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de calendrier. Les femelles pondent en plusieurs fois, de mars à juillet, sur le même arbre ou sur un autre. On compte d’ordinaire deux générations par an. L’hiver, l’insecte s’abrite dans des galeries à la base des troncs.",
+      "autresEssences": "Le pin sylvestre est son arbre habituel. La page cite aussi les autres pins et les épicéas.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit scolyte du pin sylvestre, qui creuse sous l’écorce des branches et du haut du tronc. Ses galeries en étoile, longues et étroites, coupent la sève. Les branches et la cime attaquées meurent vite : la cime s’éclaircit et brunit.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les larves détruisent sous l’écorce les tissus qui portent la sève : les branches ou la cime attaquées meurent vite. Quand l’insecte pullule, il peut faire mourir beaucoup d’arbres d’un coup dans les jeunes peuplements. Sur les arbres adultes, il reste dans la cime et travaille souvent avec d’autres scolytes qui attaquent le tronc, l’hylésine et le sténographe.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "ecorce",
+        "branche",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un pin sylvestre dont la cime s’éclaircit et brunit, regardez l’écorce des branches et du haut du tronc : de petits trous ronds de 1,5 à 2 mm, souvent marqués d’un grumeau de résine, signalent l’insecte. Soulevez un morceau d’écorce pour voir la galerie en étoile.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle creuse une petite chambre sous l’écorce. Cinq à sept femelles le rejoignent, et chacune creuse son couloir de ponte en partant de cette chambre. Elles pondent dans de petites encoches, de chaque côté du couloir. Les larves creusent ensuite des galeries sinueuses, en travers du couloir de la mère, et chacune finit dans une petite loge où elle se transforme en adulte.",
+      "gestion": "Les femelles pondent en plusieurs fois. Entre deux pontes, elles se nourrissent, puis creusent un nouveau réseau de galeries, sur le même arbre ou sur un autre. Plusieurs générations sœurs se suivent ainsi de mars à juillet. Le rythme dépend du temps qu’il fait, et l’on compte d’ordinaire deux vraies générations par an. L’hiver, l’insecte s’abrite dans des galeries à la base des troncs.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie en étoile allongée dans le sens de la branche, à 2 à 8 bras. Elle mesure environ 20 cm de long et 1,3 à 1,4 mm de large."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des trous d’entrée ronds de 1,5 à 2 mm, souvent soulignés d’un grumeau de résine."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un grumeau de résine au bord du trou d’entrée."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La cime s’éclaircit et brunit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les branches ou la cime attaquées meurent vite."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le pin sylvestre, dans les branches et le haut du tronc.",
+        "Sous l’écorce, une galerie en étoile allongée, à 2 à 8 bras, longue d’environ 20 cm et large de 1,3 à 1,4 mm.",
+        "Des trous d’entrée de 1,5 à 2 mm, souvent marqués d’un grumeau de résine.",
+        "Une cime qui s’éclaircit et brunit.",
+        "L’adulte mesure 2,2 à 3,5 mm. La pente au bout de chaque aile dure porte trois petites dents."
+      ],
+      "criteresExclusion": [
+        "L’érodé (Orthotomicus erosus) et d’autres petits scolytes des branches du pin peuvent lui ressembler."
+      ],
+      "facteursFavorisants": [
+        "Une forte population d’insectes : il peut alors faire mourir beaucoup d’arbres dans les jeunes peuplements."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-acumine",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-grands-mammiferes-ongules",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Grands mammifères ongulés (cerfs, chevreuils, sangliers), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20424/Forets-Grands-mammiferes-ongules",
+      "nature": "officielle",
+      "publieeLe": "2015-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "categorie": "ravageur",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "code": "grands-mammiferes-ongules",
+      "nomCommun": "Grands mammifères ongulés (cerf, chevreuil, sanglier)",
+      "nomScientifique": null,
+      "agentCausal": "Des animaux, le grand gibier : le cerf, le chevreuil et le sanglier. La page ne donne pas leurs noms latins.",
+      "agentType": "inconnu",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "rameau",
+        "bourgeon",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Le cerf écorce surtout en hiver. Les sangliers arrachent les plants dans les jours qui suivent la plantation. La page ne donne pas la saison des frottis ni de l’abroutissement.",
+      "autresEssences": "Tous les arbres peuvent être touchés. La page nomme l’épicéa et le châtaignier pour l’écorçage. Elle dit que les feuillus (chênes, merisier) et le sapin sont plus mangés que le pin maritime, et que les arbres nouvellement introduits, surtout exotiques, attirent beaucoup plus le gibier que ceux qui étaient déjà là. Le douglas cicatrise mieux que l’épicéa ou le sapin.",
+      "explicationCourte": "Dégâts du grand gibier en forêt. Le cerf arrache et mange l’écorce des troncs, surtout en hiver. Les mâles du cerf et du chevreuil frottent leurs bois sur les jeunes arbres et en arrachent l’écorce. Le cerf et le chevreuil mangent les jeunes pousses, et les sangliers arrachent les plants à peine plantés.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Dans beaucoup de régions, le grand gibier est devenu l’une des premières causes de dégâts en forêt. L’écorçage et les frottis détruisent la couche vivante sous l’écorce : des bourrelets se forment, qui abîment la qualité du bois, et la partie de l’arbre au-dessus d’un frottis peut mourir. Ce qui pèse le plus à terme, c’est le cerf qui mange les jeunes pousses : mangés année après année, les jeunes arbres poussent mal et leur tige se déforme. Les plants arrachés par les sangliers sèchent et meurent vite.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "tronc",
+        "ecorce",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces dégâts. Regardez à quelle hauteur sont les dégâts : le cerf mange jusqu’à 1,80 m de haut. Pour choisir quoi planter, sachez que les feuillus (chênes, merisier) et le sapin sont plus mangés que le pin maritime, et que les arbres venus d’ailleurs attirent beaucoup plus le gibier que ceux du pays.",
+      "commentCaArrive": "Les dégâts augmentent quand l’équilibre entre la forêt et le gibier se rompt : soit les animaux deviennent plus nombreux, soit le milieu change et ne leur convient plus. Le cerf et le chevreuil sont des ruminants qui ont besoin de manger du bois, surtout des jeunes pousses. Le cerf mange aussi l’écorce. Les mâles frottent leurs bois contre les jeunes arbres pour marquer leur territoire, et pour enlever la peau qui couvrait leurs bois pendant la repousse (le velours).",
+      "gestion": "Les animaux tués à la chasse, dans le cadre du plan de chasse, sont quatre fois plus nombreux qu’il y a vingt ans, mais pas encore assez face à des populations qui ont beaucoup augmenté. Quand les dégâts se répètent au même endroit, sur des semis naturels ou des plantations, ils déséquilibrent les âges des arbres et appauvrissent la forêt : dans les Vosges, le sapin peut disparaître des semis au profit de l’épicéa.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Écorçage : l’écorce du tronc arrachée et mangée par le cerf, surtout en hiver, sur des arbres de 15 à 30 cm de diamètre, résineux comme feuillus."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Frottis : sur une jeune tige, l’écorce arrachée par le frottement des bois d’un mâle, cerf ou chevreuil."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au-dessus d’un frottis, la partie de l’arbre peut mourir."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Abroutissement : les jeunes pousses mangées par le cerf ou le chevreuil. Répété, il freine la croissance et déforme la tige."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les jeunes pousses et les bourgeons mangés, jusqu’à 1,80 m de haut pour le cerf."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des plants arrachés dans les jours qui suivent la plantation, surtout ceux en godet, souvent sans être mangés. Ils sèchent et meurent vite. C’est en général le sanglier."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Autour des plaies d’écorçage et de frottis, des bourrelets de cicatrisation."
+        }
+      ],
+      "hotes": [],
+      "criteresDiscriminants": [
+        "Écorçage : l’écorce du tronc arrachée et mangée, surtout sur des arbres de 15 à 30 cm de diamètre, résineux comme feuillus. C’est le cerf, surtout en hiver.",
+        "Frottis : l’écorce d’une jeune tige arrachée par le frottement des bois d’un mâle. Le chevreuil s’en prend surtout aux arbres de 5 à 15 ans, le cerf à des tiges plus grosses, jusqu’à 10 cm de diamètre.",
+        "Abroutissement : les jeunes pousses mangées. Le cerf atteint jusqu’à 1,80 m de haut. Le chevreuil mange surtout les rejets de taillis et les jeunes plants.",
+        "Des plants arrachés quelques jours après la plantation, souvent sans être mangés : c’est en général le sanglier.",
+        "Sur les blessures anciennes, des bourrelets de cicatrisation."
+      ],
+      "facteursFavorisants": [
+        "Des animaux plus nombreux que ce que le milieu peut nourrir.",
+        "Un milieu qui a changé et ne convient plus aux animaux qui y vivent.",
+        "Des arbres nouvellement introduits, surtout exotiques : ils attirent beaucoup plus le gibier.",
+        "Les feuillus (chênes, merisier) et le sapin, plus mangés que le pin maritime.",
+        "Des plants récemment plantés en godet, que les sangliers arrachent."
+      ],
+      "noteImpact": 3,
+      "noteAgressivite": 2,
+      "noteFrequence": 3,
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Schaelschaden02.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/grands-mammiferes-ongules-tronc.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Beentree, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "L’écorce d’un chêne arrachée par un cerf, en Pologne : les traces de dents restent dans le bois."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fegeschaden.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/grands-mammiferes-ongules-ecorce.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Gerhard Elsner, via Wikimedia Commons",
+          "partie": "ecorce",
+          "legende": "Un frottis de chevreuil sur la tige d’un jeune cerisier : l’écorce est arrachée en lambeaux."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bissschaden.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/grands-mammiferes-ongules-tronc-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Adrian Michael, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "Des tiges écorcées par des cerfs pendant l’hiver."
+        }
+      ],
+      "sourcesAJourLe": "2015-07-03",
+      "sources": [
+        {
+          "source": "ephytia-grands-mammiferes-ongules",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ]
+    }
+  ]
+}

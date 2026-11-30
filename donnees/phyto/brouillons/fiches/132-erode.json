@@ -1,0 +1,130 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-erode",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Erodé (Orthotomicus erosus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20333/Forets-Erode",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "erode",
+      "nomCommun": "Érodé",
+      "nomScientifique": "Orthotomicus erosus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Orthotomicus erosus (l’érodé), un très petit scolyte brun noir de 3 à 3,4 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Le premier envol a lieu dès les premières chaleurs du printemps, en avril. Il y a deux, parfois trois générations par an. L’hiver se passe en larve ou en adulte.",
+      "autresEssences": "La page ne nomme aucun autre arbre que les pins. Elle le dit abondant dans les pinèdes du Sud, dans les Landes et le Midi.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un très petit scolyte des pins, abondant dans le Sud. Il creuse sous l’écorce des jeunes tiges et du haut des gros arbres des galeries en étoile irrégulière. Il s’installe surtout sur des arbres affaiblis, mais par sécheresse il peut attaquer des plantations.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il préfère les jeunes tiges, ou la cime des arbres plus gros. Il s’installe surtout sur des arbres qui dépérissent, des chablis ou du bois coupé, et il participe à leur mort en détruisant les tissus sous l’écorce. Quand il est très nombreux, après un chablis ou du bois laissé sans protection en forêt pendant la belle saison, et par sécheresse, il peut s’installer dans des plantations qui ne semblaient pas affaiblies.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Par sécheresse, surveillez les jeunes plantations de pins, surtout près d’un chablis ou d’un tas de bois laissé en forêt pendant la belle saison : c’est là que l’insecte devient assez nombreux pour attaquer des arbres qui semblaient sains.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle creuse une chambre irrégulière sous l’écorce, et deux à cinq femelles l’y rejoignent. Chacune creuse une galerie, d’abord vers l’intérieur, puis dans le sens du tronc, et pond dans des encoches sur les côtés. Les larves creusent ensuite des galeries sinueuses qui marquent un peu le bois, et finissent dans une petite loge où elles deviennent adultes.",
+      "gestion": "Deux, parfois trois générations par an. Le premier envol a lieu dès les premières chaleurs, en avril. L’hiver se passe en larve ou en adulte.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie en étoile irrégulière à 2 à 5 bras, dans le sens du tronc, de 2 à 8 cm de long et 1,2 à 1,4 mm de large."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les pins, surtout dans les jeunes tiges et la cime des arbres plus gros.",
+        "Sous l’écorce, une galerie en étoile irrégulière à 2 à 5 bras, dans le sens du tronc, de 2 à 8 cm de long et 1,2 à 1,4 mm de large.",
+        "L’adulte, brun noir, mesure 3 à 3,4 mm. Le bout de ses ailes dures tombe à pic et porte au bord quatre petites pointes, dont la deuxième est plus large."
+      ],
+      "criteresExclusion": [
+        "D’autres Orthotomicus, l’acuminé (Ips acuminatus), les Pityogenes et les Pityoceragenes font tous des galeries en étoile sur les branches ou les troncs des jeunes pins."
+      ],
+      "facteursFavorisants": [
+        "Les arbres qui dépérissent, les chablis et le bois coupé.",
+        "Une forte population après un chablis ou du bois non protégé laissé en forêt pendant la belle saison, surtout par sécheresse."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Seul l’examen de l’insecte adulte à la loupe binoculaire permet de confirmer qu’il s’agit bien de l’érodé.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-erode",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-frelon-europeen",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Frelon européen (Vespa crabro), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20231/Forets-Frelon-europeen",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "alnus",
+      "nomScientifique": "Alnus",
+      "nomCommun": "Aulne",
+      "article": "un",
+      "synonymes": [
+        "aulnes",
+        "aulne glutineux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "frelon-europeen",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "La partie écorcée devient un point faible : la tige peut casser à cet endroit.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "Un rongeur écorce aussi les tiges, mais il laisse des traces de dents sur le bois."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Frelon européen",
+      "nomScientifique": "Vespa crabro",
+      "agentCausal": "Un insecte, Vespa crabro (le frelon européen), la plus grande guêpe d’Europe. Ce sont les ouvrières qui arrachent l’écorce des jeunes tiges pour en tirer la sève.",
+      "partiesAtteintes": [
+        "ecorce",
+        "tronc",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les ouvrières arrachent l’écorce pendant la deuxième moitié de l’été, surtout d’août à octobre. La reine bâtit le nid au printemps. Les ouvrières et les mâles meurent avec l’hiver.",
+      "autresEssences": "La page nomme le frêne comme hôte habituel, et comme hôtes possibles le bouleau, le chêne, l’aulne, le peuplier et le mélèze.",
+      "periodeDebutMois": 8,
+      "periodeFinMois": 10,
+      "explicationCourte": "Le frelon arrache en fin d’été l’écorce des jeunes tiges, surtout de frêne, pour en boire la sève. L’écorce part par plages, souvent en spirale. Une tige écorcée sur tout son tour meurt, et la tige peut casser là où l’écorce est partie.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Sur les jeunes tiges jusqu’à 20 ans, et sur les rameaux des arbres plus âgés, le frelon met le bois à nu, surtout d’août à octobre. Une tige écorcée sur tout son tour meurt. Là où l’écorce est partie, la tige devient fragile et peut casser.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte, qui est aussi un chasseur utile à l’équilibre de la nature. Regardez le bois mis à nu : des traces de dents désignent plutôt un rongeur.",
+      "commentCaArrive": "Pendant la deuxième moitié de l’été, les ouvrières arrachent l’écorce des jeunes tiges feuillues, de préférence sur le frêne, pour en tirer la sève qui complète leur nourriture. Elles ne se servent pas de cette écorce pour le nid, déjà fini à ce moment-là : le nid est fait d’une pâte tirée de bois mort.",
+      "gestion": "Au printemps, la reine fécondée l’automne précédent bâtit le nid dans un tronc creux ou dans le creux d’un mur. Il atteint 30 à 40 cm de large. Elle pond un œuf par cellule, puis les premières ouvrières prennent le relais. Les mâles et les nouvelles reines apparaissent en automne et s’accouplent. Les ouvrières et les mâles meurent avec l’hiver, et seules les reines fécondées passent l’hiver.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Écorce arrachée sur les tiges et les rameaux, par plages irrégulières, souvent en spirale, le bois mis à nu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Jeune tige qui meurt quand l’écorce a été arrachée sur tout son tour."
+        }
+      ],
+      "criteresDiscriminants": [
+        "L’écorce des jeunes tiges et des rameaux est arrachée par plages irrégulières, souvent en spirale, parfois sur tout le tour.",
+        "Les dégâts se voient surtout d’août à octobre, sur des tiges de moins de 20 ans, et surtout sur le frêne.",
+        "Le frelon a l’abdomen jaune orangé, barré de bandes brun foncé. Les deux bandes de devant sont bien plus larges que les suivantes, et séparées par une ligne jaune. La tête et le thorax portent des zones rougeâtres.",
+        "La reine mesure 26 à 35 mm, l’ouvrière 19 à 23 mm, le mâle 21 à 24 mm."
+      ],
+      "hotes": [
+        {
+          "taxon": "fraxinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "alnus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "populus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-frelon-europeen",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/VespaCrabroPhraxinus.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/frelon-europeen-ecorce.jpg",
+          "licence": "CC BY-SA 2.5",
+          "credit": "Photo de Piet Spaans, via Wikimedia Commons",
+          "partie": "ecorce",
+          "legende": "Un frelon arrache l’écorce d’un frêne, aux Pays-Bas. Le bois est à nu sous lui."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101022",
+          "fichier": "donnees/phyto/brouillons/images/frelon-europeen-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Un frelon mange l’écorce d’un rameau de frêne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hornets%20stripping%20bark%20-%20Flickr%20-%20gailhampshire.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/frelon-europeen-tronc.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de gailhampshire, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "Deux frelons arrachent l’écorce d’une jeune tige, en Angleterre."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-charancon-frene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Charançon du frêne (Stereonychus fraxini), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20341/Forets-Charancon-du-frene",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "ulmus",
+      "nomScientifique": "Ulmus",
+      "nomCommun": "Orme",
+      "article": "un",
+      "synonymes": [
+        "ormes",
+        "orme champêtre",
+        "orme lisse",
+        "orme de montagne"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "charancon-frene",
+      "nomCommun": "Charançon du frêne",
+      "nomScientifique": "Stereonychus fraxini",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Stereonychus fraxini (le charançon du frêne), un petit coléoptère.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon"
+      ],
+      "quandCaSeVoit": "Les adultes sortent de la litière en mars et rongent les bourgeons quand le frêne débourre. Les pontes et les larves se suivent d’avril à la fin juillet : la page compte deux à trois pontes par an en France. Dès la fin juillet, les adultes redescendent passer l’hiver dans la litière.",
+      "autresEssences": "Le frêne est son hôte habituel. La page cite aussi le chêne et l’orme comme hôtes possibles.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 7,
+      "explicationCourte": "Un petit charançon du frêne. Au printemps, les adultes rongent les bourgeons et les feuilles, et les larves grattent le dessous des feuilles, qui prennent un aspect de dentelle. Quand il pullule, il affaiblit l’arbre.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "L’arbre perd plus ou moins de feuilles selon le nombre d’insectes. Quand ils pullulent, les arbres attaqués s’affaiblissent, et les plus touchés risquent d’être envahis par des parasites qui s’attaquent aux arbres faibles. Sur un jeune plant, si le bourgeon du sommet est détruit, la tige peut repartir de travers et se couder en baïonnette.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "bourgeon"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Au printemps, regardez les bourgeons et le dessous des feuilles : c’est là qu’on trouve les larves et les adultes.",
+      "commentCaArrive": "Au début du printemps, la femelle pond sous les feuilles, près de la nervure du milieu. Les larves grattent seulement la peau du dessous de la feuille, pendant 12 à 20 jours. Elles se transforment ensuite dans un cocon jaunâtre, sur la feuille ou dans la litière. Les jeunes adultes sortent 8 à 10 jours plus tard et continuent de manger les feuilles.",
+      "gestion": "Les adultes passent l’hiver dans la litière, au pied des arbres, dès la fin juillet. Ils remontent au printemps sur les bourgeons. En France, il peut y avoir deux ou trois pontes par an, d’avril à la fin juillet.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au printemps, sous les feuilles, des larves de 3 mm, vert jaunâtre, molles comme de petites limaces."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un petit charançon de 3 mm, brun rouille à reflets grisâtres, sur les bourgeons et les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "face_inferieure",
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Le dessous des feuilles est gratté par plages et prend un aspect de dentelle."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles grattées sont ensuite rongées et paraissent trouées par plages, grignotées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au printemps, des bourgeons rongés ou creusés, et un frêne qui débourre en retard."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Le feuillage s’éclaircit plus ou moins, selon le nombre d’insectes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Sur un jeune plant dont le bourgeon du sommet a été détruit, la tige se coude en baïonnette."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fraxinus",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "ulmus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les frênes débourrent en retard, et leurs bourgeons sont rongés ou creusés.",
+        "Le dessous des feuilles est gratté et prend un aspect de dentelle. Puis les feuilles sont rongées à leur tour, et paraissent trouées par plages.",
+        "Au printemps, on trouve sur les feuilles les larves et les adultes.",
+        "L’adulte est un petit charançon de 3 mm, brun rouille à reflets grisâtres.",
+        "La larve mesure 3 mm. Elle est vert jaunâtre et molle, comme une petite limace."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-charancon-frene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410789",
+          "fichier": "donnees/phyto/brouillons/images/charancon-frene-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles de frêne trouées par plages, rongées par le charançon."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410798",
+          "fichier": "donnees/phyto/brouillons/images/charancon-frene-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Deux larves sous une feuille, à côté des plages grattées."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410790",
+          "fichier": "donnees/phyto/brouillons/images/charancon-frene-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "L’adulte, un petit charançon brun aux reflets gris, sur une feuille de frêne."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

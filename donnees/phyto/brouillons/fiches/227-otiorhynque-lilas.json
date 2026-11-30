@@ -1,0 +1,327 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-otiorhynque-lilas",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Otiorhynque du lilas (Otiorhynchus sulcatus), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18938/VigiJardin-Otiorhynque-du-lilas",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "syringa",
+      "nomScientifique": "Syringa",
+      "nomCommun": "Lilas",
+      "article": "un",
+      "synonymes": [
+        "lilas"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "rhododendron",
+      "nomScientifique": "Rhododendron",
+      "nomCommun": "Rhododendron",
+      "article": "un",
+      "synonymes": [
+        "rhododendrons"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "fragaria",
+      "nomScientifique": "Fragaria",
+      "nomCommun": "Fraisier",
+      "article": "un",
+      "synonymes": [
+        "fraisiers"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "rubus-idaeus",
+      "nomScientifique": "Rubus idaeus",
+      "nomCommun": "Framboisier",
+      "article": "un",
+      "synonymes": [
+        "framboisiers"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    },
+    {
+      "code": "prunus-laurocerasus",
+      "nomScientifique": "Prunus laurocerasus",
+      "nomCommun": "Laurier-cerise",
+      "article": "un",
+      "synonymes": [
+        "lauriers-cerises",
+        "laurier palme"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    },
+    {
+      "code": "ligustrum",
+      "nomScientifique": "Ligustrum",
+      "nomCommun": "Troène",
+      "article": "un",
+      "synonymes": [
+        "troènes"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "taxus",
+      "nomScientifique": "Taxus",
+      "nomCommun": "If",
+      "article": "un",
+      "synonymes": [
+        "ifs"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "euonymus",
+      "nomScientifique": "Euonymus",
+      "nomCommun": "Fusain",
+      "article": "un",
+      "synonymes": [
+        "fusains"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "heuchera",
+      "nomScientifique": "Heuchera",
+      "nomCommun": "Heuchère",
+      "article": "une",
+      "synonymes": [
+        "heuchères"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "sedum",
+      "nomScientifique": "Sedum",
+      "nomCommun": "Sédum",
+      "article": "un",
+      "synonymes": [
+        "sédums",
+        "orpin"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "otiorhynque-lilas",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "Les limaces et les escargots mangent aussi les feuilles, mais ils laissent une trace visqueuse. L’otiorhynque ne laisse pas de bave, ses dégâts montent haut, et sa découpe en encoches régulières est caractéristique."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-otiorhynque-lilas",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1549798",
+          "fichier": "donnees/phyto/brouillons/images/otiorhynque-lilas-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Jim Baker, North Carolina State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles au bord découpé en encoches régulières par l’insecte adulte."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2102041",
+          "fichier": "donnees/phyto/brouillons/images/otiorhynque-lilas-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph Berger, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "L’insecte adulte, un charançon noir."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1549777",
+          "fichier": "donnees/phyto/brouillons/images/otiorhynque-lilas-racine.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Jim Baker, North Carolina State University, Bugwood.org",
+          "partie": "racine",
+          "legende": "Une larve dans la terre, là où elle mange les racines."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Otiorhynque du lilas",
+      "nomScientifique": "Otiorhynchus sulcatus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Otiorhynchus sulcatus (l’otiorhynque du lilas). C’est un charançon noir, commun en Europe. Ses ailes dures sont soudées : il ne vole pas.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "racine",
+        "collet",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les adultes apparaissent en mai et pondent de juin à septembre. Les larves vivent dans le sol jusqu’au printemps suivant. La page situe la période à risque d’avril à octobre.",
+      "autresEssences": "En plus du lilas, la page nomme le fraisier, le framboisier, le laurier-cerise, le troène, le rhododendron, l’if, le fusain et de nombreuses autres plantes à feuilles du jardin. Les larves s’attaquent aussi aux racines des heuchères et des sédums.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un charançon noir qui découpe le bord des feuilles de nombreux arbustes en petites encoches régulières. Ses larves vivent dans le sol et mangent les racines : les plantes jaunissent et peuvent mourir, surtout les vivaces comme les heuchères et les sédums.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Sur les arbustes, les feuilles découpées gâchent beaucoup l’aspect. Sous terre, les larves détruisent les racines de certaines vivaces, comme les heuchères et les sédums, qui en meurent. Les plantes attaquées jaunissent, poussent moins bien et peuvent dépérir.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "racine"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les feuilles chaque semaine, d’avril à octobre, pour repérer les découpes en encoches. Cherchez aussi les adultes sur les plantes : ils y mangent la nuit et se cachent dans le sol le jour, ce qui les rend difficiles à voir.",
+      "commentCaArrive": "Les adultes sortent en mai et mangent les feuilles pendant la nuit. Ils pondent de 30 à 50 jours plus tard, de juin à septembre, sur le sol ou au hasard sur les plantes. Les œufs éclosent en 25 à 30 jours. Les larves vivent dans le sol, où elles mangent les racines et l’écorce encore vivante du pied des tiges.",
+      "gestion": "Les larves passent l’hiver dans le sol, dans une petite coque, et deviennent adultes au printemps suivant ; certaines restent une année de plus dans la terre. Il n’y a qu’une génération par an. L’adulte ne vole pas : il se déplace à pied.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "cardinal",
+          "libelle": "Le bord des feuilles est découpé en encoches régulières, comme poinçonné, même en haut des plantes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La plante jaunit et pousse moins bien, parce que les larves mangent ses racines."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "La plante dépérit, jusqu’à mourir chez certaines vivaces comme les heuchères et les sédums."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des larves dans la terre, au pied de la plante, qui mangent les racines."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "La nuit, des charançons noirs sur les feuilles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "syringa",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "rhododendron",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fragaria",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "rubus-idaeus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-laurocerasus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "ligustrum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "taxus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "euonymus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "heuchera",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "sedum",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Le bord des feuilles est découpé en petites encoches régulières : cette découpe en poinçon est caractéristique.",
+        "Les dégâts se voient aussi en hauteur sur la plante, et il n’y a aucune trace de bave.",
+        "La plante peut jaunir et dépérir quand les larves mangent ses racines.",
+        "L’adulte est un charançon noir qui ne vole pas. Il mange la nuit et se cache dans le sol le jour."
+      ]
+    }
+  ]
+}

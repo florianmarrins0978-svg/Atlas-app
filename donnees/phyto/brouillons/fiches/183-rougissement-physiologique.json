@@ -1,0 +1,154 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-rougissement-physiologique",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Rougissement physiologique, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19384/Forets-Rougissement-physiologique",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "douglas",
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rougissement-physiologique",
+      "nomCommun": "Rougissement physiologique",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme : en hiver, l’arbre perd plus d’eau par ses aiguilles que ses racines ne peuvent en puiser dans un sol gelé ou froid. On l’appelle aussi rougissement printanier des résineux.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "aiguille",
+        "houppier",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "À la sortie de l’hiver, après une période de beau temps stable en fin d’hiver ou au début du printemps, et toujours avant le débourrement.",
+      "periodeDebutMois": 2,
+      "periodeFinMois": 4,
+      "autresEssences": "Tous les résineux peuvent être touchés, mais le douglas l’est surtout, dans les plantations de 4 à 12 ans.",
+      "explicationCourte": "Pas d’organisme : en hiver, par beau temps, l’arbre perd de l’eau par ses aiguilles alors que ses racines ne peuvent pas en puiser dans le sol gelé ou froid. Le feuillage sèche depuis les extrémités : il devient vert terne, puis jaune, puis roux. Ça touche surtout les jeunes plantations de douglas, et l’arbre en meurt le plus souvent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont en général sans retour. Les arbres touchés meurent, ou gardent une base verte mais n’ont plus d’avenir. La survie d’un arbre touché n’est en général plus assurée, surtout s’il était déjà affaibli.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "possible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "houppier",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Regardez aussi les racines : des racines mal formées, ou la présence du fomes laissé par le peuplement d’avant, se retrouvent souvent là où les dégâts sont forts.",
+      "prevention": null,
+      "commentCaArrive": "En hiver, pendant les périodes de beau temps stable, les journées ensoleillées font perdre de l’eau aux aiguilles. Le sol reste gelé ou froid, et les racines n’arrivent pas à compenser. Quand l’hiver est très ensoleillé, l’écart entre le jour et la nuit est très grand. Ça touche surtout la moyenne montagne, moins la plaine, et selon les années les pentes au sud comme au nord.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "rouge",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les aiguilles sèchent : vert terne d’abord, puis jaunes, puis rousses."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Le dessèchement part des extrémités et gagne le centre et le bas de l’arbre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les arbres touchés meurent, ou ne gardent que leur base verte."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "frequent"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Visible à la sortie de l’hiver, avant le débourrement.",
+        "Le feuillage paraît d’abord desséché, vert terne, puis il jaunit, puis il devient roux.",
+        "Le dessèchement part des extrémités et gagne le centre et le bas de l’arbre.",
+        "Surtout sur de jeunes douglas de plantation, de 4 à 12 ans."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un hiver très ensoleillé, avec de grands écarts de température entre le jour et la nuit.",
+        "La moyenne montagne.",
+        "Une plantation sans ambiance forestière autour pour la protéger.",
+        "Des racines mal formées.",
+        "Le fomes, laissé par le peuplement précédent.",
+        "Un ensoleillement trop brutal."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-rougissement-physiologique",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

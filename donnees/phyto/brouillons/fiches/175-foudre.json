@@ -1,0 +1,158 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-foudre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Foudre, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18541/Forets-Foudre",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "foudre",
+      "nomCommun": "Foudre",
+      "nomScientifique": null,
+      "categorie": "degat_mecanique",
+      "agentCausal": "Pas d’organisme : la foudre.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "branche",
+        "racine",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Lors d’un orage. Parfois rien ne se voit sur le moment, puis l’arbre dépérit ou meurt des semaines ou des mois après.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences. Les chênes, les ormes, les frênes, les peupliers et les grands résineux, surtout le douglas, sont souvent touchés. Les hêtres, les charmes et les bouleaux le sont rarement.",
+      "explicationCourte": "Pas d’organisme : la foudre. Le signe typique est une fente qui tourne en spirale le long du tronc, avec du bois et de l’écorce éclatés et projetés au pied. Parfois rien ne se voit, et un groupe d’arbres meurt en rond, des semaines ou des mois après.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le tronc peut se fendre en spirale sur tout ou partie de sa hauteur, une partie de l’arbre peut exploser, et l’arbre peut brûler. Même sans signe visible, les racines sont souvent très abîmées : l’arbre perd sa vigueur, attire des insectes et des champignons, et peut mourir peu à peu. Parfois tout un groupe d’arbres meurt en rond, sur plus de 30 m de large, très souvent chez le douglas.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Le tronc se fend en spirale, le bois et l’écorce éclatent et peuvent être projetés jusqu’à quelques mètres, et une partie de l’arbre peut être détruite par l’explosion.",
+      "diagnosticPhoto": "possible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "tronc",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Surveillez un arbre foudroyé, même s’il paraît intact : ses racines sont souvent très abîmées, et il peut dépérir ou mourir des semaines ou des mois après.",
+      "prevention": null,
+      "commentCaArrive": "Quand l’éclair traverse un arbre, une énergie énorme se libère en une fraction de seconde. Le bois chauffe d’un coup, l’eau qu’il contient devient vapeur et explose. Parfois, la décharge ne passe que sur l’écorce. Elle se perd ensuite dans le sol par les racines.",
+      "gestion": "La foudre peut toucher plusieurs arbres d’un coup : les branches d’un arbre voisin qui touchent l’arbre foudroyé meurent aussi, et tout un groupe d’arbres peut mourir en rond autour de lui.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Une fente qui tourne en spirale le long du tronc, avec du bois et de l’écorce éclatés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "De l’écorce arrachée sur une bande parfois large, projetée au pied de l’arbre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des branches mortes en spirale le long du tronc, à partir du point d’impact."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des arbres qui meurent d’un coup, en tache ronde, parfois encore verts au début alors que leur bois est sec."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Une bande d’écorce morte, souvent discrète, parfois bordée de bourrelets qui marquent le passage de la foudre."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Une fente qui tourne en spirale le long du tronc, typique d’un arbre foudroyé, avec du bois éclaté.",
+        "De l’écorce et du bois éclatés, projetés au pied de l’arbre jusqu’à quelques mètres. La fente peut continuer sur une grosse racine, et la terre est souvent soulevée au pied.",
+        "Des branches mortes en spirale le long du tronc, à partir du point d’impact.",
+        "Des arbres qui meurent d’un coup, en rond, sans que la tache s’agrandisse ensuite, souvent de plusieurs essences ou de plusieurs âges. Ils peuvent rester verts au début alors que leur bois est déjà sec.",
+        "Souvent, aucun insecte ni champignon sur les arbres touchés, ou seulement des parasites secondaires.",
+        "Coupé en travers, le tronc peut montrer un anneau de foudre, le même chez tous les arbres de la tache, parfois avec beaucoup de résine."
+      ],
+      "criteresExclusion": [
+        "Des arbres qui meurent en rond peuvent aussi être tués par des champignons des racines ou par des insectes qui vivent sous l’écorce."
+      ],
+      "facteursFavorisants": [
+        "Un arbre isolé.",
+        "Un arbre sur une butte ou sur une ligne de crête.",
+        "Les arbres les plus hauts d’un peuplement."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-foudre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

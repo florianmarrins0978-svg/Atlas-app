@@ -1,0 +1,228 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pityographe",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Pityographe (Pityophthorus pityographus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18718/Forets-Pityographe",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-grandis",
+      "nomScientifique": "Abies grandis",
+      "nomCommun": "Sapin de Vancouver",
+      "article": "un",
+      "synonymes": [
+        "grandis"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [
+        "sapin blanc"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pityographe",
+      "nomCommun": "Pityographe",
+      "nomScientifique": "Pityophthorus pityographus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pityophthorus pityographus (le pityographe), un tout petit scolyte brun foncé de 1,2 à 1,6 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "branche",
+        "rameau",
+        "aiguille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Le premier envol a lieu au printemps, en avril et mai. Une seconde génération, quand il y en a une, vole en juillet.",
+      "autresEssences": "La page cite comme hôtes habituels les sapins, le douglas, les pins et les épicéas. Elle signale aussi des dépérissements du sapin de Vancouver (Abies grandis) et du sapin pectiné.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un tout petit scolyte des résineux, qui vit dans les petites branches à écorce fine des cimes au soleil. Ses galeries en étoile s’enroulent autour des branches. Les aiguilles sèchent, et une partie ou toute la cime prend une couleur rousse.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il s’installe dans les cimes d’arbres qui dépérissent, ou fraîchement cassées par la neige ou le vent. Il attaque les petites branches et les jeunes tiges à écorce fine. L’eau ne passe plus, les aiguilles sèchent, et tout ou partie de la cime devient rousse. Par fortes chaleurs et grand soleil, il semble avoir causé à lui seul des dépérissements de douglas, de sapins de Vancouver et de sapins pectinés dominants.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "branche",
+        "houppier",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un résineux dont la cime roussit, regardez les petites branches de la cime, de 1 à 4 cm : sous l’écorce fine, des galeries en étoile qui s’enroulent autour de la branche signalent l’insecte.",
+      "prevention": null,
+      "commentCaArrive": "Un mâle féconde trois à huit femelles. Chacune creuse son couloir de ponte, assez long, qui s’enroule autour de la branche, et pond de 4 à 25 œufs de chaque côté. Les œufs éclosent en 4 à 12 jours, et les larves creusent en grandissant des couloirs sinueux, irréguliers, souvent emmêlés.",
+      "gestion": "La durée du cycle dépend beaucoup du climat : une ou deux générations par an, avec des générations sœurs entre les deux. Le premier envol a lieu en avril et mai. La seconde génération, s’il y en a une, vole en juillet.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie en étoile imprimée dans le bois : 3 à 7 bras de 3 à 7 cm, qui partent d’une chambre dans tous les sens et s’enroulent autour de la branche."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Une partie ou toute la cime prend une couleur rousse assez caractéristique."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles sèchent, car l’eau ne circule plus."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies-grandis",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies-alba",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Dans les petites branches de 1 à 4 cm, à écorce fine, des cimes au soleil.",
+        "Sous l’écorce, une galerie en étoile imprimée dans le bois : 3 à 7 bras de 3 à 7 cm, dans tous les sens, qui s’enroulent autour de la branche.",
+        "Une partie ou toute la cime prend une couleur rousse assez caractéristique.",
+        "L’adulte, brun foncé, ne mesure que 1,2 à 1,6 mm. La femelle a une touffe de poils blanc crème sur le front."
+      ],
+      "criteresExclusion": [
+        "Les autres scolytes des écorces fines, et surtout les autres Pityophthorus, peuvent lui ressembler."
+      ],
+      "facteursFavorisants": [
+        "Les cimes d’arbres qui dépérissent, ou fraîchement cassées par la neige lourde ou le vent.",
+        "Les fortes chaleurs et le grand soleil."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-pityographe",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

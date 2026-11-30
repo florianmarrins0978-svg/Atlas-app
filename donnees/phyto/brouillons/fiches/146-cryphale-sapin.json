@@ -1,0 +1,169 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cryphale-sapin",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Cryphale du sapin (Cryphalus piceae), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20356/Forets-Cryphale-du-sapin",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cryphale-sapin",
+      "nomCommun": "Cryphale du sapin",
+      "nomScientifique": "Cryphalus piceae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cryphalus piceae (le cryphale du sapin), un tout petit scolyte brun clair de 1,1 à 1,8 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "L’envol de printemps est précoce, en mars et avril, dès 12 °C. Un deuxième envol peut avoir lieu en juin et juillet si le printemps s’y prête. Les adultes qui passent l’hiver mordent l’écorce des branches et du haut des troncs.",
+      "autresEssences": "Les sapins sont ses arbres habituels. La page cite aussi les épicéas.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un tout petit scolyte du sapin. Il attaque toujours par le haut de l’arbre, puis descend le long du tronc. Ses galeries forment une fausse étoile. Les morsures que les adultes font l’hiver, même sur des arbres sains, les affaiblissent et attirent d’autres attaques.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les larves et les adultes détruisent sous l’écorce les tissus qui font vivre l’arbre, qui meurt vite. Les attaques commencent toujours par le sommet et descendent ensuite le long du tronc. Il préfère les arbres qui dépérissent ou qui sont déracinés, mais ses morsures d’hiver sur des arbres sains le rendent presque aussi dangereux qu’un insecte qui attaque les arbres en bonne santé.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "houppier",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un sapin dont la cime rougit, regardez l’écorce fine du haut du tronc et des branches : des coulées de résine, sans galerie ou avec une galerie très courte, signalent les morsures de l’insecte.",
+      "prevention": null,
+      "commentCaArrive": "L’accouplement a lieu sur l’écorce. La femelle creuse ensuite un couloir de ponte court et irrégulier, plus ou moins rond, de 0,5 à 1,5 cm, et pond 7 à 18 œufs sur son pourtour. Les larves creusent dans tous les sens autour de cette chambre, ce qui forme une fausse étoile.",
+      "gestion": "L’envol de printemps a lieu en mars et avril, dès 12 °C. De la ponte à l’adulte, il faut 60 à 120 jours selon le temps : une ou deux générations par an, avec un deuxième envol possible en juin et juillet. L’hiver se passe en larve sur les arbres déjà attaqués, ou en adulte. Les adultes mordent alors les branches et le haut du tronc d’arbres attaqués, mais aussi d’arbres sains. Ces morsures affaiblissent l’arbre et font couler sa résine, ce qui l’attire, et le préparent à une attaque en masse au printemps suivant, par lui ou par d’autres scolytes.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "La cime des arbres atteints rougit."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie en fausse étoile : une chambre de ponte au centre, de 0,5 à 1,5 cm, et des galeries de larves de 1 à 6 cm qui rayonnent tout autour."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur l’écorce fine, des coulées de résine sans galerie, ou avec une galerie très courte : ce sont les morsures des adultes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le sapin, dans le haut du tronc et les branches.",
+        "L’attaque commence toujours par le sommet, puis descend le long du tronc.",
+        "Sous l’écorce, une galerie en fausse étoile : une chambre de ponte centrale de 0,5 à 1,5 cm, et des galeries de larves de 1 à 6 cm qui rayonnent autour.",
+        "Des coulées de résine sur l’écorce fine, sans galerie ou avec une galerie très courte.",
+        "L’adulte, brun clair, mesure 1,1 à 1,8 mm. Le bout de ses ailes dures est arrondi."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes peuvent lui ressembler, surtout Cryphalus abietis, très proche par la forme et par la vie."
+      ],
+      "facteursFavorisants": [
+        "Les arbres qui dépérissent ou qui sont déracinés.",
+        "Les morsures d’hiver, qui affaiblissent l’arbre et l’exposent à une attaque en masse au printemps suivant."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-cryphale-sapin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

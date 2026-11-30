@@ -1,0 +1,186 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-bombyx-cul-brun",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Bombyx cul brun (Euproctis chrysorrhoea), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19064/Forets-Bombyx-cul-brun",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "bombyx-cul-brun",
+      "nomCommun": "Bombyx cul brun",
+      "nomScientifique": "Euproctis chrysorrhoea",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Euproctis chrysorrhoea (le bombyx cul brun), un papillon dont les chenilles vivent en groupe et passent l’hiver dans un nid de soie.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon",
+        "fleur",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les papillons volent de la fin juin au début juillet. Les jeunes chenilles sortent fin août ou début septembre et rongent la surface des feuilles jusqu’à l’automne. Elles passent l’hiver dans un nid de soie gris clair, bien visible en haut de l’arbre sans feuilles. De mars à fin avril, elles sortent du nid, et en avril et mai elles mangent le feuillage.",
+      "autresEssences": "La page donne comme hôtes habituels les feuillus en général, sans en nommer aucun. Elle dit que l’insecte vit surtout en lisière de forêt, dans les parcs et jardins, sur les arbres d’alignement et dans les vergers.",
+      "periodeDebutMois": 8,
+      "periodeFinMois": 5,
+      "explicationCourte": "Des chenilles brunes et velues qui vivent en groupe sur les feuillus. Elles passent l’hiver dans un nid de soie gris clair, au bout des hautes branches. Elles rongent les feuilles en été et les dévorent au printemps. Leurs poils sont urticants.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "En cas de pullulation, l’arbre peut perdre toutes ses feuilles, surtout au printemps, dès que les bourgeons s’ouvrent. Il s’affaiblit, et donne moins de fruits. Les dégâts d’été, quand les chenilles rongent la surface des feuilles, comptent moins. L’insecte vit surtout en lisière, dans les parcs, les jardins, les alignements et les vergers ; il pullule rarement en pleine forêt.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "irritant",
+      "risqueHumainAnimalNote": "Les chenilles sont urticantes à partir du troisième stade, celui qui passe l’hiver dans le nid. Elles peuvent causer des problèmes aux personnes et au bétail qui fréquentent les endroits envahis.",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "feuille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. En hiver, cherchez les nids de soie gris clair au bout des hautes branches : c’est la saison où on les repère le plus facilement. Ne touchez ni les chenilles ni les nids à mains nues, car leurs poils sont urticants.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond 200 à 300 œufs en paquets couverts de poils marron, sous les feuilles, de préférence en haut des arbres ou sur les jeunes arbres du sous-bois, des haies et des buissons. Deux à trois semaines plus tard, les jeunes chenilles rongent la surface des feuilles, et tissent peu à peu un réseau de soie qui deviendra leur nid d’hiver. Au printemps, affamées, elles dévorent feuilles, bourgeons et boutons de fleurs avant même qu’ils s’ouvrent.",
+      "gestion": "Il y a une seule génération par an. Les papillons volent surtout en fin de journée. Les chenilles finissent leur nid à l’automne et y passent l’hiver, groupées. En juin, elles se changent en chrysalides dans un nid de printemps, le plus souvent là où les petits rameaux croisent les queues des feuilles.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "En hiver, des nids gris clair faits de quelques feuilles collées par la soie, au bout des hautes branches, bien visibles sur l’arbre sans feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "blanc",
+            "jaune",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des chenilles brunes bordées de deux lignes blanches sur les côtés, avec de longues touffes de poils jaunes et une verrue rouge vers l’arrière du dos."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au printemps, en avril et mai, les chenilles mangent le feuillage, parfois en entier."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "En été, en août et septembre, la surface des feuilles est rongée et le haut de l’arbre paraît roussi, comme passé au lance-flammes."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Sous les feuilles, des pontes de 1,5 à 2,5 cm, couvertes de poils marron."
+        }
+      ],
+      "hotes": [],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "En hiver, des nids gris clair, faits de quelques feuilles collées, au bout des hautes branches.",
+        "Une chenille brune bordée de deux lignes blanches, avec de longues touffes de poils jaunes et une verrue rouge sur le dos, vers l’arrière.",
+        "En été, le haut de l’arbre paraît roussi, comme passé au lance-flammes : la surface des feuilles est rongée.",
+        "Au printemps, le feuillage est mangé dès l’ouverture des bourgeons."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les lisières de forêt, les parcs et jardins, les arbres d’alignement et les vergers, où l’insecte vit surtout."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-bombyx-cul-brun",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "risque_humain_animal",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371116",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-cul-brun-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Le nid d’hiver au bout d’une branche : quelques feuilles sèches collées par la soie, gris clair."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371115",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-cul-brun-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "La chenille brune et velue, avec ses touffes de poils et ses marques blanches et rouges, sous une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3040086",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-cul-brun-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des rameaux de chêne aux feuilles mangées, avec les chenilles dessus."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

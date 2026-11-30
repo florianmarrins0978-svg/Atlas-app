@@ -1,0 +1,129 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-neige",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Neige, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18546/Forets-Neige",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "neige",
+      "nomCommun": "Neige",
+      "nomScientifique": null,
+      "categorie": "degat_mecanique",
+      "agentCausal": "Pas d’organisme : le poids d’une neige lourde, humide et collante.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "branche",
+        "rameau",
+        "tronc",
+        "ensemble"
+      ],
+      "quandCaSeVoit": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences, mais surtout les résineux, qui gardent leurs aiguilles l’hiver (sauf les mélèzes). Les pins et les jeunes épicéas, aux branches tournées vers le haut, retiennent plus la neige que les sapins et les douglas. Les épicéas âgés, aux rameaux qui pendent, la retiennent moins.",
+      "explicationCourte": "Pas d’organisme : une neige lourde, humide et collante, surtout en moyenne montagne. Des branches, des pousses et de jeunes tiges cassent, et des arbres se courbent sous le poids. Les résineux sont les plus touchés.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Des branches, des pousses et de jeunes tiges cassent, et des arbres se courbent. Dans un peuplement serré et régulier aux tiges grêles, tout le peuplement peut s’effondrer d’un coup : les arbres sont courbés, cassés, le bois éclaté en fibres. Les dégâts sont souvent dispersés.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Des branches et de jeunes tiges cassent, des arbres se courbent, et un peuplement serré peut s’effondrer d’un coup.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "branche",
+        "tronc",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât.",
+      "prevention": null,
+      "commentCaArrive": "La neige est dangereuse quand elle est lourde, humide et collante, ce qui arrive surtout en moyenne montagne, entre 500 et 900 m d’altitude. Les résineux, qui gardent leurs aiguilles l’hiver, en retiennent beaucoup plus que les feuillus. Un arbre résiste mieux quand ses longues branches peuvent plier et laisser tomber la neige. Dans un peuplement dense et régulier, les cimes forment un toit où la neige s’accumule.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des branches ou des pousses cassées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De jeunes tiges cassées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des arbres courbés sous le poids de la neige."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Des branches ou des pousses cassées, et de jeunes tiges cassées.",
+        "Des arbres courbés sous le poids de la neige.",
+        "Les résineux sont les plus touchés, surtout les pins et les jeunes épicéas."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une neige lourde, humide et collante.",
+        "La moyenne montagne, entre 500 et 900 m.",
+        "Les résineux à longues aiguilles.",
+        "Des branches tournées vers le haut, comme chez les pins et les jeunes épicéas.",
+        "Un peuplement serré et régulier, aux tiges grêles."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-neige",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

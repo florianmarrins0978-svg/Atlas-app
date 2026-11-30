@@ -1,0 +1,223 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hylesine-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Hylésine du pin (Tomicus piniperda), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19087/Forets-Hylesine-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2025-05-22",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hylesine-pin",
+      "nomCommun": "Hylésine du pin",
+      "nomScientifique": "Tomicus piniperda",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Tomicus piniperda (l’hylésine du pin), un petit scolyte noir de 3,4 à 4 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "bourgeon",
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes s’envolent très tôt, dès qu’il fait 12 °C. Le calendrier de la page les montre sur l’arbre de janvier à avril, la ponte de février à mars, les larves de mars à avril et les nymphes d’avril à mai. Les jeunes adultes sont dans les pousses de mai à décembre.",
+      "autresEssences": "Les pins sont ses arbres habituels. La page cite aussi, de façon exceptionnelle, les épicéas, les sapins et les mélèzes.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un petit scolyte noir des pins, très répandu. Il pond à la fin de l’hiver sous l’écorce épaisse du bas du tronc d’arbres affaiblis. Les jeunes adultes passent ensuite l’été dans les pousses, dont ils creusent le cœur : elles sèchent et tombent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Sur les pousses, les bourgeons sèchent et les pousses du bout des branches, creusées, tombent. Quand il pullule, l’arbre perd une bonne part de son feuillage et ses branches se ramifient mal. Des attaques répétées peuvent affaiblir un jeune peuplement. Sur le tronc, il s’installe surtout sur des arbres très affaiblis, des chablis ou du bois coupé : ses galeries coupent la sève et l’arbre attaqué meurt. Le bois bleuit souvent à cause de champignons, ce qui fait beaucoup baisser sa valeur.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Ramassez quelques pousses tombées, encore un peu vertes : un cœur creusé, avec un trou d’entrée, et des morsures sur le rameau signalent ce groupe d’insectes. Sur le tronc, cherchez sous l’écorce du bas une galerie droite, dans le sens du bois.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond de 60 à 160 œufs, de la fin de l’hiver au début de l’été, surtout dans la moitié basse du tronc. Les larves se développent sous l’écorce épaisse. Les jeunes adultes sortent 65 à 100 jours après la ponte en plaine, jusqu’à 130 jours en montagne. Ils montent dans la cime pour se nourrir dans les pousses du pin : ils entrent par un trou et creusent le cœur de la pousse. Ils y restent tout l’été.",
+      "gestion": "On le trouve presque partout, des régions chaudes aux régions froides, de la plaine à la montagne. L’envol a lieu dès qu’il fait 12 °C. Là où le climat est doux, les adultes peuvent rester dans les pousses jusqu’au moment de pondre. Là où il fait plus frais, ils repartent à l’automne passer l’hiver au pied des troncs, dans l’épaisseur de l’écorce. Une femelle peut pondre une deuxième fois, un mois plus tard.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce du tronc, sur des pins de plus de 8 à 10 ans, une galerie de la mère de 8 à 12 cm de long et 2 à 2,5 mm de large, dans le sens du bois, sans chambre au départ."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au sol, des pousses tombées encore un peu vertes, au cœur creusé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les bourgeons sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les jeunes plantations, un trou d’entrée sur la pousse, avec ou sans grumeau de résine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les jeunes plantations, des pousses à la couleur ou au port anormal, aux aiguilles qui poussent mal."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand il pullule, l’arbre perd une bonne part de son feuillage et ses branches se ramifient mal."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les pins : dans le bas du tronc pour la ponte, dans les pousses de la cime pour les jeunes adultes.",
+        "Sous l’écorce, une galerie de 8 à 12 cm de long et 2 à 2,5 mm de large, dans le sens du bois, sans chambre au départ, sur des pins de plus de 8 à 10 ans.",
+        "Au sol, des pousses encore un peu vertes, au cœur creusé.",
+        "Sur une pousse, un trou d’entrée, une galerie dans l’axe et des morsures sur le rameau.",
+        "L’adulte est noir et mesure 3,4 à 4 mm. Le bout de ses ailes dures est arrondi."
+      ],
+      "criteresExclusion": [
+        "Les dégâts sur les pousses sont les mêmes chez les trois Tomicus de France."
+      ],
+      "facteursFavorisants": [
+        "Les arbres très affaiblis, les chablis et le bois coupé, pour la ponte sur le tronc."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Les dégâts sur les pousses sont communs aux trois Tomicus de France : seule la récolte d’insectes adultes, examinés à la loupe binoculaire, permet de dire l’espèce.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2025-05-22",
+      "sources": [
+        {
+          "source": "ephytia-hylesine-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

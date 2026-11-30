@@ -1,0 +1,262 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-bombyx-disparate",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Bombyx disparate (Lymantria dispar), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18694/Forets-Bombyx-disparate",
+      "nature": "officielle",
+      "publieeLe": "2024-08-08",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "bombyx-disparate",
+      "nomCommun": "Bombyx disparate",
+      "nomScientifique": "Lymantria dispar",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Lymantria dispar (le bombyx disparate), un papillon de nuit dont la chenille mange les feuilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les chenilles sortent des œufs entre la fin mars et la fin avril, quand les chênes débourrent, et mangent les feuilles d’avril à juin. Les arbres dépouillés gardent un air d’hiver jusqu’en juillet. Les papillons volent de la mi-juillet à la mi-août. Les pontes, collées sur les troncs, restent visibles de l’été jusqu’au printemps suivant.",
+      "autresEssences": "Le chêne est son hôte habituel. La page cite aussi comme hôtes possibles les autres feuillus, sauf le frêne et l’acacia, et des résineux : l’épicéa, le pin sylvestre, le mélèze et le douglas.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 8,
+      "explicationCourte": "Une chenille velue qui mange les feuilles, surtout celles des chênes, au printemps. Elle porte sur le dos des verrues bleues puis rouges. Les œufs sont pondus sur les troncs en petites éponges jaune ocre. Les arbres peuvent perdre toutes leurs feuilles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les arbres peuvent perdre toutes leurs feuilles au printemps. En général, ils n’en meurent pas directement. Mais les glands peuvent manquer, et les jeunes plantations reprendre mal. Plusieurs années de suite sans feuilles affaiblissent l’arbre, d’autant plus si l’oïdium s’y ajoute sur le chêne, et d’autres parasites peuvent alors s’installer. Près des maisons, les chenilles se promènent et peuvent envahir jardins et façades.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "irritant",
+      "risqueHumainAnimalNote": "Les chenilles n’ont pas de poils urticants, contrairement à celles du bombyx cul brun et des processionnaires, mais leur contact avec la peau est désagréable.",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "tronc",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Cherchez les pontes sur les troncs, souvent près du pied : de petites éponges jaune ocre à brun, de 1 à 6 cm de long. Évitez de toucher les chenilles à mains nues, leur contact est désagréable.",
+      "prevention": null,
+      "commentCaArrive": "Chaque ponte contient de 100 à 800 œufs, qui éclosent au printemps quand il fait assez doux pour que les chênes débourrent. Les jeunes chenilles restent quelques jours sur la ponte, puis montent dans le feuillage manger les jeunes feuilles et les fleurs en bourgeon. À partir du troisième stade, très voraces, elles abîment les feuilles plus qu’elles ne les mangent. Elles grandissent pendant deux à trois mois.",
+      "gestion": "Le vent emporte très loin les jeunes chenilles, grâce aux longs poils qui les couvrent. Les femelles, blanc crème, volent peu et restent sur le tronc près de l’endroit où elles sont nées. Les mâles volent à leur recherche, et la femelle pond quelques heures après l’accouplement, sur le tronc, souvent près du pied.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Une chenille velue de 5 à 7 cm au dernier stade, qui porte sur le dos 5 paires de verrues bleues vers la tête et 6 paires de verrues rouges vers l’arrière."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "orange",
+            "brun"
+          ],
+          "localisations": [
+            "le_long_du_tronc",
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le tronc, souvent près du pied, des pontes en forme de petite éponge, jaune ocre à brun, de 1 à 6 cm de long, couvertes du duvet de la femelle."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des feuilles rongées et gâchées, et souvent des débris de feuilles au pied des arbres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au printemps, les arbres peuvent perdre toutes leurs feuilles. Ils gardent un air d’hiver jusqu’en juillet."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "En été, des papillons femelles blancs tachetés, posés sur le tronc. Les mâles sont bruns, aux antennes en plumes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une grosse chenille velue, de 5 à 7 cm au dernier stade, avec sur le dos 5 paires de verrues bleues vers la tête et 6 paires de verrues rouges vers l’arrière.",
+        "Sur le tronc, des pontes en forme de petite éponge, jaune ocre à brun.",
+        "Des feuilles plus gâchées que mangées, et des débris de feuilles au pied des arbres.",
+        "Les dégâts durent plus tard que ceux des autres chenilles, jusqu’en juin, et l’arbre garde un air d’hiver jusqu’en juillet.",
+        "Le papillon femelle est blanc et tacheté, le mâle brun aux antennes en plumes."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le chêne : les chenilles le préfèrent nettement.",
+        "Des pertes de feuilles totales plusieurs années de suite, surtout si l’oïdium s’y ajoute sur le chêne."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-08",
+      "sources": [
+        {
+          "source": "ephytia-bombyx-disparate",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "risque_humain_animal",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2168016",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-disparate-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Haruta Ovidiu, University of Oradea, Bugwood.org",
+          "partie": "feuille",
+          "legende": "La chenille, avec ses verrues bleues et rouges, sur un chêne pédonculé aux feuilles rongées, en Roumanie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4554025",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-disparate-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une femelle blanche pond sur un tronc de chêne. Ses pontes forment des amas brun ocre, couverts de duvet."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101095",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-disparate-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De près, une grosse chenille sur une feuille de charme, avec ses verrues bleues vers la tête et rouges vers l’arrière."
+        }
+      ],
+      "noteImpact": 3,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

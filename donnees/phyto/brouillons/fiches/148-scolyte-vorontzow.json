@@ -1,0 +1,156 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-scolyte-vorontzow",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Scolyte de Vorontzow (Pityokteines vorontzowi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/26471/Forets-Scolyte-de-Vorontzow",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "scolyte-vorontzow",
+      "nomCommun": "Scolyte de Vorontzow",
+      "nomScientifique": "Pityokteines vorontzowi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pityokteines vorontzowi (le scolyte de Vorontzow), un petit scolyte de 1,7 à 2,2 mm, très proche du curvidenté.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce",
+        "aiguille"
+      ],
+      "quandCaSeVoit": "L’envol de printemps est assez précoce, dès quelques jours de suite à 15 à 20 °C. On compte d’ordinaire deux générations, avec des envols en avril et en juillet. Le calendrier de la page montre des adultes et des larves toute l’année, et la ponte de mai à août.",
+      "autresEssences": "Les sapins sont ses arbres habituels. La page cite aussi, plus rarement, d’autres résineux, sans les nommer.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un petit scolyte du sapin, si proche du curvidenté qu’on les confond souvent. Il vit sous l’écorce du haut du tronc et des branches. Sa galerie de ponte a la forme d’un H couché. C’est un insecte secondaire, qui suit souvent le curvidenté sur les arbres affaiblis.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Ses galeries de larves détruisent les tissus sous l’écorce, et des arbres meurent. Mais c’est un insecte secondaire, dont les pullulations durent peu. Il envahit surtout des arbres affaiblis, dépérissants ou abattus par le vent, et passe pour encore plus secondaire que le curvidenté, qu’il suit souvent sur les arbres.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un sapin dont les aiguilles deviennent grises puis couleur de rouille, regardez sous l’écorce du haut du tronc : une galerie en forme de H couché signale ce groupe d’insectes. Cherchez aussi le curvidenté, qu’il suit souvent.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle creuse une chambre d’accouplement bien visible dans le bois, et deux à quatre femelles l’y rejoignent. Après l’accouplement, elles creusent leurs galeries de ponte en travers, de 4 à 7 cm, et pondent dans des encoches de chaque côté. Quelques jours plus tard, les larves creusent leurs galeries en travers de celle de la mère, sur 3 à 4 cm, et finissent le plus souvent dans une loge creusée dans l’écorce. Le développement prend 8 à 10 semaines selon la chaleur.",
+      "gestion": "Deux générations par an en général, avec des envols en avril et en juillet. L’hiver, les adultes s’abritent sur des troncs sains, ou bien les larves, les nymphes et les jeunes insectes restent dans le bois des arbres où ils sont nés.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "gris",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles deviennent grises, puis couleur de rouille."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie de ponte en double accolade, en travers, en forme de H couché, un peu plus étroite que celle du curvidenté."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "L’écorce tombe quand les insectes ont quitté le tronc."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le sapin, dans le haut du tronc et les branches.",
+        "Sous l’écorce, une galerie de ponte en double accolade, en travers, en forme de H couché, un peu plus étroite que celle du curvidenté.",
+        "Les aiguilles deviennent grises, puis couleur de rouille.",
+        "L’écorce tombe quand les insectes sont partis.",
+        "L’adulte mesure 1,7 à 2,2 mm."
+      ],
+      "criteresExclusion": [
+        "Les autres Pityokteines lui ressemblent beaucoup, surtout le curvidenté (P. curvidens), et aussi le spinidenté (P. spinidens)."
+      ],
+      "facteursFavorisants": [
+        "Les arbres affaiblis, dépérissants ou abattus par le vent.",
+        "Les arbres déjà attaqués par le curvidenté, qu’il suit souvent."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Seul l’examen des insectes adultes, au bout de leurs ailes dures, permet de le distinguer du spinidenté et du curvidenté.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-scolyte-vorontzow",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

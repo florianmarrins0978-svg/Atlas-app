@@ -1,0 +1,157 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-froids-gelees",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Froids, gelées, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18542/Forets-Froids-gelees",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "froids-gelees",
+      "nomCommun": "Froids et gelées",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme : le froid, qu’il s’agisse d’un grand froid d’hiver, d’une gelée d’automne ou d’une gelée de printemps.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "rameau",
+        "tronc",
+        "ecorce",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les gelées de printemps, jusqu’en mai, tuent les jeunes pousses qui viennent de sortir. Les gelées d’automne frappent les pousses de l’année avant qu’elles aient durci. Les dégâts d’un grand froid d’hiver se voient pendant la saison de végétation qui suit.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences, surtout celles plantées loin de leur région d’origine. La page cite le pin maritime d’origine portugaise, le pin d’Alep, des essences exotiques (cyprès de Lambert, pin de Monterey, douglas, eucalyptus), le chêne sessile pour les fentes du froid, le mélèze du Japon, le douglas et l’épicéa de Sitka pour les gelées d’automne, le hêtre pour les blessures du tronc, et le sapin pectiné planté en plaine pour les gelées de printemps.",
+      "explicationCourte": "Pas d’organisme : le froid, qui change en glace l’eau de l’arbre. Une gelée de printemps tue les jeunes pousses qui viennent de sortir. Un grand froid fend le tronc ou tue l’écorce en bande. Les essences plantées loin de leur région d’origine sont les plus touchées.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les gelées de printemps déforment les arbres, font perdre de la production, et tuent l’arbre si elles se répètent. Un grand froid peut tuer de jeunes tiges ou des essences venues du Sud : il a détruit des dizaines de milliers d’hectares de pins maritimes d’origine portugaise en 1956 puis en 1985. Il peut aussi déclencher un dépérissement. Les blessures du tronc laissées par une gelée d’automne laissent entrer des champignons qui pourrissent le bois, et attirent des insectes du bois.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les blessures du tronc laissées par une gelée d’automne laissent entrer des champignons qui pourrissent le bois.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "rameau",
+        "tronc",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement contre ce dégât. Pour une plantation, choisissez une essence et une origine de plants adaptées à la région et au terrain, pour leur résistance aux grands froids et pour la date où elles débourrent. Un abri sur le côté protège bien les jeunes plants de l’air froid.",
+      "prevention": "Choisir une essence et une provenance adaptées à la région et au terrain. Pour les plantations aidées, la réglementation impose certains choix. Un abri latéral protège les jeunes plants et les semis contre l’air froid.",
+      "commentCaArrive": "Le froid change en glace l’eau contenue dans l’arbre, et la glace détruit tout ou partie des tissus. Les parties en pleine croissance, gorgées d’eau, sont les plus fragiles, et une chute rapide de la température fait plus de dégâts. En automne, les pousses de l’année ont besoin de 5 à 10 jours de refroidissement progressif pour durcir : une gelée qui arrive avant les abîme. Au printemps, les pousses qui viennent de sortir ne supportent pas plus froid que -4 °C. L’air froid, plus lourd, s’accumule dans les creux et y aggrave les dégâts.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Au printemps, les jeunes pousses à peine sorties, encore tendres, meurent, surtout la pousse de tête."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Après un grand froid, une fente qui part du cœur du tronc : la gélivure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Une bande d’écorce morte sur le tronc, bordée d’un bourrelet de cicatrisation."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des tiges meurent pendant la saison qui suit un grand froid, surtout les jeunes ou les essences du Sud."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des arbres souvent exposés au froid poussent mal et se déforment."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Au printemps, les jeunes pousses qui venaient de sortir meurent, encore tendres.",
+        "Quand plusieurs essences sont touchées au même endroit en même temps, la cause est le froid et non une maladie.",
+        "Après un grand froid, une fente qui part du cœur du tronc : la gélivure.",
+        "Une bande d’écorce morte sur le tronc, qui cicatrise en formant un bourrelet. Le feuillage, lui, ne montre en général rien.",
+        "Après une gelée d’automne, la bande morte reste sur le tronc, sans descendre dans les racines ni monter dans les branches. Elle est souvent tournée vers le nord ou le nord-est.",
+        "Des arbres souvent exposés au froid poussent mal et se déforment."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une essence ou une provenance plantée loin de sa région d’origine, surtout une essence du Sud.",
+        "Un creux ou un vallon froid, où l’air froid s’accumule.",
+        "Un automne très doux, qui retarde la préparation de l’arbre au gel.",
+        "Une écorce fine, comme celle du hêtre, pour les blessures du tronc.",
+        "Un sapin pectiné planté en plaine, qui débourre trop tôt.",
+        "Le chêne sessile sur sol pauvre, pour les fentes du froid."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-froids-gelees",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "prevention",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

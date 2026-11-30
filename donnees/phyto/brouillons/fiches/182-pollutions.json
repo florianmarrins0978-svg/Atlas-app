@@ -1,0 +1,191 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pollutions",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Pollutions, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18548/Forets-Pollutions",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "pollutions",
+      "nomCommun": "Pollutions",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme : des polluants de l’air ou du sol (anhydride sulfureux, fluor, composés azotés, ozone, désherbants et autres pesticides, sels de déneigement).",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "feuille",
+        "aiguille",
+        "rameau",
+        "houppier",
+        "ensemble"
+      ],
+      "quandCaSeVoit": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "La plupart des plantes d’un même endroit sont touchées, herbes et fougères comprises. La page ne nomme pas d’essence.",
+      "explicationCourte": "Pas d’organisme : des fumées d’usine, des produits de traitement, ou une pollution de l’air venue de loin. Les feuilles meurent par le bord ou entre les nervures, la pointe des jeunes aiguilles jaunit puis brunit, et tout le feuillage peut rougir et tomber. Presque toutes les plantes du coin sont touchées en même temps.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Si la pollution dure, des rameaux puis des tiges meurent. Près de grandes usines qui rejetaient beaucoup d’anhydride sulfureux, des forêts entières ont dépéri ou sont mortes. L’ozone fait surtout perdre de la croissance, jusqu’à 10 à 15 %. Une pollution venue de loin agit surtout par le sol, qu’elle acidifie, et donne des signes de manque d’éléments minéraux.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": "Pour l’ozone, seule une analyse au microscope des tissus de la feuille confirme le diagnostic. Pour les autres produits, les analyses en laboratoire coûtent cher, doivent chercher une molécule précise, et ne tranchent pas toujours.",
+      "informationsRequises": [
+        "Savoir si d’autres plantes du même endroit, herbes et fougères comprises, montrent les mêmes signes.",
+        "Savoir s’il y a, du côté d’où vient le vent dominant, une usine, un champ traité ou une route salée."
+      ],
+      "photosUtiles": [
+        "feuille",
+        "aiguille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Regardez les autres plantes autour : une pollution touche la plupart des espèces du même endroit, herbes et fougères comprises, alors qu’une maladie ou un insecte n’en touche qu’une ou quelques-unes.",
+      "prevention": null,
+      "commentCaArrive": "Une pollution proche vient le plus souvent d’une usine : l’anhydride sulfureux, qui donne des pluies acides, ou le fluor des usines d’aluminium. Les pesticides et les désherbants épandus sur des parcelles voisines peuvent aussi abîmer les arbres, selon le produit, la dose et la distance. Les sels de déneigement agissent par le sol. Une pollution venue de loin (anhydride sulfureux, composés azotés, ozone) arrive en gaz, avec les pluies ou en poussières, et acidifie le sol.",
+      "gestion": "Les dégâts sont en général plus forts en lisière, et sous le vent dominant qui vient de l’endroit où le polluant est rejeté.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "L’extrémité des jeunes aiguilles jaunit puis brunit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les feuillus, des taches mortes entre les nervures, qui gagnent toute la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "frequent",
+          "libelle": "Avec le fluor ou les désherbants, la feuille meurt d’abord par le bord, jusqu’à rougir entièrement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "frequent",
+          "libelle": "Tout le feuillage peut rougir."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Puis les feuilles tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Avec certains désherbants, les feuilles se déforment, ou la plante reste naine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Si la pollution dure, des rameaux puis des tiges meurent."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "La plupart des plantes du même endroit sont touchées, herbes et fougères comprises, alors qu’une maladie ou un insecte ne touche qu’une ou quelques espèces.",
+        "Les dégâts sont plus forts en lisière et sous le vent dominant qui vient de l’endroit où le polluant est rejeté.",
+        "Sur les résineux, l’extrémité des jeunes aiguilles jaunit puis brunit.",
+        "Sur les feuillus, des taches mortes entre les nervures, qui gagnent toute la feuille.",
+        "Avec le fluor ou les désherbants, les feuilles meurent d’abord par le bord, et les aiguilles par la pointe, jusqu’à rougir entièrement, puis tombent.",
+        "Avec les désherbants, selon le produit, les feuilles se déforment, la plante reste naine, ou elle paraît brûlée.",
+        "Si la pollution dure, des rameaux puis des tiges meurent."
+      ],
+      "criteresExclusion": [
+        "Certains de ces signes se confondent avec des dégâts de gel."
+      ],
+      "facteursFavorisants": [
+        "La proximité d’une usine qui rejette des fumées toxiques.",
+        "Des traitements de pesticides ou de désherbants sur des parcelles voisines.",
+        "Les sels de déneigement.",
+        "La lisière, et le côté sous le vent dominant qui vient de l’endroit où le polluant est rejeté."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-pollutions",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "informations_requises",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

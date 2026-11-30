@@ -1,0 +1,259 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-bombyx-a-livree",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Bombyx à livrée (Malacosoma neustria), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19063/Forets-Bombyx-a-livree",
+      "nature": "officielle",
+      "publieeLe": "2025-10-28",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-avium",
+      "nomScientifique": "Prunus avium",
+      "nomCommun": "Merisier",
+      "article": "un",
+      "synonymes": [
+        "merisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "pyrus",
+      "nomScientifique": "Pyrus",
+      "nomCommun": "Poirier",
+      "article": "un",
+      "synonymes": [
+        "poiriers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-spinosa",
+      "nomScientifique": "Prunus spinosa",
+      "nomCommun": "Prunellier",
+      "article": "un",
+      "synonymes": [
+        "prunelliers",
+        "épine noire"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "bombyx-a-livree",
+      "nomCommun": "Bombyx à livrée",
+      "nomScientifique": "Malacosoma neustria",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Malacosoma neustria (le bombyx à livrée), un papillon de nuit dont les chenilles vivent en groupe et mangent les feuilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les chenilles sortent des œufs en avril et mangent les bourgeons et les feuilles jusque vers la fin juin. Les papillons volent la nuit, de juin à août. Les pontes, en anneau autour des rameaux, passent l’hiver.",
+      "autresEssences": "La page nomme comme hôtes habituels les rosacées à bois (cerisiers, pommiers, poiriers, prunelliers) et les chênes. Elle dit que l’insecte vit surtout dans les endroits chauds du sud de l’Europe.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 8,
+      "explicationCourte": "Des chenilles qui vivent en groupe dans un nid de soie posé dans une fourche, et qui mangent les bourgeons et les feuilles au printemps. Elles s’attaquent aux fruitiers comme aux chênes. En cas de pullulation, les arbres peuvent perdre toutes leurs feuilles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "L’insecte s’attaque aux vergers et aux bois de feuillus, surtout aux chênes. Ses pullulations sont rares, mais elles peuvent dépouiller complètement les arbres. Quand cela se répète deux ou trois ans de suite, avec en plus l’oïdium, les chênes peuvent dépérir. Ces pullulations restent en général limitées à un endroit.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Au printemps, regardez les fourches des branches : un nid de soie où se regroupent des chenilles signale l’insecte. En hiver, les pontes se voient sur les rameaux, en anneau serré autour du bois.",
+      "prevention": null,
+      "commentCaArrive": "Les chenilles sortent des œufs en avril et restent en groupe. Elles tissent un nid de soie dans une fourche, d’où elles partent manger les bourgeons et les feuilles. Elles y reviennent quand il fait mauvais et pour muer. À mesure qu’elles dépouillent les branches, elles tissent de nouveaux abris. Elles ne se séparent qu’à la dernière mue, et finissent de grandir vers la fin juin.",
+      "gestion": "Il y a une génération par an. Les papillons volent la nuit, de juin à août. La femelle pond 150 à 200 œufs en spirale autour d’un rameau, en un anneau serré qui passe l’hiver. Chaque chenille se change en chrysalide entre des feuilles réunies, dans un cocon de soie lâche, pour quatre à cinq semaines.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [
+            "insertion_branche"
+          ],
+          "poids": "cardinal",
+          "libelle": "Un nid de soie dans une fourche, où les chenilles se regroupent et d’où elles partent manger."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "orange",
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des chenilles en groupe, noires au début puis bariolées. Grandes, elles mesurent 5 cm, ont les flancs bleus, des bandes noires et orange sur la longueur et une bande blanche au milieu du dos. La tête est gris bleu, avec deux taches noires."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les bourgeons et les feuilles sont mangés. En cas de pullulation, les arbres perdent toutes leurs feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En hiver, une ponte de 150 à 200 œufs posée en spirale autour d’un rameau, comme un manchon."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "toile",
+          "couleurs": [
+            "jaune",
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des chrysalides brun foncé entre des feuilles réunies, dans une soie lâche jaune pâle à grise."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-avium",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "malus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pyrus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-spinosa",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des chenilles en groupe dans un nid de soie posé dans une fourche.",
+        "Grandes, les chenilles mesurent 5 cm, avec les flancs bleus, des bandes noires et orange sur la longueur et une bande blanche au milieu du dos. La tête est gris bleu, avec deux taches noires.",
+        "Les jeunes chenilles sont noires, puis elles prennent des bandes jaunes et bleues.",
+        "Des chrysalides brun foncé dans une soie lâche, jaune pâle à grise, entre des feuilles réunies.",
+        "En hiver, les œufs forment un anneau serré autour d’un rameau."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les endroits chauds du sud de l’Europe, où l’insecte vit surtout.",
+        "Des pertes de feuilles répétées deux ou trois ans de suite, avec en plus l’oïdium sur le chêne."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2025-10-28",
+      "sources": [
+        {
+          "source": "ephytia-bombyx-a-livree",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2102001",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-a-livree-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De jeunes chenilles serrées en groupe, qui rongent une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101100",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-a-livree-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une chenille à son dernier stade, sur un chêne : flancs bleus, bandes orange et noires, et une bande blanche sur le dos."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2169021",
+          "fichier": "donnees/phyto/brouillons/images/bombyx-a-livree-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Haruta Ovidiu, University of Oradea, Bugwood.org",
+          "partie": "rameau",
+          "legende": "La ponte, un anneau serré d’œufs autour d’un rameau de chêne pédonculé, en Roumanie."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

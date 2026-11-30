@@ -1,0 +1,191 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hylesine-crenele",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Hylésine crénelé (Hylesinus crenatus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19048/Forets-Hylesine-crenele",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "juglans",
+      "nomScientifique": "Juglans",
+      "nomCommun": "Noyer",
+      "article": "un",
+      "synonymes": [
+        "noyers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hylesine-crenele",
+      "nomCommun": "Hylésine crénelé",
+      "nomScientifique": "Hylesinus crenatus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Hylesinus crenatus (l’hylésine crénelé), un scolyte brun foncé et trapu de 4 à 6 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes qui ont passé l’hiver s’envolent en avril et mai. Les nouveaux adultes sortent à l’automne et creusent de courtes galeries dans l’écorce pour y passer l’hiver.",
+      "autresEssences": "Le frêne est son arbre habituel. La page cite aussi les chênes, les érables et les noyers, et laisse sa liste ouverte.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un scolyte du frêne. Sous l’écorce épaisse du tronc et des branches, la femelle creuse une galerie en travers dont le bord, plein d’encoches, a l’air crénelé. Il attaque les arbres affaiblis : les branches touchées sèchent, et l’arbre meurt si le tronc est atteint.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il s’attaque aux arbres affaiblis, par une sécheresse par exemple. En détruisant les tissus sous l’écorce, il fait vite sécher les branches attaquées, ou mourir l’arbre si l’attaque est sur le tronc. Il cherche plutôt les arbres âgés à écorce épaisse, mais peut aussi attaquer de jeunes tiges.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un frêne affaibli dont des branches sèchent, soulevez l’écorce : une galerie en travers, au bord denté comme un créneau, signale l’insecte.",
+      "prevention": null,
+      "commentCaArrive": "La femelle commence la galerie et la creuse en travers, en un ou deux bras. Elle pond dans des encoches de chaque côté. Les larves creusent ensuite leurs galeries en travers de celle-ci : elles deviennent vite sinueuses et emmêlées, et entrent dans l’épaisseur de l’écorce, où les larves se transforment en adultes.",
+      "gestion": "Les adultes qui ont passé l’hiver s’envolent en avril et mai. Il y a en général une génération par an. Les nouveaux adultes sortent à l’automne, cherchent un abri et creusent de courtes galeries dans l’écorce pour l’hiver. Quand le temps s’y prête, une deuxième génération peut commencer à l’automne, et ses larves passent alors l’hiver sous l’écorce.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie de la mère en travers, parfois en accolade à deux bras, souvent irrégulière, parfois avec un petit bras en long qui lui donne l’air d’un crochet. Elle mesure 2 à 5 cm, jusqu’à 8 cm quand elle est double, et 0,5 cm de large. Les encoches de ponte, très visibles, donnent à son bord un aspect denté, crénelé."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des galeries de larves fines et très longues, jusqu’à 30 cm, vite sinueuses et emmêlées, qui finissent dans l’épaisseur de l’écorce."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les branches attaquées sèchent vite."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fraxinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "juglans",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le frêne surtout, dans le tronc et les branches à écorce épaisse.",
+        "Sous l’écorce, une galerie de la mère en travers, de 2 à 5 cm (jusqu’à 8 cm si elle est double), large de 0,5 cm, parfois en crochet.",
+        "Les encoches de ponte, très visibles, donnent au bord de la galerie un air denté, crénelé.",
+        "Les galeries des larves sont fines et très longues, jusqu’à 30 cm, vite sinueuses et emmêlées.",
+        "L’adulte, brun foncé et trapu, mesure 4 à 6 mm. Le bout de ses ailes dures est arrondi."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les arbres affaiblis, par une sécheresse par exemple.",
+        "Les arbres âgés à écorce épaisse, qu’il recherche plutôt."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-hylesine-crenele",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

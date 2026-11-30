@@ -1,0 +1,214 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-phytopte-fuchsia",
+      "organisme": "INRAE, Ephytia (auteur : SNHF)",
+      "titre": "Aculops du fuschia (Aculops fuchsiae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18455/VigiJardin-Aculops-du-fuschia",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fuchsia",
+      "nomScientifique": "Fuchsia",
+      "nomCommun": "Fuchsia",
+      "article": "un",
+      "synonymes": [
+        "fuchsias"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "phytopte-fuchsia",
+      "nomCommun": "Phytopte du fuchsia",
+      "nomScientifique": "Aculops fuchsiae",
+      "categorie": "ravageur",
+      "agentCausal": "Un acarien, Aculops fuchsiae (le phytopte du fuchsia). Il est si petit qu’on ne le voit pas à l’œil nu : la femelle mesure 0,25 mm, son corps est allongé, jaune pâle et blanc.",
+      "agentType": "acarien",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon",
+        "rameau",
+        "fleur"
+      ],
+      "quandCaSeVoit": "Toute l’année, d’après la page, qui conseille de regarder les fuchsias une fois par semaine.",
+      "autresEssences": "La page ne nomme aucune autre plante que le fuchsia.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un acarien invisible à l’œil nu, qui vit dans les fuchsias. Les feuilles se couvrent d’un voile blanc, rougissent, puis se boursouflent en galles. La plante cesse de pousser et dépérit. La lutte contre lui est obligatoire.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Très grave. Il faut parfois détruire toutes les plantes atteintes. Un fuchsia attaqué cesse de pousser, puis il dépérit. L’acarien se multiplie vite, avec de nombreuses générations dans l’année.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "lutte_obligatoire",
+      "referenceReglementaire": "Lutte obligatoire, arrêté du 31 juillet 2000.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau",
+        "bourgeon"
+      ],
+      "conduiteRecommandee": "La lutte contre cet acarien est obligatoire. Un fuchsia atteint se détruit par le feu, pour que l’acarien ne se répande pas. Il ne se bouture pas, ne se vend pas et ne se donne pas. Aucun traitement n’est autorisé contre lui. Méfiez-vous des boutures et des plants qui viennent d’une région où il est présent.",
+      "prevention": "La page demande d’être vigilant quand on échange des boutures ou des plants venus des régions où l’acarien est présent.",
+      "commentCaArrive": "L’acarien pique la plante, qui se déforme en galles. Il vit et se reproduit à l’intérieur de ces galles. Il suit la croissance du fuchsia : il quitte les galles pour attaquer les feuilles et les pousses neuves. Chaque femelle pond une cinquantaine d’œufs, qui éclosent en sept jours environ. Il supporte des hivers à 5 °C.",
+      "gestion": "Le vent et les insectes le transportent. Mais il voyage surtout avec les plants et les boutures contaminés qu’on achète ou qu’on échange.",
+      "traitement": "La page dit qu’aucun traitement n’est homologué contre cet acarien.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les bourgeons du bout des pousses flétrissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles se couvrent d’un voile blanc qui ressemble à de l’oïdium."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles attaquées rougissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles se boursouflent en galles, vert pâle au début, puis rougeâtres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les jeunes pousses sont attaquées à leur tour et se déforment."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les fleurs sont touchées peu à peu."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fuchsia",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Les feuilles du bout des pousses se couvrent d’un voile blanc, puis rougissent.",
+        "Elles se boursouflent ensuite en galles vert pâle, qui deviennent rougeâtres.",
+        "Les galles sont le seul signe de l’acarien : lui ne se voit pas à l’œil nu.",
+        "Les bourgeons du bout des pousses flétrissent, puis les jeunes pousses et les fleurs sont touchées."
+      ],
+      "criteresExclusion": [
+        "Au début, le voile blanc peut faire penser à de l’oïdium. Quand les galles apparaissent, le doute est levé."
+      ],
+      "facteursFavorisants": [
+        "Le climat du bord de mer : l’acarien a été trouvé surtout sur le littoral, en Bretagne (autour de Vannes et de Pont-Aven), puis dans la Manche et le Calvados.",
+        "Les échanges de boutures et de plants contaminés."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-phytopte-fuchsia",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion",
+            "traitement",
+            "prevention"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aculops%20fuchsiae%20123.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/phytopte-fuchsia-rameau.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de PaleCloudedWhite, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Les galles rougeâtres au bout d’une pousse de fuchsia."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aculops%20fuchsiae%20456.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/phytopte-fuchsia-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de PaleCloudedWhite, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des feuilles boursouflées en galles, près des fleurs d’un fuchsia."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Fuchsia%20gall%20mite%20321.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/phytopte-fuchsia-rameau-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de PaleCloudedWhite, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Une tige de fuchsia très attaquée, aux pousses tordues en paquets."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

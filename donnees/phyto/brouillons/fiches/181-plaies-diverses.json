@@ -1,0 +1,131 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-plaies-diverses",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Plaies diverses, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18547/Forets-Plaies-diverses",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "plaies-diverses",
+      "nomCommun": "Plaies diverses",
+      "nomScientifique": null,
+      "categorie": "degat_mecanique",
+      "agentCausal": "Pas d’organisme : des blessures, surtout faites lors de l’abattage et du débardage des arbres voisins, par un élagage mal fait, par les grands animaux, ou par des éclats d’obus et des balles restés dans le bois depuis les guerres.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "branche",
+        "champignon_sur_bois"
+      ],
+      "quandCaSeVoit": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences. Selon des études allemandes citées par la page, le sapin serait moins blessé que l’épicéa par les mêmes engins.",
+      "explicationCourte": "Pas d’organisme : une blessure qui arrache l’écorce, le plus souvent au pied du tronc, lors de l’abattage et du débardage. Le bois mis à nu change de couleur, et l’arbre forme un bourrelet pour refermer la plaie. Des champignons qui pourrissent le bois peuvent entrer par là.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "La plaie ouvre la porte aux champignons qui pourrissent le bois. Les blessures touchent surtout le pied du tronc, la partie qui vaut le plus. Le bois s’altère lentement, et la plaie reste souvent cachée sous l’écorce refaite, si bien qu’on la remarque peu. Après une coupe, plus d’un arbre sur dix restés debout est souvent blessé.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Des champignons qui pourrissent le bois peuvent entrer par la plaie, surtout par les grosses blessures, et l’altération reste souvent cachée sous l’écorce refaite.",
+      "diagnosticPhoto": "possible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "tronc",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement contre ce dégât. Pour élaguer une branche verte, coupez sans entamer le bourrelet à la base de la branche, qui aide la plaie à se refermer, et travaillez hors de la période de sève. Sur les branches de moins de 3 à 4 cm, cela suffit à limiter les risques.",
+      "prevention": null,
+      "commentCaArrive": "L’écorce est la première barrière de l’arbre contre les champignons qui pourrissent le bois. Une plaie, ou une branche coupée, met le bois vivant à nu, et les spores présentes partout dans l’air de la forêt peuvent y entrer. Les blessures du tronc viennent surtout de l’abattage et du débardage, avec des engins de plus en plus gros. Un élagage de branche verte qui entame le bourrelet à la base de la branche, ou fait en pleine sève, blesse aussi. Les grands animaux arrachent l’écorce en s’y frottant ou en la mangeant. Les gros éclats d’obus restés dans le bois laissent de grandes blessures.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Une plaie où l’écorce est arrachée, surtout au pied du tronc ; le bois mis à nu change vite de couleur."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un bourrelet de cicatrisation au bord de la plaie, qui la recouvre peu à peu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "champignon_sur_bois",
+          "motif": "carpophore",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parfois, des champignons qui pourrissent le bois sortent de la plaie."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Une plaie où l’écorce a été arrachée : le bois dessous change vite de couleur.",
+        "Un bourrelet de cicatrisation se forme au bord pour recouvrir la plaie, en une ou plusieurs années.",
+        "Sur une vieille plaie, l’écorce s’est refaite et cache souvent la blessure.",
+        "Parfois, des champignons qui pourrissent le bois sortent de la plaie.",
+        "Les blessures d’abattage et de débardage sont surtout au pied du tronc."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Des peuplements serrés et des arbres de grande taille, au moment des coupes.",
+        "Des engins de débardage gros et nombreux, abatteuses et porteurs.",
+        "Un élagage de branche verte qui entame le bourrelet à la base, ou fait en pleine sève.",
+        "La période de végétation, et surtout la montée de sève au printemps, quand l’écorce est plus fragile.",
+        "Les éclats d’obus et les balles restés dans le bois, dans les secteurs bombardés pendant les guerres."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-plaies-diverses",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

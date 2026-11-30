@@ -1,0 +1,168 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cicadelles-circulifer",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Cicadelles Circulifer haematoceps et Circulifer tenellus (cicadelle de la betterave), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19463/VigiHorti-Circulifer-haematoceps-Circulifer-tenellus",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "matthiola",
+      "nomScientifique": "Matthiola",
+      "nomCommun": "Giroflée",
+      "article": "une",
+      "synonymes": [
+        "giroflées",
+        "Matthiola sinuata"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "cistus",
+      "nomScientifique": "Cistus",
+      "nomCommun": "Ciste",
+      "article": "un",
+      "synonymes": [
+        "cistes"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cicadelles-circulifer",
+      "nomCommun": "Cicadelles Circulifer, vectrices du stubborn des agrumes",
+      "nomScientifique": "Circulifer haematoceps, Circulifer tenellus",
+      "categorie": "ravageur",
+      "agentCausal": "Deux insectes très proches, deux petites cicadelles : Circulifer haematoceps et Circulifer tenellus (la cicadelle de la betterave). La page indique qu’on les nomme aussi Neoaliturus haematoceps et Neoaliturus tenellus. Elles sont surveillées parce qu’elles peuvent transmettre aux agrumes une bactérie, Spiroplasma citri, qui cause le stubborn.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les cicadelles se nourrissent sur les feuilles à partir de mai ou juin. La page ne dit pas jusqu’à quand.",
+      "autresEssences": "La page dit que ces deux cicadelles se nourrissent sur beaucoup de plantes : arbres fruitiers, plantes d’ornement, plantes sauvages, mauvaises herbes et grandes cultures. Circulifer haematoceps se trouve surtout sur la giroflée (Matthiola) et sur les cistes. Malgré son nom, Circulifer tenellus n’est pas lié à la betterave en Europe. Aucune des deux n’est liée aux agrumes : elles ne s’y nourrissent que par hasard. La réglementation vise les végétaux de Citrus, Fortunella, Poncirus et leurs hybrides, hors fruits et semences.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Deux petites cicadelles du pourtour méditerranéen, rares en France et parfois vues en Corse. Leurs piqûres ne font pas de dégâts, mais elles peuvent transmettre aux agrumes la bactérie du stubborn. Ce sont des organismes de quarantaine.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les piqûres de ces cicadelles sur les feuilles ne font pas de dégâts qui comptent. Le danger vient de ce qu’elles transmettent : les symptômes qu’on voit sont ceux d’une bactérie ou d’un virus. Sur les agrumes, on redoute surtout la bactérie Spiroplasma citri, qui cause le stubborn.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organismes de quarantaine (texte de 2013 et 2014), parce qu’ils peuvent transmettre la bactérie Spiroplasma citri, elle aussi organisme de quarantaine. Végétaux visés : Citrus, Fortunella, Poncirus et leurs hybrides, sauf les fruits et les semences.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Ce sont des organismes de quarantaine : si vous les soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. En pépinière, une seule de ces cicadelles trouvée impose de rechercher la bactérie du stubborn sur les agrumes. Regardez les feuilles des giroflées et des cistes, surtout en Corse, où ces insectes sont parfois vus.",
+      "prevention": null,
+      "commentCaArrive": "Ces cicadelles piquent les plantes et se nourrissent de leur sève. Elles ne font pas de dégâts par elles-mêmes. En se nourrissant sur une plante malade puis sur une autre, elles peuvent transmettre une bactérie ou un virus.",
+      "gestion": "Ces cicadelles peuvent voler loin. Circulifer tenellus vit autour de la Méditerranée, au Moyen-Orient, en Amérique du Nord et au sud de l’Afrique. Circulifer haematoceps vit dans les pays méditerranéens, dont la Corse, et au Moyen-Orient. En France, elles restent rares.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "De petites cicadelles de 2,5 à 4 mm, couleur paille à vert avec des marques plus sombres, à la tête un peu plus large que le corps, ce qui leur donne une forme de triangle."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "matthiola",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cistus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "citrus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une petite cicadelle de 2,5 à 4 mm de long.",
+        "La tête est un peu plus large que le reste du corps, ce qui donne à l’insecte une forme de triangle.",
+        "Le corps est couleur paille à vert, avec des marques plus sombres qui varient.",
+        "Les feuilles piquées n’ont pas de dégâts visibles : ce qu’on voit sur la plante vient de la bactérie ou du virus transmis."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le climat méditerranéen : en France, ces cicadelles sont parfois vues en Corse, notamment sur la giroflée sauvage Matthiola sinuata."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Les deux espèces se ressemblent trop pour être séparées à l’œil nu : un entomologiste peut les distinguer si c’est nécessaire. En pépinière, trouver une seule de ces cicadelles impose des analyses pour rechercher la bactérie Spiroplasma citri sur les agrumes.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-cicadelles-circulifer",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Neoaliturus%20tenellus%20-%20iNaturalist%205279937.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cicadelles-circulifer-ensemble.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Jesse Rorabaugh, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un adulte de la cicadelle de la betterave, Circulifer tenellus, photographié en Californie."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

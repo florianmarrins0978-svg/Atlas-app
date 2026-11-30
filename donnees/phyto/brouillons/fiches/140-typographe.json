@@ -1,0 +1,235 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-typographe",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Typographe (Ips typographus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20324/Forets-Typographe",
+      "nature": "officielle",
+      "publieeLe": "2026-02-12",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "typographe",
+      "nomCommun": "Typographe",
+      "nomScientifique": "Ips typographus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Ips typographus (le typographe), un petit scolyte brun foncé de 4 à 6 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Le premier envol a lieu au printemps, quand il fait plus de 20 °C trois jours de suite, sans pluie ni gelée la nuit. On compte en général deux générations d’avril à octobre, trois les années très chaudes, une seule en haute montagne. Le calendrier de la page montre les adultes de janvier à juillet puis de septembre à décembre, les pontes en avril et mai puis en juillet, et les larves de mai à septembre.",
+      "autresEssences": "Les épicéas sont ses arbres habituels. La page cite aussi le pin sylvestre, le pin à crochets, les sapins et les mélèzes.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Le grand scolyte de l’épicéa. Il creuse sous l’écorce du tronc un double couloir de ponte droit, long d’environ 20 cm. Avec les champignons qu’il apporte, il coupe la sève et l’arbre meurt vite. Après un chablis ou du bois stocké en forêt, il pullule et attaque des arbres sains.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les larves sous l’écorce, et les champignons que l’insecte apporte en creusant, détruisent les tissus qui portent la sève : l’arbre attaqué meurt vite. Il préfère les arbres tout juste abattus, affaiblis ou blessés. Mais après des chablis ou un stockage de grumes en forêt, sa population explose, et il réussit alors à s’installer sur des arbres peu affaiblis, ou sains.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un épicéa, regardez le tronc : des trous d’entrée et de la sciure rousse sur l’écorce disent qu’une attaque commence, et en soulevant l’écorce on voit les insectes en train de creuser. Plus tard, l’écorce se décolle par plaques et la cime jaunit puis roussit.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle commence le travail, et une ou deux femelles le rejoignent. Après l’accouplement, elles creusent des couloirs de ponte dans le sens du bois, et pondent dans des encoches de chaque côté. Chaque larve creuse une galerie sinueuse qui s’élargit jusqu’au bout, où elle se transforme en adulte. Les jeunes adultes restent encore un peu sous l’écorce pour mûrir.",
+      "gestion": "L’envol de printemps attend plus de 20 °C trois jours de suite, sans pluie ni gelée la nuit. Le développement dépend beaucoup de la chaleur : il faut environ 600 degrés jours, comptés au-dessus de 7 °C, de l’œuf à l’adulte prêt à pondre. On compte donc deux générations par an, d’avril à octobre, trois les années très chaudes et une seule en haute montagne. L’hiver se passe en adulte dans la litière, ou en larve, nymphe ou jeune adulte jaune paille sous l’écorce, où beaucoup meurent de froid.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, un double couloir de ponte droit, dans le sens du bois, long d’environ 20 cm et large de 3 mm."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au début de l’attaque, des trous d’entrée sur l’écorce."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De la sciure rousse sur l’écorce, quand les insectes commencent à creuser."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "en_plages",
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "En fin d’attaque, l’écorce se décolle par plaques, souvent sous les coups des pics."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le houppier jaunit puis roussit peu à peu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge",
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Attaque ancienne, insectes partis : houppier rouge, voire gris, et tronc sans écorce."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur l’épicéa, sur le tronc.",
+        "Sous l’écorce, un double couloir de ponte droit, dans le sens du bois, long d’environ 20 cm et large de 3 mm.",
+        "Une attaque qui commence : trous d’entrée et sciure rousse sur l’écorce.",
+        "Une attaque qui finit : écorce décollée par plaques, cime qui jaunit puis roussit.",
+        "Une attaque ancienne : cime rouge ou grise, tronc sans écorce.",
+        "L’adulte, brun foncé, mesure 4 à 6 mm. Le bout de ses ailes dures porte 8 dents, 4 de chaque côté."
+      ],
+      "criteresExclusion": [
+        "Sur les pins, le sténographe (Ips sexdentatus) peut lui ressembler."
+      ],
+      "facteursFavorisants": [
+        "Les arbres tout juste abattus, affaiblis ou blessés.",
+        "Les chablis et les grumes stockées en forêt, qui font exploser sa population.",
+        "La chaleur : trois générations les années très chaudes."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-02-12",
+      "sources": [
+        {
+          "source": "ephytia-typographe",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 3,
+      "noteAgressivite": 3,
+      "noteFrequence": 3
+    }
+  ]
+}

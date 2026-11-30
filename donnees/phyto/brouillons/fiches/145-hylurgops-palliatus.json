@@ -1,0 +1,172 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hylurgops-palliatus",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Hylurgops palliatus (Hylurgops palliatus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20355/Forets-Hylurgops-palliatus",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hylurgops-palliatus",
+      "nomCommun": "Hylurgops palliatus",
+      "nomScientifique": "Hylurgops palliatus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Hylurgops palliatus, un petit scolyte brun rouille de 2,3 à 3,4 mm. La page ne lui donne pas de nom français.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "L’envol a lieu en mars et avril. Il faut environ 9 semaines de la ponte à la sortie des adultes, et l’on compte une à deux générations par an.",
+      "autresEssences": "La page cite comme hôtes habituels les épicéas, les mélèzes, les sapins et les pins.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit scolyte brun rouille des résineux, tout à fait secondaire : il ne s’installe que sur des arbres très dépérissants, abîmés par le vent ou déjà en train de pourrir, et sur le bois coupé. On ne le compte pas parmi les ravageurs.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "C’est un parasite tout à fait secondaire. Il n’attaque que des arbres très dépérissants, des arbres abîmés par le vent (troncs cassés, arbres renversés), souvent déjà en train de pourrir, ou du bois coupé. On ne peut pas le considérer comme un ravageur.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Il ne s’installe que sur des arbres déjà très mal en point : sa présence dit surtout que l’arbre était affaibli avant lui.",
+      "prevention": null,
+      "commentCaArrive": "Un couple creuse la galerie : la femelle creuse un seul bras, et le mâle reste près du trou d’entrée. La galerie de ponte, sinueuse, porte à sa base une sorte de crochet. Les œufs sont déposés dans des encoches de chaque côté. Ils éclosent 6 à 12 jours après la ponte, et les larves creusent des galeries sinueuses qui s’élargissent et s’enfoncent dans l’écorce, jusqu’à une petite loge où elles deviennent adultes.",
+      "gestion": "L’envol a lieu en mars et avril. Il faut environ 9 semaines de la ponte à la sortie des adultes. On compte une à deux générations par an, selon le temps.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie simple de 3 à 5 cm, dans le sens du tronc, large au départ, sans chambre, avec à la base un coude en forme de botte."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur des résineux très dépérissants, abîmés par le vent ou coupés.",
+        "Sous l’écorce, une galerie simple de 3 à 5 cm, dans le sens du tronc, large au départ, sans chambre, avec à la base un coude en forme de botte.",
+        "L’adulte, brun rouille, mesure 2,3 à 3,4 mm. Le bout de ses ailes dures est arrondi."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes, comme les Hylastes, peuvent lui ressembler."
+      ],
+      "facteursFavorisants": [
+        "Les arbres très dépérissants, abîmés par le vent ou déjà en train de pourrir, et le bois coupé."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-hylurgops-palliatus",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

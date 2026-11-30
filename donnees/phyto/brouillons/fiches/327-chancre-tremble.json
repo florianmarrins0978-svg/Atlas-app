@@ -1,0 +1,229 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chancre-tremble",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Chancre du tremble (Hypoxylon mammatum), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19501/VigiHorti-Hypoxylon-mammatum",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus-tremula",
+      "nomScientifique": "Populus tremula",
+      "nomCommun": "Tremble",
+      "article": "un",
+      "synonymes": [
+        "trembles"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "populus-tremuloides",
+      "nomScientifique": "Populus tremuloides",
+      "nomCommun": "Faux tremble",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chancre-tremble",
+      "nomCommun": "Chancre du tremble",
+      "nomScientifique": "Hypoxylon mammatum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Hypoxylon mammatum. La page le dit présent dans beaucoup de pays tempérés de l’hémisphère nord, la France comprise, et répandu aussi en Australie.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "ecorce",
+        "tronc",
+        "branche",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les chancres se cherchent le mieux en hiver, sur les troncs et les branches. Le champignon lâche ses spores par temps froid et très humide, en général à la fin de l’automne et au début du printemps.",
+      "autresEssences": "La page nomme le tremble (Populus tremula), le faux tremble (Populus tremuloides) et leurs hybrides. Elle dit résistants les autres peupliers qu’elle cite : Populus deltoides, Populus x euramericana, Populus trichocarpa et Populus alba.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Maladie du tremble causée par un champignon. Un chancre orangé, puis cloqué et craquelé, se forme sur le tronc ou une branche, et des croûtes grises apparaissent en son centre. Le chancre peut faire le tour du tronc : l’arbre perd ses feuilles, puis casse ou meurt.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le chancre peut grandir de 25 cm par an et faire le tour du tronc ou de la branche. L’arbre perd alors ses feuilles, puis il casse ou dépérit, en 2 à 3 ans sur un jeune arbre. D’autres maladies peuvent s’installer ensuite et hâter sa fin. En Europe, ce champignon a peu de poids économique, et la plupart des dégâts touchent le tremble de montagne.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Le chancre peut faire le tour du tronc ou de la branche, et l’arbre finit par casser ou dépérir.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme de quarantaine. Directive 2000/29/CE : l’Irlande et l’Irlande du Nord sont des zones protégées pour ce champignon (plants de peuplier destinés à la plantation qui y sont envoyés).",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "branche"
+      ],
+      "conduiteRecommandee": "C’est un organisme de quarantaine : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Cherchez les chancres en hiver, sur les troncs et les branches. Une branche atteinte se coupe et se brûle ; si le tronc est atteint, l’arbre entier s’arrache et se brûle. Ne laissez pas en place un arbre atteint, même mort : il reste contagieux plusieurs années.",
+      "prevention": "La page conseille de vérifier l’état des plants achetés, et de ne produire et vendre que des clones de tremble et de faux tremble choisis pour leur résistance.",
+      "commentCaArrive": "Les spores entrent par des plaies, faites par des insectes ou par des outils, sur le tronc ou les branches. Le champignon pousse dans l’écorce et juste dessous, et c’est ce qui forme le chancre. Il se développe entre 8 et 35 °C. Les arbres de plus de 15 ans sont les plus sensibles, mais les plants de pépinière peuvent aussi être touchés.",
+      "gestion": "Le champignon libère ses spores par temps froid et très humide, en général à la fin de l’automne et au début du printemps, et le vent les porte vers d’autres arbres. Les spores qui propagent la maladie se forment au cœur du chancre au bout de 3 ans. Un arbre atteint reste contagieux plusieurs années, même mort.",
+      "traitement": "La page ne donne aucun produit. Elle demande de couper et brûler la branche atteinte, ou d’arracher et brûler l’arbre entier quand le tronc est atteint, et d’éliminer tout arbre contaminé, même mort. Avant toute initiative, elle demande de prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "chancre",
+          "couleurs": [
+            "orange"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le tronc ou une branche, une zone creusée, orangée, aux bords irréguliers."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Quelques mois plus tard, la zone s’agrandit, se couvre de cloques et se craquèle. Puis l’écorce tombe et laisse voir un tissu brun noirâtre, mort."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "pustule",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Au bout de 3 ans, au cœur du chancre, des croûtes grises de quelques millimètres : ce sont elles qui portent les spores."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "tache",
+          "couleurs": [
+            "noir",
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sous l’écorce entaillée, le tissu montre des zones noircies et d’autres blanc jaunâtre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Quand le chancre a fait le tour du tronc ou de la branche, l’arbre perd son feuillage."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus-tremula",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "populus-tremuloides",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le tronc ou une branche, une zone creusée, orangée, aux bords irréguliers.",
+        "Quelques mois plus tard, la zone s’agrandit, se couvre de cloques et se craquèle, puis l’écorce tombe et laisse voir un tissu brun noirâtre.",
+        "Au bout de 3 ans, au cœur du chancre, des croûtes grises de quelques millimètres.",
+        "Le chancre grandit vite, jusqu’à 25 cm par an, et peut faire le tour du tronc.",
+        "L’arbre touché est un tremble ou un faux tremble : les autres peupliers sont résistants."
+      ],
+      "criteresExclusion": [
+        "Sur Populus deltoides, Populus x euramericana, Populus trichocarpa ou Populus alba, ce champignon est peu probable : la page les dit résistants."
+      ],
+      "facteursFavorisants": [
+        "Les plaies faites par les insectes ou par les outils.",
+        "Les arbres de plus de 15 ans, les plus sensibles.",
+        "Le temps froid et très humide de la fin de l’automne et du début du printemps, quand les spores sont libérées.",
+        "Les maladies qui s’installent ensuite et accélèrent le dépérissement."
+      ],
+      "informationsRequises": [
+        "Une photo du chancre entier, et une photo de près de son centre, où se forment les croûtes grises."
+      ],
+      "methodeConfirmation": "En cas de doute, entaillez l’écorce à l’endroit suspect : ce champignon laisse voir dessous des zones noircies et d’autres blanc jaunâtre.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-chancre-tremble",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5029085",
+          "fichier": "donnees/phyto/brouillons/images/chancre-tremble-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un chancre à l’écorce craquelée et décollée, sur le tronc d’un faux tremble."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5053095",
+          "fichier": "donnees/phyto/brouillons/images/chancre-tremble-champignon_sur_bois.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "champignon_sur_bois",
+          "legende": "Les croûtes grises du champignon au cœur d’un chancre, sur un faux tremble."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/0590006",
+          "fichier": "donnees/phyto/brouillons/images/chancre-tremble-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "L’écorce cloquée se décolle et laisse voir dessous un tissu noir."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

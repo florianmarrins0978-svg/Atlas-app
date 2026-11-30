@@ -1,0 +1,210 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hylesine-mineur",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Hylésine mineur (Tomicus minor), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19088/Forets-Hylesine-mineur",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hylesine-mineur",
+      "nomCommun": "Hylésine mineur",
+      "nomScientifique": "Tomicus minor",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Tomicus minor (l’hylésine mineur), un petit scolyte noir de 3,4 à 4 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce",
+        "rameau",
+        "bourgeon"
+      ],
+      "quandCaSeVoit": "L’envol a lieu fin mars et début avril, souvent un peu après celui de l’hylésine du pin. Les nouveaux adultes sortent de juin à fin juillet et vont se nourrir dans les jeunes pousses. À l’automne, ils descendent passer l’hiver dans l’écorce, au pied des arbres.",
+      "autresEssences": "Les pins sont ses arbres habituels. La page cite aussi, de façon exceptionnelle, les sapins et les épicéas.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit scolyte noir des pins. Dans le haut du tronc et les grosses branches, il creuse une galerie en travers, en accolade, très marquée dans le bois, qu’on ne confond avec aucune autre. Les jeunes adultes creusent ensuite le cœur des pousses, qui sèchent et tombent.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les bourgeons sèchent et les pousses du bout des branches, creusées, tombent. Ses galeries sous l’écorce coupent la sève et font mourir les arbres attaqués. Mais il ne s’installe que sur des arbres très affaiblis ou mourants, des chablis ou du bois coupé, et on ne le compte pas d’habitude parmi les ravageurs des forêts.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sous l’écorce du haut du tronc, une galerie en travers à deux bras, en accolade, très marquée dans le bois, signale l’insecte sans erreur possible. Pour les pousses, ramassez-en quelques-unes encore un peu vertes et regardez si le cœur est creusé et le rameau mordu.",
+      "prevention": null,
+      "commentCaArrive": "La femelle choisit le haut du tronc ou les grosses branches, là où l’écorce est fine. Elle perce un trou de 2 mm et attend, à moitié enfoncée, que le mâle la féconde. Elle creuse ensuite un premier couloir en travers et y pond ses œufs un à un, des deux côtés. Puis elle revient au point de départ et creuse un second couloir dans le prolongement du premier : la galerie prend la forme d’une accolade qui marque fortement le bois. Avant de se transformer, la larve s’enfonce de quelques millimètres dans le bois.",
+      "gestion": "Une seule génération par an. Au printemps, après une première ponte, des femelles peuvent repartir et pondre ailleurs. Les nouveaux adultes sortent de juin à fin juillet et montent dans la cime pour se nourrir dans les jeunes pousses, qu’ils mordent et creusent. À l’automne, ils quittent les pousses et vont passer l’hiver au pied des arbres, dans l’épaisseur de l’écorce.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, deux galeries en travers de 3 à 5 cm chacune, en accolade, qui partent d’une chambre centrale très marquée et impriment fortement le bois."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De nombreux trous de sortie dans l’écorce."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au sol, des pousses encore un peu vertes, au cœur creusé, tombées d’arbres de 10 à 20 ans."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les bourgeons sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Sur les jeunes plantations, les cimes sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les jeunes plantations, un trou d’entrée sur la pousse, avec ou sans grumeau de résine, et des pousses à la couleur ou au port anormal."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les pins, dans le haut des troncs et les grosses branches.",
+        "Sous l’écorce, deux galeries en travers de 3 à 5 cm chacune, en accolade, qui partent d’une chambre centrale très marquée. Elles impriment fortement le bois et ne ressemblent à celles d’aucune autre espèce.",
+        "De nombreux trous de sortie dans l’écorce.",
+        "Au sol, des pousses encore un peu vertes, au cœur creusé, tombées d’arbres de 10 à 20 ans.",
+        "L’adulte est noir et mesure 3,4 à 4 mm."
+      ],
+      "criteresExclusion": [
+        "Les dégâts sur les pousses sont les mêmes chez les trois Tomicus de France, dont l’hylésine du pin (Tomicus piniperda)."
+      ],
+      "facteursFavorisants": [
+        "Les arbres très affaiblis ou mourants, les chablis et le bois coupé."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Les galeries du tronc ne prêtent pas à confusion. Mais les dégâts sur les pousses sont communs aux trois Tomicus de France : là, seule la récolte d’insectes adultes, examinés à la loupe binoculaire, permet de dire l’espèce.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-hylesine-mineur",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

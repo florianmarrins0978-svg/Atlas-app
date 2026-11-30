@@ -1,0 +1,238 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-geometrides-cheimatobie-hibernie",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Géométrides (cheimatobie, hibernie) (Operophtera brumata, Erannis defoliaria), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18696/Forets-Geometrides-Cheimatobie-Hibernie",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [
+        "charmes",
+        "charme commun"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-avium",
+      "nomScientifique": "Prunus avium",
+      "nomCommun": "Merisier",
+      "article": "un",
+      "synonymes": [
+        "merisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "geometrides-cheimatobie-hibernie",
+      "nomCommun": "Géométrides (cheimatobie, hibernie)",
+      "nomScientifique": "Operophtera brumata, Erannis defoliaria",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, des papillons de la famille des géométridés. Les principaux sont la cheimatobie (Operophtera brumata) et l’hibernie (Erannis defoliaria). Leurs chenilles mangent les bourgeons et les feuilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les chenilles sortent des œufs au débourrement et mangent les feuilles pendant trois à quatre semaines, d’avril à juin. Les papillons apparaissent en automne, après les premiers froids, et pondent de la fin de l’automne jusqu’en janvier.",
+      "autresEssences": "Le chêne est l’hôte habituel. La page cite aussi comme hôtes possibles le hêtre, le charme, le merisier et des feuillus divers, et dit que les chenilles s’attaquent à beaucoup d’arbres.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 6,
+      "explicationCourte": "Des chenilles arpenteuses qui mangent les bourgeons puis les feuilles des chênes et d’autres feuillus, juste après le débourrement. Elles percent les feuilles de trous en laissant les nervures, et pendent parfois au bout d’un fil. En cas de pullulation, l’arbre perd toutes ses feuilles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "En cas de pullulation, l’arbre peut perdre toutes ses feuilles, et la production de fruits peut être compromise.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "bourgeon"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces insectes. Dans les trois à quatre semaines qui suivent le débourrement, regardez les feuilles trouées et cherchez les chenilles : elles avancent en arpentant, et pendent parfois au bout d’un fil.",
+      "prevention": null,
+      "commentCaArrive": "Les œufs, pondus sur l’écorce des rameaux très fins dans le haut de l’arbre, passent l’hiver. Ils éclosent quand l’arbre débourre. Les chenilles entrent dans les bourgeons et en mangent une partie de l’intérieur, puis mangent les feuilles pendant trois à quatre semaines.",
+      "gestion": "Leur croissance finie, au bout de quatre à cinq semaines, les chenilles descendent au bout d’un fil de soie et se changent en chrysalides dans la litière, où elles restent jusqu’à l’automne. Les papillons sortent après les premiers froids. Les femelles, qui n’ont pas d’ailes ou presque, montent le long des troncs jusqu’au haut de l’arbre, où les mâles ailés les rejoignent. Elles pondent alors sur les rameaux.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des chenilles arpenteuses, qui pendent parfois au bout d’un fil, dans les trois à quatre semaines après le débourrement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Au début, les feuilles sont mangées en partie : des trous dans la feuille, les nervures restent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au débourrement, les chenilles entrent dans les bourgeons et en mangent l’intérieur."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En cas de pullulation, l’arbre perd toutes ses feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "En automne, des papillons femelles sans ailes qui montent le long des troncs."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-avium",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des chenilles qui avancent en arpentant, et qui pendent parfois au bout d’un fil, dans les trois à quatre semaines après le débourrement.",
+        "Au début, des trous dans les feuilles, les nervures restent.",
+        "La chenille de la cheimatobie mesure 18 à 22 mm, elle est vert jaunâtre avec une ligne sur le dos. Celle de l’hibernie mesure 30 à 35 mm : brune, plus ou moins foncée, sur le dos, vert foncé à jaune dessous, avec les pattes arrière rougeâtres.",
+        "En automne, la femelle de la cheimatobie (5 à 6 mm) n’a que des ébauches d’ailes ; celle de l’hibernie (8 à 10 mm) porte quelques taches blanches et n’a pas d’ailes du tout."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [
+        "Une photo de près d’une chenille."
+      ],
+      "methodeConfirmation": "Sans voir les chenilles, il est impossible de dire de quelle espèce il s’agit.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-geometrides-cheimatobie-hibernie",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2102007",
+          "fichier": "donnees/phyto/brouillons/images/geometrides-cheimatobie-hibernie-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une chenille de la cheimatobie sur une feuille de hêtre rongée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1190032",
+          "fichier": "donnees/phyto/brouillons/images/geometrides-cheimatobie-hibernie-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "La chenille verte de la cheimatobie, qui avance en arpentant sur une feuille de chêne."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101059",
+          "fichier": "donnees/phyto/brouillons/images/geometrides-cheimatobie-hibernie-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "La chenille de l’hibernie, brune sur le dos, qui arpente une feuille de chêne."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

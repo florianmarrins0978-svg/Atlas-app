@@ -1,0 +1,246 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-charancon-patience",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Charançon de la patience (Cryptorhynchus lapathi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19082/Forets-Charancon-de-la-patience",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "alnus",
+      "nomScientifique": "Alnus",
+      "nomCommun": "Aulne",
+      "article": "un",
+      "synonymes": [
+        "aulnes",
+        "aulne glutineux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "charancon-patience",
+      "nomCommun": "Charançon de la patience",
+      "nomScientifique": "Cryptorhynchus lapathi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cryptorhynchus lapathi (le charançon de la patience), un petit charançon. C’est la seule espèce de son genre en Europe.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "rameau",
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les adultes sortent de leur hiver et volent en mai et en juin, et la ponte peut durer jusqu’en juin. Les larves mangent le plus à la fin de mai. Les nouveaux adultes sortent en juillet et mangent les rameaux jusqu’en octobre ou en novembre, selon le temps, puis passent l’hiver.",
+      "autresEssences": "Surtout le peuplier. La page nomme aussi, de temps en temps, les saules, les aulnes et les bouleaux.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 11,
+      "explicationCourte": "Un petit charançon noir au bout blanchâtre dont la larve creuse des galeries pleines de sciure dans le bas du tronc des peupliers. L’écorce brunit, un trou rond apparaît, et l’arbre débourre tard avec de petites feuilles. Le bois perd de sa valeur et la tige peut casser au vent.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les larves font de gros dégâts dans le bois : la grume perd de sa valeur, et l’arbre devient sensible à la casse par le vent. En mangeant à leur sortie, les adultes peuvent aussi affaiblir les jeunes arbres.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les galeries rendent l’arbre sensible à la casse par le vent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez le bas du tronc des peupliers : une écorce qui brunit, un trou de sortie rond, et de la sciure dans une galerie mise au jour sont ses signes.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, après l’accouplement, la femelle perce de petits trous dans l’écorce, à la base du tronc, et y pond ses œufs. Les œufs attendent le printemps suivant pour éclore. Les larves mangent d’abord l’écorce et la couche vivante dessous, puis creusent leur galerie jusque dans le bois. Elles se transforment au bout de leur galerie, contre l’écorce.",
+      "gestion": "Les adultes passent l’hiver dans les creux de l’écorce ou dans la litière, puis volent en mai et en juin. Les nouveaux adultes sortent en juillet et vont manger les rameaux jusqu’en automne.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Dans le bois, des galeries entremêlées et bourrées de sciure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur le tronc, surtout en bas, l’écorce brunit."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Un trou de sortie rond sur le tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "possible",
+          "libelle": "Un peu de sciure sort vers l’extérieur quand on ouvre une galerie."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur l’arbre, un débourrement plus tardif, des feuilles plus petites et un air chétif."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "alnus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Dans le bois, des galeries entremêlées et bourrées de sciure.",
+        "Sur le tronc, surtout en bas, l’écorce brunit. Un peu de sciure sort quand on ouvre une galerie, et l’on voit un trou de sortie rond.",
+        "Sur l’arbre, un débourrement plus tardif, des feuilles plus petites et un air chétif.",
+        "L’adulte est un charançon de 5 à 9 mm, en général noir. Le tiers arrière de ses ailes dures est couvert d’écailles jaunâtres à blanchâtres, et son long museau est très courbé.",
+        "La larve, sans pattes, blanchâtre et en forme de haricot, mesure 9 à 10 mm à la fin de sa croissance."
+      ],
+      "criteresExclusion": [
+        "Les autres insectes qui creusent le bois du peuplier, comme les saperdes et les sésies."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-charancon-patience",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231180",
+          "fichier": "donnees/phyto/brouillons/images/charancon-patience-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une attaque sur une jeune tige : l’écorce brunie et crevassée, avec de la sciure."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1457029",
+          "fichier": "donnees/phyto/brouillons/images/charancon-patience-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "rameau",
+          "legende": "L’adulte, noir au bout blanchâtre, sur un rameau."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1141024",
+          "fichier": "donnees/phyto/brouillons/images/charancon-patience-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une galerie pleine de sciure dans une tige ouverte."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

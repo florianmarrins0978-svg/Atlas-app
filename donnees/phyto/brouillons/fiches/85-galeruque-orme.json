@@ -1,0 +1,253 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-galeruque-orme",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Galéruque de l’orme (Xanthogaleruca luteola), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20342/Forets-Xanthogaleruca-luteola-Galeruque-de-l-orme",
+      "nature": "officielle",
+      "publieeLe": "2025-07-22",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "ulmus",
+      "nomScientifique": "Ulmus",
+      "nomCommun": "Orme",
+      "article": "un",
+      "synonymes": [
+        "ormes",
+        "orme champêtre",
+        "orme lisse",
+        "orme de montagne"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "aesculus",
+      "nomScientifique": "Aesculus",
+      "nomCommun": "Marronnier",
+      "article": "un",
+      "synonymes": [
+        "marronniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "zelkova",
+      "nomScientifique": "Zelkova",
+      "nomCommun": "Zelkova",
+      "article": "un",
+      "synonymes": [
+        "zelkovas"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "galeruque-orme",
+      "nomCommun": "Galéruque de l’orme",
+      "nomScientifique": "Xanthogaleruca luteola",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Xanthogaleruca luteola (la galéruque de l’orme), un petit coléoptère. On l’appelait aussi Galerucella luteola.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes sortent de l’hiver au début du printemps et mangent les premières feuilles. Les femelles pondent vers la mi-mai, et les larves mangent les feuilles jusqu’à la mi-juin. Une nouvelle génération d’adultes se nourrit ensuite, et parfois une deuxième génération suit. À la fin de l’été, les adultes s’enterrent pour passer l’hiver.",
+      "autresEssences": "L’orme est son hôte habituel. La page cite aussi le marronnier et le zelkova comme hôtes possibles.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un petit coléoptère jaune vert rayé de noir, qui mange les feuilles de l’orme. Ses larves grattent le dessous des feuilles puis les trouent, jusqu’à ne laisser que les nervures. L’arbre peut perdre toutes ses feuilles, et des attaques répétées le livrent aux scolytes qui transmettent la graphiose.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "L’arbre peut perdre ses feuilles, parfois toutes. Des attaques répétées rendent l’orme plus sensible aux scolytes, les insectes qui transmettent la graphiose, la maladie hollandaise de l’orme.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez un orme attaqué plusieurs années de suite : les attaques répétées le rendent plus sensible aux scolytes qui transmettent la graphiose.",
+      "commentCaArrive": "Au printemps, les adultes volent vers les ormes et mangent les premières feuilles. Vers la mi-mai, les femelles pondent sous les feuilles des paquets de 10 à 30 œufs, et chacune peut en pondre plusieurs centaines. Une semaine plus tard, les jeunes larves sortent. Groupées, elles grattent la peau du dessous de la feuille puis la mangent par plages, ce qui fait des trous. Plus grandes, elles se dispersent sur d’autres feuilles.",
+      "gestion": "Les adultes passent l’hiver enterrés dans le sol et en ressortent au printemps suivant. Vers la mi-juin, les larves descendent dans le sol pour se transformer, et les nouveaux adultes sortent une dizaine de jours plus tard pour manger à nouveau les feuilles.",
+      "facteursFavorisants": [
+        "Un climat favorable, qui permet une deuxième génération dans l’année."
+      ],
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, des larves groupées de 8 à 10 mm, jaune foncé, avec plusieurs points noirs sur chaque anneau."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un coléoptère de 5 à 7 mm, en général jaune vert, avec une bande noire sur chaque aile."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Vers la mi-mai, des paquets de 10 à 30 œufs sous les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "face_inferieure",
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Le dessous des feuilles est gratté par plages par les jeunes larves."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles grattées sont ensuite trouées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "frequent",
+          "libelle": "À la fin, il ne reste que les nervures et la peau du dessus, et les feuilles brunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En cas de pullulation, l’arbre perd ses feuilles, parfois toutes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "ulmus",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "aesculus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "zelkova",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Le dessous des feuilles est d’abord gratté par les jeunes larves, puis les feuilles sont trouées.",
+        "À la fin, il ne reste de la feuille que les nervures et la peau du dessus. Les feuilles brunissent, et peuvent être toutes détruites quand l’insecte pullule.",
+        "La larve mesure 8 à 10 mm. Elle est jaune foncé, avec plusieurs points noirs sur chaque anneau.",
+        "L’adulte est un coléoptère de 5 à 7 mm, en général jaune vert, avec une bande noire sur chaque aile."
+      ],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2025-07-22",
+      "sources": [
+        {
+          "source": "ephytia-galeruque-orme",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1541547",
+          "fichier": "donnees/phyto/brouillons/images/galeruque-orme-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Lacy L. Hyche, Auburn University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De jeunes larves sous une feuille, au milieu des plages qu’elles ont grattées."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1246065",
+          "fichier": "donnees/phyto/brouillons/images/galeruque-orme-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "L’adulte, jaune et vert rayé de noir, sur une feuille d’orme rongée par plages."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5475117",
+          "fichier": "donnees/phyto/brouillons/images/galeruque-orme-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph Berger, Bugwood.org",
+          "partie": "feuille",
+          "legende": "L’adulte de près : un coléoptère jaune vert, avec une bande noire sur chaque aile."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

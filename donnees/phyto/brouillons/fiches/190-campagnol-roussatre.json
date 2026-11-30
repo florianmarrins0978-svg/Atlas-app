@@ -1,0 +1,217 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-campagnol-roussatre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Campagnol roussâtre (Clethrionomys glareolus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20372/Forets-Campagnol-roussatre",
+      "nature": "officielle",
+      "publieeLe": "2015-06-16",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "categorie": "ravageur",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "Sur la tige, ce peut être le campagnol agreste, souvent présent au même endroit.",
+        "Sur les bourgeons, des oiseaux qui mangent les bourgeons ne laissent pas de traces de dents.",
+        "Sur les bourgeons, des insectes mineurs laissent des galeries ou des trous à l’intérieur."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": 11,
+      "periodeFinMois": 3,
+      "code": "campagnol-roussatre",
+      "nomCommun": "Campagnol roussâtre",
+      "nomScientifique": "Clethrionomys glareolus",
+      "agentCausal": "Un animal, le campagnol roussâtre (Clethrionomys glareolus), un petit rongeur.",
+      "agentType": "inconnu",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "bourgeon",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les dégâts sont les plus forts de novembre à mars, quand les graines et les insectes manquent. Sur le mélèze, ils suivent souvent une arrivée brutale de la neige à l’automne.",
+      "autresEssences": "La page cite comme hôtes habituels les épicéas, les sapins, les pins, les mélèzes et le douglas. Les dégâts les plus marqués touchent le mélèze.",
+      "explicationCourte": "Dégâts d’un petit rongeur qui grimpe aux arbres, surtout de novembre à mars. Il ronge l’écorce de la tige du bas vers le haut, verticille par verticille, et détruit les bourgeons jusqu’à 4 m de haut. Le mélèze est le plus touché.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts les plus marqués touchent le mélèze. Les tiges sont écorcées en hauteur : les blessures sont graves, parfois sur plusieurs mètres de haut, et sur des tiges qui vont jusqu’à 30 cm de diamètre. Les bourgeons sont détruits entre 2 et 4 m de haut.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "tronc",
+        "ecorce",
+        "bourgeon"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces dégâts. Pour le reconnaître, regardez les traces de dents sur le bois (0,7 à 1 mm de large) et la façon dont l’écorce est rongée : du bas vers le haut, verticille par verticille.",
+      "commentCaArrive": "Ce campagnol mange surtout des graines, des racines, des fruits et des glands, mais aussi des vers, des insectes, et même des couvées d’oiseaux. Quand ces aliments manquent, de novembre à mars, il s’attaque à l’écorce et aux bourgeons. Il grimpe très bien et passe une bonne partie de son temps dans les arbres. Il vit en forêt, dans les endroits ouverts envahis de ronces et d’herbes.",
+      "gestion": "Il creuse des galeries peu profondes, parfois longues. La femelle a 3 à 8 petits, 3 à 4 fois par an, d’avril à août, et les jeunes se reproduisent dès 9 semaines. Les campagnols sont les plus nombreux au début de l’hiver, puis leur nombre s’effondre pendant l’hiver. Certaines années, ils pullulent pendant environ 2 ans, à plus d’un animal par are, puis disparaissent brutalement. Des saisons de végétation plus longues favorisent ce cycle, et certaines conditions de forêt et de météo font apparaître les dégâts en même temps dans plusieurs régions.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "L’écorce de la tige rongée du bas vers le haut, verticille par verticille, par zones de 10 cm à partir du premier verticille, parfois sur plusieurs mètres de haut. Les traces des dents (0,7 à 1 mm de large) se voient sur le bois."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les bourgeons détruits entre 2 et 4 m de haut : coupés net, ou vidés, et il ne reste que leurs écailles extérieures."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "L’écorce de la tige rongée.",
+        "L’attaque monte du bas vers le haut de l’arbre, verticille par verticille, par zones de 10 cm à partir du premier verticille.",
+        "Les traces des dents se voient : 0,7 à 1 mm de large.",
+        "Les bourgeons détruits entre 2 et 4 m de haut, coupés net ou vidés : il ne reste que leurs écailles extérieures.",
+        "L’animal : 9,4 à 10,9 cm de long sans la queue, une queue de 4,8 à 5,4 cm, et 23 à 32 g."
+      ],
+      "facteursFavorisants": [
+        "Le manque de graines et d’insectes, de novembre à mars.",
+        "Une arrivée brutale de la neige à l’automne, pour le mélèze.",
+        "Des endroits ouverts envahis de ronces et d’herbes.",
+        "Des saisons de végétation plus longues, qui entretiennent le cycle des pullulations."
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 2,
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sambucus%20nigra%20damage.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/campagnol-roussatre-rameau.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Gerhard Elsner, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Des tiges de sureau noir, un arbuste, écorcées par le campagnol roussâtre."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rosse%20woelmuis%20-%20bank%20vole%20-%20Clethrionomys%20glareolus%202.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/campagnol-roussatre-ensemble.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Bouke ten Cate, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un campagnol roussâtre dans une vieille souche de hêtre, en Italie."
+        }
+      ],
+      "sourcesAJourLe": "2015-06-16",
+      "sources": [
+        {
+          "source": "ephytia-campagnol-roussatre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ]
+    }
+  ]
+}

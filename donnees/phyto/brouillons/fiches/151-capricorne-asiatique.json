@@ -1,0 +1,290 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-capricorne-asiatique",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Capricorne asiatique (Anoplophora glabripennis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/24926/Forets-Capricorne-asiatique",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "aesculus",
+      "nomScientifique": "Aesculus",
+      "nomCommun": "Marronnier",
+      "article": "un",
+      "synonymes": [
+        "marronniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "platanus",
+      "nomScientifique": "Platanus",
+      "nomCommun": "Platane",
+      "article": "un",
+      "synonymes": [
+        "platanes",
+        "platane commun",
+        "platane à feuilles d’érable"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "capricorne-asiatique",
+      "nomCommun": "Capricorne asiatique",
+      "nomScientifique": "Anoplophora glabripennis",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Anoplophora glabripennis (le capricorne asiatique), un grand coléoptère à longues antennes, originaire de Chine.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes sortent l’été. D’après le calendrier de la page, on les voit de mai à septembre, les femelles pondent de la mi-mai au début d’octobre, et les larves sont dans le bois toute l’année. Les adultes vivent 1 à 2 mois, et un cycle complet dure 1 à 2 ans.",
+      "autresEssences": "La page nomme l’érable, le peuplier, le saule, le marronnier, le bouleau, le platane, et de nombreux autres feuillus à bois tendre. En Europe, les plus colonisés sont les érables, les bouleaux, les marronniers, les saules, les peupliers et les platanes. Dans son pays d’origine, son hôte principal est le peuplier.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un grand capricorne venu de Chine, noir brillant taché de blanc, dont la larve creuse de grosses galeries dans le tronc et les branches des feuillus à bois tendre. On voit des encoches claires dans l’écorce, de la sciure et des trous bien ronds d’environ 1 cm. En Europe, il attaque surtout les arbres de parcs, de jardins et d’alignements, et il peut finir par tuer l’arbre.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "L’insecte peut attaquer des arbres en assez bonne santé. Quand il revient plusieurs années de suite, des parties du houppier dépérissent, puis l’arbre entier. Les branches colonisées risquent aussi de casser au vent. En Europe, ce sont pour l’instant les arbres de parcs, de jardins et d’alignements le long des routes qui sont attaqués. Dans son pays d’origine, il fait mourir de nombreuses peupleraies.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les branches colonisées par les larves risquent de casser au vent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez de près le tronc et les grosses branches des feuillus de parcs, de jardins et d’alignements : des encoches claires en entonnoir dans l’écorce, de la sciure et des trous bien ronds d’environ 1 cm sont ses signes.",
+      "prevention": null,
+      "commentCaArrive": "Les femelles creusent avec leurs mâchoires de petites fentes dans l’écorce, surtout sur les grosses branches et en hauteur sur le tronc, et y pondent leurs œufs un par un, 30 à 60 chacune. Les larves sortent au bout d’une quinzaine de jours. Elles mangent d’abord juste sous l’écorce, puis creusent dans le bois des galeries ovales qui vont vers le cœur de l’arbre, en rejetant de la sciure, fine puis grossière. Elles reviennent sous l’écorce pour se transformer. L’adulte sort l’été par un trou rond, juste au-dessus de l’endroit de la ponte. L’insecte peut s’attaquer à des arbres en assez bonne santé.",
+      "gestion": "L’insecte vient de Chine. Il est arrivé en Europe en 2001 et en France en 2003, le plus souvent caché dans du bois d’emballage ou des palettes venus d’Asie de l’Est. Les adultes volent dans le haut des arbres, où ils mangent les feuilles et la jeune écorce. L’insecte passe l’hiver dans le bois, sous forme de larve ou de nymphe.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des trous bien ronds de 10 à 15 mm de diamètre sur le tronc et les branches : les trous de sortie des adultes."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des encoches claires en forme d’entonnoir, de 1 à 2 cm, dans l’écorce : les endroits de ponte."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "De la sciure rejetée sur le tronc et sur les branches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De la sève qui coule sur l’écorce."
+        },
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans le bois, des galeries d’environ 1 cm de diamètre et de 10 à 30 cm de long."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Après plusieurs années d’attaques, des parties du houppier dépérissent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "acer",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "aesculus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "platanus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Dans l’écorce, des encoches claires en forme d’entonnoir, de 1 à 2 cm : ce sont les endroits de ponte.",
+        "De la sève qui coule, et de la sciure rejetée sur le tronc et les branches.",
+        "Des trous bien ronds de 10 à 15 mm de diamètre : les trous de sortie des adultes.",
+        "Dans le bois, des galeries d’environ 1 cm de diamètre et de 10 à 30 cm de long.",
+        "L’adulte mesure 25 à 35 mm. Il est noir brillant, avec des taches blanches ou beige clair sur les ailes dures, et de longues antennes annelées de blanc à reflets bleutés.",
+        "La larve, sans pattes, blanchâtre à tête brune, atteint environ 5 cm."
+      ],
+      "criteresExclusion": [
+        "Le capricorne asiatique des agrumes (Anoplophora chinensis) lui ressemble beaucoup, et sa larve aussi. Le capricorne asiatique s’en distingue par ses ailes dures complètement lisses.",
+        "Ses larves et leurs galeries dans le bois peuvent se confondre avec celles d’autres capricornes d’ici."
+      ],
+      "facteursFavorisants": [
+        "Le bois d’emballage et les palettes venus d’Asie de l’Est, par lesquels l’insecte arrive le plus souvent.",
+        "Les feuillus à bois tendre : en Europe, surtout les érables, les bouleaux, les marronniers, les saules, les peupliers et les platanes.",
+        "Les arbres de parcs, de jardins et d’alignements, les seuls attaqués en Europe pour l’instant."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-capricorne-asiatique",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1257001",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-asiatique-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Kenneth R. Law, USDA APHIS PPQ, Bugwood.org",
+          "partie": "branche",
+          "legende": "L’adulte, noir brillant taché de blanc, avec ses longues antennes annelées."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1398108",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-asiatique-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un trou de sortie bien rond dans l’écorce."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1257008",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-asiatique-branche-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Kenneth R. Law, USDA APHIS PPQ, Bugwood.org",
+          "partie": "branche",
+          "legende": "Les galeries ovales des larves dans une branche coupée."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 3,
+      "noteFrequence": 0
+    }
+  ]
+}

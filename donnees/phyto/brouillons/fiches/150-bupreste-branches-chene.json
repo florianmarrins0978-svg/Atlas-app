@@ -1,0 +1,208 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-bupreste-branches-chene",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen, DSF et DGAL)",
+      "titre": "Bupreste des branches du chêne (Coroebus florentinus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19079/Forets-Bupreste-des-branches-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "bupreste-branches-chene",
+      "nomCommun": "Bupreste des branches du chêne",
+      "nomScientifique": "Coroebus florentinus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Coroebus florentinus (le bupreste des branches du chêne), un coléoptère. La page donne aussi son autre nom, Coroebus bifasciatus.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "branche",
+        "houppier"
+      ],
+      "quandCaSeVoit": "D’après le texte de la page, les adultes sortent de mai à juillet ; son calendrier les place plutôt de juillet au début de septembre, avec la ponte en juillet et en août. La larve vit dans le bois de 20 mois à 4 ans. Elle se transforme en avril et en mai, et la partie de la branche située au-dessus de son anneau sèche vite.",
+      "autresEssences": "La page ne nomme que les chênes. Elle précise que l’insecte est abondant en zone méditerranéenne sur le chêne vert et sur le chêne-liège.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un coléoptère dont la larve creuse une longue galerie dans les rameaux et les branches du chêne, puis un anneau qui fait sécher la branche au-dessus. On voit des branches sèches isolées, qui gardent leurs feuilles, comme des taches rousses dans le houppier. Les dégâts comptent surtout dans les jeunes plantations.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les galeries coupent la montée de la sève : les branches et les tiges attaquées flétrissent, et elles deviennent des points faibles qui peuvent casser. Quand les attaques se répètent, le houppier s’éclaircit et l’arbre peut finir par s’affaiblir. Les dégâts comptent surtout dans les jeunes plantations : quand la pousse du haut ou la tige principale est touchée, la tige repart de travers, en baïonnette. Les adultes mangent un peu les feuilles, sans dégâts notables.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les galeries font des points faibles dans les branches, qui peuvent casser.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "branche",
+        "rameau",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. En cas de doute, cassez ou coupez un rameau sec : une galerie qui descend au milieu et finit par un anneau, avec une larve ou une nymphe dedans, désigne ce bupreste.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond ses œufs un par un, en haut de l’arbre, vers le bout des jeunes rameaux sains de l’année. La larve ronge l’écorce, entre dans le bois et creuse une galerie qui descend dans le rameau, plus ou moins sinueuse, et qui peut atteindre 1 à 1,50 m. Avant de se transformer, elle creuse un anneau tout autour, dans le bois juste sous l’écorce : la partie du rameau située au-dessus sèche alors rapidement. L’insecte s’attaque aussi à des arbres en bonne santé.",
+      "gestion": "L’adulte quitte la branche morte par un petit trou ovale. Il vit très peu de temps et reste dans le haut des arbres. L’insecte est présent dans les deux tiers sud de la France, et il remonte vers le nord en Europe avec le réchauffement du climat.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [
+            "rouge",
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Une branche encore garnie de feuilles sèche avant l’heure, en général seule au milieu d’un houppier dense. Elle garde toutes ses petites ramifications, et parfois ses feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Ces branches sèches font des taches rousses dans le houppier."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Dans le rameau cassé ou coupé, une galerie au milieu qui descend et finit par un anneau, avec une larve presque cylindrique et jaunâtre, ou une nymphe."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un trou de sortie ovale de 3 à 4 mm, un peu au-dessus de l’endroit où le dessèchement commence, quand l’adulte est parti."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Après des attaques répétées, le houppier s’éclaircit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Dans les jeunes plantations, quand la pousse du haut ou la tige principale est touchée, la tige repart de travers, en baïonnette."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une branche encore garnie de feuilles sèche avant l’heure, en général seule : elle fait une tache rousse dans un houppier par ailleurs dense.",
+        "La branche sèche garde toutes ses petites ramifications, et parfois même ses feuilles.",
+        "En cassant ou en coupant le rameau, on voit au milieu une galerie qui descend et se termine par un anneau, avec une larve ou une nymphe dedans.",
+        "Un trou de sortie ovale de 3 à 4 mm, un peu au-dessus de l’endroit où le dessèchement commence.",
+        "L’adulte est un coléoptère allongé de 14 à 16 mm, vert bronze à vert bleu, avec deux bandes sombres en zigzag au bout de chaque aile dure. On le voit très rarement.",
+        "La larve mesure 25 à 32 mm. Elle est presque cylindrique, jaunâtre, et finit par deux petites pointes brun foncé."
+      ],
+      "criteresExclusion": [
+        "Un dépérissement de l’arbre : les branches sèches sont alors plus nombreuses, réparties partout dans le houppier, et portent peu de petites ramifications.",
+        "Des dégâts de neige lourde."
+      ],
+      "facteursFavorisants": [
+        "La zone méditerranéenne : l’insecte y est abondant sur le chêne vert et sur le chêne-liège.",
+        "Les jeunes plantations, où une attaque de la pousse du haut fait le plus de dégâts.",
+        "Le réchauffement du climat, qui le fait remonter vers le nord en Europe."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-bupreste-branches-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5444388",
+          "fichier": "donnees/phyto/brouillons/images/bupreste-branches-chene-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "La larve dans sa galerie, au cœur d’un rameau ouvert."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410950",
+          "fichier": "donnees/phyto/brouillons/images/bupreste-branches-chene-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "branche",
+          "legende": "L’adulte, vert bronze, posé sur une branche de chêne."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

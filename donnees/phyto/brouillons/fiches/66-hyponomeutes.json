@@ -1,0 +1,282 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hyponomeutes",
+      "organisme": "INRAE, Ephytia (auteur : L Nageleisen (DSF/DGAL))",
+      "titre": "Hyponomeutes (Yponomeuta), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20352/Forets-Hyponomeutes",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "euonymus",
+      "nomScientifique": "Euonymus",
+      "nomCommun": "Fusain",
+      "article": "un",
+      "synonymes": [
+        "fusains",
+        "fusain d’Europe"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "prunus-padus",
+      "nomScientifique": "Prunus padus",
+      "nomCommun": "Merisier à grappes",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "sorbus-aucuparia",
+      "nomScientifique": "Sorbus aucuparia",
+      "nomCommun": "Sorbier des oiseleurs",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-avium",
+      "nomScientifique": "Prunus avium",
+      "nomCommun": "Merisier",
+      "article": "un",
+      "synonymes": [
+        "merisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "crataegus",
+      "nomScientifique": "Crataegus",
+      "nomCommun": "Aubépine",
+      "article": "une",
+      "synonymes": [
+        "aubépines"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "pyrus",
+      "nomScientifique": "Pyrus",
+      "nomCommun": "Poirier",
+      "article": "un",
+      "synonymes": [
+        "poiriers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hyponomeutes",
+      "nomCommun": "Hyponomeutes",
+      "nomScientifique": "Yponomeuta",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, les hyponomeutes (genre Yponomeuta), de petits papillons blancs. Le genre compte une dizaine d’espèces, chacune liée à ses arbres : Yponomeuta padellus (prunier, merisier, sorbier des oiseleurs, aubépines), Yponomeuta malinellus (pommier et poirier), Yponomeuta evonymellus (merisier à grappes), Yponomeuta mahalebellus (cerisier de Sainte-Lucie), Yponomeuta rorellus (saules), Yponomeuta cagnagellus et Yponomeuta plumbellus (fusain d’Europe).",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les jeunes chenilles quittent leur abri entre mars et mai. Elles tissent leurs grandes toiles au printemps et se changent en chrysalides fin juin. Les papillons volent en juillet et en août.",
+      "autresEssences": "La page donne comme hôtes habituels le fusain, le merisier à grappes et le sorbier des oiseleurs. Selon l’espèce d’hyponomeute, elle nomme aussi le prunier, le merisier, les aubépines, le pommier, le poirier, le cerisier de Sainte-Lucie et les saules.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 8,
+      "explicationCourte": "Des chenilles jaunes à grises, tachées de noir, qui vivent par centaines dans de grandes toiles blanches. Elles dépouillent les fusains, les merisiers à grappes, les sorbiers et d’autres arbustes. Les toiles peuvent emballer l’arbuste entier, comme un film plastique.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les chenilles peuvent dépouiller complètement de leurs feuilles les arbustes des haies et des bosquets.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ensemble",
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces insectes. Au printemps, regardez les haies et les bosquets : de grosses toiles blanches pleines de chenilles tachées de noir signalent les hyponomeutes.",
+      "prevention": null,
+      "commentCaArrive": "Les jeunes chenilles quittent leur abri entre mars et mai, et entrent dans un bourgeon ou une jeune feuille qu’elles creusent. Puis elles enveloppent de soie des feuilles plus grandes avant de les manger. Plus tard, elles se regroupent par centaines sur des rameaux et tissent un gros nid, qu’elles agrandissent à mesure qu’elles dépouillent les rameaux.",
+      "gestion": "Il y a une génération par an, et toutes les espèces vivent de la même façon. Les papillons volent en juillet et en août. Les œufs sont pondus en tas de 80 à 100, sous un bouclier qui abrite les jeunes chenilles jusqu’au printemps. Après sept semaines de repas, fin juin, les chenilles se changent en chrysalides dans des cocons blancs, qui pendent côte à côte dans les toiles.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ensemble",
+          "motif": "toile",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "De grosses toiles de soie blanchâtres qui emballent tout ou partie de l’arbuste, parfois comme un film plastique."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "gris",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des chenilles jaunes à grises, avec des points noirs et une tête noire, groupées par centaines dans les toiles au printemps."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les rameaux sont dépouillés de leurs feuilles, parfois sur tout l’arbuste."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Fin juin, des cocons blancs qui pendent côte à côte dans les toiles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "euonymus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-padus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "sorbus-aucuparia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-avium",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "crataegus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "malus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pyrus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des toiles de soie blanchâtres qui emballent tout ou partie de l’arbuste, parfois comme un film plastique.",
+        "Des chenilles jaunes à grises, avec des points noirs et une tête noire, groupées par centaines dans les toiles au printemps.",
+        "Un papillon blanc, avec des points noirs sur les ailes de devant, d’environ 20 mm d’envergure."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-hyponomeutes",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2112061",
+          "fichier": "donnees/phyto/brouillons/images/hyponomeutes-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une branche de merisier à grappes dépouillée de ses feuilles et emballée de soie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410772",
+          "fichier": "donnees/phyto/brouillons/images/hyponomeutes-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des chenilles jaunâtres à points noirs, serrées dans leur toile sur un fusain."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2112064",
+          "fichier": "donnees/phyto/brouillons/images/hyponomeutes-rameau-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "De près, une chenille à tête noire et points noirs dans la soie, sur un merisier à grappes."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

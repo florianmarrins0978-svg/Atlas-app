@@ -1,0 +1,217 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-grande-saperde",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Grande saperde (Saperda carcharias), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19053/Forets-Grande-saperde",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "grande-saperde",
+      "nomCommun": "Grande saperde",
+      "nomScientifique": "Saperda carcharias",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Saperda carcharias (la grande saperde), un coléoptère à longues antennes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes sortent en juin et en juillet et mangent les feuilles des peupliers. Les femelles pondent de juin à septembre. Les suintements se voient surtout à la montée de la sève, et leur couleur peut rester longtemps. Le développement dure en général 2 ans, parfois 3.",
+      "autresEssences": "Surtout le peuplier. La page nomme aussi le saule.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un gros capricorne gris jaunâtre dont la larve creuse des galeries dans le tronc des jeunes peupliers. On voit des copeaux grossiers au pied de l’arbre, des boursouflures de l’écorce et des suintements autour des trous. Le bois perd sa valeur, et les tiges percées cassent au vent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Dans toute l’Europe, l’insecte fait de graves dégâts dans les jeunes plantations de peupliers, de 5 à 25 cm de diamètre, et dans les pépinières. Le bois perd sa valeur et ne peut plus servir au déroulage. Les jeunes tiges percées de nombreuses galeries résistent moins bien au vent et cassent. L’insecte pullule cependant rarement.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Les jeunes tiges percées de nombreuses galeries résistent moins bien au vent et cassent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "collet",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Dans les jeunes peupliers, regardez le bas du tronc : des copeaux au pied, des boursouflures de l’écorce et des suintements autour des trous sont ses signes. Une tige percée de nombreuses galeries résiste mal au vent : surveillez-la.",
+      "prevention": null,
+      "commentCaArrive": "De juin à septembre, la femelle creuse avec ses mâchoires de petites encoches dans l’écorce lisse, ou se sert des fentes de l’écorce, le plus souvent dans la moitié basse du tronc, et y pond 30 à 40 œufs un par un. Sur les grands arbres, elle peut aussi pondre sur les grosses branches. Les œufs passent l’hiver, et les larves entrent dans le tronc au printemps suivant. Elles avancent d’abord sous l’écorce, puis entrent dans le bois en creusant une galerie à plat, puis une autre à angle droit, vers le haut ou vers le bas.",
+      "gestion": "Après un hiver dans le bois, les larves se transforment en mai et en juin, dans des loges préparées pour ça ; 3 à 4 semaines plus tard, les adultes s’envolent. Dans les régions fraîches, au nord ou en montagne, les larves grandissent moins vite et peuvent passer un second hiver dans le bois.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des copeaux assez grossiers au pied de l’arbre, ou accrochés à l’écorce devant un trou creusé par la larve."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des boursouflures : l’écorce se déforme au-dessus des galeries des larves."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Des suintements très visibles autour des trous à la montée de la sève. Leur couleur peut rester longtemps."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Des trous presque ronds dans l’écorce : les trous de sortie des adultes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "gomme",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "De la gomme qui suinte."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des copeaux assez grossiers au pied de l’arbre, ou accrochés à l’écorce devant un trou creusé par la larve.",
+        "Des boursouflures de l’écorce au-dessus des galeries.",
+        "Des suintements très visibles autour des trous à la montée de la sève, et de la gomme.",
+        "Des trous presque ronds dans l’écorce, par où les adultes sont sortis.",
+        "L’adulte est un capricorne d’environ 3 cm, gris avec des taches plus claires dues à des poils jaunâtres, aux ailes dures larges et ponctuées, et aux longues antennes annelées.",
+        "La larve, sans pattes et blanche, mesure 2 à 4 cm de long pour 1 cm de large."
+      ],
+      "criteresExclusion": [
+        "Les autres insectes qui creusent le bois du peuplier, surtout la grande sésie (sésie apiforme)."
+      ],
+      "facteursFavorisants": [
+        "Les jeunes plantations de peupliers, de 5 à 25 cm de diamètre, et les pépinières."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-grande-saperde",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1141008",
+          "fichier": "donnees/phyto/brouillons/images/grande-saperde-collet.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "collet",
+          "legende": "Des copeaux grossiers rejetés par les larves au pied d’un arbre attaqué."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515057",
+          "fichier": "donnees/phyto/brouillons/images/grande-saperde-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "L’écorce boursouflée et suintante d’un peuplier attaqué."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1141021",
+          "fichier": "donnees/phyto/brouillons/images/grande-saperde-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "L’adulte, gris jaunâtre, avec ses longues antennes annelées."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

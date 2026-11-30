@@ -1,0 +1,157 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-scolyte-intrique",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Scolyte du chêne ou scolyte intriqué (Scolytus intricatus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/21221/Forets-Scolyte-du-chene-ou-scolyte-intrique",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "scolyte-intrique",
+      "nomCommun": "Scolyte du chêne ou scolyte intriqué",
+      "nomScientifique": "Scolytus intricatus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Scolytus intricatus (le scolyte du chêne, ou scolyte intriqué), un petit scolyte de 2,4 à 3,6 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "branche",
+        "tronc",
+        "ecorce",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Une génération par an. Les adultes s’envolent de mai à juillet. Le calendrier de la page montre la ponte en mai et juin, les larves de juin jusqu’en avril de l’année suivante (elles passent l’hiver), et les adultes d’avril à juin. Les pousses mordues sèchent et tombent au printemps.",
+      "autresEssences": "Les chênes sont ses arbres habituels. La page cite aussi d’autres feuillus, sans les nommer.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un petit scolyte du chêne. Sous l’écorce des grosses branches et du tronc d’arbres affaiblis, la femelle creuse une courte galerie en travers, d’où partent de nombreuses galeries de larves. Les adultes mordent aussi les jeunes pousses, qui sèchent et tombent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il s’installe sous l’écorce des grosses branches et du tronc d’arbres affaiblis, par une sécheresse par exemple. Quand il pullule, des arbres meurent brutalement, par taches. Pour l’ensemble des chênaies françaises, son poids reste faible, mais localement il peut faire mourir des arbres.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "ecorce",
+        "branche",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un chêne affaibli, regardez si des plaques d’écorce sont arrachées par les pics, et si de jeunes pousses sèchent ou tombent au printemps. Sous l’écorce, une courte galerie en travers, entourée de nombreuses galeries de larves, signale l’insecte.",
+      "prevention": null,
+      "commentCaArrive": "La femelle creuse une courte galerie de ponte, en travers, de 1 à 4 cm. De là partent de nombreuses galeries de larves, vite sinueuses, longues de 10 à 15 cm, imprimées dans le bois. Les loges où les larves deviennent adultes s’enfoncent plus profond encore. Pendant la ponte, les adultes mordent les rameaux, à la naissance des bourgeons et à la base des pousses de l’année, qui se fanent et tombent souvent avec le vent.",
+      "gestion": "Une génération par an. Les adultes s’envolent de mai à juillet, et l’hiver se passe en larve, sous l’écorce.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une courte galerie de la mère, en travers, de 1 à 4 cm, d’où partent de nombreuses galeries de larves sinueuses de 10 à 15 cm, imprimées dans le bois."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "L’écorce se détache par plaques, arrachée par les pics qui viennent manger les larves."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les jeunes pousses, mordues à leur base ou à la naissance des bourgeons, sèchent et tombent souvent avec le vent, au printemps."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand il pullule, des arbres meurent brutalement, par taches."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le chêne, sous l’écorce des grosses branches et du tronc.",
+        "Sous l’écorce, une courte galerie de la mère en travers, de 1 à 4 cm, d’où partent de nombreuses galeries de larves sinueuses de 10 à 15 cm, imprimées dans le bois.",
+        "Des plaques d’écorce arrachées par les pics.",
+        "Des pousses de l’année qui sèchent et tombent au printemps, mordues à leur base ou à la naissance des bourgeons.",
+        "L’adulte mesure 2,4 à 3,6 mm."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les arbres affaiblis, par une sécheresse par exemple."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-scolyte-intrique",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-givre-verglas",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Givre, verglas, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18544/Forets-Givre-verglas",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "givre-verglas",
+      "nomCommun": "Givre et verglas",
+      "nomScientifique": null,
+      "categorie": "degat_mecanique",
+      "agentCausal": "Pas d’organisme : le poids de la glace, verglas ou givre, sur les branches.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "branche",
+        "houppier",
+        "tronc"
+      ],
+      "quandCaSeVoit": "En période froide, souvent avec la neige, dont les effets s’ajoutent.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences peuvent être touchées. La page cite les pins maritimes des Landes en 1997, abîmés par la neige et le givre ensemble.",
+      "explicationCourte": "Pas d’organisme : la pluie gèle sur les rameaux et les couvre d’un manchon de glace, qui peut les rendre vingt à trente fois plus lourds. Les branches et les cimes cassent, et les jeunes tiges se courbent ou se couchent. Le givre, plus léger, fait moins de dégâts.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les branches et les cimes des arbres d’une certaine taille cassent, et les jeunes tiges se courbent ou se couchent. Ces dégâts touchent en général moins de surface que les grandes tempêtes, mais ils sont plus fréquents et peuvent être spectaculaires. Dans les cas extrêmes, ils ressemblent à ceux d’une grande tempête : des centaines de milliers de mètres cubes de bois abattus en Franche-Comté et en Alsace à la fin des années 1970.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Des branches et des cimes cassent sous le poids de la glace, et les jeunes tiges se couchent.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "branche",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât.",
+      "prevention": null,
+      "commentCaArrive": "Le verglas se forme quand des gouttes de pluie très froides gèlent dès qu’elles touchent les rameaux. Si la pluie dure, un manchon de glace claire de plusieurs centimètres se forme. Le verglas colle aux branches : contrairement à la neige, il ne peut pas glisser. Le givre vient des fines gouttelettes d’un brouillard épais qui gèlent ; moins épais, il est moins grave. Neige, givre et verglas arrivent souvent ensemble, et un vent fort aggrave encore les dégâts.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des branches cassées sous le poids de la glace."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Des cimes cassées, sur les arbres d’une certaine taille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De jeunes tiges courbées ou couchées."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Des branches cassées, et des cimes cassées sur les arbres d’une certaine taille.",
+        "De jeunes tiges courbées ou couchées.",
+        "Les dégâts arrivent en période froide, souvent avec la neige."
+      ],
+      "criteresExclusion": [
+        "Une neige lourde ou certains coups de vent donnent les mêmes dégâts."
+      ],
+      "facteursFavorisants": [
+        "Une pluie qui dure par temps de gel.",
+        "Des brouillards épais, pour le givre.",
+        "La neige et le vent, qui ajoutent leurs effets."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-givre-verglas",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

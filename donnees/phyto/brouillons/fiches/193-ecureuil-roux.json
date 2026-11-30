@@ -1,0 +1,315 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-ecureuil-roux",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Écureuil roux (Sciurus vulgaris), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20374/Forets-Ecureuil-roux",
+      "nature": "officielle",
+      "publieeLe": "2015-06-16",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [
+        "charmes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "categorie": "ravageur",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": 12,
+      "periodeFinMois": 5,
+      "code": "ecureuil-roux",
+      "nomCommun": "Écureuil roux",
+      "nomScientifique": "Sciurus vulgaris",
+      "agentCausal": "Un animal, l’écureuil roux (Sciurus vulgaris), un rongeur.",
+      "agentType": "inconnu",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "bourgeon",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Quand la nourriture manque, l’écureuil mange les bourgeons en hiver et l’écorce des jeunes arbres au printemps. Certains hivers, dans les forêts de sapins ou d’épicéas, de nombreuses pousses de l’année tombent au sol.",
+      "autresEssences": "La page cite comme hôtes habituels les mélèzes, les pins, les sapins et les épicéas, et comme hôtes possibles le charme, le hêtre, le bouleau, le saule et le peuplier, en laissant la liste ouverte. Des dégâts importants ont été signalés dans des peupleraies et des forêts de mélèzes.",
+      "explicationCourte": "Dégâts de l’écureuil roux, surtout quand il manque de graines. Il arrache l’écorce du tronc en hauteur, par plages ou en spirale, et laisse un tas de lambeaux d’écorce au pied de l’arbre. Il mange aussi les bourgeons en hiver. Quand l’écorce est arrachée tout autour de la tige, la cime sèche ou l’arbre meurt.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Quand l’écorce est arrachée tout autour de la tige, la cime sèche et l’arbre peut mourir. Parfois, un bourrelet se forme autour de la plaie et l’arbre cicatrise. Des dégâts importants ont été signalés dans des peupleraies et des forêts de mélèzes.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "tronc",
+        "ecorce",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces dégâts. Regardez si la plaie fait le tour de la tige : c’est alors que la cime ou l’arbre peut mourir. Sinon, un bourrelet peut refermer la plaie.",
+      "commentCaArrive": "L’écureuil mange surtout les graines des conifères, qu’il prend sur les cônes, et à défaut celles du charme, du hêtre ou du noisetier. Quand la nourriture manque (trop d’écureuils, ou trop peu de graines une année), ou quand les écureuils partent vers des bois qui leur conviennent moins, il s’attaque aux bourgeons en hiver et à l’écorce des jeunes arbres au printemps.",
+      "gestion": "Il vit dans les forêts de feuillus et de résineux de toute la France, sauf les îles, jusque vers 2000 m dans les Alpes et les Pyrénées. Il vit dans les arbres, mais court vite au sol, sur une dizaine d’hectares de bois. Son nid de brindilles et de mousse est posé à la fourche d’une grosse branche, entre 5 et 15 m du sol. Il cache des graines dans la terre et les déterre quand il en a besoin.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "L’écorce du tronc arrachée en hauteur, par plages qui font le tour de la tige ou en spirale. Les traces des dents restent sur le bois mis à nu."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Au pied de l’arbre, un tas de lambeaux d’écorce d’environ 2 cm de large."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "La cime sèche quand l’écorce est arrachée tout autour de la tige."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Certains hivers, dans les forêts de sapins ou d’épicéas, beaucoup de pousses de l’année tombées au sol : l’écureuil a mangé les bourgeons à leur base."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parfois, un bourrelet se forme autour de la plaie et l’arbre cicatrise."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "populus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "L’écorce du tronc arrachée en hauteur, par plages qui font le tour de la tige ou en spirale.",
+        "Au pied de l’arbre, un tas de lambeaux d’écorce d’environ 2 cm de large.",
+        "Sur le bois mis à nu, les traces des dents.",
+        "Certains hivers, dans les forêts de sapins ou d’épicéas, beaucoup de pousses de l’année tombées au sol : les bourgeons à leur base ont été mangés.",
+        "L’animal lui-même : un petit rongeur de 24 cm, avec une queue de 18 cm, de couleur noisette à noire sur le dos."
+      ],
+      "facteursFavorisants": [
+        "Un manque de nourriture : trop d’écureuils, ou une année où les arbres font trop peu de graines.",
+        "Des écureuils qui partent vers des bois qui leur conviennent moins."
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 1,
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Bark%20damage%20detail%2C%20birch%20tree%20by%20Sciurus%20vulgaris%2C%20Shap%20Wells%2C%20Cumbria.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/ecureuil-roux-ecorce.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Rosser1954, via Wikimedia Commons",
+          "partie": "ecorce",
+          "legende": "L’écorce d’un bouleau rongée par un écureuil roux, en Angleterre : les traces de dents se voient sur le bois."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113065",
+          "fichier": "donnees/phyto/brouillons/images/ecureuil-roux-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Des tiges d’épicéa écorcées par plages par un écureuil roux, en Tchéquie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113044",
+          "fichier": "donnees/phyto/brouillons/images/ecureuil-roux-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "L’écorce arrachée par un écureuil roux sur deux tiges d’épicéa."
+        }
+      ],
+      "sourcesAJourLe": "2015-06-16",
+      "sources": [
+        {
+          "source": "ephytia-ecureuil-roux",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ]
+    }
+  ]
+}

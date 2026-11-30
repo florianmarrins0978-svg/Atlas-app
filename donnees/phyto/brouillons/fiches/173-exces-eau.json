@@ -1,0 +1,127 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-exces-eau",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Excès d'eau, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18539/Forets-Exces-d-eau",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "exces-eau",
+      "nomCommun": "Excès d’eau",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme : trop d’eau dans le sol, qui prive les racines d’air.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "racine",
+        "houppier",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Après un début de printemps très pluvieux, des arbres meurent par endroits au cours de l’été qui suit.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences. La page cite le chêne pédonculé, qui dépérit sur les sols trempés l’hiver et secs l’été, et des morts de hêtres, de chênes rouges et de douglas en 2000 et 2001.",
+      "explicationCourte": "Pas d’organisme : le sol reste gorgé d’eau, et les racines manquent d’air. Les petites racines meurent d’abord, puis les grosses si ça dure. L’arbre pousse moins, et il peut mourir dans les cas extrêmes.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Tout dépend de la part des racines touchées : l’arbre pousse moins pendant une année, ou il meurt dans les cas extrêmes. Après un début de printemps trop pluvieux, des arbres meurent par endroits pendant l’été suivant.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "impossible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "racine",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Regardez où pousse l’arbre : un bas de pente, une cuvette, ou un sol qui filtre mal gardent l’eau.",
+      "prevention": null,
+      "commentCaArrive": "Trop d’eau dans le sol chasse l’air : les racines étouffent. Les petites racines meurent vite, puis les plus grosses si ça dure. Ça arrive là où l’eau s’accumule (bas de pente, cuvette) sur un sol qui filtre mal. Certains sols sont trempés l’hiver et très secs l’été : les racines s’y développent mal. Des pluies très abondantes au début de la saison de végétation peuvent aussi engorger, pour un temps, un sol qui évacue mal l’eau.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les petites racines meurent, puis les plus grosses si l’excès d’eau dure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des arbres meurent par endroits, au cours de l’été qui suit un début de printemps très pluvieux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les sols trempés l’hiver et secs l’été, le chêne pédonculé dépérit, parfois en masse, après les fortes sécheresses."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Les petites racines meurent, puis les plus grosses si l’excès d’eau dure.",
+        "Des arbres meurent par endroits pendant l’été qui suit un début de printemps très pluvieux.",
+        "Les arbres touchés poussent en bas de pente, dans une cuvette, ou sur un sol qui filtre mal."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un bas de pente ou une cuvette, où l’eau s’accumule.",
+        "Un sol qui filtre mal l’eau, par sa structure ou sa texture.",
+        "Une nappe d’eau qui reste proche de la surface.",
+        "Des pluies très abondantes au début de la saison de végétation.",
+        "Un sol trempé l’hiver et très sec l’été."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-exces-eau",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

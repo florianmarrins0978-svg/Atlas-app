@@ -1,0 +1,420 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-aleurode-tabac",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Aleurode du tabac (Bemisia tabaci), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19386/VigiHorti-Bemisia-tabaci",
+      "nature": "officielle",
+      "publieeLe": "2015-11-04",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "euphorbia-pulcherrima",
+      "nomScientifique": "Euphorbia pulcherrima",
+      "nomCommun": "Poinsettia",
+      "article": "un",
+      "synonymes": [
+        "étoile de Noël",
+        "poinsettias"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    },
+    {
+      "code": "hibiscus",
+      "nomScientifique": "Hibiscus",
+      "nomCommun": "Hibiscus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "gerbera",
+      "nomScientifique": "Gerbera",
+      "nomCommun": "Gerbera",
+      "article": "un",
+      "synonymes": [
+        "gerberas"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "sinningia",
+      "nomScientifique": "Sinningia",
+      "nomCommun": "Gloxinia",
+      "article": "un",
+      "synonymes": [
+        "Sinningia speciosa",
+        "gloxinias"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "pelargonium",
+      "nomScientifique": "Pelargonium",
+      "nomCommun": "Géranium",
+      "article": "un",
+      "synonymes": [
+        "pélargonium",
+        "géraniums"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "lantana",
+      "nomScientifique": "Lantana",
+      "nomCommun": "Lantana",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "solanum-lycopersicum",
+      "nomScientifique": "Solanum lycopersicum",
+      "nomCommun": "Tomate",
+      "article": "une",
+      "synonymes": [
+        "tomates"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "cucumis-sativus",
+      "nomScientifique": "Cucumis sativus",
+      "nomCommun": "Concombre",
+      "article": "un",
+      "synonymes": [
+        "concombres"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "cucurbita-pepo",
+      "nomScientifique": "Cucurbita pepo",
+      "nomCommun": "Courgette",
+      "article": "une",
+      "synonymes": [
+        "courgettes"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-melongena",
+      "nomScientifique": "Solanum melongena",
+      "nomCommun": "Aubergine",
+      "article": "une",
+      "synonymes": [
+        "aubergines"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "capsicum",
+      "nomScientifique": "Capsicum",
+      "nomCommun": "Poivron",
+      "article": "un",
+      "synonymes": [
+        "poivrons",
+        "piment"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "nicotiana",
+      "nomScientifique": "Nicotiana",
+      "nomCommun": "Tabac",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "phaseolus",
+      "nomScientifique": "Phaseolus",
+      "nomCommun": "Haricot",
+      "article": "un",
+      "synonymes": [
+        "haricots"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "helianthus",
+      "nomScientifique": "Helianthus",
+      "nomCommun": "Tournesol",
+      "article": "un",
+      "synonymes": [
+        "tournesols"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "aleurode-tabac",
+      "nomCommun": "Aleurode du tabac",
+      "nomScientifique": "Bemisia tabaci",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Bemisia tabaci (l’aleurode du tabac), une très petite mouche blanche d’origine tropicale. La page signale en France deux formes de l’espèce : le biotype B, parfois appelé Bemisia argentifolii, et le biotype Q, qui pousse plus vite et résiste encore mieux aux produits. On ne les distingue que par des tests génétiques.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de mois. Une dizaine de générations se suivent chaque année. L’insecte a besoin de plantes pour passer l’hiver : il ne survit pas dans une serre vide et non chauffée.",
+      "autresEssences": "La page cite comme principales plantes hôtes des plantes d’ornement (poinsettia, hibiscus, gerbera, gloxinia, géranium, lantana), les légumes du Midi (tomate, concombre, courgette, aubergine, poivron), et aussi le tabac, le haricot, le tournesol et les agrumes. Elle le dit très polyphage. Les plants de bégonia et de ficus sont aussi visés par ses exigences réglementaires.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Une très petite mouche blanche d’origine tropicale, qui vit sous les feuilles de nombreuses plantes d’ornement et de légumes, surtout sous serre. Elle pique les feuilles, laisse un miellat où pousse la fumagine, et transmet des virus. C’est un organisme réglementé.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les piqûres font apparaître des taches ou des plaques mortes sur les feuilles. La plante perd sa sève : elle pousse moins et fane plus tôt. La fumagine qui couvre le miellat gêne aussi la plante. Surtout, cet insecte transmet une soixantaine de virus. Il est plus à craindre que l’aleurode des serres, parce qu’il résiste mieux aux produits chimiques.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme réglementé (texte de 2013) : son introduction est interdite dans les zones protégées d’Irlande, du Royaume-Uni, de Suède, de Finlande et de certaines zones du Portugal. Les plants de Begonia, Ficus, Hibiscus et Euphorbia pulcherrima doivent remplir des exigences particulières pour recevoir le passeport phytosanitaire européen.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Regardez chaque semaine le dessous des feuilles, surtout sur les plantes sensibles, et les panneaux jaunes englués s’il y en a. Vérifiez que les plantes que vous achetez sont saines et ne montrent aucun signe de virus.",
+      "prevention": "La page conseille de vérifier la santé des plantes achetées, et surtout l’absence de symptômes de virus. Sous serre : désinfecter la serre et le matériel, désherber la serre et ses abords, car les mauvaises herbes peuvent abriter l’insecte, poser des filets anti-insectes et un sas d’entrée, et limiter les visites. Une fois la culture en place : un panneau jaune englué tous les 400 m² pour repérer l’insecte plus tôt, et au besoin des plantes pièges, plus attirantes pour l’insecte que la culture.",
+      "commentCaArrive": "Les adultes et les larves piquent le dessous des feuilles et en vident les cellules. Ils rejettent un liquide sucré, le miellat, sur lequel pousse la fumagine, une moisissure noire. L’insecte se développe le mieux entre 25 et 30 °C. En dessous de 16 °C il se développe très lentement, et en dessous de 9 °C beaucoup meurent.",
+      "gestion": "L’insecte se déplace peu, et surtout le jour. Il s’est répandu dans le monde en s’installant dans les cultures sous serre. En France, il vit sous serre partout, et en plein air dans la moitié sud. Il lui faut des plantes pour passer l’hiver, et les mauvaises herbes autour des serres peuvent l’abriter.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle cite des auxiliaires vendus dans le commerce : l’acarien prédateur Amblyseius swirskii, plutôt en prévention ; les petites guêpes parasites Eretmocerus mundus et Eretmocerus eremicus, au-dessus de 20 °C ; la punaise prédatrice Macrolophus caliginosus, sur les plantes aux feuilles duveteuses comme la tomate. Elle cite aussi des matières actives homologuées en France en 2010, et conseille d’alterner leurs modes d’action, car l’insecte y résiste de plus en plus. Cette liste date de 2010 : vérifiez l’homologation en vigueur avant tout emploi.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, de très petites mouches blanches d’un millimètre, au corps jaune et aux ailes blanches et cireuses."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les feuilles, des larves ovales et plates, presque transparentes, puis des pupes jaune transparent de 0,7 mm."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Des taches ou des plaques mortes là où les insectes ont piqué."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "possible",
+          "libelle": "Une fumagine noire qui pousse sur le miellat sucré laissé par les insectes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "La plante pousse moins et fane plus tôt."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "euphorbia-pulcherrima",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "hibiscus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "gerbera",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "sinningia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pelargonium",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "lantana",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cucumis-sativus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cucurbita-pepo",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-melongena",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "capsicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "nicotiana",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "phaseolus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "helianthus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "citrus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De très petites mouches blanches, d’un millimètre, sous les feuilles. Elles bougent peu.",
+        "Le corps est jaune, les ailes sont blanches et cireuses.",
+        "Les œufs, les larves et les adultes restent surtout sous les feuilles, sur toute la plante.",
+        "Des taches ou des plaques mortes sur les feuilles, parfois une fumagine noire sur le miellat."
+      ],
+      "criteresExclusion": [
+        "L’aleurode des serres, Trialeurodes vaporariorum, lui ressemble beaucoup à première vue. La page renvoie à un tableau de critères pour les séparer, et conseille une loupe qui grossit dix fois."
+      ],
+      "facteursFavorisants": [
+        "La chaleur : l’insecte se plaît le mieux entre 25 et 30 °C.",
+        "Les cultures sous serre, et le plein air dans la moitié sud de la France.",
+        "Les mauvaises herbes dans les serres et autour, qui peuvent l’abriter."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Une loupe qui grossit dix fois aide à le distinguer de l’aleurode des serres. La confirmation officielle se fait en laboratoire, par l’examen et la mesure des insectes prélevés.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-11-04",
+      "sources": [
+        {
+          "source": "ephytia-aleurode-tabac",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5538921",
+          "fichier": "donnees/phyto/brouillons/images/aleurode-tabac-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de David Riley, University of Georgia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Les adultes de l’aleurode du tabac sous une feuille de courge."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2511050",
+          "fichier": "donnees/phyto/brouillons/images/aleurode-tabac-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de David Riley, University of Georgia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Les larves âgées, jaunes et plates, sous une feuille de melon."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2510027",
+          "fichier": "donnees/phyto/brouillons/images/aleurode-tabac-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de David Riley, University of Georgia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Un plant de piment aux feuilles marbrées de jaune par un virus que l’aleurode du tabac transmet."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

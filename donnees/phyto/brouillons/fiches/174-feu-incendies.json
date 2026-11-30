@@ -1,0 +1,153 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-feu-incendies",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Feu, incendies, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18540/Forets-Feu-incendies",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "feu-incendies",
+      "nomCommun": "Feu et incendies",
+      "nomScientifique": null,
+      "categorie": "degat_mecanique",
+      "agentCausal": "Pas d’organisme : le feu, du brûlage de branches en tas jusqu’à l’incendie de toute la forêt.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "branche",
+        "ensemble"
+      ],
+      "quandCaSeVoit": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences. Le chêne-liège et les pins résistent bien à un feu courant ; le hêtre et le charme, à écorce fine, y sont fragiles. Les gros arbres à écorce épaisse craignent moins que les petites tiges.",
+      "explicationCourte": "Pas d’organisme : le feu. Un tronc calciné ne laisse aucun doute. Après un petit feu, de branches brûlées en tas par exemple, l’écorce des arbres voisins meurt du côté du feu. L’arbre affaibli attire ensuite les insectes et les champignons.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Un petit feu ou un feu courant fait en général peu de dégâts, mais un incendie peut détruire des peuplements entiers. Un feu intense peut tuer la couche vivante sous l’écorce sur une partie du tronc sans tuer l’arbre : le dégât dépend de la hauteur de tronc brûlée. Les arbres affaiblis sont vite attaqués par des parasites comme les scolytes. En région méditerranéenne, des incendies répétés peuvent faire disparaître la forêt, et le sol s’érode.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "possible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "tronc",
+        "ecorce",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Après un feu, surveillez les arbres restés debout : affaiblis, ils sont vite attaqués par des insectes comme les scolytes.",
+      "prevention": null,
+      "commentCaArrive": "Plus de neuf feux sur dix sont allumés par l’homme, par accident ou volontairement. Selon l’essence et l’âge, l’écorce protège plus ou moins le tronc. Un feu intense tue la couche vivante sous l’écorce sur une partie du tronc ; c’est aussi ce qui arrive quand on brûle des branches en tas près d’arbres restés debout. Après le feu, les coulées de résine ou de sève attirent les insectes qui vivent sous l’écorce, et un champignon des racines, le rhizina, profite du passage du feu.",
+      "gestion": "Un feu courant avance par la litière et les herbes sèches. Quand la végétation au sol est abondante, il peut monter dans les cimes : des brandons enflammés sont projetés, et tout le peuplement peut s’embraser.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "necrose",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Un tronc calciné, noirci par le feu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "decoloration",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Après un feu courant, des traces noires régulières à la base des troncs, encore visibles des années après."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Près d’un petit feu, de l’écorce morte tournée vers l’endroit du feu, en général pas très haut."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des branches juste au-dessus du feu meurent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Après l’incendie, des coulées de résine ou de sève."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Un tronc calciné après un incendie : aucun doute sur la cause.",
+        "Après un feu courant, des traces noires régulières à la base des troncs, visibles encore des années après.",
+        "Après un petit feu, de branches brûlées en tas par exemple : sur les arbres voisins, de l’écorce morte tournée vers l’endroit du feu, en général pas très haut.",
+        "Des branches juste au-dessus du feu peuvent mourir."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une écorce fine : hêtre, charme, petites tiges.",
+        "Une végétation abondante au sol, qui permet au feu de monter dans les cimes.",
+        "Le brûlage de branches en tas près d’arbres laissés debout.",
+        "Le Sud-Est de la France surtout, puis le Sud-Ouest et le Centre."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-feu-incendies",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

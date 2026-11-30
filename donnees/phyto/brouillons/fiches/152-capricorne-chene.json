@@ -1,0 +1,251 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-capricorne-chene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Capricorne du chêne (Cerambyx cerdo), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19390/Forets-Capricorne-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "robinia",
+      "nomScientifique": "Robinia",
+      "nomCommun": "Robinier",
+      "article": "un",
+      "synonymes": [
+        "robiniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "juglans",
+      "nomScientifique": "Juglans",
+      "nomCommun": "Noyer",
+      "article": "un",
+      "synonymes": [
+        "noyers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "ulmus",
+      "nomScientifique": "Ulmus",
+      "nomCommun": "Orme",
+      "article": "un",
+      "synonymes": [
+        "ormes",
+        "orme champêtre",
+        "orme lisse",
+        "orme de montagne"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "capricorne-chene",
+      "nomCommun": "Grand capricorne du chêne",
+      "nomScientifique": "Cerambyx cerdo",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cerambyx cerdo (le grand capricorne du chêne), un grand coléoptère à longues antennes. La page le dit protégé sur tout le territoire national.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "collet",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes sortent au printemps, dès la fin mars dans les régions les plus au sud, et volent jusqu’en juillet ou en août. La ponte a lieu en juin. Les larves vivent 3 à 4 ans dans le bois.",
+      "autresEssences": "La page nomme surtout les chênes, et aussi, de temps en temps, le robinier, les noyers et les ormes, sans fermer la liste.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un grand capricorne brun foncé dont la larve creuse pendant 3 à 4 ans de grosses galeries dans le tronc et les grosses branches des vieux chênes. On voit de la sève qui coule et de la sciure qui sort des trous. L’arbre survit longtemps, mais il est fragilisé et sensible au vent. C’est un insecte protégé.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Seuls les arbres sur pied d’un certain diamètre sont attaqués, surtout les arbres isolés, très vieux ou affaiblis. Les parties vivantes où passent les larves dépérissent, car la sève n’y circule plus, et le bois est fortement abîmé par les galeries. Un gros arbre peut survivre de nombreuses années à plusieurs générations de l’insecte, mais son tronc et ses grosses branches sont fragilisés, et il devient sensible aux coups de vent. Les arbres abattus et le bois mis en œuvre ne sont pas attaqués.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Le tronc et les grosses branches fragilisés par les galeries deviennent sensibles aux coups de vent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "collet",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Attention : le grand capricorne du chêne est un insecte protégé sur tout le territoire national (arrêté ministériel du 22 juillet 1993). Sur un gros chêne attaqué, surveillez le tronc et les grosses branches, que les galeries rendent sensibles aux coups de vent.",
+      "prevention": null,
+      "commentCaArrive": "En juin, la femelle pond ses œufs un par un dans les blessures du tronc ou dans les creux de l’écorce ; elle délaisse les écorces lisses. Les jeunes larves sortent 2 à 3 semaines plus tard, entrent dans l’écorce et s’y nourrissent l’été. Le printemps suivant, elles avancent dans le tronc en mangeant la couche vivante sous l’écorce, puis le bois. C’est la troisième et la quatrième année que les dégâts dans le bois sont les plus forts. La larve se transforme l’été, et l’adulte reste dans le bois jusqu’au printemps suivant. Le cycle dure 3 à 4 ans, plus ou moins selon la chaleur de la région.",
+      "gestion": "Les adultes sortent par la galerie de la larve au printemps et volent jusqu’en juillet ou en août, surtout en fin de journée et en début de soirée quand il fait chaud. Ils vivent plutôt en groupe et se nourrissent de sucs pris dans l’écorce des chênes et dans les fruits très mûrs. L’insecte est abondant dans le sud de l’Europe, et devenu rare à très rare plus au nord.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [
+            "brun",
+            "jaune"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur l’écorce, de la sciure brunâtre et jaunâtre qui sort des trous des larves."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "De la sève qui coule sur l’écorce."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les trous des larves dans l’écorce, d’où sort la sciure."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Dans le bois, des galeries de taille variable, jusqu’à la grosseur d’un doigt, pleines de sciure mâchée et prise en masse."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les parties vivantes où passent les larves dépérissent, car la sève n’y circule plus."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "robinia",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "juglans",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "ulmus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur l’écorce du chêne, de la sève qui coule, et de la sciure brunâtre et jaunâtre qui sort des trous des larves.",
+        "Dans le bois, des galeries de taille variable, jusqu’à la grosseur d’un doigt, pleines de sciure mâchée et prise en masse.",
+        "Seuls les arbres sur pied d’un certain diamètre sont attaqués, surtout les arbres isolés, très vieux ou affaiblis.",
+        "L’adulte mesure 30 à 50 mm. Il est brun foncé, sans reflet métallique, et le mâle a des antennes plus longues que son corps.",
+        "La larve, sans pattes et blanc crème, atteint 80 à 90 mm à la fin de sa croissance."
+      ],
+      "criteresExclusion": [
+        "Les grosses galeries à la base du tronc peuvent se confondre avec celles du cossus gâte-bois ou d’autres capricornes.",
+        "Dans le Sud de la France, deux autres capricornes du même genre, Cerambyx miles et Cerambyx welensii, plus rares, ont la même taille et la même façon de vivre."
+      ],
+      "facteursFavorisants": [
+        "Les arbres isolés, très vieux ou affaiblis, d’un certain diamètre.",
+        "Les stations chaudes où l’air est sec.",
+        "Les blessures et les creux de l’écorce, où la femelle pond. Les écorces lisses sont délaissées."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-capricorne-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231106",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-chene-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "tronc",
+          "legende": "L’adulte, brun foncé, avec ses longues antennes."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231105",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-chene-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Les traces laissées par les larves sous l’écorce d’un tronc."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231104",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-chene-tronc-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une grosse galerie creusée dans le bois."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

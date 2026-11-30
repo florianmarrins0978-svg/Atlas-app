@@ -1,0 +1,201 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-dendroctone",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Dendroctone (Dendroctonus micans), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19083/Forets-Dendroctone",
+      "nature": "officielle",
+      "publieeLe": "2025-05-21",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-sitchensis",
+      "nomScientifique": "Picea sitchensis",
+      "nomCommun": "Épicéa de Sitka",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "dendroctone",
+      "nomCommun": "Dendroctone",
+      "nomScientifique": "Dendroctonus micans",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Dendroctonus micans (le dendroctone), un scolyte noir de 8 à 10 mm. C’est le plus grand scolyte de France.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "collet",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les femelles s’envolent tard, en mai et juin, quand il fait environ 21 °C. Comme la ponte s’étale longtemps, on trouve des larves de tous âges sous l’écorce toute l’année.",
+      "autresEssences": "Les épicéas sont ses arbres habituels, y compris l’épicéa de Sitka en Bretagne et en Normandie. La page cite aussi, rarement, les pins et les sapins.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un gros scolyte noir de l’épicéa, qui s’installe sous l’écorce épaisse du tronc et du collet. Il se repère à ses grumeaux de résine jaune clair à brun rouge, percés d’un trou rond. Ses attaques, répétées pendant des années, étranglent l’arbre peu à peu.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il s’attaque à des arbres un peu déséquilibrés ou blessés. Il ne fait pas d’attaque en masse : l’arbre est étranglé lentement, par des attaques répétées sur plusieurs années. Ces attaques ouvrent la porte à d’autres ravageurs, et l’arbre finit par mourir. Là où il est installé depuis longtemps, ses ennemis naturels le tiennent en équilibre et les dégâts restent très localisés. Là où il vient d’arriver, il peut toucher beaucoup d’arbres.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "tronc",
+        "collet",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Il n’y a pas de traitement. Des lâchers d’un autre petit coléoptère, Rhizophagus grandis, un de ses ennemis naturels, peuvent aider à retrouver plus vite l’équilibre. Sur un épicéa, regardez le tronc et le collet : des grumeaux de résine jaune clair à brun rouge, percés d’un trou rond d’environ 5 mm, signalent l’insecte. Surveillez l’arbre d’une année sur l’autre, car ce sont les attaques répétées qui le tuent.",
+      "prevention": null,
+      "commentCaArrive": "L’insecte s’accouple dans la galerie où il a grandi, puis la femelle s’envole. Elle cherche un tronc à écorce épaisse, de préférence à l’endroit d’une blessure. Elle y creuse un ou plusieurs couloirs irréguliers de 6 à 15 mm, où elle pond ses œufs en tas, de 30 à 150. Les jeunes larves rongent ensemble et creusent une sorte de poche, qui marque peu le bois mais laisse une trace nette sur la face interne de l’écorce.",
+      "gestion": "Venu d’Europe de l’Est, il a gagné l’est de la France au début du 20e siècle. Il occupe aujourd’hui presque toute l’aire de l’épicéa, jusqu’en Bretagne, en Normandie et au sud du Massif central. Les Pyrénées sont encore peu touchées. Il passe l’hiver sous l’écorce, à tous les stades de larve et en jeunes adultes, qui y restent au printemps pour finir de mûrir. Ses ennemis naturels, comme le coléoptère Rhizophagus grandis, freinent bien ses populations.",
+      "traitement": "La page indique que des lâchers de Rhizophagus grandis, un coléoptère qui s’attaque au dendroctone, peuvent permettre de retrouver plus vite l’équilibre.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [
+            "jaune",
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "le_long_du_tronc",
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur l’écorce du tronc ou du collet, des grumeaux de résine durcie, jaune clair à brun rouge, percés d’un trou rond d’environ 5 mm."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sous l’écorce, un couloir irrégulier rempli de sciure brune."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des larves blanches sans pattes, de 7 à 8 mm au plus, groupées à l’avant de la zone qu’elles rongent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea-sitchensis",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur l’épicéa, sur le tronc et le collet, là où l’écorce est épaisse.",
+        "Des grumeaux de résine durcie, jaune clair à brun rouge, percés d’un trou rond d’environ 5 mm.",
+        "Sous l’écorce, un couloir irrégulier rempli de sciure brune, et une poche où les larves rongent ensemble.",
+        "Des larves blanches sans pattes, de 7 à 8 mm au plus, groupées à l’avant de la zone rongée.",
+        "L’adulte est noir et mesure 8 à 10 mm : c’est le plus grand scolyte de France."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un arbre un peu déséquilibré, ou blessé : la femelle pond de préférence à l’endroit d’une blessure.",
+        "Les régions où il vient d’arriver, où ses ennemis naturels ne le freinent pas encore."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2025-05-21",
+      "sources": [
+        {
+          "source": "ephytia-dendroctone",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "traitement",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

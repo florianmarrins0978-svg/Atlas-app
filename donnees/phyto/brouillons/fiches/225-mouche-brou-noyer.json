@@ -1,0 +1,169 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mouche-brou-noyer",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mouche du brou du noyer (Rhagoletis completa), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18908/VigiJardin-Mouche-du-brou-du-noyer",
+      "nature": "officielle",
+      "publieeLe": "2021-07-06",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "juglans",
+      "nomScientifique": "Juglans",
+      "nomCommun": "Noyer",
+      "article": "un",
+      "synonymes": [
+        "noyers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mouche-brou-noyer",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "La bactériose du noyer noircit aussi les fruits, mais elle commence par les feuilles : des taches jaunâtres diffuses, bien visibles à contre-jour. Elle peut aussi dessécher des rameaux. La mouche, elle, ne touche que les fruits."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2021-07-06",
+      "sources": [
+        {
+          "source": "ephytia-mouche-brou-noyer",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rhagoletis%20completa%20in%20walnut-01.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mouche-brou-noyer-fruit.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Walpole, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Une noix ouverte : le brou est noirci et décomposé autour de la coque."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Walnussfruchtfliege%20auf%20Walnuss.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mouche-brou-noyer-fruit-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Buchstapler, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "La mouche adulte posée sur une noix verte, avec ses ailes rayées de noir."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5490320",
+          "fichier": "donnees/phyto/brouillons/images/mouche-brou-noyer-fruit-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Les larves blanches dans le brou noirci, sur un noyer noir d’Amérique."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Mouche du brou du noyer",
+      "nomScientifique": "Rhagoletis completa",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Rhagoletis completa (la mouche du brou du noyer). C’est une petite mouche ; ce sont ses larves qui mangent le brou des noix.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "fruit"
+      ],
+      "quandCaSeVoit": "Les mouches volent de début juillet à septembre. Les larves mangent le brou pendant l’été, et une attaque précoce, vers la mi-août, fait tomber la noix avant la récolte. La page situe la période à risque de mai à octobre.",
+      "autresEssences": "La page ne nomme aucune autre plante que le noyer.",
+      "periodeDebutMois": 7,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une mouche qui pond dans le brou des noix encore vertes. Ses larves mangent le brou, qui devient noir et collant autour de la noix. Les noix sèchent mal et ne se mangent plus, et la récolte peut être perdue.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "L’arbre lui-même ne souffre pas. Mais la récolte de l’année peut être perdue entièrement : jusqu’à 80 % de noix abîmées. Une noix piquée tôt tombe avant la récolte ; piquée plus tard, elle garde des marques noires sur la coque, sèche mal et ne se mange plus.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Pour repérer la mouche, posez des pièges collants jaunes en haut de l’arbre. Regardez les noix chaque semaine, de mai à octobre, une fois le brou formé. Cette mouche est un organisme réglementé, que les services de l’État surveillent.",
+      "commentCaArrive": "La femelle pond de 300 à 400 œufs, une quinzaine par noix, juste sous la peau du brou encore vert. Elle laisse une odeur qui empêche une autre mouche de pondre dans la même noix. Cinq jours plus tard, de petites larves blanches, puis jaunes, se mettent à manger le brou, souvent en groupe.",
+      "gestion": "L’insecte passe l’hiver dans le sol. Trois à cinq semaines après la ponte, les larves se laissent tomber au pied de l’arbre et s’enterrent pour se transformer. La plupart des mouches sortent l’été suivant, mais certaines restent deux ans ou plus dans le sol. Il n’y a qu’une génération par an.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Dans le brou, de petites larves blanches puis jaunes, souvent groupées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "necrose",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Le brou noircit, se décompose et devient collant autour de la noix."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Après une attaque tardive, des marques noires sur la coque de la noix."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "juglans",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Le brou de la noix devient noir et collant, puis se décompose.",
+        "En ouvrant le brou, on trouve de petites larves blanches ou jaunes, souvent en groupe.",
+        "Seuls les fruits sont touchés : les feuilles restent saines.",
+        "La mouche adulte a les yeux bleu vert, un point jaune en bas du dos, et trois bandes noires épaisses sur chaque aile, la dernière en forme de L."
+      ]
+    }
+  ]
+}

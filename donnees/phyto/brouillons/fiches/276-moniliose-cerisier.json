@@ -1,0 +1,231 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-moniliose-cerisier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Moniliose du cerisier (Monilinia fructigena), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18883/VigiJardin-Moniliose-du-cerisier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cerisier",
+      "nomScientifique": null,
+      "nomCommun": "Cerisier",
+      "article": "un",
+      "synonymes": [
+        "cerisiers"
+      ],
+      "rang": "groupe",
+      "port": "feuillu"
+    },
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "pyrus",
+      "nomScientifique": "Pyrus",
+      "nomCommun": "Poirier",
+      "article": "un",
+      "synonymes": [
+        "poiriers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "moniliose-cerisier",
+      "nomCommun": "Moniliose du cerisier",
+      "nomScientifique": "Monilinia fructigena",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Monilinia fructigena. Sous son autre forme, celle qui ne se reproduit pas par voie sexuée, il porte le nom de Monilia fructigena.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "fruit",
+        "fleur",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La période à risque va de mai à août, quand les fruits sont bien formés. Les attaques du début du printemps, elles, touchent les fleurs et les rameaux.",
+      "autresEssences": "La page dit que beaucoup d'arbres à fruits, à pépins comme à noyaux, peuvent être touchés : pommes, poires, coings, agrumes, pêches, prunes.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 8,
+      "explicationCourte": "Maladie causée par un champignon, sur les cerises. Le fruit porte des taches brunes et rondes, couvertes de petits coussinets grisâtres rangés en cercles. Il sèche, se momifie et reste accroché à l'arbre.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts restent en général faibles, mais les cerises touchées ne se mangent plus. Les attaques du début du printemps peuvent faire perdre beaucoup de rameaux et de fleurs.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "fruit",
+        "fleur",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez les cerises chaque semaine, de mai à août. Vérifiez aussi s'il reste des fruits momifiés sur l'arbre ou au pied : c'est là que le champignon passe l'hiver.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon entre dans le fruit par une blessure, faite par un oiseau ou par un insecte. Un fruit sain peut aussi s'infecter en touchant un fruit malade. L'humidité et les fruits blessés favorisent beaucoup la maladie.",
+      "gestion": "Le champignon passe l'hiver dans les fruits momifiés, tombés au sol ou restés sur l'arbre, et dans les débris de végétaux et les feuilles. Les spores qui se forment sur les coussinets sont emportées par le vent ou par des insectes.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur la cerise, des taches brunes et rondes."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "pustule",
+          "couleurs": [
+            "gris",
+            "blanc"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur ces taches, de petits coussinets grisâtres ou blanchâtres, rangés en cercles qui s'emboîtent. Ce sont eux qui portent les spores."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "momification",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le fruit sèche peu à peu, se momifie, se colle aux fruits voisins et reste accroché à l'arbre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au début du printemps, des fleurs peuvent mourir."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au début du printemps, de nombreux rameaux peuvent mourir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cerisier",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "malus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pyrus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur la cerise, des taches brunes et rondes.",
+        "Sur ces taches, de petits coussinets grisâtres rangés en cercles qui s'emboîtent. Sur une cerise pourrie, ils signent la maladie.",
+        "Les fruits touchés sèchent, se momifient, se collent entre eux et restent accrochés à l'arbre.",
+        "Au début du printemps, des fleurs et des rameaux peuvent mourir."
+      ],
+      "criteresExclusion": [
+        "Un autre champignon proche, Monilia laxa, peut donner des symptômes comparables, surtout sur les fruits."
+      ],
+      "facteursFavorisants": [
+        "L'humidité.",
+        "Des fruits blessés par les oiseaux ou par les insectes.",
+        "Des fruits serrés en grappes, qui se touchent.",
+        "Les fruits bien avancés, presque mûrs."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-moniliose-cerisier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Prunus%20domestica%20%27Opal%27%20with%20Monilinia%20fructigena.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/moniliose-cerisier-fruit.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Les petits coussinets du champignon sur une prune, et non sur une cerise."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Monilia%20fructigena%2C%202006-08-24.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/moniliose-cerisier-fruit-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Algirdas, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Des coussinets rangés en cercles sur des fruits pourris tombés au sol."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1233205",
+          "fichier": "donnees/phyto/brouillons/images/moniliose-cerisier-fleur.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "fleur",
+          "legende": "Une fleur desséchée par la maladie, restée au bout d'un rameau."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

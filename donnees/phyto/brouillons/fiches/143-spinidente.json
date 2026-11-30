@@ -1,0 +1,260 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-spinidente",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Spinidenté (Pityokteines spinidens), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18719/Forets-Spinidente",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [
+        "sapin blanc"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "spinidente",
+      "nomCommun": "Spinidenté",
+      "nomScientifique": "Pityokteines spinidens",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pityokteines spinidens (le spinidenté), un petit scolyte noir de 1,6 à 2,5 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce",
+        "aiguille"
+      ],
+      "quandCaSeVoit": "L’envol de printemps est assez précoce : il a lieu dès quelques jours de suite à 15 à 20 °C. On compte d’ordinaire deux générations par an.",
+      "autresEssences": "Le sapin pectiné est son arbre habituel. La page cite aussi les autres sapins, les mélèzes, les épicéas, le pin sylvestre et le douglas.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit scolyte du sapin, souvent avec le curvidenté. Plus petit, il colonise les écorces plus fines : branches, cime, jeunes peuplements. Ses galeries sont en étoile. Tout arbre attaqué meurt vite.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il attaque les arbres affaiblis, souvent avec le curvidenté. Quand il pullule, par sécheresse, il peut devenir plus agressif et attaquer des arbres qui semblent sains. Plus petit que le curvidenté, il va dans les écorces plus fines : branches, cime, peuplements plus jeunes. Tout arbre attaqué meurt vite, car la sève est bloquée.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un sapin dont les aiguilles rougissent, cherchez des coulées de résine et de petits trous ronds de moins de 2 mm, avec de la sciure rousse : ils signalent une attaque réussie.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle commence le travail, et une à quatre femelles le rejoignent. Après l’accouplement, elles creusent des galeries en étoile de 2 à 6 cm, et pondent chacune de 20 à 65 œufs. Les œufs éclosent en une dizaine de jours. Les larves creusent leurs galeries et finissent dans une loge entre l’écorce et le bois, alors que celles du curvidenté s’enfoncent profondément dans le bois.",
+      "gestion": "Deux générations par an en général. Après un repas, les femelles peuvent pondre une seconde fois. Pour finir de mûrir, les adultes mordent l’écorce dans les cimes : de petites morsures sans galerie, où perlent souvent des gouttes de résine.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Des coulées de résine à l’entrée des galeries de ponte, ou des galeries où l’insecte mûrit et passe l’hiver."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un trou d’entrée rond de moins de 2 mm."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De la sciure rousse rejetée dehors, quand l’attaque a réussi."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, des galeries en étoile de 1 à 5 bras. La loge des larves ne s’enfonce pas dans le bois."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles rougissent en fin d’attaque."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L’écorce se décolle en fin d’attaque."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies-alba",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le sapin pectiné surtout, dans le tronc, les branches et la cime à écorce fine.",
+        "Des coulées de résine, et des trous ronds de moins de 2 mm avec de la sciure rousse.",
+        "Sous l’écorce, des galeries en étoile de 1 à 5 bras. La loge des larves reste entre l’écorce et le bois, sans s’enfoncer dans le bois.",
+        "En fin d’attaque, les aiguilles rougissent et l’écorce se décolle.",
+        "L’adulte, noir, mesure 1,6 à 2,5 mm. Le bout de ses ailes dures, en pente raide, porte trois paires de petites dents. La femelle a une touffe de poils blanc crème sur le front."
+      ],
+      "criteresExclusion": [
+        "Les autres Pityokteines lui ressemblent, par les galeries comme par les adultes : le curvidenté (P. curvidens) et le scolyte de Vorontzow (P. vorontzovi). Chez le curvidenté, la loge des larves s’enfonce profondément dans le bois."
+      ],
+      "facteursFavorisants": [
+        "Les arbres affaiblis.",
+        "Une sécheresse, quand il pullule : il attaque alors des arbres qui semblent sains."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Seul l’examen des insectes adultes permet de le distinguer des deux autres Pityokteines, le curvidenté et le scolyte de Vorontzow.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-spinidente",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

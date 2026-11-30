@@ -1,0 +1,178 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-aleurodes-dipladenia",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Aleurodes du dipladénia (Trialeurodes vaporariorum et Bemisia tabaci), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25497/VigiJardin-Aleurodes-du-dipladenia",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "mandevilla",
+      "nomScientifique": "Mandevilla",
+      "nomCommun": "Dipladénia",
+      "article": "un",
+      "synonymes": [
+        "dipladenia",
+        "mandevilla"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "aleurodes-dipladenia",
+      "nomCommun": "Aleurodes du dipladénia",
+      "nomScientifique": "Trialeurodes vaporariorum et Bemisia tabaci",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, les aleurodes (de petites mouches blanches) : Trialeurodes vaporariorum et Bemisia tabaci. Ce sont des hémiptères, comme les pucerons.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "D’avril à novembre. Les adultes passent les mois les plus froids sans mourir, mais ils grandissent moins vite.",
+      "autresEssences": "La page cite aussi comme plantes sensibles les choux et les autres crucifères, les fraisiers, les cassissiers, les ronces à mûres, les framboisiers et de nombreuses plantes sauvages. Elle dit que Bemisia tabaci transmet un virus qui touche gravement la tomate.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 11,
+      "explicationCourte": "De petites mouches blanches qui vivent sous les jeunes feuilles du dipladénia et pompent sa sève. Nombreuses, elles freinent la croissance. Leur miellat salit les feuilles et laisse pousser une poussière noire, la fumagine.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Quand les aleurodes sont très nombreuses, elles pompent beaucoup de sève et la plante pousse moins bien. Leur miellat salit les feuilles et laisse pousser la fumagine, qui prive la feuille de lumière et enlaidit beaucoup la plante. Ces insectes peuvent aussi transmettre des virus : Bemisia tabaci transmet celui qui touche gravement la tomate (le TYLCV).",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Retournez les jeunes feuilles une fois par semaine, d’avril à novembre : de petites mouches blanches peu mobiles, serrées les unes contre les autres, avec du miellat collant et une poussière noire, signalent les aleurodes.",
+      "prevention": null,
+      "commentCaArrive": "Une femelle pond jusqu’à 150 œufs, en cercle, sur la feuille. Ils éclosent en 6 à 20 jours. La jeune larve, plate et transparente, bouge un peu pour choisir sa place, puis elle se fixe : ovale et jaune foncé, elle reste immobile de 18 à 70 jours avant de devenir adulte. Larves et adultes pompent la sève de la feuille et rejettent un miellat collant. L’insecte est actif au-dessus de 20 °C, et il fait 4 à 5 générations par an quand il fait bon.",
+      "gestion": "Le froid ne tue pas les aleurodes : il les ralentit seulement. Les adultes passent ainsi les mois les plus froids sur place. Les générations se chevauchent tout au long de la saison.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les jeunes feuilles, de petites mouches blanches d’environ 1,5 mm, peu mobiles, serrées les unes contre les autres. Chaque aile blanche porte deux taches grises."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les feuilles, des larves ovales, plates, jaune foncé, qui ne bougent pas."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles sont salies de miellat collant, sur lequel pousse une poussière noire, la fumagine."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "mandevilla",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petites mouches blanches, d’environ 1,5 mm, sous les jeunes feuilles.",
+        "Chaque aile blanche porte deux taches grises : c’est ce qui les fait reconnaître.",
+        "Elles bougent peu et restent serrées les unes contre les autres, avec du miellat et de la fumagine.",
+        "La plante pousse moins bien quand elles sont très nombreuses."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "La chaleur : l’insecte est actif au-dessus de 20 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-aleurodes-dipladenia",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1243029",
+          "fichier": "donnees/phyto/brouillons/images/aleurodes-dipladenia-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des adultes aux ailes blanches et des larves ovales de Trialeurodes vaporariorum sous une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5560974",
+          "fichier": "donnees/phyto/brouillons/images/aleurodes-dipladenia-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des adultes de Trialeurodes vaporariorum serrés sous une feuille de courgette."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5560976",
+          "fichier": "donnees/phyto/brouillons/images/aleurodes-dipladenia-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une très forte attaque de Trialeurodes vaporariorum sous une feuille de courgette."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

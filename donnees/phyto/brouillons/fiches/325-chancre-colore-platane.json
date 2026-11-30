@@ -1,0 +1,229 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chancre-colore-platane",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Chancre coloré du platane (Ceratocystis fimbriata f. sp. platani), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19499/VigiHorti-Ceratocystis-fimbriata-f-sp-platani",
+      "nature": "officielle",
+      "publieeLe": "2020-07-13",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "platanus",
+      "nomScientifique": "Platanus",
+      "nomCommun": "Platane",
+      "article": "un",
+      "synonymes": [
+        "platanes",
+        "platane commun",
+        "platane à feuilles d’érable"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chancre-colore-platane",
+      "nomCommun": "Chancre coloré du platane",
+      "nomScientifique": "Ceratocystis fimbriata f. sp. platani",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Ceratocystis fimbriata f. sp. platani. Il est originaire des États-Unis, et il est arrivé en Europe dans les années 1950 avec des caisses en bois de platane.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "ecorce",
+        "tronc",
+        "branche",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Pendant la saison de végétation, le feuillage s’éclaircit, jaunit et tombe tôt. Les chaleurs de l’été accélèrent le dessèchement. En été, l’écorce du chancre se décolle facilement.",
+      "autresEssences": "La page ne nomme pas d’autres arbres que les platanes (genre Platanus). Le platane commun (Platanus hybrida), très planté en Europe, est très sensible. Le platane d’Amérique (Platanus occidentalis) compte des arbres naturellement résistants : ils ont servi à obtenir un platane résistant, vendu depuis 2005 sous le nom PLATANOR ’Vallis Clausa’.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Maladie mortelle du platane, causée par un champignon venu des États-Unis. Elle marque le tronc de taches violettes en forme de flammes, puis l’écorce se craquèle. L’arbre jaunit, perd ses feuilles et meurt en quelques années. C’est un organisme réglementé.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le champignon est très agressif : quelques spores suffisent à infecter un arbre, il passe facilement d’un platane à l’autre et tue même des arbres vigoureux. Un platane adulte meurt en quelques années, en général entre 3 et 6 ans. En Italie, il a fait de gros dégâts, surtout dans les jeunes plantations.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE (passeport phytosanitaire des platanes destinés à la plantation), et arrêtés préfectoraux de lutte dans plusieurs départements. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "houppier"
+      ],
+      "conduiteRecommandee": "C’est une maladie réglementée : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit, et renseignez-vous à la mairie ou à la préfecture. Aucun traitement ne guérit un arbre atteint : il est condamné, puis arraché avec sa souche et brûlé, sans laisser de sciure sur place. Pour tailler des platanes, désinfectez les outils (entre chaque arbre dans une commune touchée), taillez en hiver par temps sec et froid, badigeonnez chaque plaie d’un fongicide et brûlez le bois coupé.",
+      "prevention": "La page conseille de vérifier les passeports phytosanitaires européens et l’état des plants achetés. Elle demande de tailler en hiver, par temps sec, froid (moins de 10 °C) et sans vent, et de désinfecter les outils de taille : au début et à la fin du chantier hors zone touchée, entre chaque arbre dans une commune touchée, avec un produit homologué, de l’alcool à 70 degrés ou de l’alcool à brûler. Chaque plaie de taille se badigeonne ensuite d’un fongicide, le bois de taille se brûle, et la sciure ne se laisse pas sur place. Elle présente aussi un platane résistant, PLATANOR ’Vallis Clausa’.",
+      "commentCaArrive": "Les spores entrent par une plaie, sur le tronc, les branches ou les racines. Le champignon s’installe dans les vaisseaux du bois et gêne la montée de la sève. Il pousse le mieux vers 25 à 27 °C, mais il se développe entre 10 et 45 °C, et le gel ne lui fait rien.",
+      "gestion": "Les spores voyagent avec les hommes, les outils, les engins et l’eau des rivières. Le champignon passe aussi d’un arbre à l’autre par les racines qui se touchent. La sciure des arbres atteints est très contagieuse. Il passe l’hiver sans dommage et survit au moins 5 ans dans le sol.",
+      "traitement": "Aucune méthode ne guérit un arbre atteint : la page dit qu’il est condamné. Il est arraché en entier, souche comprise, puis brûlé, sans laisser la sciure sur place. Les personnes qui font ce travail portent des combinaisons qui sont brûlées ensuite, et le sol est désinfecté une fois les déchets retirés. Avant toute initiative, la page demande de prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "tache",
+          "couleurs": [
+            "violet",
+            "orange"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le tronc, à l’endroit de l’infection, des taches allongées violacées, bordées d’orange, en forme de flammes. Elles ressortent mieux sur une écorce mouillée."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "chancre",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Au centre de la tache, l’écorce sèche, devient grisâtre et se craquèle comme un puzzle, sans tomber. Aucun bourrelet de cicatrisation ne se forme autour."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "tache",
+          "couleurs": [
+            "noir",
+            "vert_anormal"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En été, l’écorce se détache facilement, et le bois dessous porte des taches sombres, verdâtres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Pendant la saison, le feuillage devient moins dense et jaunit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles tombent avant l’heure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les branches se dessèchent, jusqu’à la mort de l’arbre, plus vite pendant les chaleurs de l’été."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "platanus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le tronc, des taches allongées violettes bordées d’orange, en forme de flammes. Elles ressortent mieux quand on mouille l’écorce.",
+        "Au centre de la tache, l’écorce sèche, devient grise et se craquèle comme un puzzle, sans tomber.",
+        "Sous l’écorce, le bois porte des taches sombres, verdâtres.",
+        "Autour de la plaie, l’arbre ne forme pas de bourrelet de cicatrisation, alors qu’il en forme un d’habitude.",
+        "Le feuillage s’éclaircit, jaunit et tombe tôt, puis les branches sèchent."
+      ],
+      "criteresExclusion": [
+        "La page prévient que ces dégâts sur l’écorce peuvent venir d’autres maladies ou d’un stress du milieu : seuls, ils ne prouvent pas le chancre coloré.",
+        "Un bourrelet de cicatrisation bien formé autour de la plaie rend le chancre coloré moins probable, car l’arbre n’en forme pas en sa présence."
+      ],
+      "facteursFavorisants": [
+        "Les plaies, de taille, de tronc ou de racines, par où entrent les spores.",
+        "Les outils, les engins et la sciure qui passent d’un arbre malade à un arbre sain.",
+        "Les racines de platanes voisins qui se touchent.",
+        "Une température de 25 à 27 °C, la plus favorable au champignon.",
+        "Les fortes chaleurs de l’été, qui hâtent la mort de l’arbre."
+      ],
+      "informationsRequises": [
+        "Une photo de la tache sur une écorce mouillée : les traces violettes ressortent mieux.",
+        "Une photo du pourtour de la plaie, pour voir si l’arbre forme un bourrelet de cicatrisation."
+      ],
+      "methodeConfirmation": "Seule une analyse en laboratoire l’identifie avec certitude, sur des prélèvements faits à la tarière au bord des traces violettes.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2020-07-13",
+      "sources": [
+        {
+          "source": "ephytia-chancre-colore-platane",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "informations_requises"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cranc%20colorat%20de%20la%20platana%20(Ceratocystis%20platani)%20(5).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chancre-colore-platane-ecorce.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Raymond Trencavel, via Wikimedia Commons",
+          "partie": "ecorce",
+          "legende": "Une tache allongée en flammes, bordée de jaune orangé, sur l’écorce d’un platane."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cranc%20colorat%20de%20la%20platana%20(Ceratocystis%20platani)%20(1).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chancre-colore-platane-ecorce-2.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Raymond Trencavel, via Wikimedia Commons",
+          "partie": "ecorce",
+          "legende": "Plus tard, l’écorce du platane devient grise et se fendille en petits morceaux."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Platane%20chancr%C3%A9%20section%20tronc.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chancre-colore-platane-tronc.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Roouul, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "Un tronc de platane coupé : les zones sombres du bois sont les parties tuées par le champignon."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

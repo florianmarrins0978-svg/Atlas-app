@@ -1,0 +1,162 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-desequilibres-nutritionnels",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Déséquilibres nutritionnels, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18538/Forets-Desequilibres-nutritionnels",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "desequilibres-nutritionnels",
+      "nomCommun": "Déséquilibres nutritionnels",
+      "nomScientifique": null,
+      "categorie": "carence",
+      "agentCausal": "Pas d’organisme : un élément minéral qui manque dans le sol (une carence) ou qui y est en trop (une toxicité), comme le calcaire ou le sel.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "feuille",
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de saison, sauf pour le sel : le feuillage brunit vite après le salage des routes en hiver.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences. Sur un sol riche en calcaire, le pin sylvestre, le pin maritime, le douglas et le châtaignier sont parmi les plus touchés ; le pin noir l’est peu, grâce aux champignons de ses racines. Le douglas courbe sa pousse de tête quand le cuivre manque.",
+      "explicationCourte": "Pas d’organisme : le sol donne trop peu d’un élément minéral, ou trop d’un autre (calcaire, sel de déneigement). Les feuilles jaunissent entre les nervures, tout le feuillage jaunit, ou il brunit vite après le salage des routes. Seule une analyse des feuilles dit quel élément est en cause.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Quand le manque ou l’excès est fort, l’arbre perd beaucoup de vitalité et pousse beaucoup moins, et certains arbres peuvent en mourir.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": "Seule une analyse des feuilles permet de savoir quel élément est en cause.",
+      "informationsRequises": [],
+      "photosUtiles": [
+        "feuille",
+        "aiguille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Avant de planter, vérifiez que l’essence convient au sol : planter une essence qui craint le calcaire sur un sol calcaire est une erreur fréquente.",
+      "prevention": "Choisir une essence qui convient au sol, à sa texture et à sa structure. En forêt, la page demande de tenir compte du risque d’emporter trop de minéraux quand on exploite le bois plus complètement, pour le bois énergie par exemple.",
+      "commentCaArrive": "L’arbre puise l’eau et les minéraux dans le sol. Il en manque quand il en sort plus qu’il n’en rentre, ou quand l’essence demande plus que ce que le sol peut donner. À l’inverse, il y en a trop quand le sol contient beaucoup de calcaire ou de sel. Sur un sol riche en calcaire, l’excès de calcium empêche l’arbre de prendre l’azote, le fer et le manganèse. Les pluies acides et les poussières d’une pollution venue de loin acidifient aussi le sol, ce qui crée des manques (magnésium) et des excès (aluminium). Un sol qui retient mal l’eau ou manque d’air limite aussi les racines.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur un feuillu, quand le magnésium manque, la feuille jaunit entre les nervures."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur un résineux, quand le magnésium manque, les vieilles aiguilles jaunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur un sol riche en calcaire, tout le feuillage jaunit : c’est la chlorose."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Après le salage des routes, ou sur un sol naturellement salé, le feuillage brunit vite."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur le douglas, quand le cuivre manque, la pousse de tête se courbe."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Quand le magnésium manque : la feuille d’un feuillu jaunit entre les nervures, et ce sont les vieilles aiguilles d’un résineux qui jaunissent.",
+        "Sur un sol riche en calcaire, tout le feuillage jaunit : c’est la chlorose.",
+        "Après le salage des routes, ou sur un sol naturellement salé, le feuillage brunit vite.",
+        "Sur le douglas, quand le cuivre manque, la pousse de tête se courbe."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une essence qui craint le calcaire, plantée sur un sol calcaire.",
+        "Un sol dont la texture ou la structure retient mal l’eau ou manque d’air.",
+        "Les sels de déneigement, et les sols salés du bord de mer ou de certains coins de Lorraine.",
+        "Les sols naturellement acides (grès, sables, granite, argile à silex), qui s’acidifient encore sous la pollution.",
+        "Une exploitation qui emporte beaucoup de bois et de branches, pour le bois énergie par exemple.",
+        "Les sols acides de montagne pour le magnésium, les massifs calcaires comme le Jura pour le potassium, les sables des Landes pour le phosphore."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-desequilibres-nutritionnels",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "prevention",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

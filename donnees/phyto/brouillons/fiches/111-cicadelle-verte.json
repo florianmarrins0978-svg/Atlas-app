@@ -1,0 +1,296 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cicadelle-verte",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Cicadelle verte (Cicadella viridis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20348/Forets-Cicadelle-verte",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "alnus",
+      "nomScientifique": "Alnus",
+      "nomCommun": "Aulne",
+      "article": "un",
+      "synonymes": [
+        "aulnes",
+        "aulne glutineux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "tilia",
+      "nomScientifique": "Tilia",
+      "nomCommun": "Tilleul",
+      "article": "un",
+      "synonymes": [
+        "tilleuls"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "ulmus",
+      "nomScientifique": "Ulmus",
+      "nomCommun": "Orme",
+      "article": "un",
+      "synonymes": [
+        "ormes",
+        "orme champêtre",
+        "orme lisse",
+        "orme de montagne"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [
+        "charmes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cicadelle-verte",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Cicadelle verte",
+      "nomScientifique": "Cicadella viridis",
+      "agentCausal": "Un insecte, Cicadella viridis (la cicadelle verte), aussi appelé Tettigella viridis. C’est une petite cigale verte qui saute. La femelle fend l’écorce des jeunes tiges pour y pondre.",
+      "partiesAtteintes": [
+        "ecorce",
+        "rameau",
+        "tronc"
+      ],
+      "quandCaSeVoit": "Les larves sortent en avril et en mai, et grandissent jusqu’en juillet ou en août sur les plantes basses, sans se faire voir. Les adultes sont là de juillet à octobre, dans l’herbe. Les femelles pondent dans l’écorce des tiges d’août jusqu’à l’automne. Les entailles restent visibles jusqu’à la sortie des larves au printemps, qui déchire l’écorce.",
+      "autresEssences": "La page nomme le frêne comme hôte habituel, et comme hôtes possibles le saule, l’aulne, le peuplier, le bouleau, l’érable, le tilleul, l’orme et le charme.",
+      "periodeDebutMois": 8,
+      "periodeFinMois": 5,
+      "explicationCourte": "Petite cigale verte qui vit dans l’herbe. Pour pondre, la femelle entaille en demi-lune l’écorce des jeunes tiges, surtout de frêne. Quand les entailles sont nombreuses, l’écorce sèche par plages, et une jeune tige peut sécher.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts touchent les rameaux bas, les tiges et les pousses des jeunes plants. La femelle fend l’écorce pour pondre, et l’écorce se déchire quand les larves sortent. Quand les cicadelles pullulent, de jeunes tiges peuvent sécher.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ecorce",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez l’écorce des jeunes tiges et des rameaux bas : de petites entailles en demi-lune, avec l’écorce sèche de part et d’autre, sont les traces de ponte.",
+      "commentCaArrive": "La femelle fait de petites fentes dans l’écorce des jeunes plants avec la pointe en forme de sabre qui lui sert à pondre, et elle y glisse ses œufs. Elle pond à partir du mois d’août et jusqu’à l’automne. Les femelles volent rarement : elles passent la nuit dans l’herbe, et ne grimpent sur les tiges que pour pondre.",
+      "gestion": "Les larves sortent de l’écorce en avril et en mai. Elles vivent sur les plantes basses, où elles passent inaperçues, jusqu’en juillet ou en août. Il y a une génération par an en Europe centrale, deux dans le Midi ou les années chaudes. Les années chaudes, une deuxième ponte est possible, mais ses larves meurent en général en novembre ou en décembre.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Petites entailles en demi-lune de 5 à 10 mm dans l’écorce des jeunes tiges et des rameaux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Écorce desséchée en bande, de part et d’autre de chaque entaille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "possible",
+          "libelle": "Quand les entailles se multiplient, écorce morte par plages, qui peut faire le tour d’une jeune tige."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Jeunes tiges qui sèchent quand les cicadelles pullulent."
+        }
+      ],
+      "criteresDiscriminants": [
+        "De petites entailles en demi-lune, de 5 à 10 mm, sur l’écorce des jeunes tiges et des rameaux bas.",
+        "De part et d’autre de chaque entaille, l’écorce sèche en bande.",
+        "Quand les entailles se multiplient, l’écorce meurt par plages. Elle peut faire le tour d’une jeune tige, qui sèche alors.",
+        "L’adulte est une petite cigale qui saute quand on s’approche. La femelle est verte et mesure 7 à 9 mm, le mâle est brun noir et mesure 5 à 7 mm."
+      ],
+      "hotes": [
+        {
+          "taxon": "fraxinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "alnus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "populus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "tilia",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "ulmus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-cicadelle-verte",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Green%20leafhopper%20%28Cicadella%20viridis%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cicadelle-verte-ensemble.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Charles J. Sharp, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Une cicadelle verte adulte posée sur une tige d’herbe, en Angleterre."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cicadella%20viridis%20%28Green%20leafhopper%29%20-%20Flickr%20-%20S.%20Rae.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cicadelle-verte-ensemble-2.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de S. Rae, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Une cicadelle verte adulte vue de dessus, en Écosse."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

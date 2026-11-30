@@ -1,0 +1,181 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-aleurodes-chou",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Aleurodes du chou (Aleyrodes proletella), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25502/VigiJardin-Aleurodes-du-chou",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "brassica-oleracea",
+      "nomScientifique": "Brassica oleracea",
+      "nomCommun": "Chou",
+      "article": "un",
+      "synonymes": [
+        "choux",
+        "chou cabus",
+        "chou frisé",
+        "chou-fleur",
+        "brocoli"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "aleurodes-chou",
+      "nomCommun": "Aleurode du chou",
+      "nomScientifique": "Aleyrodes proletella",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Aleyrodes proletella (l’aleurode du chou), une petite mouche blanche de la famille des hémiptères, comme les pucerons.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Toute l’année : la page conseille de regarder les choux une fois par semaine, de la plantation à la récolte. Les adultes passent les mois les plus froids sans mourir.",
+      "autresEssences": "La page cite aussi comme plantes sensibles les autres crucifères, les fraisiers, les cassissiers, les ronces à mûres, les framboisiers et de nombreuses plantes sauvages.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "De petites mouches blanches qui vivent sous les jeunes feuilles du chou et pompent sa sève. Nombreuses, elles freinent sa croissance. Leur miellat salit les feuilles et laisse pousser la fumagine, puis des pourritures qui rendent le chou impropre à la consommation.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Quand les aleurodes sont très nombreuses, elles pompent beaucoup de sève et le chou pousse moins bien. Leur miellat salit les feuilles et laisse pousser la fumagine, qui prive la feuille de lumière et l’abîme. Des pourritures peuvent suivre, et le chou n’est alors plus bon à manger. Cet aleurode n’est pas connu pour transmettre des virus.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Retournez les jeunes feuilles une fois par semaine, de la plantation à la récolte : de petites mouches blanches peu mobiles, serrées les unes contre les autres, avec du miellat collant et une poussière noire, signalent l’aleurode.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond environ 150 œufs, en cercle, sur la feuille. Ils éclosent en 6 à 20 jours. La jeune larve, plate et transparente, est la seule à bouger ; ensuite elle se fixe, ovale et jaune foncé, et reste immobile de 18 à 70 jours avant de devenir adulte. Larves et adultes pompent la sève de la feuille et rejettent un miellat collant. Au-dessus de 20 °C, l’insecte fait 4 à 5 générations par an.",
+      "gestion": "Le froid ne tue pas l’aleurode : il le ralentit seulement. Les adultes passent ainsi les mois les plus froids sur place. Les générations se chevauchent tout au long de la saison.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les jeunes feuilles, de petites mouches blanches d’environ 1,5 mm, peu mobiles, serrées les unes contre les autres. Chaque aile blanche porte deux taches grises."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les feuilles, des larves ovales, plates, jaune foncé, qui ne bougent pas."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles sont salies de miellat collant, sur lequel pousse une poussière noire, la fumagine."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "brassica-oleracea",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petites mouches blanches, d’environ 1,5 mm, sous les jeunes feuilles du chou.",
+        "Chaque aile blanche porte deux taches grises : c’est ce qui les fait reconnaître.",
+        "Elles bougent peu et restent serrées les unes contre les autres, avec du miellat et de la fumagine.",
+        "Le chou pousse moins bien quand elles sont très nombreuses."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "La chaleur : l’insecte est actif au-dessus de 20 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-aleurodes-chou",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Witte%20vlieg%20op%20boerenkool.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/aleurodes-chou-feuille.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des adultes de l’aleurode du chou sous une feuille de chou frisé."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gr%C3%BCnkohl%20Kohlmottenschildlaus-Aleyrodes%20proletella-JS-2.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/aleurodes-chou-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Les petites mouches blanches posées sous une feuille de chou frisé."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Blumenkohl%20Wei%C3%9Fe%20Fliegen%20an%20einem%20Blatt.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/aleurodes-chou-feuille-3.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Deux adultes et plusieurs nymphes sous une feuille de chou-fleur."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

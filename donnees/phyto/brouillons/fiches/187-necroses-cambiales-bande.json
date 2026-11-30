@@ -1,0 +1,165 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-necroses-cambiales-bande",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Nécroses cambiales en bande, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/24147/Forets-Necroses-cambiales-en-bande",
+      "nature": "officielle",
+      "publieeLe": "2017-01-04",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "douglas",
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-sylvestris",
+      "nomScientifique": "Pinus sylvestris",
+      "nomCommun": "Pin sylvestre",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "necroses-cambiales-bande",
+      "nomCommun": "Nécroses cambiales en bande",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme connu : leur origine n’est pas connue avec précision. Elles seraient liées à des stress que l’arbre a subis, sans doute dus au climat.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Elles apparaissent en général pendant la saison de croissance, à des dates différentes dans un même peuplement. Il faut 5 à 10 ans pour qu’elles se voient de l’extérieur.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Surtout le douglas. Le pin sylvestre montre des signes proches, fréquents dans le Nord-Ouest de la France, mais leur origine est sans doute différente.",
+      "explicationCourte": "Des bandes de tronc où la couche vivante sous l’écorce est morte, surtout chez le douglas. On ne sait pas exactement pourquoi : sans doute un stress du climat. Il faut 5 à 10 ans pour les voir : le tronc s’aplatit sur la bande morte, bordée de gros bourrelets.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Le tronc se déforme et s’aplatit. Le bois sous la bande morte se colore, et peut même pourrir. Le bois qui pousse ensuite semble ne pas adhérer à l’ancien, ce qui fait craindre qu’il se décolle entre deux cernes (la roulure), et les billes touchées peuvent devenir impropres au sciage. Sur une partie du tour du tronc, la sève ne passe plus, et l’arbre s’affaiblit. Même très marqué, l’arbre peut garder un feuillage fourni et de couleur normale.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Le bois sous la bande morte peut pourrir, et le bois neuf semble mal adhérer à l’ancien.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "tronc",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât.",
+      "prevention": null,
+      "commentCaArrive": "La couche vivante sous l’écorce, celle qui fait grossir le tronc, meurt sur une bande. Leur origine n’est pas connue avec précision : elles seraient liées à des stress, sans doute climatiques, ce qui expliquerait qu’elles soient plus fréquentes en plaine, à basse altitude. Elles ne sont pas tournées d’un côté précis.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Un méplat le long du tronc, bordé de gros bourrelets de cicatrisation."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Une bande où la couche vivante sous l’écorce est morte, jusqu’à plus de 20 cm de large et 20 m de haut."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parfois, de la résine coule quand la nécrose apparaît."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-sylvestris",
+          "specificite": "occasionnel"
+        }
+      ],
+      "hotesNonExhaustifs": false,
+      "criteresDiscriminants": [
+        "Les premières années, presque rien ne se voit : l’écorce reste collée au moins 5 ans sur le douglas. Parfois, de la résine coule au début.",
+        "Un léger méplat apparaît, parce que le tronc continue de grossir à côté de la bande morte.",
+        "Plus tard, la bande peut dépasser 20 cm de large et monter jusqu’à 20 m de haut, bordée de gros bourrelets de cicatrisation.",
+        "Plusieurs faces d’un même tronc peuvent être touchées, et les bandes ne sont pas tournées d’un côté précis.",
+        "Le feuillage reste souvent fourni et de couleur normale, sans branche morte."
+      ],
+      "criteresExclusion": [
+        "Le pin sylvestre montre des signes proches, mais leur origine est sans doute différente."
+      ],
+      "facteursFavorisants": [
+        "Des stress subis par l’arbre, sans doute climatiques.",
+        "La plaine, à basse altitude."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-01-04",
+      "sources": [
+        {
+          "source": "ephytia-necroses-cambiales-bande",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

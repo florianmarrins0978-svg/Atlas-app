@@ -1,0 +1,180 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-curvidente",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Curvidenté (Pityokteines curvidens), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20327/Forets-Curvidente",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [
+        "sapin blanc"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "curvidente",
+      "nomCommun": "Curvidenté",
+      "nomScientifique": "Pityokteines curvidens",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pityokteines curvidens (le curvidenté), un scolyte brun noir de 2,7 à 3,2 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "aiguille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Le premier envol a lieu en avril. Si la chaleur le permet, une première génération est prête en juin, et une deuxième en septembre. Les coulées de résine se voient à l’entrée des galeries d’hiver en automne, et à l’entrée des galeries de ponte au printemps et en été.",
+      "autresEssences": "Le sapin pectiné est son arbre habituel. La page cite aussi les autres sapins.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un scolyte du sapin pectiné, qui creuse sous l’écorce du tronc. Sa galerie de ponte, en double accolade, a la forme d’un H couché. Les aiguilles des arbres attaqués deviennent grises puis couleur de rouille, et l’arbre meurt.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les galeries des larves détruisent sous l’écorce les tissus qui font vivre l’arbre, et l’arbre attaqué meurt. Il envahit surtout les arbres affaiblis, dépérissants ou abattus par le vent. Quand il pullule, il peut s’installer sur des arbres assez sains, surtout pendant une sécheresse. Les dégâts se font plutôt par taches irrégulières.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un sapin dont les aiguilles deviennent grises puis couleur de rouille, cherchez des coulées de résine sur le tronc, à l’entrée des galeries. Sous l’écorce, une galerie en forme de H couché signale ce groupe d’insectes.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle creuse une chambre d’accouplement, et deux à quatre femelles l’y rejoignent. Elles creusent ensuite leurs galeries de ponte en travers du tronc, et pondent de 25 à 140 œufs dans des encoches de chaque côté. Les larves creusent leurs galeries en travers de celle de la mère. Sur un tronc à écorce mince, elles finissent par creuser leur loge dans le bois tendre, dans le sens du tronc. Le développement prend 8 à 10 semaines selon la chaleur.",
+      "gestion": "Une ou deux générations par an, selon le temps. Le premier envol a lieu en avril. Une première génération peut être prête en juin, ce qui donne un deuxième envol, puis une deuxième génération en septembre. L’hiver, les adultes s’abritent sur des troncs sains, ou bien les larves, les nymphes et les jeunes insectes restent dans le bois des arbres où ils sont nés. Pour finir de mûrir, les adultes vont mordre l’écorce dans les cimes : de petites morsures sans galerie, où perlent souvent des gouttes de résine.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie de ponte en double accolade, en travers du tronc, en forme de H couché."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Des coulées de résine à l’entrée des galeries d’hiver, en automne, ou des galeries de ponte, au printemps et en été."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "gris",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles des arbres attaqués deviennent grises, puis couleur de rouille."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans la cime, de petites morsures de l’écorce, sans galerie, où perlent souvent des gouttes de résine."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies-alba",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le sapin pectiné, dans le tronc.",
+        "Sous l’écorce, une galerie de ponte en double accolade, en travers du tronc : on dirait un H couché.",
+        "Des coulées de résine à l’entrée des galeries.",
+        "Les aiguilles des arbres attaqués deviennent grises, puis couleur de rouille.",
+        "L’adulte, brun noir, mesure 2,7 à 3,2 mm. La femelle porte une touffe de poils blanc crème sur le front."
+      ],
+      "criteresExclusion": [
+        "Deux autres Pityokteines lui ressemblent beaucoup : le spinidenté (P. spinidens) et le scolyte de Vorontzow (P. vorontzovi)."
+      ],
+      "facteursFavorisants": [
+        "Les arbres affaiblis, dépérissants ou abattus par le vent.",
+        "Une sécheresse, quand l’insecte pullule : il peut alors s’installer sur des arbres assez sains."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Seul l’examen des adultes à la loupe binoculaire permet de le distinguer des deux autres Pityokteines, le spinidenté et le scolyte de Vorontzow.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-curvidente",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

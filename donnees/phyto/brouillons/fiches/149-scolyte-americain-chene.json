@@ -1,0 +1,214 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-scolyte-americain-chene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Scolyte américain du chêne (Pseudopityophthorus minutissimus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27179/Forets-Scolyte-americain-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [
+        "charmes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtres"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "castanea",
+      "nomScientifique": "Castanea",
+      "nomCommun": "Châtaignier",
+      "article": "un",
+      "synonymes": [
+        "châtaigniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "scolyte-americain-chene",
+      "nomCommun": "Scolyte américain du chêne",
+      "nomScientifique": "Pseudopityophthorus minutissimus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pseudopityophthorus minutissimus (le scolyte américain du chêne), un tout petit scolyte de 1,5 à 1,8 mm, venu de l’est de l’Amérique du Nord. Il transmet au chêne un champignon, Bretziella fagacearum.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "branche",
+        "tronc",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Dans son pays d’origine, l’adulte sort en mai, et il y a deux générations par an.",
+      "autresEssences": "Il vit surtout sur les chênes blancs et rouges. La page cite aussi, de temps en temps, le bouleau, le charme, le hêtre, le châtaignier et les Prunus.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un tout petit scolyte des chênes, d’Amérique du Nord, classé organisme de quarantaine. En se nourrissant dans la cime de chênes sains, il leur transmet un champignon, Bretziella fagacearum. Les feuilles jaunissent par paquets et les rameaux sèchent, puis il creuse ses galeries sous l’écorce des branches et du tronc.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Dans la cime, les feuilles jaunissent par paquets et les rameaux sèchent : ce sont les premiers dégâts. Viennent ensuite ses galeries sous l’écorce, sur le tronc et les branches dès 1 cm de diamètre. En se nourrissant, il transmet au chêne un champignon, Bretziella fagacearum.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme de quarantaine (scolyte non européen).",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "rameau",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. C’est un organisme de quarantaine, qui n’a pas quitté l’Amérique du Nord jusqu’ici. Sur un chêne dont les feuilles jaunissent par paquets et dont les rameaux sèchent, regardez sous l’écorce des branches : une courte galerie en travers, de 2 à 5 cm, peut le signaler, mais celle du scolyte intriqué lui ressemble.",
+      "prevention": null,
+      "commentCaArrive": "Avant de pondre, les jeunes adultes se nourrissent dans le haut de la cime de chênes en bonne santé, sur les rameaux et sur les queues des feuilles et des fruits. C’est à ce moment qu’ils transmettent le champignon Bretziella fagacearum. Ils pondent ensuite sur des arbres, ou des parties d’arbres, affaiblis. Le mâle entre le premier sous l’écorce et creuse une chambre. Deux femelles le rejoignent en général, et chacune creuse une galerie de ponte de 2 à 5 cm, en travers du bois, et pond 40 à 50 œufs. Les larves creusent leurs galeries dans le sens du bois.",
+      "gestion": "Il est originaire de la côte est de l’Amérique du Nord, aux États-Unis et au Canada, et n’a pas colonisé d’autres pays jusqu’ici. Là-bas, l’adulte sort en mai, et il y a deux générations par an.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Dans la cime, les feuilles jaunissent par paquets."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des rameaux sèchent dans la cime."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur le tronc et les branches dès 1 cm de diamètre, des galeries sous l’écorce : une galerie de ponte de 2 à 5 cm en travers du bois, et des galeries de larves dans le sens du bois."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "castanea",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les chênes, d’abord dans la cime, puis dans les branches dès 1 cm de diamètre et dans le tronc.",
+        "Des feuilles qui jaunissent par paquets et des rameaux qui sèchent dans la cime.",
+        "Sous l’écorce, une galerie de ponte de 2 à 5 cm, en travers du bois, et des galeries de larves dans le sens du bois.",
+        "L’adulte mesure 1,5 à 1,8 mm."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes des chênes lui ressemblent, surtout le scolyte intriqué (Scolytus intricatus), dont les galeries sont proches."
+      ],
+      "facteursFavorisants": [
+        "Les arbres ou parties d’arbres affaiblis ou dépérissants, pour la ponte."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-scolyte-americain-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 1,
+      "noteAgressivite": 3,
+      "noteFrequence": 0
+    }
+  ]
+}

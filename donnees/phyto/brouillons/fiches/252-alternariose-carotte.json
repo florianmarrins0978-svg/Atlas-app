@@ -1,0 +1,193 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-alternariose-carotte",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Alternariose de la carotte (Alternaria dauci), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18725/VigiJardin-Alternariose-de-la-carotte",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "daucus",
+      "nomScientifique": "Daucus",
+      "nomCommun": "Carotte",
+      "article": "une",
+      "synonymes": [
+        "carottes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "petroselinum",
+      "nomScientifique": "Petroselinum",
+      "nomCommun": "Persil",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "alternariose-carotte",
+      "nomCommun": "Alternariose de la carotte",
+      "nomScientifique": "Alternaria dauci",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Alternaria dauci. La page dit que la maladie s’appelle aussi la « brûlure » ou la « grillure » des feuilles.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre. La plante peut être touchée à tous ses stades.",
+      "autresEssences": "La page nomme aussi le persil. Elle ajoute que les carottes sauvages sont une source importante de contamination.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur la carotte et le persil. De petites taches brunes entourées de jaune apparaissent au bord des vieilles feuilles, puis les folioles sèchent et tombent. Une attaque précoce empêche la racine de bien grossir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Une attaque précoce peut faire perdre beaucoup de récolte : le feuillage détruit ne nourrit plus la plante, et la racine grossit mal. Une attaque en fin de culture fait moins de pertes. Les dégâts sont plus forts dans le Sud, où la sécheresse affaiblit les plantes. Quand le temps lui convient, la maladie s’étend très vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à octobre, les vieilles feuilles de tous les pieds de carotte : c’est là que les premières taches apparaissent, et c’est une attaque précoce qui coûte le plus de récolte.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon forme ses spores sur les feuilles malades quand l’air est humide, entre 8 °C et 28 °C. Il faut de la rosée ou de la pluie pour que ces spores germent et entrent dans la feuille. La contamination se fait surtout entre 22 °C et 25 °C. Ensuite, un temps frais et humide fait avancer la maladie.",
+      "gestion": "La maladie passe surtout par les graines. Le champignon passe l’hiver dans le sol, sur les restes des cultures malades, et il peut aussi se garder sur des plantes sauvages qui l’hébergent, en particulier les carottes sauvages. Ses spores sont portées par le vent, par l’eau qui ruisselle et par les éclaboussures.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "jaune"
+          ],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le bord des vieilles feuilles, de petites taches brunâtres entourées d’un halo jaune."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les taches s’étendent, les folioles meurent et sèchent : le feuillage paraît grillé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les folioles desséchées tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "possible",
+          "libelle": "Les pétioles, la queue des feuilles, peuvent aussi porter des taches."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "daucus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "petroselinum",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petites taches brunes entourées de jaune, sur le bord des feuilles.",
+        "Ce sont les vieilles feuilles qui sont touchées les premières, avec leurs folioles et leurs pétioles.",
+        "Les taches grandissent, puis les folioles sèchent et tombent : le feuillage prend un aspect grillé."
+      ],
+      "criteresExclusion": [
+        "Une forte attaque de cercosporiose peut aussi donner un feuillage grillé.",
+        "L’oïdium peut aussi griller le feuillage, mais la confusion est plus rare."
+      ],
+      "facteursFavorisants": [
+        "Un temps frais et humide.",
+        "La rosée et la pluie, qui permettent aux spores de germer.",
+        "La sécheresse dans le Sud, qui rend les dégâts plus importants.",
+        "Des graines contaminées.",
+        "Des carottes sauvages à proximité, source importante de contamination."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-alternariose-carotte",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5077068",
+          "fichier": "donnees/phyto/brouillons/images/alternariose-carotte-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de David B. Langston, University of Georgia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des folioles de carotte brunies et desséchées au milieu du feuillage vert."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Alternaria%20dauci%20on%20a%20carrot%20stem.png?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/alternariose-carotte-feuille-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de ApplemanCooperKutzke, via Wikimedia Commons, recadrée",
+          "partie": "feuille",
+          "legende": "Une tache brune allongée sur une tige de carotte."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

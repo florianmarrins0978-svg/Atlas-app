@@ -1,0 +1,187 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-grand-scolyte-meleze",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Grand scolyte du mélèze (Ips cembrae), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27458/Forets-Grand-scolyte-du-meleze",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "grand-scolyte-meleze",
+      "nomCommun": "Grand scolyte du mélèze",
+      "nomScientifique": "Ips cembrae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Ips cembrae (le grand scolyte du mélèze), un scolyte de taille moyenne, de 4 à 4,7 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "rameau",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Le grand envol a lieu au printemps, quand il fait 18 °C, à la fin mai et en juin. Le calendrier de la page montre les adultes de janvier à juin, la ponte en juin et juillet, et les larves de juin à décembre. Il passe l’hiver à tous les stades.",
+      "autresEssences": "Le mélèze d’Europe est son arbre habituel, et de loin. La page cite aussi les sapins, les épicéas, et les pins cembro, à crochets et sylvestre.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un scolyte du mélèze d’Europe, surtout dans les Alpes. Sous l’écorce, il creuse des galeries en étoile aux longs bras fins, qui marquent profondément le bois. Il attaque d’abord le haut du tronc, puis tout l’arbre, surtout dans les mélézins stressés.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il peut être dangereux dans les mélézins, surtout dans les peuplements stressés : sécheresse, arbres trop serrés, aiguilles mangées plusieurs années de suite. Il va plus vite dans le haut du tronc que dans le bas, mais il finit par occuper tout l’arbre.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Dans un mélézin stressé (sécheresse, arbres trop serrés, aiguilles perdues plusieurs années de suite), surveillez le haut des troncs : c’est là que l’attaque va le plus vite. Sur les fines branches, de courtes galeries de 3 à 6 cm sont aussi un signe.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle creuse la chambre d’accouplement, où viennent deux à quatre femelles. Chacune pond pendant 15 à 20 jours le long d’une galerie de 5 à 17 cm. Chaque larve creuse ensuite sa propre galerie, de 4 à 8 cm à la fin, et devient adulte dans un élargissement au bout. Les jeunes adultes se nourrissent avant de pondre : soit sur place, en creusant des galeries irrégulières, soit sur de fines branches fraîches, où ils creusent de courtes galeries de 3 à 6 cm.",
+      "gestion": "En France, on le trouve à peu près dans la zone des Alpes. Une génération prend environ 10 semaines, et il y en a une ou deux par an selon la chaleur. Les femelles peuvent pondre une seconde fois sur d’autres arbres, mais avec peu d’œufs, 3 à 8 par femelle. Il passe l’hiver à tous les stades, mais la plupart des œufs meurent par un hiver rigoureux.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, une galerie en étoile : une chambre centrale d’où partent, dans le sens du tronc, de longs bras fins et sinueux, jusqu’à 10 cm, qui marquent profondément le bois. Les galeries des larves sont très courtes, en travers, et marquent peu le bois."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les fines branches, des galeries de 3 à 6 cm, creusées par les jeunes adultes qui se nourrissent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le mélèze d’Europe, dans le tronc et les branches.",
+        "Sous l’écorce, une galerie en étoile : de longs bras fins et sinueux, jusqu’à 10 cm, dans le sens du tronc, qui marquent profondément le bois.",
+        "Les galeries des larves sont très courtes, en travers, et marquent peu le bois.",
+        "Sur les fines branches, de courtes galeries de 3 à 6 cm.",
+        "L’attaque va plus vite dans le haut du tronc, puis gagne tout l’arbre.",
+        "L’adulte mesure 4 à 4,7 mm."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes peuvent lui ressembler."
+      ],
+      "facteursFavorisants": [
+        "Un mélézin stressé : sécheresse, arbres trop serrés, aiguilles perdues plusieurs années de suite."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-grand-scolyte-meleze",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

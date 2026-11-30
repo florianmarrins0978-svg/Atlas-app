@@ -1,0 +1,299 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-ozone",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Ozone, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/22249/Forets-Ozone",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [
+        "mélèze d’Europe"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "corylus",
+      "nomScientifique": "Corylus",
+      "nomCommun": "Noisetier",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chêne sessile"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "sambucus",
+      "nomScientifique": "Sambucus",
+      "nomCommun": "Sureau",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "robinia",
+      "nomScientifique": "Robinia",
+      "nomCommun": "Robinier",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "ozone",
+      "nomCommun": "Ozone",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme : l’ozone, un gaz polluant qui se forme au soleil à partir des gaz rejetés surtout par les transports et l’industrie.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "feuille",
+        "aiguille"
+      ],
+      "quandCaSeVoit": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "La page nomme les essences sensibles : le pin, le sapin, le mélèze d’Europe, l’érable, le frêne, le charme, le noisetier, le hêtre, le chêne sessile, le sureau et le robinier.",
+      "explicationCourte": "Pas d’organisme : l’ozone de l’air, un gaz polluant. Sur les vieilles feuilles les plus exposées à la lumière, de petits points ou des colorations apparaissent entre les nervures, toujours sur le dessus. Sur les aiguilles, de petites taches jaunes à vert clair, surtout à la pointe.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "Les marques se voient sur les feuilles des espèces les plus sensibles. Rien n’est dit d’une mort de branches ou d’arbres.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "feuille",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât.",
+      "prevention": null,
+      "commentCaArrive": "L’ozone est un gaz sans couleur ni odeur. Il se forme sous l’effet du soleil, à partir d’autres gaz rejetés surtout par les transports et l’industrie (oxydes d’azote, composés organiques volatils, monoxyde de carbone). Dans beaucoup de milieux naturels en France, il y en a assez pour marquer les plantes les plus sensibles.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [
+            "face_superieure",
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le dessus des vieilles feuilles exposées à la lumière, entre les nervures, de petits points de couleur variable."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "violet"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Une coloration brun cuivré à violacée sur le dessus des feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_superieure",
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "De petites taches jaunes à vert clair aux contours flous, surtout sur le dessus et à la pointe des aiguilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Une décoloration des faces des aiguilles tournées vers la lumière."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fraxinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "corylus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "sambucus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "robinia",
+          "specificite": "frequent"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Les marques sont plus fréquentes sur les vieilles feuilles.",
+        "Elles se voient entre les nervures, sur les feuilles les plus exposées à la lumière, et toujours sur le dessus de la feuille.",
+        "Sur les aiguilles : de petites taches jaunes à vert clair aux contours flous, surtout sur le dessus et à la pointe, ou une décoloration des faces tournées vers la lumière.",
+        "Sur les feuilles : de petits points de couleur variable, ou une coloration brun cuivré à violacée sur le dessus."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "La pollution de l’air, rejetée surtout par les transports et l’industrie.",
+        "Le soleil, sous l’effet duquel l’ozone se forme.",
+        "Les feuilles les plus exposées à la lumière."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-ozone",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

@@ -1,0 +1,207 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chalcographe",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Chalcographe (Pityogenes chalcographus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18717/Forets-Chalcographe",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chalcographe",
+      "nomCommun": "Chalcographe",
+      "nomScientifique": "Pityogenes chalcographus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pityogenes chalcographus (le chalcographe), un petit scolyte de 2 à 3 mm, aux ailes dures brun rouge et à l’avant du corps noir.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "branche",
+        "tronc",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Le premier envol a lieu au printemps, aux premières chaleurs, quand il fait 18 à 20 °C plusieurs jours de suite. On compte en moyenne deux générations en plaine et une en montagne. Ensuite, des insectes volent presque sans arrêt jusqu’en octobre environ, dès qu’il ne pleut pas et qu’il fait plus de 20 °C.",
+      "autresEssences": "L’épicéa est son arbre habituel. La page cite aussi les pins, les sapins, le douglas et les mélèzes.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit scolyte de l’épicéa, qui vit sous l’écorce fine des branches et des jeunes troncs, où il creuse des galeries en étoile. Il attaque surtout les arbres affaiblis, souvent avec le typographe, et participe à leur mort.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il s’en prend aux arbres souffreteux et affaiblis, surtout pendant les sécheresses. Il devient plus agressif quand il pullule, par exemple après des chablis ou quand du bois qui l’attire reste stocké en forêt. Sur l’épicéa, il travaille presque toujours avec le typographe : ensemble, ils détruisent les tissus qui portent la sève, et l’arbre meurt.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "ecorce",
+        "branche",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un épicéa dont les branches de la cime jaunissent puis roussissent, soulevez l’écorce fine des branches ou du haut du tronc : de petites galeries en étoile signalent l’insecte. Cherchez aussi le typographe sur le tronc, car les deux vont souvent ensemble.",
+      "prevention": null,
+      "commentCaArrive": "Il préfère les branches et les troncs des jeunes arbres à écorce fine, mais on le trouve aussi sur le tronc d’arbres plus âgés, avec le typographe. Le mâle creuse une chambre, le plus souvent dans l’épaisseur de l’écorce, et trois à sept femelles l’y rejoignent. Chacune creuse sa galerie sous l’écorce en partant de cette chambre, et pond dans des encoches de chaque côté. Les larves creusent ensuite des galeries sinueuses, en travers, qui finissent par une petite loge.",
+      "gestion": "Le cycle dépend beaucoup du climat local : deux générations en moyenne en plaine, une en montagne. Après le premier envol de printemps, des insectes volent presque sans arrêt jusqu’en octobre environ, quand il ne pleut pas et qu’il fait plus de 20 °C. Ce sont des adultes qui repartent pondre ailleurs, mêlés à leurs descendants.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, des galeries de ponte en étoile : 3 à 7 bras qui partent d’une chambre centrale, de 2 à 7 mm de long et 0,8 à 1 mm de large."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les branches de la cime jaunissent puis roussissent, et tout le houppier quand l’attaque est forte."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur l’épicéa surtout, dans les branches et les troncs à écorce fine.",
+        "Sous l’écorce, des galeries de ponte en étoile : 3 à 7 bras qui partent d’une chambre centrale.",
+        "Les branches de la cime jaunissent puis roussissent. Quand l’attaque est forte, tout le houppier y passe.",
+        "L’adulte mesure 2 à 3 mm. Ses ailes dures sont brun rouge, l’avant du corps est noir.",
+        "Sur l’épicéa, il est souvent avec le typographe."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes font aussi des galeries de ponte en étoile : les Orthotomicus et les autres Pityogenes, surtout sur les pins."
+      ],
+      "facteursFavorisants": [
+        "Les arbres affaiblis, surtout pendant une sécheresse.",
+        "Les chablis et le bois stocké en forêt qui l’attire : la population grossit et l’insecte devient plus agressif."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-chalcographe",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

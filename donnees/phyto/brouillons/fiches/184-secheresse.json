@@ -1,0 +1,173 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-secheresse",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Sécheresse, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18549/Forets-Secheresse",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "secheresse",
+      "nomCommun": "Sécheresse",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme : le manque d’eau.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "branche",
+        "houppier",
+        "tronc",
+        "ecorce",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "En été, ses effets s’ajoutent à ceux de la chaleur. Une sécheresse d’automne ou d’hiver a peu d’effet si le printemps suivant est bien arrosé ; une sécheresse de printemps pèse lourd sur les jeunes plants. Les fruits peuvent être abondants l’année qui suit.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Toutes les essences. Le chêne pédonculé, le sapin et l’épicéa perdent plus de feuilles. Les arbres à racines profondes (chêne, cèdre) résistent mieux que ceux à racines traçantes (hêtre, épicéa), et les essences méditerranéennes (chêne vert, cèdre, pin d’Alep) mieux que le hêtre ou le sapin pectiné. Les fentes touchent surtout le sapin de Vancouver, l’épicéa commun, l’épicéa de Sitka et le pin weymouth, et les bandes d’écorce morte surtout le douglas.",
+      "explicationCourte": "Pas d’organisme : le manque d’eau. Les feuilles flétrissent, puis rougissent et brunissent, et l’arbre en perd. Des branches meurent, et l’arbre pousse moins. Dans les cas extrêmes l’arbre meurt, surtout s’il est jeune.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "L’arbre pousse moins, en hauteur et en grosseur, selon la force de la sécheresse. Il perd des feuilles et des branches. Dans les cas extrêmes, il meurt, et les jeunes arbres sont les plus fragiles. Sur certains résineux, le tronc se fend.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "feuille",
+        "houppier",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât.",
+      "prevention": null,
+      "commentCaArrive": "L’arbre puise l’eau dans le sol par ses racines, et la perd par ses feuilles. Quand l’eau manque, les feuilles ferment leurs pores : l’arbre ne fabrique plus de sucres, et sa croissance ralentit. Si le manque dure, des bulles d’air bouchent les vaisseaux de la sève : les feuilles flétrissent, se recroquevillent, pendent, puis tombent. Quand tous les vaisseaux sont bouchés, les tissus ne reçoivent plus d’eau et meurent.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles flétrissent, se recroquevillent et pendent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles rougissent et brunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le feuillage s’éclaircit : petites feuilles, feuilles qui manquent ou qui tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des branches et des rameaux meurent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Sur certains résineux au bois léger, des fentes sur le tronc des plus gros arbres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Des bandes d’écorce morte sur le tronc, surtout sur le douglas."
+        }
+      ],
+      "hotes": [],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Les feuilles flétrissent, puis rougissent et brunissent.",
+        "Le feuillage s’éclaircit : petites feuilles, feuilles qui manquent ou qui tombent, branches et rameaux morts.",
+        "Sur certains résineux au bois léger (sapin de Vancouver, épicéas, pin weymouth), des fentes sur le tronc des plus gros arbres.",
+        "Sur le douglas surtout, des bandes d’écorce morte sur le tronc.",
+        "L’année suivante, parfois, beaucoup de fruits."
+      ],
+      "criteresExclusion": [
+        "En été, les effets de la chaleur s’ajoutent à ceux de la sécheresse, et on les distingue très difficilement."
+      ],
+      "facteursFavorisants": [
+        "Un sol filtrant ou peu profond, qui garde peu d’eau.",
+        "Une pente tournée au sud.",
+        "Un jeune arbre, aux racines encore peu profondes.",
+        "Une essence à racines traçantes, comme le hêtre ou l’épicéa.",
+        "Une sécheresse au printemps, pour les jeunes plants et les semis.",
+        "La chaleur de l’été, qui s’ajoute au manque d’eau."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-secheresse",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

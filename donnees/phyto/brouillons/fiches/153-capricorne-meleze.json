@@ -1,0 +1,160 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-capricorne-meleze",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Capricorne du mélèze (Tetropium gabrieli), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27461/Forets-Capricorne-du-meleze",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "capricorne-meleze",
+      "nomCommun": "Capricorne du mélèze",
+      "nomScientifique": "Tetropium gabrieli",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Tetropium gabrieli (le capricorne ou callidie du mélèze), un coléoptère à longues antennes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "collet",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes volent de mai à juillet. Il y a une génération par an.",
+      "autresEssences": "La page ne nomme aucun autre arbre que le mélèze.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 7,
+      "explicationCourte": "Un capricorne qui pond sur les mélèzes déjà affaiblis. Sa larve creuse sous l’écorce de nombreuses galeries serrées, larges d’environ 1 cm. C’est un insecte secondaire, qui accompagne le dépérissement de l’arbre, et ses dégâts sont faibles en France.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "C’est un insecte secondaire, qui accompagne les dépérissements et les mortalités de mélèzes : il pond sur des arbres déjà affaiblis. En France, sa fréquence et ses dégâts sont sans doute faibles, voire négligeables, jusqu’à présent.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Il s’installe sur des mélèzes déjà affaiblis : regardez aussi ce qui a pu affaiblir l’arbre.",
+      "prevention": null,
+      "commentCaArrive": "L’adulte pond sur le tronc et les grosses branches de mélèzes affaiblis. La larve vit juste sous l’écorce, dans la couche vivante, et y creuse une galerie qui atteint environ 1 cm de large à la fin de sa croissance. Elle se transforme le plus souvent entre l’écorce et le bois, ou dans l’écorce.",
+      "gestion": "Les adultes volent de mai à juillet, et il y a une génération par an. L’insecte semble présent partout où poussent des mélèzes.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, de nombreuses galeries serrées, larges d’environ 1 cm."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des fragments de bois sous l’écorce, dans les galeries."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "larix",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sous l’écorce, de nombreuses galeries serrées, larges d’environ 1 cm, avec des fragments de bois.",
+        "Sur des mélèzes affaiblis, dépérissants ou mourants."
+      ],
+      "criteresExclusion": [
+        "D’autres capricornes.",
+        "Le grand scolyte du mélèze."
+      ],
+      "facteursFavorisants": [
+        "Les mélèzes affaiblis, sur lesquels l’adulte pond."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-capricorne-meleze",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258177",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-meleze-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries des larves, serrées sous l’écorce."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258176",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-meleze-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "L’adulte, une femelle, posée sur l’écorce."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258181",
+          "fichier": "donnees/phyto/brouillons/images/capricorne-meleze-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Une larve au bout de sa galerie, sous l’écorce."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-coleophore-meleze",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Coléophore du mélèze (Coleophora laricella), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20339/Forets-Coleophore-du-meleze",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "coleophore-meleze",
+      "nomCommun": "Coléophore du mélèze",
+      "nomScientifique": "Coleophora laricella",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Coleophora laricella (le coléophore du mélèze), un tout petit papillon dont la chenille creuse les aiguilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "La femelle pond de la fin mai au début juin. Les jeunes chenilles creusent les aiguilles pendant l’été et en septembre, puis passent l’hiver dans leur fourreau, près des bourgeons. Fin avril ou début mai, elles se remettent à ronger les aiguilles, et se changent en chrysalides en mai. Les papillons sortent environ trois semaines plus tard.",
+      "autresEssences": "Le mélèze d’Europe est l’hôte habituel. La page cite aussi le mélèze du Japon et le mélèze hybride comme hôtes possibles.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Une toute petite chenille qui creuse les aiguilles du mélèze et vit dans un fourreau taillé dans une aiguille sèche. Les aiguilles attaquées sont jaunes et frisées dans leur moitié haute. En cas de forte attaque, le mélèze jaunit et paraît ébouriffé.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "L’arbre peut perdre toutes ses aiguilles. C’est grave surtout pour les jeunes plantations et les semis : si la pullulation dure, les plants peuvent en mourir. Un mélèze adulte refait souvent des aiguilles l’année même de l’attaque. Après trois ou quatre années d’attaque, l’arbre pousse moins, et des parasites qui profitent des arbres affaiblis peuvent s’y installer.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les rameaux de près : de petits fourreaux d’environ 5 mm, posés presque en travers des aiguilles, abritent chacun une chenille. Surveillez surtout les jeunes plants, sur lesquels les dégâts sont les plus graves.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond une cinquantaine d’œufs, un par un, au bout des aiguilles. Huit à dix jours après, la jeune chenille entre dans l’aiguille et la creuse. Plus tard, elle se fait un fourreau avec le bout d’aiguille vidé et séché, et se promène sur le rameau, l’avant du corps dehors, en vidant d’autres aiguilles. Au printemps, elle passe d’aiguille en aiguille, et une seule chenille abîme plusieurs aiguilles d’un même bouquet.",
+      "gestion": "La chenille passe l’hiver dans son fourreau, près des bourgeons des petits rameaux. Elle se change en chrysalide en mai, dans un fuseau fait de deux aiguilles collées, souvent au cœur d’un bouquet d’aiguilles. Les papillons vivent une quinzaine de jours. Beaucoup d’ennemis naturels s’attaquent à cet insecte et freinent ses pullulations.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les aiguilles attaquées restent vertes dans leur moitié basse, et deviennent jaunes, frisées et sèches dans leur moitié haute."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les rameaux, de petits fourreaux d’environ 5 mm, posés presque en travers des aiguilles, qui contiennent chacun une chenille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles sont creusées de l’intérieur par la chenille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des trous d’entrée dans les aiguilles, de plus en plus gros à mesure que la chenille grandit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En cas d’attaque massive, le mélèze jaunit et prend un air ébouriffé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L’arbre peut perdre toutes ses aiguilles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "larix",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des aiguilles vertes dans leur moitié basse, jaunes, frisées et sèches dans leur moitié haute.",
+        "Sur les rameaux, de petits fourreaux d’environ 5 mm, posés presque en travers des aiguilles, qui abritent chacun une chenille.",
+        "En cas d’attaque massive, le mélèze jaunit et paraît ébouriffé.",
+        "Le papillon est petit, de 9 à 11 mm d’envergure, avec des ailes grises."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les jeunes plantations et les semis, sur lesquels les dégâts sont les plus graves.",
+        "Plusieurs années d’attaque de suite, qui affaiblissent l’arbre."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-coleophore-meleze",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/3040073",
+          "fichier": "donnees/phyto/brouillons/images/coleophore-meleze-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Un bouquet d’aiguilles de mélèze d’Europe : les bouts attaqués sont pâles, frisés et secs."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113079",
+          "fichier": "donnees/phyto/brouillons/images/coleophore-meleze-aiguille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Une chenille dans son fourreau, qui vide une aiguille de mélèze d’Europe."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2253048",
+          "fichier": "donnees/phyto/brouillons/images/coleophore-meleze-aiguille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Jerald E. Dewey, USDA Forest Service, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Les petits fourreaux bruns accrochés aux aiguilles."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

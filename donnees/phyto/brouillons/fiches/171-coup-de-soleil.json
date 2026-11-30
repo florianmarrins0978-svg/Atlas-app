@@ -1,0 +1,189 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-coup-de-soleil",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Coup de soleil, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/21013/Forets-Coup-de-soleil",
+      "nature": "officielle",
+      "publieeLe": "2015-07-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "douglas",
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "coup-de-soleil",
+      "nomCommun": "Coup de soleil",
+      "nomScientifique": null,
+      "categorie": "stress_abiotique",
+      "agentCausal": "Pas d’organisme : le soleil, qui brûle une écorce fine par forte chaleur.",
+      "agentType": "abiotique",
+      "partiesAtteintes": [
+        "ecorce",
+        "tronc",
+        "collet"
+      ],
+      "quandCaSeVoit": "Par fortes chaleurs, surtout après une mise en lumière brutale du tronc. La page avance aussi l’idée d’un coup de soleil d’hiver, par le reflet du soleil sur la neige, au pied de jeunes hêtres.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "autresEssences": "Les arbres à écorce fine : les jeunes arbres, dont l’écorce n’a pas encore épaissi, et des essences comme le hêtre et l’érable. Le coup de soleil peut aussi toucher la cime du douglas quand elle est très exposée.",
+      "explicationCourte": "Pas d’organisme : par forte chaleur, le soleil brûle l’écorce fine de jeunes arbres ou d’essences comme le hêtre et l’érable. Une plaque d’écorce meurt, se fissure et se détache, en général côté sud du tronc. Ça arrive surtout quand des arbres voisins qui faisaient de l’ombre ont été coupés.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La blessure de l’écorce laisse entrer de nombreux parasites qui profitent des plaies, et ils peuvent abîmer le tronc plus ou moins profondément. Si la brûlure court sur toute la hauteur du tronc, l’avenir de l’arbre est sérieusement compromis.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les parasites qui entrent par la plaie peuvent abîmer le tronc en profondeur. Au début, le bois sous la plaque n’est en général pas pourri.",
+      "diagnosticPhoto": "possible",
+      "methodeConfirmation": null,
+      "informationsRequises": [],
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement contre ce dégât. Ne coupez pas les arbres atteints en lisière : en les enlevant, vous mettez en plein soleil les arbres de derrière, qui brûlent à leur tour, et la lisière recule de proche en proche.",
+      "prevention": null,
+      "commentCaArrive": "Par forte chaleur, les rayons du soleil brûlent l’écorce fine et les tissus juste dessous : la couche vivante sous l’écorce meurt par plaques. Ça arrive surtout après une mise en lumière brutale, par exemple quand on coupe à ras le peuplement voisin qui faisait de l’ombre à la nouvelle lisière.",
+      "gestion": "La plaque morte ne s’agrandit pas comme le ferait une maladie, mais des parasites qui profitent des blessures peuvent s’y installer ensuite. Quand on abat les arbres brûlés d’une lisière, ceux de derrière se retrouvent au soleil et brûlent à leur tour.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Une tache ou une bande d’écorce morte, tournée vers le sud."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "L’écorce se fissure, se craquelle et se détache par plaques."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Un bourrelet de cicatrisation peut se former au bord de la plaque morte."
+        },
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "possible",
+          "libelle": "Au pied de jeunes arbres, dans un peuplement qu’on vient d’éclaircir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Une tache ou une bande d’écorce morte, tournée vers le sud.",
+        "L’écorce se fissure, se craquelle et se détache par plaques.",
+        "Un bourrelet de cicatrisation peut se former au bord.",
+        "Au début, le bois dessous n’est en général pas pourri.",
+        "La plaque morte ne s’agrandit pas comme le ferait une maladie.",
+        "Sur le tronc, souvent après la coupe d’arbres voisins qui faisaient de l’ombre."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une écorce fine : jeunes arbres, hêtre, érable.",
+        "Une mise en lumière brutale, par exemple la coupe à ras du peuplement voisin.",
+        "Le côté sud du tronc.",
+        "Une cime très exposée au soleil, comme chez le douglas.",
+        "Un jeune peuplement qu’on vient d’éclaircir, pour le pied des arbres. La page avance l’idée d’un reflet du soleil sur la neige, en hiver, chez de jeunes hêtres."
+      ],
+      "statutReglementaire": "aucun",
+      "risqueHumainAnimal": "inconnu",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-07-29",
+      "sources": [
+        {
+          "source": "ephytia-coup-de-soleil",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "autres_essences",
+            "impact_mecanique"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

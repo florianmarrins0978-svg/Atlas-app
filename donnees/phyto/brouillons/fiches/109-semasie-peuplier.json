@@ -1,0 +1,218 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-semasie-peuplier",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Sémasie du peuplier (Gypsonoma aceriana), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20353/Forets-Semasie-du-peuplier",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "semasie-peuplier",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "D’autres papillons du même genre font des dégâts semblables : Gypsonoma dealbana (chêne, saule, peuplier), Gypsonoma minutara (peuplier), Gypsonoma sociana (saule, peuplier), Gypsonoma oppressana (peuplier) et Gypsonoma nitidulana."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Sémasie du peuplier",
+      "nomScientifique": "Gypsonoma aceriana",
+      "agentCausal": "Un insecte, Gypsonoma aceriana (la sémasie du peuplier). C’est un petit papillon de la famille des tordeuses, et c’est sa chenille qui creuse les feuilles, les bourgeons et les pousses.",
+      "partiesAtteintes": [
+        "bourgeon",
+        "rameau",
+        "feuille"
+      ],
+      "quandCaSeVoit": "Dans le Midi, les papillons volent en juillet et en août, selon le temps de l’année. En été, la jeune chenille creuse les nervures des feuilles. À l’automne, avant la chute des feuilles, elle gagne les pousses et s’abrite près des bourgeons pour l’hiver. Au printemps, au moment du débourrement, elle entre dans les pousses : c’est là que les dégâts comptent.",
+      "autresEssences": "La page nomme le peuplier et le saule comme hôtes habituels, et le chêne comme hôte possible. Elle précise que plusieurs espèces de Gypsonoma attaquent le peuplier et le saule, et qu’elle décrit Gypsonoma aceriana.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Petit papillon dont la chenille creuse en été les nervures des feuilles du peuplier, puis au printemps suivant l’intérieur des bourgeons et des pousses. Ce sont les dégâts de printemps qui comptent : bourgeons détruits, pousses abîmées, retard de croissance et tiges fourchues sur les jeunes arbres.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts sur les feuilles, en été, font peu de mal. Ce sont les dégâts de printemps, dans les pousses, qui comptent le plus, surtout sur les jeunes tiges et en pépinière : des bourgeons sont détruits, dont celui du bout, et les pousses de l’année sont abîmées. Les arbres attaqués peuvent prendre du retard de croissance et se déformer, par exemple en fourche.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "bourgeon",
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Au printemps, regardez les bourgeons et les pousses des jeunes peupliers : un gonflement avec de la sciure brun noir en crosse montre que la chenille est dedans.",
+      "commentCaArrive": "Les femelles pondent leurs œufs par deux ou trois sous les feuilles, près des nervures. Dès qu’elle sort de l’œuf, la petite chenille entre dans la nervure et mange l’intérieur de la feuille. À l’automne, avant la chute des feuilles, elle quitte la feuille pour gagner les pousses.",
+      "gestion": "La chenille s’installe dans les creux de l’écorce, en général près des bourgeons, et s’y fait une petite loge pour passer l’hiver. Au printemps, au débourrement, elle entre dans la pousse et finit de grandir dans une galerie qui monte au cœur de la pousse. Elle se transforme le plus souvent dans le sol, et le papillon sort quelques semaines plus tard.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "bourgeon",
+          "motif": "sciure",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Au printemps, bourgeon gonflé, avec de la sciure brun noir en crosse (les crottes de la chenille), et la chenille dedans."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "sciure",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au printemps, pousse de l’année gonflée, avec de la sciure brun noir en crosse et une chenille qui la creuse."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "frequent",
+          "libelle": "En été, galeries dans les nervures des feuilles, avec des fils de soie et des crottes autour de la nervure creusée."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Jeunes arbres en retard de croissance et déformés, par exemple fourchus, après la destruction du bourgeon du bout."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Au printemps, les bourgeons et les pousses de l’année sont gonflés, avec de la sciure brun noir en crosse.",
+        "Une petite chenille vit dans la pousse, au fond d’une galerie qui monte.",
+        "En été, les nervures des feuilles sont creusées, avec des fils de soie et des crottes autour.",
+        "La chenille, à la fin de sa croissance, mesure 8 à 10 mm et elle est brun jaunâtre.",
+        "Le papillon mesure 12 à 15 mm ailes ouvertes. Ses ailes de devant sont blanc crème, ses ailes de derrière grises."
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-semasie-peuplier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gypsonoma%20aceriana%20%2853020389676%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/semasie-peuplier-ensemble.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Ben Sale, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon vu de côté, ailes repliées."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gypsonoma%20aceriana%20Bytom.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/semasie-peuplier-ensemble-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Adrian Tync, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon vu de dessus, en Pologne."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

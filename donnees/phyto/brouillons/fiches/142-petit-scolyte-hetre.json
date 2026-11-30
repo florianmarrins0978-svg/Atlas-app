@@ -1,0 +1,225 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-petit-scolyte-hetre",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Petit scolyte du hêtre (Taphrorychus bicolor), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18701/Forets-Petit-scolyte-du-hetre",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtres"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [
+        "charmes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "populus-tremula",
+      "nomScientifique": "Populus tremula",
+      "nomCommun": "Tremble",
+      "article": "un",
+      "synonymes": [
+        "trembles"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "juglans",
+      "nomScientifique": "Juglans",
+      "nomCommun": "Noyer",
+      "article": "un",
+      "synonymes": [
+        "noyers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "petit-scolyte-hetre",
+      "nomCommun": "Petit scolyte du hêtre",
+      "nomScientifique": "Taphrorychus bicolor",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Taphrorychus bicolor (le petit scolyte du hêtre), un petit scolyte noir de 1,9 à 2,4 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Un premier envol a lieu en mars et avril, un second en mai et juin. Les générations se chevauchent, si bien qu’on trouve l’insecte à tous les stades toute l’année.",
+      "autresEssences": "Le hêtre est son arbre habituel. La page cite aussi les chênes, les bouleaux, les charmes, les trembles et les noyers.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un petit scolyte noir du hêtre, qui s’installe sous l’écorce d’arbres qui dépérissent ou viennent d’être abattus. Une attaque se voit parfois à des suintements noirâtres sur l’écorce. Il compte peu, mais une sécheresse brutale peut l’amener sur des arbres sains.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Il s’installe sur des arbres qui dépérissent ou viennent d’être abattus, et son poids économique est presque nul. Quand il couvre tout le tour du tronc, il aide à faire mourir l’arbre. Pendant une sécheresse forte et brutale, il arrive à s’installer sur des arbres debout qui allaient bien. Si la sécheresse ne dure pas, l’arbre peut refermer les galeries : il en reste de petits chancres cicatrisés sur l’écorce, et un défaut en forme de T dans le bois.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Après une forte sécheresse, regardez l’écorce des hêtres : des suintements noirâtres peuvent signaler une attaque. Surveillez l’arbre ensuite, car si la sécheresse ne dure pas, il peut refermer les galeries.",
+      "prevention": null,
+      "commentCaArrive": "Le mâle commence en creusant une petite entrée, de moins de 0,5 cm. Les femelles creusent leurs galeries à partir de là, et y pondent. Les larves creusent des galeries très fines, qui s’emmêlent vite.",
+      "gestion": "Deux générations par an : un premier envol en mars et avril, un second en mai et juin. Les générations décalées se chevauchent, et l’on trouve l’insecte à tous les stades toute l’année.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "ecoulement",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des suintements noirâtres sur l’écorce, pendant une attaque."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, des galeries de la mère en étoile irrégulière, parfois ramifiées, qui prennent vite le sens du tronc, et entre elles un réseau confus de fines galeries de larves emmêlées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Après une attaque refermée, de petits chancres cicatrisés sur l’écorce."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "populus-tremula",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "juglans",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur le hêtre surtout, dans le tronc et les branches.",
+        "Pendant une attaque, des suintements noirâtres sur l’écorce.",
+        "Sous l’écorce, des galeries de la mère en étoile irrégulière, qui prennent vite le sens du tronc, mêlées à un réseau confus de fines galeries de larves.",
+        "L’adulte, noir, mesure 1,9 à 2,4 mm. La femelle porte une touffe de poils blancs bien visible sur le front."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes peuvent lui ressembler, comme Ernopocerus fagi et Taphrorychus villifrons."
+      ],
+      "facteursFavorisants": [
+        "Les arbres qui dépérissent ou viennent d’être abattus.",
+        "Une sécheresse forte et brutale, qui lui ouvre des arbres sains."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Les galeries ont un aspect confus, peu caractéristique : seul l’examen de l’insecte adulte permet de préciser le diagnostic.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-petit-scolyte-hetre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

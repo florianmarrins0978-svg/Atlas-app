@@ -1,0 +1,192 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hylesine-destructeur",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Hylésine destructeur (Tomicus destruens), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20362/Forets-Hylesine-destructeur",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hylesine-destructeur",
+      "nomCommun": "Hylésine destructeur",
+      "nomScientifique": "Tomicus destruens",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Tomicus destruens (l’hylésine destructeur), un petit scolyte noir de 3,4 à 4 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "bourgeon",
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes s’envolent pour pondre de la mi-octobre à la mi-décembre, et les attaques sur le tronc se voient en novembre et décembre : c’est un des rares scolytes actifs en hiver. Les jeunes adultes passent ensuite l’été dans les pousses du pin.",
+      "autresEssences": "La page ne nomme aucun autre arbre que les pins. Elle le situe dans le Sud-Est et le Sud-Ouest de la France, là où l’hiver n’est pas trop froid.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit scolyte noir des pins, du Sud de la France. Il pond en automne et au début de l’hiver sous l’écorce épaisse du tronc d’arbres affaiblis. Les jeunes adultes creusent ensuite le cœur des pousses, qui sèchent et tombent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Sur les pousses, les bourgeons sèchent et les pousses du bout des branches, creusées, tombent. Quand il pullule, l’arbre perd une bonne part de son feuillage et ses branches se ramifient mal. Des attaques répétées peuvent affaiblir un jeune peuplement. Sur le tronc, il s’installe surtout sur des arbres très affaiblis, des chablis ou du bois coupé : ses galeries coupent la sève et l’arbre attaqué meurt. Le bois bleuit souvent à cause de champignons, ce qui fait beaucoup baisser sa valeur.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Ramassez quelques pousses tombées, encore un peu vertes : un cœur creusé, avec un trou d’entrée, et des morsures sur le rameau signalent ce groupe d’insectes. Sur le tronc, regardez s’il y a des boules de résine, et de la sciure rouge, qui montre que l’attaque a réussi.",
+      "prevention": null,
+      "commentCaArrive": "La femelle commence le travail et, après l’accouplement, pond de 60 à 160 œufs sur le tronc d’un arbre affaibli. Les larves creusent leurs galeries en travers, sous l’écorce épaisse. Les jeunes adultes sortent 65 à 100 jours après la ponte. Ils montent dans la cime pour se nourrir dans les pousses du pin : ils entrent par un trou et creusent le cœur de la pousse. Ils y passent l’été.",
+      "gestion": "C’est un insecte des régions méditerranéennes, qui ne vit que là où l’hiver n’est pas trop froid. Avec le réchauffement, il gagne le nord et l’altitude, où il se mêle à l’hylésine du pin. Les adultes s’envolent pour pondre de la mi-octobre à la mi-décembre. Une femelle peut pondre une deuxième ou une troisième fois, à un mois d’écart : ces générations se développent plus vite et sortent presque en même temps que la première, quand les pousses du pin s’allongent.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce du tronc, sur des pins de plus de 8 à 10 ans, une galerie de la mère de 8 à 12 cm de long et 2 à 2,5 mm de large, dans le sens du bois, sans chambre au départ."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur le tronc, des boules de résine là où l’insecte a tenté d’entrer."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De la sciure rouge, qui montre que l’attaque a réussi."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au sol, des pousses tombées encore un peu vertes, au cœur creusé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les bourgeons sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les jeunes plantations, un trou d’entrée sur la pousse, avec ou sans grumeau de résine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les jeunes plantations, des pousses à la couleur ou au port anormal, aux aiguilles qui poussent mal."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les pins, dans le Sud de la France.",
+        "Des attaques sur le tronc dès novembre et décembre : c’est ce qui le distingue. L’hylésine du pin, même dans le Midi, n’attaque pas avant janvier.",
+        "Sur le tronc, des boules de résine, et de la sciure rouge quand l’attaque a réussi.",
+        "Sous l’écorce, une galerie de 8 à 12 cm de long et 2 à 2,5 mm de large, dans le sens du bois, sans chambre au départ.",
+        "Au sol, des pousses encore un peu vertes, au cœur creusé.",
+        "L’adulte est noir et mesure 3,4 à 4 mm. Le bout de ses ailes dures est arrondi."
+      ],
+      "criteresExclusion": [
+        "Les dégâts sur les pousses sont les mêmes chez les trois Tomicus de France, dont l’hylésine du pin (Tomicus piniperda)."
+      ],
+      "facteursFavorisants": [
+        "Les hivers doux : il ne se maintient que là où l’hiver n’est pas trop froid, et gagne le nord avec le réchauffement.",
+        "Les arbres très affaiblis, les chablis et le bois coupé, pour la ponte sur le tronc."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Les dégâts sur les pousses sont communs aux trois Tomicus de France : seule la récolte d’insectes adultes, examinés à la loupe binoculaire, permet de dire l’espèce.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-hylesine-destructeur",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "gravite_selon_la_source",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

@@ -1,0 +1,299 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chrysomele-aulne",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Chrysomèle de l’aulne (Agelastica alni), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20347/Forets-Chrysomele-de-l-aulne",
+      "nature": "officielle",
+      "publieeLe": "2024-08-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "alnus",
+      "nomScientifique": "Alnus",
+      "nomCommun": "Aulne",
+      "article": "un",
+      "synonymes": [
+        "aulnes",
+        "aulne glutineux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [
+        "charmes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chrysomele-aulne",
+      "nomCommun": "Chrysomèle de l’aulne",
+      "nomScientifique": "Agelastica alni",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Agelastica alni (la chrysomèle de l’aulne), un petit coléoptère.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes sortent de l’hiver au début du printemps et pondent peu après le débourrement. Comme les pontes se répètent, on trouve des larves jusqu’au milieu de l’été. Les jeunes adultes mangent encore le feuillage avant de s’enterrer pour l’hiver. Les feuilles jaunissent puis brunissent au fil de la saison.",
+      "autresEssences": "L’aulne est son hôte habituel. La page cite aussi comme hôtes possibles le saule, le peuplier, le chêne, le charme et le hêtre.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un petit coléoptère noir à reflets bleus, qui mange les feuilles de l’aulne. Ses larves noires, en groupe, grattent les feuilles jusqu’à leur donner un aspect brûlé, et les adultes les trouent. Une pullulation peut affaiblir les jeunes plants.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les feuilles grattées par les larves prennent un aspect brûlé, et les adultes font perdre une partie des feuilles. Quand l’insecte pullule sur de jeunes arbres de plantation, ces dégâts peuvent les affaiblir.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez surtout les jeunes aulnes de plantation : c’est sur eux qu’une pullulation peut affaiblir l’arbre.",
+      "commentCaArrive": "Peu après le débourrement, la femelle pond sous les feuilles des paquets de 50 à 70 œufs jaunes. Une à deux semaines plus tard, les jeunes larves sortent. Elles restent en groupe et grattent d’abord la surface de la feuille, puis peuvent la manger sur toute son épaisseur et la trouer. Au bout de 3 à 4 semaines, elles descendent se transformer dans le sol. Les adultes vivent plusieurs semaines, voire plusieurs mois, et mangent aussi les feuilles.",
+      "gestion": "Une seule génération par an. Les adultes passent l’hiver dans le sol et en sortent au début du printemps. Une femelle pond plusieurs fois, de 600 à 900 œufs en tout, si bien que des larves se rencontrent jusqu’au milieu de l’été.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des larves noires en groupe sur la feuille, en forme de petite chenille, jusqu’à 10 à 12 mm au dernier stade."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "violet"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un coléoptère de 6 à 8 mm, tout rond, noir à reflets bleus à violets."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Sous les feuilles, des paquets de 50 à 70 œufs jaunes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des feuilles grattées par plages, qui ne gardent que leur squelette et prennent un aspect brûlé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des trous dans les feuilles, faits par les larves âgées et par les adultes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles grattées jaunissent, puis brunissent au fil de la saison."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L’arbre perd une partie de ses feuilles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "alnus",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "populus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les feuilles sont d’abord grattées par les larves, qui n’en laissent que le squelette. Elles jaunissent, puis brunissent, et prennent un aspect brûlé.",
+        "Les adultes trouent les feuilles en les mangeant.",
+        "La larve est noire et allongée, comme une petite chenille. Elle mesure 10 à 12 mm au dernier stade, et avance alors en se pliant, comme une arpenteuse.",
+        "L’adulte est un coléoptère tout rond de 6 à 8 mm, noir à reflets bleus à violets."
+      ],
+      "criteresExclusion": [
+        "Sans insecte visible, les mêmes dégâts peuvent venir de charançons qui mangent les feuilles.",
+        "Sur un autre arbre que l’aulne, d’autres chrysomèles propres à cet arbre font des dégâts semblables, par exemple l’altise du chêne (Altica quercetorum) sur le chêne."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-29",
+      "sources": [
+        {
+          "source": "ephytia-chrysomele-aulne",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Agelastica%20alni%20(Alder%20leaf%20beetle)%20larvae,%20Arnhem,%20the%20Netherlands.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chrysomele-aulne-feuille.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Bj.schoenmakers, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Un groupe de larves noires sur une feuille grattée et brunie, aux Pays-Bas."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Agelastica%20alni%20larva%203%20beentree.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chrysomele-aulne-feuille-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Beentree, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une larve noire à côté d’un trou qu’elle a fait dans la feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Erlenblattkäfer%20Agelastica%20alni.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chrysomele-aulne-feuille-3.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Holger Krisp, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "L’adulte, un coléoptère rond, noir à reflets bleus, en Allemagne."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

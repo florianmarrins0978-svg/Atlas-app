@@ -1,0 +1,201 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cossus-gate-bois",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Cossus gâte bois (Cossus cossus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18699/Forets-Cossus-gate-bois",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cossus-gate-bois",
+      "nomCommun": "Cossus gâte-bois",
+      "nomScientifique": "Cossus cossus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cossus cossus (le cossus gâte-bois), un papillon de nuit dont la chenille vit dans le bois.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "collet"
+      ],
+      "quandCaSeVoit": "Les papillons volent la nuit, de la fin juin à la mi-août. Les chenilles vivent 2 ou 3 ans dans le bois.",
+      "autresEssences": "Surtout le peuplier. D’après la page, tous les feuillus peuvent être attaqués.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un gros papillon de nuit dont la chenille, couleur lie-de-vin, creuse de grosses galeries dans le bas du tronc des peupliers et d’autres feuillus. On voit un tas de sciure et de crottes au pied de l’arbre, et un gros trou de 1 à 1,5 cm. Une jeune tige peut en mourir, et la base du tronc fragilisée peut casser au vent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les grosses galeries à la base du tronc, de 1 à 1,5 cm, peuvent tuer directement une jeune tige, ou une tige plus grosse attaquée plusieurs années de suite. Surtout, elles fragilisent le bas de l’arbre, qui devient sensible à la casse par le vent.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Les grosses galeries fragilisent la base du tronc, qui peut casser au vent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "collet",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez le pied des arbres : un tas de sciure et de crottes au collet, et un gros trou de 1 à 1,5 cm, signalent la chenille. Un arbre atteint à la base devient fragile au vent : surveillez-le.",
+      "prevention": null,
+      "commentCaArrive": "Après l’accouplement, la femelle glisse ses œufs par paquets de 15 à 50 dans les creux de l’écorce, en général en bas du tronc, et elle peut en pondre jusqu’à 500. Les jeunes chenilles sortent au bout de 12 à 15 jours, entrent sous l’écorce au collet et y creusent, seules ou en groupe, des galeries en larges plages. Le printemps suivant, elles s’enfoncent dans le bois et creusent chacune une galerie ovale de plus en plus large, qui remonte souvent dans le tronc. Elles rejettent leurs crottes et la sciure par le trou d’entrée, qu’elles élargissent peu à peu.",
+      "gestion": "Les papillons volent la nuit, de la fin juin à la mi-août. Les chenilles passent l’hiver immobiles dans leur galerie. Au bout de 2 ou 3 ans, au printemps, elles se rapprochent de l’extérieur du tronc et se transforment dans un cocon de soie, au bout de la galerie ; le papillon sort 4 à 6 semaines plus tard.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Un tas de sciure et de crottes au pied de l’arbre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Des coulées le long du tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Un gros trou de sortie, de 1 à 1,5 cm, en bas du tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Dans le bois, le départ de galeries sinueuses et larges, de section ovale."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "possible",
+          "libelle": "Dans les galeries, la chenille couleur lie-de-vin, très grande. Les jeunes chenilles peuvent vivre en groupe sous l’écorce du collet."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Un tas de sciure et de crottes au pied de l’arbre.",
+        "Des coulées le long du tronc.",
+        "Dans le bois, le départ de galeries sinueuses.",
+        "Un gros trou de sortie, de 1 à 1,5 cm.",
+        "La chenille est très reconnaissable : couleur lie-de-vin, et très grande, jusqu’à 80 à 100 mm.",
+        "Le papillon, gris argenté à brun, se confond avec l’écorce. Il mesure 5 à 9 cm d’une aile à l’autre, et le mâle est plus petit que la femelle."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les sites enherbés, qui sont plus sensibles."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-cossus-gate-bois",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231239",
+          "fichier": "donnees/phyto/brouillons/images/cossus-gate-bois-collet.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "collet",
+          "legende": "Un tas de sciure et de crottes au pied d’un arbre attaqué."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101047",
+          "fichier": "donnees/phyto/brouillons/images/cossus-gate-bois-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "La chenille couleur lie-de-vin dans sa galerie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371096",
+          "fichier": "donnees/phyto/brouillons/images/cossus-gate-bois-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Le papillon, gris brun, qui se confond avec l’écorce."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}
