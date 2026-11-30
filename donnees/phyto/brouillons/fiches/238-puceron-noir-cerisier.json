@@ -1,0 +1,190 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-noir-cerisier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Puceron noir du cerisier (Myzus cerasi), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18968/VigiJardin-Puceron-noir-du-cerisier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "cerisier",
+      "nomCommun": "Cerisier",
+      "nomScientifique": null,
+      "port": "feuillu",
+      "rang": "groupe",
+      "synonymes": [
+        "cerisiers"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-noir-cerisier",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-puceron-noir-cerisier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/PuceronNoirDuCerisier.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/puceron-noir-cerisier-feuille.jpg",
+          "licence": "domaine public",
+          "credit": "Photo d’Eclos, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des feuilles enroulées en paquet, avec une colonie de pucerons noirs."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2200050",
+          "fichier": "donnees/phyto/brouillons/images/puceron-noir-cerisier-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De près, les pucerons noirs et brillants et leurs jeunes sous une feuille de griottier."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Black%20Cherry%20Aphid.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/puceron-noir-cerisier-feuille-3.jpg",
+          "licence": "CC0",
+          "credit": "Photo de ML5, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une colonie de pucerons noirs sous une feuille de cerisier."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Puceron noir du cerisier",
+      "nomScientifique": "Myzus cerasi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Myzus cerasi (le puceron noir du cerisier). C’est un puceron de 2 mm environ, rond, noir très brillant, qui suce la sève.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fruit",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les premières femelles apparaissent en mars et avril sur le cerisier. Les pucerons ailés partent en juin et juillet sur d’autres plantes, et reviennent pondre sur le cerisier à partir d’octobre. La page situe la période à risque de mars à octobre.",
+      "autresEssences": "En plus du cerisier, la page nomme le merisier. L’été, le puceron vit sur d’autres plantes : les gaillets (Galium), les véroniques (Veronica) et les aspérules (Asperula).",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un puceron noir et brillant qui forme des colonies au bout des pousses du cerisier. Les feuilles s’enroulent et se serrent en paquets, et le liquide collant qu’il rejette abîme les cerises. L’arbre s’affaiblit, surtout s’il est jeune.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts peuvent être très importants sur les jeunes arbres, et l’arbre entier peut prendre un air rabougri. Le liquide collant brûle et dessèche les feuilles et se couvre d’une poussière noire. En tombant sur les fleurs et les fruits, il fait fortement baisser la récolte, et l’arbre affaibli produit moins les années suivantes.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. De mars à octobre, regardez chaque semaine les jeunes pousses : du liquide collant, des feuilles déformées et un va-et-vient de fourmis signalent les pucerons. Beaucoup d’insectes utiles mangent ces pucerons, et ils peuvent être accueillis au jardin.",
+      "commentCaArrive": "Les premières femelles apparaissent en mars et avril. Plusieurs générations se suivent au bout des pousses et sous les feuilles, qui se serrent en paquets compacts. Des fourmis y circulent : elles entretiennent les colonies pour récolter le liquide sucré.",
+      "gestion": "Le puceron passe l’hiver en œufs, pondus sur le tronc, sur les branches ou à la base des bourgeons. En juin et juillet, les pucerons ailés partent se multiplier sur d’autres plantes (gaillets, véroniques, aspérules). Ils reviennent sur le cerisier à partir d’octobre pour pondre les œufs d’hiver.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les feuilles se recroquevillent, s’enroulent sur elles-mêmes, se gaufrent et se serrent en paquets denses."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des colonies de pucerons noirs très brillants au bout des pousses et sous les feuilles, souvent visitées par des fourmis."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le miellat collant brûle et dessèche les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles sont salies de miellat collant, sur lequel pousse une poussière noire, la fumagine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L’arbre entier prend un air rabougri."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cerisier",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les pucerons, le liquide collant et les feuilles enroulées en paquets suffisent à reconnaître l’attaque.",
+        "Le puceron sans ailes mesure 2 mm environ ; son corps est rond, noir très brillant, avec des reflets brun foncé.",
+        "Des fourmis circulent au milieu des feuilles enroulées."
+      ]
+    }
+  ]
+}
