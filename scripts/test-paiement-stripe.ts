@@ -40,6 +40,8 @@ async function cas(nom: string, f: () => Promise<void>) {
   }
 }
 
+const VERSION_ATTENDUE = "2026-11-18.endive";
+
 type Recue = { methode: string; chemin: string; corps: string; autorisation: string | undefined };
 
 /** Le faux prestataire : il note ce qu'on lui envoie, et rend ce qu'on lui dit. */
@@ -56,6 +58,22 @@ function fauxPrestataire(repondre: (r: Recue) => { statut: number; corps: unknow
         autorisation: req.headers.authorization,
       };
       recues.push(recue);
+      // LE FAUX PARLE LA VERSION DU VRAI : 2026-11-18.endive, celle de son
+      // compte, lue sur le journal de Stripe le 30 novembre 2026. Ce jour-là,
+      // Stripe a refusé `billing_cycle_anchor=now` en « Invalid object » :
+      // cette version veut un objet, `billing_cycle_anchor[type]=now`. Le faux
+      // d'avant acceptait tout, et n'aurait jamais vu ce refus.
+      const champsRecus = new URLSearchParams(corps);
+      if (req.headers["stripe-version"] !== VERSION_ATTENDUE) {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: { type: "invalid_request_error", message: "Stripe-Version absente ou autre" } }));
+        return;
+      }
+      if (req.method === "POST" && (req.url ?? "").startsWith("/v1/subscriptions/") && champsRecus.has("billing_cycle_anchor")) {
+        res.writeHead(400, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: { type: "invalid_request_error", message: "Invalid object", param: "billing_cycle_anchor" } }));
+        return;
+      }
       const r = repondre(recue);
       res.writeHead(r.statut, { "content-type": "application/json" });
       res.end(JSON.stringify(r.corps));
@@ -350,7 +368,7 @@ async function main() {
       const c = champs(maj.corps);
       assert.equal(c.get("metadata[modules]"), "paysage");
       assert.equal(c.get("items[0][price]"), "price_avec");
-      assert.equal(c.get("billing_cycle_anchor"), "now");
+      assert.equal(c.get("billing_cycle_anchor[type]"), "now");
       const recherche = recues.find((x) => x.chemin.startsWith("/v1/prices?"));
       assert.match(decodeURIComponent(recherche!.chemin), /lookup_keys\[\]=atlas_artisan_paysage_mensuelle_4500/);
     });
@@ -631,7 +649,7 @@ async function main() {
     });
 
     await cas("AU MOIS : le prix entier, l'échéance remise à aujourd'hui, aucun prorata", async () => {
-      assert.equal(maj?.get("billing_cycle_anchor"), "now");
+      assert.equal(maj?.get("billing_cycle_anchor[type]"), "now");
       assert.equal(maj?.get("proration_behavior"), "none");
       assert.equal(maj?.get("proration_date"), null);
     });
@@ -655,7 +673,7 @@ async function main() {
     await cas("À L'ANNÉE : la différence entière, comptée depuis le début de la période, l'échéance gardée", async () => {
       assert.equal(maj?.get("proration_behavior"), "always_invoice");
       assert.equal(maj?.get("proration_date"), "1760097600");
-      assert.equal(maj?.get("billing_cycle_anchor"), null, "l'échéance a été remise");
+      assert.equal(maj?.get("billing_cycle_anchor[type]"), null, "l'échéance a été remise");
       assert.equal(maj?.get("payment_behavior"), "error_if_incomplete");
     });
   }
@@ -679,7 +697,7 @@ async function main() {
   {
     const { maj } = await monter("passer-a-l-annee");
     await cas("DU MOIS À L'ANNÉE : l'année entière, l'échéance remise", async () => {
-      assert.equal(maj?.get("billing_cycle_anchor"), "now");
+      assert.equal(maj?.get("billing_cycle_anchor[type]"), "now");
       assert.equal(maj?.get("proration_behavior"), "none");
     });
   }
