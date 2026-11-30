@@ -1,5 +1,91 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER : LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026)
+
+Sa demande du 29, avec quatre photos de sa pièce : *« isole l'objet, et utilise-le pour l'ajouter à la
+nourrice d'arrosage à la place du réducteur de pression noir, c'est celui-là qu'on utilise par défaut.
+Mets-le en réaliste »*. Puis, le 30 : *« tu peux le nommer réducteur de pression PN15 en 3/4 de
+pouce »*. Planche : `appli/arrosage-nourrice-3d-reducteur.html`. Le retour : `docs/reducteur-nickele.md`.
+L'architecture : `ARCHITECTURE.md` §619.
+
+**Rien n'est porté dans l'appli** : l'écran du plan, le PDF et la page des outils du site montrent
+encore le régulateur noir (la photo d'un site marchand, posée le 18 octobre « en attendant ses
+photos »). La pièce vit dans `appli/regulateur-3d/`, hors du jeu que sert l'appli.
+
+**Ce qui attend SA réponse :**
+
+| | |
+|---|---|
+| la pièce lui va-t-elle | à regarder sur son téléphone : « La pièce seule », puis « Dans la nourrice » |
+| son « oui » à la batterie | porter la pièce dans l'appli est un niveau 3 (`Nourrice3D.tsx`, `photos.ts`, le catalogue) |
+| le capuchon vers le haut | la cloche est posée vers le haut du regard ; couchée, elle toucherait la voie voisine |
+| les 32 mm sur plats du corps | toute l'échelle en dépend, et aucune photo ne porte de règle : à mesurer au pied à coulisse |
+
+**Ce que le lot de l'appli fera, sur son « oui »** (rien à lui redemander) :
+
+1. **la pièce** : `appli/regulateur-3d/piece.js` entre dans `appli/nourrice-3d/pieces/vanne-regulateur.js`
+   à la place du régulateur noir (la clé `regulateur-ff34` ne change pas) et n'y garde qu'une `bouche` ;
+   ses matières (`nickelGrenu`, `laitonNu`, `capuchon`) entrent dans `nourrice-3d/matieres.js` ;
+   `appli/regulateur-3d/` disparaît, et la planche prend `ouvrirNourrice` ;
+2. **son nom** : `Réducteur de pression PN15 3/4"` au catalogue, dans ses deux copies
+   (`src/lib/arrosage/catalogue.js`, `appli/arrosage-catalogue.js`), avec sa phrase du 30 novembre ;
+3. **sa photo dans la liste des pièces** : celle de profil où la taille se lit
+   (`regulateur-ff34-profil-marquages.png`) à la place de `regulateur-ff34.jpg` (`photos.ts`, sa copie
+   sous `public/`), `photos-nourrice.ts` remesuré (`node scripts/mesurer-photos-nourrice.mjs`), et les
+   deux bouts de vissage du dessin de repli relevés sur elle (`COLONNE`, `nourrice-eclatee.ts`) ;
+4. **les photos de l'éclaté du PDF** : `npx tsx scripts/rendre-nourrice-eclatee.mts`, les 27 photos et
+   `places.json` commités avec la pièce ;
+5. **le défaut de la scène ci-dessous**, corrigé d'abord (le script des photos attend le calme sans borne) ;
+6. la batterie.
+
+**À la fusion du lot de l'arrosage** (`claude/laughing-wright-xxntzg` retouche `scene.js` et `vue.js`) :
+rouvrir la planche, `appli/regulateur-3d/vue.js` appelle la scène directement.
+
+## ⚠️ LA SCÈNE 3D REDESSINE SANS FIN SUR CERTAINS CADRAGES (vu le 30 novembre 2026, non corrigé)
+
+Vu en contrôlant la planche du réducteur, et reproduit : nourrice de 3 voies dont 1, éclatée, « De
+face » puis « De biais », sur une toile de 358 × 447 points. La scène dit `enMouvement: false`,
+l'appareil photo ne bouge plus, et les images continuent (9 en 4 s sans carte graphique).
+
+**La racine, mesurée.** À chaque image, les commandes de three (`appli/vendor/three/OrbitControls.js`,
+`target.clampLength`) divisent la cible par sa longueur puis la remultiplient. Sur certaines valeurs,
+l'arrondi fait osciller une coordonnée entre deux nombres voisins (430,12834486977874 et
+430,12834486977869), le test qui suit est strict (`distanceToSquared(target) > 0`), et elles disent
+« change » à chaque image. `scene.js` croit qu'on tourne la vue (`bouge`) : elle redessine, et sur un
+appareil lent elle garde la qualité réduite du mouvement, l'image posée ne redevient jamais nette.
+
+**Ni la planche ni la pièce n'y sont pour rien** : le cadrage dépend de la taille de la toile et de la
+nourrice, le défaut tombe au hasard, dans l'écran du plan comme sur les planches. Ce qu'il coûte : un
+téléphone qui dessine soixante images par seconde tant que l'écran reste ouvert, et une image floue
+sur un appareil lent. `scripts/rendre-nourrice-eclatee.mts` attend le calme sans borne : sur un tel
+cadrage il ne rendrait jamais la main.
+
+**À corriger à la racine** (`scene.js` est servi par l'appli : niveau 3, donc avec le lot du réducteur
+ou une batterie à lui) : que la scène décide elle-même si l'appareil photo a bougé, en comparant sa
+place et son orientation à celles de la dernière image, au lieu de croire chaque « change ». Test
+rouge d'abord : ce cadrage-là, et zéro image en trois secondes.
+
+## ✅ LES DEUX REGARDS : VALIDÉE ET CODÉE SUR LA BRANCHE DE L'ARROSAGE (30 novembre 2026)
+
+Sa réponse : *« ça peut être les deux, soit côte à côte, soit ailleurs dans le jardin. Donc il faut que
+l'utilisateur puisse choisir et mettre la distance qui sépare les deux regards. »* Planche :
+`appli/arrosage-deux-regards.html`. Dans l'amenée : « Côte à côte » ou « Ailleurs », puis la distance
+tapée ; le tuyau du té au second regard la prend (schéma et liste), vide il reste « à mesurer ».
+« Ailleurs » : le plan trace encore les réseaux du second regard depuis le premier, et le dit. ~~**À lui
+de la valider**~~ **Validée le 30 novembre 2026** (*« Je valide la planche tu peux coder »*) **et codée
+sur `claude/laughing-wright-xxntzg`** : la perte du tuyau entre dans la pression de tous les réseaux (au
+calcul, on ne sait pas encore lesquels iront au second regard). Elle attend la batterie de cette branche,
+puis `main`. Placer le second regard sur le plan, pour « Ailleurs », reste à lui de le demander.
+
+## ✅ LA PIÈCE CHANGÉE EN 3D : SA A, ET LE GRIS POSE PAR POSE CODÉ SUR LA BRANCHE DE L'ARROSAGE (29 novembre 2026)
+
+Sa demande : *« fais-moi le tout dans l'ordre »*. La 3D (nourrice et pile du robinet) dessine une pièce
+changée telle qu'elle était proposée ; et sur la nourrice elle ne grise pas une pièce supprimée. Planche :
+`appli/arrosage-nourrice-3d-changee.html`. Le gris, pose par pose, suit sa réponse du 24 (*« grise-la »*).
+~~**À lui de choisir**~~ : *« je choisis la A »*, la pièce changée reste dessinée telle que proposée. Le gris
+pose par pose est codé sur `claude/laughing-wright-xxntzg` (`grisees.js`, `scene.js`), et part avec la
+batterie de fin, sur son accord.
+
 ## ⏳ UNE PLANCHE À REGARDER : QUI SOMMES-NOUS, EN SIX FORMES (24 et 29 novembre 2026)
 
 **Sa demande du 29 novembre**, devant les trois premières : *« fais-moi 3
@@ -19,14 +105,7 @@ premier, c'est la forme qui risque le plus.
 *« oui pour les coins, oui pour floue »*. Quand le téléphone doute, la feuille
 des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
 de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
-(`ARCHITECTURE.md` §612). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
-
-**À la fusion de `main`, avant de pousser :** la session « Adresse du site
-fini » (branche `claude/modest-pascal-l7ma19`) pose §612 à §618 sur `main`
-(messages du 29 novembre au soir et du 30 au matin). Nos §612, §613 et §614 se renumérotent après les
-siens, et chaque renvoi se relit un par un (CHANGELOG, TODO, PROJECT_STATE,
-HANDOVER, `docs/coins-du-ticket-et-fec.*`, les commentaires du code), jamais
-par un remplacement aveugle (`CLAUDE.md` §6, B).
+(`ARCHITECTURE.md` §620). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
 
 ## ⏳ UNE PLANCHE À REGARDER : LES NUMÉROS DE SON COMPTABLE, ET UN DOCUMENT À LUI ENVOYER (30 novembre 2026)
 
@@ -72,7 +151,7 @@ trois points (10 % en sous-traitance, TVA datée de la facture, dépôt direct) 
 corrigée le 29.
 
 **Sa validation du 29 :** *« je valide la planche du FEC corrigée »*. **Les
-espèces sont codées** (`ARCHITECTURE.md` §613) : journal de caisse 530, dépôt
+espèces sont codées** (`ARCHITECTURE.md` §621) : journal de caisse 530, dépôt
 par la réponse « Espèces déposées » (migration 0201) et le 58, dossier refusé
 si la caisse passerait sous zéro. **Pas codé :** les espèces gardées pour soi
 (108), faute d'un geste pour le dire ; l'autoliquidation, qui attend la
@@ -86,7 +165,7 @@ par la lecture de la mention, le fournisseur s'en souvient pour la suivante.
 Planche sur la vraie feuille de l'achat : `appli/soignee/autoliquidation.html`.
 L'alerte au-delà de 1 000 € en espèces (son « oui » du 29) :
 `appli/soignee/especes-plafond.html`, sur l'écran « Il vous a payé ». **Validée
-puis codée le 29** (`ARCHITECTURE.md` §614), dans les trois écrans où se note
+puis codée le 29** (`ARCHITECTURE.md` §622), dans les trois écrans où se note
 un paiement ; `test-plafond-des-especes-e2e.ts` attend la batterie (une suite
 navigateur ré-amorce la base : pas sans son « oui »). **Ce
 qui l'attend :** regarder les deux planches. **Puis à coder** : l'interrupteur
@@ -129,7 +208,7 @@ FEC prennent chacun une ligne de fichier sous celle du PDF, qui ne bouge pas.
 **Ce qui reste, et n'est pas fait :**
 
 - ~~**ajuster les coins du ticket au doigt quand le téléphone doute.**~~ Codé
-  le 29 novembre sur sa planche (`ARCHITECTURE.md` §612) ;
+  le 29 novembre sur sa planche (`ARCHITECTURE.md` §620) ;
 - **la sous-traitance en autoliquidation** (terrassement, clôture) : le FEC
   n'ajoute pas encore la TVA de chaque côté (point « À trancher » de la
   planche) ;
@@ -346,6 +425,18 @@ s'arrêtait à six voies, celle des deux nourrices à quatre en goutte-à-goutte
 pas de l'appli). Codé dans `appli/nourrice-3d/reperes.js` sur la branche `claude/laughing-wright-xxntzg`,
 avec les deux nourrices : il arrive sur `main` avec leur batterie, sur son accord.
 
+**Ouvert, vu le 23 novembre 2026 sur la planche à 12 voies** : en vue éclatée, surtout du dessus, les
+numéros des pièces s'entassent sur un téléphone. Les deux nourrices côte à côte rendent les pièces
+minuscules, et les pastilles de 22 px se repoussent loin d'elles (`reperes.js`, `AUTOUR`). Les mots du
+bas, eux, ne se chevauchent plus. **Planche posée le 29 novembre** (`appli/arrosage-nourrice-3d-numeros-12.html`) :
+A comme aujourd'hui (34 numéros), B un par pièce (10), C une nourrice à la fois une fois éclatée.
+~~**À lui de choisir.**~~ Sa réponse : *« c'est une à la fois »* (la C). Puis son idée : *« un numéro, et
+toutes les pièces du 5 d'une certaine couleur [...] seulement pour la partie éclatée »*. La planche
+montre, sur la C : A un numéro par pose, B un par pièce (toucher sa ligne allume ses pièces), C ses
+couleurs. ~~**À lui de choisir** entre A, B et C.~~ Sa réponse : *« B un par pièces »*. Codé sur
+`claude/laughing-wright-xxntzg` (`nourrice-3d/numeros.js`, `vue.js`, « Nourrice 1, Nourrice 2 » sous la vue), part avec la
+batterie de fin, sur son accord.
+
 ## ⚠️ LA BARRE DU BAS FIGÉE : LES BOUTONS FLOTTANTS DES PLANCHES PASSENT SOUS ELLE SUR IPHONE (vu le 23 novembre 2026)
 
 Sa capture, sur « Changer de formule » : *« Passer à Entreprise flottant, il
@@ -505,14 +596,14 @@ Sa planche `appli/arrosage-nourrice-3d-numeros.html`, son choix (la A, à l'écl
 | | |
 |---|---|
 | l'essai sur son iPhone | tourner et éclater la 6 voies dont 6 en goutte-à-goutte : la fluidité n'a pas pu être éprouvée ici (rendu logiciel) |
-| le sens du régulateur | posé le corps cannelé côté rangée, d'après la flèche moulée sur sa photo |
+| ~~le sens du régulateur~~ | **sans objet le 30 novembre 2026** : c'était le noir, que son réducteur nickelé remplace (planche `appli/arrosage-nourrice-3d-reducteur.html`) |
 | la bobine des électrovannes | côté rangée, comme sur la planche vue du dessus |
 | le gris du PVC | le gris clair de ses images ; « gris de vos photos » n'est pas proposé en 3D |
 
 **Ce qui reste à faire si la planche lui convient, et qui n'est pas fait :**
 
 - le raccord Plasson 25 x 1" est la photo du 32 x 1" ramenée par 25/32 : une photo à plat du 25 la remplacerait ;
-- la longueur du régulateur (131 mm) et la cote sur plats de la vanne (32 mm) ne viennent d'aucune de ses photos : à relire sur une fiche ou au pied à coulisse ;
+- la cote sur plats de la vanne (32 mm) ne vient d'aucune de ses photos : à relire sur une fiche ou au pied à coulisse (la longueur du régulateur noir, 131 mm, part avec lui : son réducteur nickelé est relevé sur ses photos) ;
 - le dessous des électrovannes et l'intérieur de la bague Plasson sont estimés ;
 - le contrôle de la page (63 points) vit hors du dépôt : le jour où la nourrice 3D entre dans `src/`, il devient une suite.
 ## ~~UN RÈGLEMENT REÇU PERD UN CHAMP CHANGÉ JUSTE AVANT UN AUTRE~~ (vu le 22 novembre 2026) **CORRIGÉ LE 22 NOVEMBRE 2026** (`ARCHITECTURE.md` §602)

@@ -10,7 +10,7 @@
 | **les coins posés** | le ticket redressé s'affiche. « Continuer », ou « Reprendre les coins » |
 | **sûr de lui** | rien ne s'ouvre, comme avant |
 | **où** | Ma TVA, et la carte du relevé (« Photographier le ticket ») |
-| **le fichier** | `src/components/atlas/PriseDuTicket.tsx`, `ARCHITECTURE.md` §612 |
+| **le fichier** | `src/components/atlas/PriseDuTicket.tsx`, `ARCHITECTURE.md` §620 |
 
 **Fait autrement que la planche** : rien. **Ajouté** : la facture faite hors de Cause, jointe à un virement, ne passe pas par ces feuilles ; elle part redressée si le téléphone est sûr, entière sinon, comme avant.
 

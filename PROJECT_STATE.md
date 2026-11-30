@@ -1,18 +1,22 @@
 # État du projet
 
+## LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026) : UNE PLANCHE, À REGARDER
+
+Ses quatre photos du 29, détourées (`appli/arrosage-photos/regulateur-ff34-*.png`), puis sa pièce modelée (`appli/regulateur-3d/piece.js`) et posée dans la nourrice en 3D à la place du régulateur noir, de 1 à 6 voies ; « Réducteur de pression PN15 3/4" », son nom du 30. Planche `appli/arrosage-nourrice-3d-reducteur.html`, 45 contrôles verts au navigateur. **Rien dans l'appli** : le plan, le PDF et le site montrent encore le noir. Restent : son regard, puis son « oui » à la batterie pour le lot de l'appli (`TODO.md`). Un défaut de la scène 3D trouvé en chemin, non corrigé (`TODO.md`).
+
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
 ## PLUS DE 1 000 € EN ESPÈCES : CODÉ (29 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
-Sa planche validée le 29. Un avertissement sous le montant, dans les trois écrans où se note un paiement, par une seule règle (`especesAuDelaDuPlafond`) ; il n'empêche rien (`ARCHITECTURE.md` §614). Vert ici : `test-plafond-des-especes.ts` (5/5). `test-plafond-des-especes-e2e.ts` écrit, pas joué : il attend la batterie.
+Sa planche validée le 29. Un avertissement sous le montant, dans les trois écrans où se note un paiement, par une seule règle (`especesAuDelaDuPlafond`) ; il n'empêche rien (`ARCHITECTURE.md` §622). Vert ici : `test-plafond-des-especes.ts` (5/5). `test-plafond-des-especes-e2e.ts` écrit, pas joué : il attend la batterie.
 
 ## LES ESPÈCES DANS LE FEC D'IMPORT : CODÉES (29 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
-Sa planche « Le FEC, deux cas », validée le 29. Journal de caisse (530), dépôt « Espèces déposées » par le 58 (migration 0201), dossier refusé si la caisse passerait sous zéro (`ARCHITECTURE.md` §613). Vert ici : `test-dossier-trois-fichiers.ts` (17/17), `test-dossiers-comptables-db.ts` (16/16), `test-mon-annee.ts`, `test-dossier-comptable-pdf.ts`. L'autoliquidation attend la planche de l'interrupteur.
+Sa planche « Le FEC, deux cas », validée le 29. Journal de caisse (530), dépôt « Espèces déposées » par le 58 (migration 0201), dossier refusé si la caisse passerait sous zéro (`ARCHITECTURE.md` §621). Vert ici : `test-dossier-trois-fichiers.ts` (17/17), `test-dossiers-comptables-db.ts` (16/16), `test-mon-annee.ts`, `test-dossier-comptable-pdf.ts`. L'autoliquidation attend la planche de l'interrupteur.
 
 ## LES COINS DU TICKET AU DOIGT ET LA PHOTO FLOUE À LA PRISE DE VUE : CODÉS (29 novembre 2026), EN ATTENTE DE SA BATTERIE
 
-Ses « oui » du 29 sur la planche. Quand le téléphone doute, la feuille des coins ; une photo floue ou un ticket trop loin s'arrêtent à la prise de vue, « Reprendre la photo » rouvre l'appareil. Ma TVA et la carte du relevé, par un seul crochet (`PriseDuTicket.tsx`, `ARCHITECTURE.md` §612). Joué ici dans l'appli : `test-coins-du-ticket-e2e.ts` (4/4), `test-photo-du-check-up-e2e.ts` (4/4). Batterie : une seule à la fin, pour l'ensemble des lots (sa consigne du 29). Le FEC en deux cas : renseigné en ligne, pas codé (`docs/coins-du-ticket-et-fec.md`).
+Ses « oui » du 29 sur la planche. Quand le téléphone doute, la feuille des coins ; une photo floue ou un ticket trop loin s'arrêtent à la prise de vue, « Reprendre la photo » rouvre l'appareil. Ma TVA et la carte du relevé, par un seul crochet (`PriseDuTicket.tsx`, `ARCHITECTURE.md` §620). Joué ici dans l'appli : `test-coins-du-ticket-e2e.ts` (4/4), `test-photo-du-check-up-e2e.ts` (4/4). Batterie : une seule à la fin, pour l'ensemble des lots (sa consigne du 29). Le FEC en deux cas : renseigné en ligne, pas codé (`docs/coins-du-ticket-et-fec.md`).
 
 ## LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
