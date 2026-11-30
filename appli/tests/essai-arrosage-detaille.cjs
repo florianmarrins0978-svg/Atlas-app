@@ -265,8 +265,11 @@ function cas(n, c, d){ if (c) { ok++; console.log('  ✓ ' + n); } else { ko++; 
       /votre fiche/i.test(fiches.petit.texte) &&
       !/Électrovannes 24 V|Regards de vannes/.test(fiches.petit.texte),
       fiches.petit.texte.slice(0, 160));
+  // Le réducteur de la voie de goutte-à-goutte porte son nom du 30 novembre
+  // 2026 (« Réducteur de pression PN15 3/4" », l'ancien « Régulateur de pression
+  // FF 3/4" ») : c'est sa présence qui se lit ici, pas l'un ou l'autre libellé.
   cas('et sa modification goutte-a-goutte y est appliquee',
-      /100 DV 1" FF/.test(fiches.petit.texte) && /Regulateur|Régulateur/.test(fiches.petit.texte),
+      /100 DV 1" FF/.test(fiches.petit.texte) && /Réducteur de pression PN15 3\/4"/.test(fiches.petit.texte),
       fiches.petit.texte.slice(0, 260));
   // Le cas doit avoir été ATTEINT : sans cela le contrôle suivant ne mesure rien.
   cas('un jardin assez grand pour dépasser six voies a bien été construit',
