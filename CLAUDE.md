@@ -87,7 +87,7 @@ relevé sur son extrait Kbis du 19 novembre 2026.
 | Activité déclarée | Édition de logiciels applicatifs et mise à disposition par abonnement en ligne d'un logiciel de gestion destiné aux artisans |
 | Son entreprise de paysage | Eden Nature (celle qui sert à éprouver l'appli) |
 | Adresse | 10 rue Denfert Rochereau, 78200 Mantes-la-Jolie |
-| Téléphone | 06 79 98 45 24 |
+| Téléphone | 06 79 98 45 14 |
 | E-mail | edennature.contact@gmail.com |
 
 **Ce dépôt est PUBLIC.** Ce qui est ici se lit par n'importe qui. Son adresse

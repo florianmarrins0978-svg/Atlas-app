@@ -38443,6 +38443,333 @@ certification ISO 27001 (ou SecNumCloud).
 
 **Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à 2 400 pixels, netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
 
+## §612 : La visite guidée est servie par l'appli elle-même, depuis le fichier du site
+
+**Le 23 novembre 2026**, deux phrases de lui fixent le comportement : *« une seule fois au premier
+accueil ; et qu'il puisse, s'il ne veut pas la faire, enlever le bouton »*, puis *« pour les
+personnes déjà dans l'application, s'ils quittent la visite, ils reviennent à la page Chantiers »*,
+et, depuis le site, au site.
+
+**Pourquoi l'appli la sert, et pas le site.** « Quitter la visite » rouvre la page d'où l'on vient
+(`quitter`, dans `appli/visite-guidee.html`), à condition qu'elle soit de la même origine. Servie
+par le site, la visite ne reviendrait jamais dans l'appli ; pire, sur un téléphone, une appli
+installée ouvre la page d'un autre site dans un navigateur à part, d'où rien ne la ramène.
+`src/app/visite-guidee/route.ts` lit donc le fichier du site et le rend tel quel : même origine,
+même retour, et aucune copie à tenir pareille (une copie dans `public/` aurait divergé à la
+première retouche de la visite).
+
+**La carte se retient par personne, en base** (`users.visite_guidee_vue_le`, migration 0194), comme
+l'aide de la note du devis (0163) : gardée dans le navigateur, elle reviendrait sur son PC. Les
+deux gestes l'éteignent, « Faire la visite » parce qu'elle est faite, « Non merci » parce qu'elle
+est refusée ; montrée sans geste, elle reste. La marque part AVANT la page de la visite : une
+navigation lancée tout de suite couperait l'action en route.
+
+**Deux conséquences, faites dans le même lot.** La politique de sécurité admet `data:` pour les
+polices (`next.config.ts`) : les écrans figés de la visite portent les polices de l'appli en ligne,
+et refusées ils se liraient dans la police du système ; une police ne s'exécute pas. La facturation
+reçoit `/visite-guidee` (`acces-roles.ts`), puisque la carte s'affiche sur son accueil ; la visite
+ne montre que des données d'essai. Et la porte « Créer un devis » se mesure sans la carte
+(`test-accueil-vide-porte-e2e.ts`, `mesurer-porte-accueil-vide.mts`) : la carte la fait descendre
+tant qu'elle est là, comme sur la planche qu'il a validée, puis la porte revient au tiers.
+
+## §613 : Un essai par entreprise, reconnue à son SIREN, et que l'appli ne lit jamais
+
+**Le 23 novembre 2026**, il tranche : *« on part sur le SIREN »*, et contre la carte bancaire :
+*« si un patron décide de payer l'abonnement à quelqu'un d'autre, il va être bloqué ; il faut que
+ça soit simplement le numéro de SIREN qui bloque »*. Puis : *« il ne faut pas le bloquer ; il ne
+faut pas non plus qu'il puisse créer des comptes gratuits à tire-larigot »*.
+
+**Le SIREN, pas le SIRET.** Les neuf premiers chiffres désignent l'entreprise ; les cinq derniers,
+l'établissement. Un déménagement change le SIRET, jamais le SIREN : retenir le SIRET rouvrirait un
+essai à chaque adresse.
+
+**On ne bloque jamais le compte, on termine l'essai.** Un SIRET est public, il est sur chaque
+devis : bloquer l'inscription laisserait n'importe qui priver un concurrent de son compte. Le
+compte se crée donc toujours ; son abonnement naît avec `periode_fin` à l'instant même et
+`essai_deja_pris`, ce qui le met en lecture seule par le seul chemin qui existe déjà
+(`enLectureSeule`, dans `withEntreprise`) et laisse ouverte la sortie de l'essai
+(`pourSortirDeLEssai`). Accepter les conditions ne passe pas par `withEntreprise` : il n'est donc
+pas coincé avant le choix d'une formule.
+
+**L'appli ne lit jamais la table.** `essais_par_siren` tient les SIREN de tous les clients de
+Cause : une injection qui la lirait en tirerait la liste. `atlas_app` n'y a aucun droit (et la
+migration le lui retire NOMMÉMENT : les droits par défaut de la base lui donnaient la lecture de
+toute table neuve, vu sur la base d'essai) ; il pose une question à deux fonctions
+`SECURITY DEFINER` qui ne rendent qu'un oui ou un non, sur le modèle de 0064. Et la table est sous
+FORCE RLS avec une seule politique, pour son propriétaire : un droit donné par erreur demain ne
+lui ouvrirait encore aucune ligne. Prendre l'essai et savoir s'il était libre se font dans la même
+instruction (`INSERT … ON CONFLICT DO NOTHING`, puis le titulaire relu) : deux inscriptions
+simultanées du même SIREN ne peuvent pas l'avoir toutes les deux.
+
+**Pas de clé étrangère vers `entreprises`**, et c'est voulu : effacer son compte ne doit pas rendre
+l'essai. Garder le SIREN d'un entrepreneur individuel après l'effacement est une donnée
+personnelle : sa durée et sa mention attendent le juriste (`TODO.md`). Conséquence pour les
+essais : `nettoyerBase()` et le jeu de démonstration la nomment dans leur `TRUNCATE`, sans quoi le
+SIREN pris par une suite retirerait l'essai de la suivante.
+
+**Le SIRET se vérifie là où il s'écrit, et seulement quand il change.** `mettreAJourEntreprise`
+est le passage commun de Réglages et de l'en-tête du devis : la clé de Luhn s'y contrôle
+(`siretBienForme`, `src/lib/siren.ts`, La Poste comprise : son siège garde Luhn, ses autres
+établissements font une somme multiple de 5). Comparé en chiffres seuls à ce qui est en base : un
+artisan inscrit avant ce jour avec un chiffre de travers enregistre toute sa fiche d'un coup, et
+ne doit pas se voir refuser son téléphone pour un SIRET qu'il n'a pas touché. Le refus se lève
+(`SiretMalFormeError`) et les actions le rendent en valeur : un message levé par une action
+serveur n'arrive jamais jusqu'à lui (`HANDOVER.md`, piège 0 ter).
+
+**Ce qui n'est pas fait, et qu'il ne faut pas croire fait.** Les comptes d'avant 0195 ne sont pas
+inscrits dans la table (aucun rattrapage : l'appli n'est pas encore vendue) ; le message avant la
+création du compte, le registre des entreprises et l'identité attachée au SIRET sont les tranches
+suivantes (`TODO.md`).
+
+## §614 : Le registre des entreprises confirme le SIRET ; ce qu'il ne confirme pas n'envoie rien
+
+**Le 23 novembre 2026**, sa question : *« il n'y a pas moyen de tricher, de taper un numéro au
+pif ? »*, et sa règle : *« il ne faut pas le bloquer ; il ne faut pas non plus qu'il puisse créer des
+comptes gratuits à tire-larigot »*. La clé de Luhn (§613) arrête neuf numéros inventés sur dix ; le
+registre public (« Recherche d'entreprises », `recherche-entreprises.api.gouv.fr`, gratuit, sans
+clé) arrête le dixième.
+
+**On ne bloque que ce qui a de la valeur.** Le compte se crée et l'essai démarre quoi que dise le
+registre ; le devis et la facture, eux, attendent sa confirmation : `entreprises.siret_a_confirmer`
+(migration 0196) devient un manque de l'émetteur dans `manquesDeLEmetteur`, la règle unique de
+l'écran d'envoi et du refus d'envoyer. Une entreprise toute neuve, que l'Insee publie avec un jour
+ou deux de retard, attend ; un numéro inventé n'envoie jamais rien.
+
+**Le drapeau se lève là où le SIRET s'écrit, et tombe quand le registre confirme.**
+`mettreAJourEntreprise` le lève à chaque SIRET neuf (la porte commune de Réglages et du devis) ;
+`creerSonCompte` le pose selon la réponse que l'action a demandée AVANT d'entrer (une demande
+réseau n'a rien à faire dans une transaction). `reconfirmerLeSiret` le redemande juste avant ce qui
+le réclame (l'écran d'envoi, l'envoi du devis, l'émission de la facture) et après un SIRET
+enregistré : hors transaction, et la confirmation ne s'écrit que si le SIRET n'a pas bougé.
+
+**Injoignable n'est jamais inconnu, et une forme inattendue n'est jamais inconnue.** Le registre
+qui se tait ou refuse rend `injoignable` : l'inscription continue, le drapeau reste levé, et la
+question revient au prochain envoi. Une réponse dont la forme a changé rend `illisible`, journalisé
+comme une erreur : on n'accuse personne d'avoir inventé son numéro parce qu'on ne sait plus lire.
+Seul l'établissement au SIRET EXACT compte (la recherche est plein texte) ; fermé, il n'est pas
+trouvé ; en diffusion partielle, ni nom ni adresse ne sont repris.
+
+**Les entreprises d'avant ce jour ne sont pas concernées** : la colonne naît à `false` et aucune
+ligne n'est réécrite (EXPAND seul). Leurs devis ne s'arrêtent pas pour un registre qu'on ne leur
+avait jamais demandé ; leur SIRET changé, lui, passera par le registre.
+
+**La question de l'inscription prévient, elle ne décide pas** (`etatDuSiretAction`). Elle dit, sans
+session, si une entreprise a déjà un compte Cause : un à un ce n'est rien (le SIRET est public,
+« Créer mon compte » le dirait), à la chaîne ce serait la liste des clients. D'où son limiteur
+(`questionSiren`, trente par quart d'heure et par source) ; atteint, elle se tait, et le compte se
+crée selon les mêmes règles. Toute panne rend « rien à dire » : un message n'a pas à faire tomber
+l'écran d'inscription.
+
+**Ce que la forme de la réponse doit au relevé du 23 novembre** : `results[]`, `siren`,
+`nom_complet`, `statut_diffusion` (« O » pour une entreprise publiée), `siege` et
+`matching_etablissements` avec `siret`, `adresse`, `etat_administratif` (« A » pour un
+établissement ouvert). Le sens documenté des autres valeurs n'a pas pu être lu (la documentation
+du service se rend en JavaScript) : le code ne retient que « A » et « O », et tient tout le reste
+pour fermé ou non publié, le côté sûr. Les suites parlent à un faux registre
+(`REGISTRE_ENTREPRISES_BASE`) ; seule la suite d'inscription, sur son espace, joint le vrai, et elle
+passe par « Mon entreprise vient d'être créée » quand il ne connaît pas son numéro d'essai.
+
+## §615 : Changer de formule débite ce que la feuille annonce, et descendre attend l'échéance
+
+*23 novembre 2026, ses décisions après un vrai paiement de test.* L'ancien
+changement (`changerLaFormule`, `proration_behavior=create_prorations`) passait
+la formule d'un appui, sans rien débiter avant l'échéance : monter puis
+résilier offrait la formule du dessus. La descente, elle, prenait effet tout de
+suite, contre l'article 14.6. Planche `appli/soignee/changer-de-formule.html`.
+
+**Une règle pure, deux lecteurs** (`src/lib/changement-de-formule.ts`,
+`changementDeFormule`) : la feuille (`ConfirmerLeChangement.tsx`) y lit le
+montant qu'elle annonce, l'action (`changerDeFormuleAction`) ce qu'elle fait
+exécuter. Monter au mois : le prix entier, l'échéance remise au jour du
+changement. Monter à l'année : la différence entière des deux prix annuels,
+jamais au prorata, l'échéance gardée. Du mois à l'année, même formule ou
+au-dessus : l'année entière, l'échéance remise. Descendre, ou de l'année au
+mois : à l'échéance, rien de dû avant. **Déduit, pas dit par lui** : de l'année
+au mois attend l'échéance, et du mois à l'année vers une formule moins chère
+est une descente.
+
+**Chez le prestataire** (`stripe.ts`). La montée part avec
+`payment_behavior=error_if_incomplete` : un paiement refusé (402) laisse
+l'abonnement intact, et l'écran dit « Carte refusée » ou « Votre banque demande
+une confirmation ». Au mois, `billing_cycle_anchor=now` et
+`proration_behavior=none` ; à l'année, `always_invoice` et `proration_date` au
+début de la période, qui crédite l'ancienne année en entier et doit la nouvelle
+en entier. La descente pose un **calendrier** (subscription schedule) :
+changer le prix de l'abonnement lui-même ne convient pas, Stripe remettant
+l'échéance à aujourd'hui quand le rythme change. Les étiquettes de la phase
+suivante passent sur l'abonnement le jour venu, et le crochet relit la
+formule ; la TVA est redonnée à chaque phase. Garder et résilier libèrent le
+calendrier. **Rien de cela n'a reçu de réponse de Stripe** : sa documentation
+n'est pas joignable d'ici, les appels sont éprouvés contre un faux prestataire
+(`test-paiement-stripe.ts`), et le premier essai réel se fait sur son espace.
+
+**En base** (migration 0197, expand seul) : `formule_prevue` et
+`periodicite_prevue`, notées quand il confirme une descente, effacées quand il
+la retire ou quand le prestataire n'a plus de calendrier. `changementAVenir`
+les lit, et l'état dit « Jusqu'au 23 décembre 2026, puis Artisan ».
+
+**Les accès en trop partent par le crochet, et par lui seul**, le jour où la
+descente prend effet (`appliquerDepuisLeCrochet`) : seulement quand la formule
+qui arrive est celle qu'il a notée en confirmant, sur la feuille qui les
+annonçait. Un premier abonnement ou une formule mal lue ne retirent personne.
+Ce qui part est l'ADHÉSION (`lesComptesQuiPartent`) : le patron reste, les plus
+anciens gardent leur place, le compte et ses documents restent à l'entreprise.
+
+**Conditions générales version 4** : seul l'article 14.6 change, déduit de la
+page publiée. Elle ne dit pas encore Cause, ni les cases « Qui édite » : il
+voulait les faire dans une même version.
+
+## §616 : Le tuyau au plus court en PE, les parts égales, la pression au bout, deux nourrices
+
+**Ses corrections du 23 novembre 2026**, données devant son jardin de 12 × 12 et 8 × 8 recalculé,
+puis question par question le même soir. Le détail, mot pour mot, est dans
+`.claude/rules/arrosage.md` ; ici, ce qui fait tenir le code.
+
+**Le tracé (`tracerReseaux`, `trace.ts`).** *« Il faut pouvoir dépenser le moins de mètres linéaires
+possible de PE »*. Un segment déjà creusé par un autre réseau ne coûtait rien : le second réseau
+suivait la tranchée du premier même en doublant son tuyau (son réseau vert, 42 m ; son tracé, 18 m,
+pour la même tranchée de 72 m). Il coûte désormais son PE moins un millième (`DEPARTAGE`) : la
+tranchée ouverte départage à PE égal, et ne décide plus. La pénalité de la traversée ne s'applique
+qu'au segment neuf.
+
+**Deux modèles de turbine ne partagent jamais une vanne** (*« Non, jamais ensemble »*) : le modèle
+(`modeleDe`, la 3504, la 5004 Plus) entre dans la clé de groupe des turbines. Les buses d'un même
+modèle partagent toujours une vanne.
+
+**Au dernier arroseur, le minimum de la fiche, comme Rain Bird** (`seLeve`) : 1,7 bar pour la 3504
+et la 5000 Plus, sa décision du soir (*« tu prends la règle de Rainbird, si c'est 1,7 bar et pas 2 »*).
+Une marge de 0,3 bar (2,0 bar au bout) a vécu deux heures : à 2 bar au compteur, l'électrovanne 100-DV
+mange 0,23 bar à elle seule, et plus aucun jardin de turbines ne passait. L'alerte de pression propose
+désormais aussi le surpresseur, le remède de Rain Bird (`le-plan.ts`).
+
+**Les parts égales (`partsEgales`, `egaliser`).** Le remplissage (`couperEnVannes`) vise l'équilibre
+du GROUPE, et le reste tombait sur la dernière vanne (8 + 1). Deux partages s'essaient après lui :
+chaque parcelle sur ses vannes à elle, dès que le nombre de vannes ne change pas et qu'aucune ne
+dépasse la limite ; puis le groupe entier, d'un seul modèle, quand mêler deux parcelles économise
+une vanne, et seulement s'il ne charge ni ne perd plus que le remplissage. `egaliser` coupe au plus
+près de la moyenne, au carré des écarts.
+
+**La recherche juge le plan tel qu'il se pose (`chercherUnPlan`).** Chaque pression est essayée deux
+fois, remplie et partagée. Parmi les plans partagés qui tiennent, ceux où chaque pelouse partagée
+l'est à un arroseur près (`partageEgal`) passent devant ; entre eux, `avecLaPression` : le moins de
+vannes, et une vanne de plus dès qu'elle donne 0,1 bar au dernier arroseur (`GAIN_PAR_VANNE`, sa règle
+*« dès 0,1 bar gagné »*, devant son 16 × 10 et 8 × 8 qu'il voulait en 3 vannes de 3504 plutôt qu'en 2 de
+5000 Plus). Sans plan égal qui tienne, l'ancien choix reste.
+
+**Ce qui a été essayé et retiré le même soir, pour qu'on ne le refasse pas.**
+
+| | pourquoi c'est parti |
+|---|---|
+| partager seulement le plan retenu, à sa pression | le plan partagé perdait parfois plus, ses portées ne tenaient plus, et le 5 + 1 restait |
+| bloquer le nombre de vannes sur celui du remplissage | voulu pour la marge ; la marge est désormais tenue par ses deux règles de pression |
+| un seul modèle sur tout le jardin quand c'est possible | il avait dit oui, puis *« j'ai pas compris ta question »* ; sa raison était la pression |
+| la condition « aucune vanne plus chargée » pour chaque parcelle à part | elle refusait de rendre une pelouse à sa propre vanne ; la recherche vérifie de toute façon que le plan partagé tient |
+| 0,3 bar de marge au dernier arroseur (`MARGE_LEVEE`) | à 2 bar au compteur, rien ne passait ; il a choisi le minimum de Rain Bird |
+
+**Au-delà de six voies, deux nourrices (`fichesNourrices`, catalogue).** Ses fiches s'arrêtent à six :
+sept vannes faisaient perdre la nourrice et les électrovannes à la liste. Moitié-moitié, deux regards,
+chaque nourrice sa fiche, un té sur l'amenée et le tuyau jusqu'au second regard à mesurer
+(`piecesDuPlan`, `groupeNourrice`). **`ficheNourrice` reste la fiche d'une seule nourrice** : la 3D et la
+vue éclatée la dessinent pièce par pièce, et deux fiches fondues y dessineraient une nourrice de sept
+voies qui n'existe pas.
+
+**Ce que le balayage de 1 800 jardins dit de l'ensemble** (deux pelouses, quatre pressions) : aucune
+alerte de pression à aucune pression ; à 2 bar au compteur, 21 vannes de plus et 113 de moins, la
+pression au bout inchangée (1,71 → 1,72) ; à 2,5, 3 et 3,5 bar, 349 vannes de plus, 55 de moins, la
+pression au bout en hausse (2,09 → 2,24 à 3 bar). Les vannes à deux modèles passent de 362 à 0 ; les
+pelouses déséquilibrées, de 302 à 1. Un plan se calcule en 0,2 à 0,3 s, comme avant.
+
+**Ce qui le tient.** `scripts/test-regles-du-patron.ts` : sept règles datées du 23 novembre, chacune vue
+rouge sur le code d'avant (celle des 2,0 bar barrée le soir même, sa phrase de Rain Bird dessous) ; la règle du té égal au départ garde son fond, son compte barré se relit
+dans les lignes de chaque réseau. `scripts/test-arrosage-calcul.ts` et `appli/tests/essai-arrosage-detaille.cjs` :
+leurs jardins d'essai suivent le plan nouveau, chacun avec sa raison, comme ceux de
+`test-arrosage-postes.ts` (le seau en 15 s, pour garder ses quatre réseaux) et de
+`test-diametre-choisi.ts` (le 25 × 8 à 2,5 bar, où le Ø32 gagne encore un réseau).
+
+**Les deux nourrices à l'écran et sur le PDF**, sa planche `appli/arrosage-deux-nourrices.html` (sa
+consigne : *« ne refais pas un truc en 3D, tu la dupliques pour refaire une deuxième nourrice à côté »*),
+puis sa réponse : *« Sur la nourrice de gauche, il n'y a pas la flèche pour arriver d'eau. Tu peux la
+rajouter. Sinon après, c'est bon, tu peux coder. »*
+
+| | |
+|---|---|
+| le partage | `CATALOGUE.partageDesNourrices` (et sa copie) : moitié-moitié, le goutte-à-goutte sur la seconde. `fichesNourrices` le lit, la 3D et l'écran aussi : une seule règle |
+| la 3D | `appli/nourrice-3d/deux-nourrices.js`, `aCote` : la composition d'UNE nourrice, posée deux fois. Hors de `composition.js` exprès : l'empreinte des photos du PDF (`_nourrice-3d.ts`) lit ce qui dessine une nourrice, et poser la seconde n'en change aucune pièce |
+| les numéros | ils courent sur les deux ; la seconde ne porte que les siens (`vue.numeros`), sinon chaque numéro redoublait. La légende prend l'union des deux ordres (`ordreDesNourrices`), et `test-numeros-nourrice-3d.ts` les confronte pour 7 à 12 voies |
+| la flèche | `reperes.js` en posait une seule, sur la dernière colonne d'arrivée : une par arrivée |
+| les mots du bas | sa planche `appli/arrosage-nourrice-3d-gag.html` : « goutte-à-goutte » en entier sous la première voie, GAG sous les suivantes, sur une nourrice comme sur deux (`reperes.js`, et `Dessin` pour l'écran de secours). Les mots étroits se posent d'abord ; un mot qui en couvrirait un autre se décale sur le côté libre, sinon d'une marche. Sur 90 nourrices, 84 se chevauchaient, plus aucune |
+| l'amenée | un schéma au-dessus de la nourrice (`Amenee`, `NourriceEclatee.tsx`) : le piquage, le té, un tuyau vers chaque regard, le second en tirets, « à mesurer » ; à la largeur du téléphone, un point du dessin pour un pixel |
+| le PDF | deux photos côte à côte, à la même hauteur (chacune est recadrée sur sa nourrice, aucune échelle commune), numérotées comme l'écran. **Avant, le PDF d'un plan à sept réseaux ne se composait pas** : il cherchait la photo d'une nourrice de sept voies, qui n'existe pas (`test-pdf-du-plan-arrosage.ts`, vu rouge) |
+
+**Ce qui n'est pas fait.** Le montage d'un devis de fournisseur (`montageDuDevis`) au-delà de six
+électrovannes ; les instantanés des planches d'arrosage (`TODO.md`).
+
+**Conditions générales version 4** : l'article 14.6, déduit de la page
+publiée, et depuis le 24 novembre les articles 14.1 et 14.2 du module Paysage
+(§617). Elle ne dit pas encore Cause, ni les cases « Qui édite » : il voulait
+les faire dans une même version.
+
+**Le module Paysage réuni, 24 novembre 2026** (§617, son « oui »). Un choix
+porte ses modules : `Choix` = formule, rythme, modules, et ce qui est
+au-dessus se juge au PRIX du mois, outils compris. Ajouter les outils est une
+montée, les retirer une descente ; aucun changement plus cher ne baisse la
+formule (39, 59, 159 € : les 6 € des outils ne comblent aucun écart), donc
+seule une descente retire des accès. Le refus d'une équipe trop grande
+(`equipeTientDansLaFormule`) ne vaut plus que pour s'abonner : abonné, la
+feuille avertit. `lesComptesQuiPartent` suit les deux plafonds du module
+(`plafondComptes` d'Artisan, salariés compris ; `plafondFabricants` ailleurs).
+`modules_prevus` (migration 0198) accompagne la formule prévue, et les phases
+du calendrier redisent l'étiquette des modules.
+
+## §617 : Les outils de paysage, un module ; Artisan pour une seule personne ; un plan et un diagnostic offerts
+
+*Écrit §591 sur sa branche le 19 novembre 2026, renuméroté le 24 novembre en le réunissant au changement de formule (§615) : §591 était pris sur `main`, et §612 à §616 par les lots réunis pour la même batterie.*
+
+*18 et 19 novembre 2026, ses demandes et ses planches choisies : `appli/soignee/abonnement-module-paysage.html` (« A, trois lignes, en doré ») et `appli/soignee/paysage-plan-offert.html`. Le détail de ses réponses : `docs/abonnement-module-paysage.md`.*
+
+| Décision | Pourquoi |
+|---|---|
+| **Les outils de paysage sont un module** (`MODULES`, `src/lib/abonnements.ts`), 6 € HT par mois, 60 € à l'année, **pour les trois formules** ; Entreprise et Illimité ne les ouvrent plus (`fonctions` : absences et retours seulement) | sa phrase : « ça doit être pour toutes les formules ». Une liste et non un booléen : « si on rajoute des modules » |
+| **Un seul prix chez le prestataire, formule et outils ensemble** (`atlas_artisan_paysage_mensuelle_4500`), jamais une seconde ligne | un abonnement Atlas n'a qu'une ligne, et `changerLaFormule` refuse d'en deviner une parmi deux ; ajouter ou retirer les outils se fait au prorata en changeant ce prix, comme un changement de formule. Les modules se relisent dans `metadata[modules]` ; un module inconnu rend l'abonnement illisible plutôt que deviné |
+| **La base porte les modules** (`abonnements.modules`, migration 0187, `DEFAULT '{}'`, contrainte sur les codes connus) | expand seulement : l'ancien code ignore la colonne ; aucune ligne réécrite, donc rien à voir sous la RLS forcée |
+| **L'accès a trois valeurs** : ouverte, offerte, fermée (`accesALaFonction`). Sans abonnement, tout est ouvert ; pendant l'essai, les fiches de chantier sont ouvertes (elles ne coûtent aucune IA) | une seule règle, lue par la page Paysage, l'écran fermé, la porte d'un dossier (`OuvertParLaFormule`) et la garde des actions (`exigerFonction`, qui rend l'accès à l'appelant) |
+| **L'offre** : un plan d'arrosage et un diagnostic, une fois par entreprise, essai compris (table `offres_prises`, clé primaire entreprise et outil, sous FORCE RLS, dans l'export de Mes données) | sa réponse : sinon un paysagiste ferait tous ses plans pendant les quinze jours. La clé primaire rend la prise atomique : deux envois simultanés n'en prennent qu'une (`test-offres-prises-db.ts`) |
+| **L'offre se prend quand le résultat sort** : le plan calculé (chemin du dessin), ou le diagnostic ouvert ; jamais la photo lue ni un croquis refusé | il n'a rien eu, il n'a rien dépensé. La photo du diagnostic qui ne s'ouvre pas rend l'offre, par son jeton |
+| **Le plan offert se retouche 24 heures**, par le jeton qu'il a reçu (`retoucheDuPlanOfferte`, `exigerLArrosage`) | le plan n'est pas rangé : chaque retouche le refait. Sans jeton, sa retouche serait refusée comme un second plan ; sans durée, un jeton gardé ouvrirait l'outil pour toujours. La discussion du plan ne s'ouvre qu'avec lui (un outil seulement « offert » n'a pas encore de plan, et l'appel direct en fabriquerait sans jamais prendre l'offre) |
+| **Le diagnostic n'a plus de porte sur son dossier**, seulement sur l'écran qui en commence un ; compléter, réessayer et rattacher n'ont plus de garde de formule | la porte du dossier fermait aussi le RÉSULTAT : le diagnostic offert pris, il ne pouvait plus le lire, ni envoyer la photo complémentaire demandée. Chacun reste borné par l'état du diagnostic, lu en base |
+| **Artisan est un seul accès** (`plafondComptes: 1`), salarié compris ; ailleurs, seul compte qui fabrique (`placePourUnAcces`, refus `artisan-seul`) | sa règle : « la première formule, c'est juste pour une seule personne ». La correction du 9 septembre tient pour les deux autres |
+| **Une formule trop petite pour l'équipe se refuse avant de payer** (`equipeTientDansLaFormule`, dite sur la carte et redite par l'action) | l'article 14.6 des conditions générales, et sa réponse « refusé avant ». **Il n'était tenu nulle part** : on passait d'Entreprise à Artisan avec trois personnes qui facturent |
+| **Les cartes portent ce qu'elles ont** (`carteDeLaFormule`) : Artisan ses quatre lignes cochées, les autres « Tout ce qu'offre … , et : » ; un plafond ne se barre qu'une fois | sa remarque : Artisan ne montrait plus que des lignes barrées. `lignesCommunes` et `lignesQuiDistinguent` sont retirées |
+| **Le nom de ce qu'il paie vient d'un seul endroit** (`nomDeLAbonnement`) : l'écran, le prix du prestataire, la facture de Cause | trois façons de le dire finiraient par nommer trois choses |
+| **Les dessins des outils sont partagés** (`DessinOutilPaysage`), entre la page Paysage et le bloc de l'Abonnement | deux copies d'un tracé divergent |
+
+**Ce qui n'est PAS fait, et qui est à lui :** la version 4 des conditions générales. La version 3 publiée dit les salariés jamais comptés et les outils de paysage compris dans Entreprise ; l'appli dit désormais l'inverse. Aucun abonné réel n'existe encore, mais rien ne doit se vendre avant qu'il publie la version 4.
+
+**Pas vérifiable ici :** un vrai paiement avec les outils (aucun compte Stripe ; éprouvé contre le faux prestataire de `test-paiement-stripe.ts`), la lecture réelle d'un croquis ou d'une plante (aucune clé de vision sur ce poste).
+
+## §618 : L'essai avec la carte : l'appli fermée jusqu'à la carte, le paiement de Réglages, la session retenue
+
+*24 novembre 2026, le modèle A : sa validation du 23 (*« tu peux coder la page cause 2 formule du coup c'est validé »*), sa planche du 24 (`appli/soignee/essai-avec-carte.html`) et ses réponses : *« Oui appli fermée ! »*, *« pour arrêter avant et ne rien payer »*, *« Code tout ce que tu peux coder déjà ne lance pas de batterie »*. Migration 0199.*
+
+| Décision | Pourquoi |
+|---|---|
+| **La carte se demande à la porte, et seulement quand le paiement ET son retour sont branchés** (`creerLeCompteAction` : `paiementConfigure() && retourConfigure()` → `carte_requise`) | un espace sans clé de paiement fermerait l'appli jusqu'à une carte impossible à poser. Les comptes d'avant ont `carte_requise = false` par défaut : aucun ne se ferme |
+| **« Doit poser sa carte » = carte requise ET aucun abonnement chez le prestataire** (`doitPoserSaCarte`, `src/lib/essai-avec-carte.ts`) | la carte posée, l'abonnement existe et ne s'efface plus : résilié ensuite, le compte suit la lecture seule d'avant, il ne se referme pas. `carte_requise` reste vrai, comme une trace |
+| **La fermeture vit dans `garderLaPage`, après le rôle lu**, pour tous les rôles, vers `/essai` (`CHEMIN_DE_LA_CARTE`) | c'est l'entreprise qui n'est pas ouverte. Ouverts sans carte : `/essai`, le code, les conditions, le compte fermé, la double vérification (ils précèdent ou ne lisent rien de l'entreprise : les fermer bouclerait), et Réglages, Abonnement, où mène « Changer ». Une base muette laisse passer (journalisé) : l'écran suivant repose la question. Lecture en `cache()` de React, une par requête, comme `accesDeLaPersonne` |
+| **Pas dans le gabarit racine, contrairement au code et aux conditions** | ces deux-là y restent pour le vrai 307 d'un cookie mort sans JavaScript (`GardeEtapesDuCompte`). La carte arrive par la redirection des conditions (`/essai?debut=1`) puis par la navigation ; le renvoi joué depuis l'écran, comme celui des rôles, suffit |
+| **Un seul paiement : `sabonnerAction`**, qui pose la carte avec les jours d'essai quand elle reste à poser (`joursDEssaiAuPaiement` : 15, ou 0 pour un SIREN déjà essayé), et revient sur `/essai` quand l'appel vient de là (`depuis = "essai"`) | « Votre essai » et Réglages, Abonnement ouvrent le même paiement. Deux actions finiraient par annoncer deux prix. Stripe : `trial_period_days`, `payment_method_collection=always`, et un essai qui finirait sans carte s'annule (`missing_payment_method=cancel`) au lieu de laisser un impayé |
+| **La session de paiement se retient** (`session_de_carte`) **et se relit** à chaque ouverture de `/essai` et avant d'en ouvrir une autre | **le crochet ne crée jamais un abonnement qu'il ne connaît pas** (§ de la migration 0084 : le contexte d'entreprise se déduit de la ligne, jamais d'une valeur du prestataire). Sans la session retenue, payer puis fermer l'onglet laissait l'appli fermée, et un second appui ouvrait un second abonnement. Retenue même en lecture seule (`pourSortirDeLEssai`) : un SIREN déjà essayé y est dès sa création. Enregistrer l'abonnement l'efface |
+| **Le statut d'un essai chez le prestataire reste « actif »**, avec sa fin à part (`essai_jusqu_au`, lu de `trial_end` pour un `trialing`) | l'appli s'ouvre, et résilier ou changer passe par le prestataire comme pour un abonnement payé. « C'est fait » lit cette date (`ligneDeLEssaiPose`) |
+| **Sans choix venu du site, la formule la moins chère, au mois, sans outils** (`CHOIX_PAR_DEFAUT`) | **notre décision, à lui dire** : le site ne transmet pas encore son choix à l'appli ; on ne présente jamais un prix plus haut que celui qu'il aurait pu choisir. « Changer » mène aux trois formules de Réglages, Abonnement, qui posent la carte avec l'essai |
+| **L'état de Réglages, Abonnement dit « Il manque votre carte »** au lieu de « Aucune carte n'a été demandée » quand elle reste à poser (`etatAffiche`, `carteRequise`) | la phrase d'avant y serait fausse ; elle reste vraie pour l'essai sans carte d'un espace sans paiement |
+| **Article 14.2 des conditions générales, version 4, réécrit** : la carte au début, rien prélevé pendant l'essai, résilier sans frais par Réglages, Abonnement, « Résilier », un essai par entreprise reconnue au SIREN, et la lecture seule pour un essai ouvert sans carte | « sans saisie de moyen de paiement » devenait faux. La phrase de la lecture seule couvre les comptes d'avant. Le courriel de rappel n'y est PAS promis : il n'existe pas encore |
+
+**Ce qui n'est pas fait, ou pas éprouvé ici :**
+- l'e-mail de rappel trois jours avant le premier prélèvement : il attend l'envoi d'e-mails de Cause (son domaine chez OVH) ;
+- le site ne passe pas encore la formule choisie à `/creer-un-compte` (il n'est pas en ligne) : le jour où il l'est, `creerSonCompte` prendra le choix à la place de `CHOIX_PAR_DEFAUT` ;
+- **un SIRET tapé APRÈS la carte ne raccourcit pas l'essai du prestataire** : la ligne en base le dit fini, Stripe non. Peu probable (la porte demande le SIRET), à trancher avec lui ;
+- un vrai paiement : aucune clé Stripe ici. Éprouvé contre le faux prestataire (`test-paiement-stripe.ts`) et sous `atlas_app` (`test-essai-avec-carte-db.ts`). À jouer sur son espace avec une clé de test ;
+- **l'écran `/essai` a été regardé le 29 novembre 2026**, sur son accord, sur une base jetable et un faux prestataire : les conditions, « Votre essai », un autre écran qui ramène à « Il manque votre carte », « Changer », la carte, « C'est fait » avec l'essai, puis l'appli ouverte ; et « Plus tard » qui ferme la session. Deux défauts vus et corrigés : la barre du bas s'y affichait et recouvrait « Plus tard » (`ECRANS_DU_PATRON_SANS_NAVIGATION`), et « Résilier » se coupait après le guillemet (espaces insécables). **Aucune suite navigateur ne l'ouvre encore** : le serveur des suites n'a pas de clé de paiement, et lui en donner une ferait passer toutes les inscriptions par la carte.
 ## §619 : Le réducteur nickelé vit hors du jeu de la nourrice tant qu'il n'a pas dit oui
 
 **30 novembre 2026.** Ses quatre photos du 29 montrent le régulateur de la fiche (`regulateur-ff34`) :

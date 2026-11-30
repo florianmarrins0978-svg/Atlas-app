@@ -5,8 +5,9 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import {
   abonnementDeLEntreprise,
   appliquerDepuisLeCrochet,
-  compterLesFabricants,
+  compterLEquipe,
   enregistrerLAbonnement,
+  noterLeChangementPrevu,
   type EtatVenuDuPrestataire,
 } from "../src/server/repositories/abonnements";
 import { donnerUnAcces, listerAcces, changerLeRole } from "../src/server/repositories/membres-entreprise";
@@ -84,14 +85,20 @@ async function compterAbonnements(entrepriseId: string): Promise<number> {
 const LE_9_OCTOBRE = new Date("2026-10-09T10:00:00Z");
 const LE_9_NOVEMBRE = new Date("2026-11-09T10:00:00Z");
 
+/** Ceux qui fabriquent, comptés comme le code les compte (`compterLEquipe`). */
+const compterLesFabricants = async (ctx: Ctx) => (await compterLEquipe(ctx)).fabricants;
+
 function etat(surcharge: Partial<EtatVenuDuPrestataire> & { abonnementPrestataire: string }): EtatVenuDuPrestataire {
   return {
     formule: "entreprise",
+    modules: [],
     periodicite: "mensuelle",
     statut: "actif",
     periodeFin: LE_9_OCTOBRE,
     annulationDemandee: false,
     clientPrestataire: `cus_${surcharge.abonnementPrestataire}`,
+    changementPrevu: false,
+    essaiJusquAu: null,
     ...surcharge,
   };
 }
@@ -160,7 +167,7 @@ async function main() {
       "customer.subscription.updated",
       etat({ abonnementPrestataire: "sub_C", periodeFin: LE_9_NOVEMBRE })
     );
-    assert.equal(applique, true);
+    assert.equal(applique.applique, true);
 
     const lu = await abonnementDeLEntreprise(ctx);
     assert.equal(lu?.periodeFin?.toISOString(), LE_9_NOVEMBRE.toISOString());
@@ -183,8 +190,8 @@ async function main() {
       etat({ abonnementPrestataire: "sub_D", periodeFin: new Date("2027-01-01T00:00:00Z") })
     );
 
-    assert.equal(premier, true, "le premier passage n'a rien fait");
-    assert.equal(second, false, "le rejeu a été traité une seconde fois");
+    assert.equal(premier.applique, true, "le premier passage n'a rien fait");
+    assert.equal(second.applique, false, "le rejeu a été traité une seconde fois");
 
     const lu = await abonnementDeLEntreprise(ctx);
     assert.equal(
@@ -203,7 +210,7 @@ async function main() {
       "customer.subscription.updated",
       etat({ abonnementPrestataire: "sub_INVENTE", formule: "illimite" })
     );
-    assert.equal(applique, false);
+    assert.equal(applique.applique, false);
 
     const lu = await abonnementDeLEntreprise(ctx);
     assert.equal(lu?.formule, "artisan", "un identifiant inconnu a modifié un abonnement voisin");
@@ -242,6 +249,72 @@ async function main() {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
+  console.log("\n── La descente confirmée, le jour où elle prend effet ──\n");
+
+  // Sa décision du 23 novembre 2026 : passer d'Entreprise à Artisan avec
+  // d'autres personnes aux devis prévient que leurs comptes seront supprimés,
+  // et ils le sont à l'échéance, par le crochet. Ces trois cas tiennent qu'il
+  // ne le fait QUE pour une descente notée par lui, et jamais au-delà.
+  async function entrepriseAvecDeux(nom: string, sub: string): Promise<Ctx> {
+    const ctx = await contexte(nom);
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: sub, formule: "entreprise" }));
+    for (let i = 0; i < 2; i++) {
+      const r = await donnerUnAcces(ctx, {
+        nom: `Facturation ${i}`,
+        email: `descente-${sub}-${i}-${Date.now()}@t.test`,
+        motDePasse: "motdepasse-douze",
+        confirmation: "motdepasse-douze",
+        role: "facturation",
+      });
+      assert.equal(r.ok, true, `l'accès ${i} a été refusé`);
+    }
+    assert.equal(await compterLesFabricants(ctx), 3);
+    return ctx;
+  }
+
+  await test("LA DESCENTE CONFIRMÉE retire les accès en trop, et le patron reste", async () => {
+    const ctx = await entrepriseAvecDeux("Descendue", "sub_D1");
+    await noterLeChangementPrevu(ctx, { formule: "artisan", periodicite: "mensuelle", modules: [] });
+    const r = await appliquerDepuisLeCrochet(
+      "evt_d1",
+      "customer.subscription.updated",
+      etat({ abonnementPrestataire: "sub_D1", formule: "artisan", periodeFin: LE_9_NOVEMBRE, changementPrevu: true })
+    );
+    assert.equal(r.applique, true);
+    assert.equal(r.comptesRetires, 2, "les deux autres accès sont restés");
+    assert.equal(await compterLesFabricants(ctx), 1);
+    const restants = await listerAcces(ctx);
+    assert.deepEqual(restants.map((a) => a.role), ["proprietaire"], "le patron a perdu son accès");
+    assert.equal((await abonnementDeLEntreprise(ctx))?.formule, "artisan");
+  });
+
+  await test("SANS DESCENTE NOTÉE, une formule plus petite ne retire personne", async () => {
+    // Un retour de paiement, un premier abonnement, une formule mal lue :
+    // aucun ne doit pouvoir couper l'accès de quelqu'un.
+    const ctx = await entrepriseAvecDeux("Non notée", "sub_D2");
+    const r = await appliquerDepuisLeCrochet(
+      "evt_d2",
+      "customer.subscription.updated",
+      etat({ abonnementPrestataire: "sub_D2", formule: "artisan" })
+    );
+    assert.equal(r.comptesRetires, 0);
+    assert.equal(await compterLesFabricants(ctx), 3, "des accès ont été retirés sans descente confirmée");
+  });
+
+  await test("le calendrier retiré chez le prestataire, la descente prévue s'oublie", async () => {
+    const ctx = await entrepriseAvecDeux("Gardée", "sub_D3");
+    await noterLeChangementPrevu(ctx, { formule: "artisan", periodicite: "mensuelle", modules: [] });
+    await appliquerDepuisLeCrochet(
+      "evt_d3",
+      "customer.subscription.updated",
+      etat({ abonnementPrestataire: "sub_D3", formule: "entreprise", changementPrevu: false })
+    );
+    const lu = await abonnementDeLEntreprise(ctx);
+    assert.equal(lu?.formulePrevue, null, "la descente prévue est restée sans calendrier");
+    assert.equal(await compterLesFabricants(ctx), 3);
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
   console.log("\n── Le plafond : qui compte, et qui ne compte pas ──\n");
 
   await test("le patron seul compte pour une personne qui fabrique", async () => {
@@ -249,8 +322,9 @@ async function main() {
     assert.equal(await compterLesFabricants(ctx), 1);
   });
 
-  await test("LES SALARIÉS NE COMPTENT PAS — sa correction du 9 septembre", async () => {
+  await test("LES SALARIÉS NE COMPTENT PAS — sa correction du 9 septembre, hors Artisan", async () => {
     const ctx = await contexte("Huit gars");
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_huit", formule: "entreprise" }));
     for (let i = 0; i < 4; i++) {
       const r = await donnerUnAcces(ctx, {
         nom: `Salarié ${i}`,
@@ -262,6 +336,31 @@ async function main() {
       assert.equal(r.ok, true, `le salarié ${i} a été refusé`);
     }
     assert.equal(await compterLesFabricants(ctx), 1, "les salariés sont entrés dans le compte");
+    assert.deepEqual(await compterLEquipe(ctx), { comptes: 5, fabricants: 1, salaries: 4 });
+  });
+
+  // **Artisan, c'est lui seul** — sa règle du 18 novembre 2026. Le salarié est
+  // refusé comme le commercial, et la phrase renvoie à Entreprise.
+  await test("ARTISAN : UN SEUL ACCÈS — un salarié est refusé, et aucun compte orphelin ne reste", async () => {
+    const ctx = await contexte("Seul");
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_seul", formule: "artisan" }));
+    for (const role of ["salarie", "commercial", "facturation", "proprietaire"] as const) {
+      const email = `seul-${role}-${Date.now()}@t.test`;
+      const r = await donnerUnAcces(ctx, { nom: role, email, motDePasse: "motdepasse-douze", confirmation: "motdepasse-douze", role });
+      assert.equal(r.ok, false, `un ${role} est entré sur Artisan`);
+      if (!r.ok) assert.equal(r.refus, "artisan-seul");
+      const { rows } = await pool.query<{ n: string }>(`SELECT count(*)::text AS n FROM users WHERE email = $1`, [email]);
+      assert.equal(rows[0].n, "0", "un compte a été créé alors que l'accès était refusé");
+    }
+    assert.deepEqual(await compterLEquipe(ctx), { comptes: 1, fabricants: 1, salaries: 0 });
+  });
+
+  await test("les modules s'écrivent et se relisent, et le crochet les change", async () => {
+    const ctx = await contexte("Avec les outils");
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_outils", formule: "artisan", modules: ["paysage"] }));
+    assert.deepEqual((await abonnementDeLEntreprise(ctx))?.modules, ["paysage"]);
+    await appliquerDepuisLeCrochet("evt_outils", "customer.subscription.updated", etat({ abonnementPrestataire: "sub_outils", formule: "artisan", modules: [] }));
+    assert.deepEqual((await abonnementDeLEntreprise(ctx))?.modules, []);
   });
 
   await test("SANS ABONNEMENT, rien n'est plafonné — l'application ne se ferme pas", async () => {
@@ -344,7 +443,17 @@ async function main() {
     // C'est par là qu'on franchirait le plafond sans s'en apercevoir :
     // personne ne s'ajoute, un rôle change.
     const ctx = await contexte("Promotion");
-    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_Q", formule: "artisan" }));
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_Q", formule: "entreprise" }));
+    for (let i = 0; i < 4; i++) {
+      const plein = await donnerUnAcces(ctx, {
+        nom: `Commercial ${i}`,
+        email: `promotion-${i}-${Date.now()}@t.test`,
+        motDePasse: "motdepasse-douze",
+        confirmation: "motdepasse-douze",
+        role: "commercial",
+      });
+      assert.equal(plein.ok, true);
+    }
 
     const ajout = await donnerUnAcces(ctx, {
       nom: "Un gars",
@@ -360,7 +469,7 @@ async function main() {
     assert.ok(gars, "le salarié ajouté est introuvable");
 
     const promotion = await changerLeRole(ctx, gars.id, "commercial");
-    assert.equal(promotion.ok, false, "le salarié est devenu commercial malgré le plafond « Artisan »");
+    assert.equal(promotion.ok, false, "le salarié est devenu commercial malgré le plafond d'« Entreprise »");
     if (!promotion.ok) assert.equal(promotion.refus, "plafond-atteint");
 
     // Et l'inverse reste possible : redescendre ne consomme aucune place.
@@ -387,10 +496,7 @@ async function main() {
       role,
     });
 
-  for (const [code, plafond] of [
-    ["artisan", 1],
-    ["entreprise", 5],
-  ] as const) {
+  for (const [code, plafond] of [["entreprise", 5]] as const) {
     await test(`« ${code} » : ${plafond} compte(s) aux devis passent, le suivant est refusé QUEL QUE SOIT son rôle`, async () => {
       const ctx = await contexte(`Formule ${code}`);
       await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: `sub_F_${code}`, formule: code }));

@@ -1,5 +1,50 @@
 # Prochaines tâches
 
+## ⏳ L'ESSAI AVEC LA CARTE (LE MODÈLE A) : BATTERIE VERTE LE 29 NOVEMBRE 2026, PART SUR `main` SANS ATTENDRE LA TVA
+
+**Planche** `appli/soignee/essai-avec-carte.html`, sur ses vrais écrans. **Ses décisions, à ne pas lui redemander :**
+après les conditions, « Votre essai » (la formule choisie, 0 € aujourd'hui, la date du premier prélèvement, et
+le chemin pour résilier dessiné : Réglages, Abonnement, « Résilier ») ; « Ajouter ma carte » ouvre le paiement de
+Stripe, avec 15 jours d'essai et rien de débité avant ; **sans carte, l'appli reste FERMÉE** (« Il manque votre
+carte », sa réponse : *« Oui appli fermée ! »*), avec un lien vers la visite guidée pour qui hésite ; l'e-mail de
+rappel trois jours avant le premier prélèvement (il attend l'envoi d'e-mails de Cause, donc son domaine chez OVH).
+L'article 14.2 des conditions (« sans saisie de moyen de paiement ») se corrige dans la version 4.
+
+**Codé le 24 novembre 2026** sur sa demande (*« Code tout ce que tu peux coder déjà ne lance pas de batterie »*),
+`ARCHITECTURE.md` §618, migration 0199 : la garde, `/essai` (« Votre essai », « Il manque votre carte », le salarié
+qui attend), le paiement de Réglages, Abonnement avec l'essai, la session retenue, « C'est fait » avec l'essai,
+l'article 14.2 réécrit. **Notre décision, à lui dire** : sans choix venu du site, la formule la moins chère au mois
+(« Changer » mène aux trois formules). **Reste :**
+- ~~la batterie~~ **jouée le 29 novembre 2026 sur son « oui »** (`081fa7cc4`) : 218/219, le seul rouge
+  (`test-poser-une-date-e2e`, la fin de mois) rouge pareil sur `main` (`verifier-rouge-prealable.ts`, base
+  `641c5713`), le garde-fou ouvre la fusion. **Ne part pas sur `main`** : la version 4 des conditions porte son
+  numéro FR37133027037, que VIES dit **non valide le 29 novembre 2026 à 10 h 58** (sa capture, la deuxième après
+  celle du 24). **NE PLUS LUI DEMANDER DE VÉRIFIER VIES** (sa colère du 29 : *« on a déjà fait ça, tu m'as déjà
+  demandé »*). Le numéro s'active quand son service des impôts aura traité son option pour la TVA (article 293 F) :
+  c'est cette réponse, ou le numéro dans son espace professionnel, qu'il annoncera de lui-même. La session ne
+  peut pas interroger VIES : le mandataire refuse `ec.europa.eu`. `main` aura avancé d'ici là :
+  `verifier-ce-qui-a-bouge.ts` avant la poussée. **Levé par lui le 29 novembre 2026 au soir** : *« Laisse le numéro de TVA
+  de côté pour l'instant. Et joue les batteries pour tout ce qu'il y a à mettre sur main. »* La version 4 part avec
+  FR37133027037, qui sera valide quand les impôts auront traité son option ;
+- ~~regarder `/essai` et « C'est fait »~~ **regardés le 29 novembre 2026** (deux défauts corrigés, `ARCHITECTURE.md`
+  §618). Reste une suite navigateur qui ouvre `/essai` avec le faux prestataire (`ATLAS_PAIEMENT_BASE_URL`) : elle
+  demande au lanceur des suites un serveur à part, avec une clé de paiement, pour ne pas changer les autres inscriptions ;
+- un vrai paiement sur son espace, avec une clé de test Stripe ;
+- l'e-mail de rappel (domaine OVH) ;
+- le site qui passe la formule choisie à `/creer-un-compte` (quand il sera en ligne) ;
+- un SIRET tapé après la carte ne raccourcit pas l'essai du prestataire : à trancher avec lui.
+
+## ⏳ LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
+
+Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, le surpresseur proposé), une vanne de plus dès 0,1 bar, deux nourrices au-delà de six voies (`ARCHITECTURE.md` §616, `.claude/rules/arrosage.md`). Sa réponse à la batterie : *« Et jouer la batterie »*.
+
+- **Reste** : la batterie (niveau 3), puis `main`.
+- ~~**La nourrice en 3D et la vue éclatée du PDF avec deux nourrices** : à lui de choisir sur la planche, puis coder.~~ **Choisie et codée le 23 novembre 2026** : *« Sur la nourrice de gauche, il n'y a pas la flèche pour arriver d'eau. Tu peux la rajouter. Sinon après, c'est bon, tu peux coder. Ne lance pas de batterie. »* À côté, une flèche par nourrice, l'amenée en schéma, et le PDF en deux photos (`ARCHITECTURE.md` §616). Comprise dans la batterie du lot.
+- **Le montage d'un devis de fournisseur au-delà de six électrovannes** (`montageDuDevis`, `devis-du-plan.ts`) : il ne compose qu'une nourrice, et sept électrovannes n'en montrent aucune (sans erreur, comme avant ce lot). À passer à `composerLesNourrices` dans un lot à lui ; vu le 23 novembre 2026.
+- ~~**Les mots « goutte-à-goutte » de deux voies voisines se chevauchent** sur la nourrice en 3D, à corriger dans le module.~~ Sa réponse du 23 novembre 2026 : GAG et l'escalier, planche `appli/arrosage-nourrice-3d-gag.html`, puis *« c'est bien »* et *« pareil pour 12 vannes »*. **Codé** (`reperes.js`, et l'écran de secours `Dessin`) : sa section plus haut.
+- **Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».
+- **Les instantanés des planches d'arrosage** ne portent aucune de ces règles (ligne Rain Bird, plus bas).
+
 ## ⏳ UNE PLANCHE À REGARDER : LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026)
 
 Sa demande du 29, avec quatre photos de sa pièce : *« isole l'objet, et utilise-le pour l'ajouter à la
@@ -413,7 +458,7 @@ arrivé ».
 
 | Branche | Date | Ce que c'est | Où il en est |
 |---|---|---|---|
-| `claude/happy-cannon-2rci5s` | 19 nov. | le module Paysage à 6 € pour les trois formules, Artisan un seul accès, un plan et un diagnostic offerts | son « oui » du 24 novembre : réuni au lot du changement de formule, une seule version 4 des conditions |
+| `claude/happy-cannon-2rci5s` | 19 nov. | le module Paysage à 6 € pour les trois formules, Artisan un seul accès, un plan et un diagnostic offerts | **réuni le 24 novembre** au changement de formule sur `claude/ecstatic-einstein-g0dncn`, sur son « oui » ; attend la batterie |
 | `claude/vigilant-ramanujan-kxr0np` | 19 et 20 nov. | la fiche de diagnostic soignée, les dossiers des diagnostics avec leurs notes, les photos de référence qui défilent | sa branche dit « codé, pas sur `main` » ; `main` disait « pas codé » (corrigé) |
 | `claude/upbeat-pascal-mzremi` | 21 nov. | la nourrice de l'outil dessinée avec ses photos vues du dessus (sept commits) | rien sur `main` ; la nourrice en 3D est arrivée depuis, à lui de dire si ce dessin sert encore |
 
@@ -443,7 +488,7 @@ répertoire des métiers, « J'ai reçu le paiement », la date d'un chantier
 terminé, la visionneuse des retours, l'assistant hors métier, les tubes
 d'arrosage, Jours travaillés.
 
-## ⏳ LE GOUTTE-À-GOUTTE EN GAG SUR LA NOURRICE EN 3D : CHOISI, CODÉ SUR LA BRANCHE DES DEUX NOURRICES (23 novembre 2026)
+## ✅ LE GOUTTE-À-GOUTTE EN GAG SUR LA NOURRICE EN 3D : CHOISI, CODÉ AVEC LES DEUX NOURRICES (23 novembre 2026)
 
 Sa demande, devant les mots « goutte-à-goutte » qui s'empilent au bout des colonnes : *« tu les mets
 en escalier [...] tu mets une goutte à goutte et l'autre GAG. Et tous les autres GAG. »* Planche :
@@ -453,8 +498,8 @@ le côté libre, sinon d'une marche. Sur 90 nourrices, 84 se chevauchent aujourd
 ~~**À lui de choisir**~~ : *« C'est bien »*, puis *« pareil pour 12 vannes : une goutte à goutte et le
 reste GAG »*. La planche va désormais de 1 à 12 voies, toutes en goutte-à-goutte au besoin (elle
 s'arrêtait à six voies, celle des deux nourrices à quatre en goutte-à-goutte : des limites de planche,
-pas de l'appli). Codé dans `appli/nourrice-3d/reperes.js` sur la branche `claude/laughing-wright-xxntzg`,
-avec les deux nourrices : il arrive sur `main` avec leur batterie, sur son accord.
+pas de l'appli). Codé dans `appli/nourrice-3d/reperes.js`, et dans `Dessin` pour l'écran de secours, dans le
+lot des deux nourrices : il sort avec lui, et sa batterie.
 
 **Ouvert, vu le 23 novembre 2026 sur la planche à 12 voies** : en vue éclatée, surtout du dessus, les
 numéros des pièces s'entassent sur un téléphone. Les deux nourrices côte à côte rendent les pièces
@@ -491,7 +536,62 @@ niveau 2 (`npm run verifier:avant-fusion`), qui attend son « oui ».
 `abonnement-module-paysage`, `visite-guidee`. Elles se répareront en les
 recomposant, une fois l'outil corrigé.
 
-## ⏳ UNE PLANCHE À REGARDER : CHANGER DE FORMULE (23 novembre 2026)
+## ✅ DEUX LOTS RÉUNIS POUR UNE SEULE BATTERIE : LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD, SUR `main` (23 novembre 2026)
+
+Batterie complète au vert, puis le complément d'après-fusion (types, lint), puis `main`.
+
+## ⏳ CHANGER DE FORMULE : CODÉ LE 23 NOVEMBRE 2026 SUR `claude/ecstatic-einstein-g0dncn`, ATTEND SA BATTERIE
+
+**Le module Paysage y est réuni depuis le 24 novembre 2026** (son « oui » :
+même écran, une seule version 4). Ce que la réunion a tranché, **déduit de ses
+règles et non dit par lui** (`ARCHITECTURE.md` §615 et §617) :
+
+| | |
+|---|---|
+| ajouter les outils | une montée : le prix entier du mois (45 € pour Artisan), ou à l'année la différence (60 €) |
+| retirer les outils | une descente : à l'échéance, il les garde jusque-là |
+| au-dessus ou en dessous | se juge au prix du mois, formule et outils compris |
+| une formule trop petite pour l'équipe | abonné : plus de refus, la feuille avertit et le crochet retire les accès à l'échéance (sa décision du 23, qui remplace le « refusé avant » du 18) ; pour s'ABONNER, le refus du module reste |
+| les accès qui partent | Artisan : tous les autres, salariés compris (un seul accès, sa règle du 18) ; ailleurs, ceux qui facturent au-delà du plafond |
+| les conditions version 4 | 14.1 (les outils à 6 €, Artisan pour une seule personne), 14.2 (l'essai), 14.6 |
+
+La migration du module est renumérotée **0198** (0187 était pris sur `main`),
+et porte aussi `modules_prevus`. Son paragraphe d'architecture devient §617.
+
+
+**Codé sur son « tu peux coder et ne lance pas de batterie »** (`ARCHITECTURE.md`
+§615). Niveau 3 (argent, migration 0197) : rien ne part sur `main` sans la
+batterie entière, sur son « oui ». Joué ici, sans base : types, style, les
+suites pures (`test-changement-de-formule`, `test-feuille-du-changement`,
+`test-paiement-stripe` contre un faux Stripe, 61 cas), la migration sur la base
+locale habitée, le cloisonnement. **Écrites, pas jouées** (elles vident la
+base) : les trois descentes de `test-abonnement-db`. **L'écran n'a pas été
+ouvert** : il faut un serveur, donc son accord.
+
+**À jouer sur son espace avec sa clé de test, avant de livrer** :
+
+| | ce qui n'a jamais reçu de réponse de Stripe |
+|---|---|
+| monter au mois | 59 € débités, l'échéance au jour même |
+| monter à l'année | `proration_date` au début de la période : la différence ENTIÈRE (200 €), et non un prorata |
+| la carte refusée | avec `4000 0000 0000 0341` : la formule ne bouge pas, la feuille le dit |
+| la banque qui confirme | avec `4000 0027 6000 3184` (3D Secure) : la forme exacte du refus, et si « Votre banque demande une confirmation » suffit, faute de page pour confirmer |
+| descendre | le calendrier accepté, la TVA sur la phase d'Artisan, et le crochet qui relit Artisan à l'échéance (l'horloge de test de Stripe avance le temps) |
+| garder, résilier | le calendrier libéré |
+
+**À trancher par lui** : publier la version 4 des conditions seule (une
+acceptation de plus), ou y mettre aussi Cause et les cases « Qui édite » (voir
+« CAUSE : CE QUI ATTEND ») ; et son `enVigueurLe` (le 4 janvier 2027 posé ici)
+se recale sur le jour de la livraison. **Aucun abonné réel aujourd'hui** : si
+un compte avait accepté la version 3, il paierait la montée au prix entier
+avant la fin de son préavis ; la feuille lui annonce le montant avant qu'il
+confirme.
+
+**Deux lots touchent le même écran** : celui du module Paysage
+(`claude/happy-cannon-2rci5s`) aussi. Celui qui part second refusionne, et une
+seule version 4 des conditions doit en sortir.
+
+### La planche et ses décisions (pour mémoire)
 
 **Trouvé par lui le 23 novembre, en payant pour de vrai avec une clé Stripe de
 test** : « Passer à Entreprise » change la formule sans rien dire du montant
@@ -575,6 +675,43 @@ Sa demande : *« Regarde les sessions qui attendent de jouer une batterie et fus
 - **Ce que cela coûte, et qu'il doit savoir le jour où il y revient** : sans Darcy, le calcul garde Hazen-Williams, que la session Darcy a trouvé trop optimiste de 4 à 25 % sur la perte du tuyau (le dernier arroseur reçoit un peu moins que ce que l'outil annonce). Le reprendre, c'est accepter le plan réuni de la planche, ou trancher autrement.
 - **L'abonnement** (`claude/happy-cannon-2rci5s`) n'y est pas : son sujet est l'argent. ~~sa branche n'a plus d'histoire commune avec `main`~~ **faux, corrigé le 24 novembre 2026** : c'était une copie partielle de l'historique (clone superficiel). Sa base commune avec `main` est `d495de84`, et il ne lui manque que trois commits.
 
+## TRANCHÉ : CHANGER DE FORMULE (23 novembre 2026), À CODER
+
+**Trouvé par son essai contre le vrai Stripe** (clé de test, son espace) : un
+toucher sur « Entreprise » change la formule **sans confirmation et sans rien
+débiter** (`changerLaFormule`, `src/server/paiement/stripe.ts`,
+`proration_behavior: create_prorations`). La différence attend la prochaine
+échéance : un client qui monte puis résilie a la formule supérieure gratuite.
+Et la descente prend effet tout de suite, contre l'article 14.6 des conditions
+générales (« à l'échéance suivante »).
+
+**Ses décisions du 23 novembre :**
+
+| | |
+|---|---|
+| **monter** | *« si il change de formule, il repaye »* : le prix entier de la nouvelle formule est débité le jour du changement, qui devient la nouvelle échéance ; la période en cours n'est pas remboursée |
+| **descendre** | *« pour descendre il paie rien »* : la formule moins chère commence à l'échéance suivante, rien n'est débité |
+
+**Ce qu'il faut, dans l'ordre :** (1) une planche figée sur le vrai écran
+Abonnement, avec la feuille de confirmation qui dit le montant avant de
+valider (« 59 € HT débités aujourd'hui, les jours restants d'Artisan ne sont
+pas remboursés ») ; (2) une version 4 des conditions générales, article 14.6
+réécrit, avec son préavis de trente jours ; (3) le code : montée par
+`billing_cycle_anchor=now` et `proration_behavior=none`, sans changer la
+formule tant que le paiement n'est pas passé (carte refusée, 3-D Secure) ;
+descente programmée à l'échéance (planification d'abonnement Stripe, ou
+crochet). Niveau 3 (argent) : batterie sur son « oui ». **Le texte de 14.6
+qu'il a vu** : « Le passage à une formule supérieure prend effet
+immédiatement : son prix est dû en entier à la date du changement, qui devient
+la nouvelle date d'échéance. La période en cours de l'ancienne formule n'est
+pas remboursée. Le passage à une formule inférieure prend effet à l'échéance
+suivante. »
+
+**Le risque, dit une fois** : entre professionnels, une clause qui fait payer
+deux fois la même période peut être contestée (Code de commerce, L442-1).
+Ce qui la défend : elle est écrite, et le montant s'affiche avant la
+validation. À faire relire par le juriste des conditions générales.
+
 ## TRANCHÉ : LA DOUBLE SORTIE DU ROBINET RESTE UN INTERRUPTEUR (22 novembre 2026)
 ## LE MANUEL RAIN BIRD : LES TURBINES CODÉES LE 22 NOVEMBRE 2026, CE QUI RESTE
 
@@ -584,7 +721,7 @@ Le relevé : `docs/arrosage-manuel-rain-bird.md`. **Codé** : les turbines aux
 | ce qui reste | qui |
 |---|---|
 | **compter le dénivelé** (0,1 bar par mètre, rien dans le calcul aujourd'hui) : une saisie de la hauteur du dernier arroseur par rapport à la nourrice ; tant qu'il n'est pas compté, une réserve sous le plan. Recommandé, demandé le 22 novembre, sans réponse | lui, puis nous |
-| **le coefficient du PE à 140** (Rain Bird) au lieu de 150 (sans source) : 12 % de perte de ligne en plus. Recommandé, demandé le 22 novembre, sans réponse | lui, puis nous |
+| ~~**le coefficient du PE à 140**~~ TRANCHÉ le 23 novembre 2026 : il reste à 150, avec les 3 réseaux de son jardin (*« Moi je pense qu'il faut l'actuel à 150 3 réseau »*). Darcy écarté aussi. Ne pas le reproposer | |
 | **un réseau alimenté par le milieu** se calcule comme une seule file (`perteDuReseau`) : perte surestimée, un réseau de trop possible. Demandé le 22 novembre, sans réponse | lui, puis nous |
 | **la vitesse de 1,5 m/s** : son plafond retiré le 16 octobre était la règle écrite du fabricant ; le commentaire de `calcul.js` qui le dit « le nôtre » est faux. Une réserve qui n'ajoute aucune vanne serait l'entre-deux | lui |
 | **les instantanés des planches** (`appli/arrosage-plan-calcul.js`, `arrosage-schema-calcul.js`, `arrosage-planche-calcul.js`, `arrosage-nourrice-calcul.js`) ne sont pas reconstruits : les planches posent encore les turbines à 80 % | nous, à la prochaine planche d'arrosage |
@@ -597,8 +734,8 @@ Proposé : poser une vraie question avant le plan quand le piquage est sur un ro
 `appli/arrosage-robinet-3d.html` et `appli/robinet-3d/`, rien dans `src/`. Sa demande : *« fais-moi qu'une seule des 9 combinaisons possibles pour l'instant pour voir si j'aime comment tu fais ; je veux la même qualité que la nourrice qui est dans l'appli en 3D ; on touche et on a l'éclaté, sans ombre »*, puis devant la première (Solem et Ø25) : *« Parfait, tu peux faire toutes les autres combinaisons exactement comme tu viens de faire là »*. Ses neuf photos : `docs/robinet-3d-photos/`.
 
 - **Les neuf** : trois programmateurs (Solem BL-NR SP1151, Rain Bird, Buddy AEV11401) fois trois départs (Ø16 rigide par le raccord Plasson taraudé, Ø16 souple par l'embout Palaplast MID6362, PEHD Ø25 ou Ø32 par le raccord femelle 25 OPL70302520 et le PEHD de la nourrice). Toutes partent de son robinet et de la double sortie BRO3493. Deux rangées de boutons sur la page.
-- **Les neuf lui ont plu, et c'est CODÉ le 23 novembre 2026** sur son « Parfait, code ça » (`ARCHITECTURE.md` §608) : `MontageAuRobinet` montre la pile en 3D (`Robinet3D`) au-dessus de la liste de ses pièces ; la pile en photos n'est plus que le repli. **Reste** : la batterie (niveau 3 : `src/lib/arrosage/robinet.ts` atteint 160 points d'entrée). Demandée le 23 novembre, sa réponse : *« Pas de batterie »*. **Le lot attend donc sur la branche `claude/laughing-wright-xxntzg`, PAS sur `main`** : son espace ne l'a pas. Le jour où il dit oui : la batterie, puis `main`, puis regarder l'écran du plan au robinet (jamais ouvert ici, faute de serveur) et l'essayer sur un iPhone.
-- **Une pièce changée ou supprimée ne se voit pas dans la 3D du robinet**, comme sur la nourrice : la liste dessous le dit. Le poser dans la 3D demande une matière par pose dans `scene.js` : à lui proposer, pour les deux à la fois.
+- **Les neuf lui ont plu, et c'est CODÉ le 23 novembre 2026** sur son « Parfait, code ça » (`ARCHITECTURE.md` §608) : `MontageAuRobinet` montre la pile en 3D (`Robinet3D`) au-dessus de la liste de ses pièces ; la pile en photos n'est plus que le repli. **Sur `main` depuis le 23 novembre 2026**, batterie au vert. **Reste** : regarder l'écran du plan au robinet (jamais ouvert ici) et l'essayer sur un iPhone.
+- ~~**Une pièce changée ou supprimée ne se voit pas dans la 3D du robinet**, comme sur la nourrice.~~ **Supprimée : grisée dans la 3D du robinet**, sur sa réponse du 24 novembre 2026 (*« grise-la »*), par le voile de « Voir » (`scene.js`, `griser` ; `piecesDesRoles`, `roleEn3D`). Sur la pile chaque pièce est seule, le voile par modèle suffit. **Reste** : une pièce changée (dessinée telle qu'elle était proposée), et la nourrice, où une électrovanne sur cinq peut sortir : il y faut une matière par pose.
 - **Le Rain Bird et le Buddy ne sont que sur la planche** : le plan ne connaît que le Solem BL-NR (`src/lib/arrosage/robinet.ts`, `ROBINET.programmateur`). Les proposer dans le plan, c'est un choix de programmateur dans le plan, et leurs pièces dans la liste : à lui demander.
 - **Le Rain Bird prend la sortie DROITE** (décidé sans lui, et dit) : son boîtier part d'un seul côté de l'eau ; sur la sortie gauche il passait sous la sortie du client, et le tourner mettait son écran contre le mur. Le Solem et le Buddy restent sur la gauche (le Buddy s'arrête à 18 mm de la sortie droite, mesuré). Le Rain Bird n'est pas au catalogue Aqua Plus : il garde son nom de marque, sans référence.
 - **Ce qui est estimé faute de photo, et la photo qui le rendrait exact** (il les a proposées le 23, puis « fais avec ce que tu as ») : le robinet de profil (le relief en V du corps, le départ vers le mur), le Solem de face (son épaisseur), le Buddy et le Rain Bird de côté (leur épaisseur, le dos du Rain Bird), la double sortie de dessus (l'épaisseur du corps).
@@ -1212,7 +1349,11 @@ is at … but expected … » (reproduit en local avec deux fetch d'un dépôt
 huit fois sur huit : le cas n'est pas tranché. Le refus porterait alors « le
 dépôt distant n'a pas pu être joint ». Ne rien corriger avant de l'avoir lu.
 
-## ⏳ UNE PLANCHE À REGARDER : LE MODULE PAYSAGE, ET ARTISAN POUR UNE SEULE PERSONNE (18 novembre 2026)
+## ⏳ CODÉ, ATTEND SA BATTERIE : LE MODULE PAYSAGE, ET ARTISAN POUR UNE SEULE PERSONNE (19 novembre 2026)
+
+**Réuni le 24 novembre 2026 au changement de formule** (`claude/ecstatic-einstein-g0dncn`, son « oui »), voir « CHANGER DE FORMULE » plus haut : une seule batterie, une seule version 4 des conditions. Le refus d'une équipe trop grande ne vaut plus que pour s'abonner.
+
+**Codé le 19 novembre** sur la branche `claude/happy-cannon-2rci5s` (`ARCHITECTURE.md` §617), sur ses planches choisies. **Niveau 3, batterie NON jouée à sa demande** (« code mais pas de batterie ») : elle attend son « oui », puis `main`. Avant toute vente : la version 4 des conditions générales, sa décision. Ce qui suit est l'historique des décisions.
 
 `appli/soignee/abonnement-module-paysage.html`, posée sur le vrai écran
 Abonnement (figé avec `scripts/planche-figee/`). Le détail et ce que le code
@@ -1281,6 +1422,7 @@ Restent deux choses, à faire quand elles se présentent :
 Le texte de l'appli dit Cause (`ARCHITECTURE.md` §581). Restent, et chacun est à lui :
 
 - **les conditions générales** : une version nouvelle qui dit Cause, que chaque compte acceptera de nouveau. Le plus simple : la faire quand sa micro-entreprise a son SIREN, pour remplir dans la même version les cases « Qui édite » encore à compléter (une seule acceptation au lieu de deux) ;
+  **Son SIREN est là, le 24 novembre 2026** (son extrait Kbis, envoyé dans la session « Adresse du site fini ») : entrepreneur individuel, immatriculé le 19 novembre 2026 au RCS de Versailles sous le numéro **133 027 037**, nom commercial **Cause**, activité d'édition de logiciels par abonnement, établissement à son domicile (l'adresse est sur le Kbis, elle ne s'écrit ici qu'une fois qu'il a dit oui à l'imprimer). Pas de capital (EI). La case « Qui édite » de la version 4 se remplit avec, en même temps que le nom Cause, une fois le lot du changement de formule et du module Paysage refusionné (la session du changement de formule ne touche pas à l'article 1). **Ses réponses du 24 novembre** : il garde l'adresse du Kbis (10 rue Denfert Rochereau, 78200 Mantes-la-Jolie), sans domiciliation ; téléphone 06 79 98 45 14 ; contact florian.martins0978@laposte.net en attendant l'adresse chez OVH. Manque encore sa TVA : **VIES répond « non valide » pour FR37133027037 le 24 novembre 2026** (sa capture) : aucun numéro actif, soit parce qu'il est en franchise (le régime d'office d'une micro-entreprise), soit parce que le numéro n'est pas encore attribué (immatriculé le 19). **Tranché par sa synthèse de dépôt au guichet unique (formalité J00301863395, sa capture du 24 novembre 2026)** : micro-entrepreneur, activité commerciale de services, **micro BIC, franchise en base de TVA**, versement libératoire. Donc aujourd'hui Cause ne peut facturer AUCUNE TVA : l'appli (`TVA_ABONNEMENT_POURCENT`, les « TTC » de la feuille du changement de formule), le site et l'article 14 des conditions l'ajoutent à 20 %. Deux voies, à lui de choisir : rester en franchise (le prix sans TVA, la mention « TVA non applicable, article 293 B du CGI », et la TVA qui revient au passage du seuil de 37 500 € de services par an, 41 250 € en seuil majoré), ou opter pour la TVA auprès de son service des impôts. Son espace professionnel des impôts n'existe pas encore : le SIREN y est inconnu le 24 novembre. **Sa décision du même soir : la TVA dès le début** (*« je ne peux pas commencer à ne pas facturer la TVA, puis d'un coup facturer 46 € au lieu de 39 € »*). Il envoie l'option (article 293 F du CGI) à son service des impôts des entreprises, par courrier tant que son espace professionnel n'existe pas. **Pas encore envoyée le 29 novembre 2026** (*« je leur ai pas envoyé de mail, il fallait que je leur écrive »*) : la lettre lui a été rédigée ce jour-là (SIE de Mantes-la-Jolie, 1 place Jean-Moulin, 78201 Mantes-la-Jolie Cedex ; renonciation à la franchise en gardant le statut de micro-entrepreneur ; **régime réel normal, déclaration mensuelle**, parce que impots.gouv.fr annonce la suppression du réel simplifié au 1er janvier 2027 ; demande d'activation de FR37133027037 dans VIES). L'option prend effet le premier jour du mois où elle est formulée, pour deux ans au moins. Courrier, ou messagerie de son espace professionnel s'il existe. L'appli garde donc ses 20 %. La case « Qui édite » de la version 4 et les mentions légales du site portent son numéro FR37133027037 : **VIES doit le dire valide avant que la version 4 parte sur `main`**. **Condition levée par lui le 29 novembre 2026** (*« Laisse le numéro de TVA de côté pour l'instant »*) : la version 4 part avec le numéro. Reste aussi le téléphone de Scaleway, absent de ses mentions légales (les annuaires en donnent deux différents). **Et la franchise change le prix de Cause** : en franchise, Cause ne peut pas facturer de TVA, alors que l'appli, le site et l'article 14 l'ajoutent à 20 % (`TVA_ABONNEMENT_POURCENT`). À trancher avec lui avant de publier. L'hébergeur, Scaleway SAS, 8 rue de la Ville-l'Évêque, 75008 Paris, RCS Paris 433 115 904, relevé sur ses mentions légales le 24 novembre ; son téléphone n'y figure pas ;
 - ~~**l'icône**~~ : **tranché le 18 novembre 2026, le C de la première planche**, installé le jour même (`ARCHITECTURE.md` §586) ;
 - **l'adresse d'envoi des courriels** : le nom affiché dit Cause, l'adresse reste celle de sa variable `COURRIEL_EXPEDITEUR`, à passer sur cause.fr quand l'Afnic aura accordé le domaine.
 ## ✅ LIVRÉ SUR `main` : FAIRE SIGNER LA FICHE D'ENTRETIEN (17 novembre 2026)
@@ -1856,8 +1998,27 @@ carte entre « Vos clients » et « Créer un devis » : « Faire la visite » o
 la coder dans l'accueil (un drapeau par compte, « vue ou refusée »), la visite
 étant celle du site, sur des données d'essai.
 
+**Le oui du 23 novembre pour la carte de la visite** : *« oui, une seule
+fois au premier accueil, et qu'il puisse, s'il ne veut pas, enlever le
+bouton »*. **Codée le 23 novembre, pas encore éprouvée** : la carte sur
+l'accueil, retenue par personne (migration 0194), la visite servie par l'appli
+pour que « Quitter » ramène à Chantiers (`ARCHITECTURE.md` §612). Niveau 3
+(migration) : la batterie entière attend son oui. Déjà vert : types, style,
+pansements, tirets, nom, couches, code mort, accès par rôle.
+
 **⏳ UN ESSAI PAR ENTREPRISE, PAS PAR ADRESSE E-MAIL : tranché le 23 novembre,
-le SIREN seul, à coder.** Ses mots : *« on part sur le SIREN comme tu as dit »*,
+le SIREN seul ; en cours de codage, sur son « tu peux coder ça, pas de
+batterie ».** Fait le 23 novembre, pas encore éprouvé par la batterie : la clé
+du SIRET, et un essai par SIREN (migration 0195, `ARCHITECTURE.md` §613). Les
+comptes d'avant 0195 ne sont pas inscrits (aucun rattrapage, l'appli n'est pas
+vendue). Fait le même soir, pas éprouvé non plus : le message sous la case du SIRET
+avant la création du compte, et le registre des entreprises (un SIRET qu'il
+n'a pas confirmé n'envoie ni devis ni facture, migration 0196,
+`ARCHITECTURE.md` §614). L'écran d'inscription a été regardé dans ses cinq
+états, sur son oui. Le registre écrit en majuscules : l'adresse qu'il remplit
+part ainsi sur les devis tant qu'il ne la retape pas. « Ce n'est pas votre entreprise ?
+Écrivez-nous. » est posé le 24 novembre, vers son adresse de contact provisoire (`src/lib/contact-cause.ts`).
+Reste : l'identité attachée au SIRET. Ses mots : *« on part sur le SIREN comme tu as dit »*,
 et sur la carte de paiement : *« pas une bonne idée, parce que si un patron
 décide de payer l'abonnement à quelqu'un d'autre, il va être bloqué ; il faut
 que ça soit simplement le numéro de SIREN qui bloque »*. **Aucune empreinte de
@@ -1911,9 +2072,9 @@ libre s'imprime EN PLUS, jamais à la place (la facture porte nom, adresse et
 SIRET de la même entreprise, CGI 242 nonies A). Ainsi le SIRET d'un autre ne
 donne que des devis au nom de cet autre. Reste : la diffusion partielle (nom non
 publié : il le tape). Planche sur le vrai écran Mon entreprise, sur son « oui » du même soir :
-`appli/soignee/identite-au-registre.html`. Rien n'est codé.
+`appli/soignee/identite-au-registre.html`. Rien n'est codé. **ÉCARTÉE PAR LUI LE 24 NOVEMBRE 2026, à ne pas recoder** : *« et si on fait en sorte de ne jamais bloquer, et qu'il puisse même réécrire s'il veut ; à partir du moment où il a rentré son SIREN, l'application reconnaît le SIREN et lui demande juste de se connecter à son autre compte, et comme ça il peut changer ce qu'il veut »*. Le nom et l'adresse restent libres dans Réglages. Ce qui protège : le SIREN reconnu (un essai par entreprise), le SIRET confirmé au registre avant tout envoi, et la carte à l'inscription. Ce qui reste ouvert, et qu'il accepte : le SIRET réel d'un autre, jamais utilisé sur Cause, sous son propre nom ; c'est une fraude sur ses propres devis, et le risque est pour le tricheur.
 
-**Deux défauts de l'appli vus en la faisant, non corrigés (hors du lot) :**
+~~**Deux défauts de l'appli vus en la faisant, non corrigés (hors du lot) :**~~ **Corrigés le 24 novembre 2026, sur son « 1 oui corrige »** : la porte dit CAUSE, et `test-nom-cause.ts` voit maintenant le vieux nom en capitales (il a trouvé aussi le mode d'emploi de l'export et deux consignes de l'assistant) ; « C'est fait » écrit le téléphone tel qu'il s'imprime, zéro compris (`test-recapitulatif-compte.ts`).
 
 | | |
 |---|---|

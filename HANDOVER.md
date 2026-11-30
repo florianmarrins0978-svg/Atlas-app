@@ -1,5 +1,25 @@
 # Reprendre le travail
 
+## L'ESSAI AVEC LA CARTE (24 novembre 2026)
+
+`ARCHITECTURE.md` §618. Ce qu'il faut savoir avant d'y toucher :
+
+- **la fermeture vit dans `garderLaPage`** (`OUVERTS_SANS_CARTE`) ; un écran neuf qui doit s'ouvrir avant la carte s'y ajoute, sinon il renvoie à `/essai` ;
+- **un seul paiement, `sabonnerAction`** : il pose la carte avec l'essai tant que `doitPoserSaCarte`. Ne pas écrire une seconde action pour `/essai` ;
+- **le crochet ne crée pas d'abonnement inconnu**, et c'est voulu (migration 0084) : c'est `session_de_carte`, relue par `/essai` et par l'action, qui rattrape l'onglet fermé après la carte ;
+- **`carte_requise` ne se remet jamais à faux** : c'est l'abonnement chez le prestataire qui ouvre.
+
+## LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE
+
+`ARCHITECTURE.md` §616. Ce qu'il faut savoir avant d'y toucher :
+
+- **la recherche (`chercherUnPlan`) juge chaque pression deux fois**, remplie et partagée en parts égales, et retient le plan partagé : c'est lui qui se pose. Le tableau « essayé et retiré » de §616 dit ce qui a déjà échoué ;
+- **`avecLaPression`** : le moins de vannes, et une vanne de plus dès qu'elle donne 0,1 bar au dernier arroseur. Le retirer remet son 16 × 10 et 8 × 8 en 2 vannes de 5000 Plus, qu'il a refusées ;
+- **`seLeve` prend le minimum de la fiche, comme Rain Bird** (1,7 bar pour la 3504 et la 5000 Plus) : une marge de 0,3 bar a été posée puis retirée le même soir, ne pas la remettre sans lui (`.claude/rules/arrosage.md`) ;
+- **`ficheNourrice` est la fiche d'UNE nourrice**, lue par la 3D et la vue éclatée ; les listes lisent `fichesNourrices`, qui en compose deux au-delà de six voies ; le partage vit dans `partageDesNourrices`, et l'écran (`composerLesNourrices`), la 3D (`nourrice-3d/deux-nourrices.js`) et le PDF le lisent ;
+- **`aCote` reste hors de `composition.js`** : l'empreinte des photos du PDF lit ce fichier, et l'y remettre périme les photos sans qu'aucune pièce ait changé ;
+- **le tracé** : un segment déjà creusé coûte son PE moins un millième (`DEPARTAGE`), jamais zéro ;
+- **on ne fusionne pas la branche d'une autre session**, même quand elle a l'air d'attendre sa batterie : la session Rain Bird attendait sur un « Non, attends » du patron, et sa fusion ici a cassé la publication des planches jusqu'à `e1225b7`.
 ## LE RÉDUCTEUR NICKELÉ DE LA NOURRICE EN 3D (30 novembre 2026) : UNE PLANCHE, PAS ENCORE VUE PAR LUI
 
 `appli/arrosage-nourrice-3d-reducteur.html`, et la pièce dans `appli/regulateur-3d/`. **Avant d'y toucher** : lire `ARCHITECTURE.md` §619. Trois pièges. **La pièce n'est pas dans le jeu de la nourrice** (`nourrice-3d/pieces/`) : l'y poser change l'écran du plan et périme les photos de l'éclaté du PDF (`test-pdf-du-plan-arrosage.ts` rougit sur l'empreinte), c'est le lot de l'appli, sur son « oui » et sa batterie ; `TODO.md` en donne les six gestes. **`appli/regulateur-3d/vue.js` appelle la scène directement** (`creerScene`, `composer`, `brancherToucher`) : une retouche de leurs signatures la casse sans qu'aucune suite du dépôt le dise, rouvrir la planche après toute fusion qui touche `nourrice-3d/`. **Son nom n'est pas encore au catalogue** : la planche l'écrit elle-même (« Réducteur de pression PN15 3/4" », sa phrase du 30), la clé reste `regulateur-ff34`. Et un défaut de la scène commune, qui n'est pas de ce lot : elle redessine sans fin sur certains cadrages (`TODO.md`) ; un contrôle qui attend le calme sans borne peut ne jamais finir.
@@ -59,6 +79,11 @@ La part de son équipe se reconnaît à ses jours d'homme (`partDeSonEquipe`) ; 
 ## LA FEUILLE « MAIN D'ŒUVRE » CHANGE LA LIGNE DE SON ÉQUIPE SUR `main` (20 novembre 2026)
 
 Une ligne de son équipe se reconnaît à `main_doeuvre` et à « jour/homme » (`estLaLigneDeSonEquipe`), jamais à son libellé. L'écran désigne celle de la TVA où il a appuyé ; `poserLaMainDoeuvreDeLaFeuille` la revérifie et la change, ou ajoute. Les hommes vivent dans `lignes_prix.hommes_main_doeuvre` (migration 0187) et ne passent que par le paramètre `duServeur` de `modifierLignePrix`. Deux rencontres restent ouvertes (répartir deux fois, rejeu de la dictée) : `TODO.md`. `ARCHITECTURE.md` §591.
+## LES OUTILS DE PAYSAGE EN MODULE, ARTISAN POUR UNE SEULE PERSONNE, UN PLAN ET UN DIAGNOSTIC OFFERTS : CODÉ, PAS SUR `main` (19 novembre 2026)
+
+Sur la branche `claude/happy-cannon-2rci5s`, sur ses planches choisies (`appli/soignee/abonnement-module-paysage.html`, « A, trois lignes, en doré » ; `appli/soignee/paysage-plan-offert.html`). Les outils de paysage (arrosage, diagnostic, fiches de chantier) s'ajoutent à n'importe quelle formule pour 6 € HT par mois, 60 € à l'année ; Entreprise et Illimité ne les comprennent plus ; Artisan est un seul accès, salariés compris ; un plan d'arrosage et un diagnostic sont offerts une fois par entreprise, essai compris. Migration 0187 (expand), `ARCHITECTURE.md` §617, `docs/abonnement-module-paysage.md`. **Niveau 3 (argent, migration) : la batterie n'est pas jouée, à sa demande (« code mais pas de batterie »).** Les contrôles purs, le faux prestataire et la suite base des offres sont verts ; les écrans ont été regardés. Restent sa batterie, la version 4 des conditions générales (sa décision), et le premier essai avec une vraie clé de paiement.
+
+**Pour reprendre :** la batterie (`npm run verifier:avant-livraison`, une fois son « oui » reçu, en tâche suivie, `CLAUDE.md` §5), puis `main`. Les suites qui comptent : `test-abonnements.ts` (la règle), `test-paiement-stripe.ts` (un seul prix formule et outils), `test-offres-prises-db.ts`, `test-abonnement-db.ts` et `test-essai-lecture-seule-db.ts` (ces deux-là vident la base : pas sans son accord). **Pas vérifiable ici** : un vrai paiement avec les outils (aucun compte Stripe), la lecture d'un croquis ou d'une plante (aucune clé de vision) ; à jouer sur son espace.
 
 ## DEUX DÉFAUTS CORRIGÉS, SUR `main` (19 novembre 2026)
 
