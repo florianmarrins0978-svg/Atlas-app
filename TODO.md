@@ -13,6 +13,20 @@ de l'artisan, lecture seule, effacement à dix ans), l'effacement des pièces su
 réponse, l'effacement de l'archive à dix ans (aucun code ne le fait aujourd'hui), et le déclencheur des purges
 (rien ne l'appelle). Le contre-audit des CGU qui l'a fait naître est hors dépôt (envoyé le 30 novembre 2026).
 
+## ⏳ MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : LA PLANCHE ATTEND SON CHOIX (30 novembre 2026)
+
+Sa demande : *« une planche améliorée de la catégorie Mes prix et le catalogue, dans les tarifs ; ces deux pages
+ne respectent pas vraiment la direction artistique de l'application »*. Il avait raison : les deux écrans gardent
+l'en-tête commune (surtitres « Tarifs & catalogue » et « Réglages »), des capitales de 11 px, des croix grises et
+des ajouts en vert, quand « Mes tarifs », qui y mène, est passé aux Réglages soignés le 26 octobre.
+`appli/soignee/mes-prix-et-catalogue.html`, posée sur les vrais écrans (sources et données dans
+`appli/soignee/mes-prix-et-catalogue-source/`, `construire.mjs` la reconstruit). **Rien dans `src/` avant son
+choix.** À trancher par lui : « Retirer » un travail au bout de son titre doré ou en bas de son paquet ; la ligne
+sous le titre de Mes prix, gardée ou non. **Deux défauts d'aujourd'hui vus en la faisant, non corrigés** :
+le bandeau du retrait de Mes prix écrit « — » dans sa phrase (`GrillesPrixClient.tsx` l. 694 et 695, dans un
+gabarit de texte que `test-aucun-tiret.ts` ne lit pas, donc le contrôle aussi est à reprendre) ; retirer un mot du
+catalogue efface sans Annuler (`MesMots.tsx`, `retirer`).
+
 ## ⏳ L'ESSAI AVEC LA CARTE (LE MODÈLE A) : BATTERIE VERTE LE 29 NOVEMBRE 2026, PART SUR `main` SANS ATTENDRE LA TVA
 
 **Planche** `appli/soignee/essai-avec-carte.html`, sur ses vrais écrans. **Ses décisions, à ne pas lui redemander :**
@@ -171,6 +185,20 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
    chaque grande version ;
 4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
    forme : sa remarque dit déjà « pas d'historique visible ».
+
+## ⏳ VOIR LE DOSSIER AVANT DE L'ARRÊTER : PLANCHE À REGARDER (30 novembre 2026)
+
+**Sa remarque du 30 novembre 2026 :** *« ça serait bien de pouvoir voir le
+document comptable avant de l'arrêter et de l'envoyer au comptable, car s'il y
+a une erreur, comment on la corrige ? »* Lu dans le code : « Arrêter et
+ranger » range tout de suite, pour de bon (`dossiers_comptables` sans UPDATE
+ni DELETE, 0144), et un dossier rangé ne se refait pas (« Ce dossier est déjà
+rangé »). Son « oui » à l'idée, puis la planche
+`appli/soignee/apercu-du-dossier.html`, sur les vrais écrans : le bouton de la
+feuille devient « Voir le dossier », l'aperçu se compose sans rien ranger, une
+erreur se corrige sur sa ligne, et « Arrêter et ranger » vit sous l'aperçu.
+**Attend son choix.** Écartée : remplacer un dossier rangé par une version
+neuve (deux dossiers pour une période, le comptable sur le mauvais).
 
 ## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, SUR MAIN DEPUIS c54090ded
 
