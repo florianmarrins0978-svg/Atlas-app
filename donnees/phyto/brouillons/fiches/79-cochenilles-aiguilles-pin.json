@@ -1,0 +1,170 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenilles-aiguilles-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Cochenilles des aiguilles du pin (Leucaspis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19070/Forets-Cochenilles-des-aiguilles-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2024-08-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenilles-aiguilles-pin",
+      "nomCommun": "Cochenilles des aiguilles du pin",
+      "nomScientifique": "Leucaspis",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, des cochenilles du genre Leucaspis, qui vivent fixées sur les aiguilles sous un petit bouclier. Plusieurs espèces se rencontrent sur le pin, notamment Leucaspis pini et Leucaspis löwi.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les adultes apparaissent en avril et mai, et les œufs sont pondus en mai. Les jeunes larves se fixent ensuite sur les aiguilles et passent l’hiver sous leur bouclier.",
+      "autresEssences": "La page ne nomme aucun autre arbre que les pins.",
+      "explicationCourte": "De minuscules cochenilles fixées sur les aiguilles des pins, sous de petites croûtes blanches de 1 à 3 mm. Elles piquent les aiguilles, qui jaunissent, rougissent et sèchent. Les jeunes pins en souffrent le plus.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Quand les cochenilles sont nombreuses, leurs piqûres font de gros dégâts. Les aiguilles brunissent et tombent, des rameaux peuvent sécher, et l’arbre s’affaiblit, surtout s’il est jeune et petit. Il devient alors une proie pour des parasites qui profitent des arbres affaiblis, comme l’armillaire, les scolytes ou les pissodes.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "aiguille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez la face intérieure des aiguilles, surtout vers leur base : de petites croûtes blanches de 1 à 3 mm, qui se détachent facilement, signalent les cochenilles. Surveillez surtout les jeunes pins.",
+      "prevention": null,
+      "commentCaArrive": "Après l’éclosion, la jeune larve se déplace un temps, puis se fixe dans l’aiguille par sa trompe et y boit le jus des cellules. Son corps s’aplatit, et elle se fabrique un bouclier qui grandit par bandes successives. Les larves vivent en général sur la face intérieure des aiguilles, surtout vers la base.",
+      "gestion": "La femelle est abritée sous un bouclier assez solide, fait des peaux de ses mues. Les œufs sont pondus en mai. Les larves passent l’hiver sous leur bouclier, et les adultes apparaissent en avril et mai. Le bouclier du mâle est plus étroit que celui de la femelle.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur la face intérieure des aiguilles, de petites croûtes blanches ovales ou en forme de poire, de 1 à 3 mm, qui se détachent facilement et ressemblent à la loupe à une coquille de moule."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "rouge",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles jaunissent, rougissent, puis peuvent sécher."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "possible",
+          "libelle": "La base des aiguilles prend un aspect translucide et graisseux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des rameaux peuvent sécher, et les aiguilles tombent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petites croûtes blanches de 1 à 3 mm sur la face intérieure des aiguilles, qui se détachent facilement.",
+        "À la loupe, ces croûtes ressemblent à une coquille de moule, avec des demi-cercles serrés. Celles de Leucaspis pini mesurent 2,5 à 2,8 mm, celles de Leucaspis löwi 1,7 à 2 mm.",
+        "Une base d’aiguille translucide, comme graisseuse.",
+        "Des aiguilles qui jaunissent, rougissent puis sèchent."
+      ],
+      "criteresExclusion": [
+        "D’autres cochenilles portent des boucliers de même forme : blancs chez Chionaspis austriaca ou Phenaspis pinifoliae, bruns chez Lepidosaphes.",
+        "Un bouclier blanc rond en cône désigne plutôt Carulaspis visci ; un bouclier rond gris brunâtre de 2 mm, Dynaspidotius abietis."
+      ],
+      "facteursFavorisants": [
+        "Des cochenilles nombreuses.",
+        "Les jeunes pins de petite taille, qui en souffrent le plus."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-29",
+      "sources": [
+        {
+          "source": "ephytia-cochenilles-aiguilles-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/3040039",
+          "fichier": "donnees/phyto/brouillons/images/cochenilles-aiguilles-pin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des rameaux aux aiguilles couvertes de petits boucliers blancs de cochenilles."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

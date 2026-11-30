@@ -144,7 +144,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/0806061",
+          "fichier": "donnees/phyto/brouillons/images/feu-incendies-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Dave Powell, USDA Forest Service (retired), Bugwood.org",
+          "partie": "tronc",
+          "legende": "Au pied d’un pin ponderosa, une vieille blessure de feu noircie, en forme de triangle, bordée de bourrelets."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1241759",
+          "fichier": "donnees/phyto/brouillons/images/feu-incendies-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Susan K. Hagle, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Une vieille blessure de feu, l’écorce décollée : la chaleur a tué la couche vivante sans brûler l’écorce, et un bourrelet borde la plaie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4214051",
+          "fichier": "donnees/phyto/brouillons/images/feu-incendies-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Minnesota Department of Natural Resources - FIA, Minnesota Department of Natural Resources, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une cicatrice de feu ouverte au pied d’un tronc."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 1

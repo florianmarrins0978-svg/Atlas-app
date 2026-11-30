@@ -182,7 +182,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/0364088",
+          "fichier": "donnees/phyto/brouillons/images/pollutions-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Robert L. Anderson, USDA Forest Service, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des aiguilles de pin abîmées par le fluor (fluorure d’hydrogène) : leur pointe brunit."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4912058",
+          "fichier": "donnees/phyto/brouillons/images/pollutions-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une feuille de tilleul abîmée par la pollution de l’air : elle meurt d’abord par le bord."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3040065",
+          "fichier": "donnees/phyto/brouillons/images/pollutions-aiguille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des rameaux de mélèze d’Europe abîmés par la pollution de l’air : la pointe des aiguilles jaunit puis roussit."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 1

@@ -1,0 +1,317 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-fletrissement-ralstonia",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Flétrissement bactérien (Ralstonia solanacearum), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19557/VigiHorti-Ralstonia-solanacearum",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pelargonium",
+      "nomScientifique": "Pelargonium",
+      "nomCommun": "Géranium",
+      "article": "un",
+      "synonymes": [
+        "pélargonium",
+        "géraniums"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-lycopersicum",
+      "nomScientifique": "Solanum lycopersicum",
+      "nomCommun": "Tomate",
+      "article": "une",
+      "synonymes": [
+        "tomates"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-melongena",
+      "nomScientifique": "Solanum melongena",
+      "nomCommun": "Aubergine",
+      "article": "une",
+      "synonymes": [
+        "aubergines"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "capsicum",
+      "nomScientifique": "Capsicum",
+      "nomCommun": "Poivron",
+      "article": "un",
+      "synonymes": [
+        "poivrons",
+        "piment"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "musa",
+      "nomScientifique": "Musa",
+      "nomCommun": "Bananier",
+      "article": "un",
+      "synonymes": [
+        "bananiers"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "nicotiana",
+      "nomScientifique": "Nicotiana",
+      "nomCommun": "Tabac",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "fletrissement-ralstonia",
+      "nomCommun": "Flétrissement bactérien",
+      "nomScientifique": "Ralstonia solanacearum",
+      "categorie": "maladie",
+      "agentCausal": "Une bactérie, Ralstonia solanacearum, que l’on trouve aussi sous les noms Pseudomonas solanacearum et Burkholderia solanacearum. Elle compte trois races : les races 1 et 2 vivent dans les pays chauds, la race 3 s’est adaptée aux climats tempérés et se trouve en Europe, où elle se répand bien plus facilement.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "racine",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Par temps chaud : le flétrissement s’accélère au-dessus de 25 °C et se voit le mieux aux heures les plus chaudes. À 15 °C ou moins, la plante peut être infectée sans rien montrer.",
+      "autresEssences": "La race présente en Europe s’attaque surtout à la pomme de terre, à la tomate, à l’aubergine, au poivron, à des morelles sauvages et au géranium (Pelargonium). La page cite aussi le tabac et le bananier, et, dans les pays chauds, de nombreuses plantes ornementales. Elle signale des plantes qui la portent sans symptôme, comme la morelle douce-amère (Solanum dulcamara).",
+      "explicationCourte": "Maladie causée par une bactérie qui bouche les vaisseaux, surtout sur le géranium, la tomate, la pomme de terre et l’aubergine. Les feuilles flétrissent en restant vertes, en partant du bas, puis jaunissent entre les nervures. La tige coupée montre des vaisseaux bruns d’où sort un liquide blanchâtre.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La bactérie bloque la sève et la plante flétrit. Dans les années 1990, elle a touché de nombreuses cultures de pomme de terre, de tomate et d’aubergine en Europe, et elle cause des pertes sur le géranium aux États-Unis depuis les années 2000. Aucun produit ne la combat.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : son introduction et sa dissémination sont interdites dans tous les États membres, quelle que soit la plante. Les plants de poivron, tomate, aubergine, bananier et tabac destinés à la plantation doivent venir d’une région indemne ou d’un lieu de production sans symptôme ; exigences particulières aussi pour les tubercules de pomme de terre.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ensemble",
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Les plantes atteintes se détruisent avec leur substrat et leur pot, c’est obligatoire. Aucun produit n’agit. Vérifiez le passeport phytosanitaire des plantes reçues et regardez-les, gardez à part les lots de fournisseurs différents, et surveillez de près les pieds-mères de géranium par temps chaud.",
+      "prevention": "La page demande de vérifier le passeport phytosanitaire des plantes reçues et de les inspecter, de garder séparés les lots de fournisseurs différents en suivant chacun, et de surveiller les pieds-mères de géranium, car la bactérie passe par les boutures. Elle demande une hygiène stricte, d’éviter l’arrosage par le dessous (subirrigation), et de désinfecter l’eau d’arrosage en circuit fermé avant chaque réemploi.",
+      "commentCaArrive": "La bactérie entre par des racines blessées ou par les plaies des tiges faites en pinçant ou en prenant des boutures. Elle s’accumule dans les vaisseaux et bloque la sève, et la plante flétrit. Elle aime le chaud et l’humide : la race d’Europe pousse le mieux entre 24 et 27 °C et ralentit sous 21 °C. Un air très humide et un sol mouillé l’aident.",
+      "gestion": "La bactérie survit plusieurs mois dans le substrat, le sol et les eaux de surface, et dans des débris de plantes ou des morelles sauvages qui ne montrent rien. Elle se propage par le sol, l’eau d’arrosage et de ruissellement, les outils et les mains, et par les boutures.",
+      "traitement": "Aucun traitement : la page dit que les produits chimiques, la désinfection du substrat et même des antibiotiques essayés n’ont pas marché. Elle demande de détruire les plantes atteintes avec leur substrat et leur pot (c’est obligatoire), de désinfecter l’eau d’arrosage et de nettoyer les installations avec un bactéricide adapté, de l’eau de javel ou du formol. Avant toute initiative, prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le géranium, les feuilles flétrissent et pendent en parapluie tout en restant vertes, d’abord celles du bas, parfois d’un seul côté de la plante."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "frequent",
+          "libelle": "Puis la feuille jaunit entre les nervures, qui restent vertes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "bord",
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Une partie morte en triangle ou en V part du bord de la feuille et avance vers l’intérieur."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les tiges et les racines brunissent puis noircissent."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "ecoulement",
+          "couleurs": [
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Coupée en travers, la tige montre des vaisseaux brunis d’où sort un liquide blanc ou jaunâtre plein de bactéries."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La plante entière flétrit, plus vite au-dessus de 25 °C et aux heures chaudes. Les symptômes sont semblables sur la tomate, la pomme de terre et l’aubergine."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pelargonium",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-melongena",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "capsicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "nicotiana",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "musa",
+          "specificite": "occasionnel"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Les feuilles flétrissent en restant vertes, en commençant par le bas, parfois d’un seul côté de la plante.",
+        "Puis elles jaunissent entre les nervures, et une partie morte en V part du bord vers l’intérieur.",
+        "Coupée en travers, la tige montre des vaisseaux bruns d’où sort un liquide blanc ou jaunâtre.",
+        "Les tiges et les racines brunissent puis noircissent.",
+        "Le flétrissement s’accentue par temps chaud et aux heures chaudes."
+      ],
+      "criteresExclusion": [
+        "Sur le géranium, une autre bactérie, Xanthomonas campestris pv. pelargonii, donne des signes proches : elle fait plutôt des taches noires cerclées de jaune, en œil de grenouille, alors que Ralstonia fait des plages mortes en V depuis le bord. Seul un laboratoire les sépare.",
+        "Une plante infectée par temps frais (15 °C ou moins) peut ne rien montrer."
+      ],
+      "facteursFavorisants": [
+        "La chaleur, surtout au-dessus de 25 °C.",
+        "Un air très humide et un sol mouillé.",
+        "Les racines blessées et les plaies de pinçage ou de bouturage.",
+        "Les boutures prises sur des pieds-mères porteurs.",
+        "L’eau d’arrosage et de ruissellement, les outils et les mains.",
+        "L’arrosage par le dessous (subirrigation)."
+      ],
+      "methodeConfirmation": "Le diagnostic n’est sûr qu’après une analyse en laboratoire, sur un prélèvement fait sur la tige principale ou à la base des premières tiges latérales. Le laboratoire de référence est le Laboratoire de la santé des végétaux, à Angers.",
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1265009",
+          "fichier": "donnees/phyto/brouillons/images/fletrissement-ralstonia-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA APHIS Plant Protection and Quarantine, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "Un géranium zonale aux feuilles jaunies et flétries."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1436100",
+          "fichier": "donnees/phyto/brouillons/images/fletrissement-ralstonia-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une tige de tomate fendue : les vaisseaux sont bruns."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1234078",
+          "fichier": "donnees/phyto/brouillons/images/fletrissement-ralstonia-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Un rameau de tomate flétri, aux feuilles pendantes encore vertes."
+        }
+      ],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-fletrissement-ralstonia",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}
