@@ -125,8 +125,8 @@ export default function MesMesuresClient({
           <span className="flex-1 text-[12.5px] leading-snug">
             {defait.nom} retirée
             {defait.prix > 0
-              ? ` — ${defait.prix} prix rangé${defait.prix > 1 ? "s" : ""} avec elle.`
-              : " — aucun prix n'était posé."}
+              ? `, ${defait.prix} prix rangé${defait.prix > 1 ? "s" : ""} avec elle.`
+              : ", aucun prix n'était posé."}
           </span>
           <button
             type="button"

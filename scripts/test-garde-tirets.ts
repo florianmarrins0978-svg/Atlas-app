@@ -80,6 +80,26 @@ cas("un tiret seul entre deux valeurs d'un gabarit", () => {
   }));
 });
 
+// **Le bandeau des retraits de Mes prix et de Mes mesures, 30 novembre 2026.**
+// « {nom} retirée » puis, dans l'accolade d'à côté, « — 3 prix rangés avec
+// elle. » ou « — aucun prix n'était posé. » : la phrase commence par le tiret,
+// et le mot qui le précède vient d'un autre morceau. Ni la chaîne seule ni le
+// début du gabarit (« — » devant une valeur) ne portaient de mot des deux
+// côtés : le contrôle les laissait passer, et c'est lui qui a vu le défaut.
+cas("une chaîne qui commence par un tiret : la suite d'une phrase collée", () => {
+  assert.ok(decider("Edit", {
+    file_path: "src/app/reglages/prix/mesures/MesMesuresClient.tsx",
+    new_string: '{defait.prix > 0 ? x : " — aucun prix n\'était posé."}',
+  }));
+});
+
+cas("un gabarit qui commence par un tiret devant une valeur", () => {
+  assert.ok(decider("Edit", {
+    file_path: "src/app/reglages/prix/mesures/MesMesuresClient.tsx",
+    new_string: "{defait.prix > 0 ? ` — ${defait.prix} prix rangés avec elle.` : y}",
+  }));
+});
+
 cas("une liste jointe par un point médian", () => {
   assert.ok(decider("Edit", {
     file_path: "src/app/planning/TiroirDuBas.tsx",

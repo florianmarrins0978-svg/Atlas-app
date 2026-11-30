@@ -17,7 +17,8 @@ et retirer un mot du catalogue passe par « Annuler ». **Reste :**
   être jouées : `test-grille-prix-e2e`, `test-cases-reglables-e2e`, `test-catalogue-mes-mots-e2e` ;
 - **regarder les deux écrans** (`npm run voir -- /reglages/prix` et `/catalogue`) : pas fait, aucun serveur
   lancé ici sans son accord ;
-- `test-aucun-tiret.ts` ne lit pas le texte d'un gabarit `${…}` : le défaut d'hier y avait échappé. Non repris ;
+- ~~`test-aucun-tiret.ts` ne voyait pas le tiret du bandeau~~ **repris le 30 novembre 2026** : `_tirets.mjs`
+  refuse une chaîne qui commence par « — mot » et un gabarit qui commence par « — » devant une valeur ;
 - `ReglagesClient.tsx` (Mes tarifs) porte encore sa propre copie du champ au trait doré : la faire passer par
   `LignesSoignees.tsx` sortait du lot.
 
