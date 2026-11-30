@@ -2782,7 +2782,7 @@ var NOURRICE = (() => {
     CATALOGUE.buses.forEach(function(b) {
       out.push({
         ref: b.ref,
-        nom: "Buse " + b.nom + " \u2014 " + (b.marque || "Rain Bird"),
+        nom: "Buse " + b.nom + " (" + (b.marque || "Rain Bird") + ")",
         detail: "rayon " + String(b.rayon).replace(".", ",") + " m \xE0 " + String(b.pression).replace(".", ",") + " bar" + (b.livreeAvecLArroseur ? ", livr\xE9e avec l'arroseur" : ", par " + b.colisage),
         famille: "Buses"
       });
