@@ -185,6 +185,37 @@ export function lireNumeroDeCompte(v: unknown): { ok: true; numero: string } | {
 }
 
 /**
+ * Les numéros après un changement : un seul (la feuille d'une catégorie) ou
+ * plusieurs (les numéros repris du FEC de son comptable). `null`, ou le
+ * numéro proposé lui-même, rend celui de Cause : garder une copie du proposé
+ * figerait un numéro qui change avec la forme de l'entreprise. Un seul numéro
+ * illisible refuse le tout : on ne prend pas la moitié d'une reprise.
+ */
+export function numerosApres(
+  choisis: NumerosChoisis,
+  s: Situation,
+  changements: Partial<Record<CleCompta, string | null>>
+): { ok: true; choisis: NumerosChoisis; numeros: Partial<Record<CleCompta, string>> } | { ok: false; raison: string } {
+  const apres: NumerosChoisis = { ...choisis };
+  const numeros: Partial<Record<CleCompta, string>> = {};
+  for (const [cle, saisie] of Object.entries(changements) as [CleCompta, string | null | undefined][]) {
+    if (!estCleCompta(cle) || saisie === undefined) continue;
+    const propose = compteSuggere(cle, s);
+    if (saisie === null) {
+      delete apres[cle];
+      numeros[cle] = propose;
+      continue;
+    }
+    const lu = lireNumeroDeCompte(saisie);
+    if (!lu.ok) return lu;
+    if (lu.numero === propose) delete apres[cle];
+    else apres[cle] = lu.numero;
+    numeros[cle] = lu.numero;
+  }
+  return { ok: true, choisis: apres, numeros };
+}
+
+/**
  * Un numéro dont la classe n'est pas celle que Cause proposait se signale,
  * sans se refuser : un comptable a le droit d'avoir un plan à lui.
  */

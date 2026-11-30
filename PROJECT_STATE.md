@@ -6,6 +6,10 @@ Ses quatre photos du 29, détourées (`appli/arrosage-photos/regulateur-ff34-*.p
 
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
+## LES NUMÉROS DE SON COMPTABLE, REPRIS DE SON FEC : CODÉ (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Sa planche validée le 30. Réglages, Numéros de compte, « Reprendre ceux de mon comptable » : le FEC lu dans le téléphone, un compte seul repris, deux à choisir (`ARCHITECTURE.md` §624). Vert ici : `test-numeros-du-comptable.ts` (7/7) ; la suite navigateur part avec la batterie.
+
 ## LE JOURNAL DES PAIEMENTS EN COULISSE : CODÉ (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
 Le logiciel de caisse, première moitié : un déclencheur de la base écrit chaque paiement noté, corrigé ou retiré dans `journal_des_paiements`, chaîné par empreinte, en lecture seule pour l'application ; l'existant est repris (migration 0202, `ARCHITECTURE.md` §623). Rien à l'écran. Vert ici : `test-migration-0202-base-habitee.ts` (10/10) et `test-journal-des-paiements-db.ts` (6/6). Restent qui a fait le geste, l'archive annuelle, l'attestation (`TODO.md`).

@@ -38543,3 +38543,13 @@ enregistrés la portent).
 **Base habitée.** Les paiements déjà là entrent comme « repris », boucle par entreprise avec son contexte (`.claude/rules/migrations.md`). L'épreuve rougit si l'on retire ce contexte : zéro ligne reprise, sans erreur, la panne du 13 septembre.
 
 **Ce qui n'y est pas encore** : qui a fait le geste (`withEntreprise` ne pose que l'entreprise ; poser l'utilisateur ouvrirait les tables cloisonnées par personne dans toutes ses transactions, décision à part), l'archive annuelle, le contrôle de la chaîne à l'écran de Mes données, l'attestation (`TODO.md`).
+
+## §624 : Les numéros du comptable se reprennent de son FEC, lu dans le téléphone
+
+**Sa planche** `appli/soignee/numeros-du-comptable.html`, validée le 30 novembre 2026. Un bilan regroupe les comptes ; c'est le FEC qui les porte un par un, et tout cabinet le sort en un clic.
+
+**La règle ne devine rien** (`src/lib/numeros-du-comptable.ts`). Un seul compte du fichier sous la racine que Cause propose : il est repris (6061 devient 60610000). Deux ou plus : l'artisan choisit, l'intitulé l'aide sans choisir à sa place. Aucun : le numéro de Cause reste. Un compte qui est déjà le sien ne se propose pas.
+
+**Le fichier ne quitte pas le téléphone.** Il est lu dans le navigateur (`decoderTexte`, UTF-8 avec repli Latin-1, que l'arrêté du FEC permet) ; le serveur ne reçoit qu'une liste de numéros, relue par la règle de la feuille d'un compte. Rien n'arrive par là qu'il ne pourrait taper un par un.
+
+**Une seule règle pour un numéro et pour cent** : `numerosApres` (`categories-comptables.ts`), qu'emploient la feuille d'une catégorie et la reprise. Un numéro illisible refuse la reprise entière : on ne prend pas la moitié d'un fichier. Le décodeur de texte vit dans `src/lib/decoder-texte.ts`, partagé avec la lecture des tarifs, qui en avait une copie.

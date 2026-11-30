@@ -107,15 +107,19 @@ des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
 de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
 (`ARCHITECTURE.md` §620). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
 
-## ⏳ UNE PLANCHE À REGARDER : LES NUMÉROS DE SON COMPTABLE, ET UN DOCUMENT À LUI ENVOYER (30 novembre 2026)
+## ✅ LES NUMÉROS DE SON COMPTABLE : VALIDÉE ET CODÉE (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
 **Sa question :** *« mon comptable peut-il me donner un exemple de bilan, pour
 reprendre tous ces numéros d'un coup ? »*. Un bilan regroupe les comptes ;
 c'est son FEC d'une année close qui les porte un par un.
 `appli/soignee/numeros-du-comptable.html`, sur le vrai écran Numéros de
 compte : un seul compte sous la racine que Cause propose, il est repris ;
-deux, l'artisan choisit ; aucun, le numéro de Cause reste. **Ce qui
-l'attend :** la regarder.
+deux, l'artisan choisit ; aucun, le numéro de Cause reste. ~~**Ce qui
+l'attend :** la regarder.~~ **Validée le 30** (*« 1 oui »*) **et codée le
+30** (`ARCHITECTURE.md` §624) : `src/lib/numeros-du-comptable.ts` lit le FEC
+dans le téléphone et rapproche ; une seule règle, `numerosApres`, enregistre
+un numéro ou toute une reprise. Vert ici : `test-numeros-du-comptable.ts`
+(7/7). `test-numeros-du-comptable-e2e.ts` écrite, jouée par la batterie.
 
 **Sa demande du même jour :** un document des questions pour le comptable,
 illustré. `appli/soignee/questions-au-comptable.html` (neuf questions, les
