@@ -1,0 +1,192 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-laineux-hetre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Puceron laineux du hêtre (Phyllaphis fagi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19382/Forets-Puceron-laineux-du-hetre",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-laineux-hetre",
+      "nomCommun": "Puceron laineux du hêtre",
+      "nomScientifique": "Phyllaphis fagi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Phyllaphis fagi (le puceron laineux du hêtre), un puceron couvert de filaments de cire.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les premiers pucerons sortent des œufs entre la fin avril et le début mai, et forment des colonies laineuses sous les jeunes feuilles. En juin, des femelles ailées s’envolent vers le haut des hêtres. Une génération avec mâles et femelles naît en septembre, et pond fin octobre.",
+      "autresEssences": "La page ne nomme aucun autre arbre que le hêtre.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un puceron vert clair qui vit en colonies laineuses blanc bleuté sous les jeunes feuilles du hêtre. Les feuilles s’enroulent, se fanent et sèchent, et leur bord rougit. Sans gravité sur les grands arbres, il peut abîmer les semis et les jeunes plants.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les piqûres font crisper les feuilles, puis les font sécher. Les grands arbres n’en souffrent pas beaucoup, mais une attaque massive peut avoir de graves conséquences sur des semis ou de jeunes plants.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez surtout les semis et les jeunes hêtres : c’est sur eux qu’une attaque massive peut être grave.",
+      "commentCaArrive": "Les œufs d’hiver éclosent entre la fin avril et le début mai. Deux à trois semaines plus tard, les jeunes deviennent des adultes sans ailes, dont les descendants forment des colonies laineuses sous les jeunes feuilles et sucent le contenu de leurs cellules. Ces colonies vivent de préférence sur les semis et les jeunes fourrés.",
+      "gestion": "L’hiver se passe en œufs, pondus fin octobre sur les écailles des bourgeons et dans les fentes de l’écorce, en haut des hêtres. En juin, des femelles ailées volent vers le haut des arbres. En septembre naît la génération avec mâles et femelles qui pondra ces œufs.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, un léger duvet blanc bleuté : les colonies de pucerons couverts de cire."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous ce duvet, des pucerons vert clair et des peaux de mue blanches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles s’enroulent et se fanent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Puis les feuilles sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "possible",
+          "libelle": "Le bord de la feuille rougit."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fagus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sous les feuilles, un léger duvet blanc bleuté.",
+        "Sous ce duvet, des pucerons vert clair et des peaux de mue blanches.",
+        "Les feuilles s’enroulent, se fanent, puis sèchent, et leur bord rougit."
+      ],
+      "criteresExclusion": [
+        "Des feuilles sèches peuvent aussi venir d’un dégât de gel.",
+        "Une attaque de l’orcheste du hêtre, un petit charançon, peut aussi lui ressembler."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-puceron-laineux-hetre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2102015",
+          "fichier": "donnees/phyto/brouillons/images/puceron-laineux-hetre-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, D&#233;partement de la Sant&#233; des For&#234;ts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une colonie laineuse blanche le long de la nervure, sous une feuille de hêtre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2102017",
+          "fichier": "donnees/phyto/brouillons/images/puceron-laineux-hetre-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, D&#233;partement de la Sant&#233; des For&#234;ts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles de hêtre enroulées après une attaque du puceron sous la feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2168091",
+          "fichier": "donnees/phyto/brouillons/images/puceron-laineux-hetre-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Haruta Ovidiu, University of Oradea, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des pucerons couverts de laine blanche sur une jeune pousse de hêtre, en Roumanie."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}
