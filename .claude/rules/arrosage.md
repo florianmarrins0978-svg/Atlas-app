@@ -119,6 +119,25 @@ sur le PDF, les deux nourrices côte à côte**, sa planche choisie le même soi
 d'arrivée sur chacune, les numéros qui courent sur les deux. Le second regard se
 place par lui, comme le premier.
 
+**LE RÉDUCTEUR DE PRESSION NICKELÉ EST CELUI QU'ON UTILISE PAR DÉFAUT — sa
+règle du 29 novembre 2026**, avec quatre photos de sa pièce posée sur sa table :
+*« isole l'objet, et utilise-le pour l'ajouter à la nourrice d'arrosage à la
+place du réducteur de pression noir, c'est celui-là qu'on utilise par défaut.
+Mets-le en réaliste »*. C'est la pièce de chaque voie de goutte-à-goutte, sous
+la clé `regulateur-ff34` (des dossiers enregistrés la portent : elle ne change
+pas). Le noir venait de la photo d'un site marchand, posée le 18 octobre « en
+attendant ses photos » : il n'existe plus nulle part dans l'appli (la 3D, la
+photo de la liste des pièces, le dessin de repli, les photos du PDF), depuis
+le 30 novembre 2026.
+
+**SON NOM : « Réducteur de pression PN15 3/4" » — sa phrase du 30 novembre
+2026 :** *« tu peux le nommer réducteur de pression PN15 en 3/4 de pouce »*.
+Écrit comme le catalogue écrit un pouce, dans ses deux copies
+(`src/lib/arrosage/catalogue.js`, `appli/arrosage-catalogue.js`). L'ancien
+« Régulateur de pression FF 3/4" » ne se remet pas. **Reste à lui** : les 32 mm
+sur plats du corps, l'étalon de toute la pièce en 3D, estimés faute de règle
+sur ses photos ; il les mesurera au pied à coulisse.
+
 **Informer n'est pas proposer.** S'il demande ce que change tel ou tel
 emplacement, on répond avec des chiffres — l'amenée s'allonge, les lignes
 raccourcissent. On ne dit jamais où le mettre.

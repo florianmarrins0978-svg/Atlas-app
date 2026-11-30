@@ -20,9 +20,17 @@
 - **`aCote` reste hors de `composition.js`** : l'empreinte des photos du PDF lit ce fichier, et l'y remettre périme les photos sans qu'aucune pièce ait changé ;
 - **le tracé** : un segment déjà creusé coûte son PE moins un millième (`DEPARTAGE`), jamais zéro ;
 - **on ne fusionne pas la branche d'une autre session**, même quand elle a l'air d'attendre sa batterie : la session Rain Bird attendait sur un « Non, attends » du patron, et sa fusion ici a cassé la publication des planches jusqu'à `e1225b7`.
-## LE RÉDUCTEUR NICKELÉ DE LA NOURRICE EN 3D (30 novembre 2026) : UNE PLANCHE, PAS ENCORE VUE PAR LUI
+## LE RÉDUCTEUR NICKELÉ DE LA NOURRICE EN 3D (30 novembre 2026) : DANS L'APPLI
 
-`appli/arrosage-nourrice-3d-reducteur.html`, et la pièce dans `appli/regulateur-3d/`. **Avant d'y toucher** : lire `ARCHITECTURE.md` §619. Trois pièges. **La pièce n'est pas dans le jeu de la nourrice** (`nourrice-3d/pieces/`) : l'y poser change l'écran du plan et périme les photos de l'éclaté du PDF (`test-pdf-du-plan-arrosage.ts` rougit sur l'empreinte), c'est le lot de l'appli, sur son « oui » et sa batterie ; `TODO.md` en donne les six gestes. **`appli/regulateur-3d/vue.js` appelle la scène directement** (`creerScene`, `composer`, `brancherToucher`) : une retouche de leurs signatures la casse sans qu'aucune suite du dépôt le dise, rouvrir la planche après toute fusion qui touche `nourrice-3d/`. **Son nom n'est pas encore au catalogue** : la planche l'écrit elle-même (« Réducteur de pression PN15 3/4" », sa phrase du 30), la clé reste `regulateur-ff34`. Et un défaut de la scène commune, qui n'est pas de ce lot : elle redessine sans fin sur certains cadrages (`TODO.md`) ; un contrôle qui attend le calme sans borne peut ne jamais finir.
+`ARCHITECTURE.md` §619 et §620. Ce qu'il faut savoir avant d'y toucher :
+
+- **la pièce est sous la clé du noir** (`regulateur-ff34`, dans `nourrice-3d/pieces/vanne-regulateur.js`) : des dossiers enregistrés la portent, elle ne se renomme pas ;
+- **retoucher une pièce de `nourrice-3d/pieces/` périme les photos de l'éclaté du PDF** : `npx tsx scripts/rendre-nourrice-eclatee.mts`, puis commiter les 27 photos, `places.json` et `empreinte.json` (`test-pdf-du-plan-arrosage.ts` rougit sinon) ;
+- **les 32 mm sur plats sont estimés** (`DEMI`) : quand il donnera sa mesure, c'est l'échelle de toute la pièce, puis les photos à rendre ;
+- **la planche du réducteur ouvre la nourrice de l'appli** (`ouvrirNourrice`) et pose elle-même « La pièce seule » dans la scène : une retouche de `S.poser` ou de `S.regarder` la concerne ;
+- **la scène décide seule si l'appareil photo a bougé** (`aBouge`, `scene.js`) : ne pas rebrancher le redessin sur le « change » des commandes de three, qui le dit à tort sur certains cadrages ;
+- **la photo du dessin de repli est couchée** (l'entrée à droite) : `COLONNE` la redresse par ses deux bouts ; une autre photo demande de relever les deux bouts de nouveau ;
+- **la démonstration du site** (`appli/vente/demo/`) se rebâtit par `npx tsx appli/scripts/demo-outils/construire.ts` quand l'écran du plan change. Ce lot n'a repris que `arrosage.*` : la reconstruction déplaçait aussi `diagnostic.*` et `fiches.*` (des classes nées depuis sur `main`), hors de ce lot.
 
 ## QUI SOMMES-NOUS, EN MOUVEMENT : TROIS AUTRES FORMES (29 novembre 2026)
 

@@ -66,7 +66,13 @@ export const COLONNE: Record<string, FormeColonne> = {
   "electrovanne-100dv": { a: [0.037, 0.776], b: [0.982, 0.912], L: 50 },
   "electrovanne-100dv-ff": { a: [0.26, 0.733], b: [0.983, 0.564], L: 50 },
   "mamelon-droit-1": { a: [0.478, 0.02], b: [0.51, 0.98], L: 26 },
-  "regulateur-ff34": { a: [0.493, 0.02], b: [0.484, 0.98], L: 44 },
+  // Le réducteur PN15 3/4", relevé le 30 novembre 2026 sur sa photo de profil (regulateur-ff34-profil-
+  // marquages.png, la face « 3/4 » et « PN15 », la cloche en haut) : le corps est couché, ses deux bouches
+  // à gauche et à droite. Sur cette face l'eau va de droite à gauche (la flèche moulée est sur l'autre),
+  // donc l'entrée, en haut de la colonne, est à droite. L'axe du corps, mesuré au milieu de ses huit pans
+  // près de chaque bout : 314 pixels à droite, 319 à gauche. Sa longueur de dessin est celle de ses 62 mm
+  // à l'échelle de la vanne de purge (72,5 mm pour 40).
+  "regulateur-ff34": { a: [1, 0.441], b: [0, 0.448], L: 34 },
 };
 
 /** Un écart constant entre deux pièces, comme sur la planche. */

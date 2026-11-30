@@ -45,70 +45,22 @@ Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimu
 - **Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».
 - **Les instantanés des planches d'arrosage** ne portent aucune de ces règles (ligne Rain Bird, plus bas).
 
-## ⏳ UNE PLANCHE À REGARDER : LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026)
+## ✅ ~~UNE PLANCHE À REGARDER : LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026)~~ DANS L'APPLI LE 30 NOVEMBRE 2026
 
-Sa demande du 29, avec quatre photos de sa pièce : *« isole l'objet, et utilise-le pour l'ajouter à la
-nourrice d'arrosage à la place du réducteur de pression noir, c'est celui-là qu'on utilise par défaut.
-Mets-le en réaliste »*. Puis, le 30 : *« tu peux le nommer réducteur de pression PN15 en 3/4 de
-pouce »*. Planche : `appli/arrosage-nourrice-3d-reducteur.html`. Le retour : `docs/reducteur-nickele.md`.
-L'architecture : `ARCHITECTURE.md` §619.
+Sa réponse : *« J'ai vu la planche et elle me va »*, et son « oui » à la batterie du lot. Les six gestes sont faits :
+la pièce dans `nourrice-3d/pieces/vanne-regulateur.js` (clé `regulateur-ff34`), ses matières dans
+`nourrice-3d/matieres.js`, `appli/regulateur-3d/` supprimé, la planche sur `ouvrirNourrice` sans son bouton
+« Noir » ; « Réducteur de pression PN15 3/4" » au catalogue et partout où l'ancien nom était recopié ; sa photo
+de profil dans la liste des pièces et le dessin de repli (`COLONNE`) ; les 27 photos de l'éclaté rendues ; la
+démonstration du site rebâtie. `ARCHITECTURE.md` §619. **Reste à lui :** les 32 mm sur plats du corps, au pied
+à coulisse (l'échelle de la pièce en dépend).
 
-**Rien n'est porté dans l'appli** : l'écran du plan, le PDF et la page des outils du site montrent
-encore le régulateur noir (la photo d'un site marchand, posée le 18 octobre « en attendant ses
-photos »). La pièce vit dans `appli/regulateur-3d/`, hors du jeu que sert l'appli.
+## ✅ ~~LA SCÈNE 3D REDESSINE SANS FIN SUR CERTAINS CADRAGES (vu le 30 novembre 2026, non corrigé)~~ CORRIGÉE LE 30 NOVEMBRE 2026
 
-**Ce qui attend SA réponse :**
-
-| | |
-|---|---|
-| la pièce lui va-t-elle | à regarder sur son téléphone : « La pièce seule », puis « Dans la nourrice » |
-| son « oui » à la batterie | porter la pièce dans l'appli est un niveau 3 (`Nourrice3D.tsx`, `photos.ts`, le catalogue) |
-| le capuchon vers le haut | la cloche est posée vers le haut du regard ; couchée, elle toucherait la voie voisine |
-| les 32 mm sur plats du corps | toute l'échelle en dépend, et aucune photo ne porte de règle : à mesurer au pied à coulisse |
-
-**Ce que le lot de l'appli fera, sur son « oui »** (rien à lui redemander) :
-
-1. **la pièce** : `appli/regulateur-3d/piece.js` entre dans `appli/nourrice-3d/pieces/vanne-regulateur.js`
-   à la place du régulateur noir (la clé `regulateur-ff34` ne change pas) et n'y garde qu'une `bouche` ;
-   ses matières (`nickelGrenu`, `laitonNu`, `capuchon`) entrent dans `nourrice-3d/matieres.js` ;
-   `appli/regulateur-3d/` disparaît, et la planche prend `ouvrirNourrice` ;
-2. **son nom** : `Réducteur de pression PN15 3/4"` au catalogue, dans ses deux copies
-   (`src/lib/arrosage/catalogue.js`, `appli/arrosage-catalogue.js`), avec sa phrase du 30 novembre ;
-3. **sa photo dans la liste des pièces** : celle de profil où la taille se lit
-   (`regulateur-ff34-profil-marquages.png`) à la place de `regulateur-ff34.jpg` (`photos.ts`, sa copie
-   sous `public/`), `photos-nourrice.ts` remesuré (`node scripts/mesurer-photos-nourrice.mjs`), et les
-   deux bouts de vissage du dessin de repli relevés sur elle (`COLONNE`, `nourrice-eclatee.ts`) ;
-4. **les photos de l'éclaté du PDF** : `npx tsx scripts/rendre-nourrice-eclatee.mts`, les 27 photos et
-   `places.json` commités avec la pièce ;
-5. **le défaut de la scène ci-dessous**, corrigé d'abord (le script des photos attend le calme sans borne) ;
-6. la batterie.
-
-**À la fusion du lot de l'arrosage** (`claude/laughing-wright-xxntzg` retouche `scene.js` et `vue.js`) :
-rouvrir la planche, `appli/regulateur-3d/vue.js` appelle la scène directement.
-
-## ⚠️ LA SCÈNE 3D REDESSINE SANS FIN SUR CERTAINS CADRAGES (vu le 30 novembre 2026, non corrigé)
-
-Vu en contrôlant la planche du réducteur, et reproduit : nourrice de 3 voies dont 1, éclatée, « De
-face » puis « De biais », sur une toile de 358 × 447 points. La scène dit `enMouvement: false`,
-l'appareil photo ne bouge plus, et les images continuent (9 en 4 s sans carte graphique).
-
-**La racine, mesurée.** À chaque image, les commandes de three (`appli/vendor/three/OrbitControls.js`,
-`target.clampLength`) divisent la cible par sa longueur puis la remultiplient. Sur certaines valeurs,
-l'arrondi fait osciller une coordonnée entre deux nombres voisins (430,12834486977874 et
-430,12834486977869), le test qui suit est strict (`distanceToSquared(target) > 0`), et elles disent
-« change » à chaque image. `scene.js` croit qu'on tourne la vue (`bouge`) : elle redessine, et sur un
-appareil lent elle garde la qualité réduite du mouvement, l'image posée ne redevient jamais nette.
-
-**Ni la planche ni la pièce n'y sont pour rien** : le cadrage dépend de la taille de la toile et de la
-nourrice, le défaut tombe au hasard, dans l'écran du plan comme sur les planches. Ce qu'il coûte : un
-téléphone qui dessine soixante images par seconde tant que l'écran reste ouvert, et une image floue
-sur un appareil lent. `scripts/rendre-nourrice-eclatee.mts` attend le calme sans borne : sur un tel
-cadrage il ne rendrait jamais la main.
-
-**À corriger à la racine** (`scene.js` est servi par l'appli : niveau 3, donc avec le lot du réducteur
-ou une batterie à lui) : que la scène décide elle-même si l'appareil photo a bougé, en comparant sa
-place et son orientation à celles de la dernière image, au lieu de croire chaque « change ». Test
-rouge d'abord : ce cadrage-là, et zéro image en trois secondes.
+La scène mesure elle-même si l'appareil photo a bougé (`aBouge`, `appli/nourrice-3d/scene.js`), au lieu de croire
+chaque « change » des commandes de three. Test rouge d'abord, sur le cadrage du défaut (3 voies dont 1, éclatée,
+« De face » puis « De biais », toile de 358 × 447) : 7 images en trois secondes au repos, zéro depuis
+(`scripts/test-scene-3d-au-repos.ts`). `ARCHITECTURE.md` §620.
 
 ## ✅ LES DEUX REGARDS : VALIDÉE ET CODÉE SUR LA BRANCHE DE L'ARROSAGE (30 novembre 2026)
 

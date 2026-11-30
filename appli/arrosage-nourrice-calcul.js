@@ -2454,7 +2454,7 @@ var NOURRICE = (() => {
          disconnecteur, réducteur de pression, tuyaux PE 25 et 32. Aucune n'avait de
          référence ni ne venait de ses documents. Ce qui les remplace, et vient de
          lui : ses fiches de nourrice (électrovanne 100 DV, regard, programmateur
-         BL-IP), son « Régulateur de pression FF 3/4" » par voie de goutte-à-goutte,
+         BL-IP), son « Réducteur de pression PN15 3/4" » par voie de goutte-à-goutte,
          et ses tubes dans `tuyaux`. Ne pas les remettre « pour dépanner ».
     
          Reste la sonde de pluie, qu'il veut EN OPTION : *« si l'utilisateur coche
@@ -2559,7 +2559,7 @@ var NOURRICE = (() => {
          Ces pièces ne remplacent PAS une fiche entière : elles s'appliquent
          PAR VOIE, à celles qui alimentent une zone goutte-à-goutte. Voir
          `CATALOGUE.ficheNourrice`, plus bas, qui fait ce mélange. */
-      "regulateur-ff34": { nom: 'R\xE9gulateur de pression FF 3/4"', marque: "Dura" },
+      "regulateur-ff34": { nom: 'R\xE9ducteur de pression PN15 3/4"', marque: "Dura" },
       "electrovanne-100dv-ff": { nom: '\xC9lectrovanne 100 DV 1" FF 9V', marque: "Rain Bird", aquaplus: "REV100DV9V" },
       "mamelon-droit-1": { nom: 'Mamelon filet\xE9 MM 1"', marque: "Dura", aquaplus: "ODU8303" }
     },

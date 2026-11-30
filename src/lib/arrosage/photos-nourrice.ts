@@ -24,5 +24,5 @@ export const PHOTOS_NOURRICE: Record<string, PhotoMesuree> = {
   "electrovanne-100dv": { largeur: 1181, hauteur: 1699, x0: 32, y0: 36, x1: 1153, y1: 1673 },
   "electrovanne-100dv-ff": { largeur: 800, hauteur: 800, x0: 98, y0: 134, x1: 669, y1: 705 },
   "mamelon-droit-1": { largeur: 1500, hauteur: 1500, x0: 216, y0: 164, x1: 1241, y1: 1315 },
-  "regulateur-ff34": { largeur: 1000, hauteur: 1000, x0: 308, y0: 116, x1: 689, y1: 917 },
+  "regulateur-ff34": { largeur: 425, hauteur: 708, x0: 10, y0: 10, x1: 415, y1: 699 },
 };
