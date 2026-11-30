@@ -617,7 +617,10 @@ export function lienDuMail(adresse: string | null, corps: string): string {
  */
 export function liaisonsDuReseau(dessin: Dessin, plan: Pick<LePlan, "dessinDuCalcul" | "reseauxDeZone">, i: number): Dessin["liaisons"] {
   const zones = plan.dessinDuCalcul.filter((z) => (plan.reseauxDeZone[String(z.id)] ?? []).includes(i));
+  // Avec deux regards, un réseau n'emprunte que les pointillés du sien (sa réponse du 30 novembre 2026).
+  const depart = dessin.second && i >= dessin.second.depuis ? dessin.second.nourrice : dessin.nourrice;
   return dessin.liaisons.filter((l) => {
+    if (dessin.second && Math.hypot(l.de.x - depart.x, l.de.y - depart.y) > 0.01) return false;
     if (Math.hypot(l.a.x - l.de.x, l.a.y - l.de.y) - 0.75 < 0.5) return false;
     return zones.some((z) => l.a.x >= z.x - 0.01 && l.a.x <= z.x + z.L + 0.01 && l.a.y >= z.y - 0.01 && l.a.y <= z.y + z.l + 0.01);
   });

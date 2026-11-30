@@ -38705,9 +38705,8 @@ rajouter. Sinon après, c'est bon, tu peux coder. »*
 | le PDF | deux photos côte à côte, à la même hauteur (chacune est recadrée sur sa nourrice, aucune échelle commune), numérotées comme l'écran. **Avant, le PDF d'un plan à sept réseaux ne se composait pas** : il cherchait la photo d'une nourrice de sept voies, qui n'existe pas (`test-pdf-du-plan-arrosage.ts`, vu rouge) |
 
 **Ce qui n'est pas fait.** ~~Le montage d'un devis de fournisseur (`montageDuDevis`) au-delà de six
-électrovannes ; les instantanés des planches d'arrosage~~ (faits le 29 novembre). Reste : « Ailleurs »
-ne place pas le second regard sur le plan, qui trace encore ses réseaux depuis le premier, et le dit
-(`TODO.md`).
+électrovannes ; les instantanés des planches d'arrosage~~ (faits le 29 novembre). ~~« Ailleurs » ne place pas le second regard sur le plan~~ : posé au doigt
+depuis le 30 novembre (§627).
 
 **Conditions générales version 4** : l'article 14.6, déduit de la page
 publiée, et depuis le 24 novembre les articles 14.1 et 14.2 du module Paysage
@@ -38920,7 +38919,26 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Pas encore** : les cases de la CA3 nommées à l'écran (`TODO.md`). ~~La ligne autoliquidée dans le PDF et l'Excel du dossier.~~ Faite le 30 novembre : le ticket réécrit dit « Autoliquidation » et jamais « dont TVA » (ce serait une TVA payée), la ligne « TVA autoliquidée X », la catégorie son compte, l'Excel sa colonne et sa catégorie dans la balance.
 
-## §627 : Le journal des paiements note son auteur, se clôt chaque année, et la base relit sa chaîne
+## §627 : Le second regard posé au doigt, et ses réseaux tracés depuis lui
+
+**Sa réponse du 30 novembre 2026** à « Avec « Ailleurs », veux-tu pouvoir placer le second regard au
+doigt sur le plan ? » : *« oui »*, puis, devant la planche posée sur le vrai écran
+(`appli/arrosage-second-regard-au-doigt.html`) : *« Oui code »*.
+
+| | |
+|---|---|
+| la saisie | `parametres.regards.place`, en mètres sur le repère des zones (`regards.ts`) ; relue par `cotesDuPlanTiennentDebout` (deux nombres, bornés). Absente : pas placé |
+| le geste | dans le cadre de l'amenée, sous « Ailleurs » : « Placer le second regard », glissé sur le plan en mètres comme une zone, l'aimant à 50 cm (`PoserLeSecondRegard`, `NourriceEclatee.tsx`). Rien n'est posé tant qu'il n'a pas glissé : le regard se place par lui |
+| la distance | posé, elle se **calcule** (`distanceDesRegards`, en suivant les axes, au décimètre, sa règle « calculée, ni lue ni supposée ») et entre dans le champ, où il peut la retoucher |
+| le tracé | `dessinerDeuxRegards` (`plan-dessine.ts`) joue `dessinerPlan` deux fois : les réseaux du premier depuis lui, ceux à partir de `voiesDesNourrices(n)[0]` depuis le second. Une seule façon de tracer (§3). Les tranchées s'additionnent (deux qui se recouvriraient comptent double, le sens sûr) |
+| le dessin | `Dessin.second` ; chaque carte montre le regard d'où son réseau part, le plan entier les deux, le PDF suit (il peint `PlanDessine`). `liaisonsDuReseau` ne garde que les pointillés du regard du réseau |
+| côte à côte | la place est ignorée, et effacée au choix « Côte à côte » |
+
+**Ce qui n'est pas fait** : le tuyau du té au second regard ne se dessine pas sur les cartes (il est
+dans la liste, à sa distance) ; un réseau supprimé de la liste ne change pas le partage des réseaux
+entre les deux regards, qui se fait sur le calcul.
+
+## §628 : Le journal des paiements note son auteur, se clôt chaque année, et la base relit sa chaîne
 
 **Sa demande du 30 novembre 2026 :** *« fais ce qu'il reste à faire »*, après §624 (migration 0204).
 
@@ -38932,7 +38950,7 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Le contrôle est une fonction de la base**, `controler_journal_des_paiements()`, en SECURITY INVOKER : sous la RLS de qui l'appelle, il ne relit que son entreprise et rend le premier rang rompu. Il tourne dans la base parce que JavaScript arrondit l'heure à la milliseconde, et l'empreinte la lit à la microseconde. **Mes données** porte son verdict, les clôtures, et l'heure exacte de chaque ligne (`ecritLeExact`), pour qu'un contrôleur recalcule la chaîne hors de Cause.
 
-## §628 : L'attestation de caisse se lit dans Mes données, et ne se signe qu'après l'éditeur
+## §629 : L'attestation de caisse se lit dans Mes données, et ne se signe qu'après l'éditeur
 
 **Ses deux « oui » du 30 novembre 2026**, devant `appli/soignee/attestation-de-caisse.html` et `cases-de-la-declaration.html` (migration 0205).
 

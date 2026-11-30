@@ -423,7 +423,7 @@ export default function LePlanDuJardin({
             {basculeSonde}
             {compteur && basculesGrillageTeflon}
           </Plage>
-          <NourriceEclatee voies={nourrice.voies} nbGoutte={nbGoutte} couleurs={plan.couleurs} retouches={retouches} nombre={nourrice.nombre} onTouche={menuDeLaNourrice} compteur={compteur} regards={parametres.regards} onRegards={(regards) => setParametres({ ...parametres, regards })} />
+          <NourriceEclatee voies={nourrice.voies} nbGoutte={nbGoutte} couleurs={plan.couleurs} retouches={retouches} nombre={nourrice.nombre} onTouche={menuDeLaNourrice} compteur={compteur} regards={parametres.regards} onRegards={(regards) => setParametres({ ...parametres, regards })} jardin={{ zones: parametres.zones, premier: parametres.nourrice }} />
         </section>
       )}
 

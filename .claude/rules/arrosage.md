@@ -120,8 +120,11 @@ d'arrivée sur chacune, les numéros qui courent sur les deux. Le second regard 
 place par lui, comme le premier. **Côte à côte ou ailleurs, et la distance tapée** (sa
 planche du 29 novembre 2026, *« il faut que l'utilisateur puisse choisir et mettre la distance qui
 sépare les deux regards »*) : tapée, le tuyau du té au second regard la prend et sa perte entre dans
-la pression de tous les réseaux ; vide, elle reste à mesurer. « Ailleurs » ne place pas le second
-regard sur le plan : ses réseaux sont tracés depuis le premier, et l'écran le dit.
+la pression de tous les réseaux ; vide, elle reste à mesurer. **« Ailleurs » : le second regard
+se pose au doigt sur le plan** (sa réponse du 30 novembre 2026, *« oui »*, puis *« Oui code »*), comme
+une zone, l'aimant à 50 cm ; rien n'est posé tant qu'il n'a pas glissé. Posé, ses réseaux partent de lui
+et la distance entre les deux regards se calcule (il la retouche s'il veut) ; pas encore posé, ses
+réseaux sont tracés depuis le premier, et l'écran le dit.
 
 **LE RÉDUCTEUR DE PRESSION NICKELÉ EST CELUI QU'ON UTILISE PAR DÉFAUT — sa
 règle du 29 novembre 2026**, avec quatre photos de sa pièce posée sur sa table :

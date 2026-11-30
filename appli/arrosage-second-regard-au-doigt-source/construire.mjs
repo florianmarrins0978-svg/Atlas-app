@@ -9,7 +9,8 @@
  * l'amenée (`NourriceEclatee`). Le style est celui de l'appli, compilé depuis
  * `src/app/globals.css` sur les classes que le paquet emploie.
  *
- * Sort `appli/arrosage-second-regard-au-doigt.js` et `.css`. À rejouer après
+ * Sort `appli/arrosage-second-regard-au-doigt.js` et `.css`. **Ne plus la rejouer** : le geste est codé
+ * dans `NourriceEclatee.tsx` depuis le 30 novembre 2026, et la planche le doublerait. Avant cela, à rejouer après
  * toute retouche de l'écran du plan, puis ouvrir la planche.
  */
 import { build } from "esbuild";

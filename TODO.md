@@ -44,7 +44,7 @@ Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimu
 - ~~**Le montage d'un devis de fournisseur au-delà de six électrovannes** : il ne compose qu'une nourrice.~~ **Codé le 29 novembre 2026** (sa demande : *« fais-moi le tout dans l'ordre »*) : `montageDuDevis` passe par `composerLesNourrices` et `fichesNourrices`, deux nourrices dessinées l'une sous l'autre (`DepuisUnDevis.tsx`), ce qui manque compté sur les deux fiches. `test-devis-du-plan.ts`, vu rouge.
 - ~~**Les mots « goutte-à-goutte » de deux voies voisines se chevauchent** sur la nourrice en 3D, à corriger dans le module.~~ Sa réponse du 23 novembre 2026 : GAG et l'escalier, planche `appli/arrosage-nourrice-3d-gag.html`, puis *« c'est bien »* et *« pareil pour 12 vannes »*. **Codé** (`reperes.js`, et l'écran de secours `Dessin`) : sa section plus haut.
 - ~~**Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».~~ **Tranché et codé le 30 novembre 2026** sur sa planche `appli/arrosage-deux-regards.html` (*« soit côte à côte, soit ailleurs dans le jardin… il faut que l'utilisateur puisse choisir et mettre la distance »*, puis *« Je valide la planche tu peux coder »*) : « Côte à côte » ou « Ailleurs » et la distance tapée, dans l'amenée ; le tuyau la prend, sa perte entre dans la pression, vide il reste à mesurer (`regards.ts`, `Amenee`, `calcul.js`). Règle datée dans `test-regles-du-patron.ts`, vue rouge.
-- **« Ailleurs » ne place pas le second regard sur le plan** : ses réseaux sont encore tracés depuis le premier, leurs tuyaux et tranchées comptés de là, et la réserve le dit dans le cadre de l'amenée. Le placer au doigt : **il le veut** (son « oui » du 30 novembre), et la planche attend son choix : `appli/arrosage-second-regard-au-doigt.html`, posée sur le vrai écran du plan (ses sources dans `appli/arrosage-second-regard-au-doigt-source/`). La distance s'y calcule sur le plan, les réseaux du second regard partent de lui. Rien de codé dans `src/` avant son « oui ». Le PDF ne porte aucune réserve, celle-ci comprise.
+- ~~**« Ailleurs » ne place pas le second regard sur le plan**~~ : **codé le 30 novembre 2026** sur son « Oui code » (`ARCHITECTURE.md` §627). Le second regard se pose au doigt, ses réseaux partent de lui, la distance se calcule. Attend la batterie, avec la photo du PEHD du second regard. Reste : le tuyau du té au second regard n'est pas dessiné sur les cartes. Le PDF ne porte aucune réserve.
 - ~~**Les instantanés des planches d'arrosage** ne portent aucune de ces règles.~~ **Reconstruits le 29 novembre 2026** (`scripts/reconstruire-instantanes-arrosage.mjs`, les cinq d'un coup) ; les onze planches qui s'en servent s'ouvrent sans erreur, leurs buses suivent Rain Bird.
 - ~~**Les numéros de la nourrice en 3D s'entassent à douze voies, en vue éclatée.**~~ **Tranché et codé le 29 novembre 2026** sur sa planche `appli/arrosage-nourrice-3d-numeros-12.html` : *« c'est une à la fois »* (éclatées, une nourrice à la fois, « Nourrice 1, Nourrice 2 » sous la vue ; montées, côte à côte), puis *« B un par pièces »* (un numéro par modèle, sur sa première pose restée ; toucher sa ligne allume les autres). Ses couleurs par pièce, montrées en C, ne sont pas retenues. `nourrice-3d/numeros.js`, `vue.js`, `Nourrice3D.tsx`.
 - **`scripts/verifier-maquette-arrosage-plan.mjs` plante** (`TypeError: Cannot read properties of null (reading 'getAttribute')`), avec les anciens instantanés comme avec les neufs : un repère de `appli/arrosage-plan.html` qu'il cherche n'existe plus. Il n'est pas dans la batterie, c'est pourquoi rien ne l'a dit. Vu le 29 novembre 2026.
@@ -137,7 +137,7 @@ espèces, le logiciel de caisse, le FEC.
 qu'elle a supprimé. Réponse proposée : la loi exige la trace, l'écran n'a pas à
 la montrer. Puis son « Continu » du 30.
 
-**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §624 et §627, migrations 0202 et 0204) : le
+**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §624 et §628, migrations 0202 et 0204) : le
 journal des paiements, écrit par un déclencheur de la base à chaque paiement
 noté, corrigé ou retiré, chaîné par empreinte, que l'application ne peut que
 lire. Les paiements déjà là y sont repris. Il part dans Mes données. **Rien ne
@@ -148,7 +148,7 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
 **Reste à faire** (`docs/A-FAIRE.md` §19), dans cet ordre :
 
 1. ~~**qui a fait le geste**~~ : codé le 30 novembre (migration 0204,
-   `ARCHITECTURE.md` §627), par `app.auteur_id`, qu'aucune politique ne lit ;
+   `ARCHITECTURE.md` §628), par `app.auteur_id`, qu'aucune politique ne lit ;
 2. ~~**l'archive annuelle** et **le contrôle de la chaîne**~~ : codés le
    30 novembre (0204). L'année se clôt au premier paiement de la suivante, et
    Mes données porte le contrôle. **Reste** : une année sans paiement après
@@ -156,7 +156,7 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
    (l'effacement des trente jours ne touche que ce qui n'est pas une pièce,
    `fermeture-compte.ts`, lu le 30 novembre) ;
 3. ~~**l'attestation** au modèle BOI-LETTRE-000242~~ : codée le 30 novembre
-   (0205, `ARCHITECTURE.md` §628). Le volet 1 est signé : son « je signe » du
+   (0205, `ARCHITECTURE.md` §629). Le volet 1 est signé : son « je signe » du
    30 novembre, posé dans `VOLET_1_SIGNE_LE` ;
 4. ~~l'écran (« intacts ou touchés », l'archive, l'attestation à signer)~~ :
    sa planche validée le 30 novembre, codée le même jour, avec le total

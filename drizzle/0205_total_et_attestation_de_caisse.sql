@@ -1,6 +1,6 @@
 -- LE TOTAL CUMULÉ DES ENCAISSEMENTS, ET L'ATTESTATION DE CAISSE SIGNÉE
 -- (30 novembre 2026, ses deux « oui » devant `appli/soignee/attestation-de-caisse.html`
--- et `cases-de-la-declaration.html` ; `ARCHITECTURE.md` §628).
+-- et `cases-de-la-declaration.html` ; `ARCHITECTURE.md` §629).
 --
 -- 1. **Le total cumulé.** Ce que l'entreprise a encaissé depuis le premier
 --    paiement noté : pour chaque paiement, son dernier état au journal, rien

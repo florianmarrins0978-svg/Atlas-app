@@ -1,6 +1,6 @@
 -- QUI A FAIT LE GESTE, LA CLÔTURE DE CHAQUE ANNÉE, ET LE CONTRÔLE DE LA CHAÎNE
 -- (30 novembre 2026, son « fais ce qu'il reste à faire » ; `docs/A-FAIRE.md`
--- §19, `ARCHITECTURE.md` §627).
+-- §19, `ARCHITECTURE.md` §628).
 --
 -- 1. **L'auteur.** `withEntreprise` pose désormais `app.auteur_id`, un réglage
 --    qu'AUCUNE politique ne lit : poser `app.utilisateur_id` aurait ouvert, dans
