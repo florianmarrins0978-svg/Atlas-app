@@ -1,5 +1,18 @@
 # Prochaines tâches
 
+## ⏳ GARDER SES FACTURES AU DÉPART : UNE PLANCHE À REGARDER (30 NOVEMBRE 2026)
+
+**Planche** `appli/soignee/garder-ses-factures.html`, posée sur ses vrais écrans Fermer mon compte et Avant de
+partir. **Ses décisions du 30 novembre 2026, à ne pas lui redemander :** l'artisan qui part (fin d'essai,
+résiliation ou fermeture) choisit de garder ses factures dix ans ou de les effacer ; **sans réponse, on garde**
+(c'est la règle du 5 novembre, `docs/QUESTIONS.md` question 33, qui devient le défaut) ; « effacer » efface aussi
+factures, avoirs, devis et contrats acceptés à la fin des trente jours, et sa réponse est gardée (qui, quand, quoi,
+la phrase lue), sans aucune donnée de ses clients. Cause garde dans tous les cas ses propres factures d'abonnement.
+**Rien n'est codé.** À faire une fois la planche choisie : l'article 13 de la version 5 des conditions (instruction
+de l'artisan, lecture seule, effacement à dix ans), l'effacement des pièces sur « non », l'enregistrement de la
+réponse, l'effacement de l'archive à dix ans (aucun code ne le fait aujourd'hui), et le déclencheur des purges
+(rien ne l'appelle). Le contre-audit des CGU qui l'a fait naître est hors dépôt (envoyé le 30 novembre 2026).
+
 ## ⏳ L'ESSAI AVEC LA CARTE (LE MODÈLE A) : BATTERIE VERTE LE 29 NOVEMBRE 2026, PART SUR `main` SANS ATTENDRE LA TVA
 
 **Planche** `appli/soignee/essai-avec-carte.html`, sur ses vrais écrans. **Ses décisions, à ne pas lui redemander :**
