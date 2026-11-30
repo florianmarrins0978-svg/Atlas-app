@@ -173,6 +173,20 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
 4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
    forme : sa remarque dit déjà « pas d'historique visible ».
 
+## ⏳ VOIR LE DOSSIER AVANT DE L'ARRÊTER : PLANCHE À REGARDER (30 novembre 2026)
+
+**Sa remarque du 30 novembre 2026 :** *« ça serait bien de pouvoir voir le
+document comptable avant de l'arrêter et de l'envoyer au comptable, car s'il y
+a une erreur, comment on la corrige ? »* Lu dans le code : « Arrêter et
+ranger » range tout de suite, pour de bon (`dossiers_comptables` sans UPDATE
+ni DELETE, 0144), et un dossier rangé ne se refait pas (« Ce dossier est déjà
+rangé »). Son « oui » à l'idée, puis la planche
+`appli/soignee/apercu-du-dossier.html`, sur les vrais écrans : le bouton de la
+feuille devient « Voir le dossier », l'aperçu se compose sans rien ranger, une
+erreur se corrige sur sa ligne, et « Arrêter et ranger » vit sous l'aperçu.
+**Attend son choix.** Écartée : remplacer un dossier rangé par une version
+neuve (deux dossiers pour une période, le comptable sur le mauvais).
+
 ## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, SUR MAIN DEPUIS c54090ded
 
 `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
