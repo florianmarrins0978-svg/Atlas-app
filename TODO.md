@@ -66,14 +66,17 @@ place et son orientation à celles de la dernière image, au lieu de croire chaq
 rouge d'abord : ce cadrage-là, et zéro image en trois secondes.
 
 ## ⏳ UNE PLANCHE À REGARDER : LES DEUX REGARDS (29 novembre 2026)
+## ✅ LES DEUX REGARDS : VALIDÉE ET CODÉE SUR LA BRANCHE DE L'ARROSAGE (30 novembre 2026)
 
 Sa réponse : *« ça peut être les deux, soit côte à côte, soit ailleurs dans le jardin. Donc il faut que
 l'utilisateur puisse choisir et mettre la distance qui sépare les deux regards. »* Planche :
 `appli/arrosage-deux-regards.html`. Dans l'amenée : « Côte à côte » ou « Ailleurs », puis la distance
 tapée ; le tuyau du té au second regard la prend (schéma et liste), vide il reste « à mesurer ».
-« Ailleurs » : le plan trace encore les réseaux du second regard depuis le premier, et le dit. **À lui
-de la valider** ; à coder ensuite dans `NourriceEclatee.tsx` (`Amenee`), `pieces.ts` (`pe-second-regard`)
-et la pression des réseaux du second regard.
+« Ailleurs » : le plan trace encore les réseaux du second regard depuis le premier, et le dit. ~~**À lui
+de la valider**~~ **Validée le 30 novembre 2026** (*« Je valide la planche tu peux coder »*) **et codée
+sur `claude/laughing-wright-xxntzg`** : la perte du tuyau entre dans la pression de tous les réseaux (au
+calcul, on ne sait pas encore lesquels iront au second regard). Elle attend la batterie de cette branche,
+puis `main`. Placer le second regard sur le plan, pour « Ailleurs », reste à lui de le demander.
 
 ## ✅ LA PIÈCE CHANGÉE EN 3D : SA A, ET LE GRIS POSE PAR POSE CODÉ SUR LA BRANCHE DE L'ARROSAGE (29 novembre 2026)
 

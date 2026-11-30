@@ -82,6 +82,7 @@ await composer({
     { nom: "ma-tva", corps: lire("2-ma-tva.json") },
     { nom: "suivante", corps: lire("1-feuille.json") },
     { nom: "franchise", corps: lire("1-feuille.json") },
+    { nom: "ma-tva-franchise", etape: "franchise", corps: lire("2-ma-tva.json") },
   ],
   scriptEnPlus: GESTES,
   retouches: (etat) => {
@@ -143,8 +144,10 @@ await composer({
     );
     f.querySelectorAll("label").forEach((l) => (l.dataset.dit = "Dans l'appli : le champ s'écrit."));
     const ajouter = f.querySelector('[data-atlas="ajouter-aux-achats"]');
-    ajouter.dataset.va = "ma-tva";
-    ajouter.dataset.dit = "L'achat est rangé : la TVA autoliquidée compte des deux côtés.";
+    // En franchise, Ma TVA la dit due et ne la déduit pas : la planche
+    // montrait 480 € des deux côtés, sa remarque du 30 novembre 2026.
+    ajouter.dataset.va = franchise ? "ma-tva-franchise" : "ma-tva";
+    ajouter.dataset.dit = franchise ? "L'achat est rangé : la TVA autoliquidée est due, et ne se déduit pas." : "L'achat est rangé : la TVA autoliquidée compte des deux côtés.";
     const annuler = parTexte(f, "button", "Annuler");
     if (annuler) annuler.dataset.dit = "Dans l'appli : la feuille se ferme, rien n'est rangé.";
     };
@@ -153,7 +156,7 @@ await composer({
     feuille(etat("franchise"), "« Autoliquidation » lu sur la facture.", true);
 
     // ─── Ma TVA ──────────────────────────────────────────────────────────
-    const m = etat("ma-tva");
+    const maTva = (m, franchise) => {
     const remplacerMontant = (repere, texte) => {
       const ligne = m.querySelector(`[data-atlas="${repere}"]`);
       const span = [...ligne.querySelectorAll("span")].find((s) => s.textContent.includes("0,00"));
@@ -165,7 +168,9 @@ await composer({
     collectee.after(
       html(`<p class="-mt-1 pb-1 text-[13.5px]" style="color: var(--atlas-inkSoft, #4a4a44);" data-si-auto>Dont <span data-montant-auto>480,00 €</span> autoliquidée, sur une base de 2&nbsp;400,00&nbsp;€.</p>`)
     );
-    remplacerMontant("montant-deductible", "480,00");
+    // Déduite au même montant ; en franchise, rien ne se déduit et elle reste à payer.
+    if (franchise) remplacerMontant("montant-reste", "480,00").querySelectorAll("span").forEach((x) => { if (x.textContent.includes("480,00")) x.dataset.montantAuto = ""; });
+    else remplacerMontant("montant-deductible", "480,00");
     // La TVA autoliquidée est due : elle se range avec la TVA collectée, au jour du paiement.
     const vide = parTexte(m, "p", "Aucun règlement reçu sur cette période.");
     const paire = (quoi, combien, couleur) =>
@@ -184,14 +189,25 @@ await composer({
     const montant = [...achat.querySelectorAll("span")].find((s) => s.textContent.includes("TTC"));
     montant.textContent = "2 400,00 € HT";
     const nonComptee = achat.querySelector('[data-atlas="tva-non-comptee"]');
-    nonComptee.replaceWith(html(paire("TVA autoliquidée", '<span data-montant-auto>480,00 €</span>', "var(--atlas-carteVertTexte, #506f44)")));
-    const total = m.querySelector('[data-atlas="total-deductible"]').lastElementChild;
-    total.textContent = "480,00 €";
-    total.dataset.montantAuto = "";
+    nonComptee.replaceWith(
+      html(
+        franchise
+          ? paire("TVA autoliquidée, non déductible", '<span data-montant-auto>480,00 €</span>', "var(--atlas-muted, #8a8578)")
+          : paire("TVA autoliquidée", '<span data-montant-auto>480,00 €</span>', "var(--atlas-carteVertTexte, #506f44)")
+      )
+    );
+    if (!franchise) {
+      const total = m.querySelector('[data-atlas="total-deductible"]').lastElementChild;
+      total.textContent = "480,00 €";
+      total.dataset.montantAuto = "";
+    }
     m.querySelectorAll('button[aria-label^="Copier"]').forEach((b) => (b.dataset.dit = "Dans l'appli : le montant se copie, pour votre déclaration."));
     m.querySelectorAll("a, button").forEach((b) => {
       if (!b.dataset.va && !b.dataset.dit) b.dataset.dit = "Dans l'appli : ouvre « " + (b.getAttribute("aria-label") || b.textContent || "").replace(/\s+/g, " ").trim() + " ».";
     });
+    };
+    maTva(etat("ma-tva"), false);
+    maTva(etat("ma-tva-franchise"), true);
   },
   sortie: SORTIE,
 });
