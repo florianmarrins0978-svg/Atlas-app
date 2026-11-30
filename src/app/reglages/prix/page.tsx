@@ -68,35 +68,21 @@ export default async function GrillesPrixPage() {
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
       <div className="pb-24">
-        {/* **L'EN-TÊTE COMMUNE DEPUIS LE 6 SEPTEMBRE 2026** (`ARCHITECTURE.md`
-            §263). Deux choses qui vivaient ici sont conservées telles quelles,
-            et il ne faut pas les défaire en passant :
+        {/* **L'EN-TÊTE SOIGNÉE DEPUIS LE 30 NOVEMBRE 2026**, celle de « Mes
+            tarifs » (planche `appli/soignee/mes-prix-et-catalogue.html`). Le
+            surtitre « Tarifs & catalogue » est parti : c'était le nom de l'écran
+            d'avant. Les deux paragraphes deviennent une ligne, à la même place.
 
-            **le retour ramène d'où l'on vient, pas à la racine** — le patron,
-            le 17 août 2026 : *« lorsque je vais dans mes prix et que je fais un
-            retour, je retourne directement dans l'application et pas dans la
-            catégorie tarif »*. Cet écran n'a qu'une porte, `/reglages/tarifs` ;
-
-            **le surtitre dit d'où l'on vient**, jamais où l'on est. Celui-ci a
-            déjà répété son propre titre — « MES PRIX / Mes prix » —, vu à la
-            capture le 17 août. */}
+            **Le retour ramène d'où l'on vient, pas à la racine**, et il ne faut
+            pas le défaire en passant : le patron, le 17 août 2026, *« lorsque je
+            vais dans mes prix et que je fais un retour, je retourne directement
+            dans l'application et pas dans la catégorie tarif »*. */}
         <EnTeteEcran
-          surtitre="Tarifs & catalogue"
+          allure="soignee"
           titre="Mes prix"
           retour={{ href: "/reglages/tarifs", libelle: "Retour aux tarifs" }}
+          precision="Vos devis les remplissent tout seuls. Une case vide reste une question."
         />
-
-        <div className="px-[26px] pt-4">
-          <p className="text-[14px] leading-snug" style={{ color: colors.muted }}>
-            Abattre, enlever les grumes, fendre, dessoucher, tailler une haie. Cause y prend le montant au lieu de
-            l&apos;inventer, et{" "}
-            <strong>une case vide reste une question</strong>, jamais une estimation.
-          </p>
-          <p className="mt-2 text-[14px] leading-snug" style={{ color: colors.muted }}>
-            Vous n&apos;avez rien à remplir d&apos;avance : chaque prix que vous écrivez sur un devis vient se ranger
-            tout seul dans la bonne case.
-          </p>
-        </div>
 
         <GrillesPrixClient
           grilles={grilles}

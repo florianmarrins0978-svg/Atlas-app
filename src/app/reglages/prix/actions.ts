@@ -7,7 +7,6 @@ import {
   ajouterNature,
   ajouterTechnique,
   ajouterTranche,
-  rendreNature,
   rendreTranche,
   retirerNature,
   retirerTranche,
@@ -120,11 +119,4 @@ export async function retirerNatureAction(cle: string): Promise<Retrait> {
   const r = await retirerNature(ctx, cle);
   revalidatePath("/reglages/prix");
   return r;
-}
-
-export async function rendreNatureAction(cle: string): Promise<void> {
-  const ctx = await getCurrentCtx();
-  await exigerProprietaire(ctx, "remettre un travail dans vos grilles");
-  await rendreNature(ctx, cle);
-  revalidatePath("/reglages/prix");
 }

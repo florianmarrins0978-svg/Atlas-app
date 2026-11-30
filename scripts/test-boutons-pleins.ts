@@ -169,14 +169,10 @@ const APLATS_DECLARES: { fichier: string; motif: RegExp; pourquoi: string }[] = 
     motif: /l\.faite \? colors\.rust/,
     pourquoi: "la coche d'une prestation faite",
   },
-  {
-    fichier: "src/app/reglages/prix/GrillesPrixClient.tsx",
-    motif: /forme === f\.valeur \? colors\.rust/,
-    pourquoi: "la pastille d'un choix en liste — une marque de 18 px, pas une capsule",
-  },
   // `ExigibiliteTva.tsx` est sorti de la liste le 26 octobre 2026 : sa
   // pastille de choix est devenue la `CocheRonde` dorée des Réglages soignés,
-  // et ne peint plus d'aplat `rust`.
+  // et ne peint plus d'aplat `rust`. `GrillesPrixClient.tsx` l'a suivie le
+  // 30 novembre 2026, avec la planche de Mes prix.
   // L'interrupteur de `MonAgendaClient.tsx` aussi, le même jour : les six
   // interrupteurs des Réglages prennent le vert des boutons, comme leurs
   // planches (`ARCHITECTURE.md` §518).

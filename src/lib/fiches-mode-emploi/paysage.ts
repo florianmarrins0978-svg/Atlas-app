@@ -14,7 +14,7 @@ const SECU = "src/app/paysage/fiches-securite/ListeDesFiches.tsx";
 const FICHE = "src/app/paysage/fiche/[id]/FicheChantierClient.tsx";
 const COMPOSER = "src/app/paysage/fiche/composer/ComposerMaFiche.tsx";
 const DOSSIER = "src/app/clients/[id]/page.tsx";
-const MOTS = "src/app/catalogue/MesMots.tsx";
+const MOTS = "src/app/catalogue/CatalogueClient.tsx";
 const FILTRE = "src/components/atlas/FiltreDeDate.tsx";
 const TIROIR = "src/components/atlas/TiroirDesRetires.tsx";
 const CHAMP = "src/components/atlas/ChampRecherche.tsx";
@@ -655,9 +655,9 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     intitule: "Apprendre à Cause un mot du métier",
     motsCles: ["mot", "mots", "vocabulaire", "catalogue", "comprendre", "apprendre", "dictee", "ecime", "jargon", "synonyme"],
     geste: "Sous la prestation ou le matériel, touchez « Ajouter un mot », écrivez le mot tel que vous le dites, puis « Ajouter ».",
-    reserve: "Vos mots s'ajoutent sous la carte, un par ligne.",
+    reserve: "Vos mots s'ajoutent sous l'entrée, un par ligne.",
     source: MOTS,
-    preuves: ["Ajouter un mot", "Par exemple : écime", "Ajouter", 'data-atlas="mes-mots"'],
+    preuves: ["Ajouter un mot", "Par exemple : écime", 'data-atlas="mes-mots"'],
   },
   {
     id: "catalogue-ouvrir",
@@ -679,9 +679,8 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     intitule: "Ajouter une prestation ou un matériel au catalogue",
     motsCles: ["ajouter", "nouvelle", "nouveau", "prestation", "materiel", "catalogue", "creer"],
     geste: "Sous « Prestations » ou « Matériels », touchez « Nouvelle prestation » ou « Nouveau matériel », écrivez son nom, puis « Créer ».",
-    source: "src/app/catalogue/page.tsx",
-    preuves: ['titre="Prestations"', 'titre="Matériels"', '"Nouvelle prestation"', '"Nouveau matériel"'],
-    ailleurs: [{ source: MOTS, preuves: ['placeholder="Son nom"', "Créer"] }],
+    source: MOTS,
+    preuves: ['"Prestations"', '"Matériels"', '"Nouvelle prestation"', '"Nouveau matériel"', 'placeholder="Son nom"', "Créer"],
   },
   {
     id: "catalogue-retirer-mot",
@@ -689,7 +688,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     ou: "« Réglages », Tarifs & catalogue, puis Le catalogue",
     intitule: "Retirer un mot qu'on avait appris à Cause",
     motsCles: ["retirer", "supprimer", "enlever", "effacer", "mot", "vocabulaire", "croix"],
-    geste: "Sous la carte, touchez « Retirer » au bout de la ligne de votre mot.",
+    geste: "Sous l'entrée, touchez « Retirer » au bout de la ligne de votre mot. « Annuler » le remet aussitôt.",
     reserve: "Seuls vos mots ont « Retirer », pas ceux du catalogue commun.",
     source: MOTS,
     preuves: ["Retirer le mot « ${m.mot} »", "carte.mesMots.map", "Retirer"],
@@ -702,7 +701,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     motsCles: ["propose", "entendu", "retenir", "accepter", "refuser", "mot", "dictee", "suggestion"],
     geste: "Sous « Cause a entendu ces mots », touchez « Oui, retenir » ou « Non ».",
     reserve: "Ce bloc n'apparaît que quand Cause a relevé un mot inconnu dans vos dictées.",
-    source: "src/app/catalogue/MotsProposes.tsx",
+    source: MOTS,
     preuves: ["Cause a entendu ces mots", "Oui, retenir", "Non", "restants.length === 0"],
   },
   // --- Clients --------------------------------------------------------------

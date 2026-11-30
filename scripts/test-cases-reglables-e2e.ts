@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
-import { GRILLES_PAR_DEFAUT, cellulesDe } from "../src/lib/grille-prix";
+import { GRILLES_PAR_DEFAUT } from "../src/lib/grille-prix";
 import { ADRESSE } from "./_adresse";
 
 // **« Je dois pouvoir ajouter ou retirer des cases. »** — le patron, le 14 août
@@ -19,6 +19,7 @@ import { ADRESSE } from "./_adresse";
 //     dépasse 90 cm y tombe déjà. Le refus doit s'afficher ET dire quoi faire,
 //     sinon il réessaie trois fois et croit l'application cassée ;
 //   · **le tiroir « Annuler » s'ouvre**, et dit combien de prix partent avec ;
+//     rien n'est écrit tant qu'il est ouvert ;
 //   · **les trois formes existent** : dans la grille, dans « Mes mesures », et
 //     un travail entier.
 //
@@ -27,18 +28,31 @@ import { ADRESSE } from "./_adresse";
 // ferait rougir ailleurs, et l'échec accuserait le décompte.
 
 const BASE = ADRESSE;
-const TOTAL_DEPART = GRILLES_PAR_DEFAUT.natures.reduce(
-  (n, nature) => n + cellulesDe(nature.cle, GRILLES_PAR_DEFAUT).length,
-  0
-);
+const DIAMETRES = GRILLES_PAR_DEFAUT.axes.diametres.length;
+const FACONS = GRILLES_PAR_DEFAUT.axes.techniques.length;
 
-/** Le décompte que l'écran annonce : « 2 cases remplies sur 82. » */
-async function totalAnnonce(page: Page): Promise<number> {
-  const texte = await page.locator("body").innerText();
-  const m = texte.match(/sur (\d+)\./);
-  assert.ok(m, `Le décompte des cases est introuvable. Lu : « ${texte.slice(0, 200)} »`);
-  return Number(m[1]);
+/** Les cases d'une grille, au toucher : une ligne qui porte un prix, ou « Sans prix ». */
+const CASE = /(Sans prix|€|d'un devis)$/;
+const paquet = (page: Page, titre: string) =>
+  page.locator("section", { has: page.getByRole("heading", { name: titre, exact: true }) });
+
+/**
+ * Ce que l'écran montre de ses axes. **Le décompte « N cases remplies sur 82 »
+ * est parti le 30 novembre 2026, à sa demande** (planche
+ * `appli/soignee/mes-prix-et-catalogue.html`) : la grille se mesure donc à ce
+ * qu'elle peint. Le dessouchage déplie ses diamètres sans qu'on touche rien,
+ * l'abattage a une rangée par façon (`CLAUDE.md` §5 bis : viser la règle,
+ * jamais une phrase de l'écran).
+ */
+async function axesVus(page: Page): Promise<{ diametres: number; facons: number }> {
+  return {
+    diametres: await paquet(page, "Dessoucher").getByRole("button", { name: CASE }).count(),
+    facons: await paquet(page, "Abattre un arbre").locator("button[aria-expanded]").count(),
+  };
 }
+
+/** Le tiroir des retirés, ouvert. Son minuteur écrit le retrait en se fermant. */
+const tiroirOuvert = (page: Page) => page.locator(".atlas-tiroir[data-ouvert='oui']").first();
 
 async function main() {
   const navigateur = await lancerNavigateur();
@@ -54,16 +68,20 @@ async function main() {
   await page.waitForURL(`${BASE}/`);
 
   await page.goto(`${BASE}/reglages/prix`, { waitUntil: "networkidle" });
-  const auDepart = await totalAnnonce(page);
-  assert.equal(auDepart, TOTAL_DEPART, "L'écran ne part pas des grilles d'origine : une suite a laissé quelque chose.");
-  console.log(`  ✓ l'écran part de ses ${TOTAL_DEPART} cases`);
+  assert.deepEqual(
+    await axesVus(page),
+    { diametres: DIAMETRES, facons: FACONS },
+    "L'écran ne part pas des grilles d'origine : une suite a laissé quelque chose."
+  );
+  console.log(`  ✓ l'écran part de ses ${DIAMETRES} diamètres et ${FACONS} façons`);
 
   // --- 1. La conséquence est dite AVANT de valider -------------------------
-  await page.getByRole("button", { name: /^Au pied \d+ \/ \d+$/ }).click();
-  const ajouter = page.getByRole("button", { name: "Ajouter une tranche de diamètre" }).first();
-  await ajouter.click();
+  const auPied = page.getByRole("button", { name: /^Au pied (Aucun prix|\d+ prix sur \d+)$/ });
+  await auPied.click();
+  const rangee = page.locator("li", { has: auPied }).last();
+  await rangee.getByRole("button", { name: "Ajouter un diamètre" }).click();
 
-  const encart = page.getByText(/ajoutera \d+ cases? en tout/);
+  const encart = page.getByText(/ajoutera \d+ cases? :/);
   await encart.waitFor({ state: "visible" });
   const dit = await encart.innerText();
   assert.match(dit, /10 cases/, `L'écran annonce « ${dit} » : une tranche de diamètre en pose dix.`);
@@ -77,39 +95,36 @@ async function main() {
   await page.getByLabel(/Borne haute, en cm/).first().fill("120");
   await page.getByRole("button", { name: "Ajouter", exact: true }).first().click();
 
-  // **Le premier `role="alert"` de la page n'est pas le nôtre.** L'écran en
-  // porte un autre, vide tant qu'il n'annonce rien — et c'est lui que le
-  // sélecteur attrapait, si bien que le contrôle lisait « » et accusait le
-  // refus de ne rien dire. On vise celui qui PARLE.
+  // On vise le `role="alert"` qui PARLE : un autre, vide, peut en porter le rôle.
   const refus = page.locator('[role="alert"]').filter({ hasText: /.+/ }).first();
   await refus.waitFor({ state: "visible", timeout: 10_000 });
   const raison = await refus.innerText();
   assert.match(raison, /borne haute/i, `Le refus n'explique pas ce qui bloque : « ${raison} »`);
   assert.match(raison, /Retirez-la d'abord/i, `Le refus ne dit pas comment s'en sortir : « ${raison} »`);
-  assert.equal(await totalAnnonce(page), TOTAL_DEPART, "Une tranche refusée a quand même été posée.");
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal((await axesVus(page)).diametres, DIAMETRES, "Une tranche refusée a quand même été posée.");
   console.log("  ✓ le refus s'affiche, et dit quoi faire");
 
   // --- 3. Retirer : le tiroir dit ce qu'il emporte, et rend --------------
-  await page.getByRole("button", { name: "Retirer la tranche jusqu'à 20 cm" }).first().click();
-  const tiroir = page.locator('[role="status"]').filter({ hasText: /.+/ }).first();
+  // **Retirer passe par la case ouverte** depuis le 30 novembre 2026 : les
+  // croix grises sont parties.
+  await auPied.click();
+  await rangee.getByRole("button", { name: /^jusqu'à 20 cm/ }).click();
+  await page.getByRole("button", { name: "Retirer la tranche jusqu'à 20 cm" }).click();
+  const tiroir = tiroirOuvert(page);
   await tiroir.waitFor({ state: "visible", timeout: 10_000 });
   const dire = await tiroir.innerText();
   assert.match(dire, /jusqu'à 20 cm/, `Le tiroir ne nomme pas ce qui est parti : « ${dire} »`);
-  assert.match(dire, /prix|aucun prix/i, `Le tiroir ne dit pas ce qui part avec : « ${dire} »`);
+  assert.match(dire, /prix/i, `Le tiroir ne dit pas ce qui part avec : « ${dire} »`);
+  // Une tranche de diamètre sert à trois grilles : elle quitte les trois.
+  assert.equal((await axesVus(page)).diametres, DIAMETRES - 1, "La tranche retirée est restée sur le dessouchage.");
+  console.log("  ✓ retirer une tranche la retire de toutes les grilles, et le tiroir le dit");
 
-  await page.waitForFunction(
-    (attendu) => !document.body.innerText.includes(`sur ${attendu}.`),
-    TOTAL_DEPART,
-    { timeout: 10_000 }
-  );
-  const apresRetrait = await totalAnnonce(page);
-  assert.equal(apresRetrait, TOTAL_DEPART - 10, `Retirer une tranche a rangé ${TOTAL_DEPART - apresRetrait} cases.`);
-  console.log("  ✓ retirer une tranche range bien dix cases, et le tiroir le dit");
-
-  await tiroir.getByRole("button", { name: "Annuler" }).click();
-  await page.waitForFunction((attendu) => document.body.innerText.includes(`sur ${attendu}.`), TOTAL_DEPART, {
-    timeout: 10_000,
-  });
+  await tiroir.getByRole("button", { name: /Annuler/ }).click();
+  assert.equal((await axesVus(page)).diametres, DIAMETRES, "« Annuler » n'a pas rendu la tranche.");
+  // Rien n'a été écrit : le serveur la rend aussi.
+  await page.reload({ waitUntil: "networkidle" });
+  assert.equal((await axesVus(page)).diametres, DIAMETRES, "La tranche annulée a quand même été retirée en base.");
   console.log("  ✓ « Annuler » rend la tranche et ses cases");
 
   // --- 4. « Mes mesures » : les trois axes, et ce qu'ils portent -----------
@@ -131,11 +146,7 @@ async function main() {
   await page.getByText(nomFacon).first().waitFor({ state: "visible", timeout: 10_000 });
 
   await page.goto(`${BASE}/reglages/prix`, { waitUntil: "networkidle" });
-  assert.equal(
-    await totalAnnonce(page),
-    TOTAL_DEPART + 8,
-    "Une façon d'abattre de plus n'a pas ajouté ses huit cases."
-  );
+  assert.equal((await axesVus(page)).facons, FACONS + 1, "La façon ajoutée dans « Mes mesures » n'a pas sa rangée.");
   assert.ok(
     (await page.locator("body").innerText()).includes(nomFacon),
     "La façon ajoutée dans « Mes mesures » n'apparaît pas dans « Mes prix »."
@@ -151,30 +162,34 @@ async function main() {
   await page.getByRole("heading", { name: nomTravail }).waitFor({ state: "visible", timeout: 10_000 });
 
   assert.equal(
-    await totalAnnonce(page),
-    TOTAL_DEPART + 8 + 8,
-    "Un travail « par diamètre » n'a pas ajouté ses huit cases."
+    await paquet(page, nomTravail).getByRole("button", { name: CASE }).count(),
+    DIAMETRES,
+    "Un travail « par diamètre » n'a pas une case par diamètre."
   );
   // **La limite, dite plutôt que découverte sur un devis.** Le chiffrage ne sait
   // pas retrouver « le broyage » dans une note vocale.
   assert.ok(
-    (await page.locator("body").innerText()).includes("il ne le reconnaîtra pas tout seul"),
-    "L'écran laisse croire qu'Atlas chiffrera ce travail tout seul depuis une dictée."
+    (await page.locator("body").innerText()).includes("ne reconnaît pas encore ce travail dans une dictée"),
+    "L'écran laisse croire que Cause chiffrera ce travail tout seul depuis une dictée."
   );
-  console.log("  ✓ un travail entier s'ajoute, et l'écran dit ce qu'Atlas n'en fera pas");
+  console.log("  ✓ un travail entier s'ajoute, et l'écran dit ce que Cause n'en fera pas");
 
   // --- Ne rien laisser derrière, et le VÉRIFIER ---------------------------
+  // Le retrait ne s'écrit qu'à la fermeture du tiroir : on l'attend.
   await page.getByRole("button", { name: `Retirer le travail ${nomTravail}` }).click();
-  await page.waitForFunction((a) => document.body.innerText.includes(`sur ${a}.`), TOTAL_DEPART + 8, {
-    timeout: 10_000,
-  });
-  await page.getByRole("button", { name: `Retirer ${nomFacon}` }).first().click();
-  await page.waitForFunction((a) => document.body.innerText.includes(`sur ${a}.`), TOTAL_DEPART, {
-    timeout: 10_000,
-  });
+  await tiroirOuvert(page).waitFor({ state: "detached", timeout: 20_000 });
+  const facon = page.getByRole("button", { name: new RegExp(`^${nomFacon} `) });
+  await facon.click();
+  await page.locator("li", { has: facon }).last().getByRole("button", { name: "Retirer cette façon" }).click();
+  await tiroirOuvert(page).waitFor({ state: "detached", timeout: 20_000 });
 
   await page.reload({ waitUntil: "networkidle" });
-  assert.equal(await totalAnnonce(page), TOTAL_DEPART, "La suite a laissé une tranche ou un travail derrière elle.");
+  assert.deepEqual(
+    await axesVus(page),
+    { diametres: DIAMETRES, facons: FACONS },
+    "La suite a laissé une tranche derrière elle."
+  );
+  assert.equal(await page.getByRole("heading", { name: nomTravail }).count(), 0, "La suite a laissé un travail derrière elle.");
   console.log("  ✓ l'écran est rendu tel qu'il a été trouvé");
 
   await contexte.close();

@@ -1,5 +1,13 @@
 # Reprendre le travail
 
+## MES PRIX ET LE CATALOGUE (30 novembre 2026) : CODÉS, PAS ENCORE SUR `main`
+
+**Le retrait ne s'écrit plus au geste.** Sur Mes prix comme sur le catalogue, retirer un travail, une tranche ou un
+mot passe par `useRetraits` : l'action serveur part à la fermeture du tiroir. Une suite qui recharge juste après
+« Retirer » mesure une course : elle attend d'abord `.atlas-tiroir[data-ouvert='oui']` détaché. **Le décompte
+global « N cases remplies sur 82 » n'existe plus** : une suite lit celui de la rangée (« 1 prix sur 8 »,
+« Aucun prix ») ou compte les cases peintes (`test-cases-reglables-e2e.ts`, `axesVus`).
+
 ## L'ESSAI AVEC LA CARTE (24 novembre 2026)
 
 `ARCHITECTURE.md` §618. Ce qu'il faut savoir avant d'y toucher :
