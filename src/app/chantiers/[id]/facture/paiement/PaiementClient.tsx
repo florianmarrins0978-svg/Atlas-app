@@ -7,7 +7,9 @@ import PrimaryButton from "@/components/atlas/PrimaryButton";
 import RubanGlissant, { CASE_DU_RUBAN } from "@/components/atlas/RubanGlissant";
 import { colors, font } from "@/lib/design-tokens";
 import { enEuros, enMontant } from "@/lib/euros";
-import { LIBELLES_MOYEN, type MoyenDePaiement } from "@/lib/acomptes-facture";
+import { especesAuDelaDuPlafond, LIBELLES_MOYEN, type MoyenDePaiement } from "@/lib/acomptes-facture";
+import { montantSaisi as nombreTape } from "@/lib/achat-tva";
+import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { recuLePaiementAction } from "../actions";
 
 const majuscule = (m: string) => m.charAt(0).toUpperCase() + m.slice(1);
@@ -48,11 +50,14 @@ export default function PaiementClient({
   factureId,
   reste,
   aujourdHui,
+  dejaRecus,
 }: {
   chantierId: string;
   factureId: string;
   reste: string;
   aujourdHui: string;
+  /** Les règlements déjà notés : leurs espèces comptent dans le plafond. */
+  dejaRecus: readonly { moyen: MoyenDePaiement | null; montant: string }[];
 }) {
   const router = useRouter();
   const [moyen, setMoyen] = useState<MoyenDePaiement>("cheque");
@@ -187,6 +192,8 @@ export default function PaiementClient({
           Tout le reste, {enEuros(reste)}
         </button>
       </div>
+
+      {especesAuDelaDuPlafond(moyen, nombreTape(montant), dejaRecus) && <PlafondDesEspeces />}
 
       {erreur && (
         <p className="mt-4 text-center text-[13.5px]" style={{ color: colors.alert }} role="alert">

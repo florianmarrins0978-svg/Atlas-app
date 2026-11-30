@@ -6,6 +6,7 @@ import type { BrowserContext, Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
+import { HAUTEUR_TICKET, LARGEUR_TICKET, photoDeTicket } from "./_photo-de-ticket";
 import { jourIso } from "../src/lib/jour";
 
 /**
@@ -53,29 +54,6 @@ async function seConnecter(context: BrowserContext): Promise<Page> {
   await page.click('button[type="submit"]');
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
   return page;
-}
-
-/** Un ticket blanc, penché, sur une table en bois : 1 200 × 1 600, comme une photo réduite. */
-async function photoDeTicket(): Promise<Buffer> {
-  const W = 1200;
-  const H = 1600;
-  const data = Buffer.alloc(W * H * 3);
-  const a = (7 * Math.PI) / 180;
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const dx = x - W / 2;
-      const dy = y - H / 2;
-      const u = dx * Math.cos(a) + dy * Math.sin(a) + 220;
-      const v = -dx * Math.sin(a) + dy * Math.cos(a) + 520;
-      const k = (y * W + x) * 3;
-      const surLeTicket = u >= 0 && v >= 0 && u < 440 && v < 1040;
-      const encre = surLeTicket && Math.floor(v / 36) % 2 === 1 && v % 36 < 7 && u > 40 && u < 400;
-      const [r, g, b] = !surLeTicket ? [122, 74, 36] : encre ? [40, 40, 38] : [244, 242, 236];
-      data[k] = r;
-      data[k + 1] = g;
-      data[k + 2] = b;
-    }
-  return sharp(data, { raw: { width: W, height: H, channels: 3 } }).jpeg({ quality: 90 }).toBuffer();
 }
 
 async function main() {
@@ -138,9 +116,9 @@ async function main() {
     assert.deepEqual([origine.width, origine.height], [1200, 1600], "la photo d'origine a été recadrée : la pièce n'est plus celle prise");
     assert.ok(r[0].photo_nette_cle, "le ticket redressé n'a pas été rangé");
     const nette = await sharp(path.join(RACINE_STOCKAGE, r[0].photo_nette_cle)).metadata();
-    // Le ticket fait 440 × 1 040 dans la photo : redressé, il garde sa finesse et ses proportions.
-    assert.ok(Math.abs((nette.width ?? 0) - 440) < 30, `le ticket redressé fait ${nette.width} px de large : ce n'est pas le ticket`);
-    assert.ok(Math.abs((nette.height ?? 0) / (nette.width ?? 1) - 1040 / 440) < 0.15, `proportions ${nette.height}/${nette.width} : ce n'est pas le ticket`);
+    // Le ticket fait 760 × 1 800 dans la photo : redressé, il garde sa finesse et ses proportions.
+    assert.ok(Math.abs((nette.width ?? 0) - LARGEUR_TICKET) < 30, `le ticket redressé fait ${nette.width} px de large : ce n'est pas le ticket`);
+    assert.ok(Math.abs((nette.height ?? 0) / (nette.width ?? 1) - HAUTEUR_TICKET / LARGEUR_TICKET) < 0.15, `proportions ${nette.height}/${nette.width} : ce n'est pas le ticket`);
   });
 
   await test("un ticket recopié se lit en entier chez le comptable, son total surligné", async () => {

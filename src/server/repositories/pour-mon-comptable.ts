@@ -30,6 +30,8 @@ export type TicketDeLaLigne = {
   lignesImprimees: LigneImprimee[] | null;
   /** La photo recadrée et nettoyée au téléphone (migration 0200), `null` pour un ticket d'avant. */
   photoNetteCle: string | null;
+  /** La TVA due d'une facture autoliquidée (migration 0203), `null` sinon. */
+  tvaAutoliquidee: string | null;
 };
 
 export type LigneDuReleve = {
@@ -192,7 +194,7 @@ export async function lireLesLignes(tx: DbOrTx, du: string, au: string): Promise
       reliePar: tient ? l.reliePar : null,
       motif: tient ? l.motif : null,
       ticket: t
-        ? { id: t.id, dateAchat: t.dateAchat, fournisseur: t.fournisseur, totalTtc: t.totalTtc, nature: t.nature, photoCle: t.photoCle, tvaDeductible: t.tvaDeductible, lignesImprimees: t.lignesImprimees ?? null, photoNetteCle: t.photoNetteCle }
+        ? { id: t.id, dateAchat: t.dateAchat, fournisseur: t.fournisseur, totalTtc: t.totalTtc, nature: t.nature, photoCle: t.photoCle, tvaDeductible: t.tvaDeductible, lignesImprimees: t.lignesImprimees ?? null, photoNetteCle: t.photoNetteCle, tvaAutoliquidee: t.tvaAutoliquidee }
         : null,
       factureRecue: f ? { id: f.id, nom: f.nom, societe: f.societe, totalHt: f.totalHt, totalTtc: f.totalTtc, fichierCle: f.fichierCle, nature: f.nature } : null,
       factureEmise: emise,
@@ -224,7 +226,7 @@ export async function ticketsLibres(ctx: Ctx, du: string, au: string): Promise<T
       .orderBy(asc(achatsTva.dateAchat));
     return lignes
       .filter((t) => !dejaPris.has(t.id))
-      .map((t) => ({ id: t.id, dateAchat: t.dateAchat, fournisseur: t.fournisseur, totalTtc: t.totalTtc, nature: t.nature, photoCle: t.photoCle, tvaDeductible: t.tvaDeductible, lignesImprimees: t.lignesImprimees ?? null, photoNetteCle: t.photoNetteCle }));
+      .map((t) => ({ id: t.id, dateAchat: t.dateAchat, fournisseur: t.fournisseur, totalTtc: t.totalTtc, nature: t.nature, photoCle: t.photoCle, tvaDeductible: t.tvaDeductible, lignesImprimees: t.lignesImprimees ?? null, photoNetteCle: t.photoNetteCle, tvaAutoliquidee: t.tvaAutoliquidee }));
   });
 }
 

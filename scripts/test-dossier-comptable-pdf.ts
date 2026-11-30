@@ -172,8 +172,8 @@ const pageDe = (pages: PageLue[], titre: string) => pages.find((p) => p.texte.st
 
 /** Les ventes d'octobre de la planche : une facture soldée, une payée en partie et corrigée d'un avoir, une d'avant. */
 const FACTURES: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ date: "2026-10-08", montant: 257400 }] },
-  { numero: "F-2026-041", date: "2026-10-05", client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ date: "2026-10-20", montant: 378000 }] },
+  { numero: "F-2026-038", date: "2026-09-17", client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ date: "2026-10-08", montant: 257400, especes: false }] },
+  { numero: "F-2026-041", date: "2026-10-05", client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ date: "2026-10-20", montant: 378000, especes: false }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
@@ -187,7 +187,7 @@ const FACTURES: FactureDuDossier[] = [
     tva: 37000,
     ttc: 367000,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
-    paiements: [{ date: "2026-10-25", montant: 100000 }],
+    paiements: [{ date: "2026-10-25", montant: 100000, especes: false }],
   },
 ];
 

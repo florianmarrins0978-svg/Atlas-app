@@ -148,25 +148,122 @@ six, les photos, ses mots sur les phrases de moi (`docs/qui-sommes-nous.md`).
 **La 3D n'a pas été jouée sur Safari d'iPhone** : à regarder chez lui en
 premier, c'est la forme qui risque le plus.
 
-## ⏳ DEUX PLANCHES À REGARDER : LES COINS DU TICKET, ET LE FEC EN DEUX CAS (29 novembre 2026)
+## ✅ LES COINS DU TICKET ET LA PHOTO FLOUE : CODÉS (29 novembre 2026)
 
-**Sa demande :** *« et en parallèle fais les planches »*, pour ce qui restait
-du dossier en trois fichiers.
+**Sa réponse sur la planche** `appli/soignee/ticket-coins-au-doigt.html` :
+*« oui pour les coins, oui pour floue »*. Quand le téléphone doute, la feuille
+des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
+de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
+(`ARCHITECTURE.md` §620). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
 
-- `appli/soignee/ticket-coins-au-doigt.html` : quand le téléphone doute, une
-  feuille montre la photo et ses quatre coins, à poser du doigt avec une loupe ;
-  sûr de lui, il ne demande rien. Le calcul est celui de l'appli
-  (`redresser-ticket.js`, assemblé depuis `src/lib/redresser-ticket.ts` :
-  une règle changée là se réassemble là-bas). Proposé en plus : la photo floue
-  dite à la prise de vue, avec « Reprendre la photo ».
-- `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation
-  (4452 et 44566, au taux des travaux) et le paiement en espèces (journal de
-  caisse, 531, puis le dépôt de la caisse à la banque).
+## ✅ LES NUMÉROS DE SON COMPTABLE : VALIDÉE ET CODÉE (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
-**Ce qui l'attend :** son choix sur les coins ; la photo floue à la prise de
-vue ou dans la feuille de l'achat ; pour le FEC, la réponse de son comptable
-(ses sous-traitants sont-ils en autoliquidation ? le compte de caisse ?), et où
-se dit l'autoliquidation (sur la facture reçue, ou sur le fournisseur).
+**Sa question :** *« mon comptable peut-il me donner un exemple de bilan, pour
+reprendre tous ces numéros d'un coup ? »*. Un bilan regroupe les comptes ;
+c'est son FEC d'une année close qui les porte un par un.
+`appli/soignee/numeros-du-comptable.html`, sur le vrai écran Numéros de
+compte : un seul compte sous la racine que Cause propose, il est repris ;
+deux, l'artisan choisit ; aucun, le numéro de Cause reste. ~~**Ce qui
+l'attend :** la regarder.~~ **Validée le 30** (*« 1 oui »*) **et codée le
+30** (`ARCHITECTURE.md` §624) : `src/lib/numeros-du-comptable.ts` lit le FEC
+dans le téléphone et rapproche ; une seule règle, `numerosApres`, enregistre
+un numéro ou toute une reprise. Vert ici : `test-numeros-du-comptable.ts`
+(7/7). `test-numeros-du-comptable-e2e.ts` écrite, jouée par la batterie.
+
+**Sa demande du même jour :** un document des questions pour le comptable,
+illustré. `appli/soignee/questions-au-comptable.html` (neuf questions, les
+photos par `appli/scripts/questions-au-comptable-photos.cjs`), et son PDF
+envoyé dans la conversation. Ses réponses tranchent : le schéma de
+l'autoliquidation, la franchise, les comptes, la caisse, le plafond des
+espèces, le logiciel de caisse, le FEC.
+
+## ⏳ LE LOGICIEL DE CAISSE : LE JOURNAL EN COULISSE CODÉ (30 novembre 2026), LE RESTE À FAIRE
+
+**Sa planche** `appli/soignee/journal-des-paiements.html` montrait chaque geste
+écrit sous la carte. **Sa remarque du 29 :** *« si la personne s'est trompée,
+500 € au lieu de 300, je vois pas pourquoi il faudrait garder en mémoire »*
+qu'elle a supprimé. Réponse proposée : la loi exige la trace, l'écran n'a pas à
+la montrer. Puis son « Continu » du 30.
+
+**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §623, migration 0202) : le
+journal des paiements, écrit par un déclencheur de la base à chaque paiement
+noté, corrigé ou retiré, chaîné par empreinte, que l'application ne peut que
+lire. Les paiements déjà là y sont repris. Il part dans Mes données. **Rien ne
+change à l'écran.** Vert ici : `test-migration-0202-base-habitee.ts` (10/10,
+rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
+(6/6, sans vider la base). **Attend la batterie commune.**
+
+**Reste à faire** (`docs/A-FAIRE.md` §19), dans cet ordre :
+
+1. **qui a fait le geste** : `withEntreprise` ne pose que l'entreprise.
+   Poser aussi `app.utilisateur_id` ouvrirait, dans toutes ses transactions,
+   les tables cloisonnées par personne (documents légaux, double
+   vérification) : à décider à part, avec une suite qui le prouve sans fuite ;
+2. **l'archive annuelle** (clôture de l'exercice, figée, avec l'empreinte de
+   la dernière ligne) et **le contrôle de la chaîne** lisible par lui ou un
+   contrôleur, dans Mes données ;
+3. **l'attestation** au modèle BOI-LETTRE-000242, volet 1 signé par lui pour
+   chaque grande version ;
+4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
+   forme : sa remarque dit déjà « pas d'historique visible ».
+
+## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, EN ATTENTE DE LA BATTERIE COMMUNE
+
+`appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
+et 44566, au jour du paiement, 20 %) et le paiement en espèces (journal de
+caisse 530, dépôt par le 58, espèces gardées au 108 ; le 531 n'existe plus dans le plan comptable de 2026). **Il n'a pas de
+comptable** (sa réponse du 29) : *« va sur internet chercher l'info »*, puis
+*« caisse pour paiement en espèces, c'est normal ? »* (oui). Les réponses et
+leurs sources : `docs/coins-du-ticket-et-fec.md`. La planche disait faux sur
+trois points (10 % en sous-traitance, TVA datée de la facture, dépôt direct) :
+corrigée le 29.
+
+**Sa validation du 29 :** *« je valide la planche du FEC corrigée »*. **Les
+espèces sont codées** (`ARCHITECTURE.md` §621) : journal de caisse 530, dépôt
+par la réponse « Espèces déposées » (migration 0201) et le 58, dossier refusé
+si la caisse passerait sous zéro. **Pas codé :** les espèces gardées pour soi
+(108), faute d'un geste pour le dire. ~~L'autoliquidation, qui attend la
+planche de l'interrupteur.~~ **L'autoliquidation est codée le 30 novembre**
+(sa réponse *« 2 oui »*, `ARCHITECTURE.md` §625, migration 0203) :
+l'interrupteur de la feuille de l'achat, 20 % ou 5,5 %, « Payée le » ; la
+mention lue sur la facture ; la suivante du même fournisseur allumée d'avance ;
+Ma TVA qui la compte dans la collectée (avec sa base) et la déductible, sauf en
+franchise ; le FEC au journal OD (44566 et 4452, ou la charge en franchise).
+Vert ici : `test-achat-tva.ts`, `test-lecture-ticket.ts`,
+`test-dossier-trois-fichiers.ts` (18/18), `test-achats-autoliquides-db.ts`
+(6/6, sans vider la base). `test-autoliquidation-e2e.ts` part avec la
+batterie. **Pas fait :** le PDF et l'Excel du dossier ne montrent pas encore
+la ligne autoliquidée (le FEC la porte) ; la case de la déclaration (lignes
+A2, 08 et 20 de la CA3) n'est pas nommée à l'écran. **Le comptable confirme**
+la franchise (question 2 du document). **Pas regardé ici :** la réponse « Espèces
+déposées » à l'écran du Check up (la base de démonstration de ce poste avait
+été vidée par une suite) ; la batterie la parcourt.
+
+**Où se dit l'autoliquidation : tranché par moi**, à sa demande (*« je n'en
+sais rien, va te renseigner, fais au mieux »*) : sur la facture reçue, allumé
+par la lecture de la mention, le fournisseur s'en souvient pour la suivante.
+Planche sur la vraie feuille de l'achat : `appli/soignee/autoliquidation.html`.
+L'alerte au-delà de 1 000 € en espèces (son « oui » du 29) :
+`appli/soignee/especes-plafond.html`, sur l'écran « Il vous a payé ». **Validée
+puis codée le 29** (`ARCHITECTURE.md` §622), dans les trois écrans où se note
+un paiement ; `test-plafond-des-especes-e2e.ts` attend la batterie (une suite
+navigateur ré-amorce la base : pas sans son « oui »). **Ce
+qui l'attend :** regarder les deux planches. **Puis à coder** : l'interrupteur
+(FeuilleAchat, la lecture, le FEC, Ma TVA), l'alerte dans les TROIS écrans où
+se note un paiement (`PaiementClient.tsx`, `EnAttenteDePaiement.tsx`,
+`ReglementsRecus.tsx`), par une seule règle pure. **La batterie : une seule à
+la fin, pour l'ensemble des lots** (sa consigne du 29).
+
+**Trouvé en cherchant, à lui proposer pour `docs/A-FAIRE.md` :** Cause note
+les paiements de particuliers, c'est donc un logiciel de caisse au sens du
+BOFiP (BOI-TVA-DECLA-30-10-30) ; un artisan assujetti à la TVA doit pouvoir
+présenter une attestation de l'éditeur (modèle BOI-LETTRE-000242), sinon
+7 500 € d'amende par logiciel. **Vérifié dans le code le 29 : Cause ne tient
+pas ces conditions** : « Remettre » efface la trace d'un paiement retiré, un
+acompte reçu sur une facture en brouillon se modifie ou se supprime sans
+trace (`majReglementRecu`, `retirerReglementRecu`, l'interrupteur
+« acquittée »), et il n'y a ni empreinte chaînée ni archive annuelle. Le
+détail : `docs/coins-du-ticket-et-fec.md`, section 6.
 
 ## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
@@ -190,10 +287,8 @@ FEC prennent chacun une ligne de fichier sous celle du PDF, qui ne bouge pas.
 
 **Ce qui reste, et n'est pas fait :**
 
-- **ajuster les coins du ticket au doigt quand le téléphone doute.** Annoncé le
-  24 au soir comme décidé ; pas codé : c'est un écran neuf dans la prise de
-  photo, il passe par une planche (`CLAUDE.md` §3 bis). En attendant, quand le
-  téléphone doute, seule l'originale part et le dossier n'a pas de vignette ;
+- ~~**ajuster les coins du ticket au doigt quand le téléphone doute.**~~ Codé
+  le 29 novembre sur sa planche (`ARCHITECTURE.md` §620) ;
 - **la sous-traitance en autoliquidation** (terrassement, clôture) : le FEC
   n'ajoute pas encore la TVA de chaque côté (point « À trancher » de la
   planche) ;

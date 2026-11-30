@@ -24,7 +24,7 @@ export type EntreeDeLExcel = {
   ventes: readonly RangDuRegistre[];
   lignes: readonly LigneComptable[];
   ecritures: readonly EcritureFec[];
-  comptes: ComptesDuDossier & { tvaDeductible: string; tvaImmobilisations: string };
+  comptes: ComptesDuDossier & { tvaImmobilisations: string };
   /** Le numéro du compte des ventes, celui du registre. */
   compteDesVentes: string;
   /** La page du PDF où commence chaque catégorie. */
@@ -152,6 +152,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     [e.comptes.clients, "Clients"],
     [e.comptes.fournisseurs, "Fournisseurs"],
     [e.comptes.banque, "Banque"],
+    [e.comptes.caisse, nomCategorie("caisse")],
     [e.compteDesVentes, nomCategorie("ventes")],
     [e.comptes.tvaCollectee, nomCategorie("tvaCollectee")],
     [e.comptes.tvaEnAttente, nomCategorie("tvaEnAttente")],

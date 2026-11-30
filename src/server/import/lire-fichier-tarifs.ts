@@ -1,5 +1,6 @@
 import { lireCsv } from "../../lib/lire-csv";
 import { lireTableau, type LectureTableau } from "../../lib/import-tarifs";
+import { decoderTexte } from "../../lib/decoder-texte";
 import { lireClasseur } from "./lire-classeur";
 
 // Reconnaître le fichier que le patron dépose, et en tirer un tableau.
@@ -70,16 +71,9 @@ export function lireFichierTarifs(nom: string, octets: Uint8Array): ResultatLect
   // collée à la main. Le décodage est en UTF-8, avec repli Latin-1 — un CSV
   // enregistré par un Excel français ancien est encore souvent en Latin-1, et
   // le lire en UTF-8 rendrait « Élagage » en « �lagage ».
-  const texte = decoder(octets);
+  const texte = decoderTexte(octets);
   const cellules = lireCsv(texte);
   if (cellules.length === 0) return { statut: "refuse", raison: "Aucune ligne lisible dans ce fichier." };
   return { statut: "lu", lecture: lireTableau(cellules), format: "csv" };
 }
 
-function decoder(octets: Uint8Array): string {
-  const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(octets);
-  // Le caractère de remplacement signale un décodage raté : on retente en
-  // Latin-1, qui ne peut pas échouer et rend les accents des vieux exports.
-  if (!utf8.includes("�")) return utf8;
-  return new TextDecoder("latin1").decode(octets);
-}

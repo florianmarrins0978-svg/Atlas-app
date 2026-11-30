@@ -220,5 +220,17 @@ cas("les lignes imprimées se recopient telles quelles, doublons compris", () =>
   assert.equal(sans.ok && sans.ticket.lignes, null);
 });
 
+cas("la mention « Autoliquidation » allume l'interrupteur, lue par le modèle ou dans les lignes", () => {
+  const dite = lireReponseTicket(`{"fournisseur":"TERRASSEMENT MARTIN","date":"2026-10-20","total_ttc":2400,"taux_tva":null,"tva":null,"autoliquidation":true}`);
+  assert.ok(dite.ok && dite.ticket.autoliquidation);
+  assert.ok(dite.ok && !(dite.ticket.reserve ?? "").includes("aucun taux"), "une facture autoliquidée n'a pas de TVA, et c'est voulu");
+  const ecrite = lireReponseTicket(`{"fournisseur":"MARTIN","date":"2026-10-20","total_ttc":2400,"lignes":[{"g":"TVA : autoliquidation, art. 283-2 nonies du CGI","d":null}]}`);
+  assert.ok(ecrite.ok && ecrite.ticket.autoliquidation, "la mention écrite fait foi, même si le modèle l'oublie");
+  const sans = lireReponseTicket(BON);
+  assert.ok(sans.ok && !sans.ticket.autoliquidation);
+  const inventee = lireReponseTicket(`{"fournisseur":"X","date":"2026-10-20","total_ttc":10,"autoliquidation":"oui"}`);
+  assert.ok(inventee.ok && !inventee.ticket.autoliquidation, "seul un vrai « true » compte");
+});
+
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Lecture d'un ticket — ${echecs} échec(s).`);
 if (echecs > 0) process.exit(1);

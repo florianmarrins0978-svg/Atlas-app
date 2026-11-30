@@ -32,7 +32,7 @@ import type { AttestationDocument, LogoDocument } from "../pdf/document-commun";
 import { logger } from "../logger";
 import { exigerPreuveRecente } from "../preuve-recente";
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
-import { compteSuggere, lireNumeroDeCompte, lireNumerosChoisis, situationDe, type CleCompta, type NumerosChoisis, type Situation } from "@/lib/categories-comptables";
+import { lireNumerosChoisis, numerosApres, situationDe, type CleCompta, type NumerosChoisis, type Situation } from "@/lib/categories-comptables";
 
 /**
  * Où chaque message s'écrit en base — une seule table de correspondance.
@@ -680,35 +680,25 @@ export async function numerosDesComptes(ctx: Ctx): Promise<{ situation: Situatio
 }
 
 /**
- * Change le numéro d'une catégorie, ou le rend à celui de Cause (`null`, ou le
- * numéro proposé lui-même : garder une copie du proposé figerait un numéro
- * qui changerait avec la forme de l'entreprise).
+ * Change les numéros d'une ou de plusieurs catégories, ou les rend à ceux de
+ * Cause (`null`). Une seule règle, `numerosApres`, pour la feuille d'un compte
+ * et pour la reprise du FEC de son comptable.
  */
-export async function poserNumeroDeCompte(
+export async function poserNumerosDeCompte(
   ctx: Ctx,
-  cle: CleCompta,
-  saisie: string | null
-): Promise<{ ok: true; numero: string } | { ok: false; raison: string }> {
+  changements: Partial<Record<CleCompta, string | null>>
+): Promise<{ ok: true; numeros: Partial<Record<CleCompta, string>> } | { ok: false; raison: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [e] = await tx
       .select({ formeJuridique: entreprises.formeJuridique, numerosComptes: entreprises.numerosComptes })
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId))
       .limit(1);
-    if (!e) return { ok: false, raison: "Entreprise introuvable." };
-    const situation = situationDe({ formeJuridique: e.formeJuridique });
-    const choisis = lireNumerosChoisis(e.numerosComptes);
-    let numero = compteSuggere(cle, situation);
-    if (saisie === null) delete choisis[cle];
-    else {
-      const lu = lireNumeroDeCompte(saisie);
-      if (!lu.ok) return lu;
-      numero = lu.numero;
-      if (numero === compteSuggere(cle, situation)) delete choisis[cle];
-      else choisis[cle] = numero;
-    }
-    await tx.update(entreprises).set({ numerosComptes: choisis }).where(eq(entreprises.id, ctx.entrepriseId));
-    return { ok: true, numero };
+    if (!e) return { ok: false as const, raison: "Entreprise introuvable." };
+    const r = numerosApres(lireNumerosChoisis(e.numerosComptes), situationDe({ formeJuridique: e.formeJuridique }), changements);
+    if (!r.ok) return r;
+    await tx.update(entreprises).set({ numerosComptes: r.choisis }).where(eq(entreprises.id, ctx.entrepriseId));
+    return { ok: true as const, numeros: r.numeros };
   });
 }
 

@@ -10,6 +10,7 @@ import { jourIso, jourLisible, jourNumerique } from "@/lib/jour";
 import {
   LIBELLES_MOYEN,
   MOYENS_PROPOSES,
+  especesAuDelaDuPlafond,
   estAcquittee,
   montantAcompteDuDevis,
   netAPayer,
@@ -19,6 +20,7 @@ import {
   type PromesseDuDevis,
 } from "@/lib/acomptes-facture";
 import type { CorrectionReglement, ReglementEnregistre } from "@/server/repositories/paiements-facture";
+import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import {
   basculerAcquitteeAction,
   majReglementRecuAction,
@@ -343,6 +345,10 @@ export default function ReglementsRecus({
           />
         </div>
       )}
+
+      {/* Les acomptes se notent et se corrigent ligne par ligne : ce sont les
+          espèces déjà notées sur la facture qui dépassent, ou non. */}
+      {especesAuDelaDuPlafond("especes", 0, reglements) && <PlafondDesEspeces marge="mt-3" />}
 
       {erreur && (
         <p role="alert" data-atlas="refus-reglement" className="mt-2 text-[13px]" style={{ color: colors.alert }}>

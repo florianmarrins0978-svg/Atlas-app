@@ -3,6 +3,10 @@ import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosCh
 import {
   cleDeLaTva,
   enCentimes,
+  encaissementsEnEspeces,
+  factureApresAvoirs,
+  jourOuLaCaisseManque,
+  refusDeLaCaisse,
   montantsDeLaLigne,
   numerosDesPieces,
   prendUnNumeroA,
@@ -20,7 +24,7 @@ import { getEntreprise } from "./repositories/entreprises";
 import { liaisonDeLEntreprise } from "./repositories/banque";
 import { ligneAJustifier, lignesDuReleve, pieceDeLaLigne, type LigneDuReleve } from "./repositories/pour-mon-comptable";
 import { dossierEnCours, premierJourDesDossiers, rangerDossier } from "./repositories/dossiers-comptables";
-import { facturesDuDossier } from "./repositories/ventes-du-dossier";
+import { especesRecuesAvant, facturesDuDossier } from "./repositories/ventes-du-dossier";
 import { composerDossierComptable, type Fichier, type LignePourLeDossier, type PieceDeLaLigne } from "./pdf/dossier-comptable-pdf";
 import type { Ctx } from "./repositories/context";
 import { jourIso } from "@/lib/jour";
@@ -94,7 +98,13 @@ function justificatifDe(l: LigneDuReleve): { genre: Justificatif; mots: string }
 }
 
 function chiffresDe(l: LigneDuReleve): ChiffresDeLaPiece {
-  if (l.justification === "ticket" && l.ticket) return { genre: "ticket", tva: enCentimes(l.ticket.tvaDeductible), ttc: l.ticket.totalTtc === null ? null : enCentimes(l.ticket.totalTtc) };
+  if (l.justification === "ticket" && l.ticket) {
+    const ttc = l.ticket.totalTtc === null ? null : enCentimes(l.ticket.totalTtc);
+    // Autoliquidée, la facture ne porte aucune TVA payée : sa déductible est
+    // celle de l'autoliquidation, qui s'écrit à part (`fecDImport`, journal OD).
+    if (l.ticket.tvaAutoliquidee !== null) return { genre: "ticket", tva: 0, ttc, autoliquidee: enCentimes(l.ticket.tvaAutoliquidee) };
+    return { genre: "ticket", tva: enCentimes(l.ticket.tvaDeductible), ttc };
+  }
   if (l.justification === "facture" && l.factureRecue) {
     return { genre: "facture", ht: l.factureRecue.totalHt === null ? null : enCentimes(l.factureRecue.totalHt), ttc: l.factureRecue.totalTtc === null ? null : enCentimes(l.factureRecue.totalTtc) };
   }
@@ -102,8 +112,9 @@ function chiffresDe(l: LigneDuReleve): ChiffresDeLaPiece {
   return { genre: "aucune" };
 }
 
-async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promise<LignePourLeDossier> {
-  const cle: CleCompta = categorieDeLaLigneComptable({
+/** La catégorie d'une ligne du relevé : la même pour le dossier et pour la caisse d'avant lui. */
+function categorieDe(l: LigneDuReleve): CleCompta {
+  return categorieDeLaLigneComptable({
     sens: l.sens,
     justification: l.justification,
     motif: l.motif,
@@ -111,6 +122,21 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promis
     factureEmise: l.factureEmise !== null,
     choisie: l.categorieChoisie,
   });
+}
+
+/**
+ * Ce qu'il y a en caisse la veille du dossier : les espèces reçues depuis
+ * toujours, moins celles déjà déposées à la banque. C'est d'où part la caisse
+ * du dossier, pour savoir si un dépôt la ferait passer sous zéro.
+ */
+async function caisseAvant(ctx: Ctx, du: string): Promise<number> {
+  const [recues, lignes] = await Promise.all([especesRecuesAvant(ctx, du), lignesDuReleve(ctx, "0001-01-01", veille(du))]);
+  const deposees = lignes.filter((l) => categorieDe(l) === "especesDeposees").reduce((s, l) => s + enCentimes(l.montant), 0);
+  return recues - deposees;
+}
+
+async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promise<LignePourLeDossier> {
+  const cle = categorieDe(l);
   const ttc = enCentimes(l.montant);
   const montants = montantsDeLaLigne({ cle, sens: l.sens, ttc, franchise: x.franchise, perdu: l.justification === "ticket_perdu", piece: chiffresDe(l) });
   const cleTva = cleDeLaTva(cle);
@@ -150,16 +176,7 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promis
     tiers: l.ticket?.fournisseur ?? l.factureRecue?.societe ?? facture?.client ?? l.contrepartie ?? null,
     pieceDate: l.justification === "ticket" && l.ticket ? l.ticket.dateAchat : null,
     achat: l.sens === "sortie" && (l.justification === "facture" || l.justification === "facture_hors_atlas"),
-    // Ce que la facture vaut après TOUS ses avoirs : c'est sur ce total que se
-    // compte la part de TVA d'un paiement (`apresAvoirs`, `exigibilite-tva.ts`).
-    facture: facture
-      ? {
-          numero: facture.numero,
-          client: facture.client,
-          tva: facture.tva - facture.avoirs.reduce((s, a) => s + a.tva, 0),
-          ttc: facture.ttc - facture.avoirs.reduce((s, a) => s + a.ttc, 0),
-        }
-      : null,
+    facture: facture ? factureApresAvoirs(facture) : null,
     justificatif: justificatif.genre,
     pieceEnMots: justificatif.mots,
     piece,
@@ -218,15 +235,30 @@ export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; a
   const pourLePdf: LignePourLeDossier[] = [];
   for (const [i, l] of lignes.entries()) pourLePdf.push(await pourLeDossier(l, refs[i]!, x));
   const ventes = registreDesVentes(factures, du, demande.au);
+
+  // La caisse ne passe jamais sous zéro (sa planche « Le FEC, deux cas ») :
+  // un dépôt d'espèces qu'aucun paiement noté n'explique se dit AVANT de
+  // ranger quoi que ce soit.
+  const especes = encaissementsEnEspeces(factures, du, demande.au);
+  const refusCaisse = refusDeLaCaisse(
+    jourOuLaCaisseManque(await caisseAvant(ctx, du), [
+      ...especes.map((e) => ({ jour: e.jour, montant: e.montant })),
+      ...pourLePdf.filter((l) => l.cle === "especesDeposees").map((l) => ({ jour: l.jour, montant: -l.ttc })),
+    ])
+  );
+  if (refusCaisse) return { ok: false, raison: refusCaisse };
+
   const comptes = {
     clients: compte("clients"),
     fournisseurs: compte("fournisseurs"),
     banque: compte("banque"),
+    caisse: compte("caisse"),
     ventes: compte("ventes"),
     tvaCollectee: compte("tvaCollectee"),
     tvaEnAttente: compte("tvaEnAttente"),
     tvaDeductible: compte("tvaDeductible"),
     tvaImmobilisations: compte("tvaImmobilisations"),
+    tvaAutoliquidee: compte("tvaAutoliquidee"),
   };
 
   const garde = gardeJusquAu(demande.au);
@@ -243,7 +275,7 @@ export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; a
     exigibilite,
     franchise: x.franchise,
   });
-  const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf });
+  const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, especes });
   const fec = enIso885915(texteDuFec(ecritures));
   const excel = await ecrireClasseur(
     feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte }),

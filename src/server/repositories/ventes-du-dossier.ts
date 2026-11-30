@@ -60,7 +60,17 @@ export async function facturesDuDossier(ctx: Ctx, du: string, au: string, numero
       tva: enCentimes(f.totalTva),
       ttc: enCentimes(f.totalTtc),
       avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, parTaux: enParts(partsDeLAvoir.get(a.numero) ?? []), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
-      paiements: f.paiements.map((p) => ({ date: p.date, montant: enCentimes(p.montant) })),
+      // Les espèces entrent en caisse ; tout le reste passe par la banque, qui les voit.
+      paiements: f.paiements.map((p) => ({ date: p.date, montant: enCentimes(p.montant), especes: p.moyen === "especes" })),
     };
   });
+}
+
+/**
+ * Les espèces reçues AVANT ce jour, en centimes, toutes factures confondues :
+ * le point de départ de la caisse d'un dossier (`caisseAvant`).
+ */
+export async function especesRecuesAvant(ctx: Ctx, du: string): Promise<number> {
+  const toutes = await facturesAvecPaiements(ctx);
+  return toutes.flatMap((f) => f.paiements).filter((p) => p.moyen === "especes" && p.date < du).reduce((s, p) => s + enCentimes(p.montant), 0);
 }

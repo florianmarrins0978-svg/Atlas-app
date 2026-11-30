@@ -505,7 +505,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     reserve: "Si le ticket affiche une autre TVA, écrivez la sienne : c'est elle qui compte.",
     source: ACH,
     preuves: ["Écrire à la main"],
-    ailleurs: [{ source: FEUILLE, preuves: ['libelle="Où"', 'libelle="Total payé"', 'libelle="Taux"', '"Ajouter aux achats"'] }],
+    ailleurs: [{ source: FEUILLE, preuves: ['libelle="Où"', '"Total payé"', 'libelle="Taux"', '"Ajouter aux achats"'] }],
   },
   {
     id: "tva-detail",

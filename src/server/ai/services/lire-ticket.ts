@@ -46,6 +46,12 @@ export type TicketLu = {
    * résumé. `null` quand la lecture ne les a pas rendues.
    */
   lignes: LigneImprimee[] | null;
+  /**
+   * La facture porte la mention « Autoliquidation » (sa planche du 30 novembre
+   * 2026) : c'est elle qui fait foi (BOI-TVA-DECLA-10-10-20 § 536), et
+   * l'interrupteur de la feuille arrive allumé.
+   */
+  autoliquidation: boolean;
   /** Ce que la lecture n'a pas su faire, dit en français au patron. */
   reserve: string | null;
 };
@@ -62,6 +68,7 @@ Champs attendus : fournisseur (string|null), date_ecrite (string|null : la date 
 date (string|null au format AAAA-MM-JJ),
 total_ttc (number|null), taux_tva (number|null, en pour-cent), tva (number|null),
 nature (string|null) : "carburant", "materiel", "repas", "hotel", "transport" (train, taxi, avion) ou "autre",
+autoliquidation (boolean) : true seulement si le document porte la mention « Autoliquidation » ou cite l'article 283-2 nonies du CGI, sinon false,
 lignes (tableau) : CHAQUE ligne imprimée, du haut en bas, sous la forme {"g": "texte de gauche", "d": "ce qui est à droite, ou null"}.
 Règles :
 - Tu ne DEVINES jamais. Un champ illisible vaut null.
@@ -196,7 +203,17 @@ export function lireReponseTicket(texte: string, aujourdHui: string): ResultatLe
   // Un total sans taux ni TVA : souvent un ticket qui n'en écrit aucune (son
   // ticket Uber Eats du 27 octobre 2026). Rien ne s'invente : la feuille
   // s'ouvre sans taux et le note sans TVA (`tvaDuTicket`), et la phrase le dit.
-  if (tva === null && totalTtc !== null && tauxTva === null) {
+  // **La mention se lit aussi dans les lignes recopiées**, par le code : c'est
+  // elle qui fait foi, et un modèle qui l'oublie ne doit pas éteindre
+  // l'interrupteur. Le modèle seul ne suffit pas non plus à l'allumer : il
+  // doit l'avoir vue écrite.
+  const lignes = lignesImprimees(brut.lignes);
+  const mention = /auto[\s-]?liquidation|283[\s-]*2[\s-]*nonies/i;
+  const autoliquidation = brut.autoliquidation === true || (lignes ?? []).some((l) => mention.test(`${l.gauche} ${l.droite ?? ""}`));
+  // Une facture autoliquidée n'a pas de TVA, et c'est voulu : rien à en dire.
+  if (autoliquidation) {
+    // rien : la TVA due se calcule sur la feuille, au taux qu'il choisit.
+  } else if (tva === null && totalTtc !== null && tauxTva === null) {
     reserves.push("aucun taux de TVA n’a été lu : sans TVA écrite, l’achat se note sans TVA");
   } else if (tva === null) reserves.push("le montant de TVA n’a pas pu être lu");
   if (fournisseur === null) reserves.push("le nom du fournisseur n’a pas pu être lu");
@@ -213,7 +230,8 @@ export function lireReponseTicket(texte: string, aujourdHui: string): ResultatLe
       // Une nature hors de la liste est une invention : elle retombe à null,
       // et il choisit lui-même.
       nature: estNatureAchat(chaine(brut.nature)) ? (chaine(brut.nature) as NatureAchat) : null,
-      lignes: lignesImprimees(brut.lignes),
+      lignes,
+      autoliquidation,
       reserve: reserves.length === 0 ? null : `${enPhrase(reserves.join(", "))}. Vérifiez avant d’ajouter.`,
     },
   };

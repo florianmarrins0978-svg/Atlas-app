@@ -150,6 +150,18 @@ const HORS_CHARTE: Array<{
   },
   {
     /**
+     * **La carte « Reprendre ceux de mon comptable »** des numéros de compte,
+     * depuis le 30 novembre 2026 : sa planche validée
+     * (`appli/soignee/numeros-du-comptable.html`). Une plage pleine largeur qui
+     * porte un titre et sa phrase, posée parmi les plages des comptes : même
+     * nature que la carte de la TVA, même raison, et le repère borné.
+     */
+    motif: /^src[/\\]app[/\\]reglages[/\\]comptes[/\\]NumerosDeCompte\.tsx$/,
+    pourquoi: "carte pleine largeur qu'on parcourt (reprendre les numéros du comptable), plage et non geste en capsule",
+    seulement: /data-atlas="reprendre-du-comptable"/,
+  },
+  {
+    /**
      * **La ligne du plafond de la franchise, juste sous ces deux cartes** —
      * sa planche du 5 novembre 2026 (`appli/soignee/franchise-plafond.html`,
      * A, retenue le 6 novembre). Une plage teintée pleine largeur, ambre puis

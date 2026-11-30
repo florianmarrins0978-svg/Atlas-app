@@ -2,10 +2,11 @@
 
 import { exigerFacturation } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { completerRepasAchat, creerAchatTva, supprimerAchatTva } from "@/server/repositories/achats-tva";
+import { completerRepasAchat, creerAchatTva, fournisseursAutoliquides, supprimerAchatTva } from "@/server/repositories/achats-tva";
+import { getEntreprise } from "@/server/repositories/entreprises";
 import { enregistrerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
-import { achatComplet, estNatureAchat, montantSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
+import { achatComplet, estNatureAchat, estTauxAutoliquidation, montantSaisi, tvaDuTicket, type SaisieAchat } from "@/lib/achat-tva";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
@@ -59,6 +60,16 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   // règle (`recuperation`) : le navigateur ne dit jamais ce qui se déduit.
   // Vide sous un total : un ticket sans TVA (`tvaDuTicket`).
   const tvaTicket = tvaDuTicket(String(formData.get("tvaTicket") ?? ""), totalTtc);
+
+  // **L'autoliquidation** (sa planche, validée le 30 novembre 2026) : la
+  // facture arrive sans TVA, le montant est son hors taxe, la date celle du
+  // paiement. Ce qui est dû se calcule au dépôt (`achatAutoliquide`).
+  const tauxAuto = Number(String(formData.get("autoliquidation") ?? "").replace(",", "."));
+  const autoliquidation = formData.get("autoliquidation") ? (estTauxAutoliquidation(tauxAuto) ? tauxAuto : undefined) : null;
+  if (autoliquidation === undefined) return { ok: false, raison: "Ce taux ne s'applique pas à une autoliquidation." };
+  if (autoliquidation !== null && !(totalTtc !== null && totalTtc > 0)) {
+    return { ok: false, raison: "Il manque le montant hors taxe de la facture." };
+  }
 
   if (!achatComplet(fournisseur, tvaTicket)) {
     return { ok: false, raison: "Il manque le fournisseur ou le montant de TVA." };
@@ -151,6 +162,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
     photoNetteCle,
     lignesImprimees: lignes,
     saisie,
+    autoliquidation,
   });
   if (!ligne) return { ok: false, raison: "L'achat n'a pas pu être enregistré." };
   // **Pris pour une ligne, il la justifie, par le geste du patron** : le Check
@@ -168,6 +180,20 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   const dossier = await dossierEnCours(ctx, new Date());
   await appliquerCheckUp(ctx, dossier.du, dossier.au);
   return { ok: true, id: ligne.id };
+}
+
+/**
+ * Ce que la feuille de l'achat doit savoir pour l'autoliquidation : la
+ * franchise (elle la paie sans la déduire) et les fournisseurs dont la
+ * dernière facture était autoliquidée (la suivante s'allume d'avance). Lu à
+ * l'ouverture de la feuille : elle s'ouvre depuis Ma TVA et depuis le Check
+ * up, et le lui passer par chaque parent ferait traverser cinq écrans.
+ */
+export async function contexteAutoliquidationAction(): Promise<{ franchise: boolean; fournisseurs: string[] }> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "enregistrer un achat");
+  const [entreprise, fournisseurs] = await Promise.all([getEntreprise(ctx), fournisseursAutoliquides(ctx)]);
+  return { franchise: entreprise?.regimeTva === "franchise", fournisseurs };
 }
 
 /**

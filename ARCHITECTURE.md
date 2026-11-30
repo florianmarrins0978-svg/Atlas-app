@@ -38817,3 +38817,85 @@ s'en va (`TODO.md` donne les six gestes).
 elle-même ; il entre au catalogue avec la pièce, et la clé `regulateur-ff34` reste (des dossiers
 enregistrés la portent).
 
+## §620 : La prise d'un ticket demande les coins quand le téléphone doute, et dit le flou tout de suite
+
+**Ses choix du 29 novembre 2026** sur `appli/soignee/ticket-coins-au-doigt.html` : *« oui pour les coins, oui pour floue »*.
+
+**Un seul crochet pour les deux portes** (`src/components/atlas/PriseDuTicket.tsx`, `usePriseDuTicket`). Ma TVA (`AchatsTva.tsx`) et la carte du relevé (`CarteARegarder.tsx`) photographient le même ticket : deux prises de vue finiraient par poser des questions différentes sur la même photo. `prendre(fichier)` rend la photo à envoyer (l'originale, et le ticket nettoyé s'il est gardé), ou `null` quand il reprend la photo ou ferme la feuille : rien ne part alors au serveur.
+
+| ce que lit le téléphone | ce qu'il voit |
+|---|---|
+| sûr de lui (`trouve.sur`), photo nette | rien : la feuille de l'achat vient directement, comme avant |
+| sûr de lui, photo floue ou ticket trop loin (`avisSurLaPhoto`) | « Photo floue » ou « Ticket trop loin », l'aperçu, « Reprendre la photo » (l'appareil se rouvre) ou « Garder quand même » |
+| il doute | la photo et ses quatre ronds, posés là où la règle les a mis, une loupe sous le doigt ; « Garder ce ticket », « Garder la photo entière », « Reprendre la photo » |
+| il a posé les coins | le ticket redressé, « Continuer », ou « Reprendre les coins » ; le flou se dit ensuite, s'il y a lieu |
+
+**L'avis sur le flou a quitté la feuille de l'achat** (`FeuilleAchat.tsx`) : dit après coup, il venait quand la photo ne pouvait plus se reprendre sans tout ressaisir.
+
+**Les coins posés au doigt redressent par la même règle** (`ticketSurSesCoins`, `redresser` de `src/lib/redresser-ticket.ts`) : seuls les coins viennent de lui. La photo lue (`lirePhotoDuTicket`) sert à la fois à trouver le ticket, à le montrer et à la loupe, sans la relire.
+
+**La facture faite hors de Cause** jointe à un virement ne passe pas par ces feuilles (`photoRedresseeOuEntiere`) : une seule pièce part, redressée si le téléphone est sûr, entière sinon, comme avant.
+
+**Les photos fabriquées des suites ressemblent à un vrai ticket** (`scripts/_photo-de-ticket.ts`) : grand dans la photo, texte serré. L'ancienne (440 pixels de large, une raie tous les 36) passait pour floue et trop loin dès que la prise de vue s'est mise à le dire, et `test-photo-du-check-up-e2e.ts` serait resté bloqué sur la feuille du flou. `test-coins-du-ticket-e2e.ts` joue les trois cas depuis Ma TVA, et vérifie que le ticket posé au doigt est rangé aux proportions du ticket, pas des deux papiers.
+
+## §621 : Les espèces passent par la caisse du FEC, et la caisse ne passe jamais sous zéro
+
+**Sa planche « Le FEC, deux cas »** (`appli/soignee/fec-deux-cas.html`), corrigée puis validée le 29 novembre 2026 : *« je valide la planche du FEC corrigée »*.
+
+**Un paiement noté « espèces » entre en caisse** (`encaissementsEnEspeces`, `src/lib/dossier-du-comptable.ts`) : journal CA, la caisse (530) au débit, le client (411) au crédit, au jour où il est reçu. Sa part de TVA passe du 44574 au 44571 par **la même règle qu'un virement** (`tvaDuPaiement`), sur la facture après ses avoirs (`factureApresAvoirs`, qui remplace le calcul que `pourLeDossier` faisait de son côté). Une facture que ses espèces soldent ici se lettre.
+
+**Le dépôt à la banque est une réponse de la ligne** : « Espèces déposées » (`especes`, migration 0201 qui élargit la contrainte de 0150), catégorie `especesDeposees` au 580. Le FEC en écrit les deux moitiés : BQ 512 contre 580, CA 580 contre 530 ; le 58 revient à zéro (plan comptable 2026, art. 1215-58). **Le 530, pas le 531** : le plan comptable de 2026 ne connaît que le 53, sans sous-compte.
+
+**La caisse ne passe jamais sous zéro** (`jourOuLaCaisseManque`) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : les espèces reçues depuis toujours, moins celles déjà déposées) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`). Le même jour, ce qui entre passe avant ce qui sort.
+
+**« Mon année » lit `MOTIFS_RECUS`**, au lieu d'une liste recopiée : la copie aurait compté comme une vente les espèces déposées, déjà comptées quand le client a payé.
+
+**Pas encore codé** : les espèces gardées pour soi (108 contre 530) demandent un geste qui n'existe pas ; d'ici là, elles restent en caisse, au débit, ce que le plan comptable permet. L'autoliquidation attend sa planche (`appli/soignee/autoliquidation.html`).
+
+## §622 : Plus de 1 000 € en espèces se dit sous le montant, et n'empêche rien
+
+**Sa planche** `appli/soignee/especes-plafond.html`, validée le 29 novembre 2026 : *« la planche 1000 euros en espèce validée, tu peux coder »*.
+
+**Une règle, trois écrans.** `especesAuDelaDuPlafond` (`src/lib/acomptes-facture.ts`) dit si, avec ce paiement, les espèces d'UNE facture dépasseraient 1 000 € : celles déjà notées comptent, les autres moyens non (deux moyens se combinent « en respectant le plafond des espèces », INC). `PlafondDesEspeces` l'affiche, toujours le même, là où chaque écran dit ses refus : « Il vous a payé » (`PaiementClient.tsx`, sous le montant), la carte de Ma TVA (`EnAttenteDePaiement.tsx`, sous « Payé par » avant le paiement d'un appui, et dans la saisie d'une partie), les acomptes de la facture (`ReglementsRecus.tsx`, sous la liste).
+
+**Il n'empêche rien.** L'argent est reçu : refuser de le noter ferait mentir le relevé de TVA et le journal de caisse (§621). La loi : code monétaire et financier, art. L112-6 et D112-3 ; l'amende, jusqu'à 5 %, se partage entre le client et le professionnel (service-public, F10999). Ce que Cause ne sait pas, il ne le suppose pas : un client domicilié à l'étranger (plafond de 10 000 ou 15 000 €) ou sans compte en banque (pas de plafond) lit la même phrase, qui dit « quand le client vit en France ».
+
+## §623 : Le journal des paiements s'écrit dans la base, en coulisse, et l'application ne peut que le lire
+
+**Pourquoi.** Cause note les paiements de clients particuliers : pour les impôts, c'est un logiciel de caisse (CGI art. 286, I, 3° bis ; BOI-TVA-DECLA-30-10-30 § 40). Il doit être inaltérable (une correction laisse lisibles la saisie d'origine et sa correction), chaîné, conservé six ans. Sans cela, l'éditeur ne peut pas signer l'attestation, et l'artisan à la TVA risque 7 500 € (`docs/A-FAIRE.md` §19). Sa remarque du 29 novembre 2026 : une erreur de 500 € au lieu de 300 € doit se corriger simplement, sans historique à l'écran. Les deux tiennent : la trace vit dans la base, l'écran ne change pas.
+
+**Un déclencheur, pas un appel dans le code** (migration 0202). Six chemins écrivent `paiements_facture` : noter, corriger un acompte, retirer, remettre, l'interrupteur « acquittée », l'effacement en cascade d'une facture en brouillon. Un appel dans chacun en oublierait un, et le journal mentirait sans erreur. Posé sur la table, il voit aussi le chemin écrit demain.
+
+**L'application ne peut que lire.** `atlas_app` n'a que SELECT sur `journal_des_paiements` (les privilèges par défaut en donnaient quatre, ils sont rendus). Seule `journaliser_paiement`, en SECURITY DEFINER avec un chemin fixé, y écrit, appelée par le déclencheur. Le propriétaire reste sous FORCE RLS : il écrit dans l'entreprise du contexte, jamais ailleurs. Aucune politique d'UPDATE ni de DELETE, et un déclencheur refuse toute réécriture si quelqu'un lève la garde.
+
+**Le chaînage.** Chaque ligne porte le SHA-256 de son contenu et de l'empreinte d'avant, entreprise par entreprise ; un verrou par entreprise, le temps de la transaction, empêche deux écritures de se greffer sur la même ligne. L'ordre et la forme des champs chaînés sont FIXES (`drizzle/0202_journal_des_paiements.sql`, `v_contenu`) : y changer une virgule rendrait fausses toutes les empreintes déjà écrites. `scripts/test-migration-0202-base-habitee.ts` la recalcule hors de la base, champ par champ.
+
+**Ce qui n'écrit pas de ligne, et pourquoi.** Une écriture qui ne change rien de ce qui compte (une note) ; un paiement qui part parce que son ENTREPRISE est effacée : son journal part avec elle, et l'écrire ferait échouer l'effacement, qu'aucun contexte ne porte.
+
+**Base habitée.** Les paiements déjà là entrent comme « repris », boucle par entreprise avec son contexte (`.claude/rules/migrations.md`). L'épreuve rougit si l'on retire ce contexte : zéro ligne reprise, sans erreur, la panne du 13 septembre.
+
+**Ce qui n'y est pas encore** : qui a fait le geste (`withEntreprise` ne pose que l'entreprise ; poser l'utilisateur ouvrirait les tables cloisonnées par personne dans toutes ses transactions, décision à part), l'archive annuelle, le contrôle de la chaîne à l'écran de Mes données, l'attestation (`TODO.md`).
+
+## §624 : Les numéros du comptable se reprennent de son FEC, lu dans le téléphone
+
+**Sa planche** `appli/soignee/numeros-du-comptable.html`, validée le 30 novembre 2026. Un bilan regroupe les comptes ; c'est le FEC qui les porte un par un, et tout cabinet le sort en un clic.
+
+**La règle ne devine rien** (`src/lib/numeros-du-comptable.ts`). Un seul compte du fichier sous la racine que Cause propose : il est repris (6061 devient 60610000). Deux ou plus : l'artisan choisit, l'intitulé l'aide sans choisir à sa place. Aucun : le numéro de Cause reste. Un compte qui est déjà le sien ne se propose pas.
+
+**Le fichier ne quitte pas le téléphone.** Il est lu dans le navigateur (`decoderTexte`, UTF-8 avec repli Latin-1, que l'arrêté du FEC permet) ; le serveur ne reçoit qu'une liste de numéros, relue par la règle de la feuille d'un compte. Rien n'arrive par là qu'il ne pourrait taper un par un.
+
+**Une seule règle pour un numéro et pour cent** : `numerosApres` (`categories-comptables.ts`), qu'emploient la feuille d'une catégorie et la reprise. Un numéro illisible refuse la reprise entière : on ne prend pas la moitié d'un fichier. Le décodeur de texte vit dans `src/lib/decoder-texte.ts`, partagé avec la lecture des tarifs, qui en avait une copie.
+
+## §625 : L'autoliquidation se note sur l'achat, se calcule au serveur, et s'écrit au jour du paiement
+
+**Sa planche** `appli/soignee/autoliquidation.html`, corrigée puis validée le 30 novembre 2026. La facture d'un sous-traitant du bâtiment arrive sans TVA, avec la mention « Autoliquidation » (CGI art. 283-2 nonies) : c'est l'artisan qui la doit, et la déduit s'il est à la TVA.
+
+**Sur l'achat, pas à côté** (migration 0203, expand seul). `autoliquidation` dit le geste, `tva_autoliquidee` la TVA due ; une contrainte les tient ensemble. `total_ttc` porte alors le hors taxe, la date celle du paiement (rescrit BOI-RES-TVA-000269, 8.4), `tva_ticket` zéro. `tva_deductible` garde son sens : la même somme à la TVA, zéro en franchise.
+
+**Le serveur calcule, le navigateur propose** : `achatAutoliquide` (`src/lib/achat-tva.ts`), la même règle pour la feuille (qui l'annonce) et pour `creerAchatTva` (qui l'écrit, la franchise lue sur l'entreprise). 20 % ou 5,5 %, jamais 10 % (BOFiP du 9 septembre 2026).
+
+**La mention fait foi, lue deux fois** : le modèle rend `autoliquidation`, et le code la cherche dans les lignes recopiées (`lire-ticket.ts`). Un « oui » en toutes lettres ne compte pas : seul un vrai booléen ou la mention écrite. La facture suivante du même fournisseur (`nomDeFournisseur`, sans casse ni accents) allume l'interrupteur d'avance et le dit ; un appui de l'artisan l'emporte. La feuille lit la franchise et ces fournisseurs à son ouverture (`contexteAutoliquidationAction`) : elle s'ouvre depuis Ma TVA et depuis le Check up, et faire traverser ces données à cinq parents aurait été pire.
+
+**Ma TVA** ajoute la TVA autoliquidée à la collectée, et dit « Dont X autoliquidée, sur une base de Y », que la déclaration demande ; la calculette de la collectée retombe sur le même total. **Le FEC** l'écrit au journal OD le jour de la ligne de banque qui paie : 44566 au débit, 4452 au crédit ; en franchise, la charge elle-même au débit. Elle se ramène au payé comme une TVA de ticket.
+
+**Pas encore** : la ligne autoliquidée dans le PDF et l'Excel du dossier, et les cases de la CA3 nommées à l'écran (`TODO.md`).
