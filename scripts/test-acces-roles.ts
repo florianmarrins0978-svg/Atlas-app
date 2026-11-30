@@ -229,6 +229,10 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     "/reglages/documents/message",
     "/reglages/documents/numero",
     "/reglages/donnees",
+    // L'attestation de caisse et son PDF (30 novembre 2026) vivent sous Mes
+    // données, et en héritent la fermeture : le patron signe pour son entreprise.
+    "/reglages/donnees/attestation",
+    "/reglages/donnees/attestation/pdf",
     // Fermer le compte (5 novembre 2026) vit sous Mes données, et hérite de
     // sa fermeture : c'est le geste du patron, et de lui seul.
     "/reglages/donnees/fermer",

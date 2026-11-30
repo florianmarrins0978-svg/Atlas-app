@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import ActionBas from "@/components/atlas/reglages/ActionBas";
+import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import Picto from "@/components/atlas/reglages/Picto";
 import { colors, surPlein } from "@/lib/design-tokens";
 import { signerAttestationAction } from "./actions";
@@ -25,10 +26,13 @@ export default function SignerAttestation({ signee, editeurASigne }: { signee: b
         </p>
       )}
       {signee ? (
-        <a href="/reglages/donnees/attestation/pdf?telecharger=1" className={classe} style={{ backgroundColor: colors.plein, color: surPlein }} data-atlas="telecharger-attestation">
+        // La porte commune d'un PDF à garder : elle le remet à la feuille de
+        // partage, là où un lien posé à la main l'ouvrirait sur iPhone
+        // (`test-tous-les-pdf.ts`).
+        <BoutonTelechargerDocument fichier="/reglages/donnees/attestation/pdf" nom="Attestation de caisse.pdf" className={classe} style={{ backgroundColor: colors.plein, color: surPlein }} dataAtlas="telecharger-attestation">
           <Picto nom="telecharger" />
           Télécharger l&apos;attestation
-        </a>
+        </BoutonTelechargerDocument>
       ) : (
         <button
           type="button"

@@ -38962,3 +38962,9 @@ entre les deux regards, qui se fait sur le calcul.
 
 **Les cases de la déclaration** (`casesDeLaDeclaration`, `src/lib/achat-tva.ts`) : base en A2, taxe sur la ligne de son taux (08 ou 09), déduite en 20. **En franchise, l'écran se tait** : ce que l'artisan dépose alors n'est pas vérifié, et « déduite en ligne 20 » y serait faux.
 
+## §630 : Aucune catégorie ne se devine sur le libellé de la banque : le ticket tranche
+
+**Sa décision du 30 novembre 2026**, après avoir vu 23 lignes « À classer » (471), dont des pleins chez TotalEnergies. Proposé : ranger d'avance en Carburant les stations qui ne vendent que de l'essence. **Sa question l'a tranché** : *« si dans un Total Énergie je vais acheter un sandwich, est-ce qu'il va comprendre que c'est de la nourriture ? »* Non : la banque écrit le même libellé pour un plein et pour un sandwich, et deviner sur le montant ferait d'un bidon d'huile à 12 € un repas. Sa réponse : *« autant qu'on laisse comme ça ; lorsque le ticket est scanné, Cause tranchera »*.
+
+**Donc** : une ligne sans justificatif reste « À classer » tant qu'il ne choisit pas sa catégorie (`poserCategorie`) ; la nature lue sur le ticket la range (`categorieProposee`). Ne pas rouvrir sans un fait neuf : une erreur dans un dossier comptable coûte plus qu'une case vide.
+
