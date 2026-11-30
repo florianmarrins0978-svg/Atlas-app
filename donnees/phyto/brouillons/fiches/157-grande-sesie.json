@@ -1,0 +1,219 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-grande-sesie",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Grande sésie (Sesia apiformis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19054/Forets-Grande-sesie",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "grande-sesie",
+      "nomCommun": "Grande sésie",
+      "nomScientifique": "Sesia apiformis",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Sesia apiformis (la grande sésie, ou sésie apiforme), un papillon qui ressemble à une guêpe et dont la chenille vit dans le bois. La page donne aussi son autre nom, Aegeria apiformis.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "collet",
+        "tronc",
+        "racine"
+      ],
+      "quandCaSeVoit": "La ponte a lieu de la fin mai à la fin août, selon les régions. Les papillons sortent l’été, près du sol. La chenille passe deux hivers sous l’écorce puis dans le bois avant de se transformer.",
+      "autresEssences": "Surtout le peuplier. La page nomme aussi le bouleau.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un papillon qui ressemble à une guêpe, dont la chenille creuse des galeries au pied des peupliers, jusque dans les racines. On voit au collet un cordon de sciure rougeâtre qui sort d’un trou, et souvent la peau vide de la nymphe qui dépasse du trou de sortie. Les jeunes plants peuvent sécher ou casser.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les attaques font surtout du tort en pépinière et dans les jeunes plantations : quand de nombreuses galeries percent la base des plants, ils peuvent sécher ou casser. L’insecte s’attaque aussi à de plus grands arbres, dont le collet peut finir miné par des attaques répétées.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les galeries au pied peuvent faire casser les jeunes plants, et miner le collet des plus grands arbres attaqués plusieurs fois.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "collet",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Écartez l’herbe au pied des peupliers : un cordon de sciure rougeâtre, un trou rond d’où dépasse une peau de nymphe, ou une écorce décollée sur quelques centimètres sont ses signes.",
+      "prevention": null,
+      "commentCaArrive": "Après l’accouplement, la femelle pond à la base du tronc, au collet, et parfois même sur le sol, ses œufs isolés ou en groupe. Les chenilles sortent 2 à 3 semaines plus tard, creusent des trous aux bords irréguliers dans l’écorce et y passent l’hiver. Au printemps suivant, à la montée de la sève, elles entrent dans le bois et creusent des galeries irrégulières qui descendent en général, parfois jusque dans les racines. Elles passent un second hiver dans leur galerie et se transforment au printemps.",
+      "gestion": "Les papillons sortent l’été près du sol, par un trou rond au bout de la galerie, et la peau vide de la nymphe reste souvent coincée dans ce trou.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "sciure",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au pied du tronc, souvent caché par l’herbe, un cordon de sciure rougeâtre qui sort d’un trou."
+        },
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Un trou de sortie rond au bout de la galerie, d’où dépasse souvent la peau vide de la nymphe."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "L’écorce se décolle sur quelques centimètres carrés, au pied du tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Dans le bois, des galeries irrégulières qui descendent, parfois jusque dans les racines."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En pépinière et en jeune plantation, les plants percés de nombreuses galeries à la base peuvent sécher ou casser."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Tout se passe au pied du tronc, souvent caché par l’herbe.",
+        "Un cordon de sciure rougeâtre qui sort d’un trou.",
+        "Un trou de sortie rond au bout de la galerie, d’où dépasse souvent la peau vide de la nymphe.",
+        "L’écorce se décolle sur quelques centimètres carrés.",
+        "Le papillon ressemble à une guêpe : ventre jaune rayé de noir, ailes transparentes, 45 mm d’une aile à l’autre.",
+        "La chenille, blanc crème à tête marron, a trois paires de pattes à l’avant et mesure 50 à 60 mm à la fin de sa croissance."
+      ],
+      "criteresExclusion": [
+        "D’autres insectes qui creusent le bois, surtout la grande saperde, dont la larve n’a pas de pattes à l’avant."
+      ],
+      "facteursFavorisants": [
+        "Les terrains enherbés et mal entretenus.",
+        "Les arbres de pépinière et les jeunes plantations."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-grande-sesie",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231258",
+          "fichier": "donnees/phyto/brouillons/images/grande-sesie-collet.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "collet",
+          "legende": "De la sciure rejetée au pied d’un tronc attaqué."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1190001",
+          "fichier": "donnees/phyto/brouillons/images/grande-sesie-collet-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "collet",
+          "legende": "Les chenilles blanc crème dans leurs galeries, à la base d’un peuplier."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410883",
+          "fichier": "donnees/phyto/brouillons/images/grande-sesie-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Le papillon, qui ressemble à une guêpe, posé sur une feuille de peuplier."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

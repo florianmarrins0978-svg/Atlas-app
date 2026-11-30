@@ -1,0 +1,204 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-campagnol-agreste",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Campagnol agreste (Microtus agrestis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20373/Forets-Campagnol-agreste",
+      "nature": "officielle",
+      "publieeLe": "2015-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "categorie": "ravageur",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "En lisière, ce peut être le campagnol des champs.",
+        "Ce peut être aussi le campagnol roussâtre, souvent présent au même endroit, car ils aiment les mêmes milieux."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "code": "campagnol-agreste",
+      "nomCommun": "Campagnol agreste",
+      "nomScientifique": "Microtus agrestis",
+      "agentCausal": "Un animal, le campagnol agreste (Microtus agrestis), un petit rongeur.",
+      "agentType": "inconnu",
+      "partiesAtteintes": [
+        "collet",
+        "tronc",
+        "racine",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "En hiver, il mange l’écorce et s’attaque aussi aux racines. En été, il arrache l’écorce et la laisse pour ronger la couche vivante dessous. La page ne donne pas de mois.",
+      "autresEssences": "La page cite comme hôtes habituels les chênes, les hêtres et les frênes. Il préfère nettement les arbres plantés aux semis naturels.",
+      "explicationCourte": "Dégâts d’un petit rongeur des forêts, au pied des jeunes plants. Il ronge l’écorce au collet, de proche en proche, sur 10 à 15 cm, et en hiver il s’attaque aussi aux racines. Le plant meurt quand l’écorce est rongée tout autour.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il ronge l’écorce au pied des plants : les blessures sont importantes, et le plant meurt si l’écorce est rongée tout autour. En hiver, il s’attaque aussi aux racines, ce qui abîme gravement les jeunes tiges. Il préfère nettement les arbres plantés aux semis naturels.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "collet",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces dégâts. Pour vérifier qu’il est là, cherchez autour des plants les trous de ses galeries (3 cm de large) et ses passages dans l’herbe : des crottes aux croisements montrent que les campagnols sont bien présents.",
+      "commentCaArrive": "Ce campagnol vit seulement en forêt, dans les bois clairs et les jeunes peuplements. Il lui faut au sol une végétation dense, où se mêlent herbes, ronces et jeunes arbres : les grandes surfaces difficiles à traverser lui conviennent. Il reste au sol et ne grimpe pas aux arbres. Il mange des bulbes, des écorces, des graines et des insectes.",
+      "gestion": "Il creuse des galeries peu profondes et cache son nid d’herbes sèches à la surface du sol, parfois dans ses galeries. La femelle a 3 ou 4 portées par an, de mars à octobre ou novembre, de 4 à 10 petits chacune, et les jeunes se reproduisent dès deux mois. Les campagnols sont les plus nombreux au début de l’hiver, puis leur nombre s’effondre pendant l’hiver. Des saisons de végétation plus longues favorisent ce cycle, et certaines conditions de forêt et de météo font apparaître les dégâts en même temps dans plusieurs régions.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "L’écorce rongée au pied du plant, de proche en proche, sur 10 à 15 cm, et parfois sous terre. Les traces des dents, obliques ou horizontales, font 1 mm de large."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le plant meurt quand l’écorce est rongée tout autour du pied. En hiver, les racines rongées abîment aussi gravement les jeunes tiges."
+        },
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Autour des plants, des trous de galeries ouverts de 3 cm de large et des passages dans la végétation, avec des crottes aux croisements."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fraxinus",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "L’attaque se fait au pied du plant, et parfois sous terre, sur 10 à 15 cm de haut.",
+        "L’écorce est rongée de proche en proche.",
+        "Les traces des dents, obliques ou horizontales, font 1 mm de large.",
+        "Autour, des trous de galeries ouverts de 3 cm de large et des passages dans la végétation. Des crottes aux croisements confirment que les campagnols sont là.",
+        "L’animal : 8,5 à 13 cm de long sans la queue, une queue de 2,5 à 4,6 cm, et 20 à 48 g."
+      ],
+      "facteursFavorisants": [
+        "Une végétation dense au sol, où se mêlent herbes, ronces et jeunes arbres, sur de grandes surfaces difficiles à traverser.",
+        "Des arbres plantés : il les préfère nettement aux semis naturels.",
+        "Des saisons de végétation plus longues, qui entretiennent le cycle des populations."
+      ],
+      "noteImpact": 3,
+      "noteAgressivite": 2,
+      "noteFrequence": 2,
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kirkbride%2C%20Enterkinfoot%2C%20Nithsdale%20-%20Field%20Vole%20burrows%20%26%20runs.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/campagnol-agreste-ensemble.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Rosser1954, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Les trous et les passages du campagnol agreste dans l’herbe, en Écosse."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Microtus%20agrestis%2001%20by-dpc.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/campagnol-agreste-ensemble-2.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de David Perez, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un campagnol agreste, en Espagne."
+        }
+      ],
+      "sourcesAJourLe": "2015-07-03",
+      "sources": [
+        {
+          "source": "ephytia-campagnol-agreste",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ]
+    }
+  ]
+}
