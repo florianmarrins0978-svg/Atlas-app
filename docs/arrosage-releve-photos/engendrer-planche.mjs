@@ -14,7 +14,7 @@ const CIBLES = [
   ['nourrice','mamelon','Mamelon Dura réduit fileté MM 1"-3/4"'],
   ['nourrice','mamelon-droit-1','Mamelon Dura fileté MM 1"'],
   ['nourrice','vanne-purge','Vanne avec vis de purge 3/4"'],
-  ['nourrice','regulateur-ff34','Régulateur de pression FF 3/4"'],
+  ['nourrice','regulateur-ff34','Réducteur de pression PN15 3/4"'],
   ['nourrice','regard-rect12','Regard rectangle 12"'],
   ['nourrice','regard-rg17106','Regard jumbo RG17106'],
   ['nourrice','prog-1','Programmateur Solem BL-IP 1 station 9V'],

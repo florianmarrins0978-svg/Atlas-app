@@ -38775,30 +38775,33 @@ du calendrier redisent l'étiquette des modules.
 - **un SIRET tapé APRÈS la carte ne raccourcit pas l'essai du prestataire** : la ligne en base le dit fini, Stripe non. Peu probable (la porte demande le SIRET), à trancher avec lui ;
 - un vrai paiement : aucune clé Stripe ici. Éprouvé contre le faux prestataire (`test-paiement-stripe.ts`) et sous `atlas_app` (`test-essai-avec-carte-db.ts`). À jouer sur son espace avec une clé de test ;
 - **l'écran `/essai` a été regardé le 29 novembre 2026**, sur son accord, sur une base jetable et un faux prestataire : les conditions, « Votre essai », un autre écran qui ramène à « Il manque votre carte », « Changer », la carte, « C'est fait » avec l'essai, puis l'appli ouverte ; et « Plus tard » qui ferme la session. Deux défauts vus et corrigés : la barre du bas s'y affichait et recouvrait « Plus tard » (`ECRANS_DU_PATRON_SANS_NAVIGATION`), et « Résilier » se coupait après le guillemet (espaces insécables). **Aucune suite navigateur ne l'ouvre encore** : le serveur des suites n'a pas de clé de paiement, et lui en donner une ferait passer toutes les inscriptions par la carte.
-## §619 : Le réducteur nickelé vit hors du jeu de la nourrice tant qu'il n'a pas dit oui
+## §619 : Le réducteur nickelé est la pièce de la nourrice, sous la clé du régulateur noir
 
 **30 novembre 2026.** Ses quatre photos du 29 montrent le régulateur de la fiche (`regulateur-ff34`) :
 un réducteur en laiton nickelé, PN15, 3/4". Le noir de la scène venait d'une photo de site marchand,
 posée le 18 octobre « en attendant ses photos ».
 
-**La pièce est écrite dans sa forme finale, mais à côté** : `appli/regulateur-3d/piece.js` (la famille
-d'une pièce, au contrat de §600), `matieres.js` (ses trois matières) et `vue.js` (la planche). Le jeu
-que sert l'appli (`appli/nourrice-3d/pieces/`) n'a pas une ligne changée. Trois raisons :
+**Révisé le même jour, sur son « oui »** (*« J'ai vu la planche et elle me va »*). Le paragraphe
+d'origine disait « la pièce vit hors du jeu de la nourrice tant qu'il n'a pas dit oui » : elle vivait
+dans `appli/regulateur-3d/` (sa pièce, ses matières, une vue recopiée), pour trois raisons qui
+tenaient alors (le plan servi, l'empreinte des photos du PDF, la maquette d'abord). **Ce qui la
+remplace :**
 
-- `Nourrice3D.tsx` importe ce jeu : y poser la pièce change l'écran du plan, donc un niveau 3 et une
-  batterie, qu'il n'a pas accordée (le calcul du niveau dit 1 pour `appli/`, c'est son trou connu) ;
-- l'empreinte des photos de l'éclaté du PDF (`scripts/_nourrice-3d.ts`) lit TOUT `pieces/*.js` : un
-  fichier de plus dans ce dossier, même sans être inscrit, fait rougir `test-pdf-du-plan-arrosage.ts`
-  sur `main` ;
-- une demande d'apparence se montre avant d'entrer dans l'appli (`CLAUDE.md` §3 bis), même quand
-  l'apparence est celle d'une pièce réelle : c'est le rendu qu'il juge.
+| | |
+|---|---|
+| la pièce | `appli/nourrice-3d/pieces/vanne-regulateur.js`, sous la clé `regulateur-ff34`, à la place du noir ; une seule fonction `bouche`, la matière en paramètre (le laiton de la vanne, le laiton nu du réducteur) |
+| ses matières | `nickelGrenu`, `laitonNu`, `capuchon` et leur grain (`bosses`) dans `nourrice-3d/matieres.js` |
+| la planche | `ouvrirNourrice`, la vue de l'appli ; « La pièce seule » pose une colonne d'une pièce dans la même scène. Le bouton « Noir » est retiré : l'ancien n'existe plus |
+| son nom | « Réducteur de pression PN15 3/4" » au catalogue, dans ses deux copies, et partout où il était recopié (planches figées, bundles des planches, relevé Aqua Plus) ; la clé ne change pas |
+| sa photo | `regulateur-ff34-profil-marquages.png` (`photos.ts`, sa copie sous `public/`), remesurée ; `public/arrosage-photos/regulateur-ff34.jpg` est supprimée. La copie sous `appli/` reste : les planches figées d'avant la portent, avec leurs propres fractions |
+| le dessin de repli | `COLONNE` relevé sur cette photo : le corps couché, l'entrée à droite (sur la face « 3/4 », l'eau va de droite à gauche), `L: 34` (ses 62 mm à l'échelle de la vanne de purge, 72,5 mm pour 40) |
+| le PDF | les 27 photos de l'éclaté, `places.json` et `empreinte.json`, rendus de nouveau |
+| le site | `appli/vente/demo/arrosage.*` rebâti (`construire.ts`) ; la page des outils montre la pièce par `nourrice-3d/vue.js` |
 
-**Ce que la planche recopie, et qui disparaît à l'entrée** : la fonction `bouche` (celle de
-`vanne-regulateur.js`, qu'elle ne peut pas emprunter sans toucher un fichier de l'empreinte) et
-l'assemblage de `nourrice-3d/vue.js` (`ouvrirAvecRegulateur` : la scène, un jeu de pièces par finesse
-où le régulateur se lit dans `lequel`, le toucher). Le jour de son « oui », la pièce remplace le
-modèle noir sous la même clé, ses matières rejoignent celles de la nourrice, et `appli/regulateur-3d/`
-s'en va (`TODO.md` donne les six gestes).
+**Ce qui reste estimé, et qui est à lui** : les 32 mm sur plats du corps. Toute l'échelle de la pièce
+en dépend, aucune photo ne porte de règle ; il les mesurera au pied à coulisse. Le jour où la cote
+arrive : `DEMI` dans `regulateur-ff34`, puis les photos de l'éclaté à rendre de nouveau (l'empreinte
+les périme d'elle-même).
 
 **La pièce elle-même, ce qui se décide :**
 
@@ -38813,11 +38816,29 @@ s'en va (`TODO.md` donne les six gestes).
 | les marquages | la flèche, « MADE IN ITALY », « 3/4 », « PN15 », en joncs continus enroulés sur le fût ; pas le poinçon du fabricant |
 | le dedans | le fond conique, la cloison, la tige ; la chambre du clapet sombre, sans le clapet |
 
-**Le nom.** « Réducteur de pression PN15 3/4" » est le sien (30 novembre). La planche l'écrit
-elle-même ; il entre au catalogue avec la pièce, et la clé `regulateur-ff34` reste (des dossiers
-enregistrés la portent).
+## §620 : La scène 3D mesure elle-même si l'appareil photo a bougé
 
-## §620 : La prise d'un ticket demande les coins quand le téléphone doute, et dit le flou tout de suite
+**30 novembre 2026.** Sur certains cadrages, la scène de la nourrice redessinait sans fin, l'image
+immobile : nourrice de 3 voies dont 1, éclatée, « De face » puis « De biais », sur une toile de
+358 × 447 points. Les commandes de three (`appli/vendor/three/OrbitControls.js`,
+`target.clampLength`) divisent la cible par sa longueur puis la remultiplient à chaque image ; sur
+certaines valeurs l'arrondi fait osciller une coordonnée du dernier chiffre, leur test est strict, et
+elles disaient « change » à chaque image. `scene.js` les croyait.
+
+**La décision** : la boucle compare la place et l'orientation de l'appareil photo à celles de la
+dernière image (`aBouge`, un millionième de la distance ou d'un radian), et c'est cette mesure, plus
+le « change » des commandes, qui dit qu'on tourne la vue. Le « change » ne sert plus qu'à défaire le
+point de vue choisi quand le doigt tourne. `appli/vendor/` n'est pas touché : corriger three dans
+notre copie aurait été perdu à sa mise à jour, et la question (« faut-il redessiner ? ») est celle de
+la scène.
+
+**Ce que la mesure sait** : un déplacement à la main, l'amorti qui suit, un recadrage. Sous un
+millionième, elle se tait ; cela ne se voit pas. `scripts/test-scene-3d-au-repos.ts` tient le cadrage
+du défaut, un « change » sans déplacement, et l'inverse (un vrai déplacement se redessine) ; il a
+rougi contre la scène d'avant (7 images en trois secondes au repos, le cadrage joué sur la planche du
+réducteur), et la planche de la nourrice porte depuis le même réducteur.
+
+## §621 : La prise d'un ticket demande les coins quand le téléphone doute, et dit le flou tout de suite
 
 **Ses choix du 29 novembre 2026** sur `appli/soignee/ticket-coins-au-doigt.html` : *« oui pour les coins, oui pour floue »*.
 
@@ -38838,7 +38859,7 @@ enregistrés la portent).
 
 **Les photos fabriquées des suites ressemblent à un vrai ticket** (`scripts/_photo-de-ticket.ts`) : grand dans la photo, texte serré. L'ancienne (440 pixels de large, une raie tous les 36) passait pour floue et trop loin dès que la prise de vue s'est mise à le dire, et `test-photo-du-check-up-e2e.ts` serait resté bloqué sur la feuille du flou. `test-coins-du-ticket-e2e.ts` joue les trois cas depuis Ma TVA, et vérifie que le ticket posé au doigt est rangé aux proportions du ticket, pas des deux papiers.
 
-## §621 : Les espèces passent par la caisse du FEC, et la caisse ne passe jamais sous zéro
+## §622 : Les espèces passent par la caisse du FEC, et la caisse ne passe jamais sous zéro
 
 **Sa planche « Le FEC, deux cas »** (`appli/soignee/fec-deux-cas.html`), corrigée puis validée le 29 novembre 2026 : *« je valide la planche du FEC corrigée »*.
 
@@ -38852,15 +38873,15 @@ enregistrés la portent).
 
 **Pas encore codé** : les espèces gardées pour soi (108 contre 530) demandent un geste qui n'existe pas ; d'ici là, elles restent en caisse, au débit, ce que le plan comptable permet. L'autoliquidation attend sa planche (`appli/soignee/autoliquidation.html`).
 
-## §622 : Plus de 1 000 € en espèces se dit sous le montant, et n'empêche rien
+## §623 : Plus de 1 000 € en espèces se dit sous le montant, et n'empêche rien
 
 **Sa planche** `appli/soignee/especes-plafond.html`, validée le 29 novembre 2026 : *« la planche 1000 euros en espèce validée, tu peux coder »*.
 
 **Une règle, trois écrans.** `especesAuDelaDuPlafond` (`src/lib/acomptes-facture.ts`) dit si, avec ce paiement, les espèces d'UNE facture dépasseraient 1 000 € : celles déjà notées comptent, les autres moyens non (deux moyens se combinent « en respectant le plafond des espèces », INC). `PlafondDesEspeces` l'affiche, toujours le même, là où chaque écran dit ses refus : « Il vous a payé » (`PaiementClient.tsx`, sous le montant), la carte de Ma TVA (`EnAttenteDePaiement.tsx`, sous « Payé par » avant le paiement d'un appui, et dans la saisie d'une partie), les acomptes de la facture (`ReglementsRecus.tsx`, sous la liste).
 
-**Il n'empêche rien.** L'argent est reçu : refuser de le noter ferait mentir le relevé de TVA et le journal de caisse (§621). La loi : code monétaire et financier, art. L112-6 et D112-3 ; l'amende, jusqu'à 5 %, se partage entre le client et le professionnel (service-public, F10999). Ce que Cause ne sait pas, il ne le suppose pas : un client domicilié à l'étranger (plafond de 10 000 ou 15 000 €) ou sans compte en banque (pas de plafond) lit la même phrase, qui dit « quand le client vit en France ».
+**Il n'empêche rien.** L'argent est reçu : refuser de le noter ferait mentir le relevé de TVA et le journal de caisse (§622). La loi : code monétaire et financier, art. L112-6 et D112-3 ; l'amende, jusqu'à 5 %, se partage entre le client et le professionnel (service-public, F10999). Ce que Cause ne sait pas, il ne le suppose pas : un client domicilié à l'étranger (plafond de 10 000 ou 15 000 €) ou sans compte en banque (pas de plafond) lit la même phrase, qui dit « quand le client vit en France ».
 
-## §623 : Le journal des paiements s'écrit dans la base, en coulisse, et l'application ne peut que le lire
+## §624 : Le journal des paiements s'écrit dans la base, en coulisse, et l'application ne peut que le lire
 
 **Pourquoi.** Cause note les paiements de clients particuliers : pour les impôts, c'est un logiciel de caisse (CGI art. 286, I, 3° bis ; BOI-TVA-DECLA-30-10-30 § 40). Il doit être inaltérable (une correction laisse lisibles la saisie d'origine et sa correction), chaîné, conservé six ans. Sans cela, l'éditeur ne peut pas signer l'attestation, et l'artisan à la TVA risque 7 500 € (`docs/A-FAIRE.md` §19). Sa remarque du 29 novembre 2026 : une erreur de 500 € au lieu de 300 € doit se corriger simplement, sans historique à l'écran. Les deux tiennent : la trace vit dans la base, l'écran ne change pas.
 
@@ -38876,7 +38897,7 @@ enregistrés la portent).
 
 **Ce qui n'y est pas encore** : qui a fait le geste (`withEntreprise` ne pose que l'entreprise ; poser l'utilisateur ouvrirait les tables cloisonnées par personne dans toutes ses transactions, décision à part), l'archive annuelle, le contrôle de la chaîne à l'écran de Mes données, l'attestation (`TODO.md`).
 
-## §624 : Les numéros du comptable se reprennent de son FEC, lu dans le téléphone
+## §625 : Les numéros du comptable se reprennent de son FEC, lu dans le téléphone
 
 **Sa planche** `appli/soignee/numeros-du-comptable.html`, validée le 30 novembre 2026. Un bilan regroupe les comptes ; c'est le FEC qui les porte un par un, et tout cabinet le sort en un clic.
 
@@ -38886,7 +38907,7 @@ enregistrés la portent).
 
 **Une seule règle pour un numéro et pour cent** : `numerosApres` (`categories-comptables.ts`), qu'emploient la feuille d'une catégorie et la reprise. Un numéro illisible refuse la reprise entière : on ne prend pas la moitié d'un fichier. Le décodeur de texte vit dans `src/lib/decoder-texte.ts`, partagé avec la lecture des tarifs, qui en avait une copie.
 
-## §625 : L'autoliquidation se note sur l'achat, se calcule au serveur, et s'écrit au jour du paiement
+## §626 : L'autoliquidation se note sur l'achat, se calcule au serveur, et s'écrit au jour du paiement
 
 **Sa planche** `appli/soignee/autoliquidation.html`, corrigée puis validée le 30 novembre 2026. La facture d'un sous-traitant du bâtiment arrive sans TVA, avec la mention « Autoliquidation » (CGI art. 283-2 nonies) : c'est l'artisan qui la doit, et la déduit s'il est à la TVA.
 

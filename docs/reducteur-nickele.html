@@ -58,9 +58,9 @@
 <body>
 <main>
 <h1 id="le-réducteur-nickelé-dans-la-nourrice-en-3d--le-retour">Le réducteur nickelé dans la nourrice en 3D : le retour</h1>
-<p><em>30 novembre 2026. Ta demande du 29, avec quatre photos : « isole l'objet, et utilise-le pour l'ajouter à la nourrice d'arrosage à la place du réducteur de pression noir, c'est celui-là qu'on utilise par défaut. Mets-le en réaliste. » Puis, le 30 : « tu peux le nommer réducteur de pression PN15 en 3/4 de pouce ».</em></p>
+<p><em>30 novembre 2026. Ta demande du 29, avec quatre photos : « isole l'objet, et utilise-le pour l'ajouter à la nourrice d'arrosage à la place du réducteur de pression noir, c'est celui-là qu'on utilise par défaut. Mets-le en réaliste. » Puis, le 30 : « tu peux le nommer réducteur de pression PN15 en 3/4 de pouce ». Et ton oui : « J'ai vu la planche et elle me va. »</em></p>
 <p><strong>La planche :</strong> <code>appli/arrosage-nourrice-3d-reducteur.html</code> &lt;https://florianmarrins0978-svg.github.io/Atlas-app/arrosage-nourrice-3d-reducteur.html&gt;</p>
-<p>Rien dans l'appli : le plan, le PDF et le site montrent encore le noir. Niveau 1, aucune batterie.</p>
+<p><strong>Dans l'appli depuis le 30 novembre</strong> : l'écran du plan, le PDF, la page des outils du site et la liste des pièces montrent ta pièce. Le noir n'existe plus.</p>
 <h2 id="le-verdict-point-par-point">Le verdict, point par point</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -70,134 +70,124 @@
 </tr></thead><tbody>
 <tr>
 <td>Isoler l'objet</td>
-<td><strong>fait</strong> : tes quatre photos détourées, sans rien de la table ni du jardin</td>
+<td><strong>fait</strong> : tes quatre photos détourées</td>
 <td><code>appli/arrosage-photos/regulateur-ff34-*.png</code></td>
 </tr>
 <tr>
 <td>Le poser dans la nourrice à la place du noir</td>
-<td><strong>fait sur la planche</strong>, de 1 à 6 voies ; <strong>pas dans l'appli</strong></td>
-<td><code>appli/regulateur-3d/</code></td>
+<td><strong>fait, dans l'appli</strong> : la 3D de l'écran du plan, de 1 à 6 voies, et la page des outils du site</td>
+<td><code>appli/nourrice-3d/pieces/vanne-regulateur.js</code></td>
 </tr>
 <tr>
 <td>Celui qu'on utilise par défaut</td>
-<td><strong>noté</strong> : le noir était la photo d'un site marchand, posée le 18 octobre en attendant les tiennes. Il disparaît de l'appli avec le lot qui attend ton oui</td>
-<td><code>TODO.md</code></td>
+<td><strong>fait et écrit dans tes règles</strong></td>
+<td><code>.claude/rules/arrosage.md</code></td>
 </tr>
 <tr>
 <td>En réaliste</td>
-<td><strong>fait</strong> : nickel grenu de fonderie, laiton nu des bouches et du bouchon, capuchon cannelé, vrais filets, flèche et marquages moulés</td>
-<td><code>appli/regulateur-3d/piece.js</code>, <code>matieres.js</code></td>
+<td><strong>fait</strong> : nickel grenu de fonderie, laiton nu, capuchon cannelé, vrais filets, flèche et marquages moulés</td>
+<td><code>appli/nourrice-3d/matieres.js</code></td>
 </tr>
 <tr>
 <td>Son nom</td>
-<td><strong>fait sur la planche</strong> : « Réducteur de pression PN15 3/4" ». Au catalogue avec le lot de l'appli</td>
-<td>la planche</td>
+<td><strong>fait</strong> : « Réducteur de pression PN15 3/4" » au catalogue, et partout où l'ancien nom était recopié</td>
+<td><code>src/lib/arrosage/catalogue.js</code></td>
+</tr>
+<tr>
+<td>Sa photo dans la liste des pièces</td>
+<td><strong>fait</strong> : ta photo de profil, côté « 3/4 » et « PN15 »</td>
+<td><code>src/lib/arrosage/photos.ts</code></td>
+</tr>
+<tr>
+<td>Le dessin de secours (sans 3D)</td>
+<td><strong>fait</strong> : ta photo, redressée par ses deux bouches</td>
+<td><code>src/lib/arrosage/nourrice-eclatee.ts</code></td>
+</tr>
+<tr>
+<td>Les photos de la nourrice du PDF</td>
+<td><strong>refaites</strong> : les 27</td>
+<td><code>public/arrosage-photos/nourrice-3d/</code></td>
 </tr>
 </tbody></table></div>
-<h2 id="ce-qui-est-mesuré-ce-qui-est-estimé">Ce qui est mesuré, ce qui est estimé</h2>
+<h2 id="le-défaut-de-la-scène-3d--corrigé">Le défaut de la scène 3D : corrigé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<div class="tablewrap"><table><thead><tr>
-<th></th>
-<th>Mesuré sur tes photos</th>
-<th>Estimé</th>
-</tr></thead><tbody>
-<tr>
-<td>le corps</td>
-<td>huit pans, 62 mm de long (61,3 et 63,2 sur les deux profils)</td>
-<td><strong>32 mm sur plats : toute l'échelle en dépend</strong>, aucune photo ne porte de règle</td>
-</tr>
-<tr>
-<td>la cloche</td>
-<td>collerette de 32,6 mm, six pans de 21, col de 19</td>
-<td>rien</td>
-</tr>
-<tr>
-<td>le capuchon</td>
-<td>19,6 mm, 10 mm de haut</td>
-<td>56 cannelures (une trentaine comptée sur la moitié visible)</td>
-</tr>
-<tr>
-<td>le bas</td>
-<td>anneau de 37,7 mm, six pans de 21,6, fût de 22,2, bouchon moleté de 22,5</td>
-<td>le dessous du bouchon, sur aucune photo</td>
-</tr>
-<tr>
-<td>les bouches</td>
-<td>le laiton nu, le fond conique, la demi-lune, la tige</td>
-<td>leur profondeur ; laquelle est l'entrée</td>
-</tr>
-</tbody></table></div>
+<p>Sur certains cadrages, la 3D redessinait sans fin, l'image immobile : un téléphone qui chauffe tant que l'écran du plan reste ouvert, et une image floue sur un appareil lent. <strong>Corrigé à la racine</strong> : la scène regarde elle-même si la vue a bougé, au lieu de croire ce que lui disent les commandes de three. Test rouge d'abord, sur ton cadrage (3 voies dont 1, éclatée, de face puis de biais) : <strong>7 images en trois secondes au repos, zéro depuis</strong>.</p>
 <h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
-<li><strong>La planche d'abord, l'appli ensuite.</strong> Poser la pièce dans le jeu de la nourrice change l'écran du plan et périme les 27 photos du PDF : c'est un niveau 3, donc une batterie, donc ton oui.</li>
-<li><strong>La cloche vers le haut du regard.</strong> Couchée, la pièce déborde de 47 mm d'un côté et de 59 de l'autre, pour 100 mm entre deux voies : deux réducteurs voisins se toucheraient.</li>
-<li><strong>Le poinçon du fabricant n'est pas dessiné.</strong> Aucun logo dans cette scène depuis le 22 novembre. La flèche, « MADE IN ITALY », « 3/4 » et « PN15 » le sont.</li>
-<li><strong>« Noir » sur la planche</strong> remet l'ancien, pour comparer.</li>
-<li><strong>Le nom sans « FF ».</strong> Tu as dit « réducteur de pression PN15 en 3/4 de pouce » : c'est ce qui est écrit.</li>
+<li><strong>Le bouton « Noir » est retiré de la planche</strong> : il n'a plus de pièce à montrer. L'en-tête de la planche le dit.</li>
+<li><strong>La pièce garde la clé du noir</strong> (<code>regulateur-ff34</code>) : des dossiers enregistrés la portent.</li>
+<li><strong>Le dessin de secours la montre plus courte</strong> que le noir : 34 au lieu de 44, à l'échelle de la vanne de purge (ses 62 mm contre 131 pour le noir).</li>
+<li><strong>L'ancienne photo reste pour les planches d'avant</strong>, figées avec elle ; l'appli ne la sert plus (sa copie sous <code>public/</code> est supprimée).</li>
+<li><strong>Le script qui mesure les photos ne tournait pas ici</strong> (il cherchait un navigateur absent) : corrigé.</li>
+<li><strong>Un contrôle du calcul confondait ta pièce avec l'ancienne ligne générique</strong> « Réducteur de pression », qu'il interdit : il vise maintenant une ligne qui n'est pas la tienne.</li>
 </ol>
-<h2 id="ce-que-jai-fait-de-faux-en-route">Ce que j'ai fait de faux en route</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
-<ul>
-<li><strong>Le fût du corps coupait les deux bouches</strong> : on voyait une bande de nickel dans le laiton. Vu au rendu, corrigé.</li>
-<li><strong>La flèche sortait hachée</strong>, en tirets. Les marquages sont maintenant des joncs d'un seul tenant.</li>
-<li><strong>Le chanfrein des bouts était trois fois trop large</strong> par rapport à ta photo de profil.</li>
-<li><strong>Le détourage automatique prenait l'ombre pour la pièce</strong> : au pied de la pièce l'ombre perd le bleu de la table. Le bord côté ombre est tracé à la main sur trois photos, la quatrième (devant le jardin) entièrement.</li>
-<li><strong>Mon contrôle est resté bloqué une demi-heure</strong>, sans rien dire. La cause n'était pas la planche (voir plus bas).</li>
-</ul>
-<h2 id="un-défaut-trouvé-en-chemin-pas-corrigé">Un défaut trouvé en chemin, pas corrigé</h2>
-<a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>La scène 3D redessine sans fin sur certains cadrages</strong>, l'image immobile. Reproduit et mesuré : les commandes de caméra de three font osciller leur cible d'un dernier chiffre, et la scène croit qu'on tourne. Ce n'est ni la planche ni ta pièce : ça tombe au hasard, dans l'écran du plan aussi. Ce que ça coûte : un téléphone qui chauffe tant que l'écran reste ouvert, et une image floue sur un appareil lent. La scène est servie par l'appli : la correction part avec le lot de l'appli. <code>TODO.md</code> porte la mesure.</p>
 <h2 id="les-contrôles">Les contrôles</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Dans Chromium sans écran, à 390 points, au doigt : <strong>45 contrôles, tous verts.</strong></p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th></th>
 </tr></thead><tbody>
 <tr>
-<td>les 21 nourrices (1 à 6 voies, 1 à toutes en goutte-à-goutte), avec le nickelé puis le noir</td>
-<td>vissages justes, pire écart à l'axe 0,00001 mm</td>
+<td>la planche, 42 nourrices (1 à 6 voies, 1 à toutes en goutte-à-goutte), montées et éclatées</td>
+<td>vissages justes, pire écart à l'axe 0,00002 mm, aucune erreur</td>
 </tr>
 <tr>
-<td>chaque bouton, le toucher qui éclate et remonte, le glissé, Entrée au clavier</td>
-<td>verts</td>
+<td>la pièce seule, son nom, sans bouton « Noir »</td>
+<td>vérifiés</td>
 </tr>
 <tr>
-<td>la pièce seule, son nom, « Noir »</td>
-<td>verts</td>
+<td>l'écran du plan (la démonstration du site, compilée depuis l'appli)</td>
+<td>la pièce 12 sur la voie de goutte-à-goutte, son nom, sa photo dans « Changer la pièce »</td>
 </tr>
 <tr>
-<td>390 points, 360 points, téléphone couché ; sans WebGL ; mouvements réduits</td>
-<td>verts</td>
+<td>les suites de l'arrosage à la main</td>
+<td>vertes</td>
 </tr>
 <tr>
-<td>la planche de la nourrice du 22 novembre</td>
-<td>montre toujours le noir, à l'identique (369 044 triangles)</td>
-</tr>
-<tr>
-<td>ta pièce</td>
-<td>18 538 triangles (le noir : 15 000) ; la 6 voies toutes en goutte-à-goutte : 570 582</td>
+<td>la batterie</td>
+<td>voir plus bas</td>
 </tr>
 </tbody></table></div>
 <p>Pas éprouvé : un iPhone (rendu logiciel ici).</p>
-<h2 id="ce-qui-reste-ouvert-et-qui-tranche">Ce qui reste ouvert, et qui tranche</h2>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Jouée le 30 novembre 2026 sur ton oui, niveau 3.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>types, style, mémoire, construction, connexion derrière un proxy</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>suites base</td>
+<td><strong>631 sur 632</strong> : le rouge (<code>test-garde-fusion-main</code>) venait de ce lot, quatre vieux tirets entrés avec le nom (« Buse X — Rain Bird » dans les copies figées des planches) ; accordés au catalogue (« Buse X (Rain Bird) »), rejoué vert, 70 sur 70</td>
+</tr>
+<tr>
+<td>suites navigateur</td>
+<td><strong>217 sur 219</strong> : <code>test-anneau-dictee-e2e</code> vert au second passage, sur <code>main</code> comme ici ; <code>test-poser-une-date-e2e</code> (la fin de mois) rouge pareil sur <code>main</code>, pas ce lot</td>
+</tr>
+<tr>
+<td>le garde-fou de <code>main</code></td>
+<td>fusion ouverte, sans rouge nouveau</td>
+</tr>
+</tbody></table></div>
+<p>Hors batterie : <code>verifier-maquette-arrosage-plan</code> est rouge sur <code>main</code> aussi (la planche <code>arrosage-plan.html</code> n'a plus le dessin qu'il cherche), pas ce lot.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>La pièce te va-t-elle ?</td>
+<td>Les 32 mm sur plats du corps, au pied à coulisse : toute l'échelle de la pièce en dépend</td>
 <td>toi</td>
 </tr>
 <tr>
-<td>Ton oui à la batterie, pour la porter dans l'appli (la pièce, son nom au catalogue, ta photo dans la liste des pièces, les photos du PDF)</td>
-<td>toi</td>
-</tr>
-<tr>
-<td>Les 32 mm sur plats du corps, au pied à coulisse</td>
-<td>toi</td>
+<td>La branche de l'arrosage (<code>claude/laughing-wright-xxntzg</code>) se fusionnera avec deux conflits à résoudre : <code>CHANGELOG.md</code> et les quatre copies figées du calcul des planches (<code>appli/arrosage-*-calcul.js</code>). Aucun sur la scène 3D</td>
+<td>la session qui la livrera</td>
 </tr>
 </tbody></table></div>
 </main>

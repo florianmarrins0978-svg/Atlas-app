@@ -2478,7 +2478,7 @@ var NOURRICE = (() => {
          disconnecteur, réducteur de pression, tuyaux PE 25 et 32. Aucune n'avait de
          référence ni ne venait de ses documents. Ce qui les remplace, et vient de
          lui : ses fiches de nourrice (électrovanne 100 DV, regard, programmateur
-         BL-IP), son « Régulateur de pression FF 3/4" » par voie de goutte-à-goutte,
+         BL-IP), son réducteur de pression PN15 3/4" par voie de goutte-à-goutte,
          et ses tubes dans `tuyaux`. Ne pas les remettre « pour dépanner ».
     
          Reste la sonde de pluie, qu'il veut EN OPTION : *« si l'utilisateur coche
@@ -2591,7 +2591,10 @@ var NOURRICE = (() => {
          PAR VOIE, à celles qui alimentent une zone goutte-à-goutte. Voir
          `CATALOGUE.ficheNourrice`, plus bas, qui fait ce mélange. */
       // Pas un Dura non plus (sa correction du 22 novembre 2026) : Aqua Plus le vend sans marque (BRP870500).
-      "regulateur-ff34": { nom: 'R\xE9gulateur de pression FF 3/4"' },
+      // SON NOM, du 30 novembre 2026 : « tu peux le nommer réducteur de pression PN15 en 3/4 de pouce ».
+      // C'est le réducteur en laiton nickelé de ses photos, celui qu'on utilise par défaut (29 novembre).
+      // La clé ne change pas : des dossiers enregistrés la portent.
+      "regulateur-ff34": { nom: 'R\xE9ducteur de pression PN15 3/4"' },
       "electrovanne-100dv-ff": { nom: '\xC9lectrovanne 100 DV 1" FF 9V', marque: "Rain Bird", aquaplus: "REV100DV9V" },
       "mamelon-droit-1": { nom: 'Mamelon filet\xE9 MM 1"', marque: "Dura", aquaplus: "ODU8303" }
     },
@@ -2949,7 +2952,7 @@ var NOURRICE = (() => {
     "electrovanne-100dv": { largeur: 1181, hauteur: 1699, x0: 32, y0: 36, x1: 1153, y1: 1673 },
     "electrovanne-100dv-ff": { largeur: 800, hauteur: 800, x0: 98, y0: 134, x1: 669, y1: 705 },
     "mamelon-droit-1": { largeur: 1500, hauteur: 1500, x0: 216, y0: 164, x1: 1241, y1: 1315 },
-    "regulateur-ff34": { largeur: 1e3, hauteur: 1e3, x0: 308, y0: 116, x1: 689, y1: 917 }
+    "regulateur-ff34": { largeur: 425, hauteur: 708, x0: 10, y0: 10, x1: 415, y1: 699 }
   };
 
   // src/lib/arrosage/nourrice-eclatee.ts
@@ -2972,7 +2975,13 @@ var NOURRICE = (() => {
     "electrovanne-100dv": { a: [0.037, 0.776], b: [0.982, 0.912], L: 50 },
     "electrovanne-100dv-ff": { a: [0.26, 0.733], b: [0.983, 0.564], L: 50 },
     "mamelon-droit-1": { a: [0.478, 0.02], b: [0.51, 0.98], L: 26 },
-    "regulateur-ff34": { a: [0.493, 0.02], b: [0.484, 0.98], L: 44 }
+    // Le réducteur PN15 3/4", relevé le 30 novembre 2026 sur sa photo de profil (regulateur-ff34-profil-
+    // marquages.png, la face « 3/4 » et « PN15 », la cloche en haut) : le corps est couché, ses deux bouches
+    // à gauche et à droite. Sur cette face l'eau va de droite à gauche (la flèche moulée est sur l'autre),
+    // donc l'entrée, en haut de la colonne, est à droite. L'axe du corps, mesuré au milieu de ses huit pans
+    // près de chaque bout : 314 pixels à droite, 319 à gauche. Sa longueur de dessin est celle de ses 62 mm
+    // à l'échelle de la vanne de purge (72,5 mm pour 40).
+    "regulateur-ff34": { a: [1, 0.441], b: [0, 0.448], L: 34 }
   };
   var ECART = 9;
   function boite(ref) {

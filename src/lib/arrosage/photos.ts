@@ -54,7 +54,7 @@ export const PHOTOS: Record<string, string> = {
   "regard-jumbo6": "regard-jumbo6.jpg",
   "regard-rect12": "regard-rect12.jpg",
   "regard-rg17106": "regard-rg17106.jpg",
-  "regulateur-ff34": "regulateur-ff34.jpg",
+  "regulateur-ff34": "regulateur-ff34-profil-marquages.png",
   "RP403": "RP403.jpg",
   "RT1802": "RT1802.jpg",
   "RT1804": "RT1804.jpg",

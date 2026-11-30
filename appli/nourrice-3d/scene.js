@@ -290,7 +290,19 @@ export function creerScene(toile, o) {
   // LA BOUCLE : on ne redessine que s'il y a quelque chose de neuf.
   var aDessiner = true, bouge = false, dernier = 0, images = 0, ecoutes = { vue: [], image: [] }, calme = 0, suite = false;
   function demander() { aDessiner = true; }
-  commandes.addEventListener("change", function () { aDessiner = true; bouge = true; calme = 0; });
+  // L'APPAREIL PHOTO A-T-IL BOUGÉ ? La scène le mesure elle-même : sa place et son orientation, comparées à
+  // celles de la dernière image. Elle ne croit plus le « change » des commandes de three : leur cible
+  // (`target.clampLength`, divisée puis remultipliée par sa longueur à chaque image) oscille sur certains
+  // cadrages entre deux nombres qui ne diffèrent que du dernier chiffre, leur test est strict, et elles
+  // disaient « change » à chaque image, l'image immobile (vu le 30 novembre 2026,
+  // scripts/test-scene-3d-au-repos.ts). Un millionième de la distance, ou d'un radian, ne se voit pas.
+  var vuePlace = new THREE.Vector3(Infinity, 0, 0), vueSens = new THREE.Quaternion();
+  function aBouge() {
+    var seuil = 1e-6 * camera.position.distanceTo(commandes.target);
+    if (camera.position.distanceToSquared(vuePlace) <= seuil * seuil && 1 - Math.abs(camera.quaternion.dot(vueSens)) <= 1e-13) return false;
+    vuePlace.copy(camera.position); vueSens.copy(camera.quaternion);
+    return true;
+  }
   // Tourner à la main défait le point de vue choisi : son bouton ne reste pas allumé à tort. Un simple
   // toucher ne tourne rien, et ne le défait donc pas.
   var prise = null;
@@ -314,6 +326,7 @@ export function creerScene(toile, o) {
       if (m.libre) commandes.update();
       if (u >= 1 && mouvement === m) mouvement = null;
     } else commandes.update();
+    if (aBouge()) { aDessiner = true; bouge = true; calme = 0; }
     if (bouge) { enMouvement = true; calme++; if (calme > 12) bouge = false; }
     if (!aDessiner) { if (!enMouvement && qualite.enCours !== 0) { appliquerQualite(0); aDessiner = true; } else return; }
     var dt = maintenant - dernier; dernier = maintenant;

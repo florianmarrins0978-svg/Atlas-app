@@ -10,7 +10,7 @@
 | **les coins posés** | le ticket redressé s'affiche. « Continuer », ou « Reprendre les coins » |
 | **sûr de lui** | rien ne s'ouvre, comme avant |
 | **où** | Ma TVA, et la carte du relevé (« Photographier le ticket ») |
-| **le fichier** | `src/components/atlas/PriseDuTicket.tsx`, `ARCHITECTURE.md` §620 |
+| **le fichier** | `src/components/atlas/PriseDuTicket.tsx`, `ARCHITECTURE.md` §621 |
 
 **Fait autrement que la planche** : rien. **Ajouté** : la facture faite hors de Cause, jointe à un virement, ne passe pas par ces feuilles ; elle part redressée si le téléphone est sûr, entière sinon, comme avant.
 
@@ -224,7 +224,7 @@ Ta remarque du 29 sur la planche « Rien ne s'efface » : une erreur de 500 € 
 | **qui peut l'écrire** | la base seule, à chaque geste ; l'application ne peut que le lire, ni écrire ni effacer |
 | **les paiements déjà notés** | repris au journal, un par un |
 | **Mes données** | le journal y part, dans l'ordre |
-| **le fichier** | `drizzle/0202_journal_des_paiements.sql`, `ARCHITECTURE.md` §623 |
+| **le fichier** | `drizzle/0202_journal_des_paiements.sql`, `ARCHITECTURE.md` §624 |
 
 **Éprouvé ici :** la migration sur deux entreprises qui ont déjà des paiements (10 sur 10), et rouge si la reprise oublie l'entreprise : zéro ligne reprise, sans erreur. Les vrais gestes de l'appli, sans vider la base (6 sur 6). Une erreur trouvée en chemin : effacer une entreprise entière faisait échouer le journal, corrigé. **Pas joué ici :** la batterie, à la fin, sur ton accord.
 
