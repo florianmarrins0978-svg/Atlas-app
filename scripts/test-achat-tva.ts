@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   achatAutoliquide,
+  casesDeLaDeclaration,
   nomDeFournisseur,
   tvaAutoliquidee,
   achatComplet,
@@ -299,6 +300,15 @@ cas("autoliquidée : 20 % du hors taxe, dus et déduits ; en franchise, dus et p
 cas("le même fournisseur se reconnaît, quelle que soit sa casse", () => {
   assert.equal(nomDeFournisseur("  Terrassement   Martin "), nomDeFournisseur("TERRASSEMENT MARTIN"));
   assert.equal(nomDeFournisseur("Élagage Sàrl"), "ELAGAGE SARL");
+});
+
+cas("les cases de la déclaration : base en A2, taxe sur la ligne de son taux, déduite en 20 ; en franchise, rien", () => {
+  assert.deepEqual(casesDeLaDeclaration([20], false), { base: "A2", taxe: ["08"], deduction: "20" });
+  assert.deepEqual(casesDeLaDeclaration([5.5], false), { base: "A2", taxe: ["09"], deduction: "20" });
+  assert.deepEqual(casesDeLaDeclaration([5.5, 20, 20], false), { base: "A2", taxe: ["08", "09"], deduction: "20" });
+  assert.equal(casesDeLaDeclaration([20], true), null, "en franchise, l'écran ne doit rien affirmer");
+  assert.equal(casesDeLaDeclaration([], false), null);
+  assert.equal(casesDeLaDeclaration([10], false), null, "10 % n'est pas un taux d'autoliquidation : aucune case inventée");
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} TVA d'un achat — ${echecs} échec(s).`);

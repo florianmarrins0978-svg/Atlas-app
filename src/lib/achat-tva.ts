@@ -363,3 +363,24 @@ export function achatAutoliquide(a: { baseHt: number | null; taux: TauxAutoliqui
 export function nomDeFournisseur(nom: string): string {
   return nom.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLocaleUpperCase("fr-FR");
 }
+
+/**
+ * Où chaque montant de l'autoliquidation s'écrit sur la déclaration (sa
+ * planche `appli/soignee/cases-de-la-declaration.html`, validée le
+ * 30 novembre 2026 ; notice 3310-CA3 2026, `docs/coins-du-ticket-et-fec.md`) :
+ * la base en ligne A2, la taxe sur la ligne de son taux (08 à 20 %, 09 à
+ * 5,5 %), la même taxe déduite en ligne 20.
+ *
+ * **En franchise, rien** : l'artisan n'y dépose pas de CA3, et dire « déduite
+ * en ligne 20 » serait faux. Ce qu'il dépose alors n'est pas vérifié ici :
+ * l'écran se tait plutôt que de deviner (`docs/AGENT.md` §3).
+ */
+export type CasesDeLaDeclaration = { base: "A2"; taxe: ("08" | "09")[]; deduction: "20" };
+
+const LIGNE_DU_TAUX: Record<TauxAutoliquidation, "08" | "09"> = { 20: "08", 5.5: "09" };
+
+export function casesDeLaDeclaration(taux: readonly number[], franchise: boolean): CasesDeLaDeclaration | null {
+  if (franchise) return null;
+  const lignes = [...new Set(taux.filter(estTauxAutoliquidation).map((t) => LIGNE_DU_TAUX[t]))].sort();
+  return lignes.length === 0 ? null : { base: "A2", taxe: lignes, deduction: "20" };
+}
