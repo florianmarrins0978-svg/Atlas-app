@@ -1,0 +1,155 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-crenelee",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Crénelée (Gluphisia crenata), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27462/Forets-Crenelee",
+      "nature": "officielle",
+      "publieeLe": "2025-03-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "crenelee",
+      "nomCommun": "Crénelée",
+      "nomScientifique": "Gluphisia crenata",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Gluphisia crenata (la crénelée), un papillon de nuit dont la chenille mange les feuilles des peupliers. C’est une espèce d’ici, présente dans toute la France.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "La femelle pond sur les feuilles en avril. Les chenilles mangent le feuillage en été, en juillet et au début d’août, pendant moins d’un mois. Le peuplier refait vite ses feuilles. L’insecte passe l’hiver en chrysalide dans la litière.",
+      "autresEssences": "Les peupliers sont les hôtes habituels. La page dit que la chenille peut aussi manger d’autres arbres de la même famille (les salicacées, comme les saules).",
+      "periodeDebutMois": 7,
+      "periodeFinMois": 8,
+      "explicationCourte": "Une chenille vert jaune rayée de blanc qui mange les feuilles des peupliers en été. Les pertes de feuilles sont rares, mais elles peuvent être totales par endroits et revenir plusieurs années. Le peuplier refait vite ses feuilles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les pertes de feuilles sont rares, mais elles peuvent par endroits être totales et durer plusieurs années de suite. Elles touchent surtout les peupliers cultivés. Chaque fois, l’arbre refait vite ses feuilles. Tous les cultivars de peuplier semblent aussi sensibles.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. En juillet, regardez le feuillage au cœur de la plantation, et pas seulement en bordure : les bords sont souvent épargnés au début, et les dégâts se voient mal de loin. Cherchez la chenille vert jaune rayée de blanc.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond sur les feuilles en avril. En été, les chenilles mangent le feuillage, en moins d’un mois. Les dégâts commencent loin des bordures, qui sont épargnées au début.",
+      "gestion": "L’insecte passe l’hiver sous forme de chrysalide dans la litière. Les livres disent qu’il fait deux générations par an, mais les observations, au moins dans le Grand Est, n’en montrent qu’une.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "blanc",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Une chenille lisse, vert jaune, avec deux lignes blanchâtres bordées de jaune sur la longueur, et des taches rougeâtres sur l’arrière du dos aux derniers stades."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "En juillet et début août, le peuplier perd ses feuilles, parfois en entier ; les bordures de la plantation sont d’abord épargnées."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une chenille lisse, sans bosses, vert jaune, avec deux lignes blanchâtres bordées de jaune, et des taches rougeâtres sur l’arrière du dos aux derniers stades.",
+        "Des peupliers qui perdent leurs feuilles en juillet et au début d’août, puis refont vite leur feuillage.",
+        "Au début, les bordures de la plantation restent feuillues."
+      ],
+      "criteresExclusion": [
+        "D’autres chenilles mangent les feuilles du peuplier. Celle de la crénelée est assez reconnaissable, mais pas toujours facile à trouver."
+      ],
+      "facteursFavorisants": [
+        "Les peupliers cultivés en plantation."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2025-03-24",
+      "sources": [
+        {
+          "source": "ephytia-crenelee",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 3,
+      "noteFrequence": 1
+    }
+  ]
+}
