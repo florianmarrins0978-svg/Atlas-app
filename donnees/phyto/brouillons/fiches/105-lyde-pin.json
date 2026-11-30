@@ -1,0 +1,177 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-lyde-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Lyde du pin (Acantholyda spp.), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20359/Forets-Lyde-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2024-08-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "lyde-pin",
+      "nomCommun": "Lyde du pin",
+      "nomScientifique": "Acantholyda",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, les lydes (Acantholyda), des mouches à scie dont la larve, une fausse chenille, mange les aiguilles des jeunes pins. Trois espèces vivent sur les pins en France : la lyde à tête rouge (Acantholyda erythrocephala), la lyde noire des pins (Acantholyda posticalis, ou A. nemoralis) et la lyde à ventre rouge (Acantholyda hieroglyphica, ou Lyda bimaculata).",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les adultes volent en mai et en juin, une dizaine de jours. La larve vit dans son fourreau sur la pousse de mai à août, puis la quitte fin juillet ou début août pour s’enterrer.",
+      "autresEssences": "La page ne nomme aucun autre arbre que le pin.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 8,
+      "explicationCourte": "Des mouches à scie dont la fausse chenille, seule, vit dans un fourreau de soie rempli de ses crottes, à la base de la pousse de l’année des jeunes pins. Elle en mange les aiguilles. L’effet est faible, sauf sur de très jeunes plants.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "L’effet sur la forêt est plutôt faible. Mais des pertes d’aiguilles sur de très jeunes plants peuvent les affaiblir. Les plants de plus de 5 ans ne sont que très rarement touchés.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez surtout les plants de 2 à 5 ans : le fourreau rempli de crottes à la base de la pousse de l’année signale la larve.",
+      "commentCaArrive": "Les femelles pondent sur les pousses de l’année de pins de 2 à 5 ans, souvent un seul œuf par plant, et environ 25 en tout. Deux semaines plus tard, la larve s’installe à la base du verticille de la pousse et tisse un fourreau qui se remplit de ses crottes, de petits tonnelets vert à brun noir de 2 à 3 mm. Le fourreau peut s’étendre sur plusieurs centimètres. Elle s’y retire souvent et mange jusqu’à 75 aiguilles, bien plus au dernier stade.",
+      "gestion": "Fin juillet ou début août, la larve quitte le plant et s’enfonce dans le sol, jusqu’à 50 cm dans une terre meuble. Elle s’y transforme et attend le printemps suivant ; elle finit son développement de mars à juin. En général une génération par an, mais certaines larves attendent 2 à 3 ans.",
+      "facteursFavorisants": [
+        "Les jeunes plants de 2 à 5 ans, seuls à recevoir les pontes.",
+        "Une température proche de 20 °C, la meilleure pour l’activité des adultes."
+      ],
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [
+            "vert_anormal",
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "À la base de la pousse de l’année, un fourreau de soie rempli de crottes, petits tonnelets vert à brun noir de 2 à 3 mm."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les pousses du sommet perdent leurs aiguilles, toujours avec un fourreau de crottes."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "vert_anormal",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De mai à août, dans le fourreau, une fausse chenille de 25 mm sans pattes sous le ventre, vert sale tirant sur le marron clair, à tête tachée de brun sombre."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les pousses du sommet perdent leurs aiguilles, et on y trouve toujours un fourreau rempli des crottes de la larve.",
+        "De mai à août, la larve est dans son fourreau : une fausse chenille de 25 mm en fin de croissance, sans pattes sous le ventre, vert sale tirant sur le marron clair, à tête tachée de brun sombre.",
+        "L’adulte, rarement vu, mesure 12 à 17 mm. Il a deux paires d’ailes rouge jaunâtre, la tête et le corselet noirs ornés de jaune, et le ventre rouge jaune au bout noir."
+      ],
+      "criteresExclusion": [
+        "Les trois espèces de lydes se ressemblent beaucoup, vivent de la même façon et sont difficiles à séparer."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-29",
+      "sources": [
+        {
+          "source": "ephytia-lyde-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544076",
+          "fichier": "donnees/phyto/brouillons/images/lyde-pin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des fourreaux de crottes sur les pousses d’un pin sylvestre, faits par la lyde à ventre rouge."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5468293",
+          "fichier": "donnees/phyto/brouillons/images/lyde-pin-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Un fourreau de soie plein de crottes et d’aiguilles coupées, sur un pin de Weymouth, fait par la lyde à tête rouge."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5383026",
+          "fichier": "donnees/phyto/brouillons/images/lyde-pin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Universit&#224; di Udine, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "L’adulte de la lyde à ventre rouge, au ventre rouge et à la tête noire."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

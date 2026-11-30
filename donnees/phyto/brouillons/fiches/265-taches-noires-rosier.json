@@ -1,0 +1,182 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-taches-noires-rosier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Maladie des taches noires sur rosier (Marssonina rosae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18831/VigiJardin-Maladie-des-taches-noires-sur-rosier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "rosa",
+      "nomCommun": "Rosier",
+      "nomScientifique": "Rosa",
+      "port": "arbuste",
+      "rang": "genre",
+      "synonymes": [
+        "rosiers"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "taches-noires-rosier",
+      "nomCommun": "Maladie des taches noires du rosier",
+      "nomScientifique": "Marssonina rosae",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Marssonina rosae.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fleur"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque de mars à octobre. Les taches apparaissent au début de l’été, et certains rosiers ont perdu toutes leurs feuilles en septembre.",
+      "autresEssences": "La page ne nomme aucune autre plante que le rosier.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, très courante sur le rosier. Des taches noires et rondes couvrent les feuilles, la feuille jaunit autour puis tombe, en partant du bas du rosier. Le rosier s’affaiblit et fleurit moins.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les feuilles tombent peu à peu, et le rosier perd beaucoup de vigueur, surtout quand la maladie arrive tôt dans la saison. Certains rosiers ont perdu toutes leurs feuilles en septembre. Les pousses mal aoûtées résisteront alors mal aux gelées. Les dégâts sont les plus forts sur les rosiers remontants : privés de feuilles dès le début de l’été, ils fleurissent moins en été et en automne. La maladie progresse vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, de mars à octobre, les deux faces des feuilles, surtout celles du bas, près du sol : c’est là que les premières taches noires apparaissent.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon envahit les feuilles et les tiges contaminées, puis forme des spores. Au printemps, le vent et la pluie, par les éclaboussures et l’eau qui ruisselle, les portent sur de nouvelles feuilles, en général au bas du rosier. La maladie monte ensuite vers le haut du rosier, et les feuilles tombent peu à peu. Le temps pluvieux aide sa dispersion.",
+      "gestion": "Le champignon se garde sur les feuilles mortes et sur les rameaux, sous forme de petits organes de conservation.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "face_superieure",
+            "eparse",
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches noires plus ou moins rondes, de 10 à 15 mm, qui peuvent se rejoindre en larges plages noires."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "frequent",
+          "libelle": "Autour des taches, la feuille jaunit, et le jaune gagne peu à peu toute la foliole."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Les folioles tombent trop tôt, en commençant par le bas du rosier ; le rosier peut être entièrement défeuillé en septembre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "tache",
+          "couleurs": [
+            "rouge",
+            "violet",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les tiges, des taches et des mouchetures rouge pourpre, qui noircissent en vieillissant."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "tache",
+          "couleurs": [
+            "rouge",
+            "violet",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les fleurs peuvent porter les mêmes mouchetures rouge pourpre."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "rosa",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches noires et rondes sur les feuilles, qui se rejoignent en plages noires.",
+        "Autour des taches, la feuille jaunit, puis tombe.",
+        "Les premières taches se voient sur les feuilles près du sol, puis la maladie monte dans le rosier.",
+        "La maladie touche surtout les feuilles."
+      ],
+      "criteresExclusion": [
+        "La rouille forme de petites taches plus ou moins anguleuses, jaunes à orange, et surtout des pustules poudreuses orange et brunes sous la feuille. Les deux maladies peuvent se voir en même temps.",
+        "L’anthracnose et la rouille donnent aussi des chancres sur les tiges, alors que les taches noires restent surtout sur les feuilles.",
+        "Les trois maladies font jaunir les feuilles."
+      ],
+      "facteursFavorisants": [
+        "Le temps pluvieux, qui disperse les spores."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-taches-noires-rosier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

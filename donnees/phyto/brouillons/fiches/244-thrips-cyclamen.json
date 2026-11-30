@@ -1,0 +1,178 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-thrips-cyclamen",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Thrips du cyclamen (Taeniothrips simplex), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/19033/VigiJardin-Thrips-du-cyclamen",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "cyclamen",
+      "nomCommun": "Cyclamen",
+      "nomScientifique": "Cyclamen",
+      "port": "autre",
+      "rang": "genre",
+      "synonymes": [
+        "cyclamens"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "thrips-cyclamen",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un temps chaud et sec, comme pour les araignées rouges.",
+        "Des nuits au-dessus de 5 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-thrips-cyclamen",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1243097",
+          "fichier": "donnees/phyto/brouillons/images/thrips-cyclamen-fleur.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "fleur",
+          "legende": "Les stries argentées laissées par ce thrips sur une fleur, ici de glaïeul."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Thrips du cyclamen",
+      "nomScientifique": "Taeniothrips simplex",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Taeniothrips simplex, nommé par la page pour le thrips du cyclamen. C’est un insecte minuscule, de 1 à 2 mm, aux ailes comme des plumes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "rameau"
+      ],
+      "quandCaSeVoit": "De mai à septembre : c’est la période à risque que donne la page.",
+      "autresEssences": "En plus du cyclamen, la page nomme les plantes d’intérieur, les plantes à fleurs, les arbres et arbustes d’ornement et les petits fruits.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un insecte minuscule qui pique les feuilles et les fleurs du cyclamen. Les feuilles se couvrent de petites stries grises puis argentées, leur bord s’enroule, et les fleurs se déforment. La plante peut beaucoup s’affaiblir.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les fleurs et les feuilles touchées s’enroulent ou se déforment d’abord. Ensuite apparaissent des taches grises et des parties qui meurent, ce qui peut beaucoup affaiblir les plants.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "feuille",
+        "fleur"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. De mai à septembre, regardez chaque semaine les feuilles et les fleurs. Dès les premières taches grises ou les premiers bords enroulés, cherchez l’insecte ou ses petits points noirs, à la loupe.",
+      "commentCaArrive": "Les larves et les adultes piquent les cellules des feuilles et des fleurs et en vident le contenu : ce sont ces cellules vides qui deviennent grises ou argentées. Par temps chaud et sec, les insectes pullulent très vite et plusieurs générations se suivent sur la même plante.",
+      "gestion": "Quand les nuits passent régulièrement sous 5 °C, les larves quittent les feuilles et descendent s’enterrer dans le sol pour passer l’hiver. Les générations sont nombreuses dans l’année.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les feuilles se couvrent de minuscules stries grises allongées entre les nervures, qui deviennent argentées avec le temps."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les fleurs et les jeunes pousses se déforment, puis meurent par endroits."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "De minuscules points noirs sur les feuilles : les excréments des insectes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les feuilles sèchent avant l’heure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "frequent",
+          "libelle": "Le bord des feuilles s’enroule sur lui-même et forme un bourrelet."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cyclamen",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "De minuscules stries grises entre les nervures, qui deviennent argentées avec le temps.",
+        "De minuscules points noirs sur les feuilles : les excréments des insectes.",
+        "L’insecte, de 1 à 2 mm, se voit rarement à l’œil nu, mais bien à la loupe. Ses ailes sont bordées de soies, comme des plumes. Les larves, sans ailes, au corps allongé jaune, rouge, brun ou noir, se déplacent très lentement.",
+        "Le bord des feuilles s’enroule en bourrelet, et les fleurs portent des piqûres."
+      ]
+    }
+  ]
+}

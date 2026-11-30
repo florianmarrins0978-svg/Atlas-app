@@ -1,0 +1,161 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mildiou-haricot",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mildiou du haricot (Phytophthora phaseoli), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26267/VigiJardin-Mildiou-du-haricot",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "phaseolus",
+      "nomCommun": "Haricot",
+      "nomScientifique": "Phaseolus",
+      "port": "autre",
+      "rang": "genre",
+      "synonymes": [
+        "haricots"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mildiou-haricot",
+      "nomCommun": "Mildiou du haricot",
+      "nomScientifique": "Phytophthora phaseoli",
+      "categorie": "maladie",
+      "agentCausal": "Phytophthora phaseoli, que la page appelle un champignon.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fleur",
+        "fruit"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre. La plante peut être touchée à tous ses stades.",
+      "autresEssences": "La page ne nomme aucune autre plante que le haricot.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le haricot. Des taches jaunâtres bordées de rouge apparaissent, puis un feutrage blanc, parfois un peu violet, au revers, et les parties touchées sèchent. Les gousses portent des plaies irrégulières. Une forte attaque peut tout détruire en quelques jours.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "En cas de forte attaque, la végétation peut disparaître en quelques jours. La maladie progresse vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à octobre, tous les pieds de haricot, et surtout ceux qui sont le plus à l’ombre, car l’eau y reste plus longtemps sur les feuilles. Réagissez dès les taches, sans attendre le feutrage blanc : il n’apparaît que brièvement, par certains temps.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon se développe dès que le temps est chaud et humide : entre 10 °C et 25 °C, avec de l’eau sur la plante.",
+      "gestion": "Le champignon passe l’hiver sur les déchets de culture restés au sol. Ses spores sont portées vers de nouveaux pieds par le vent et la pluie, et par le jardinier lui-même, quand il travaille la culture, par exemple en sarclant.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des taches jaunâtres, souvent entourées d’une bordure rouge."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc",
+            "violet"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Puis un feutrage blanc, parfois un peu violacé, au revers."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les parties touchées meurent et sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les gousses, des plaies de forme irrégulière, où le champignon fructifie vite."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "phaseolus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches jaunâtres souvent bordées de rouge.",
+        "Au revers, un feutrage blanc, parfois un peu violacé, qui ne dure pas.",
+        "Sur les gousses, des plaies irrégulières qui se couvrent vite du champignon."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un temps chaud et humide.",
+        "Des températures entre 10 °C et 25 °C, avec de l’eau sur la plante.",
+        "Des pieds à l’ombre, où l’eau reste longtemps sur les feuilles.",
+        "Les déchets de culture laissés au sol."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-mildiou-haricot",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

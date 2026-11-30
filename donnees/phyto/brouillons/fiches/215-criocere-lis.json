@@ -1,0 +1,186 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-criocere-lis",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Criocère du lis (Lilioceris lilii), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18801/VigiJardin-Criocere-du-lis",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "lilium",
+      "nomScientifique": "Lilium",
+      "nomCommun": "Lis",
+      "article": "un",
+      "synonymes": [
+        "lys",
+        "lis"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "criocere-lis",
+      "nomCommun": "Criocère du lis",
+      "nomScientifique": "Lilioceris lilii",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Lilioceris lilii (le criocère du lis), un petit coléoptère rouge d’environ 8 mm, aux pattes et aux antennes noires. Sa larve, noire et orange, gluante, se couvre de ses excréments.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "bourgeon",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "De mars à octobre. L’adulte sort dès les premiers jours doux du printemps.",
+      "autresEssences": "La page cite aussi la fritillaire et l’iris.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un petit coléoptère rouge vif, et sa larve couverte d’excréments, qui dévorent les feuilles et les fleurs du lis. Les feuilles sont trouées, les boutons creusés. Une forte attaque empêche la floraison, voire tue la plante.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les larves et les adultes peuvent dévorer toutes les feuilles. La plante peut ne pas fleurir, ou mourir si l’attaque est forte. Les dégâts ne se réparent pas, au moins pour la saison.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "bourgeon",
+        "fleur"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Chaque semaine, de mars à octobre, cherchez sur les feuilles et les boutons floraux le coléoptère rouge et les larves couvertes d’excréments : ils se voient et se reconnaissent facilement.",
+      "prevention": null,
+      "commentCaArrive": "L’adulte sort dès les premiers jours doux et se reproduit très vite : chaque femelle pond 200 à 300 œufs par saison, petits et rouges, en lots souvent alignés sous les feuilles. Les larves dévorent feuilles et fleurs, et se couvrent de leurs excréments pour se protéger des prédateurs et de la chaleur. Elles deviennent adultes en 5 semaines. Il y a une génération par an, parfois deux si le temps s’y prête.",
+      "gestion": "L’insecte passe l’hiver sous terre et réapparaît au printemps. Venu d’Asie, il s’est répandu en Europe, en Afrique du Nord et en Amérique du Nord, et se propage vite.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles sont trouées, parfois entièrement dévorées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "cavite",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les boutons floraux sont creusés de profondes cavités."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Un petit coléoptère rouge vif d’environ 8 mm, aux pattes et aux antennes noires, sur les feuilles et les boutons."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "orange"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des larves noires et orange, gluantes, couvertes de leurs excréments."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Sous les feuilles, de petits œufs rouges pondus en lots, souvent alignés."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "lilium",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Un coléoptère rouge vif de 8 mm sur les feuilles et les boutons du lis.",
+        "Des larves couvertes d’un amas d’excréments, noir et gluant.",
+        "Des feuilles trouées et des boutons floraux creusés.",
+        "Menacé, l’adulte fait un petit bruit grinçant, comme une cigale."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-criocere-lis",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Scarlet%20lily%20beetle%20eating%20lily%20leaf.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/criocere-lis-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Mykola Swarnyk, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le criocère adulte, rouge vif, sur une feuille de lis."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5379881",
+          "fichier": "donnees/phyto/brouillons/images/criocere-lis-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Kenneth R. Law, USDA APHIS PPQ, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une larve couverte d’excréments sur une feuille trouée."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

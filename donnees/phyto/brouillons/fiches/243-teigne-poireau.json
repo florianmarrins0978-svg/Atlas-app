@@ -1,0 +1,180 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-teigne-poireau",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Teigne du poireau (Acrolepiopsis assectella), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/19028/VigiJardin-Teigne-du-poireau",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "allium-porrum",
+      "nomScientifique": "Allium porrum",
+      "nomCommun": "Poireau",
+      "article": "un",
+      "synonymes": [
+        "poireaux"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "teigne-poireau",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "La mouche mineuse du poireau donne des dégâts qu’il ne faut pas confondre avec ceux de la teigne."
+      ],
+      "facteursFavorisants": [
+        "Un hiver doux : un hiver rude tue une grande partie des papillons qui hivernent."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-teigne-poireau",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Allium%20porrum%20-%20Lauchmotte-4-Josef%20Schlaghecken.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/teigne-poireau-feuille.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "La chenille au cœur d’un poireau, dans les feuilles rongées et déchirées."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/19.011%20BF473%20Leek%20Moth%2C%20Acrolepiopsis%20assectella%2C%20larva.%20%287000435603%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/teigne-poireau-ensemble.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Patrick Clement, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "De près, la chenille de la teigne du poireau."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Teigne du poireau",
+      "nomScientifique": "Acrolepiopsis assectella",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Acrolepiopsis assectella (la teigne du poireau, aussi appelée ver du poireau), autrefois nommé Acrolepia assectella. C’est un petit papillon gris ; c’est sa chenille qui abîme le poireau.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les papillons reprennent leur activité entre mai et juin, selon la chaleur. Il peut y avoir deux à trois générations par an, au printemps et à l’automne. La page situe la période à risque d’avril à octobre.",
+      "autresEssences": "La page ne nomme aucune autre plante que le poireau.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "La chenille d’un petit papillon gris qui creuse les feuilles du poireau et gagne son cœur. Les feuilles jaunissent, se tachent de brun et se déchirent en long. Le poireau reste petit, et une forte attaque peut le détruire.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le poireau pousse moins, surtout sa partie verte qu’on mange, et il perd beaucoup de son aspect : feuilles jaunies, tachées et déchirées. Les déchirures du cœur favorisent la pourriture. Quand l’attaque est forte, les plants peuvent être détruits.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. D’avril à octobre, regardez chaque semaine les galeries dans les feuilles, et cherchez les chenilles entre les feuilles du cœur.",
+      "commentCaArrive": "Les papillons sont actifs à la tombée du jour et la nuit. Chaque femelle vit environ un mois et demi et pond une centaine d’œufs au milieu des feuilles. Les œufs éclosent en 4 à 6 jours au printemps, en 8 à 11 jours à l’automne. La chenille entre dans la feuille et y creuse une galerie droite vers le bas, puis gagne le cœur du poireau pour s’y abriter. Elle grandit en 15 jours environ à 25 °C, puis se transforme en une dizaine de jours.",
+      "gestion": "L’insecte passe l’hiver à l’état de papillon, à l’abri dans des débris de plantes ou sous l’écorce des arbres et des arbustes. Un hiver rude tue une grande partie de ces papillons, et la première génération fait alors peu de dégâts ; ce sont les générations de la saison qui posent problème.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Une galerie droite, creusée vers le bas dans la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles du centre sont percées ou déchirées en long."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles jaunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des taches brunes sur les feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des chenilles entre les feuilles du cœur."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "allium-porrum",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des galeries droites, creusées vers le bas dans les feuilles.",
+        "Les feuilles du centre sont percées ou déchirées en long, jaunies et tachées de brun.",
+        "Des chenilles cachées entre les feuilles du cœur.",
+        "Le papillon est gris brun, à tête rougeâtre, et mesure 16 à 18 mm d’ailes ouvertes. Il vole au crépuscule et la nuit."
+      ]
+    }
+  ]
+}

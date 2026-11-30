@@ -1,0 +1,181 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-noire-laurier-rose",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cochenille noire sur laurier-rose (Saissetia oleae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18789/VigiJardin-Cochenille-noire-sur-laurier-rose",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "nerium-oleander",
+      "nomScientifique": "Nerium oleander",
+      "nomCommun": "Laurier rose",
+      "article": "un",
+      "synonymes": [
+        "laurier-rose"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-noire-laurier-rose",
+      "nomCommun": "Cochenille noire du laurier-rose",
+      "nomScientifique": "Saissetia oleae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Saissetia oleae (la cochenille noire), un hémiptère protégé par une carapace dure. L’adulte mesure 2 à 4 mm de long sur 2 mm d’épaisseur ; il passe du brun châtain au brun presque noir en vieillissant.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "feuille"
+      ],
+      "quandCaSeVoit": "De mars à octobre. Les jeunes apparaissent de juin à août, passent l’hiver, et deviennent femelles en avril et mai.",
+      "autresEssences": "La page cite aussi l’olivier, les agrumes, le figuier, l’abricotier et le lierre. Elle dit cette cochenille très polyphage.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une cochenille brun noir, sous une carapace dure, sur les rameaux et sous les feuilles du laurier-rose. Elle boit la sève et rejette un miellat où pousse une fumagine noire. Nombreuse, elle affaiblit la plante, dont les feuilles peuvent jaunir.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts directs sont difficiles à mesurer. La plante s’affaiblit quand les cochenilles pullulent, et ses feuilles peuvent jaunir. Le miellat laisse pousser une fumagine qui gêne la plante et l’enlaidit.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Chaque semaine, de mars à octobre, regardez les fourches des rameaux et le dessous des feuilles : du miellat collant, une poussière noire et de petites carapaces brun noir signalent la cochenille.",
+      "prevention": null,
+      "commentCaArrive": "La cochenille vit sur les rameaux et sous les feuilles, et boit la sève. Les femelles pondent vite 150 à 2 500 œufs chacune, blanc rosé à orangé : une fois au printemps, pendant 10 à 15 jours, et une fois à l’automne, pendant 20 à 30 jours. Les jeunes apparaissent de juin à août et ressemblent aux adultes. Il y a une génération par an. Les fourmis la protègent de ses ennemis en échange de son miellat.",
+      "gestion": "Les jeunes passent l’hiver sur la plante, puis deviennent femelles en avril et mai.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "insertion_branche"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les rameaux, surtout aux fourches, des colonies de petites carapaces brun châtain à presque noires, de 2 à 4 mm."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Les mêmes carapaces sous les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Du miellat collant et une fumagine noire, souvent les premiers signes qu’on remarque."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les feuilles d’une plante affaiblie peuvent jaunir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "nerium-oleander",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Du miellat et de la fumagine noire aux fourches des rameaux et sous les feuilles.",
+        "De petites carapaces dures brun noir, de 2 à 4 mm, sur les rameaux."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les fourmis, qui protègent la cochenille de ses prédateurs."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-noire-laurier-rose",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Saissetia%20oleae%20338167960.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-laurier-rose-rameau.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Dustin, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Deux cochenilles noires, carapace bombée, sur un rameau."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Olivier%20cochenille-noire1.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-laurier-rose-rameau-2.jpg",
+          "licence": "domaine public",
+          "credit": "Photo de Eric Coffinet, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Une cochenille noire sur un rameau d’olivier."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

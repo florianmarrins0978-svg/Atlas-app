@@ -1,0 +1,202 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tavelure-poirier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Tavelure du poirier (Venturia pirina), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/19023/VigiJardin-Tavelure-du-poirier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pyrus",
+      "nomScientifique": "Pyrus",
+      "nomCommun": "Poirier",
+      "article": "un",
+      "synonymes": [
+        "poiriers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tavelure-poirier",
+      "nomCommun": "Tavelure du poirier",
+      "nomScientifique": "Venturia pirina",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Venturia pirina. C'est une des maladies à champignon les plus répandues sur le poirier.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "fruit",
+        "rameau",
+        "bourgeon"
+      ],
+      "quandCaSeVoit": "La période à risque va de mai à novembre. Ce sont surtout les tissus jeunes qui craignent, pendant la pousse.",
+      "autresEssences": "La page ne nomme aucune autre plante que le poirier. Elle rappelle que d'autres tavelures touchent d'autres arbres fruitiers, comme celle du pommier, causée par Venturia inaequalis.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 11,
+      "explicationCourte": "Maladie causée par un champignon, sur le poirier. Des taches brun olive, d'aspect velouté, apparaissent sur les feuilles, surtout dessous, et sur les fruits. Les fruits touchés tôt se crevassent et se déforment.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Quand l'attaque est forte pendant la croissance du fruit, la poire se crevasse et se déforme, et elle ne peut plus du tout se vendre. Les rameaux touchés perdent leurs bourgeons au printemps suivant.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fruit",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, de mai à novembre, les fruits et les rameaux, pour voir les premières taches.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, de petits organes de conservation libèrent des spores que le vent emporte. Elles font les premières contaminations quand l'air est humide et qu'il fait de 7 à 25 °C. Une fois installé, le champignon fabrique d'autres spores qui contaminent pendant toute la saison. La rosée est essentielle : il faut de l'eau sur les feuilles et une forte humidité.",
+      "gestion": "Le champignon passe l'hiver dans de petits organes de conservation sur les débris de feuilles, sur le sol et dedans, et sous forme de filaments dans les rameaux infectés.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "vert_anormal"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches brun olive, d'aspect velouté et au contour flou, surtout sous la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "vert_anormal"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les fruits, de petites taches brun olive, d'aspect velouté."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Si l'attaque est forte pendant la croissance du fruit, il se couvre de crevasses de liège et se déforme."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "chancre",
+          "couleurs": [
+            "vert_anormal"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur l'écorce des jeunes rameaux, des blessures qui se couvrent d'un dépôt olive du champignon."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les rameaux touchés perdent leurs bourgeons au printemps suivant."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pyrus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les feuilles, des taches brun olive, veloutées, au contour flou, surtout dessous.",
+        "Sur les fruits, de petites taches brun olive veloutées, puis des crevasses de liège qui déforment la poire.",
+        "Sur les jeunes rameaux, des blessures couvertes d'un dépôt olive.",
+        "Des taches sur feuilles et fruits, des chancres sur les rameaux et de petits coussinets sur les parties touchées permettent un diagnostic précis."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une rosée qui dure.",
+        "De l'eau sur les feuilles et une forte humidité.",
+        "Une température de 7 à 25 °C au printemps.",
+        "Les tissus jeunes : feuilles, rameaux et fruits en croissance."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-tavelure-poirier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Venturia%20pyrina%20DK59%20%282%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tavelure-poirier-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jerzy Opioła, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Les taches sombres de la tavelure sur une feuille de poirier."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Birnenschorf.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tavelure-poirier-fruit.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Markus Hagenlocher, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Une poire tachée et crevassée par la tavelure."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5358918",
+          "fichier": "donnees/phyto/brouillons/images/tavelure-poirier-fruit-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Howard F. Schwartz, Colorado State University, Bugwood.org",
+          "partie": "fruit",
+          "legende": "De petites taches brunes de tavelure sur une poire."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mildiou-fraisier",
+      "titre": "Mildiou du fraisier (Phytophthora fragariae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18868/VigiJardin-Mildiou-du-fraisier",
+      "organisme": "INRAE, Ephytia",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fragaria",
+      "nomScientifique": "Fragaria",
+      "nomCommun": "Fraisier",
+      "article": "un",
+      "synonymes": [
+        "fraisiers"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mildiou-fraisier",
+      "nomCommun": "Mildiou du fraisier",
+      "nomScientifique": "Phytophthora fragariae",
+      "agentCausal": "Phytophthora fragariae, que la page appelle un champignon, en ajoutant qu’il est maintenant classé avec les algues (un oomycète). Il attaque les racines.",
+      "partiesAtteintes": [
+        "racine",
+        "feuille",
+        "fruit",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre. Les racines sont contaminées à l’automne, et c’est au printemps que les plantes poussent mal.",
+      "autresEssences": "La page nomme aussi certains framboisiers, sans dire lesquels.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie des racines du fraisier. Au printemps, les pieds restent chétifs, leur feuillage devient rouge bleuté et fane, puis ils meurent. Les fraises sèchent et durcissent. Coupée en travers, une racine malade montre un cœur rouge sang.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le champignon détruit les pieds par les racines, et la récolte peut être perdue entièrement. Les fruits touchés sont immangeables : durs, et amers. La maladie progresse vite.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "racine",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à octobre, la vigueur et la couleur du feuillage de tous les fraisiers, surtout ceux plantés dans un coin mal drainé : les plus chétifs peuvent être atteints. Pour en être sûr, coupez une racine en travers.",
+      "methodeConfirmation": "Coupez en travers une racine d’un pied malade : si son cœur est rouge, pourpre, c’est ce champignon, et non une autre cause de dépérissement des racines.",
+      "commentCaArrive": "À l’automne, les organes de conservation germent et libèrent des spores qui nagent dans l’eau du sol et entrent par le bout des jeunes racines. Le champignon envahit le cœur de la racine, puis relâche de nouvelles spores dans le sol, qui gagnent d’autres racines avec l’eau de pluie qui s’infiltre. Quand le sol dépasse 15 °C, ces cycles se suivent à quelques jours d’intervalle. Il faut beaucoup d’eau autour des racines : la maladie frappe surtout les sols mal drainés.",
+      "gestion": "Le champignon se garde dans le sol sous forme d’organes de conservation, produits dans les racines et libérés quand elles pourrissent. Ils restent vivants plusieurs années, plus de 10 ans selon certains auteurs, et le sol frais, vers 10 °C, en fait produire davantage. La maladie se transmet surtout en plantant des plants contaminés dans un terrain sain.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Coupée en travers, la racine montre un cœur rouge sang très caractéristique."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur toute la longueur des racines, des parties mortes alternent avec des parties saines, et les petites racines sont rares."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge",
+            "violet"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "frequent",
+          "libelle": "Le feuillage devient rouge bleuté et fane par temps humide ; les jeunes feuilles meurent vite."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au printemps, les pieds atteints sont bien plus chétifs que les sains, puis ils dépérissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "momification",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les fraises, des taches brunes et sèches ; les fruits se déforment et durcissent, c’est la « pourriture cuir »."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fragaria",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des pieds chétifs au printemps, au feuillage rouge bleuté qui fane.",
+        "Un cœur de racine rouge sang quand on la coupe en travers.",
+        "Des fraises brunes, sèches, dures et déformées."
+      ],
+      "criteresExclusion": [
+        "D’autres causes font dépérir les racines ; seul le cœur rouge de la racine coupée désigne ce champignon."
+      ],
+      "facteursFavorisants": [
+        "Un sol vers 15 °C.",
+        "Un hiver doux et pluvieux.",
+        "Un sol mal drainé, où l’eau reste autour des racines.",
+        "Des plants contaminés plantés dans un terrain sain."
+      ],
+      "hotesNonExhaustifs": true,
+      "images": [],
+      "confusions": [],
+      "informationsRequises": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-mildiou-fraisier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "categorie": "maladie",
+      "agentType": "champignon"
+    }
+  ]
+}

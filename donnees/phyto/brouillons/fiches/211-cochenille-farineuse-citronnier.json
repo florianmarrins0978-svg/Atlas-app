@@ -1,0 +1,189 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-farineuse-citronnier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cochenille farineuse du citronnier (Planococcus citri), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18642/VigiJardin-Cochenille-farineuse-du-citronnier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-farineuse-citronnier",
+      "nomCommun": "Cochenille farineuse du citronnier",
+      "nomScientifique": "Planococcus citri",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Planococcus citri (la cochenille du citronnier), un hémiptère piqueur suceur qui se cache dans un amas cotonneux blanc. Elle s’attaque à beaucoup de plantes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Toute l’année, surtout de mai à octobre. En orangerie ou en véranda, elle se voit toute l’année.",
+      "autresEssences": "La page cite tous les agrumes et des plantes d’intérieur : amaryllis, fougères, anthuriums, Ficus benjamina, orchidées…",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Une cochenille cachée sous une cire blanche et cotonneuse, aux nœuds et à la base des feuilles du citronnier. Nombreuse, elle salit la plante de miellat et de fumagine et freine sa croissance. Dans les cas graves, les feuilles jaunissent et tombent.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "La cochenille abîme surtout l’aspect de la plante : le miellat et la fumagine l’enlaidissent. Elle réduit aussi sa vigueur et ralentit sa croissance. Dans les cas graves, les feuilles jaunissent et tombent trop tôt, et une plante très attaquée peut perdre sa récolte. Dehors, elle fait moins de dégâts qu’à l’intérieur.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Chaque semaine, de mai à octobre (toute l’année en véranda), regardez le dessous des feuilles, l’aisselle des feuilles et les tiges de tous les agrumes. Une fois les premières cochenilles trouvées, suivez leur nombre sur la plante.",
+      "prevention": null,
+      "commentCaArrive": "Les cochenilles vivent en colonies serrées dans les coins abrités de la plante : base des feuilles, nœuds, bractées, ou sous les écorces du paillage. Les jeunes marchent un peu, puis piquent la plante à l’endroit où elles resteront toute leur vie, sous leur cire. Les femelles se reproduisent le plus souvent seules, sans mâle, ce qui entretient des populations nombreuses. Elles aiment la chaleur et l’humidité.",
+      "gestion": "Elle passe l’hiver à l’état adulte sur les rameaux et les feuilles. Dans une maison, une véranda ou une serre, elle peut faire jusqu’à 8 générations par an et prospérer toute l’année.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "base",
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Une cire blanche et duveteuse, surtout aux nœuds, à la base des feuilles et dans les coins abrités. Dessous, les insectes et des œufs orange à rose."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les mêmes amas cotonneux blancs sur les tiges et à l’aisselle des feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Du miellat collant et sucré, sur lequel pousse la fumagine noire."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans les cas graves, les feuilles jaunissent et tombent trop tôt."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "citrus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des amas de cire blanche et cotonneuse, aux nœuds et à la base des feuilles.",
+        "Sous cette cire, les insectes et des œufs orange à rose.",
+        "Du miellat collant et de la fumagine noire sur la plante."
+      ],
+      "criteresExclusion": [
+        "Une cochenille à bouclier est brune et lisse, cachée sous les feuilles ou sur les rameaux : elle n’a pas l’amas blanc et cotonneux de celle-ci.",
+        "D’autres cochenilles farineuses, qui vivent sur beaucoup de plantes, lui ressemblent.",
+        "La larve d’une coccinelle qui la mange, la coccinelle de Montrouzier, lui ressemble beaucoup.",
+        "La page dit que les principales cochenilles des agrumes en France (Unaspis yanonensis, Lepidosaphes beckii, Aonidiella aurantii, Coccus hesperidum, Saissetia oleae, Parthenolecanium persicae) ne se confondent pas avec elle."
+      ],
+      "facteursFavorisants": [
+        "La chaleur et l’humidité.",
+        "La culture à l’intérieur, en véranda ou en serre, où elle fait jusqu’à 8 générations par an."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-farineuse-citronnier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5439538",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-citronnier-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Chazz Hesselein, Alabama Cooperative Extension System, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des cochenilles serrées sous leur cire blanche et cotonneuse, sur une tige d’œillet d’Inde."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Citrus%20mealybug%20Planococcus%20citrus%20on%20Clivia%20miniata%2003.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-citronnier-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Sinikka Halme, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Deux cochenilles blanches et des gouttes de miellat sur une feuille de clivia."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

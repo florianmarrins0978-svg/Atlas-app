@@ -1,0 +1,195 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-proliferation-pommier",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Phytoplasme de la prolifération du pommier (Candidatus Phytoplasma mali), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19563/VigiHorti-Phytoplasme-de-la-proliferation-du-pommier",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "proliferation-pommier",
+      "nomCommun": "Prolifération du pommier",
+      "nomScientifique": "Candidatus Phytoplasma mali",
+      "categorie": "maladie",
+      "agentCausal": "Un phytoplasme, Candidatus Phytoplasma mali, appelé aussi Apple Proliferation phytoplasma : une bactérie sans paroi qui vit dans les vaisseaux de sève élaborée. La page le dit présent seulement en Europe. Il passe par le greffage, par les racines qui se touchent et, semble-t-il, par trois insectes : les psylles Cacopsylla picta (le principal en France, en Alsace) et Cacopsylla melanoneura, et la cicadelle Fieberiella florii.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "rameau",
+        "feuille",
+        "fleur",
+        "ecorce",
+        "racine",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les symptômes se voient le mieux en été, avec les balais de sorcière et les feuilles mal formées. Ils sont forts entre 21 et 25 °C et s’effacent au-dessus de 29 °C. En hiver, le phytoplasme descend dans les racines.",
+      "autresEssences": "La page ne nomme que le pommier. Elle cite comme très sensibles ’Reinette du Canada’, ’Reinette du Mans’, ’Belle de Boskoop’, ’Cox’s Orange’, ’Golden Delicious’, ’Gravenstein’, ’Starking’, ’Winter Banana’, ’Jonagold’, ’Gala’, ’Fuji’, ’Querina’, ’Florina’, ’Prima’ et ’Priscilla’, et les porte-greffes P2 et M7, qui font mourir vite les arbres.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 9,
+      "explicationCourte": "Maladie du pommier causée par un phytoplasme. Des balais de pousses dressées se forment au haut des rameaux, les feuilles sortent tôt, petites, mal dentées, jaunies, avec de longues stipules, et rougissent trop tôt. L’arbre perd sa vigueur, et un très jeune arbre peut en mourir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les arbres atteints perdent leur vigueur, et les très jeunes peuvent en mourir. Les porte-greffes P2 et M7 entraînent une mort rapide. Les arbres contaminés sont aussi plus sensibles à l’oïdium du pommier. Un arbre peut porter le phytoplasme sans le montrer, et le transmettre d’autant plus facilement.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants de pommier destinés à la plantation doivent venir d’une région indemne, ou être certifiés et testés officiellement, sans symptôme sur le lieu de production depuis les trois dernières saisons. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "feuille",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Rien ne guérit un arbre atteint : il s’arrache et se brûle. Regardez les pommiers en été, quand les balais de sorcière et les feuilles mal formées se voient le mieux. Plantez des porte-greffes et des greffons contrôlés, avec passeport phytosanitaire européen, voire certifiés.",
+      "prevention": "La page demande des plants (porte-greffes et greffons) contrôlés, avec passeport phytosanitaire, voire certifiés, car la maladie passe par le greffage. Elle cite les variétés et les porte-greffes sensibles, et signale des variétés tolérantes qui ne montrent rien mais portent le phytoplasme. Elle juge peu utile de lutter contre le psylle Cacopsylla picta, trop peu présent.",
+      "commentCaArrive": "Le phytoplasme s’installe dans les vaisseaux de sève élaborée et les abîme. Il monte dans les pousses en avril et mai, est le plus abondant à la fin de l’été et au début de l’automne, et descend dans les racines en hiver. Par le greffage, le risque est surtout en été et au début de l’automne ; les symptômes apparaissent l’année suivante sur la branche greffée, ou la même année si c’est le porte-greffe qui est infecté. Une taille sévère ou un regreffage peuvent réveiller une infection cachée.",
+      "gestion": "Il passe d’un pommier à l’autre par les racines qui se touchent, par le greffage et la multiplication de plants contaminés, et par des insectes qui se chargent en piquant un arbre malade : le psylle Cacopsylla picta (de mars à début juillet), le psylle Cacopsylla melanoneura (en Italie) et la cicadelle Fieberiella florii (de juillet à octobre). L’hiver, il survit dans les racines.",
+      "traitement": "Aucune méthode ne guérit : la page demande d’arracher et de brûler tout arbre contaminé. En cas de doute, prévenir le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au haut des rameaux, des balais de sorcière : de nombreux bourgeons partent trop tôt et donnent des pousses dressées serrées contre l’axe."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les feuilles sortent tôt, petites, dentées n’importe comment, avec de longues stipules à leur base."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Elles jaunissent et rougissent trop tôt ; les dernières feuilles du rameau peuvent rester vertes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les fleurs sortent tard, sur une longue queue."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L’écorce est brun-rouge et porte parfois des parties mortes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En pépinière, les racines forment un chevelu très abondant, avec très peu de grosses racines."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "malus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des balais de sorcière au haut des rameaux : des pousses dressées, serrées contre l’axe.",
+        "Des feuilles précoces, petites, mal dentées, à longues stipules.",
+        "Des feuilles qui jaunissent et rougissent trop tôt.",
+        "Des fleurs tardives à longue queue, et un arbre peu vigoureux à l’écorce brun-rouge."
+      ],
+      "criteresExclusion": [
+        "Des balais de sorcière peuvent aussi venir de l’oïdium qui détruit le bourgeon terminal, d’une attaque d’insectes ou d’un régulateur de croissance.",
+        "Un arbre sans symptôme peut porter le phytoplasme, et les symptômes peuvent disparaître pour un temps sans que l’arbre guérisse."
+      ],
+      "facteursFavorisants": [
+        "Des températures de 21 à 25 °C, qui font bien ressortir les symptômes.",
+        "Des greffons ou des porte-greffes contaminés.",
+        "Les racines d’arbres voisins qui se touchent.",
+        "Les variétés et les porte-greffes sensibles, comme P2 et M7.",
+        "Une taille sévère ou un regreffage, qui peuvent réveiller une infection cachée."
+      ],
+      "methodeConfirmation": "Seul un laboratoire confirme le phytoplasme ; la méthode reconnue en France est la PCR, sur des racines en hiver et des branches le reste de l’année.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-proliferation-pommier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

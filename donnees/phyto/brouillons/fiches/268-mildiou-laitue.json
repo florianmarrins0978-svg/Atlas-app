@@ -1,0 +1,157 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mildiou-laitue",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mildiou de la laitue (Bremia lactucae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18836/VigiJardin-Mildiou-de-la-laitue",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "lactuca",
+      "nomScientifique": "Lactuca",
+      "nomCommun": "Laitue",
+      "article": "une",
+      "synonymes": [
+        "laitues",
+        "salade"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mildiou-laitue",
+      "nomCommun": "Mildiou de la laitue",
+      "nomScientifique": "Bremia lactucae",
+      "categorie": "maladie",
+      "agentCausal": "Bremia lactucae, un organisme que la page dit maintenant classé avec les algues. On appelle aussi cette maladie le « meunier de la laitue ».",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque de février à septembre. Les symptômes peuvent apparaître pendant toute la culture, dès la levée des semis, en plein air comme sous abri.",
+      "autresEssences": "La page ne nomme aucune autre plante que la laitue.",
+      "periodeDebutMois": 2,
+      "periodeFinMois": 9,
+      "explicationCourte": "Maladie du feuillage de la laitue. Sur les feuilles du bas, des taches jaunâtres, limitées par les petites nervures, dessinent une mosaïque, et un feutrage blanc les couvre dessous. Les jeunes plants des semis peuvent en mourir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La maladie peut faire mourir les jeunes plants dans les semis. Sur les laitues plus grandes, il reste moins de feuilles bonnes à manger. Elle progresse vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, de février à septembre, le dessous des feuilles tachées, surtout celles du bas, qui sont touchées les premières. Soyez plus attentif quand le temps est frais et humide.",
+      "prevention": null,
+      "commentCaArrive": "Le mildiou aime une humidité forte ou la pluie (rosée, éclaboussures) avec des températures plutôt fraîches, vers 15 °C ; il se développe entre 10 °C et 25 °C. L’arrosage par aspersion, surtout en fin de journée, crée les mêmes conditions. Les plants trop serrés et mal aérés sont les plus touchés. Les spores ont besoin d’eau pour germer et entrer dans la feuille.",
+      "gestion": "Le mildiou se garde sous forme de spores. Il forme ses spores sous les feuilles, et le vent ou la pluie les portent vers les autres feuilles et les autres plantes.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_superieure",
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le dessus des feuilles du bas, des taches jaunâtres limitées par les fines nervures, qui donnent à la feuille l’aspect d’une mosaïque."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Dessous, un feutrage blanc couvre les taches quand le temps s’y prête."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans les semis, les jeunes plants peuvent mourir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "lactuca",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches jaunâtres sur le dessus des feuilles du bas, découpées par les petites nervures en mosaïque.",
+        "Dessous, un feutrage blanc sur les taches.",
+        "Ce sont les feuilles de la base qui sont touchées les premières."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une forte humidité, la rosée, la brume, la pluie.",
+        "Des températures fraîches, vers 15 °C.",
+        "Un arrosage par aspersion, surtout en fin de journée.",
+        "Des plants trop serrés et mal aérés."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-mildiou-laitue",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/IJssla%20wit%20(Iceberg%20with%20Bremia%20lactucae).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-laitue-feuille.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une feuille de laitue iceberg pâlie par plages, avec un fin voile blanc."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

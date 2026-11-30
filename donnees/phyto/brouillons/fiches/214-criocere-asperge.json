@@ -1,0 +1,180 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-criocere-asperge",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Criocère de l’asperge (Crioceris asparagi), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26237/VigiJardin-Criocere-de-l-asperge",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "asparagus-officinalis",
+      "nomScientifique": "Asparagus officinalis",
+      "nomCommun": "Asperge",
+      "article": "une",
+      "synonymes": [
+        "asperges"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "criocere-asperge",
+      "nomCommun": "Criocère de l’asperge",
+      "nomScientifique": "Crioceris asparagi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Crioceris asparagi (le criocère de l’asperge), un coléoptère de 6 mm dont chaque aile porte trois taches blanches, parfois soudées en deux bandes. Sa larve, grise et couverte de mucus, mesure environ 7 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "De mai à septembre. Les adultes arrivent sur les pousses d’asperge à la fin avril ; la première génération sort en juin, la seconde en juillet.",
+      "autresEssences": "La page le dit propre à l’asperge, et cite toutes les espèces d’asperges (Asparagus).",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un petit coléoptère à taches blanches, et sa larve grise et gluante, qui mangent le feuillage de l’asperge. Les larves ne laissent que les nervures. Attaquée plusieurs années de suite, la plante perd sa vigueur et finit par dépérir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont forts. Ce sont surtout les larves qui mangent le feuillage, en ne laissant que les nervures. Après des attaques plusieurs années de suite, la plante perd peu à peu sa vigueur, jusqu’à dépérir tout à fait.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Cherchez les larves et les adultes sur le feuillage des asperges. Les adultes se laissent tomber au sol à la moindre alerte, ce qui les rend parfois difficiles à voir.",
+      "prevention": null,
+      "commentCaArrive": "Les adultes mangent les pousses (les turions) et le feuillage. Après l’accouplement, les femelles pondent des œufs verdâtres le long des tiges. Les larves mangent les feuilles et les tiges pendant une quinzaine de jours, puis descendent se transformer dans le sol. Les adultes en sortent une semaine plus tard.",
+      "gestion": "Les adultes de la seconde génération, sortis en juillet, passent l’hiver au repos dans les débris de végétaux, jusqu’au printemps suivant.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Le feuillage est mangé ; les larves ne laissent que les nervures."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des larves grises de 7 mm, couvertes de mucus, sur les feuilles et les tiges."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "rouge",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des coléoptères de 6 mm, chaque aile marquée de trois taches blanches, sur les pousses."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Attaquée plusieurs années de suite, la plante s’affaiblit et dépérit."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "asparagus-officinalis",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Le feuillage de l’asperge mangé, dont il ne reste que les nervures.",
+        "Des larves grises et gluantes, d’environ 7 mm, sur les tiges.",
+        "Un coléoptère de 6 mm aux ailes marquées de trois taches blanches, qui se laisse tomber au sol dès qu’on approche."
+      ],
+      "criteresExclusion": [
+        "Les larves peuvent se confondre avec celles du criocère à 12 points (Crioceris duodecimpunctata). Celui-ci fait peu de dégâts : l’adulte grignote les feuilles et sa larve mange les baies."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-criocere-asperge",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1455058",
+          "fichier": "donnees/phyto/brouillons/images/criocere-asperge-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Deux criocères adultes, noirs à taches blanches et bord rouge, sur une tige d’asperge."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1455065",
+          "fichier": "donnees/phyto/brouillons/images/criocere-asperge-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des larves grises sur le feuillage d’asperge."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1455067",
+          "fichier": "donnees/phyto/brouillons/images/criocere-asperge-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des pousses d’asperge rongées."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

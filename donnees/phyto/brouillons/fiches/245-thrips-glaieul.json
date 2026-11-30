@@ -1,0 +1,165 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-thrips-glaieul",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Thrips du glaïeul (Taeniothrips simplex), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/20211/VigiJardin-Thrips-du-glaieul",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "gladiolus",
+      "nomCommun": "Glaïeul",
+      "nomScientifique": "Gladiolus",
+      "port": "autre",
+      "rang": "genre",
+      "synonymes": [
+        "glaïeuls"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "thrips-glaieul",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un temps chaud et sec, comme pour les araignées rouges."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-thrips-glaieul",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1243097",
+          "fichier": "donnees/phyto/brouillons/images/thrips-glaieul-fleur.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "fleur",
+          "legende": "Une fleur de glaïeul marquée de stries argentées par le thrips."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Thrips du glaïeul",
+      "nomScientifique": "Taeniothrips simplex",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Taeniothrips simplex (le thrips du glaïeul). C’est un insecte minuscule, de 1 à 2 mm, aux ailes comme des plumes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Le thrips est présent toute l’année, avec un pic de mai à septembre.",
+      "autresEssences": "En plus du glaïeul, la page nomme les plantes d’intérieur, les plantes à fleurs, les arbres et arbustes d’ornement et les petits fruits.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un insecte minuscule qui pique les feuilles et les fleurs du glaïeul. Ses piqûres laissent des taches argentées qui gâchent la floraison. Il transmettrait aussi des virus.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts restent limités, mais ils gênent l’aspect : les fleurs se déforment et se tachent d’argent. Ce thrips transmettrait aussi des virus.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "fleur",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. De mai à septembre, regardez chaque semaine les plantes, surtout les fleurs. Dès les premières taches grises, cherchez l’insecte ou ses petits points noirs, à la loupe. Secouer les plants au-dessus d’une feuille fait tomber larves et adultes, et des pièges collants bleus ou jaunes attrapent les adultes ; notez ce que vous trouvez.",
+      "commentCaArrive": "Les larves et les adultes piquent les cellules des feuilles et des fleurs et en vident le contenu : ce sont ces cellules vides qui deviennent grises ou argentées. Par temps chaud et sec, les insectes pullulent très vite et plusieurs générations se suivent sur la même plante.",
+      "gestion": "L’insecte passe l’hiver à l’état adulte. Quand il fait froid, les larves quittent les feuilles et descendent s’enterrer dans le sol. Les générations sont nombreuses dans l’année.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les feuilles se couvrent de minuscules stries grises allongées entre les nervures, qui deviennent argentées avec le temps."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les fleurs se déforment et se tachent d’argent ; les jeunes pousses se déforment et meurent par endroits."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "De minuscules points noirs sur les feuilles : les excréments des insectes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les feuilles sèchent avant l’heure."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "gladiolus",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "De minuscules stries grises entre les nervures, qui deviennent argentées avec le temps.",
+        "De minuscules points noirs sur les feuilles : les excréments des insectes.",
+        "L’insecte, de 1 à 2 mm, se voit rarement à l’œil nu, mais bien à la loupe. Ses ailes sont bordées de soies, comme des plumes. Les larves, sans ailes, au corps allongé jaune, rouge, brun ou noir, se déplacent très lentement."
+      ]
+    }
+  ]
+}

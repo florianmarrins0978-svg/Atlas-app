@@ -1,0 +1,177 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-rouille-poireau",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Rouille du poireau (Puccinia allii), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/19008/VigiJardin-Rouille-du-poireau",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "allium-porrum",
+      "nomScientifique": "Allium porrum",
+      "nomCommun": "Poireau",
+      "article": "un",
+      "synonymes": [
+        "poireaux"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rouille-poireau",
+      "nomCommun": "Rouille du poireau",
+      "nomScientifique": "Puccinia allii",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Puccinia allii. Parmi les rouilles des alliacées, c'est celle qui semble la plus attachée au poireau.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La période à risque va de mai à octobre. La page conseille d'observer de mars à octobre.",
+      "autresEssences": "La page nomme les autres alliacées, l'ail en particulier.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le poireau. Les feuilles portent de petites pustules, d'abord blanchâtres, puis orange vif à brunes. Les feuilles finissent par sécher, mais au jardin les pertes restent en général faibles.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "Au jardin, la plupart des attaques ne font pas de grosses pertes sur le poireau.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez les feuilles chaque semaine, de mars à octobre, pour voir si des pustules orange apparaissent.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, le champignon s'installe dans la feuille et fabrique des spores orange clair dans les pustules. Le vent les emporte, et aussi les éclaboussures et les outils. Il se développe le mieux vers 15 °C, et entre 10 et 24 °C. Il aime un air très humide et de l'eau sur les feuilles. Il faudrait une vingtaine de jours entre l'infection et les pustules.",
+      "gestion": "Le champignon passe l'hiver sur des alliacées malades, sauvages ou cultivées, et dans les débris de plantes.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "orange",
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des pustules orange vif à brunes sur les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Au début, de petites marques en pustule, blanchâtres à beiges, qui s'étendent un peu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "À la longue, les feuilles sèchent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "allium-porrum",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Au début, de petites marques en pustule, blanchâtres à beiges.",
+        "Elles grandissent un peu et deviennent des pustules orange vif à brunes.",
+        "À la longue, les feuilles sèchent."
+      ],
+      "criteresExclusion": [
+        "Peu d'autres maladies ressemblent à celle-ci."
+      ],
+      "facteursFavorisants": [
+        "Un temps humide, avec de l'eau sur les feuilles : rosée, pluie, arrosage.",
+        "Un air très humide.",
+        "Une température autour de 15 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-rouille-poireau",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Puccinia%20allii%2028642581.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/rouille-poireau-feuille.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Peter de Lange, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Les pustules orange du champignon, de près, sur une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Prei%20winter%20roest%20%28Puccinia%20allii%20on%20Allium%20porrum%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/rouille-poireau-feuille-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des pustules orange sur des feuilles de poireau."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2169097",
+          "fichier": "donnees/phyto/brouillons/images/rouille-poireau-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Cesar Calderon, Cesar Calderon Pathology Collection, USDA APHIS PPQ, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des pustules orange sur une feuille d'oignon, et non de poireau."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

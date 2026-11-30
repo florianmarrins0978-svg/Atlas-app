@@ -1,0 +1,190 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-lophyre-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Lophyre du pin (Diprion pini), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19308/Forets-Lophyre-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2024-08-06",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "lophyre-pin",
+      "nomCommun": "Lophyre du pin",
+      "nomScientifique": "Diprion pini",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Diprion pini (le lophyre du pin), une mouche à scie dont la larve, une fausse chenille, mange les aiguilles des pins.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les adultes sortent en avril et en mai. Les fausses chenilles mangent les aiguilles à partir de début juin. En plaine, une deuxième génération mange encore de début septembre à fin octobre.",
+      "autresEssences": "Le pin sylvestre est son hôte habituel. La page cite aussi les pins noirs comme hôtes possibles.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une mouche à scie dont les fausses chenilles vertes, en colonies, mangent les aiguilles du pin sylvestre. Au printemps, elles laissent un fouet d’aiguilles de l’année au bout des rameaux. Les pullulations sont brutales et rares, et affaiblissent l’arbre.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les pertes d’aiguilles affaiblissent les arbres, et d’autres parasites peuvent alors s’installer. Il est rare qu’un arbre meure du seul lophyre.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "aiguille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les colonies de fausses chenilles sur les rameaux, et les petits cocons bruns dans les creux de l’écorce ou au sol.",
+      "commentCaArrive": "Les femelles pondent leurs œufs en ligne dans des fentes qu’elles taillent dans les aiguilles avec leur pondoir en dent de scie, d’où le nom de mouche à scie, et les recouvrent d’une matière brune. Les fausses chenilles éclosent 3 à 4 semaines plus tard. Elles mangent d’abord les aiguilles de l’année précédente, en groupe, et ne se dispersent qu’à la fin pour tisser leur cocon sur les herbes ou dans la litière.",
+      "gestion": "Les adultes nés de cette ponte s’envolent au début de l’été ; en plaine, une deuxième génération mange alors les aiguilles de l’année, de septembre à octobre. Dans leur cocon, certains insectes attendent de quelques mois à 3 ans, si bien que plusieurs vols peuvent se suivre la même année. Les pullulations sont très brutales, durent en général 2 ans, et sont séparées par de longues périodes, souvent plusieurs dizaines d’années, où l’insecte est très rare. De nombreux parasites les accompagnent.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des colonies de fausses chenilles qui se dressent en S quand on les dérange. Au dernier stade, 25 mm, tête rousse, corps ivoire avec une rangée de taches noires ou grises sur le côté."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au printemps, il ne reste qu’un fouet d’aiguilles de l’année au bout des rameaux. En été, toutes les aiguilles sont mangées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des aiguilles en partie mangées, réduites à leur nervure comme des brindilles, ou mangées jusqu’en bas, comme passées au rabot."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "possible",
+          "libelle": "Lors d’une forte pullulation, l’écorce des rameaux est mangée par plaques."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des cocons bruns en forme de petit tonneau, de 7 à 11 mm, dans les creux de l’écorce ou sur le sol."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Au printemps, il ne reste qu’un fouet d’aiguilles de l’année au bout des rameaux, car seules les aiguilles de l’année précédente sont mangées. En été, toutes les aiguilles disparaissent.",
+        "Les aiguilles sont en partie mangées, réduites à leur nervure comme des brindilles, ou mangées jusqu’en bas, comme passées au rabot.",
+        "Des fausses chenilles en colonies, qui se dressent en S pour impressionner. Au dernier stade, elles mesurent 25 mm et ont 8 paires de fausses pattes sous le ventre, la tête rousse et le corps ivoire avec une rangée de taches noires ou grises sur le côté, qui disparaissent au tout dernier stade.",
+        "Des cocons bruns en forme de petit tonneau, de 7 à 11 mm, dans les creux de l’écorce ou sur le sol."
+      ],
+      "criteresExclusion": [
+        "D’autres lophyres lui ressemblent, en particulier le lophyre roux (Neodiprion sertifer)."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-06",
+      "sources": [
+        {
+          "source": "ephytia-lophyre-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410847",
+          "fichier": "donnees/phyto/brouillons/images/lophyre-pin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une colonie de fausses chenilles qui dévore les aiguilles d’un rameau de pin."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101056",
+          "fichier": "donnees/phyto/brouillons/images/lophyre-pin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, D&#233;partement de la Sant&#233; des For&#234;ts, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Une fausse chenille dressée en S sur une aiguille de pin sylvestre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410843",
+          "fichier": "donnees/phyto/brouillons/images/lophyre-pin-aiguille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Un adulte, une mouche à scie aux antennes en peigne, sur une aiguille de pin."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

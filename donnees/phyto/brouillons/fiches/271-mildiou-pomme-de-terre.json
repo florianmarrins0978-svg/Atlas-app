@@ -1,0 +1,193 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mildiou-pomme-de-terre",
+      "titre": "Mildiou de la pomme de terre (Phytophthora infestans), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18846/VigiJardin-Mildiou-de-la-pomme-de-terre",
+      "organisme": "INRAE, Ephytia",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mildiou-pomme-de-terre",
+      "nomCommun": "Mildiou de la pomme de terre",
+      "agentCausal": "Phytophthora infestans, un organisme que la page dit maintenant classé avec les algues (un oomycète). C’est le même organisme que celui du mildiou de la tomate.",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "racine"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à septembre. La plante peut être touchée à tous ses stades. La pourriture des tubercules se montre surtout pendant leur conservation.",
+      "autresEssences": "Cette page ne parle que de la pomme de terre. Le même organisme a sa fiche sur la tomate.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Maladie de la pomme de terre, capable de détruire toute une récolte. Des taches huileuses au centre noirâtre envahissent les feuilles, qui se recroquevillent, puis les tiges noircissent. Les tubercules peuvent pourrir, surtout en cave. Par temps favorable, la maladie s’étend comme le feu.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La récolte peut être perdue entièrement en cas de forte attaque. C’est cette maladie qui a causé en grande partie les famines d’Irlande au milieu du XIXe siècle. Par temps favorable, les attaques sont foudroyantes : on dit que la maladie avance « comme le feu dans la culture ».",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à septembre, les feuilles de tous les pieds, et surtout ceux qui sont à l’ombre, où l’eau reste plus longtemps sur les feuilles. Réagissez dès les taches, sans attendre le duvet blanc, qui ne dure pas. Surveillez sans relâche dès que le temps est humide et doux, car la maladie progresse un temps sans se voir.",
+      "commentCaArrive": "Le mildiou a besoin que le feuillage reste mouillé longtemps, avec un air humide à plus de 90 % : brouillard, temps orageux. Cela arrive après des pluies d’orage du soir suivies d’un lendemain si humide que les feuilles ne sèchent pas, ou à la fin de l’été et à l’automne, quand les grands écarts de température entre le jour et la nuit donnent des rosées qui durent le matin. L’arrosage par aspersion, surtout en fin de journée, fait la même chose. Il agit entre 10 °C et 25 °C. Les attaques partent des premières plantes touchées et rayonnent en foyers.",
+      "gestion": "Le mildiou forme dans les tissus malades des organes de conservation qui passent l’hiver dans le sol. Ils font les premières contaminations au début de la saison. Il forme ensuite des spores qui, dans l’eau, nagent jusqu’aux feuilles et y entrent.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir",
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches translucides, d’aspect huileux, au centre mort noirâtre et au bord livide, qui se rejoignent vite ; la feuille se recroqueville."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Par temps très humide, un duvet blanchâtre sur les taches : il confirme le mildiou avec une forte probabilité."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "necrose",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les tiges, des plaies noirâtres au contour irrégulier, qui peuvent faire tout le tour de la tige."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "pourriture_bois",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Lors des fortes attaques, les tubercules pourrissent : une pourriture brune à noirâtre, en surface et à l’intérieur, surtout pendant la conservation."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des taches huileuses au centre noirâtre et au bord livide, sur les feuilles d’abord.",
+        "Les taches se rejoignent vite et la feuille se recroqueville.",
+        "Par temps très humide, un duvet blanchâtre sur les taches.",
+        "Des plaies noires sur les tiges, et une pourriture brune des tubercules."
+      ],
+      "criteresExclusion": [
+        "L’alternariose tache aussi les feuilles, mais ses taches noires ont des cercles concentriques et un halo jaunâtre.",
+        "Des bactéries du genre Pseudomonas tachent aussi le feuillage, mais leurs taches sont petites, irrégulières et éparpillées sur les folioles."
+      ],
+      "facteursFavorisants": [
+        "Une température douce, entre 10 °C et 25 °C.",
+        "De l’eau sur le feuillage pendant longtemps, avec un air humide à plus de 90 %.",
+        "Des orages du soir suivis d’un lendemain humide, et les rosées de fin d’été.",
+        "L’arrosage par aspersion, surtout en fin de journée.",
+        "Des pieds à l’ombre."
+      ],
+      "hotesNonExhaustifs": false,
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5362902",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-pomme-de-terre-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Howard F. Schwartz, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une large tache sombre au bord grisâtre sur une foliole de pomme de terre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5362898",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-pomme-de-terre-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Howard F. Schwartz, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une foliole de pomme de terre tachée de brun et recroquevillée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5362889",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-pomme-de-terre-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Howard F. Schwartz, Colorado State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Un pied de pomme de terre aux tiges noircies et aux feuilles mortes."
+        }
+      ],
+      "confusions": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-mildiou-pomme-de-terre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "categorie": "maladie",
+      "agentType": "champignon",
+      "nomScientifique": "Phytophthora infestans"
+    }
+  ]
+}

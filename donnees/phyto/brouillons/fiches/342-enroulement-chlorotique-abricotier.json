@@ -1,0 +1,252 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-enroulement-chlorotique-abricotier",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Phytoplasme de l’enroulement chlorotique de l’abricotier (Candidatus Phytoplasma prunorum), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19564/VigiHorti-Phytoplasme-de-l-enroulement-chlorotique-de-l-abricotier",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "prunus-armeniaca",
+      "nomScientifique": "Prunus armeniaca",
+      "nomCommun": "Abricotier",
+      "article": "un",
+      "synonymes": [
+        "abricotiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-salicina",
+      "nomScientifique": "Prunus salicina",
+      "nomCommun": "Prunier japonais",
+      "article": "un",
+      "synonymes": [
+        "pruniers japonais"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-persica",
+      "nomScientifique": "Prunus persica",
+      "nomCommun": "Pêcher",
+      "article": "un",
+      "synonymes": [
+        "pêchers",
+        "nectarinier",
+        "nectariniers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-domestica",
+      "nomScientifique": "Prunus domestica",
+      "nomCommun": "Prunier",
+      "article": "un",
+      "synonymes": [
+        "pruniers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-amygdalus",
+      "nomScientifique": "Prunus amygdalus",
+      "nomCommun": "Amandier",
+      "article": "un",
+      "synonymes": [
+        "amandiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "enroulement-chlorotique-abricotier",
+      "nomCommun": "Enroulement chlorotique de l’abricotier",
+      "nomScientifique": "Candidatus Phytoplasma prunorum",
+      "categorie": "maladie",
+      "agentCausal": "Un phytoplasme, Candidatus Phytoplasma prunorum, dit aussi phytoplasme de l’ECA ou European stone fruit yellows (ESFY) : une bactérie sans paroi qui vit dans les vaisseaux de sève élaborée. La page ne le dit présent qu’en Europe (Allemagne, France, Suisse, Espagne, Italie, Grèce, sud-est de l’Europe). Le psylle du prunier, Cacopsylla pruni, le transmet.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "bourgeon",
+        "ecorce",
+        "feuille",
+        "rameau",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "En hiver (janvier et février), l’arbre débourre trop tôt. En été, les feuilles s’enroulent et jaunissent : c’est alors qu’elles se voient le mieux. En automne, des bourgeons prolifèrent au bout des petites pousses.",
+      "autresEssences": "La page nomme l’abricotier et le prunier du Japon (Prunus salicina), les plus visés, puis le pêcher, le mirabellier (Prunus domestica ssp. syriaca) et l’amandier amer (Prunus amygdalus amara). La plupart des pruniers (Prunus domestica) portent le phytoplasme sans le montrer. Le cerisier (Prunus avium) est résistant.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie de l’abricotier et du prunier du Japon causée par un phytoplasme que transmet le psylle du prunier. L’arbre débourre et fleurit trop tôt en hiver, l’écorce meurt après les froids, puis en été les feuilles s’enroulent et jaunissent par taches. L’arbre peut mourir en quelques semaines à deux ans.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "L’arbre peut dépérir 12 à 24 mois après les premiers symptômes, parfois en quelques semaines. La gravité dépend de l’âge de l’arbre, de l’espèce, de la variété et de la force du froid : le prunier du Japon résiste plus longtemps que l’abricotier. Une fois dans l’arbre, le phytoplasme ne s’élimine pas.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Les plants de Prunus destinés à la plantation doivent venir d’une région indemne, ou d’un lieu de production sans symptôme depuis la dernière saison complète (constatation officielle). Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "bourgeon",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Rien n’élimine le phytoplasme : un arbre atteint s’arrache et se détruit vite, car il sert de réserve aux psylles. Regardez les abricotiers en janvier et février (débourrement trop tôt) et en été (feuilles enroulées et jaunies). Coupez les rejets des porte-greffes, où le psylle s’installe, et plantez des porte-greffes et des greffons contrôlés, avec passeport phytosanitaire européen.",
+      "prevention": "La page demande des plants contrôlés, avec passeport phytosanitaire, voire certifiés, et des porte-greffes et des variétés peu sensibles. Dans les zones où la maladie est connue, elle conseille de lutter contre le psylle du prunier : se méfier des prunelliers et des myrobolans des haies ou des porte-greffes, qui l’attirent, et couper les rejets des porte-greffes. Elle cite aussi la culture sous abri qui arrête les insectes, et des essais de protection des abricotiers par greffage de souches affaiblies, pas encore appliqués en grand en 2010.",
+      "commentCaArrive": "Le psylle du prunier se charge du phytoplasme sur un arbre malade et peut ensuite le transmettre pendant plusieurs semaines à plusieurs arbres. Il est dans les vergers de février à fin juin, avec deux pics en mars et fin mai. Dans l’arbre, le phytoplasme vit dans les vaisseaux de sève élaborée ; sous 5 °C, ces tissus meurent. Les symptômes apparaissent 4 à 5 mois après la piqûre sur un arbre de moins d’un an, 7 à 12 mois après un greffage, et jusqu’à 2 ans sur un arbre adulte.",
+      "gestion": "Il passe d’un arbre à l’autre surtout par le psylle du prunier, qui circule de parcelle en parcelle, mais aussi par les racines qui se touchent et par la multiplication et le greffage. Les arbres malades au champ servent de réserve où le psylle se recharge. En région indemne, le psylle seul n’est pas une menace.",
+      "traitement": "Aucune méthode n’élimine le phytoplasme : la page demande d’arracher et de détruire vite tout arbre contaminé. Contre le psylle, elle cite un traitement à base de lambda-cyhalothrine au retour des psylles en février et mars, suivi d’un traitement à base de pyréthrinoïdes. Vérifiez qu’ils sont toujours autorisés avant tout usage. En cas de doute, prévenir le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "En plein hiver, l’arbre repart trop tôt : les feuilles sortent en avance, et la floraison est précoce mais maigre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Après des froids sous 5 °C, une zone morte se voit sous l’écorce grattée ; quelques semaines plus tard, l’écorce est visiblement sèche."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "En été, les feuilles s’enroulent, souvent en prenant une forme anguleuse."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Elles portent des taches jaunies."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "En automne, de petits bourgeons prolifèrent au bout des petites pousses, et les bourgeons à bois s’ouvrent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "L’arbre dépérit, de quelques semaines à deux ans après les premiers symptômes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "prunus-armeniaca",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-salicina",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-persica",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-domestica",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-amygdalus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Un arbre qui débourre et fleurit trop tôt, en janvier ou février, avec une floraison maigre.",
+        "Après les froids, une écorce qui meurt puis sèche.",
+        "En été, des feuilles enroulées, souvent anguleuses, avec des taches jaunies.",
+        "En automne, des bourgeons qui prolifèrent au bout des petites pousses."
+      ],
+      "criteresExclusion": [
+        "Sur un cerisier (Prunus avium), ce phytoplasme est exclu : la page le dit résistant.",
+        "Un prunier (Prunus domestica) sans symptôme peut le porter."
+      ],
+      "facteursFavorisants": [
+        "La présence du psylle du prunier, de février à juin.",
+        "Les prunelliers et les myrobolans proches, qui attirent le psylle.",
+        "Les rejets des porte-greffes, où le psylle s’installe.",
+        "Les froids sous 5 °C, qui font mourir les tissus de l’arbre infecté.",
+        "Les porte-greffes, les variétés et les espèces sensibles, comme l’abricotier."
+      ],
+      "methodeConfirmation": "Seul un laboratoire confirme le phytoplasme ; la méthode officiellement reconnue en France est la PCR.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-enroulement-chlorotique-abricotier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

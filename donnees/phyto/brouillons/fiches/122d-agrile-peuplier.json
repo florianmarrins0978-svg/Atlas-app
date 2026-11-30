@@ -1,0 +1,203 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-agrile-peuplier",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL) et Département de la santé des forêts)",
+      "titre": "Agrile du peuplier (Agrilus ater), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19077/Forets-Agrile-du-peuplier",
+      "nature": "officielle",
+      "publieeLe": "2019-11-21",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "alnus",
+      "nomScientifique": "Alnus",
+      "nomCommun": "Aulne",
+      "article": "un",
+      "synonymes": [
+        "aulnes",
+        "aulne glutineux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "agrile-peuplier",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les galeries et les plaies rendent le tronc moins résistant au vent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "D’autres agriles, en particulier Agrilus suvorovi, qu’on voit plutôt sur des arbres plus jeunes."
+      ],
+      "facteursFavorisants": [
+        "Des arbres de plus de 5 ans stressés par un accident climatique, comme une sécheresse.",
+        "Un sol ou une station qui conviennent mal au peuplier."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Agrile du peuplier",
+      "nomScientifique": "Agrilus ater",
+      "agentCausal": "Un insecte, Agrilus ater (l’agrile du peuplier), aussi nommé Agrilus sexguttatus. C’est un petit coléoptère noir de la famille des buprestes, dont la larve creuse sous l’écorce du tronc.",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "En France, le cycle dure en général un an. Les jeunes adultes sortent en juin et en juillet et mangent les feuilles. Les larves creusent sous l’écorce, et se transforment au printemps suivant. Les écoulements, les plaies et les bourrelets se voient sur le tronc toute l’année.",
+      "autresEssences": "La page nomme le peuplier, le saule et l’aulne comme hôtes habituels.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit coléoptère noir à reflets verts et bleus, qui attaque les peupliers de plus de 5 ans affaiblis par la sécheresse ou un mauvais sol. Sa larve creuse sous l’écorce une longue galerie en zigzag et laisse une grande plaie. Le bois perd sa valeur et le tronc résiste moins au vent.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Il attaque surtout les arbres de plus de 5 ans, stressés par un accident climatique comme la sécheresse, ou par un sol qui leur convient mal. Les galeries et les plaies abîment le bois et rendent le tronc moins résistant au vent. Des arbres meurent quand les attaques sont fortes sur des arbres déjà très affaiblis.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez le tronc des peupliers qui souffrent : de légers écoulements noirâtres, et sous l’écorce des galeries en zigzag pleines de sciure tassée, désignent l’agrile.",
+      "commentCaArrive": "Les œufs sont pondus sur le tronc par groupes de 10 à 15, et une petite plaque de matière blanche marque l’endroit. Dès leur sortie de l’œuf, les larves passent sous l’écorce et creusent dans la couche vivante de longues galeries en zigzag, remplies de sciure tassée. Une galerie mesure environ 90 cm, et laisse sur l’écorce une plaie d’environ 50 cm de long sur 20 cm de large.",
+      "gestion": "La larve se transforme au printemps suivant, dans une loge en biais creusée juste sous la surface du bois. Le jeune adulte sort en perçant l’écorce d’un trou ovale, en juin ou en juillet, et mange les feuilles. En France, le cycle dure en général un an.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Légers écoulements noirâtres sur le tronc."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Grandes plaies sur l’écorce, entourées de forts bourrelets de cicatrisation sur les attaques anciennes."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, galeries en zigzag remplies de sciure tassée, d’environ 90 cm de long."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Trous de sortie ovales dans l’écorce."
+        }
+      ],
+      "criteresDiscriminants": [
+        "De légers écoulements noirâtres sur le tronc.",
+        "De grandes plaies sur l’écorce, entourées de forts bourrelets de cicatrisation quand l’attaque est ancienne.",
+        "Sous l’écorce, des galeries en zigzag remplies de sciure tassée.",
+        "L’adulte, noir à reflets verts et bleus, mesure 7 à 12 mm. La larve, en forme de marteau, mesure 25 mm en fin de croissance.",
+        "L’arbre attaqué a en général plus de 5 ans, et il est stressé."
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "alnus",
+          "specificite": "frequent"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-11-21",
+      "sources": [
+        {
+          "source": "ephytia-agrile-peuplier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Agrilus%20ater%20%28Buprestidae%29%20-%20%28imago%29%2C%20Elst%20%28Gld%29%2C%20the%20Netherlands.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/agrile-peuplier-ensemble.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de B. Schoenmakers, Waarneming.nl, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "L’agrile adulte vu de dessus, noir avec de petites taches blanches, aux Pays-Bas."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

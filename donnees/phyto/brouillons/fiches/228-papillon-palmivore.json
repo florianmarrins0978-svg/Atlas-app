@@ -9,6 +9,15 @@
       "nature": "officielle",
       "publieeLe": "2019-03-01",
       "consulteeLe": "2026-11-29"
+    },
+    {
+      "code": "ephytia-vigihorti-paysandisia-archon",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Papillon palmivore (Paysandisia archon), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19428/VigiHorti-Paysandisia-archon",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-30"
     }
   ],
   "taxons": [
@@ -86,7 +95,7 @@
       "code": "papillon-palmivore",
       "impactMecanique": "inconnu",
       "risqueHumainAnimal": "inconnu",
-      "statutReglementaire": "aucun",
+      "statutReglementaire": "quarantaine",
       "prevention": null,
       "traitement": null,
       "confusions": [],
@@ -105,7 +114,6 @@
           "champs": [
             "conduite_recommandee",
             "gravite",
-            "statut_reglementaire",
             "symptomes",
             "hotes",
             "explication_courte",
@@ -116,6 +124,14 @@
             "comment_ca_arrive",
             "quand_ca_se_voit",
             "gravite_selon_la_source"
+          ]
+        },
+        {
+          "source": "ephytia-vigihorti-paysandisia-archon",
+          "champs": [
+            "statut_reglementaire",
+            "reference_reglementaire",
+            "conduite_recommandee"
           ]
         }
       ],
@@ -170,7 +186,7 @@
         "feuille",
         "tronc"
       ],
-      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. À chaque taille, regardez les palmes et leur base : des trous dans les palmes, des trous et des galeries à leur base, ou de la sciure, signalent la chenille. Ce papillon est un organisme réglementé, que les services de l’État surveillent pour limiter sa propagation : sa présence sur un palmier doit obligatoirement être signalée.",
+      "conduiteRecommandee": "Les moyens de lutte que cite la page datent de 2014 : demandez au SRAL ce qui est autorisé aujourd’hui. À chaque taille, regardez les palmes et leur base : des trous dans les palmes, des trous et des galeries à leur base, ou de la sciure, signalent la chenille. Ce papillon est un organisme réglementé, que les services de l’État surveillent pour limiter sa propagation : sa présence sur un palmier doit obligatoirement être signalée. Si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit, et isolez le palmier suspect sous un abri fermé par des filets anti-insectes. Un palmier atteint se broie et se brûle.",
       "commentCaArrive": "C’est la chenille qui fait les dégâts. Elle entre dans le palmier et y creuse des galeries, et les premiers signes n’apparaissent que plusieurs mois après son entrée. Les œufs ont la taille et l’aspect de grains de riz.",
       "gestion": "L’insecte passe l’hiver dans le sol, sous forme de chrysalide. Il n’y a qu’une génération par an. Ce papillon, venu d’Argentine, a été introduit par accident en Europe ; des foyers ont été trouvés en France, en Corse, dans l’Hérault et dans le Var, près d’Hyères.",
       "symptomes": [
@@ -258,7 +274,8 @@
         "De la sciure, surtout sur les jeunes palmiers.",
         "La chenille est blanche et grosse : jusqu’à 8 cm de long et 1 cm d’épaisseur. La chrysalide est marron.",
         "Le papillon mesure jusqu’à 11 cm d’envergure. Ses ailes de devant sont vert olive, celles de derrière rouge orangé, avec des taches blanches et noires."
-      ]
+      ],
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les palmiers des genres Brahea, Butia, Chamaerops, Jubaea, Livistona, Phoenix, Sabal, Syagrus, Trachycarpus, Trithrinax et Washingtonia destinés à la plantation, de plus de 5 cm de diamètre à la base du tronc, ne circulent qu’après une constatation officielle : cultivés en permanence dans une zone indemne de Paysandisia archon, ou depuis deux ans au moins dans un lieu de production enregistré et contrôlé, sous protection physique complète ou traitements préventifs, sans aucun signe de l’insecte lors de trois inspections officielles par an."
     }
   ]
 }

@@ -1,0 +1,166 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-rabougrissement-chrysantheme",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Viroïde du rabougrissement du chrysanthème (Chrysanthemum stunt viroid, CSVd), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19374/VigiHorti-Chrysanthemum-stunt-viroid-CSVd",
+      "publieeLe": "2014-02-06",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "chrysanthemum",
+      "nomScientifique": "Chrysanthemum",
+      "nomCommun": "Chrysanthème",
+      "article": "un",
+      "synonymes": [
+        "Dendranthema",
+        "chrysanthèmes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rabougrissement-chrysantheme",
+      "nomCommun": "Rabougrissement du chrysanthème",
+      "nomScientifique": "Chrysanthemum stunt viroid",
+      "categorie": "maladie",
+      "agentCausal": "Un viroïde, le Chrysanthemum stunt viroid (CSVd) : une petite molécule d’ARN en anneau, sans l’enveloppe protectrice d’un virus. Il est présent dans le monde entier. Il passe par le bouturage, le greffage et le simple contact, mais pas, semble-t-il, par les insectes.",
+      "agentType": "virus",
+      "partiesAtteintes": [
+        "ensemble",
+        "feuille",
+        "fleur",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les symptômes apparaissent tard, 2 à 3 mois après l’infection selon la variété. Ils ressortent surtout sous une forte lumière et entre 26 et 29 °C.",
+      "autresEssences": "La page nomme surtout le chrysanthème des fleuristes (Dendranthema x grandiflorum), puis Dendranthema indicum et Tanacetum parthenium. Elle cite comme hôtes possibles de nombreuses astéracées (zinnias, agératums), les verveines et les pétunias. Chez les anthémis (Argyranthemum frutescens), les symptômes sont les mêmes ; les pétunias retombants ne montrent en général rien.",
+      "explicationCourte": "Maladie du chrysanthème causée par un viroïde très contagieux. La plante reste naine, parfois de moitié, ses feuilles sont pâles et petites, ses tiges cassent, et ses fleurs sortent trop tôt, petites, rares et pâles. Elle se transmet par les boutures et les mains.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les plantes peuvent perdre la moitié de leur taille, et les pieds-mères donnent de moins en moins de boutures. Les fleurs sortent en avance, de quelques jours la première année et jusqu’à trois semaines la deuxième : c’est désastreux pour les producteurs de potées fleuries. Certaines plantes infectées ne montrent rien, ou peu de chose, mais restent contagieuses.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants de Dendranthema destinés à la plantation doivent être issus, à la troisième génération au plus, de matériel testé indemne du viroïde, ou venir de matériel dont au moins 10 % ont été reconnus indemnes à un examen officiel pendant la floraison. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ensemble",
+        "fleur",
+        "feuille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Seul un laboratoire confirme. Une plante atteinte se brûle, avec ses voisines, et les outils et vêtements se désinfectent. Lavez-vous les mains ou changez de gants entre chaque lot, désinfectez souvent les couteaux, et vérifiez le passeport phytosanitaire des plants reçus.",
+      "prevention": "La page demande de vérifier le passeport phytosanitaire du matériel importé et de contrôler souvent les pieds-mères. Elle demande une hygiène stricte : mains lavées ou gants jetables changés entre chaque lot, couteaux désinfectés entre deux lots et après usage, au besoin combinaisons et surchaussures propres à chaque serre, et un vide sanitaire avec désinfection entre deux cultures.",
+      "commentCaArrive": "Le viroïde passe d’une plante à l’autre par le greffage, le bouturage et le contact : outils, mains, plantes qui se frottent. Il passe peu par les graines chez le chrysanthème. Il est très résistant : il survit 2 ans dans des tissus secs, supporte le gel et n’est détruit qu’au-dessus de 90 °C. Les variétés cultivées toute l’année sont les plus touchées.",
+      "gestion": "Le viroïde voyage d’une entreprise à l’autre avec des plants infectés, souvent sans symptôme. Dans une serre, il passe par les mains, les outils et les vêtements, et survit sur le matériel et les débris secs.",
+      "traitement": "Aucun produit. La page demande de brûler toute plante contaminée et de supprimer aussi ses voisines, de désinfecter outils et vêtements, de ne pas toucher de plantes saines avant, puis de faire un vide sanitaire et de désinfecter la serre, le sol, les tablettes, les toiles, le goutte-à-goutte, les pots et les outils avec un virucide autorisé, après les avoir nettoyés. Elle cite la culture de méristèmes pour régénérer des plantes saines, avec 10 à 14 % de réussite. Avant toute initiative, prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les pieds-mères et les plantes adultes restent nains, parfois deux fois plus petits, avec moins de pousses latérales."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles sont plus pâles, moins nombreuses et plus petites ; sur les boutures, elles se dressent le long de la tige."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les fleurs sortent trop tôt, rares, petites et de couleur pâle."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les tiges cassent facilement, et les boutures mettent jusqu’à 5 jours de plus à s’enraciner."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "chrysanthemum",
+          "specificite": "strict"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Un chrysanthème nain, parfois deux fois plus petit que les autres.",
+        "Des feuilles pâles, petites et moins nombreuses, dressées le long de la tige sur les boutures.",
+        "Des fleurs en avance, rares, petites et pâles.",
+        "Des tiges qui cassent facilement."
+      ],
+      "criteresExclusion": [
+        "Beaucoup de plantes infectées ne montrent rien ou peu de chose : l’absence de symptôme ne prouve rien."
+      ],
+      "facteursFavorisants": [
+        "Une forte lumière et des températures de 26 à 29 °C.",
+        "Les variétés cultivées toute l’année.",
+        "Le bouturage et le greffage à partir de plantes infectées.",
+        "Les mains, les outils et les vêtements qui passent d’un lot à l’autre."
+      ],
+      "methodeConfirmation": "Tout symptôme suspect se confirme en laboratoire, de préférence par des techniques moléculaires (électrophorèse, hybridation, PCR après transcription inverse), sur des feuilles bien développées prises sur plusieurs tiges.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-02-06",
+      "sources": [
+        {
+          "source": "ephytia-rabougrissement-chrysantheme",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

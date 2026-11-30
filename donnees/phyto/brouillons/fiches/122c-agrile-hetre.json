@@ -1,0 +1,286 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-agrile-hetre",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL) et Département de la santé des forêts)",
+      "titre": "Agrile du hêtre (Agrilus viridis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18697/Forets-Agrile-du-hetre",
+      "nature": "officielle",
+      "publieeLe": "2019-11-21",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "alnus",
+      "nomScientifique": "Alnus",
+      "nomCommun": "Aulne",
+      "article": "un",
+      "synonymes": [
+        "aulnes",
+        "aulne glutineux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "tilia",
+      "nomScientifique": "Tilia",
+      "nomCommun": "Tilleul",
+      "article": "un",
+      "synonymes": [
+        "tilleuls"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "agrile-hetre",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "D’autres agriles se développent parfois sur le hêtre, avec des signes semblables : Agrilus angustulus (5 à 6 mm, vert à vert bleu), Agrilus elongatus (7 à 8 mm, vert à vert bleu), Agrilus caeruleus (5,5 à 7 mm, bleu à vert bleu).",
+        "Les scolytes font des galeries plus fines et moins longues, avec des trous de sortie ronds de moins de 3 mm."
+      ],
+      "facteursFavorisants": [
+        "Des arbres déjà affaiblis par des maladies, d’autres insectes, un accident climatique, ou un mauvais sol ou une mauvaise plantation.",
+        "Des peuplements exposés aux coups de chaleur, en lisière, en forte pente, ou très éclaircis par des coupes successives.",
+        "Des blessures sur le tronc, près desquelles la femelle pond."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Bupreste vert ou agrile du hêtre",
+      "nomScientifique": "Agrilus viridis",
+      "agentCausal": "Un insecte, Agrilus viridis (le bupreste vert, ou agrile du hêtre). C’est un petit coléoptère vert de la famille des buprestes, dont la larve creuse sous l’écorce du tronc.",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "branche",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes volent de la fin mai à juillet. La ponte a lieu sur les troncs et les branches. Les larves creusent sous l’écorce, puis s’enfoncent dans le bois pour passer l’hiver, et se transforment au printemps. Une génération dure en général deux ans, parfois un an quand l’année est chaude. Les trous de sortie et les galeries se voient toute l’année.",
+      "autresEssences": "La page nomme le hêtre comme hôte habituel, et cite aussi le chêne, le saule, l’aulne, le bouleau et le tilleul.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit coléoptère vert qui attaque des hêtres déjà affaiblis. Sa larve creuse sous l’écorce des galeries sinueuses pleines de sciure, et le tronc suinte. Des branches sèchent d’un coup et les feuilles tombent tôt. Il peut tuer de jeunes arbres et abîmer le bois des plus vieux.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il attaque surtout des arbres déjà affaiblis par des maladies, d’autres insectes, des accidents climatiques, ou un mauvais sol ou une mauvaise plantation. Les peuplements exposés aux coups de chaleur, en lisière, en forte pente, ou très éclaircis par des coupes successives, sont les plus sensibles. Il peut tuer de jeunes arbres. Sur les plus âgés, il abîme le bois et favorise l’installation de champignons qui le pourrissent.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un hêtre dont des branches sèchent d’un coup, regardez le tronc : des trous de sortie en forme de D, de 4 à 6 mm, et de petits points blancs de 5 à 6 mm désignent l’agrile.",
+      "commentCaArrive": "Les adultes mangent les feuilles avant de pondre. La femelle pond sur les troncs et les branches du hêtre, souvent au sud, près de blessures (chancres, parties mortes), par paquets de 6 à 10 œufs couverts d’une substance blanche qui les protège. La jeune larve perce l’écorce et se nourrit de la couche vivante qui fait pousser l’arbre. Ses galeries sous l’écorce contiennent des amas de sciure tassée. Vite, de petites blessures et des suintements apparaissent sur le tronc.",
+      "gestion": "En fin de croissance, les larves s’enfoncent dans le bois et y passent l’hiver. Elles se transforment au printemps, et les adultes sortent en perçant l’écorce d’un trou en forme de D. Une génération dure en général deux ans, mais un an quand l’année est chaude.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Trous de sortie des adultes en forme de D, de 4 à 6 mm."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, galeries sinueuses qui se recoupent, remplies de sciure. Au bout, la galerie entre dans le bois."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "tache",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Points blancs épars de 5 à 6 mm sur le tronc : ce sont les pontes couvertes de leur substance blanche."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Petits écoulements de sève sur le tronc, là où les larves blessent l’écorce."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dessèchement brutal de branches et de parties du houppier."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Chute précoce du feuillage, par endroits, ou partout en cas de forte attaque."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des branches et des parties du houppier sèchent d’un coup, et les feuilles tombent tôt.",
+        "Sur le tronc, de petits écoulements de sève, des trous de sortie en forme de D de 4 à 6 mm, et des points blancs épars de 5 à 6 mm (les pontes).",
+        "Sous l’écorce, des galeries sinueuses qui se recoupent, remplies de sciure, et qui finissent dans le bois.",
+        "L’adulte mesure 5 à 11 mm, d’un vert métallique à vert olive. La larve, blanc crème, mesure 10 mm, avec deux petits appendices au bout du corps."
+      ],
+      "hotes": [
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "alnus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "tilia",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-11-21",
+      "sources": [
+        {
+          "source": "ephytia-agrile-hetre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515040",
+          "fichier": "donnees/phyto/brouillons/images/agrile-hetre-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries sinueuses des larves, sous l’écorce d’un hêtre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371056",
+          "fichier": "donnees/phyto/brouillons/images/agrile-hetre-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les petits points blancs des pontes sur l’écorce d’un tronc."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371373",
+          "fichier": "donnees/phyto/brouillons/images/agrile-hetre-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un agrile adulte, vert olive métallique."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

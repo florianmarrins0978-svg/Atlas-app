@@ -1,0 +1,184 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-thrips-poireau",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Thrips du poireau (Thrips tabaci), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25527/VigiJardin-Thrips-du-poireau",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "allium-porrum",
+      "nomScientifique": "Allium porrum",
+      "nomCommun": "Poireau",
+      "article": "un",
+      "synonymes": [
+        "poireaux"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "article": "un",
+      "code": "allium-cepa",
+      "nomCommun": "Oignon",
+      "nomScientifique": "Allium cepa",
+      "port": "autre",
+      "rang": "espece",
+      "synonymes": [
+        "oignons"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "thrips-poireau",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Des températures élevées et un air sec.",
+        "Des nuits au-dessus de 5 °C.",
+        "Peu de pluie : de fortes pluies ou des arrosages fréquents par aspersion tuent beaucoup de thrips."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-thrips-poireau",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1327082",
+          "fichier": "donnees/phyto/brouillons/images/thrips-poireau-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Alton N. Sparks, Jr., University of Georgia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Les taches blanc grisâtre laissées par les piqûres, ici sur une feuille d’oignon."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5364130",
+          "fichier": "donnees/phyto/brouillons/images/thrips-poireau-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De près, une jeune larve du thrips et ses excréments noirs, sur une feuille d’oignon."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Thrips du poireau",
+      "nomScientifique": "Thrips tabaci",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Thrips tabaci (le thrips du poireau). C’est un insecte minuscule, d’environ 1 mm, brun l’hiver et plus orangé l’été.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les adultes reprennent leur activité quand il fait plus de 12 °C. Un premier vol a lieu en mai, un second fin juin ; les vols les plus forts vont de fin juillet à début septembre. La page conseille d’observer de mai à fin septembre.",
+      "autresEssences": "En plus du poireau, la page nomme les oignons.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un insecte minuscule qui pique le dessous des jeunes feuilles du poireau. Il laisse des taches allongées blanc grisâtre le long de la nervure du milieu, et de petits points noirs. Le bout des feuilles meurt, et le poireau est moins beau et moins gros.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts restent limités. Mais quand l’attaque commence sur les jeunes plants et dure toute la culture, la récolte baisse et le feuillage perd beaucoup de sa qualité. Une attaque longue gâche nettement l’aspect des poireaux.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. De mai à fin septembre, regardez chaque semaine le feuillage, à la recherche des petites taches allongées blanc grisâtre. Confirmez ensuite à la loupe, sous les feuilles : de petits insectes orangé clair et leurs points noirs.",
+      "commentCaArrive": "Les thrips piquent de préférence le dessous des jeunes feuilles, le long de la nervure du milieu. Chaque femelle pond une centaine d’œufs dans la feuille, où on ne peut pas les voir ; ils éclosent en 7 à 15 jours. Un cycle complet dure de 13 à 30 jours, et il peut y avoir de 5 à 7 générations par an.",
+      "gestion": "Le thrips passe l’hiver à l’état adulte et à l’état de larve. Les larves de deuxième génération se transforment au pied de la plante, sur ou dans le sol. Un hiver qui ne leur convient pas donne de faibles vols en mai et juin.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "blanc",
+            "gris"
+          ],
+          "localisations": [
+            "nervure",
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches allongées blanc grisâtre, le long de la nervure du milieu des jeunes feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "De petits points noirs sur les feuilles : les excréments des thrips."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Le bout des feuilles finit par mourir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "allium-porrum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "allium-cepa",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des taches allongées blanc grisâtre le long de la nervure du milieu, surtout sous les jeunes feuilles.",
+        "De petits points noirs sur les feuilles : les excréments.",
+        "À la loupe, de petits insectes d’environ 1 mm, orangé clair l’été, bruns l’hiver.",
+        "Les thrips se voient mal à l’œil nu : à la loupe, on reconnaît leurs ailes bordées de longs poils, comme des plumes.",
+        "Devant des taches argentées ou décolorées sur les feuilles ou les fleurs, regardez sous les feuilles pour trouver les insectes."
+      ]
+    }
+  ]
+}

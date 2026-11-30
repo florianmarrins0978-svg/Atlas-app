@@ -1,0 +1,168 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mouche-cerisier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mouche du cerisier (Rhagoletis cerasi), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18898/VigiJardin-Mouche-du-cerisier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cerisier",
+      "nomScientifique": null,
+      "nomCommun": "Cerisier",
+      "article": "un",
+      "synonymes": [
+        "cerisiers"
+      ],
+      "rang": "groupe",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mouche-cerisier",
+      "nomCommun": "Mouche du cerisier",
+      "nomScientifique": "Rhagoletis cerasi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Rhagoletis cerasi (la mouche du cerisier), une petite mouche de 3 à 5 mm, noire tachée de jaune, aux yeux verts et aux ailes transparentes barrées de quatre bandes noir bleuté. Son asticot blanchâtre, jusqu’à 5 mm, rend les cerises véreuses.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "fruit"
+      ],
+      "quandCaSeVoit": "Les mouches volent de la fin mai au début juillet ; les asticots mangent les cerises environ un mois. La page conseille de regarder d’avril à octobre.",
+      "autresEssences": "La page dit qu’aucune autre plante n’est sensible.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 7,
+      "explicationCourte": "La mouche qui rend les cerises véreuses : son asticot mange la chair autour du noyau, et la cerise pourrit. Les dégâts varient d’une année à l’autre, et sont graves quand il fait chaud au moment de la ponte.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La perte de récolte peut être assez forte : les asticots rendent les cerises impropres à la consommation, et des infections font ensuite pourrir les fruits. Les dégâts changent d’une année à l’autre, et sont graves quand il fait chaud pendant la ponte.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement possible contre cet insecte. Pour savoir si la mouche est là, on peut accrocher des pièges collants jaunes dans le cerisier. Aux heures chaudes, regardez les fruits et les feuilles, surtout là où ils sont sucrés et collants, et cherchez les mouches, les asticots et les fruits qui dépérissent.",
+      "prevention": null,
+      "commentCaArrive": "Les mouches se nourrissent des sécrétions sucrées de l’arbre et se reposent sur les feuilles et les fruits aux heures chaudes. Elles pondent 10 à 15 jours après leur sortie, 50 à 80 œufs chacune, sous la peau des jeunes cerises. Les asticots éclosent en 6 à 12 jours et mangent la chair autour du noyau pendant environ 30 jours. Il y a une génération par an.",
+      "gestion": "L’asticot quitte la cerise et s’enfonce de quelques centimètres dans le sol, où il se transforme en pupe pour l’hiver. Une pupe peut attendre deux ou trois hivers avant de donner une mouche, ce qui explique des dégâts variables d’une année à l’autre.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Dans la cerise, un asticot blanchâtre, jusqu’à 5 mm, qui mange la chair autour du noyau."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les cerises attaquées pourrissent."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les feuilles et les fruits, de petites mouches noires tachées de jaune, aux yeux verts et aux ailes barrées de noir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cerisier",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des cerises véreuses, avec un asticot blanchâtre autour du noyau.",
+        "Une petite mouche aux yeux verts et aux ailes marquées de quatre bandes noires : elle se reconnaît assez facilement."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le temps chaud pendant la ponte.",
+        "Les variétés précoces et les bigarreaux blancs, les plus sensibles."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-mouche-cerisier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kirschmade.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mouche-cerisier-fruit.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de Karl Bauer, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Une cerise ouverte et l’asticot blanc dans sa chair."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kirschfruchtfliege%20Rhagoletis%20cerasi%201.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mouche-cerisier-fruit-2.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Holger Krisp, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Un asticot dans une cerise coupée près du noyau."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tephritidae%20-%20Rhagoletis%20cerasi.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mouche-cerisier-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Hectonichus, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "La mouche adulte, noire tachée de jaune, aux ailes barrées."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

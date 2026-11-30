@@ -1,0 +1,180 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-lophyre-roux",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Lophyre roux (Neodiprion sertifer), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20336/Forets-Lophyre-roux",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "lophyre-roux",
+      "nomCommun": "Lophyre roux",
+      "nomScientifique": "Neodiprion sertifer",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Neodiprion sertifer (le lophyre roux), une mouche à scie dont la larve, une fausse chenille, mange les vieilles aiguilles des pins.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les fausses chenilles sortent au printemps, avant le débourrement, et mangent les aiguilles pendant un mois et demi. Elles passent l’été en cocon dans la litière. Les adultes sortent au début de l’automne et pondent en octobre.",
+      "autresEssences": "Le pin sylvestre et le pin noir sont ses hôtes habituels. La page cite aussi d’autres pins comme hôtes possibles, comme le pin à crochets et le pin cembro.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 6,
+      "explicationCourte": "Une mouche à scie dont les fausses chenilles gris vert, à tête noire, mangent en groupe les vieilles aiguilles des pins au printemps. Il ne reste qu’un pinceau d’aiguilles de l’année au bout des rameaux. Dans les jeunes peuplements clairs, elle peut bien affaiblir les arbres.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les jeunes larves mangent le bout des aiguilles de plus d’un an et en laissent le cœur. Les grandes larves peuvent manger toutes les vieilles aiguilles et ne laisser que le pinceau des aiguilles de l’année. Le dégât reste moyen, mais dans les jeunes peuplements clairs il peut bien affaiblir les arbres.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez au printemps le bout des rameaux des jeunes pins : les colonies de fausses chenilles et le pinceau d’aiguilles de l’année qui reste la signalent.",
+      "commentCaArrive": "En octobre, après l’accouplement, les femelles insèrent leurs œufs un par un, bien séparés, le long des aiguilles du bout des rameaux. Les fausses chenilles éclosent au printemps, avant le débourrement, et grignotent en groupe les aiguilles de l’année précédente. Elles restent groupées jusqu’à la fin.",
+      "gestion": "Une seule génération par an. Au bout d’un mois et demi, les fausses chenilles descendent dans la litière et y font leur cocon, qui passe tout l’été. La plupart deviennent adultes à l’automne, mais une petite partie reste en attente un ou deux ans de plus.",
+      "facteursFavorisants": [
+        "Les jeunes peuplements clairs, où les arbres peuvent être fortement affaiblis."
+      ],
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "gris",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des fausses chenilles en groupe, gris vert, de 25 mm, à tête et pattes de devant noires, avec une bande claire sur le dos. Elles se dressent en S quand on les dérange."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les vieilles aiguilles sont mangées jusqu’à leur base, et il ne reste qu’un pinceau d’aiguilles de l’année au bout des rameaux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des aiguilles de plus d’un an d’abord rongées par le bout, dont il ne reste que le cœur."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "D’octobre au printemps, des œufs insérés un par un, bien séparés, le long des aiguilles du bout des rameaux."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les aiguilles de l’année précédente sont d’abord rongées en gardant leur cœur, puis mangées jusqu’à leur base. Les rameaux ne gardent qu’un pinceau d’aiguilles de l’année.",
+        "Des fausses chenilles gris vert de 25 mm, à tête et pattes de devant noires, avec une bande claire sur le dos. Elles restent en groupe et se dressent en S quand on les dérange.",
+        "Dans la litière, des cocons très clairs de 7 à 10 mm.",
+        "Les adultes se voient rarement : petits (6 à 10 mm), à deux paires d’ailes transparentes ; les mâles ont des antennes en peigne."
+      ],
+      "criteresExclusion": [
+        "Il ressemble surtout au lophyre du pin (Diprion pini), mais aussi à d’autres mouches à scie des résineux, plus rares."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-lophyre-roux",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1523021",
+          "fichier": "donnees/phyto/brouillons/images/lophyre-roux-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Daniel Herms, The Ohio State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des colonies de fausses chenilles sur les vieilles aiguilles d’un pin ; les pousses de l’année restent vertes."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5029038",
+          "fichier": "donnees/phyto/brouillons/images/lophyre-roux-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des fausses chenilles à tête noire en file sur une aiguille de pin rouge d’Amérique."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5383054",
+          "fichier": "donnees/phyto/brouillons/images/lophyre-roux-aiguille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Universit&#224; di Udine, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des œufs pondus en ligne dans des aiguilles de pin."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

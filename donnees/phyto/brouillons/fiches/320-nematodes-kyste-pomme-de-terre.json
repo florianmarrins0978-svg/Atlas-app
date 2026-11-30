@@ -1,0 +1,209 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-nematodes-kyste-pomme-de-terre",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Nématodes à kyste de la pomme de terre (Globodera rostochiensis et Globodera pallida), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19372/VigiHorti-Globodera-rostochiensis-Globodera-pallida",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-lycopersicum",
+      "nomScientifique": "Solanum lycopersicum",
+      "nomCommun": "Tomate",
+      "article": "une",
+      "synonymes": [
+        "tomates"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-melongena",
+      "nomScientifique": "Solanum melongena",
+      "nomCommun": "Aubergine",
+      "article": "une",
+      "synonymes": [
+        "aubergines"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "nematodes-kyste-pomme-de-terre",
+      "nomCommun": "Nématodes à kyste de la pomme de terre",
+      "nomScientifique": "Globodera rostochiensis, Globodera pallida",
+      "categorie": "ravageur",
+      "agentCausal": "Deux vers microscopiques du sol, Globodera rostochiensis et Globodera pallida (les nématodes à kyste de la pomme de terre), de moins d’un millimètre. Les femelles se fixent aux racines puis meurent en formant de petites boules, les kystes, pleines d’œufs.",
+      "agentType": "nematode",
+      "partiesAtteintes": [
+        "racine",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de saison. Une ou deux générations se suivent en un an. Les kystes se conservent de nombreuses années dans le sol.",
+      "autresEssences": "La page donne la pomme de terre comme hôte principal ; ces nématodes attaquent aussi d’autres solanacées, surtout la tomate et l’aubergine. Les bulbes de glaïeul, jacinthe, iris, lis, narcisse et tulipe ne sont pas des hôtes, mais ils peuvent les transporter dans la terre qui les entoure.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Deux vers microscopiques du sol qui vivent sur les racines de la pomme de terre, de la tomate et de l’aubergine. Les racines brunissent et portent de petites boules blanches, jaunes ou brunes, les tubercules restent petits, et le champ montre une tache ronde de plantes chétives. Les bulbes à fleurs peuvent les transporter dans leur terre. Lutte obligatoire.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Dans un champ de pommes de terre infesté, une zone ronde de plantes chétives apparaît. Les racines brunissent, se ramifient beaucoup et portent de petites boules blanches, jaunes ou brunes. Les tubercules restent petits et portent de petites taches mortes en surface. Les kystes se conservent dans le sol pendant de nombreuses années, et un champ déclaré contaminé le reste au moins 6 ans.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Arrêté national du 28 juin 2010 relatif à la lutte contre Globodera pallida et Globodera rostochiensis : lutte obligatoire ; examen du sol par le SRAL avant la plantation de nombreux végétaux (bulbes de glaïeul, jacinthe, iris, lis, narcisse, tulipe, dahlia, oignon et échalote pour les professionnels, plants de poivron, tomate, aubergine, poireau, betterave, chou, fraisier, asperge, et plants de pomme de terre) ; un champ contaminé le reste 6 ans. Directive européenne 2000/29/CE : leur dissémination en Europe est interdite, et les bulbes concernés doivent en être garantis indemnes par leur passeport phytosanitaire européen.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "racine",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "La lutte contre ces nématodes est obligatoire : si vous les soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Sur des bulbes, rien ne se voit : seule une analyse du sol les détecte. Sur des pommes de terre, regardez les racines : de petites boules blanches, jaunes ou brunes de moins d’un millimètre sont un signe d’alerte.",
+      "prevention": "La page dit que la terre contaminée disperse les nématodes : au loin avec les bulbes, tubercules et plantes vendus avec de la terre, et sur place avec les plants, les outils, les chaussures et l’eau qui ruisselle. Elle cite des variétés de pomme de terre résistantes, qui empêchent la formation de nouveaux kystes. Un examen du sol est obligatoire avant de planter les végétaux visés par l’arrêté.",
+      "commentCaArrive": "Après l’accouplement, les femelles fixées aux racines gonflent en formant leurs œufs, puis meurent et deviennent des kystes. Ce sont de petites boules brun clair à brun foncé de moins d’un millimètre, qui contiennent chacune plusieurs centaines d’œufs. Leur paroi épaisse les protège dans le sol pendant de nombreuses années. Les œufs n’éclosent que lorsque les racines d’une plante hôte libèrent certaines substances ; les larves gagnent alors les racines.",
+      "gestion": "Venus d’Amérique du Sud, ces nématodes se sont répandus dans le monde avec les plants de pomme de terre, et se trouvent partout où l’on en cultive. Ils voyagent avec la terre collée aux bulbes, aux tubercules, aux plantes, aux outils et aux chaussures, et avec l’eau de ruissellement.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. L’arrêté prévoit : les lots de plantes et de bulbes venus d’un champ contaminé sont aussi déclarés contaminés, et ne doivent pas y être replantés ; le matériel agricole doit être désinfecté et débarrassé de sa terre, et les repousses détruites ; des bulbes ne peuvent être plantés dans une parcelle contaminée, ou un lot contaminé planté, qu’avec l’avis du SRAL et après désinfection, brossage ou lavage. Après 6 ans, une nouvelle analyse peut lever l’interdiction. Elle ne recommande pas les nématicides, qui ne tuent pas tous les nématodes.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les racines de pomme de terre, de petites boules blanches, jaunes ou brunes de moins d’un millimètre : les femelles et les kystes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des racines brunies et très ramifiées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Dans le champ, une zone ronde où les plantes restent chétives."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des tubercules petits, avec de petites taches mortes en surface."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-melongena",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petites boules blanches, jaunes ou brunes, de moins d’un millimètre, fixées aux racines de pomme de terre.",
+        "Des racines brunies et très ramifiées.",
+        "Une zone ronde de plantes chétives dans le champ.",
+        "Sur des bulbes à fleurs, aucun symptôme : seule l’analyse du sol les montre."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": "Il faut une analyse du sol au laboratoire : les kystes sont extraits de la terre, puis identifiés par leur forme et par un test moléculaire (PCR), dans un laboratoire agréé. L’unité de nématologie du Laboratoire de la santé des végétaux, au Rheu, confirme les résultats.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-nematodes-kyste-pomme-de-terre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5384262",
+          "fichier": "donnees/phyto/brouillons/images/nematodes-kyste-pomme-de-terre-racine.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "racine",
+          "legende": "Des tubercules couverts de petites boules blanches, les femelles de Globodera pallida."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5384261",
+          "fichier": "donnees/phyto/brouillons/images/nematodes-kyste-pomme-de-terre-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "Des plantes jaunies et chétives, attaquées par Globodera pallida."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mildiou-persil",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mildiou du persil (Plasmopara nivea), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26304/VigiJardin-Mildiou-du-persil",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "petroselinum",
+      "nomScientifique": "Petroselinum",
+      "nomCommun": "Persil",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "daucus",
+      "nomScientifique": "Daucus",
+      "nomCommun": "Carotte",
+      "article": "une",
+      "synonymes": [
+        "carottes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mildiou-persil",
+      "nomCommun": "Mildiou du persil",
+      "nomScientifique": "Plasmopara nivea",
+      "categorie": "maladie",
+      "agentCausal": "Plasmopara nivea, que la page appelle un champignon. Il ne peut vivre que sur une plante vivante.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque de mars à septembre, et conseille de regarder d’avril à octobre. Les dégâts n’apparaissent que sur des plants déjà bien développés.",
+      "autresEssences": "La page nomme les autres plantes de la famille du persil : carottes, panais, céleris, et sa liste se termine par des points de suspension.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie du feuillage du persil. Des taches pâles apparaissent sur le dessus des feuilles, deviennent anguleuses, jaunes, puis meurent. Dessous, un duvet gris blanc se forme par temps humide. La récolte baisse.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les fortes attaques font baisser directement la récolte et affaiblissent peu à peu les plantes. Quand les pétioles sont touchés, la plante peut jaunir et sécher vite. La maladie progresse vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à octobre, le dessous des feuilles tachées : un duvet grisâtre sous les taches signale le mildiou.",
+      "prevention": null,
+      "commentCaArrive": "Le mildiou se développe par temps doux et très humide, et il peut alors se répandre très vite. Une végétation dense et une rosée qui dure lui sont favorables. Il peut se développer pendant toute la culture, en plein air comme sous abri.",
+      "gestion": "L’hiver, il se garde dans les parties desséchées des feuilles, sous forme de spores de conservation.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le dessus des feuilles, des taches pâles qui grandissent, deviennent anguleuses et jaunes, puis meurent ; elles sont claires au centre et bordées de brun."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "gris",
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Dessous, à l’endroit des taches, un duvet gris blanc par temps très humide."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "De petits points noirs sur les découpures de la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Les pétioles sont aussi attaqués, et la plante peut jaunir et sécher vite."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "petroselinum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "daucus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches pâles puis jaunes et anguleuses sur le dessus des feuilles.",
+        "Un duvet grisâtre sous les feuilles tachées : c’est lui, avec la disposition des taches, qui permet de reconnaître la maladie.",
+        "Les plantes déjà bien développées sont celles qui montrent les dégâts."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Des températures douces et une forte humidité.",
+        "Une végétation dense.",
+        "Une rosée qui dure."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-mildiou-persil",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

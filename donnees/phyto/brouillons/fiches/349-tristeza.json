@@ -1,0 +1,218 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-tristeza",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Virus de la tristeza (Citrus tristeza virus, CTV), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19379/VigiHorti-Citrus-tristeza-virus-CTV",
+      "publieeLe": "2014-02-06",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fortunella",
+      "nomScientifique": "Fortunella",
+      "nomCommun": "Kumquat",
+      "article": "un",
+      "synonymes": [
+        "kumquats"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tristeza",
+      "nomCommun": "Tristeza des agrumes",
+      "nomScientifique": "Citrus tristeza virus",
+      "categorie": "maladie",
+      "agentCausal": "Un virus, le Citrus tristeza virus (CTV), aussi appelé Citrus tristeza closterovirus ; la page vise ses souches européennes. Il est présent sur tous les continents où l’on cultive des agrumes, dont le bassin méditerranéen (Turquie, Israël, Algérie, Chypre, Espagne, Italie). Des pucerons le transmettent, surtout le puceron brun des agrumes, Toxoptera citricidus, absent de France.",
+      "agentType": "virus",
+      "partiesAtteintes": [
+        "ensemble",
+        "rameau",
+        "ecorce",
+        "feuille",
+        "fruit"
+      ],
+      "autresEssences": "La page dit que tous les agrumes sont hôtes : les Citrus, les kumquats (Fortunella) et les Poncirus, et d’autres genres voisins (Aeglopsis, Afraegle, Pamburus). Les dégâts touchent surtout les arbres greffés sur bigaradier (Citrus aurantium). Les espèces d’ornement se sont montrées plus résistantes.",
+      "explicationCourte": "Maladie des agrumes causée par un virus que transmettent des pucerons. Sur un arbre greffé sur bigaradier, la sève ne passe plus au point de greffe : l’arbre perd ses feuilles et dépérit, parfois très vite. Sous l’écorce, le bois est criblé de petits trous et de stries. C’est la maladie virale la plus destructrice des agrumes.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "C’est la maladie virale la plus destructrice des agrumes. Sur un porte-greffe sensible comme le bigaradier, l’arbre perd ses feuilles, s’affaiblit et peut mourir, parfois très vite. Les fruits restent petits, déformés et de mauvaise qualité. De gros dégâts ont eu lieu en Espagne, en Israël, en Argentine, au Brésil, aux États-Unis, et plus récemment en Italie et en Guadeloupe.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants d’agrumes (Citrus, Fortunella, Poncirus et leurs hybrides, sauf fruits et semences) doivent venir d’une zone indemne ou d’un schéma de certification officiel testé pour le virus de la tristeza ; les fruits avec feuilles et queues envoyés en Corse, en Grèce, à Malte et au Portugal (hors Madère) portent aussi un passeport. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "ecorce",
+        "feuille",
+        "fruit"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Aucun traitement ne guérit : un arbre atteint s’arrache au plus tôt et se remplace par une association de porte-greffe et de variété tolérante. Sur un agrume qui perd sa vigueur, soulevez l’écorce sous la greffe pour chercher des petits trous ou des stries dans le bois. N’achetez pas d’agrumes venus de pays où le virus est présent sans certificat sanitaire, et n’utilisez jamais le bigaradier comme porte-greffe.",
+      "prevention": "La page recommande de ne pas importer d’agrumes de pays où le virus est présent, ou seulement avec un certificat sanitaire, et de ne greffer qu’avec du matériel sain (le micro-greffage de méristèmes est sûr). Elle conseille des porte-greffes tolérants : citranges ’Troyer’, ’Carriso’ ou ’C-35’, ’Volkameriana’, mandariniers ’Cleopatra’, ’Sun Chu Sha’ ou ’Sunki’, Poncirus trifoliata, ’Rangpur’, citrumelo ’Swingle’, ’Kinkoji’ ou ’Gou Tou’ ; le bigaradier est à proscrire et Citrus macrophylla à éviter. Elle cite la lutte contre les pucerons, avec des produits à base de lambda-cyhalothrine homologués à l’époque (vérifiez qu’ils le sont toujours), et la prémunition des plantes-mères, gardées sous filets.",
+      "commentCaArrive": "Un puceron se charge du virus en suçant la sève d’une plante infectée et peut ensuite le passer à un arbre sain pendant 1 à 2 jours. Le virus passe aussi par le greffage. Sur un porte-greffe sensible, il fait mourir les vaisseaux de sève au point de greffe, et l’arbre n’est plus nourri. La force de la maladie dépend de la souche du virus et de la sensibilité du porte-greffe et de la variété.",
+      "gestion": "Au loin, le virus voyage avec les plants et avec les fruits portant leur queue ; les pucerons le reprennent ensuite. Les greffons infectés l’ont beaucoup répandu. Les vecteurs sont le puceron brun des agrumes (le plus efficace, présent en Italie, au Portugal et en Espagne mais pas en France), le puceron du cotonnier (en France, mais rare sur agrumes), et le puceron vert et le puceron noir des agrumes, moins efficaces mais fréquents.",
+      "traitement": "Aucun traitement ne guérit : la page demande d’éradiquer au plus tôt les arbres atteints et de les remplacer par des associations porte-greffe et variété tolérantes.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous un morceau d’écorce prélevé juste sous la greffe, la face intérieure porte de nombreux petits trous, des stries verticales ou des dessins anguleux. C’est le signe le plus caractéristique."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur un porte-greffe sensible, l’arbre perd ses feuilles, s’affaiblit et dépérit, parfois très vite."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur certaines espèces, les feuilles jaunissent le long des nervures ; sur d’autres, elles prennent un aspect bronzé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les fruits restent petits, déformés et de mauvaise qualité. Les jeunes arbres malades fleurissent et produisent 1 à 2 ans plus tôt que les sains."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur un porte-greffe tolérant, une variété sensible peut quand même montrer des stries dans le bois des rameaux, rester rabougrie et donner peu de petits fruits."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "citrus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fortunella",
+          "specificite": "frequent"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Sous l’écorce prélevée juste sous la greffe, de nombreux petits trous, des stries verticales ou des dessins anguleux dans le bois.",
+        "Un agrume greffé sur bigaradier qui perd ses feuilles et dépérit, parfois très vite.",
+        "Des feuilles jaunies le long des nervures, ou bronzées.",
+        "Des fruits petits et déformés, et de jeunes arbres qui fleurissent trop tôt."
+      ],
+      "criteresExclusion": [
+        "La plupart de ces signes ne sont pas propres à la tristeza : ils peuvent venir du stubborn (Spiroplasma citri) ou d’un problème de nutrition."
+      ],
+      "facteursFavorisants": [
+        "Le bigaradier comme porte-greffe, et Citrus macrophylla.",
+        "Les pucerons, surtout quand les pucerons vert et noir des agrumes sont nombreux.",
+        "Des greffons, des plants ou des fruits à queue importés de pays touchés.",
+        "Les souches les plus virulentes du virus."
+      ],
+      "methodeConfirmation": "Le virus se confirme en laboratoire : par test ELISA, par PCR après transcription inverse, ou par immuno-empreinte, la méthode officiellement reconnue en France.",
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5202034",
+          "fichier": "donnees/phyto/brouillons/images/tristeza-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une branche d’agrume écorcée : le bois est creusé de stries."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5202032",
+          "fichier": "donnees/phyto/brouillons/images/tristeza-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Des fruits d’agrume restés petits, à côté d’un fruit de taille normale."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5202035",
+          "fichier": "donnees/phyto/brouillons/images/tristeza-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles d’agrume marquées de petites taches claires le long des nervures."
+        }
+      ],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-02-06",
+      "sources": [
+        {
+          "source": "ephytia-tristeza",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

@@ -1,0 +1,160 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-maladie-bleue-oeillet",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Maladie bleue ou verticilliose de l’œillet (Phialophora cinerescens), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19496/VigiHorti-Phialophora-cinerescens",
+      "nature": "officielle",
+      "publieeLe": "2014-11-13",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "dianthus",
+      "nomScientifique": "Dianthus",
+      "nomCommun": "Œillet",
+      "article": "un",
+      "synonymes": [
+        "œillets",
+        "oeillet"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "maladie-bleue-oeillet",
+      "nomCommun": "Maladie bleue de l’œillet",
+      "nomScientifique": "Phialophora cinerescens",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon du sol, Phialophora cinerescens, qui bouche les vaisseaux de la sève. La maladie s’appelle maladie bleue, ou verticilliose de l’œillet.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "rameau",
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "La maladie se montre en automne et au printemps, après une incubation de 1 à 2 mois. Une plante contaminée en automne peut ne rien montrer l’hiver, puis souffrir beaucoup au printemps ; les œillets meurent d’un coup dès les premières chaleurs d’avril.",
+      "autresEssences": "La page ne nomme aucune autre plante que l’œillet (genre Dianthus). Les œillets multiflores résistent en général mieux que les uniflores.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Une maladie de l’œillet causée par un champignon du sol qui bouche les vaisseaux. Tiges et feuilles prennent une teinte gris bleu, la plante s’affaisse et flétrit, et meurt souvent d’un coup aux premières chaleurs d’avril. Coupée en long, la tige montre des bandes brunes. Organisme réglementé pour les œillets à planter.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les vaisseaux bouchés font dépérir la plante : elle s’affaisse, flétrit, et les œillets meurent soudain dès les premières chaleurs d’avril. Le champignon survit de nombreuses années dans le sol, même en profondeur, et se répand vite dans une parcelle.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants de Dianthus à planter qui circulent dans l’Union doivent venir directement de pieds-mères reconnus indemnes de Phialophora cinerescens (et d’Erwinia chrysanthemi pv. dianthicola et Pseudomonas caryophylli) par des tests officiels faits au moins une fois dans les deux dernières années, et ne montrer aucun symptôme.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Regardez souvent les cultures et les pieds-mères. Coupez en long la tige d’une plante suspecte : des bandes brunes à l’intérieur sont un signe d’alerte.",
+      "prevention": "La page conseille de vérifier souvent l’état des pieds-mères, de cultiver sur un substrat assez inerte et pauvre en matière organique (un sable de rivière peu fin convient), et de désinfecter l’eau d’arrosage en circuit fermé, par exemple avec des filtres à sable. Les œillets multiflores résistent mieux, mais peu de variétés tolèrent à la fois cette maladie et la fusariose.",
+      "commentCaArrive": "Le champignon entre dans la plante surtout par les blessures des racines, puis gagne vite les vaisseaux et monte jusque dans les parties aériennes. Il se plaît entre 10 et 20 à 23 °C, et ralentit en hiver.",
+      "gestion": "La maladie voyage surtout avec les boutures d’œillet contaminées échangées entre pays. Sur place, elle se répand vite dans la parcelle, aussi par les outils de travail du sol. Le champignon survit de nombreuses années dans le sol, même en profondeur. Il est originaire d’Europe.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle conseille de détruire les plantes contaminées, voire toute la parcelle en pleine terre, de désinfecter ou jeter le substrat, et de désinfecter les outils de travail du sol. Le sol peut se désinfecter par la chaleur (au-dessus de 66 °C) ou avec un produit homologué pour le sol en culture d’œillet, mais cela suffit rarement : une rotation de 8 à 10 ans est fortement conseillée. Des plantes saines peuvent être obtenues à partir de culture de méristème de plantes malades.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des tiges et des feuilles d’aspect gris bleu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "La plante s’affaisse et flétrit ; dès les premières chaleurs d’avril, les œillets meurent d’un coup."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Coupée en long, la tige montre des bandes brunes : les vaisseaux sont bouchés."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "dianthus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des tiges et des feuilles d’aspect gris bleu.",
+        "Une plante qui s’affaisse, flétrit et meurt d’un coup aux premières chaleurs d’avril.",
+        "Coupée en long, une tige aux bandes brunes ; les racines, elles, ne montrent rien.",
+        "La maladie se montre en automne et au printemps."
+      ],
+      "criteresExclusion": [
+        "La fusariose de l’œillet (Fusarium oxysporum f. sp. dianthi) donne des symptômes voisins, mais elle apparaît en été, alors que la maladie bleue se montre en automne et au printemps. Le laboratoire les distingue."
+      ],
+      "facteursFavorisants": [
+        "Une température de 10 à 20 ou 23 °C, en automne et au printemps.",
+        "Des blessures des racines, par où le champignon entre.",
+        "Les œillets uniflores, plus sensibles que les multiflores.",
+        "Un substrat riche en matière organique."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Sur place, coupez les plantes suspectes pour voir si les vaisseaux sont décolorés. La confirmation se fait au laboratoire, par mise en culture du champignon, qui permet aussi de le distinguer de la fusariose.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-13",
+      "sources": [
+        {
+          "source": "ephytia-maladie-bleue-oeillet",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

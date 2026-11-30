@@ -8,7 +8,7 @@
       "url": "https://ephytia.inrae.fr/fr/C/25544/VigiJardin-Oidium-du-petit-pois",
       "nature": "officielle",
       "publieeLe": "2019-03-07",
-      "consulteeLe": "2026-11-29"
+      "consulteeLe": "2026-11-30"
     }
   ],
   "taxons": [
@@ -135,7 +135,9 @@
         "Le champignon peut aussi se trouver sur les tiges, les petites feuilles à la base des feuilles et les gousses.",
         "À la fin, tout le feuillage peut sécher."
       ],
-      "criteresExclusion": [],
+      "criteresExclusion": [
+        "Le mildiou : des taches jaunes sur le dessus des feuilles, et un duvet gris violacé dessous."
+      ],
       "facteursFavorisants": [
         "Un temps chaud, de 16 à 28 °C, et sec, avec une forte humidité au ras du sol la nuit.",
         "Les cultures tardives."
@@ -163,7 +165,8 @@
             "gestion",
             "facteurs_favorisants",
             "comment_ca_arrive",
-            "quand_ca_se_voit"
+            "quand_ca_se_voit",
+            "criteres_exclusion"
           ]
         }
       ],

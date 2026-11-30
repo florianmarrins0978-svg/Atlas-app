@@ -1,0 +1,203 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-deperissement-poirier",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Phytoplasme du dépérissement du poirier (Candidatus Phytoplasma pyri), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19562/VigiHorti-Phytoplasme-du-deperissement-du-poirier-phytoplasme-du-Pear-decline",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "pyrus",
+      "nomCommun": "Poirier",
+      "nomScientifique": "Pyrus",
+      "port": "feuillu",
+      "rang": "genre",
+      "synonymes": [
+        "poiriers"
+      ]
+    },
+    {
+      "code": "cydonia",
+      "nomScientifique": "Cydonia",
+      "nomCommun": "Cognassier",
+      "article": "un",
+      "synonymes": [
+        "cognassiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "deperissement-poirier",
+      "nomCommun": "Dépérissement du poirier",
+      "nomScientifique": "Candidatus Phytoplasma pyri",
+      "categorie": "maladie",
+      "agentCausal": "Un phytoplasme, Candidatus Phytoplasma pyri, appelé aussi phytoplasme du Pear decline : une bactérie sans paroi qui vit seulement dans les vaisseaux de sève élaborée. Il est présent dans la plupart des pays d’Europe qui cultivent le poirier, et sur les côtes d’Amérique du Nord. Des psylles du poirier, Cacopsylla pyri et plus rarement Cacopsylla pyricola, le transmettent.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "tronc",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les symptômes peuvent apparaître dès l’été, deux mois après une forte attaque de psylles, mais ils se voient surtout à la fin de l’été et en automne, quand le feuillage rougit trop tôt. Le dépérissement rapide s’observe souvent au printemps ou en août ; le lent commence souvent fin juillet ou début août.",
+      "autresEssences": "La page nomme surtout les poiriers (Pyrus), fruitiers et d’ornement, et le cognassier (Cydonia oblonga).",
+      "periodeDebutMois": 7,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie du poirier causée par un phytoplasme que transmettent les psylles. Soit l’arbre sèche en quelques semaines, feuilles accrochées ; soit il dépérit sur plusieurs années, avec des feuilles enroulées en cuillère qui rougissent trop tôt et tombent. Sous l’écorce, au point de greffe, un trait brun.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La sève élaborée ne passe plus et l’arbre dépérit. Dans la forme rapide, toutes les feuilles flétrissent et sèchent sans tomber, et l’arbre peut mourir en quelques semaines. Dans la forme lente, il s’affaiblit pendant plusieurs années : au printemps, il démarre lentement, pousse peu et donne des feuilles petites et rares. Aucune technique n’élimine le phytoplasme.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants de poirier et de cognassier destinés à la plantation doivent venir d’une région indemne, ou d’un lieu de production dont les plantes suspectes ont été enlevées pendant les trois dernières saisons. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "rameau",
+        "tronc"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Rien n’élimine le phytoplasme : en pépinière, les arbres atteints s’arrachent et se brûlent. Regardez les poiriers à la fin de l’été, quand le feuillage rougit trop tôt, et suivez les psylles avec des panneaux jaunes englués et une loupe. Plantez des porte-greffes et des greffons contrôlés, avec passeport phytosanitaire européen.",
+      "prevention": "La page demande des plants contrôlés, avec passeport phytosanitaire, voire certifiés, car le phytoplasme passe par le greffage, et renvoie à un classement des variétés et des porte-greffes selon leur sensibilité. Elle conseille de lutter contre les psylles : favoriser leurs ennemis naturels avec des haies variées (saules, viornes, lierre), raisonner l’arrosage et la fumure, supprimer les gourmands et les rejets où le psylle s’installe, poser 25 à 50 panneaux jaunes englués par hectare et les vérifier deux fois par semaine, ou cultiver sous un abri qui arrête les insectes.",
+      "commentCaArrive": "Le psylle adulte prend le phytoplasme en se nourrissant sur un arbre malade. Une à deux semaines plus tard, il devient contagieux pour toute sa vie et infecte les arbres sains en se nourrissant. Dans l’arbre, le phytoplasme s’installe dans les vaisseaux les plus fins de la sève élaborée, abîme les tissus et bouche le passage. L’arbre refait des vaisseaux et survit plus ou moins longtemps. Une forte attaque de psylles donne beaucoup d’arbres malades au printemps suivant.",
+      "gestion": "Les psylles portent le phytoplasme dans une parcelle ou entre parcelles proches, mais pas loin. Ils arrivent dans les pépinières dès avril depuis les haies voisines. Plus rarement, il passe par la multiplication et le greffage. En hiver, il descend dans les racines, et il remonte au printemps.",
+      "traitement": "Aucune technique n’élimine le phytoplasme : en pépinière, la seule solution est d’arracher et de brûler les arbres atteints. Contre le psylle, la page cite pour 2010 trois matières actives autorisées, l’abamectine, la cyperméthrine et la deltaméthrine, efficaces sur les œufs et les larves. Vérifiez qu’elles sont toujours autorisées avant tout usage. Avant toute initiative, prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge",
+            "violet"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "À la fin de l’été, les feuilles prennent trop tôt une couleur rouge violacé, puis tombent avant l’heure. Ce rougissement est caractéristique."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "frequent",
+          "libelle": "Dans la forme lente, les bords des feuilles s’enroulent en cuillère."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "La base des pousses rougit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans la forme rapide, les bourgeons et toutes les feuilles flétrissent et sèchent sans tomber, et l’arbre peut mourir en quelques semaines."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sous l’écorce retirée au point de greffe, on voit souvent un trait brun de tissu mort."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pyrus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cydonia",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Un feuillage qui rougit trop tôt, à la fin de l’été, et des pousses rouges à leur base.",
+        "Des feuilles aux bords enroulés en cuillère, qui tombent tôt.",
+        "Ou bien un arbre qui sèche en quelques semaines, feuilles accrochées.",
+        "Sous l’écorce, au point de greffe, un trait brun de tissu mort.",
+        "Au printemps suivant, un départ lent, peu de pousse, des feuilles petites et rares."
+      ],
+      "criteresExclusion": [
+        "Les mêmes signes peuvent venir d’une greffe qui ne prend pas bien, de racines asphyxiées, d’un champignon du sol, ou d’une attaque de rongeur ou d’insecte.",
+        "Le trait brun au point de greffe ne doit pas se confondre avec une incompatibilité de greffe."
+      ],
+      "facteursFavorisants": [
+        "Un printemps avec beaucoup de psylles.",
+        "Les arbres en forte croissance et les rejets, où le psylle se plaît.",
+        "Les haies voisines, où les psylles se réfugient.",
+        "Les porte-greffes et les variétés sensibles.",
+        "Des greffons ou des porte-greffes contaminés."
+      ],
+      "methodeConfirmation": "Seule une analyse en laboratoire confirme le phytoplasme ; la méthode reconnue en France est la PCR. Les prélèvements se font d’août à octobre, sur les parties les plus atteintes.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-deperissement-poirier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

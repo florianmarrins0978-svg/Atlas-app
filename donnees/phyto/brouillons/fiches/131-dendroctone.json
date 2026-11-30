@@ -9,6 +9,15 @@
       "nature": "officielle",
       "publieeLe": "2025-05-21",
       "consulteeLe": "2026-11-29"
+    },
+    {
+      "code": "ephytia-vigihorti-dendroctonus-micans",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Hylésine géant ou dendroctone de l’épicéa (Dendroctonus micans), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19448/VigiHorti-Dendroctonus-micans",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-30"
     }
   ],
   "taxons": [
@@ -77,8 +86,8 @@
       "graviteSelonLaSource": "Il s’attaque à des arbres un peu déséquilibrés ou blessés. Il ne fait pas d’attaque en masse : l’arbre est étranglé lentement, par des attaques répétées sur plusieurs années. Ces attaques ouvrent la porte à d’autres ravageurs, et l’arbre finit par mourir. Là où il est installé depuis longtemps, ses ennemis naturels le tiennent en équilibre et les dégâts restent très localisés. Là où il vient d’arriver, il peut toucher beaucoup d’arbres.",
       "impactMecanique": "inconnu",
       "risqueHumainAnimal": "inconnu",
-      "statutReglementaire": "aucun",
-      "referenceReglementaire": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : la Grèce, l’Irlande et le Royaume-Uni (Irlande du Nord, île de Man, Jersey) sont des zones protégées pour cet insecte. Les sapins, mélèzes, épicéas, pins et douglas (Abies, Larix, Picea, Pinus, Pseudotsuga) de plus de 3 m qui y sont envoyés doivent avoir un passeport phytosanitaire européen qui les dit indemnes de Dendroctonus micans, après une constatation officielle que leur lieu de production en est exempt.",
       "diagnosticPhoto": "possible",
       "certitudeMax": "elevee",
       "photosUtiles": [
@@ -86,7 +95,7 @@
         "collet",
         "ecorce"
       ],
-      "conduiteRecommandee": "Il n’y a pas de traitement. Des lâchers d’un autre petit coléoptère, Rhizophagus grandis, un de ses ennemis naturels, peuvent aider à retrouver plus vite l’équilibre. Sur un épicéa, regardez le tronc et le collet : des grumeaux de résine jaune clair à brun rouge, percés d’un trou rond d’environ 5 mm, signalent l’insecte. Surveillez l’arbre d’une année sur l’autre, car ce sont les attaques répétées qui le tuent.",
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) ou le Département de la santé des forêts (DSF) avant de faire quoi que ce soit. Si l’insecte est là, n’envoyez aucun arbre vers les zones protégées. Il n’y a pas de traitement. Des lâchers d’un autre petit coléoptère, Rhizophagus grandis, un de ses ennemis naturels, peuvent aider à retrouver plus vite l’équilibre. Sur un épicéa, regardez le tronc et le collet : des grumeaux de résine jaune clair à brun rouge, percés d’un trou rond d’environ 5 mm, signalent l’insecte. Surveillez l’arbre d’une année sur l’autre, car ce sont les attaques répétées qui le tuent. En cas de doute, retirez l’écorce de l’arbre suspect pour chercher l’insecte.",
       "prevention": null,
       "commentCaArrive": "L’insecte s’accouple dans la galerie où il a grandi, puis la femelle s’envole. Elle cherche un tronc à écorce épaisse, de préférence à l’endroit d’une blessure. Elle y creuse un ou plusieurs couloirs irréguliers de 6 à 15 mm, où elle pond ses œufs en tas, de 30 à 150. Les jeunes larves rongent ensemble et creusent une sorte de poche, qui marque peu le bois mais laisse une trace nette sur la face interne de l’écorce.",
       "gestion": "Venu d’Europe de l’Est, il a gagné l’est de la France au début du 20e siècle. Il occupe aujourd’hui presque toute l’aire de l’épicéa, jusqu’en Bretagne, en Normandie et au sud du Massif central. Les Pyrénées sont encore peu touchées. Il passe l’hiver sous l’écorce, à tous les stades de larve et en jeunes adultes, qui y restent au printemps pour finir de mûrir. Ses ennemis naturels, comme le coléoptère Rhizophagus grandis, freinent bien ses populations.",
@@ -175,7 +184,6 @@
           "champs": [
             "conduite_recommandee",
             "gravite",
-            "statut_reglementaire",
             "symptomes",
             "hotes",
             "explication_courte",
@@ -189,6 +197,14 @@
             "facteurs_favorisants",
             "traitement",
             "autres_essences"
+          ]
+        },
+        {
+          "source": "ephytia-vigihorti-dendroctonus-micans",
+          "champs": [
+            "statut_reglementaire",
+            "reference_reglementaire",
+            "conduite_recommandee"
           ]
         }
       ],

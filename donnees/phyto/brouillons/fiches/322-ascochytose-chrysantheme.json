@@ -1,0 +1,189 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-ascochytose-chrysantheme",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Ascochytose du chrysanthème (Didymella ligulicola, Ascochyta chrysanthemi), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19495/VigiHorti-Didymella-ligulicola-Ascochyta-chrysanthemi",
+      "nature": "officielle",
+      "publieeLe": "2014-11-13",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "chrysanthemum",
+      "nomScientifique": "Chrysanthemum",
+      "nomCommun": "Chrysanthème",
+      "article": "un",
+      "synonymes": [
+        "Dendranthema",
+        "chrysanthèmes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "ascochytose-chrysantheme",
+      "nomCommun": "Ascochytose du chrysanthème",
+      "nomScientifique": "Didymella ligulicola",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Didymella ligulicola, autrefois nommé Didymella chrysanthemi. Sous sa forme sans reproduction sexuée, il s’appelle Ascochyta chrysanthemi. La maladie se nomme ascochytose, ou maladie bleue.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "bourgeon",
+        "rameau",
+        "feuille",
+        "fleur",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de saison précise. Les spores portées par le vent sortent dès le début du printemps, mais cette forme est rare en France. L’infection se fait par temps humide, de 6 à 30 °C.",
+      "autresEssences": "La page ne nomme aucune autre plante que le chrysanthème, sous serre comme en plein air.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Une maladie du chrysanthème causée par un champignon venu d’Amérique du Nord. Les boutons et les tiges noircissent, les feuilles se couvrent de taches brun noir, les fleurs brunissent et pourrissent, et la tête s’affaisse. Organisme réglementé pour les chrysanthèmes à planter.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le champignon abîme la plante par lui-même et par les toxines qu’il produit. Les boutures et les fleurs sont les plus sensibles. En Floride, c’est la plus grave maladie due à un champignon dans la production de chrysanthèmes ; son installation en Europe ferait des pertes considérables. Une bouture qui s’arrête de montrer des symptômes à l’enracinement reste une source de contamination dangereuse. Les hampes peuvent finir par casser.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les hampes florales peuvent finir par casser.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants de Dendranthema à planter qui portent un passeport phytosanitaire européen ont été reconnus officiellement sans symptôme de Didymella ligulicola : sur les boutures non racinées et les plantes d’où elles viennent, ou sur les boutures racinées et leur milieu d’enracinement.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "fleur",
+        "bourgeon"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Surveillez les boutures pendant leur enracinement et vérifiez que les pieds-mères sont sains. En cas de doute, faites analyser au laboratoire les parties suspectes.",
+      "prevention": "La page dit que la maladie entre surtout par des boutures contaminées. Elle conseille de veiller à des pieds-mères sains, de surveiller les boutures à l’enracinement, d’éviter les arrosages par aspersion et d’aérer les cultures au besoin. Certaines variétés semblent plus sensibles que d’autres.",
+      "commentCaArrive": "Le champignon se développe par forte humidité, de préférence entre 20 et 26 °C, mais l’infection peut se faire de 6 à 30 °C. Sur les boutures, l’attaque part en général des bourgeons du bout et descend le long des tiges. Sur les fleurs, elle part du réceptacle et gagne les pétales.",
+      "gestion": "Sa forme courante produit des spores par temps humide, que la pluie et les mains transportent. Sa forme sexuée, rare en France, libère au printemps des spores portées par le vent. Dans la serre, il voyage avec l’eau, les mains, les vêtements, les plantes et les débris. La maladie entre surtout par des boutures contaminées. Dans un lot, les plantes malades sont dispersées.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Si le champignon est trouvé, elle conseille de tailler et de brûler les parties atteintes, puis de désinfecter les structures et le sol. Elle cite aussi des fongicides de prévention autorisés à sa date, à appliquer sur chaque plante, et prévient que le champignon devient résistant si l’on répète la même matière active. Vérifiez l’autorisation en vigueur de chaque produit avant de l’employer.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "necrose",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les boutures, les bourgeons fermés et les tiges noircissent, en partant du bout."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des taches brun noir sur les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les pétales brunissent, pourrissent et restent collés ; la tête s’affaisse et fane."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les plantes adultes, des plaies localisées aux nœuds des tiges."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des pousses plus petites, jaunies et affaissées."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "chrysanthemum",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des boutons et des tiges qui noircissent, surtout sur les boutures.",
+        "Des taches brun noir sur les feuilles.",
+        "Des fleurs aux pétales bruns, pourris et collés, et une tête qui s’affaisse.",
+        "Aucune moisissure grise à la surface de la plante."
+      ],
+      "criteresExclusion": [
+        "Sur boutures, les symptômes ressemblent à ceux de Pythium.",
+        "La pourriture grise (Botrytis cinerea) donne des symptômes voisins sur boutures et sur plantes adultes, mais elle couvre la plante d’une moisissure grise pleine de spores, ce que ne fait pas l’ascochytose."
+      ],
+      "facteursFavorisants": [
+        "Une forte humidité, et une température de 20 à 26 °C.",
+        "Les arrosages par aspersion.",
+        "Des boutures ou des pieds-mères contaminés.",
+        "Les variétés sensibles."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Au laboratoire, le champignon s’isole facilement en culture : après 7 jours à 24 °C, il est identifié avec précision. Prélevez les parties suspectes pour l’analyse.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-13",
+      "sources": [
+        {
+          "source": "ephytia-ascochytose-chrysantheme",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

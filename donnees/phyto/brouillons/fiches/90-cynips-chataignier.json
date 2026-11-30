@@ -9,6 +9,15 @@
       "nature": "officielle",
       "publieeLe": "2024-08-29",
       "consulteeLe": "2026-11-29"
+    },
+    {
+      "code": "ephytia-vigihorti-dryocosmus-kuriphilus",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Cynips du châtaignier (Dryocosmus kuriphilus), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19418/VigiHorti-Dryocosmus-kuriphilus",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-30"
     }
   ],
   "taxons": [
@@ -49,7 +58,7 @@
         "bourgeon",
         "rameau"
       ],
-      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez les galles sèches restées sur l’arbre : elles pourraient laisser entrer le chancre du châtaignier.",
+      "conduiteRecommandee": "C’est un organisme réglementé : à la moindre galle suspecte, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit ; tout nouveau foyer doit être déclaré. Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez les galles sèches restées sur l’arbre : elles pourraient laisser entrer le chancre du châtaignier. Du débourrement à la fin mai, regardez les bourgeons et les jeunes feuilles : les galles sont le seul signe qui trahit l’insecte. Après l’identification officielle, les plants atteints doivent être arrachés ou coupés au ras du sol, et tous les déchets brûlés. Toute plantation de châtaigniers se déclare au SRAL dans la semaine.",
       "commentCaArrive": "L’insecte se reproduit sans mâle : il n’y a que des femelles, qui pondent chacune 100 à 150 œufs. De juin à août, elles les déposent dans les bourgeons, par groupes de 3 à 5. Les œufs éclosent 30 à 40 jours plus tard, et les jeunes larves passent l’hiver dans le bourgeon. En avril, au débourrement, la galle grossit à mesure que la larve se nourrit.",
       "gestion": "Les larves passent l’hiver cachées dans les bourgeons, sans aucun signe visible. Elles se transforment de mai à juillet, puis les adultes s’envolent de juin à août et vont pondre dans de nouveaux bourgeons. Comme chaque femelle pond seule, sans accouplement, l’insecte se multiplie très vite.",
       "symptomes": [
@@ -115,7 +124,7 @@
       "traitement": null,
       "impactMecanique": "inconnu",
       "risqueHumainAnimal": "inconnu",
-      "statutReglementaire": "aucun",
+      "statutReglementaire": "lutte_obligatoire",
       "hotesNonExhaustifs": false,
       "confusions": [],
       "niveauValidation": "validee",
@@ -128,7 +137,6 @@
           "champs": [
             "conduite_recommandee",
             "gravite",
-            "statut_reglementaire",
             "symptomes",
             "hotes",
             "explication_courte",
@@ -138,6 +146,14 @@
             "criteres_discriminants",
             "comment_ca_arrive",
             "quand_ca_se_voit"
+          ]
+        },
+        {
+          "source": "ephytia-vigihorti-dryocosmus-kuriphilus",
+          "champs": [
+            "statut_reglementaire",
+            "reference_reglementaire",
+            "conduite_recommandee"
           ]
         }
       ],
@@ -169,7 +185,8 @@
       ],
       "noteImpact": 2,
       "noteAgressivite": 1,
-      "noteFrequence": 2
+      "noteFrequence": 2,
+      "referenceReglementaire": "Mesures provisoires de l’Union européenne (décision 2006/464/CE), reprises en France par l’arrêté national du 22 novembre 2010 relatif à la lutte contre Dryocosmus kuriphilus : les plants de châtaignier (Castanea) ne quittent leur lieu de production ou leur jardinerie qu’avec un passeport phytosanitaire européen, s’ils ont été cultivés dans un lieu ou une zone indemnes de l’insecte. L’arrêté du 16 février 2005 impose de déclarer au SRAL toute plantation de châtaigniers, au plus tard une semaine après. Tout nouveau foyer doit être déclaré. Les hautes vallées niçoises (Vésubie, Roya) sont une zone de quarantaine depuis 2007."
     }
   ]
 }

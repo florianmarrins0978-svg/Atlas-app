@@ -1,0 +1,206 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-agrile-asiatique-frene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Agrile asiatique du frêne (Agrilus planipennis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/25891/Forets-Agrile-asiatique-du-frene",
+      "nature": "officielle",
+      "publieeLe": "2026-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "agrile-asiatique-frene",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme de quarantaine prioritaire dans l’Union européenne.",
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "Toute cause qui fait faner les branches et le houppier, comme une sécheresse ou la chalarose. Les trous de sortie et les galeries font la différence.",
+        "En France, deux agriles d’ici vivent sur le frêne, le plus courant étant Agrilus convexicollis. Il est plus petit, bronzé et non vert émeraude, mais les distinguer reste délicat."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": "Récolter des larves ou des nymphes pour une identification moléculaire, ou des adultes pour une identification par un spécialiste.",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Agrile asiatique du frêne",
+      "nomScientifique": "Agrilus planipennis",
+      "agentCausal": "Un insecte, Agrilus planipennis (l’agrile asiatique du frêne). C’est un petit coléoptère vert émeraude venu de l’Est asiatique, de la famille des buprestes, dont la larve creuse sous l’écorce. Il n’est pas présent en France.",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce",
+        "houppier",
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les adultes sortent des troncs au printemps et vont manger les feuilles dans le houppier. Les femelles pondent dans les creux de l’écorce, et les œufs éclosent deux semaines plus tard. Les larves creusent sous l’écorce, s’immobilisent en fin d’automne dans une loge, et se transforment au printemps. Le cycle dure en général un an, parfois deux par temps froid.",
+      "autresEssences": "La page nomme seulement le frêne. En Amérique du Nord, il cause des dégâts considérables sur tous les frênes américains. En Russie, des dégâts importants ont été vus dans un peuplement de frêne commun (Fraxinus excelsior). Le frêne oxyphylle (Fraxinus angustifolia) et le frêne à fleurs (Fraxinus ornus) sont aussi tenus pour sensibles.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit coléoptère vert émeraude d’Asie, absent de France et organisme de quarantaine prioritaire dans l’Union européenne. Sa larve creuse sous l’écorce du frêne des galeries sinueuses qui coupent la sève. Là où il a été introduit, il tue des frênes sains : un frêne adulte meurt en 5 à 7 ans, un petit en 1 ou 2 ans.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Là où il a été introduit, il attaque les frênes sains. En Amérique du Nord, il cause des dégâts considérables sur tous les frênes américains, en ville comme en forêt. Les larves abîment la couche vivante sous l’écorce et coupent la sève : l’arbre dépérit pendant plusieurs années, à mesure que l’attaque descend du houppier vers le tronc. Un frêne adulte peut mourir en 5 à 7 ans, un petit en 1 ou 2 ans. Quand les signes apparaissent, l’arbre est déjà très infesté, et d’autres arbres voisins peuvent l’être sans le montrer.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un frêne dont le houppier dépérit, regardez le tronc et les branches : des trous de sortie en forme de D, de 3 à 4 mm, et des galeries sinueuses sous l’écorce séparent un agrile d’une sécheresse ou de la chalarose.",
+      "commentCaArrive": "Après s’être nourries de feuilles, les femelles pondent 60 à 90 œufs, un par un ou en petits paquets, dans les creux de l’écorce. Les larves entrent sous l’écorce et creusent dans la couche vivante des galeries sinueuses qui s’élargissent avec elles. Sur les gros arbres, l’attaque commence en général par les branches du haut du houppier, et descend d’année en année.",
+      "gestion": "En fin d’automne, la larve s’immobilise, courbée en U ou en J, dans une loge creusée dans l’écorce, ou dans le bois quand l’écorce est trop fine, et s’y transforme au printemps. Les femelles volent bien, jusqu’à 2 km, mais 90 % des pontes ont lieu à moins de 100 m. L’insecte voyage aussi avec le bois, voire dans les véhicules. En Russie, il a progressé de 13 à 41 km par an. Venu de l’Est asiatique, il a été trouvé en Amérique du Nord en 2002, près de Moscou en 2003, à Saint-Pétersbourg en 2020, puis en Ukraine et en Biélorussie. Des interceptions ont eu lieu en 2026 en Hongrie et en Slovaquie.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Trous de sortie en forme de D, de 3 à 4 mm de large."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce du tronc ou des branches, galeries sinueuses en travers, jusqu’à 50 cm de long."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Branches mortes dans le houppier, jusqu’à la mort de toute la partie aérienne en fin d’attaque, avec des rejets sous la zone atteinte."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Feuilles plus petites, parfois jaunies, qui tombent mal à l’automne. Les pétioles peuvent rester sur l’arbre l’hiver."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Écorce fendillée sur les branches et les petites tiges atteintes, laissant parfois voir d’anciennes galeries."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Écorce arrachée et percée par les pics qui mangent les larves et les nymphes."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des trous de sortie en forme de D, de 3 à 4 mm.",
+        "Sous l’écorce du tronc ou des branches, des galeries sinueuses en travers, jusqu’à 50 cm.",
+        "Au début, presque aucun signe : l’attaque ne se voit bien qu’après 3 à 10 ans.",
+        "Ensuite, des branches meurent dans le houppier, des rejets poussent dessous, les feuilles rapetissent et jaunissent parfois, et l’écorce des branches se fendille.",
+        "La larve est longue, plate, blanche à crème, de 26 à 32 mm, avec deux pointes au bout du corps. Ses derniers anneaux, élargis sur les côtés, ont une forme en cloche.",
+        "L’adulte mesure 7,5 à 14 mm, d’un vert émeraude métallique, sans taches de poils clairs."
+      ],
+      "hotes": [
+        {
+          "taxon": "fraxinus",
+          "specificite": "strict"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-07",
+      "sources": [
+        {
+          "source": "ephytia-agrile-asiatique-frene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1523073",
+          "fichier": "donnees/phyto/brouillons/images/agrile-asiatique-frene-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Daniel Herms, The Ohio State University, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries sinueuses pleines de sciure, sous l’écorce d’un frêne."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5038050",
+          "fichier": "donnees/phyto/brouillons/images/agrile-asiatique-frene-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Des trous de sortie en forme de D dans l’écorce d’un frêne."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1523082",
+          "fichier": "donnees/phyto/brouillons/images/agrile-asiatique-frene-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Daniel Herms, The Ohio State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Un agrile adulte posé sur une feuille de frêne."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 3,
+      "noteFrequence": 0
+    }
+  ]
+}

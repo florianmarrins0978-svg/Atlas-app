@@ -1,0 +1,204 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-agrile-americain-bouleau",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Agrile américain du bouleau (Agrilus anxius), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/26449/Forets-Agrile-americain-du-bouleau",
+      "nature": "officielle",
+      "publieeLe": "2026-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "agrile-americain-bouleau",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme de quarantaine prioritaire dans l’Union européenne.",
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "Toute cause qui fait faner les branches et le houppier, comme une sécheresse.",
+        "En France, un agrile d’ici, l’agrile du bouleau (Agrilus betuleti), vit aussi sur le bouleau. Ses adultes et ses larves sont plus petits, mais les distinguer reste délicat."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": "Récolter des larves ou des nymphes pour une identification moléculaire, ou des adultes pour une identification par un spécialiste.",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Agrile américain du bouleau",
+      "nomScientifique": "Agrilus anxius",
+      "agentCausal": "Un insecte, Agrilus anxius (l’agrile américain du bouleau). C’est un petit coléoptère d’Amérique du Nord, de la famille des buprestes, dont la larve creuse sous l’écorce. Il est absent d’Europe pour l’instant.",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Dans son pays d’origine, les adultes sont présents de mai à août, et vivent 2 à 5 semaines. La ponte a lieu sur le tronc, et les larves creusent sous l’écorce toute l’année. Elles se transforment de mai à juillet dans le bois. Le cycle dure un ou deux ans selon le climat.",
+      "autresEssences": "La page nomme seulement le bouleau. Dans son pays d’origine, l’insecte ne s’attaque qu’aux bouleaux. Aux États-Unis, les bouleaux d’Europe (le bouleau verruqueux, Betula pendula, et le bouleau pubescent, Betula pubescens) se sont montrés bien plus sensibles que ceux d’Amérique.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit coléoptère d’Amérique du Nord, absent d’Europe, et organisme de quarantaine prioritaire dans l’Union européenne. Sa larve creuse sous l’écorce des bouleaux de longues galeries en zigzag. Les bouleaux d’Europe seraient bien plus sensibles que ceux d’Amérique, et il pourrait y tuer des arbres en bonne santé.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Dans son pays d’origine, il ne se développe que sur des bouleaux déjà affaiblis par la sécheresse ou une défoliation, et ses dégâts propres restent assez limités : ses galeries hâtent la mort d’arbres qui dépérissent. Mais des suivis de plantations aux États-Unis indiquent que les bouleaux d’Europe sont bien plus sensibles. L’insecte pourrait y attaquer des arbres sains, et les tuer en coupant la sève.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Pour vérifier, regardez le tronc et les branches : des trous de sortie en forme de D, de 3 à 5 mm, et des bourrelets sinueux sous l’écorce sont les signes à chercher.",
+      "commentCaArrive": "Les adultes mangent un peu de feuillage, sans effet notable sur l’arbre. La femelle pond sur le tronc, dans les creux de l’écorce. Les œufs éclosent en deux semaines environ, et les larves percent l’écorce pour atteindre la couche vivante, où elles creusent des galeries en travers, en zigzag, bourrées de sciure et de crottes tassées. Les galeries peuvent dépasser 1 m de long.",
+      "gestion": "La larve passe par quatre stades, et peut passer l’hiver à n’importe lequel. Elle se transforme de mai à juillet dans le bois. Le cycle dure un ou deux ans selon le climat. L’insecte n’est pas présent en Europe.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Trous de sortie en forme de D, de 3 à 5 mm de large."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce du tronc ou des branches, galeries sinueuses en travers, de 25 à 125 cm de long, remplies de sciure tassée."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Bourrelets sinueux visibles par dehors sur le tronc et les branches : l’arbre cicatrise par-dessus les galeries."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Houppier qui dépérit quand les galeries font le tour des branches, parfois après un jaunissement du feuillage."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Feuillage qui jaunit avant le dépérissement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Écorce abîmée par les pics qui creusent pour attraper les larves."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des trous de sortie en forme de D, de 3 à 5 mm, sur le tronc ou les branches.",
+        "Sous l’écorce, des galeries sinueuses en travers, de 25 à 125 cm, sur des branches de plus de 2,5 cm.",
+        "Par dehors, des bourrelets sinueux sur le tronc et les branches, au-dessus des galeries.",
+        "Le houppier dépérit, parfois après un jaunissement, et des rejets poussent au pied du tronc.",
+        "La larve est longue, plate, blanche à crème, de 8 à 20 mm, avec deux petites pointes au bout du corps.",
+        "L’adulte mesure 7 à 12 mm. Il est d’une couleur métallique uniforme, sans taches de poils clairs."
+      ],
+      "hotes": [
+        {
+          "taxon": "betula",
+          "specificite": "strict"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-07",
+      "sources": [
+        {
+          "source": "ephytia-agrile-americain-bouleau",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1243081",
+          "fichier": "donnees/phyto/brouillons/images/agrile-americain-bouleau-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries des larves sur le bois d’un bouleau, sous l’écorce arrachée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5302066",
+          "fichier": "donnees/phyto/brouillons/images/agrile-americain-bouleau-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un trou de sortie en forme de D dans l’écorce blanche."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1457024",
+          "fichier": "donnees/phyto/brouillons/images/agrile-americain-bouleau-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Les bourrelets laissés par les galeries, sur le tronc d’un bouleau."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 3,
+      "noteFrequence": 0
+    }
+  ]
+}

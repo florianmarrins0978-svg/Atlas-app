@@ -1,0 +1,176 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-thrips-laurier-tin",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Thrips du laurier tin (Heliothrips haemorrhoidalis), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25522/VigiJardin-Thrips-du-laurier-tin",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "viburnum-tinus",
+      "nomScientifique": "Viburnum tinus",
+      "nomCommun": "Laurier-tin",
+      "article": "un",
+      "synonymes": [
+        "lauriers-tins",
+        "viorne tin"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "thrips-laurier-tin",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "La confusion est peu probable quand on voit à la fois les plages argentées et les excréments noirs sur les feuilles."
+      ],
+      "facteursFavorisants": [
+        "Des températures élevées.",
+        "Une serre ou un abri, ou une région chaude en plein air."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-thrips-laurier-tin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "gravite_selon_la_source",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5489305",
+          "fichier": "donnees/phyto/brouillons/images/thrips-laurier-tin-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles de laurier-tin argentées et piquetées de points noirs."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5489299",
+          "fichier": "donnees/phyto/brouillons/images/thrips-laurier-tin-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De près, sous une feuille de laurier-tin, les larves claires et les points noirs des excréments."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5489301",
+          "fichier": "donnees/phyto/brouillons/images/thrips-laurier-tin-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Les larves claires du thrips, en groupe sur une feuille de laurier-tin."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Thrips du laurier-tin",
+      "nomScientifique": "Heliothrips haemorrhoidalis",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Heliothrips haemorrhoidalis (le thrips du laurier-tin), aussi nommé Heliothrips adonidium. C’est un thrips des pays chauds, de 1,2 à 1,8 mm, qui pique les feuilles et les vide.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fruit",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Toute l’année, mais surtout en été et par temps chaud.",
+      "autresEssences": "En plus du laurier-tin, la page dit que ce thrips s’attaque à de nombreuses plantes d’ornement : bégonia, chrysanthème, fuchsia, rhododendron, agrumes, palmiers.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un petit insecte des pays chauds qui pique les feuilles du laurier-tin et les vide. Les feuilles prennent un aspect plombé ou argenté, piqueté de points noirs brillants. Une forte attaque fait tomber les feuilles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts restent limités, mais ils gênent l’aspect : les feuilles se décolorent et prennent un aspect plombé ou argenté. Une forte attaque peut faire tomber les feuilles. Ce thrips peut aussi transmettre des virus.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Toute l’année, et surtout quand il fait chaud, regardez chaque semaine les feuilles. Dès les premières taches grises, cherchez l’insecte ou ses points noirs.",
+      "commentCaArrive": "Les larves et les adultes percent les cellules des feuilles et les vident. Quand le temps s’y prête, les femelles se multiplient sans mâles toute l’année. Elles pondent dans les feuilles ou à la surface des fruits. Les larves sont blanchâtres, aux yeux rouges ; l’adulte a le dos noir et le ventre qui passe du jaune au brun foncé.",
+      "gestion": "L’hiver, les thrips se conservent dans le terreau et sur les débris de plantes au sol. Ce thrips des pays chauds fait souvent des dégâts sous serre et sous abri chez nous, et en plein air dans les régions chaudes.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "La feuille se décolore et prend un aspect plombé ou argenté."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des points noirs et brillants sur les feuilles : les excréments des insectes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une forte attaque fait tomber les feuilles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "viburnum-tinus",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des feuilles décolorées, d’aspect plombé ou argenté.",
+        "Des points noirs et brillants sur les feuilles : les excréments.",
+        "Des larves blanchâtres aux yeux rouges ; l’adulte, de 1,2 à 1,8 mm, a le dos noir et le ventre jaune à brun foncé."
+      ]
+    }
+  ]
+}

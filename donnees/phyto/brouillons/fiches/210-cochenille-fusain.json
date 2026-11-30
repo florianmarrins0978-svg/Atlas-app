@@ -1,0 +1,202 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-fusain",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cochenille à bouclier du fusain (Unaspis euonymi), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/20206/VigiJardin-Cochenille-a-bouclier-du-fusain",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "euonymus",
+      "nomScientifique": "Euonymus",
+      "nomCommun": "Fusain",
+      "article": "un",
+      "synonymes": [
+        "fusains"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-fusain",
+      "nomCommun": "Cochenille à bouclier du fusain",
+      "nomScientifique": "Unaspis euonymi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Unaspis euonymi (la cochenille à bouclier du fusain), un hémiptère qui vit fixé sous une petite carapace. La femelle, grise, mesure environ 2 mm et ressemble à une coquille d’huître ; le mâle est plus petit, étroit et blanc. Les jeunes, mobiles, sont jaune orangé.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "D’avril à octobre. Les taches sur les feuilles se voient pendant l’été. Les œufs éclosent vers la fin mai ou le début juin.",
+      "autresEssences": "La page ne nomme aucune autre plante que le fusain.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une cochenille qui vit fixée sous une petite carapace, sous les feuilles et sur le bois du fusain. Les feuilles se tachent de jaune ou de blanc le long de la nervure, puis tombent. Une forte attaque fait dépérir et mourir l’arbuste.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont importants : la cochenille affaiblit directement l’arbuste, et son miellat laisse pousser une fumagine noire et laide. Une forte attaque le fait dépérir, puis mourir.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Dès que les feuilles collent ou jaunissent, regardez le dessous des feuilles et le bois des rameaux, chaque semaine d’avril à octobre : de petites carapaces blanc gris qui s’enlèvent à l’ongle signalent la cochenille. Les fusains plantés le long d’un mur, mal aérés, sont les plus exposés.",
+      "prevention": null,
+      "commentCaArrive": "Les femelles adultes passent l’hiver sur la plante. Au début du printemps, elles pondent sous leur carapace. Les œufs éclosent vers la fin mai, début juin, pendant deux à trois semaines. Les jeunes, mobiles, vont se nourrir sur les feuilles ; ensuite la cochenille reste fixée presque toute sa vie. Une seconde génération peut suivre à la mi-juillet.",
+      "gestion": "Les jeunes cochenilles mobiles marchent jusqu’aux feuilles, et le vent peut les porter sur d’autres plantes. Les femelles adultes passent l’hiver sur l’arbuste.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune",
+            "blanc"
+          ],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "En été, des taches jaunâtres ou blanchâtres le long de la nervure du milieu de la feuille."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "gris"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, de petites bosses blanc gris, qui s’enlèvent facilement à l’ongle."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur le bois des rameaux, les mêmes petites carapaces ; quand elles sont très nombreuses, les branches paraissent blanches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles tombent peu à peu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "possible",
+          "libelle": "Du miellat collant sur lequel pousse une fumagine noire."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "euonymus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches jaunâtres ou blanchâtres le long de la nervure du milieu des feuilles, en été.",
+        "Sous les feuilles et sur le bois, de petites carapaces blanc gris, qui s’enlèvent à l’ongle.",
+        "Quand les cochenilles sont nombreuses, les mâles blancs font paraître les branches blanches.",
+        "Les feuilles tombent peu à peu."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les fusains mal aérés, plantés le long d’un mur par exemple : l’air y circule mal, il y fait plus chaud, et le sol est plus sec."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-fusain",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5509578",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-fusain-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles de fusain tachées, couvertes de petites carapaces de cochenilles."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1435062",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-fusain-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Un rameau couvert de carapaces brunes des femelles et blanches des mâles."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410768",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-fusain-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des rameaux de fusain blanchis par une forte attaque."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

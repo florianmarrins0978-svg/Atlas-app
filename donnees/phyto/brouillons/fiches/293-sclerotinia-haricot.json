@@ -1,0 +1,192 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-sclerotinia-haricot",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Sclérotiniose du haricot (Sclerotinia sclerotiorum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25549/VigiJardin-Sclerotiniose-du-haricot",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "phaseolus",
+      "nomScientifique": "Phaseolus",
+      "nomCommun": "Haricot",
+      "article": "un",
+      "synonymes": [
+        "haricots"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "sclerotinia-haricot",
+      "nomCommun": "Sclérotiniose du haricot",
+      "nomScientifique": "Sclerotinia sclerotiorum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Sclerotinia sclerotiorum, souvent appelé le Sclérotinia à gros sclérotes. Il n'est pas propre au haricot.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "rameau",
+        "fruit",
+        "collet"
+      ],
+      "quandCaSeVoit": "La période à risque va de mars à novembre. La plante craint surtout pendant la floraison. Les parties mortes apparaissent une dizaine de jours après la contamination.",
+      "autresEssences": "La page nomme le pois, la carotte, le céleri-branche, les salades (laitues et chicorées), et dit qu'il peut attaquer un très grand nombre de plantes semées serrées et très feuillues.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 11,
+      "explicationCourte": "Maladie causée par un champignon du sol, sur le haricot. Les tiges, les queues des feuilles et les gousses pourrissent et se couvrent d'un duvet blanc cotonneux. Des grains blancs puis noirs se forment dedans. La plante peut mourir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont forts. Quand la pourriture gagne largement le pied de la tige ou le collet, la plante peut mourir.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "fruit",
+        "collet"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine les tiges et les gousses, surtout aux endroits où l'humidité reste, à l'ombre.",
+      "prevention": null,
+      "commentCaArrive": "À la sortie de l'hiver, les grains du champignon germent dans le sol et donnent des filaments qui atteignent les racines ou les débris de plantes. Ils peuvent aussi donner des spores que le vent emporte sur d'autres plantes, surtout pendant la floraison. Le champignon entre d'abord par les parties qui vieillissent, puis gagne les parties saines. Il faut de 15 à 20 °C et de 16 à 24 heures d'air très humide (plus de 92 %) pour que la plante soit contaminée.",
+      "gestion": "Le champignon se garde dans le sol sous forme de grains (sclérotes), de 8 à 10 ans. Quand l'air est humide, il en forme de nouveaux dans la plante malade.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les tiges et les queues des feuilles, une pourriture molle couverte d'un duvet cotonneux blanchâtre."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les gousses pourrissent aussi, sous le même duvet blanchâtre."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "pustule",
+          "couleurs": [
+            "blanc",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "À l'intérieur des tiges et des gousses, des grains d'abord blancs, puis noirs."
+        },
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "possible",
+          "libelle": "Une pourriture molle au pied de la tige ou au collet, qui peut faire mourir la plante."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "phaseolus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une pourriture molle sur les tiges, les queues des feuilles et les gousses.",
+        "Un duvet cotonneux blanchâtre sur ces parties pourries.",
+        "Des grains d'abord blancs, puis noirs, à l'intérieur des tiges et des gousses.",
+        "Parfois une pourriture au pied de la tige ou au collet, qui peut tuer la plante."
+      ],
+      "criteresExclusion": [
+        "Au début, on peut confondre avec le botrytis (pourriture grise). Mais le botrytis s'attaque plutôt aux parties jeunes, la pointe des haricots surtout, et son duvet est plus gris, en grumeaux, pas cotonneux."
+      ],
+      "facteursFavorisants": [
+        "L'humidité, et des coins où elle reste, à l'ombre.",
+        "Une végétation serrée, très feuillue.",
+        "La floraison.",
+        "Une température de 15 à 20 °C avec 16 à 24 heures d'air très humide (plus de 92 %)."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-sclerotinia-haricot",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sclerotinia%20sclerotiorum%20sclerotia%20on%20Phaseolus%20vulgaris%2C%20scleroti%C3%ABnrot%20stamsperzieboon.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/sclerotinia-haricot-rameau.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Le duvet blanc et un grain noir du champignon sur une tige de haricot."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sclerotinia%20sclerotiorum%20at%20Phaseolus%20vulgaris%2C%20scleroti%C3%ABnrot%20stamsperzieboon.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/sclerotinia-haricot-rameau-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Une tige de haricot pourrie, couverte de duvet blanc."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sclerotinia%20sclerotiorum%20at%20Phaseolus%20vulgaris%2C%20scleroti%C3%ABnrot%20stamsperzieboon%20%2803%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/sclerotinia-haricot-rameau-3.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Des tiges de haricot mortes, avec des touffes de duvet blanc."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

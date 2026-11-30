@@ -1,0 +1,150 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-septoriose-persil",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Septoriose du persil (Septoria petroselini), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26275/VigiJardin-Septoriose-du-persil",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "petroselinum",
+      "nomScientifique": "Petroselinum",
+      "nomCommun": "Persil",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "septoriose-persil",
+      "nomCommun": "Septoriose du persil",
+      "nomScientifique": "Septoria petroselini",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Septoria petroselini.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La période à risque va de mars à octobre. Les dégâts n'apparaissent que sur des plants bien développés, et d'abord sur les feuilles les plus vieilles.",
+      "autresEssences": "La page ne nomme aucune autre plante que le persil. Elle parle seulement de plantes réservoirs, sans les nommer.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le persil. Les feuilles les plus vieilles portent des taches claires au centre et bordées de brun, avec des points noirs. Les queues des feuilles sont touchées aussi, et la plante peut jaunir et sécher vite.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts sont variables. Ils peuvent se limiter à quelques feuilles, mais parfois ils peuvent compromettre la récolte.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, de mars à octobre, les feuilles les plus vieilles.",
+      "prevention": null,
+      "commentCaArrive": "Les contaminations sont favorisées par de longues périodes chaudes et humides.",
+      "gestion": "Le champignon passe l'hiver dans les débris de plantes, sur des plantes réservoirs, et sur les graines, où il forme de petits points noirs. La maladie voyage avec les graines et les plants infectés.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches ovales, claires au centre et bordées de brun, d'abord sur les feuilles les plus vieilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "De petits points noirs sur les découpures de la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les queues des feuilles sont touchées aussi : la plante peut jaunir et sécher vite. Les feuilles se recroquevillent et sèchent complètement."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "petroselinum",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches ovales, claires au centre et bordées de brun, avec de petits points noirs.",
+        "Elles touchent d'abord les feuilles les plus vieilles, sur des plants déjà bien développés.",
+        "Les queues des feuilles sont touchées aussi : la plante peut jaunir et sécher vite."
+      ],
+      "criteresExclusion": [
+        "Le mildiou du persil peut lui ressembler. La septoriose, elle, fait des taches ovales marron avec des points noirs, avant que la feuille se recroqueville et sèche."
+      ],
+      "facteursFavorisants": [
+        "De longues périodes chaudes et humides.",
+        "Des graines ou des plants infectés."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-septoriose-persil",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

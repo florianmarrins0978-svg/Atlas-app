@@ -1,0 +1,181 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-septoriose-celeri",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Septoriose du céleri (Septoria apiicola), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25554/VigiJardin-Septoriose-du-celeri",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "apium-graveolens",
+      "nomScientifique": "Apium graveolens",
+      "nomCommun": "Céleri",
+      "article": "un",
+      "synonymes": [
+        "céleris",
+        "céleri-rave",
+        "céleri branche"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "septoriose-celeri",
+      "nomCommun": "Septoriose du céleri",
+      "nomScientifique": "Septoria apiicola",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Septoria apiicola. À cause de la couleur des feuilles touchées, on appelle souvent la maladie, à tort, la rouille du céleri.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La maladie apparaît d'avril à octobre, selon le temps.",
+      "autresEssences": "La page dit que la maladie touche le céleri-rave comme le céleri branche, et que le champignon peut se garder sur des repousses de céleri ou de persil.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le céleri. De petites taches brun clair, puis brun rougeâtre avec des points noirs au centre, couvrent peu à peu le feuillage. Les feuilles se recroquevillent et sèchent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont forts. Quand l'attaque est forte, les feuilles sèchent : le céleri-rave grossit beaucoup moins, et le feuillage du céleri branche ne se mange plus. Les attaques peuvent être brutales, et la maladie se répand vite quand il pleut.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d'avril à octobre, les feuilles les plus vieilles, surtout là où l'humidité reste : fuite d'arrosage, eau qui stagne, coin à l'ombre.",
+      "prevention": null,
+      "commentCaArrive": "Dès que l'air est humide et qu'il fait plus de 10 °C, le champignon produit des spores en masse, qui touchent les feuilles du bas. Ensuite, les pluies d'orage, les fortes rosées et les arrosages par aspersion trop forts font rejaillir les spores et empêchent les feuilles de sécher, surtout si l'on arrose tard le soir. Il se développe le mieux entre 20 et 25 °C, avec une humidité forte qui dure (90 % pendant 2 jours).",
+      "gestion": "Le champignon passe l'hiver dans les débris de plantes au sol, sous forme de petits organes qui renferment ses spores. Il se garde aussi sur les restes de culture et sur les repousses de céleri ou de persil. La maladie voyage avec les graines et les plants infectés.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "De petites taches de 1 à 4 mm, d'abord brun clair, souvent limitées par les fines nervures, puis brun rougeâtre."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au centre des taches, sur le dessus, de petits points noirs."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Quand l'attaque est forte, les queues des feuilles jaunissent, et les feuilles se recroquevillent et sèchent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "apium-graveolens",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petites taches brun clair de 1 à 4 mm, souvent limitées par les fines nervures, parfois au bord irrégulier.",
+        "Elles deviennent brun rougeâtre, avec au centre, sur le dessus, de petits points noirs.",
+        "Elles se multiplient et gagnent tout le feuillage.",
+        "Quand l'attaque est forte, les queues des feuilles jaunissent, et les feuilles se recroquevillent et sèchent."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un temps chaud et très humide, le mieux entre 20 et 25 °C, avec 90 % d'humidité pendant 2 jours.",
+        "Les pluies d'orage et les fortes rosées.",
+        "Des arrosages par aspersion trop forts, ou tard le soir.",
+        "Des graines ou des plants infectés.",
+        "Des repousses de céleri ou de persil."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-septoriose-celeri",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sellerie%20Septoria-2-Josef%20Schlaghecken.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/septoriose-celeri-feuille.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des taches brunes semées sur une feuille de céleri."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5499051",
+          "fichier": "donnees/phyto/brouillons/images/septoriose-celeri-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Cesar Calderon, Cesar Calderon Pathology Collection, USDA APHIS PPQ, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une tache vue de près, avec les petits points noirs du champignon au centre."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Knolselderij%20bladvlekkenziekte%20op%20%27Dolvi%27%20%28Apium%20graveolens%20var.%20rapaceum%20with%20Septoria%20apiicola%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/septoriose-celeri-feuille-3.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des feuilles de céleri-rave tachées par la maladie."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

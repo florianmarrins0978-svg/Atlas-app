@@ -1,0 +1,324 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-maladie-bronzee-tomate",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Maladie bronzée de la tomate (Tomato spotted wilt virus, TSWV), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19378/VigiHorti-Tomato-spotted-wilt-virus-TSWV",
+      "publieeLe": "2014-02-06",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-lycopersicum",
+      "nomScientifique": "Solanum lycopersicum",
+      "nomCommun": "Tomate",
+      "article": "une",
+      "synonymes": [
+        "tomates"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "chrysanthemum",
+      "nomScientifique": "Chrysanthemum",
+      "nomCommun": "Chrysanthème",
+      "article": "un",
+      "synonymes": [
+        "Dendranthema",
+        "chrysanthèmes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "pelargonium",
+      "nomScientifique": "Pelargonium",
+      "nomCommun": "Géranium",
+      "article": "un",
+      "synonymes": [
+        "pélargonium",
+        "géraniums"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "article": "un",
+      "code": "dahlia",
+      "nomCommun": "Dahlia",
+      "nomScientifique": "Dahlia",
+      "port": "autre",
+      "rang": "genre",
+      "synonymes": [
+        "dahlias"
+      ]
+    },
+    {
+      "code": "capsicum",
+      "nomScientifique": "Capsicum",
+      "nomCommun": "Poivron",
+      "article": "un",
+      "synonymes": [
+        "poivrons",
+        "piment"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-melongena",
+      "nomScientifique": "Solanum melongena",
+      "nomCommun": "Aubergine",
+      "article": "une",
+      "synonymes": [
+        "aubergines"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "lactuca",
+      "nomScientifique": "Lactuca",
+      "nomCommun": "Laitue",
+      "article": "une",
+      "synonymes": [
+        "laitues",
+        "salade"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "impatiens",
+      "nomScientifique": "Impatiens",
+      "nomCommun": "Impatiens",
+      "article": "une",
+      "synonymes": [
+        "impatiens de Nouvelle-Guinée"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "maladie-bronzee-tomate",
+      "nomCommun": "Maladie bronzée de la tomate",
+      "nomScientifique": "Tomato spotted wilt virus",
+      "categorie": "maladie",
+      "agentCausal": "Un virus, le Tomato spotted wilt virus (TSWV). Courant dans les régions tempérées et subtropicales du monde, il s’est répandu très vite en Europe depuis les années 1980, avec l’arrivée du thrips Frankliniella occidentalis, son principal vecteur. En France, deux thrips le transmettent : Frankliniella occidentalis et Thrips tabaci.",
+      "agentType": "virus",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "rameau",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Toute l’année en serre, même si les thrips arrivent surtout pendant les saisons chaudes. Sur les plantes âgées, les premiers signes apparaissent au sommet. Chez l’impatiens de Nouvelle-Guinée, rien ne se voit à 21 °C au plus, alors que les symptômes paraissent au-dessus de 23,5 °C.",
+      "autresEssences": "La page dit que le virus peut infecter de très nombreuses plantes herbacées, légumes et fleurs, surtout des solanacées, des astéracées et des fabacées. Parmi les fleurs les plus sensibles : anémone, bégonia, chrysanthème, cinéraire, cyclamen, dahlia, gerbera, gloxinia, impatiens, pélargonium, pervenche, primevère, renoncule, saintpaulia et verveine. Le règlement vise aussi le céleri, la laitue, le melon, le poivron et le piment, la tomate, l’aubergine, la pomme de terre et le tabac.",
+      "explicationCourte": "Maladie de la tomate et de très nombreuses fleurs et légumes, causée par un virus que transmettent les thrips. Les feuilles portent des taches décolorées ou mortes, en anneaux ou en mosaïque, les fleurs sont petites et déformées, et des parties noires marquent les tiges. Les jeunes plantes restent naines et peuvent mourir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les jeunes plantes restent naines et peuvent dépérir. Les fleurs sont rabougries, déformées et décolorées ; sur le chrysanthème, le nombre de fleurs et de pétales baisse beaucoup. Une plante infectée ne guérit jamais. De nombreux pays d’Europe sont fortement touchés.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Arrêté national du 4 avril 1990 : tout symptôme douteux se signale aussitôt aux services de la protection des végétaux, les plantes contaminées ne peuvent être vendues et se brûlent sous contrôle, et les cultures à thrips se traitent. Directive européenne 2000/29/CE : passeport phytosanitaire pour l’impatiens de Nouvelle-Guinée, les chrysanthèmes et plusieurs plants de légumes et de tabac ; zones protégées en Suède et en Finlande. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "fleur",
+        "rameau"
+      ],
+      "conduiteRecommandee": "La loi oblige à signaler tout symptôme douteux : prévenez aussitôt le service régional de l’alimentation (SRAL). Une plante contaminée ne guérit pas : elle se détruit vite, surtout s’il y a des thrips. Un kit de détection rapide, à faire sur place, donne une réponse en quelques minutes. Empêchez l’entrée des thrips (filets, voile), suivez-les avec des panneaux englués bleus et jaunes, gardez propres les abords des serres et séparez les jeunes plants des plantes en fleurs.",
+      "prevention": "La page demande de vérifier l’état des plants achetés (le virus passe par le greffage et le bouturage) et l’absence de thrips ; d’empêcher l’entrée des thrips par des filets aux ouvrants ou un voile non tissé ; de garder propres les abords des serres ; de séparer les jeunes plants des plantes fleuries, car les thrips aiment le pollen ; de détecter les thrips avec des panneaux englués bleus et jaunes à capsules de phéromones ; de lutter contre eux, de préférence par la lutte biologique (insectes et nématodes) ; et de désinfecter souvent les outils.",
+      "commentCaArrive": "Les larves de thrips se chargent du virus en se nourrissant sur des plantes malades et deviennent contagieuses une fois adultes. Le virus se multiplie dans l’insecte, qui le garde toute sa vie et l’inocule en piquant les cellules de la surface des feuilles. Il ne passe pas par les graines ni par le pollen, selon les connaissances actuelles. La chaleur fait mieux ressortir les symptômes.",
+      "gestion": "Le virus se propage avec les thrips, et avec les plants greffés ou bouturés à partir de plantes infectées. Des mauvaises herbes aux abords des serres peuvent le porter. Dans une terre de serre, des nymphes de thrips porteuses peuvent infecter la culture suivante.",
+      "traitement": "Aucun produit ne guérit une plante infectée : la page demande de la détruire au plus vite (c’est ordonné par l’arrêté du 4 avril 1990), de faire un vide sanitaire et de désinfecter la serre, les outils, les tablettes et les pots avec des virucides autorisés, et de supprimer les thrips, avec un traitement de la terre conseillé quand le sol est en terre. Chez le chrysanthème, une culture de méristèmes peut redonner une variété saine, à vérifier avant toute vente.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "jaune"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les feuilles, des taches décolorées ou mortes, en halo, en anneaux ronds ou en mosaïque ; parfois les nervures s’éclaircissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les fleurs sont rabougries, déformées et décolorées ; chez l’impatiens de Nouvelle-Guinée, elles portent des stries ou des anneaux décolorés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "necrose",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les tiges et les queues des feuilles montrent parfois des zones mortes ; sur l’impatiens, les marques noires des queues de feuilles sont caractéristiques."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les jeunes plantes restent naines et peuvent dépérir ; sur les plantes âgées, les premiers signes apparaissent au sommet."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "impatiens",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "chrysanthemum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pelargonium",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "dahlia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "capsicum",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "solanum-melongena",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "lactuca",
+          "specificite": "occasionnel"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Des taches décolorées ou mortes sur les feuilles, en halo, en anneaux ou en mosaïque.",
+        "Des fleurs petites, déformées, décolorées, ou striées d’anneaux chez l’impatiens.",
+        "Des marques noires sur les tiges et les queues des feuilles.",
+        "Des racines qui restent saines.",
+        "Des jeunes plantes naines ; sur les plantes âgées, des signes qui commencent au sommet."
+      ],
+      "criteresExclusion": [
+        "Les symptômes varient beaucoup et se rattachent mal au virus : en cas de doute, un kit de détection tranche.",
+        "Des kits existent aussi pour un virus voisin, l’Impatiens necrotic spot virus (INSV)."
+      ],
+      "facteursFavorisants": [
+        "La présence de thrips, surtout Frankliniella occidentalis.",
+        "Les saisons chaudes, quand les thrips arrivent, et la chaleur qui fait ressortir les symptômes.",
+        "Les jeunes plants placés près des plantes en fleurs.",
+        "Les mauvaises herbes aux abords des serres.",
+        "Des plants greffés ou bouturés à partir de plantes infectées."
+      ],
+      "methodeConfirmation": "Un kit sérologique rapide, à utiliser sur place, donne une réponse en quelques minutes ; en laboratoire, le test ELISA est le plus courant, sur 2 ou 3 rameaux feuillés pris sur les parties malades.",
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1568014",
+          "fichier": "donnees/phyto/brouillons/images/maladie-bronzee-tomate-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Edward Sikora, Auburn University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une feuille de tomate couverte de taches brunes, mortes."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1568012",
+          "fichier": "donnees/phyto/brouillons/images/maladie-bronzee-tomate-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Edward Sikora, Auburn University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De près, les taches mortes et bronzées d’une feuille de tomate."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5487914",
+          "fichier": "donnees/phyto/brouillons/images/maladie-bronzee-tomate-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Elizabeth Bush, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Des anneaux jaunes sur des tomates mûres."
+        }
+      ],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-02-06",
+      "sources": [
+        {
+          "source": "ephytia-maladie-bronzee-tomate",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

@@ -1,0 +1,268 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-nematode-bananier",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Nématode du bananier (Radopholus similis), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19373/VigiHorti-Radopholus-similis",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "musa",
+      "nomScientifique": "Musa",
+      "nomCommun": "Bananier",
+      "article": "un",
+      "synonymes": [
+        "bananiers"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "anthurium",
+      "nomScientifique": "Anthurium",
+      "nomCommun": "Anthurium",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "monstera",
+      "nomScientifique": "Monstera",
+      "nomCommun": "Monstera",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "philodendron",
+      "nomScientifique": "Philodendron",
+      "nomCommun": "Philodendron",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "maranta",
+      "nomScientifique": "Maranta",
+      "nomCommun": "Maranta",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "calathea",
+      "nomScientifique": "Calathea",
+      "nomCommun": "Calathea",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "strelitzia",
+      "nomScientifique": "Strelitzia",
+      "nomCommun": "Strelitzia",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "hibiscus",
+      "nomScientifique": "Hibiscus",
+      "nomCommun": "Hibiscus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "chamaedorea",
+      "nomScientifique": "Chamaedorea",
+      "nomCommun": "Chamaedorea",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "palmier"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "nematode-bananier",
+      "nomCommun": "Nématode du bananier",
+      "nomScientifique": "Radopholus similis",
+      "categorie": "ravageur",
+      "agentCausal": "Un ver microscopique des racines, Radopholus similis (le nématode du bananier), de 0,5 à 0,9 mm de long.",
+      "agentType": "nematode",
+      "partiesAtteintes": [
+        "racine",
+        "collet",
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de saison. Le nématode vit entre 12 et 33 °C, une vingtaine de jours, et ses populations grandissent vite.",
+      "autresEssences": "La page cite le bananier et les autres musacées, des aracées (Anthurium, Dieffenbachia, Epipremnum ou pothos, Monstera, Philodendron, Syngonium), des marantacées (Maranta, Calathea) et diverses plantes d’intérieur comme Strelitzia, Hibiscus, Chamaedorea ou Dizygotheca.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un ver microscopique qui creuse les racines des plantes d’intérieur tropicales et du bananier, surtout en serre. Les racines pourrissent, la plante fait moins de feuilles, plus petites et plus pâles, pourrit à la base, reste naine et peut se coucher. Organisme réglementé.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les racines envahies pourrissent, et la plante prend moins d’eau et d’éléments nutritifs ; elle devient aussi plus sensible aux champignons et aux autres ravageurs. Elle fait des feuilles moins nombreuses, plus petites et moins colorées, le bas des tiges pourrit, elle pousse moins et reste naine. Mal ancrée, elle peut se coucher.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les racines pourries ancrent mal la plante, qui peut se coucher.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les végétaux en pot d’aracées, marantacées, musacées, strelitziacées et Persea, racinés ou avec leur terreau, n’ont un passeport phytosanitaire européen valide que si aucune contamination n’a été vue sur le lieu de production depuis le début de la dernière saison de végétation, ou si des analyses officielles de terre et de racines les ont dits indemnes.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "racine",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Regardez les racines des plantes qui poussent moins bien : des racines pourries et tachées de parties mortes sont un signe d’alerte. Contrôlez l’état des plantes au moins une fois par an, et à chaque arrivée de nouvelles plantes.",
+      "prevention": "La page dit que le nématode voyage avec le commerce international de plantes, et que les plantes issues de culture in vitro offrent de meilleures garanties. Elle conseille de contrôler les racines des plantes qui poussent moins bien.",
+      "commentCaArrive": "Les larves et les femelles entrent dans les racines, de préférence par leur bout ou par les jeunes tissus. Elles creusent les tissus et s’en nourrissent, ce qui laisse des cavités. La femelle peut se reproduire sans mâle. Quand les réserves d’une racine sont épuisées, le nématode part vers une autre plante. Il peut aussi envahir les tiges et les feuilles des jeunes pousses.",
+      "gestion": "Le nématode est présent partout dans le monde, surtout dans les régions de bananiers. En Europe, on le trouve en serre, notamment en Allemagne, en Belgique, aux Pays-Bas, en France et en Italie. Il voyage avec le commerce international de plantes. Le terreau contaminé peut en contaminer d’autres, et le nématode survit 6 mois sans plante hôte.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Pour les plantes en pot, elle conseille de détruire les plantes malades, de désinfecter le terreau, le matériel (goutteurs) et l’eau d’arrosage, sans laisser tomber au sol le terreau contaminé. Le matériel se désinfecte avec un produit homologué ou de l’eau javellisée ; l’eau d’arrosage se désinfecte en la chauffant (1 heure 30 à 42 °C, ou 30 secondes à 53 °C). Elle cite une matière active homologuée à sa date, seulement sur rosier, œillet et bananier ; vérifiez l’autorisation en vigueur avant tout emploi.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "pourriture_bois",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des racines qui pourrissent, avec des parties mortes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des feuilles moins nombreuses, plus petites et moins colorées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Le bas des tiges pourrit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La plante pousse moins, reste naine, et peut se coucher faute d’être bien ancrée."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "musa",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "anthurium",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "monstera",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "philodendron",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "maranta",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "calathea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "strelitzia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "hibiscus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "chamaedorea",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des racines pourries, avec des parties mortes faciles à reconnaître.",
+        "Des feuilles moins nombreuses, plus petites et plus pâles.",
+        "Le bas des tiges qui pourrit, une plante naine qui peut se coucher."
+      ],
+      "criteresExclusion": [
+        "Les mêmes signes peuvent venir d’autres causes, par exemple d’un trouble de culture : la page demande de ne pas les confondre."
+      ],
+      "facteursFavorisants": [
+        "Une température entre 12 et 33 °C, comme en serre.",
+        "L’arrivée de plantes nouvelles, de terreau ou d’eau d’arrosage contaminés."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Les racines mortes orientent, mais la présence du nématode ne se confirme qu’à l’examen au microscope, sur un échantillon de terre (250 cm³) et de racines envoyé vite à un laboratoire de nématologie, dans un sac de plastique solide gardé à température ambiante.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-nematode-bananier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

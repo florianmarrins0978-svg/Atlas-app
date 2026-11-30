@@ -1,0 +1,183 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-rouille-pelargonium",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Rouille du pélargonium ou du géranium (Puccinia pelargonii-zonalis), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/19003/VigiJardin-Rouille-du-pelargonium-ou-du-geranium",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pelargonium",
+      "nomScientifique": "Pelargonium",
+      "nomCommun": "Géranium",
+      "article": "un",
+      "synonymes": [
+        "pélargonium",
+        "géraniums"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rouille-pelargonium",
+      "nomCommun": "Rouille du pélargonium ou du géranium",
+      "nomScientifique": "Puccinia pelargonii-zonalis",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Puccinia pelargonii-zonalis.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La période à risque va de mars à octobre. Les premières taches se voient sur les feuilles les plus vieilles, en bas, puis la maladie monte vers les plus jeunes.",
+      "autresEssences": "La page ne nomme aucune autre plante que le pélargonium (géranium).",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le géranium. Des taches jaunâtres apparaissent sur le dessus des vieilles feuilles. Dessous, des pustules couleur rouille, rangées en anneaux. La plante perd sa beauté et s'affaiblit.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Le champignon gâche beaucoup l'aspect des géraniums, et il les affaiblit peu à peu.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Dès que les feuilles du bas ou du milieu se décolorent ou se tachent, regardez dessous chaque semaine, de mars à octobre, à la recherche des pustules couleur rouille.",
+      "prevention": null,
+      "commentCaArrive": "Les spores naissent dans les pustules. Le vent, les éclaboussures d'eau, les outils et les mains qui manipulent les plantes les transportent. Pour germer et entrer dans la feuille, elles ont besoin d'eau à sa surface, le mieux entre 16 et 21 °C. Il faut plus de deux semaines entre l'infection et les premières pustules.",
+      "gestion": "En hiver, le champignon se garde sous forme de spores sur les plantes malades et dans les débris de plantes. Ces spores font les premières contaminations au début de la saison, puis les suivantes.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "brun",
+            "orange"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous la feuille, à l'endroit des taches, des pustules couleur rouille rangées en un ou deux anneaux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_superieure",
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur le dessus des feuilles les plus vieilles, des taches jaunâtres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les tiges portent parfois des marques brunes, mortes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pelargonium",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches jaunâtres sur le dessus des feuilles les plus vieilles.",
+        "Dessous, au même endroit, des pustules couleur rouille rangées en un ou deux anneaux.",
+        "La maladie commence par les feuilles du bas et monte vers les plus jeunes.",
+        "Les tiges portent parfois des marques brunes."
+      ],
+      "criteresExclusion": [
+        "L'œdème, un trouble lié souvent à trop d'eau : des boursouflures gorgées d'eau, qui prennent ensuite un aspect de liège. C'est à ce stade qu'on peut les confondre.",
+        "Un virus (le virus de la frisolée) : les feuilles se déforment et frisent."
+      ],
+      "facteursFavorisants": [
+        "Un temps humide, avec de l'eau sur les feuilles : rosée, pluie, arrosage.",
+        "Une température de 16 à 21 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-rouille-pelargonium",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5583408",
+          "fichier": "donnees/phyto/brouillons/images/rouille-pelargonium-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Dr. Parthasarathy Seethapathy, Amrita School of Agricultural Sciences, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Le dessous d'une feuille de géranium, semé de pustules couleur rouille en anneaux."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Puccinia%20pelargonii-zonalis%20%2806%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/rouille-pelargonium-feuille-2.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Peter de Lange, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Les pustules du champignon, de près, sous une feuille de géranium."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Puccinia%20pelargonii-zonalis%20%2801%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/rouille-pelargonium-feuille-3.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Jerry Cooper, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une pustule en anneaux, vue de très près."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

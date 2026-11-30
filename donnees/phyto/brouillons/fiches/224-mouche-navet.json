@@ -1,0 +1,139 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mouche-navet",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mouche du navet (Delia floralis), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18903/VigiJardin-Mouche-du-navet",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "brassica-rapa",
+      "nomScientifique": "Brassica rapa",
+      "nomCommun": "Navet",
+      "article": "un",
+      "synonymes": [
+        "navets",
+        "rave"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mouche-navet",
+      "nomCommun": "Mouche du navet",
+      "nomScientifique": "Delia floralis",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Delia floralis (la mouche du navet), qu’on a aussi rangée dans les genres Chortophila et Phorbia. C’est une mouche grise de 6 à 8 mm. Ses asticots, de 9 à 10 mm, creusent la chair des navets.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "racine"
+      ],
+      "quandCaSeVoit": "Les mouches sortent peu à peu de juillet à septembre, et pondent en août et en septembre. La page conseille de surveiller d’avril à octobre.",
+      "autresEssences": "La page cite aussi les autres crucifères (radis, raifort, chou, chou-fleur), et plus rarement la chicorée.",
+      "periodeDebutMois": 7,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une mouche grise dont les asticots creusent des galeries dans la chair du navet, parfois jusqu’à la queue des feuilles. Le légume ne se mange plus, et des pourritures s’installent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont toujours importants : les larves creusent leurs galeries dans la partie qu’on mange, et la perte de récolte peut être forte. Les galeries laissent s’installer des pourritures, qui attirent d’autres petites mouches.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "racine"
+      ],
+      "conduiteRecommandee": "Pour savoir quand les mouches arrivent, posez au milieu de la planche un récipient jaune rempli d’eau et de quelques gouttes de liquide vaisselle, et comptez chaque semaine les mouches prises, d’avril à octobre. Leur arrivée indique le moment de poser des voiles anti-insectes.",
+      "prevention": "La page conseille de poser des voiles anti-insectes quand le piégeage montre l’arrivée des mouches.",
+      "commentCaArrive": "Les mouches sortent de juillet à septembre et pondent en août et en septembre. Les larves mettent 30 à 40 jours à grandir en creusant des galeries dans la racine, parfois jusqu’à la queue des feuilles. Il y a une génération par an.",
+      "gestion": "Les larves écloses en septembre se transforment sous terre et passent l’hiver à l’état de pupe dans le sol.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des galeries dans la chair du navet, qui peuvent remonter jusqu’à la queue des feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des asticots de 9 à 10 mm dans la racine."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "brassica-rapa",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des galeries dans la chair du navet, avec des asticots.",
+        "Des mouches grises de 6 à 8 mm prises dans un piège jaune près des plantes."
+      ],
+      "criteresExclusion": [
+        "La mouche du chou (Delia radicum) mine les racines des navets de la même façon."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-mouche-navet",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "prevention"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Radieschen%20Rettichfiegen%20Maden%20Schaden-3-Josef%20Schlaghecken.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mouche-navet-racine.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "racine",
+          "legende": "Un radis coupé, creusé de galeries par les asticots de la mouche."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

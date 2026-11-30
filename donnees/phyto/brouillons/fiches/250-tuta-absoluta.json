@@ -1,0 +1,230 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tuta-absoluta",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Tuta absoluta, chenille mineuse (Tuta absoluta), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18630/VigiJardin-Tuta-absoluta-chenille-mineuse",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "une",
+      "code": "solanum-lycopersicum",
+      "nomCommun": "Tomate",
+      "nomScientifique": "Solanum lycopersicum",
+      "port": "autre",
+      "rang": "espece",
+      "synonymes": [
+        "tomates"
+      ]
+    },
+    {
+      "article": "une",
+      "code": "solanum-tuberosum",
+      "nomCommun": "Pomme de terre",
+      "nomScientifique": "Solanum tuberosum",
+      "port": "autre",
+      "rang": "espece",
+      "synonymes": [
+        "pommes de terre"
+      ]
+    },
+    {
+      "article": "un",
+      "code": "capsicum",
+      "nomCommun": "Poivron",
+      "nomScientifique": "Capsicum",
+      "port": "autre",
+      "rang": "genre",
+      "synonymes": [
+        "poivrons",
+        "piment"
+      ]
+    },
+    {
+      "article": "une",
+      "code": "solanum-melongena",
+      "nomCommun": "Aubergine",
+      "nomScientifique": "Solanum melongena",
+      "port": "autre",
+      "rang": "espece",
+      "synonymes": [
+        "aubergines"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tuta-absoluta",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "Deux mouches mineuses, Liriomyza bryoniae et Liriomyza trifolii, sont bien moins graves. Leurs galeries forment un seul couloir sans branches, celui de L. trifolii suivant les nervures, et elles ne touchent jamais les fruits."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-tuta-absoluta",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tuta%20absoluta%20Tomato%20loss.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tuta-absoluta-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Metin Gulesci, Leaf Tobacco, Bugwood.org, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Une tomate abîmée par les chenilles."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5583210",
+          "fichier": "donnees/phyto/brouillons/images/tuta-absoluta-fruit-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Sandeepkumar Jalapathi, Tamil Nadu Agricultural University, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Des chenilles et leurs trous autour de la queue d’une tomate."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5432145",
+          "fichier": "donnees/phyto/brouillons/images/tuta-absoluta-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Julieta Brambila, USDA APHIS PPQ, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "Le petit papillon adulte, gris tacheté de noir."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Chenille mineuse de la tomate",
+      "nomScientifique": "Tuta absoluta",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Tuta absoluta (la chenille mineuse de la tomate). C’est un tout petit papillon gris argenté ; sa chenille creuse des galeries dans les feuilles et les fruits.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fruit",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque de mars à septembre. Il peut y avoir 10 à 12 générations par an.",
+      "autresEssences": "En plus de la tomate, la page nomme la pomme de terre, les piments, l’aubergine, le pépino, le datura et le brugmansia, les molènes et d’autres plantes de la même famille, y compris d’ornement.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 9,
+      "explicationCourte": "La chenille d’un tout petit papillon qui creuse des galeries ramifiées dans l’épaisseur des feuilles de tomate, puis s’attaque aux fruits. Les tomates percées ne se mangent plus. Les pertes de récolte peuvent être très lourdes.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les pertes de récolte peuvent être très lourdes : en Amérique du Sud, ce papillon est l’un des pires ennemis de la tomate et peut détruire toute la récolte. Les tomates attaquées, vertes ou mûres, ne se mangent plus.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "feuille",
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. De mars à septembre, regardez chaque semaine les galeries sur les feuilles et les fruits des tomates. Cet insecte est un organisme réglementé.",
+      "commentCaArrive": "Chaque femelle pond de 40 à plus de 200 œufs, minuscules et crème à jaunâtres, surtout sous les feuilles, sur les tiges tendres ou sur les sépales des fruits verts. Dès l’éclosion, les jeunes chenilles entrent dans les feuilles, les tiges ou les fruits, quel que soit l’âge du plant, et y creusent leurs galeries. Elles se transforment ensuite dans leur galerie, sur la plante ou dans le sol. Un cycle dure de 24 à 76 jours selon le temps.",
+      "gestion": "L’insecte passe l’hiver en œuf, en chrysalide ou en papillon, sur des débris de plantes secs ou en train de pourrir, et il résiste au froid, même au gel. Venu d’Amérique du Sud, il est arrivé en Espagne en 2006, en Corse en 2008, puis il a gagné le pourtour méditerranéen et s’étend peu à peu à toute la France. Des insectes utiles présents en France le freinent aujourd’hui.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "galerie",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des plages blanchâtres sur les feuilles : à la loupe, des galeries souvent ramifiées, chacune avec une chenille dedans."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Avec le temps, les galeries meurent et brunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des trous de sortie sur les tomates, vertes ou mûres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Des parties mortes sur le calice des tomates."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "capsicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-melongena",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des galeries souvent ramifiées, en arbre, dans l’épaisseur des feuilles : il ne reste que la peau de la feuille.",
+        "Une chenille dans chaque galerie, crème puis verdâtre et rose clair, de 7 à 8 mm au plus.",
+        "Les fruits verts comme mûrs sont percés de trous, et leur calice meurt par endroits.",
+        "Le papillon mesure 6 à 7 mm de long, environ 10 mm d’ailes ouvertes ; il est gris argenté, taché de noir."
+      ]
+    }
+  ]
+}

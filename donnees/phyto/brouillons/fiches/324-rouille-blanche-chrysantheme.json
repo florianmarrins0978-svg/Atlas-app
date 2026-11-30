@@ -1,0 +1,208 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-rouille-blanche-chrysantheme",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Rouille blanche du chrysanthème (Puccinia horiana), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19497/VigiHorti-Puccinia-horiana",
+      "nature": "officielle",
+      "publieeLe": "2014-06-27",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "chrysanthemum",
+      "nomScientifique": "Chrysanthemum",
+      "nomCommun": "Chrysanthème",
+      "article": "un",
+      "synonymes": [
+        "Dendranthema",
+        "chrysanthèmes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rouille-blanche-chrysantheme",
+      "nomCommun": "Rouille blanche du chrysanthème",
+      "nomScientifique": "Puccinia horiana",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Puccinia horiana, une rouille qui ne vit que sur des chrysanthèmes vivants et y fait tout son cycle.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fleur",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Sur les plantes en pot, les symptômes apparaissent dans le courant de l’été, quand les températures baissent et que les jours raccourcissent. Sur les pieds-mères, on peut aussi les voir en mai.",
+      "autresEssences": "La page dit que la maladie ne touche que les plantes du genre Dendranthema, les chrysanthèmes. Les variétés à grosses fleurs, plus anciennes, et les variétés les plus cultivées sont les plus touchées.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Une rouille propre au chrysanthème, venue du Japon et maintenant très répandue en France. Des taches blanc jaune apparaissent sur le dessus des feuilles, avec en dessous des pustules cireuses, orangées puis blanches. Elle peut faire de gros dégâts très vite, et tuer la plante. Organisme réglementé pour les chrysanthèmes à planter.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Quand le temps s’y prête, le champignon fait des dégâts considérables en peu de temps. Les feuilles très atteintes sèchent, se recroquevillent et tombent ; en cas de forte attaque, les tiges et les bractées se tachent aussi, et la plante entière peut mourir.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants et boutures de Dendranthema à planter expédiés dans l’Union doivent venir d’établissements inspectés au moins une fois par mois pendant les trois mois avant l’envoi, sans symptôme de Puccinia horiana sur place ni aux environs, ou avoir reçu un traitement approprié.",
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "elevee",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Tous les 7 à 10 jours, regardez les chrysanthèmes et les pieds-mères, dessus et dessous des feuilles. Inspectez soigneusement chaque lot livré, et repiquez les boutures dès leur arrivée.",
+      "prevention": "La page conseille d’éviter les arrosages excessifs, les arrosages par aspersion et les cultures trop serrées, et de ne pas arroser en fin de journée. Elle conseille la culture hors-sol, de préférence sur une aire en béton, sinon en goudron ou sur toile tissée, de surveiller les pieds-mères et les boutures pour enlever vite les plantes atteintes, et d’éliminer tous les déchets en fin de culture. Elle conseille aussi désinfections, vides sanitaires et rotations après une attaque.",
+      "commentCaArrive": "Sous les feuilles, le champignon forme des spores résistantes, qui survivent plusieurs semaines même par mauvais temps. Quand l’humidité atteint 95 % pendant au moins 3 heures, entre 4 et 23 °C, elles libèrent d’autres spores, qui vivent peu mais pénètrent très vite dans les feuilles et propagent la rouille en éclair. Entre 15 et 20 °C, les symptômes apparaissent 7 à 10 jours après l’infection ; des pointes de chaleur à 30 °C peuvent allonger ce délai jusqu’à 8 semaines. L’infection va plus vite dans l’obscurité.",
+      "gestion": "Les spores voyagent par l’eau et par les courants d’air. D’une entreprise à l’autre, la maladie voyage avec les plantes, les boutures et les fleurs coupées contaminées ; les producteurs qui ont plusieurs fournisseurs sont les plus touchés. Des foyers réapparaissent parfois d’une année sur l’autre.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Sur pieds-mères, les plantes malades et celles qui sont à moins d’un mètre doivent être détruites, et le reste de la culture est mis en quarantaine pendant 3 mois sous le contrôle des services officiels ; tous les clients doivent être prévenus. Les boutures peuvent être trempées 5 minutes dans l’eau à 45 °C exactement, ce que la plupart des variétés supportent. La page cite des fongicides autorisés à sa date, efficaces seulement en prévention, à alterner selon leur famille, et prévient qu’une fois les taches apparues il est trop tard pour commencer. Vérifiez l’autorisation en vigueur de chaque produit avant de l’employer.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "D’abord, des taches blanc jaune sur le dessus des feuilles, qui se creusent."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "orange",
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, en face des taches, des pustules cireuses, d’abord orangées, puis saillantes et blanches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles très atteintes sèchent, se recroquevillent et tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En forte attaque, des taches sur les tiges et les bractées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "La plante entière peut mourir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "chrysanthemum",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches blanc jaune sur le dessus des feuilles de chrysanthème.",
+        "En face, sous la feuille, des pustules cireuses orangées puis blanches et saillantes.",
+        "Seuls les chrysanthèmes sont touchés."
+      ],
+      "criteresExclusion": [
+        "Les premières taches peuvent être confondues avec une carence."
+      ],
+      "facteursFavorisants": [
+        "Une humidité de 95 % pendant au moins 3 heures, entre 4 et 23 °C.",
+        "Les arrosages excessifs, par aspersion ou en fin de journée, et les cultures serrées.",
+        "Les cultures dehors et sous tunnel, au climat changeant.",
+        "Les variétés à grosses fleurs et les plus cultivées.",
+        "Les achats chez plusieurs fournisseurs."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-06-27",
+      "sources": [
+        {
+          "source": "ephytia-rouille-blanche-chrysantheme",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5265024",
+          "fichier": "donnees/phyto/brouillons/images/rouille-blanche-chrysantheme-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Les pustules blanches et saillantes de la rouille sous une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5265025",
+          "fichier": "donnees/phyto/brouillons/images/rouille-blanche-chrysantheme-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des taches blanc jaune sur le dessus d’une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5531714",
+          "fichier": "donnees/phyto/brouillons/images/rouille-blanche-chrysantheme-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Cesar Calderon, Cesar Calderon Pathology Collection, USDA APHIS PPQ, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De très près, des pustules orangées sous une feuille de chrysanthème."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

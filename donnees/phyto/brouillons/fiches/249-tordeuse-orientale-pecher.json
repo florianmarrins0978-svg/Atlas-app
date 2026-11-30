@@ -1,0 +1,248 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tordeuse-orientale-pecher",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Tordeuse orientale du pêcher (Cydia molesta), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/19038/VigiJardin-Tordeuse-orientale-du-pecher",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "prunus-persica",
+      "nomCommun": "Pêcher",
+      "nomScientifique": "Prunus persica",
+      "port": "feuillu",
+      "rang": "espece",
+      "synonymes": [
+        "pêchers",
+        "nectarinier",
+        "nectariniers"
+      ]
+    },
+    {
+      "code": "prunus-armeniaca",
+      "nomScientifique": "Prunus armeniaca",
+      "nomCommun": "Abricotier",
+      "article": "un",
+      "synonymes": [
+        "abricotiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "article": "un",
+      "code": "prunus-domestica",
+      "nomCommun": "Prunier",
+      "nomScientifique": "Prunus domestica",
+      "port": "feuillu",
+      "rang": "espece",
+      "synonymes": [
+        "pruniers"
+      ]
+    },
+    {
+      "article": "un",
+      "code": "pyrus",
+      "nomCommun": "Poirier",
+      "nomScientifique": "Pyrus",
+      "port": "feuillu",
+      "rang": "genre",
+      "synonymes": [
+        "poiriers"
+      ]
+    },
+    {
+      "article": "un",
+      "code": "malus",
+      "nomCommun": "Pommier",
+      "nomScientifique": "Malus",
+      "port": "feuillu",
+      "rang": "genre",
+      "synonymes": [
+        "pommiers"
+      ]
+    },
+    {
+      "code": "cydonia",
+      "nomScientifique": "Cydonia",
+      "nomCommun": "Cognassier",
+      "article": "un",
+      "synonymes": [
+        "cognassiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tordeuse-orientale-pecher",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "La petite mineuse du pêcher, Anarsia lineatella, creuse elle aussi les pousses et les fruits, jusqu’au noyau. Sa chenille se reconnaît à son aspect annelé."
+      ],
+      "facteursFavorisants": [
+        "Des températures au-dessus de 15 °C, qui déclenchent la ponte."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-tordeuse-orientale-pecher",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1435207",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-orientale-pecher-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une jeune pousse de pêcher creusée par la chenille, qui se flétrit."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5494972",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-orientale-pecher-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Kenneth R. Law, USDA APHIS PPQ, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Une chenille rose dans une pêche ouverte, au milieu de ses excréments."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Tordeuse orientale du pêcher",
+      "nomScientifique": "Cydia molesta",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cydia molesta (la tordeuse orientale du pêcher), aussi nommé Laspeyresia molesta ou Grapholitha molesta. C’est un petit papillon brun foncé ; sa chenille creuse les pousses et les fruits.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "fruit"
+      ],
+      "quandCaSeVoit": "Les premiers papillons apparaissent au début du printemps, et l’insecte reste présent jusqu’à l’automne, avec jusqu’à quatre générations qui se chevauchent. La page situe la période à risque de mars à octobre.",
+      "autresEssences": "En plus du pêcher, la page nomme, plus rarement, l’abricotier, le prunier, le poirier, le pommier et le cognassier.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "La chenille d’un petit papillon qui creuse ses galeries dans les jeunes pousses et les fruits du pêcher. Les pousses se tordent et meurent, et les fruits deviennent durs et gommeux. Les dégâts peuvent être très graves.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts peuvent être très graves : toutes les jeunes pousses peuvent être détruites, et l’arbre ne donne plus de fruits. Au jardin, ce sont surtout les fruits qui souffrent : ils deviennent durs et gommeux et ne se mangent plus. L’arbre perd de sa vigueur, la récolte baisse, et une poussière noire peut apparaître.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement n’est possible contre cet insecte. De mars ou avril à octobre, regardez chaque semaine la base des jeunes pousses et les fruits en formation : de la gomme qui sort des rameaux ou des fruits signale la chenille.",
+      "commentCaArrive": "Les papillons volent à la tombée de la nuit pendant toute la saison. La ponte commence dès qu’il fait plus de 15 °C, et chaque femelle pond jusqu’à 50 œufs sous les feuilles. Ils éclosent en 3 à 20 jours. La chenille entre en général par une nervure de feuille, creuse sa galerie dans la pousse, puis gagne le fruit par sa queue ; elle peut aussi percer directement un jeune fruit. Autour du trou, elle rejette ses excréments, et la plante répond par de la gomme, qui suffit parfois à tuer la chenille. Une même chenille peut creuser plusieurs pousses ou plusieurs fruits.",
+      "gestion": "La chenille passe l’hiver dans un cocon épais, sur le tronc, sous l’écorce des branches ou à la surface du sol, où elle se transforme. Le papillon en sort 10 à 15 jours plus tard. Il peut y avoir jusqu’à quatre générations par an.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les jeunes pousses se tordent et meurent, creusées par une galerie."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "gomme",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "De la gomme qui sort des fruits ou de la base des pousses, autour du trou d’entrée et de ses excréments."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans le fruit, une galerie et une chenille blanche puis rose, à tête brun clair."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Le fruit devient dur et gommeux."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "prunus-persica",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-armeniaca",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-domestica",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pyrus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "malus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "cydonia",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des jeunes pousses qui se tordent et meurent.",
+        "De la gomme qui sort de la base des pousses ou des fruits, avec des excréments autour du trou.",
+        "Dans la pousse ou le fruit, une chenille jusqu’à 14 mm, blanche puis rose, à tête brun clair.",
+        "Sur les variétés tardives, les dégâts se voient beaucoup moins : la peau du fruit n’est pas percée.",
+        "Le papillon mesure environ 16 mm d’ailes ouvertes. Ses ailes de devant sont brun foncé à noires, celles de derrière gris brun ; ses pattes et son ventre sont argentés."
+      ]
+    }
+  ]
+}

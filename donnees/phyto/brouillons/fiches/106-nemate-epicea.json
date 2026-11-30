@@ -1,0 +1,203 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-nemate-epicea",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Némate de l’épicéa (Pristiphora abietina), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20360/Forets-Nemate-de-l-epicea",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea-abies",
+      "nomScientifique": "Picea abies",
+      "nomCommun": "Épicéa commun",
+      "article": "un",
+      "synonymes": [
+        "épicéa"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-sitchensis",
+      "nomScientifique": "Picea sitchensis",
+      "nomCommun": "Épicéa de Sitka",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "nemate-epicea",
+      "nomCommun": "Némate de l’épicéa",
+      "nomScientifique": "Pristiphora abietina",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pristiphora abietina (le némate de l’épicéa), une mouche à scie dont la larve, une petite fausse chenille verte, mange les jeunes aiguilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes sortent au printemps et pondent en mai dans les aiguilles qui viennent de se former. Les larves mangent les jeunes aiguilles et descendent au sol fin mai ou début juin. Les pousses roussies se voient en juin et en juillet, quand les larves sont souvent déjà parties.",
+      "autresEssences": "L’épicéa commun est son hôte habituel. La page cite aussi l’épicéa de Sitka comme hôte possible.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 7,
+      "explicationCourte": "Une mouche à scie dont les petites fausses chenilles vertes mangent les jeunes aiguilles des pousses de l’épicéa au printemps. De loin, les pousses paraissent brûlées, brun rouge, en juin et juillet. L’arbre pousse moins et s’affaiblit.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les pousses du bout des rameaux perdent une partie ou la totalité de leurs aiguilles, et se déforment. L’arbre pousse moins, s’affaiblit, et risque d’être attaqué par des parasites qui s’en prennent aux arbres faibles.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez de près les pousses en mai : les larves vertes s’y voient mal, et elles sont souvent parties quand les pousses roussissent.",
+      "commentCaArrive": "Les adultes sortent au printemps, quand le sol atteint en moyenne 6 à 8 °C à environ 5 cm de profondeur. Ils volent dès 10 à 14 °C, et surtout vers 20 °C. En mai, la femelle pond ses œufs dans les aiguilles qui viennent de se former, avec son pondoir en forme de scie ; ces aiguilles brunissent vite et rétrécissent autour de l’entaille. Les larves sortent 2 à 5 jours plus tard et rongent les jeunes aiguilles pendant 16 à 27 jours.",
+      "gestion": "Fin mai ou début juin, les larves descendent au sol, font un cocon et passent l’hiver dans la litière, en attente. Elles se transforment au printemps, deux semaines avant la sortie des adultes. En général une génération par an, mais l’attente peut durer jusqu’à 6 ans.",
+      "facteursFavorisants": [
+        "Les arbres au soleil, à l’abri du vent, dans un peuplement peu dense.",
+        "Les arbres qui débourrent ni très tôt ni très tard : ceux qui débourrent tôt ou tard semblent épargnés."
+      ],
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "De loin, des pousses comme brûlées, brun rouge, qui tranchent sur le vert du peuplement, en juin et juillet."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les pousses de l’année, des aiguilles en partie mangées, parfois toutes détruites."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Des pousses du bout des rameaux déformées."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En mai, sur les jeunes aiguilles, une petite fausse chenille vert clair de 9 à 12 mm, à tête verte, difficile à voir."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les aiguilles où l’œuf est pondu brunissent vite et rétrécissent autour de l’entaille."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea-abies",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "picea-sitchensis",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "De loin, en juin et juillet, des pousses brun rouge, comme brûlées, qui tranchent sur le vert du peuplement.",
+        "Sur ces pousses, les aiguilles sont en général en partie mangées ; elles peuvent être toutes détruites en cas de forte pullulation.",
+        "Les dégâts se voient presque toujours une fois les larves parties.",
+        "La larve est une fausse chenille vert clair de 9 à 12 mm, à tête verte, avec 7 paires de fausses pattes et 2 taches poilues sur chaque anneau. Il faut regarder attentivement pour la voir.",
+        "L’adulte, rarement vu, mesure 4 à 6 mm, noir et jaune, avec deux paires d’ailes transparentes."
+      ],
+      "criteresExclusion": [
+        "Une autre mouche à scie, Cephalcia abietis, attaque aussi l’épicéa. Ses fausses chenilles vertes sont plus grandes (20 à 25 mm), ont la tête noire et n’ont pas de fausses pattes sous le ventre."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-nemate-epicea",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113063",
+          "fichier": "donnees/phyto/brouillons/images/nemate-epicea-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des pousses d’épicéa commun rongées par les larves, aux aiguilles clairsemées."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544042",
+          "fichier": "donnees/phyto/brouillons/images/nemate-epicea-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des larves vertes, difficiles à voir, sur une jeune pousse d’épicéa commun."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

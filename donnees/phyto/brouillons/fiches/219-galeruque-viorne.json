@@ -1,0 +1,168 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-galeruque-viorne",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Galéruque de la viorne (Pyrrhalta viburni), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26212/VigiJardin-Galeruque-de-la-viorne",
+      "nature": "officielle",
+      "publieeLe": "2019-11-12",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "viburnum",
+      "nomScientifique": "Viburnum",
+      "nomCommun": "Viorne",
+      "article": "une",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "galeruque-viorne",
+      "nomCommun": "Galéruque de la viorne",
+      "nomScientifique": "Pyrrhalta viburni",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pyrrhalta viburni (la galéruque de la viorne), un coléoptère de la famille des chrysomèles, d’environ 5 mm. Sa larve, jaune tachée de noir, mesure environ 10 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "De mai à juillet. Les larves mangent les jeunes feuilles d’avril à juillet ; les adultes se voient à partir de juillet.",
+      "autresEssences": "La page cite toutes les viornes, surtout la viorne obier (boule de neige, Viburnum opulus) et le laurier-tin (Viburnum tinus).",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 7,
+      "explicationCourte": "Un petit coléoptère, et surtout sa larve jaune tachée de noir, qui mangent les feuilles de la viorne jusqu’à n’en laisser que les nervures. Attaquée plusieurs années de suite, la viorne perd sa vigueur et finit par dépérir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont forts : la galéruque peut défolier toute la viorne. Les larves mangent les feuilles en ne laissant que les nervures. Attaqué plusieurs années de suite, l’arbuste perd peu à peu sa vigueur, jusqu’à dépérir tout à fait.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. D’avril à juillet, regardez les feuilles trouées et retournez-les : la larve jaune tachée de noir, dessous, confirme la galéruque. À partir de juillet, cherchez les adultes.",
+      "prevention": null,
+      "commentCaArrive": "À la fin de l’été, après l’accouplement, les femelles pondent dans l’écorce des jeunes rameaux, environ 500 œufs chacune. Les œufs éclosent au printemps, en avril ou mai, et les larves mangent les jeunes feuilles. Elles se transforment dans le sol, et les adultes sortent en juillet. Le cycle dure 8 à 10 semaines, avec une seule génération par an.",
+      "gestion": "L’insecte passe l’hiver à l’état d’œuf, dans l’écorce des jeunes rameaux.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles sont trouées, puis réduites à une fine dentelle, enfin aux seules nervures."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, des larves jaunes tachées de noir, d’environ 10 mm."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "À partir de juillet, de petits coléoptères d’environ 5 mm sur les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La viorne peut perdre tout son feuillage."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "viburnum",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des feuilles de viorne trouées, réduites à une dentelle puis aux nervures.",
+        "Sous les feuilles, des larves jaunes tachées de noir.",
+        "La présence du coléoptère laisse peu de doute."
+      ],
+      "criteresExclusion": [
+        "D’autres chrysomèles lui ressemblent, comme la galéruque de l’orme (Xanthogaleruca luteola) ou la chrysomèle de l’ambroisie (Ophraella communa), mais elles n’attaquent pas la viorne."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-11-12",
+      "sources": [
+        {
+          "source": "ephytia-galeruque-viorne",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chrysomelidae%20-%20Pyrrhalta%20viburni-1.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/galeruque-viorne-feuille.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Hectonichus, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une galéruque femelle sur une feuille trouée."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pyrrhalta-viburni-01-fws.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/galeruque-viorne-feuille-2.jpg",
+          "licence": "domaine public",
+          "credit": "Photo de Francisco Welter-Schultes, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une galéruque adulte au bord d’une feuille rongée."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

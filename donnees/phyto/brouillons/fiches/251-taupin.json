@@ -1,0 +1,143 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-taupin",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Taupin (Agriotes sp.), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26312/VigiJardin-Taupin",
+      "nature": "officielle",
+      "publieeLe": "2019-04-09",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "taupin",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un sol humide : les larves craignent la sécheresse et remontent vers la surface au printemps et à la fin de l’été."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-04-09",
+      "sources": [
+        {
+          "source": "ephytia-taupin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5584898",
+          "fichier": "donnees/phyto/brouillons/images/taupin-racine.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Metin Gulesci, Leaf Tobacco, Bugwood.org",
+          "partie": "racine",
+          "legende": "Une larve de taupin, le ver fil de fer, dans la terre au pied d’un jeune plant."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Agriotes%20lineatus%2001.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/taupin-ensemble.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo d’AfroBrazilian, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un taupin adulte, Agriotes lineatus, allongé et brun."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Taupins",
+      "nomScientifique": "Agriotes",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, les taupins du genre Agriotes : des coléoptères, dont plus de 200 espèces existent, mais seules quatre font vraiment des dégâts aux cultures. Leurs larves, les vers fil de fer, vivent dans le sol.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "racine",
+        "collet",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les larves remontent près de la surface au printemps et à la fin de l’été : c’est alors qu’elles font leurs dégâts. La page situe la période à risque d’avril à septembre.",
+      "autresEssences": "La page ne nomme aucune plante : elle parle des tubercules, des bulbes et des racines des plantes attaquées.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Les larves jaunes et dures des taupins, appelées vers fil de fer, creusent des galeries dans les tubercules, les bulbes et les racines. Les légumes ne se mangent plus et se conservent mal. Attaquées au pied, les plantes meurent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont importants, surtout à la conservation. Les tubercules, bulbes et racines creusés ne se mangent plus et ne se gardent pas. Les plantes attaquées dépérissent, et celles touchées au pied meurent.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "racine",
+        "collet"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. L’insecte ne s’attaque qu’aux parties enterrées : d’avril à septembre, on le suit en comptant chaque semaine les adultes pris dans des pièges à phéromones.",
+      "commentCaArrive": "Ce sont les larves qui font les dégâts. Elles vivent quatre ans dans le sol, sauf chez Agriotes sordidus, qui peut boucler son cycle en un an : on trouve donc à tout moment des larves de tous les âges. Elles craignent la sécheresse et descendent plus ou moins profond selon l’humidité, la chaleur et la saison ; au printemps et à la fin de l’été, elles remontent et attaquent les parties enterrées et le pied des plantes.",
+      "gestion": "Au bout de leur vie de larve, les nymphes puis les adultes passent l’hiver dans le sol et en sortent au printemps.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des galeries dans les tubercules, les bulbes et les racines."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans le sol, des larves jaunes, fines et allongées, très dures, de 2 à 20 mm de long."
+        },
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Attaquées au pied, les plantes dépérissent et meurent."
+        }
+      ],
+      "hotes": [],
+      "criteresDiscriminants": [
+        "Des galeries dans les tubercules, les bulbes ou les racines.",
+        "Dans la terre, des larves jaunes, fines et allongées, d’environ 2 mm d’épaisseur, si dures qu’on a du mal à les casser : les vers fil de fer.",
+        "L’adulte, allongé, mesure 7 à 8 mm. Posé sur le dos, il se remet sur ses pattes d’un saut spectaculaire."
+      ]
+    }
+  ]
+}

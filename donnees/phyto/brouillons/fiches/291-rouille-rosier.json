@@ -1,0 +1,187 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-rouille-rosier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Rouille du rosier (Phragmidium mucronatum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26207/VigiJardin-Rouille-du-rosier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "rosa",
+      "nomScientifique": "Rosa",
+      "nomCommun": "Rosier",
+      "article": "un",
+      "synonymes": [
+        "rosiers"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rouille-rosier",
+      "nomCommun": "Rouille du rosier",
+      "nomScientifique": "Phragmidium mucronatum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Phragmidium mucronatum, qui fait tout son cycle sur le rosier.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La période à risque va d'avril à septembre. Les premières taches jaunes se voient au printemps.",
+      "autresEssences": "La page dit que ce champignon vit seulement sur le rosier.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Maladie causée par un champignon, sur le rosier. De petites taches jaunes et anguleuses apparaissent sur le dessus des feuilles. Dessous, et sur les rameaux, des pustules orangées qui virent vite au brun noir. Le rosier peut perdre beaucoup de feuilles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts restent en général limités, mais les attaques peuvent faire tomber beaucoup de feuilles.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Dès que des taches jaunes apparaissent sur le dessus des feuilles, retournez-les : les pustules orange dessous confirment la rouille. Regardez aussi les rameaux, chaque semaine d'avril à septembre.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, des spores se dispersent et entrent dans les feuilles. Il faut de l'eau sur le feuillage pendant au moins 2 heures de suite, entre 18 et 20 °C. Le champignon fabrique ensuite de nouvelles spores, en cloques orangées sur les feuilles et les rameaux.",
+      "gestion": "En automne, le champignon se garde sous forme de spores dans les feuilles malades restées au sol, et dans les jeunes rameaux.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "orange",
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous la feuille, des pustules orangées qui virent vite au brun noir."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Au printemps, de petites taches jaunes, anguleuses parce qu'elles s'arrêtent aux fines nervures, sur le dessus des feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "pustule",
+          "couleurs": [
+            "orange"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des pustules orangées aussi sur les rameaux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Le rosier peut perdre beaucoup de feuilles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "rosa",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Au printemps, de petites taches jaunes et anguleuses, limitées par les fines nervures, sur le dessus des feuilles.",
+        "Sous la feuille, et sur les rameaux, des pustules orangées qui virent vite au brun noir.",
+        "Le rosier peut perdre beaucoup de feuilles."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "De l'eau sur le feuillage pendant au moins 2 heures de suite, entre 18 et 20 °C.",
+        "Des feuilles malades restées au sol."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-rouille-rosier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Phragmidium%20mucronatum%2024565885.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/rouille-rosier-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de pinonbistro, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Les pustules orange du champignon au bord d'une feuille de rosier."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Phragmidium%20mucronatum%20342039120.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/rouille-rosier-feuille-2.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Mark Richman, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des pustules orange sous une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Phragmidium%20mucronatum%20BW54.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/rouille-rosier-feuille-3.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jerzy Opioła, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Plus tard, les pustules devenues brun noir sous une feuille d'églantier (Rosa canina)."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

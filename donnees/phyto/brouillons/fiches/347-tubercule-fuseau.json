@@ -1,0 +1,192 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-tubercule-fuseau",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Viroïde du tubercule en fuseau de la pomme de terre (Potato spindle tuber viroid, PSTVd), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19377/VigiHorti-Potato-spindle-tuber-viroid-PSTVd",
+      "publieeLe": "2014-02-06",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-lycopersicum",
+      "nomScientifique": "Solanum lycopersicum",
+      "nomCommun": "Tomate",
+      "article": "une",
+      "synonymes": [
+        "tomates"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "brugmansia",
+      "nomScientifique": "Brugmansia",
+      "nomCommun": "Brugmansia",
+      "article": "un",
+      "synonymes": [
+        "brugmansias"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "solanum-jasminoides",
+      "nomScientifique": "Solanum jasminoides",
+      "nomCommun": "Solanum jasminoides",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tubercule-fuseau",
+      "nomCommun": "Viroïde du tubercule en fuseau",
+      "nomScientifique": "Potato spindle tuber viroid",
+      "categorie": "maladie",
+      "agentCausal": "Un viroïde, le Potato spindle tuber viroid (PSTVd) : une petite molécule d’ARN en anneau, très stable, sans l’enveloppe protectrice d’un virus. Il a été vu sur tous les continents et semble installé en Amérique du Nord ; dans l’Union européenne, il est tenu pour absent, malgré des cas isolés, en France comme ailleurs.",
+      "agentType": "virus",
+      "partiesAtteintes": [
+        "ensemble",
+        "feuille"
+      ],
+      "autresEssences": "La page nomme la pomme de terre et la tomate, où il fait d’importants dégâts, d’autres solanacées, et le Brugmansia et Solanum jasminoides, qui le portent souvent sans symptôme et servent de réservoirs.",
+      "explicationCourte": "Maladie de la pomme de terre et de la tomate causée par un viroïde très contagieux. La plante reste rabougrie, ses feuilles du haut sont petites, serrées et enroulées, et sur la tomate les feuilles du milieu sèchent. Le Brugmansia et Solanum jasminoides le portent souvent sans rien montrer.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il peut faire d’importants dégâts dans les cultures de pommes de terre et de tomates. Le Brugmansia et Solanum jasminoides le portent souvent sans symptôme : ils deviennent des réservoirs qui contaminent les cultures à risque.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Décision européenne 2007/410/CE : les Brugmansia et Solanum jasminoides ne circulent dans l’Union qu’avec un passeport phytosanitaire, et seulement s’ils viennent d’un lieu de production indemne ou contrôlé (lots ou pieds-mères testés indemnes). La directive 2000/29/CE le tenait pour absent d’Europe. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ensemble",
+        "feuille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Seul un laboratoire confirme. Une plante atteinte se brûle, avec ses voisines, et les outils et vêtements se désinfectent. Lavez-vous les mains ou changez de gants entre chaque lot, désinfectez souvent les couteaux, et vérifiez le passeport phytosanitaire des Brugmansia et des Solanum jasminoides reçus.",
+      "prevention": "La page demande de vérifier le passeport phytosanitaire du matériel importé et de contrôler souvent les pieds-mères. Elle demande une hygiène stricte : mains lavées ou gants jetables changés entre chaque lot, couteaux désinfectés entre deux lots et après usage, au besoin combinaisons et surchaussures propres à chaque serre, et un vide sanitaire avec désinfection entre deux cultures.",
+      "commentCaArrive": "Le viroïde se propage par le greffage et le bouturage, par le contact (travaux, plantes qui se frottent), par des insectes, et par les graines, le pollen et les tubercules de plantes infectées. Dans la plante, il se concentre dans les poils des feuilles, les tissus qui poussent, les feuilles du haut et les tubercules.",
+      "gestion": "Il voyage d’une entreprise à l’autre avec des plants infectés, souvent des Brugmansia ou des Solanum jasminoides sans symptôme. Dans la serre, il passe par les mains, les outils et les vêtements.",
+      "traitement": "Aucun produit. La page demande de brûler toute plante contaminée et ses voisines, de désinfecter outils et vêtements, de ne pas toucher de plantes saines avant, puis de faire un vide sanitaire et de désinfecter la serre, le sol, les tablettes, les toiles, le goutte-à-goutte, les pots et les outils avec un virucide autorisé, après les avoir nettoyés. Avant toute initiative, prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les variétés sensibles de pomme de terre et de tomate, la plante entière reste rabougrie."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les feuilles du haut sont petites, serrées et enroulées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur la tomate, les feuilles du milieu de la plante sèchent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "brugmansia",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "solanum-jasminoides",
+          "specificite": "occasionnel"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Une pomme de terre ou une tomate rabougrie.",
+        "Des feuilles du haut petites, serrées et enroulées.",
+        "Sur la tomate, des feuilles du milieu sèches."
+      ],
+      "criteresExclusion": [
+        "Le Brugmansia et Solanum jasminoides le portent souvent sans aucun symptôme : un retard de croissance suffit à les faire analyser."
+      ],
+      "facteursFavorisants": [
+        "Des boutures, greffons, graines ou tubercules infectés.",
+        "Les mains, les outils et les vêtements qui passent d’un lot à l’autre.",
+        "La présence de Brugmansia ou de Solanum jasminoides porteurs, près des tomates et des pommes de terre."
+      ],
+      "methodeConfirmation": "Tout symptôme suspect se confirme en laboratoire, de préférence par des techniques moléculaires (électrophorèse, hybridation, PCR après transcription inverse). Un test sur des tomates sensibles est possible en entreprise, mais demande 4 à 6 semaines.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-02-06",
+      "sources": [
+        {
+          "source": "ephytia-tubercule-fuseau",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

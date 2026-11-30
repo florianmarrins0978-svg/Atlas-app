@@ -1,0 +1,193 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-stubborn",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Stubborn (Spiroplasma citri), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19565/VigiHorti-Spiroplasma-citri-stubborn",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fortunella",
+      "nomScientifique": "Fortunella",
+      "nomCommun": "Kumquat",
+      "article": "un",
+      "synonymes": [
+        "kumquats"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "stubborn",
+      "nomCommun": "Stubborn des agrumes",
+      "nomScientifique": "Spiroplasma citri",
+      "categorie": "maladie",
+      "agentCausal": "Une bactérie, Spiroplasma citri, en forme d’hélice, qui vit dans les vaisseaux de sève élaborée. Des cicadelles du genre Circulifer la transmettent : Circulifer haematoceps autour de la Méditerranée, Circulifer tenellus aux États-Unis. On l’a vue autour de la Méditerranée (Espagne, Corse, Grèce, îles italiennes), au Moyen-Orient et aux États-Unis.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "ensemble",
+        "feuille",
+        "fruit",
+        "fleur",
+        "racine"
+      ],
+      "quandCaSeVoit": "Par fortes chaleurs, au-dessus de 28 °C, quand les symptômes se montrent. La maladie peut apparaître à tout moment de la vie de l’arbre.",
+      "autresEssences": "La page nomme comme agrumes sensibles le citronnier, le mandarinier, l’oranger, le pamplemoussier et le bigaradier, et tous les kumquats (Fortunella). Poncirus trifoliata peut être infecté sans rien montrer. Hors agrumes, elle cite des plantes infectées aux États-Unis (amaranthacées, brassicacées, chénopodiacées, plantaginacées), et autour de la Méditerranée le sésame, la pervenche de Madagascar et Salsola kali.",
+      "explicationCourte": "Maladie des agrumes causée par une bactérie que transmettent des cicadelles. L’arbre ne meurt pas, mais il reste petit et buissonnant, avec des balais de sorcière, des feuilles courtes et larges, des fleurs hors saison et des fruits petits, déformés en gland. Elle est presque absente de France, sauf en Corse.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "La maladie ne tue pas l’arbre, mais elle peut beaucoup gêner sa croissance et sa production. C’est un vrai problème dans les jeunes vergers, où les arbres restent petits et ne produisent plus. Les arbres plus âgés ne sont atteints qu’en partie et résistent mieux.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants d’agrumes (Citrus, Fortunella, Poncirus et leurs hybrides, sauf fruits et semences) doivent venir d’une zone indemne ou d’un schéma de certification officiel. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ensemble",
+        "feuille",
+        "fruit"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Vérifiez le passeport phytosanitaire des agrumes que vous recevez et refusez tout lot suspect. Regardez les agrumes arrivés depuis peu, surtout par fortes chaleurs, et tous les agrumes si vous trouvez des cicadelles Circulifer. Les plantes atteintes se détruisent et se brûlent : elles ne donneront plus de bons fruits.",
+      "prevention": "La page demande de vérifier que les plants importés ont un passeport phytosanitaire en règle et de refuser tout lot suspect : en France, les cicadelles qui la transmettent sont rares, et le risque vient surtout des plants importés contaminés.",
+      "commentCaArrive": "La cicadelle se charge de la bactérie en se nourrissant sur une plante réservoir infectée. Après 10 à 20 jours, elle devient contagieuse pour le reste de sa vie et infecte les plantes qu’elle pique. Dans la plante, la bactérie se multiplie dans les vaisseaux de sève élaborée. Il lui faut 28 à 32 °C pour bien pousser et donner des symptômes, ce qui explique qu’on ne la voie presque pas en France, sauf en Corse.",
+      "gestion": "Au loin, la bactérie voyage avec les plants infectés. Sur place, les cicadelles Circulifer haematoceps et Circulifer tenellus, elles aussi organismes de quarantaine, la passent d’une plante à l’autre.",
+      "traitement": "Aucun produit. La page demande de détruire et de brûler les végétaux contaminés. Avant toute initiative, prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les entre-nœuds raccourcissent, l’arbre prend un aspect buissonnant, et des balais de sorcière se forment."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles sont plus courtes et plus larges, parfois jaunies."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les fruits sont moins nombreux, petits, déformés en forme de gland, et leurs pépins avortent souvent. Sur un même arbre, on trouve des fruits à des stades différents."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des fleurs apparaissent hors saison."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les racines sont moins développées."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "citrus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fortunella",
+          "specificite": "frequent"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Un agrume petit et buissonnant, aux entre-nœuds courts, avec des balais de sorcière.",
+        "Des feuilles plus courtes et plus larges, parfois jaunies.",
+        "Des fruits petits, déformés en gland, à pépins avortés, et des fruits à des stades différents sur le même arbre.",
+        "Des fleurs hors saison."
+      ],
+      "criteresExclusion": [
+        "Les mêmes signes peuvent venir d’un problème de nutrition, d’un stress du milieu ou d’un autre ravageur.",
+        "Au début, les symptômes ne se voient pas bien, et ils changent selon les variétés : le diagnostic est difficile."
+      ],
+      "facteursFavorisants": [
+        "Les fortes chaleurs, de 28 à 32 °C.",
+        "La présence de cicadelles Circulifer.",
+        "Des plants importés contaminés.",
+        "Le jeune âge des arbres, qui souffrent le plus."
+      ],
+      "methodeConfirmation": "La bactérie se détecte en laboratoire, par un test ELISA, par PCR ou en inoculant des plantes indicatrices.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-stubborn",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

@@ -1,0 +1,151 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-rouilles-gazon",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Rouilles du gazon (Puccinia spp., Uromyces spp.), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18993/VigiJardin-Rouilles-du-gazon",
+      "nature": "officielle",
+      "publieeLe": "2020-07-13",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "gazon",
+      "nomScientifique": null,
+      "nomCommun": "Gazon",
+      "article": "un",
+      "synonymes": [
+        "pelouse"
+      ],
+      "rang": "groupe",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rouilles-gazon",
+      "nomCommun": "Rouilles du gazon",
+      "nomScientifique": "Puccinia spp., Uromyces spp.",
+      "categorie": "maladie",
+      "agentCausal": "Des champignons de deux genres, Puccinia et Uromyces. Leur vie est complexe, et certaines espèces passent par d'autres plantes, comme des astéracées ou des épines-vinettes (Berberis).",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "La période à risque va d'avril à novembre. Les épidémies ont lieu de mai à octobre, et les attaques sont plus fortes à l'automne ou quand l'humidité dure.",
+      "autresEssences": "La page dit que ces rouilles attaquent tous les types de gazon et les autres graminées d'ornement, et surtout les pelouses de variétés sensibles de pâturin des prés et de ray-grass anglais.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 11,
+      "explicationCourte": "Maladie causée par des champignons, sur le gazon. De loin, la pelouse sèche, jaunit puis roussit. De près, les brins portent de petites pustules jaunes, orangées ou brunes, pleines de spores.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts sont surtout esthétiques, mais ils peuvent être importants.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Quand le gazon jaunit ou roussit, regardez les brins à la loupe (grossissement 8) : seules les pustules colorées pleines de poudre prouvent la rouille, sinon c'est peut-être le soleil ou la sécheresse.",
+      "prevention": null,
+      "commentCaArrive": "Les spores naissent dans les pustules et le vent les emporte. Pour germer et entrer dans le brin, elles ont besoin d'eau sur la feuille : rosée, pluie ou arrosage.",
+      "gestion": "En hiver, les champignons se gardent surtout sur la plante, sur d'autres plantes qui les hébergent, ou sur les débris de plantes dans le sol et dessus. Au printemps, ils produisent des spores qui font les premières contaminations, puis le vent disperse celles des pustules toute la saison.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "jaune",
+            "orange",
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "De près, les brins sont couverts de pustules jaunes, orangées ou brunes, remplies de spores."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "De loin, le gazon sèche, jaunit, puis roussit."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "gazon",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De loin, le gazon sèche, jaunit, puis roussit.",
+        "De près, les brins sont couverts de pustules jaunes, orangées ou brunes, pleines de spores.",
+        "À la loupe (grossissement 8), on voit bien ces pustules colorées."
+      ],
+      "criteresExclusion": [
+        "Un gazon desséché par trop de soleil ou par la sécheresse : il n'a pas de pustules colorées sur les brins."
+      ],
+      "facteursFavorisants": [
+        "Un temps humide avec de l'eau sur les brins : rosée, pluie, arrosage.",
+        "Une humidité qui dure : coin à l'ombre, arrosage en excès.",
+        "L'automne.",
+        "Des variétés sensibles de pâturin des prés et de ray-grass anglais."
+      ],
+      "informationsRequises": [
+        "Une photo des brins de près, à la loupe si possible, pour voir les pustules colorées pleines de spores."
+      ],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2020-07-13",
+      "sources": [
+        {
+          "source": "ephytia-rouilles-gazon",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "informations_requises"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

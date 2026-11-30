@@ -1,0 +1,180 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mosaique-concombre-courgette",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Virus de la mosaïque du concombre sur courgette (Cucumber mosaic virus, CMV), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18888/VigiJardin-Virus-de-la-mosaique-du-concombre-sur-courgette",
+      "nature": "officielle",
+      "publieeLe": "2020-07-13",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cucurbita-pepo",
+      "nomScientifique": "Cucurbita pepo",
+      "nomCommun": "Courgette",
+      "article": "une",
+      "synonymes": [
+        "courgettes"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mosaique-concombre-courgette",
+      "nomCommun": "Virus de la mosaïque du concombre sur courgette",
+      "nomScientifique": "Cucumber mosaic virus (CMV)",
+      "categorie": "maladie",
+      "agentCausal": "Un virus, le virus de la mosaïque du concombre (Cucumber mosaic virus, CMV). Il est transmis par les pucerons.",
+      "agentType": "virus",
+      "partiesAtteintes": [
+        "feuille",
+        "fruit",
+        "fleur"
+      ],
+      "quandCaSeVoit": "Toute l'année, pendant la croissance des plantes.",
+      "autresEssences": "La page dit que ce virus peut infecter plus de 1200 plantes : d'autres cucurbitacées, la tomate, le poivron, l'épinard, et de nombreuses mauvaises herbes.",
+      "explicationCourte": "Maladie causée par un virus que les pucerons transmettent, sur la courgette. Les feuilles se tachent de jaune en mosaïque, se recroquevillent et se déforment. Les fruits sont piquetés ou marbrés, et la récolte peut être perdue.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La récolte peut être perdue entièrement, et il peut falloir détruire toutes les plantes malades.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun produit n'est donné pour ce virus. Le seul moyen efficace de limiter une épidémie est d'agir vite contre les pucerons, surtout quand ils sont encore peu nombreux. Les mauvaises herbes qui hébergent le virus sont à éliminer, au jardin et tout autour. Les dégâts peuvent obliger à détruire les plantes malades.",
+      "prevention": null,
+      "commentCaArrive": "De nombreuses espèces de pucerons transmettent le virus en piquant les plantes pour se nourrir, surtout le puceron Aphis gossypii. Quelques dizaines de secondes de contact entre un puceron porteur et une plante suffisent.",
+      "gestion": "Le virus se garde et se multiplie sur ses très nombreuses plantes hôtes, plus de 1200, dont beaucoup de mauvaises herbes du jardin et de ses abords. Les pucerons le portent de plante en plante.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "vert_anormal"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches jaunes, une mosaïque de vert et de jaune, un jaunissement des feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles se recroquevillent et se déforment."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "vert_anormal"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les fruits sont piquetés ou marbrés en mosaïque."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les fleurs coulent, sans donner de fruit."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cucurbita-pepo",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les feuilles, des taches jaunes, une mosaïque de vert et de jaune, un jaunissement.",
+        "Les feuilles se recroquevillent et se déforment.",
+        "Les fruits sont piquetés ou marbrés en mosaïque.",
+        "Les fleurs coulent."
+      ],
+      "criteresExclusion": [
+        "D'autres virus, surtout ceux que portent les pucerons, donnent sur la courgette des symptômes comparables. Les confusions avec une maladie autre qu'un virus sont rares."
+      ],
+      "facteursFavorisants": [
+        "La présence de pucerons, surtout Aphis gossypii.",
+        "Des mauvaises herbes qui hébergent le virus, au jardin et autour."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "D'autres virus, surtout ceux transmis par les pucerons, donnent des symptômes comparables sur la courgette. En cas de doute, seul un laboratoire spécialisé peut confirmer.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2020-07-13",
+      "sources": [
+        {
+          "source": "ephytia-mosaique-concombre-courgette",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zucchini%20Gurkenmosaikvirus-R-Ulrich.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mosaique-concombre-courgette-fruit.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Roswitha Ulrich, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Des courgettes déformées et marbrées de jaune et de vert par le virus."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5586125",
+          "fichier": "donnees/phyto/brouillons/images/mosaique-concombre-courgette-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Dr. Parthasarathy Seethapathy, Amrita School of Agricultural Sciences, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles de courge, et non de courgette, marbrées par le virus."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

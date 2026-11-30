@@ -1,0 +1,204 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tavelure-pommier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Tavelure du pommier (Venturia inaequalis), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25559/VigiJardin-Tavelure-du-pommier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "pyrus",
+      "nomScientifique": "Pyrus",
+      "nomCommun": "Poirier",
+      "article": "un",
+      "synonymes": [
+        "poiriers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tavelure-pommier",
+      "nomCommun": "Tavelure du pommier",
+      "nomScientifique": "Venturia inaequalis",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Venturia inaequalis, dont il existe plusieurs milliers de souches.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "fruit",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La période à risque va de mai à novembre. Les premières taches apparaissent au printemps sur les feuilles. À la mi-mai, les taches sur les fruits se voient bien. En été, le feuillage prend un aspect cloqué et déchiré.",
+      "autresEssences": "La page nomme aussi le poirier comme plante sensible.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 11,
+      "explicationCourte": "Maladie causée par un champignon, sur le pommier. Des taches brunes à noirâtres apparaissent sur les feuilles au printemps, puis des croûtes noirâtres sur les pommes, qui se crevassent et se déforment. L'arbre ne meurt pas, mais la récolte peut être perdue.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La maladie ne tue jamais le pommier, mais elle peut gâcher jusqu'à toute la récolte. Elle fait de gros dégâts directs sur les fruits, et l'arbre s'affaiblit peu à peu.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fruit",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, de mai à novembre, les feuilles, les fruits et les rameaux, pour voir les premières taches.",
+      "prevention": null,
+      "commentCaArrive": "Les spores qui ont passé l'hiver dans les feuilles au pied des arbres sont libérées et emportées surtout par le vent vers les arbres sains voisins. Les contaminations continuent ensuite jusqu'à la chute des feuilles et des fruits. Une forte humidité et une certaine chaleur augmentent le risque.",
+      "gestion": "Le champignon passe l'hiver dans les débris de feuilles, sous forme de petits organes de conservation.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au printemps, des taches brunes ou noirâtres de quelques millimètres, au contour irrégulier, sur le dessus des feuilles. Nombreuses, elles se rejoignent et les parties touchées sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "gale",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des croûtes noirâtres à la surface des fruits."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Ensuite, la peau peut se crevasser et le fruit en croissance se déformer."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En été, le feuillage prend un aspect cloqué et grossièrement déchiré, typique de la tavelure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l'attaque est forte, les jeunes rameaux portent des chancres et sèchent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "malus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pyrus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Au printemps, des taches brunes ou noirâtres de quelques millimètres, au contour irrégulier, sur le dessus des feuilles.",
+        "En été, le feuillage prend un aspect cloqué et grossièrement déchiré.",
+        "Des croûtes noirâtres sur les pommes, qui peuvent se crevasser et se déformer.",
+        "Quand l'attaque est forte, les jeunes rameaux portent des chancres et sèchent."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une rosée qui dure.",
+        "Une forte humidité et une certaine chaleur.",
+        "Des feuilles malades restées au pied des arbres."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-tavelure-pommier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Schurft%20bij%20appel%20%28Venturia%20inaequalis%20on%20Malus%20domestica%20%27Schone%20van%20Boskoop%27%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tavelure-pommier-fruit.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Des croûtes et des crevasses de tavelure sur des pommes."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Venturia%20inaequalis%2001.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tavelure-pommier-feuille.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de AfroBrazilian, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des taches brunes de tavelure sur une feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,296 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-nematode-pomme-de-terre-bulbes",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Nématode de la pomme de terre (Ditylenchus destructor), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19369/VigiHorti-Ditylenchus-destructor",
+      "nature": "officielle",
+      "publieeLe": "2015-11-05",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "tulipa",
+      "nomScientifique": "Tulipa",
+      "nomCommun": "Tulipe",
+      "article": "une",
+      "synonymes": [
+        "tulipes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "iris",
+      "nomScientifique": "Iris",
+      "nomCommun": "Iris",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "crocus",
+      "nomScientifique": "Crocus",
+      "nomCommun": "Crocus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "gladiolus",
+      "nomScientifique": "Gladiolus",
+      "nomCommun": "Glaïeul",
+      "article": "un",
+      "synonymes": [
+        "glaïeuls"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "tigridia",
+      "nomScientifique": "Tigridia",
+      "nomCommun": "Tigridia",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "begonia",
+      "nomScientifique": "Begonia",
+      "nomCommun": "Bégonia",
+      "article": "un",
+      "synonymes": [
+        "bégonias"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "daucus",
+      "nomScientifique": "Daucus",
+      "nomCommun": "Carotte",
+      "article": "une",
+      "synonymes": [
+        "carottes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "allium-sativum",
+      "nomScientifique": "Allium sativum",
+      "nomCommun": "Ail",
+      "article": "un",
+      "synonymes": [
+        "aulx"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "nematode-pomme-de-terre-bulbes",
+      "nomCommun": "Nématode de la pomme de terre et des bulbes",
+      "nomScientifique": "Ditylenchus destructor",
+      "categorie": "ravageur",
+      "agentCausal": "Un ver microscopique du sol et des bulbes, Ditylenchus destructor (le nématode de la pomme de terre), d’environ 1 mm de long.",
+      "agentType": "nematode",
+      "partiesAtteintes": [
+        "racine",
+        "collet",
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": null,
+      "autresEssences": "La page donne la pomme de terre comme hôte principal. Le nématode vit aussi sur divers bulbes d’ornement, la carotte, l’ail et le pissenlit. Parmi les bulbes et plantes à rhizome, il fait surtout du mal aux iris bulbeux, aux tulipes, aux crocus, aux glaïeuls, aux Tigridia et aux bégonias. Aux Pays-Bas, Tulipa praestans, Tulipa tarda et Tulipa sylvestris sont les plus touchées.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un ver microscopique qui vit dans les bulbes et les tubercules : pomme de terre, tulipe, iris, crocus, glaïeul. Le bulbe se fend à sa base, des taches gris noir montent dans ses écailles, puis il sèche ; au champ, les feuilles restent petites et jaunissent. Organisme réglementé pour les bulbes à fleurs à planter.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Au champ, les feuilles poussent moins et jaunissent ; dans les cas graves, la plante meurt. Les bulbes se fendent à la base, des taches gris noir montent dans leurs écailles, et ils finissent par sécher. Les dégâts restent en général modérés, sauf quand il fait entre 15 et 20 °C avec une humidité de 90 %.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme réglementé pour les bulbes à fleurs destinés à la plantation des genres Crocus, Hyacinthus, Iris, Tigridia, Tulipa, et des glaïeuls miniatures et leurs hybrides (Gladiolus callianthus, G. colvillei, G. nanus, G. ramosus, G. tubergenii). Les lots doivent être analysés et trouvés sains pour recevoir une attestation phytosanitaire.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "racine",
+        "collet",
+        "feuille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Faites analyser le sol avant de planter des bulbes, et faites examiner des lots de bulbes pendant leur croissance. Regardez la base des bulbes : des fentes au plateau et des taches gris noir dans les écailles sont un signe d’alerte.",
+      "prevention": "La page conseille d’éviter les arrosages trop abondants, car le nématode aime le frais et l’humide et l’eau le répand dans la culture ; le goutte-à-goutte est à préférer. Elle conseille aussi de travailler sur des parcelles propres, sans mauvaises herbes qui l’hébergent, de faire des rotations avec des cultures qui ne sont pas hôtes, et d’analyser le sol avant de planter.",
+      "commentCaArrive": "Le nématode vit une vingtaine de jours, et une femelle pond de 200 à 500 œufs au cours de sa vie. Il passe l’hiver dans des mauvaises herbes hôtes, et ses œufs supportent bien l’hiver. Il ne survit pas à la sécheresse. Les dégâts sont forts entre 15 et 20 °C, sous une humidité de 90 %.",
+      "gestion": "Le nématode est présent sur tous les continents. Il s’est répandu avec le commerce de bulbes contaminés. Dans une culture, l’eau d’arrosage le disperse.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL et de désinfecter l’aire de culture. Elle cite la solarisation dans les régions ensoleillées (4 semaines tuent environ 90 % des nématodes, 8 semaines jusqu’à 98 %), la vapeur, et l’inondation pendant 10 semaines pratiquée en Hollande. Après une désinfection, il faut attendre un an avant de replanter une espèce hôte. Pour les bulbes, elle décrit des trempages à l’eau chaude (tulipes : 1 à 3 semaines à 30 °C, 24 heures de pré-trempage, puis 2,5 heures dans l’eau à 43,5 °C). Les deux désinfectants chimiques du sol qu’elle citait avaient une date de fin d’emploi en 2011 et 2014 : ne les employez pas sans vérifier l’autorisation en vigueur.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des crevasses au plateau, à la base des bulbes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "necrose",
+          "couleurs": [
+            "gris",
+            "noir"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches gris noir qui montent du bas vers le haut dans les écailles les plus charnues du bulbe."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les bulbes finissent par sécher."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au champ, des feuilles moins développées et jaunies."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans les cas graves, la plante meurt."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "tulipa",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "iris",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "crocus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "gladiolus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "tigridia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "begonia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "daucus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "allium-sativum",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des crevasses au plateau, à la base du bulbe.",
+        "Des taches gris noir qui montent du bas vers le haut dans les écailles charnues.",
+        "Des bulbes qui finissent par sécher.",
+        "Au champ, des plantes aux feuilles petites et jaunies."
+      ],
+      "criteresExclusion": [
+        "Son allure et son cycle ressemblent à ceux d’un autre nématode, Ditylenchus dipsaci."
+      ],
+      "facteursFavorisants": [
+        "Une température de 15 à 20 °C et une humidité de 90 %.",
+        "Les arrosages abondants, qui entretiennent le frais et dispersent le nématode.",
+        "Les mauvaises herbes hôtes, où il passe l’hiver."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Le nématode ne se voit pas à l’œil nu : il faut une analyse officielle du sol et des bulbes, faite par l’unité de nématologie du Laboratoire de la santé des végétaux, au Rheu.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-11-05",
+      "sources": [
+        {
+          "source": "ephytia-nematode-pomme-de-terre-bulbes",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

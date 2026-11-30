@@ -1,0 +1,149 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-cedre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Cochenille du cèdre (Dynaspidiotus regnieri), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27453/Forets-Cochenille-du-cedre",
+      "nature": "officielle",
+      "publieeLe": "2024-09-26",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cedrus",
+      "nomScientifique": "Cedrus",
+      "nomCommun": "Cèdre",
+      "article": "un",
+      "synonymes": [
+        "cèdres"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-cedre",
+      "nomCommun": "Cochenille du cèdre",
+      "nomScientifique": "Dynaspidiotus regnieri",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Dynaspidiotus regnieri (la cochenille du cèdre), une cochenille à bouclier fixée sur les aiguilles. Connue au Maroc, en Algérie et en Espagne, elle a été trouvée en France en 2012, dans les Hautes-Alpes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille"
+      ],
+      "quandCaSeVoit": "Les femelles adultes restent sur les aiguilles toute l’année et passent ainsi l’hiver. Les jeunes larves mobiles apparaissent début juin et se voient jusqu’en septembre, surtout en juin ou juillet. Les jeunes femelles sont présentes de la mi-juillet à novembre.",
+      "autresEssences": "La page ne nomme aucun autre arbre que le cèdre.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 9,
+      "explicationCourte": "Une petite cochenille venue d’Afrique du Nord et d’Espagne, trouvée en France en 2012. Elle vit fixée sur les aiguilles du cèdre, sous un petit bouclier blanc soyeux de 2,5 mm. Dans des jardins, elle a fait mourir quelques cèdres.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Pour l’instant, elle n’est connue comme ravageur du cèdre qu’en Espagne. Dans les jardins où on l’a trouvée, elle a fait mourir quelques cèdres, ce que les deux autres cochenilles du cèdre n’avaient jamais fait.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cette cochenille. Regardez les aiguilles de près : un petit bouclier blanc soyeux, avec un point central jaune doré, la signale. Surveillez l’arbre, car elle a déjà fait mourir des cèdres de jardin.",
+      "commentCaArrive": "Une seule génération par an. Les jeunes larves, mobiles, sortent début juin et se fixent vite sur les aiguilles. Le deuxième stade peut durer jusqu’à la mi-octobre. Les mâles se voient surtout de début juillet à fin août ; aucun ne survit jusqu’au printemps.",
+      "gestion": "Les jeunes larves mobiles sont la seule forme qui se déplace. Le vent pourrait les emporter : le mistral expliquerait qu’elle reste en Provence-Alpes-Côte d’Azur et soit presque absente du Languedoc-Roussillon. Les femelles fécondées, très dures, passent l’hiver sur les aiguilles.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les aiguilles, de petits boucliers ovales et allongés de 2,4 à 2,6 mm, d’un blanc pur et soyeux, avec au centre une peau de larve jaune dorée."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La femelle âgée, le stade le plus souvent vu : une partie avant très épaisse, dure et brun noir foncé."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cedrus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur les aiguilles, de petits boucliers ovales et allongés de 2,4 à 2,6 mm, d’un blanc pur et soyeux, avec au centre une peau de larve jaune dorée.",
+        "La femelle âgée, le stade qu’on voit le plus souvent, a une partie avant très épaisse, dure, brun noir foncé."
+      ],
+      "criteresExclusion": [
+        "Une vingtaine d’espèces de cochenilles sont connues sur le cèdre dans le monde. En France, Ceroplastes rusci, Coccus hesperidum et Pseudococcus longispinus sont assez communes et ne sont dangereuses que rarement.",
+        "D’autres cochenilles à bouclier du cèdre sont présentes en France : Carulaspis minima, Fiorinia japonica, Hemiberlesia lataniae, Lepidosaphes newsteadi et Leucaspis pusilla."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-09-26",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-cedre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dynaspidiotus%20regnieri%20(31330824163).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-cedre-aiguille.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Gilles San Martin, via Wikimedia Commons",
+          "partie": "aiguille",
+          "legende": "Un bouclier blanc au centre jaune sur une aiguille de cèdre de l’Atlas, dans le sud de la France."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dynaspidiotus%20regnieri%20(31299495274).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-cedre-aiguille-2.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Gilles San Martin, via Wikimedia Commons",
+          "partie": "aiguille",
+          "legende": "Des boucliers blancs sur des aiguilles de cèdre de l’Atlas, dans le sud de la France."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

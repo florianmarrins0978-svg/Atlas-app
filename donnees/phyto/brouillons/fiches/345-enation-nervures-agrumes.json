@@ -1,0 +1,156 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-enation-nervures-agrumes",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Gale du bois (Citrus vein enation virus, CVEV), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19375/VigiHorti-Citrus-vein-enation-virus-CVEV",
+      "publieeLe": "2014-02-06",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "enation-nervures-agrumes",
+      "nomCommun": "Gale du bois des agrumes",
+      "nomScientifique": "Citrus vein enation virus",
+      "categorie": "maladie",
+      "agentCausal": "Un virus, le Citrus vein enation virus (CVEV). Décrit d’abord aux États-Unis et en Australie, il se trouve çà et là dans le monde ; en Europe, la page ne le signale qu’en Espagne. Trois pucerons le transmettent : Toxoptera citricidus, Myzus persicae et Aphis gossypii.",
+      "agentType": "virus",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "tronc"
+      ],
+      "quandCaSeVoit": null,
+      "autresEssences": "La page dit le virus présent sur différents agrumes. Elle cite comme sensibles le citronnier, le limettier, le pamplemoussier et l’oranger, le mandarinier montrant moins de symptômes, et comme porte-greffes sensibles le bigaradier (Citrus aurantium) et le rough lemon (Citrus jambhiri).",
+      "explicationCourte": "Maladie des agrumes causée par un virus que transmettent des pucerons. Sous les feuilles, les nervures gonflent en petites excroissances, et sur les variétés très sensibles des bosses se forment sur les tiges et le tronc. Un arbre adulte en souffre peu, mais un jeune plant reste faible.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Sur un arbre déjà en production, le virus ne met en danger ni sa vie ni la qualité de ses fruits. Mais si de jeunes arbres sont infectés en pépinière, ils restent faibles et produisent peu. Beaucoup de variétés commerciales le portent sans rien montrer.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants d’agrumes (Citrus, Fortunella et leurs hybrides, sauf fruits et semences) doivent venir d’une zone indemne ou d’un schéma de certification officiel. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "rameau",
+        "tronc"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Regardez souvent le dessous des feuilles des jeunes agrumes. Greffez et plantez seulement du matériel sain, et luttez contre les pucerons. Les outils de taille ne transmettent pas ce virus.",
+      "prevention": "La page demande du matériel sain pour le greffage et la plantation, des variétés résistantes, et la lutte contre les pucerons qui portent le virus. Elle précise que le virus ne passe pas par les outils de taille.",
+      "commentCaArrive": "Un puceron se charge du virus en se nourrissant sur une plante contaminée. Deux à trois jours plus tard, il peut l’inoculer à d’autres agrumes, et il reste contagieux toute sa vie. Le virus passe aussi par le greffage de matériel infecté.",
+      "gestion": "Il se propage par les pucerons Toxoptera citricidus, Myzus persicae et Aphis gossypii, et par les greffons et les plants infectés. Il ne passe pas par les outils ni par le contact.",
+      "traitement": "Aucun produit contre le virus. La page dit seulement que les jeunes plants contaminés en pépinière ne deviendront ni robustes ni productifs, alors que les arbres adultes atteints en souffrent peu.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure",
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, les nervures se gonflent en petites excroissances."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les variétés très sensibles, des bosses apparaissent sur les tiges et le tronc."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "gale",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur un porte-greffe sensible, des galles peuvent se former au point de greffe."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "citrus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sous les feuilles, des nervures gonflées en petites excroissances.",
+        "Des bosses sur les tiges et le tronc des variétés très sensibles.",
+        "Des galles au point de greffe sur les porte-greffes sensibles."
+      ],
+      "criteresExclusion": [
+        "Beaucoup de variétés commerciales portent le virus sans aucun symptôme."
+      ],
+      "facteursFavorisants": [
+        "La présence des pucerons Toxoptera citricidus, Myzus persicae ou Aphis gossypii.",
+        "Des greffons ou des plants infectés.",
+        "Les variétés et les porte-greffes sensibles, comme le bigaradier et le rough lemon.",
+        "Une infection jeune, en pépinière."
+      ],
+      "methodeConfirmation": "Il n’existe pas de test sérologique : le virus se détecte en greffant des copeaux d’écorce sur des plantes indicatrices (Citrus aurantium, Citrus aurantifolia ou Citrus jambhiri), qui ne montrent les premières excroissances qu’au bout de 5 à 8 semaines.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-02-06",
+      "sources": [
+        {
+          "source": "ephytia-enation-nervures-agrumes",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

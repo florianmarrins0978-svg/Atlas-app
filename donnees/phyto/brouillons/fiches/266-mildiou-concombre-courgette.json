@@ -1,0 +1,179 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mildiou-concombre-courgette",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mildiou du concombre et de la courgette (Pseudoperonospora cubensis), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26226/VigiJardin-Mildiou-du-concombre-et-de-la-courgette",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cucumis-sativus",
+      "nomScientifique": "Cucumis sativus",
+      "nomCommun": "Concombre",
+      "article": "un",
+      "synonymes": [
+        "concombres"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "cucurbita-pepo",
+      "nomScientifique": "Cucurbita pepo",
+      "nomCommun": "Courgette",
+      "article": "une",
+      "synonymes": [
+        "courgettes"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mildiou-concombre-courgette",
+      "nomCommun": "Mildiou du concombre et de la courgette",
+      "nomScientifique": "Pseudoperonospora cubensis",
+      "categorie": "maladie",
+      "agentCausal": "Un organisme proche des champignons, Pseudoperonospora cubensis, que la page écrit « Pseudomonas cubensis ». La page précise que le mildiou des cucurbitacées n’attaque ni les haricots ni les tomates, et inversement.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre. La plante peut être touchée à tous ses stades.",
+      "autresEssences": "La page dit que toutes les cucurbitacées sont sensibles.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie du feuillage du concombre, de la courgette et de leur famille. Sur les vieilles feuilles, de petites taches jaunes, limitées par les nervures, deviennent brunes et dessinent une mosaïque. Dessous, un duvet gris à mauve foncé apparaît.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La maladie s’attaque surtout aux feuilles, et la plante fabrique alors moins de nourriture. Les feuilles finissent couvertes d’une mosaïque de taches jaunes et brunes. La maladie progresse vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à octobre, tous les pieds, et surtout ceux qui sont le plus à l’ombre, car l’eau y reste plus longtemps sur les feuilles. N’attendez pas le duvet sous les feuilles pour réagir : il n’apparaît que brièvement, par certains temps.",
+      "prevention": null,
+      "commentCaArrive": "Le mildiou se développe le mieux entre 15 °C et 25 °C, quand l’air est très humide. L’eau qui reste sur les feuilles, à l’ombre, lui est favorable.",
+      "gestion": "Ses spores sont dispersées par le vent, les courants d’air sous les abris, les éclaboussures d’eau et les outils de jardin.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le dessus des plus vieilles feuilles, de petites taches jaunes ou d’aspect mouillé, comme huileuses."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "nervure",
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les taches, souvent limitées par les nervures, prennent une forme anguleuse, puis brunissent : la feuille porte une mosaïque de taches jaunes et brunes."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "gris",
+            "violet"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous la feuille, à l’endroit des taches, un duvet grisâtre à mauve foncé, qui n’apparaît que brièvement."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cucumis-sativus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cucurbita-pepo",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches jaunes, comme huileuses, sur le dessus des vieilles feuilles.",
+        "Les taches sont limitées par les nervures et prennent une forme anguleuse.",
+        "Dessous, à l’endroit des taches, un duvet gris à mauve foncé, quand le temps s’y prête."
+      ],
+      "criteresExclusion": [
+        "Les mosaïques des virus font aussi sécher les feuilles : il ne faut pas les confondre avec le mildiou."
+      ],
+      "facteursFavorisants": [
+        "Un air très humide.",
+        "Des températures entre 15 °C et 25 °C.",
+        "Des plantes à l’ombre, où l’eau reste longtemps sur les feuilles."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-mildiou-concombre-courgette",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5581639",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-concombre-courgette-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Edward Sikora, Auburn University, Bugwood.org, recadrée",
+          "partie": "feuille",
+          "legende": "Une mosaïque de petites taches anguleuses sur une feuille jaunie de citrouille, de la même espèce que la courgette."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tigre-chene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Punaise réticulée ou tigre du chêne (Corythucha arcuata), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/25327/Forets-Punaise-reticulee-ou-tigre-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2024-10-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tigre-chene",
+      "nomCommun": "Punaise réticulée ou tigre du chêne",
+      "nomScientifique": "Corythucha arcuata",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Corythucha arcuata (la punaise réticulée, ou tigre du chêne), une petite punaise venue d’Amérique du Nord. Signalée en Italie en 2000, elle a été trouvée en France en 2017, près de Toulouse.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les adultes sortent de l’écorce au printemps, dès l’apparition des feuilles. Les femelles pondent vers la mi-mai, et la première génération d’adultes sort fin juin. D’autres générations suivent, et les feuilles jaunissent au cours de l’été.",
+      "autresEssences": "Le chêne est son hôte habituel. En Europe, la page la signale sur le chêne pubescent, pédonculé, sessile et chevelu, et aussi sur le framboisier et la ronce à feuilles d’orme. Chez elle, en Amérique du Nord, elle vit aussi parfois sur le châtaignier d’Amérique. Le chêne vert et les arbres à feuilles persistantes ne sont pas colonisés.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 9,
+      "explicationCourte": "Une petite punaise au dos en dentelle, venue d’Amérique du Nord, qui vit sous les feuilles du chêne. Sur le dessus, les feuilles se tachent d’orange à brun, puis jaunissent et tombent tôt en été. En forêt, les dégâts devraient rester faibles.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "On pense que les dégâts resteront faibles en forêt, comme dans son pays d’origine. Aux États-Unis, elle affaiblit les arbres très attaqués, et touche surtout les arbres de parcs, de jardins et d’alignement. Dans les parcs et les jardins, le jaunissement des feuilles en été et leur chute précoce seront surtout une gêne pour le coup d’œil.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Devant des taches orangées sur le dessus d’une feuille de chêne, retournez-la : les punaises, leurs œufs noirs ou leurs crottes noirâtres dessous confirment le diagnostic.",
+      "commentCaArrive": "La punaise passe l’hiver adulte sous l’écorce des troncs, et monte sur les feuilles dès leur apparition. Après un mois de repas, vers la mi-mai, les femelles pondent sous les feuilles des groupes de 15 à une centaine d’œufs. Les jeunes restent groupés jusqu’à l’âge adulte et se nourrissent sous la feuille, en y laissant des crottes noirâtres.",
+      "gestion": "Chaque génération dure de 4 à 6 semaines dans le nord de l’Italie, et les adultes peuvent se reproduire quelques jours après leur sortie. Il y a deux générations par an, et une troisième si la deuxième sort avant la fin août. Par son climat, elle pourrait s’étendre à toute l’Europe, de la Méditerranée au sud de la Scandinavie.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "orange",
+            "brun"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le dessus de la feuille, des taches orangées à brunes."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous la feuille, une petite punaise d’environ 3,5 mm, au dos et aux ailes en dentelle, et ses jeunes en groupe."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous la feuille, des œufs noirs et des crottes noirâtres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "possible",
+          "libelle": "Quand elle pullule, toutes les feuilles jaunissent et tombent tôt, en été."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parfois, des rameaux se dessèchent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur le dessus de la feuille, des taches orangées à brunes.",
+        "Sous la même feuille, les punaises, leurs œufs noirs ou leurs crottes noirâtres : c’est la réunion des deux qui fait le diagnostic.",
+        "L’adulte mesure environ 3,5 mm. Son dos et ses ailes ont un aspect de dentelle.",
+        "Quand elle pullule, les feuilles jaunissent toutes et tombent tôt, et des rameaux peuvent se dessécher."
+      ],
+      "criteresExclusion": [
+        "Le tigre du platane (Corythucha ciliata) et les punaises du genre Stephanitis, en particulier le tigre du poirier (Stephanitis pyri), lui ressemblent."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-10-07",
+      "sources": [
+        {
+          "source": "ephytia-tigre-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1543491",
+          "fichier": "donnees/phyto/brouillons/images/tigre-chene-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Jim Baker, North Carolina State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles décolorées par plages, piquées par la punaise."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2021%2007%2022%20Corythucha%20arcuata%201a.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tigre-chene-feuille-2.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Slimguy, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des adultes au dos en dentelle et leurs crottes noires sous une feuille de chêne, en Allemagne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Corythucha%20arcuata%20(53141748336).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tigre-chene-feuille-3.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Gilles San Martin, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Deux jeunes punaises noires et épineuses sous une feuille de chêne pubescent."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -35,7 +35,9 @@
       "prevention": null,
       "traitement": null,
       "confusions": [],
-      "criteresExclusion": [],
+      "criteresExclusion": [
+        "Le miellat et la fumagine sur les feuilles peuvent venir d’autres insectes : il faut regarder de près, à la loupe."
+      ],
       "facteursFavorisants": [
         "Toute la saison, sauf par très grand froid ou par très forte chaleur : les adultes sont actifs dès 2 à 3 °C et s’arrêtent au-delà de 30 à 35 °C."
       ],
@@ -63,7 +65,8 @@
             "comment_ca_arrive",
             "quand_ca_se_voit",
             "facteurs_favorisants",
-            "gravite_selon_la_source"
+            "gravite_selon_la_source",
+            "criteres_exclusion"
           ]
         }
       ],

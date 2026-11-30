@@ -1,0 +1,191 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-punaises-chou",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Punaises du chou (Eurydema sp.), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26201/VigiJardin-Punaises-du-chou",
+      "nature": "officielle",
+      "publieeLe": "2020-07-13",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "brassica-oleracea",
+      "nomCommun": "Chou",
+      "nomScientifique": "Brassica oleracea",
+      "port": "autre",
+      "rang": "espece",
+      "synonymes": [
+        "choux",
+        "chou cabus",
+        "chou frisé",
+        "chou-fleur",
+        "brocoli"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "punaises-chou",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "D’autres punaises rouges et noires, comme le gendarme (Pyrrhocoris apterus), ressemblent à ces punaises, mais elles ne font aucun dégât sur le chou."
+      ],
+      "facteursFavorisants": [
+        "Des températures chaudes."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2020-07-13",
+      "sources": [
+        {
+          "source": "ephytia-punaises-chou",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Kohlwanze%20%28Eurydema%20oleraceum%20L.%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/punaises-chou-ensemble.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de PQETRY, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "De près, une punaise Eurydema oleracea adulte, vert sombre à dessins jaunes."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Eurydema%20ornata%201.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/punaises-chou-ensemble-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Giovanna.cellitti68, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Une punaise Eurydema ornata, rouge et noire, posée sur une fleur de chrysanthème des moissons."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Eggs%20of%20Eurydema%20ventralis.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/punaises-chou-ensemble-3.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo d’Aymen Fantar, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Les œufs d’Eurydema ventralis, blancs cerclés de noir, alignés en deux rangées."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Punaises du chou",
+      "nomScientifique": "Eurydema",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, trois punaises du genre Eurydema : Eurydema ventralis, Eurydema ornata et Eurydema oleracea. Elles vivent et abîment le chou de la même façon.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les adultes sortent dès le mois de mars, quand il fait plus doux. Une première génération devient adulte vers juin, une seconde vers août. La page situe la période à risque de mars à octobre.",
+      "autresEssences": "La page ne nomme aucune autre plante que le chou.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Trois petites punaises colorées qui piquent les feuilles du chou pour en boire la sève. Les feuilles blanchissent et le chou pousse moins. Sur les jeunes plants, des piqûres très nombreuses peuvent les tuer.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont d’importance moyenne à forte. Les piqûres font blanchir les feuilles et ralentissent la croissance du chou. Sur les jeunes plants, des piqûres très nombreuses peuvent tuer la plante.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. De mars à octobre, regardez chaque semaine les feuilles : les punaises adultes et leurs larves, les œufs sous les feuilles, et l’apparition de taches blanches. Surveillez surtout les jeunes plants.",
+      "commentCaArrive": "Les larves et les adultes piquent les feuilles et en sucent la sève. Après l’accouplement, chaque femelle pond une douzaine d’œufs sous les feuilles, blancs cerclés de noir, rangés côte à côte en deux rangées. Quelques jours plus tard, il en sort des larves jaunes et noires, qui deviennent adultes, rouges et noires, après cinq mues.",
+      "gestion": "Les punaises passent l’hiver à l’abri, dans les fissures du sol, des murs ou des troncs, sous les pierres ou sous les feuilles mortes. Elles en sortent en mars. Il y a deux générations dans l’année.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles blanchissent, avec des taches blanches aux endroits piqués."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge",
+            "noir",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des punaises de moins d’un centimètre sur les feuilles : adultes rouges et noirs, larves jaunes et noires."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les feuilles, une douzaine d’œufs blancs cerclés de noir, en deux rangées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Le chou pousse moins, et un jeune plant très piqué peut mourir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "brassica-oleracea",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des feuilles de chou qui blanchissent, avec des taches blanches.",
+        "Sur les feuilles, des punaises de moins d’un centimètre, rouges et noires une fois adultes, jaunes et noires quand elles sont jeunes.",
+        "Sous les feuilles, des œufs blancs cerclés de noir, rangés en deux rangées.",
+        "Les dessins sur les ailes séparent les trois espèces. Eurydema oleracea se reconnaît facilement. Chez Eurydema ventralis, le bord de l’aile porte une petite tache noire suivie d’une partie rouge ; chez Eurydema ornata, une tache noire suivie d’une partie blanchâtre."
+      ]
+    }
+  ]
+}

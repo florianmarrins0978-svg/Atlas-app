@@ -9,6 +9,15 @@
       "nature": "officielle",
       "publieeLe": "2026-01-08",
       "consulteeLe": "2026-11-29"
+    },
+    {
+      "code": "ephytia-vigihorti-bursaphelenchus-xylophilus",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Nématode des pins (Bursaphelenchus xylophilus), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19371/VigiHorti-Bursaphelenchus-xylophilus",
+      "nature": "officielle",
+      "publieeLe": "2020-07-13",
+      "consulteeLe": "2026-11-30"
     }
   ],
   "taxons": [
@@ -103,7 +112,7 @@
       "risqueHumainAnimal": "inconnu",
       "risqueHumainAnimalNote": null,
       "statutReglementaire": "quarantaine",
-      "referenceReglementaire": "Organisme de quarantaine prioritaire dans l’Union européenne. En France, premier foyer détecté en novembre 2025 sur pin maritime, dans le sud des Landes : selon la réglementation européenne, une zone infestée de 500 m autour du foyer et une zone tampon de 20 km autour d’elle, où s’appliquent des mesures phytosanitaires sévères pour l’éradiquer.",
+      "referenceReglementaire": "Organisme de quarantaine prioritaire dans l’Union européenne. En France, premier foyer détecté en novembre 2025 sur pin maritime, dans le sud des Landes : selon la réglementation européenne, une zone infestée de 500 m autour du foyer et une zone tampon de 20 km autour d’elle, où s’appliquent des mesures phytosanitaires sévères pour l’éradiquer. La décision européenne 2006/133/CE impose aussi un passeport phytosanitaire et un contrôle officiel aux conifères qui viennent des zones délimitées du Portugal.",
       "prevention": null,
       "traitement": null,
       "confusions": [],
@@ -139,7 +148,7 @@
         "aiguille",
         "ecorce"
       ],
-      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce ver. C’est un organisme de quarantaine prioritaire dans l’Union européenne : autour d’un foyer, des mesures phytosanitaires sévères s’appliquent pour l’éradiquer. Sur un pin dont les aiguilles jaunissent, rougissent puis flétrissent, regardez l’écorce : des encoches en travers et des trous de sortie ronds signalent le longicorne qui transporte le nématode.",
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce ver. C’est un organisme de quarantaine prioritaire dans l’Union européenne : autour d’un foyer, des mesures phytosanitaires sévères s’appliquent pour l’éradiquer. Sur un pin dont les aiguilles jaunissent, rougissent puis flétrissent, regardez l’écorce : des encoches en travers et des trous de sortie ronds signalent le longicorne qui transporte le nématode. Si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Les arbres et le bois atteints se brûlent.",
       "commentCaArrive": "Le nématode passe d’un pin malade à un pin sain grâce à un longicorne du genre Monochamus. Au printemps, les jeunes insectes sortent du bois chargés de nématodes et mangent l’écorce des pousses de 1 à 3 ans, surtout dans la cime des pins vivants. Les nématodes entrent alors dans le bois par ces morsures. Ils se multiplient d’abord dans la cime, puis gagnent le tronc par les vaisseaux du bois. Entre 20 et 25 °C, une génération ne prend que 4 à 6 jours (12 jours à 15 °C) : par temps chaud, des millions de nématodes bouchent en quelques semaines les vaisseaux d’une grande partie de l’arbre. La sève ne circule plus, et l’arbre flétrit puis meurt, 30 à 50 jours après.",
       "gestion": "Les femelles du longicorne pondent dans l’écorce des arbres affaiblis ou morts depuis peu, y compris ceux que le nématode a tués, et dans les branches et les troncs abattus depuis peu. Leurs larves creusent sous l’écorce en été et en automne, puis s’enfoncent dans le bois pour passer l’hiver. Les nématodes du bois se glissent dans l’insecte juste avant sa sortie. Les adultes, qui vivent plusieurs semaines, volent d’avril à octobre sur plusieurs centaines de mètres, voire plusieurs kilomètres, et mangent sur plusieurs arbres. Il y a d’habitude une génération par an, parfois une en deux ans quand le climat ne s’y prête pas.",
       "symptomes": [
@@ -276,6 +285,14 @@
             "parties_atteintes",
             "criteres_discriminants",
             "facteurs_favorisants"
+          ]
+        },
+        {
+          "source": "ephytia-vigihorti-bursaphelenchus-xylophilus",
+          "champs": [
+            "statut_reglementaire",
+            "reference_reglementaire",
+            "conduite_recommandee"
           ]
         }
       ]

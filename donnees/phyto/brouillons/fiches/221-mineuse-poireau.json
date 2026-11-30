@@ -1,0 +1,187 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mineuse-poireau",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mineuse du poireau (Phytomyza gymnostoma), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18878/VigiJardin-Mineuse-du-poireau",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "allium-porrum",
+      "nomScientifique": "Allium porrum",
+      "nomCommun": "Poireau",
+      "article": "un",
+      "synonymes": [
+        "poireaux"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mineuse-poireau",
+      "nomCommun": "Mouche mineuse du poireau",
+      "nomScientifique": "Phytomyza gymnostoma",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Phytomyza gymnostoma (la mouche mineuse du poireau), une petite mouche d’environ 3 mm. Ses asticots creusent des galeries dans les feuilles du poireau.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "De mai à octobre, avec deux générations : la mouche vient pondre au printemps et en été. La page conseille de regarder les poireaux de mars à octobre.",
+      "autresEssences": "La page cite aussi les autres alliacées : ciboulette et ciboule surtout, mais aussi oignon, ail, échalote, et parfois l’ail des ours.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une petite mouche dont les asticots creusent des galeries dans les feuilles du poireau. Au printemps, quelques asticots suffisent à tuer un jeune plant. En automne, le poireau éclate, se déforme et se remplit de galeries et de pupes qui le rendent impropre à la consommation.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les pertes de récolte sont très fortes : les poireaux atteints ne se mangent plus. Au printemps, quelques asticots suffisent à tuer un jeune poireau. En automne, la plante survit, mais elle se déforme, ses feuilles extérieures éclatent, et des galeries colorées et des pupes se trouvent dans plusieurs épaisseurs de feuilles.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Chaque semaine, de mars à octobre, regardez le port des poireaux, surtout les feuilles du cœur, qui se déforment les premières. Confirmez en cherchant les galeries dans les feuilles et les petites piqûres de ponte alignées.",
+      "prevention": null,
+      "commentCaArrive": "La mouche pond à la base des jeunes poireaux, au printemps et en été, après avoir fait de petites piqûres alignées sur les feuilles. Les asticots mangent l’intérieur de la feuille, entre ses deux peaux, en descendant du haut vers le bas. Au bout de la galerie, ils se transforment en pupe, dans la plante ou dans le sol. Il y a deux générations par an.",
+      "gestion": "L’insecte passe l’hiver à l’état de pupe, dans le sol.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "galerie",
+          "couleurs": [
+            "blanc",
+            "brun",
+            "rose"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des galeries dans les feuilles, blanchâtres et propres, parfois brun rose, bien visibles sur la partie blanche du poireau. Elles ne pourrissent pas."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Au bout des galeries, des pupes brunes, parfois sur plusieurs épaisseurs de feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les feuilles, de petites piqûres de ponte alignées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le poireau se déforme ; ses feuilles extérieures fragilisées éclatent sous la poussée des feuilles du cœur."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "allium-porrum",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Les feuilles du cœur se déforment les premières.",
+        "Des galeries dans les feuilles, qui ne pourrissent pas, avec des pupes au bout.",
+        "Des piqûres de ponte alignées sur les feuilles."
+      ],
+      "criteresExclusion": [
+        "Un poireau désorganisé peut aussi venir du nématode des tiges (Ditylenchus dipsaci) ; mais alors on ne trouve ni asticot ni pupe.",
+        "Les galeries de la teigne du poireau pourrissent, celles de la mineuse non."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-mineuse-poireau",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Onion%20leaf%20miner%20pupa%20in%20leek.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mineuse-poireau-feuille.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de kitbeard, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Un asticot brun au bout de sa galerie, dans un fût de poireau."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Porree%20Lauchminierfliege-Fra%C3%9Fp%C3%BCnktchen-Zwiebel-DLR-NW-jk.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mineuse-poireau-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jochen Kreiselmaier, DLR Rheinpfalz, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Les petites piqûres alignées de la mouche sur une feuille d’oignon."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5550875",
+          "fichier": "donnees/phyto/brouillons/images/mineuse-poireau-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Lawrence Barringer, Pennsylvania Department of Agriculture, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des rangées de piqûres blanches sur des feuilles d’oignon."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

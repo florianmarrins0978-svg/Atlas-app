@@ -1,0 +1,266 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-nematode-tiges-bulbes",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Nématode des tiges et des bulbes (Ditylenchus dipsaci), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19370/VigiHorti-Ditylenchus-dipsaci",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "narcissus",
+      "nomScientifique": "Narcissus",
+      "nomCommun": "Narcisse",
+      "article": "un",
+      "synonymes": [
+        "narcisses",
+        "jonquille"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "tulipa",
+      "nomScientifique": "Tulipa",
+      "nomCommun": "Tulipe",
+      "article": "une",
+      "synonymes": [
+        "tulipes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "hyacinthus",
+      "nomScientifique": "Hyacinthus",
+      "nomCommun": "Jacinthe",
+      "article": "une",
+      "synonymes": [
+        "jacinthes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "allium",
+      "nomScientifique": "Allium",
+      "nomCommun": "Allium",
+      "article": "un",
+      "synonymes": [
+        "oignon",
+        "ail",
+        "poireau"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "nematode-tiges-bulbes",
+      "nomCommun": "Nématode des tiges et des bulbes",
+      "nomScientifique": "Ditylenchus dipsaci",
+      "categorie": "ravageur",
+      "agentCausal": "Un ver microscopique du sol et des plantes, Ditylenchus dipsaci (le nématode des tiges et des bulbes), en forme de petit cylindre d’environ 1 mm.",
+      "agentType": "nematode",
+      "partiesAtteintes": [
+        "racine",
+        "feuille",
+        "fleur",
+        "bourgeon",
+        "rameau"
+      ],
+      "quandCaSeVoit": null,
+      "autresEssences": "La page dit ce nématode très nuisible sur de nombreuses plantes : bulbes d’ornement, graminées, légumineuses, les Allium (ail, oignon), la pomme de terre et diverses mauvaises herbes. Parmi les bulbes, le narcisse et la tulipe sont ses hôtes préférés, et les dégâts sur la jacinthe peuvent être graves. Aux Pays-Bas, la tulipe ’Ad Rem’ est très touchée.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un ver microscopique qui entre par la base des tiges ou les écailles des bulbes et s’y nourrit. Sur la tulipe, le narcisse et la jacinthe, il fait jaunir et déformer les feuilles et les boutons, laisse des taches pourpres, et vide ou fait pourrir les bulbes. Organisme réglementé pour de nombreux bulbes à planter.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Ce nématode est très nuisible. Il laisse des taches pourpres et des gonflements là où il entre, et des zones mortes et flétries là où il se nourrit. Les bulbes très attaqués se vident et sèchent, ou deviennent mous et éclatent, puis sont envahis par des acariens, des mouches et des champignons. Les dégâts sur jacinthe peuvent être graves.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les bulbes de Tulipa et de Narcissus qui circulent en Europe doivent être certifiés, après une constatation officielle qu’aucun symptôme de Ditylenchus dipsaci n’a été vu depuis le début de la dernière saison de végétation (sauf vente directe aux particuliers). Bulbes et cormes visés à la plantation : Camassia, Chionodoxa, Crocus flavus ’Golden Yellow’, Galanthus, Galtonia candicans, Hyacinthus, Ismene, Narcissus, Muscari, Ornithogalum, Puschkinia, Scilla, Tulipa.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "racine",
+        "feuille",
+        "fleur"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Achetez des bulbes certifiés, avec un passeport phytosanitaire en règle. Faites analyser le sol avant de planter, et faites examiner des bulbes pendant la culture. Coupez en travers un bulbe suspect : des zones brunes ou grises, ou une matière cotonneuse, sont un signe d’alerte.",
+      "prevention": "La page conseille d’employer des bulbes certifiés avec un passeport phytosanitaire, de stocker et planter à part les lots récemment achetés, et de traiter les machines après leur récolte. Elle conseille d’éviter les arrosages abondants (le goutte-à-goutte est à préférer), de vérifier si un terrain loué ou acheté a déjà porté des bulbes ou une culture sensible, et de le désinfecter au besoin. Elle conseille aussi d’éliminer les mauvaises herbes et les repousses, et de nettoyer caisses, palettes et machines au nettoyeur haute pression ou à la vapeur. Les narcisses peuvent être traités à l’eau chaude avant plantation, pas les tulipes.",
+      "commentCaArrive": "Les nématodes entrent par la base des tiges ou par les écailles des bulbes. Ils circulent dans la plante et se placent surtout dans les tiges, les boutons floraux et les bulbes, où ils vident les cellules. Ils se reproduisent toute l’année, surtout par temps frais, vers 15 °C, et humide. Un cycle dure une vingtaine de jours, et chaque femelle pond de 200 à 500 œufs. Par temps froid, ils passent l’hiver dans la plante.",
+      "gestion": "Le nématode voyage avec le commerce international de bulbes. Dans une culture, l’eau d’arrosage le disperse. Au champ, il survit plusieurs années, même au sec, et peut se maintenir sans culture hôte sur les mauvaises herbes. Les restes de bulbes et de terre sur le matériel le transportent. Il vit dans la plupart des régions tempérées, dont la France.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Il faut récolter tous les bulbes de la parcelle contaminée, sans en laisser, puis désinfecter l’aire de culture : solarisation dans les régions ensoleillées (4 semaines tuent environ 90 % des nématodes, 8 semaines jusqu’à 98 %), vapeur, ou inondation pendant 10 semaines comme en Hollande, et attendre un an avant de replanter une espèce hôte. Les bulbes de narcisse peuvent être assainis à l’eau chaude : une semaine à 30 °C, 24 heures de pré-trempage, puis 4 heures dans l’eau à 47 °C. Les deux désinfectants chimiques du sol qu’elle citait avaient une date de fin d’emploi en 2011 et 2014 : ne les employez pas sans vérifier l’autorisation en vigueur.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur la tulipe, des boutons floraux pâles, déformés, qui poussent mal, et des taches pourpres juste sous les fleurs, qui se courbent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Coupé en travers, le bulbe montre des zones brunes ou grisâtres ; les bulbes très attaqués se vident et sèchent."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une matière cotonneuse, faite de milliers de nématodes, à la surface ou juste sous les tissus très attaqués ; elle s’échappe des bulbes de narcisse qui éclatent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur le narcisse et la jacinthe, des feuilles qui jaunissent ; sur le narcisse, avec des cloques jaune pâle."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "tache",
+          "couleurs": [
+            "violet"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des taches pourpres et des gonflements là où le nématode est entré."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En conservation, des bulbes de narcisse au nez gonflé, qui deviennent mous, aux tuniques plus épaisses et difficiles à détacher."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "narcissus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "tulipa",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "hyacinthus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "allium",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches pourpres et des gonflements sur les tiges, et des zones mortes et flétries.",
+        "Sur la tulipe, des boutons pâles et déformés, et des taches pourpres sous la fleur qui se courbe.",
+        "Coupé en travers, un bulbe aux zones brunes ou grises, qui se vide ou devient mou.",
+        "Parfois, une matière cotonneuse, faite de milliers de nématodes."
+      ],
+      "criteresExclusion": [
+        "Un autre nématode, Ditylenchus destructor, lui ressemble et vit de la même façon."
+      ],
+      "facteursFavorisants": [
+        "Le temps frais (10 à 15 °C) et humide.",
+        "Les arrosages abondants, qui dispersent le nématode.",
+        "Les terres sableuses, plus souvent infestées.",
+        "Les mauvaises herbes et les repousses, où il se maintient.",
+        "Les variétés sensibles, comme la tulipe ’Ad Rem’."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Le nématode ne se voit pas à l’œil nu : il faut une analyse officielle du sol et des bulbes, faite par l’unité de nématologie du Laboratoire de la santé des végétaux, au Rheu.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-nematode-tiges-bulbes",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5361507",
+          "fichier": "donnees/phyto/brouillons/images/nematode-tiges-bulbes-racine.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Howard F. Schwartz, Colorado State University, Bugwood.org",
+          "partie": "racine",
+          "legende": "Des bulbes d’oignon abîmés par le nématode des tiges et des bulbes."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

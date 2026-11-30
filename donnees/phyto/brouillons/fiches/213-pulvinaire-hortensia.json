@@ -1,0 +1,181 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pulvinaire-hortensia",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cochenille pulvinaire de l’Hydrangea (hortensia) (Pulvinaria hydrangeae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18784/VigiJardin-Cochenille-pulvinaire-de-l-Hydrangea-hortensia",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "hydrangea",
+      "nomScientifique": "Hydrangea",
+      "nomCommun": "Hortensia",
+      "article": "un",
+      "synonymes": [
+        "hortensias",
+        "hydrangea"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pulvinaire-hortensia",
+      "nomCommun": "Cochenille pulvinaire de l’hortensia",
+      "nomScientifique": "Pulvinaria hydrangeae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pulvinaria hydrangeae (la cochenille pulvinaire de l’hortensia), qu’on a appelé aussi Eupulvinaria hydrangeae. C’est un hémiptère. La femelle porte sur le dos un sac à œufs blanc et cotonneux, jusqu’à 8 mm de long, terminé par une plaque brune et dure.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "De mai à octobre. Les sacs à œufs blancs se voient à partir de mai, les jeunes sortent en juin ou juillet. Les feuilles les plus atteintes tombent à la fin de l’été.",
+      "autresEssences": "La page cite aussi l’if, le houx, l’érable, le tilleul, le camélia et le marronnier, et dit que l’insecte s’attaque à toute une gamme de végétaux.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une cochenille dont la femelle porte un sac à œufs blanc et cotonneux, sous les feuilles de l’hortensia. Les jeunes boivent la sève et affaiblissent la plante. Le miellat laisse pousser une fumagine noire et attire guêpes et fourmis.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Le mal est surtout esthétique : le miellat et la fumagine abîment l’aspect de l’hortensia. Les jeunes cochenilles affaiblissent la plante en buvant sa sève, et les feuilles les plus atteintes sèchent et tombent trop tôt, à la fin de l’été. L’insecte se multiplie très vite d’une année à l’autre.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement contre cet insecte. Dès que la végétation repart, regardez le dessous des feuilles de tous les hortensias pour repérer les premières cochenilles, puis chaque semaine de mai à octobre. En mai et juin, retirez les pontes (la plaque brune et la cire cotonneuse) au revers des feuilles. Des guêpes ou des fourmis sur la plante doivent faire chercher les cochenilles.",
+      "prevention": null,
+      "commentCaArrive": "À partir de mai, chaque femelle pond environ 3 000 œufs dans sa cire cotonneuse, sous sa plaque, puis elle meurt. Les jeunes sortent en juin ou juillet. Mobiles, ils gagnent les feuilles et les plantes voisines, et s’installent sous les feuilles, le long des nervures, pour boire la sève. Il y a une génération par an.",
+      "gestion": "À l’automne, les jeunes descendent sur les rameaux pour passer l’hiver, tout en continuant à se nourrir. Ils remontent sur les feuilles au printemps. Ces cochenilles sont arrivées en Europe dans les années 1960 et s’y sont répandues.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "brun"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, des sacs à œufs blancs et cotonneux, jusqu’à 8 mm, terminés par une plaque brune et dure."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "vert_anormal",
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure",
+            "nervure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les feuilles, le long des nervures, de petites larves ovales de 1 mm, vertes à brun jaunâtre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Du miellat et une fumagine noirâtre sur les feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les feuilles les plus atteintes sèchent et tombent trop tôt, à la fin de l’été."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "hydrangea",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sous les feuilles, des sacs à œufs blancs et cotonneux terminés par une plaque brune.",
+        "Le long des nervures, sous les feuilles, de petites larves vertes à brun jaunâtre.",
+        "Du miellat, de la fumagine noire, et des guêpes ou des fourmis attirées sur la plante."
+      ],
+      "criteresExclusion": [
+        "D’autres cochenilles pulvinaires (Pulvinaria regalis, Pulvinaria floccifera) vivent sur les arbustes à feuilles. Leurs œufs, dans la cire cotonneuse, sont pondus sur le bois des rameaux, pas sur les feuilles."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-pulvinaire-hortensia",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pulvinaria%20hydrangeae%20%28Coccidae%29%20-%20%28female%20imago%29%2C%20Arnhem%2C%20the%20Netherlands.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pulvinaire-hortensia-feuille.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de B. Schoenmakers, Waarneming.nl, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "De nombreuses femelles et leurs sacs à œufs blancs sous une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pulvinaria%20hydrangeae%20285909052.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pulvinaire-hortensia-feuille-2.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Igor Balashov, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Trois femelles, plaque brune et cire blanche, sur une feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

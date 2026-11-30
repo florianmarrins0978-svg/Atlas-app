@@ -1,0 +1,174 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mouche-carotte",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Mouche de la carotte (Chamaepsila rosae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18895/VigiJardin-Mouche-de-la-carotte",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "daucus",
+      "nomScientifique": "Daucus",
+      "nomCommun": "Carotte",
+      "article": "une",
+      "synonymes": [
+        "carottes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mouche-carotte",
+      "nomCommun": "Mouche de la carotte",
+      "nomScientifique": "Chamaepsila rosae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Chamaepsila rosae (la mouche de la carotte), qu’on appelait aussi Psila rosae. C’est une petite mouche noirâtre de 4 à 5 mm, aux pattes jaunes et à la tête noire aux joues blanches. Son asticot, blanc jaunâtre et brillant, mesure 6 à 7 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "racine",
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les larves abîment les racines de juin à octobre, parfois novembre. La seconde génération de mouches vole de juillet à septembre, et ses larves font les plus gros dégâts.",
+      "autresEssences": "La page cite aussi le céleri, le panais, le persil et les autres ombellifères.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 11,
+      "explicationCourte": "Une petite mouche dont les asticots creusent des galeries dans les carottes. Le feuillage jaunit ou rougit, la racine pousse mal et prend un goût amer, et elle pourrit en terre ou à la conservation.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les carottes attaquées poussent très mal et prennent un goût amer. Une racine peut abriter une dizaine de larves, et la plante peut disparaître si l’attaque est précoce. Les galeries laissent entrer champignons et bactéries, qui font pourrir les carottes en terre ou pendant leur conservation.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "racine"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Là où le feuillage se décolore, arrachez une ou deux carottes et cherchez les asticots sur la racine.",
+      "prevention": null,
+      "commentCaArrive": "Les œufs, minuscules, sont pondus dans le sol. Les larves entrent dans les racines et y creusent des galeries sinueuses, surtout dans la couche extérieure. Il y a en général deux générations : les larves de la première attaquent les jeunes plants, celles de la seconde, de juillet à novembre, font les plus gros dégâts.",
+      "gestion": "L’insecte passe l’hiver à l’état de pupe jaunâtre dans le sol, parfois à l’état de larve dans la racine.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des galeries sinueuses dans la racine, surtout dans sa couche extérieure, avec parfois une dizaine de larves par carotte."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des asticots blanc jaunâtre et brillants de 6 à 7 mm dans la racine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le feuillage des plantes atteintes jaunit ou rougit."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "daucus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des galeries sinueuses dans la carotte, avec des asticots blanc jaunâtre.",
+        "Le feuillage jaunit ou rougit, et la racine pousse mal.",
+        "La carotte attaquée a un goût amer."
+      ],
+      "criteresExclusion": [
+        "Les nématodes ralentissent aussi la croissance et décolorent le feuillage ; ils donnent des galles, un chevelu anormalement abondant et des racines fourchues. Arracher une ou deux carottes pour chercher les larves lève le doute."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [
+        "Une photo de près d’une carotte arrachée, où l’on cherche les galeries et les asticots."
+      ],
+      "methodeConfirmation": "Arracher une ou deux carottes là où le feuillage est décoloré, et chercher les larves de la mouche sur les racines.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-mouche-carotte",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1243119",
+          "fichier": "donnees/phyto/brouillons/images/mouche-carotte-racine.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "racine",
+          "legende": "Une carotte rongée de galeries noircies, avec les larves."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Psila%20rosae%20maggot%2C%20wortelvlieg%20made.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mouche-carotte-racine-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "racine",
+          "legende": "Un asticot qui sort d’une carotte abîmée."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chamaepsila%20rosae%2C%20wortelvlieg.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mouche-carotte-ensemble.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "La mouche adulte, noire à pattes jaunes, sur une feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

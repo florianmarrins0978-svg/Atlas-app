@@ -1,0 +1,200 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cephalcia-meleze",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Cephalcia du mélèze (Cephalcia lariciphila), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27456/Forets-Cephalcia-du-meleze",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    },
+    {
+      "code": "ephytia-vigihorti-cephalcia-lariciphila",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Tenthrède du mélèze (Cephalcia lariciphila), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19443/VigiHorti-Cephalcia-lariciphila",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cephalcia-meleze",
+      "nomCommun": "Céphalcia du mélèze",
+      "nomScientifique": "Cephalcia lariciphila",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cephalcia lariciphila (la céphalcia du mélèze), une mouche à scie dont la larve, une fausse chenille, mange les aiguilles dans une toile. La page l’écrit aussi lariciplila.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les adultes volent en mai et en juin. Les larves mangent surtout en juillet, dans leurs toiles à la base des rameaux courts, puis descendent dans le sol.",
+      "autresEssences": "La page ne nomme aucun autre arbre que le mélèze.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 7,
+      "explicationCourte": "Une mouche à scie dont les fausses chenilles vivent dans des toiles en tube à la base des rameaux courts du mélèze. Elles coupent les aiguilles à leur base et les mangent dans leur toile. Seules des pertes d’aiguilles répétées tuent l’arbre.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les larves mangent surtout les aiguilles des rameaux courts et laissent celles des pousses longues. La perte d’aiguilles freine la croissance : perdre 20 % des aiguilles réduit de moitié la pousse de l’année. Les arbres ne meurent qu’après plusieurs années de suite sans aiguilles. Elle n’est un ravageur que là où le mélèze est planté hors de sa région d’origine. La dernière attaque notable en France date de 2009, sur 80 ha dans le Dévoluy, sur mélèze d’Europe.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Les moyens de lutte que cite la page datent de 2014 : demandez au SRAL ce qui est autorisé aujourd’hui. Cherchez les toiles en forme de tube sur les pousses : elles signalent des larves au travail. Surveillez l’arbre d’une année sur l’autre, car ce sont les pertes d’aiguilles répétées qui le tuent. Pour un mélèze en pot, après l’identification officielle, enlevez le terreau, qui peut abriter larves et nymphes, et vérifiez les rameaux, qui peuvent porter œufs et larves.",
+      "commentCaArrive": "Les adultes volent en mai et en juin, les mâles souvent plus nombreux que les femelles. Les œufs sont pondus sur les aiguilles des rameaux courts. Les larves filent leurs toiles à la base de ces rameaux, y restent et y mangent les aiguilles, surtout en juillet. S’il n’y a plus d’aiguilles de rameaux courts, elles mangent celles des pousses longues.",
+      "gestion": "Une fois grandes, les larves tombent au sol et s’enfoncent de 5 à 20 cm, sans cocon. Elles passent l’hiver sous terre à partir de septembre et se transforment au printemps, mais certaines peuvent rester jusqu’à quatre hivers dans le sol. Le cycle dure en général un à deux ans, parfois trois. Les mâles volent près du sol, et peuvent être attirés jusqu’à 135 m des mélèzes attaqués.",
+      "facteursFavorisants": [
+        "Le centre des peuplements : les arbres de lisière semblent moins attaqués.",
+        "Le mélèze planté hors de sa région d’origine."
+      ],
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les pousses, des toiles en forme de tube à la base des rameaux courts, où vivent les larves."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "gris",
+            "violet",
+            "jaune",
+            "orange"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans la toile, une fausse chenille de 7 à 15 mm, sans pattes sous le ventre, à tête brun foncé, dont la couleur change à chaque stade : rouge à jaune, gris vert rayé de pourpre ou de marron, puis jaune orangé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des aiguilles des rameaux courts coupées à leur base et mangées en entier ; celles des pousses longues restent intactes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une perte d’aiguilles qui freine la croissance, parfois totale."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "larix",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des toiles en forme de tube sur les pousses signalent des larves au travail.",
+        "La larve coupe l’aiguille à sa base et la rentre dans sa toile pour la manger en entier.",
+        "Ce sont surtout les aiguilles des rameaux courts qui disparaissent ; celles des pousses longues restent intactes.",
+        "La larve, une fausse chenille de 7 à 15 mm, n’a pas de pattes sous le ventre. Sa tête est brun foncé à brun noir."
+      ],
+      "criteresExclusion": [
+        "Les autres larves de mouches à scie qui mangent le mélèze laissent une partie de l’aiguille, alors que celle-ci la coupe à la base et la mange en entier."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "quarantaine",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-cephalcia-meleze",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        },
+        {
+          "source": "ephytia-vigihorti-cephalcia-lariciphila",
+          "champs": [
+            "statut_reglementaire",
+            "reference_reglementaire",
+            "conduite_recommandee"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113026",
+          "fichier": "donnees/phyto/brouillons/images/cephalcia-meleze-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une fausse chenille rayée dans sa toile, sur un rameau de mélèze d’Europe."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113027",
+          "fichier": "donnees/phyto/brouillons/images/cephalcia-meleze-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des toiles et des rameaux courts dégarnis sur une branche de mélèze d’Europe."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113024",
+          "fichier": "donnees/phyto/brouillons/images/cephalcia-meleze-rameau-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une branche de mélèze d’Europe dépouillée de ses aiguilles par les larves."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1,
+      "referenceReglementaire": "Directive européenne 2000/29/CE : l’Irlande et le Royaume-Uni (Irlande du Nord, île de Man, Jersey) sont des zones protégées pour cet insecte. Les plants de mélèze (Larix) destinés à la plantation, hors semences, qui y sont envoyés doivent avoir un passeport phytosanitaire européen, après une constatation officielle qu’ils viennent d’une pépinière indemne de Cephalcia lariciphila."
+    }
+  ]
+}

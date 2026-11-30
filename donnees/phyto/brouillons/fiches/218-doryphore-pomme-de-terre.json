@@ -1,0 +1,189 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-doryphore-pomme-de-terre",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Doryphore de la pomme de terre (Leptinotarsa decemlineata), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18647/VigiJardin-Doryphore-de-la-pomme-de-terre",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "doryphore-pomme-de-terre",
+      "nomCommun": "Doryphore de la pomme de terre",
+      "nomScientifique": "Leptinotarsa decemlineata",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Leptinotarsa decemlineata (le doryphore), un coléoptère venu d’Amérique. L’adulte, ovale et très bombé, mesure 10 à 11 mm : ailes jaunes à dix bandes noires, tête et avant du corps brun roux tachés de noir. Les larves sont rouge orangé.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "D’avril à septembre. Les adultes sortent du sol à partir d’avril et y retournent fin août, début septembre. On trouve en même temps des adultes, des larves de tous âges et des œufs.",
+      "autresEssences": "La page cite aussi l’aubergine et la tomate, et parmi les herbes sauvages la belladone et la morelle.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un coléoptère jaune rayé de noir, et ses larves rouge orangé, qui dévorent les feuilles de la pomme de terre. Nombreux, ils détruisent tout le feuillage et la récolte baisse beaucoup.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le doryphore détruit tout ou partie du feuillage. Une larve mange 35 à 45 cm² de feuilles au cours de sa vie, un adulte 10 cm² par jour. En forte attaque, la récolte peut beaucoup baisser ; une petite défoliation, elle, ne fait pas perdre de récolte. Les tiges et les tubercules à l’air libre peuvent aussi être mangés. Il est soupçonné de transmettre des maladies bactériennes (pourriture brune, pourriture annulaire).",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "toxique",
+      "risqueHumainAnimalNote": "Les tubercules des plants attaqués contiennent davantage de composés toxiques, la solanine et la chaconine.",
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Chaque semaine, d’avril à septembre, cherchez les adultes et les larves, surtout au printemps quand le sol se réchauffe, et les paquets d’œufs orange sous les feuilles.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, après une pluie et quand le sol atteint 14 °C, l’adulte sort de terre et mange les feuilles. Il s’accouple après deux semaines, et la femelle pond 700 à 800 œufs, jaune orangé, en paquets de 10 à 30 sous les feuilles. Ils éclosent en 4 à 10 jours. Les larves mangent le feuillage pendant 15 jours, puis descendent dans le sol se transformer, 8 à 15 jours. Le cycle complet ne dure que 5 à 6 semaines entre 25 et 28 °C, et il y a 2 à 3 générations par an.",
+      "gestion": "L’adulte passe l’hiver dans le sol, entre 25 et 40 cm de profondeur, et vit 1 à 2 ans. Arrivé à Bordeaux en 1922, il s’est répandu en France puis en Europe dès 1940.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles sont dévorées, en partie ou en totalité."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des coléoptères bombés de 10 à 11 mm, jaunes à dix bandes noires."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge",
+            "orange"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des larves rouge orangé, de 1,5 mm à l’éclosion jusqu’à la taille de l’adulte."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "orange"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les feuilles, des paquets de 10 à 30 œufs jaune orangé de 1,5 mm."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des coléoptères jaunes rayés de dix bandes noires sur la pomme de terre.",
+        "Des larves rouge orangé, bombées, qui mangent les feuilles.",
+        "Des paquets d’œufs orange sous les feuilles.",
+        "Le feuillage dévoré en partie ou en totalité."
+      ],
+      "criteresExclusion": [
+        "Des chenilles qui mangent les feuilles font des dégâts semblables ; la présence des adultes et des larves de doryphore lève le doute."
+      ],
+      "facteursFavorisants": [
+        "La chaleur : le cycle est le plus court entre 25 et 28 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-doryphore-pomme-de-terre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2511038",
+          "fichier": "donnees/phyto/brouillons/images/doryphore-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de David Riley, University of Georgia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Deux doryphores adultes, jaunes rayés de noir, sur une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2511028",
+          "fichier": "donnees/phyto/brouillons/images/doryphore-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de David Riley, University of Georgia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une larve rouge orangé tachée de noir, sur un bout de feuille rongée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5364114",
+          "fichier": "donnees/phyto/brouillons/images/doryphore-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Un paquet d’œufs orange sous une feuille de pomme de terre."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

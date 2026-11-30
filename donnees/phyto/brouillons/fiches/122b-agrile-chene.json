@@ -1,0 +1,215 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-agrile-chene",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Agrile du chêne (Agrilus biguttatus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19078/Forets-Agrile-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2019-11-21",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "castanea",
+      "nomScientifique": "Castanea",
+      "nomCommun": "Châtaignier",
+      "article": "un",
+      "synonymes": [
+        "châtaigniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "agrile-chene",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "Les suintements noirs ne sont pas propres à l’agrile : d’autres insectes sous l’écorce, des champignons ou le gel en font aussi.",
+        "D’autres agriles font des larves, des galeries et des dégâts semblables : Agrilus grandiceps, Agrilus convexicollis, Agrilus sulcicolis, Agrilus angustulus, Agrilus viridis, Agrilus cyanescens."
+      ],
+      "facteursFavorisants": [
+        "Des périodes chaudes et sèches, qui stressent les chênes.",
+        "Des branches cassées ou dépérissantes."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Agrile du chêne",
+      "nomScientifique": "Agrilus biguttatus",
+      "agentCausal": "Un insecte, Agrilus biguttatus (l’agrile du chêne). C’est un petit coléoptère vert noir de la famille des buprestes, dont la larve creuse dans l’écorce du tronc et des grosses branches.",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "collet",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "La femelle pond en juin et en juillet. Les larves creusent dans l’écorce pendant 18 à 22 mois, et se transforment au printemps de l’année suivante, ou dès l’hiver d’après. Les adultes sortent par les journées chaudes de juin. En hiver et au début du printemps, les pics décollent l’écorce pour chercher les nymphes. Les suintements et les trous de sortie se voient toute l’année.",
+      "autresEssences": "La page nomme le chêne et le châtaignier comme hôtes habituels.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit coléoptère vert noir marqué de deux points blancs, qui colonise les chênes affaiblis. Sa larve creuse dans l’écorce une galerie en zigzag, et le tronc suinte un jus noirâtre. Après des étés chauds et secs, il peut tuer vite des chênes stressés.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les agriles colonisent d’abord des branches cassées ou dépérissantes, et restent discrets dans les houppiers ou le sous-étage. Après des périodes chaudes et sèches, comme 1947 à 1949, 1989 à 1991 ou 2003, ils peuvent se multiplier, coloniser en masse des arbres stressés et les tuer rapidement. Des dizaines de milliers de mètres cubes de chênes colonisés ont été récoltés en Europe de 1990 à 1997. Si le stress cesse vite, par exemple quand la pluie revient, l’arbre peut réagir et cicatriser les zones attaquées, si elles ne sont pas trop grandes.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez l’écorce des chênes qui suintent : des trous de sortie en forme de D, et sous l’écorce des galeries en zigzag, désignent l’agrile.",
+      "commentCaArrive": "La femelle pond en juin et en juillet, par petits paquets de cinq ou six œufs, dans un creux de l’écorce du tronc ou des grosses branches. Les œufs éclosent 10 à 15 jours plus tard. La jeune larve entre dans l’écorce par une galerie très fine et sinueuse, qui s’élargit et prend une forme en zigzag. Elle reste surtout dans l’épaisseur de l’écorce, mais touche souvent le bois. Là où elle atteint la couche vivante, la sève ne passe plus, et un jus noirâtre suinte à travers l’écorce.",
+      "gestion": "En fin de croissance, la larve se creuse une loge dans l’écorce et s’y transforme, au printemps suivant ou dès l’hiver d’après, 18 à 22 mois après la ponte. Les adultes sortent par les journées chaudes de juin et vivent environ trois semaines dans le houppier, en mangeant les feuilles sans dégâts notables. Une génération dure donc 12 mois sur deux années, ou 24 mois sur trois années.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Suintements noirâtres de sève à travers l’écorce, surtout sur des troncs qui réagissent encore."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Au printemps, après la sortie des adultes, trous de sortie ovales en forme de D, bien visibles sur l’écorce."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, galeries sinueuses typiquement en zigzag."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Plaques d’écorce décollées par les pics et les sittelles en hiver, ou écorce qui se décolle en cas d’attaque massive."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur un arbre peu attaqué, les suintements deviennent une sorte de chancre qui cicatrise en quelques années."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Le tronc suinte un jus noirâtre à travers l’écorce. Sur un arbre très affaibli, l’attaque peut se faire sans suintement.",
+        "Au printemps, des trous de sortie ovales en forme de D, bien visibles sur l’écorce.",
+        "Sous l’écorce, des galeries sinueuses en zigzag.",
+        "En hiver, les pics et les sittelles décollent des plaques d’écorce pour chercher les nymphes.",
+        "L’adulte, vert noir à reflets métalliques, mesure 10 à 12 mm. Deux petites taches blanches se voient vers le bout des ailes dures.",
+        "La larve, en forme de marteau, mesure 25 à 30 mm en fin de croissance, avec deux petits appendices au bout du corps."
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "castanea",
+          "specificite": "frequent"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-11-21",
+      "sources": [
+        {
+          "source": "ephytia-agrile-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515035",
+          "fichier": "donnees/phyto/brouillons/images/agrile-chene-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Une galerie en zigzag et une partie morte, sous l’écorce d’un chêne pédonculé."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515033",
+          "fichier": "donnees/phyto/brouillons/images/agrile-chene-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un agrile adulte qui sort de l’écorce d’un chêne pédonculé."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1329046",
+          "fichier": "donnees/phyto/brouillons/images/agrile-chene-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Andrea Battisti, Universita di Padova, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un agrile adulte vert à reflets métalliques, sur l’écorce d’un chêne pédonculé, en Italie."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

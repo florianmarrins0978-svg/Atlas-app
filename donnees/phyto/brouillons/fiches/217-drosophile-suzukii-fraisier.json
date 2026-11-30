@@ -1,0 +1,170 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-drosophile-suzukii-fraisier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Drosophile asiatique sur fraisier (Drosophila suzukii), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18814/VigiJardin-Drosophile-asiatique-sur-fraisier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fragaria",
+      "nomScientifique": "Fragaria",
+      "nomCommun": "Fraisier",
+      "article": "un",
+      "synonymes": [
+        "fraisiers"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "drosophile-suzukii-fraisier",
+      "nomCommun": "Drosophile asiatique du fraisier",
+      "nomScientifique": "Drosophila suzukii",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Drosophila suzukii (la drosophile asiatique), une petite mouche connue en France depuis 2010. Ses larves sont de minuscules asticots qui mangent les fruits en train de mûrir. Le mâle porte une tache noire sur chaque aile.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "fruit"
+      ],
+      "quandCaSeVoit": "D’avril à octobre. Les femelles pondent dans les fruits d’avril à novembre, puis passent l’hiver.",
+      "autresEssences": "La page cite de nombreuses cultures fruitières, les cerises par exemple.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une petite mouche venue d’Asie qui pond dans les fraises en train de mûrir. Ses asticots mangent la chair, et le fruit s’affaisse puis pourrit vite. Elle se multiplie très vite, ce qui la rend difficile à maîtriser.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les fruits attaqués pourrissent vite, à cause des larves et des champignons ou bactéries qui entrent par le trou de ponte ; la pourriture peut gagner les fruits sains voisins. Les générations se succèdent pendant la saison, la mouche se multiplie très vite et devient difficile à maîtriser.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": "Organisme nuisible réglementé, sans texte cité ; la présence se signale à l’animateur régional.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement contre cet insecte. Si vos fraisiers, ou un autre fruitier, montrent ces dégâts, signalez-le et rapprochez-vous de l’animateur régional, qui confirmera le diagnostic. Chaque semaine, d’avril à octobre, regardez à la loupe les mouches près des fruits.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, la femelle pond dans la chair des fruits qui commencent à mûrir, environ 300 œufs chacune. Les œufs, minuscules et laiteux, sont cachés dans la chair. Les larves mangent la pulpe. Le trou de ponte laisse entrer champignons et bactéries. Les générations se suivent à une à cinq semaines d’écart selon le temps, et l’adulte vit jusqu’à 9 semaines.",
+      "gestion": "Les femelles passent l’hiver dans les feuilles ou à la surface du sol, à l’abri. Les adultes restent près des fruits où ils pondent.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les fraises s’affaissent, puis pourrissent vite."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans la chair du fruit qui mûrit, de minuscules asticots blancs."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Près des fruits, de petites mouches ; le mâle a une tache noire sur chaque aile."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fragaria",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des asticots dans des fraises en train de mûrir, pas seulement dans des fruits trop mûrs.",
+        "Les fruits s’affaissent et pourrissent vite.",
+        "À la loupe, le mâle porte une tache noire sur chaque aile, et la femelle un long organe de ponte."
+      ],
+      "criteresExclusion": [
+        "Des larves de drosophile dans des fruits trop mûrs sont plutôt celles de la mouche du vinaigre (Drosophila melanogaster), présente naturellement.",
+        "Dans un piège, on peut la confondre avec la mouche du vinaigre ; les taches des ailes du mâle et l’organe de ponte de la femelle les séparent, à la loupe."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [
+        "Une photo de près, à la loupe, d’une mouche adulte prise près des fruits."
+      ],
+      "methodeConfirmation": "Regarder les mouches adultes à la loupe : le mâle a une tache noire sur chaque aile, la femelle un organe de ponte très développé. L’animateur régional certifie le diagnostic.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-drosophile-suzukii-fraisier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5444363",
+          "fichier": "donnees/phyto/brouillons/images/drosophile-suzukii-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Frank A. Hale, University of Tennessee, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Une larve dans la chair d’une myrtille ouverte."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5444192",
+          "fichier": "donnees/phyto/brouillons/images/drosophile-suzukii-fruit-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Hannah Burrack, North Carolina State University, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Des larves dans une framboise attaquée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5444162",
+          "fichier": "donnees/phyto/brouillons/images/drosophile-suzukii-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Hannah Burrack, North Carolina State University, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "Un mâle, avec la tache noire au bout de chaque aile."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

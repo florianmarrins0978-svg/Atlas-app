@@ -1,0 +1,196 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mildiou-rosier",
+      "titre": "Mildiou du rosier (Peronospora sparsa), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25539/VigiJardin-Mildiou-du-rosier",
+      "organisme": "INRAE, Ephytia",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "rosa",
+      "nomCommun": "Rosier",
+      "nomScientifique": "Rosa",
+      "port": "arbuste",
+      "rang": "genre",
+      "synonymes": [
+        "rosiers"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mildiou-rosier",
+      "nomCommun": "Mildiou du rosier",
+      "nomScientifique": "Peronospora sparsa",
+      "agentCausal": "Peronospora sparsa, que la page appelle un champignon.",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "bourgeon"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre ; les premières infections se font au printemps. La maladie sévit par à-coups.",
+      "autresEssences": "La page ne nomme aucune autre plante que le rosier.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie du rosier. Des taches brun clair, sèches et nettement bordées de pourpre, découpées par les nervures, apparaissent sur le dessus des feuilles, avec un léger feutrage blanc grisâtre dessous. Les feuilles sèchent et tombent ; les rameaux et les boutons peuvent aussi être touchés.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts peuvent être importants. Les feuilles flétrissent, sèchent et tombent, des chancres se forment sur les rameaux, et lors des fortes attaques les boutons brunissent et avortent. La maladie progresse vite, mais elle sévit par à-coups, car la chaleur arrête le champignon.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau",
+        "bourgeon"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à octobre, les deux faces des feuilles et les boutons de fleurs, dès les premières taches.",
+      "commentCaArrive": "Au printemps, le champignon forme ses spores quand l’air est très humide, à plus de 85 %, pendant au moins 4 heures de suite, et que la température reste modérée, sous 25 °C. Au moins 24 heures au-dessus de 27 °C détruisent ces spores et arrêtent le champignon : c’est pourquoi la maladie sévit par à-coups.",
+      "gestion": "Le champignon passe l’hiver dans les feuilles tombées au sol. Ses spores restent vivantes un mois sur des feuilles sèches, mais ne survivent pas sous 5 °C.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "violet"
+          ],
+          "localisations": [
+            "face_superieure",
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le dessus des feuilles, des taches brun clair, sèches, nettement bordées de pourpre, souvent limitées par les nervures en mosaïque."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc",
+            "gris"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Dessous, un léger feutrage blanc grisâtre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles flétrissent, sèchent et tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "chancre",
+          "couleurs": [
+            "brun",
+            "violet"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les rameaux, des taches semblables, qui tournent souvent en crevasses en long et en chancres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Lors des fortes attaques, les boutons de fleurs brunissent et avortent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "rosa",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des taches brun clair bordées de pourpre, découpées par les nervures, sur le dessus des feuilles.",
+        "Un léger feutrage blanc grisâtre dessous.",
+        "Des crevasses et des chancres sur les rameaux, des boutons qui brunissent."
+      ],
+      "criteresExclusion": [
+        "La maladie des taches noires du rosier (Marssonina rosae) : des taches noires plus ou moins rondes, qui peuvent se rejoindre, parfois entourées de jaune ; les feuilles jaunissent puis tombent.",
+        "Une forte attaque de l’acarien jaune, Tetranychus urticae : des taches jaunes, très diffuses, qui ternissent tout le feuillage."
+      ],
+      "facteursFavorisants": [
+        "Des températures modérées, sous 25 °C.",
+        "Un air très humide, à plus de 85 %, pendant au moins 4 heures de suite.",
+        "Les feuilles malades laissées au sol."
+      ],
+      "hotesNonExhaustifs": false,
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5257015",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-rosier-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles de rosier marbrées de pourpre et de brun, et des feuilles sèches dessous."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5257012",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-rosier-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Trois feuilles de rosier aux taches anguleuses sombres, de plus en plus nombreuses."
+        }
+      ],
+      "confusions": [],
+      "informationsRequises": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-mildiou-rosier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "categorie": "maladie",
+      "agentType": "champignon",
+      "methodeConfirmation": null
+    }
+  ]
+}

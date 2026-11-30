@@ -1,0 +1,180 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-sclerotinia-laitue",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Sclérotiniose de la laitue (Sclerotinia minor, Sclerotinia sclerotiorum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/19013/VigiJardin-Sclerotiniose-de-la-laitue",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "lactuca",
+      "nomScientifique": "Lactuca",
+      "nomCommun": "Laitue",
+      "article": "une",
+      "synonymes": [
+        "laitues",
+        "salade"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "sclerotinia-laitue",
+      "nomCommun": "Sclérotiniose de la laitue",
+      "nomScientifique": "Sclerotinia minor et Sclerotinia sclerotiorum",
+      "categorie": "maladie",
+      "agentCausal": "Deux champignons du sol, Sclerotinia minor et Sclerotinia sclerotiorum, qui donnent les mêmes symptômes. Le premier fait de petits grains noirs de 1 à 2 mm dans un duvet blanc peu abondant ; le second, des grains de 3 à 4 mm dans un duvet blanc plus fourni.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "collet"
+      ],
+      "quandCaSeVoit": "La période à risque va de mars à novembre. Les dépérissements brutaux se voient surtout en fin de saison, quand les salades sont bien formées et étalées.",
+      "autresEssences": "La page nomme toutes les salades, les chicorées scaroles, les endives, et plus rarement le céleri, la carotte, la courge, la tomate et de nombreux autres légumes.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 11,
+      "explicationCourte": "Maladie causée par deux champignons du sol, sur la laitue. Les feuilles jaunissent et flétrissent d'un coup, puis la salade pourrit et fond. Sur la pourriture du collet, un duvet blanc cotonneux et des grains noirs.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Quand l'attaque est faible, seules les feuilles du dehors sont touchées. Quand elle est plus forte, la pourriture fait le tour du collet et la salade meurt.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "collet",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Devant une salade qui jaunit et flétrit d'un coup, arrachez-la et regardez le collet : un duvet blanc avec des grains noirs signe la maladie.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon infecte la plante par ses filaments, en surface ou dans le sol au niveau des racines. Ces filaments sont libres, ou sortent d'un grain noir resté près des racines. Un temps chaud et humide (le mieux entre 18 et 25 °C) et un air très humide favorisent l'épidémie.",
+      "gestion": "Les grains noirs (sclérotes) gardent le champignon dans le sol pendant de très nombreuses années, de 1 à 7 ans selon l'humidité du sol, mais seulement près de la surface. Ce champignon s'attaque aussi à beaucoup de plantes du potager et d'ornement.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur la pourriture humide et molle, des filaments cotonneux blancs."
+        },
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Dans ce duvet, des masses noires plus ou moins grosses et irrégulières, les sclérotes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Une pourriture humide gagne le collet et finit par en faire le tour. La salade se détache alors très facilement de sa racine, qui reste dans le sol."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "En fin de saison, les feuilles du dehors, puis toutes les feuilles, jaunissent et flétrissent d'un coup. La salade fond ensuite sous une pourriture humide."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "lactuca",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "En fin de saison, les feuilles jaunissent et flétrissent d'un coup, en commençant par celles du dehors.",
+        "Une pourriture humide part des feuilles qui touchent le sol et gagne le collet.",
+        "La salade se détache très facilement de sa racine, qui reste dans le sol.",
+        "Sur la pourriture, un duvet blanc cotonneux, semé de grains noirs irréguliers."
+      ],
+      "criteresExclusion": [
+        "La pourriture grise (Botrytis cinerea) : elle s'attaque aussi aux feuilles du bas et au collet, mais elle fait une moisissure grise.",
+        "Rhizoctonia solani : il pourrit aussi le collet, mais sans duvet visible ni grains noirs."
+      ],
+      "facteursFavorisants": [
+        "Un temps humide et chaud, le mieux entre 18 et 25 °C.",
+        "Un air très humide.",
+        "Des salades bien formées et étalées, en fin de saison."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-sclerotinia-laitue",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5506188",
+          "fichier": "donnees/phyto/brouillons/images/sclerotinia-laitue-collet.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Nicole Sanchez, Oregon State University, Bugwood.org",
+          "partie": "collet",
+          "legende": "La base pourrie d'une laitue, avec des grains noirs du champignon."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

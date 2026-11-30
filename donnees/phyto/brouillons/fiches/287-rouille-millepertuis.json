@@ -1,0 +1,153 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-rouille-millepertuis",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Rouille du millepertuis, Hypericum (Puccinia recondita), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18998/VigiJardin-Rouille-du-millepertuis-i-Hypericum-i",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-30"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "hypericum",
+      "nomScientifique": "Hypericum",
+      "nomCommun": "Millepertuis",
+      "article": "un",
+      "synonymes": [
+        "millepertuis"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rouille-millepertuis",
+      "nomCommun": "Rouille du millepertuis",
+      "nomScientifique": "Puccinia recondita",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Puccinia recondita.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La période à risque va de mai à octobre.",
+      "autresEssences": "La page dit que ce champignon peut attaquer tous les millepertuis, surtout Hypericum calycinum et Hypericum x inodorum. Les graminées peuvent lui servir de réserve, et le blé est sa plante préférée.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le millepertuis. Des taches vert pâle à jaunâtres apparaissent sur le dessus des feuilles et prennent la couleur de la rouille. Dessous, de petites pustules orangées. Les feuilles tombent tôt.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "La maladie gâche beaucoup l'aspect de la plante. Les feuilles tombent tôt, et la plante s'affaiblit.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Surveillez surtout les variétés sensibles : dès que des taches vert pâle apparaissent sur une feuille, retournez-la et cherchez les pustules orangées dessous.",
+      "prevention": null,
+      "commentCaArrive": "Les spores naissent dans les pustules et le vent les emporte à plus de 20 km du premier foyer. Elles germent le mieux avec de l'eau sur la feuille, entre 15 et 20 °C, et encore de 5 à 25 °C. Au-dessus de 30 °C, la maladie s'arrête. Par temps favorable, les cycles se suivent vite et la maladie s'étend très rapidement.",
+      "gestion": "Le champignon se garde surtout sur la plante et dans les débris de plantes. Il forme aussi des spores de conservation sur beaucoup d'autres plantes, en particulier les graminées, qui le gardent pendant l'hiver.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "orange"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous la feuille, de petites pustules orangées d'environ 2 mm, pleines de spores."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "vert_anormal",
+            "jaune",
+            "orange",
+            "brun"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur le dessus de la feuille, des taches vert pâle à jaunâtres, qui meurent en prenant la couleur de la rouille. Il peut y en avoir des dizaines."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles touchées tombent tôt."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "hypericum",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "D'abord, sur le dessus de la feuille, des taches vert pâle à jaunâtres.",
+        "Ces taches meurent et prennent la couleur de la rouille.",
+        "Sous la feuille, de petites pustules orangées d'environ 2 mm, typiques des rouilles.",
+        "Les feuilles touchées tombent tôt."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un temps humide, avec de l'eau sur les feuilles : rosée, pluie, arrosage.",
+        "Une température de 15 à 20 °C.",
+        "Des variétés sensibles, surtout Hypericum calycinum et Hypericum x inodorum.",
+        "Des graminées à proximité, qui gardent le champignon."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-rouille-millepertuis",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

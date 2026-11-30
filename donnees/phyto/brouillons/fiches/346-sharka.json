@@ -1,0 +1,295 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-sharka",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Virus de la sharka (Plum pox virus, PPV), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19376/VigiHorti-Plum-pox-virus-Ppv",
+      "publieeLe": "2014-02-06",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "prunus-persica",
+      "nomScientifique": "Prunus persica",
+      "nomCommun": "Pêcher",
+      "article": "un",
+      "synonymes": [
+        "pêchers",
+        "nectarinier",
+        "nectariniers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-armeniaca",
+      "nomScientifique": "Prunus armeniaca",
+      "nomCommun": "Abricotier",
+      "article": "un",
+      "synonymes": [
+        "abricotiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-domestica",
+      "nomScientifique": "Prunus domestica",
+      "nomCommun": "Prunier",
+      "article": "un",
+      "synonymes": [
+        "pruniers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-salicina",
+      "nomScientifique": "Prunus salicina",
+      "nomCommun": "Prunier japonais",
+      "article": "un",
+      "synonymes": [
+        "pruniers japonais"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-avium",
+      "nomScientifique": "Prunus avium",
+      "nomCommun": "Merisier",
+      "article": "un",
+      "synonymes": [
+        "merisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-cerasus",
+      "nomScientifique": "Prunus cerasus",
+      "nomCommun": "Griottier",
+      "article": "un",
+      "synonymes": [
+        "griottiers",
+        "cerisier acide"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-amygdalus",
+      "nomScientifique": "Prunus amygdalus",
+      "nomCommun": "Amandier",
+      "article": "un",
+      "synonymes": [
+        "amandiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-spinosa",
+      "nomScientifique": "Prunus spinosa",
+      "nomCommun": "Prunellier",
+      "article": "un",
+      "synonymes": [
+        "prunelliers",
+        "épine noire"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    },
+    {
+      "code": "prunus-cerasifera",
+      "nomScientifique": "Prunus cerasifera",
+      "nomCommun": "Prunier myrobolan",
+      "article": "un",
+      "synonymes": [
+        "myrobolan",
+        "myrobolans"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "sharka",
+      "nomCommun": "Sharka",
+      "nomScientifique": "Plum pox virus",
+      "categorie": "maladie",
+      "agentCausal": "Un virus, le Plum pox virus (PPV), virus de la sharka. Identifié en Bulgarie dans les années 1910, il s’est répandu dans presque toute l’Europe, au Moyen-Orient, puis en Amérique du Nord, en Afrique du Nord et en Amérique du Sud. Deux de ses six races sont en France, M (la plus épidémique) et D. Une vingtaine d’espèces de pucerons le transmettent.",
+      "agentType": "virus",
+      "partiesAtteintes": [
+        "feuille",
+        "fruit",
+        "fleur"
+      ],
+      "quandCaSeVoit": "Les taches des feuilles se voient le mieux de mai à juillet, en pleine pousse. Les symptômes peuvent n’apparaître que 3 à 5 ans après l’infection, mais en quelques mois en pépinière.",
+      "autresEssences": "La page nomme comme fruitiers les plus touchés le pêcher, le nectarinier, l’abricotier et les pruniers (Prunus domestica et Prunus salicina). Les cerisiers et l’amandier sont hôtes, mais peu atteints en France. Chez les Prunus sauvages et d’ornement, les hôtes principaux sont le myrobolan, le prunellier et Prunus glandulosa. Le virus a aussi été trouvé sur des herbes : bouton d’or, luzerne lupuline, trèfles rouge et blanc, silène.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 8,
+      "explicationCourte": "Maladie des Prunus fruitiers (pêcher, abricotier, prunier) causée par un virus que transmettent les pucerons. Les feuilles portent des plages ou des anneaux décolorés, les abricots et les pêches se marbrent d’anneaux et ne mûrissent pas, les prunes se déforment et se crevassent. L’arbre ne meurt pas, mais la récolte est perdue.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La sharka ne tue pas l’arbre, mais c’est un fléau pour les récoltes : dans un verger contaminé, 80 à 100 % des fruits peuvent être abîmés. En France, les dégâts sont très graves en Rhône-Alpes, en Languedoc-Roussillon et en Provence-Alpes-Côte d’Azur, où des vergers sont régulièrement arrachés.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Arrêté national de lutte obligatoire du 27 novembre 2008 : tout arbre contaminé s’arrache et se brûle, le matériel de multiplication se déclare aux services de la protection des végétaux, et le passeport phytosanitaire de la parcelle est retiré pour 3 ans après une détection. Directive européenne 2000/29/CE : passeport phytosanitaire pour les Prunus sensibles. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "fruit",
+        "fleur"
+      ],
+      "conduiteRecommandee": "La lutte est obligatoire : au moindre doute, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Aucun traitement ne guérit : un arbre contaminé doit être arraché et brûlé au plus vite. Regardez les feuilles de mai à juillet, sur tout l’arbre, car le virus peut ne toucher que quelques branches. Plantez des porte-greffes et des greffons contrôlés, avec passeport phytosanitaire européen.",
+      "prevention": "La page demande des plants contrôlés, avec passeport phytosanitaire européen, voire certifiés, et du matériel déclaré aux services de protection des végétaux (obligatoire depuis l’arrêté du 27 novembre 2008). Elle cite une variété d’abricotier résistante, A3902 cov, vendue depuis 2009. Elle conseille d’éliminer les Prunus sensibles près de la pépinière, comme le prunellier et le myrobolan, de désherber éventuellement les trèfles, silènes, luzernes et boutons d’or aux abords, ou de cultiver sous un abri qui arrête les insectes. Les traitements contre les pucerons ne font que freiner le virus.",
+      "commentCaArrive": "Un puceron se charge du virus en piquant une plante infectée, même par une simple piqûre d’essai, et peut aussitôt l’inoculer pendant environ une heure. Les principaux sont le puceron vert du prunier, le puceron vert du pêcher et le puceron du houblon. Le virus passe aussi par le greffage de matériel contaminé, pas par les outils de taille. Il se multiplie lentement dans l’arbre, parfois pendant plusieurs années.",
+      "gestion": "Au loin, le virus voyage avec le commerce de plants contaminés. Dans le verger, il passe d’arbre en arbre avec les pucerons ailés. La vitesse de l’épidémie dépend de la race du virus, du nombre de pucerons, de l’espèce de Prunus et du milieu. Des herbes peuvent le porter, sans que leur rôle soit bien connu.",
+      "traitement": "Aucune lutte curative : la loi oblige à arracher et brûler au plus vite tout arbre contaminé. La page dit que les traitements réguliers contre les pucerons ne font que limiter la propagation, car le moindre puceron porteur suffit.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "vert_anormal"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les feuilles, des décolorations diffuses en plages ou en anneaux, très visibles en pleine pousse. Sur le pêcher, elles suivent parfois les nervures, et la feuille peut se déformer."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les abricots et les pêches portent des zones marbrées ou des anneaux décolorés, et ne mûrissent pas."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les prunes se déforment, se crevassent et peuvent tomber avant d’être mûres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "tache",
+          "couleurs": [
+            "rose"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les fleurs du pêcher et du nectarinier peuvent porter des points, des stries ou des anneaux plus colorés."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "prunus-armeniaca",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-persica",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-domestica",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-salicina",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-cerasifera",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-spinosa",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-avium",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-cerasus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-amygdalus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Sur les feuilles, des plages ou des anneaux décolorés, bien visibles de mai à juillet.",
+        "Sur les abricots et les pêches, des marbrures ou des anneaux décolorés, et des fruits qui ne mûrissent pas.",
+        "Des prunes déformées et crevassées, qui tombent avant maturité.",
+        "Les signes peuvent ne toucher que quelques feuilles, quelques fruits ou une seule branche."
+      ],
+      "criteresExclusion": [
+        "L’abricotier et le prunier montrent plus de symptômes que le pêcher et le nectarinier : un pêcher peu marqué peut quand même être atteint.",
+        "Un arbre infecté peut ne rien montrer pendant 3 à 5 ans."
+      ],
+      "facteursFavorisants": [
+        "Les pucerons ailés, surtout le puceron vert du prunier, le puceron vert du pêcher et le puceron du houblon.",
+        "Les prunelliers et les myrobolans près des vergers et des pépinières.",
+        "Des greffons ou des porte-greffes contaminés.",
+        "La race M du virus, la plus épidémique."
+      ],
+      "methodeConfirmation": "Le virus se confirme en laboratoire, par greffe sur des plantes indicatrices, test ELISA, microscope électronique ou PCR, sur des feuilles prises sur des rameaux d’un an à plusieurs endroits de l’arbre.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-02-06",
+      "sources": [
+        {
+          "source": "ephytia-sharka",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}
