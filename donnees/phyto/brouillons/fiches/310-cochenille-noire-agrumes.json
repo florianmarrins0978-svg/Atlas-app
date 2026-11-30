@@ -1,0 +1,228 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-noire-agrumes",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Cochenille noire (Parasaissetia nigra), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19467/VigiHorti-Parasaissetia-nigra",
+      "nature": "officielle",
+      "publieeLe": "2015-11-04",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "hibiscus",
+      "nomScientifique": "Hibiscus",
+      "nomCommun": "Hibiscus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "ficus",
+      "nomScientifique": "Ficus",
+      "nomCommun": "Ficus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "persea",
+      "nomScientifique": "Persea",
+      "nomCommun": "Avocatier",
+      "article": "un",
+      "synonymes": [
+        "avocatiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "aloe",
+      "nomScientifique": "Aloe",
+      "nomCommun": "Aloès",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-noire-agrumes",
+      "nomCommun": "Cochenille noire des agrumes",
+      "nomScientifique": "Parasaissetia nigra",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Parasaissetia nigra (la cochenille noire), une cochenille qui vit fixée sur les branches, les feuilles et les fruits.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "branche",
+        "feuille",
+        "fruit"
+      ],
+      "quandCaSeVoit": null,
+      "autresEssences": "La page cite comme hôtes les agrumes et d’autres cultures des pays chauds (avocatier, caféier, cotonnier, manguier, papayer), et des plantes d’ornement tropicales comme le ficus et l’hibiscus. Sur la Côte d’Azur, elle a été vue sur des hibiscus et des aloès dans les années 1980, et sur Bulbine frutescens en 2002. Elle n’a jamais été vue sur des agrumes en France. La réglementation vise les végétaux de Citrus, Fortunella, Poncirus et leurs hybrides.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Une cochenille noire et brillante, bombée, de 3,5 à 5,5 mm, qui vit sur les rameaux, les feuilles et les fruits des agrumes et de plantes tropicales comme l’hibiscus et le ficus. Elle rejette un miellat gluant où pousse la fumagine. Elle n’a jamais fait de dégâts en France. Organisme réglementé pour les agrumes.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "La cochenille rejette un miellat abondant et gluant, qui attire les fourmis et sur lequel pousse la fumagine. Lors d’une forte attaque, jamais vue en France, la fumagine, la sève prise et les toxines injectées font tomber les feuilles et rabougrissent les jeunes pousses.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme réglementé pour les végétaux de Citrus, Fortunella, Poncirus et leurs hybrides, hors fruits et semences (texte de 2013 à 2015).",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Vérifiez que les plants achetés n’ont ni fumagine ni cochenilles noires et lisses sur les rameaux et les feuilles.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond sans mâle : on n’a jamais vu de mâle. Trois stades de larves se suivent. La durée du cycle change beaucoup selon le climat. La cochenille pique la plante, prend sa sève et y injecte des toxines.",
+      "gestion": "La cochenille bouge très peu : dans une parcelle, elle reste le plus souvent sur une seule plante. Sur de grandes distances, elle voyage avec les fruits, les rameaux coupés et les plantes contaminées.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle conseille d’incinérer les plants contaminés.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des cochenilles brun ou noir brillant, bombées, allongées à ovales et plus étroites à l’avant, de 3,5 à 5,5 mm, au dos lisse ou un peu plissé."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les mêmes cochenilles sur les feuilles et les fruits."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Un miellat gluant, qui attire les fourmis, couvert d’une fumagine noire."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Lors d’une forte attaque, les feuilles tombent et les jeunes pousses restent rabougries."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "citrus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "hibiscus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "ficus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "persea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "aloe",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une cochenille noire, lisse et brillante, bombée, de 3,5 à 5,5 mm de long.",
+        "Plus étroite à l’avant, allongée à ovale.",
+        "Un miellat gluant et une fumagine noire sur la plante, avec souvent des fourmis.",
+        "Elle reste en général sur une seule plante de la parcelle."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": "L’identification se fait au Laboratoire de la santé des végétaux de Montpellier, laboratoire national de référence pour les insectes et les acariens.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2015-11-04",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-noire-agrumes",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Parasaissetia%20nigra.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-noire-agrumes-rameau.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de glmory (iNaturalist), via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Des cochenilles noires, bombées et brillantes, alignées sur un jeune rameau, en Californie."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

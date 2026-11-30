@@ -26,17 +26,6 @@
       ],
       "rang": "genre",
       "port": "feuillu"
-    },
-    {
-      "code": "salix",
-      "nomScientifique": "Salix",
-      "nomCommun": "Saule",
-      "article": "un",
-      "synonymes": [
-        "saules"
-      ],
-      "rang": "genre",
-      "port": "feuillu"
     }
   ],
   "fiches": [
@@ -52,7 +41,7 @@
         "houppier"
       ],
       "quandCaSeVoit": "La femelle pond sur les feuilles en avril. Les chenilles mangent le feuillage en été, en juillet et au début d’août, pendant moins d’un mois. Le peuplier refait vite ses feuilles. L’insecte passe l’hiver en chrysalide dans la litière.",
-      "autresEssences": "Les peupliers sont les hôtes habituels. La page dit que la chenille peut aussi manger d’autres arbres de la même famille (les salicacées, comme les saules).",
+      "autresEssences": "Les peupliers sont les hôtes habituels. La page dit que la chenille peut aussi manger d’autres arbres de la même famille, de la famille des salicacées, sans les nommer.",
       "periodeDebutMois": 7,
       "periodeFinMois": 8,
       "explicationCourte": "Une chenille vert jaune rayée de blanc qui mange les feuilles des peupliers en été. Les pertes de feuilles sont rares, mais elles peuvent être totales par endroits et revenir plusieurs années. Le peuplier refait vite ses feuilles.",
@@ -100,10 +89,6 @@
         {
           "taxon": "populus",
           "specificite": "frequent"
-        },
-        {
-          "taxon": "salix",
-          "specificite": "occasionnel"
         }
       ],
       "confusions": [],
