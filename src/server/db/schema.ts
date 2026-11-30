@@ -2917,6 +2917,8 @@ export const journalDesPaiements = pgTable(
     solde: boolean("solde").notNull(),
     origine: text("origine").notNull(),
     ecritLe: timestamp("ecrit_le", { withTimezone: true }).notNull(),
+    /** Qui a fait le geste (migration 0204) ; vide quand Cause l'a fait seule, ou pour la reprise de 0202. */
+    ecritPar: uuid("ecrit_par"),
     empreintePrecedente: text("empreinte_precedente").notNull(),
     empreinte: text("empreinte").notNull(),
   },
@@ -2924,6 +2926,28 @@ export const journalDesPaiements = pgTable(
     unique("journal_des_paiements_rang_unique").on(t.entrepriseId, t.rang),
     index("journal_des_paiements_paiement_idx").on(t.entrepriseId, t.paiementId),
   ]
+);
+
+/**
+ * La clôture de chaque année du journal des paiements (migration 0204) :
+ * écrite par la base au premier paiement de l'année suivante, chaînée à la
+ * précédente, et que l'application ne peut que lire.
+ */
+export const cloturesDuJournal = pgTable(
+  "clotures_du_journal",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id").notNull(),
+    annee: integer("annee").notNull(),
+    lignes: bigint("lignes", { mode: "number" }).notNull(),
+    premierRang: bigint("premier_rang", { mode: "number" }).notNull(),
+    dernierRang: bigint("dernier_rang", { mode: "number" }).notNull(),
+    derniereEmpreinte: text("derniere_empreinte").notNull(),
+    closeLe: timestamp("close_le", { withTimezone: true }).notNull(),
+    empreintePrecedente: text("empreinte_precedente").notNull(),
+    empreinte: text("empreinte").notNull(),
+  },
+  (t) => [unique("clotures_du_journal_annee_unique").on(t.entrepriseId, t.annee)]
 );
 
 export const lignesFacture = pgTable(

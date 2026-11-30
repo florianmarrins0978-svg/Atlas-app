@@ -118,7 +118,11 @@ export async function withEntreprise<T>(
   return db.transaction(async (tx) => {
     // Contexte RLS — SET LOCAL n'accepte pas de paramètre lié côté protocole
     // Postgres ; set_config(), lui, est un appel de fonction normal, paramétrable.
-    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entrepriseId}, true)`);
+    // L'auteur, sous un nom qu'AUCUNE politique ne lit : poser
+    // `app.utilisateur_id` ici ouvrirait les tables cloisonnées par personne
+    // dans toutes les transactions. Il ne sert qu'au journal des paiements, qui
+    // écrit qui a fait le geste (migration 0204).
+    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${entrepriseId}, true), set_config('app.auteur_id', ${utilisateurId}, true)`);
 
     // **L'adhésion et l'abonnement en UNE requête**, pas deux : cette fonction
     // ouvre chaque transaction de l'application, et un aller-retour de plus ici
