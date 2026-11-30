@@ -6,6 +6,15 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-11-30
+
+- **Une mesure du diagnostic végétal avant de le croire** (`scripts/mesurer-diagnostic.ts`).
+  Chaque photo des fiches passe dans le vrai moteur comme si c'était la sienne, dans
+  la base d'essai de l'atelier seulement, et l'outil compte les réponses justes,
+  prudentes, fausses et en panne. Le seuil est zéro réponse fausse affirmée
+  (`_mesure-diagnostic.ts`, éprouvée par `test-mesure-diagnostic.ts`, vue rouge sur
+  une mesure vide). Sans clé d'IA, elle refuse avant de toucher la moindre base.
+
 ## 2026-11-20
 
 - **Ranger un diagnostic dans un dossier, avec une note** (sa planche du jour, ses réponses « non » et « seulement clavier »). « Ranger dans un dossier » sous « Nouvelle photo » : un chantier, un de ses dossiers, ou un dossier qu'il crée là, et sa note. « Mes dossiers » sur l'écran Diagnostic, l'écran du dossier avec SA photo. Évite de rechercher une maladie déjà vue. Remplace « Rattacher à un chantier ». Une photo rangée chez lui est gardée comme celle d'un chantier. Migration 0189 (expand seul), `ARCHITECTURE.md` §593. Vu sur les vrais écrans ; **pas de batterie** (suites base et navigateur écrites, non jouées), **sur la branche, pas sur `main`**.

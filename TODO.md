@@ -1,5 +1,24 @@
 # Prochaines tâches
 
+## ⏳ LE DIAGNOSTIC NE DOIT JAMAIS AFFIRMER UNE FICHE FAUSSE (30 novembre 2026)
+
+Sa demande : *« l'idée, c'est qu'elle ne se trompe pas ; on n'a pas le droit à
+l'erreur »*. Retrouver « la même photo » ne se fait pas (sa photo n'est jamais
+dans la base, et la ressemblance d'image se joue sur le fond, pas sur la lésion).
+Ce qui se tient : ne jamais affirmer une fiche fausse, et le MESURER.
+
+1. **La mesure, écrite** : `npx tsx scripts/mesurer-diagnostic.ts --limite 20`
+   puis `--oui`, à jouer SUR SON ESPACE (clés d'IA ; chaque photo est un appel
+   payé). Elle passe chaque photo des fiches dans `analyser`, base d'essai
+   seulement, et compte juste, prudent, FAUX, panne. Seuil : zéro faux. **Jamais
+   jouée** : pas de clé ici.
+2. **Le vocabulaire des insectes** (chenille, velue, verrues, ponte en éponge,
+   nid de soie, galerie) : sans lui, le bombyx disparate et les autres chenilles
+   du chêne ne se départagent pas. Proposé, en attente de son oui.
+3. **La comparaison avec les photos des fiches** : l'IA vérifie signe par signe
+   les deux ou trois pistes retenues ; une seule tient, sinon il choisit ou
+   reprend une photo. Planche d'abord (§3 bis).
+
 ## ⏳ LES FICHES DE L'INRAE À VÉRIFIER, À CÔTÉ DE LEUR PAGE (19 novembre 2026)
 
 Sa demande : *« tu vas m'enchaîner les fiches les unes après les autres sans
