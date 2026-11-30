@@ -156,9 +156,8 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
    (l'effacement des trente jours ne touche que ce qui n'est pas une pièce,
    `fermeture-compte.ts`, lu le 30 novembre) ;
 3. ~~**l'attestation** au modèle BOI-LETTRE-000242~~ : codée le 30 novembre
-   (0205, `ARCHITECTURE.md` §628). **Reste son geste** : signer le volet 1 de
-   la version de décembre 2026, c'est-à-dire poser `VOLET_1_SIGNE_LE` sur son
-   « je signe » ; d'ici là, aucun artisan ne peut signer sa partie ;
+   (0205, `ARCHITECTURE.md` §628). Le volet 1 est signé : son « je signe » du
+   30 novembre, posé dans `VOLET_1_SIGNE_LE` ;
 4. ~~l'écran (« intacts ou touchés », l'archive, l'attestation à signer)~~ :
    sa planche validée le 30 novembre, codée le même jour, avec le total
    cumulé des encaissements (0205).

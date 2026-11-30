@@ -58,7 +58,9 @@ export function nomDuSignataire(nom: string | null | undefined): string | null {
  * l'ait signée serait fausse. Il se pose ici, à sa demande, et nulle part
  * ailleurs.
  */
-export const VOLET_1_SIGNE_LE: string | null = null;
+// Son « je signe » du 30 novembre 2026, après avoir relu les quatre phrases
+// de `CONDITIONS`, pour la version de décembre 2026.
+export const VOLET_1_SIGNE_LE: string | null = "30/11/2026";
 
 export type ContenuAttestationCaisse = {
   titre: string;

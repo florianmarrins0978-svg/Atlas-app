@@ -1361,7 +1361,7 @@ qu'avec des entreprises, celui dont tous les paiements passent par la banque.
 | le journal où rien ne s'efface, l'empreinte chaînée | moi | fait le 30 novembre 2026, en coulisse, sans rien changer à l'écran |
 | ~~qui a fait le geste, l'archive annuelle~~ | moi | ~~fait le 30 novembre 2026~~ |
 | ~~l'attestation générée pour chaque artisan, dans Mes données~~ | moi | ~~fait le 30 novembre 2026 : elle se lit, et se signera dès que le volet 1 l'est~~ |
-| signer le volet 1 pour la version de décembre 2026 | vous | **à faire** : relire les quatre phrases de l'écran « Attestation de caisse », puis me dire « je signe » ; tant que ce n'est pas dit, aucun artisan ne peut signer sa partie |
+| ~~signer le volet 1 pour la version de décembre 2026~~ | vous | ~~fait le 30 novembre 2026 : votre « je signe », après relecture des quatre phrases~~. Une version neuve du texte demandera une signature neuve |
 
 Le détail et les sources : `docs/coins-du-ticket-et-fec.md`, section 6.
 

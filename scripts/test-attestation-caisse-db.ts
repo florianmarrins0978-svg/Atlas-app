@@ -80,6 +80,19 @@ async function main() {
     assert.deepStrictEqual({ signee, editeurASigne }, { signee: false, editeurASigne: false });
   });
 
+  await test("l'éditeur ayant signé, le patron signe au nom de son compte ; une seconde fois ne réécrit rien", async () => {
+    if (VOLET_1_SIGNE_LE === null) return;
+    await withEntreprise(A.utilisateurId, A.entrepriseId, (tx) => tx.execute(sql`UPDATE users SET prenom = 'Florian', nom = 'Martins' WHERE id = ${A.utilisateurId}`));
+    assert.deepStrictEqual(await signerAttestation(A), { ok: true });
+    assert.deepStrictEqual(await signerAttestation(A), { ok: true });
+    const { contenu, signee, editeurASigne } = await papierDeLAttestationDeCaisse(A);
+    assert.deepStrictEqual({ signee, editeurASigne }, { signee: true, editeurASigne: true });
+    assert.match(contenu.volet2.signature ?? "", /^Signé par Florian Martins le \d{2}\/\d{2}\/\d{4}\.$/);
+    assert.strictEqual(contenu.volet1.signature, `Signé par Florian Martins le ${VOLET_1_SIGNE_LE}.`);
+    const n = await withEntreprise(A.utilisateurId, A.entrepriseId, (tx) => tx.execute(sql`SELECT count(*)::int AS n FROM attestations_caisse WHERE version = '2026.12'`));
+    assert.strictEqual((n.rows[0] as { n: number }).n, 1, "la seconde signature a fait une seconde ligne");
+  });
+
   await test("une signature s'écrit, ne se corrige pas, ne s'efface pas, et ne se lit que chez soi", async () => {
     const ecrire = (ctx: Ctx, nom: string) =>
       withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>

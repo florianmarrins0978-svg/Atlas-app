@@ -63,6 +63,18 @@ async function main() {
       const r = await page.request.get(`${BASE}/reglages/donnees/attestation/pdf`);
       assert.strictEqual(r.status(), 409, "un papier non signé est parti");
     });
+    await test("l'éditeur ayant signé, « Signer » signe, puis l'attestation se télécharge", async () => {
+      if (VOLET_1_SIGNE_LE === null) return;
+      assert.match(await page.locator('[data-atlas="volet-editeur"]').innerText(), /^Signé par Florian Martins, éditeur de Cause/);
+      if ((await page.locator('[data-atlas="signer-attestation"]').count()) > 0) {
+        await page.click('[data-atlas="signer-attestation"]');
+        await page.locator('[data-atlas="telecharger-attestation"]').waitFor({ timeout: 15_000 });
+      }
+      assert.match(await page.locator('[data-atlas="etat-signature"]').innerText(), /^Signé par .+ le \d{2}\/\d{2}\/\d{4}\.$/);
+      const r = await page.request.get(`${BASE}/reglages/donnees/attestation/pdf`);
+      assert.strictEqual(r.status(), 200);
+      assert.strictEqual(r.headers()["content-type"], "application/pdf");
+    });
   } finally {
     await browser.close();
   }
