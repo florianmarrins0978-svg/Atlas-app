@@ -912,6 +912,168 @@
         ],
         "createdAt": "2026-11-22T20:07:48.572Z",
         "reason": "la police de titre du site de vente, charte retenue le 6 novembre 2026 : la même que sur cause-2-visite.html, dont cette page est les mentions légales"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous.html"
+        ],
+        "createdAt": "2026-11-24T23:52:47.072Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026) : le bouton or sur vert nuit y porte la même ombre, à l'identique"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous.html"
+        ],
+        "createdAt": "2026-11-24T23:58:01.166Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté : la charte du site de vente"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous.html"
+        ],
+        "createdAt": "2026-11-24T23:58:01.176Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté : la charte du site de vente"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous.html"
+        ],
+        "createdAt": "2026-11-24T23:58:01.185Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté : la charte du site de vente"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous.html"
+        ],
+        "createdAt": "2026-11-24T23:58:01.195Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté : la charte du site de vente"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous.html"
+        ],
+        "createdAt": "2026-11-24T23:58:01.205Z",
+        "reason": "faux positif, identique sur cause-2-visite.html : des bandes de pleine largeur dont le contenu est retenu par .large ; les formes cachées mesurent zéro"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.164Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.176Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "italic-serif-display",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.188Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "overused-font",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.203Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.216Z",
+        "reason": "monde hérité du site retenu (cause-2-visite.html, choisi par lui le 22 novembre 2026), où le même relevé est déjà accepté"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.227Z",
+        "reason": "faux positif comme sur cause-2-visite.html : bandes pleine largeur retenues par .large, et le cartouche est un tableau de plan dont les cases touchent le cadre par nature"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.240Z",
+        "reason": "sa demande du 29 novembre 2026 (« quelque chose de dynamique ») : les mots qui défilent sont la forme elle-même ; décoratifs (aria-hidden), arrêtés quand le mouvement est réduit"
+      },
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.252Z",
+        "reason": "le papier millimétré est la matière de la forme « le plan » : la page est la feuille d'un plan de paysagiste"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "appli/vente/qui-sommes-nous-2.html"
+        ],
+        "createdAt": "2026-11-29T02:07:35.263Z",
+        "reason": "titre de 46 à 96 px (texte large, seuil AA 3:1, ici 4,2:1), posé en réalité sur le ciel de la 3D"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "appli/soignee/comptable-trois-fichiers.html"
+        ],
+        "createdAt": "2026-11-24T17:40:40.881Z",
+        "reason": "Claude, triage : le seul relevé est .cadre, le cadre de téléphone commun du kit (kit.css) ; l'écran le remplit exprès, la marge intérieure vit dans .defile"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "appli/soignee/ticket-lisible.html"
+        ],
+        "createdAt": "2026-11-24T22:19:01.380Z",
+        "reason": "Claude, triage : le crème est la charte Origine de l'appli (kit.css, src/lib/chartes.ts), choisie par le patron, pas un réflexe"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "appli/arrosage-nourrice-3d-reducteur.html"
+        ],
+        "createdAt": "2026-11-29T21:57:01.434Z",
+        "reason": "agent : seul signalement, les petits titres en or #B98B47 sur le crème (2,8 pour 1), la charte de l'appli recopiée de la planche validée appli/arrosage-nourrice-3d.html ; consigne du patron du 25 octobre 2026 (TODO.md) : le doré de l'appli partout dans les planches"
       }
     ]
   }

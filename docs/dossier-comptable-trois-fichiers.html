@@ -58,7 +58,86 @@
 <body>
 <main>
 <h1 id="le-dossier-du-comptable-en-trois-fichiers--la-planche-et-ses-vérifications">Le dossier du comptable en trois fichiers : la planche et ses vérifications</h1>
-<p>Demande du 24 novembre 2026. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-trois-fichiers.html (fichier <code>appli/soignee/comptable-trois-fichiers.html</code>). <strong>Rien n'est codé dans <code>src/</code>.</strong></p>
+<p>Demande du 24 novembre 2026. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-trois-fichiers.html (fichier <code>appli/soignee/comptable-trois-fichiers.html</code>). <strong>Codé le 25 novembre 2026</strong> : voir la première partie ci-dessous ; le reste du document est la planche et ses vérifications, telles qu'elles lui ont été montrées le 24.</p>
+<h2 id="le-codage-du-25-novembre-2026--verdict-point-par-point">Le codage du 25 novembre 2026 : verdict point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ses réponses : <em>« B ticket, 2 catégories cotisation. On code tout et à la fin on jouera une seule batterie pour l'ensemble. »</em></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Registre des ventes d'abord</td>
+<td><strong>fait</strong> : n°, date, client et chantier, HT, TVA par taux, TTC, payée le, reste dû au dernier jour du dossier ; les avoirs en négatif ; puis les factures d'avant payées pendant</td>
+<td><code>src/lib/dossier-du-comptable.ts</code> (<code>registreDesVentes</code>), <code>src/server/repositories/ventes-du-dossier.ts</code></td>
+</tr>
+<tr>
+<td>Dépenses par catégorie, chacune sa page, par date, côte à côte</td>
+<td><strong>fait</strong> : la ligne de banque à gauche, sa pièce réécrite à droite, le total surligné bleu gris ; sous le libellé, son HT et sa TVA</td>
+<td><code>src/server/pdf/dossier-comptable-pdf.ts</code></td>
+</tr>
+<tr>
+<td>Numéro de compte à côté de chaque catégorie, modifiable dans Réglages, repris dans les trois fichiers</td>
+<td><strong>fait</strong> : Réglages, « Numéros de compte » ; un numéro changé part dans le PDF, l'Excel et le FEC</td>
+<td><code>src/lib/categories-comptables.ts</code>, <code>src/app/reglages/comptes/</code></td>
+</tr>
+<tr>
+<td>Salaires au 421, la fiche de paie en pièce</td>
+<td><strong>fait</strong> : la page des salaires le dit en tête</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Un numéro par pièce (A 041), le même dans les trois fichiers</td>
+<td><strong>fait</strong> : la suite repart à A 001 chaque 1er janvier, et ne compte que les lignes rangées depuis le premier dossier ; une ligne payée par une facture de Cause porte le numéro de la facture</td>
+<td><code>numerosDesPieces</code></td>
+</tr>
+<tr>
+<td>Les catégories ajoutées, « À classer » (471) à la place de « Autre »</td>
+<td><strong>fait</strong></td>
+<td><code>CATEGORIES_COMPTABLES</code></td>
+</tr>
+<tr>
+<td>Deux catégories de cotisations</td>
+<td><strong>fait</strong> : celles des salariés (431), les vôtres (646)</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>L'Excel à quatre onglets</td>
+<td><strong>fait</strong> : Ventes, Achats, Banque, Comptes ; dates en dates, montants en nombres, totaux en formules, filtres, première ligne figée</td>
+<td><code>src/lib/excel-du-dossier.ts</code>, <code>src/lib/xlsx.ts</code></td>
+</tr>
+<tr>
+<td>Le FEC d'import</td>
+<td><strong>fait</strong> : 18 colonnes, tabulation, ISO 8859-15, journaux VT, HA, BQ, lettrage ; jamais le nom du FEC légal</td>
+<td><code>src/lib/fec-import.ts</code></td>
+</tr>
+<tr>
+<td>Ticket B</td>
+<td><strong>fait</strong> : réécrit dans une écriture droite plus grande, en phrase plutôt qu'en capitales, le total plus grand ; dessous la photo nettoyée ; « Voir la photo en grand » mène au bout</td>
+<td>PDF, <code>nettoyer-photo.ts</code></td>
+</tr>
+<tr>
+<td>Le ticket recadré sans IA</td>
+<td><strong>fait autrement, à la racine</strong> : l'appli recadrait déjà le ticket avant l'envoi depuis octobre, par une règle plus faible, qui REMPLAÇAIT la photo d'origine. Elle est remplacée par celle de la planche, la seule, et l'originale reste gardée à côté</td>
+<td><code>src/lib/redresser-ticket.ts</code></td>
+</tr>
+<tr>
+<td>Aucun gris dans les documents</td>
+<td><strong>fait</strong> (le 24, sur <code>main</code>) ; les nouvelles pages relues par le même contrôle</td>
+<td><code>test-dossier-comptable-pdf.ts</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Décidé par moi, faute de planche :</strong> le geste qui donne sa catégorie à une ligne du relevé suit celui qui la justifie ; l'Excel et le FEC prennent chacun une ligne de fichier sous celle du PDF dans Mes dossiers, qui ne bouge pas.</p>
+<p><strong>Corrigé noir sur blanc :</strong></p>
+<ul>
+<li>le 24 au soir, je vous ai annoncé que « les coins du ticket s'ajusteraient au doigt quand le téléphone doute ». <strong>Ce n'est pas codé</strong> : c'est un écran neuf dans la prise de photo, il passe par une planche. Quand le téléphone doute, seule l'originale part, et le dossier n'a pas de vignette sous ce ticket ;</li>
+<li>la planche du ticket écrivait « aujourd'hui, la vraie photo est au bout du dossier ». C'était inexact : depuis octobre, la photo rangée était déjà le ticket découpé quand l'appli le trouvait, et l'originale était perdue. Elle est désormais gardée.</li>
+</ul>
+<p><strong>Trouvé en relisant, corrigé :</strong> un paiement de client sur une facture faite hors de Cause partait en « remboursement » (471) ; il va au client (411).</p>
+<p><strong>Ce qui n'est pas fait, et pourquoi :</strong> l'autoliquidation d'un sous-traitant (à voir avec votre comptable, ci-dessous) ; un règlement en espèces n'a pas de journal de caisse dans le FEC (la facture reste ouverte au 411) ; la date d'une facture reçue n'est pas lue (son achat se date du jour de la banque) ; la page du comptable ne propose pas l'Excel ni le FEC (vous les lui envoyez depuis Mes dossiers).</p>
+<p><strong>Les chiffres de la batterie</strong> (une seule pour l'ensemble, le 29 novembre 2026) : types, style, mémoire du dépôt, construction et connexion derrière un proxy au vert ; <strong>621 suites de dépôt sur 621</strong> ; <strong>216 suites navigateur sur 218</strong>. Les deux rouges (<code>test-planning-e2e</code>, <code>test-poser-une-date-e2e</code>) le sont aussi sur <code>main</code> seul, rejoués par <code>verifier-rouge-prealable.ts</code> : ils ne viennent pas de ce lot, et <code>TODO.md</code> les connaît (un décor qui n'attend pas le devis de l'écran, un calendrier de fin de mois).</p>
+<p>Une première batterie, le 25, a été coupée par un redémarrage de la machine ; elle avait trouvé six rouges, tous de ce lot, tous corrigés à leur racine : les nouvelles adresses fermées au commercial comme la facturation, un bouton arrondi, la mention de franchise prise de sa seule règle (elle change au 1er janvier 2027), les trois nouvelles colonnes de fichiers déclarées pour la sauvegarde, l'écran des numéros préchauffé, et la rubrique posée au bout de son paquet pour qu'aucune autre ne change de place. En regardant le vrai fichier d'un dossier arrêté, un défaut de plus : l'onglet Comptes nommait le 44574 avec un taux ; corrigé. La migration a été renumérotée 0200 : deux branches voisines avaient pris 0198.</p>
 <h2 id="ce-que-la-planche-montre">Ce que la planche montre</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -97,7 +176,7 @@
 <td>onglet Le FEC</td>
 </tr>
 </tbody></table></div>
-<p><strong>Aucun texte gris</strong> (sa demande du 24 novembre, après la première version) : les trois documents s'écrivent en noir, et ce qui doit ressortir passe par le gras ou la serif. Le vrai PDF (<code>src/server/pdf/dossier-comptable-pdf.ts</code>) écrit encore en gris : à reprendre au codage.</p>
+<p><strong>Aucun texte gris</strong> (sa demande du 24 novembre, après la première version) : les trois documents s'écrivent en noir, et ce qui doit ressortir passe par le gras ou la serif. Le vrai PDF l'est aussi depuis le 24 au soir.</p>
 <p><strong>Un seul jeu de données</strong> (octobre 2026, inventé) nourrit les trois fichiers. Vérifié sur les fichiers téléchargés, pas sur l'écran :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Contrôle</th>
@@ -499,8 +578,8 @@
 <td>son comptable</td>
 </tr>
 <tr>
-<td>Cotisations du patron (646) et des salariés (431) dans une seule catégorie : le comptable sépare, ou Cause en fait deux</td>
-<td>lui</td>
+<td>~~Cotisations du patron (646) et des salariés (431) dans une seule catégorie~~</td>
+<td><strong>tranché le 24 : deux catégories</strong></td>
 </tr>
 <tr>
 <td>L'autoliquidation d'un sous-traitant (clôture, terrassement) : facture sans TVA, le FEC doit l'ajouter des deux côtés. Aucun texte ne nomme l'aménagement paysager ; l'élagage seul n'y est pas soumis (rescrit BOI-RES-TVA-000269 du 9 septembre 2026)</td>
@@ -515,8 +594,8 @@
 <td>à vérifier si son comptable est sur Quadra</td>
 </tr>
 <tr>
-<td>Où se posent les trois fichiers dans Pour mon comptable</td>
-<td>la planche suivante, sur son vrai écran</td>
+<td>~~Où se posent les trois fichiers dans Pour mon comptable~~</td>
+<td><strong>décidé par moi le 25</strong> : sous le PDF dans Mes dossiers</td>
 </tr>
 </tbody></table></div>
 <p><strong>Vu en lisant les sources, hors de ce lot :</strong> l'appli ne déduit pas la TVA d'un repas sans client (<code>src/lib/achat-tva.ts</code>, « repas perso, 0 % »). Le repas d'un salarié sur un chantier n'est ni « perso » ni « d'affaires » : la règle peut faire perdre une TVA déductible. Non tranché ici, à regarder avec son comptable.</p>

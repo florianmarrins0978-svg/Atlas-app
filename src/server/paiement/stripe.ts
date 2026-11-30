@@ -39,13 +39,18 @@ import { getEnv } from "../env";
 import { logger } from "../logger";
 import {
   FORMULES,
+  MODULES,
+  estModule,
   formule,
+  nomDeLAbonnement,
   centimes,
   TVA_ABONNEMENT_POURCENT,
   type FormuleCode,
+  type ModuleCode,
   type Periodicite,
 } from "@/lib/abonnements";
 import { remboursementAuProrata, type RaisonDepart } from "@/lib/resiliation";
+import { plusUnePeriode } from "@/lib/changement-de-formule";
 import type { EtatVenuDuPrestataire } from "../repositories/abonnements";
 
 /**
@@ -62,8 +67,21 @@ export function paiementConfigure(): boolean {
   return Boolean(getEnv().paiementCleSecrete);
 }
 
-export type Echec = { ok: false; erreur: "non_configure" | "prestataire_injoignable" | "prestataire_refuse" };
-export type Ouverture = { ok: true; url: string };
+/**
+ * **`carte_refusee` et `confirmation_bancaire` viennent d'un débit immédiat
+ * refusé** (la montée, `monterToutDeSuite`) : Stripe répond 402, et rien n'a
+ * changé chez lui. Les distinguer dit au patron quoi faire : changer de carte,
+ * ou répondre à sa banque.
+ */
+export type Echec = {
+  ok: false;
+  erreur: "non_configure" | "prestataire_injoignable" | "prestataire_refuse" | "carte_refusee" | "confirmation_bancaire";
+};
+/**
+ * `session` : l'identifiant de la session de paiement, quand il y en a une (pas
+ * pour le guichet). La carte de l'essai le retient (`session_de_carte`).
+ */
+export type Ouverture = { ok: true; url: string; session?: string };
 
 /**
  * Encode en `application/x-www-form-urlencoded`, la seule forme que l'API de
@@ -117,6 +135,14 @@ async function appeler(
     // Le détail va au journal, jamais à l'écran : il porte des identifiants de
     // compte, et il est écrit en anglais pour un développeur.
     logger.error("Le prestataire de paiement a refusé", { chemin, statut: reponse.status, reponse: donnees });
+    // **402, c'est un PAIEMENT refusé**, pas une requête fausse : la carte, ou
+    // la banque qui veut une confirmation (3D Secure). Avec
+    // `payment_behavior=error_if_incomplete`, l'abonnement n'a pas bougé.
+    if (reponse.status === 402) {
+      const e = estObjet(donnees.error) ? donnees.error : {};
+      const confirmation = e.code === "authentication_required" || e.decline_code === "authentication_required";
+      return { ok: false, erreur: confirmation ? "confirmation_bancaire" : "carte_refusee" };
+    }
     return { ok: false, erreur: "prestataire_refuse" };
   }
 
@@ -140,10 +166,25 @@ async function appeler(
  * bouge, un objet neuf naît tout seul et l'ancien reste attaché aux abonnements
  * qui le portaient — ce qui est précisément ce qu'on veut, personne ne devant
  * être reprélevé d'un montant qu'il n'a pas accepté.
+ *
+ * **LES OUTILS DE PAYSAGE ENTRENT DANS CE MÊME PRIX** (18 et 19 novembre 2026) :
+ * « Artisan, avec les outils de paysage » est un prix à lui
+ * (`atlas_artisan_paysage_mensuelle_4500`), jamais une seconde ligne. Un
+ * abonnement Atlas n'a qu'une ligne (`ligneUnique` refuse d'en deviner une
+ * parmi deux), et ajouter ou retirer les outils se fait en changeant ce prix,
+ * exactement comme un changement de formule : ajouter est une montée, retirer
+ * une descente à l'échéance (`src/lib/changement-de-formule.ts`).
  */
-async function prixDeLaFormule(f: (typeof FORMULES)[number], periodicite: Periodicite): Promise<{ ok: true; prix: string } | Echec> {
-  const montant = centimes(f, periodicite);
-  const cle = `atlas_${f.code}_${periodicite}_${montant}`;
+async function prixDeLaFormule(
+  f: (typeof FORMULES)[number],
+  periodicite: Periodicite,
+  modules: readonly ModuleCode[]
+): Promise<{ ok: true; prix: string } | Echec> {
+  const montant = centimes(f, periodicite, modules);
+  // L'ordre de `MODULES`, jamais celui de l'appelant : deux ordres feraient
+  // deux clés, donc deux prix, pour le même abonnement.
+  const avec = MODULES.filter((m) => modules.includes(m.code));
+  const cle = ["atlas", f.code, ...avec.map((m) => m.code), periodicite, montant].join("_");
 
   const existant = await appeler(
     `/v1/prices?lookup_keys[]=${encodeURIComponent(cle)}&active=true&limit=1`,
@@ -167,7 +208,7 @@ async function prixDeLaFormule(f: (typeof FORMULES)[number], periodicite: Period
       // reprendre évite un refus pour clé occupée — la seule cause possible
       // étant un prix qu'on a nous-même désactivé.
       transfer_lookup_key: "true",
-      "product_data[name]": `Cause ${f.nom}`,
+      "product_data[name]": `Cause ${nomDeLAbonnement(f.code, modules)}`,
     })
   );
   if (!cree.ok) return cree;
@@ -231,23 +272,31 @@ async function tauxDeTva(): Promise<{ ok: true; taux: string } | Echec> {
 /**
  * OUVRIR LE PAIEMENT — la page hébergée où il saisit sa carte.
  *
- * **`metadata` porte la formule choisie**, et c'est par là qu'on la relit au
- * retour : déduire la formule du montant obligerait à faire correspondre des
- * centimes à une grille, et une remise suffirait à tout fausser.
+ * **`metadata` porte la formule choisie, et ses modules**, et c'est par là
+ * qu'on les relit au retour : déduire la formule du montant obligerait à faire
+ * correspondre des centimes à une grille, et une remise suffirait à tout
+ * fausser.
  */
 export async function ouvrirLePaiement(params: {
   entrepriseId: string;
   email: string | null;
   formule: FormuleCode;
   periodicite: Periodicite;
+  modules: readonly ModuleCode[];
   /** Où le patron revient — succès et abandon. Fournies par l'appelant. */
   retourSucces: string;
   retourAbandon: string;
+  /**
+   * Des jours d'essai, sans rien débiter avant (le modèle A, sa validation du
+   * 23 novembre 2026). Absent : le paiement commence tout de suite, comme
+   * pour une entreprise dont le SIREN a déjà eu son essai.
+   */
+  joursDEssai?: number;
 }): Promise<Ouverture | Echec> {
   const f = formule(params.formule);
   if (!f) return { ok: false, erreur: "prestataire_refuse" };
 
-  const prix = await prixDeLaFormule(f, params.periodicite);
+  const prix = await prixDeLaFormule(f, params.periodicite, params.modules);
   if (!prix.ok) return prix;
   const tva = await tauxDeTva();
   if (!tva.ok) return tva;
@@ -266,9 +315,19 @@ export async function ouvrirLePaiement(params: {
     "subscription_data[metadata][entreprise_id]": params.entrepriseId,
     "subscription_data[metadata][formule]": params.formule,
     "subscription_data[metadata][periodicite]": params.periodicite,
+    "subscription_data[metadata][modules]": etiquetteDesModules(params.modules),
     // Sur l'abonnement, pas sur la ligne : un changement de formule remplace
     // la ligne, et la TVA partirait avec elle.
     "subscription_data[default_tax_rates][0]": tva.taux,
+    // L'essai : la carte est demandée quand même (c'est tout le modèle A), et
+    // un essai qui finirait sans carte s'annule au lieu de laisser un impayé.
+    ...(params.joursDEssai && params.joursDEssai > 0
+      ? {
+          "subscription_data[trial_period_days]": params.joursDEssai,
+          payment_method_collection: "always",
+          "subscription_data[trial_settings][end_behavior][missing_payment_method]": "cancel",
+        }
+      : {}),
   });
 
   const r = await appeler("/v1/checkout/sessions", "POST", corps);
@@ -279,7 +338,7 @@ export async function ouvrirLePaiement(params: {
     logger.error("Le prestataire n'a pas rendu d'adresse de paiement", { reponse: r.donnees });
     return { ok: false, erreur: "prestataire_refuse" };
   }
-  return { ok: true, url };
+  return { ok: true, url, ...(typeof r.donnees.id === "string" ? { session: r.donnees.id } : {}) };
 }
 
 /**
@@ -324,7 +383,11 @@ export async function lireLaSessionDePaiement(
 
   const abonnementBrut = r.donnees.subscription;
   if (!estObjet(abonnementBrut)) {
-    logger.error("La session de paiement ne porte aucun abonnement", { sessionId });
+    // Une session encore ouverte, ou expirée, n'a pas d'abonnement : c'est
+    // l'état normal d'une carte pas encore posée (`src/app/essai`), qui la
+    // relit à chaque ouverture. Seule une session TERMINÉE sans abonnement est
+    // une anomalie à journaliser.
+    if (r.donnees.status === "complete") logger.error("La session de paiement ne porte aucun abonnement", { sessionId });
     return { ok: false, erreur: "prestataire_refuse" };
   }
 
@@ -337,6 +400,25 @@ export async function lireLaSessionDePaiement(
 
 function estObjet(v: unknown): v is Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/**
+ * L'ÉTIQUETTE DES MODULES : « paysage », ou vide. **Vide l'efface** chez le
+ * prestataire : c'est ainsi qu'un abonnement qui retire ses outils perd aussi
+ * l'étiquette qui les lui rendait.
+ */
+function etiquetteDesModules(modules: readonly ModuleCode[]): string {
+  return MODULES.filter((m) => modules.includes(m.code))
+    .map((m) => m.code)
+    .join(",");
+}
+
+/** Relit l'étiquette ; `null` quand elle nomme un module qu'Atlas ne connaît pas. */
+function modulesLus(brut: unknown): ModuleCode[] | null {
+  if (brut === undefined || brut === null || brut === "") return [];
+  if (typeof brut !== "string") return null;
+  const codes = brut.split(",").map((c) => c.trim());
+  return codes.every(estModule) ? (codes as ModuleCode[]) : null;
 }
 
 /**
@@ -373,16 +455,36 @@ export function lireUnAbonnement(brut: Record<string, unknown>): EtatVenuDuPrest
     logger.error("Abonnement sans périodicité reconnue", { abonnement: id, periodicite: String(codePeriodicite) });
     return null;
   }
+  // Un module inconnu : on ne devine pas ce qui est payé, pour la même raison
+  // qu'une formule inconnue. Absent ou vide : aucun module, les abonnements
+  // d'avant le 18 novembre 2026 n'en portent pas.
+  const modules = modulesLus(meta.modules);
+  if (!modules) {
+    logger.error("Abonnement aux modules non reconnus", { abonnement: id, modules: String(meta.modules) });
+    return null;
+  }
 
   return {
     formule: codeFormule as FormuleCode,
+    modules,
     periodicite: codePeriodicite,
     statut: statutLu(brut.status),
     periodeFin: finDePeriode(brut),
     annulationDemandee: brut.cancel_at_period_end === true,
     clientPrestataire: clientId,
     abonnementPrestataire: id,
+    changementPrevu: calendrierDe(brut) !== null,
+    // L'essai chez le prestataire : sa fin, lue seulement tant qu'il y est.
+    essaiJusquAu: brut.status === "trialing" && typeof brut.trial_end === "number" ? new Date(brut.trial_end * 1000) : null,
   };
+}
+
+/** Le calendrier de l'abonnement (« subscription schedule »), identifiant ou objet développé. */
+function calendrierDe(brut: Record<string, unknown>): string | null {
+  const c = brut.schedule;
+  if (typeof c === "string") return c;
+  if (estObjet(c) && typeof c.id === "string") return c.id;
+  return null;
 }
 
 /** Ce qu'une facture PAYÉE de Stripe dit, et qu'Atlas recopie sur la sienne. */
@@ -489,69 +591,259 @@ function finDePeriode(brut: Record<string, unknown>): Date | null {
   return null;
 }
 
+/** Le début de la période payée, aux deux mêmes endroits que `finDePeriode`, et pour la même raison. */
+function debutDePeriode(brut: Record<string, unknown>): number | null {
+  if (typeof brut.current_period_start === "number") return brut.current_period_start;
+  const lignes = estObjet(brut.items) ? brut.items.data : null;
+  if (Array.isArray(lignes) && lignes.length > 0 && estObjet(lignes[0]) && typeof lignes[0].current_period_start === "number") {
+    return lignes[0].current_period_start;
+  }
+  return null;
+}
+
 /**
- * CHANGER DE FORMULE — au prorata, sans repasser par la carte bancaire.
+ * La ligne unique d'un abonnement d'Atlas, et son prix. Une ligne devinée
+ * ferait naître une SECONDE ligne facturée à côté de la première : deux
+ * lignes, ou une ligne sans identifiant, se refusent.
+ */
+function ligneUnique(brut: Record<string, unknown>): { ligne: string; prix: string | null } | null {
+  const lignes = estObjet(brut.items) ? brut.items.data : null;
+  if (!Array.isArray(lignes) || lignes.length !== 1 || !estObjet(lignes[0]) || typeof lignes[0].id !== "string") return null;
+  const p = lignes[0].price;
+  return { ligne: lignes[0].id, prix: typeof p === "string" ? p : estObjet(p) && typeof p.id === "string" ? p.id : null };
+}
+
+async function lireLAbonnement(id: string): Promise<{ ok: true; brut: Record<string, unknown> } | Echec> {
+  const r = await appeler(`/v1/subscriptions/${encodeURIComponent(id)}`, "GET");
+  return r.ok ? { ok: true, brut: r.donnees } : r;
+}
+
+/**
+ * Retire le calendrier d'un abonnement, s'il en a un : l'abonnement continue
+ * tel qu'il est, à sa formule payée, et ce qui attendait l'échéance n'arrivera
+ * pas. Aucun argent ne bouge.
+ */
+async function libererLeCalendrier(brut: Record<string, unknown>): Promise<{ ok: true } | Echec> {
+  const calendrier = calendrierDe(brut);
+  if (!calendrier) return { ok: true };
+  const r = await appeler(`/v1/subscription_schedules/${encodeURIComponent(calendrier)}/release`, "POST", "");
+  return r.ok ? { ok: true } : r;
+}
+
+/**
+ * CHANGER DE FORMULE TOUT DE SUITE — et DÉBITER tout de suite, ses décisions
+ * du 23 novembre 2026 (`src/lib/changement-de-formule.ts`). Payé pour de vrai
+ * avec une clé de test, l'ancien changement (au prorata, sur la facture
+ * suivante) offrait la formule du dessus à qui montait puis résiliait.
  *
- * C'est ce que l'article 14.6 des conditions annonce : *« le changement prend
- * effet immédiatement, et la différence est calculée au prorata »*. Sans cette
- * fonction, cet article serait une promesse que le code ne tient pas.
+ * | `facon` | Ce que Stripe reçoit | Ce qui est débité |
+ * |---|---|---|
+ * | `monter-au-mois` | `billing_cycle_anchor=now`, `proration_behavior=none` | le mois entier de la nouvelle formule, aujourd'hui devient l'échéance |
+ * | `passer-a-l-annee` | les mêmes | l'année entière |
+ * | `monter-a-l-annee` | `proration_behavior=always_invoice`, `proration_date` = début de la période | l'ancienne année créditée en entier, la nouvelle due en entier : la DIFFÉRENCE ENTIÈRE, jamais au prorata ; l'échéance ne bouge pas |
+ *
+ * **`payment_behavior=error_if_incomplete`** : si le paiement ne passe pas
+ * (carte refusée, ou banque qui veut une confirmation), Stripe répond 402 et
+ * l'abonnement NE CHANGE PAS. C'est ce que dit la feuille : « Vous restez sur
+ * Artisan, rien n'est débité ».
+ *
+ * **NON ÉPROUVÉ CONTRE STRIPE** (sa documentation n'est pas joignable d'ici) :
+ * que `proration_date` au début de la période soit accepté et donne bien la
+ * différence entière, et la forme exacte du refus 3D Secure. À jouer sur son
+ * espace avec sa clé de test, avant toute livraison (`TODO.md`).
  *
  * **Pourquoi PAS le guichet du prestataire.** Son portail sait changer de
- * formule — à condition qu'on y ait déclaré les prix à la main. C'est
- * exactement la seconde grille tarifaire que `prixDeLaFormule` refuse. Le
- * changement se fait donc ici, avec le montant qu'Atlas connaît.
- *
- * **Et surtout PAS un second abonnement.** Ouvrir une nouvelle page de
- * paiement pour qui est déjà abonné le ferait prélever deux fois, sur deux
- * abonnements vivants — le défaut le plus cher que cet écran puisse produire.
+ * formule, à condition qu'on y ait déclaré les prix à la main : la seconde
+ * grille tarifaire que `prixDeLaFormule` refuse. **Et surtout PAS un second
+ * abonnement** : il serait prélevé deux fois, tous les mois.
  */
-export async function changerLaFormule(params: {
+export async function monterToutDeSuite(params: {
   abonnementPrestataire: string;
   formule: FormuleCode;
   periodicite: Periodicite;
+  /** Les modules VOULUS, pas ceux d'avant : ajouter les outils est une montée. */
+  modules: readonly ModuleCode[];
+  facon: "monter-au-mois" | "monter-a-l-annee" | "passer-a-l-annee";
 }): Promise<{ ok: true; etat: EtatVenuDuPrestataire } | Echec> {
   const f = formule(params.formule);
   if (!f) return { ok: false, erreur: "prestataire_refuse" };
 
-  // La ligne à remplacer : un abonnement Atlas n'en a qu'une, et la lire vaut
-  // mieux que de la supposer — une ligne devinée ferait naître une SECONDE
-  // ligne facturée à côté de la première.
-  const actuel = await appeler(`/v1/subscriptions/${encodeURIComponent(params.abonnementPrestataire)}`, "GET");
-  if (!actuel.ok) return actuel;
-
-  const lignes = estObjet(actuel.donnees.items) ? actuel.donnees.items.data : null;
-  if (!Array.isArray(lignes) || lignes.length !== 1 || !estObjet(lignes[0]) || typeof lignes[0].id !== "string") {
+  const lu = await lireLAbonnement(params.abonnementPrestataire);
+  if (!lu.ok) return lu;
+  const ligne = ligneUnique(lu.brut);
+  if (!ligne) {
     logger.error("Abonnement dont la ligne ne se lit pas", { abonnement: params.abonnementPrestataire });
     return { ok: false, erreur: "prestataire_refuse" };
   }
-  const ligneId = lignes[0].id;
 
-  const prix = await prixDeLaFormule(f, params.periodicite);
+  // La différence entière se compte depuis le début de la période : sans lui,
+  // Stripe ferait un prorata, et le montant débité ne serait plus celui que
+  // la feuille a annoncé. On refuse plutôt que de le deviner.
+  const debut = debutDePeriode(lu.brut);
+  if (params.facon === "monter-a-l-annee" && debut === null) {
+    logger.error("Début de période illisible : la différence à l'année ne se calcule pas", { abonnement: params.abonnementPrestataire });
+    return { ok: false, erreur: "prestataire_refuse" };
+  }
+
+  const prix = await prixDeLaFormule(f, params.periodicite, params.modules);
   if (!prix.ok) return prix;
+
+  // Un calendrier resté chez le prestataire (une descente que l'écran ne
+  // savait plus) ramènerait l'ancienne formule à l'échéance : il part avant.
+  const libre = await libererLeCalendrier(lu.brut);
+  if (!libre.ok) return libre;
 
   const r = await appeler(
     `/v1/subscriptions/${encodeURIComponent(params.abonnementPrestataire)}`,
     "POST",
     corpsFormulaire({
-      "items[0][id]": ligneId,
+      "items[0][id]": ligne.ligne,
       "items[0][price]": prix.prix,
-      // Le prorata, c'est ce que l'article 14.6 promet. Sans ce paramètre, le
-      // changement serait gratuit jusqu'à la prochaine échéance dans un sens,
-      // et payé deux fois dans l'autre.
-      proration_behavior: "create_prorations",
+      payment_behavior: "error_if_incomplete",
+      ...(params.facon === "monter-a-l-annee"
+        ? { proration_behavior: "always_invoice", proration_date: debut ?? undefined }
+        : { proration_behavior: "none", billing_cycle_anchor: "now" }),
       // La formule se relit dans les étiquettes, ici comme au premier paiement :
       // une seule façon de savoir quelle formule porte un abonnement.
       "metadata[formule]": params.formule,
       "metadata[periodicite]": params.periodicite,
+      "metadata[modules]": etiquetteDesModules(params.modules),
       // Un changement de formule annule une résiliation en cours : il vient de
       // choisir de rester. Laisser le drapeau couperait son abonnement neuf à
-      // la fin du mois, sans que rien ne l'en avertisse.
+      // la fin de la période, sans que rien ne l'en avertisse.
       cancel_at_period_end: "false",
     })
   );
   if (!r.ok) return r;
 
   const etat = lireUnAbonnement(r.donnees);
+  if (!etat) return { ok: false, erreur: "prestataire_refuse" };
+  return { ok: true, etat };
+}
+
+/**
+ * CHANGER DE FORMULE À L'ÉCHÉANCE — descendre, ou passer de l'année au mois :
+ * rien n'est débité aujourd'hui, et il garde jusque-là la formule qu'il a
+ * payée (sa décision du 23 novembre 2026, l'article 14.6).
+ *
+ * **Un calendrier chez le prestataire** (« subscription schedule ») : la
+ * période en cours, telle quelle, puis la nouvelle formule. Changer le prix de
+ * l'abonnement lui-même ne convient pas : de l'année au mois, Stripe remet
+ * l'échéance à aujourd'hui et débite sur-le-champ. Les étiquettes de la phase
+ * qui commence passent sur l'abonnement le jour venu ; le crochet relit alors
+ * la nouvelle formule, et la ligne d'Atlas avec elle.
+ *
+ * Un calendrier déjà là (une descente précédente) est retiré d'abord : on
+ * repart de l'abonnement tel qu'il est, plutôt que de recomposer ses phases.
+ *
+ * **La TVA est redonnée à chaque phase** : une phase sans taux ferait partir
+ * la nouvelle formule hors taxe, soit 20 % de recette en moins chaque mois.
+ *
+ * **NON ÉPROUVÉ CONTRE STRIPE**, comme `monterToutDeSuite` : à jouer sur son
+ * espace avec sa clé de test.
+ */
+export async function prevoirALEcheance(params: {
+  abonnementPrestataire: string;
+  formule: FormuleCode;
+  periodicite: Periodicite;
+  /** Les modules VOULUS, pas ceux d'avant : les retirer, c'est passer une liste vide. */
+  modules: readonly ModuleCode[];
+}): Promise<{ ok: true; etat: EtatVenuDuPrestataire } | Echec> {
+  const f = formule(params.formule);
+  if (!f) return { ok: false, erreur: "prestataire_refuse" };
+
+  const lu = await lireLAbonnement(params.abonnementPrestataire);
+  if (!lu.ok) return lu;
+  const ligne = ligneUnique(lu.brut);
+  const meta = estObjet(lu.brut.metadata) ? lu.brut.metadata : {};
+  if (!ligne?.prix || typeof meta.formule !== "string" || typeof meta.periodicite !== "string") {
+    logger.error("Abonnement illisible : la descente ne se prévoit pas", { abonnement: params.abonnementPrestataire });
+    return { ok: false, erreur: "prestataire_refuse" };
+  }
+
+  const libre = await libererLeCalendrier(lu.brut);
+  if (!libre.ok) return libre;
+
+  const cree = await appeler(
+    "/v1/subscription_schedules",
+    "POST",
+    corpsFormulaire({ from_subscription: params.abonnementPrestataire })
+  );
+  if (!cree.ok) return cree;
+  const calendrier = cree.donnees.id;
+  const phases = cree.donnees.phases;
+  const phase = Array.isArray(phases) && phases.length > 0 && estObjet(phases[0]) ? phases[0] : null;
+  if (typeof calendrier !== "string" || !phase || typeof phase.start_date !== "number" || typeof phase.end_date !== "number") {
+    logger.error("Calendrier du prestataire illisible", { abonnement: params.abonnementPrestataire });
+    return { ok: false, erreur: "prestataire_refuse" };
+  }
+
+  const prix = await prixDeLaFormule(f, params.periodicite, params.modules);
+  if (!prix.ok) return prix;
+  const tva = await tauxDeTva();
+  if (!tva.ok) return tva;
+
+  // La nouvelle formule court une période, puis le calendrier se retire et
+  // l'abonnement continue seul : `end_date` plutôt qu'un nombre de
+  // répétitions, dont le nom change d'une version de l'API à l'autre.
+  const finDeLaSuivante = Math.round(plusUnePeriode(new Date(phase.end_date * 1000), params.periodicite).getTime() / 1000);
+  // Les modules se redisent à chaque phase : une phase sans leur étiquette
+  // les ferait perdre à l'échéance, et `lireUnAbonnement` lirait « aucun ».
+  const etiquettes = (formuleCode: string, periodicite: string, modules: string) => ({
+    entreprise_id: typeof meta.entreprise_id === "string" ? meta.entreprise_id : undefined,
+    formule: formuleCode,
+    periodicite,
+    modules,
+  });
+  const champs: Record<string, string | number | undefined> = {
+    end_behavior: "release",
+    proration_behavior: "none",
+    "phases[0][items][0][price]": ligne.prix,
+    "phases[0][items][0][quantity]": 1,
+    "phases[0][start_date]": phase.start_date,
+    "phases[0][end_date]": phase.end_date,
+    "phases[0][default_tax_rates][0]": tva.taux,
+    "phases[0][proration_behavior]": "none",
+    "phases[1][items][0][price]": prix.prix,
+    "phases[1][items][0][quantity]": 1,
+    "phases[1][end_date]": finDeLaSuivante,
+    "phases[1][default_tax_rates][0]": tva.taux,
+    "phases[1][proration_behavior]": "none",
+  };
+  const modulesPayes = typeof meta.modules === "string" ? meta.modules : "";
+  for (const [cle, valeur] of Object.entries(etiquettes(meta.formule, meta.periodicite, modulesPayes))) {
+    champs[`phases[0][metadata][${cle}]`] = valeur;
+  }
+  for (const [cle, valeur] of Object.entries(etiquettes(params.formule, params.periodicite, etiquetteDesModules(params.modules)))) {
+    champs[`phases[1][metadata][${cle}]`] = valeur;
+  }
+
+  const maj = await appeler(`/v1/subscription_schedules/${encodeURIComponent(calendrier)}`, "POST", corpsFormulaire(champs));
+  if (!maj.ok) return maj;
+
+  // L'abonnement relu : il porte maintenant son calendrier, et toujours la
+  // formule payée jusqu'à l'échéance.
+  const relu = await lireLAbonnement(params.abonnementPrestataire);
+  if (!relu.ok) return relu;
+  const etat = lireUnAbonnement(relu.brut);
+  if (!etat) return { ok: false, erreur: "prestataire_refuse" };
+  return { ok: true, etat };
+}
+
+/**
+ * « GARDER ENTREPRISE » — la descente prévue est retirée, l'abonnement
+ * continue à sa formule payée. Aucun argent ne bouge.
+ */
+export async function garderLaFormule(params: {
+  abonnementPrestataire: string;
+}): Promise<{ ok: true; etat: EtatVenuDuPrestataire } | Echec> {
+  const lu = await lireLAbonnement(params.abonnementPrestataire);
+  if (!lu.ok) return lu;
+  const libre = await libererLeCalendrier(lu.brut);
+  if (!libre.ok) return libre;
+  const relu = await lireLAbonnement(params.abonnementPrestataire);
+  if (!relu.ok) return relu;
+  const etat = lireUnAbonnement(relu.brut);
   if (!etat) return { ok: false, erreur: "prestataire_refuse" };
   return { ok: true, etat };
 }
@@ -586,6 +878,14 @@ export async function demanderLaResiliation(params: {
   raison: RaisonDepart | null;
   texte: string | null;
 }): Promise<{ ok: true; etat: EtatVenuDuPrestataire } | Echec> {
+  // **Une descente prévue n'a plus d'objet** : l'abonnement s'arrête à cette
+  // même échéance. Le calendrier part d'abord, sans quoi il porterait encore
+  // la phase suivante, et le prestataire refuserait l'arrêt.
+  const lu = await lireLAbonnement(params.abonnementPrestataire);
+  if (!lu.ok) return lu;
+  const libre = await libererLeCalendrier(lu.brut);
+  if (!libre.ok) return libre;
+
   const r = await appeler(
     `/v1/subscriptions/${encodeURIComponent(params.abonnementPrestataire)}`,
     "POST",

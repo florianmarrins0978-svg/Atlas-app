@@ -71,6 +71,29 @@ bloquait à tort.
 
 ---
 
+## 0 bis. Son entreprise : ne plus jamais le lui redemander
+
+**Sa colère du 27 novembre 2026 :** *« nom, prénom, numéro de Kbis, numéro de
+téléphone, c'est des infos que tu me demandes 10 fois par jour »*. Une session
+ne garde rien de la précédente : ce qui n'est pas ici est perdu. Le voici,
+relevé sur son extrait Kbis du 19 novembre 2026.
+
+| | |
+|---|---|
+| Nom | Florian Martins |
+| Entreprise | entreprise individuelle, nom commercial **Cause** |
+| Immatriculation | RCS Versailles 133 027 037 (SIREN 133 027 037), le 19/11/2026 |
+| Début d'activité | 17/11/2026 |
+| Activité déclarée | Édition de logiciels applicatifs et mise à disposition par abonnement en ligne d'un logiciel de gestion destiné aux artisans |
+| Son entreprise de paysage | Eden Nature (celle qui sert à éprouver l'appli) |
+| Adresse | 10 rue Denfert Rochereau, 78200 Mantes-la-Jolie |
+| Téléphone | 06 79 98 45 14 |
+| E-mail | edennature.contact@gmail.com |
+
+**Ce dépôt est PUBLIC.** Ce qui est ici se lit par n'importe qui. Son adresse
+et son téléphone y sont sur son « oui » du 27 novembre 2026, donné en le
+sachant ; sa date de naissance n'y entre jamais.
+
 ## 1. Reprendre le travail : la première chose à faire
 
 Avant d'écrire une ligne de code dans une nouvelle conversation, dans cet ordre :

@@ -54,10 +54,9 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     motsCles: ["deviennent", "arret", "arreter", "resiliation", "apres", "recuperer", "perdre", "quitte"],
     geste:
       "Avant d'arrêter, téléchargez tout : Mes données, « Télécharger mes données ». Le fichier se lit sans " +
-      "Cause. Les pièces comptables restent gardées dix ans, comme la loi l'impose.",
-    reserve: "Le délai pendant lequel vos données restent récupérables après la fin de l'abonnement n'est pas encore fixé.",
+      "Cause. Vos données restent récupérables 30 jours après la fin de l'abonnement ; les pièces comptables, dix ans, comme la loi l'impose.",
     source: CONDITIONS,
-    preuves: ["restent récupérables par ce moyen pendant [À COMPLÉTER", "dans un format exploitable sans Atlas"],
+    preuves: ["restent récupérables par ce moyen pendant 30 jours", "dans un format exploitable sans Cause"],
     ailleurs: [{ source: "src/app/reglages/donnees/BoutonTelecharger.tsx", preuves: ["Télécharger mes données"] }],
   },
   {
@@ -139,11 +138,13 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     ou: "« Réglages » dans la barre du bas, puis Abonnement",
     intitule: "L'essai gratuit : combien de jours, et ce qui se passe après",
     motsCles: ["essai", "gratuit", "gratuitement", "tester", "essayer", "decouvrir", "fin"],
+    // **La carte au début, depuis le 24 novembre 2026** (le modèle A) : la
+    // phrase d'avant (« sans carte bancaire ») est devenue fausse ce jour-là.
     geste:
-      `Un compte neuf a ${JOURS_ESSAI} jours d'essai gratuit, sans carte bancaire, avec toutes les fonctions ouvertes. ` +
-      "À la fin, vous voyez toujours tout, mais il faut choisir une formule pour créer de nouveau.",
-    source: "src/lib/abonnements.ts",
-    preuves: ["export const JOURS_ESSAI", 'FORMULE_DE_LESSAI: FormuleCode = "illimite"', "Choisissez une formule pour créer de nouveau"],
+      `Un compte neuf a ${JOURS_ESSAI} jours d'essai gratuit. Votre carte est demandée au début, et rien n'est prélevé pendant l'essai. ` +
+      "Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement. Sinon, la formule choisie commence à la fin de l'essai.",
+    source: "src/lib/essai-avec-carte.ts",
+    preuves: ["export function joursDEssaiAuPaiement", "Pour arrêter avant et ne rien payer, touchez « Résilier » dans Réglages, Abonnement."],
   },
   {
     id: "abonnement-personnes",
@@ -151,13 +152,21 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     ou: "« Réglages » dans la barre du bas, puis Abonnement",
     intitule: "Combien de salariés et de personnes on peut ajouter",
     motsCles: ["combien", "salaries", "personnes", "utilisateurs", "comptes", "limite", "maximum", "ajouter"],
+    // **Artisan est pour une seule personne** depuis le 18 novembre 2026 : la
+    // phrase d'avant (« quelle que soit la formule ») est devenue fausse ce
+    // jour-là. Elle se calcule sur les formules, pour ne plus le redevenir.
     geste:
-      "Vos salariés ont accès au planning quelle que soit la formule. Ce qui est compté, ce sont les personnes qui font " +
-      "les devis et les factures : " +
-      FORMULES.map((f) => `${f.nom}, ${f.plafondFabricants === null ? "autant que vous voulez" : f.plafondFabricants}`).join(" ; ") +
+      FORMULES.filter((f) => f.plafondComptes !== null)
+        .map((f) => `${f.nom} est pour vous seul.`)
+        .join(" ") +
+      " Dans les autres formules, vos salariés ont accès au planning sans être comptés. Ce qui est compté, ce sont les " +
+      "personnes qui font les devis et les factures : " +
+      FORMULES.filter((f) => f.plafondComptes === null)
+        .map((f) => `${f.nom}, ${f.plafondFabricants === null ? "autant que vous voulez" : f.plafondFabricants}`)
+        .join(" ; ") +
       ".",
     source: "src/lib/abonnements.ts",
-    preuves: ["Vos salariés ont accès au planning", "plafondFabricants"],
+    preuves: ["Vos salariés ont accès au planning", "plafondFabricants", "plafondComptes"],
   },
   {
     id: "ecrire-a-atlas",

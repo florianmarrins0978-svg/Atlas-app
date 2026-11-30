@@ -48,8 +48,11 @@ import { estCheminPublic } from "@/lib/chemins-publics";
  *   revenu le 30 août** — sa propre demande, depuis cette page : un bouton de
  *   plus dans l'en-tête n'en fait pas un écran d'application, contrairement à
  *   une barre d'onglets entière.
+ * - `/essai` est la carte à poser (le modèle A, 24 novembre 2026) : l'appli
+ *   reste fermée jusqu'à elle, et chaque onglet y ramènerait. La barre
+ *   recouvrait « Plus tard », vue sur l'écran le 29 novembre.
  */
-export const ECRANS_DU_PATRON_SANS_NAVIGATION = ["/documents-legaux", "/verifier-email"];
+export const ECRANS_DU_PATRON_SANS_NAVIGATION = ["/documents-legaux", "/verifier-email", "/essai"];
 
 export function estEcranSansNavigation(chemin: string | null): boolean {
   if (!chemin) return false;

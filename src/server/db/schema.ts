@@ -83,6 +83,13 @@ export const users = pgTable("users", {
    * 4 novembre 2026 : « ensuite la fenêtre ne revient plus jamais ».
    */
   aideNoteDevisVueLe: timestamp("aide_note_devis_vue_le", { withTimezone: true }),
+  /**
+   * Quand la carte « La visite guidée » de l'accueil a été suivie ou refusée
+   * (migration 0194) ; NULL : jamais. Une seule fois par compte, sa décision du
+   * 23 novembre 2026 : « une seule fois au premier accueil, et qu'il puisse
+   * enlever le bouton ».
+   */
+  visiteGuideeVueLe: timestamp("visite_guidee_vue_le", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -121,6 +128,8 @@ export const entreprises = pgTable("entreprises", {
   id: uuid("id").primaryKey().defaultRandom(),
   nom: text("nom").notNull(),
   siret: text("siret"),
+  // Migration 0196 : vrai tant que le registre n'a pas confirmé le SIRET tapé.
+  siretAConfirmer: boolean("siret_a_confirmer").notNull().default(false),
   /**
    * La mention du répertoire des métiers, libre et facultative (migration
    * 0128) : « RM 33 », ou ce que sa chambre des métiers demandera. Aucun texte
@@ -134,6 +143,11 @@ export const entreprises = pgTable("entreprises", {
   iban: text("iban"),
   /** « SASU », « EI », « EURL »… Figure sur les documents (migration 0039). */
   formeJuridique: text("forme_juridique"),
+  /**
+   * Les numéros de compte changés dans Réglages, par catégorie (migration
+   * 0200). Vide : ceux que Cause propose. Relus par `lireNumerosChoisis`.
+   */
+  numerosComptes: jsonb("numeros_comptes").$type<Record<string, string>>().notNull().default({}),
   /**
    * Le capital social et le RCS (migration 0072) — n'ont de sens que pour une
    * société, jamais une EI ou une micro-entreprise (`formeADuCapital`).
@@ -3287,6 +3301,8 @@ export const achatsTva = pgTable("achats_tva", {
   tvaDeductible: numeric("tva_deductible", { precision: 12, scale: 2 }).notNull(),
   /** Le ticket photographié, dans le stockage. `null` pour une saisie à la main. */
   photoCle: text("photo_cle"),
+  /** La photo recadrée et nettoyée dans le téléphone (migration 0200). L'originale reste la pièce. */
+  photoNetteCle: text("photo_nette_cle"),
   /** Chaque ligne imprimée du ticket (migration 0146), `null` pour les tickets d'avant. */
   lignesImprimees: jsonb("lignes_imprimees").$type<LigneImprimee[]>(),
   /** Par où il est entré. Sert le jour où une lecture automatique se révèle
@@ -4148,9 +4164,32 @@ export const abonnements = pgTable(
     // « essai » depuis la migration 0089 — quinze jours sans carte, puis lecture seule.
     statut: text("statut", { enum: ["essai", "actif", "impaye", "resilie"] }).notNull(),
     periodeFin: timestamp("periode_fin", { withTimezone: true }),
+    /**
+     * L'essai est fini parce que son entreprise l'avait déjà eu, reconnue à son
+     * SIREN (migration 0195, sa décision du 23 novembre 2026) : le ruban dit
+     * « Essai déjà utilisé par votre entreprise », pas « Essai terminé ».
+     */
+    essaiDejaPris: boolean("essai_deja_pris").notNull().default(false),
+    // Migration 0199 : la carte à poser avant d'entrer (le modèle A), la fin de
+    // l'essai que tient le prestataire, et la session de paiement ouverte pour
+    // la carte. Voir `drizzle/0199_essai_avec_la_carte.sql`.
+    carteRequise: boolean("carte_requise").notNull().default(false),
+    essaiJusquAu: timestamp("essai_jusqu_au", { withTimezone: true }),
+    sessionDeCarte: text("session_de_carte"),
     annulationDemandee: boolean("annulation_demandee").notNull().default(false),
     clientPrestataire: text("client_prestataire"),
     abonnementPrestataire: text("abonnement_prestataire"),
+    /**
+     * Les modules souscrits (migration 0198) : `paysage` pour les outils de
+     * paysage, 6 € HT par mois. Une liste, parce que d'autres viendront.
+     */
+    modules: text("modules").array().notNull().default(sql`'{}'::text[]`),
+    // Ce qui commence à l'échéance, quand il a confirmé une descente
+    // (migrations 0197 et 0198, `changementAVenir`) : la formule et son rythme
+    // ensemble, ou aucun ; les modules avec eux.
+    formulePrevue: text("formule_prevue", { enum: ["artisan", "entreprise", "illimite"] }),
+    periodicitePrevue: text("periodicite_prevue", { enum: ["mensuelle", "annuelle"] }),
+    modulesPrevus: text("modules_prevus").array(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -4159,6 +4198,25 @@ export const abonnements = pgTable(
     // prélèvements et deux plafonds contradictoires.
     unique("abonnements_entreprise_uk").on(t.entrepriseId),
   ]
+);
+
+/**
+ * L'OFFRE PRISE — migration 0198. Un plan d'arrosage et un diagnostic offerts,
+ * une fois par entreprise, essai compris (ses réponses du 19 novembre 2026).
+ * La clé primaire rend la prise atomique ; le jeton ouvre les retouches du plan
+ * offert pendant 24 heures (`retoucheDuPlanOfferte`).
+ */
+export const offresPrises = pgTable(
+  "offres_prises",
+  {
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    outil: text("outil", { enum: ["arrosage", "diagnostic"] }).notNull(),
+    jeton: uuid("jeton").notNull().defaultRandom(),
+    priseLe: timestamp("prise_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ name: "offres_prises_pk", columns: [t.entrepriseId, t.outil] })]
 );
 
 /**
@@ -4752,6 +4810,12 @@ export const mouvementsBancaires = pgTable("mouvements_bancaires", {
   pieceTotal: numeric("piece_total", { precision: 12, scale: 2 }),
   reliePar: text("relie_par", { enum: ["atlas", "patron"] }),
   justifieLe: timestamp("justifie_le", { withTimezone: true }),
+  /**
+   * La catégorie que le patron a CHOISIE pour la ligne (migration 0200). Vide,
+   * elle prend celle que sa pièce dit (`categorieProposee`). Relue par
+   * `estCleCompta` : la liste vit dans `src/lib/categories-comptables.ts`.
+   */
+  categorieComptable: text("categorie_comptable"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
@@ -4772,6 +4836,9 @@ export const dossiersComptables = pgTable("dossiers_comptables", {
   fichierCle: text("fichier_cle").notNull(),
   tailleOctets: integer("taille_octets").notNull(),
   empreinte: text("empreinte").notNull(),
+  /** L'Excel et le FEC d'import, rangés au même instant que le PDF (migration 0200). Vides pour un dossier d'avant. */
+  excelCle: text("excel_cle"),
+  fecCle: text("fec_cle"),
   gardeJusquAu: date("garde_jusqu_au").notNull(),
   arretePar: uuid("arrete_par").references(() => users.id),
   arreteLe: timestamp("arrete_le", { withTimezone: true }).notNull().defaultNow(),

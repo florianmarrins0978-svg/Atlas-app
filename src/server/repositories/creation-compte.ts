@@ -3,12 +3,15 @@ import { eq } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { abonnements, entreprises, users } from "@/server/db/schema";
 import { FORMULE_DE_LESSAI, finDeLEssai } from "@/lib/abonnements";
+import { CHOIX_PAR_DEFAUT } from "@/lib/essai-avec-carte";
 import { MAX_EQUIPES } from "@/lib/equipes";
 import { adresseNormalisee } from "@/lib/donner-un-acces";
 import { formeADuCapital } from "@/lib/formes-juridiques";
 import { capitalEnBase } from "@/lib/mentions-legales";
 import { estUnMoyenAccepte } from "@/lib/modalites-paiement";
 import { messageRefus, verifierNouveauMotDePasse } from "@/lib/mot-de-passe";
+import { siretBienForme, sirenDeLEssai } from "@/lib/siren";
+import { prendreLEssaiDuSiren } from "@/server/repositories/essais-par-siren";
 import { causeDeLaPanne, codeSqlDe, messageSansLesValeurs, phraseDeLaPanne } from "@/lib/panne-de-base";
 import { estBancDEssai } from "@/profil-banc";
 import { logger } from "@/server/logger";
@@ -103,9 +106,24 @@ const propre = (v: string | undefined) => (vide(v) ? undefined : v!.trim());
  * de passe. `messageSansLesValeurs` coupe à la ligne des valeurs : il ne reste
  * que la requête, qui dit ce qui a échoué et ne contient aucune donnée.
  */
-export async function creerSonCompte(saisie: SaisieCompte): Promise<ResultatCreation> {
+/**
+ * `siretConfirme` : ce que le registre des entreprises a répondu, demandé par
+ * l'action AVANT d'entrer ici (une demande réseau n'a rien à faire dans la
+ * transaction). Absent, rien n'est confirmé : un SIRET tapé attend alors le
+ * registre, et c'est le côté sûr (migration 0196).
+ */
+/**
+ * `carteRequise` : le paiement est branché, et la carte se pose avant d'entrer
+ * (le modèle A, migration 0199). L'action le décide, pas ce dépôt : c'est elle
+ * qui sait si le prestataire répond. Absent, l'essai d'avant, sans carte.
+ */
+export async function creerSonCompte(
+  saisie: SaisieCompte,
+  registre: { siretConfirme: boolean } = { siretConfirme: false },
+  essai: { carteRequise: boolean } = { carteRequise: false }
+): Promise<ResultatCreation> {
   try {
-    return await ecrireLeCompte(saisie);
+    return await ecrireLeCompte(saisie, registre, essai);
   } catch (erreur) {
     const cause = causeDeLaPanne(erreur);
     const codeSql = codeSqlDe(erreur);
@@ -118,7 +136,11 @@ export async function creerSonCompte(saisie: SaisieCompte): Promise<ResultatCrea
   }
 }
 
-async function ecrireLeCompte(saisie: SaisieCompte): Promise<ResultatCreation> {
+async function ecrireLeCompte(
+  saisie: SaisieCompte,
+  registre: { siretConfirme: boolean },
+  essai: { carteRequise: boolean }
+): Promise<ResultatCreation> {
   const email = adresseNormalisee(saisie.email);
 
   const [existant] = await db.select({ id: users.id }).from(users).where(eq(users.email, email)).limit(1);
@@ -146,6 +168,11 @@ async function ecrireLeCompte(saisie: SaisieCompte): Promise<ResultatCreation> {
     return { ok: false, refus: "Choisissez un moyen de paiement dans la liste." };
   }
   if (vide(saisie.entreprise)) return { ok: false, refus: "Le nom de l’entreprise est nécessaire." };
+  // La même règle que l'écran (`refusDe`, la clé de Luhn) : un SIRET qui ne
+  // peut pas exister ne passe pas plus ici qu'à la porte.
+  if (!vide(saisie.siret) && !siretBienForme(saisie.siret)) {
+    return { ok: false, refus: "Ce SIRET n'existe pas. Vérifiez les 14 chiffres." };
+  }
 
   // Les deux réglages de TVA ne se lisent que dans LEUR liste, et n'ont de sens
   // que pour qui la facture : une franchise garde la valeur d'office, qu'elle
@@ -186,6 +213,7 @@ async function ecrireLeCompte(saisie: SaisieCompte): Promise<ResultatCreation> {
       .values({
         nom: saisie.entreprise.trim(),
         siret: propre(saisie.siret),
+        siretAConfirmer: propre(saisie.siret) !== undefined && !registre.siretConfirme,
         adresse: propre(saisie.adresse),
         telephone: propre(saisie.telephone),
         email: propre(saisie.emailPro),
@@ -229,12 +257,31 @@ async function ecrireLeCompte(saisie: SaisieCompte): Promise<ResultatCreation> {
     // seul qui en reçoive un ; les entreprises déjà en place n'ont pas de
     // ligne d'abonnement, et l'on ne leur en invente pas. Aucune carte n'est
     // demandée : Stripe ne connaît pas cette ligne, c'est Atlas qui compte.
+    //
+    // **Un essai par entreprise, reconnue à son SIREN** (sa décision du
+    // 23 novembre 2026, migration 0195). Le SIREN déjà essayé ne bloque pas le
+    // compte, qui se crée : l'essai, lui, est fini dès maintenant, et le ruban
+    // dira pourquoi (`essaiDejaPris`). Sans SIRET, l'essai démarre ; il
+    // s'arrêtera quand le SIRET sera tapé, puisqu'aucun devis ni aucune facture
+    // ne part sans lui.
+    const siren = sirenDeLEssai(saisie.siret);
+    const accorde = siren === null || (await prendreLEssaiDuSiren(tx, siren, entreprise.id));
+    //
+    // **Avec la carte (le modèle A)**, la ligne porte la formule que « Votre
+    // essai » propose, et l'essai de quinze jours, lui, est tenu par le
+    // prestataire dès la carte posée : d'ici là, l'appli reste fermée
+    // (`garderLaPage`). Le SIREN déjà essayé y vaut zéro jour
+    // (`joursDEssaiAuPaiement`).
+    const maintenant = new Date();
     await tx.insert(abonnements).values({
       entrepriseId: entreprise.id,
-      formule: FORMULE_DE_LESSAI,
-      periodicite: "mensuelle",
+      formule: essai.carteRequise ? CHOIX_PAR_DEFAUT.formule : FORMULE_DE_LESSAI,
+      periodicite: essai.carteRequise ? CHOIX_PAR_DEFAUT.periodicite : "mensuelle",
+      modules: essai.carteRequise ? [...CHOIX_PAR_DEFAUT.modules] : [],
       statut: "essai",
-      periodeFin: finDeLEssai(new Date()),
+      periodeFin: accorde ? finDeLEssai(maintenant) : maintenant,
+      essaiDejaPris: !accorde,
+      carteRequise: essai.carteRequise,
     });
 
     logger.info("Compte créé depuis la porte", {

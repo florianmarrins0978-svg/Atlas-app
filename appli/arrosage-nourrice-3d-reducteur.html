@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le réducteur nickelé</title>
+<!--
+  PLANCHE du 30 novembre 2026. Sa demande du 29, avec quatre photos de la pièce posée sur sa table :
+  « isole l'objet, et utilise-le pour l'ajouter à la nourrice d'arrosage à la place du réducteur de
+  pression noir, c'est celui-là qu'on utilise par défaut. Mets-le en réaliste. » Puis, le 30 : « tu
+  peux le nommer réducteur de pression PN15 en 3/4 de pouce ».
+
+  CE QU'ELLE MONTRE. Sa pièce détourée sur ses quatre photos (arrosage-photos/regulateur-ff34-*.png),
+  puis modelée (regulateur-3d/piece.js) et posée dans la nourrice en 3D à la place du régulateur noir,
+  de 1 à 6 voies. La pièce seule se regarde de près. « Noir » remet l'ancien, pour comparer.
+
+  CE QUI NE CHANGE PAS. La scène, les autres pièces, la composition et le toucher sont ceux de
+  nourrice-3d/, sans une ligne changée : l'écran du plan et la page des outils du site montrent encore
+  le noir. RIEN N'EST CODÉ dans l'appli : sur son « oui », la pièce entre dans nourrice-3d/pieces/, les
+  photos de l'éclaté du PDF se refont, sa photo détourée remplace celle de la liste des pièces.
+
+  SON NOM. La pièce nickelée porte le nom qu'il lui a donné le 30 novembre, écrit comme le catalogue
+  écrit un pouce : il y entrera avec elle (la clé reste regulateur-ff34). L'ancienne garde le nom que le
+  catalogue porte encore (CATALOGUE.piecesNourrice), lu ici, jamais réécrit.
+-->
+<!-- La carte des imports passe AVANT tout chargement de module : posée après, le navigateur l'ignore. -->
+<script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
+<link rel="modulepreload" href="vendor/three/three.module.min.js">
+<link rel="modulepreload" href="regulateur-3d/vue.js">
+<link rel="modulepreload" href="regulateur-3d/piece.js">
+<link rel="modulepreload" href="nourrice-3d/scene.js">
+<link rel="modulepreload" href="nourrice-3d/formes.js">
+<link rel="modulepreload" href="nourrice-3d/pieces/index.js">
+<style>
+[data-charte="origine"]{--atlas-cream:#f5f3ee;--atlas-card:#faf9f5;--atlas-ink:#1c1c1a;--atlas-inkSoft:#4a4a44;--atlas-muted:#6f6b60;--atlas-or:#B98B47;--atlas-line:rgba(28,28,26,0.12);--atlas-alerte:#9C3B2E;--atlas-rustTint:#ece9e1}
+  *{box-sizing:border-box}
+  html{background:var(--atlas-rustTint)}
+  body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--atlas-ink);background:var(--atlas-rustTint);-webkit-text-size-adjust:100%}
+  ::selection{background:var(--atlas-ink);color:var(--atlas-card)}
+  .entete{max-width:430px;margin:0 auto;padding:18px 16px 6px}
+  .entete h1{margin:0;font:400 24px/1.15 Georgia,"Times New Roman",serif;text-wrap:balance}
+  .entete p{margin:6px 0 0;font-size:13.5px;color:var(--atlas-inkSoft)}
+  .ecran{max-width:430px;margin:10px auto 0;background:var(--atlas-cream);padding:16px 16px 70px;min-height:100vh}
+  h2{margin:0;font:400 21px/1.2 Georgia,"Times New Roman",serif}
+  /* La ligne garde sa place quand elle est vide : la vue ne saute pas d'un choix à l'autre. */
+  .sous{margin:4px 0 0;min-height:1.45em;font-size:13.5px;color:var(--atlas-muted)}
+  /* La vue : la couleur de fond est celle que rend la scène, pour que rien ne clignote à l'arrivée de l'image. */
+  .vue{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--atlas-line);background:#d6d5d2;aspect-ratio:4/5;max-height:76vh;width:100%}
+  .vue canvas{display:block;width:100%;height:100%;touch-action:none;outline:0;-webkit-tap-highlight-color:transparent;cursor:grab}
+  .vue canvas:active{cursor:grabbing}
+  .vue canvas:focus-visible{box-shadow:inset 0 0 0 2px var(--atlas-or)}
+  .vue::after{content:"";position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 1px var(--atlas-line);pointer-events:none}
+  .attente{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:14px;color:var(--atlas-inkSoft);background:#d6d5d2;transition:opacity .35s ease-out}
+  .attente[hidden]{display:none}
+  .attente.part{opacity:0;pointer-events:none}
+  .attente.refus{font-size:15px;line-height:1.4;color:var(--atlas-ink)}
+  .caps{display:block;margin:16px 0 0;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:var(--atlas-or)}
+  .voies{display:flex;gap:6px;margin-top:10px}
+  .voies button{flex:1;min-width:0;min-height:44px;padding:0 4px;border-radius:10px;border:1px solid var(--atlas-line);background:var(--atlas-card);color:var(--atlas-ink);font:inherit;font-size:15px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .18s ease-out,color .18s ease-out,border-color .18s ease-out,transform .12s ease-out}
+  .voies button:active{transform:scale(.97)}
+  .voies button[aria-pressed="true"]{background:var(--atlas-ink);border-color:var(--atlas-ink);color:var(--atlas-card)}
+  .voies button:focus-visible{outline:2px solid var(--atlas-or);outline-offset:2px}
+  .voies.premier{margin-top:12px}
+  /* Ce qui ne vaut que pour la nourrice (monter, éclater, compter les voies) s'efface devant la pièce seule. */
+  [hidden]{display:none}
+  /* Ses quatre photos, à la même hauteur : chacune prend une largeur à la mesure de sa forme. */
+  .photos{display:flex;gap:8px;align-items:flex-end;margin-top:12px}
+  .photos img{display:block;min-width:0;height:auto}
+  @media (prefers-reduced-motion:reduce){.voies button,.attente{transition:none}}
+</style>
+<body data-charte="origine">
+<div class="entete">
+  <h1>Le réducteur nickelé</h1>
+  <p>Votre pièce à la place du noir. Touchez la nourrice pour l’éclater, tournez avec le doigt. Rien n’est codé.</p>
+</div>
+<main class="ecran">
+  <h2 id="titre">Nourrice</h2>
+  <p class="sous" id="sous-titre"></p>
+  <div class="vue">
+    <canvas id="scene" tabindex="0" role="img" aria-label="La nourrice en 3D, avec le réducteur nickelé. Un toucher l’éclate, un second la remonte."></canvas>
+    <div class="attente" id="attente" role="status">Chargement</div>
+  </div>
+  <div class="voies premier" role="group" aria-label="Ce qu’on regarde">
+    <button type="button" data-montrer="nourrice" aria-pressed="true">Dans la nourrice</button><button type="button" data-montrer="seule" aria-pressed="false">La pièce seule</button>
+  </div>
+  <div class="voies" role="group" aria-label="Le réducteur">
+    <button type="button" data-lequel="nickel" aria-pressed="true">Nickelé</button><button type="button" data-lequel="noir" aria-pressed="false">Noir</button>
+  </div>
+  <div class="voies" id="montage" role="group" aria-label="Montage">
+    <button type="button" data-montage="montee" aria-pressed="true">Montée</button><button type="button" data-montage="eclatee" aria-pressed="false">Éclatée</button>
+  </div>
+  <div class="voies" role="group" aria-label="Point de vue">
+    <button type="button" data-vue="biais" aria-pressed="true">De biais</button><button type="button" data-vue="dessus" aria-pressed="false">Dessus</button><button type="button" data-vue="face" aria-pressed="false">De face</button>
+  </div>
+  <div id="compter">
+    <span class="caps" id="l-voies">Combien de voies</span>
+    <div class="voies" role="group" aria-labelledby="l-voies">
+      <button type="button" data-voies="1">1</button><button type="button" data-voies="2">2</button>
+      <button type="button" data-voies="3">3</button><button type="button" data-voies="4">4</button>
+      <button type="button" data-voies="5">5</button><button type="button" data-voies="6">6</button>
+    </div>
+    <span class="caps" id="l-goutte">Dont en goutte-à-goutte</span>
+    <div class="voies" id="goutte" role="group" aria-labelledby="l-goutte"></div>
+  </div>
+  <span class="caps">Vos quatre photos, détourées</span>
+  <div class="photos">
+    <img src="arrosage-photos/regulateur-ff34-profil-fleche.png" width="465" height="777" style="flex:598 1 0" alt="Votre réducteur de profil, côté flèche." loading="lazy" decoding="async">
+    <img src="arrosage-photos/regulateur-ff34-profil-marquages.png" width="425" height="708" style="flex:600 1 0" alt="Votre réducteur de profil, côté 3/4 et PN15." loading="lazy" decoding="async">
+    <img src="arrosage-photos/regulateur-ff34-bouche.png" width="270" height="713" style="flex:379 1 0" alt="Votre réducteur vu dans l’axe d’une bouche." loading="lazy" decoding="async">
+    <img src="arrosage-photos/regulateur-ff34-debout.png" width="277" height="733" style="flex:378 1 0" alt="Votre réducteur debout, vu dans l’axe de l’autre bouche." loading="lazy" decoding="async">
+  </div>
+</main>
+<script>
+// CE QUI SE DIT QUAND LA 3D NE PEUT PAS S'AFFICHER. Ce script est écrit à l'ancienne, exprès : il doit
+// tourner sur le téléphone qui ne sait pas lire le reste.
+var REGULATEUR_3D = { prete: false, refus: "" };
+function refuser(phrase) {
+  // La première raison est la bonne : un vieux navigateur échoue aussi au chargement, et c'est sa
+  // vieillesse qu'il faut dire, pas l'échec qui en découle.
+  if (REGULATEUR_3D.prete || REGULATEUR_3D.refus) return;
+  REGULATEUR_3D.refus = phrase;
+  var a = document.getElementById("attente"); a.hidden = false; a.className = "attente refus"; a.textContent = phrase;
+  document.getElementById("scene").style.visibility = "hidden";
+}
+var REFUS = {
+  ancien: "Ce navigateur est trop ancien pour afficher la 3D. Mettez votre téléphone à jour (Safari 16.4 ou plus récent).",
+  webgl: "Cet appareil ne sait pas afficher la 3D : WebGL est absent ou coupé.",
+  charge: "La 3D n’a pas pu se charger. Rechargez la page."
+};
+// Les import maps : sans elles, le module ci-dessous ne démarre même pas et ne peut rien dire.
+if (!(window.HTMLScriptElement && HTMLScriptElement.supports && HTMLScriptElement.supports("importmap"))) refuser(REFUS.ancien);
+// Un fichier qui ne vient pas, un module qui casse avant d'avoir pu parler : la page le dit aussi.
+window.addEventListener("error", function () { refuser(REFUS.charge); }, true);
+window.addEventListener("unhandledrejection", function () { refuser(REFUS.charge); });
+</script>
+<script src="arrosage-catalogue.js"></script>
+<script type="module">
+import { ouvrirAvecRegulateur } from "./regulateur-3d/vue.js";
+
+var $ = function (id) { return document.getElementById(id); }, toile = $("scene"), CAT = window.CATALOGUE;
+// Trois voies dont une en goutte-à-goutte : la plus petite nourrice où la pièce se voit à côté d'une voie d'arroseurs.
+var etat = { montrer: "nourrice", lequel: "nickel", voies: 3, goutte: 1, eclatee: false, vue: "biais" }, V = null;
+// Le nom qu'il a donné à sa pièce le 30 novembre 2026 ; l'ancienne garde celui du catalogue.
+var NOMS = { nickel: 'Réducteur de pression PN15 3/4"', noir: CAT.piecesNourrice["regulateur-ff34"].nom };
+var SOUS = { nickel: "Le vôtre, en laiton nickelé.", noir: "L’ancien, d’après la photo d’un site marchand." };
+
+function presser(attribut, valeur) {
+  document.querySelectorAll("[data-" + attribut + "]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset[attribut] === String(valeur))); });
+}
+function boutons() {
+  var seule = etat.montrer === "seule";
+  presser("montrer", etat.montrer); presser("lequel", etat.lequel); presser("voies", etat.voies); presser("vue", etat.vue);
+  presser("montage", etat.eclatee ? "eclatee" : "montee");
+  $("montage").hidden = seule; $("compter").hidden = seule;
+  // Au moins une voie de goutte-à-goutte : sans elle, la nourrice n'a pas de réducteur à montrer.
+  var gg = "";
+  for (var j = 1; j <= etat.voies; j++) gg += '<button type="button" data-goutte="' + j + '" aria-pressed="' + (j === etat.goutte) + '">' + j + "</button>";
+  $("goutte").innerHTML = gg;
+  $("titre").textContent = seule ? NOMS[etat.lequel] : CAT.ficheNourrice(etat.voies, etat.goutte).nom;
+  $("sous-titre").textContent = seule ? SOUS[etat.lequel] : "Dont " + etat.goutte + " en goutte-à-goutte.";
+  toile.setAttribute("aria-label", seule ? "Le réducteur de pression en 3D. Il se tourne au doigt." : "La nourrice en 3D. Un toucher l’éclate, un second la remonte.");
+}
+function reposer() { if (etat.montrer === "seule") V.montrerSeule(); else V.montrer(etat.voies, etat.goutte); boutons(); }
+
+document.addEventListener("click", function (e) {
+  if (!V) return;
+  var b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.montrer) { etat.montrer = b.dataset.montrer; reposer(); }
+  else if (b.dataset.lequel) { etat.lequel = b.dataset.lequel; V.prendre(etat.lequel); boutons(); }
+  else if (b.dataset.voies) { etat.voies = Number(b.dataset.voies); etat.goutte = Math.min(etat.goutte, etat.voies); reposer(); }
+  else if (b.dataset.goutte) { etat.goutte = Number(b.dataset.goutte); reposer(); }
+  else if (b.dataset.montage) V.eclater(b.dataset.montage === "eclatee");
+  else if (b.dataset.vue) V.regarder(b.dataset.vue);
+});
+
+try {
+  V = ouvrirAvecRegulateur(toile, { ficheNourrice: CAT.ficheNourrice, hdri: "vendor/hdri/studio.exr" });
+  // Les boutons suivent l'état : un toucher sur la nourrice, ou la vue tournée à la main.
+  V.surEtat(function (e) { etat.eclatee = e.eclatee; etat.vue = e.vue; boutons(); });
+  reposer();
+  // La scène tourne : une phrase de refus posée par excès de prudence (un navigateur qui sait lire la
+  // carte des imports sans savoir le dire) s'efface.
+  REGULATEUR_3D.prete = true; toile.style.visibility = "";
+  var attente = $("attente"), premiere = false;
+  attente.className = "attente"; attente.textContent = "Chargement";
+  V.scene.surImage(function () { if (premiere) return; premiere = true; attente.classList.add("part"); setTimeout(function () { attente.hidden = true; }, 400); });
+  // Pour les contrôles : l'état de la page, la mesure des axes dans la scène, la composition en cours.
+  window.__regulateur3d = { etat: etat, vue: V, scene: V.scene, erreurs: V.erreurs };
+} catch (erreur) {
+  refuser(/WebGL/.test(String(erreur && erreur.message)) ? REFUS.webgl : REFUS.charge);
+  throw erreur;
+}
+</script>
+</body>
+</html>
