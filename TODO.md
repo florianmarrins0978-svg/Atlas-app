@@ -580,7 +580,7 @@ Sa demande : *« Regarde les sessions qui attendent de jouer une batterie et fus
 - **Ce que cela coûte, et qu'il doit savoir le jour où il y revient** : sans Darcy, le calcul garde Hazen-Williams, que la session Darcy a trouvé trop optimiste de 4 à 25 % sur la perte du tuyau (le dernier arroseur reçoit un peu moins que ce que l'outil annonce). Le reprendre, c'est accepter le plan réuni de la planche, ou trancher autrement.
 - **L'abonnement** (`claude/happy-cannon-2rci5s`) n'y est pas : son sujet est l'argent. ~~sa branche n'a plus d'histoire commune avec `main`~~ **faux, corrigé le 24 novembre 2026** : c'était une copie partielle de l'historique (clone superficiel). Sa base commune avec `main` est `d495de84`, et il ne lui manque que trois commits.
 
-## TRANCHÉ : CHANGER DE FORMULE (23 novembre 2026), À CODER
+## ~~TRANCHÉ : CHANGER DE FORMULE (23 novembre 2026), À CODER~~ **CODÉ LE 23 NOVEMBRE 2026, sur `main` le 24** : voir « CHANGER DE FORMULE » plus haut, où vit la suite
 
 **Trouvé par son essai contre le vrai Stripe** (clé de test, son espace) : un
 toucher sur « Entreprise » change la formule **sans confirmation et sans rien
