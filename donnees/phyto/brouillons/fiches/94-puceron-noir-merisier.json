@@ -1,0 +1,178 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-noir-merisier",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Puceron noir du merisier (Myzus cerasi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19051/Forets-Puceron-noir-du-merisier",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "prunus-avium",
+      "nomScientifique": "Prunus avium",
+      "nomCommun": "Merisier",
+      "article": "un",
+      "synonymes": [
+        "merisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-noir-merisier",
+      "nomCommun": "Puceron noir du merisier",
+      "nomScientifique": "Myzus cerasi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Myzus cerasi (le puceron noir du merisier), un puceron. La page l’écrit Myzus cerazi.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les pucerons sortent des œufs au printemps, peu après le débourrement, et vivent sous les feuilles du bout des pousses jusqu’en juin. Ils s’envolent alors vers des herbes, et reviennent pondre sur le merisier à la fin de l’automne.",
+      "autresEssences": "Le merisier est son hôte habituel. La page cite aussi le cerisier comme hôte possible. L’été, le puceron vit sur des herbes, les gaillets (Galium) et les véroniques (Veronica).",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 6,
+      "explicationCourte": "Un petit puceron noir et brillant qui vit en colonies sous les feuilles du bout des pousses du merisier, au printemps. Les feuilles se crispent et s’enroulent, puis brûlent et sèchent. Une forte attaque abîme les jeunes pousses.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Quand l’attaque est forte, les feuilles et les jeunes pousses sont détruites. Les jeunes tiges peuvent alors pousser de travers et s’affaiblir.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Au printemps, déroulez une feuille crispée au bout d’une pousse : les pucerons noirs sont dessous.",
+      "commentCaArrive": "Les œufs éclosent au printemps, peu après le débourrement. Plusieurs générations de pucerons sans ailes se succèdent alors sous les feuilles du bout des pousses. Leurs piqûres font fortement crisper et enrouler ces feuilles. Le miellat qu’ils rejettent brûle et dessèche les feuilles.",
+      "gestion": "L’hiver se passe en œufs, pondus à la fin de l’automne sur les branches et à la base des bourgeons. Vers juin, des pucerons ailés s’envolent vers les gaillets et les véroniques. À la fin de l’automne, une génération avec mâles et femelles revient sur le merisier pour pondre.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, des colonies de pucerons ronds, noirs et brillants, d’environ 2 mm."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au printemps, les feuilles du bout des pousses sont fortement crispées et enroulées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des feuilles brûlées et desséchées par le miellat des pucerons."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est forte, les jeunes pousses sont détruites."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "prunus-avium",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sous les feuilles du merisier, des pucerons ronds, noirs et brillants, d’environ 2 mm.",
+        "Au printemps, les feuilles du bout des pousses sont crispées et enroulées.",
+        "Les feuilles brûlent et se dessèchent sous le miellat des pucerons."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-puceron-noir-merisier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/PuceronNoirDuCerisier.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/puceron-noir-merisier-feuille.jpg",
+          "licence": "domaine public",
+          "credit": "Photo de Eclos, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des feuilles enroulées au bout d’une pousse, couvertes de pucerons noirs."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Myzus%20cerasi%20(Black%20cherry%20aphid)%20-%20Flickr%20-%20S.%20Rae%20(1).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/puceron-noir-merisier-feuille-2.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de S. Rae, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une colonie de pucerons noirs et brillants sous une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2200050",
+          "fichier": "donnees/phyto/brouillons/images/puceron-noir-merisier-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des pucerons noirs de tous âges sous une feuille de griottier."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

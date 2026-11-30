@@ -1,0 +1,180 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-oidium-dahlia",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Oïdium du dahlia (Golovinomyces cichoracearum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18913/VigiJardin-Oidium-du-dahlia",
+      "nature": "officielle",
+      "publieeLe": "2020-07-13",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "dahlia",
+      "nomScientifique": "Dahlia",
+      "nomCommun": "Dahlia",
+      "article": "un",
+      "synonymes": [
+        "dahlias"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "oidium-dahlia",
+      "nomCommun": "Oïdium du dahlia",
+      "nomScientifique": "Golovinomyces cichoracearum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Golovinomyces cichoracearum, que la page nomme aussi Erysiphe cichoracearum.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fleur"
+      ],
+      "quandCaSeVoit": "La période à risque va de mars à octobre. Le champignon attaque surtout les feuilles, du début de l'été au début de l'automne.",
+      "autresEssences": "La page nomme comme autres plantes sensibles toutes les cucurbitacées (la famille des courges).",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le dahlia. De petites taches blanches et poudreuses couvrent peu à peu toute la feuille, sur les deux faces. La plante s'affaiblit, fleurit moins, et ses boutons peuvent sécher.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "La maladie tue rarement la plante, mais elle l'affaiblit et peut laisser s'installer d'autres ennemis. Elle peut faire de gros dégâts sur le dahlia : quand l'attaque est forte, les feuilles et les fleurs peuvent être détruites.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fleur"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte n'est décrit pour cette maladie, mais elle va si vite qu'il faut agir dès les premières taches. Regardez donc le feuillage chaque semaine, d'avril à octobre.",
+      "prevention": null,
+      "commentCaArrive": "Le vent apporte les spores de loin, ou bien elles viennent d'autres plantes cultivées qu'il infecte, comme des cucurbitacées plantées à côté. Au printemps, les petits organes de conservation restés dans les débris libèrent des spores, que le vent et les éclaboussures des premières pluies dispersent. Sur la feuille, le champignon s'étale en surface et puise dans les cellules. La maladie se montre environ 7 jours après la contamination.",
+      "gestion": "Le champignon passe l'hiver sous forme de filaments. En fin de saison, il forme aussi de petits organes de conservation sur les parties malades, que l'on retrouve dans les débris de plantes, sur le sol ou juste dessous. Les cucurbitacées cultivées à côté le gardent aussi.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_superieure",
+            "face_inferieure",
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "De nombreuses petites taches blanches et poudreuses, qui s'étendent jusqu'à couvrir toute la feuille, sur les deux faces, en commençant par le dessus."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles finissent par sécher vite."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Par temps chaud (23 à 26 °C) et sec, les tiges et les queues des feuilles sont touchées aussi, et elles peuvent cesser de pousser."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les boutons de fleurs touchés sèchent parfois avant de s'ouvrir."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "dahlia",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De nombreuses petites taches blanches et poudreuses, qui s'étendent jusqu'à couvrir toute la feuille, sur les deux faces, en commençant par le dessus.",
+        "La plante pousse moins vite et ses feuilles sèchent vite.",
+        "Par temps chaud et sec, les tiges et les queues des feuilles sont touchées aussi.",
+        "Quand l'attaque est forte, la plante fleurit moins, et des boutons sèchent avant de s'ouvrir."
+      ],
+      "criteresExclusion": [
+        "Le mildiou : il fait des taches sur les deux faces de la feuille, et ses premières taches ont souvent l'air huileuses, puis brunissent plus ou moins vite."
+      ],
+      "facteursFavorisants": [
+        "La chaleur, entre 23 et 26 °C, et le temps sec, pour les attaques sur les tiges.",
+        "Des cucurbitacées cultivées à côté, qui gardent le champignon."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2020-07-13",
+      "sources": [
+        {
+          "source": "ephytia-oidium-dahlia",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Golovinomyces%20cichoracearum%20204188750.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-dahlia-feuille.jpg",
+          "licence": "CC0",
+          "credit": "Photo de mangoblatt, via Wikimedia Commons, recadrée",
+          "partie": "feuille",
+          "legende": "Les jeunes taches blanches et poudreuses du champignon, vues de près sur une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/K%C3%BCrbis-Cucurbita-Echter%20Mehltau-Golovinomyces-4-JS.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-dahlia-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le même champignon sur une feuille de courge, et non de dahlia : des taches blanches et poudreuses qui gagnent toute la feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

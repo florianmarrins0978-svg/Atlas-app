@@ -197,7 +197,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1190017",
+          "fichier": "donnees/phyto/brouillons/images/stenographe-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un pin noir, les longues galeries de ponte qui partent de la chambre d’accouplement."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1433028",
+          "fichier": "donnees/phyto/brouillons/images/stenographe-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Università di Udine, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Au pied d’un pin attaqué, la sciure rousse rejetée par les larves."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258295",
+          "fichier": "donnees/phyto/brouillons/images/stenographe-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "L’adulte, de très près, sous l’écorce."
+        }
+      ],
       "noteImpact": 3,
       "noteAgressivite": 2,
       "noteFrequence": 3

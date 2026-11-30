@@ -1,0 +1,179 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-oidium-mache",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Oïdium de la mâche (Golovinomyces cichoracearum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26231/VigiJardin-Oidium-de-la-mache",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "valerianella",
+      "nomScientifique": "Valerianella",
+      "nomCommun": "Mâche",
+      "article": "une",
+      "synonymes": [
+        "mâches",
+        "doucette"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "oidium-mache",
+      "nomCommun": "Oïdium de la mâche",
+      "nomScientifique": "Golovinomyces cichoracearum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Golovinomyces cichoracearum, que la page nomme aussi Erysiphe cichoracearum.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La carte de la page donne une période à risque d'avril à octobre, mais elle conseille d'observer d'octobre à mars. Le champignon peut attaquer pendant toute la vie de la mâche, surtout quand il fait de 17 à 19 °C dans la journée.",
+      "autresEssences": "La page nomme d'autres plantes sensibles : toutes les cucurbitacées (la famille des courges), les chicorées scaroles, les chicorées frisées et le chrysanthème.",
+      "explicationCourte": "Maladie causée par un champignon, sur la mâche. Des taches blanches et poudreuses couvrent peu à peu toute la feuille, sur les deux faces. Les plants jaunissent, poussent mal, et peuvent ne plus se manger.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "C'est une maladie courante sur la mâche. Selon la force de l'attaque, les plants peuvent devenir impropres à la consommation : les feuilles sèchent et ne se mangent plus.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte n'est décrit pour cette maladie, mais toute lutte doit commencer dès les premiers symptômes. Regardez les plants chaque semaine : des feuilles qui jaunissent doivent vous alerter. Retournez alors les feuilles tachées et regardez comment les taches sont placées.",
+      "prevention": null,
+      "commentCaArrive": "Le vent apporte les spores depuis d'autres plantes déjà malades. Au printemps, les petits organes de conservation restés dans les débris libèrent des spores, que les éclaboussures des premières pluies dispersent. Sur la feuille, le champignon s'étale en surface et puise dans les cellules. La maladie aime les grands écarts de température entre le jour et la nuit, et elle se montre environ 7 jours après la contamination.",
+      "gestion": "Le champignon se garde sur les nombreuses autres plantes qu'il infecte. En hiver, il peut aussi former de petits organes de conservation, dans les débris de plantes sur le sol. Le vent et les éclaboussures de pluie transportent ses spores.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_superieure",
+            "face_inferieure",
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches blanches et poudreuses qui s'étendent jusqu'à couvrir toute la feuille, sur les deux faces."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Au tout début, des taches discrètes sous la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les plants malades jaunissent et poussent moins vite."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l'attaque est forte, les feuilles sèchent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "valerianella",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches blanches et poudreuses qui s'étendent jusqu'à couvrir toute la feuille, sur les deux faces.",
+        "Les premières taches sont discrètes, sous la feuille. Puis un feutrage blanc apparaît dessus et s'étend largement avant que la feuille ne dépérisse.",
+        "Les plants malades jaunissent et poussent moins vite.",
+        "Quand l'attaque est forte, les feuilles sèchent."
+      ],
+      "criteresExclusion": [
+        "Le mildiou : au début, il peut faire des taches grisâtres, mais elles brunissent vite, et la feuille sèche entièrement."
+      ],
+      "facteursFavorisants": [
+        "Un temps chaud.",
+        "Des températures de 17 à 19 °C dans la journée.",
+        "De grands écarts de température entre le jour et la nuit."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-oidium-mache",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Golovinomyces%20cichoracearum%20204188750.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-mache-feuille.jpg",
+          "licence": "CC0",
+          "credit": "Photo de mangoblatt, via Wikimedia Commons, recadrée",
+          "partie": "feuille",
+          "legende": "Les jeunes taches blanches et poudreuses du champignon, vues de près sur une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/K%C3%BCrbis-Cucurbita-Echter%20Mehltau-Golovinomyces-4-JS.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-mache-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le même champignon sur une feuille de courge, et non de mâche : des taches blanches et poudreuses qui gagnent toute la feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

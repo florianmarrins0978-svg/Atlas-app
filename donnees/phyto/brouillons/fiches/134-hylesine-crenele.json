@@ -182,7 +182,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231196",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-crenele-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "La galerie de la mère en travers, au bord crénelé, au milieu des longues galeries emmêlées des larves."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515014",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-crenele-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Le début d’une galerie sous l’écorce d’un frêne commun, avec l’insecte dedans."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515017",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-crenele-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Le tronc d’un frêne commun écorcé, couvert de galeries."
+        }
+      ],
       "noteImpact": 1,
       "noteAgressivite": 2,
       "noteFrequence": 2

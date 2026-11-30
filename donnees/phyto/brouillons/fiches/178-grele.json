@@ -169,7 +169,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1301052",
+          "fichier": "donnees/phyto/brouillons/images/grele-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une plaie de grêle sur une branche de pin rouge d’Amérique : l’écorce arrachée laisse voir le bois."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1505056",
+          "fichier": "donnees/phyto/brouillons/images/grele-branche-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Paul A. Mistretta, USDA Forest Service, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une branche de pin d’Amérique blessée par la grêle, dont les plaies forment des taches mortes allongées."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5550169",
+          "fichier": "donnees/phyto/brouillons/images/grele-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "tronc",
+          "legende": "La tige d’un jeune pin weymouth blessée par la grêle, avec des aiguilles qui ont roussi."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

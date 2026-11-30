@@ -214,7 +214,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101015",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-pin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des pousses de pin minées, tombées au sol."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101014",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-pin-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un pin, des adultes dans la galerie de la mère."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1396109",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-pin-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service - Northeastern Area, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce, les galeries de ponte, droites dans le sens du bois, et les galeries des larves."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 3

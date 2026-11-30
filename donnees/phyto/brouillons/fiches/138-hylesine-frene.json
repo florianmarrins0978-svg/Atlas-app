@@ -228,7 +228,24 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515019",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-frene-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un frêne commun, les galeries de ponte, bordées des galeries serrées des larves."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231200",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-frene-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Des boursouflures crevassées de l’écorce sur une jeune tige, les roses laissées par l’insecte."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

@@ -1,0 +1,372 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-teigne-bananier",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Teigne du bananier (Opogona sacchari), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19403/VigiHorti-Opogona-sacchari",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "musa",
+      "nomScientifique": "Musa",
+      "nomCommun": "Bananier",
+      "article": "un",
+      "synonymes": [
+        "bananiers"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "chamaedorea",
+      "nomScientifique": "Chamaedorea",
+      "nomCommun": "Chamaedorea",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "palmier"
+    },
+    {
+      "code": "cactaceae",
+      "nomScientifique": "Cactaceae",
+      "nomCommun": "Cactée",
+      "article": "une",
+      "synonymes": [
+        "cactus",
+        "cactées"
+      ],
+      "rang": "famille",
+      "port": "autre"
+    },
+    {
+      "code": "begonia",
+      "nomScientifique": "Begonia",
+      "nomCommun": "Bégonia",
+      "article": "un",
+      "synonymes": [
+        "bégonias"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "saintpaulia",
+      "nomScientifique": "Saintpaulia",
+      "nomCommun": "Saintpaulia",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "sinningia",
+      "nomScientifique": "Sinningia",
+      "nomCommun": "Gloxinia",
+      "article": "un",
+      "synonymes": [
+        "Sinningia speciosa",
+        "gloxinias"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "euphorbia-pulcherrima",
+      "nomScientifique": "Euphorbia pulcherrima",
+      "nomCommun": "Poinsettia",
+      "article": "un",
+      "synonymes": [
+        "étoile de Noël",
+        "poinsettias"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    },
+    {
+      "code": "dracaena",
+      "nomScientifique": "Dracaena",
+      "nomCommun": "Dracaena",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "ficus",
+      "nomScientifique": "Ficus",
+      "nomCommun": "Ficus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "yucca",
+      "nomScientifique": "Yucca",
+      "nomCommun": "Yucca",
+      "article": "un",
+      "synonymes": [
+        "yuccas"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "hibiscus",
+      "nomScientifique": "Hibiscus",
+      "nomCommun": "Hibiscus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "strelitzia",
+      "nomScientifique": "Strelitzia",
+      "nomCommun": "Strelitzia",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "capsicum",
+      "nomScientifique": "Capsicum",
+      "nomCommun": "Poivron",
+      "article": "un",
+      "synonymes": [
+        "poivrons",
+        "piment"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-melongena",
+      "nomScientifique": "Solanum melongena",
+      "nomCommun": "Aubergine",
+      "article": "une",
+      "synonymes": [
+        "aubergines"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "teigne-bananier",
+      "nomCommun": "Teigne du bananier",
+      "nomScientifique": "Opogona sacchari",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Opogona sacchari (la teigne du bananier), un petit papillon de nuit venu des régions chaudes d’Afrique. Ce sont ses chenilles qui font les dégâts, en creusant les tiges.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "collet",
+        "rameau",
+        "racine",
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de saison. À 15 °C, le cycle dure environ trois mois, et jusqu’à 8 générations peuvent se suivre en un an. Le papillon vole la nuit et se cache le jour.",
+      "autresEssences": "La page cite de nombreuses plantes d’ornement tropicales : cactées, palmiers (dont les Chamaedorea), bougainvillées, bégonias, saintpaulias, gloxinias, poinsettias, amaryllis, et des plantes vertes d’appartement (broméliacées, Beaucarnea, Dracaena, Dieffenbachia, Ficus, Maranta, Pachira, Philodendron, Sansevieria, Stromanthe, Yucca), mais aussi Bambusa, Cycas, Hibiscus, bananier (Musa), Pandanus, Alpinia, Heliconia et Strelitzia. Le poivron (Capsicum) et l’aubergine sont aussi des hôtes.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit papillon de nuit d’origine tropicale dont les chenilles creusent des tunnels dans la base des tiges des plantes vertes, des palmiers et des cactées. La plante fane et dépérit, et on ne voit souvent l’attaque que trop tard. Organisme de quarantaine : une plante atteinte est le plus souvent condamnée.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La plante attaquée fane tôt et dépérit. Des bactéries et des champignons s’installent ensuite dans les tissus abîmés et accélèrent sa destruction. Les cactées peuvent être vidées entièrement sans rien montrer au dehors. En général, une plante atteinte est une plante condamnée.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : la dissémination d’Opogona sacchari en Europe est interdite, et un passeport phytosanitaire européen accompagne les plantes hôtes contrôlées (Begonia, Euphorbia pulcherrima, Ficus, Hibiscus, Araceae, Marantaceae, Musaceae, Persea, Strelitziaceae, et palmiers de plus de 5 cm de diamètre à la base des genres Brahea, Butia, Chamaerops, Jubaea, Livistona, Phoenix, Sabal, Syagrus, Trachycarpus, Trithrinax et Washingtonia). Arrêté national du 13 février 2006 : après confirmation officielle, incinération des plantes contaminées et mise en quarantaine de 4 mois des plantes sensibles du lieu, inspectées chaque mois.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "collet",
+        "rameau",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "C’est un organisme de quarantaine : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Regardez souvent la base des tiges, le terreau et les racines, par exemple au rempotage, et cherchez de la sciure, des excréments et de petites enveloppes vides de chrysalide restées à la surface. Inspectez la base des tiges des plantes et des boutures achetées, et refusez tout lot suspect.",
+      "prevention": "La page conseille de vérifier l’état des plantes importées en regardant surtout la base des tiges, d’inspecter les boutures reçues et de refuser tout lot suspect. Elle signale que les plateformes d’achat belges et néerlandaises, où transitent des plantes du monde entier, sont touchées.",
+      "commentCaArrive": "Le papillon pond de petits groupes d’œufs dans les recoins des plantes. Les chenilles, très voraces et très mobiles, creusent des tunnels dans les tiges ligneuses ou charnues ; elles vivent aussi dans les feuilles et les pétioles des bégonias et des saintpaulias. Elles s’attaquent surtout à la base des tiges, et, chez les palmiers Chamaedorea, au point où les racines aériennes entrent dans le sol. La chrysalide se forme au bout de la galerie, dans un cocon.",
+      "gestion": "Venue d’Afrique tropicale, la teigne s’est répandue dans le monde avec le commerce des plantes. En France, elle se voit de plus en plus ces dernières années. Après la sortie du papillon, l’enveloppe vide de la chrysalide reste à la surface de la plante ou du terreau. Les chrysalides peuvent se trouver dans le terreau.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. En général, la plante atteinte doit être détruite, et son terreau supprimé ou désinfecté pour tuer les chrysalides. Elle indique qu’on ne connaît pas l’effet sur ce ravageur des produits homologués contre les insectes courants.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La plante fane tôt et dépérit."
+        },
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des tunnels creusés par les chenilles à la base des tiges."
+        },
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Beaucoup de sciure et d’excréments rejetés par les chenilles âgées, surtout sur les parties en bois, quand l’attaque est déjà avancée."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des chenilles de 20 à 30 mm, à tête rougeâtre, au corps taché de brun et un peu transparent, qui laisse voir l’intestin."
+        },
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "possible",
+          "libelle": "À la surface du terreau ou de la plante, l’enveloppe vide de la chrysalide, jaune à brune, d’environ 1 cm, avec deux crochets au bout."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "musa",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "chamaedorea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cactaceae",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "begonia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "saintpaulia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "sinningia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "euphorbia-pulcherrima",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "dracaena",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "ficus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "yucca",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "hibiscus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "strelitzia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "capsicum",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "solanum-melongena",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "L’attaque vise la base des tiges des plantes vertes.",
+        "Des tunnels dans les tiges, avec beaucoup de sciure et d’excréments, mais seulement quand l’attaque est avancée.",
+        "Une chenille de 20 à 30 mm, à tête rougeâtre, au corps taché de brun et un peu transparent.",
+        "L’enveloppe vide de la chrysalide, avec deux crochets au bout, laissée à la surface du terreau ou de la plante."
+      ],
+      "criteresExclusion": [
+        "Une plante qui fane et dépérit peut avoir bien d’autres causes : la page demande de chercher les dégâts propres à la teigne, à la base des tiges."
+      ],
+      "facteursFavorisants": [
+        "L’achat de plantes tropicales venues de plateformes où transitent des plantes du monde entier."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "L’insecte se reconnaît à ses caractères physiques. Sa présence doit être confirmée par une analyse officielle avant les mesures prévues par la loi.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-teigne-bananier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

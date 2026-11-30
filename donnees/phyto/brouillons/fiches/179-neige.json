@@ -120,7 +120,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5038002",
+          "fichier": "donnees/phyto/brouillons/images/neige-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une branche cassée par le poids de la neige, au départ du tronc."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1593060",
+          "fichier": "donnees/phyto/brouillons/images/neige-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Sur un jeune pin rouge d’Amérique, des branches arrachées par une neige lourde : leurs aiguilles ont roussi."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3570045",
+          "fichier": "donnees/phyto/brouillons/images/neige-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Un bouleau courbé jusqu’au sol sous le poids de la neige et de la glace."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

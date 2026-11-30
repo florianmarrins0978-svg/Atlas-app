@@ -180,7 +180,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1241756",
+          "fichier": "donnees/phyto/brouillons/images/coup-de-soleil-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Susan K. Hagle, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "L’écorce fine d’un jeune tronc, brûlée par le soleil : elle se craquelle et se détache par plaques."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5059023",
+          "fichier": "donnees/phyto/brouillons/images/coup-de-soleil-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Sur un jeune tronc à écorce fine, l’écorce entaillée : la couche vivante dessous est morte et brune à droite, encore verte à gauche."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5059020",
+          "fichier": "donnees/phyto/brouillons/images/coup-de-soleil-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un tronc fendu par un coup de soleil, où de petits champignons blancs se sont installés."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

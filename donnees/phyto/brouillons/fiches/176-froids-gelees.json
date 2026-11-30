@@ -148,7 +148,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5556448",
+          "fichier": "donnees/phyto/brouillons/images/froids-gelees-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Les jeunes pousses d’un chêne d’Amérique tuées par une gelée, quinze jours après : les feuilles à peine sorties ont séché."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1210088",
+          "fichier": "donnees/phyto/brouillons/images/froids-gelees-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Dave Powell, USDA Forest Service (retired), Bugwood.org",
+          "partie": "rameau",
+          "legende": "Sur un douglas, une jeune pousse tuée par le gel : ses aiguilles tendres ont roussi."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5052017",
+          "fichier": "donnees/phyto/brouillons/images/froids-gelees-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une fente du gel sur le tronc d’un érable plane, bordée de bourrelets."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

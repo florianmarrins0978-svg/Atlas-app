@@ -1,0 +1,153 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-lanigere-peuplier",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Puceron lanigère du peuplier (Phloeomyzus passerinii), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19383/Forets-Puceron-lanigere-du-peuplier",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-lanigere-peuplier",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les peupliers attaqués deviennent plus sensibles aux coups de vent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Des clones sensibles, en France surtout le clone I 214.",
+        "Des températures de 18 à 24 °C avec une forte humidité de l’air.",
+        "Peu de lumière et peu de circulation d’air dans le peuplement.",
+        "Les peupleraies fermées de 5 à 11 ans.",
+        "Les jeunes peupliers sous des protections contre le gibier, de type manchon plastique en spirale ou fendu."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Puceron lanigère du peuplier",
+      "nomScientifique": "Phloeomyzus passerinii",
+      "agentCausal": "Un insecte, Phloeomyzus passerinii (le puceron lanigère du peuplier). Il fait tout son cycle sur le peuplier, caché sous une cire blanchâtre.",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les colonies démarrent dès la fin mars. Elles se multiplient surtout de mai à août, quand il fait assez chaud. À partir de novembre, les pucerons s’abritent pour l’hiver dans les creux de l’écorce du tronc et des racines de surface. L’écorce craquelée des anciennes attaques reste visible.",
+      "autresEssences": "La page nomme seulement le peuplier. En France, c’est surtout le clone I 214 qui est sensible.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 11,
+      "explicationCourte": "Puceron caché sous une cire blanchâtre, qui couvre le tronc du peuplier de traînées sinueuses de feutrage. Il injecte des toxines en se nourrissant. Les attaques précoces et massives tuent des arbres, et les autres les affaiblissent et les rendent plus sensibles au vent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts viennent surtout des toxines que le puceron injecte dans l’arbre en se nourrissant. Dans les peupleraies atteintes, des arbres meurent quand les attaques sont précoces et massives. Les autres sont affaiblis, ce qui les prépare aux attaques d’autres maladies ou ravageurs (Dothichiza, agriles), et ils deviennent plus sensibles aux coups de vent.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "tronc",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez le tronc des peupliers, surtout du clone I 214 et dans les peupleraies fermées : un feutrage blanchâtre en traînées sinueuses montre le puceron.",
+      "commentCaArrive": "Le développement commence en principe dès la fin mars, avec des femelles sans ailes. Du printemps à l’automne, le puceron fait 10 à 12 générations, sans mâle. Les colonies se multiplient le plus de mai à août. Les attaques se concentrent dans les peupleraies fermées de 5 à 11 ans, et dans les jeunes plantations sous des protections contre le gibier, comme les manchons plastique en spirale ou fendus.",
+      "gestion": "À partir de novembre, les pucerons passent l’hiver à l’abri, dans les creux de l’écorce du tronc et des racines de surface. Ils repartent à la fin de l’hiver sur le même arbre.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Tronc couvert d’un feutrage blanchâtre discontinu, en traînées sinueuses qui suivent les creux de l’écorce."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sous les abondantes sécrétions cireuses, pucerons vert jaune ou vert sombre selon leur âge."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur les attaques anciennes, écorce craquelée en peau de lézard, là où vivaient les colonies."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Le tronc est couvert d’un feutrage blanchâtre discontinu, en traînées sinueuses qui suivent les creux de l’écorce.",
+        "Sous la cire, des pucerons vert jaune ou vert sombre selon leur âge.",
+        "Les attaques anciennes se reconnaissent à l’écorce, qui a perdu sa souplesse et se craquelle en peau de lézard."
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "strict"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-puceron-lanigere-peuplier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 3,
+      "noteAgressivite": 3,
+      "noteFrequence": 1
+    }
+  ]
+}

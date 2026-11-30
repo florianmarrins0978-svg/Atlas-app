@@ -163,7 +163,24 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258034",
+          "fichier": "donnees/phyto/brouillons/images/hylurgops-palliatus-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce, une galerie simple, avec des adultes dedans."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hylurgops%20palliatus%2C%20Trawscoed%2C%20North%20Wales%2C%20April%202017%20%2834226630291%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/hylurgops-palliatus-ecorce-2.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Janet Graham, via Wikimedia Commons",
+          "partie": "ecorce",
+          "legende": "L’adulte vu de dessus, de très près."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 1

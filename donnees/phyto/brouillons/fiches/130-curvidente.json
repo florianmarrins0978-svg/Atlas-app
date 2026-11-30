@@ -171,7 +171,24 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100071",
+          "fichier": "donnees/phyto/brouillons/images/curvidente-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un sapin pectiné, les galeries de ponte en travers, en forme de H couché."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100074",
+          "fichier": "donnees/phyto/brouillons/images/curvidente-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Des coulées de résine sur l’écorce d’un sapin pectiné attaqué."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 3

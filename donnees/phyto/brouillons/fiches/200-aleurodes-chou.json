@@ -116,7 +116,9 @@
         "Elles bougent peu et restent serrées les unes contre les autres, avec du miellat et de la fumagine.",
         "Le chou pousse moins bien quand elles sont très nombreuses."
       ],
-      "criteresExclusion": [],
+      "criteresExclusion": [
+        "Le miellat et la fumagine peuvent aussi venir d’autres insectes, des pucerons notamment. Quand on voit l’insecte, larve ou adulte, la confusion est peu probable."
+      ],
       "facteursFavorisants": [
         "La chaleur : l’insecte est actif au-dessus de 20 °C."
       ],
@@ -143,7 +145,8 @@
             "criteres_discriminants",
             "comment_ca_arrive",
             "quand_ca_se_voit",
-            "facteurs_favorisants"
+            "facteurs_favorisants",
+            "criteres_exclusion"
           ]
         }
       ],

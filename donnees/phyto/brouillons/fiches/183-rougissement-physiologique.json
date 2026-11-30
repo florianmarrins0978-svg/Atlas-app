@@ -145,7 +145,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1210095",
+          "fichier": "donnees/phyto/brouillons/images/rougissement-physiologique-houppier.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Dave Powell, USDA Forest Service (retired), Bugwood.org, recadrée",
+          "partie": "houppier",
+          "legende": "Un jeune douglas abîmé par l’hiver : le haut a roussi, le bas est resté vert."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1241524",
+          "fichier": "donnees/phyto/brouillons/images/rougissement-physiologique-houppier-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Scott Tunnock, USDA Forest Service, Bugwood.org",
+          "partie": "houppier",
+          "legende": "Un jeune pin desséché par l’hiver : les aiguilles de la partie qui dépassait de la neige ont roussi."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1442203",
+          "fichier": "donnees/phyto/brouillons/images/rougissement-physiologique-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service - Region 2 - Rocky Mountain Region, USDA Forest Service, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Les bouts de rameaux d’un pin ponderosa roussis après l’hiver."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 1

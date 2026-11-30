@@ -1,0 +1,199 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-charancon-rouge-palmier",
+      "organisme": "INRAE, Ephytia (auteur : SNHF)",
+      "titre": "Charançon rouge du palmier (Rhynchophorus ferrugineus), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18774/VigiJardin-Charancon-rouge-du-palmier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "arecaceae",
+      "nomScientifique": "Arecaceae",
+      "nomCommun": "Palmier",
+      "article": "un",
+      "synonymes": [
+        "palmiers",
+        "arécacées"
+      ],
+      "rang": "famille",
+      "port": "palmier"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "charancon-rouge-palmier",
+      "nomCommun": "Charançon rouge du palmier",
+      "nomScientifique": "Rhynchophorus ferrugineus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Rhynchophorus ferrugineus (le charançon rouge du palmier). C’est un grand charançon rouge de 3 à 3,5 cm, au long bec recourbé. Sa larve, charnue, brun crème à tête brun foncé, mesure 5 cm de long sur 2 cm de large.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "tronc",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "D’avril à octobre. Les premiers signes passent inaperçus : ils n’apparaissent que longtemps après le début de l’attaque.",
+      "autresEssences": "La page cite tous les palmiers (famille des Arecaceae) et les agaves. Elle dit l’insecte présent près du littoral du sud de la France : Provence, Languedoc, Alpes-Maritimes, Corse.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un grand charançon rouge dont les larves creusent des galeries dans les palmes et le tronc du palmier. On ne voit rien pendant longtemps. Puis le palmier perd toutes ses feuilles, son tronc pourrit et il meurt vite.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La perte est totale : le palmier attaqué meurt. Quand les signes apparaissent, les arbres très attaqués perdent toutes leurs feuilles, et le tronc pourrit, ce qui les tue rapidement.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Le tronc du palmier attaqué pourrit.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "lutte_obligatoire",
+      "referenceReglementaire": "Organisme nuisible réglementé, sous lutte nationale : la présence de palmiers au jardin se déclare à l’animateur régional.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ensemble",
+        "tronc",
+        "feuille"
+      ],
+      "conduiteRecommandee": "La lutte contre cet insecte est nationale : déclarez vos palmiers à l’animateur régional. Surveillez tous les palmiers du jardin chaque semaine, d’avril à octobre. Un palmier qui perd brutalement ses feuilles doit alerter. Des pièges à phéromones, à acétate d’éthyle ou à appât naturel (de la banane) permettent de reconnaître les adultes : demandez conseil à l’animateur régional.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond 200 à 300 œufs à la base des jeunes palmes ou dans des blessures des palmes et du tronc. Ils éclosent en 2 à 5 jours. Les larves mangent le palmier de l’intérieur en creusant des galeries dans les palmes ou le tronc, pendant 1 à 3 mois. Elles se transforment dans un cocon ovale fait de fibres du palmier, d’où l’adulte sort deux ou trois semaines plus tard. Le cycle complet dure environ 4 mois, avec 2 à 3 générations par an.",
+      "gestion": "L’insecte vit caché dans le palmier, où il passe l’hiver à l’état de larve ou de nymphe. Le froid le tue : 5 °C pour la larve, moins 2 °C pour la nymphe, entre 0 et 5 °C pour l’adulte.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Le palmier perd brutalement ses feuilles, parfois toutes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "pourriture_bois",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le tronc (le stipe) pourrit, et le palmier meurt vite."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Des galeries creusées par les larves dans les palmes, surtout à leur base."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans le tronc ou les palmes, de grosses larves charnues brun crème de 5 cm, ou des cocons ovales faits de fibres."
+        },
+        {
+          "nature": "signe",
+          "partie": "ensemble",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Un grand charançon rouge de 3 à 3,5 cm, au long bec recourbé."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "arecaceae",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Un palmier qui perd brutalement et en masse ses feuilles.",
+        "Le tronc du palmier pourrit.",
+        "Dans les palmes ou le tronc, des galeries et de grosses larves brun crème de 5 cm, ou des cocons de fibres.",
+        "Un grand charançon rouge de 3 à 3,5 cm, au long bec recourbé, pris dans un piège ou sur le palmier."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les blessures des palmes et du tronc, où la femelle pond.",
+        "Le littoral du sud de la France, où l’insecte est présent."
+      ],
+      "informationsRequises": [
+        "Une photo de l’insecte, adulte ou larve, ou d’un cocon de fibres trouvé dans le palmier."
+      ],
+      "methodeConfirmation": "Piéger les adultes (pièges à phéromones, à acétate d’éthyle, ou appâtés à la banane) pour les reconnaître, avec les conseils de l’animateur régional. Les larves restent cachées dans le palmier.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-charancon-rouge-palmier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Red%20palm%20weevil%20-%20Punteruolo%20rosso%20%28Rhynchophorus%20ferrugineus%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/charancon-rouge-palmier-ensemble.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Marco Petrotta, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le charançon rouge adulte, de près, avec son long bec recourbé."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Larves%20morrut%20de%20les%20palmeres%202013-11-13%2007-25.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/charancon-rouge-palmier-tronc.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Chixoy, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "Les grosses larves crème dans les fibres d’un palmier rongé."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rhynchophorus%20ferrugineus%20%28pupa%29-1.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/charancon-rouge-palmier-tronc-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Palauenc05, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "Le cocon ovale, fait de fibres de palmier, où la larve se transforme."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cylindrocladium-buis",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cylindrocladium buxicola sur buis (Cylindrocladium buxicola), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18806/VigiJardin-Cylindrocladium-buxicola-sur-buis",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "buxus",
+      "nomScientifique": "Buxus",
+      "nomCommun": "Buis",
+      "article": "un",
+      "synonymes": [
+        "buis commun"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cylindrocladium-buis",
+      "nomCommun": "Cylindrocladium du buis",
+      "nomScientifique": "Cylindrocladium buxicola",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Cylindrocladium buxicola. La page dit qu’il est arrivé récemment en France.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre. Le buis peut être touché à tous ses stades.",
+      "autresEssences": "La page ne nomme aucune autre plante que le buis.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le buis. Les feuilles se couvrent de taches qui se rejoignent, sèchent et tombent, et des stries noires apparaissent sur les tiges. Par temps humide, un duvet blanc couvre les parties malades. Le buis peut en mourir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "C’est l’une des principales causes de dépérissement des feuilles et des rameaux du buis. Le buis perd sa beauté, et quand les feuilles et les rameaux dépérissent, la plante peut mourir. Une forte attaque fait mourir des rameaux. La maladie progresse assez vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez les feuilles et les tiges du buis d’avril à octobre, surtout après des rosées, du brouillard ou de la pluie : des taches sur les feuilles et des stries noires sur les tiges signalent la maladie.",
+      "prevention": null,
+      "commentCaArrive": "Pour infecter, le champignon a besoin d’un film d’eau sur la feuille pendant au moins 5 à 7 heures : rosée, brume ou pluie. Il pousse le mieux à 25 °C, et s’arrête en dessous de 5 °C et au-dessus de 30 °C. Par temps très humide, il forme un duvet blanc sous les feuilles malades, et c’est là qu’il produit les spores qui répandent la maladie.",
+      "gestion": "Le champignon se garde dans les débris des plantes malades, grâce à des spores résistantes qui survivent plusieurs années dans le sol. Il meurt normalement après sept jours à 33 °C, mais de telles chaleurs n’arrivent pas au jardin, même pendant les étés très chauds : on ne peut pas compter sur sa disparition naturelle.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les jeunes feuilles, des taches claires entourées d’une bordure brun rougeâtre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur les feuilles plus âgées, des taches plus foncées qui grandissent et se rejoignent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles finissent par sécher entièrement et tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "necrose",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur l’écorce des tiges, des stries en long, brun foncé à noires."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Par temps humide, un duvet blanc sous les feuilles malades et sur les stries des tiges."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une forte attaque fait dépérir les rameaux."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "buxus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les jeunes feuilles, des taches claires bordées de brun rougeâtre ; sur les vieilles, des taches plus foncées qui se rejoignent.",
+        "Des stries en long, brun foncé à noires, sur l’écorce des tiges.",
+        "Par temps humide, un duvet blanc sous les feuilles et sur les stries.",
+        "Les feuilles sèchent et tombent."
+      ],
+      "criteresExclusion": [
+        "Volutella buxi, un autre champignon du buis, fait aussi dépérir les feuilles et abîme les rameaux. Ses taches, jaunes à brun foncé, ne sont que sur le dessus des feuilles, et ses fructifications sont orange et grumeleuses, alors que celles de Cylindrocladium buxicola sont blanches et duveteuses.",
+        "Un manque d’eau ou un excès de soleil, surtout après une taille, peut faire dépérir le buis de la même façon, mais sans aucune fructification sur les taches. La page dit qu’un arrosage qui aide la plante à repousser vite peut alors régler la situation."
+      ],
+      "facteursFavorisants": [
+        "Une température autour de 25 °C.",
+        "De l’eau sur les feuilles (rosée, brume, pluie) pendant au moins 5 à 7 heures."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-cylindrocladium-buis",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

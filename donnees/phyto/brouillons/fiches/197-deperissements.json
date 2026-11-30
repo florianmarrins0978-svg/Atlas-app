@@ -1,0 +1,162 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-deperissements",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL) et Département de la santé des forêts)",
+      "titre": "Dépérissements, rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18525/Forets-Deperissements",
+      "nature": "officielle",
+      "publieeLe": "2015-06-16",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "categorie": "stress_abiotique",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "Des maladies, comme les pourridiés des racines ou les maladies des vaisseaux, peuvent donner seules les mêmes signes.",
+        "Des attaques d’insectes, comme les scolytes ou les agriles, peuvent aussi donner seules les mêmes signes."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Un diagnostic simple est rarement possible : comprendre les causes demande en général des études lourdes, menées par plusieurs spécialistes.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "code": "deperissements",
+      "nomCommun": "Dépérissements",
+      "nomScientifique": null,
+      "agentCausal": "Pas un seul organisme : plusieurs causes qui s’ajoutent. La page parle de facteurs qui préparent le terrain (un sol mal adapté), qui déclenchent (une défoliation par un insecte, une sécheresse) et qui aggravent (des insectes sous l’écorce, des pourridiés des racines). Quand une cause simple et principale est trouvée, on ne parle en général plus de dépérissement.",
+      "agentType": "inconnu",
+      "partiesAtteintes": [
+        "houppier",
+        "branche",
+        "rameau",
+        "feuille",
+        "tronc"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de saison. La crise dure en général quelques années.",
+      "autresEssences": "La page dit que toutes les essences peuvent être touchées. Elle cite en exemples le chêne pédonculé, le sapin et le hêtre.",
+      "explicationCourte": "Un arbre qui s’affaiblit durablement sous l’effet de plusieurs causes à la fois. Des branches et des rameaux meurent, souvent du haut vers le bas, et le feuillage devient clairsemé. Certains arbres meurent, mais pas forcément tous.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Une part très variable des arbres meurt avant l’heure, plus ou moins vite. Dans les cas extrêmes, encore rares, tout le peuplement peut disparaître. Le plus souvent, la crise dure quelques années et oblige à couper plus tôt une partie des arbres. La croissance baisse, en diamètre comme en hauteur, et l’issue n’est pas forcément mortelle, même si la situation est inquiétante.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "houppier",
+        "branche",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce dégât. Suivez l’évolution des mêmes arbres d’une année sur l’autre : c’est ce qui montre si le dépérissement avance. Pour un suivi plus poussé, il est conseillé de contacter le correspondant-observateur local du Département de la santé des forêts.",
+      "commentCaArrive": "Plusieurs causes s’enchaînent. Un facteur permanent, comme un sol mal adapté, prépare le dépérissement. Un stress le déclenche, par exemple une défoliation par un insecte ou une sécheresse. Puis des parasites qui profitent de la faiblesse de l’arbre l’aggravent, comme des insectes sous l’écorce ou des pourridiés des racines.",
+      "gestion": "Les arbres affaiblis attirent des parasites de faiblesse, et le bois récolté peut être abîmé par des champignons du bois ou des insectes qui le creusent.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des branches et des rameaux meurent, dans tout le houppier ou du haut vers le bas."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Le feuillage devient moins abondant et de moins bonne qualité : le houppier paraît transparent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans certains dépérissements, le feuillage prend des couleurs anormales."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans certains dépérissements, des suintements ou des écoulements de résine sur le tronc."
+        }
+      ],
+      "hotes": [],
+      "criteresDiscriminants": [
+        "Des branches et des rameaux meurent, dans tout le houppier ou du haut vers le bas.",
+        "Le feuillage devient moins abondant et de moins bonne qualité : le houppier paraît transparent.",
+        "La croissance baisse, ce qui se voit bien sur les cernes.",
+        "Selon les causes, d’autres signes : feuillage de couleur anormale, suintements, écoulements de résine sur le tronc."
+      ],
+      "facteursFavorisants": [
+        "Un sol mal adapté, qui prépare le dépérissement.",
+        "Une défoliation par un insecte ou une sécheresse, qui le déclenchent.",
+        "Des parasites de faiblesse, insectes sous l’écorce ou pourridiés des racines, qui l’aggravent."
+      ],
+      "noteImpact": 3,
+      "noteAgressivite": 2,
+      "noteFrequence": 2,
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5030062",
+          "fichier": "donnees/phyto/brouillons/images/deperissements-houppier.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "houppier",
+          "legende": "La cime d’un chêne qui dépérit : des branches mortes au sommet, au-dessus d’un feuillage clairsemé."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5030063",
+          "fichier": "donnees/phyto/brouillons/images/deperissements-houppier-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "houppier",
+          "legende": "Un autre chêne qui dépérit : les bouts des branches sont morts et sans feuilles."
+        }
+      ],
+      "sourcesAJourLe": "2015-06-16",
+      "sources": [
+        {
+          "source": "ephytia-deperissements",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ]
+}

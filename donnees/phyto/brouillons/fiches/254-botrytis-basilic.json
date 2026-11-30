@@ -1,0 +1,171 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-botrytis-basilic",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Botrytis du basilic (Botrytis cinerea), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26289/VigiJardin-Botrytis-du-basilic",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "ocimum",
+      "nomScientifique": "Ocimum",
+      "nomCommun": "Basilic",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "botrytis-basilic",
+      "nomCommun": "Botrytis du basilic",
+      "nomScientifique": "Botrytis cinerea",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Botrytis cinerea, celui de la pourriture grise. La page dit qu’il peut s’attaquer à presque toutes les plantes herbacées.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque de février à octobre. La plante peut être touchée à tous ses stades, surtout pendant les longues périodes de temps doux et humide.",
+      "autresEssences": "La page dit que presque toutes les plantes herbacées peuvent être attaquées, en particulier les fraisiers, les géraniums et les pétunias. Cette fiche ne porte que le basilic.",
+      "periodeDebutMois": 2,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le basilic. Des taches blanches partent du bord des feuilles, deviennent gris foncé, puis se couvrent d’un feutrage gris. La feuille se recroqueville et paraît brûlée.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "C’est une maladie courante du basilic. Les dégâts sont variables : ils peuvent se limiter à quelques feuilles, mais parfois toute la récolte est compromise. La maladie progresse assez vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez les feuilles chaque semaine, de février à octobre, surtout par temps doux et humide : les premières taches blanches annoncent la maladie, et le feutrage gris suit vite.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon attaque surtout pendant les longues périodes de temps doux et humide, quand l’humidité de l’air dépasse 90 % ou que de l’eau reste sur les feuilles. Il se développe le mieux vers 20 °C. Il s’installe dans les tissus tendres, sains ou vieillissants. La contamination se fait souvent quand une feuille malade touche une feuille saine et reste collée dessus. Les spores germent en moins de 3 heures, et le champignon en reforme en moins de 8 heures.",
+      "gestion": "Les spores sont emportées très vite par les courants d’air et par les gouttelettes d’eau.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches blanches qui partent du bord de la feuille, puis envahissent peu à peu toute la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "frequent",
+          "libelle": "Les taches deviennent ensuite gris foncé."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "gris",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Un feutrage gris caractéristique, avec des fructifications gris noir, sur les taches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La feuille se recroqueville et prend un aspect brûlé."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "ocimum",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches blanches sur les feuilles, vite suivies d’un feutrage gris caractéristique.",
+        "Les premières taches partent du bord de la feuille et gagnent peu à peu toute la feuille.",
+        "Les taches deviennent gris foncé, avec des fructifications gris noir.",
+        "Pour finir, la feuille se recroqueville et paraît brûlée."
+      ],
+      "criteresExclusion": [
+        "Le mildiou du basilic peut ressembler, mais ses premières taches ne partent pas du bord de la feuille."
+      ],
+      "facteursFavorisants": [
+        "De longues périodes de temps doux et humide.",
+        "Une humidité de l’air de plus de 90 %, ou de l’eau qui reste sur les feuilles.",
+        "Une température proche de 20 °C.",
+        "Des feuilles malades collées contre des feuilles saines."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-botrytis-basilic",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Basilikum%20Botrytis%20cinerea%20Topfpflanze-2-JS.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/botrytis-basilic-rameau.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "La moisissure grise du champignon sur une tige morte de basilic."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

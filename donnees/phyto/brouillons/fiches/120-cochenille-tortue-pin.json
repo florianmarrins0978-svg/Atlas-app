@@ -1,0 +1,236 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-tortue-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Cochenille tortue (Toumeyella parvicornis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27090/Forets-Cochenille-tortue",
+      "nature": "officielle",
+      "publieeLe": "2021-12-16",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinea",
+      "nomScientifique": "Pinus pinea",
+      "nomCommun": "Pin pignon",
+      "article": "un",
+      "synonymes": [
+        "pin parasol",
+        "pins pignons"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-tortue-pin",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "Le Sphaeropsis des pins fait aussi sécher les pousses.",
+        "D’autres cochenilles, en particulier Toumeyella pini en Amérique du Nord. En Europe, il n’existait jusqu’ici aucune cochenille semblable sur le pin.",
+        "Un dépérissement dû au climat ou au sol, sans organisme.",
+        "Sur le pin pignon, le champignon Thyriopsis halepensis."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Cochenille tortue du pin",
+      "nomScientifique": "Toumeyella parvicornis",
+      "agentCausal": "Un insecte, Toumeyella parvicornis (la cochenille tortue du pin). C’est une cochenille venue d’Amérique du Nord, qui se nourrit de la sève des pins.",
+      "partiesAtteintes": [
+        "rameau",
+        "branche",
+        "aiguille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "La femelle passe l’hiver sur le pin et finit de grandir au printemps, en buvant la sève quand la croissance reprend, puis pond jusqu’à 500 œufs. Selon la chaleur, il y a de une à quatre générations par an (trois en Italie). Les mâles adultes apparaissent en été et ne vivent que deux jours. Les cochenilles se voient sur les rameaux toute l’année.",
+      "autresEssences": "La page dit que la cochenille ne vit que sur les pins. En Europe, du plus sensible au moins sensible : le pin pignon, le pin maritime, le pin noir et le pin sylvestre. Le pin d’Alep se montre résistant.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Cochenille d’Amérique du Nord arrivée en France en 2021, près de Saint-Tropez. Les femelles, brun rouge tachées de noir comme une carapace de tortue, couvrent les rameaux fins des pins. Elles boivent la sève et rejettent beaucoup de miellat : les pousses jaunissent, sèchent, et des arbres entiers meurent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les larves et les femelles se nourrissent sur les rameaux fins, de préférence ceux de l’année. Les pousses meurent, puis des branches, puis des arbres entiers, de préférence les petits. Le miellat qui coule en abondance gêne la photosynthèse et participe à la mort des tiges atteintes.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un pin dont les pousses jaunissent ou sèchent, regardez les rameaux fins de l’année : des boucliers brun rouge tachés de noir, serrés comme des carapaces de tortue, montrent la cochenille.",
+      "commentCaArrive": "La jeune larve est la seule forme mobile. Le vent la transporte, les animaux aussi, et le commerce de plants contaminés peut l’emporter très loin. Les femelles se fixent sur les pousses et les rameaux et boivent la sève. Décrite en Floride en 1897, elle est restée en Amérique du Nord jusque dans les années 2000, puis a été introduite par accident en Amérique centrale, aux Caraïbes, en Italie en 2014 et en France, près de Saint-Tropez, en 2021.",
+      "gestion": "La femelle passe par trois stades de larve avant d’être adulte. Celle qui a passé l’hiver finit de grandir au printemps, en buvant la sève des pins dont la croissance reprend, puis pond jusqu’à 500 œufs. Il y a de une à quatre générations par an selon la chaleur. Les prédateurs d’Europe, comme les coccinelles, mangent probablement aussi cette cochenille.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "rouge",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les pousses et les rameaux fins, femelles ovales de 3,5 à 5 mm, brun rouge tachées de noir, comme des carapaces de tortue."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les aiguilles, femelles allongées et verdâtres."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Miellat abondant qui coule sur les rameaux et les aiguilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Pousses qui jaunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Pousses qui se dessèchent, puis branches qui meurent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Arbres entiers qui meurent, de préférence les petits."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur les rameaux fins, surtout ceux de l’année, des femelles ovales de 3,5 à 5 mm sur 3 à 4 mm, brun rouge semées de taches noires : elles ressemblent à des carapaces de tortue.",
+        "Sur les aiguilles, les femelles sont allongées et verdâtres. Sur un même arbre, on ne voit qu’une des deux formes.",
+        "Le miellat coule en abondance.",
+        "Les pousses jaunissent puis sèchent, puis des branches et des arbres entiers meurent, de préférence les petits.",
+        "Les mâles adultes, bruns ponctués de blanc, mesurent 1,5 mm et ne vivent que deux jours : on les voit rarement."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "frequent"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2021-12-16",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-tortue-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Toumeyella%20parvicornis%20%28North%20Carolina%2C%20USA%29%201.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-tortue-pin-rameau.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Douglas Goldman, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Les femelles brun rouge, serrées comme des carapaces de tortue, sur un rameau de pin pignon."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Toumeyella%20parvicornis%20%28North%20Carolina%2C%20USA%29%205.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-tortue-pin-rameau-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Douglas Goldman, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Un rameau de pin pignon couvert de cochenilles sur toute sa longueur."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3226095",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-tortue-pin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de R. Scott Cameron, Advanced Forest Protection, Inc., Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Les cochenilles allongées sur des aiguilles noircies, sur un pin d’Amérique (Pinus taeda)."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 3,
+      "noteFrequence": 0
+    }
+  ]
+}

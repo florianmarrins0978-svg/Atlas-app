@@ -219,7 +219,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100079",
+          "fichier": "donnees/phyto/brouillons/images/pityographe-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "branche",
+          "legende": "Sous l’écorce d’un sapin de Vancouver, une galerie en étoile imprimée dans le bois."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258158",
+          "fichier": "donnees/phyto/brouillons/images/pityographe-branche-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une branche écorcée : la chambre centrale, ses bras en étoile, et un adulte dans la galerie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2112021",
+          "fichier": "donnees/phyto/brouillons/images/pityographe-branche-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une branche d’épicéa commun écorcée, couverte de galeries en étoile."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 3

@@ -1,0 +1,265 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-zeuzere",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Zeuzère (Zeuzera pyrina), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18698/Forets-Zeuzere",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "zeuzere",
+      "nomCommun": "Zeuzère",
+      "nomScientifique": "Zeuzera pyrina",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Zeuzera pyrina (la zeuzère), un papillon blanc taché de noir dont la chenille vit dans le bois des rameaux, des branches et des troncs.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "branche",
+        "tronc",
+        "bourgeon"
+      ],
+      "quandCaSeVoit": "Les papillons volent de juin à août, et la femelle pond l’été. Les jeunes chenilles creusent les pousses, puis entrent dans les branches ou le tronc à partir de la fin septembre pour l’hiver, et recommencent à manger début mai. Le bout des branches dépérit en été. Les peaux vides des nymphes restent accrochées aux trous de sortie à la fin du printemps et au début de l’été. Il y a une génération par an.",
+      "autresEssences": "Surtout les peupliers et les saules. La page nomme aussi les chênes, les frênes, les hêtres et les érables.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un papillon blanc taché de noir dont la chenille, jaune clair à points noirs, creuse le cœur des pousses, des branches et des jeunes tiges. En été, le bout d’une branche ou la tige d’un jeune arbre sèche et casse, entièrement vidé. En pépinière, une seule chenille peut tuer un jeune arbre.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Sur des arbres d’âge moyen, de 8 à 10 ans, les galeries font sécher et casser les branches attaquées ; la croissance ralentit et l’arbre s’affaiblit. En pépinière et en jeune plantation, les dégâts sont beaucoup plus graves : une seule chenille peut détruire la tige principale et faire mourir l’arbre.",
+      "impactMecanique": "avere",
+      "impactMecaniqueNote": "Les branches et les jeunes tiges creusées par la chenille sèchent et cassent à l’endroit atteint.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "branche",
+        "rameau",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. En été, regardez les branches et les jeunes tiges qui sèchent : un bout de branche vidé, et des crottes jaunâtres sur les bourgeons et les pousses, sont ses signes.",
+      "prevention": null,
+      "commentCaArrive": "L’été, la femelle pond ses œufs jaune rosé par petits paquets dans les creux des branches ou des jeunes tiges, partout où elle peut glisser le bout de son ventre. Les jeunes chenilles vont sur les feuilles, puis sur les bourgeons et les pousses, où elles creusent le cœur en rejetant dehors des crottes roussâtres, souvent avec de la sève. Elles changent 2 à 5 fois de rameau, de plus en plus gros, puis entrent à partir de la fin septembre dans une branche ou le tronc, où elles creusent une galerie verticale pour l’hiver.",
+      "gestion": "Après l’hiver, la chenille recommence à manger début mai, puis se transforme dans sa galerie. Les papillons volent de juin à août. L’insecte se disperse très bien.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "En été, le bout d’une branche, ou la tige principale d’un jeune arbre, dépérit et sèche, et casse parfois à l’endroit atteint, qui est entièrement vidé."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "sciure",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des crottes jaunâtres ou roussâtres de la chenille sur les jeunes parties de l’arbre : bourgeons, pousses, nervures et queues des feuilles, souvent avec de la sève."
+        },
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au cœur des rameaux et des branches, une galerie qui les vide."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des trous de sortie où restent souvent accrochées les peaux vides des nymphes, à la fin du printemps et au début de l’été."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "quercus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fraxinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "En été, le bout d’une branche, ou la tige principale d’un jeune arbre, sèche et casse parfois à l’endroit atteint, qui est entièrement vidé.",
+        "Des crottes jaunâtres de la chenille sur les bourgeons, les pousses, les nervures et les queues des feuilles.",
+        "Les peaux vides des nymphes restent souvent accrochées aux trous de sortie.",
+        "La chenille est jaune clair, tachetée de points noirs.",
+        "Le papillon est blanc à petites taches noires, assez grand (3 à 4 cm), et tient ses ailes en toit au repos."
+      ],
+      "criteresExclusion": [
+        "D’autres papillons dont la chenille creuse le bois, surtout les sésies sur les saules et les peupliers. La chenille et le papillon de la zeuzère, eux, se confondent difficilement."
+      ],
+      "facteursFavorisants": [
+        "Les peupleraies et les plantations de feuillus précieux mal placées ou affaiblies.",
+        "Les pépinières et les jeunes plantations, où les dégâts sont les plus graves."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Trouver la chenille jaune clair tachetée de points noirs confirme le diagnostic. Il faut en général la chercher dans le bois, avec un ciseau à bois.",
+      "certitudeMax": "probable",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-zeuzere",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113060",
+          "fichier": "donnees/phyto/brouillons/images/zeuzere-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "La chenille jaune tachetée de noir dans sa galerie, au cœur d’un rameau, avec ses crottes."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515030",
+          "fichier": "donnees/phyto/brouillons/images/zeuzere-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "branche",
+          "legende": "Le papillon blanc taché de noir, à côté de la peau vide de sa nymphe, sur un érable sycomore."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

@@ -160,7 +160,24 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1190007",
+          "fichier": "donnees/phyto/brouillons/images/cryphale-sapin-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un sapin pectiné, la galerie en fausse étoile : la chambre de ponte au centre, et les galeries des larves qui rayonnent."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231207",
+          "fichier": "donnees/phyto/brouillons/images/cryphale-sapin-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries creusées sous l’écorce, de très près."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 1

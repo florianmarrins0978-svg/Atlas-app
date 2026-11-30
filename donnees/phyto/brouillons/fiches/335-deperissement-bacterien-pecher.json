@@ -1,0 +1,223 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-deperissement-bacterien-pecher",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Dépérissement bactérien du pêcher (Pseudomonas syringae pv. persicae), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19560/VigiHorti-Pseudomonas-syringae-pv-persicae",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "prunus-persica",
+      "nomScientifique": "Prunus persica",
+      "nomCommun": "Pêcher",
+      "article": "un",
+      "synonymes": [
+        "pêchers",
+        "nectarinier",
+        "nectariniers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "deperissement-bacterien-pecher",
+      "nomCommun": "Dépérissement bactérien du pêcher",
+      "nomScientifique": "Pseudomonas syringae pv. persicae",
+      "categorie": "maladie",
+      "agentCausal": "Une bactérie, Pseudomonas syringae pv. persicae, une forme qui ne s’attaque qu’au pêcher et au nectarinier. La page ne la dit clairement identifiée qu’en France et en Nouvelle-Zélande. En France, elle est apparue dans les années 1960 et a fait beaucoup de dégâts, surtout dans la vallée du Rhône.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "bourgeon",
+        "rameau",
+        "branche",
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "En automne et en hiver, les zones brunes autour des bourgeons. Au printemps, dès que les bourgeons s’ouvrent, les bourgeons morts et les rameaux secs se voient le mieux, et les taches apparaissent sur les feuilles quand l’air est humide. En été, les feuilles se criblent de trous.",
+      "autresEssences": "La page dit que cette bactérie ne s’attaque qu’au pêcher et au nectarinier (Prunus persica).",
+      "explicationCourte": "Maladie du pêcher et du nectarinier causée par une bactérie qui entre en automne et en hiver. Une zone brune entoure les bourgeons, qui meurent, les rameaux noircissent et sèchent, et les feuilles se criblent de trous. Un jeune arbre peut sécher d’un coup.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Quand l’infection est forte sur de jeunes arbres, des branches et parfois l’arbre entier flétrissent et sèchent d’un coup. Dans d’autres cas, l’arbre dépérit au fil des années, et la maladie peut sembler reculer une année pour repartir fort la suivante. Elle va par à-coups : presque rien pendant plusieurs années, puis une année très forte. En France, elle a fait beaucoup de dégâts, surtout dans la vallée du Rhône.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Pour le passeport phytosanitaire européen, les plants de pêcher (Prunus persica) destinés à la plantation doivent venir d’une région indemne, ou d’un lieu de production sans symptôme depuis la dernière saison complète. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "bourgeon",
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Aucun traitement ne guérit un arbre malade : il s’arrache et se brûle au plus vite, pour protéger les voisins. Regardez les pêchers au printemps, dès que les bourgeons s’ouvrent, et l’écorce autour des bourgeons en hiver. Taillez en hiver, le plus tard possible après la chute des feuilles, désinfectez les outils et badigeonnez les plaies de taille d’un cicatrisant désinfectant.",
+      "prevention": "La page demande des plants (porte-greffes et greffons) contrôlés, avec passeport phytosanitaire européen, voire certifiés. Le porte-greffe ’Saint-Julien’ rend l’arbre plus sensible, le franc et le GF 677 moins. ’J.H. Hale’ et ’Redwing’ sont très sensibles ; ’Redskin’, ’Redhaven’ et ’Michelini’ le sont peu. Elle conseille de tailler en hiver le plus tard possible après la chute des feuilles, de désinfecter les outils, de badigeonner les plaies d’un cicatrisant désinfectant, et de ne pas planter sur un site exposé au froid ni sur un sol sableux à caillouteux et peu profond. Elle demande d’éviter tout manque d’eau ou d’éléments nutritifs, et d’apporter du calcium (chaux, ou arrosage à l’eau calcaire), qui protège l’arbre.",
+      "commentCaArrive": "La bactérie infecte surtout en automne et en hiver. Elle entre par les bourgeons, par les cicatrices des feuilles tombées ou par les plaies de taille fraîches. En hiver, les gouttes d’eau qui la portent s’infiltrent dans l’arbre au fil du gel et du dégel, surtout quand l’arbre est gorgé d’eau. Ses toxines font ensuite les plaies. Les hivers pluvieux sont les plus à craindre.",
+      "gestion": "Au printemps, les plaies relâchent de nouvelles bactéries, qui s’installent à la surface des feuilles, des fruits et des bourgeons de l’arbre malade et des arbres voisins. Elles y attendent un temps favorable, au printemps même ou à l’automne suivant ; seul l’été les fait reculer. Elles se dispersent très facilement d’elles-mêmes, et au loin avec les plants contaminés.",
+      "traitement": "Aucune méthode ne guérit un arbre atteint : la page conseille d’arracher et de brûler au plus vite tout arbre malade. En préventif, elle cite des traitements à base de cuivre à la chute des feuilles et au printemps. Avant toute initiative, elle demande de prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "En automne et en hiver, une zone brune et morte entoure le bourgeon par où la bactérie est entrée, parfois bordée d’un liseré verdâtre. Le bourgeon meurt ensuite. C’est le signe le plus caractéristique."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "necrose",
+          "couleurs": [
+            "noir",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les rameaux, des plaies ou des zones noircies qui s’agrandissent et peuvent faire sécher le rameau. Sous l’écorce grattée, la zone est marron."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "ecoulement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parfois, un liquide brun coule des zones atteintes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Là où la bactérie est entrée par une plaie de taille, un chancre se forme."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "gomme",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "De la gomme coule de ces chancres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "jaune"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Au printemps, par temps humide, de petites taches brunes entourées d’un halo jaune d’aspect gras."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "En été, les taches se détachent et la feuille paraît criblée de trous. Les feuilles les plus touchées tombent tôt."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur un jeune arbre très atteint, des branches, voire l’arbre entier, flétrissent et sèchent d’un coup, parfois juste après un départ de végétation normal."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "prunus-persica",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "En automne et en hiver, une zone brune et morte autour des bourgeons, parfois bordée d’un liseré verdâtre, puis le bourgeon meurt.",
+        "Sur les rameaux, des zones noircies qui s’agrandissent ; sous l’écorce grattée, la zone est marron.",
+        "Un chancre et de la gomme là où la bactérie est entrée par une plaie de taille.",
+        "Au printemps, sur les feuilles, de petites taches brunes à halo jaune d’aspect gras, qui tombent en été en laissant des trous.",
+        "Sur un jeune arbre, des branches ou l’arbre entier qui flétrissent et sèchent d’un coup, parfois après un départ normal au printemps."
+      ],
+      "criteresExclusion": [
+        "D’autres bactéries donnent des symptômes semblables.",
+        "Certains symptômes se confondent avec les dégâts du gel."
+      ],
+      "facteursFavorisants": [
+        "Les hivers pluvieux.",
+        "Le gel et le dégel, qui font entrer dans l’arbre l’eau chargée de bactéries.",
+        "Un arbre gorgé d’eau en hiver.",
+        "Les plaies de taille fraîches et les cicatrices des feuilles tombées.",
+        "Le porte-greffe ’Saint-Julien’ et les variétés sensibles comme ’J.H. Hale’ et ’Redwing’.",
+        "Un site exposé au froid, un sol sableux à caillouteux et peu profond.",
+        "Le manque d’eau ou d’éléments nutritifs."
+      ],
+      "methodeConfirmation": "Seul un laboratoire l’identifie, par des tests biochimiques et des tests sur des feuilles de tabac et de jeunes rameaux de pêchers sensibles.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-deperissement-bacterien-pecher",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

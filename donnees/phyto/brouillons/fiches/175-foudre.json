@@ -149,7 +149,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5389171",
+          "fichier": "donnees/phyto/brouillons/images/foudre-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Norbert Frank, University of West Hungary, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Le tronc d’un merisier ouvert par la foudre : le bois est éclaté et l’écorce arrachée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1505063",
+          "fichier": "donnees/phyto/brouillons/images/foudre-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Paul A. Mistretta, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Au pied d’un pin d’Amérique, une longue bande d’écorce arrachée par la foudre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5055028",
+          "fichier": "donnees/phyto/brouillons/images/foudre-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org, recadrée",
+          "partie": "tronc",
+          "legende": "Un tronc éclaté par la foudre : le bois a explosé en longues lattes, projetées autour du pied."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 1

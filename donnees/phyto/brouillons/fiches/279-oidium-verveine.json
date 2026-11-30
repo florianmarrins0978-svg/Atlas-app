@@ -1,0 +1,195 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-oidium-verveine",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Oïdium de la verveine (Erysiphe cichoracearum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18928/VigiJardin-Oidium-de-la-verveine",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "verveine",
+      "nomScientifique": null,
+      "nomCommun": "Verveine",
+      "article": "une",
+      "synonymes": [
+        "verveines"
+      ],
+      "rang": "groupe",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "oidium-verveine",
+      "nomCommun": "Oïdium de la verveine",
+      "nomScientifique": "Erysiphe cichoracearum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Erysiphe cichoracearum.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La période à risque va d'avril à octobre. Le champignon attaque surtout les feuilles, du début de l'été au début de l'automne.",
+      "autresEssences": "La page dit que le champignon se garde sur d'autres plantes qu'il infecte, et sur les cultures voisines de la famille des courges (les cucurbitacées).",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur la verveine. De petites taches blanches et poudreuses couvrent peu à peu toute la feuille, sur les deux faces. La plante pousse moins vite et ses feuilles sèchent.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "C'est une maladie courante, qui fait des dégâts. Les feuilles touchées ne peuvent plus servir à faire des préparations, et la plante perd de sa beauté. Elle pousse moins vite, et ses feuilles sèchent vite.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte n'est décrit pour cette maladie, mais elle va si vite qu'il faut agir dès les premières taches. Regardez donc le feuillage chaque semaine, d'avril à octobre.",
+      "prevention": null,
+      "commentCaArrive": "Le vent apporte les spores depuis d'autres plantes déjà malades. Au printemps, de petits organes de conservation restés dans les débris de plantes libèrent aussi des spores que le vent emporte. Sur la feuille, le champignon s'étale en surface et puise dans les cellules. Il aime la chaleur (23 à 26 °C) et l'humidité, sans eau sur les feuilles, comme par temps orageux. La maladie se montre environ 7 jours après la contamination.",
+      "gestion": "Le champignon passe l'hiver sous forme de filaments, et dans de petits organes de conservation que l'on trouve dans les débris de plantes, sur le sol ou dedans. Il se garde aussi sur les autres plantes qu'il infecte, et sur les cucurbitacées cultivées à côté. Le vent transporte ses spores.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_superieure",
+            "face_inferieure",
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "De nombreuses petites taches blanches et poudreuses, qui s'étendent jusqu'à couvrir toute la feuille, sur les deux faces."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Au tout début, des taches discrètes sous la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles sèchent vite."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Par temps chaud et sec, les tiges et les queues des feuilles sont touchées aussi, et elles peuvent cesser de pousser."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "possible",
+          "libelle": "Parfois, de petits points noirs sur les feuilles malades."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "verveine",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De nombreuses petites taches blanches et poudreuses, qui s'étendent jusqu'à couvrir toute la feuille, sur les deux faces.",
+        "Les premières taches sont discrètes, sous la feuille. Puis un feutrage blanc apparaît dessus, et il reste un moment avant que la feuille ne dépérisse.",
+        "La plante pousse moins vite et ses feuilles sèchent vite.",
+        "Par temps chaud et sec, les tiges et les queues des feuilles sont touchées aussi.",
+        "On voit parfois de petits points noirs sur les feuilles malades."
+      ],
+      "criteresExclusion": [
+        "Le mildiou : au début, il peut faire des taches grisâtres, mais elles brunissent vite, et la feuille sèche entièrement."
+      ],
+      "facteursFavorisants": [
+        "La chaleur, entre 23 et 26 °C, avec de l'humidité mais sans eau sur les feuilles, comme par temps orageux.",
+        "Des cucurbitacées cultivées à côté, qui gardent le champignon."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-oidium-verveine",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Golovinomyces%20cichoracearum%20204188750.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-verveine-feuille.jpg",
+          "licence": "CC0",
+          "credit": "Photo de mangoblatt, via Wikimedia Commons, recadrée",
+          "partie": "feuille",
+          "legende": "Les jeunes taches blanches et poudreuses du champignon, vues de près sur une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/K%C3%BCrbis-Cucurbita-Echter%20Mehltau-Golovinomyces-4-JS.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-verveine-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le même champignon sur une feuille de courge, et non de verveine : des taches blanches et poudreuses qui gagnent toute la feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -147,7 +147,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231210",
+          "fichier": "donnees/phyto/brouillons/images/bidente-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Une galerie en étoile, de très près : les bras partent de la chambre centrale et portent les encoches de ponte."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258035",
+          "fichier": "donnees/phyto/brouillons/images/bidente-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Le mâle et la femelle, de très près, dans la chambre d’accouplement."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258100",
+          "fichier": "donnees/phyto/brouillons/images/bidente-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une tige écorcée, marquée de galeries en étoile aux bras courbés."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

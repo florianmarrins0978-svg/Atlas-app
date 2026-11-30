@@ -122,7 +122,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1241757",
+          "fichier": "donnees/phyto/brouillons/images/plaies-diverses-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Susan K. Hagle, USDA Forest Service, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une blessure fraîche au pied d’un tronc, faite pendant l’exploitation : l’écorce arrachée, le bois entaillé, un peu de résine."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3036054",
+          "fichier": "donnees/phyto/brouillons/images/plaies-diverses-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Robert L. Anderson, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sur le tronc d’un chêne, une plaie où l’écorce a été arrachée et le bois mis à nu."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1407033",
+          "fichier": "donnees/phyto/brouillons/images/plaies-diverses-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service - Northeastern Area, USDA Forest Service, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Des troncs écorcés au pied par des engins lourds, en forêt."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

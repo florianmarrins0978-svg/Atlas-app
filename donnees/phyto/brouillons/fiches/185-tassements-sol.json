@@ -122,7 +122,16 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5050017",
+          "fichier": "donnees/phyto/brouillons/images/tassements-sol-collet.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Peter Bedker, Bugwood.org, recadrée",
+          "partie": "collet",
+          "legende": "Sur un chantier, des traces d’engin tout autour du pied d’un arbre : un signe que le sol a été tassé."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

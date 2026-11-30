@@ -1,0 +1,204 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-xyloterus-feuillus",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen, DSF et DGAL)",
+      "titre": "Xyloterus des feuillus (Trypodendron domesticum et Trypodendron signatum), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18704/Forets-Xyloterus-des-feuillus",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "xyloterus-feuillus",
+      "nomCommun": "Xyloterus des feuillus",
+      "nomScientifique": "Trypodendron domesticum",
+      "categorie": "ravageur",
+      "agentCausal": "Deux insectes très proches, Trypodendron domesticum et Trypodendron signatum (les xyloterus des feuillus, aussi rangés sous le nom Xyloterus), de tout petits coléoptères qui percent le bois. Leurs larves se nourrissent d’un champignon que les femelles apportent dans les galeries. Seule une observation à la loupe binoculaire permet de séparer les deux espèces.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc"
+      ],
+      "quandCaSeVoit": "Les adultes s’envolent tôt, dès qu’il fait environ 12 °C. Plusieurs vagues d’envol peuvent se suivre au printemps. Au cours de l’été, la nouvelle génération part passer l’hiver dans la litière ou d’autres abris. De l’œuf à l’adulte, il faut une dizaine de semaines.",
+      "autresEssences": "Surtout les chênes, les hêtres et les bouleaux. D’après la page, d’autres feuillus peuvent aussi être attaqués.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "De tout petits coléoptères bruns qui percent le bois des feuillus abattus et non écorcés, parfois d’arbres très dépérissants. On voit de la sciure blanche sur le tronc. Leurs galeries en échelle, noircies, abîment la qualité du bois.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "L’insecte cherche surtout le bois abattu et non écorcé, et parfois des arbres très dépérissants. Ses galeries abîment la qualité du bois en y laissant des piqûres noires, mais restent en général dans le bois tendre de l’extérieur. Les troncs fins, de moins de 15 cm, sont parfois atteints jusqu’au cœur.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Il s’attaque surtout au bois abattu et aux arbres très dépérissants : regardez aussi l’état de l’arbre.",
+      "prevention": null,
+      "commentCaArrive": "L’accouplement a lieu hors de la galerie, la femelle à demi enfoncée dans son trou d’entrée. Elle creuse ensuite une galerie qui s’enfonce de 2 à 9 cm, souvent divisée en deux ou trois branches, et pond de chaque côté. Chaque larve creuse une courte galerie perpendiculaire, et l’ensemble prend l’aspect d’une échelle. Un champignon, apporté par les femelles, envahit vite les galeries et les colore en brun foncé ; les larves s’en nourrissent.",
+      "gestion": "Plusieurs vagues d’envol peuvent se suivre au printemps et donner des générations sœurs. L’été, les nouveaux adultes partent passer l’hiver dans la litière et d’autres abris naturels, puis reviennent attaquer du bois au printemps.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "De la sciure blanche sur le tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Dans le bois, une galerie fine, de moins de 2 mm, en forme d’échelle et bordée de noir."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De petits trous d’entrée de moins de 2 mm."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De la sciure blanche sur le tronc.",
+        "Dans le bois, une galerie fine, de moins de 2 mm, en forme d’échelle et bordée de noir.",
+        "Le plus souvent sur du bois de feuillu abattu et non écorcé, ou sur des arbres très dépérissants.",
+        "L’adulte est un petit coléoptère brun de 3 à 4 mm."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le bois abattu et non écorcé.",
+        "Les arbres très dépérissants."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-xyloterus-feuillus",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101029",
+          "fichier": "donnees/phyto/brouillons/images/xyloterus-feuillus-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "De la sciure blanche sur l’écorce d’un hêtre attaqué."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2169023",
+          "fichier": "donnees/phyto/brouillons/images/xyloterus-feuillus-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Haruta Ovidiu, University of Oradea, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une galerie en échelle, noircie, dans le bois d’un hêtre."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Trypodendron%20domesticum%20%28European%20Hardwood%20Ambrosia%20Bark-beetle%29%20-%20Flickr%20-%20S.%20Rae.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/xyloterus-feuillus-ecorce-2.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de S. Rae, via Wikimedia Commons",
+          "partie": "ecorce",
+          "legende": "L’adulte de Trypodendron domesticum, petit et brun, sur du bois, en Écosse."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

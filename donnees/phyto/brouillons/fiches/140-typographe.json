@@ -226,7 +226,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101086",
+          "fichier": "donnees/phyto/brouillons/images/typographe-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un épicéa, la galerie de ponte, droite, dans le sens du bois."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101085",
+          "fichier": "donnees/phyto/brouillons/images/typographe-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "De la sciure rousse sur l’écorce d’un épicéa attaqué."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231225",
+          "fichier": "donnees/phyto/brouillons/images/typographe-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "L’adulte, de très près."
+        }
+      ],
       "noteImpact": 3,
       "noteAgressivite": 3,
       "noteFrequence": 3

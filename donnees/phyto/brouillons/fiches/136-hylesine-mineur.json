@@ -201,7 +201,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231201",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-mineur-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce, la galerie en accolade, en travers, et les trous de sortie tout autour."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5383064",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-mineur-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Università di Udine, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une pousse de pin aux aiguilles qui roussissent, avec le trou d’entrée de l’adulte à sa base."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3040045",
+          "fichier": "donnees/phyto/brouillons/images/hylesine-mineur-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Le tronc écorcé d’un pin sylvestre, marqué de galeries en travers."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 3

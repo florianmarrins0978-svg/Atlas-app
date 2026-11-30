@@ -186,7 +186,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544055",
+          "fichier": "donnees/phyto/brouillons/images/ips-duplicatus-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un épicéa commun, les galeries de ponte et les galeries des larves."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258306",
+          "fichier": "donnees/phyto/brouillons/images/ips-duplicatus-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un trou d’entrée dans l’écorce, avec sa sciure rousse."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258307",
+          "fichier": "donnees/phyto/brouillons/images/ips-duplicatus-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un jeune adulte, encore clair, dans sa loge sous l’écorce."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 1,
       "noteFrequence": 0

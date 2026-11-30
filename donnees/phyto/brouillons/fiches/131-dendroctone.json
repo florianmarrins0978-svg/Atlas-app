@@ -192,7 +192,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1190011",
+          "fichier": "donnees/phyto/brouillons/images/dendroctone-collet.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "collet",
+          "legende": "Un grumeau de résine au collet d’un épicéa commun, là où l’insecte est entré."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1190010",
+          "fichier": "donnees/phyto/brouillons/images/dendroctone-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les larves blanches, groupées sous l’écorce d’un épicéa commun."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258217",
+          "fichier": "donnees/phyto/brouillons/images/dendroctone-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "L’adulte noir dans l’écorce rongée, au milieu de la sciure."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

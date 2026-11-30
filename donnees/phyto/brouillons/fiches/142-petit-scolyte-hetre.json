@@ -216,7 +216,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101004",
+          "fichier": "donnees/phyto/brouillons/images/petit-scolyte-hetre-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Des suintements noirâtres sur l’écorce d’un hêtre, par les trous d’entrée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101003",
+          "fichier": "donnees/phyto/brouillons/images/petit-scolyte-hetre-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries en étoile irrégulière, emmêlées, sous l’écorce d’un hêtre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410782",
+          "fichier": "donnees/phyto/brouillons/images/petit-scolyte-hetre-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sur un hêtre, l’écorce enlevée autour d’une tache montre la galerie dessous."
+        }
+      ],
       "noteImpact": 1,
       "noteAgressivite": 1,
       "noteFrequence": 1

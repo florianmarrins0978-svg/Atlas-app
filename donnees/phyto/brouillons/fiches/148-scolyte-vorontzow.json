@@ -147,7 +147,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258274",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-vorontzow-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Un tronc écorcé, marqué des galeries de ponte en travers."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258272",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-vorontzow-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les adultes, de très près, dans la chambre d’accouplement."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258275",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-vorontzow-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Les galeries sur un tronc écorcé, avec les larves dans leurs loges."
+        }
+      ],
       "noteImpact": 1,
       "noteAgressivite": 1,
       "noteFrequence": 1

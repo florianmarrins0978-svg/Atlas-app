@@ -251,7 +251,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231214",
+          "fichier": "donnees/phyto/brouillons/images/spinidente-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce, les galeries de ponte en étoile et les galeries des larves."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100082",
+          "fichier": "donnees/phyto/brouillons/images/spinidente-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un mâle adulte, de très près, sur un sapin pectiné."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100084",
+          "fichier": "donnees/phyto/brouillons/images/spinidente-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Les aiguilles rougies d’un sapin de Vancouver attaqué."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 3

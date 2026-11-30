@@ -1,0 +1,172 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mineuse-aiguilles-sapin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Mineuse des aiguilles du sapin (Epinotia subsequana), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27019/Forets-Mineuse-des-aiguilles-du-sapin",
+      "nature": "officielle",
+      "publieeLe": "2021-08-23",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mineuse-aiguilles-sapin",
+      "nomCommun": "Mineuse des aiguilles du sapin",
+      "nomScientifique": "Epinotia subsequana",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Epinotia subsequana (la mineuse des aiguilles du sapin), un petit papillon dont la chenille creuse les aiguilles du sapin.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les papillons sortent au printemps, en avril et mai, et volent toute la journée. Les chenilles éclosent dès la mi-mai et creusent les aiguilles jusqu’à la fin juin. Elles passent ensuite l’hiver au sol, sous forme de chrysalide.",
+      "autresEssences": "La page ne nomme aucun autre arbre que les sapins.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 7,
+      "explicationCourte": "Une petite chenille vert sombre qui creuse les aiguilles du sapin à la fin du printemps. Les aiguilles rougissent, gardent souvent leur base verte et portent un seul trou. Elles tombent trop tôt et la cime s’éclaircit.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les aiguilles rougissent et tombent trop tôt, ce qui ralentit la croissance des sapins. Cela pourrait les affaiblir et déclencher un dépérissement. Les pullulations de cet insecte sont rares.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "aiguille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez de près les aiguilles rougies : une base restée verte et un seul trou, le plus souvent dessous, signalent la chenille.",
+      "prevention": null,
+      "commentCaArrive": "Les femelles pondent sur les aiguilles, surtout dans le haut des arbres. Les chenilles, vert sombre avec une bande vert jaune sur le côté, éclosent dès la mi-mai et creusent plusieurs aiguilles. À la fin juin, elles mesurent 6 à 8 mm.",
+      "gestion": "Leur croissance finie, les chenilles se laissent tomber au sol au bout d’un fil de soie et s’y changent en chrysalides. Elles y passent l’hiver, et les papillons sortent au printemps suivant.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les aiguilles rougissent ; leur base reste souvent verte."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Un seul trou dans la partie creusée, qui sert d’entrée et de sortie, le plus souvent sous l’aiguille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles sont creusées de l’intérieur par la chenille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles tombent trop tôt, et la cime s’éclaircit parce qu’elle garde peu d’années d’aiguilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les sapinières rougissent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des aiguilles rougies dont la base reste souvent verte.",
+        "Un seul trou dans la partie creusée, le plus souvent sous l’aiguille.",
+        "Des aiguilles qui tombent trop tôt, et une cime claire.",
+        "Une chenille vert sombre avec une bande vert jaune sur le côté, de 6 à 8 mm à la fin juin."
+      ],
+      "criteresExclusion": [
+        "D’autres chenilles mangent les aiguilles du sapin, surtout d’autres tordeuses ; la plus fréquente est la tordeuse du sapin (Choristoneura murinana)."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2021-08-23",
+      "sources": [
+        {
+          "source": "ephytia-mineuse-aiguilles-sapin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Epinotia%20subsequana%20%28Worcestershire%2C%20England%29%201.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mineuse-aiguilles-sapin-rameau.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Patrick Clement, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Le petit papillon posé sur un rameau, pris dans une plantation de sapins de Nordmann en Angleterre."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

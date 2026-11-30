@@ -198,7 +198,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100065",
+          "fichier": "donnees/phyto/brouillons/images/chalcographe-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un épicéa commun, une galerie de ponte en étoile."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100068",
+          "fichier": "donnees/phyto/brouillons/images/chalcographe-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Sous l’écorce d’un épicéa commun, des galeries en étoile entourées des galeries des larves."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258114",
+          "fichier": "donnees/phyto/brouillons/images/chalcographe-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Le haut d’une tige écorcée, couvert de galeries en étoile."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 3

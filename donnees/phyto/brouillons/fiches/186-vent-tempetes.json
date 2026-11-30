@@ -156,7 +156,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5403668",
+          "fichier": "donnees/phyto/brouillons/images/vent-tempetes-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Robert Benjamin, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Un tronc cassé par le vent : la cassure est irrégulière, en longues échardes."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/0364097",
+          "fichier": "donnees/phyto/brouillons/images/vent-tempetes-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Robert L. Anderson, USDA Forest Service, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une tige cassée par le vent, le bois éclaté en longues lattes."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5468269",
+          "fichier": "donnees/phyto/brouillons/images/vent-tempetes-racine.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "racine",
+          "legende": "Un érable argenté renversé par le vent dans une forêt inondable : la motte de racines, peu profonde, est sortie du sol."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

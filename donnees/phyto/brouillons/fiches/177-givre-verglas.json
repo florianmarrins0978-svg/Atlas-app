@@ -122,7 +122,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1238166",
+          "fichier": "donnees/phyto/brouillons/images/givre-verglas-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Randy Cyr, Greentree, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une branche de chêne d’Amérique tordue et fendue par le poids du verglas."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4214011",
+          "fichier": "donnees/phyto/brouillons/images/givre-verglas-branche-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Minnesota Department of Natural Resources - FIA, Minnesota Department of Natural Resources, Bugwood.org",
+          "partie": "branche",
+          "legende": "Des branches cassées net pendant une tempête de verglas, encore couvertes de glace."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5016008",
+          "fichier": "donnees/phyto/brouillons/images/givre-verglas-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Pennsylvania Department of Conservation and Natural Resources - Forestry, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Un rameau d’érable rouge pris dans un manchon de glace, en février."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 2,
       "noteFrequence": 2

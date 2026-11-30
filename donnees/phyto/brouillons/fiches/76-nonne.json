@@ -1,0 +1,235 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-nonne",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Nonne (Lymantria monacha), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27455/Forets-Nonne",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "nonne",
+      "nomCommun": "Nonne",
+      "nomScientifique": "Lymantria monacha",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Lymantria monacha (la nonne, aussi appelée bombyx noir), un papillon de nuit dont la chenille mange les aiguilles et les feuilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "feuille",
+        "bourgeon",
+        "tronc",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les chenilles sortent des œufs en avril et mangent pendant 7 à 11 semaines. Elles se changent en chrysalides à partir de la fin juin, et les papillons sortent en juillet ; le jour, ils restent posés sur les troncs. Les œufs, pondus en juillet dans les fentes de l’écorce, passent l’hiver.",
+      "autresEssences": "L’épicéa est l’hôte habituel, et le plus sensible : dans un bois mêlé d’épicéas et de pins, c’est toujours l’épicéa qui est choisi. La page cite aussi comme hôtes possibles de nombreux feuillus et résineux, et signale une attaque sur mélèze en 2009, dans le Briançonnais.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 8,
+      "explicationCourte": "Une chenille très velue qui mange les pousses de printemps, les bourgeons et les aiguilles de l’épicéa, et aussi les feuilles de nombreux feuillus. En juillet, des papillons blancs rayés de noir en zigzag se posent sur les troncs. Un arbre entièrement dépouillé peut mourir.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les chenilles mangent les aiguilles des pousses de printemps et les bourgeons tendres. Sur les feuillus, elles mangent les bourgeons puis percent les feuilles. Un arbre qui perd toutes ses aiguilles ou ses feuilles peut en mourir.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les pousses : des aiguilles coupées en leur milieu, dont seule la base a été mangée, signalent la chenille. En juillet, cherchez sur l’écorce des troncs les papillons blancs posés en triangle, et dans les fentes de l’écorce les amas d’œufs.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, les petites chenilles sortent des œufs et restent groupées et immobiles 5 à 6 jours, en formant ce qu’on appelle le « miroir ». Puis elles montent dans la cime. Très mobiles, elles se laissent pendre au moindre danger au bout d’un long fil de soie, et le vent les emporte très facilement. Elles mangent les pousses, les bourgeons, puis les aiguilles et les feuilles.",
+      "gestion": "La chrysalide se forme fin juin dans un cocon de soie, sur place, sur les rameaux ou les troncs, et dure 13 à 19 jours. Les papillons sortent en juillet et volent par nuits chaudes, très attirés par la lumière. La femelle pond la nuit 100 à 200 œufs, en petits amas de 20 à 100, de préférence dans le bas des troncs à l’écorce très crevassée. La petite chenille se forme dans l’œuf en quatre semaines et y attend le mois d’avril suivant.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "En été, beaucoup d’aiguilles gâchées : coupées en leur milieu, seule leur partie basse est mangée."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "noir",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Une chenille très velue, jusqu’à 50 mm, blanc sale au dernier stade, à tête noire puis brun foncé, avec une verrue rouge vers l’arrière."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au printemps, les pousses et les bourgeons sont mangés, et les feuilles sont trouées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En été, sur les feuillus, des feuilles mangées en laissant les nervures et le bout de la feuille."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "noir"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "En juillet, des papillons en forme de triangle posés sur l’écorce, aux ailes de devant blanches barrées de zigzags noirs."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Des amas d’œufs dans les fentes de l’écorce, surtout dans le bas du tronc."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des aiguilles coupées en leur milieu, dont seule la partie basse est mangée.",
+        "Une chenille très velue, jusqu’à 50 mm, blanc sale, avec une verrue rouge sur les segments 9 et 10.",
+        "En juillet, des papillons de 32 à 60 mm d’envergure, posés en triangle sur l’écorce, aux ailes de devant blanches à zigzags noirs et aux ailes de derrière grises.",
+        "Des amas d’œufs dans les fentes de l’écorce."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "L’épicéa, l’essence la plus sensible.",
+        "Une écorce très crevassée, où la femelle pond de préférence.",
+        "Le vent, qui emporte loin les jeunes chenilles pendues à leur fil."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-nonne",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1191017",
+          "fichier": "donnees/phyto/brouillons/images/nonne-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une chenille velue qui mange les aiguilles d’un épicéa commun."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1191018",
+          "fichier": "donnees/phyto/brouillons/images/nonne-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des rameaux d’épicéa commun aux aiguilles mangées."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2112087",
+          "fichier": "donnees/phyto/brouillons/images/nonne-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une femelle blanche à zigzags noirs, posée sur l’écorce d’un épicéa commun."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-bupreste-pin",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Bupreste du pin (Phaenops cyanea), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/24782/Forets-Bupreste-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2021-03-19",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-strobus",
+      "nomScientifique": "Pinus strobus",
+      "nomCommun": "Pin weymouth",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "bupreste-pin",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "D’autres buprestes du pin, et parfois de petits longicornes, font des dégâts semblables."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Bupreste bleu du pin",
+      "nomScientifique": "Phaenops cyanea",
+      "agentCausal": "Un insecte, Phaenops cyanea (le bupreste bleu du pin). C’est un coléoptère bleu à vert olive, dont la larve creuse sous l’écorce des pins affaiblis.",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes sortent fin mai et début juin, pendant les chaleurs du printemps. La ponte dure 40 à 60 jours. Les larves creusent sous l’écorce toute la saison de végétation, y passent l’hiver, et se transforment au printemps suivant. Les galeries et les trous de sortie restent visibles toute l’année.",
+      "autresEssences": "La page nomme les pins comme hôtes habituels, et l’épicéa comme hôte exceptionnel.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit coléoptère bleu qui s’attaque aux pins déjà affaiblis. Sa larve creuse sous l’écorce une galerie très sinueuse qui s’élargit peu à peu, et l’adulte sort par un trou ovale de 5 à 8 mm. En attaque massive, l’arbre meurt vite, et l’écorce se décolle.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "C’est un insecte qui vient en second, sur des arbres affaiblis. Les larves se nourrissent de la couche vivante sous l’écorce. Quand l’attaque est massive, l’arbre meurt rapidement, et son écorce se décolle à la fin du développement des insectes.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un pin qui dépérit, regardez l’écorce : des trous de sortie ovales de 5 à 8 mm, et dessous des galeries très sinueuses, signalent ce bupreste.",
+      "commentCaArrive": "Les œufs sont pondus un par un dans les creux de l’écorce. À sa sortie de l’œuf, la jeune larve entre dans l’épaisseur de l’écorce jusqu’à la couche vivante qui fait pousser l’arbre. Elle s’y nourrit tout au long de la saison de végétation. Le bupreste attaque des arbres affaiblis.",
+      "gestion": "La larve passe l’hiver sous l’écorce et se transforme au printemps suivant, dans l’épaisseur de l’écorce. Les adultes sortent pendant les chaleurs du printemps. Une génération dure environ 12 mois, à cheval sur deux années. Si la saison de végétation est fraîche, elle peut durer une année de plus.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Trous de sortie ovales de 5 à 8 mm dans l’écorce."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, galerie très sinueuse, très fine au départ, qui s’élargit peu à peu jusqu’à 3 à 5 mm."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Écorce qui se décolle sur l’arbre mort, à la fin du développement des insectes."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des trous de sortie ovales de 5 à 8 mm dans l’écorce.",
+        "Sous l’écorce, une galerie très sinueuse, très fine au départ, qui s’élargit peu à peu jusqu’à 3 à 5 mm.",
+        "L’adulte mesure 10 mm. Il est bleu à vert olive.",
+        "Le pin attaqué était déjà affaibli."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-strobus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2021-03-19",
+      "sources": [
+        {
+          "source": "ephytia-bupreste-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2111040",
+          "fichier": "donnees/phyto/brouillons/images/bupreste-pin-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un bupreste adulte près de son trou de sortie ovale, sur l’écorce d’un pin sylvestre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/12025",
+          "fichier": "donnees/phyto/brouillons/images/bupreste-pin-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Università di Udine, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un trou de sortie ovale dans l’écorce d’un tronc."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258080",
+          "fichier": "donnees/phyto/brouillons/images/bupreste-pin-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries sinueuses des larves, sur la face interne de l’écorce."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

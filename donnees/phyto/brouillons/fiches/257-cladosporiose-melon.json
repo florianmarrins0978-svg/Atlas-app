@@ -174,7 +174,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5331086",
+          "fichier": "donnees/phyto/brouillons/images/cladosporiose-melon-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Mary Ann Hansen, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Des plaies brunes, creuses et craquelées sur la peau d’un melon."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zucchini%20Cladosporium%20cucumerinum-2%20-%20Bedlan.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cladosporiose-melon-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Gerhard Bedlan, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des taches brunes et rondes, parfois trouées, sur une feuille de courgette."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/K%C3%BCrbis%20Cladosporium%20Befall%20Schlaghecken-4.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cladosporiose-melon-fruit-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "De près, des taches creuses avec des gouttelettes sur un fruit de courge."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

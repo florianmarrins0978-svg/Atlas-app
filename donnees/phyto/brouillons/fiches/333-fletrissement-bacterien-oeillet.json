@@ -1,0 +1,183 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-fletrissement-bacterien-oeillet",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Flétrissement ou nanisme bactérien de l’œillet (Erwinia chrysanthemi pv. dianthicola), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19555/VigiHorti-Erwinia-chrysanthemi-pv-dianthicola",
+      "publieeLe": "2014-11-13",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "dianthus",
+      "nomScientifique": "Dianthus",
+      "nomCommun": "Œillet",
+      "article": "un",
+      "synonymes": [
+        "œillets",
+        "oeillet"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "fletrissement-bacterien-oeillet",
+      "nomCommun": "Flétrissement bactérien de l’œillet",
+      "nomScientifique": "Erwinia chrysanthemi pv. dianthicola",
+      "categorie": "maladie",
+      "agentCausal": "Une bactérie, Erwinia chrysanthemi pv. dianthicola. L’espèce Erwinia chrysanthemi est présente dans le monde entier et compte six formes, chacune avec ses plantes ; celle-ci s’attaque aux œillets (genre Dianthus). La page appelle aussi la maladie nanisme bactérien de l’œillet.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "bourgeon",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les symptômes peuvent apparaître à tout moment de l’année, en général au-dessus de 20 °C.",
+      "autresEssences": "La forme dianthicola ne touche que les œillets (Dianthus). La page dit que l’espèce Erwinia chrysanthemi attaque aussi les chrysanthèmes, dahlias, poinsettias, kalanchoés, dieffenbachias, saintpaulias, philodendrons et la pomme de terre, mais par d’autres formes que celle de cette fiche.",
+      "explicationCourte": "Maladie de l’œillet causée par une bactérie qui vit dans les vaisseaux. La plante dépérit lentement et reste naine, ses feuilles jaunissent, s’enroulent et meurent en partant du bas, et ses tiges coupées montrent des vaisseaux brunis. C’est un organisme réglementé.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Sur l’œillet, la plante dépérit lentement, reste rabougrie ou naine. Les feuilles jaunissent, flétrissent puis meurent. Des plantes adultes peuvent porter la bactérie sans aucun symptôme, et la passer à leurs boutures.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants d’œillet (Dianthus) destinés à la plantation doivent venir de pieds-mères reconnus indemnes par des tests officiels faits dans les deux dernières années, sans symptôme observé. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ensemble",
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Coupez une tige en long et en travers : des vaisseaux brunis doivent alerter, et seul un laboratoire confirme. Les plants et les pieds-mères atteints se détruisent. Regardez de près les pieds sur lesquels vous prenez des boutures, désinfectez souvent les outils, lavez-vous les mains, et évitez l’arrosage par aspersion.",
+      "prevention": "La page demande d’éviter l’arrosage par aspersion, qui rend l’air humide ; de surveiller la santé des plantes où l’on prend les boutures ; de préférer un substrat plutôt inerte, pauvre en matière organique et en azote, comme du sable de rivière ; et de respecter l’hygiène pendant le bouturage et l’éboutonnage : désinfecter souvent les outils et se laver les mains.",
+      "commentCaArrive": "La bactérie entre par les plaies et s’installe dans les vaisseaux, où elle se multiplie et attaque les tissus. L’eau et une forte humidité l’aident à entrer et à passer d’une plante à l’autre. Elle pousse le mieux entre 25 et 30 °C et ne rend la plante malade qu’au-dessus de 20 °C, mais elle vit entre 3 et 46 °C.",
+      "gestion": "Au loin, la bactérie ne voyage qu’avec des plants contaminés, d’autant plus facilement qu’ils peuvent ne montrer aucun symptôme. Elle passe par les boutures. Elle survit d’une saison à l’autre dans la terre, le substrat ou les débris de plantes.",
+      "traitement": "Aucun produit contre la bactérie. La page demande de détruire les plants et les pieds-mères infectés, puis de désinfecter la serre, les tablettes ou le sol avec un produit homologué pour cet usage. Avant toute initiative, elle demande de prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les feuilles jaunissent, se déforment, s’enroulent, flétrissent puis meurent, en commençant par les feuilles du bas."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La plante flétrit et dépérit lentement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [
+            "vert_anormal",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans l’autre forme de la maladie, la plante reste naine : les entre-nœuds sont courts, les bourgeons des aisselles poussent mal, et tout prend une couleur vert jaunâtre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Coupées en long ou en travers, les tiges montrent des zones brunies : ce sont les vaisseaux attaqués."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des zones molles apparaissent autour des plaies par où la bactérie est entrée."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "dianthus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les feuilles du bas jaunissent les premières, se déforment, s’enroulent, flétrissent puis meurent.",
+        "Ou bien la plante reste naine, aux entre-nœuds courts, d’un vert jaunâtre.",
+        "Coupées en long ou en travers, les tiges montrent des vaisseaux brunis.",
+        "Des zones molles autour des anciennes plaies."
+      ],
+      "criteresExclusion": [
+        "Les mêmes symptômes peuvent venir d’une fusariose ou d’une verticilliose : la page conseille de faire identifier la bactérie dès le premier doute.",
+        "Une plante adulte sans symptôme peut porter la bactérie."
+      ],
+      "facteursFavorisants": [
+        "Les températures au-dessus de 20 °C, et surtout entre 25 et 30 °C.",
+        "L’eau et une forte humidité, que l’arrosage par aspersion entretient.",
+        "Les plaies, par où la bactérie entre.",
+        "Les boutures prises sur des pieds porteurs sans symptôme."
+      ],
+      "methodeConfirmation": "Seul un laboratoire confirme la bactérie : par isolement sur milieu de culture, par immunofluorescence ou par un test ELISA.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-13",
+      "sources": [
+        {
+          "source": "ephytia-fletrissement-bacterien-oeillet",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}
