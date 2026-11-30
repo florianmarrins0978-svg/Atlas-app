@@ -1,0 +1,208 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-racines-hibiscus",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Cochenille des racines (Rhizoecus hibisci), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19408/VigiHorti-Rhizoecus-hibisci",
+      "nature": "officielle",
+      "publieeLe": "2014-06-27",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "serissa",
+      "nomScientifique": "Serissa",
+      "nomCommun": "Serissa",
+      "article": "un",
+      "synonymes": [
+        "Serissa foetida"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "ficus",
+      "nomScientifique": "Ficus",
+      "nomCommun": "Ficus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "hibiscus",
+      "nomScientifique": "Hibiscus",
+      "nomCommun": "Hibiscus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "nerium-oleander",
+      "nomScientifique": "Nerium oleander",
+      "nomCommun": "Laurier rose",
+      "article": "un",
+      "synonymes": [
+        "lauriers roses",
+        "laurier-rose"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    },
+    {
+      "code": "pelargonium",
+      "nomScientifique": "Pelargonium",
+      "nomCommun": "Géranium",
+      "article": "un",
+      "synonymes": [
+        "pélargonium",
+        "géraniums"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-racines-hibiscus",
+      "nomCommun": "Cochenille des racines",
+      "nomScientifique": "Rhizoecus hibisci",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Rhizoecus hibisci (la cochenille des racines), une petite cochenille blanche et farineuse qui vit dans le terreau des plantes en pot et se nourrit sur leurs racines.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "racine",
+        "ensemble"
+      ],
+      "quandCaSeVoit": null,
+      "autresEssences": "La page dit la liste des hôtes longue. En Europe, on l’a trouvée surtout sur des bonsaïs importés de Chine, en particulier Serissa foetida. Elle cite aussi Ficus benjamina, Hibiscus rosa-sinensis, Dieffenbachia, Calathea makoyana, divers palmiers, le laurier rose (Nerium oleander) et les Carex ; les Pelargonium seraient aussi des hôtes.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Une minuscule cochenille blanche, couverte de cire farineuse, qui vit dans le terreau des plantes en pot, autour des racines. Elle ralentit la croissance, mais fait en général peu de dégâts. Jamais installée en Europe, elle a été interceptée sur des bonsaïs importés : organisme de quarantaine.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "En prenant l’eau et les éléments nutritifs aux racines, la cochenille ralentit la croissance de la plante. Les dégâts restent en général limités, même quand les cochenilles sont nombreuses.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : la dissémination de Rhizoecus hibisci en Europe est interdite. Il faut vérifier son absence sur les végétaux soumis au passeport phytosanitaire européen : plants de Pelargonium, Ficus et Hibiscus (en pot, hors semences), Araceae et Marantaceae racinés ou avec leur terreau, et palmiers de plus de 5 cm de diamètre à la base des genres Brahea, Butia, Chamaerops, Jubaea, Livistona, Phoenix, Sabal, Syagrus, Trachycarpus, Trithrinax et Washingtonia.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "racine"
+      ],
+      "conduiteRecommandee": "C’est un organisme de quarantaine : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Sortez du pot les plantes hôtes venues de pays où la cochenille est présente, et regardez les racines et le terreau : cherchez une cire blanche et poudreuse. Ne placez pas ces plantes importées, bonsaïs ou palmiers, près des végétaux qui portent un passeport phytosanitaire.",
+      "prevention": "La page dit que le seul risque actuel est d’importer des plantes contaminées. Elle conseille de ne pas installer dans une serre des plantes hôtes importées de zones où la cochenille est présente (bonsaïs, palmiers) près des végétaux soumis au passeport phytosanitaire.",
+      "commentCaArrive": "La cochenille s’installe dans le terreau des plantes en pot, dans le chevelu des racines et en dessous, et s’y nourrit. Les femelles pondent dans des sacs blancs et farineux qui contiennent jusqu’à 80 œufs. Tous les stades se voient en même temps.",
+      "gestion": "Dans une serre, elle peut passer d’une plante à l’autre par l’eau des systèmes d’arrosage par le bas. Elle voyage avec les plantes en pot importées. Elle vit surtout dans l’est de l’Asie (Chine, Japon, Taïwan), à Hawaï, en Floride et à Porto Rico ; en Europe, elle a été interceptée aux Pays-Bas et en Italie sans s’y installer.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Après une identification officielle, elle conseille d’incinérer les plants contaminés.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des dépôts de cire blanche et poudreuse sur les racines et dans le terreau."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De petites cochenilles blanches de 1 à 2 mm, couvertes de cire farineuse, et leurs sacs d’œufs blancs."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une plante qui pousse moins bien."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "serissa",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "ficus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "hibiscus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "nerium-oleander",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pelargonium",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une cire blanche et poudreuse sur les racines et dans le terreau des plantes en pot.",
+        "De petites cochenilles blanches de 1 à 2 mm, farineuses, dans le chevelu des racines.",
+        "On la voit rarement à la surface du terreau, sauf quand elle est très nombreuse."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les plantes en pot importées, surtout les bonsaïs venus de Chine.",
+        "L’arrosage par le bas, qui la fait passer d’un pot à l’autre."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Son identification demande une analyse dans un laboratoire spécialisé, comme le Laboratoire de la santé des végétaux de Montpellier, laboratoire national de référence.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-06-27",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-racines-hibiscus",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

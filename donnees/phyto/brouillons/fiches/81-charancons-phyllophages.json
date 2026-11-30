@@ -1,0 +1,165 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-charancons-phyllophages",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Charançons phyllophages (Polydrusus, Phyllobius, Strophosomus, Peritelus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18531/Forets-Charancons-phyllophages",
+      "nature": "officielle",
+      "publieeLe": "2024-08-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "code": "charancons-phyllophages",
+      "nomCommun": "Charançons phyllophages",
+      "nomScientifique": "Polydrusus, Phyllobius, Strophosomus, Peritelus",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, de petits charançons à rostre court des genres Polydrusus, Phyllobius, Strophosomus et Peritelus, dont les adultes mangent les feuilles ou les aiguilles. Le groupe compte plusieurs dizaines d’espèces ; l’une d’elles, Stereonychus fraxini, ne vit que sur les frênes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "aiguille"
+      ],
+      "quandCaSeVoit": "Les adultes apparaissent au printemps et mangent les feuilles ; ils pondent d’avril à juin dans le sol. En été et en automne, les larves vivent sous terre sur des racines, et l’insecte passe l’hiver en larve ou en cocon dans le sol.",
+      "autresEssences": "La page dit que ces charançons peuvent s’attaquer à toutes les essences. Les espèces qui mangent les feuilles ne mangent pas les aiguilles des résineux. Les jeunes plantations de feuillus, comme les érables et le frêne, sont les plus sensibles.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 6,
+      "explicationCourte": "De petits charançons de 4 à 8 mm, souvent aux couleurs métalliques, qui mangent les feuilles ou les aiguilles au printemps. Les aiguilles des résineux sont découpées en dents de scie, puis se tordent et sèchent. Les jeunes plantations en souffrent le plus.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "Les pullulations sont soudaines, mais rares et courtes. Les tiges attaquées s’affaiblissent, surtout dans les jeunes plantations de feuillus (érables, frêne...). Les larves mangent des racines, sans conséquence en forêt.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces insectes : les adultes restent si peu de temps que la lutte est difficile et peu utile. Au printemps, regardez les feuilles grignotées et approchez-vous doucement : ces charançons se laissent tomber au sol dès qu’on approche.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, les adultes mangent les feuilles pour se nourrir et mûrir, puis ils pondent d’avril à juin, sur ou dans le sol. La plupart des espèces s’attaquent à beaucoup d’arbres.",
+      "gestion": "En été et en automne, les larves vivent sous terre et mangent toutes sortes de racines, puis se changent en cocons dans le sol. L’hiver se passe en larve ou en cocon.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les feuilles, de petits charançons de 4 à 8 mm, au museau court, souvent aux couleurs métalliques, qui se laissent tomber quand on approche."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "frequent",
+          "libelle": "Des feuilles grignotées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "deformation",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur les résineux, le bord des aiguilles est découpé en dents de scie, puis les aiguilles se tordent, jaunissent et sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des feuilles découpées et roulées en tube par les charançons dits cigariers, qui abritent leurs larves ; très fréquents, ils ne font pas de dégâts."
+        }
+      ],
+      "hotes": [],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petits charançons de 4 à 8 mm, au museau court, souvent aux couleurs métalliques, qui se laissent tomber au sol quand on approche.",
+        "Sur les résineux, des aiguilles découpées en dents de scie, qui se tordent, jaunissent et sèchent.",
+        "Les dégâts apparaissent au printemps, quand les adultes sont là."
+      ],
+      "criteresExclusion": [
+        "Des feuilles découpées et roulées en tube sont l’œuvre de charançons cigariers : très fréquents, ils ne pullulent jamais et ne font pas de dégâts en forêt."
+      ],
+      "facteursFavorisants": [
+        "Les jeunes plantations, surtout de feuillus comme les érables et le frêne."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Le groupe compte plusieurs dizaines d’espèces : seul l’examen des adultes permet de dire laquelle est en cause.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-29",
+      "sources": [
+        {
+          "source": "ephytia-charancons-phyllophages",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "methode_confirmation",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/0907036",
+          "fichier": "donnees/phyto/brouillons/images/charancons-phyllophages-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Ronald S. Kelley, Vermont Department of Forests, Parks and Recreation, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles aux bords grignotés par Phyllobius oblongus, aux États-Unis."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/0907035",
+          "fichier": "donnees/phyto/brouillons/images/charancons-phyllophages-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de E. Bradford Walker, Vermont Department of Forests, Parks and Recreation, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Deux charançons Phyllobius oblongus sur une feuille rongée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371204",
+          "fichier": "donnees/phyto/brouillons/images/charancons-phyllophages-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Un charançon Phyllobius argentatus aux reflets métalliques, posé sur une feuille."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

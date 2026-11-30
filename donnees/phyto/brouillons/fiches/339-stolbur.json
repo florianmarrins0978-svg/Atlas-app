@@ -1,0 +1,266 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-stolbur",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Phytoplasme du stolbur (Candidatus Phytoplasma solani), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19558/VigiHorti-Candidatus-Phytoplasma-solani-phytoplasme-du-stolbur",
+      "publieeLe": "2020-07-13",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-tuberosum",
+      "nomScientifique": "Solanum tuberosum",
+      "nomCommun": "Pomme de terre",
+      "article": "une",
+      "synonymes": [
+        "pommes de terre"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-lycopersicum",
+      "nomScientifique": "Solanum lycopersicum",
+      "nomCommun": "Tomate",
+      "article": "une",
+      "synonymes": [
+        "tomates"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "solanum-melongena",
+      "nomScientifique": "Solanum melongena",
+      "nomCommun": "Aubergine",
+      "article": "une",
+      "synonymes": [
+        "aubergines"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "capsicum",
+      "nomScientifique": "Capsicum",
+      "nomCommun": "Poivron",
+      "article": "un",
+      "synonymes": [
+        "poivrons",
+        "piment"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "nicotiana",
+      "nomScientifique": "Nicotiana",
+      "nomCommun": "Tabac",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "lavandula",
+      "nomScientifique": "Lavandula",
+      "nomCommun": "Lavande",
+      "article": "une",
+      "synonymes": [
+        "lavandes"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "fragaria",
+      "nomScientifique": "Fragaria",
+      "nomCommun": "Fraisier",
+      "article": "un",
+      "synonymes": [
+        "fraisiers"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "vitis",
+      "nomScientifique": "Vitis",
+      "nomCommun": "Vigne",
+      "article": "une",
+      "synonymes": [
+        "vignes",
+        "cep de vigne"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "stolbur",
+      "nomCommun": "Stolbur",
+      "nomScientifique": "Candidatus Phytoplasma solani",
+      "categorie": "maladie",
+      "agentCausal": "Un phytoplasme, Candidatus Phytoplasma solani : une bactérie sans paroi, au tout petit génome, qui vit seulement dans les vaisseaux de sève élaborée de la plante. Il est présent dans le centre et le sud de l’Europe et dans quelques pays du Moyen-Orient. Une cicadelle, Hyalesthes obsoletus, le transmet.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "ensemble",
+        "feuille",
+        "fleur",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La maladie se déclare surtout en été : les cicadelles adultes volent de mai à juillet, et les symptômes apparaissent 25 à 45 jours après la piqûre. La page conseille d’observer et de prélever en août et en septembre.",
+      "autresEssences": "La page nomme surtout les solanacées : pomme de terre, tomate, aubergine, poivron et tabac, et les solanacées d’ornement. Elle cite aussi le fraisier (chlorose marginale), la lavande (dépérissement), la vigne (bois noir) et la betterave, et des plantes sensibles chez les astéracées, les convolvulacées et les fabacées. Le liseron des champs, l’ortie, la morelle noire et la lavande servent de réservoirs.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 9,
+      "explicationCourte": "Maladie causée par un phytoplasme que transmet une cicadelle, surtout sur la tomate, la pomme de terre, l’aubergine, le poivron et les solanacées d’ornement. La plante pousse mal et prend un port buissonnant, les feuilles restent petites, s’enroulent et virent au violet, et les fleurs verdissent ou se changent en feuilles.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Une plante infectée le reste toute sa vie : aucun traitement ne la guérit. La croissance est fortement réduite, et les fleurs peuvent rester stériles. Dans certaines régions françaises, les épidémies peuvent beaucoup peser, selon les cultures présentes.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants de solanacées destinés à la plantation doivent venir d’une région indemne du stolbur, ou d’un lieu de production sans symptôme depuis la dernière saison complète. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ensemble",
+        "feuille",
+        "fleur"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Aucun traitement ne guérit une plante atteinte : retirez les plantes malades, même si cela freine peu la maladie, car les signes apparaissent un mois après l’infection. Arrachez autour des cultures le liseron, la morelle noire et l’ortie, qui gardent la maladie, protégez les plantes des cicadelles sous abri ou sous voile, et ne plantez pas de tomates près des solanacées d’ornement.",
+      "prevention": "La page demande du matériel de multiplication sain, car le stolbur passe par le bouturage et le greffage (pas par les semences). Elle conseille de garder propres les abords des cultures en éliminant le liseron, la morelle noire et l’ortie, de protéger les plantes des piqûres de cicadelles sous abri ou sous voile (plus efficace que les insecticides), et de ne pas installer de solanacées sensibles, comme la tomate, près des solanacées d’ornement.",
+      "commentCaArrive": "Une cicadelle, Hyalesthes obsoletus, se charge du phytoplasme quand sa larve se nourrit sur une plante réservoir infectée, et elle reste contagieuse toute sa vie. Adulte, elle pique en passant d’autres plantes, comme les solanacées, la vigne ou le fraisier, et les infecte. Dans la plante, le phytoplasme gêne la circulation de la sève et dérègle la croissance. Les hivers doux favorisent une sortie massive de cicadelles l’été suivant.",
+      "gestion": "Le phytoplasme survit dans les mauvaises herbes : le liseron des champs, l’ortie et la morelle noire, et, dans le sud-est, la lavande. La cicadelle ne fait qu’une génération par an et ne le passe pas à ses œufs. Il se transmet aussi par le bouturage et le greffage, et plus rarement par la cuscute, une plante parasite.",
+      "traitement": "Aucune lutte ne guérit une plante atteinte. La page demande de supprimer les plantes malades, et envisage de détruire le lot entier selon les cas. Elle dit que la protection physique contre les cicadelles marche mieux que les insecticides. Avant toute initiative, prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "La plante pousse beaucoup moins, ses entre-nœuds raccourcissent, et des pousses latérales lui donnent un port buissonnant, en balai de sorcière."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [
+            "jaune",
+            "violet"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles restent petites, s’enroulent, jaunissent parfois ou virent au bleu violacé à leur bout."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [
+            "vert_anormal"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les fleurs sont mal formées et stériles : les pétales verdissent ou se changent en feuilles. Ce sont des signes caractéristiques du stolbur."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-tuberosum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "solanum-melongena",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "capsicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "nicotiana",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "lavandula",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fragaria",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "vitis",
+          "specificite": "occasionnel"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Une plante qui pousse mal, aux entre-nœuds courts, avec des pousses latérales en balai de sorcière.",
+        "Des feuilles petites, enroulées, parfois jaunies ou bleu violacé au bout.",
+        "Des fleurs aux pétales verts ou changés en feuilles, qui ne donnent rien."
+      ],
+      "criteresExclusion": [
+        "Hors du centre et du sud de l’Europe et du Moyen-Orient, d’autres phytoplasmes donnent les mêmes symptômes sur les solanacées."
+      ],
+      "facteursFavorisants": [
+        "La présence de la cicadelle Hyalesthes obsoletus.",
+        "Les hivers doux, suivis d’une sortie massive de cicadelles.",
+        "Le liseron, l’ortie et la morelle noire aux abords des cultures.",
+        "La lavande dans le sud-est, où la cicadelle fait son cycle.",
+        "Des boutures ou des greffons pris sur des plantes atteintes."
+      ],
+      "methodeConfirmation": "Seule une analyse moléculaire (PCR) en laboratoire spécialisé détecte le phytoplasme de façon fiable, sur 2 ou 3 rameaux feuillés prélevés de préférence sur les parties malades.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2020-07-13",
+      "sources": [
+        {
+          "source": "ephytia-stolbur",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

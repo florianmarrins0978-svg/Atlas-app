@@ -1,0 +1,179 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-acarien-rouge-oriental",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Acarien rouge oriental (Eutetranychus orientalis), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19471/VigiHorti-Eutetranychus-orientalis",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "acarien-rouge-oriental",
+      "nomCommun": "Acarien rouge oriental",
+      "nomScientifique": "Eutetranychus orientalis",
+      "categorie": "ravageur",
+      "agentCausal": "Un acarien, Eutetranychus orientalis (l’acarien rouge oriental), une bête minuscule d’un demi-millimètre qui vit sur le dessus des feuilles des agrumes.",
+      "agentType": "acarien",
+      "partiesAtteintes": [
+        "feuille",
+        "fruit",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les attaques se voient du début de l’été à la fin de l’automne. Un cycle dure 10 à 15 jours, et jusqu’à 25 générations se suivent en un an.",
+      "autresEssences": "La page dit que l’acarien attaque surtout les agrumes : citronnier (Citrus limon), oranger (C. sinensis) et mandarinier (C. reticulata). En Espagne, il a aussi été vu sur des pêchers, des figuiers, et en ville sur des arbres de Judée (Cercis siliquastrum) et des Melia.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 11,
+      "explicationCourte": "Un acarien minuscule des agrumes, venu du Moyen-Orient et installé en Andalousie depuis 2001. Il pique le dessus des feuilles le long des nervures, qui prennent un aspect argenté. Une forte attaque fait tomber les feuilles. Organisme réglementé pour les agrumes.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les feuilles piquées le long des nervures prennent un aspect argenté ; les fruits peuvent porter les mêmes taches, qui disparaissent à maturité. Quand l’arbre est fortement attaqué, il perd ses feuilles.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme réglementé pour les végétaux de Citrus, Fortunella, Poncirus et leurs hybrides, hors fruits et semences (texte de 2010 à 2014). En 2010, seule l’Espagne était touchée en Europe.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "fruit"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Avec une loupe qui grossit dix fois, inspectez soigneusement les agrumes venus de pays où l’acarien est présent, surtout le dessus des feuilles le long des nervures. En été, vous pouvez inspecter les agrumes pour vérifier qu’il n’y est pas.",
+      "prevention": "La page conseille d’éviter d’importer des plants d’agrumes venus de zones où l’acarien est présent, sauf s’ils ont reçu une lutte adaptée.",
+      "commentCaArrive": "Les acariens s’installent sur le dessus des feuilles et se nourrissent de la chlorophylle le long des nervures, surtout sur les feuilles au soleil, tournées vers le sud. Les femelles pondent plusieurs œufs par jour le long de la nervure principale. Les œufs, transparents et brillants, brunissent avant d’éclore. L’acarien mue trois fois et laisse ses vieilles peaux collées aux feuilles.",
+      "gestion": "Venu du Moyen-Orient, l’acarien vit de la Turquie et de l’Égypte jusqu’à la Chine, en Afrique et en Australie. Il a été trouvé en 2001 près de Málaga, en Espagne, puis s’est répandu dans les vergers d’agrumes d’Andalousie. Il voyage avec les plants d’agrumes.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle indique que les plants contaminés doivent être incinérés. En Espagne, les acaricides employés contre les acariens d’ici marchent aussi contre lui, et les acariens prédateurs locaux (phytoséides) font baisser ses populations. Elle cite deux matières actives autorisées sur agrumes en France en 2010 ; vérifiez l’autorisation en vigueur de chaque produit avant de l’employer.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "blanc",
+            "gris"
+          ],
+          "localisations": [
+            "face_superieure",
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des piqûres d’aspect argenté le long des nervures, sur le dessus des feuilles, surtout celles exposées au soleil et au sud."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "face_superieure",
+            "nervure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur le dessus des feuilles, des acariens d’un demi-millimètre, ovales et aplatis, vert foncé à brun, et leurs vieilles peaux collées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "tache",
+          "couleurs": [
+            "blanc",
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les fruits, les mêmes taches argentées, qui disparaissent quand ils mûrissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une forte attaque fait tomber les feuilles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "citrus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des piqûres argentées le long des nervures, sur le dessus des feuilles d’agrumes.",
+        "Des acariens d’un demi-millimètre, ovales et aplatis, vert foncé à brun, sur le dessus des feuilles.",
+        "Il ne tisse pas de toile.",
+        "Les feuilles au soleil, tournées au sud, sont les plus touchées."
+      ],
+      "criteresExclusion": [
+        "L’acarien des agrumes, Panonychus citri, donne les mêmes symptômes ; il porte de longs poils sur le dos, que l’acarien rouge oriental n’a pas.",
+        "L’acarien Tetranychus urticae tisse une toile, ce que ne fait pas l’acarien rouge oriental."
+      ],
+      "facteursFavorisants": [
+        "Le soleil : les feuilles exposées au sud sont les plus touchées.",
+        "L’été et l’automne, où les générations se suivent tous les 10 à 15 jours."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Un diagnostic sûr ne s’obtient qu’après une analyse dans un laboratoire spécialisé.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-acarien-rouge-oriental",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

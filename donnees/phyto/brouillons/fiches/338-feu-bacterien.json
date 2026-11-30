@@ -1,0 +1,405 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-feu-bacterien",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Feu bactérien (Erwinia amylovora), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19559/VigiHorti-Erwinia-amylovora-feu-bacterien",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "pyrus",
+      "nomCommun": "Poirier",
+      "nomScientifique": "Pyrus",
+      "port": "feuillu",
+      "rang": "genre",
+      "synonymes": [
+        "poiriers"
+      ]
+    },
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "cydonia",
+      "nomScientifique": "Cydonia",
+      "nomCommun": "Cognassier",
+      "article": "un",
+      "synonymes": [
+        "cognassiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "crataegus",
+      "nomScientifique": "Crataegus",
+      "nomCommun": "Aubépine",
+      "article": "une",
+      "synonymes": [
+        "aubépines"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "cotoneaster",
+      "nomScientifique": "Cotoneaster",
+      "nomCommun": "Cotonéaster",
+      "article": "un",
+      "synonymes": [
+        "cotonéasters"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "eriobotrya",
+      "nomScientifique": "Eriobotrya",
+      "nomCommun": "Néflier du Japon",
+      "article": "un",
+      "synonymes": [
+        "bibacier",
+        "néfliers du Japon"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "pyracantha",
+      "nomScientifique": "Pyracantha",
+      "nomCommun": "Pyracantha",
+      "article": "un",
+      "synonymes": [
+        "buisson ardent",
+        "pyracanthas"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "amelanchier",
+      "nomScientifique": "Amelanchier",
+      "nomCommun": "Amélanchier",
+      "article": "un",
+      "synonymes": [
+        "amélanchiers"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "mespilus",
+      "nomScientifique": "Mespilus",
+      "nomCommun": "Néflier",
+      "article": "un",
+      "synonymes": [
+        "néflier commun",
+        "néfliers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "chaenomeles",
+      "nomScientifique": "Chaenomeles",
+      "nomCommun": "Cognassier du Japon",
+      "article": "un",
+      "synonymes": [
+        "cognassiers du Japon"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "sorbus",
+      "nomScientifique": "Sorbus",
+      "nomCommun": "Sorbier",
+      "article": "un",
+      "synonymes": [
+        "sorbiers",
+        "alisier",
+        "alisiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "rubus",
+      "nomScientifique": "Rubus",
+      "nomCommun": "Ronce",
+      "article": "une",
+      "synonymes": [
+        "ronces"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "feu-bacterien",
+      "nomCommun": "Feu bactérien",
+      "nomScientifique": "Erwinia amylovora",
+      "categorie": "maladie",
+      "agentCausal": "Une bactérie, Erwinia amylovora, venue d’Amérique du Nord et arrivée en Europe dans les années 1950 et 1960. Elle est aujourd’hui présente dans presque tous les pays de l’Union européenne. La page en fait la maladie la plus dangereuse des pommiers, poiriers et arbustes de la même famille, cultivés ou sauvages.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "fleur",
+        "rameau",
+        "feuille",
+        "fruit",
+        "branche",
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Du printemps, à partir de la floraison, jusqu’à l’été, quand le bout des rameaux sèche. Au printemps, par temps humide, souvent le matin, un liquide blanc ambré sort des chancres et des branches. En hiver, on cherche les zones creusées de l’écorce.",
+      "autresEssences": "La page nomme comme hôtes principaux le pommier, le poirier, l’aubépine, le cotonéaster, le cognassier, le néflier du Japon et le pyracantha, et comme hôtes de passage l’amélanchier, le néflier commun, le cognassier du Japon, la ronce et le sorbier (et les alisiers). Le poirier est le plus touché, parce que sa seconde floraison tombe par un temps très favorable à la bactérie.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 9,
+      "explicationCourte": "Maladie très grave du poirier, du pommier et d’arbustes de la même famille (aubépine, cotonéaster, pyracantha, cognassier), causée par une bactérie. Les fleurs et les jeunes pousses noircissent comme brûlées et restent accrochées, le bout des pousses se recourbe en crosse, et des chancres se forment sur les branches.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "C’est la maladie la plus dangereuse de ces arbres et arbustes. La bactérie descend peu à peu jusqu’aux branches principales et au tronc, et l’arbre se dégrade un peu plus chaque année. Les espèces sensibles dépérissent vite après l’infection et ne peuvent pas être sauvées. Quand elle atteint les racines d’un porte-greffe sensible, tout le haut de l’arbre dépérit d’un coup une fois le tronc du porte-greffe encerclé.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : passeport phytosanitaire pour les plants d’Amelanchier, Chaenomeles, Cotoneaster, Crataegus, Cydonia, Eriobotrya, Malus, Mespilus, Photinia davidiana, Pyracantha, Pyrus et Sorbus, et zones protégées (en France, la Corse) selon le règlement (CE) n° 690/2008 modifié. En France, arrêté de lutte du 12 août 1994 : les plants de pépinière atteints s’arrachent et se brûlent, et certaines variétés sensibles sont interdites à la plantation et à la multiplication.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "fleur",
+        "rameau",
+        "feuille",
+        "branche"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Aucun produit ne guérit : les plants de pépinière atteints s’arrachent et se brûlent, c’est la loi. Sur un grand arbre, dès les premiers signes, coupez la branche à 1 m (50 cm au moins) sous la partie atteinte, badigeonnez la plaie d’une pâte cicatrisante, brûlez la branche et désinfectez outils et mains, puis revenez souvent vérifier l’arbre. Désinfectez les outils entre chaque arbre, ne taillez pas en vert, et changez de vêtements et désinfectez vos chaussures après un arbre très atteint.",
+      "prevention": "La page demande des plants (porte-greffes et greffons) contrôlés, avec passeport phytosanitaire européen, voire certifiés, et cite des variétés sensibles. Poiriers : ’Alexandrine’, ’Giffard’, ’Red Satin’, ’Conférence’, ’Doyenné du Comice’, ’Highlang’, ’Packham’s Triumph’, ’Clapp’s Favourite’, ’Passe-Crassane’, ’Précoce de Trévoux’, ’Président Haron’ et des ’Beurré’. Pommiers : ’Braeburn’, ’Fuji’, ’Idared’, ’Jonathan’, ’Paulared’, ’Verte de Rhode Island’, ’Rome Beauty’, assez sensibles ’Gala’, ’Granny Smith’ et ’Jonagold’, porte-greffes M9 et M26 ; ’Golden Delicious’ est assez résistante et ’Delicious’ très résistante. Pour le pyracantha, ’DART’S RED’ est moins exposé que ’Orange glow’. Elle conseille de travailler avant la reprise de végétation (mars) et par temps sec, d’éviter l’aspersion, d’enlever si possible les fleurs, surtout les floraisons tardives, d’éviter les gourmands par une fumure raisonnée, de ne pas tailler en vert, de désinfecter les outils entre chaque arbre, de badigeonner les plaies et de brûler les déchets de taille.",
+      "commentCaArrive": "La bactérie entre par les ouvertures naturelles (pores des feuilles, base des fleurs et des bourgeons) et par les plaies, mais surtout par les fleurs. Elle se multiplie et descend vers la base de l’arbre. Elle passe l’hiver dans les chancres du tronc et des rameaux. Au printemps, au-dessus de 18 °C et par temps humide, les chancres relâchent un liquide plein de bactéries, puis les fleurs et les branches atteintes en relâchent à leur tour. Les infections peuvent durer du printemps à l’automne, mais le gros risque, c’est la floraison, au-dessus de 18 à 20 °C dans la journée avec au moins 80 % d’humidité.",
+      "gestion": "Les insectes portent la bactérie à quelques kilomètres. Dans un verger, elle passe de rang en rang avec les éclaboussures de pluie ou d’arrosage. Le vent et l’homme la transportent aussi.",
+      "traitement": "Aucun produit ne guérit la bactérie. La page cite, pour les vergers en 2009, des traitements préventifs pendant les périodes à risque : le phoséthyl-aluminium (2 à 3 traitements des boutons à la chute des pétales, ou 24 h au plus avant une période à risque), le cuivre (dans les 48 h avant ou après une période d’infection, qui peut abîmer feuilles et fruits) et la laminarine (au moins 3 jours avant). Vérifiez qu’ils sont toujours autorisés avant tout usage. Elle signale un outil de prévision du risque selon le climat, du Cirame, sur www.agrometeo.fr. Les plants de pépinière atteints s’arrachent et se brûlent (arrêté du 12 août 1994). Avant toute initiative, prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "dessechement",
+          "couleurs": [
+            "noir",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les bouquets de fleurs sèchent et noircissent, en partie ou en entier, mais restent accrochés à l’arbre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [
+            "noir",
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les jeunes pousses flétrissent, deviennent brun-noir sur le poirier et brun-rouge sur le pommier, et leur bout se recourbe en crosse."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles atteintes brunissent et se couvrent de parties mortes, comme brûlées. Elles restent fixées aux branches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "momification",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les fruits formés après l’infection restent petits, noirs, et accrochés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "chancre",
+          "couleurs": [
+            "rouge",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les branches principales et le tronc, des chancres où l’écorce s’affaisse et se craquelle ; dessous, les tissus sont luisants, rouges ou bruns."
+        },
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "ecoulement",
+          "couleurs": [
+            "blanc",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au printemps, par temps humide, un liquide blanc ambré, plein de bactéries, sort des chancres, des branches atteintes, voire des fleurs."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pyrus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "malus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "crataegus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cotoneaster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cydonia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "eriobotrya",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pyracantha",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "amelanchier",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "mespilus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "chaenomeles",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "rubus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "sorbus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les fleurs sèchent et noircissent mais restent accrochées.",
+        "Le bout des jeunes pousses flétrit, noircit (brun-noir sur poirier, brun-rouge sur pommier) et se recourbe en crosse.",
+        "Les feuilles atteintes ont l’air brûlées et restent fixées aux branches.",
+        "Les petits fruits noircis restent accrochés.",
+        "Au printemps, par temps humide, un liquide blanc ambré sort des chancres ou des branches atteintes."
+      ],
+      "criteresExclusion": [
+        "Une pousse recourbée peut venir d’un champignon ou d’un insecte, comme le cèphe du poirier.",
+        "Une tige qui flétrit peut venir d’un insecte du bois, comme la zeuzère du poirier.",
+        "Sur les fleurs de poirier, d’autres bactéries donnent des signes semblables."
+      ],
+      "facteursFavorisants": [
+        "La floraison, surtout les floraisons tardives du poirier.",
+        "Plus de 18 à 20 °C dans la journée avec au moins 80 % d’humidité.",
+        "L’aspersion, qui humidifie l’air et éclabousse la bactérie.",
+        "La taille en vert et les outils non désinfectés.",
+        "Les gourmands, où la bactérie se développe aussi.",
+        "Les variétés et les porte-greffes sensibles (M9 et M26 pour le pommier)."
+      ],
+      "methodeConfirmation": "Seul un laboratoire confirme la bactérie : il l’isole sur un milieu de culture, puis l’identifie par un test ELISA, l’immunofluorescence ou une analyse de l’ADN.",
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5335063",
+          "fichier": "donnees/phyto/brouillons/images/feu-bacterien-fleur.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Mary Ann Hansen, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "fleur",
+          "legende": "Des fleurs et des pousses de pommier sèches et brunies, restées accrochées, et une pousse recourbée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5335064",
+          "fichier": "donnees/phyto/brouillons/images/feu-bacterien-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Mary Ann Hansen, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une pousse de pommier noircie au bout, et une feuille noircie le long de la nervure."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5335084",
+          "fichier": "donnees/phyto/brouillons/images/feu-bacterien-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Mary Ann Hansen, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une branche de poirier écorcée : le chancre a bruni les tissus sous l’écorce."
+        }
+      ],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-feu-bacterien",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

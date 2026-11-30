@@ -1,0 +1,157 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cicadelle-sauge",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cicadelle de la sauge (Eupteryx melissae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26218/VigiJardin-Cicadelle-de-la-sauge",
+      "nature": "officielle",
+      "publieeLe": "2019-11-12",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "salvia",
+      "nomScientifique": "Salvia",
+      "nomCommun": "Sauge",
+      "article": "une",
+      "synonymes": [
+        "sauges",
+        "sauge officinale"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cicadelle-sauge",
+      "nomCommun": "Cicadelle de la sauge",
+      "nomScientifique": "Eupteryx melissae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Eupteryx melissae (la cicadelle de la sauge). C’est un hémiptère piqueur suceur, comme les pucerons, d’environ 3 mm, surtout vert, avec des marques noires ou grises : trois grosses taches sur la tête et six petites juste derrière.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "De mars à octobre. Les adultes sont sur les plantes de mai à octobre.",
+      "autresEssences": "La page cite aussi le romarin, le thym, le basilic, la lavande, l’origan, d’autres plantes de la même famille, les chrysanthèmes et les roses trémières.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une petite cicadelle verte qui pique les feuilles de la sauge pour boire la sève. Les feuilles se couvrent de petites taches jaunes ou blanches, décolorées. L’insecte, petit, s’envole dès qu’on approche.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont forts. En piquant les feuilles pour boire la sève, l’insecte les couvre de petites taches décolorées.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Une fois par semaine, d’avril à octobre, regardez les taches sur les feuilles : des points jaunes ou blancs décolorés, serrés, signalent les piqûres.",
+      "prevention": null,
+      "commentCaArrive": "La cicadelle pique la feuille et boit sa sève. Chaque piqûre laisse une petite tache jaune ou blanche. Les températures douces la favorisent.",
+      "gestion": "Elle passe l’hiver dans les tiges des plantes, sous forme d’œuf, de nymphe (le jeune) ou même d’adulte. L’adulte s’envole dès qu’on l’approche.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "blanc"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les feuilles sont piquetées de petites taches jaunes ou blanches, décolorées."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "vert_anormal"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une petite cicadelle verte de 3 mm, marquée de taches noires ou grises sur la tête, qui s’envole dès qu’on approche."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "salvia",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Les feuilles de la sauge sont piquetées de petites taches jaunes ou blanches.",
+        "Une petite cicadelle verte d’environ 3 mm, avec trois grosses taches noires ou grises sur la tête, qui s’envole quand on approche."
+      ],
+      "criteresExclusion": [
+        "Souvent, on ne voit que les taches décolorées. La page dit qu’on peut confondre cette cicadelle avec d’autres espèces de cicadelles."
+      ],
+      "facteursFavorisants": [
+        "Les températures douces."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-11-12",
+      "sources": [
+        {
+          "source": "ephytia-cicadelle-sauge",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Eupteryx%20melissae%20%28Cicadellidae%29%20-%20Sage%20Leafhopper%20%289670051299%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cicadelle-sauge-feuille.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de gbohne, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "La cicadelle de la sauge, de près, sur une feuille de sauge."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sage%20Leafhopper%20%2816252687788%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cicadelle-sauge-feuille-2.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Katja Schulz, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "La cicadelle adulte, aux ailes marbrées, posée sur une feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -152,16 +152,7 @@
           ]
         }
       ],
-      "images": [
-        {
-          "url": "https://www.forestryimages.org/browse/image/3040039",
-          "fichier": "donnees/phyto/brouillons/images/cochenilles-aiguilles-pin-rameau.jpg",
-          "licence": "CC BY 3.0 US",
-          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
-          "partie": "rameau",
-          "legende": "Des rameaux aux aiguilles couvertes de petits boucliers blancs de cochenilles."
-        }
-      ],
+      "images": [],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

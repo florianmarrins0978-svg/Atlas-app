@@ -1,0 +1,169 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-cendre-alisier",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL))",
+      "titre": "Puceron cendré de l’alisier (Dysaphis aucupariae), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20357/Forets-Puceron-cendre-de-l-alisier",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "sorbus-torminalis",
+      "nomScientifique": "Sorbus torminalis",
+      "nomCommun": "Alisier torminal",
+      "article": "un",
+      "synonymes": [
+        "alisier",
+        "alisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-cendre-alisier",
+      "nomCommun": "Puceron cendré de l’alisier",
+      "nomScientifique": "Dysaphis aucupariae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Dysaphis aucupariae (le puceron cendré de l’alisier), un puceron gris qui vit tour à tour sur l’alisier torminal et sur le plantain.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les œufs éclosent à la fin mars ou au début avril, au débourrement. Les pucerons vivent sous les feuilles jusqu’en juin, et les feuilles brunissent puis tombent tôt, en juin. Ils partent alors sur le plantain, et reviennent pondre sur l’alisier en automne.",
+      "autresEssences": "La page ne nomme aucun autre arbre que l’alisier torminal. L’été, le puceron vit sur le plantain (Plantago lanceolata, P. media, P. major).",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 6,
+      "explicationCourte": "Un puceron gris qui pique le dessous des feuilles de l’alisier torminal au printemps. Les feuilles se colorent par plages de vert, de rouge et de jaune, brunissent et tombent tôt, en juin. Des attaques répétées dessèchent des rameaux et affaiblissent l’arbre.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les piqûres répétées déforment et brunissent les feuilles, qui tombent tôt. Quand le puceron pullule plusieurs années de suite, des rameaux se dessèchent. L’arbre s’affaiblit, résiste moins aux stress, et d’autres ravageurs ou maladies s’installent plus facilement.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Retournez les feuilles colorées : des pucerons gris ou leurs peaux de mue sous la feuille confirment l’attaque, mais leur absence ne l’exclut pas.",
+      "commentCaArrive": "Les œufs d’hiver éclosent à la fin mars ou au début avril, au débourrement. Trois à six générations se succèdent jusqu’en juin sous les feuilles. Les pucerons piquent les cellules de la feuille pour se nourrir. Très féconds, ils peuvent vite envahir un arbre quand le temps s’y prête. Une toxine pourrait aussi passer de leur salive dans la sève : quand le bout d’un rameau est attaqué, les feuilles de sa base peuvent souffrir de la même façon sans aucun puceron.",
+      "gestion": "Une partie des jeunes pucerons, portée par le vent, va coloniser les arbres voisins. En juin, les pucerons partent sur le plantain, où plusieurs générations se suivent. En octobre, une génération avec mâles et femelles revient sur l’alisier et pond les œufs d’hiver à la base des bourgeons et dans les creux de l’écorce.",
+      "facteursFavorisants": [
+        "Un temps favorable aux pucerons, qui leur permet d’envahir vite un arbre."
+      ],
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "vert_anormal",
+            "rouge",
+            "jaune"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des feuilles colorées par plages, avec des zones vertes, rouges et jaunes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Puis les feuilles brunissent et tombent tôt, en juin."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des feuilles déformées par les piqûres répétées."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "gris"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Sous les feuilles, parfois, des pucerons gris ou leurs peaux de mue."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Après des attaques répétées, des rameaux se dessèchent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "sorbus-torminalis",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les feuilles se colorent par plages, avec des zones vertes, rouges et jaunes, puis brunissent et tombent tôt, en juin.",
+        "Sous les feuilles, on trouve parfois des pucerons gris ou leurs peaux de mue, mais pas toujours."
+      ],
+      "criteresExclusion": [
+        "D’autres pucerons, notamment Dysaphis sorbi, et des cicadelles se rencontrent aussi sur l’alisier."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-puceron-cendre-alisier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

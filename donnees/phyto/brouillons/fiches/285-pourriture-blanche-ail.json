@@ -1,0 +1,199 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pourriture-blanche-ail",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Pourriture blanche de l'ail (Sclerotium cepivorum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18446/VigiJardin-Pourriture-blanche-de-l-ail",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "allium-sativum",
+      "nomScientifique": "Allium sativum",
+      "nomCommun": "Ail",
+      "article": "un",
+      "synonymes": [
+        "aulx"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pourriture-blanche-ail",
+      "nomCommun": "Pourriture blanche de l'ail",
+      "nomScientifique": "Sclerotium cepivorum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Sclerotium cepivorum, dont le nouveau nom est Stromatinia cepivora.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "racine",
+        "collet",
+        "feuille"
+      ],
+      "quandCaSeVoit": "La période à risque va d'avril à octobre. Les racines et les bulbes peuvent pourrir peu après la plantation, au printemps, et jusqu'à la récolte. Les bulbes peuvent aussi pourrir plus tard, pendant leur conservation. Selon les régions, la maladie sévit de la fin du printemps au début de l'automne.",
+      "autresEssences": "La page nomme aussi l'échalote, l'oignon et le poireau, ainsi que les aulx d'ornement.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon du sol, sur l'ail, l'échalote et l'oignon. Les racines et le bulbe pourrissent et se couvrent d'un duvet blanc, avec de petits grains noirs. Les vieilles feuilles jaunissent par le bout, et la plante s'arrache toute seule.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les pertes de récolte peuvent être sévères. Les bulbes restent plus petits, et ils peuvent pourrir en grand nombre pendant la culture ou pendant la conservation, au point de toucher toute la récolte. Sur les aulx d'ornement, le massif perd de sa beauté.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "collet",
+        "racine",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Si les vieilles feuilles jaunissent trop tôt, grattez la terre jusqu'au bulbe pour voir s'il pourrit. Les petits grains noirs du champignon restent vivants dans le sol plus de dix ans.",
+      "prevention": null,
+      "commentCaArrive": "Dans le sol, les petits grains noirs du champignon se réveillent près des racines de l'ail, de l'oignon ou de l'échalote, sans doute sous l'effet de produits soufrés que ces plantes libèrent. Ils donnent des filaments qui infectent la plante, au ras du sol surtout si les feuilles du dehors sont blessées. Les racines s'infectent entre 10 et 24 °C, le mieux à 18 °C. Un sol gorgé d'eau, entre 17 et 20 °C, favorise la maladie.",
+      "gestion": "Le champignon se garde dans le sol sous forme de petits grains noirs d'un demi-millimètre, qui survivent plus de dix ans près de la surface. Ces grains sont transportés par les semences et par les outils de travail du sol.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Le bulbe se couvre d'un duvet blanc pur."
+        },
+        {
+          "nature": "signe",
+          "partie": "collet",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Dans ce duvet, parfois de petits grains noirs, d'un demi-millimètre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les racines et le bulbe pourrissent, d'une pourriture molle. Les racines détruites, la plante s'arrache très facilement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles les plus vieilles jaunissent trop tôt, par le bout, et se courbent vers le bas."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "allium-sativum",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Les feuilles les plus vieilles jaunissent trop tôt, par le bout, et se courbent vers le bas.",
+        "Les racines et le bulbe pourrissent, d'une pourriture molle.",
+        "Le bulbe se couvre d'un duvet blanc pur, avec parfois de petits grains noirs.",
+        "Les racines détruites, la plante s'arrache très facilement.",
+        "Les bulbes peuvent aussi pourrir pendant leur conservation."
+      ],
+      "criteresExclusion": [
+        "Peu d'autres maladies de l'ail ressemblent à celle-ci."
+      ],
+      "facteursFavorisants": [
+        "Un sol gorgé d'eau, entre 17 et 20 °C.",
+        "Une température de 10 à 24 °C pour l'infection des racines, le mieux vers 18 °C.",
+        "Des feuilles du dehors blessées.",
+        "Des grains du champignon apportés par les semences ou par les outils."
+      ],
+      "informationsRequises": [
+        "Une photo du bulbe dégagé de la terre : la pourriture et le duvet blanc se voient dessous."
+      ],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-pourriture-blanche-ail",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "informations_requises"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zwiebel%20Mehlkrankheit-2-Stromatinia%20cepivora-DLR-NW-jk.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pourriture-blanche-ail-collet.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jochen Kreiselmaier, DLR Rheinpfalz, via Wikimedia Commons",
+          "partie": "collet",
+          "legende": "Le duvet blanc et les petits grains noirs du champignon sur un oignon, et non sur de l'ail."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Allium%20sativum%20-%20White%20rot%20%28Stromatinia%20cepivora%29%20-%20Elizabeth%20Bush.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pourriture-blanche-ail-ensemble.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de Elizabeth Bush, Virginia Polytechnic Institute and State University, Bugwood.org, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Des pieds d'ail malades : feuilles jaunies et séchées, pied abîmé."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zwiebel%20Mehlkrankheit-3-Stromatinia%20cepivora-DLR-NW-jk.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pourriture-blanche-ail-collet-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jochen Kreiselmaier, DLR Rheinpfalz, via Wikimedia Commons",
+          "partie": "collet",
+          "legende": "Les petits grains noirs du champignon, de près, dans le duvet blanc d'un oignon."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

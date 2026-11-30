@@ -1,0 +1,159 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-heterosporiose-iris",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Hétérosporiose de l’iris (Didymellina macrospora), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25533/VigiJardin-Heterosporiose-de-l-iris",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "iris",
+      "nomScientifique": "Iris",
+      "nomCommun": "Iris",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "heterosporiose-iris",
+      "nomCommun": "Hétérosporiose de l’iris",
+      "nomScientifique": "Didymellina macrospora",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Didymellina macrospora. Sous sa forme asexuée, il s’appelle Heterosporium iridis.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque de mars à octobre, surtout au moment de la floraison, et conseille de regarder d’avril à octobre.",
+      "autresEssences": "La page nomme de nombreuses espèces d’iris, et aussi les narcisses, les freesias et les hémérocalles.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, la plus fréquente de l’iris. Des taches rondes puis ovales, d’abord comme huileuses, prennent un centre brun rouge bordé de clair. La pointe de la feuille sèche, puis la feuille entière. Après plusieurs années, l’iris s’affaiblit et fleurit moins.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont jugés forts. Le champignon n’attaque ni le rhizome ni les racines, mais après plusieurs attaques de suite, la plante s’affaiblit et fleurit moins. La maladie progresse vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez les feuilles chaque semaine, d’avril à octobre, surtout autour de la floraison : des taches ovales au centre brun rouge bordé de clair signalent la maladie.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, quand le temps est humide, les spores contaminent les feuilles et font de nouvelles infections.",
+      "gestion": "Les spores passent l’hiver sur les feuilles mortes. Elles passent d’une plante à l’autre surtout avec le vent et les éclaboussures d’eau : pluie, arrosage trop fort.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "sommet",
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches rondes puis ovales, d’abord d’aspect huileux, puis au centre brun rouge bordé d’une zone claire, comme un œil, surtout sur le haut des feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les taches grandissent, la pointe sèche, puis la feuille entière, qui prend une couleur brun rouge."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les hampes et les boutons des fleurs peuvent aussi être tachés."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "iris",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des taches ovales au centre brun rouge, bordées d’une zone claire, surtout sur le haut des feuilles.",
+        "Au début, les taches sont rondes et paraissent huileuses.",
+        "La feuille sèche depuis la pointe et devient brun rouge.",
+        "Le rhizome et les racines restent sains."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "L’humidité.",
+        "Les feuilles mortes laissées au pied, où les spores passent l’hiver.",
+        "Les éclaboussures de pluie ou d’un arrosage trop fort."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-heterosporiose-iris",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5336069",
+          "fichier": "donnees/phyto/brouillons/images/heterosporiose-iris-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Mary Ann Hansen, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des taches ovales à centre clair sur des feuilles d’iris, dont l’une sèche depuis la pointe."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

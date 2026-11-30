@@ -1,0 +1,156 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-frene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Puceron du frêne (Prociphilus fraxini), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20343/Forets-Puceron-du-frene",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-frene",
+      "nomCommun": "Puceron du frêne",
+      "nomScientifique": "Prociphilus fraxini",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Prociphilus fraxini (le puceron du frêne), un puceron couvert de soie blanche, qui vit tour à tour sur le frêne et sur les racines du sapin.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les feuilles collées en nid se voient sur le frêne après l’éclosion des œufs d’hiver, sur les jeunes feuilles. Au début de l’automne, une génération ailée revient du sapin pour pondre sur le frêne.",
+      "autresEssences": "Le frêne est son premier hôte, et le jeune sapin (8 ans au plus) le second, où il vit sur les racines.",
+      "explicationCourte": "Un puceron couvert de soie blanche qui pique le dessous des jeunes feuilles du frêne. Les feuilles se fanent et se collent en nid d’oiseau, couvertes de boules blanches et de miellat. C’est sans grande conséquence pour le frêne.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "Les dégâts sur les feuilles ont peu d’effet sur le frêne. Là où frênes et sapins poussent côte à côte, les pullulations peuvent être plus fortes. Sur le sapin, le puceron peut abîmer les racines des semis et les affaiblir, mais il passe plutôt inaperçu.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur le frêne, ces nids de feuilles ont peu d’effet ; regardez plutôt les jeunes sapins voisins, dont il peut affaiblir les semis.",
+      "commentCaArrive": "Les œufs d’hiver sont pondus dans les creux de l’écorce du frêne. À l’éclosion, les pucerons piquent le dessous des jeunes feuilles et se nourrissent de leur sève. Les feuilles se fanent et se collent les unes aux autres, comme un nid.",
+      "gestion": "Les pucerons ailés de la génération suivante partent sur de jeunes sapins de 8 ans au plus. Leurs petits, très mobiles, descendent jusqu’aux racines, où se suivent deux ou trois générations sans ailes ; l’une d’elles peut y passer l’hiver. Au début de l’automne, une génération ailée revient sur le frêne, et les femelles fécondées y pondent les œufs d’hiver.",
+      "facteursFavorisants": [
+        "Le voisinage des frênes et des sapins, où les pullulations peuvent être plus fortes."
+      ],
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des feuilles fanées et collées ensemble, comme un nid d’oiseau."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure",
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les jeunes feuilles et sur les queues des feuilles, des boules blanches de cire qui contiennent les pucerons."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des feuilles collantes au toucher, à cause du miellat."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fraxinus",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur le frêne, des feuilles collées ensemble qui prennent l’aspect d’un nid d’oiseau.",
+        "Sous les jeunes feuilles et sur les queues des feuilles, des boules blanches de cire qui contiennent les pucerons.",
+        "Les feuilles sont collantes au toucher, à cause du miellat.",
+        "Le puceron sans ailes est brun, le plus souvent couvert de soie blanche. Le puceron ailé a des ailes tachées de brun, le ventre bordé de noir et les pattes blanches."
+      ],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-puceron-frene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

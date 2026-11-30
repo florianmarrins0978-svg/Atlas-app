@@ -1,0 +1,189 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-orcheste-chene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Orcheste du chêne (Orchestes quercus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19060/Forets-Orcheste-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "orcheste-chene",
+      "nomCommun": "Orcheste du chêne",
+      "nomScientifique": "Orchestes quercus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Orchestes quercus (l’orcheste du chêne), un tout petit charançon sauteur. Sa larve creuse une galerie dans la feuille, l’adulte ronge la feuille.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les femelles sortent en avril, au débourrement, et pondent dans les nervures. Les larves creusent les feuilles jusqu’au début juin, puis se changent en nymphes dans la feuille. Les nouveaux adultes sortent une à deux semaines plus tard et rongent les feuilles. L’adulte passe l’hiver dans la litière.",
+      "autresEssences": "La page ne nomme aucun autre arbre que les chênes.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 7,
+      "explicationCourte": "Un tout petit charançon sauteur dont la larve creuse les feuilles du chêne. La galerie s’élargit en triangle vers le bord de la feuille et donne au feuillage une teinte rousse. Les dégâts comptent peu, sauf en pullulation.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "En pullulation, le chêne perd beaucoup de surface de feuilles, sa cime paraît clairsemée et sa croissance ralentit. Quand l’insecte est peu nombreux, les dégâts comptent peu.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les feuilles rousses : une galerie qui part d’une nervure et s’élargit en triangle vers le bord de la feuille signale la larve.",
+      "prevention": null,
+      "commentCaArrive": "En avril, au débourrement, la femelle monte dans la cime. Sous la feuille, elle entaille une nervure, le plus souvent la nervure centrale, et y pond ses œufs. La larve ronge d’abord la nervure, puis creuse entre les deux faces de la feuille une galerie sinueuse qui va vers le bord. Début juin, elle se change en nymphe dans la feuille même.",
+      "gestion": "Il y a une génération par an. Les nouveaux adultes, très mobiles, sautent de feuille en feuille et les rongent sans ordre, en les perçant rarement. L’adulte passe l’hiver dans la litière. Beaucoup de petites guêpes parasites s’attaquent à cet insecte.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "galerie",
+          "couleurs": [
+            "brun",
+            "orange"
+          ],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des galeries qui s’élargissent en triangle vers le bord de la feuille et donnent au feuillage une teinte rousse."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "frequent",
+          "libelle": "Des feuilles pendantes ou déformées à partir d’une nervure, souvent la principale, là où la femelle a entaillé pour pondre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure",
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Des feuilles rongées par plages sur leur face inférieure, et rarement percées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En pullulation, une cime clairsemée."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "jaune",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Un tout petit charançon de 2,5 à 3,5 mm, brun jaune parfois rougeâtre, couvert de poils jaunes, qui saute grâce à ses cuisses renflées."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des galeries qui s’élargissent en triangle vers le bord de la feuille, et un feuillage roux.",
+        "Des feuilles pendantes ou déformées à partir d’une nervure.",
+        "Des feuilles rongées par plages en dessous, rarement percées.",
+        "Un tout petit charançon sauteur de 2,5 à 3,5 mm, brun jaune, couvert de poils jaunes."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": "Plusieurs orchestes vivent sur le chêne (Orchestes quercus, Orchestes fagi, Orchestes rusci, Orchestes erythropus...), avec la même vie et les mêmes dégâts. Seul l’examen des adultes permet de les distinguer.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-orcheste-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371224",
+          "fichier": "donnees/phyto/brouillons/images/orcheste-chene-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une feuille de chêne au bout desséché, là où s’élargit la galerie de la larve."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1296141",
+          "fichier": "donnees/phyto/brouillons/images/orcheste-chene-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "La larve, blanche et sans pattes, sortie de sa galerie dans la feuille."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 3
+    }
+  ]
+}

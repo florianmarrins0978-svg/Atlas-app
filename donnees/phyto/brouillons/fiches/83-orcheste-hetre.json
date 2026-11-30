@@ -1,0 +1,199 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-orcheste-hetre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Orcheste du hêtre (Orchestes fagi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20308/Forets-Orcheste-du-hetre",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "orcheste-hetre",
+      "nomCommun": "Orcheste du hêtre",
+      "nomScientifique": "Orchestes fagi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Orchestes fagi (l’orcheste du hêtre), un tout petit charançon sauteur. Sa larve creuse une galerie dans la feuille, l’adulte perce la feuille de petits trous.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fruit",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes sortent de l’hiver au débourrement du hêtre, fin avril ou début mai, et pondent sous les feuilles. Les larves creusent les feuilles en mai, et les jeunes adultes sortent 2 ou 3 semaines après la ponte. Les adultes restent dans la cime jusqu’au milieu de l’été, puis cherchent un abri pour l’hiver.",
+      "autresEssences": "La page dit que les larves ne vivent que sur le hêtre.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un tout petit charançon sauteur dont la larve creuse les feuilles du hêtre. La feuille sèche par un triangle roux qui va de la nervure centrale au bord, et les adultes la criblent de petits trous. De loin, le feuillage roussit comme après un gel tardif.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les feuilles creusées sèchent vite et prennent une teinte rousse. En forte population, les branches attaquées perdent beaucoup de feuillage, et les morsures sur les queues des faines les font tomber trop tôt. L’effet sur la croissance reste faible : seules des attaques répétées plusieurs années peuvent affaiblir l’arbre.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez une feuille rousse de près : une partie morte en triangle partant de la nervure centrale, le reste de la feuille encore vert, et de petits trous comme des plombs, signalent l’orcheste. Pour voir les adultes, secouez une branche au-dessus d’un récipient : ils se laissent tomber.",
+      "prevention": null,
+      "commentCaArrive": "Au débourrement, les adultes montent dans la cime pour manger. Après l’accouplement, la femelle mord la nervure principale sous la feuille et y pond ses œufs, ce qui déforme souvent la feuille. La larve creuse entre les deux faces de la feuille une galerie plus ou moins sinueuse, qui s’élargit en triangle sur le bord. Les jeunes adultes en sortent et percent les feuilles de petits trous.",
+      "gestion": "Il y a une génération par an. Les adultes restent dans les cimes jusqu’au milieu de l’été, puis passent l’hiver dans le sol ou dans les fentes de l’écorce.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "galerie",
+          "couleurs": [
+            "brun",
+            "orange"
+          ],
+          "localisations": [
+            "bord",
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Une partie morte en triangle, rousse, qui s’élargit depuis la nervure centrale jusqu’au bord de la feuille ; le reste de la feuille reste en partie vert."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "De petits trous de moins de 5 mm, comme si la feuille avait reçu un tir de plombs."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "frequent",
+          "libelle": "Une feuille crispée, là où l’adulte a mordu la nervure principale."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "orange"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De loin, le feuillage roussit."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Un tout petit charançon de 2,5 à 3,5 mm, qui saute grâce à ses cuisses renflées et se laisse tomber quand on le dérange."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fagus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une partie morte en triangle sur la feuille, de la nervure centrale vers le bord, le reste de la feuille encore vert.",
+        "De petits trous de moins de 5 mm, comme un tir de plombs.",
+        "Des feuilles crispées le long de la nervure principale.",
+        "Des petits charançons sauteurs qu’on récolte en secouant une branche."
+      ],
+      "criteresExclusion": [
+        "De loin, le feuillage roux peut faire penser à un gel tardif ou à la sécheresse. De près, la galerie dans la feuille, la feuille restée en partie verte, les petits trous et la présence des insectes désignent l’orcheste."
+      ],
+      "facteursFavorisants": [
+        "Des attaques répétées plusieurs années de suite."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-orcheste-hetre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1296063",
+          "fichier": "donnees/phyto/brouillons/images/orcheste-hetre-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une feuille dont la galerie part de la nervure et finit en triangle roux au bout de la feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371223",
+          "fichier": "donnees/phyto/brouillons/images/orcheste-hetre-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles criblées de petits trous, avec leurs bords roussis."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Orchestes-fagi-05-fws.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/orcheste-hetre-ensemble.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Francisco Welter-Schultes, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "De très près, le petit charançon noir, en Allemagne."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 3
+    }
+  ]
+}

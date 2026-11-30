@@ -1,0 +1,184 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-pousses-sapin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Puceron des pousses du sapin (Mindarus abietinus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20340/Forets-Puceron-des-pousses-du-sapin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-nordmanniana",
+      "nomScientifique": "Abies nordmanniana",
+      "nomCommun": "Sapin de Nordmann",
+      "article": "un",
+      "synonymes": [
+        "nordmann"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-pousses-sapin",
+      "nomCommun": "Puceron des pousses du sapin",
+      "nomScientifique": "Mindarus abietinus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Mindarus abietinus (le puceron des pousses du sapin), un puceron couvert de laine cireuse.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "D’avril à juin, les pucerons piquent les jeunes pousses, qui se courbent. Les œufs d’hiver sont pondus à la mi-juin et attendent près de dix mois avant d’éclore.",
+      "autresEssences": "Le sapin pectiné est son hôte habituel. La page cite aussi comme hôtes possibles le sapin de Nordmann, Abies balsamea, Abies sibirica et Abies concolor.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 6,
+      "explicationCourte": "Un puceron couvert de laine blanche qui vit en colonies sur les pousses de l’année du sapin, d’avril à juin. Ses piqûres courbent les jeunes aiguilles vers le haut, et les rameaux attaqués paraissent plus clairs. Ses dégâts restent en général faibles.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "Les attaques ont en général peu d’effet. Quand l’attaque est forte, des rameaux se dessèchent, et leurs aiguilles rougissent d’abord.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez de près les pousses de l’année, d’avril à juin : c’est là que se tiennent les colonies laineuses.",
+      "commentCaArrive": "D’avril à juin, les pucerons piquent les jeunes pousses pour se nourrir de leur sève, ce qui courbe les aiguilles. Deux générations de femelles seules se suivent, puis une génération avec mâles et femelles, qui donne les pucerons de l’année suivante.",
+      "gestion": "Le cycle est très court. Les œufs d’hiver sont pondus à la mi-juin à la base des bourgeons et sur les jeunes branches, couverts d’un fin duvet soyeux. Ils restent ainsi près de dix mois avant d’éclore l’année suivante.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les pousses de l’année, des colonies de pucerons couverts de laine blanche."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les jeunes aiguilles se courbent vers le haut et montrent leur dessous : les rameaux attaqués paraissent bien plus clairs."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est forte, des rameaux se dessèchent, et leurs aiguilles rougissent d’abord."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies-alba",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "abies-nordmanniana",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur les pousses de l’année, des colonies de pucerons couverts de laine blanche.",
+        "Les jeunes aiguilles se courbent vers le haut et laissent voir leur dessous : les rameaux attaqués paraissent bien plus clairs que les autres.",
+        "Le puceron est élancé et mesure 2 mm. La forme ailée est verdâtre, le ventre rayé de bandes brun noir. La forme sans ailes est vert jaunâtre à grise."
+      ],
+      "criteresExclusion": [
+        "Le chermès des rameaux de sapin (Dreyfusia nusslini) donne des pousses bien plus échevelées : les aiguilles se recourbent et se recroquevillent vers le rameau, et jaunissent.",
+        "Vues de loin, des pousses desséchées peuvent faire penser à un dégât de gel tardif."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-puceron-pousses-sapin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5369988",
+          "fichier": "donnees/phyto/brouillons/images/puceron-pousses-sapin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des pousses de l’année aux aiguilles courbées vers le haut, plus claires que le reste du rameau, sur un sapin baumier."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1329012",
+          "fichier": "donnees/phyto/brouillons/images/puceron-pousses-sapin-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Andrea Battisti, Universita di Padova, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des pucerons et leur laine blanche sur une pousse de sapin pectiné, en Italie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/0907007",
+          "fichier": "donnees/phyto/brouillons/images/puceron-pousses-sapin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de E. Bradford Walker, Vermont Department of Forests, Parks and Recreation, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "De jeunes pucerons entre les aiguilles enroulées d’une pousse neuve."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 3
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-puceron-rosier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Puceron du rosier (Macrosiphum rosae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18988/VigiJardin-Puceron-du-rosier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "rosa",
+      "nomCommun": "Rosier",
+      "nomScientifique": "Rosa",
+      "port": "arbuste",
+      "rang": "genre",
+      "synonymes": [
+        "rosiers"
+      ]
+    }
+  ],
+  "fiches": [
+    {
+      "code": "puceron-rosier",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "D’autres pucerons verts vivent sur le rosier. Pour les distinguer, regardez les deux petits tubes au bout du corps : ils sont noirs chez le puceron du rosier, clairs chez les autres."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-puceron-rosier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5422190",
+          "fichier": "donnees/phyto/brouillons/images/puceron-rosier-bourgeon.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "bourgeon",
+          "legende": "Des pucerons serrés sous un bouton de rose."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5422189",
+          "fichier": "donnees/phyto/brouillons/images/puceron-rosier-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une colonie de pucerons rose brun sur une jeune tige de rosier."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371398",
+          "fichier": "donnees/phyto/brouillons/images/puceron-rosier-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une colonie de pucerons verts et roses, serrés sur une tige."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Puceron du rosier",
+      "nomScientifique": "Macrosiphum rosae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Macrosiphum rosae (le puceron du rosier). C’est un puceron de 1,7 à 3,6 mm, vert, rose ou brun rouge, qui suce la sève.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "bourgeon",
+        "feuille",
+        "fleur",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les pucerons pullulent au printemps et en été. La page situe la période à risque de mars à octobre. Des pucerons ailés apparaissent à l’automne, et parfois en été.",
+      "autresEssences": "La page dit que ce puceron peut se rencontrer sur des plantes très variées, sans en nommer d’autre que le rosier.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un puceron très courant, vert, rose ou brun rouge, qui forme des colonies serrées sur les jeunes pousses et les boutons du rosier. Ses piqûres déforment les feuilles et affaiblissent la plante. Le liquide sucré qu’il rejette se couvre d’une poussière noire.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les piqûres et la sève prélevée déforment les feuilles et affaiblissent la plante. Le liquide sucré que rejettent les pucerons se dépose sur les feuilles et les tiges, et une poussière noire y pousse.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "bourgeon",
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. D’avril à octobre, regardez chaque semaine les parties les plus jeunes et les plus tendres du rosier, les boutons et les jeunes feuilles, à la recherche des pucerons. Surveillez surtout l’arrivée des pucerons ailés sur une nouvelle plante.",
+      "commentCaArrive": "Les pucerons piquent les fines nervures des feuilles et des boutons pour boire la sève. Au printemps et en été, les femelles sans ailes, visibles sous les feuilles, se multiplient sans mâles et la population explose. Quand la plante est trop envahie, des pucerons ailés partent fonder une colonie ailleurs.",
+      "gestion": "Le puceron passe l’hiver en œufs, sous les feuilles ; si l’hiver est doux, quelques adultes survivent aussi. À l’automne, des pucerons ailés apparaissent, mâles et femelles s’accouplent et pondent les œufs d’hiver. Les générations sont nombreuses dans l’année.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rose",
+            "brun"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des colonies serrées de pucerons verts, roses ou brun rouge sur les jeunes pousses."
+        },
+        {
+          "nature": "signe",
+          "partie": "bourgeon",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rose"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des pucerons sur les boutons de fleurs."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les jeunes feuilles se déforment."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles et les tiges sont salies de miellat collant, sur lequel pousse une poussière noire, la fumagine."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "possible",
+          "libelle": "Sur le dessus des feuilles, de petites peaux blanches laissées par les pucerons."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "rosa",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des colonies serrées de pucerons sur les boutons de fleurs, les jeunes pousses et sous les jeunes feuilles.",
+        "Les pucerons, visibles à l’œil nu, mesurent 1,7 à 3,6 mm et sont verts, roses ou brun rouge.",
+        "Les jeunes feuilles se déforment ; elles collent et noircissent.",
+        "De petites peaux blanches s’accumulent sur le dessus des feuilles."
+      ]
+    }
+  ]
+}

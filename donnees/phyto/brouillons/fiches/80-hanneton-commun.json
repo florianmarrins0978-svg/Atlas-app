@@ -1,0 +1,232 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hanneton-commun",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Hanneton commun (Melolontha melolontha), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19066/Forets-Hanneton-commun",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hanneton-commun",
+      "nomCommun": "Hanneton commun",
+      "nomScientifique": "Melolontha melolontha",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Melolontha melolontha (le hanneton commun), un gros coléoptère brun. Sa larve, le ver blanc, vit dans le sol et ronge les racines ; l’adulte mange les feuilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "racine",
+        "collet",
+        "feuille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes sortent de terre en avril et mai et mangent les feuilles en mai. Les vers blancs rongent les racines pendant la belle saison et font mourir les jeunes plants en été ; ils s’enfoncent dans le sol pour l’hiver. Le cycle complet dure trois ans, et les adultes sont bien plus nombreux une année sur trois, l’année du grand vol.",
+      "autresEssences": "La page donne comme hôtes habituels divers résineux et feuillus, sans liste. Les adultes mangent les feuilles du chêne, de l’érable, du hêtre et d’autres arbres.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un gros coléoptère brun dont la larve, un ver blanc, ronge les racines dans le sol et tue les jeunes plants en été. Les adultes mangent les feuilles des arbres en mai. Les dégâts touchent surtout les pépinières et les plantations sur d’anciennes terres agricoles.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les vers blancs font surtout des dégâts en pépinière et dans les plantations sur d’anciennes terres agricoles : en mangeant les racines, ils tuent les plants et font disparaître les semis. Les adultes, en dépouillant les chênes, ralentissent leur croissance et facilitent l’oïdium sur les pousses de juin. Comme ils ne reviennent presque jamais deux années de suite, l’effet sur un bois reste faible, sauf si d’autres causes s’y ajoutent.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "racine",
+        "collet",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Quand un jeune plant meurt en été, regardez ses racines et grattez la terre au pied : des racines rongées jusqu’au collet et de gros vers blancs courbés dans le sol signalent la larve du hanneton.",
+      "prevention": null,
+      "commentCaArrive": "Les adultes sortent de terre en avril et mai, dans les prairies et les clairières, et volent jusqu’aux lisières de feuillus pour manger et s’accoupler. Les femelles reviennent dans les prairies, s’enterrent à 10 à 15 cm et pondent 15 à 30 œufs, parfois deux ou trois fois. Les larves rongent les racines, surtout à partir de leur deuxième été, où elles sont particulièrement nuisibles.",
+      "gestion": "Une génération dure 36 mois, sur quatre années. Les larves passent chaque hiver enfoncées dans le sol et remontent au printemps. À la fin de la troisième année, elles se changent en chrysalides de juin à août, et les jeunes adultes passent l’hiver en terre avant de s’envoler au printemps suivant. Dans une région, les adultes sont beaucoup plus nombreux tous les trois ans.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Dans le sol, des vers blancs : 10 à 20 mm à l’automne de la première année, 30 à 35 mm la deuxième, jusqu’à 40 à 46 mm la troisième."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "frequent",
+          "libelle": "Des racines rongées jusqu’au collet."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En été, des jeunes plants ou des semis qui meurent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En mai, des arbres adultes dépouillés de leurs feuilles par de gros coléoptères."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un gros coléoptère de 25 à 30 mm, aux ailes dures brunes et aux antennes en lamelles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des jeunes plants qui meurent en été, aux racines rongées jusqu’au collet.",
+        "De gros vers blancs dans le sol, jusqu’à 40 à 46 mm.",
+        "En mai, des arbres dépouillés par de gros coléoptères bruns.",
+        "L’adulte se reconnaît facilement : 25 à 30 mm, ailes dures brunes, antennes en lamelles."
+      ],
+      "criteresExclusion": [
+        "Le hanneton forestier (Melolontha hippocastani) est très proche ; son cycle dure un an de plus dans l’Est de la France, et ses larves vivent dans les bois. Une troisième espèce, rare, Melolontha pectoralis, vit en Alsace.",
+        "D’autres hannetons font des dégâts par endroits, mais ils sont plus petits et volent en été."
+      ],
+      "facteursFavorisants": [
+        "Les pépinières et les plantations sur d’anciennes terres agricoles.",
+        "Les prairies et les clairières, où les femelles pondent.",
+        "L’année du grand vol, une année sur trois."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "La larve du hanneton commun ne se distingue pas de celle des espèces voisines. Seul l’adulte permet de dire de quelle espèce il s’agit.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-hanneton-commun",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "methode_confirmation",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2111090",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-commun-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des hannetons qui mangent les jeunes feuilles d’un chêne, début mai."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Engerling%20%28Melolontha%20melolontha%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-commun-racine.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "racine",
+          "legende": "Un ver blanc, la larve du hanneton, à côté de sa loge de terre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2167094",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-commun-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Haruta Ovidiu, University of Oradea, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Un hanneton brun posé sur les jeunes feuilles d’un chêne sessile, en Roumanie."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

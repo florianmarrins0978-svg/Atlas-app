@@ -1,0 +1,197 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chrysomele-lavande",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Chrysomèle de la lavande et du romarin (Chrysolina americana), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25507/VigiJardin-Chrysomele-de-la-lavande",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "lavandula",
+      "nomScientifique": "Lavandula",
+      "nomCommun": "Lavande",
+      "article": "une",
+      "synonymes": [
+        "lavandes"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chrysomele-lavande",
+      "nomCommun": "Chrysomèle de la lavande et du romarin",
+      "nomScientifique": "Chrysolina americana",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Chrysolina americana (la chrysomèle de la lavande et du romarin, qu’on appelle aussi chrysomèle américaine). C’est un petit coléoptère de 5 à 8 mm, aux ailes rayées de bandes vert et violet métallisés.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "De mars à septembre. Les larves grandissent pendant l’automne et l’hiver, et s’arrêtent quand il fait froid.",
+      "autresEssences": "La page cite aussi la sauge officinale, le romarin et la lavande papillon.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un petit coléoptère rayé vert et violet métallisé. Adultes et larves broutent les feuilles de la lavande, qui perd vite son feuillage. Le bout des pousses brunit et la plante dépérit.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont forts : adultes et larves broutent les feuilles, et la plante perd très vite son feuillage. Le bout des pousses brunit, puis la plante dépérit.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Une fois par semaine, de mars à septembre, cherchez l’insecte sur les feuilles et les tiges : il se voit bien, surtout l’adulte. Dans un massif, regardez une dizaine de plantes, au bord, au cœur et entre les deux.",
+      "prevention": null,
+      "commentCaArrive": "Les insectes se reproduisent surtout à la fin de l’été, parfois jusqu’en automne. Les œufs, jaunes au centre brun et longs de 1,5 mm, sont pondus un par un ou en petites séries sous les feuilles. Les larves en sortent une dizaine de jours plus tard : très petites, d’abord noires, puis rougeâtres, enfin grises. Elles mangent pendant l’automne et l’hiver, et s’arrêtent quand il fait froid.",
+      "gestion": "Arrivée à son dernier stade, la larve descend dans le sol et se transforme dans une petite loge, à 1 ou 2 cm sous la surface, sans cocon, pendant environ trois semaines.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles sont broutées, et la plante perd très vite son feuillage."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Le bout des pousses devient marron."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La plante dépérit."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "vert_anormal",
+            "violet"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des coléoptères de 5 à 8 mm, aux ailes rayées de bandes vert et violet métallisés, sur les feuilles et les tiges."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "rouge",
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "De petites larves, noires, puis rougeâtres, puis grises, qui mangent les feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Sous les feuilles, de petits œufs jaunes au centre brun."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "lavandula",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des coléoptères de 5 à 8 mm aux ailes rayées vert et violet métallisés : on les voit et on les reconnaît facilement.",
+        "Les feuilles sont broutées et la lavande perd vite son feuillage.",
+        "Le bout des pousses devient marron."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-chrysomele-lavande",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Rosmarink%C3%A4fer-Chrysolina%20americana--Josef%20Schlaghecken.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chrysomele-lavande-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Deux chrysomèles adultes, rayées vert et violet, sur une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chrysolina%20americana%2C%20larva.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chrysomele-lavande-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Mvuijlst, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une larve grise sous un rameau de lavande."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

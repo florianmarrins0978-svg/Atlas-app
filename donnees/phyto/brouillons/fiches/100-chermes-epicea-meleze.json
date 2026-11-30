@@ -1,0 +1,229 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chermes-epicea-meleze",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Chermès de l’épicéa commun et du mélèze (Sacchiphantes viridis, Adelges laricis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20365/Forets-Chermes-de-l-epicea-commun-et-du-meleze",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea-abies",
+      "nomScientifique": "Picea abies",
+      "nomCommun": "Épicéa commun",
+      "article": "un",
+      "synonymes": [
+        "épicéa"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-sitchensis",
+      "nomScientifique": "Picea sitchensis",
+      "nomCommun": "Épicéa de Sitka",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chermes-epicea-meleze",
+      "nomCommun": "Chermès de l’épicéa commun et du mélèze",
+      "nomScientifique": "Sacchiphantes viridis, Adelges laricis",
+      "categorie": "ravageur",
+      "agentCausal": "Deux insectes proches, des sortes de pucerons : Sacchiphantes viridis et Adelges laricis. Ils vivent tour à tour sur l’épicéa commun, où ils forment des galles en ananas, et sur le mélèze d’Europe.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "aiguille",
+        "bourgeon"
+      ],
+      "quandCaSeVoit": "Sur l’épicéa, les jeunes insectes entourés de cire blanche se voient à la base des bourgeons d’août à avril, et les galles se forment au printemps. Vers juillet, les insectes sortent des galles et s’envolent vers le mélèze. Sur le mélèze, ils reprennent vers la mi-mars, et les ailés repartent vers l’épicéa à partir de mai.",
+      "autresEssences": "L’épicéa commun et le mélèze d’Europe sont ses hôtes habituels. La page cite aussi l’épicéa de Sitka comme hôte possible.",
+      "explicationCourte": "Deux sortes de pucerons qui passent de l’épicéa commun au mélèze. Sur l’épicéa, ils forment des galles en forme d’ananas, sans grand effet sur l’arbre. Sur le mélèze, les aiguilles piquées se tordent, se décolorent, et peuvent jaunir et tomber.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Sur l’épicéa, les galles ne gênent presque pas l’arbre, mais elles l’enlaidissent, ce qui compte pour les sapins de Noël. Sur le mélèze, les aiguilles peuvent jaunir et tomber trop tôt, et l’arbre s’affaiblir quand les insectes pullulent.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur l’épicéa, les galles ne gênent presque pas l’arbre ; surveillez plutôt le mélèze, qui peut s’affaiblir quand les insectes pullulent.",
+      "commentCaArrive": "Le cycle dure deux ans et passe par deux arbres. En août, sur l’épicéa, une génération née de l’accouplement pond à la base des bourgeons. Les jeunes y passent l’hiver, entourés de cire blanche. Au printemps, en se nourrissant, ils font pousser une galle en forme d’ananas. Vers juillet, la génération qui en sort s’envole vers le mélèze.",
+      "gestion": "Sur le mélèze, les jeunes nés des pontes passent l’hiver sur les rameaux courts. Vers la mi-mars, ils reprennent leur développement et donnent des insectes ailés qui s’envolent à partir de mai pour pondre sur l’épicéa, ce qui boucle le cycle.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur l’épicéa, des galles en forme d’ananas de 20 à 30 mm à la base des rameaux, avec un rameau feuillé au-dessus (Sacchiphantes)."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur l’épicéa, des galles en forme d’ananas au bout de la pousse (Adelges)."
+        },
+        {
+          "nature": "signe",
+          "partie": "bourgeon",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur l’épicéa, d’août à avril, à la base des bourgeons, de jeunes insectes entourés de cire blanche."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur le mélèze, de la cire blanche sur les rameaux, et sur les rameaux courts des jeunes autour d’un adulte."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur le mélèze, des aiguilles piquées, coudées et vrillées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur le mélèze, des aiguilles décolorées par points, qui peuvent jaunir et tomber trop tôt."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea-abies",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "picea-sitchensis",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur l’épicéa, des galles en forme d’ananas. Celles de Sacchiphantes, de 20 à 30 mm, sont à la base des rameaux, avec un rameau feuillé au-dessus ; celles d’Adelges sont au bout de la pousse.",
+        "Sur l’épicéa, d’août à avril, de jeunes insectes entourés de cire blanche à la base des bourgeons, bien visibles à la loupe.",
+        "Sur le mélèze, de la cire blanche sur les rameaux, et des aiguilles piquées, décolorées par points, coudées ou vrillées."
+      ],
+      "criteresExclusion": [
+        "Il est presque impossible de distinguer les deux espèces, surtout sur le mélèze.",
+        "Chacune a une espèce voisine qui ne vit que sur l’épicéa et fait les mêmes galles : Sacchiphantes abietis pour les galles à la base de la pousse, Adelges tardus pour celles du bout."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-chermes-epicea-meleze",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Sacchiphantes%20viridis%20Galle%20de%20l'épicéa.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chermes-epicea-meleze-rameau.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Jean.claude, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Une galle en forme d’ananas à la base d’une pousse, avec le rameau feuillé au-dessus."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3040078",
+          "fichier": "donnees/phyto/brouillons/images/chermes-epicea-meleze-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des aiguilles de mélèze d’Europe coudées et vrillées par les piqûres."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258227",
+          "fichier": "donnees/phyto/brouillons/images/chermes-epicea-meleze-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "rameau",
+          "legende": "De jeunes galles au bout de rameaux d’épicéa."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 3
+    }
+  ]
+}

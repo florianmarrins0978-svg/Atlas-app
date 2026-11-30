@@ -18,8 +18,7 @@
       "nomCommun": "Fusain",
       "article": "un",
       "synonymes": [
-        "fusains",
-        "fusain d’Europe"
+        "fusains"
       ],
       "rang": "genre",
       "port": "arbuste"
@@ -76,15 +75,15 @@
       "port": "feuillu"
     },
     {
-      "code": "pyrus",
-      "nomScientifique": "Pyrus",
-      "nomCommun": "Poirier",
       "article": "un",
+      "code": "pyrus",
+      "nomCommun": "Poirier",
+      "nomScientifique": "Pyrus",
+      "port": "feuillu",
+      "rang": "genre",
       "synonymes": [
         "poiriers"
-      ],
-      "rang": "genre",
-      "port": "feuillu"
+      ]
     },
     {
       "code": "salix",
@@ -256,14 +255,6 @@
           "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
           "partie": "rameau",
           "legende": "Une branche de merisier à grappes dépouillée de ses feuilles et emballée de soie."
-        },
-        {
-          "url": "https://www.forestryimages.org/browse/image/5410772",
-          "fichier": "donnees/phyto/brouillons/images/hyponomeutes-rameau-2.jpg",
-          "licence": "CC BY 3.0 US",
-          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
-          "partie": "rameau",
-          "legende": "Des chenilles jaunâtres à points noirs, serrées dans leur toile sur un fusain."
         },
         {
           "url": "https://www.forestryimages.org/browse/image/2112064",

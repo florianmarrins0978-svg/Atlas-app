@@ -1,0 +1,257 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-noctuelle-cotonnier",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Noctuelle méditerranéenne du cotonnier, ver du cotonnier, prodénia (Spodoptera littoralis), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19413/VigiHorti-Spodoptera-littoralis",
+      "nature": "officielle",
+      "publieeLe": "2014-06-27",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "chrysanthemum",
+      "nomScientifique": "Chrysanthemum",
+      "nomCommun": "Chrysanthème",
+      "article": "un",
+      "synonymes": [
+        "Dendranthema",
+        "chrysanthèmes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "dianthus",
+      "nomScientifique": "Dianthus",
+      "nomCommun": "Œillet",
+      "article": "un",
+      "synonymes": [
+        "œillets",
+        "oeillet"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "pelargonium",
+      "nomScientifique": "Pelargonium",
+      "nomCommun": "Géranium",
+      "article": "un",
+      "synonymes": [
+        "pélargonium",
+        "géraniums"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "fragaria",
+      "nomScientifique": "Fragaria",
+      "nomCommun": "Fraisier",
+      "article": "un",
+      "synonymes": [
+        "fraisiers"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "zea-mays",
+      "nomScientifique": "Zea mays",
+      "nomCommun": "Maïs",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "noctuelle-cotonnier",
+      "nomCommun": "Noctuelle méditerranéenne du cotonnier",
+      "nomScientifique": "Spodoptera littoralis",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Spodoptera littoralis (la noctuelle méditerranéenne ou africaine du cotonnier, aussi appelée ver du cotonnier ou prodénia), un papillon de nuit dont les grosses chenilles font les dégâts.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon",
+        "rameau",
+        "racine",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Le ravageur se voit dès le printemps, et les dégâts grandissent au fil des générations, au printemps et en été. Il ne supporte pas le froid et disparaît en général dès le début de l’hiver. Dehors, 3 générations par an ; sous serre, jusqu’à 5, et un cycle peut durer un mois.",
+      "autresEssences": "La page cite des dégâts sur de nombreuses cultures : solanacées, choux et autres brassicacées, fraisiers, légumineuses fourragères, maïs, coton, et diverses plantes d’ornement et aromatiques. En France, ce sont surtout les plantes d’ornement et aromatiques sous serre. La réglementation vise les plants de chrysanthème (Dendranthema), d’œillet (Dianthus) et de géranium (Pelargonium), et les autres plantes herbacées à planter.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un papillon de nuit des pays chauds dont les grosses chenilles, jusqu’à 45 mm, mettent les plantes à nu et creusent les tiges tendres. En France, il touche surtout les plantes d’ornement et aromatiques sous serre, de plus en plus souvent. Organisme réglementé.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les chenilles mangent tant qu’elles mettent les plantes à nu. Elles creusent aussi les tiges tendres, et les parties sous terre peuvent être touchées. Une femelle pond jusqu’à 2 000 œufs : le risque est élevé dès la première génération. L’insecte est de plus en plus présent en France et peut y faire de sérieux dégâts.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : organisme à surveiller sur toutes les productions. Les plants de Dendranthema, Dianthus et Pelargonium destinés à la plantation n’ont un passeport phytosanitaire européen valide que si le service officiel a constaté qu’aucun signe de Spodoptera littoralis n’a été vu sur le lieu de production depuis le début de la dernière saison de végétation, ou que les plants ont reçu un traitement approprié.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Du printemps au début de l’hiver, regardez souvent les plantes, surtout au printemps et en été : cherchez des paquets d’œufs couverts de poils, des morsures, des tiges percées et des tas d’excréments humides. Ramassez à la main les paquets d’œufs trouvés.",
+      "prevention": "La page dit que le commerce de plantes, de fleurs coupées et de légumes peut apporter l’insecte. Elle conseille de garder propres les abords des serres, car les chenilles peuvent vivre sur les plantes sauvages, de redoubler de vigilance quand les cultures voisines sont des hôtes, et de protéger les cultures saines par des filets anti-insectes, en gardant l’air sec car l’arrosage aide les larves. Pour des boutures de chrysanthème ou d’œillet, un passage d’au moins 10 jours en chambre froide sous 1,7 °C tue tous les stades, au risque d’abîmer les plantes. Les pièges lumineux à ultraviolets n’ont pas convaincu.",
+      "commentCaArrive": "Les femelles pondent des paquets de plusieurs dizaines d’œufs blanchâtres couverts de leurs poils, sur les plantes, les débris ou le sol. Les œufs éclosent en 4 jours dans de bonnes conditions, en 12 jours environ par temps frais. Les chenilles mangent les feuilles, les bourgeons et les jeunes tiges, surtout la nuit, pendant 15 à 23 jours, et s’arrêtent sous 12 °C. Les chrysalides se cachent sous les débris ou dans la terre.",
+      "gestion": "Le papillon vole la nuit jusqu’à 1,5 km, ce qui l’aide à se disperser loin. Au printemps, il vient de papillons migrateurs ou d’insectes qui ont passé l’hiver sur place. Sur de grandes distances, il voyage avec le commerce de plantes, de fleurs coupées et de légumes. Il fait de gros dégâts en Afrique, au Proche-Orient, et depuis quelques années en Espagne et en Italie.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle renvoie à un tableau des substances autorisées, et cite Bacillus thuringiensis. Ses conseils : traiter le plus tôt possible, car les jeunes chenilles sont les plus sensibles ; traiter le soir ; bien couvrir le feuillage ; renouveler tous les 8 à 10 jours en alternant les substances, car les chenilles résistent de plus en plus ; refaire un traitement de contact après plus de 20 mm de pluie ; corriger la bouillie de Bacillus thuringiensis si son pH atteint 8. Elle cite aussi le piégeage des mâles avec des capsules de phéromones (deux pièges pour 1 000 m²), qui ne marche que s’il est fait dans un maximum d’exploitations voisines. Vérifiez l’autorisation en vigueur de chaque produit avant de l’employer.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des plantes mises à nu par les chenilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "De grosses chenilles sans poils, de 40 à 45 mm, brun clair à brun noir, avec des bandes claires et des taches sombres sur les côtés."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des tas d’excréments humides."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des tiges tendres percées par les chenilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des paquets de plusieurs dizaines d’œufs blanchâtres couverts de poils, sur les plantes, les débris ou le sol."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "chrysanthemum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "dianthus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pelargonium",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fragaria",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "zea-mays",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des plantes mises à nu, avec des tas d’excréments humides.",
+        "De grosses chenilles sans poils, de 40 à 45 mm, brun clair à brun noir, avec des bandes claires et des taches sombres sur les côtés.",
+        "Des paquets d’œufs blanchâtres couverts de poils.",
+        "Un papillon de nuit de 3 à 4 cm d’envergure, aux ailes de devant brun noir à dessins clairs, et aux ailes de derrière blanc gris bordées de gris."
+      ],
+      "criteresExclusion": [
+        "À l’œil, on ne distingue pas l’adulte de deux espèces voisines, Spodoptera litura et Spodoptera exigua."
+      ],
+      "facteursFavorisants": [
+        "La serre : jusqu’à 5 générations par an, et un cycle en un mois.",
+        "L’arrosage et l’air humide, qui aident les larves à survivre et les adultes à sortir.",
+        "Des plantes sauvages autour des serres, et des cultures voisines qui sont aussi des hôtes."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Pour confirmer qu’un papillon est bien cette noctuelle, il faut s’adresser au Laboratoire de la santé des végétaux de Montpellier, qui l’examine et le mesure. Une loupe aide à voir les œufs et les jeunes chenilles.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-06-27",
+      "sources": [
+        {
+          "source": "ephytia-noctuelle-cotonnier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Larva%20spodoptera.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/noctuelle-cotonnier-ensemble-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Ishbb, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Une chenille à mi-croissance, brun foncé, avec ses bandes claires et ses taches sombres sur les côtés."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Spodoptera%20littoralis.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/noctuelle-cotonnier-ensemble.jpg",
+          "licence": "CC BY-SA 2.5",
+          "credit": "Photo de Nir Ofir, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon, aux ailes de devant brunes à dessins clairs, photographié à Jérusalem."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}
