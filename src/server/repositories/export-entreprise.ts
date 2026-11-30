@@ -34,6 +34,7 @@ import {
   envoisDatesContrat,
   facturesNonPayees,
   reglementsRetires,
+  journalDesPaiements,
   tranchesGrille,
   factures,
   fragmentsDocuments,
@@ -217,6 +218,7 @@ export async function exporterEntreprise(
       lesAvoirs,
       lesNonPayees,
       lesRetires,
+      leJournal,
       sesContrats,
       sesEnvoisDeDates,
       sonModeleEntretien,
@@ -379,6 +381,10 @@ export async function exporterEntreprise(
       // Les règlements retirés (migration 0103) : sans eux, un mois déjà
       // déclaré qui a baissé ne dirait plus pourquoi une fois restauré.
       tx.select().from(reglementsRetires).where(eq(reglementsRetires.entrepriseId, e)),
+      // Le journal des paiements (migration 0202), dans l'ordre de sa chaîne :
+      // c'est la trace que le contrôleur des impôts demande au logiciel de
+      // caisse, et la seule copie qui reste à l'artisan si son compte ferme.
+      tx.select().from(journalDesPaiements).where(eq(journalDesPaiements.entrepriseId, e)).orderBy(journalDesPaiements.rang),
       // Ses contrats d'entretien (0107) et les envois de leurs dates (0108) :
       // un contrat accepté porte la preuve de l'accord (empreinte, heure,
       // adresse) et les prix que ses passages factureront. Rien ne le refait.
@@ -603,6 +609,7 @@ export async function exporterEntreprise(
       avoirs: lesAvoirs,
       factures_non_payees: lesNonPayees,
       reglements_retires: lesRetires,
+      journal_des_paiements: leJournal,
       contrats_entretien: sesContrats,
       envois_dates_contrat: sesEnvoisDeDates,
       // Sans les jetons — voir la requête ci-dessus.

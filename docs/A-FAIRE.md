@@ -1347,9 +1347,9 @@ qu'avec des entreprises, celui dont tous les paiements passent par la banque.
 
 ### Ce qui manque à Cause (lu dans le code le 29 novembre 2026)
 
-- « Remettre » efface la trace d'un paiement retiré ;
-- un acompte reçu sur une facture en brouillon se modifie ou se supprime sans trace ;
-- aucune empreinte qui prouve qu'un paiement n'a pas bougé, aucune archive annuelle.
+- ~~« Remettre » efface la trace d'un paiement retiré ;~~ (30 novembre 2026 : le journal la garde)
+- ~~un acompte reçu sur une facture en brouillon se modifie ou se supprime sans trace ;~~ (idem)
+- ~~aucune empreinte qui prouve qu'un paiement n'a pas bougé~~ (idem), aucune archive annuelle.
 
 **Tant que ce n'est pas corrigé, l'attestation ne se signe pas.**
 
@@ -1358,7 +1358,8 @@ qu'avec des entreprises, celui dont tous les paiements passent par la banque.
 | | Qui | Où en est-on |
 |---|---|---|
 | choisir la forme : la planche `appli/soignee/journal-des-paiements.html` | vous | planche du 29 novembre 2026, à regarder |
-| le journal où rien ne s'efface, l'empreinte chaînée, l'archive annuelle | moi | après votre choix |
+| le journal où rien ne s'efface, l'empreinte chaînée | moi | fait le 30 novembre 2026, en coulisse, sans rien changer à l'écran |
+| qui a fait le geste, l'archive annuelle | moi | à faire |
 | l'attestation générée pour chaque artisan, dans Mes données | moi | après le journal |
 | signer le volet 1 pour chaque grande version | vous | quand le journal est en place |
 

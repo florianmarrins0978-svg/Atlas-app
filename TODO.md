@@ -124,20 +124,35 @@ envoyé dans la conversation. Ses réponses tranchent : le schéma de
 l'autoliquidation, la franchise, les comptes, la caisse, le plafond des
 espèces, le logiciel de caisse, le FEC.
 
-## ⏳ UNE PLANCHE À REGARDER : RIEN NE S'EFFACE, LE LOGICIEL DE CAISSE (29 novembre 2026)
+## ⏳ LE LOGICIEL DE CAISSE : LE JOURNAL EN COULISSE CODÉ (30 novembre 2026), LE RESTE À FAIRE
 
-**Sa demande :** *« fais une planche du point 1, 2 et 3, surtout pour le
-point 1, que je puisse essayer de A à Z »*. `appli/soignee/journal-des-paiements.html`,
-sur ses vrais écrans figés (`appli/scripts/journal-des-paiements/`) : la carte
-de Ma TVA où un acompte se note, se retire et se remet autant de fois qu'il
-veut, chaque geste écrit avec son heure dessous ; Mes données, « Les
-paiements » : intacts (ou touchés hors de Cause), l'archive de l'année,
-l'attestation de caisse à signer. **Ce qui l'attend :** la regarder. **Puis à
-coder** (`docs/A-FAIRE.md` §19) : un journal où rien ne s'efface
-(`paiements-facture.ts` : `remettrePaiement`, `majReglementRecu`,
-`retirerReglementRecu`, `basculerAcquittee`), une empreinte chaînée, l'archive
-annuelle, l'attestation au modèle BOI-LETTRE-000242. Niveau 3 : migration et
-argent.
+**Sa planche** `appli/soignee/journal-des-paiements.html` montrait chaque geste
+écrit sous la carte. **Sa remarque du 29 :** *« si la personne s'est trompée,
+500 € au lieu de 300, je vois pas pourquoi il faudrait garder en mémoire »*
+qu'elle a supprimé. Réponse proposée : la loi exige la trace, l'écran n'a pas à
+la montrer. Puis son « Continu » du 30.
+
+**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §623, migration 0202) : le
+journal des paiements, écrit par un déclencheur de la base à chaque paiement
+noté, corrigé ou retiré, chaîné par empreinte, que l'application ne peut que
+lire. Les paiements déjà là y sont repris. Il part dans Mes données. **Rien ne
+change à l'écran.** Vert ici : `test-migration-0202-base-habitee.ts` (10/10,
+rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
+(6/6, sans vider la base). **Attend la batterie commune.**
+
+**Reste à faire** (`docs/A-FAIRE.md` §19), dans cet ordre :
+
+1. **qui a fait le geste** : `withEntreprise` ne pose que l'entreprise.
+   Poser aussi `app.utilisateur_id` ouvrirait, dans toutes ses transactions,
+   les tables cloisonnées par personne (documents légaux, double
+   vérification) : à décider à part, avec une suite qui le prouve sans fuite ;
+2. **l'archive annuelle** (clôture de l'exercice, figée, avec l'empreinte de
+   la dernière ligne) et **le contrôle de la chaîne** lisible par lui ou un
+   contrôleur, dans Mes données ;
+3. **l'attestation** au modèle BOI-LETTRE-000242, volet 1 signé par lui pour
+   chaque grande version ;
+4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
+   forme : sa remarque dit déjà « pas d'historique visible ».
 
 ## ⏳ LE FEC, DEUX CAS : LES ESPÈCES CODÉES (29 novembre 2026), L'AUTOLIQUIDATION ATTEND SA PLANCHE
 

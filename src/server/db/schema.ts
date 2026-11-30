@@ -2884,6 +2884,39 @@ export const reglementsRetires = pgTable(
   (t) => [index("reglements_retires_facture_idx").on(t.entrepriseId, t.factureId)]
 );
 
+/**
+ * Le journal des paiements (migration 0202) : chaque paiement noté, corrigé ou
+ * retiré y laisse une ligne, chaînée à la précédente par son empreinte. Écrit
+ * par un déclencheur de la base, jamais par le code : l'application n'a que le
+ * droit de le lire (logiciel de caisse, CGI art. 286, I, 3° bis). Rien ne
+ * s'en montre à l'écran ; il part dans Mes données.
+ */
+export const journalDesPaiements = pgTable(
+  "journal_des_paiements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id").notNull(),
+    rang: bigint("rang", { mode: "number" }).notNull(),
+    geste: text("geste", { enum: ["repris", "ajoute", "modifie", "retire"] }).notNull(),
+    paiementId: uuid("paiement_id").notNull(),
+    factureId: uuid("facture_id").notNull(),
+    datePaiement: date("date_paiement").notNull(),
+    montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
+    moyen: text("moyen"),
+    numero: text("numero"),
+    libelle: text("libelle"),
+    solde: boolean("solde").notNull(),
+    origine: text("origine").notNull(),
+    ecritLe: timestamp("ecrit_le", { withTimezone: true }).notNull(),
+    empreintePrecedente: text("empreinte_precedente").notNull(),
+    empreinte: text("empreinte").notNull(),
+  },
+  (t) => [
+    unique("journal_des_paiements_rang_unique").on(t.entrepriseId, t.rang),
+    index("journal_des_paiements_paiement_idx").on(t.entrepriseId, t.paiementId),
+  ]
+);
+
 export const lignesFacture = pgTable(
   "lignes_facture",
   {
