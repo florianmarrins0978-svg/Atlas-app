@@ -512,6 +512,23 @@ Batterie complète au vert, puis le complément d'après-fusion (types, lint), p
 
 ## ⏳ CHANGER DE FORMULE : CODÉ LE 23 NOVEMBRE 2026 SUR `claude/ecstatic-einstein-g0dncn`, ATTEND SA BATTERIE
 
+**⚠️ ÉPROUVÉ CONTRE STRIPE LE 30 NOVEMBRE 2026 : LA MONTÉE AU MOIS EST REFUSÉE.**
+Sur son espace, clé de test, Entreprise vers Illimité : la feuille annonce
+159 € HT, « Confirmer » rend « Le paiement n'a pas pu s'ouvrir ». Le journal
+de Stripe (Workbench, Logs, 22:00:22 et 22:00:29 UTC) : `POST
+/v1/subscriptions/sub_…` en **400**, `{"message": "Invalid object", "param":
+"billing_cycle_anchor", "type": "invalid_request_error"}`. Rien n'est débité
+(seul `POST /v1/prices` a réussi avant). La cause vient de
+`monterToutDeSuite`, `billing_cycle_anchor: "now"` (`src/server/paiement/stripe.ts`) :
+la version d'API du compte (aucun en-tête `Stripe-Version` n'est posé) ne
+l'accepte pas sous cette forme. **Non tranché** : la version d'API du compte
+(lisible sur le détail de la requête), et la forme qu'elle attend. La
+documentation de Stripe n'est pas joignable depuis le nuage. `test-paiement-stripe`
+vérifie la valeur envoyée contre un faux Stripe : il n'aurait jamais vu ce
+refus. À corriger à la racine (l'en-tête de version, ou le paramètre que
+cette version attend), avec un test qui rougit d'abord. Niveau 3 (argent).
+
+
 **Le module Paysage y est réuni depuis le 24 novembre 2026** (son « oui » :
 même écran, une seule version 4). Ce que la réunion a tranché, **déduit de ses
 règles et non dit par lui** (`ARCHITECTURE.md` §615 et §617) :
