@@ -159,7 +159,7 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
 4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
    forme : sa remarque dit déjà « pas d'historique visible ».
 
-## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, EN ATTENTE DE LA BATTERIE COMMUNE
+## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, SUR MAIN DEPUIS c54090ded
 
 `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
 et 44566, au jour du paiement, 20 %) et le paiement en espèces (journal de
