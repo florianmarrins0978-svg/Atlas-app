@@ -1,0 +1,282 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hanneton-japonais",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Hanneton japonais (Popillia japonica), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19433/VigiHorti-Popillia-japonica",
+      "nature": "officielle",
+      "publieeLe": "2014-06-27",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "vitis",
+      "nomScientifique": "Vitis",
+      "nomCommun": "Vigne",
+      "article": "une",
+      "synonymes": [
+        "vignes",
+        "cep de vigne"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    },
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "castanea",
+      "nomScientifique": "Castanea",
+      "nomCommun": "Châtaignier",
+      "article": "un",
+      "synonymes": [
+        "châtaigniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "platanus",
+      "nomScientifique": "Platanus",
+      "nomCommun": "Platane",
+      "article": "un",
+      "synonymes": [
+        "platanes",
+        "platane commun",
+        "platane à feuilles d’érable"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "gazon",
+      "nomScientifique": null,
+      "nomCommun": "Gazon",
+      "article": "un",
+      "synonymes": [
+        "pelouse"
+      ],
+      "rang": "groupe",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hanneton-japonais",
+      "nomCommun": "Hanneton japonais",
+      "nomScientifique": "Popillia japonica",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Popillia japonica (le hanneton japonais), un coléoptère venu du Japon. Les adultes mangent les feuilles, les fleurs et les fruits ; les larves, des vers blancs, mangent les racines, surtout celles des graminées.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "fruit",
+        "racine"
+      ],
+      "quandCaSeVoit": "Les adultes sont actifs tout l’été ; les nouveaux adultes sortent au début de l’été. Les larves passent l’hiver plus profond dans le sol et se remettent à manger au printemps. Le cycle dure un an.",
+      "autresEssences": "La page dit l’insecte très polyphage : de nombreux arbres et arbustes, dont ceux des genres Castanea (châtaignier), Malus (pommier), Platanus (platane), Populus (peuplier), Prunus, Rubus et Vitis (vigne). Les larves préfèrent nettement les racines des graminées, par exemple le gazon.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un hanneton vert doré aux ailes cuivrées, d’environ 1 cm, venu du Japon. Les adultes mangent les feuilles entre les nervures jusqu’à n’en laisser que le squelette, et s’attaquent aussi aux fleurs et aux fruits ; les larves mangent les racines du gazon. Organisme de quarantaine, présent en Europe seulement sur une île des Açores.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les adultes broient la feuille entre les nervures : on voit d’abord des trous, puis il ne reste qu’un squelette de feuille ; parfois les feuilles brunissent et tombent. Ils mangent aussi les fleurs et les fruits, en commençant par le haut de la plante. Les larves mangent les racines, surtout celles des graminées. Aux États-Unis et au Canada, où il a été introduit, ses dégâts sont importants.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : la dissémination de Popillia japonica en Europe est interdite. Il faut vérifier son absence sur les végétaux soumis au passeport phytosanitaire européen des genres Castanea, Malus, Platanus, Populus, Prunus, Rubus et Vitis destinés à la plantation.",
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "racine"
+      ],
+      "conduiteRecommandee": "C’est un organisme de quarantaine : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Vérifiez l’état des végétaux qui viennent de pays où le hanneton japonais est présent, et refusez tout lot suspect. Évitez d’importer de ces pays des plantes hôtes avec leur terre.",
+      "prevention": "La page conseille, si possible, de ne pas importer de plantes hôtes avec leur terre depuis les zones où le hanneton japonais est présent, et de refuser tout lot suspect.",
+      "commentCaArrive": "Les femelles pondent dans le sol des espaces en herbe. Les œufs éclosent au bout de 2 semaines. Les larves, des vers crème à tête brune de près de 2,5 cm, mangent les racines des graminées, puis s’enfoncent dans le sol pour l’hiver. Au printemps elles reprennent leur repas, et les nouveaux adultes sortent au début de l’été.",
+      "gestion": "Originaire du Japon, l’insecte vit dans le nord-est de l’Asie. Il a été introduit aux États-Unis puis au Canada. En Europe, il ne s’est installé que sur une île des Açores. Il voyage avec les plantes et leur terre.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle conseille d’incinérer les plants contaminés.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des feuilles trouées entre les nervures, puis réduites à leur squelette, en commençant par le haut de la plante."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "vert_anormal",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des hannetons d’environ 1 cm, vert doré, aux ailes couleur cuivre, avec des touffes de poils blancs sur les côtés et au bout de l’abdomen."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parfois, les feuilles brunissent et tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des fleurs et des fruits mangés par les adultes."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans le sol, sous l’herbe, des vers blancs couleur crème à tête brune, de près de 2,5 cm, qui mangent les racines."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "vitis",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "malus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "castanea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "platanus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "gazon",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Un hanneton d’environ 1 cm, vert doré, aux ailes cuivrées.",
+        "Des touffes de poils blancs sur les côtés et au bout de l’abdomen.",
+        "Des feuilles mangées entre les nervures jusqu’au squelette, en commençant par le haut de la plante.",
+        "Dans le gazon, des vers blancs crème à tête brune, de près de 2,5 cm."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": "L’identification se fait au Laboratoire de la santé des végétaux de Montpellier, laboratoire national de référence pour les insectes et les acariens.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-06-27",
+      "sources": [
+        {
+          "source": "ephytia-hanneton-japonais",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1150024",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-japonais-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Chuck Bargeron, University of Georgia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Un hanneton japonais sur une feuille trouée entre les nervures."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5558522",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-japonais-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph Berger, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Deux adultes vert doré aux ailes cuivrées, avec leurs touffes de poils blancs."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1543014",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-japonais-racine.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Jim Baker, North Carolina State University, Bugwood.org",
+          "partie": "racine",
+          "legende": "Une larve, un ver blanc à tête brune, dans la terre."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}
