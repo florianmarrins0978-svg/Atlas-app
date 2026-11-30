@@ -1,0 +1,193 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-oidium-petit-pois",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Oïdium du petit pois (Erysiphe polygoni f. sp. pisi), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25544/VigiJardin-Oidium-du-petit-pois",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pisum-sativum",
+      "nomScientifique": "Pisum sativum",
+      "nomCommun": "Pois",
+      "article": "un",
+      "synonymes": [
+        "petit pois"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "oidium-petit-pois",
+      "nomCommun": "Oïdium du petit pois",
+      "nomScientifique": "Erysiphe polygoni f. sp. pisi",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Erysiphe polygoni f. sp. pisi, propre au pois.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fruit"
+      ],
+      "quandCaSeVoit": "La période à risque va d'avril à octobre. Les feuilles les plus âgées sont touchées les premières, et les cultures tardives sont les plus exposées.",
+      "autresEssences": "La page dit que ce champignon est propre au pois, mais qu'il passe l'hiver sur d'autres plantes, comme les vesces et les lupins.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le petit pois. De petites taches blanches et poudreuses apparaissent sur les feuilles, d'abord les plus vieilles. Les plantes poussent mal, mûrissent en retard, et le feuillage peut sécher entièrement.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont forts certaines années. Une attaque précoce sur un semis tardif empêche les plantes de se développer normalement, et la récolte baisse. Une attaque tardive retarde la maturité et rend la récolte difficile. À la fin, tout le feuillage peut sécher.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez tous les plants chaque semaine, d'avril à octobre, pour trouver le premier foyer, puis les plantes autour.",
+      "prevention": null,
+      "commentCaArrive": "Par temps chaud (16 à 28 °C) et sec, avec une forte humidité au ras du sol la nuit, le champignon se propage par des spores venues des plantes qui l'hébergent et des débris. Sur le pois, la spore perce la peau de la feuille et entre dans les cellules. Le champignon s'étale alors à la surface et fabrique des chaînes de spores que le vent disperse. Dans de bonnes conditions, la contamination se fait en moins d'une heure, et la feuille est entièrement envahie en 6 jours.",
+      "gestion": "En été, le champignon forme de petits organes de conservation qui supportent le froid. Il passe ainsi l'hiver dans les débris de plantes et sur d'autres plantes comme les vesces et les lupins. Le vent disperse ses spores. Des publications signalent qu'il peut, très rarement, passer par la semence.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_superieure",
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "De petites taches blanches et poudreuses sur les feuilles, d'abord sur les plus âgées."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_superieure",
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Quand l'attaque est forte, les taches apparaissent sur les deux faces."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L'oïdium peut aussi se trouver sur les tiges et les petites feuilles à la base des feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Il peut aussi se trouver sur les gousses."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "possible",
+          "libelle": "À la fin, tout le feuillage peut sécher."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pisum-sativum",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petites taches blanches et poudreuses sur les feuilles, d'abord sur les plus âgées.",
+        "Quand l'attaque est forte, les taches sont sur les deux faces de la feuille.",
+        "Le champignon peut aussi se trouver sur les tiges, les petites feuilles à la base des feuilles et les gousses.",
+        "À la fin, tout le feuillage peut sécher."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un temps chaud, de 16 à 28 °C, et sec, avec une forte humidité au ras du sol la nuit.",
+        "Les cultures tardives."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-oidium-petit-pois",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Erbsen%20Echter%20Mehltau-3-JS.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-petit-pois-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le feutrage blanc du champignon sur une feuille de pois."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Erbsen%20Echter%20Mehltau-2-JS.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-petit-pois-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des feuilles et une tige de pois couvertes d'une poudre blanche."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-oidium-concombre",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Oïdium du concombre (Podosphaera xanthii et Golovinomyces cichoracearum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/20222/VigiJardin-Oidium-du-concombre",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cucumis-sativus",
+      "nomScientifique": "Cucumis sativus",
+      "nomCommun": "Concombre",
+      "article": "un",
+      "synonymes": [
+        "concombres"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "oidium-concombre",
+      "nomCommun": "Oïdium du concombre",
+      "nomScientifique": "Podosphaera xanthii et Golovinomyces cichoracearum",
+      "categorie": "maladie",
+      "agentCausal": "Deux champignons : Podosphaera xanthii (que la page nomme aussi Sphaerotheca fuliginea) et Golovinomyces cichoracearum (aussi nommé Erysiphe cichoracearum).",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fruit"
+      ],
+      "quandCaSeVoit": "La période à risque va de février à septembre. Les champignons attaquent surtout les feuilles, du début de l'été au début de l'automne. La page conseille d'observer d'avril à octobre.",
+      "autresEssences": "La page dit que la maladie touche toutes les cucurbitacées, en particulier le melon, le concombre, les courges et les courgettes, les potirons et les potimarrons.",
+      "periodeDebutMois": 2,
+      "periodeFinMois": 9,
+      "explicationCourte": "Maladie causée par deux champignons, sur le concombre et toutes les plantes de sa famille. Des taches blanches et poudreuses couvrent peu à peu toute la feuille, sur les deux faces. La plante sèche vite, et les fruits grossissent mal.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts peuvent être importants. Quand l'attaque est forte, les fruits grossissent moins, ou plus du tout. Une fois la maladie installée, on ne peut plus soigner les plantes.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte n'est décrit pour cette maladie, et une fois installée elle ne se soigne plus : seule la prévention marche. Regardez tous les plants chaque semaine, d'avril à octobre, pour trouver le premier foyer, puis suivez son évolution.",
+      "prevention": null,
+      "commentCaArrive": "Le vent transporte les spores de loin. Au printemps, les petits organes de conservation restés dans les débris libèrent des spores, surtout emportées par le vent. Sur la feuille, le champignon s'étale en surface, puise dans les cellules et fabrique beaucoup de nouvelles spores. Il aime un temps chaud et humide sans eau sur les feuilles, comme par temps orageux. La maladie se montre environ 7 jours après la contamination. Les jeunes feuilles ne craignent rien avant leur onzième jour.",
+      "gestion": "Les champignons se gardent sur certaines mauvaises herbes (le séneçon, par exemple) et sur les cucurbitacées cultivées à côté. En fin de saison, ils forment de petits organes de conservation, qui restent dans les débris de plantes, sur le sol ou dedans. Cultiver des cucurbitacées longtemps ou tous les ans au même endroit, surtout sous serre, entretient la maladie d'une année sur l'autre.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_superieure",
+            "face_inferieure",
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches blanches et poudreuses qui s'étendent jusqu'à couvrir toute la feuille, sur les deux faces, en commençant par le dessus."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "À la longue, la feuille jaunit plus ou moins."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La plante pousse moins vite et sèche rapidement."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Par temps chaud (23 à 26 °C) et sec, les tiges et les queues des feuilles sont touchées aussi, et elles peuvent cesser de pousser."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "possible",
+          "libelle": "Parfois, de petits points noirs sur les feuilles malades."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cucumis-sativus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Les premiers symptômes sont des taches blanches et poudreuses.",
+        "Elles s'étendent jusqu'à couvrir toute la feuille, sur les deux faces, en commençant par le dessus. La feuille peut jaunir à la longue.",
+        "La plante pousse moins vite et sèche rapidement.",
+        "Par temps chaud et sec, les tiges et les queues des feuilles sont touchées aussi.",
+        "On voit parfois de petits points noirs sur les feuilles malades."
+      ],
+      "criteresExclusion": [
+        "Le mildiou des cucurbitacées : ses taches ont un aspect jaunâtre sur le dessus de la feuille, et elles s'arrêtent aux fines nervures."
+      ],
+      "facteursFavorisants": [
+        "Un temps chaud et humide, sans eau sur les feuilles, comme par temps orageux.",
+        "Une plantation serrée et mal aérée.",
+        "Des cucurbitacées cultivées longtemps ou tous les ans au même endroit, surtout sous serre.",
+        "Des mauvaises herbes comme le séneçon, ou des cucurbitacées voisines, qui gardent les champignons."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-oidium-concombre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Zucchini%20Echter-Mehltau%20Schlaghecken.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-concombre-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des taches blanches et poudreuses sur une feuille de courgette, et non de concombre."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/K%C3%BCrbis-Cucurbita-Echter%20Mehltau-Golovinomyces-4-JS.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-concombre-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Golovinomyces cichoracearum sur une feuille de courge : les taches blanches gagnent toute la feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}
