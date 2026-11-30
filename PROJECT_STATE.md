@@ -1,5 +1,9 @@
 # État du projet
 
+## LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026) : UNE PLANCHE, À REGARDER
+
+Ses quatre photos du 29, détourées (`appli/arrosage-photos/regulateur-ff34-*.png`), puis sa pièce modelée (`appli/regulateur-3d/piece.js`) et posée dans la nourrice en 3D à la place du régulateur noir, de 1 à 6 voies ; « Réducteur de pression PN15 3/4" », son nom du 30. Planche `appli/arrosage-nourrice-3d-reducteur.html`, 45 contrôles verts au navigateur. **Rien dans l'appli** : le plan, le PDF et le site montrent encore le noir. Restent : son regard, puis son « oui » à la batterie pour le lot de l'appli (`TODO.md`). Un défaut de la scène 3D trouvé en chemin, non corrigé (`TODO.md`).
+
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
 ## LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)

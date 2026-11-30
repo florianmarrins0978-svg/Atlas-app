@@ -38442,3 +38442,46 @@ certification ISO 27001 (ou SecNumCloud).
 **L'Excel s'écrit à la main** (`src/lib/xlsx.ts`, sur `archive-zip.ts`), pour la raison de `lire-classeur.ts` : une dépendance qui sait tout Office pour quatre onglets de chiffres serait une surface d'attaque. Son onglet Comptes est la balance tirée des écritures du FEC : elle doit retomber à zéro, et `test-dossier-trois-fichiers.ts` le vérifie.
 
 **Le ticket se recadre dans le téléphone, par UNE règle** (`src/lib/redresser-ticket.ts`), celle de la planche, qui remplace celle d'octobre : blancheur et deux seuils d'Otsu, trous bouchés, tache la plus pleine, bords pris parallèles à leur vis-à-vis (le coin sous un pouce se retrouve), finesse gardée jusqu'à 2 400 pixels, netteté mesurée. **L'originale ne se remplace plus** : elle part à côté du ticket nettoyé (`achats_tva.photo_nette_cle`) et reste la pièce ; la nettoyée est celle que l'IA lit et que le PDF pose sous le ticket réécrit, et au bout du dossier. Dans le doute (`sur` faux), seule l'originale part.
+
+## §619 : Le réducteur nickelé vit hors du jeu de la nourrice tant qu'il n'a pas dit oui
+
+**30 novembre 2026.** Ses quatre photos du 29 montrent le régulateur de la fiche (`regulateur-ff34`) :
+un réducteur en laiton nickelé, PN15, 3/4". Le noir de la scène venait d'une photo de site marchand,
+posée le 18 octobre « en attendant ses photos ».
+
+**La pièce est écrite dans sa forme finale, mais à côté** : `appli/regulateur-3d/piece.js` (la famille
+d'une pièce, au contrat de §600), `matieres.js` (ses trois matières) et `vue.js` (la planche). Le jeu
+que sert l'appli (`appli/nourrice-3d/pieces/`) n'a pas une ligne changée. Trois raisons :
+
+- `Nourrice3D.tsx` importe ce jeu : y poser la pièce change l'écran du plan, donc un niveau 3 et une
+  batterie, qu'il n'a pas accordée (le calcul du niveau dit 1 pour `appli/`, c'est son trou connu) ;
+- l'empreinte des photos de l'éclaté du PDF (`scripts/_nourrice-3d.ts`) lit TOUT `pieces/*.js` : un
+  fichier de plus dans ce dossier, même sans être inscrit, fait rougir `test-pdf-du-plan-arrosage.ts`
+  sur `main` ;
+- une demande d'apparence se montre avant d'entrer dans l'appli (`CLAUDE.md` §3 bis), même quand
+  l'apparence est celle d'une pièce réelle : c'est le rendu qu'il juge.
+
+**Ce que la planche recopie, et qui disparaît à l'entrée** : la fonction `bouche` (celle de
+`vanne-regulateur.js`, qu'elle ne peut pas emprunter sans toucher un fichier de l'empreinte) et
+l'assemblage de `nourrice-3d/vue.js` (`ouvrirAvecRegulateur` : la scène, un jeu de pièces par finesse
+où le régulateur se lit dans `lequel`, le toucher). Le jour de son « oui », la pièce remplace le
+modèle noir sous la même clé, ses matières rejoignent celles de la nourrice, et `appli/regulateur-3d/`
+s'en va (`TODO.md` donne les six gestes).
+
+**La pièce elle-même, ce qui se décide :**
+
+| | |
+|---|---|
+| l'étalon | le corps à huit pans, pris à 32 mm sur plats (estimé), recoupé par le filetage 3/4" de la photo prise dans l'axe |
+| son sens | l'entrée en z = 0, la flèche moulée vers la sortie ; la face fléchée est la face -X, celle qu'on voit « de biais » |
+| sa pose | la cloche et le capuchon vers +Y : couchée, elle déborde de 47 et 59 mm, pour 100 mm entre deux voies |
+| le fût du corps | il traverse les pans et ressort en dôme ; sous 11,25 mm de l'axe il n'en reste que deux pans de 89 degrés, sans quoi il couperait les bouches |
+| le laiton | les faces de bout, leur chanfrein, les filets et le bouchon moleté sont en laiton nu (tournés après le nickelage), dans une matière sans grain |
+| le nickel | une peau de fonderie : des bosses rondes semées au hasard (pas le bruit sur grille des autres matières, qui quadrillerait les plats) |
+| les marquages | la flèche, « MADE IN ITALY », « 3/4 », « PN15 », en joncs continus enroulés sur le fût ; pas le poinçon du fabricant |
+| le dedans | le fond conique, la cloison, la tige ; la chambre du clapet sombre, sans le clapet |
+
+**Le nom.** « Réducteur de pression PN15 3/4" » est le sien (30 novembre). La planche l'écrit
+elle-même ; il entre au catalogue avec la pièce, et la clé `regulateur-ff34` reste (des dossiers
+enregistrés la portent).
+

@@ -1065,6 +1065,15 @@
         ],
         "createdAt": "2026-11-24T22:19:01.380Z",
         "reason": "Claude, triage : le crème est la charte Origine de l'appli (kit.css, src/lib/chartes.ts), choisie par le patron, pas un réflexe"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "appli/arrosage-nourrice-3d-reducteur.html"
+        ],
+        "createdAt": "2026-11-29T21:57:01.434Z",
+        "reason": "agent : seul signalement, les petits titres en or #B98B47 sur le crème (2,8 pour 1), la charte de l'appli recopiée de la planche validée appli/arrosage-nourrice-3d.html ; consigne du patron du 25 octobre 2026 (TODO.md) : le doré de l'appli partout dans les planches"
       }
     ]
   }

@@ -6,6 +6,11 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-11-30
+
+- **Planche « Le réducteur nickelé »** (`appli/arrosage-nourrice-3d-reducteur.html`, sa demande du 29 avec quatre photos : *« isole l'objet [...] à la place du réducteur de pression noir, c'est celui-là qu'on utilise par défaut. Mets-le en réaliste »*). Sa pièce détourée sur ses quatre photos, modelée (corps à huit pans, cloche, capuchon cannelé, bouchon moleté, flèche et marquages moulés, bouches en laiton nu) et posée dans la nourrice en 3D à la place du régulateur noir, qui venait d'une photo de site marchand. Elle porte son nom du 30 : « Réducteur de pression PN15 3/4" ». Rien dans l'appli avant son « oui » : la pièce vit hors du jeu que sert l'écran du plan (`ARCHITECTURE.md` §619).
+- **Un défaut de la scène 3D trouvé en contrôlant la planche, pas corrigé** : sur certains cadrages elle redessine sans fin, l'appareil photo immobile (les commandes de three font osciller leur cible d'un dernier chiffre). Mesuré et inscrit dans `TODO.md`, à corriger à la racine avec le lot de l'appli.
+
 ## 2026-11-29
 
 - **Planche « Les deux regards »** (`appli/arrosage-deux-regards.html`, sa réponse du 29 : le second regard côte à côte ou ailleurs, au choix, et la distance tapée). Le tuyau du té au second regard prend la distance dans le schéma de l'amenée et dans la liste ; vide, il reste à mesurer. Rien dans l'appli avant son choix.
