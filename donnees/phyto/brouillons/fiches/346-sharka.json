@@ -251,7 +251,16 @@
         "La race M du virus, la plus épidémique."
       ],
       "methodeConfirmation": "Le virus se confirme en laboratoire, par greffe sur des plantes indicatrices, test ELISA, microscope électronique ou PCR, sur des feuilles prises sur des rameaux d’un an à plusieurs endroits de l’arbre.",
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Scharka%20Fruchtsymptome.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/sharka-fruit.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Markus Hagenlocher, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Des fruits encore verts marbrés de plages violacées, signe de la sharka."
+        }
+      ],
       "impactMecanique": "inconnu",
       "impactMecaniqueNote": null,
       "risqueHumainAnimal": "inconnu",
