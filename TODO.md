@@ -137,7 +137,7 @@ espèces, le logiciel de caisse, le FEC.
 qu'elle a supprimé. Réponse proposée : la loi exige la trace, l'écran n'a pas à
 la montrer. Puis son « Continu » du 30.
 
-**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §624, migration 0202) : le
+**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §624 et §627, migrations 0202 et 0204) : le
 journal des paiements, écrit par un déclencheur de la base à chaque paiement
 noté, corrigé ou retiré, chaîné par empreinte, que l'application ne peut que
 lire. Les paiements déjà là y sont repris. Il part dans Mes données. **Rien ne
@@ -147,13 +147,14 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
 
 **Reste à faire** (`docs/A-FAIRE.md` §19), dans cet ordre :
 
-1. **qui a fait le geste** : `withEntreprise` ne pose que l'entreprise.
-   Poser aussi `app.utilisateur_id` ouvrirait, dans toutes ses transactions,
-   les tables cloisonnées par personne (documents légaux, double
-   vérification) : à décider à part, avec une suite qui le prouve sans fuite ;
-2. **l'archive annuelle** (clôture de l'exercice, figée, avec l'empreinte de
-   la dernière ligne) et **le contrôle de la chaîne** lisible par lui ou un
-   contrôleur, dans Mes données ;
+1. ~~**qui a fait le geste**~~ : codé le 30 novembre (migration 0204,
+   `ARCHITECTURE.md` §627), par `app.auteur_id`, qu'aucune politique ne lit ;
+2. ~~**l'archive annuelle** et **le contrôle de la chaîne**~~ : codés le
+   30 novembre (0204). L'année se clôt au premier paiement de la suivante, et
+   Mes données porte le contrôle. **Reste** : une année sans paiement après
+   elle n'est close qu'au paiement suivant. Un compte fermé garde son journal
+   (l'effacement des trente jours ne touche que ce qui n'est pas une pièce,
+   `fermeture-compte.ts`, lu le 30 novembre) ;
 3. **l'attestation** au modèle BOI-LETTRE-000242, volet 1 signé par lui pour
    chaque grande version ;
 4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
@@ -184,9 +185,10 @@ franchise ; le FEC au journal OD (44566 et 4452, ou la charge en franchise).
 Vert ici : `test-achat-tva.ts`, `test-lecture-ticket.ts`,
 `test-dossier-trois-fichiers.ts` (18/18), `test-achats-autoliquides-db.ts`
 (6/6, sans vider la base). `test-autoliquidation-e2e.ts` part avec la
-batterie. **Pas fait :** le PDF et l'Excel du dossier ne montrent pas encore
-la ligne autoliquidée (le FEC la porte) ; la case de la déclaration (lignes
-A2, 08 et 20 de la CA3) n'est pas nommée à l'écran. **Le comptable confirme**
+batterie. ~~Le PDF et l'Excel du dossier ne montrent pas la ligne
+autoliquidée~~ (fait le 30 novembre). **Pas fait :** la case de la
+déclaration (lignes A2, 08 et 20 de la CA3) n'est pas nommée à l'écran ; sa
+planche attend un serveur de développement, donc son « oui ». **Le comptable confirme**
 la franchise (question 2 du document). **Pas regardé ici :** la réponse « Espèces
 déposées » à l'écran du Check up (la base de démonstration de ce poste avait
 été vidée par une suite) ; la batterie la parcourt.

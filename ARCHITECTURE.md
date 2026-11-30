@@ -38918,4 +38918,16 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Ma TVA** ajoute la TVA autoliquidée à la collectée, et dit « Dont X autoliquidée, sur une base de Y », que la déclaration demande ; la calculette de la collectée retombe sur le même total. **Le FEC** l'écrit au journal OD le jour de la ligne de banque qui paie : 44566 au débit, 4452 au crédit ; en franchise, la charge elle-même au débit. Elle se ramène au payé comme une TVA de ticket.
 
-**Pas encore** : la ligne autoliquidée dans le PDF et l'Excel du dossier, et les cases de la CA3 nommées à l'écran (`TODO.md`).
+**Pas encore** : les cases de la CA3 nommées à l'écran (`TODO.md`). ~~La ligne autoliquidée dans le PDF et l'Excel du dossier.~~ Faite le 30 novembre : le ticket réécrit dit « Autoliquidation » et jamais « dont TVA » (ce serait une TVA payée), la ligne « TVA autoliquidée X », la catégorie son compte, l'Excel sa colonne et sa catégorie dans la balance.
+
+## §627 : Le journal des paiements note son auteur, se clôt chaque année, et la base relit sa chaîne
+
+**Sa demande du 30 novembre 2026 :** *« fais ce qu'il reste à faire »*, après §624 (migration 0204).
+
+**L'auteur passe par `app.auteur_id`, jamais par `app.utilisateur_id`.** Les politiques des tables cloisonnées par personne (documents légaux, double vérification, codes de vérification) lisent `app.utilisateur_id` : le poser dans `withEntreprise` les aurait ouvertes dans toutes les transactions. Un nom qu'aucune politique ne lit ne donne accès à rien ; `test-journal-des-paiements-db.ts` vérifie qu'il le reste. Un geste fait sans session (Cause seule, la reprise de 0202) n'a pas d'auteur : la colonne reste vide, jamais devinée.
+
+**L'auteur entre EN DERNIER dans l'empreinte**, que `concat_ws` saute quand il est NULL : une ligne de 0202 se calcule exactement comme avant. La migration le prouve sur chaque ligne, entreprise par entreprise sous FORCE RLS, et refuse de passer sinon ; son épreuve rougit si la relecture se fait sans contexte (elle compterait zéro ligne). **La règle de l'empreinte vit dans une seule fonction**, `empreinte_du_journal`, que l'écriture et le contrôle appellent.
+
+**L'année se clôt au premier paiement de la suivante** (heure de Paris), dans la même transaction, chaînée à la clôture d'avant, sans tâche planifiée. Écartée : une clôture par le planificateur, qui aurait dû poser un contexte par entreprise depuis une route sans session. **Le coût assumé** : une année sans paiement après elle reste ouverte ; le journal porte tout, seule la ligne de clôture attend (`TODO.md`).
+
+**Le contrôle est une fonction de la base**, `controler_journal_des_paiements()`, en SECURITY INVOKER : sous la RLS de qui l'appelle, il ne relit que son entreprise et rend le premier rang rompu. Il tourne dans la base parce que JavaScript arrondit l'heure à la milliseconde, et l'empreinte la lit à la microseconde. **Mes données** porte son verdict, les clôtures, et l'heure exacte de chaque ligne (`ecritLeExact`), pour qu'un contrôleur recalcule la chaîne hors de Cause.
