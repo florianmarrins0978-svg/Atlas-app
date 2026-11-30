@@ -6,6 +6,7 @@ import {
   type ParametresPlan,
 } from "../src/lib/arrosage/consignes";
 import { calculerPlan } from "../src/lib/arrosage/calcul.js";
+import { lireLaDistance, metres, phraseDuSecondRegard } from "../src/lib/arrosage/regards";
 
 /**
  * CE QUE LA DISCUSSION A LE DROIT DE CHANGER — sa demande du 21 août 2026.
@@ -212,6 +213,23 @@ console.log("\n=== Ce que la discussion peut changer ===\n");
   dire(!cotesDuPlanTiennentDebout(avec({ reseaux: { 0: "32" } })).ok, "un diamètre en texte est refusé");
   dire(!cotesDuPlanTiennentDebout(avec({ reseaux: { "-1": 32 } })).ok, "un réseau de numéro négatif est refusé");
   dire(!cotesDuPlanTiennentDebout(avec({ reseaux: { 1000000: 32 } })).ok, "un réseau d'un numéro démesuré est refusé");
+
+  // **Les deux regards (29 novembre 2026) viennent du navigateur, eux aussi** : la distance entre dans la pression.
+  const regards = (r: unknown) => ({ ...plan([{ id: 1, type: "gazon", L: 16, l: 13 }]), regards: r }) as unknown as ParametresPlan;
+  dire(cotesDuPlanTiennentDebout(regards({ ou: "ailleurs", distance: 40 })).ok, "40 m entre deux regards ailleurs passent");
+  dire(cotesDuPlanTiennentDebout(regards({ ou: "cote", distance: null })).ok, "une distance à mesurer passe");
+  dire(!cotesDuPlanTiennentDebout(regards({ ou: "cote", distance: 10000 })).ok, "10 km entre deux regards sont refusés");
+  dire(!cotesDuPlanTiennentDebout(regards({ ou: "cote", distance: "40" })).ok, "une distance en texte est refusée");
+  dire(!cotesDuPlanTiennentDebout(regards({ ou: "cote", distance: 0 })).ok, "une distance nulle est refusée : vide, c'est null");
+  dire(!cotesDuPlanTiennentDebout(regards({ ou: "dessous", distance: 2 })).ok, "un emplacement hors des deux choix est refusé");
+  dire(!cotesDuPlanTiennentDebout(regards(null)).ok, "des regards vides sont refusés");
+
+  // Ce qu'il tape : la virgule, le vide, et ce qui ne se lit pas.
+  const l = (t: string) => { const r = lireLaDistance(t); return r.ok ? r.distance : "refus"; };
+  dire(l("12,5") === 12.5 && l(" 40 ") === 40 && l("") === null, "« 12,5 » se lit 12,5 m, « 40 » 40 m, le vide reste à mesurer");
+  dire(l("0") === "refus" && l("-3") === "refus" && l("abc") === "refus" && l("501") === "refus" && l("500") === 500, "0, un négatif, des lettres et plus de 500 m sont refusés ; 500 m passent");
+  dire(metres(12.5) === "12,5 m" && metres(40) === "40 m", "la distance s'écrit à la française");
+  dire(phraseDuSecondRegard(4, 7) === "R5 à R7 partent du second regard : le plan les trace depuis le premier.", "la réserve d'« Ailleurs » nomme les réseaux du second regard");
 }
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Les consignes de la discussion — ${echecs} échec(s).`);

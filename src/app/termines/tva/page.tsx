@@ -29,7 +29,7 @@ import { questionsEnAttente } from "@/server/banque/questions";
 import { receptionsDesFactures } from "@/server/repositories/envois-factures";
 import { receptionEnMots } from "@/lib/reception-facture";
 import { facturesEnAttente } from "@/server/repositories/paiements-facture";
-import { listerAchatsTva, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
+import { listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
 import { natureEnMots, recuperation, tvaDue } from "@/lib/achat-tva";
 import CompleterRepas from "./CompleterRepas";
 import { facturesAvecAncienIban } from "@/server/repositories/factures";
@@ -134,9 +134,10 @@ export default async function ReleveTvaPage({
   // une facture d'avril qu'on n'a jamais encaissée doit se voir en août, sinon
   // elle se perd — et une TVA jamais déclarée finit par se remarquer ailleurs.
   const maintenant = new Date();
-  const [releve, deductible, achats, enAttente, aPrevenir, virements] = await Promise.all([
+  const [releve, deductible, autoliquide, achats, enAttente, aPrevenir, virements] = await Promise.all([
     releveTvaCollectee(ctx, periode.debut, periode.fin),
     totalTvaDeductible(ctx, periode.debut, periode.fin),
+    totalAutoliquide(ctx, periode.debut, periode.fin),
     listerAchatsTva(ctx, periode.debut, periode.fin),
     facturesEnAttente(ctx),
     // Ce qui reste à signaler après un changement d'IBAN. Vide presque
@@ -149,7 +150,11 @@ export default async function ReleveTvaPage({
   // Comme l'accueil : la banque se lit après l'affichage, une fois par
   // demi-heure au plus (`lireLaBanque`). Sans banque reliée, rien ne se passe.
   after(() => lireLaBanque(ctx, { maintenant }).then(() => undefined));
-  const collectee = Number(releve.totalTva);
+  // **La TVA autoliquidée est due** : elle entre dans la collectée, au jour du
+  // paiement de la facture du sous-traitant (sa planche du 30 novembre 2026),
+  // et dans la déductible du même montant, sauf en franchise.
+  const collectee = Math.round((Number(releve.totalTva) + autoliquide.tva) * 100) / 100;
+  const autoliquides = achats.filter((a) => a.autoliquidation);
   // **Le chiffre des mois oubliés** (planche `appli/tva-paiements-oublies.html`,
   // la B). Aux débits, rien n'attend : tout est déclaré à l'émission, et la
   // liste d'attente n'y est pas montrée — un chiffre pointerait vers le vide.
@@ -225,6 +230,11 @@ export default async function ReleveTvaPage({
             teinte={colors.carteBleuTexte}
             lien={`/termines/tva/collectee?annee=${periode.annee}&t=${periode.numero}`}
           />
+          {autoliquide.tva > 0 && (
+            <p className="-mt-1 pb-1 text-[13.5px]" style={{ color: colors.inkSoft }} data-atlas="dont-autoliquidee">
+              Dont {enEuros(autoliquide.tva)} autoliquidée, sur une base de {enEuros(autoliquide.base)}.
+            </p>
+          )}
           <LigneMontant
             libelle="TVA déductible"
             montant={enEuros(deductible)}
@@ -328,7 +338,7 @@ export default async function ReleveTvaPage({
             Vos factures
           </p>
 
-          {releve.lignes.length === 0 ? (
+          {releve.lignes.length === 0 && autoliquides.length === 0 ? (
             <p className="mt-4 text-center text-[15px]" style={{ color: colors.inkSoft }}>
               {releve.regime === "encaissements"
                 ? "Aucun règlement reçu sur cette période."
@@ -388,6 +398,20 @@ export default async function ReleveTvaPage({
                   })()}
                 </li>
               ))}
+              {/* La TVA autoliquidée d'un sous-traitant : due par lui, au jour
+                  du paiement, sur le hors taxe de sa facture. */}
+              {autoliquides.map((a) => (
+                <li key={a.id} className="py-3" style={{ borderTop: `1px solid ${colors.lineSoft}` }} data-atlas="collectee-autoliquidee">
+                  <p className="truncate text-[18px]" style={{ color: colors.ink, fontFamily: font.display }}>
+                    {a.fournisseur}
+                  </p>
+                  <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
+                    Autoliquidation, payée le {jourEtMois(a.dateAchat)}.
+                  </p>
+                  {a.totalTtc && <Paire quoi="Facture reçue" combien={`${enEuros(Number(a.totalTtc))} HT`} />}
+                  <Paire quoi="TVA due" combien={enEuros(Number(a.tvaAutoliquidee))} tva />
+                </li>
+              ))}
               <Total quoi="Total collectée" combien={enEuros(collectee)} marque="total-collectee" />
             </ul>
           )}
@@ -427,13 +451,14 @@ export default async function ReleveTvaPage({
                     {a.fournisseur}
                   </p>
                   <p className="mt-0.5 text-[14px]" style={{ color: colors.inkSoft }}>
-                    {jourEtMois(a.dateAchat)}
-                    {natureEnMots(a) && `. ${natureEnMots(a)}.`}
+                    {a.autoliquidation ? `Payée le ${jourEtMois(a.dateAchat)}` : jourEtMois(a.dateAchat)}
+                    {natureEnMots(a) && `. ${natureEnMots(a)}${a.autoliquidation ? ", autoliquidée" : ""}.`}
                   </p>
                   {/* Le TTC n'est pas toujours connu — un achat écrit à la main
                       peut ne porter que sa TVA. Sans lui, la ligne ne dit que
-                      ce qu'elle sait ; elle n'invente pas un montant. */}
-                  {a.totalTtc && <Paire quoi="Montant" combien={`${enEuros(Number(a.totalTtc))} TTC`} />}
+                      ce qu'elle sait ; elle n'invente pas un montant. Une
+                      facture autoliquidée n'a que son hors taxe. */}
+                  {a.totalTtc && <Paire quoi="Montant" combien={`${enEuros(Number(a.totalTtc))} ${a.autoliquidation ? "HT" : "TTC"}`} />}
                   <LigneTvaAchat achat={a} />
                 </li>
               ))}
@@ -475,6 +500,19 @@ export default async function ReleveTvaPage({
  * l'écran n'y refait aucun calcul (`CLAUDE.md` §3).
  */
 function LigneTvaAchat({ achat: a }: { achat: AchatTva }) {
+  // Autoliquidée : la même TVA que la collectée ; en franchise, elle ne se déduit pas.
+  if (a.autoliquidation) {
+    return Number(a.tvaDeductible) > 0 ? (
+      <Paire quoi="TVA autoliquidée" combien={enEuros(Number(a.tvaDeductible))} tva />
+    ) : (
+      <p className="mt-[7px] flex items-baseline justify-between gap-2.5 text-[15px]" data-atlas="tva-non-comptee">
+        <span style={{ color: colors.muted }}>TVA autoliquidée, non déductible</span>
+        <span className="whitespace-nowrap" style={{ color: colors.muted }}>
+          {enEuros(Number(a.tvaAutoliquidee))}
+        </span>
+      </p>
+    );
+  }
   if (a.nature === null || a.tvaTicket === null) {
     return <Paire quoi="TVA déductible" combien={enEuros(Number(a.tvaDeductible))} tva />;
   }

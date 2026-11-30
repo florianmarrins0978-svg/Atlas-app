@@ -22,6 +22,7 @@ import { brancherToucher } from "../nourrice-3d/toucher.js";
 import { ajouterMatieres } from "./matieres.js";
 import { creerPieces } from "./pieces/index.js";
 import { composer, pile, piecesDesRoles } from "./composition.js";
+import { griserLesPoses } from "../nourrice-3d/grisees.js";
 
 export function ouvrirRobinet(toile, o) {
   var essai = document.createElement("canvas").getContext("webgl2");
@@ -37,10 +38,11 @@ export function ouvrirRobinet(toile, o) {
   function montrer(choix) {
     var neuve = composer(pile(choix), pieces);
     if (neuve.erreurs.length) throw new Error("La pile du robinet ne se compose pas : " + neuve.erreurs.join(" ; "));
-    compo = neuve;
-    S.poser(compo, pieces);
     // `choix.retirees` : les étages supprimés de la liste, par leur rôle ; ils restent dessinés, grisés.
-    S.griser(piecesDesRoles(choix, choix.retirees));
+    var toutes = {};
+    piecesDesRoles(choix, choix.retirees).forEach(function (cle) { toutes[cle] = Infinity; });
+    compo = griserLesPoses(neuve, toutes);
+    S.poser(compo, pieces);
     if (etat.vue) S.regarder(etat.vue, false); else S.recadrer();
   }
 

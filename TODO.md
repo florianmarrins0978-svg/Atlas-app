@@ -1,5 +1,19 @@
 # Prochaines tâches
 
+## ⏳ MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : LA PLANCHE ATTEND SON CHOIX (30 novembre 2026)
+
+Sa demande : *« une planche améliorée de la catégorie Mes prix et le catalogue, dans les tarifs ; ces deux pages
+ne respectent pas vraiment la direction artistique de l'application »*. Il avait raison : les deux écrans gardent
+l'en-tête commune (surtitres « Tarifs & catalogue » et « Réglages »), des capitales de 11 px, des croix grises et
+des ajouts en vert, quand « Mes tarifs », qui y mène, est passé aux Réglages soignés le 26 octobre.
+`appli/soignee/mes-prix-et-catalogue.html`, posée sur les vrais écrans (sources et données dans
+`appli/soignee/mes-prix-et-catalogue-source/`, `construire.mjs` la reconstruit). **Rien dans `src/` avant son
+choix.** À trancher par lui : « Retirer » un travail au bout de son titre doré ou en bas de son paquet ; la ligne
+sous le titre de Mes prix, gardée ou non. **Deux défauts d'aujourd'hui vus en la faisant, non corrigés** :
+le bandeau du retrait de Mes prix écrit « — » dans sa phrase (`GrillesPrixClient.tsx` l. 694 et 695, dans un
+gabarit de texte que `test-aucun-tiret.ts` ne lit pas, donc le contrôle aussi est à reprendre) ; retirer un mot du
+catalogue efface sans Annuler (`MesMots.tsx`, `retirer`).
+
 ## ⏳ L'ESSAI AVEC LA CARTE (LE MODÈLE A) : BATTERIE VERTE LE 29 NOVEMBRE 2026, PART SUR `main` SANS ATTENDRE LA TVA
 
 **Planche** `appli/soignee/essai-avec-carte.html`, sur ses vrais écrans. **Ses décisions, à ne pas lui redemander :**
@@ -34,81 +48,37 @@ l'article 14.2 réécrit. **Notre décision, à lui dire** : sans choix venu du 
 - le site qui passe la formule choisie à `/creer-un-compte` (quand il sera en ligne) ;
 - un SIRET tapé après la carte ne raccourcit pas l'essai du prestataire : à trancher avec lui.
 
-## ⏳ LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
+## ⏳ LE PLAN D'ARROSAGE : LES SIX CORRECTIONS DU 23 NOVEMBRE SONT SUR `main`, LES AJOUTS DES 29 ET 30 NOVEMBRE ATTENDENT LEUR BATTERIE
 
 Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, le surpresseur proposé), une vanne de plus dès 0,1 bar, deux nourrices au-delà de six voies (`ARCHITECTURE.md` §616, `.claude/rules/arrosage.md`). Sa réponse à la batterie : *« Et jouer la batterie »*.
 
-- **Reste** : la batterie (niveau 3), puis `main`.
+- ~~**Reste** : la batterie (niveau 3), puis `main`.~~ **Sur `main` avec le lot commun** (`daac9715a`, « Fusionner le plan d'arrosage, pour une seule batterie », la batterie jouée par l'autre session) : les six corrections et les deux nourrices, jusqu'à `fd7770fe2`. **Reste** : la batterie (niveau 3) des ajouts des 29 et 30 novembre, sur son « oui », puis `main` : le devis à douze électrovannes, les instantanés, le gris pose par pose, les numéros à deux nourrices, les deux regards (`claude/laughing-wright-xxntzg`).
+- ~~**À la fusion de `main`, le §614 de cette branche était déjà le §616 du lot commun.**~~ **Fait à la fusion du 30 novembre 2026** : le paragraphe n'existe qu'une fois, au §616, avec les lignes ajoutées depuis ; ses renvois y pointent.
 - ~~**La nourrice en 3D et la vue éclatée du PDF avec deux nourrices** : à lui de choisir sur la planche, puis coder.~~ **Choisie et codée le 23 novembre 2026** : *« Sur la nourrice de gauche, il n'y a pas la flèche pour arriver d'eau. Tu peux la rajouter. Sinon après, c'est bon, tu peux coder. Ne lance pas de batterie. »* À côté, une flèche par nourrice, l'amenée en schéma, et le PDF en deux photos (`ARCHITECTURE.md` §616). Comprise dans la batterie du lot.
-- **Le montage d'un devis de fournisseur au-delà de six électrovannes** (`montageDuDevis`, `devis-du-plan.ts`) : il ne compose qu'une nourrice, et sept électrovannes n'en montrent aucune (sans erreur, comme avant ce lot). À passer à `composerLesNourrices` dans un lot à lui ; vu le 23 novembre 2026.
+- ~~**Le montage d'un devis de fournisseur au-delà de six électrovannes** : il ne compose qu'une nourrice.~~ **Codé le 29 novembre 2026** (sa demande : *« fais-moi le tout dans l'ordre »*) : `montageDuDevis` passe par `composerLesNourrices` et `fichesNourrices`, deux nourrices dessinées l'une sous l'autre (`DepuisUnDevis.tsx`), ce qui manque compté sur les deux fiches. `test-devis-du-plan.ts`, vu rouge.
 - ~~**Les mots « goutte-à-goutte » de deux voies voisines se chevauchent** sur la nourrice en 3D, à corriger dans le module.~~ Sa réponse du 23 novembre 2026 : GAG et l'escalier, planche `appli/arrosage-nourrice-3d-gag.html`, puis *« c'est bien »* et *« pareil pour 12 vannes »*. **Codé** (`reperes.js`, et l'écran de secours `Dessin`) : sa section plus haut.
-- **Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».
-- **Les instantanés des planches d'arrosage** ne portent aucune de ces règles (ligne Rain Bird, plus bas).
+- ~~**Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».~~ **Tranché et codé le 30 novembre 2026** sur sa planche `appli/arrosage-deux-regards.html` (*« soit côte à côte, soit ailleurs dans le jardin… il faut que l'utilisateur puisse choisir et mettre la distance »*, puis *« Je valide la planche tu peux coder »*) : « Côte à côte » ou « Ailleurs » et la distance tapée, dans l'amenée ; le tuyau la prend, sa perte entre dans la pression, vide il reste à mesurer (`regards.ts`, `Amenee`, `calcul.js`). Règle datée dans `test-regles-du-patron.ts`, vue rouge.
+- **« Ailleurs » ne place pas le second regard sur le plan** : ses réseaux sont encore tracés depuis le premier, leurs tuyaux et tranchées comptés de là, et la réserve le dit dans le cadre de l'amenée. Le placer au doigt : **il le veut** (son « oui » du 30 novembre), et la planche attend son choix : `appli/arrosage-second-regard-au-doigt.html`, posée sur le vrai écran du plan (ses sources dans `appli/arrosage-second-regard-au-doigt-source/`). La distance s'y calcule sur le plan, les réseaux du second regard partent de lui. Rien de codé dans `src/` avant son « oui ». Le PDF ne porte aucune réserve, celle-ci comprise.
+- ~~**Les instantanés des planches d'arrosage** ne portent aucune de ces règles.~~ **Reconstruits le 29 novembre 2026** (`scripts/reconstruire-instantanes-arrosage.mjs`, les cinq d'un coup) ; les onze planches qui s'en servent s'ouvrent sans erreur, leurs buses suivent Rain Bird.
+- ~~**Les numéros de la nourrice en 3D s'entassent à douze voies, en vue éclatée.**~~ **Tranché et codé le 29 novembre 2026** sur sa planche `appli/arrosage-nourrice-3d-numeros-12.html` : *« c'est une à la fois »* (éclatées, une nourrice à la fois, « Nourrice 1, Nourrice 2 » sous la vue ; montées, côte à côte), puis *« B un par pièces »* (un numéro par modèle, sur sa première pose restée ; toucher sa ligne allume les autres). Ses couleurs par pièce, montrées en C, ne sont pas retenues. `nourrice-3d/numeros.js`, `vue.js`, `Nourrice3D.tsx`.
+- **`scripts/verifier-maquette-arrosage-plan.mjs` plante** (`TypeError: Cannot read properties of null (reading 'getAttribute')`), avec les anciens instantanés comme avec les neufs : un repère de `appli/arrosage-plan.html` qu'il cherche n'existe plus. Il n'est pas dans la batterie, c'est pourquoi rien ne l'a dit. Vu le 29 novembre 2026.
 
-## ⏳ UNE PLANCHE À REGARDER : LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026)
+## ✅ ~~UNE PLANCHE À REGARDER : LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026)~~ DANS L'APPLI LE 30 NOVEMBRE 2026
 
-Sa demande du 29, avec quatre photos de sa pièce : *« isole l'objet, et utilise-le pour l'ajouter à la
-nourrice d'arrosage à la place du réducteur de pression noir, c'est celui-là qu'on utilise par défaut.
-Mets-le en réaliste »*. Puis, le 30 : *« tu peux le nommer réducteur de pression PN15 en 3/4 de
-pouce »*. Planche : `appli/arrosage-nourrice-3d-reducteur.html`. Le retour : `docs/reducteur-nickele.md`.
-L'architecture : `ARCHITECTURE.md` §619.
+Sa réponse : *« J'ai vu la planche et elle me va »*, et son « oui » à la batterie du lot. Les six gestes sont faits :
+la pièce dans `nourrice-3d/pieces/vanne-regulateur.js` (clé `regulateur-ff34`), ses matières dans
+`nourrice-3d/matieres.js`, `appli/regulateur-3d/` supprimé, la planche sur `ouvrirNourrice` sans son bouton
+« Noir » ; « Réducteur de pression PN15 3/4" » au catalogue et partout où l'ancien nom était recopié ; sa photo
+de profil dans la liste des pièces et le dessin de repli (`COLONNE`) ; les 27 photos de l'éclaté rendues ; la
+démonstration du site rebâtie. `ARCHITECTURE.md` §619. ~~**Reste à lui :** les 32 mm sur plats du corps, au pied
+à coulisse~~ : **mesurés par lui le 30 novembre 2026, 32 mm**, la pièce ne change pas.
 
-**Rien n'est porté dans l'appli** : l'écran du plan, le PDF et la page des outils du site montrent
-encore le régulateur noir (la photo d'un site marchand, posée le 18 octobre « en attendant ses
-photos »). La pièce vit dans `appli/regulateur-3d/`, hors du jeu que sert l'appli.
+## ✅ ~~LA SCÈNE 3D REDESSINE SANS FIN SUR CERTAINS CADRAGES (vu le 30 novembre 2026, non corrigé)~~ CORRIGÉE LE 30 NOVEMBRE 2026
 
-**Ce qui attend SA réponse :**
-
-| | |
-|---|---|
-| la pièce lui va-t-elle | à regarder sur son téléphone : « La pièce seule », puis « Dans la nourrice » |
-| son « oui » à la batterie | porter la pièce dans l'appli est un niveau 3 (`Nourrice3D.tsx`, `photos.ts`, le catalogue) |
-| le capuchon vers le haut | la cloche est posée vers le haut du regard ; couchée, elle toucherait la voie voisine |
-| les 32 mm sur plats du corps | toute l'échelle en dépend, et aucune photo ne porte de règle : à mesurer au pied à coulisse |
-
-**Ce que le lot de l'appli fera, sur son « oui »** (rien à lui redemander) :
-
-1. **la pièce** : `appli/regulateur-3d/piece.js` entre dans `appli/nourrice-3d/pieces/vanne-regulateur.js`
-   à la place du régulateur noir (la clé `regulateur-ff34` ne change pas) et n'y garde qu'une `bouche` ;
-   ses matières (`nickelGrenu`, `laitonNu`, `capuchon`) entrent dans `nourrice-3d/matieres.js` ;
-   `appli/regulateur-3d/` disparaît, et la planche prend `ouvrirNourrice` ;
-2. **son nom** : `Réducteur de pression PN15 3/4"` au catalogue, dans ses deux copies
-   (`src/lib/arrosage/catalogue.js`, `appli/arrosage-catalogue.js`), avec sa phrase du 30 novembre ;
-3. **sa photo dans la liste des pièces** : celle de profil où la taille se lit
-   (`regulateur-ff34-profil-marquages.png`) à la place de `regulateur-ff34.jpg` (`photos.ts`, sa copie
-   sous `public/`), `photos-nourrice.ts` remesuré (`node scripts/mesurer-photos-nourrice.mjs`), et les
-   deux bouts de vissage du dessin de repli relevés sur elle (`COLONNE`, `nourrice-eclatee.ts`) ;
-4. **les photos de l'éclaté du PDF** : `npx tsx scripts/rendre-nourrice-eclatee.mts`, les 27 photos et
-   `places.json` commités avec la pièce ;
-5. **le défaut de la scène ci-dessous**, corrigé d'abord (le script des photos attend le calme sans borne) ;
-6. la batterie.
-
-**À la fusion du lot de l'arrosage** (`claude/laughing-wright-xxntzg` retouche `scene.js` et `vue.js`) :
-rouvrir la planche, `appli/regulateur-3d/vue.js` appelle la scène directement.
-
-## ⚠️ LA SCÈNE 3D REDESSINE SANS FIN SUR CERTAINS CADRAGES (vu le 30 novembre 2026, non corrigé)
-
-Vu en contrôlant la planche du réducteur, et reproduit : nourrice de 3 voies dont 1, éclatée, « De
-face » puis « De biais », sur une toile de 358 × 447 points. La scène dit `enMouvement: false`,
-l'appareil photo ne bouge plus, et les images continuent (9 en 4 s sans carte graphique).
-
-**La racine, mesurée.** À chaque image, les commandes de three (`appli/vendor/three/OrbitControls.js`,
-`target.clampLength`) divisent la cible par sa longueur puis la remultiplient. Sur certaines valeurs,
-l'arrondi fait osciller une coordonnée entre deux nombres voisins (430,12834486977874 et
-430,12834486977869), le test qui suit est strict (`distanceToSquared(target) > 0`), et elles disent
-« change » à chaque image. `scene.js` croit qu'on tourne la vue (`bouge`) : elle redessine, et sur un
-appareil lent elle garde la qualité réduite du mouvement, l'image posée ne redevient jamais nette.
-
-**Ni la planche ni la pièce n'y sont pour rien** : le cadrage dépend de la taille de la toile et de la
-nourrice, le défaut tombe au hasard, dans l'écran du plan comme sur les planches. Ce qu'il coûte : un
-téléphone qui dessine soixante images par seconde tant que l'écran reste ouvert, et une image floue
-sur un appareil lent. `scripts/rendre-nourrice-eclatee.mts` attend le calme sans borne : sur un tel
-cadrage il ne rendrait jamais la main.
-
-**À corriger à la racine** (`scene.js` est servi par l'appli : niveau 3, donc avec le lot du réducteur
-ou une batterie à lui) : que la scène décide elle-même si l'appareil photo a bougé, en comparant sa
-place et son orientation à celles de la dernière image, au lieu de croire chaque « change ». Test
-rouge d'abord : ce cadrage-là, et zéro image en trois secondes.
+La scène mesure elle-même si l'appareil photo a bougé (`aBouge`, `appli/nourrice-3d/scene.js`), au lieu de croire
+chaque « change » des commandes de three. Test rouge d'abord, sur le cadrage du défaut (3 voies dont 1, éclatée,
+« De face » puis « De biais », toile de 358 × 447) : 7 images en trois secondes au repos, zéro depuis
+(`scripts/test-scene-3d-au-repos.ts`). `ARCHITECTURE.md` §620.
 
 ## ✅ LES DEUX REGARDS : VALIDÉE ET CODÉE SUR LA BRANCHE DE L'ARROSAGE (30 novembre 2026)
 
@@ -144,25 +114,122 @@ six, les photos, ses mots sur les phrases de moi (`docs/qui-sommes-nous.md`).
 **La 3D n'a pas été jouée sur Safari d'iPhone** : à regarder chez lui en
 premier, c'est la forme qui risque le plus.
 
-## ⏳ DEUX PLANCHES À REGARDER : LES COINS DU TICKET, ET LE FEC EN DEUX CAS (29 novembre 2026)
+## ✅ LES COINS DU TICKET ET LA PHOTO FLOUE : CODÉS (29 novembre 2026)
 
-**Sa demande :** *« et en parallèle fais les planches »*, pour ce qui restait
-du dossier en trois fichiers.
+**Sa réponse sur la planche** `appli/soignee/ticket-coins-au-doigt.html` :
+*« oui pour les coins, oui pour floue »*. Quand le téléphone doute, la feuille
+des coins s'ouvre ; une photo floue ou un ticket trop loin se disent à la prise
+de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
+(`ARCHITECTURE.md` §621). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
 
-- `appli/soignee/ticket-coins-au-doigt.html` : quand le téléphone doute, une
-  feuille montre la photo et ses quatre coins, à poser du doigt avec une loupe ;
-  sûr de lui, il ne demande rien. Le calcul est celui de l'appli
-  (`redresser-ticket.js`, assemblé depuis `src/lib/redresser-ticket.ts` :
-  une règle changée là se réassemble là-bas). Proposé en plus : la photo floue
-  dite à la prise de vue, avec « Reprendre la photo ».
-- `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation
-  (4452 et 44566, au taux des travaux) et le paiement en espèces (journal de
-  caisse, 531, puis le dépôt de la caisse à la banque).
+## ✅ LES NUMÉROS DE SON COMPTABLE : VALIDÉE ET CODÉE (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
-**Ce qui l'attend :** son choix sur les coins ; la photo floue à la prise de
-vue ou dans la feuille de l'achat ; pour le FEC, la réponse de son comptable
-(ses sous-traitants sont-ils en autoliquidation ? le compte de caisse ?), et où
-se dit l'autoliquidation (sur la facture reçue, ou sur le fournisseur).
+**Sa question :** *« mon comptable peut-il me donner un exemple de bilan, pour
+reprendre tous ces numéros d'un coup ? »*. Un bilan regroupe les comptes ;
+c'est son FEC d'une année close qui les porte un par un.
+`appli/soignee/numeros-du-comptable.html`, sur le vrai écran Numéros de
+compte : un seul compte sous la racine que Cause propose, il est repris ;
+deux, l'artisan choisit ; aucun, le numéro de Cause reste. ~~**Ce qui
+l'attend :** la regarder.~~ **Validée le 30** (*« 1 oui »*) **et codée le
+30** (`ARCHITECTURE.md` §625) : `src/lib/numeros-du-comptable.ts` lit le FEC
+dans le téléphone et rapproche ; une seule règle, `numerosApres`, enregistre
+un numéro ou toute une reprise. Vert ici : `test-numeros-du-comptable.ts`
+(7/7). `test-numeros-du-comptable-e2e.ts` écrite, jouée par la batterie.
+
+**Sa demande du même jour :** un document des questions pour le comptable,
+illustré. `appli/soignee/questions-au-comptable.html` (neuf questions, les
+photos par `appli/scripts/questions-au-comptable-photos.cjs`), et son PDF
+envoyé dans la conversation. Ses réponses tranchent : le schéma de
+l'autoliquidation, la franchise, les comptes, la caisse, le plafond des
+espèces, le logiciel de caisse, le FEC.
+
+## ⏳ LE LOGICIEL DE CAISSE : LE JOURNAL EN COULISSE CODÉ (30 novembre 2026), LE RESTE À FAIRE
+
+**Sa planche** `appli/soignee/journal-des-paiements.html` montrait chaque geste
+écrit sous la carte. **Sa remarque du 29 :** *« si la personne s'est trompée,
+500 € au lieu de 300, je vois pas pourquoi il faudrait garder en mémoire »*
+qu'elle a supprimé. Réponse proposée : la loi exige la trace, l'écran n'a pas à
+la montrer. Puis son « Continu » du 30.
+
+**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §624, migration 0202) : le
+journal des paiements, écrit par un déclencheur de la base à chaque paiement
+noté, corrigé ou retiré, chaîné par empreinte, que l'application ne peut que
+lire. Les paiements déjà là y sont repris. Il part dans Mes données. **Rien ne
+change à l'écran.** Vert ici : `test-migration-0202-base-habitee.ts` (10/10,
+rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
+(6/6, sans vider la base). **Attend la batterie commune.**
+
+**Reste à faire** (`docs/A-FAIRE.md` §19), dans cet ordre :
+
+1. **qui a fait le geste** : `withEntreprise` ne pose que l'entreprise.
+   Poser aussi `app.utilisateur_id` ouvrirait, dans toutes ses transactions,
+   les tables cloisonnées par personne (documents légaux, double
+   vérification) : à décider à part, avec une suite qui le prouve sans fuite ;
+2. **l'archive annuelle** (clôture de l'exercice, figée, avec l'empreinte de
+   la dernière ligne) et **le contrôle de la chaîne** lisible par lui ou un
+   contrôleur, dans Mes données ;
+3. **l'attestation** au modèle BOI-LETTRE-000242, volet 1 signé par lui pour
+   chaque grande version ;
+4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
+   forme : sa remarque dit déjà « pas d'historique visible ».
+
+## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, SUR MAIN DEPUIS c54090ded
+
+`appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
+et 44566, au jour du paiement, 20 %) et le paiement en espèces (journal de
+caisse 530, dépôt par le 58, espèces gardées au 108 ; le 531 n'existe plus dans le plan comptable de 2026). **Il n'a pas de
+comptable** (sa réponse du 29) : *« va sur internet chercher l'info »*, puis
+*« caisse pour paiement en espèces, c'est normal ? »* (oui). Les réponses et
+leurs sources : `docs/coins-du-ticket-et-fec.md`. La planche disait faux sur
+trois points (10 % en sous-traitance, TVA datée de la facture, dépôt direct) :
+corrigée le 29.
+
+**Sa validation du 29 :** *« je valide la planche du FEC corrigée »*. **Les
+espèces sont codées** (`ARCHITECTURE.md` §622) : journal de caisse 530, dépôt
+par la réponse « Espèces déposées » (migration 0201) et le 58, dossier refusé
+si la caisse passerait sous zéro. **Pas codé :** les espèces gardées pour soi
+(108), faute d'un geste pour le dire. ~~L'autoliquidation, qui attend la
+planche de l'interrupteur.~~ **L'autoliquidation est codée le 30 novembre**
+(sa réponse *« 2 oui »*, `ARCHITECTURE.md` §626, migration 0203) :
+l'interrupteur de la feuille de l'achat, 20 % ou 5,5 %, « Payée le » ; la
+mention lue sur la facture ; la suivante du même fournisseur allumée d'avance ;
+Ma TVA qui la compte dans la collectée (avec sa base) et la déductible, sauf en
+franchise ; le FEC au journal OD (44566 et 4452, ou la charge en franchise).
+Vert ici : `test-achat-tva.ts`, `test-lecture-ticket.ts`,
+`test-dossier-trois-fichiers.ts` (18/18), `test-achats-autoliquides-db.ts`
+(6/6, sans vider la base). `test-autoliquidation-e2e.ts` part avec la
+batterie. **Pas fait :** le PDF et l'Excel du dossier ne montrent pas encore
+la ligne autoliquidée (le FEC la porte) ; la case de la déclaration (lignes
+A2, 08 et 20 de la CA3) n'est pas nommée à l'écran. **Le comptable confirme**
+la franchise (question 2 du document). **Pas regardé ici :** la réponse « Espèces
+déposées » à l'écran du Check up (la base de démonstration de ce poste avait
+été vidée par une suite) ; la batterie la parcourt.
+
+**Où se dit l'autoliquidation : tranché par moi**, à sa demande (*« je n'en
+sais rien, va te renseigner, fais au mieux »*) : sur la facture reçue, allumé
+par la lecture de la mention, le fournisseur s'en souvient pour la suivante.
+Planche sur la vraie feuille de l'achat : `appli/soignee/autoliquidation.html`.
+L'alerte au-delà de 1 000 € en espèces (son « oui » du 29) :
+`appli/soignee/especes-plafond.html`, sur l'écran « Il vous a payé ». **Validée
+puis codée le 29** (`ARCHITECTURE.md` §623), dans les trois écrans où se note
+un paiement ; `test-plafond-des-especes-e2e.ts` attend la batterie (une suite
+navigateur ré-amorce la base : pas sans son « oui »). **Ce
+qui l'attend :** regarder les deux planches. **Puis à coder** : l'interrupteur
+(FeuilleAchat, la lecture, le FEC, Ma TVA), l'alerte dans les TROIS écrans où
+se note un paiement (`PaiementClient.tsx`, `EnAttenteDePaiement.tsx`,
+`ReglementsRecus.tsx`), par une seule règle pure. **La batterie : une seule à
+la fin, pour l'ensemble des lots** (sa consigne du 29).
+
+**Trouvé en cherchant, à lui proposer pour `docs/A-FAIRE.md` :** Cause note
+les paiements de particuliers, c'est donc un logiciel de caisse au sens du
+BOFiP (BOI-TVA-DECLA-30-10-30) ; un artisan assujetti à la TVA doit pouvoir
+présenter une attestation de l'éditeur (modèle BOI-LETTRE-000242), sinon
+7 500 € d'amende par logiciel. **Vérifié dans le code le 29 : Cause ne tient
+pas ces conditions** : « Remettre » efface la trace d'un paiement retiré, un
+acompte reçu sur une facture en brouillon se modifie ou se supprime sans
+trace (`majReglementRecu`, `retirerReglementRecu`, l'interrupteur
+« acquittée »), et il n'y a ni empreinte chaînée ni archive annuelle. Le
+détail : `docs/coins-du-ticket-et-fec.md`, section 6.
 
 ## ✅ LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
@@ -186,10 +253,8 @@ FEC prennent chacun une ligne de fichier sous celle du PDF, qui ne bouge pas.
 
 **Ce qui reste, et n'est pas fait :**
 
-- **ajuster les coins du ticket au doigt quand le téléphone doute.** Annoncé le
-  24 au soir comme décidé ; pas codé : c'est un écran neuf dans la prise de
-  photo, il passe par une planche (`CLAUDE.md` §3 bis). En attendant, quand le
-  téléphone doute, seule l'originale part et le dossier n'a pas de vignette ;
+- ~~**ajuster les coins du ticket au doigt quand le téléphone doute.**~~ Codé
+  le 29 novembre sur sa planche (`ARCHITECTURE.md` §621) ;
 - **la sous-traitance en autoliquidation** (terrassement, clôture) : le FEC
   n'ajoute pas encore la TVA de chaque côté (point « À trancher » de la
   planche) ;
@@ -629,7 +694,7 @@ Le relevé : `docs/arrosage-manuel-rain-bird.md`. **Codé** : les turbines aux
 | ~~**le coefficient du PE à 140**~~ TRANCHÉ le 23 novembre 2026 : il reste à 150, avec les 3 réseaux de son jardin (*« Moi je pense qu'il faut l'actuel à 150 3 réseau »*). Darcy écarté aussi. Ne pas le reproposer | |
 | **un réseau alimenté par le milieu** se calcule comme une seule file (`perteDuReseau`) : perte surestimée, un réseau de trop possible. Demandé le 22 novembre, sans réponse | lui, puis nous |
 | **la vitesse de 1,5 m/s** : son plafond retiré le 16 octobre était la règle écrite du fabricant ; le commentaire de `calcul.js` qui le dit « le nôtre » est faux. Une réserve qui n'ajoute aucune vanne serait l'entre-deux | lui |
-| **les instantanés des planches** (`appli/arrosage-plan-calcul.js`, `arrosage-schema-calcul.js`, `arrosage-planche-calcul.js`, `arrosage-nourrice-calcul.js`) ne sont pas reconstruits : les planches posent encore les turbines à 80 % | nous, à la prochaine planche d'arrosage |
+| ~~**les instantanés des planches** ne sont pas reconstruits~~ **reconstruits le 29 novembre 2026** : `node scripts/reconstruire-instantanes-arrosage.mjs` | fait |
 
 
 Proposé : poser une vraie question avant le plan quand le piquage est sur un robinet (« Garder une sortie libre pour un tuyau d'arrosage ? »), au lieu de l'interrupteur « Double sortie sous le robinet », éteint d'office (`LePlanDuJardin.tsx`). Sa réponse : *« Non »*. Ne pas le reproposer.
@@ -640,7 +705,7 @@ Proposé : poser une vraie question avant le plan quand le piquage est sur un ro
 
 - **Les neuf** : trois programmateurs (Solem BL-NR SP1151, Rain Bird, Buddy AEV11401) fois trois départs (Ø16 rigide par le raccord Plasson taraudé, Ø16 souple par l'embout Palaplast MID6362, PEHD Ø25 ou Ø32 par le raccord femelle 25 OPL70302520 et le PEHD de la nourrice). Toutes partent de son robinet et de la double sortie BRO3493. Deux rangées de boutons sur la page.
 - **Les neuf lui ont plu, et c'est CODÉ le 23 novembre 2026** sur son « Parfait, code ça » (`ARCHITECTURE.md` §608) : `MontageAuRobinet` montre la pile en 3D (`Robinet3D`) au-dessus de la liste de ses pièces ; la pile en photos n'est plus que le repli. **Sur `main` depuis le 23 novembre 2026**, batterie au vert. **Reste** : regarder l'écran du plan au robinet (jamais ouvert ici) et l'essayer sur un iPhone.
-- ~~**Une pièce changée ou supprimée ne se voit pas dans la 3D du robinet**, comme sur la nourrice.~~ **Supprimée : grisée dans la 3D du robinet**, sur sa réponse du 24 novembre 2026 (*« grise-la »*), par le voile de « Voir » (`scene.js`, `griser` ; `piecesDesRoles`, `roleEn3D`). Sur la pile chaque pièce est seule, le voile par modèle suffit. **Reste** : une pièce changée (dessinée telle qu'elle était proposée), et la nourrice, où une électrovanne sur cinq peut sortir : il y faut une matière par pose.
+- ~~**Une pièce changée ou supprimée ne se voit pas dans la 3D du robinet**, comme sur la nourrice.~~ **Supprimée : grisée dans la 3D du robinet**, sur sa réponse du 24 novembre 2026 (*« grise-la »*), par le voile de « Voir » (`scene.js`, `griser` ; `piecesDesRoles`, `roleEn3D`). Sur la pile chaque pièce est seule, le voile par modèle suffit. ~~**Reste** : une pièce changée, et la nourrice.~~ **Tranché et codé le 29 novembre 2026**, sur sa planche `appli/arrosage-nourrice-3d-changee.html` : la pièce changée reste dessinée telle que proposée (*« je choisis la A »*) ; sur la nourrice, une pièce supprimée se grise pose par pose, et elle seule (`grisees.js`, un lot de plus par modèle dans `scene.js` ; la règle de compte est celle du dessin de secours, `supprimeesParModele`). Le dessin de secours ne grise plus « 2 en moins » sur chacune des deux nourrices.
 - **Le Rain Bird et le Buddy ne sont que sur la planche** : le plan ne connaît que le Solem BL-NR (`src/lib/arrosage/robinet.ts`, `ROBINET.programmateur`). Les proposer dans le plan, c'est un choix de programmateur dans le plan, et leurs pièces dans la liste : à lui demander.
 - **Le Rain Bird prend la sortie DROITE** (décidé sans lui, et dit) : son boîtier part d'un seul côté de l'eau ; sur la sortie gauche il passait sous la sortie du client, et le tourner mettait son écran contre le mur. Le Solem et le Buddy restent sur la gauche (le Buddy s'arrête à 18 mm de la sortie droite, mesuré). Le Rain Bird n'est pas au catalogue Aqua Plus : il garde son nom de marque, sans référence.
 - **Ce qui est estimé faute de photo, et la photo qui le rendrait exact** (il les a proposées le 23, puis « fais avec ce que tu as ») : le robinet de profil (le relief en V du corps, le départ vers le mur), le Solem de face (son épaisseur), le Buddy et le Rain Bird de côté (leur épaisseur, le dos du Rain Bird), la double sortie de dessus (l'épaisseur du corps).

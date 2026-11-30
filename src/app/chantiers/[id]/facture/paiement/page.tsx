@@ -31,7 +31,7 @@ export default async function PagePaiement({ params }: { params: Promise<{ id: s
         precision={<SituationDeLaFacture clientNom={f.clientNom} clientCivilite={f.clientCivilite} numero={f.numeroCommercial} />}
         retour={{ href: `/chantiers/${id}/facture`, libelle: "Retour à la facture" }}
       />
-      <PaiementClient chantierId={id} factureId={f.id} reste={f.reste} aujourdHui={jourIso(new Date())} />
+      <PaiementClient chantierId={id} factureId={f.id} reste={f.reste} aujourdHui={jourIso(new Date())} dejaRecus={f.paiements.map((p) => ({ moyen: p.moyen, montant: p.montant }))} />
     </div>
   );
 }

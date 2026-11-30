@@ -7,15 +7,39 @@ Le tuyau au plus court en PE (`trace.ts`), les parts égales (`partsEgales`), un
 ## ✅ LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD : SUR `main` (23 novembre 2026)
 
 Batterie complète au vert, complément d'après-fusion au vert. L'écran du plan au robinet n'a pas encore été regardé.
-## LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026) : UNE PLANCHE, À REGARDER
+## LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026) : DANS L'APPLI
 
-Ses quatre photos du 29, détourées (`appli/arrosage-photos/regulateur-ff34-*.png`), puis sa pièce modelée (`appli/regulateur-3d/piece.js`) et posée dans la nourrice en 3D à la place du régulateur noir, de 1 à 6 voies ; « Réducteur de pression PN15 3/4" », son nom du 30. Planche `appli/arrosage-nourrice-3d-reducteur.html`, 45 contrôles verts au navigateur. **Rien dans l'appli** : le plan, le PDF et le site montrent encore le noir. Restent : son regard, puis son « oui » à la batterie pour le lot de l'appli (`TODO.md`). Un défaut de la scène 3D trouvé en chemin, non corrigé (`TODO.md`).
+Sur son « oui » du 30 novembre (*« J'ai vu la planche et elle me va »*) : sa pièce est celle de la nourrice (`appli/nourrice-3d/pieces/vanne-regulateur.js`, la clé `regulateur-ff34` inchangée), sur l'écran du plan, les photos de l'éclaté du PDF, la page des outils du site et le dessin de repli ; « Réducteur de pression PN15 3/4" » au catalogue ; sa photo de profil dans la liste des pièces. `appli/regulateur-3d/` a disparu. Corrigé avec lui : la scène 3D qui redessinait sans fin sur certains cadrages (`ARCHITECTURE.md` §620, `scripts/test-scene-3d-au-repos.ts`). Les 32 mm sur plats du corps sont sa mesure, le même soir.
 
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
+## L'AUTOLIQUIDATION D'UN SOUS-TRAITANT : CODÉE (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Sa planche validée le 30. L'interrupteur dans la feuille de l'achat (20 % ou 5,5 %, « Payée le »), la mention lue sur la facture, la suivante allumée d'avance ; Ma TVA la compte due et déduite, due seulement en franchise ; le FEC au journal OD (migration 0203, `ARCHITECTURE.md` §626). Vert ici : les règles, le FEC, `test-achats-autoliquides-db.ts` (6/6) ; la suite navigateur part avec la batterie. Pas fait : la ligne dans le PDF et l'Excel du dossier.
+
+## LES NUMÉROS DE SON COMPTABLE, REPRIS DE SON FEC : CODÉ (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Sa planche validée le 30. Réglages, Numéros de compte, « Reprendre ceux de mon comptable » : le FEC lu dans le téléphone, un compte seul repris, deux à choisir (`ARCHITECTURE.md` §625). Vert ici : `test-numeros-du-comptable.ts` (7/7) ; la suite navigateur part avec la batterie.
+
+## LE JOURNAL DES PAIEMENTS EN COULISSE : CODÉ (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Le logiciel de caisse, première moitié : un déclencheur de la base écrit chaque paiement noté, corrigé ou retiré dans `journal_des_paiements`, chaîné par empreinte, en lecture seule pour l'application ; l'existant est repris (migration 0202, `ARCHITECTURE.md` §624). Rien à l'écran. Vert ici : `test-migration-0202-base-habitee.ts` (10/10) et `test-journal-des-paiements-db.ts` (6/6). Restent qui a fait le geste, l'archive annuelle, l'attestation (`TODO.md`).
+
+## PLUS DE 1 000 € EN ESPÈCES : CODÉ (29 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Sa planche validée le 29. Un avertissement sous le montant, dans les trois écrans où se note un paiement, par une seule règle (`especesAuDelaDuPlafond`) ; il n'empêche rien (`ARCHITECTURE.md` §623). Vert ici : `test-plafond-des-especes.ts` (5/5). `test-plafond-des-especes-e2e.ts` écrit, pas joué : il attend la batterie.
+
+## LES ESPÈCES DANS LE FEC D'IMPORT : CODÉES (29 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Sa planche « Le FEC, deux cas », validée le 29. Journal de caisse (530), dépôt « Espèces déposées » par le 58 (migration 0201), dossier refusé si la caisse passerait sous zéro (`ARCHITECTURE.md` §622). Vert ici : `test-dossier-trois-fichiers.ts` (17/17), `test-dossiers-comptables-db.ts` (16/16), `test-mon-annee.ts`, `test-dossier-comptable-pdf.ts`. L'autoliquidation est codée le 30 (section du dessus).
+
+## LES COINS DU TICKET AU DOIGT ET LA PHOTO FLOUE À LA PRISE DE VUE : CODÉS (29 novembre 2026), EN ATTENTE DE SA BATTERIE
+
+Ses « oui » du 29 sur la planche. Quand le téléphone doute, la feuille des coins ; une photo floue ou un ticket trop loin s'arrêtent à la prise de vue, « Reprendre la photo » rouvre l'appareil. Ma TVA et la carte du relevé, par un seul crochet (`PriseDuTicket.tsx`, `ARCHITECTURE.md` §621). Joué ici dans l'appli : `test-coins-du-ticket-e2e.ts` (4/4), `test-photo-du-check-up-e2e.ts` (4/4). Batterie : une seule à la fin, pour l'ensemble des lots (sa consigne du 29). Le FEC en deux cas : renseigné en ligne, pas codé (`docs/coins-du-ticket-et-fec.md`).
+
 ## LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : CODÉ (25 novembre 2026), SUR `main` (29 novembre)
 
-Ses choix du 24 et son « on code tout ». Le PDF : registre des ventes, une page par catégorie sous son numéro de compte, chaque pièce numérotée (A 041), le ticket réécrit lisible avec sa photo nettoyée dessous (B). L'Excel à quatre onglets et le FEC d'import, rangés avec lui (migration 0200), sous lui dans Mes dossiers. Les numéros de compte dans Réglages, la catégorie d'une ligne choisie sur le relevé. Le ticket recadré dans le téléphone par la règle de la planche, l'originale gardée. Une seule batterie pour l'ensemble, avec le flux de publication des planches en deux jobs. Reste : les coins au doigt (planche), l'autoliquidation, la caisse (`TODO.md`).
+Ses choix du 24 et son « on code tout ». Le PDF : registre des ventes, une page par catégorie sous son numéro de compte, chaque pièce numérotée (A 041), le ticket réécrit lisible avec sa photo nettoyée dessous (B). L'Excel à quatre onglets et le FEC d'import, rangés avec lui (migration 0200), sous lui dans Mes dossiers. Les numéros de compte dans Réglages, la catégorie d'une ligne choisie sur le relevé. Le ticket recadré dans le téléphone par la règle de la planche, l'originale gardée. Une seule batterie pour l'ensemble, avec le flux de publication des planches en deux jobs. Reste : l'autoliquidation, la caisse (`TODO.md`). Les coins au doigt : codés le 29 (ci-dessus).
 
 ## DEUX LOTS RÉUNIS SUR `claude/laughing-wright-xxntzg` (23 novembre 2026) : LA PILE DU ROBINET EN 3D ET LES ÉCARTEMENTS DE RAIN BIRD, DEPUIS SUR `main`
 

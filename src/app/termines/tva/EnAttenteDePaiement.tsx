@@ -6,7 +6,9 @@ import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { jourCourt, jourEtMois, jourNumerique } from "@/lib/jour";
 import { enEuros } from "@/lib/euros";
-import { LIBELLES_MOYEN, MOYENS_PROPOSES, type MoyenDePaiement } from "@/lib/acomptes-facture";
+import { especesAuDelaDuPlafond, LIBELLES_MOYEN, MOYENS_PROPOSES, type MoyenDePaiement } from "@/lib/acomptes-facture";
+import { montantSaisi } from "@/lib/achat-tva";
+import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
 import { noterPaiementAction, remettrePaiementAction, retirerPaiementAction, soldeFactureAction } from "./actions";
 import { MarqueAncienIban } from "@/components/atlas/AlerteAncienIban";
@@ -291,6 +293,9 @@ export default function EnAttenteDePaiement({
               {ouverte !== f.id && (
                 <PayePar moyen={moyenDe(f.id)} choisir={(m) => setMoyens((t) => ({ ...t, [f.id]: m }))} />
               )}
+              {/* « J'ai reçu le paiement » solde d'un appui : l'avertissement
+                  vient dès que les espèces sont choisies, avant l'appui. */}
+              {ouverte !== f.id && especesAuDelaDuPlafond(moyenDe(f.id), Number(f.reste), f.paiements) && <PlafondDesEspeces marge="mt-3" />}
 
               {/* **Le bouton vert sur toute la largeur, « J'ai reçu une
                   partie » dessous** — sa planche du 25 octobre 2026, bouts
@@ -577,6 +582,7 @@ function SaisieDuReglement({
           €
         </span>
       </div>
+      {especesAuDelaDuPlafond(moyen, montantSaisi(montant), facture.paiements) && <PlafondDesEspeces marge="" />}
       <button
         type="button"
         // Rien de tapé, rien à enregistrer : le refus se voit AVANT l'appui,

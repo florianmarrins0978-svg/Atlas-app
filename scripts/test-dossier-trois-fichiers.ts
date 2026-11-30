@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { inflateRawSync } from "node:zlib";
 import {
   codeDuTiers,
+  encaissementsEnEspeces,
+  jourOuLaCaisseManque,
   montantsDeLaLigne,
+  refusDeLaCaisse,
   numerosDesPieces,
   ordreDesCategories,
   registreDesVentes,
@@ -25,7 +28,10 @@ import { lireClasseur } from "../src/server/import/lire-classeur";
 //   · chaque écriture du FEC est équilibrée, à dix-huit colonnes, au format
 //     de l'administration, et la TVA d'une vente suit son régime ;
 //   · le fichier ne prend jamais le nom du FEC légal ;
-//   · l'Excel s'ouvre, avec ses quatre onglets et ses totaux.
+//   · l'Excel s'ouvre, avec ses quatre onglets et ses totaux ;
+//   · un paiement en espèces passe au journal de caisse, son dépôt passe de la
+//     caisse à la banque par le 58, et la caisse ne passe jamais sous zéro
+//     (sa planche « Le FEC, deux cas », validée le 29 novembre 2026).
 
 let passed = 0;
 let failed = 0;
@@ -41,11 +47,11 @@ async function test(nom: string, fn: () => void | Promise<void>) {
   }
 }
 
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574" };
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
 const factures: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ date: "2026-10-08", montant: 257400 }] },
-  { numero: "F-2026-041", date: "2026-10-05", client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ date: "2026-10-20", montant: 378000 }] },
+  { numero: "F-2026-038", date: "2026-09-17", client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ date: "2026-10-08", montant: 257400, especes: false }] },
+  { numero: "F-2026-041", date: "2026-10-05", client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ date: "2026-10-20", montant: 378000, especes: false }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
@@ -60,8 +66,8 @@ const factures: FactureDuDossier[] = [
     ttc: 367000,
     avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
     paiements: [
-      { date: "2026-10-25", montant: 100000 },
-      { date: "2026-11-03", montant: 50000 },
+      { date: "2026-10-25", montant: 100000, especes: false },
+      { date: "2026-11-03", montant: 50000, especes: false },
     ],
   },
 ];
@@ -100,6 +106,7 @@ const entree = (autour: Partial<EntreeDuFec> = {}): EntreeDuFec => ({
   comptes: COMPTES,
   ventes: registre.periode,
   lignes,
+  especes: [],
   ...autour,
 });
 
@@ -121,7 +128,7 @@ async function main() {
 
   await test("la TVA d'une ligne vient de sa pièce, ramenée au prorata de ce qui est sorti du compte", () => {
     const base = { cle: "carburant" as const, sens: "sortie" as const, franchise: false, perdu: false };
-    assert.deepEqual(montantsDeLaLigne({ ...base, ttc: 8115, piece: { genre: "ticket", tva: 1353, ttc: 8115 } }), { ht: 6762, tva: 1353, tvaNonLue: false });
+    assert.deepEqual(montantsDeLaLigne({ ...base, ttc: 8115, piece: { genre: "ticket", tva: 1353, ttc: 8115 } }), { ht: 6762, tva: 1353, tvaNonLue: false, autoliquidee: 0 });
     // Le ticket dit 52,00 € dont 8,67 € de TVA, la banque 54,10 € : la TVA suit le payé.
     assert.equal(montantsDeLaLigne({ ...base, ttc: 5410, piece: { genre: "ticket", tva: 867, ttc: 5200 } }).tva, 902);
     // Une facture payée en partie déduit sa part de TVA, pas toute.
@@ -130,8 +137,8 @@ async function main() {
 
   await test("rien ne se devine : une TVA non lue se dit, et ce qui ne déduit pas rend zéro", () => {
     const base = { sens: "sortie" as const, ttc: 12000, franchise: false, perdu: false };
-    assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "non-lue" } }), { ht: 12000, tva: 0, tvaNonLue: true });
-    assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "facture", ht: null, ttc: 12000 } }), { ht: 12000, tva: 0, tvaNonLue: true });
+    assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "non-lue" } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 });
+    assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "facture", ht: null, ttc: 12000 } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 });
     assert.equal(montantsDeLaLigne({ ...base, cle: "assurances", piece: { genre: "facture", ht: 10000, ttc: 12000 } }).tva, 0, "une assurance n'a pas de TVA à déduire");
     assert.equal(montantsDeLaLigne({ ...base, cle: "carburant", perdu: true, piece: { genre: "aucune" } }).tva, 0, "un ticket perdu ne déduit rien");
     assert.equal(montantsDeLaLigne({ ...base, cle: "carburant", franchise: true, piece: { genre: "ticket", tva: 2000, ttc: 12000 } }).tva, 0, "en franchise, rien ne se déduit");
@@ -201,6 +208,25 @@ async function main() {
     assert.ok(!franchise.some((x) => x.compte.startsWith("445")), "une franchise a écrit de la TVA");
     assert.equal(franchise.find((x) => x.piece === "F-2026-041" && x.compte === "706")?.credit, 378000);
     assert.ok(ecrituresEquilibrees(debits).ok && ecrituresEquilibrees(franchise).ok);
+  });
+
+  // L'autoliquidation d'un sous-traitant (sa planche, validée le 30 novembre
+  // 2026) : sa facture de 2 400 € HT arrive sans TVA, payée 2 400 € ; 480 €
+  // dus au 4452, déduits au 44566, au jour du paiement ; en franchise, la
+  // charge les porte.
+  await test("une facture autoliquidée : hors taxe payé, 480 € dus et déduits au jour du paiement", () => {
+    const base = { cle: "soustraitance" as const, sens: "sortie" as const, franchise: false, perdu: false };
+    assert.deepEqual(montantsDeLaLigne({ ...base, ttc: 240000, piece: { genre: "ticket", tva: 0, ttc: 240000, autoliquidee: 48000 } }), { ht: 240000, tva: 0, tvaNonLue: false, autoliquidee: 48000 });
+    assert.equal(montantsDeLaLigne({ ...base, franchise: true, ttc: 240000, piece: { genre: "ticket", tva: 0, ttc: 240000, autoliquidee: 48000 } }).autoliquidee, 48000, "en franchise, elle reste due");
+    assert.equal(montantsDeLaLigne({ ...base, ttc: 120000, piece: { genre: "ticket", tva: 0, ttc: 240000, autoliquidee: 48000 } }).autoliquidee, 24000, "payée à moitié, la moitié est due");
+    const martin = ligne({ ref: "A 190", jour: "2026-10-29", libelle: "VIR TERRASSEMENT MARTIN", sens: "sortie", ttc: 240000, ht: 240000, tva: 0, autoliquidee: 48000, cle: "soustraitance", compte: "604", tiers: "Terrassement Martin", justificatif: "ticket", pieceEnMots: "Ticket", pieceDate: "2026-10-20" });
+    const avec = ecrituresDuDossier(entree({ lignes: [...lignes, martin] }));
+    const od = avec.filter((x) => x.piece === "A 190" && x.journal === "OD");
+    assert.deepEqual(od.map((x) => [x.compte, x.debit, x.credit, x.date]), [["44566", 48000, 0, "2026-10-29"], ["4452", 0, 48000, "2026-10-29"]]);
+    assert.ok(ecrituresEquilibrees(avec).ok);
+    const enFranchise = ecrituresDuDossier(entree({ franchise: true, lignes: [martin] }));
+    assert.deepEqual(enFranchise.filter((x) => x.journal === "OD").map((x) => [x.compte, x.debit, x.credit]), [["604", 48000, 0], ["4452", 0, 48000]]);
+    assert.ok(ecrituresEquilibrees(enFranchise).ok);
   });
 
   await test("le lettrage relie ce qui se solde ICI, et seulement cela", () => {
@@ -277,6 +303,86 @@ async function main() {
     // Les sorties de l'onglet Achats suivent l'ordre du PDF : catégorie, puis date.
     assert.deepEqual(sortiesDansLOrdre(lignes).map((l) => l.cle), ["materiaux", "carburant", "assurances", "salaires"]);
     assert.ok(ordreDesCategories().indexOf("clients") === 0);
+  });
+
+  // ─── Les espèces : la planche « Le FEC, deux cas », validée le 29 novembre 2026.
+  // Mme Garnier paie sa facture de 660 € en espèces le 14 ; l'argent est
+  // déposé à la banque le 21.
+  const garnier: FactureDuDossier = {
+    numero: "F-2026-050",
+    date: "2026-10-09",
+    client: "Mme Garnier",
+    chantier: "Taille de haie",
+    parTaux: [{ taux: "10.00", ht: 60000, tva: 6000 }],
+    ht: 60000,
+    tva: 6000,
+    ttc: 66000,
+    avoirs: [],
+    paiements: [{ date: "2026-10-14", montant: 66000, especes: true }],
+  };
+  const avecGarnier = [...factures, garnier];
+  const depot = ligne({ ref: "A 186", jour: "2026-10-21", libelle: "VERSEMENT ESPECES", sens: "entree", ttc: 66000, cle: "especesDeposees", compte: "580" });
+  const especes = ecrituresDuDossier(
+    entree({ ventes: registreDesVentes(avecGarnier, "2026-10-01", "2026-10-31").periode, lignes: [...lignes, depot], especes: encaissementsEnEspeces(avecGarnier, "2026-10-01", "2026-10-31") })
+  );
+
+  await test("un paiement en espèces passe au journal de caisse, et sa TVA devient due", () => {
+    const caisse = especes.filter((x) => x.piece === "F-2026-050" && x.journal === "CA");
+    assert.deepEqual(
+      caisse.map((x) => [x.date, x.compte, x.debit, x.credit]),
+      [
+        ["2026-10-14", "530", 66000, 0],
+        ["2026-10-14", "411", 0, 66000],
+        ["2026-10-14", "44574", 6000, 0],
+        ["2026-10-14", "44571", 0, 6000],
+      ]
+    );
+    assert.equal(caisse.find((x) => x.compte === "411")?.aux, "MMEGARNIER");
+    // La facture est soldée ICI, par ses espèces : elle se lettre.
+    const client = especes.filter((x) => x.piece === "F-2026-050" && x.compte === "411").map((x) => x.lettre);
+    assert.equal(client.length, 2);
+    assert.ok(client[0] && client[0] === client[1], "la facture payée en espèces n'est pas lettrée avec son règlement");
+    // Un paiement qui passe par la banque ne passe jamais aussi par la caisse.
+    assert.ok(!especes.some((x) => x.journal === "CA" && x.piece === "F-2026-041"), "un virement a été écrit en caisse");
+    assert.ok(ecrituresEquilibrees(especes).ok);
+  });
+
+  await test("le dépôt des espèces passe de la caisse à la banque par le 58", () => {
+    const d = especes.filter((x) => x.piece === "A 186");
+    assert.deepEqual(
+      d.map((x) => [x.journal, x.compte, x.debit, x.credit]),
+      [
+        ["BQ", "512", 66000, 0],
+        ["BQ", "580", 0, 66000],
+        ["CA", "580", 66000, 0],
+        ["CA", "530", 0, 66000],
+      ].sort((a, b) => ["VT", "HA", "BQ", "CA"].indexOf(a[0] as string) - ["VT", "HA", "BQ", "CA"].indexOf(b[0] as string))
+    );
+    // Le 58 revient à zéro, et la caisse aussi.
+    const solde = (compte: string) => especes.filter((x) => x.compte === compte && (x.piece === "A 186" || x.piece === "F-2026-050")).reduce((s, x) => s + x.debit - x.credit, 0);
+    assert.equal(solde("580"), 0);
+    assert.equal(solde("530"), 0);
+    assert.deepEqual([...new Set(especes.map((x) => x.journal))], ["VT", "HA", "BQ", "CA"], "le journal de caisse ne suit pas les autres");
+  });
+
+  await test("la caisse ne passe jamais sous zéro : le jour où elle manque se dit", () => {
+    assert.equal(jourOuLaCaisseManque(0, [{ jour: "2026-10-14", montant: 66000 }, { jour: "2026-10-21", montant: -66000 }]), null);
+    // Reçu et déposé le même jour : la caisse ne manque pas.
+    assert.equal(jourOuLaCaisseManque(0, [{ jour: "2026-10-14", montant: -30000 }, { jour: "2026-10-14", montant: 30000 }]), null);
+    assert.deepEqual(jourOuLaCaisseManque(10000, [{ jour: "2026-10-14", montant: 66000 }, { jour: "2026-10-21", montant: -82000 }]), { jour: "2026-10-21", manque: 6000 });
+    // Le premier jour seulement, même si elle remonte ensuite.
+    assert.deepEqual(jourOuLaCaisseManque(0, [{ jour: "2026-10-03", montant: -100 }, { jour: "2026-10-04", montant: 50000 }]), { jour: "2026-10-03", manque: 100 });
+    assert.equal(refusDeLaCaisse(null), null);
+    assert.equal(
+      // Les montants s'écrivent avec l'espace insécable de l'appli devant « € ».
+      refusDeLaCaisse({ jour: "2026-10-21", manque: 6000 })?.replace(/\s/g, " "),
+      "La caisse passerait sous zéro le 21/10/2026 : il manque 60,00 € d'espèces reçues. Notez le paiement en espèces, ou rangez ce dépôt autrement."
+    );
+    // Seuls les paiements en espèces de la période entrent en caisse.
+    assert.deepEqual(
+      encaissementsEnEspeces(avecGarnier, "2026-10-01", "2026-10-31").map((x) => [x.jour, x.montant, x.facture.numero, x.facture.tva, x.facture.ttc]),
+      [["2026-10-14", 66000, "F-2026-050", 6000, 66000]]
+    );
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

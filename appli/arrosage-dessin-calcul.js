@@ -1,3 +1,4 @@
+"use strict";
 var CROQUIS = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -17,15 +18,47 @@ var CROQUIS = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // ../../../AppData/Local/Temp/claude/c--Users-Flori-Desktop-atlas-real-app-atlas-app/a534a784-4632-483a-988b-e2b3d17c1aef/scratchpad/entree-dessin.ts
-  var entree_dessin_exports = {};
-  __export(entree_dessin_exports, {
+  // node_modules/.cache/instantanes-arrosage/arrosage-dessin-calcul.ts
+  var arrosage_dessin_calcul_exports = {};
+  __export(arrosage_dessin_calcul_exports, {
     LIBELLES: () => LIBELLES,
     echelleDuCroquis: () => echelleDuCroquis,
     etatDuCroquis: () => etatDuCroquis,
     longueurDeLAmenee: () => longueurDeLAmenee,
     trajetLePlusLong: () => trajetLePlusLong
   });
+
+  // src/lib/arrosage/croquis-complet.ts
+  function etatDuCroquis(croquis) {
+    const manque = [];
+    if (croquis.zonesMesurees === 0) manque.push("metres");
+    if (!croquis.piquage) manque.push("piquage");
+    if (!croquis.nourrice) manque.push("nourrice");
+    return {
+      complet: manque.length === 0,
+      manque,
+      lu: {
+        zonesMesurees: croquis.zonesMesurees,
+        nourrice: croquis.nourrice,
+        piquage: croquis.piquage,
+        branchement: croquis.branchement === "compteur" ? "compteur" : "ailleurs"
+      }
+    };
+  }
+  var LIBELLES = {
+    nourrice: {
+      titre: "Pas de plan : il manque la nourrice.",
+      geste: "Dessinez son emplacement d\xE9finitif sur le croquis, puis reprenez la photo."
+    },
+    metres: {
+      titre: "Pas de plan : il manque les m\xE9tr\xE9s.",
+      geste: "\xC9crivez la longueur et la largeur de chaque partie du jardin, puis reprenez la photo."
+    },
+    piquage: {
+      titre: "Pas de plan : il manque le piquage.",
+      geste: "Marquez sur le croquis l\u2019endroit o\xF9 l\u2019arrosage se branche sur l\u2019eau, puis reprenez la photo."
+    }
+  };
 
   // src/lib/arrosage/geometrie-croquis.ts
   var ECART_MAX_ENTRE_ZONES = 2;
@@ -116,37 +149,5 @@ var CROQUIS = (() => {
     }
     return { ok: true, metres: Math.round(plusLong * 10) / 10, estimee: true };
   }
-
-  // src/lib/arrosage/croquis-complet.ts
-  function etatDuCroquis(croquis) {
-    const manque = [];
-    if (croquis.zonesMesurees === 0) manque.push("metres");
-    if (!croquis.piquage) manque.push("piquage");
-    if (!croquis.nourrice) manque.push("nourrice");
-    return {
-      complet: manque.length === 0,
-      manque,
-      lu: {
-        zonesMesurees: croquis.zonesMesurees,
-        nourrice: croquis.nourrice,
-        piquage: croquis.piquage,
-        branchement: croquis.branchement === "compteur" ? "compteur" : "ailleurs"
-      }
-    };
-  }
-  var LIBELLES = {
-    nourrice: {
-      titre: "Pas de plan : il manque la nourrice.",
-      geste: "Dessinez son emplacement d\xE9finitif sur le croquis, puis reprenez la photo."
-    },
-    metres: {
-      titre: "Pas de plan : il manque les m\xE9tr\xE9s.",
-      geste: "\xC9crivez la longueur et la largeur de chaque partie du jardin, puis reprenez la photo."
-    },
-    piquage: {
-      titre: "Pas de plan : il manque le piquage.",
-      geste: "Marquez sur le croquis l\u2019endroit o\xF9 l\u2019arrosage se branche sur l\u2019eau, puis reprenez la photo."
-    }
-  };
-  return __toCommonJS(entree_dessin_exports);
+  return __toCommonJS(arrosage_dessin_calcul_exports);
 })();

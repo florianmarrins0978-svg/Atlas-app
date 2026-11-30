@@ -230,17 +230,25 @@ export default function DepuisUnDevis() {
               {m.titre}
             </h2>
             <p className="mt-[10px] text-[15px]">{m.phrase}</p>
-            {m.nourrice && (
+            {m.nourrices.length > 0 && (
               <>
-                <div className="mt-3 overflow-hidden rounded-[16px] py-2" style={{ backgroundColor: "#ffffff", boxShadow: `inset 0 0 0 1px ${colors.line}` }}>
-                  <Dessin
-                    n={m.nourrice}
-                    couleurs={[]}
-                    etats={m.nourrice.poses.map((_, i) => (m.absentes.has(i) ? "absente" : ""))}
-                    reseauDeVoie={Array.from({ length: m.voies }, (_, i) => i)}
-                  />
-                </div>
-                <h3 className="mt-4 text-[14px] font-semibold">Avec la nourrice</h3>
+                {/* Au-delà de six voies, deux nourrices, l'une sous l'autre comme le dessin de secours de
+                    l'écran du plan (NourriceEclatee) ; R1, R2… se suivent de l'une à l'autre. */}
+                {m.nourrices.map((x, k) => {
+                  const debut = k ? m.nourrices[0].voies : 0;
+                  return (
+                    <div key={k} className="mt-3 overflow-hidden rounded-[16px] py-2" style={{ backgroundColor: "#ffffff", boxShadow: `inset 0 0 0 1px ${colors.line}` }}>
+                      <Dessin
+                        n={x.n}
+                        couleurs={[]}
+                        etats={x.n.poses.map((_, i) => (x.absentes.has(i) ? "absente" : ""))}
+                        reseauDeVoie={Array.from({ length: x.voies }, (_, i) => debut + i)}
+                        motEntier={k === m.nourrices.findIndex((y) => y.goutte > 0)}
+                      />
+                    </div>
+                  );
+                })}
+                <h3 className="mt-4 text-[14px] font-semibold">{m.nourrices.length > 1 ? "Avec les nourrices" : "Avec la nourrice"}</h3>
                 <div className="mt-[10px] flex flex-wrap gap-x-2 gap-y-3 rounded-[14px] px-[10px] py-[14px]" style={{ backgroundColor: colors.card }}>
                   {m.bac.map((b) => {
                     const src = photoDe(b.cle);

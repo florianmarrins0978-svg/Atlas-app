@@ -2893,6 +2893,39 @@ export const reglementsRetires = pgTable(
   (t) => [index("reglements_retires_facture_idx").on(t.entrepriseId, t.factureId)]
 );
 
+/**
+ * Le journal des paiements (migration 0202) : chaque paiement noté, corrigé ou
+ * retiré y laisse une ligne, chaînée à la précédente par son empreinte. Écrit
+ * par un déclencheur de la base, jamais par le code : l'application n'a que le
+ * droit de le lire (logiciel de caisse, CGI art. 286, I, 3° bis). Rien ne
+ * s'en montre à l'écran ; il part dans Mes données.
+ */
+export const journalDesPaiements = pgTable(
+  "journal_des_paiements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id").notNull(),
+    rang: bigint("rang", { mode: "number" }).notNull(),
+    geste: text("geste", { enum: ["repris", "ajoute", "modifie", "retire"] }).notNull(),
+    paiementId: uuid("paiement_id").notNull(),
+    factureId: uuid("facture_id").notNull(),
+    datePaiement: date("date_paiement").notNull(),
+    montant: numeric("montant", { precision: 12, scale: 2 }).notNull(),
+    moyen: text("moyen"),
+    numero: text("numero"),
+    libelle: text("libelle"),
+    solde: boolean("solde").notNull(),
+    origine: text("origine").notNull(),
+    ecritLe: timestamp("ecrit_le", { withTimezone: true }).notNull(),
+    empreintePrecedente: text("empreinte_precedente").notNull(),
+    empreinte: text("empreinte").notNull(),
+  },
+  (t) => [
+    unique("journal_des_paiements_rang_unique").on(t.entrepriseId, t.rang),
+    index("journal_des_paiements_paiement_idx").on(t.entrepriseId, t.paiementId),
+  ]
+);
+
 export const lignesFacture = pgTable(
   "lignes_facture",
   {
@@ -3323,6 +3356,12 @@ export const achatsTva = pgTable("achats_tva", {
   /** La TVA écrite sur le ticket, celle qu'il a payée. `null` sur un achat
    *  d'avant 0129, où elle se confondait avec la part déductible. */
   tvaTicket: numeric("tva_ticket", { precision: 12, scale: 2 }),
+  /** La facture d'un sous-traitant en autoliquidation (migration 0203) : sans
+   *  TVA, que l'artisan doit lui-même. `totalTtc` porte alors le hors taxe, la
+   *  date est celle du paiement, et `tvaAutoliquidee` la TVA due, calculée
+   *  par le serveur (`achatAutoliquide`). */
+  autoliquidation: boolean("autoliquidation").notNull().default(false),
+  tvaAutoliquidee: numeric("tva_autoliquidee", { precision: 12, scale: 2 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -4800,7 +4839,7 @@ export const mouvementsBancaires = pgTable("mouvements_bancaires", {
   justification: text("justification", { enum: ["ticket", "facture", "ticket_perdu", "motif", "facture_hors_atlas"] }),
   achatId: uuid("achat_id"),
   factureRecueId: uuid("facture_recue_id"),
-  motif: text("motif", { enum: ["fournisseur", "salaire", "loyer", "impots", "pret", "perso", "remboursement", "aide", "entre_comptes"] }),
+  motif: text("motif", { enum: ["fournisseur", "salaire", "loyer", "impots", "pret", "perso", "remboursement", "aide", "entre_comptes", "especes"] }),
   /**
    * La facture faite hors d'Atlas qui justifie un virement reçu (migration
    * 0150) : son fichier, sa forme, et le total LU dessus. Vides sinon.

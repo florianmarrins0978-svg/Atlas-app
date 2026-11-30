@@ -10,23 +10,19 @@
   peux le nommer réducteur de pression PN15 en 3/4 de pouce ».
 
   CE QU'ELLE MONTRE. Sa pièce détourée sur ses quatre photos (arrosage-photos/regulateur-ff34-*.png),
-  puis modelée (regulateur-3d/piece.js) et posée dans la nourrice en 3D à la place du régulateur noir,
-  de 1 à 6 voies. La pièce seule se regarde de près. « Noir » remet l'ancien, pour comparer.
+  puis modelée et posée dans la nourrice en 3D, de 1 à 6 voies. La pièce seule se regarde de près.
 
-  CE QUI NE CHANGE PAS. La scène, les autres pièces, la composition et le toucher sont ceux de
-  nourrice-3d/, sans une ligne changée : l'écran du plan et la page des outils du site montrent encore
-  le noir. RIEN N'EST CODÉ dans l'appli : sur son « oui », la pièce entre dans nourrice-3d/pieces/, les
-  photos de l'éclaté du PDF se refont, sa photo détourée remplace celle de la liste des pièces.
-
-  SON NOM. La pièce nickelée porte le nom qu'il lui a donné le 30 novembre, écrit comme le catalogue
-  écrit un pouce : il y entrera avec elle (la clé reste regulateur-ff34). L'ancienne garde le nom que le
-  catalogue porte encore (CATALOGUE.piecesNourrice), lu ici, jamais réécrit.
+  DANS L'APPLI DEPUIS LE 30 NOVEMBRE 2026, sur son « oui » (« J'ai vu la planche et elle me va ») : la
+  pièce a pris la place du régulateur noir dans le jeu de la nourrice (nourrice-3d/pieces/
+  vanne-regulateur.js), ses matières sont celles de la nourrice, et la planche ouvre la nourrice de
+  l'appli (nourrice-3d/vue.js, ouvrirNourrice). Le bouton « Noir », qui remettait l'ancien pour
+  comparer, est retiré : l'ancien n'existe plus. Son nom est celui du catalogue (CATALOGUE.piecesNourrice).
 -->
 <!-- La carte des imports passe AVANT tout chargement de module : posée après, le navigateur l'ignore. -->
 <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="vendor/three/three.module.min.js">
-<link rel="modulepreload" href="regulateur-3d/vue.js">
-<link rel="modulepreload" href="regulateur-3d/piece.js">
+<link rel="modulepreload" href="nourrice-3d/vue.js">
+<link rel="modulepreload" href="nourrice-3d/pieces/vanne-regulateur.js">
 <link rel="modulepreload" href="nourrice-3d/scene.js">
 <link rel="modulepreload" href="nourrice-3d/formes.js">
 <link rel="modulepreload" href="nourrice-3d/pieces/index.js">
@@ -70,7 +66,7 @@
 <body data-charte="origine">
 <div class="entete">
   <h1>Le réducteur nickelé</h1>
-  <p>Votre pièce à la place du noir. Touchez la nourrice pour l’éclater, tournez avec le doigt. Rien n’est codé.</p>
+  <p>Votre pièce, dans l’appli depuis le 30 novembre. Le bouton du noir est retiré : l’ancien n’y est plus. Touchez la nourrice pour l’éclater, tournez avec le doigt.</p>
 </div>
 <main class="ecran">
   <h2 id="titre">Nourrice</h2>
@@ -81,9 +77,6 @@
   </div>
   <div class="voies premier" role="group" aria-label="Ce qu’on regarde">
     <button type="button" data-montrer="nourrice" aria-pressed="true">Dans la nourrice</button><button type="button" data-montrer="seule" aria-pressed="false">La pièce seule</button>
-  </div>
-  <div class="voies" role="group" aria-label="Le réducteur">
-    <button type="button" data-lequel="nickel" aria-pressed="true">Nickelé</button><button type="button" data-lequel="noir" aria-pressed="false">Noir</button>
   </div>
   <div class="voies" id="montage" role="group" aria-label="Montage">
     <button type="button" data-montage="montee" aria-pressed="true">Montée</button><button type="button" data-montage="eclatee" aria-pressed="false">Éclatée</button>
@@ -134,38 +127,45 @@ window.addEventListener("unhandledrejection", function () { refuser(REFUS.charge
 </script>
 <script src="arrosage-catalogue.js"></script>
 <script type="module">
-import { ouvrirAvecRegulateur } from "./regulateur-3d/vue.js";
+import { ouvrirNourrice } from "./nourrice-3d/vue.js";
+import * as F from "./nourrice-3d/formes.js";
+import vanneEtReducteur from "./nourrice-3d/pieces/vanne-regulateur.js";
 
-var $ = function (id) { return document.getElementById(id); }, toile = $("scene"), CAT = window.CATALOGUE;
+var $ = function (id) { return document.getElementById(id); }, toile = $("scene"), CAT = window.CATALOGUE, CLE = "regulateur-ff34";
 // Trois voies dont une en goutte-à-goutte : la plus petite nourrice où la pièce se voit à côté d'une voie d'arroseurs.
-var etat = { montrer: "nourrice", lequel: "nickel", voies: 3, goutte: 1, eclatee: false, vue: "biais" }, V = null;
-// Le nom qu'il a donné à sa pièce le 30 novembre 2026 ; l'ancienne garde celui du catalogue.
-var NOMS = { nickel: 'Réducteur de pression PN15 3/4"', noir: CAT.piecesNourrice["regulateur-ff34"].nom };
-var SOUS = { nickel: "Le vôtre, en laiton nickelé.", noir: "L’ancien, d’après la photo d’un site marchand." };
+var etat = { montrer: "nourrice", voies: 3, goutte: 1, eclatee: false, vue: "biais" }, V = null, seule = null;
 
 function presser(attribut, valeur) {
   document.querySelectorAll("[data-" + attribut + "]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset[attribut] === String(valeur))); });
 }
 function boutons() {
-  var seule = etat.montrer === "seule";
-  presser("montrer", etat.montrer); presser("lequel", etat.lequel); presser("voies", etat.voies); presser("vue", etat.vue);
+  var s = etat.montrer === "seule";
+  presser("montrer", etat.montrer); presser("voies", etat.voies); presser("vue", etat.vue);
   presser("montage", etat.eclatee ? "eclatee" : "montee");
-  $("montage").hidden = seule; $("compter").hidden = seule;
+  $("montage").hidden = s; $("compter").hidden = s;
   // Au moins une voie de goutte-à-goutte : sans elle, la nourrice n'a pas de réducteur à montrer.
   var gg = "";
   for (var j = 1; j <= etat.voies; j++) gg += '<button type="button" data-goutte="' + j + '" aria-pressed="' + (j === etat.goutte) + '">' + j + "</button>";
   $("goutte").innerHTML = gg;
-  $("titre").textContent = seule ? NOMS[etat.lequel] : CAT.ficheNourrice(etat.voies, etat.goutte).nom;
-  $("sous-titre").textContent = seule ? SOUS[etat.lequel] : "Dont " + etat.goutte + " en goutte-à-goutte.";
-  toile.setAttribute("aria-label", seule ? "Le réducteur de pression en 3D. Il se tourne au doigt." : "La nourrice en 3D. Un toucher l’éclate, un second la remonte.");
+  $("titre").textContent = s ? CAT.piecesNourrice[CLE].nom : CAT.ficheNourrice(etat.voies, etat.goutte).nom;
+  $("sous-titre").textContent = s ? "Le vôtre, en laiton nickelé." : "Dont " + etat.goutte + " en goutte-à-goutte.";
+  toile.setAttribute("aria-label", s ? "Le réducteur de pression en 3D. Il se tourne au doigt." : "La nourrice en 3D. Un toucher l’éclate, un second la remonte.");
 }
-function reposer() { if (etat.montrer === "seule") V.montrerSeule(); else V.montrer(etat.voies, etat.goutte); boutons(); }
+// La pièce seule : une colonne d'une pièce, posée dans la scène de la nourrice, que rien n'éclate. Sa
+// géométrie est celle du jeu de l'appli, construite une fois, au premier regard.
+function montrerSeule() {
+  if (!seule) { seule = {}; seule[CLE] = vanneEtReducteur[CLE](F); seule[CLE].cle = CLE; }
+  if (etat.eclatee) V.eclater(false);
+  var d = seule[CLE];
+  V.scene.poser({ pieces: [{ cle: CLE, rang: "colonne", colonne: 0, retourne: false, L: d.bas.z - d.haut.z, monte: [0, 0], eclate: [0, 0], indice: 0 }], colonnes: [{ parent: -1, xMonte: 0, xEclate: 0, pieces: [0] }], erreurs: [] }, seule);
+  V.scene.regarder(etat.vue || "biais", false);
+}
+function reposer() { if (etat.montrer === "seule") montrerSeule(); else V.montrer(etat.voies, etat.goutte); boutons(); }
 
 document.addEventListener("click", function (e) {
   if (!V) return;
   var b = e.target.closest("button"); if (!b) return;
   if (b.dataset.montrer) { etat.montrer = b.dataset.montrer; reposer(); }
-  else if (b.dataset.lequel) { etat.lequel = b.dataset.lequel; V.prendre(etat.lequel); boutons(); }
   else if (b.dataset.voies) { etat.voies = Number(b.dataset.voies); etat.goutte = Math.min(etat.goutte, etat.voies); reposer(); }
   else if (b.dataset.goutte) { etat.goutte = Number(b.dataset.goutte); reposer(); }
   else if (b.dataset.montage) V.eclater(b.dataset.montage === "eclatee");
@@ -173,8 +173,10 @@ document.addEventListener("click", function (e) {
 });
 
 try {
-  V = ouvrirAvecRegulateur(toile, { ficheNourrice: CAT.ficheNourrice, hdri: "vendor/hdri/studio.exr" });
-  // Les boutons suivent l'état : un toucher sur la nourrice, ou la vue tournée à la main.
+  V = ouvrirNourrice(toile, { ficheNourrice: CAT.ficheNourrice, hdri: "vendor/hdri/studio.exr" });
+  // Les boutons suivent l'état : un toucher sur la nourrice, ou la vue tournée à la main. Sur la pièce
+  // seule, un toucher ne déplace rien (sa place éclatée est sa place montée) ; la nourrice retrouvée
+  // montre l'état où il l'a laissée, et ses boutons le disent.
   V.surEtat(function (e) { etat.eclatee = e.eclatee; etat.vue = e.vue; boutons(); });
   reposer();
   // La scène tourne : une phrase de refus posée par excès de prudence (un navigateur qui sait lire la
@@ -183,7 +185,7 @@ try {
   var attente = $("attente"), premiere = false;
   attente.className = "attente"; attente.textContent = "Chargement";
   V.scene.surImage(function () { if (premiere) return; premiere = true; attente.classList.add("part"); setTimeout(function () { attente.hidden = true; }, 400); });
-  // Pour les contrôles : l'état de la page, la mesure des axes dans la scène, la composition en cours.
+  // Pour les contrôles : l'état de la page, la nourrice, la scène, la composition en cours.
   window.__regulateur3d = { etat: etat, vue: V, scene: V.scene, erreurs: V.erreurs };
 } catch (erreur) {
   refuser(/WebGL/.test(String(erreur && erreur.message)) ? REFUS.webgl : REFUS.charge);

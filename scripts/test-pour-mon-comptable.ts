@@ -338,13 +338,14 @@ test("l'avancement compte les validées et les rejetées, jamais les corrigées"
 // n'explique ne pouvait se régler nulle part, et le dossier ne s'arrêtait plus.
 // Et le même jour : « je pouvais valider une facture qui n'était pas du montant ».
 
-test("un virement reçu a ses cinq réponses à lui, et un virement envoyé les siennes", () => {
+test("un virement reçu a ses six réponses à lui, et un virement envoyé les siennes", () => {
   assert.deepEqual(motifsDuSens("entree").map((m) => libelleMotif(m, "entree")), [
     "Un remboursement",
     "Mon argent perso",
     "Un prêt",
     "Une aide, une subvention",
     "Entre mes comptes",
+    "Espèces déposées",
   ]);
   assert.deepEqual(motifsDuSens("sortie").map((m) => libelleMotif(m, "sortie")), [
     "Un fournisseur",

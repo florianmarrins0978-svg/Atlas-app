@@ -38698,11 +38698,16 @@ rajouter. Sinon après, c'est bon, tu peux coder. »*
 | les numéros | ils courent sur les deux ; la seconde ne porte que les siens (`vue.numeros`), sinon chaque numéro redoublait. La légende prend l'union des deux ordres (`ordreDesNourrices`), et `test-numeros-nourrice-3d.ts` les confronte pour 7 à 12 voies |
 | la flèche | `reperes.js` en posait une seule, sur la dernière colonne d'arrivée : une par arrivée |
 | les mots du bas | sa planche `appli/arrosage-nourrice-3d-gag.html` : « goutte-à-goutte » en entier sous la première voie, GAG sous les suivantes, sur une nourrice comme sur deux (`reperes.js`, et `Dessin` pour l'écran de secours). Les mots étroits se posent d'abord ; un mot qui en couvrirait un autre se décale sur le côté libre, sinon d'une marche. Sur 90 nourrices, 84 se chevauchaient, plus aucune |
+| les pièces supprimées | grisées pose par pose (sa planche du 29 novembre) : `griserLesPoses` (`nourrice-3d/grisees.js`) marque les premières poses de chaque modèle, et la scène pose les poses marquées dans un lot à elles, sous le voile de « Voir » (une matière vaut pour tout un `InstancedMesh`). Combien sortent : `supprimeesParModele`, la règle du dessin de secours, une seule. La pile du robinet y passe aussi (`Infinity` : toute la pièce). La pièce changée reste dessinée telle que proposée, son choix |
+| les numéros, à deux nourrices | sa planche du 29 novembre (`appli/arrosage-nourrice-3d-numeros-12.html`) : éclatées, **une nourrice à la fois** (*« c'est une à la fois »*), la vue tient les deux compositions et pose la choisie (`vue.js`, `nourrice(k)`) ; montées, côte à côte. **Un numéro par modèle** (*« B un par pièces »*), sur sa première pose qui n'est pas grisée, aux numéros de la liste des deux même quand une seule est posée (`numeros.js` : `ordreDe`, `unParModele`, `seule`). Les colonnes disent leur rang de voie, pour que la seconde seule garde R7, R8… « Voir » une pièce que seule l'autre porte change de nourrice. Écarté : ses couleurs par pièce (trop de teintes proches, et les R ont déjà les leurs) |
 | l'amenée | un schéma au-dessus de la nourrice (`Amenee`, `NourriceEclatee.tsx`) : le piquage, le té, un tuyau vers chaque regard, le second en tirets, « à mesurer » ; à la largeur du téléphone, un point du dessin pour un pixel |
+| les deux regards | sa planche du 29 novembre (`appli/arrosage-deux-regards.html`, *« il faut que l'utilisateur puisse choisir et mettre la distance qui sépare les deux regards »*) : « Côte à côte » ou « Ailleurs », et la distance tapée (`parametres.regards`, lue par `lireLaDistance`, `src/lib/arrosage/regards.ts`, relue à l'enregistrement par `cotesDuPlanTiennentDebout` avec la même borne de 500 m). Tapée, le tuyau du té au second regard la prend (`pe-second-regard`, schéma en trait plein) et elle s'ajoute à l'amenée dans la perte (`amenee`, `calcul.js`) ; **pour tous les réseaux**, car le partage entre les deux regards se fait après le calcul : on ne sait pas encore lesquels iront au second, et une perte inconnue se compte la plus forte (règle 2). Une amenée devenue longue passe d'elle-même en Ø32, le tuyau du second regard suit son diamètre. Le plan se recalcule à la sortie du champ, pas à chaque chiffre (un plan de sept vannes : 0,5 à 0,6 s). Vide : « à mesurer », comme avant. « Ailleurs » : la réserve « R5 à R8 partent du second regard : le plan les trace depuis le premier. », dans le cadre de l'amenée seulement (le PDF ne porte aucune réserve) |
 | le PDF | deux photos côte à côte, à la même hauteur (chacune est recadrée sur sa nourrice, aucune échelle commune), numérotées comme l'écran. **Avant, le PDF d'un plan à sept réseaux ne se composait pas** : il cherchait la photo d'une nourrice de sept voies, qui n'existe pas (`test-pdf-du-plan-arrosage.ts`, vu rouge) |
 
-**Ce qui n'est pas fait.** Le montage d'un devis de fournisseur (`montageDuDevis`) au-delà de six
-électrovannes ; les instantanés des planches d'arrosage (`TODO.md`).
+**Ce qui n'est pas fait.** ~~Le montage d'un devis de fournisseur (`montageDuDevis`) au-delà de six
+électrovannes ; les instantanés des planches d'arrosage~~ (faits le 29 novembre). Reste : « Ailleurs »
+ne place pas le second regard sur le plan, qui trace encore ses réseaux depuis le premier, et le dit
+(`TODO.md`).
 
 **Conditions générales version 4** : l'article 14.6, déduit de la page
 publiée, et depuis le 24 novembre les articles 14.1 et 14.2 du module Paysage
@@ -38770,36 +38775,38 @@ du calendrier redisent l'étiquette des modules.
 - **un SIRET tapé APRÈS la carte ne raccourcit pas l'essai du prestataire** : la ligne en base le dit fini, Stripe non. Peu probable (la porte demande le SIRET), à trancher avec lui ;
 - un vrai paiement : aucune clé Stripe ici. Éprouvé contre le faux prestataire (`test-paiement-stripe.ts`) et sous `atlas_app` (`test-essai-avec-carte-db.ts`). À jouer sur son espace avec une clé de test ;
 - **l'écran `/essai` a été regardé le 29 novembre 2026**, sur son accord, sur une base jetable et un faux prestataire : les conditions, « Votre essai », un autre écran qui ramène à « Il manque votre carte », « Changer », la carte, « C'est fait » avec l'essai, puis l'appli ouverte ; et « Plus tard » qui ferme la session. Deux défauts vus et corrigés : la barre du bas s'y affichait et recouvrait « Plus tard » (`ECRANS_DU_PATRON_SANS_NAVIGATION`), et « Résilier » se coupait après le guillemet (espaces insécables). **Aucune suite navigateur ne l'ouvre encore** : le serveur des suites n'a pas de clé de paiement, et lui en donner une ferait passer toutes les inscriptions par la carte.
-## §619 : Le réducteur nickelé vit hors du jeu de la nourrice tant qu'il n'a pas dit oui
+## §619 : Le réducteur nickelé est la pièce de la nourrice, sous la clé du régulateur noir
 
 **30 novembre 2026.** Ses quatre photos du 29 montrent le régulateur de la fiche (`regulateur-ff34`) :
 un réducteur en laiton nickelé, PN15, 3/4". Le noir de la scène venait d'une photo de site marchand,
 posée le 18 octobre « en attendant ses photos ».
 
-**La pièce est écrite dans sa forme finale, mais à côté** : `appli/regulateur-3d/piece.js` (la famille
-d'une pièce, au contrat de §600), `matieres.js` (ses trois matières) et `vue.js` (la planche). Le jeu
-que sert l'appli (`appli/nourrice-3d/pieces/`) n'a pas une ligne changée. Trois raisons :
+**Révisé le même jour, sur son « oui »** (*« J'ai vu la planche et elle me va »*). Le paragraphe
+d'origine disait « la pièce vit hors du jeu de la nourrice tant qu'il n'a pas dit oui » : elle vivait
+dans `appli/regulateur-3d/` (sa pièce, ses matières, une vue recopiée), pour trois raisons qui
+tenaient alors (le plan servi, l'empreinte des photos du PDF, la maquette d'abord). **Ce qui la
+remplace :**
 
-- `Nourrice3D.tsx` importe ce jeu : y poser la pièce change l'écran du plan, donc un niveau 3 et une
-  batterie, qu'il n'a pas accordée (le calcul du niveau dit 1 pour `appli/`, c'est son trou connu) ;
-- l'empreinte des photos de l'éclaté du PDF (`scripts/_nourrice-3d.ts`) lit TOUT `pieces/*.js` : un
-  fichier de plus dans ce dossier, même sans être inscrit, fait rougir `test-pdf-du-plan-arrosage.ts`
-  sur `main` ;
-- une demande d'apparence se montre avant d'entrer dans l'appli (`CLAUDE.md` §3 bis), même quand
-  l'apparence est celle d'une pièce réelle : c'est le rendu qu'il juge.
+| | |
+|---|---|
+| la pièce | `appli/nourrice-3d/pieces/vanne-regulateur.js`, sous la clé `regulateur-ff34`, à la place du noir ; une seule fonction `bouche`, la matière en paramètre (le laiton de la vanne, le laiton nu du réducteur) |
+| ses matières | `nickelGrenu`, `laitonNu`, `capuchon` et leur grain (`bosses`) dans `nourrice-3d/matieres.js` |
+| la planche | `ouvrirNourrice`, la vue de l'appli ; « La pièce seule » pose une colonne d'une pièce dans la même scène. Le bouton « Noir » est retiré : l'ancien n'existe plus |
+| son nom | « Réducteur de pression PN15 3/4" » au catalogue, dans ses deux copies, et partout où il était recopié (planches figées, bundles des planches, relevé Aqua Plus) ; la clé ne change pas |
+| sa photo | `regulateur-ff34-profil-marquages.png` (`photos.ts`, sa copie sous `public/`), remesurée ; `public/arrosage-photos/regulateur-ff34.jpg` est supprimée. La copie sous `appli/` reste : les planches figées d'avant la portent, avec leurs propres fractions |
+| le dessin de repli | `COLONNE` relevé sur cette photo : le corps couché, l'entrée à droite (sur la face « 3/4 », l'eau va de droite à gauche), `L: 34` (ses 62 mm à l'échelle de la vanne de purge, 72,5 mm pour 40) |
+| le PDF | les 27 photos de l'éclaté, `places.json` et `empreinte.json`, rendus de nouveau |
+| le site | `appli/vente/demo/arrosage.*` rebâti (`construire.ts`) ; la page des outils montre la pièce par `nourrice-3d/vue.js` |
 
-**Ce que la planche recopie, et qui disparaît à l'entrée** : la fonction `bouche` (celle de
-`vanne-regulateur.js`, qu'elle ne peut pas emprunter sans toucher un fichier de l'empreinte) et
-l'assemblage de `nourrice-3d/vue.js` (`ouvrirAvecRegulateur` : la scène, un jeu de pièces par finesse
-où le régulateur se lit dans `lequel`, le toucher). Le jour de son « oui », la pièce remplace le
-modèle noir sous la même clé, ses matières rejoignent celles de la nourrice, et `appli/regulateur-3d/`
-s'en va (`TODO.md` donne les six gestes).
+**Les 32 mm sur plats du corps sont sa mesure** (30 novembre 2026, le soir). Toute l'échelle de la
+pièce en dépend, et aucune photo ne porte de règle : la cote avait été prise comme la cote courante
+d'un bout femelle 3/4" en laiton, recoupée par le filetage vu dans l'axe ; il a mesuré la même.
 
 **La pièce elle-même, ce qui se décide :**
 
 | | |
 |---|---|
-| l'étalon | le corps à huit pans, pris à 32 mm sur plats (estimé), recoupé par le filetage 3/4" de la photo prise dans l'axe |
+| l'étalon | le corps à huit pans, 32 mm sur plats (sa mesure), recoupé par le filetage 3/4" de la photo prise dans l'axe |
 | son sens | l'entrée en z = 0, la flèche moulée vers la sortie ; la face fléchée est la face -X, celle qu'on voit « de biais » |
 | sa pose | la cloche et le capuchon vers +Y : couchée, elle déborde de 47 et 59 mm, pour 100 mm entre deux voies |
 | le fût du corps | il traverse les pans et ressort en dôme ; sous 11,25 mm de l'axe il n'en reste que deux pans de 89 degrés, sans quoi il couperait les bouches |
@@ -38808,7 +38815,107 @@ s'en va (`TODO.md` donne les six gestes).
 | les marquages | la flèche, « MADE IN ITALY », « 3/4 », « PN15 », en joncs continus enroulés sur le fût ; pas le poinçon du fabricant |
 | le dedans | le fond conique, la cloison, la tige ; la chambre du clapet sombre, sans le clapet |
 
-**Le nom.** « Réducteur de pression PN15 3/4" » est le sien (30 novembre). La planche l'écrit
-elle-même ; il entre au catalogue avec la pièce, et la clé `regulateur-ff34` reste (des dossiers
-enregistrés la portent).
+## §620 : La scène 3D mesure elle-même si l'appareil photo a bougé
 
+**30 novembre 2026.** Sur certains cadrages, la scène de la nourrice redessinait sans fin, l'image
+immobile : nourrice de 3 voies dont 1, éclatée, « De face » puis « De biais », sur une toile de
+358 × 447 points. Les commandes de three (`appli/vendor/three/OrbitControls.js`,
+`target.clampLength`) divisent la cible par sa longueur puis la remultiplient à chaque image ; sur
+certaines valeurs l'arrondi fait osciller une coordonnée du dernier chiffre, leur test est strict, et
+elles disaient « change » à chaque image. `scene.js` les croyait.
+
+**La décision** : la boucle compare la place et l'orientation de l'appareil photo à celles de la
+dernière image (`aBouge`, un millionième de la distance ou d'un radian), et c'est cette mesure, plus
+le « change » des commandes, qui dit qu'on tourne la vue. Le « change » ne sert plus qu'à défaire le
+point de vue choisi quand le doigt tourne. `appli/vendor/` n'est pas touché : corriger three dans
+notre copie aurait été perdu à sa mise à jour, et la question (« faut-il redessiner ? ») est celle de
+la scène.
+
+**Ce que la mesure sait** : un déplacement à la main, l'amorti qui suit, un recadrage. Sous un
+millionième, elle se tait ; cela ne se voit pas. `scripts/test-scene-3d-au-repos.ts` tient le cadrage
+du défaut, un « change » sans déplacement, et l'inverse (un vrai déplacement se redessine) ; il a
+rougi contre la scène d'avant (7 images en trois secondes au repos, le cadrage joué sur la planche du
+réducteur), et la planche de la nourrice porte depuis le même réducteur.
+
+## §621 : La prise d'un ticket demande les coins quand le téléphone doute, et dit le flou tout de suite
+
+**Ses choix du 29 novembre 2026** sur `appli/soignee/ticket-coins-au-doigt.html` : *« oui pour les coins, oui pour floue »*.
+
+**Un seul crochet pour les deux portes** (`src/components/atlas/PriseDuTicket.tsx`, `usePriseDuTicket`). Ma TVA (`AchatsTva.tsx`) et la carte du relevé (`CarteARegarder.tsx`) photographient le même ticket : deux prises de vue finiraient par poser des questions différentes sur la même photo. `prendre(fichier)` rend la photo à envoyer (l'originale, et le ticket nettoyé s'il est gardé), ou `null` quand il reprend la photo ou ferme la feuille : rien ne part alors au serveur.
+
+| ce que lit le téléphone | ce qu'il voit |
+|---|---|
+| sûr de lui (`trouve.sur`), photo nette | rien : la feuille de l'achat vient directement, comme avant |
+| sûr de lui, photo floue ou ticket trop loin (`avisSurLaPhoto`) | « Photo floue » ou « Ticket trop loin », l'aperçu, « Reprendre la photo » (l'appareil se rouvre) ou « Garder quand même » |
+| il doute | la photo et ses quatre ronds, posés là où la règle les a mis, une loupe sous le doigt ; « Garder ce ticket », « Garder la photo entière », « Reprendre la photo » |
+| il a posé les coins | le ticket redressé, « Continuer », ou « Reprendre les coins » ; le flou se dit ensuite, s'il y a lieu |
+
+**L'avis sur le flou a quitté la feuille de l'achat** (`FeuilleAchat.tsx`) : dit après coup, il venait quand la photo ne pouvait plus se reprendre sans tout ressaisir.
+
+**Les coins posés au doigt redressent par la même règle** (`ticketSurSesCoins`, `redresser` de `src/lib/redresser-ticket.ts`) : seuls les coins viennent de lui. La photo lue (`lirePhotoDuTicket`) sert à la fois à trouver le ticket, à le montrer et à la loupe, sans la relire.
+
+**La facture faite hors de Cause** jointe à un virement ne passe pas par ces feuilles (`photoRedresseeOuEntiere`) : une seule pièce part, redressée si le téléphone est sûr, entière sinon, comme avant.
+
+**Les photos fabriquées des suites ressemblent à un vrai ticket** (`scripts/_photo-de-ticket.ts`) : grand dans la photo, texte serré. L'ancienne (440 pixels de large, une raie tous les 36) passait pour floue et trop loin dès que la prise de vue s'est mise à le dire, et `test-photo-du-check-up-e2e.ts` serait resté bloqué sur la feuille du flou. `test-coins-du-ticket-e2e.ts` joue les trois cas depuis Ma TVA, et vérifie que le ticket posé au doigt est rangé aux proportions du ticket, pas des deux papiers.
+
+## §622 : Les espèces passent par la caisse du FEC, et la caisse ne passe jamais sous zéro
+
+**Sa planche « Le FEC, deux cas »** (`appli/soignee/fec-deux-cas.html`), corrigée puis validée le 29 novembre 2026 : *« je valide la planche du FEC corrigée »*.
+
+**Un paiement noté « espèces » entre en caisse** (`encaissementsEnEspeces`, `src/lib/dossier-du-comptable.ts`) : journal CA, la caisse (530) au débit, le client (411) au crédit, au jour où il est reçu. Sa part de TVA passe du 44574 au 44571 par **la même règle qu'un virement** (`tvaDuPaiement`), sur la facture après ses avoirs (`factureApresAvoirs`, qui remplace le calcul que `pourLeDossier` faisait de son côté). Une facture que ses espèces soldent ici se lettre.
+
+**Le dépôt à la banque est une réponse de la ligne** : « Espèces déposées » (`especes`, migration 0201 qui élargit la contrainte de 0150), catégorie `especesDeposees` au 580. Le FEC en écrit les deux moitiés : BQ 512 contre 580, CA 580 contre 530 ; le 58 revient à zéro (plan comptable 2026, art. 1215-58). **Le 530, pas le 531** : le plan comptable de 2026 ne connaît que le 53, sans sous-compte.
+
+**La caisse ne passe jamais sous zéro** (`jourOuLaCaisseManque`) : le plan comptable le dit du compte 53, « son solde est soit débiteur soit nul » (art. 1215-53), et une caisse créditrice fait écarter la comptabilité au contrôle. La caisse d'un dossier part de ce qu'elle tenait la veille (`caisseAvant` : les espèces reçues depuis toujours, moins celles déjà déposées) ; un dépôt qu'aucun paiement noté n'explique **fait refuser le dossier**, avec le jour et ce qui manque (`refusDeLaCaisse`). Le même jour, ce qui entre passe avant ce qui sort.
+
+**« Mon année » lit `MOTIFS_RECUS`**, au lieu d'une liste recopiée : la copie aurait compté comme une vente les espèces déposées, déjà comptées quand le client a payé.
+
+**Pas encore codé** : les espèces gardées pour soi (108 contre 530) demandent un geste qui n'existe pas ; d'ici là, elles restent en caisse, au débit, ce que le plan comptable permet. L'autoliquidation attend sa planche (`appli/soignee/autoliquidation.html`).
+
+## §623 : Plus de 1 000 € en espèces se dit sous le montant, et n'empêche rien
+
+**Sa planche** `appli/soignee/especes-plafond.html`, validée le 29 novembre 2026 : *« la planche 1000 euros en espèce validée, tu peux coder »*.
+
+**Une règle, trois écrans.** `especesAuDelaDuPlafond` (`src/lib/acomptes-facture.ts`) dit si, avec ce paiement, les espèces d'UNE facture dépasseraient 1 000 € : celles déjà notées comptent, les autres moyens non (deux moyens se combinent « en respectant le plafond des espèces », INC). `PlafondDesEspeces` l'affiche, toujours le même, là où chaque écran dit ses refus : « Il vous a payé » (`PaiementClient.tsx`, sous le montant), la carte de Ma TVA (`EnAttenteDePaiement.tsx`, sous « Payé par » avant le paiement d'un appui, et dans la saisie d'une partie), les acomptes de la facture (`ReglementsRecus.tsx`, sous la liste).
+
+**Il n'empêche rien.** L'argent est reçu : refuser de le noter ferait mentir le relevé de TVA et le journal de caisse (§622). La loi : code monétaire et financier, art. L112-6 et D112-3 ; l'amende, jusqu'à 5 %, se partage entre le client et le professionnel (service-public, F10999). Ce que Cause ne sait pas, il ne le suppose pas : un client domicilié à l'étranger (plafond de 10 000 ou 15 000 €) ou sans compte en banque (pas de plafond) lit la même phrase, qui dit « quand le client vit en France ».
+
+## §624 : Le journal des paiements s'écrit dans la base, en coulisse, et l'application ne peut que le lire
+
+**Pourquoi.** Cause note les paiements de clients particuliers : pour les impôts, c'est un logiciel de caisse (CGI art. 286, I, 3° bis ; BOI-TVA-DECLA-30-10-30 § 40). Il doit être inaltérable (une correction laisse lisibles la saisie d'origine et sa correction), chaîné, conservé six ans. Sans cela, l'éditeur ne peut pas signer l'attestation, et l'artisan à la TVA risque 7 500 € (`docs/A-FAIRE.md` §19). Sa remarque du 29 novembre 2026 : une erreur de 500 € au lieu de 300 € doit se corriger simplement, sans historique à l'écran. Les deux tiennent : la trace vit dans la base, l'écran ne change pas.
+
+**Un déclencheur, pas un appel dans le code** (migration 0202). Six chemins écrivent `paiements_facture` : noter, corriger un acompte, retirer, remettre, l'interrupteur « acquittée », l'effacement en cascade d'une facture en brouillon. Un appel dans chacun en oublierait un, et le journal mentirait sans erreur. Posé sur la table, il voit aussi le chemin écrit demain.
+
+**L'application ne peut que lire.** `atlas_app` n'a que SELECT sur `journal_des_paiements` (les privilèges par défaut en donnaient quatre, ils sont rendus). Seule `journaliser_paiement`, en SECURITY DEFINER avec un chemin fixé, y écrit, appelée par le déclencheur. Le propriétaire reste sous FORCE RLS : il écrit dans l'entreprise du contexte, jamais ailleurs. Aucune politique d'UPDATE ni de DELETE, et un déclencheur refuse toute réécriture si quelqu'un lève la garde.
+
+**Le chaînage.** Chaque ligne porte le SHA-256 de son contenu et de l'empreinte d'avant, entreprise par entreprise ; un verrou par entreprise, le temps de la transaction, empêche deux écritures de se greffer sur la même ligne. L'ordre et la forme des champs chaînés sont FIXES (`drizzle/0202_journal_des_paiements.sql`, `v_contenu`) : y changer une virgule rendrait fausses toutes les empreintes déjà écrites. `scripts/test-migration-0202-base-habitee.ts` la recalcule hors de la base, champ par champ.
+
+**Ce qui n'écrit pas de ligne, et pourquoi.** Une écriture qui ne change rien de ce qui compte (une note) ; un paiement qui part parce que son ENTREPRISE est effacée : son journal part avec elle, et l'écrire ferait échouer l'effacement, qu'aucun contexte ne porte.
+
+**Base habitée.** Les paiements déjà là entrent comme « repris », boucle par entreprise avec son contexte (`.claude/rules/migrations.md`). L'épreuve rougit si l'on retire ce contexte : zéro ligne reprise, sans erreur, la panne du 13 septembre.
+
+**Ce qui n'y est pas encore** : qui a fait le geste (`withEntreprise` ne pose que l'entreprise ; poser l'utilisateur ouvrirait les tables cloisonnées par personne dans toutes ses transactions, décision à part), l'archive annuelle, le contrôle de la chaîne à l'écran de Mes données, l'attestation (`TODO.md`).
+
+## §625 : Les numéros du comptable se reprennent de son FEC, lu dans le téléphone
+
+**Sa planche** `appli/soignee/numeros-du-comptable.html`, validée le 30 novembre 2026. Un bilan regroupe les comptes ; c'est le FEC qui les porte un par un, et tout cabinet le sort en un clic.
+
+**La règle ne devine rien** (`src/lib/numeros-du-comptable.ts`). Un seul compte du fichier sous la racine que Cause propose : il est repris (6061 devient 60610000). Deux ou plus : l'artisan choisit, l'intitulé l'aide sans choisir à sa place. Aucun : le numéro de Cause reste. Un compte qui est déjà le sien ne se propose pas.
+
+**Le fichier ne quitte pas le téléphone.** Il est lu dans le navigateur (`decoderTexte`, UTF-8 avec repli Latin-1, que l'arrêté du FEC permet) ; le serveur ne reçoit qu'une liste de numéros, relue par la règle de la feuille d'un compte. Rien n'arrive par là qu'il ne pourrait taper un par un.
+
+**Une seule règle pour un numéro et pour cent** : `numerosApres` (`categories-comptables.ts`), qu'emploient la feuille d'une catégorie et la reprise. Un numéro illisible refuse la reprise entière : on ne prend pas la moitié d'un fichier. Le décodeur de texte vit dans `src/lib/decoder-texte.ts`, partagé avec la lecture des tarifs, qui en avait une copie.
+
+## §626 : L'autoliquidation se note sur l'achat, se calcule au serveur, et s'écrit au jour du paiement
+
+**Sa planche** `appli/soignee/autoliquidation.html`, corrigée puis validée le 30 novembre 2026. La facture d'un sous-traitant du bâtiment arrive sans TVA, avec la mention « Autoliquidation » (CGI art. 283-2 nonies) : c'est l'artisan qui la doit, et la déduit s'il est à la TVA.
+
+**Sur l'achat, pas à côté** (migration 0203, expand seul). `autoliquidation` dit le geste, `tva_autoliquidee` la TVA due ; une contrainte les tient ensemble. `total_ttc` porte alors le hors taxe, la date celle du paiement (rescrit BOI-RES-TVA-000269, 8.4), `tva_ticket` zéro. `tva_deductible` garde son sens : la même somme à la TVA, zéro en franchise.
+
+**Le serveur calcule, le navigateur propose** : `achatAutoliquide` (`src/lib/achat-tva.ts`), la même règle pour la feuille (qui l'annonce) et pour `creerAchatTva` (qui l'écrit, la franchise lue sur l'entreprise). 20 % ou 5,5 %, jamais 10 % (BOFiP du 9 septembre 2026).
+
+**La mention fait foi, lue deux fois** : le modèle rend `autoliquidation`, et le code la cherche dans les lignes recopiées (`lire-ticket.ts`). Un « oui » en toutes lettres ne compte pas : seul un vrai booléen ou la mention écrite. La facture suivante du même fournisseur (`nomDeFournisseur`, sans casse ni accents) allume l'interrupteur d'avance et le dit ; un appui de l'artisan l'emporte. La feuille lit la franchise et ces fournisseurs à son ouverture (`contexteAutoliquidationAction`) : elle s'ouvre depuis Ma TVA et depuis le Check up, et faire traverser ces données à cinq parents aurait été pire.
+
+**Ma TVA** ajoute la TVA autoliquidée à la collectée, et dit « Dont X autoliquidée, sur une base de Y », que la déclaration demande ; la calculette de la collectée retombe sur le même total. **Le FEC** l'écrit au journal OD le jour de la ligne de banque qui paie : 44566 au débit, 4452 au crédit ; en franchise, la charge elle-même au débit. Elle se ramène au payé comme une TVA de ticket.
+
+**Pas encore** : la ligne autoliquidée dans le PDF et l'Excel du dossier, et les cases de la CA3 nommées à l'écran (`TODO.md`).

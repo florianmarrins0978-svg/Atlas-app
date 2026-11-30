@@ -617,17 +617,20 @@ dire(
     seau: 10, temps: 20, pression: 6,
     zones: [{ type: "gazon", nom: "Pelouse", L: 16, l: 6 }],
   });
-  // **C'est SON « Régulateur de pression FF 3/4" » depuis le 16 octobre 2026**,
-  // celui de sa fiche de nourrice, posé sur chaque voie de goutte-à-goutte. La
+  // **C'est SON réducteur de pression depuis le 16 octobre 2026** (le
+  // « Régulateur de pression FF 3/4" » d'alors, « Réducteur de pression PN15
+  // 3/4" » depuis son nom du 30 novembre 2026), celui de sa fiche de nourrice, posé sur chaque voie de goutte-à-goutte. La
   // ligne générique « Réducteur de pression » le comptait une seconde fois :
   // retirée sur sa consigne (« garde celui-là ! »).
   const regulateurs = (p: { materiel: { ref?: string; q: number }[] }) =>
     p.materiel.filter((m) => m.ref === "regulateur-ff34").reduce((n, m) => n + m.q, 0);
-  const generique = (p: { materiel: { nom: string }[] }) =>
-    p.materiel.some((m) => /Réducteur de pression/i.test(m.nom));
+  // Le générique est une ligne « Réducteur de pression » qui n'est pas la sienne :
+  // depuis le 30 novembre 2026, la sienne porte ce nom aussi, sous sa clé.
+  const generique = (p: { materiel: { nom: string; ref?: string }[] }) =>
+    p.materiel.some((m) => m.ref !== "regulateur-ff34" && /Réducteur de pression/i.test(m.nom));
 
   dire(regulateurs(arroseursSeuls) === 0, "que des arroseurs : aucun régulateur facturé");
-  dire(regulateurs(avecGoutteAGoutte) >= 1, "une voie de goutte-à-goutte : son régulateur FF 3/4\" est facturé");
+  dire(regulateurs(avecGoutteAGoutte) >= 1, "une voie de goutte-à-goutte : son réducteur PN15 3/4\" est facturé");
   dire(
     regulateurs(arroseursAHautePression) === 0,
     "à 6 bar sans goutte-à-goutte : toujours aucun régulateur, c'est l'emploi qui décide, pas la pression",

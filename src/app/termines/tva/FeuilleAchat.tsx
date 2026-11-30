@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { colors, font, libelleCaps, voile } from "@/lib/design-tokens";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import {
+  achatAutoliquide,
   factureRepasExigee,
   LIBELLE_NATURE,
+  nomDeFournisseur,
+  TAUX_AUTOLIQUIDATION,
   montantSaisi,
   NATURES_ACHAT,
   recuperation,
@@ -14,13 +17,14 @@ import {
   tvaDuTicket,
   type NatureAchat,
   type RepasAchat,
+  type TauxAutoliquidation,
   type VehiculeAchat,
 } from "@/lib/achat-tva";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { ecartEnMots } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
 import PreuvesRepas from "./PreuvesRepas";
-import { ajouterAchatAction } from "./actions";
+import { ajouterAchatAction, contexteAutoliquidationAction } from "./actions";
 
 /** Ce que la lecture propose — jamais ce qui est enregistré. */
 export type TicketLuAffiche = {
@@ -31,6 +35,8 @@ export type TicketLuAffiche = {
   tvaDeductible: number | null;
   nature: NatureAchat | null;
   lignes: LigneImprimee[] | null;
+  /** La facture porte la mention « Autoliquidation ». */
+  autoliquidation?: boolean;
 };
 
 /** Ce avec quoi la feuille s'ouvre : une photo rangée et ce qu'on en a lu, ou rien. */
@@ -38,8 +44,6 @@ export type DepartDeLaFeuille = {
   photoCle: string | null;
   /** La photo nettoyée au téléphone, rangée à côté de l'originale. */
   photoNetteCle: string | null;
-  /** Ce que le téléphone dit de la photo avant de la garder : floue, ou ticket trop loin. */
-  avis: string | null;
   lu: TicketLuAffiche | null;
   /** Ce que la lecture a su faire, ou n'a pas su — dit au patron tel quel. */
   lecture: string | null;
@@ -106,6 +110,25 @@ export default function FeuilleAchat({
   const [pourquoi, setPourquoi] = useState("");
   const [justificatif, setJustificatif] = useState(false);
 
+  // **L'autoliquidation** (sa planche, validée le 30 novembre 2026). Allumée
+  // d'avance quand la facture porte la mention, ou quand la dernière facture
+  // du même fournisseur l'était ; un appui de sa part l'emporte ensuite.
+  const [autoliquidee, setAutoliquidee] = useState(Boolean(lu?.autoliquidation));
+  const [tauxAuto, setTauxAuto] = useState<TauxAutoliquidation>(20);
+  const [touche, setTouche] = useState(false);
+  const [contexte, setContexte] = useState<{ franchise: boolean; fournisseurs: string[] } | null>(null);
+  useEffect(() => {
+    let vivant = true;
+    contexteAutoliquidationAction()
+      .then((c) => vivant && setContexte(c))
+      .catch((e) => console.error("[tva] contexte de l'autoliquidation illisible", e));
+    return () => {
+      vivant = false;
+    };
+  }, []);
+  const deLaDerniere = !lu?.autoliquidation && contexte !== null && fournisseur.trim() !== "" && contexte.fournisseurs.includes(nomDeFournisseur(fournisseur));
+  const auto = touche ? autoliquidee : autoliquidee || deLaDerniere;
+
   /** La TVA se calcule pendant la frappe — la faire calculer de tête sur un
    *  coin de camionnette, c'est la faire écrire fausse. */
   function recalculer(nouveauTtc: string, nouveauTaux: string) {
@@ -130,8 +153,11 @@ export default function FeuilleAchat({
     fd.set("fournisseur", fournisseur);
     fd.set("dateAchat", date);
     fd.set("totalTtc", ttc);
-    fd.set("tauxTva", taux);
-    fd.set("tvaTicket", tva);
+    if (auto) fd.set("autoliquidation", String(tauxAuto));
+    else {
+      fd.set("tauxTva", taux);
+      fd.set("tvaTicket", tva);
+    }
     if (nature) fd.set("nature", nature);
     if (nature === "carburant") fd.set("vehicule", vehicule);
     if (nature === "repas") {
@@ -177,7 +203,10 @@ export default function FeuilleAchat({
         })
       : null;
 
-  const armé = fournisseur.trim() !== "" && tvaTicket !== null && nature !== null && !enCours;
+  // Autoliquidée : la même règle que le dépôt dit ce qui est dû et ce qui se déduit.
+  const dueAuto = auto ? achatAutoliquide({ baseHt: montantSaisi(ttc), taux: tauxAuto, franchise: Boolean(contexte?.franchise) }) : null;
+
+  const armé = fournisseur.trim() !== "" && (auto ? dueAuto !== null : tvaTicket !== null) && nature !== null && !enCours;
 
   return (
     <BottomSheet open={ouverte} onBackdropClick={onFermer}>
@@ -197,7 +226,7 @@ export default function FeuilleAchat({
             className="w-full bg-transparent text-right text-[15.5px] outline-none"
           />
         </Ligne>
-        <Ligne libelle="Date">
+        <Ligne libelle={auto ? "Payée le" : "Date"}>
           <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full bg-transparent text-right text-[15.5px] outline-none" />
         </Ligne>
         <div className="px-[15px] pb-3.5 pt-[13px]" style={{ backgroundColor: colors.card }}>
@@ -224,6 +253,53 @@ export default function FeuilleAchat({
             ))}
           </div>
         </div>
+
+        <div className="flex items-center justify-between gap-3 px-[15px] py-[10px]" style={{ backgroundColor: colors.card }}>
+          <span className="flex-shrink-0 text-[13px]" style={{ color: colors.muted }}>
+            Autoliquidation
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={auto}
+            aria-label="Autoliquidation"
+            onClick={() => {
+              setTouche(true);
+              setAutoliquidee(!auto);
+            }}
+            className="relative h-8 w-[52px] flex-none rounded-full"
+            style={{ backgroundColor: auto ? colors.plein : voile(colors.ink, 0.18), transition: "background-color .22s cubic-bezier(.22,.61,.36,1)" }}
+            data-atlas="bascule-autoliquidation"
+          >
+            <span
+              aria-hidden="true"
+              className="absolute left-[3px] top-[3px] h-[26px] w-[26px] rounded-full"
+              style={{ backgroundColor: colors.card, boxShadow: `0 1px 2px ${voile(colors.ink, 0.2)}`, transform: auto ? "translateX(20px)" : "none", transition: "transform .24s cubic-bezier(.34,1.4,.5,1)" }}
+            />
+          </button>
+        </div>
+        {auto && (
+          <div className="flex items-center justify-between gap-3 px-[15px] py-[10px]" style={{ backgroundColor: colors.card }} data-atlas="taux-autoliquidation">
+            <span className="flex-shrink-0 text-[13px]" style={{ color: colors.muted }}>
+              Son taux
+            </span>
+            <span className="flex gap-1.5">
+              {TAUX_AUTOLIQUIDATION.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={tauxAuto === t}
+                  data-taux-auto={t}
+                  onClick={() => setTauxAuto(t)}
+                  className="min-h-10 rounded-full px-[13px] py-2 text-[13.5px]"
+                  style={tauxAuto === t ? { backgroundColor: colors.ink, color: colors.cream, border: `1px solid ${colors.ink}` } : { color: colors.inkSoft, border: `1px solid ${colors.line}` }}
+                >
+                  {String(t).replace(".", ",")} %
+                </button>
+              ))}
+            </span>
+          </div>
+        )}
 
         {nature === "carburant" && (
           <EnDeux
@@ -262,7 +338,8 @@ export default function FeuilleAchat({
           />
         )}
 
-        <Ligne libelle="Total payé">
+        {/* Autoliquidée, la facture n'a ni taux ni TVA : son montant est son hors taxe. */}
+        <Ligne libelle={auto ? "Total hors taxe" : "Total payé"}>
           <input
             inputMode="decimal"
             value={ttc}
@@ -275,6 +352,8 @@ export default function FeuilleAchat({
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
         </Ligne>
+        {!auto && (
+          <>
         <Ligne libelle="Taux">
           <input
             inputMode="decimal"
@@ -299,12 +378,18 @@ export default function FeuilleAchat({
             className="w-full bg-transparent text-right text-[15.5px] tabular-nums outline-none"
           />
         </Ligne>
+          </>
+        )}
         <div className="flex items-center justify-between gap-3 px-[15px] py-[13px]" style={{ backgroundColor: colors.rustTint }} data-atlas="tva-recuperee">
           <span className="flex-shrink-0 text-[13px]" style={{ color: colors.or }}>
-            TVA récupérée
+            {auto ? "TVA autoliquidée" : "TVA récupérée"}
           </span>
-          <span className="text-[16px] tabular-nums" style={compte && compte.tvaRecuperee > 0 ? { color: colors.or, fontFamily: font.display } : { color: colors.muted }}>
-            {compte === null
+          <span className="text-[16px] tabular-nums" style={auto || (compte && compte.tvaRecuperee > 0) ? { color: colors.or, fontFamily: font.display } : { color: colors.muted }}>
+            {auto
+              ? dueAuto === null
+                ? ""
+                : dueAuto.tvaAutoliquidee.toFixed(2).replace(".", ",") + " €"
+              : compte === null
               ? ""
               : compte.manques.length > 0
                 ? "Pas encore"
@@ -317,7 +402,18 @@ export default function FeuilleAchat({
 
       {/* Ce que la règle a décidé, dit en une phrase quand ce n'est pas
           « tout compte ». Rien quand tout compte : il n'y a rien à dire. */}
-      {compte && (compte.manques.length > 0 || compte.tvaRecuperee < (tvaTicket ?? 0)) && (
+      {auto &&
+        (contexte?.franchise ? (
+          <p className="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style={{ backgroundColor: colors.carteAmbreFond, color: colors.carteAmbreTexte }} data-atlas="mot-autoliquidation">
+            En franchise, vous la payez sans pouvoir la déduire : elle vous coûte {dueAuto ? enEuros(dueAuto.tvaAutoliquidee) : "sa TVA"}.
+          </p>
+        ) : (
+          <p className="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style={{ backgroundColor: colors.rustTint, color: colors.inkSoft }} data-atlas="mot-autoliquidation">
+            Due et déduite du même montant : elle se déclare, elle ne coûte rien.
+          </p>
+        ))}
+
+      {!auto && compte && (compte.manques.length > 0 || compte.tvaRecuperee < (tvaTicket ?? 0)) && (
         <p className="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style={{ backgroundColor: colors.rustTint, color: colors.inkSoft }} data-atlas="mot-recuperation">
           {compte.manques.length > 0
             ? `Il manque ${enPhrase(compte.manques)}.${affaires ? " Le repas est noté, sa TVA ne compte pas encore." : ""}`
@@ -328,8 +424,12 @@ export default function FeuilleAchat({
       )}
 
       <p className="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style={{ backgroundColor: voile(colors.or, 0.1), color: colors.or }}>
-        {photoCle
-          ? `${depart.avis ? `${depart.avis} ` : ""}${depart.lecture ? `${depart.lecture} ` : "Ticket lu. Vérifiez les montants avant d’ajouter. "}Gardez le papier, la photo ne le remplace pas.`
+        {auto && lu?.autoliquidation && !touche
+          ? "« Autoliquidation » lu sur la facture. Gardez le papier, la photo ne le remplace pas."
+          : auto && deLaDerniere && !touche
+            ? "Autoliquidée sur sa dernière facture : vérifiez que celle-ci porte la mention."
+            : photoCle
+          ? `${depart.lecture ? `${depart.lecture} ` : "Ticket lu. Vérifiez les montants avant d’ajouter. "}Gardez le papier, la photo ne le remplace pas.`
           : "La TVA se calcule depuis le total et le taux. Si votre ticket en affiche une autre, écrivez la sienne : c’est elle qui fait foi."}
       </p>
 

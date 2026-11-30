@@ -117,7 +117,29 @@ Au-delà de douze voies, rien n'est composé, et le plan le dit. **À l'écran e
 sur le PDF, les deux nourrices côte à côte**, sa planche choisie le même soir
 (*« c'est bon, tu peux coder »*) : la même nourrice dupliquée, une flèche
 d'arrivée sur chacune, les numéros qui courent sur les deux. Le second regard se
-place par lui, comme le premier.
+place par lui, comme le premier. **Côte à côte ou ailleurs, et la distance tapée** (sa
+planche du 29 novembre 2026, *« il faut que l'utilisateur puisse choisir et mettre la distance qui
+sépare les deux regards »*) : tapée, le tuyau du té au second regard la prend et sa perte entre dans
+la pression de tous les réseaux ; vide, elle reste à mesurer. « Ailleurs » ne place pas le second
+regard sur le plan : ses réseaux sont tracés depuis le premier, et l'écran le dit.
+
+**LE RÉDUCTEUR DE PRESSION NICKELÉ EST CELUI QU'ON UTILISE PAR DÉFAUT — sa
+règle du 29 novembre 2026**, avec quatre photos de sa pièce posée sur sa table :
+*« isole l'objet, et utilise-le pour l'ajouter à la nourrice d'arrosage à la
+place du réducteur de pression noir, c'est celui-là qu'on utilise par défaut.
+Mets-le en réaliste »*. C'est la pièce de chaque voie de goutte-à-goutte, sous
+la clé `regulateur-ff34` (des dossiers enregistrés la portent : elle ne change
+pas). Le noir venait de la photo d'un site marchand, posée le 18 octobre « en
+attendant ses photos » : il n'existe plus nulle part dans l'appli (la 3D, la
+photo de la liste des pièces, le dessin de repli, les photos du PDF), depuis
+le 30 novembre 2026.
+
+**SON NOM : « Réducteur de pression PN15 3/4" » — sa phrase du 30 novembre
+2026 :** *« tu peux le nommer réducteur de pression PN15 en 3/4 de pouce »*.
+Écrit comme le catalogue écrit un pouce, dans ses deux copies
+(`src/lib/arrosage/catalogue.js`, `appli/arrosage-catalogue.js`). L'ancien
+« Régulateur de pression FF 3/4" » ne se remet pas. **Son corps fait 32 mm sur
+plats**, sa mesure du 30 novembre 2026 : c'est l'étalon de toute la pièce en 3D.
 
 **Informer n'est pas proposer.** S'il demande ce que change tel ou tel
 emplacement, on répond avec des chiffres — l'amenée s'allonge, les lignes

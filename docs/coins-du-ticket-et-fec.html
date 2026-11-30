@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les coins du ticket, la photo floue, et le FEC en deux cas</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-coins-du-ticket-la-photo-floue-et-le-fec-en-deux-cas">Les coins du ticket, la photo floue, et le FEC en deux cas</h1>
+<p><em>29 novembre 2026. Ses réponses : « oui pour les coins, oui pour floue ; je n'ai pas de comptable, va sur internet chercher l'info ».</em></p>
+<h2 id="1-les-coins-du-ticket--codé">1. Les coins du ticket : codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>le téléphone doute</strong></td>
+<td>une feuille montre la photo et ses quatre ronds, posés là où il les a trouvés. On les déplace du doigt, une loupe sous le doigt. « Garder ce ticket », « Garder la photo entière », « Reprendre la photo »</td>
+</tr>
+<tr>
+<td><strong>les coins posés</strong></td>
+<td>le ticket redressé s'affiche. « Continuer », ou « Reprendre les coins »</td>
+</tr>
+<tr>
+<td><strong>sûr de lui</strong></td>
+<td>rien ne s'ouvre, comme avant</td>
+</tr>
+<tr>
+<td><strong>où</strong></td>
+<td>Ma TVA, et la carte du relevé (« Photographier le ticket »)</td>
+</tr>
+<tr>
+<td><strong>le fichier</strong></td>
+<td><code>src/components/atlas/PriseDuTicket.tsx</code>, <code>ARCHITECTURE.md</code> §621</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fait autrement que la planche</strong> : rien. <strong>Ajouté</strong> : la facture faite hors de Cause, jointe à un virement, ne passe pas par ces feuilles ; elle part redressée si le téléphone est sûr, entière sinon, comme avant.</p>
+<h2 id="2-la-photo-floue--codé">2. La photo floue : codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>photo floue</strong></td>
+<td>« Photo floue », la photo, « Reprendre la photo » (l'appareil se rouvre) ou « Garder quand même »</td>
+</tr>
+<tr>
+<td><strong>ticket trop petit dans la photo</strong></td>
+<td>« Ticket trop loin », mêmes boutons</td>
+</tr>
+<tr>
+<td><strong>avant</strong></td>
+<td>l'avis venait dans la feuille de l'achat, quand la photo ne pouvait plus se reprendre sans tout ressaisir. Il en est retiré</td>
+</tr>
+</tbody></table></div>
+<h2 id="3-éprouvé-ici">3. Éprouvé ici</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><code>scripts/test-coins-du-ticket-e2e.ts</code></td>
+<td>4 sur 4 : les coins posés au doigt, le ticket rangé à ses proportions (pas celles du ticket et de la carte voisine), la photo floue reprise, la photo nette sans question</td>
+</tr>
+<tr>
+<td><code>scripts/test-photo-du-check-up-e2e.ts</code></td>
+<td>4 sur 4, après correction de sa photo d'essai (voir 4)</td>
+</tr>
+<tr>
+<td>types, style, tirets, flèches, code mort, couches, pansements</td>
+<td>verts</td>
+</tr>
+<tr>
+<td><strong>la batterie</strong></td>
+<td>une seule, à la fin, pour l'ensemble des lots (ta consigne du 29)</td>
+</tr>
+</tbody></table></div>
+<h2 id="4-ce-que-javais-faux">4. Ce que j'avais faux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La photo fabriquée qui servait aux essais du ticket (un ticket de 440 pixels de large, une raie tous les 36) est jugée <strong>floue et trop loin</strong> par la règle du téléphone. Tant que l'avis restait dans la feuille de l'achat, ça ne bloquait rien ; à la prise de vue, la suite du check-up serait restée arrêtée sur « Photo floue ». Les deux suites prennent maintenant une photo qui ressemble à un vrai ticket (<code>scripts/_photo-de-ticket.ts</code>).</p>
+<p><strong>À savoir</strong> : la règle du flou mesure des caractères. Un ticket au texte très gros et très espacé pourrait passer pour flou ; il suffit alors de « Garder quand même ». Pas vu sur tes vraies photos.</p>
+<h2 id="5-le-fec-en-deux-cas--vérifié-en-ligne">5. Le FEC en deux cas : vérifié en ligne</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Lu en entier : le BOFiP, impots.gouv.fr (formulaire et notice de la CA3 2026), l'aide de Pennylane. Légifrance par extraits. Le site du plan comptable (ANC) est fermé depuis ce poste : ses intitulés viennent d'un moteur de recherche, marqués <em>(moteur)</em>.</p>
+<h3 id="payer-en-espèces-passe-par-la-caisse--oui-cest-la-règle">Payer en espèces passe par la caisse : oui, c'est la règle</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>La question</th>
+<th>Le verdict</th>
+<th>La source</th>
+</tr></thead><tbody>
+<tr>
+<td>Un paiement en espèces va-t-il en caisse ?</td>
+<td><strong>Oui.</strong> Toute entreprise au réel tient ses recettes au jour le jour, en distinguant caisse et banque : la caisse (530) au débit, le client (411) au crédit</td>
+<td>BOI-BIC-DECLA-30-20-20 § 140 ; plan comptable 2026, art. 1215-53</td>
+</tr>
+<tr>
+<td>L'argent déposé à la banque</td>
+<td>Il sort de la caisse et arrive à la banque par le compte des virements internes (58), qui revient à zéro</td>
+<td>même BOI § 150 ; plan comptable 2026, art. 1215-58</td>
+</tr>
+<tr>
+<td>L'argent gardé pour soi</td>
+<td>Il entre d'abord en caisse, puis en sort vers le compte de l'exploitant (108). Une écriture par mois est admise</td>
+<td>même BOI § 150 ; plan comptable 2026, compte 108</td>
+</tr>
+<tr>
+<td>Une dépense payée de sa poche</td>
+<td>Un apport : la charge au débit, le 108 au crédit</td>
+<td>même BOI</td>
+</tr>
+<tr>
+<td>La caisse en négatif</td>
+<td><strong>Jamais.</strong> Le plan comptable le dit lui-même : son solde « est soit débiteur soit nul ». Une caisse « fréquemment créditrice » fait écarter la comptabilité au contrôle, et les recettes sont reconstituées</td>
+<td>plan comptable 2026, art. 1215-53 ; BOI-CF-IOR-10-20 § 90 et § 300</td>
+</tr>
+<tr>
+<td>Le micro-entrepreneur</td>
+<td>Ni caisse ni FEC : un livre des recettes, jour par jour, qui distingue les espèces</td>
+<td>BOI-BIC-DECLA-30-30 § 10 et § 20</td>
+</tr>
+<tr>
+<td>Le plafond des espèces</td>
+<td><strong>1 000 €</strong> pour un client domicilié en France, particulier ou entreprise. Amende jusqu'à 5 %, payée par les deux</td>
+<td>code monétaire et financier, art. D112-3 et L112-6</td>
+</tr>
+</tbody></table></div>
+<p><strong>Sans caisse, le FEC d'import ment aujourd'hui</strong> : une facture payée en espèces reste due au 411 et sa TVA reste en attente.</p>
+<h3 id="lautoliquidation-dun-sous-traitant">L'autoliquidation d'un sous-traitant</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>La question</th>
+<th>Le verdict</th>
+<th>La source</th>
+</tr></thead><tbody>
+<tr>
+<td>Le paysage est-il concerné ?</td>
+<td><strong>Oui</strong> pour l'aménagement de parcs et jardins, le terrassement, la clôture définitive, la maçonnerie. <strong>Non</strong> pour l'élagage seul, le débroussaillage, le dessouchage, l'entretien seul (tonte, taille)</td>
+<td>BOI-TVA-CHAMP-10-10-40-30 § 60 à 110 ; rescrit BOI-RES-TVA-000269 (9 septembre 2026), 4.4 à 4.6</td>
+</tr>
+<tr>
+<td>L'entretien dans le même contrat que des travaux</td>
+<td><strong>Concerné</strong> : un contrat unique s'autoliquide en entier</td>
+<td>même rescrit, questions 2 et 6.1 ; Conseil d'État, 24 février 2026, n° 497507</td>
+</tr>
+<tr>
+<td>L'arrosage enterré, l'abattage, la plantation seule</td>
+<td><strong>Aucun texte.</strong> L'arrosage enterré, ce sont des canalisations : probablement concerné, confiance moyenne</td>
+<td>non trouvé</td>
+</tr>
+<tr>
+<td>Le taux</td>
+<td><strong>20 %</strong>. Le 10 % ne vaut plus en sous-traitance depuis le 9 septembre 2026 ; le 5,5 % seulement si le donneur d'ordre certifie une rénovation énergétique sur le devis ou la facture</td>
+<td>BOI-TVA-LIQ-30-20-90-40 § 20 (9 septembre 2026)</td>
+</tr>
+<tr>
+<td>Quand se déclare-t-elle ?</td>
+<td><strong>Au paiement du sous-traitant</strong>, pas à la réception de sa facture</td>
+<td>rescrit, question 8.4</td>
+</tr>
+<tr>
+<td>La déclaration (CA3)</td>
+<td>La base en ligne A2, la base et la taxe sur la ligne du taux (08 à 20 %), la même taxe déduite en ligne 20</td>
+<td>formulaire et notice 3310-CA3 2026</td>
+</tr>
+<tr>
+<td>Un sous-traitant en franchise</td>
+<td>Pas d'autoliquidation : sa facture dit « TVA non applicable, art. 293 B du CGI »</td>
+<td>rescrit, question 10</td>
+</tr>
+<tr>
+<td>L'entreprise principale en franchise</td>
+<td>Elle autoliquide, paie la TVA et <strong>ne la déduit pas</strong> : un vrai coût. Lecture des textes, aucun texte exprès, confiance moyenne</td>
+<td>BOI-TVA-DECLA-40-10-10 § 60 et § 210</td>
+</tr>
+<tr>
+<td>Où ça se règle, dans les logiciels</td>
+<td>Pennylane : un taux « autoliquidé » par facture, et un réglage par défaut sur le fournisseur</td>
+<td>aide de Pennylane</td>
+</tr>
+</tbody></table></div>
+<p><strong>2027</strong> : la déclaration annuelle (CA12) disparaît, tout le monde passe à la CA3 ; les articles de TVA passent au code des impositions sur les biens et services (l'autoliquidation devient l'article L. 221-38).</p>
+<h3 id="ce-que-javais-faux-sur-la-planche-corrigé-le-29-novembre">Ce que j'avais faux sur la planche, corrigé le 29 novembre</h3>
+<p><code>appli/soignee/fec-deux-cas.html</code> disait trois choses fausses :</p>
+<ol>
+<li><strong>le taux de 10 %</strong> pour une rénovation de logement : il ne vaut plus en sous-traitance. Le bouton est retiré ;</li>
+<li><strong>la TVA autoliquidée à la facture reçue</strong> : elle se déclare au paiement. Elle s'écrit maintenant ce jour-là ;</li>
+<li><strong>le dépôt des espèces écrit en direct</strong>, de la caisse à la banque : il passe par le compte 58, comme le plan comptable le prévoit.</li>
+</ol>
+<p>Ajouté : <strong>les espèces gardées pour soi</strong> (le 108), et la caisse qui ne passe jamais en négatif.</p>
+<p><code>docs/QUESTIONS.md</code> disait de l'entretien d'espaces verts en sous-traitance : <em>« une source l'exclut, les autres ne tranchent pas »</em>. Le rescrit du 9 septembre 2026 tranche : seul, il n'est pas concerné ; dans le même contrat que des travaux, il l'est. Le document est mis à jour.</p>
+<h3 id="trouvé-en-cherchant-et-ça-dépasse-le-fec--cause-est-un--logiciel-de-caisse-">Trouvé en cherchant, et ça dépasse le FEC : Cause est un « logiciel de caisse »</h3>
+<p>Un logiciel qui note les paiements de <strong>clients particuliers</strong> en dehors de la comptabilité doit être <strong>sécurisé</strong> : les paiements notés ne s'effacent ni ne se modifient sans trace, ils sont conservés et archivés. C'est le cas de « J'ai reçu le paiement » dans Cause.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>qui est concerné</strong></td>
+<td>tout artisan <strong>assujetti à la TVA</strong> qui a des particuliers pour clients, même s'il fait une facture à chaque chantier</td>
+</tr>
+<tr>
+<td><strong>qui ne l'est pas</strong></td>
+<td>la franchise en base ; celui qui ne travaille qu'avec des entreprises ; celui qui ne reçoit QUE des paiements par banque (un seul paiement en espèces ou par chèque fait tomber cette dispense)</td>
+</tr>
+<tr>
+<td><strong>la preuve</strong></td>
+<td>un certificat d'un organisme accrédité, <strong>ou une attestation individuelle de l'éditeur</strong>, nominative, remise à chaque artisan. L'attestation est de nouveau admise depuis le 21 février 2026 (loi de finances pour 2026, art. 125). C'est Cause, l'éditeur, qui la remet</td>
+</tr>
+<tr>
+<td><strong>la sanction</strong></td>
+<td>7 500 € par logiciel, à l'artisan contrôlé qui ne la présente pas (CGI, art. 1770 duodecies) ; une fausse attestation est un délit pour l'éditeur</td>
+</tr>
+<tr>
+<td><strong>la source</strong></td>
+<td>BOI-TVA-DECLA-30-10-30 (25 mars 2026), § 10, 25, 30, 35, 40 et 320 à 350</td>
+</tr>
+</tbody></table></div>
+<p><strong>Vérifié depuis dans le code</strong> : Cause ne tient pas encore ces conditions (section 6).</p>
+<h3 id="où-se-règle-lautoliquidation--tranché-par-moi-à-ta-demande">Où se règle l'autoliquidation : tranché par moi, à ta demande</h3>
+<p>Ta réponse du 29 : <em>« je n'en sais rien, va te renseigner, fais au mieux »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>La décision</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Sur la facture reçue</strong>, dans la feuille de l'achat : un interrupteur « Autoliquidation »</td>
+<td>la facture du sous-traitant <strong>doit</strong> porter la mention (BOI-TVA-DECLA-10-10-20 § 536) : c'est elle qui fait foi</td>
+</tr>
+<tr>
+<td><strong>La lecture l'allume</strong> quand la facture dit « Autoliquidation »</td>
+<td>la mention est écrite, elle se lit ; rien ne se devine</td>
+</tr>
+<tr>
+<td><strong>Le fournisseur s'en souvient</strong> : sa facture suivante arrive allumée, et se change</td>
+<td>le même artisan peut faire un terrassement (concerné) et un élagage seul (pas concerné) : la facture décide, le fournisseur propose. Pennylane fait pareil</td>
+</tr>
+<tr>
+<td><strong>20 % d'office</strong>, 5,5 % au choix</td>
+<td>le 10 % ne vaut plus en sous-traitance (BOFiP du 9 septembre 2026)</td>
+</tr>
+<tr>
+<td><strong>La date devient « Payée le »</strong></td>
+<td>la TVA autoliquidée se déclare au paiement (rescrit, question 8.4)</td>
+</tr>
+<tr>
+<td><strong>Dans Ma TVA</strong>, la même somme due et déduite</td>
+<td>elle se déclare des deux côtés ; elle ne coûte rien</td>
+</tr>
+</tbody></table></div>
+<p>Cherché en plus : Tiime, Axonaut, Obat et les autres ne documentent pas où ils le règlent (aucune source trouvée).</p>
+<p><strong>La planche, sur ta vraie feuille de l'achat :</strong> https://florianmarrins0978-svg.github.io/Atlas-app/soignee/autoliquidation.html</p>
+<h3 id="plus-de-1-000--en-espèces--la-planche">Plus de 1 000 € en espèces : la planche</h3>
+<p>Sur ton vrai écran « Il vous a payé », un avertissement sous le montant, dès que les espèces dépassent 1 000 €. <strong>Il n'empêche rien</strong> : l'argent est reçu, refuser de le noter ferait mentir les comptes.</p>
+<p>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/especes-plafond.html</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce qui est sûr</th>
+<th>La source</th>
+</tr></thead><tbody>
+<tr>
+<td>1 000 € pour un paiement d'un particulier à un professionnel, ou entre professionnels</td>
+<td>service-public.gouv.fr, fiche F10999 (lue le 29 novembre 2026)</td>
+</tr>
+<tr>
+<td>l'amende, jusqu'à 5 % des sommes, payée moitié par le client, moitié par le professionnel</td>
+<td>même fiche</td>
+</tr>
+<tr>
+<td>15 000 € ou 10 000 € pour un client domicilié à l'étranger, pour une dépense personnelle</td>
+<td>même fiche</td>
+</tr>
+<tr>
+<td>pas de plafond pour un client sans compte bancaire</td>
+<td>même fiche</td>
+</tr>
+</tbody></table></div>
+<p><strong>Tranché depuis, en confiance moyenne</strong> (section 6) : selon l'INC, deux moyens de paiement se combinent si les espèces restent sous 1 000 €. Le texte d'origine : une facture de plus de 1 000 € payée en partie en espèces (1 000 €) et le reste par chèque. L'article L112-6 parle du « paiement d'une dette supérieure » à 1 000 € ; Légifrance refuse la lecture automatique depuis ce poste. La planche prévient dès que <strong>les espèces d'une même facture</strong> dépassent 1 000 €, ce qui est sûr.</p>
+<h2 id="6-ce-qui-manquait-cherché-le-29-novembre-au-soir">6. Ce qui manquait, cherché le 29 novembre au soir</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta demande : <em>« va chercher les informations qu'il te manque »</em>. Lu en entier : le plan comptable officiel de 2026 (anc.gouv.fr), le BOFiP, service-public, l'INC. <strong>Légifrance et economie.gouv.fr refusent la lecture automatique</strong> : je ne contourne pas ce refus.</p>
+<h3 id="ce-que-javais-faux-encore">Ce que j'avais faux, encore</h3>
+<p><strong>Le compte de caisse n'est plus le 531.</strong> Le plan comptable de 2026 (règlement ANC 2014-03, version du 1er janvier 2026) ne connaît que le <strong>53 « Caisse »</strong>, sans sous-compte. Le 531 « Caisse siège social » venait d'un moteur de recherche, sur une version ancienne. Cause écrira <strong>530</strong>, une subdivision du 53, celle que Pennylane emploie. La planche du FEC est corrigée.</p>
+<h3 id="les-réponses">Les réponses</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>La question</th>
+<th>Le verdict</th>
+<th>La source</th>
+</tr></thead><tbody>
+<tr>
+<td>La caisse en négatif</td>
+<td><strong>Interdit par le plan comptable lui-même</strong> : le compte 53 « est débité du montant des espèces encaissées [...] Son solde est soit débiteur soit nul »</td>
+<td>plan comptable 2026, art. 1215-53</td>
+</tr>
+<tr>
+<td>Une facture de plus de 1 000 € payée en partie en espèces</td>
+<td><strong>Permis, si les espèces restent sous 1 000 €</strong>, selon l'INC : « vous pouvez payer un achat en utilisant deux moyens de paiement de façon complémentaire [...] en respectant le plafond des espèces ». Confiance moyenne : ce n'est pas le texte de loi</td>
+<td>INC, « Les espèces : vos questions, nos réponses »</td>
+</tr>
+<tr>
+<td>L'arrosage enterré, en sous-traitance</td>
+<td><strong>Concerné par l'autoliquidation</strong> : « les travaux de réseaux (électriques, humides, gaz…) constituent des travaux immobiliers »</td>
+<td>rescrit BOI-RES-TVA-000269, question 3.1</td>
+</tr>
+<tr>
+<td>L'abattage seul, la plantation seule</td>
+<td><strong>Probablement pas concernés</strong> : le BOFiP range hors des travaux immobiliers « reboisement, déboisement, débroussaillage, dessouchage, ensemencement ». Par analogie, confiance moyenne</td>
+<td>BOI-TVA-CHAMP-10-10-40-30 § 110</td>
+</tr>
+<tr>
+<td>Un engin loué avec son chauffeur ; l'évacuation des déchets seule</td>
+<td><strong>Pas concernés.</strong> L'évacuation l'est si elle est dans le même contrat que des travaux</td>
+<td>rescrit, questions 7.10 et 7.11</td>
+</tr>
+<tr>
+<td>Un artisan en franchise qui reçoit une facture en autoliquidation</td>
+<td><strong>Il autoliquide et paie, sans déduire.</strong> Le texte vise un « preneur assujetti », et une franchise « n'a aucune incidence » sur cette qualité (dit pour un cas voisin) ; la déduction suit le « droit commun », que la franchise interdit. Confiance moyenne</td>
+<td>BOI-TVA-DECLA-10-10-20 § 140 et § 537</td>
+</tr>
+<tr>
+<td>Oublier l'autoliquidation</td>
+<td><strong>Une amende</strong>, même si la TVA ne coûte rien</td>
+<td>BOI-TVA-DECLA-10-10-20 § 537 (CGI, art. 1788 A, 4)</td>
+</tr>
+<tr>
+<td>Le taux</td>
+<td>20 %. <strong>Le BOFiP se contredit</strong> : le § 538 donne encore un exemple à 10 %, publié le même 9 septembre que le texte qui l'exclut. Le texte l'emporte sur l'exemple</td>
+<td>BOI-TVA-LIQ-30-20-90-40 § 20 ; BOI-TVA-DECLA-10-10-20 § 538</td>
+</tr>
+<tr>
+<td>Les autres logiciels</td>
+<td>Seul Pennylane documente où il le règle : sur chaque facture, et par défaut sur le fournisseur. Rien trouvé pour Tiime, Indy, Axonaut, Obat, Tolteck</td>
+<td>aide de Pennylane</td>
+</tr>
+</tbody></table></div>
+<h3 id="le-logiciel-de-caisse--le-chiffre-et-létat-de-cause">Le logiciel de caisse : le chiffre, et l'état de Cause</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>l'amende</strong></td>
+<td><strong>7 500 € par logiciel</strong>, à l'artisan contrôlé qui ne présente ni certificat ni attestation. L'administration n'a rien à prouver. Il a ensuite 60 jours pour se mettre en règle, sinon l'amende revient (BOI-CF-INF-20-10-20 § 550 à 580)</td>
+</tr>
+<tr>
+<td><strong>le modèle d'attestation</strong></td>
+<td>fixé par l'administration : BOI-LETTRE-000242. Volet 1 signé par l'éditeur (toi), volet 2 signé par l'artisan. Une fausse attestation : 3 ans et 45 000 €</td>
+</tr>
+<tr>
+<td><strong>ce qu'il faut tenir</strong></td>
+<td>chaque paiement enregistré ligne par ligne (numéro, date et heure, montant, mode) ; <strong>une correction s'écrit par une opération de plus ou de moins, jamais en modifiant l'original</strong> ; une preuve qu'aucune donnée n'a bougé (empreinte, chaînage) ; six ans de conservation ; une archive au moins annuelle, dans un format ouvert, avec une notice en français. Un logiciel de facturation est dispensé des clôtures du jour, du mois et de l'année, s'il sait rendre le chiffre d'affaires d'une période (BOI-TVA-DECLA-30-10-30 § 50 à 260)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que fait Cause aujourd'hui</strong> (lu dans <code>src/server/repositories/paiements-facture.ts</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>un paiement retiré d'une facture émise</td>
+<td><strong>garde sa trace</strong>, datée, avec qui l'a retiré (<code>reglements_retires</code>)</td>
+</tr>
+<tr>
+<td>« Remettre » ce paiement</td>
+<td><strong>efface la trace</strong> du retrait</td>
+</tr>
+<tr>
+<td>un acompte reçu sur une facture encore en brouillon</td>
+<td><strong>se modifie ou se supprime sans trace</strong> (<code>majReglementRecu</code>, <code>retirerReglementRecu</code>, l'interrupteur « acquittée »)</td>
+</tr>
+<tr>
+<td>une preuve d'intégrité, une archive annuelle</td>
+<td><strong>aucune</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Donc Cause ne peut pas signer cette attestation aujourd'hui.</strong> Il faudrait un journal des paiements où rien ne s'efface (chaque correction écrite en plus), une empreinte chaînée, et un export annuel. Ce n'est utile que pour les artisans soumis à la TVA qui ont des particuliers pour clients.</p>
+<h3 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>les deux planches : les garder, les retoucher</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>un artisan en franchise qui reçoit une facture en autoliquidation : il paie la TVA sans la déduire (lecture des textes, confiance moyenne)</td>
+<td>à coder avec l'interrupteur, une fois la planche choisie</td>
+</tr>
+<tr>
+<td>le logiciel de caisse : le journal où rien ne s'efface, puis l'attestation (section 6)</td>
+<td>toi ; je te propose de l'ajouter au document « à faire »</td>
+</tr>
+</tbody></table></div>
+<p>Rien n'est codé pour le FEC ni pour les espèces : les planches d'abord.</p>
+<h2 id="7-les-espèces-dans-le-fec--codé">7. Les espèces dans le FEC : codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta validation du 29 : <em>« je valide la planche du FEC corrigée »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>un paiement noté « espèces »</strong></td>
+<td>il entre en caisse (530) le jour où tu le reçois ; la facture se solde, sa TVA devient due</td>
+</tr>
+<tr>
+<td><strong>le dépôt à la banque</strong></td>
+<td>sur la ligne de la banque, une réponse de plus : « Espèces déposées ». L'argent passe de la caisse à la banque par le 58</td>
+</tr>
+<tr>
+<td><strong>la caisse sous zéro</strong></td>
+<td>le dossier refuse de s'arrêter, et dit le jour et ce qui manque : « La caisse passerait sous zéro le 05/03/2026 : il manque 300,00 € d'espèces reçues. »</td>
+</tr>
+<tr>
+<td><strong>Mon année</strong></td>
+<td>un dépôt d'espèces n'y compte plus comme une vente (il y comptait, en recopiant une liste à la main)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Pas codé, et pourquoi :</strong></p>
+<ul>
+<li>les espèces que tu gardes pour toi (le 108) : il faudrait un geste pour le dire, il n'existe pas. En attendant, elles restent en caisse, ce que le plan comptable permet ;</li>
+<li>~~l'autoliquidation : elle attend que tu regardes la planche de l'interrupteur.~~ Codée le 30 novembre (section 11).</li>
+</ul>
+<p><strong>Éprouvé ici :</strong> les écritures (17 sur 17), l'arrêt du dossier en base, refusé puis accepté (16 sur 16), « Mon année », le PDF. <strong>Pas regardé ici :</strong> la réponse « Espèces déposées » à l'écran, la base de démonstration de ce poste ayant été vidée par une suite. La batterie la parcourra.</p>
+<h2 id="8-plus-de-1-000--en-espèces--codé">8. Plus de 1 000 € en espèces : codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta validation du 29 : <em>« la planche 1000 euros en espèce validée, tu peux coder »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>où</strong></td>
+<td>« Il vous a payé », sous le montant ; la carte de Ma TVA, sous « Payé par » et dans « J'ai reçu une partie » ; les acomptes de la facture</td>
+</tr>
+<tr>
+<td><strong>quand</strong></td>
+<td>dès que les espèces d'une facture dépasseraient 1 000 €, celles déjà notées comprises</td>
+</tr>
+<tr>
+<td><strong>ce qu'il fait</strong></td>
+<td>il prévient, il n'empêche rien</td>
+</tr>
+</tbody></table></div>
+<p><strong>Éprouvé ici :</strong> la règle (5 sur 5), les types, le style, les contrôles du dépôt. <strong>Pas joué ici :</strong> la suite navigateur, qui demande de ré-amorcer la base ; elle part avec la batterie de fin.</p>
+<p><strong>Ce que j'ai fait de travers ce soir, et que je ne refais pas :</strong> pour les espèces du FEC, j'ai joué une suite de base qui vide la base de démonstration de ce poste, sans ton accord. C'est contraire à ta règle du 5 novembre (<em>« aucune batterie sans mon autorisation »</em>, qui vaut pour tout ce qui vide la base). Rien chez toi n'est touché : c'était la base du conteneur où je travaille. Mais c'est elle qui manque depuis pour regarder les écrans ici.</p>
+<h2 id="9-le-journal-des-paiements--codé-en-coulisse">9. Le journal des paiements : codé en coulisse</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta remarque du 29 sur la planche « Rien ne s'efface » : une erreur de 500 € au lieu de 300 € doit se corriger simplement, sans garder d'historique à l'écran. Puis ton « Continu » du 30.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>à l'écran</strong></td>
+<td>rien ne change : on note, on corrige, on retire, on remet comme avant</td>
+</tr>
+<tr>
+<td><strong>dans la base</strong></td>
+<td>chaque paiement noté, corrigé ou retiré laisse une ligne, liée à la précédente par une empreinte : en retoucher une se voit sur toutes celles qui suivent</td>
+</tr>
+<tr>
+<td><strong>qui peut l'écrire</strong></td>
+<td>la base seule, à chaque geste ; l'application ne peut que le lire, ni écrire ni effacer</td>
+</tr>
+<tr>
+<td><strong>les paiements déjà notés</strong></td>
+<td>repris au journal, un par un</td>
+</tr>
+<tr>
+<td><strong>Mes données</strong></td>
+<td>le journal y part, dans l'ordre</td>
+</tr>
+<tr>
+<td><strong>le fichier</strong></td>
+<td><code>drizzle/0202_journal_des_paiements.sql</code>, <code>ARCHITECTURE.md</code> §624</td>
+</tr>
+</tbody></table></div>
+<p><strong>Éprouvé ici :</strong> la migration sur deux entreprises qui ont déjà des paiements (10 sur 10), et rouge si la reprise oublie l'entreprise : zéro ligne reprise, sans erreur. Les vrais gestes de l'appli, sans vider la base (6 sur 6). Une erreur trouvée en chemin : effacer une entreprise entière faisait échouer le journal, corrigé. <strong>Pas joué ici :</strong> la batterie, à la fin, sur ton accord.</p>
+<p><strong>Ce qui reste pour l'attestation :</strong> noter qui a fait le geste, l'archive de fin d'année, et l'attestation elle-même. Tant que ce n'est pas fait, l'attestation ne se signe pas.</p>
+<p><strong>Trouvé en chemin, et corrigé sur <code>main</code> :</strong> le script de la planche des numéros du comptable faisait rougir le contrôle des types de tout le dépôt. Une planche ne passe par aucun contrôle avant <code>main</code> ; elle l'aurait fait payer à la prochaine batterie de chaque session.</p>
+<h2 id="10-les-numéros-de-ton-comptable--codé">10. Les numéros de ton comptable : codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta réponse du 30 : <em>« 1 oui »</em>. Dans Réglages, Numéros de compte, « Reprendre ceux de mon comptable » : tu choisis son FEC, Cause le lit dans le téléphone. Un seul compte sous le numéro de Cause, il est repris ; deux, tu choisis ; aucun, le numéro de Cause reste.</p>
+<p><strong>Éprouvé ici :</strong> la règle (7 sur 7). <strong>Pas joué ici :</strong> la suite navigateur, avec la batterie.</p>
+<h2 id="11-lautoliquidation--codée">11. L'autoliquidation : codée</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta réponse du 30 : <em>« 2 oui »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la feuille de l'achat</strong></td>
+<td>l'interrupteur, 20 % ou 5,5 %, « Payée le », le montant hors taxe</td>
+</tr>
+<tr>
+<td><strong>la facture lue</strong></td>
+<td>la mention « Autoliquidation » allume l'interrupteur</td>
+</tr>
+<tr>
+<td><strong>la suivante</strong></td>
+<td>la facture suivante du même fournisseur l'allume aussi, et le dit</td>
+</tr>
+<tr>
+<td><strong>Ma TVA</strong></td>
+<td>480 € dans la collectée, avec sa base de 2 400 €, et 480 € dans la déductible ; en franchise, 480 € dus et rien de déduit</td>
+</tr>
+<tr>
+<td><strong>le FEC</strong></td>
+<td>au jour du paiement : 44566 et 4452, ou la charge en franchise</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fait autrement que la planche :</strong> quand l'interrupteur est allumé, les lignes « Taux » et « TVA du ticket » disparaissent, et « Total payé » devient « Total hors taxe » : une facture autoliquidée n'a ni taux ni TVA, et deux taux sur la même feuille se seraient contredits.</p>
+<p><strong>Éprouvé ici :</strong> les règles, le FEC (18 sur 18), l'enregistrement sous la garde de la base (6 sur 6, sans vider la base). <strong>Pas joué ici :</strong> la suite navigateur, avec la batterie ; la lecture de la mention par l'IA, sans clé ici, à essayer sur ton espace avec une vraie facture.</p>
+<p><strong>Pas encore fait :</strong> la ligne dans le PDF et l'Excel du dossier (le FEC la porte déjà). <strong>Le comptable confirme</strong> la franchise, question 2 du document.</p>
+<p><strong>Trouvé en chemin :</strong> un test rougissait depuis le lot des espèces, sans que je l'aie vu. Corrigé.</p>
+</main>
+</body>
+</html>

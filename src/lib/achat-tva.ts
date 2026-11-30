@@ -319,3 +319,47 @@ export function pourquoiMoinsQueLeTicket(a: {
   })();
   return { mot, tvaTicket: a.tvaTicket };
 }
+
+/**
+ * L'AUTOLIQUIDATION : la facture d'un sous-traitant du bâtiment arrive sans
+ * TVA, avec la mention « Autoliquidation ». C'est l'artisan qui la doit, sur le
+ * hors taxe, au taux des travaux (sa planche `appli/soignee/autoliquidation.html`,
+ * validée le 30 novembre 2026).
+ *
+ * | | |
+ * |---|---|
+ * | 20 % | le taux d'une sous-traitance (BOFiP du 9 septembre 2026 : le 10 % n'y vaut plus) |
+ * | 5,5 % | seulement une rénovation énergétique certifiée sur le devis ou la facture |
+ *
+ * **À la TVA**, elle est due et déduite du même montant : elle se déclare,
+ * elle ne coûte rien. **En franchise**, elle est due et ne se déduit pas
+ * (BOI-TVA-DECLA-10-10-20 § 140 et § 537 ; confiance moyenne, question posée
+ * au comptable) : elle coûte ce qu'elle vaut.
+ */
+export const TAUX_AUTOLIQUIDATION = [20, 5.5] as const;
+export type TauxAutoliquidation = (typeof TAUX_AUTOLIQUIDATION)[number];
+
+export function estTauxAutoliquidation(v: unknown): v is TauxAutoliquidation {
+  return typeof v === "number" && (TAUX_AUTOLIQUIDATION as readonly number[]).includes(v);
+}
+
+/** La TVA due sur le hors taxe, au centime ; `null` tant que le montant n'est pas lisible. */
+export function tvaAutoliquidee(baseHt: number | null, taux: TauxAutoliquidation): number | null {
+  if (baseHt === null || !(baseHt > 0)) return null;
+  return Math.round(baseHt * taux) / 100;
+}
+
+/** Ce qu'un achat autoliquidé fait entrer : la TVA due, et la part qui se déduit. */
+export function achatAutoliquide(a: { baseHt: number | null; taux: TauxAutoliquidation; franchise: boolean }): { tvaAutoliquidee: number; tvaRecuperee: number } | null {
+  const due = tvaAutoliquidee(a.baseHt, a.taux);
+  if (due === null) return null;
+  return { tvaAutoliquidee: due, tvaRecuperee: a.franchise ? 0 : due };
+}
+
+/**
+ * La facture suivante d'un fournisseur autoliquidé allume l'interrupteur
+ * d'avance : le nom se compare sans casse ni espaces, comme il l'écrit.
+ */
+export function nomDeFournisseur(nom: string): string {
+  return nom.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim().toLocaleUpperCase("fr-FR");
+}

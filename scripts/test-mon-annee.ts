@@ -209,6 +209,8 @@ essai("encaissé moins dépenses : ni prêt, ni perso, ni virement entre comptes
       { jour: "2026-03-12", centimes: euros(201900), sens: "entree", motif: null, justification: "facture" },
       { jour: "2026-04-01", centimes: euros(5000), sens: "entree", motif: "pret", justification: "motif" },
       { jour: "2026-04-02", centimes: euros(2000), sens: "entree", motif: "entre_comptes", justification: "motif" },
+      // Des espèces déposées : déjà comptées quand le client a payé sa facture.
+      { jour: "2026-04-03", centimes: euros(66000), sens: "entree", motif: "especes", justification: "motif" },
       { jour: "2026-05-01", centimes: euros(71400), sens: "sortie", motif: null, justification: "ticket" },
       { jour: "2026-05-02", centimes: euros(62300), sens: "sortie", motif: "salaire", justification: "motif" },
       { jour: "2026-05-03", centimes: euros(8800), sens: "sortie", motif: "loyer", justification: "motif" },

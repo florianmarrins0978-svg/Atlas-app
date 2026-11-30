@@ -1482,6 +1482,9 @@
   .w-2\.5 {
     width: calc(var(--spacing) * 2.5);
   }
+  .w-3 {
+    width: calc(var(--spacing) * 3);
+  }
   .w-3\.5 {
     width: calc(var(--spacing) * 3.5);
   }
@@ -2751,6 +2754,9 @@
   .pt-\[2px\] {
     padding-top: 2px;
   }
+  .pt-\[5px\] {
+    padding-top: 5px;
+  }
   .pt-\[6px\] {
     padding-top: 6px;
   }
@@ -2936,6 +2942,9 @@
   }
   .pb-\[2px\] {
     padding-bottom: 2px;
+  }
+  .pb-\[3px\] {
+    padding-bottom: 3px;
   }
   .pb-\[4px\] {
     padding-bottom: 4px;
@@ -3427,6 +3436,10 @@
   .tracking-\[0\.3em\] {
     --tw-tracking: 0.3em;
     letter-spacing: 0.3em;
+  }
+  .tracking-\[0\.04em\] {
+    --tw-tracking: 0.04em;
+    letter-spacing: 0.04em;
   }
   .tracking-\[0\.05em\] {
     --tw-tracking: 0.05em;

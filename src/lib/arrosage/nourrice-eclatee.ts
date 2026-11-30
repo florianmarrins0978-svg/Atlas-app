@@ -66,7 +66,13 @@ export const COLONNE: Record<string, FormeColonne> = {
   "electrovanne-100dv": { a: [0.037, 0.776], b: [0.982, 0.912], L: 50 },
   "electrovanne-100dv-ff": { a: [0.26, 0.733], b: [0.983, 0.564], L: 50 },
   "mamelon-droit-1": { a: [0.478, 0.02], b: [0.51, 0.98], L: 26 },
-  "regulateur-ff34": { a: [0.493, 0.02], b: [0.484, 0.98], L: 44 },
+  // Le réducteur PN15 3/4", relevé le 30 novembre 2026 sur sa photo de profil (regulateur-ff34-profil-
+  // marquages.png, la face « 3/4 » et « PN15 », la cloche en haut) : le corps est couché, ses deux bouches
+  // à gauche et à droite. Sur cette face l'eau va de droite à gauche (la flèche moulée est sur l'autre),
+  // donc l'entrée, en haut de la colonne, est à droite. L'axe du corps, mesuré au milieu de ses huit pans
+  // près de chaque bout : 314 pixels à droite, 319 à gauche. Sa longueur de dessin est celle de ses 62 mm
+  // à l'échelle de la vanne de purge (72,5 mm pour 40).
+  "regulateur-ff34": { a: [1, 0.441], b: [0, 0.448], L: 34 },
 };
 
 /** Un écart constant entre deux pièces, comme sur la planche. */
@@ -110,6 +116,30 @@ export type Pose = PoseHaut | PoseColonne;
 export type EtatPose = "" | "retiree" | "changee" | "absente";
 
 /**
+ * Combien de poses d'un modèle sont SUPPRIMÉES de la liste : toutes (le bloc
+ * entier, ou le numéro entier), sinon « N en moins » moins celles qu'il a
+ * changées. Le dessin de secours (`etatsDesPoses`) et la 3D
+ * (`appli/nourrice-3d/grisees.js`) grisent les premières, dans leur ordre : une
+ * seule règle pour dire combien, chacun pose ses grises.
+ */
+function supprimeesDe(r: Retouches, ref: string): number {
+  if (r.blocsRetires.nourrice || r.retirees[`nr:${ref}`]) return Infinity;
+  const sorties = r.nrUne[ref] ?? 0;
+  const changees = r.ajoutees.filter((a) => a.de === ref).reduce((s, a) => s + a.q, 0);
+  return Math.max(0, sorties - changees);
+}
+
+/** Les modèles dont des poses sont supprimées, et combien (Infinity : toutes), pour la 3D. */
+export function supprimeesParModele(refs: readonly string[], r: Retouches): Record<string, number> {
+  const combien: Record<string, number> = {};
+  for (const ref of refs) {
+    const n = supprimeesDe(r, ref);
+    if (n > 0) combien[ref] = n;
+  }
+  return combien;
+}
+
+/**
  * CE QU'IL A FAIT DE CHAQUE PIÈCE DESSINÉE — sa demande du 19 octobre 2026 :
  * *« quand je modifie une pièce sur les réseaux ou que je la supprime, elle se
  * met en grisé et barré rouge ; pour la vue éclatée de la nourrice, je voulais
@@ -125,13 +155,23 @@ export function etatsDesPoses(poses: Pose[], r: Retouches): EtatPose[] {
   return poses.map((p) => {
     const j = vues[p.ref] ?? 0;
     vues[p.ref] = j + 1;
-    if (r.blocsRetires.nourrice || r.retirees[`nr:${p.ref}`]) return "retiree";
+    const supprimees = supprimeesDe(r, p.ref);
+    if (supprimees === Infinity) return "retiree";
     if (r.remplacees[`nr:${p.ref}`]) return "changee";
     const sorties = r.nrUne[p.ref] ?? 0;
-    const changees = r.ajoutees.filter((a) => a.de === p.ref).reduce((s, a) => s + a.q, 0);
-    const supprimees = Math.max(0, sorties - changees);
     return j < supprimees ? "retiree" : j < sorties ? "changee" : "";
   });
+}
+
+/**
+ * Les états des poses de deux nourrices, comptés sur les deux à la suite : « 2 en
+ * moins » grise deux électrovannes en tout, sur la première d'abord, comme la 3D.
+ * Comptés nourrice par nourrice, chacune en grisait deux.
+ */
+export function etatsDesNourrices(poses: readonly Pose[][], r: Retouches): EtatPose[][] {
+  const tous = etatsDesPoses(poses.flat(), r);
+  let debut = 0;
+  return poses.map((p) => tous.slice(debut, (debut += p.length)));
 }
 
 export type Etiquette =

@@ -45,13 +45,37 @@ test("trois électrovannes dont une FF : la nourrice 3 voies, dont 1 en goutte-�
   const m = montageDuDevis(connues, false);
   assert.equal(m.titre, "La nourrice 3 voies");
   assert.equal(m.phrase, "3 électrovannes sur le devis, donc 3 réseaux, dont 1 en goutte-à-goutte.");
-  assert.ok(m.nourrice, "la nourrice validée doit se composer");
+  assert.equal(m.nourrices.length, 1, "la nourrice validée doit se composer");
   // Le devis n'apporte que les électrovannes : tout le reste de la fiche manque, et se grise.
   assert.ok(m.manque.some((x) => x.cle === "union" && x.q === 4));
   assert.ok(!m.manque.some((x) => x.cle === "electrovanne-100dv"));
-  assert.ok(m.absentes.size > 0);
+  assert.ok(m.nourrices[0].absentes.size > 0);
   const complete = montageDuDevis(connues, true);
-  assert.equal(complete.absentes.size, 0, "ce qui manque ajouté, rien ne reste gris");
+  assert.equal(complete.nourrices[0].absentes.size, 0, "ce qui manque ajouté, rien ne reste gris");
+});
+
+test("sept électrovannes dont deux FF : deux nourrices de 4 et 3 voies, le goutte-à-goutte sur la seconde", () => {
+  // Au-delà de six voies, deux nourrices (sa règle du 23 novembre 2026). Le montage d'un devis
+  // n'en composait qu'une : sept électrovannes n'en montraient aucune, et rien ne manquait.
+  const { connues } = reconnaitreLeDevis([lu("EV", "REV100DVM9V", "5"), lu("EV FF", "REV100DV9V", "2")]);
+  const m = montageDuDevis(connues, false);
+  assert.equal(m.titre, "Deux nourrices, 4 et 3 voies");
+  assert.equal(m.nourrices.length, 2, "deux nourrices doivent se composer");
+  assert.deepEqual(m.nourrices.map((x) => [x.voies, x.goutte]), [[4, 0], [3, 2]]);
+  // Ce qui manque se compte sur les deux fiches : deux regards, deux programmateurs.
+  assert.ok(m.manque.some((x) => /^regard/.test(x.cle) && x.q >= 1), "les regards manquent");
+  assert.ok(!m.manque.some((x) => x.cle === "electrovanne-100dv" || x.cle === "electrovanne-100dv-ff"), "les électrovannes du devis ne manquent pas");
+  assert.ok(m.nourrices.every((x) => x.absentes.size > 0), "chaque nourrice grise ce que le devis n'apporte pas");
+  const complete = montageDuDevis(connues, true);
+  assert.ok(complete.nourrices.every((x) => x.absentes.size === 0), "ce qui manque ajouté, rien ne reste gris sur aucune des deux");
+  assert.ok(complete.bac.every((b) => !b.absente));
+});
+
+test("treize électrovannes : rien ne se compose, et la phrase le dit", () => {
+  const { connues } = reconnaitreLeDevis([lu("EV", "REV100DVM9V", "13")]);
+  const m = montageDuDevis(connues, false);
+  assert.equal(m.nourrices.length, 0);
+  assert.equal(m.manque.length, 0);
 });
 
 test("le message au fournisseur dit ce qui manque, marque devant, référence derrière", () => {

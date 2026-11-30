@@ -12,6 +12,7 @@
 //   node scripts/mesurer-photos-nourrice.mjs
 import { chromium } from "playwright";
 import { readFileSync, writeFileSync } from "node:fs";
+import { cheminDuNavigateur } from "./_navigateur.mjs";
 // Node 24 lit le TypeScript sans outil : la table des photos se lit à la source.
 import { PHOTOS } from "../src/lib/arrosage/photos.ts";
 
@@ -19,7 +20,9 @@ const REFS = ["coude-mf", "coude-ff", "te-mmf", "clarinette-2v", "clarinette-3v"
   "mamelon", "vanne-purge", "union", "raccord-male25", "pehd", "electrovanne-100dv",
   "electrovanne-100dv-ff", "mamelon-droit-1", "regulateur-ff34"];
 
-const navigateur = await chromium.launch();
+// Le navigateur du poste, quelle que soit sa version (ARCHITECTURE.md §554) : sans lui, Playwright
+// cherche le sien, absent d'un poste du nuage.
+const navigateur = await chromium.launch({ executablePath: cheminDuNavigateur() });
 const page = await navigateur.newPage();
 await page.goto("about:blank");
 const mesures = {};

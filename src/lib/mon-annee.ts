@@ -1,5 +1,6 @@
 import { feriesDeLAnnee } from "./jours-feries";
 import { PLAFOND_CENTIMES } from "./franchise-plafond";
+import { MOTIFS_RECUS } from "./pour-mon-comptable";
 
 /**
  * MON ANNÉE : l'objectif de l'année, sa saison, et l'an dernier au même jour.
@@ -367,10 +368,11 @@ export type BeneficeEstime = {
 
 /**
  * Ce qui entre et ne vient pas d'un client : un prêt, son argent perso, un
- * virement entre ses comptes, un remboursement, une aide. Les mêmes valeurs
- * que `MOTIFS_RECUS` (`src/lib/pour-mon-comptable.ts`), qui les fait choisir.
+ * virement entre ses comptes, un remboursement, une aide, des espèces déposées
+ * (déjà comptées quand le client a payé). C'est exactement `MOTIFS_RECUS` :
+ * une liste recopiée ici a compté comme une vente la réponse ajoutée là-bas.
  */
-const ENTREES_SANS_CHIFFRE = new Set(["remboursement", "perso", "pret", "aide", "entre_comptes"]);
+const ENTREES_SANS_CHIFFRE: ReadonlySet<string> = new Set(MOTIFS_RECUS);
 /** Ce qui sort et n'est pas une dépense de l'entreprise. */
 const SORTIES_HORS_DEPENSES = new Set(["perso", "pret"]);
 

@@ -4,7 +4,7 @@ import { piecesDuPlan } from "../src/lib/arrosage/pieces";
 import {
   RETOUCHES_VIERGES, blocSupprimer, chaineSupprimer, chaineRemplacer, clesAChanger, ligneSupprimer, nourriceRemettre, nourriceRemplacer, nourriceSupprimer, remplacer, supprimer,
 } from "../src/lib/arrosage/retouches";
-import { composerNourrice, etatsDesPoses } from "../src/lib/arrosage/nourrice-eclatee";
+import { composerLesNourrices, composerNourrice, etatsDesNourrices, etatsDesPoses, supprimeesParModele } from "../src/lib/arrosage/nourrice-eclatee";
 import { PHOTOS, photoDe } from "../src/lib/arrosage/photos";
 import { motsPresents } from "../src/lib/arrosage/mots-du-plan";
 import { euros, prixDeLigne, totalDeLaListe } from "../src/lib/arrosage/prix-de-la-liste";
@@ -188,6 +188,21 @@ cas("sur le dessin de la nourrice, deux unions en moins se grisent, une changée
   exige(e2[unions[0]] === "retiree" && e2[unions[1]] === "retiree" && e2[unions[2]] === "changee" && e2[unions[3]] === "", `deux en moins puis une changée : ${unions.map((i) => e2[i] || "·").join(",")}`);
   exige(etatsDesPoses(n.poses, nourriceRemettre(uneChangee, "union")).every((x) => x === ""), "tout remis : plus rien de grisé");
   exige(etatsDesPoses(n.poses, supprimer(RETOUCHES_VIERGES, "nr:union")).filter((x) => x === "retiree").length === 5, "le numéro entier supprimé : les cinq se grisent");
+  // Ce que la 3D reçoit : combien sortent, par modèle (Infinity : toutes), avec la même règle.
+  exige(supprimeesParModele(["union", "mamelon"], deuxEnMoins).union === 2 && !("mamelon" in supprimeesParModele(["union", "mamelon"], deuxEnMoins)), "deux unions en moins : la 3D en grise deux, et rien d'autre");
+  exige(supprimeesParModele(["union"], uneChangee).union === 2, "deux en moins puis une changée : les deux se grisent, la changée reste dessinée (sa A du 29 novembre)");
+  exige(supprimeesParModele(["union"], supprimer(RETOUCHES_VIERGES, "nr:union")).union === Infinity, "le numéro entier : toutes");
+});
+
+cas("deux nourrices : « 2 en moins » grise deux électrovannes en tout, sur la première", () => {
+  // Comptées nourrice par nourrice, chacune en grisait deux : quatre pour « 2 en moins ».
+  const parts = composerLesNourrices(7, 0);
+  exige(!!parts && parts.length === 2, "sept voies font deux nourrices");
+  if (!parts) return;
+  const r = nourriceSupprimer(RETOUCHES_VIERGES, "electrovanne-100dv", 2);
+  const e = etatsDesNourrices(parts.map((p) => p.n.poses), r);
+  const grises = e.map((x) => x.filter((y) => y === "retiree").length);
+  exige(grises[0] === 2 && grises[1] === 0, `électrovannes grisées par nourrice : ${grises.join(" et ")}, il en faut 2 et 0`);
 });
 
 cas("la nourrice : deux mamelons en moins, un changé, puis tout remis", () => {

@@ -4,7 +4,7 @@ import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, type MouvementEnBase } from "../src/server/repositories/banque";
-import { marquerTicketPerdu, lignesDuReleve } from "../src/server/repositories/pour-mon-comptable";
+import { marquerTicketPerdu, lignesDuReleve, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
 import { arreterLeDossier } from "../src/server/dossier-comptable";
 import { lireObjet } from "../src/server/storage";
@@ -21,7 +21,10 @@ import { nettoyerBase } from "./_test-db";
 //   · un dossier ne s'arrête pas tant qu'une ligne attend sa pièce ;
 //   · un dossier rangé ne se réécrit ni ne s'efface : la base le refuse ;
 //   · le PDF rangé est bien un PDF, relu du stockage ;
-//   · le bilan s'ajoute et se retire, et une autre entreprise ne voit rien.
+//   · le bilan s'ajoute et se retire, et une autre entreprise ne voit rien ;
+//   · un dépôt d'espèces qu'aucun paiement noté n'explique fait refuser le
+//     dossier, avec le jour : la caisse ne passe jamais sous zéro (sa
+//     planche « Le FEC, deux cas », validée le 29 novembre 2026).
 
 let passed = 0;
 let failed = 0;
@@ -199,6 +202,23 @@ async function main() {
   await test("un bilan ajouté par erreur se retire, et rend sa clé pour effacer le fichier", async () => {
     assert.equal(await retirerBilan(ctx, bilanId), "entreprises/x/bilans/b.pdf");
     assert.equal(await fichierDuBilan(ctx, bilanId), null);
+  });
+
+  await test("des espèces déposées sans paiement noté font refuser le dossier, avec le jour ; rangées autrement, il part", async () => {
+    const caisse = await contexte("c");
+    await ajouterMouvements(caisse, [{ cle: "VERSEMENT-ESP", date: "2026-03-05", montant: "300.00", sens: "entree", contrepartie: null, libelle: "VERSEMENT ESPECES" }]);
+    const [depot] = await lignesDuReleve(caisse, "2026-01-01", "2026-06-30");
+    assert.equal((await poserMotif(caisse, depot!.id, "especes")).ok, true, "la base refuse la réponse « Espèces déposées »");
+    const r = await arreterLeDossier(caisse, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
+    assert.equal(r.ok, false);
+    assert.equal(
+      (r as { raison: string }).raison.replace(/\s/g, " "),
+      "La caisse passerait sous zéro le 05/03/2026 : il manque 300,00 € d'espèces reçues. Notez le paiement en espèces, ou rangez ce dépôt autrement."
+    );
+    assert.equal((await listerDossiers(caisse)).length, 0, "rien ne doit avoir été rangé");
+    assert.equal((await poserMotif(caisse, depot!.id, "entre_comptes")).ok, true);
+    const ok = await arreterLeDossier(caisse, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
+    assert.equal(ok.ok, true, JSON.stringify(ok));
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

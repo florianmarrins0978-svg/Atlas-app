@@ -104,7 +104,8 @@ export function poserReperes(couche, v, o) {
         m.style.color = ENCRE; m.innerHTML = "Arrivée<br>d’eau";
         aPoser.push([m, x0 + dx * 4, y0 + Math.max(dy, 0) * 4]);
       } else {
-        var d = o.voie(voie++, c.goutte);
+        // Le rang que la vue donne à la colonne (la seconde nourrice seule garde ses R5, R6…), sinon le compte.
+        var d = o.voie(c.voie != null ? c.voie : voie, c.goutte); voie++;
         m.style.color = d.couleur;
         m.textContent = d.nom;
         // « Tu mets une goutte à goutte et l'autre GAG. Et tous les autres GAG » (sa planche du 23 novembre

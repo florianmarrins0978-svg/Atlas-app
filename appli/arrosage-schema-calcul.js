@@ -1,3 +1,4 @@
+"use strict";
 var CALCUL = (() => {
   var __defProp = Object.defineProperty;
   var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
@@ -17,9 +18,9 @@ var CALCUL = (() => {
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
-  // ../../../AppData/Local/Temp/claude/c--Users-Flori-Desktop-atlas-real-app-atlas-app/f5f7bbdf-817e-4922-bdba-232ba405467b/scratchpad/entree-schema.ts
-  var entree_schema_exports = {};
-  __export(entree_schema_exports, {
+  // node_modules/.cache/instantanes-arrosage/arrosage-schema-calcul.ts
+  var arrosage_schema_calcul_exports = {};
+  __export(arrosage_schema_calcul_exports, {
     CATALOGUE: () => CATALOGUE,
     calculerPlan: () => calculerPlan,
     debitRetenu: () => debitRetenu,
@@ -1841,7 +1842,19 @@ var CALCUL = (() => {
       // commande sur la désignation. Le 25×25×25 dit déjà qu'il n'est pas taraudé
       // — un taraudé porte son filetage dans son nom (25×3/4"×25).
       "te-25-25-25": { nom: "T\xE9 90\xB0 25\xD725\xD725", marque: "Plasson", aquaplus: "OPL704025" },
-      "pebd16": { nom: "PEBD rigide \xD816 (tube de reprise)", marque: "Dura", unite: "ml" },
+      // **Les mêmes en 32, pour un réseau qu'il passe en Ø32** (sa règle du
+      // 20 octobre 2026). Références lues dans Aqua Plus 2026, p. 30 à 33, et
+      // déjà au relevé (`piecesAjoutables`) : *« je me souviens les avoir validées »*.
+      "te-taraude-32-34-32": { nom: 'T\xE9 90\xB0 taraud\xE9 32\xD73/4"\xD732', marque: "Plasson", aquaplus: "OPL71403220" },
+      "coude-taraude-32-34": { nom: 'Coude 90\xB0 taraud\xE9 32\xD73/4"', marque: "Plasson", aquaplus: "OPL71503220" },
+      "te-32-32-32": { nom: "T\xE9 90\xB0 32\xD732\xD732", marque: "Plasson", aquaplus: "OPL704032" },
+      // **Au compteur, quand l'amenée part en Ø32** : sa réponse du 20 octobre
+      // 2026, « il faut un 25 x 32 x 25 ». La ligne de la maison reste en 25, la
+      // sortie part en 32. Absent du relevé Aqua Plus : sans référence, à sa
+      // règle (« n'importe quel fournisseur sait de quoi on parle »).
+      "te-25-32-25": { nom: "T\xE9 90\xB0 r\xE9duit 25\xD732\xD725", marque: "Plasson" },
+      // Pas un Dura (sa réponse du 22 novembre 2026, « oui retire Dura ») : Aqua Plus le vend sans marque (UPE1116).
+      "pebd16": { nom: "PEBD rigide \xD816 (tube de reprise)", unite: "ml" },
       // **Le grillage avertisseur bleu**, au-dessus des tuyaux enterrés : sa demande
       // du 18 octobre 2026, une case à cocher. Le nom et le rouleau de 100 m sont
       // ceux d'Aqua Plus 2026, p. 58 ; sans référence, à sa demande (« ils sauront
@@ -2448,13 +2461,24 @@ var CALCUL = (() => {
       { ref: "plasson16-coude", nom: "coude \xE0 compression Plasson 16 x 16, pour 16 rigide", categorie: "raccord PE", marque: "Plasson", diametre: "16", source: "patron", photo: "sa photo du 18 octobre 2026" },
       { ref: "plasson16-manchon-filete", nom: 'manchon filet\xE9 \xE0 compression Plasson 16 x 3/4", pour 16 rigide', categorie: "raccord PE", marque: "Plasson", diametre: "16", filetage: '3/4"', source: "patron", photo: "sa photo du 18 octobre 2026" }
     ],
+    /* ── SES COLLIERS DE FIXATION MURALE, EN Ø16 ET EN Ø25 ────────────────────
+       Sa demande du 12 novembre 2026, photo à l'appui : *« les crochets noirs en
+       diamètre 25 pour accrocher les PE sur un mur »*, puis *« il faudrait
+       l'ajouter au catalogue, les diamètres 16 et les diamètres 25 »*. Absents du
+       relevé Aqua Plus (qui n'a que des colliers de serrage et des crampons de
+       sol) : AUCUNE RÉFÉRENCE, comme ses raccords Plasson du Ø16 rigide. Une même
+       photo pour les deux diamètres, celle qu'il a envoyée. */
+    fixations: [
+      { ref: "collier-mural-16", nom: "collier de fixation murale \xE0 clipser \xD816", categorie: "raccord PE", diametre: "16", source: "patron", photo: "sa photo du 12 novembre 2026" },
+      { ref: "collier-mural-25", nom: "collier de fixation murale \xE0 clipser \xD825", categorie: "raccord PE", diametre: "25", source: "patron", photo: "sa photo du 12 novembre 2026" }
+    ],
     /* ── Le reste du matériel ───────────────────────────────────────────────
          **Ses lignes provisoires sont RETIRÉES, le 16 octobre 2026** (« supprime
          toutes les lignes provisoires ») : électrovanne et regard génériques,
          disconnecteur, réducteur de pression, tuyaux PE 25 et 32. Aucune n'avait de
          référence ni ne venait de ses documents. Ce qui les remplace, et vient de
          lui : ses fiches de nourrice (électrovanne 100 DV, regard, programmateur
-         BL-IP), son « Régulateur de pression FF 3/4" » par voie de goutte-à-goutte,
+         BL-IP), son réducteur de pression PN15 3/4" par voie de goutte-à-goutte,
          et ses tubes dans `tuyaux`. Ne pas les remettre « pour dépanner ».
     
          Reste la sonde de pluie, qu'il veut EN OPTION : *« si l'utilisateur coche
@@ -2533,13 +2557,20 @@ var CALCUL = (() => {
       // et la pièce en dessous c'est un 25 x 1" »*. L'union MF et le raccord femelle
       // 25 x 3/4" de la veille sont remplacés partout où la fiche les comptait.
       "union": { nom: 'Manchon union 1" FF', marque: "Dura", aquaplus: "ODU329010" },
-      "vanne-purge": { nom: 'Vanne avec vis de purge 3/4"', marque: "Dura", aquaplus: "BVA932" },
+      // Sans marque : ce n'est pas une Dura (sa correction du 22 novembre 2026), et Aqua Plus la vend sans en nommer une.
+      "vanne-purge": { nom: 'Vanne avec vis de purge 3/4"', aquaplus: "BVA932" },
       "electrovanne-100dv": { nom: '\xC9lectrovanne 100 DV 1" MM 9V', marque: "Rain Bird", aquaplus: "REV100DVM9V" },
       "raccord-male25": { nom: 'Raccord m\xE2le 25 x 1"', marque: "Plasson", aquaplus: "OPL70202526" },
-      "regard-rect12": { nom: 'Regard rectangle 12"', marque: "Dura", aquaplus: "RG17100" },
-      "regard-rg17106": { nom: "Regard jumbo RG17106", marque: "Dura", aquaplus: "RG17106" },
-      "regard-jumbo5": { nom: "Regard jumbo 5 voies", marque: "Dura", aquaplus: "RG17106" },
-      "regard-jumbo6": { nom: "Regard jumbo 6 voies", marque: "Dura", aquaplus: "RG17106" },
+      // **Un tuyau en Ø32 se visse par le même raccord en 32** (sa réponse du
+      // 20 octobre 2026, « oui ») : sur la sortie 1" de la vanne d'un réseau en
+      // Ø32, et à l'entrée quand l'amenée est en Ø32. Aqua Plus 2026, p. 29.
+      "raccord-male32": { nom: 'Raccord m\xE2le 32 x 1"', marque: "Plasson", aquaplus: "OPL70203226" },
+      // Les regards ne sont pas des Dura (sa correction du 22 novembre 2026) : Aqua Plus
+      // les range dans sa série VB, sans les dire Dura. Aucune autre marque n'est écrite à leur place.
+      "regard-rect12": { nom: 'Regard rectangle 12"', aquaplus: "RG17100" },
+      "regard-rg17106": { nom: "Regard jumbo RG17106", aquaplus: "RG17106" },
+      "regard-jumbo5": { nom: "Regard jumbo 5 voies", aquaplus: "RG17106" },
+      "regard-jumbo6": { nom: "Regard jumbo 6 voies", aquaplus: "RG17106" },
       // Le nom d'Aqua Plus, sa demande du 18 octobre 2026 (il l'appelait « té 1" MMF ») : c'est sous ce
       // nom que le fournisseur le cherche. La clé reste `te-mmf`, elle ne s'affiche nulle part.
       "te-mmf": { nom: 'T\xE9 1" MFF', marque: "Dura", aquaplus: "ODU301010" },
@@ -2559,7 +2590,11 @@ var CALCUL = (() => {
          Ces pièces ne remplacent PAS une fiche entière : elles s'appliquent
          PAR VOIE, à celles qui alimentent une zone goutte-à-goutte. Voir
          `CATALOGUE.ficheNourrice`, plus bas, qui fait ce mélange. */
-      "regulateur-ff34": { nom: 'R\xE9gulateur de pression FF 3/4"', marque: "Dura" },
+      // Pas un Dura non plus (sa correction du 22 novembre 2026) : Aqua Plus le vend sans marque (BRP870500).
+      // SON NOM, du 30 novembre 2026 : « tu peux le nommer réducteur de pression PN15 en 3/4 de pouce ».
+      // C'est le réducteur en laiton nickelé de ses photos, celui qu'on utilise par défaut (29 novembre).
+      // La clé ne change pas : des dossiers enregistrés la portent.
+      "regulateur-ff34": { nom: 'R\xE9ducteur de pression PN15 3/4"' },
       "electrovanne-100dv-ff": { nom: '\xC9lectrovanne 100 DV 1" FF 9V', marque: "Rain Bird", aquaplus: "REV100DV9V" },
       "mamelon-droit-1": { nom: 'Mamelon filet\xE9 MM 1"', marque: "Dura", aquaplus: "ODU8303" }
     },
@@ -2738,6 +2773,53 @@ var CALCUL = (() => {
     });
     return { nom: base.nom, source: base.source, pieces: piecesFusionnees };
   };
+  CATALOGUE.voiesDesNourrices = function(n) {
+    if (!(n > 0)) return [];
+    if (n <= 6) return [n];
+    if (n > 12) return null;
+    var a = Math.ceil(n / 2);
+    return [a, n - a];
+  };
+  CATALOGUE.partageDesNourrices = function(n, combienGoutte) {
+    var voies = CATALOGUE.voiesDesNourrices(n);
+    if (!voies || !voies.length) return null;
+    var reste = Math.max(0, Math.min(combienGoutte || 0, n));
+    var goutte = voies.slice().reverse().map(function(v) {
+      var x = Math.min(v, reste);
+      reste -= x;
+      return x;
+    }).reverse();
+    return voies.map(function(v, i) {
+      return { voies: v, goutte: goutte[i] };
+    });
+  };
+  CATALOGUE.fichesNourrices = function(n, combienGoutte) {
+    var parts = CATALOGUE.partageDesNourrices(n, combienGoutte);
+    if (!parts) return null;
+    var voies = parts.map(function(p) {
+      return p.voies;
+    });
+    var fiches = parts.map(function(p) {
+      return CATALOGUE.ficheNourrice(p.voies, p.goutte);
+    });
+    if (fiches.some(function(f) {
+      return !f;
+    })) return null;
+    var fusion = {};
+    fiches.forEach(function(f) {
+      f.pieces.forEach(function(p) {
+        fusion[p.ref] = (fusion[p.ref] || 0) + p.q;
+      });
+    });
+    return {
+      nom: fiches.length > 1 ? "Deux nourrices, " + voies.join(" et ") + " voies" : fiches[0].nom,
+      voies,
+      fiches,
+      pieces: Object.keys(fusion).map(function(ref) {
+        return { ref, q: fusion[ref] };
+      })
+    };
+  };
   CATALOGUE.gaines.forEach(function(g) {
     g.debitMetre = g.debitGoutteur / g.ecartGoutteurs / 1e3;
   });
@@ -2782,7 +2864,7 @@ var CALCUL = (() => {
     CATALOGUE.buses.forEach(function(b) {
       out.push({
         ref: b.ref,
-        nom: "Buse " + b.nom + " \u2014 " + (b.marque || "Rain Bird"),
+        nom: "Buse " + b.nom + " (" + (b.marque || "Rain Bird") + ")",
         detail: "rayon " + String(b.rayon).replace(".", ",") + " m \xE0 " + String(b.pression).replace(".", ",") + " bar" + (b.livreeAvecLArroseur ? ", livr\xE9e avec l'arroseur" : ", par " + b.colisage),
         famille: "Buses"
       });
@@ -2864,8 +2946,9 @@ var CALCUL = (() => {
       return null;
     }
   }
-  function poseSelonSaRegle(L, l, portee, bridage, tolerant, tour) {
+  function poseSelonSaRegle(L, l, portee, bridage, tolerant, tour, turbine) {
     if (!(L > 0) || !(l > 0) || !(portee > 0)) return null;
+    if (turbine) return poseRainBird(L, l, portee, bridage, tolerant, tour);
     var rMin = tolerant ? RECOUVREMENT_MIN_TOLERE : RECOUVREMENT_MIN;
     var rMax = tolerant ? RECOUVREMENT_MAX_TOLERE : RECOUVREMENT_MAX;
     var plancher = portee * (1 - (bridage || 0));
@@ -2883,6 +2966,37 @@ var CALCUL = (() => {
       else ny++;
     }
     return null;
+  }
+  var RAIN_BIRD_CARRE = 1.1;
+  var RAIN_BIRD_RECTANGLE_LONG = 1.2;
+  var RAIN_BIRD_RECTANGLE_COURT = 1;
+  function ecartRainBird(ex, ey, reglee) {
+    var grand = Math.max(ex, ey), petit = Math.min(ex, ey);
+    return grand <= RAIN_BIRD_CARRE * reglee + 0.01 || grand <= RAIN_BIRD_RECTANGLE_LONG * reglee + 0.01 && petit <= RAIN_BIRD_RECTANGLE_COURT * reglee + 0.01;
+  }
+  function poseRainBird(L, l, portee, bridage, tolerant, tour) {
+    var rMax = tolerant ? RECOUVREMENT_MAX_TOLERE : RECOUVREMENT_MAX;
+    var plancher = portee * (1 - (bridage || 0));
+    var colonnes = Math.max(2, Math.floor(L * rMax / plancher + 1e-9) + 1);
+    var rangees = Math.max(2, Math.floor(l * rMax / plancher + 1e-9) + 1);
+    var retenue = null;
+    for (var nx = 2; nx <= colonnes; nx++) {
+      if (retenue && nx * 2 >= retenue.nx * retenue.ny) break;
+      for (var ny = 2; ny <= rangees; ny++) {
+        if (retenue && nx * ny >= retenue.nx * retenue.ny) break;
+        var ex = L / (nx - 1), ey = l / (ny - 1);
+        var reglee = Math.min(portee, Math.min(ex, ey) * rMax);
+        if (reglee < plancher - 0.01) break;
+        if (!ecartRainBird(ex, ey, reglee)) continue;
+        if (tour === false && nx > 2 && ny > 2) break;
+        retenue = { nx, ny, ecartX: ex, ecartY: ey, reglee: Math.round(reglee * 100) / 100 };
+        break;
+      }
+    }
+    return retenue;
+  }
+  function estTurbine(buse) {
+    return Boolean(buse && buse.pourType === "turbine");
   }
   var EXPOSANT_PORTEE = 1 / 3;
   var pressionDeCalcul = null;
@@ -2929,7 +3043,7 @@ var CALCUL = (() => {
       }
       if (!b && dims && dims.L > 0 && dims.l > 0) {
         for (var i = 0; i < buses.length; i++) {
-          if (poseSelonSaRegle(dims.L, dims.l, buses[i].rayon, bridageDe(buses[i]), false, faitLeTour(buses[i]))) {
+          if (poseSelonSaRegle(dims.L, dims.l, buses[i].rayon, bridageDe(buses[i]), false, faitLeTour(buses[i]), estTurbine(buses[i]))) {
             b = buses[i];
             break;
           }
@@ -2966,7 +3080,7 @@ var CALCUL = (() => {
         // Les autres buses de cette marque qui PAVENT la zone, du plus grand
         // rayon au plus petit. C'est le champ des possibles que `poser()` explore.
         candidates: dims && dims.L > 0 && dims.l > 0 ? buses.filter(function(x) {
-          return poseSelonSaRegle(dims.L, dims.l, x.rayon, bridageDe(x), false, faitLeTour(x)) || poseSelonSaRegle(dims.L, dims.l, x.rayon, bridageDe(x), true, faitLeTour(x));
+          return poseSelonSaRegle(dims.L, dims.l, x.rayon, bridageDe(x), false, faitLeTour(x), estTurbine(x)) || poseSelonSaRegle(dims.L, dims.l, x.rayon, bridageDe(x), true, faitLeTour(x), estTurbine(x));
         }).map(function(x) {
           return x.ref;
         }) : [],
@@ -3000,10 +3114,19 @@ var CALCUL = (() => {
   }
   var TYPES = {
     gazon: { nom: "Pelouse", forme: "surface", famille: "gazon", materiels: ["turbine", "tuyere"] },
-    massif: { nom: "Massif", forme: "nappe", famille: "arbustes", ecartLignes: 0.8 },
+    massif: { nom: "Massif", forme: "nappe", famille: "arbustes" },
     haie: { nom: "Haie", forme: "lineaire", famille: "arbustes" },
     potager: { nom: "Potager", forme: "nappe", famille: "potager", ecartLignes: 0.7 }
   };
+  var ECARTS_GOUTTE = { haie: 0.5, massif: 0.6 };
+  function lignesPourEcart(largeur, ecart, bord) {
+    var b = bord > 0 ? bord : ecart;
+    return largeur > 0 && ecart > 0 && largeur >= b - 1e-9 ? Math.max(1, Math.floor((largeur - b) / ecart + 1e-9) + 1) : 1;
+  }
+  function sensDesLignes(L, l, sens) {
+    var s = sens === "longueur" || sens === "largeur" ? sens : L >= l ? "longueur" : "largeur";
+    return s === "longueur" ? { sens: s, long: L, travers: l } : { sens: s, long: l, travers: L };
+  }
   var MARGE = 0.85;
   var RECOUVREMENT_MIN = 0.8;
   var RECOUVREMENT_MAX = 1;
@@ -3058,7 +3181,7 @@ var CALCUL = (() => {
       // à lui : « un long couloir qui fait dix mètres sur deux mètres de large ».
       { id: 6, nom: "Couloir lat\xE9ral", type: "gazon", L: 10, l: 2, materiel: "auto" },
       { id: 3, nom: "Massifs", type: "massif", L: 15, l: 2.4, materiel: "gaine" },
-      { id: 4, nom: "Haie", type: "haie", ml: 60, lignesHaie: 1, materiel: "gaine" },
+      { id: 4, nom: "Haie", type: "haie", ml: 60, lignes: 1, materiel: "gaine" },
       { id: 5, nom: "Potager", type: "potager", L: 8, l: 3, materiel: "gaine" }
     ]
   };
@@ -3106,9 +3229,13 @@ var CALCUL = (() => {
   var MAJORATION_RACCORDS = 0.15;
   var METRES_ANTENNE = 2;
   var DIAMETRE_INT_PEBD16 = 12.4;
-  function perteDuReseau(secteur) {
+  function tuyauDuReseau(i) {
+    var choix = etat.diametres && etat.diametres.reseaux;
+    return choix && choix[i] === 32 ? CATALOGUE.tuyaux.pe32 : CATALOGUE.tuyaux.pe25;
+  }
+  function perteDuReseau(secteur, i) {
     var pts = secteur && secteur.points;
-    var t25 = CATALOGUE.tuyaux.pe25;
+    var t25 = tuyauDuReseau(i);
     if (!pts || pts.length < 1) return null;
     var lineaire = 0;
     var restant = pts.reduce(function(s, p) {
@@ -3135,14 +3262,15 @@ var CALCUL = (() => {
   }
   function pirePerteDeReseau(d) {
     var pire = 0;
-    (d.secteurs || []).forEach(function(s) {
-      var p = perteDuReseau(s);
+    (d.secteurs || []).forEach(function(s, i) {
+      var p = perteDuReseau(s, i);
       if (p && p.total > pire) pire = p.total;
     });
     return pire;
   }
   function amenee(d) {
     var longueur = Number(etat.amenee) || 0;
+    var second = d.secteurs.length > 6 && etat.regards && Number(etat.regards.distance) > 0 ? Number(etat.regards.distance) : 0;
     var pire = d.secteurs.reduce(function(s, x) {
       return Math.max(s, x.debit || 0);
     }, 0);
@@ -3152,15 +3280,18 @@ var CALCUL = (() => {
       if (p.m && p.m.pression) exigee = Math.max(exigee, p.m.pression);
     });
     var t25 = CATALOGUE.tuyaux.pe25, t32 = CATALOGUE.tuyaux.pe32;
-    var perte25 = perteDeCharge(pire, longueur, t25.dInterieur);
-    var perte32 = perteDeCharge(pire, longueur, t32.dInterieur);
+    var perte25 = perteDeCharge(pire, longueur + second, t25.dInterieur);
+    var perte32 = perteDeCharge(pire, longueur + second, t32.dInterieur);
     var source = Number(etat.pression) || 0;
     var budget = source - exigee;
-    var tropLoin = longueur > 0 && pire > 0 && exigee > 0 && source - perte25 < exigee;
+    var tropLoin = longueur + second > 0 && pire > 0 && exigee > 0 && source - perte25 < exigee;
     var suffit = !tropLoin;
     var motif = tropLoin ? "longueur" : null;
+    var choix = etat.diametres && etat.diametres.amenee;
+    var diametre = choix === 25 || choix === 32 ? choix : suffit ? 25 : 32;
     return {
       longueur,
+      secondRegard: second,
       debit: pire,
       exigee,
       source,
@@ -3168,15 +3299,17 @@ var CALCUL = (() => {
       perte32,
       suffit,
       motif,
-      auRegard: source - (suffit ? perte25 : perte32),
-      diametre: suffit ? 25 : 32,
+      auRegard: source - (diametre === 25 ? perte25 : perte32),
+      perte: diametre === 25 ? perte25 : perte32,
+      diametre,
+      propose: suffit ? 25 : 32,
       longueurMax25: longueurMaxEn(budget, pire, t25.dInterieur),
       longueurMax32: longueurMaxEn(budget, pire, t32.dInterieur),
       // Au-delà, même le Ø32 perd trop : c'est le Ø40 ou un secteur de
       // plus, et cela se DIT plutôt que de sortir un plan qui ne tiendra pas.
       insuffisantMemeEn32: longueur > 0 && pire > 0 && exigee > 0 && source - perte32 < exigee,
       budget,
-      provisoire: (suffit ? t25 : t32).source === "provisoire"
+      provisoire: (diametre === 25 ? t25 : t32).source === "provisoire"
     };
   }
   var TUYERE_JUSQUA = 4;
@@ -3224,7 +3357,7 @@ var CALCUL = (() => {
   }
   function gammeDe(m) {
     if (!m || !m.buse || m.type !== "turbine") return 0;
-    var base = m.buse.ref.split("-B")[0];
+    var base = modeleDe(m);
     if (!(base in GAMMES)) {
       GAMMES[base] = CATALOGUE.buses.reduce(function(max, b) {
         return b.ref.split("-B")[0] === base ? Math.max(max, Number(b.rayon) || 0) : max;
@@ -3233,6 +3366,9 @@ var CALCUL = (() => {
     return GAMMES[base];
   }
   var GAMMES = {};
+  function modeleDe(m) {
+    return m && m.buse ? m.buse.ref.split("-B")[0] : m && m.ref || null;
+  }
   function poser(z, refImposee, tolerant) {
     if (!refImposee && z.buse) refImposee = z.buse;
     var petitCote = Math.min(Number(z.L) || 0, Number(z.l) || 0);
@@ -3243,11 +3379,11 @@ var CALCUL = (() => {
     } else {
       choix = modelePour(cle, petitCote || null, dims, refImposee);
       var repliPermis = Math.min(dims.L, dims.l) <= TUYERE_JUSQUA;
-      if (z.materiel === "auto" && choix.m && dims.L > 0 && !poseSelonSaRegle(dims.L, dims.l, choix.m.portee, bridageDe(choix.m.buse), false, faitLeTour(choix.m.buse))) {
+      if (z.materiel === "auto" && choix.m && dims.L > 0 && !poseSelonSaRegle(dims.L, dims.l, choix.m.portee, bridageDe(choix.m.buse), false, faitLeTour(choix.m.buse), estTurbine(choix.m.buse))) {
         var vers = cle === "turbine" ? "tuyere" : "turbine";
         if (vers === "turbine" || repliPermis) {
           var autre = modelePour(vers, petitCote || null, dims);
-          if (autre.m && poseSelonSaRegle(dims.L, dims.l, autre.m.portee, bridageDe(autre.m.buse), false, faitLeTour(autre.m.buse))) {
+          if (autre.m && poseSelonSaRegle(dims.L, dims.l, autre.m.portee, bridageDe(autre.m.buse), false, faitLeTour(autre.m.buse), estTurbine(autre.m.buse))) {
             choix = autre;
             cle = vers;
           }
@@ -3260,8 +3396,8 @@ var CALCUL = (() => {
     if (TYPES[z.type].forme === "surface") {
       var L = Number(z.L) || 0, l = Number(z.l) || 0;
       if (L <= 0 || l <= 0) return Object.assign(r, { nombre: 0, debit: 0, nx: 0, ny: 0 });
-      var pose = poseSelonSaRegle(L, l, m.portee, bridageDe(m.buse), Boolean(tolerant), faitLeTour(m.buse));
-      var ecartMax = m.portee / RECOUVREMENT_MIN;
+      var pose = poseSelonSaRegle(L, l, m.portee, bridageDe(m.buse), Boolean(tolerant), faitLeTour(m.buse), estTurbine(m.buse));
+      var ecartMax = estTurbine(m.buse) ? m.portee * RAIN_BIRD_CARRE : m.portee / RECOUVREMENT_MIN;
       var nx = pose ? pose.nx : Math.max(2, Math.ceil(L / ecartMax) + 1);
       var ny = pose ? pose.ny : Math.max(2, Math.ceil(l / ecartMax) + 1);
       if (!faitLeTour(m.buse) && nx > 2 && ny > 2) {
@@ -3369,6 +3505,17 @@ var CALCUL = (() => {
     } else if (TYPES[z.type].forme === "nappe") {
       var L2 = Number(z.L) || 0, l2 = Number(z.l) || 0;
       if (L2 <= 0 || l2 <= 0) return Object.assign(r, { nombre: 0, debit: 0 });
+      if (z.type === "massif") {
+        var cote = sensDesLignes(L2, l2, z.sensLignes), travers = cote.travers, long = cote.long;
+        var choisies = Math.floor(Number(z.lignes)) || 0, ecartDonne = Number(z.ecartLignes) || 0, bordDonne = Number(z.ecartBord) || 0;
+        var nm = choisies >= 1 ? choisies : lignesPourEcart(travers, ecartDonne > 0 ? ecartDonne : ECARTS_GOUTTE.massif, bordDonne > 0 ? bordDonne : ECARTS_GOUTTE.massif);
+        nm = Math.min(LIGNES_MASSIF_MAX, nm);
+        r.lignes = nm;
+        r.ecartLignes = travers / nm;
+        r.nombre = Math.round(nm * long);
+        r.debit = r.nombre * m.debitMetre;
+        return r;
+      }
       var e = TYPES[z.type].ecartLignes;
       var lignes = Math.max(1, Math.floor(l2 / e + 1e-9) + 1);
       r.lignes = lignes;
@@ -3377,7 +3524,7 @@ var CALCUL = (() => {
       r.debit = r.nombre * m.debitMetre;
     } else {
       var ml = Number(z.ml) || 0;
-      var n2 = Number(z.lignesHaie) === 2 ? 2 : 1;
+      var n2 = Math.max(1, Math.min(20, Math.floor(Number(z.lignes)) || 1));
       r.lignes = n2;
       r.nombre = Math.round(ml * n2);
       r.debit = r.nombre * m.debitMetre;
@@ -3402,7 +3549,7 @@ var CALCUL = (() => {
     var source = Number(etat.pression) || 0;
     pressionDeCalcul = null;
     var d = decouperUneFois();
-    if (!(source > 0) || !(pirePerteDeReseau(d) > 0)) return finirLePlan(d, source, true);
+    if (!(source > 0) || !(pirePerteDeReseau(d) > 0)) return finirLePlan(decouperUneFois(true), source, true);
     var trouve = chercherUnPlan(source);
     if (trouve) return trouve;
     var demande = d.demande;
@@ -3415,15 +3562,15 @@ var CALCUL = (() => {
     }
     LIMITE_IMPOSEE = null;
     pressionDeCalcul = null;
-    return finirLePlan(decouperUneFois(), source, false);
+    return finirLePlan(decouperUneFois(true), source, false);
   }
   function chercherUnPlan(source) {
     var limite = limiteParVoie();
     var depart = Math.round((source - perteElectrovanne(0) + TOLERANCE_CHOIX) * 100) / 100;
-    var evaluer = function(p2) {
+    var evaluer = function(p2, egales) {
       pressionDeCalcul = p2;
-      var essai = decouperUneFois();
-      var arrive = source - amenee(essai).perte25 - pirePerteDeReseau(essai);
+      var essai = decouperUneFois(egales);
+      var arrive = source - amenee(essai).perte - pirePerteDeReseau(essai);
       var signature = essai.secteurs.length + "|" + essai.poses.map(function(x) {
         return x.buse ? x.buse.ref : "";
       }).join(",");
@@ -3445,6 +3592,7 @@ var CALCUL = (() => {
         tient: true,
         horsMarge,
         signature,
+        arrive,
         vannes: essai.secteurs.length,
         gamme: essai.poses.reduce(function(t, x) {
           return t + (x.gamme || 0);
@@ -3456,34 +3604,91 @@ var CALCUL = (() => {
       };
     };
     var retenu = null, secours = null;
-    var garder = function(e2) {
-      if (!e2.tient) return;
-      if (e2.horsMarge) {
-        if (!secours || e2.ecart < secours.ecart) secours = e2;
+    var garder = function(e) {
+      if (!e.tient) return;
+      if (e.horsMarge) {
+        if (!secours || e.ecart < secours.ecart) secours = e;
         return;
       }
       var r = retenu;
-      if (!r || e2.vannes < r.vannes || e2.vannes === r.vannes && (e2.gamme < r.gamme || e2.gamme === r.gamme && (e2.tetes < r.tetes || e2.tetes === r.tetes && e2.ecart < r.ecart))) retenu = e2;
+      if (!r || e.vannes < r.vannes || e.vannes === r.vannes && (e.gamme < r.gamme || e.gamme === r.gamme && (e.tetes < r.tetes || e.tetes === r.tetes && e.ecart < r.ecart))) retenu = e;
+    };
+    var egaux = [];
+    var essayer = function(p2) {
+      var e = evaluer(p2);
+      garder(e);
+      var eg = evaluer(p2, true);
+      if (eg.tient) egaux.push(eg);
+      return e;
     };
     var grossiers = [];
     for (var p = depart; p >= PLANCHER_UTILE - 1e-9; p = Math.round((p - PAS_GROSSIER) * 1e3) / 1e3) {
-      var e = evaluer(p);
-      garder(e);
-      grossiers.push(e);
+      grossiers.push(essayer(p));
     }
     for (var k = 0; k + 1 < grossiers.length; k++) {
       var a = grossiers[k], b = grossiers[k + 1];
       if (a.tient === b.tient && a.signature === b.signature) continue;
       for (var q = Math.round((a.p - PAS_CHOIX) * 1e3) / 1e3; q > b.p + 1e-9; q = Math.round((q - PAS_CHOIX) * 1e3) / 1e3) {
-        garder(evaluer(q));
+        essayer(q);
       }
     }
+    var aEgalite = function(e, c) {
+      return e.gamme < c.gamme || e.gamme === c.gamme && (e.tetes < c.tetes || e.tetes === c.tetes && e.ecart < c.ecart);
+    };
+    var vraimentEgaux = egaux.filter(function(e) {
+      return partageEgal(e.d);
+    });
+    var dansLaMarge = vraimentEgaux.filter(function(e) {
+      return !e.horsMarge;
+    });
+    var egal = avecLaPression(dansLaMarge, function(e) {
+      return e.arrive;
+    }, aEgalite);
+    if (!egal) vraimentEgaux.forEach(function(e) {
+      if (!egal || e.ecart < egal.ecart) egal = e;
+    });
     retenu = retenu || secours;
-    if (retenu) {
-      pressionDeCalcul = retenu.p;
-      return finirLePlan(retenu.d, source, true);
+    var choisi = egal;
+    if (!choisi && retenu) {
+      egaux.forEach(function(e) {
+        if (e.vannes === retenu.vannes && (!e.horsMarge || retenu.horsMarge) && (!choisi || aEgalite(e, choisi))) choisi = e;
+      });
+      choisi = choisi || retenu;
+    }
+    if (choisi) {
+      pressionDeCalcul = choisi.p;
+      return finirLePlan(choisi.d, source, true);
     }
     return null;
+  }
+  var GAIN_PAR_VANNE = 0.1;
+  function avecLaPression(plans, pression, aEgalite) {
+    var parVannes = {};
+    plans.forEach(function(e) {
+      if (!parVannes[e.vannes] || aEgalite(e, parVannes[e.vannes])) parVannes[e.vannes] = e;
+    });
+    var choisi = null;
+    Object.keys(parVannes).map(Number).sort(function(a, b) {
+      return a - b;
+    }).forEach(function(n) {
+      var e = parVannes[n];
+      if (!choisi || pression(e) >= pression(choisi) + GAIN_PAR_VANNE * (n - choisi.vannes) - 1e-9) choisi = e;
+    });
+    return choisi;
+  }
+  function partageEgal(d) {
+    var parZone = {};
+    Object.keys(d.reseauDuPoint || {}).forEach(function(cle) {
+      var zone = cle.split(":")[0], vanne = d.reseauDuPoint[cle];
+      if (!parZone[zone]) parZone[zone] = {};
+      parZone[zone][vanne] = (parZone[zone][vanne] || 0) + 1;
+    });
+    return Object.keys(parZone).every(function(zone) {
+      var n = Object.keys(parZone[zone]).map(function(v) {
+        return parZone[zone][v];
+      });
+      return n.length < 2 || Math.max.apply(null, n) - Math.min.apply(null, n) <= 1;
+    });
   }
   function seLeve(buse, pression) {
     if (!buse) return true;
@@ -3491,7 +3696,7 @@ var CALCUL = (() => {
     return min !== null && pression >= min - 1e-9;
   }
   function finirLePlan(d, source, tient) {
-    d.perteAmenee = amenee(d).perte25;
+    d.perteAmenee = amenee(d).perte;
     d.perteReseau = pirePerteDeReseau(d);
     d.pressionAuxArroseurs = source > 0 ? source - d.perteAmenee - d.perteReseau : 0;
     d.pressionRaffinee = pressionDeCalcul !== null;
@@ -3523,21 +3728,107 @@ var CALCUL = (() => {
     });
     return paquets;
   }
-  function decouperUneFois() {
+  function partsEgales(elements, remplis, limite, premier) {
+    var parcelles = [];
+    elements.forEach(function(x) {
+      var derniere = parcelles[parcelles.length - 1];
+      if (derniere && derniere[0].zoneId === x.zoneId) derniere.push(x);
+      else parcelles.push([x]);
+    });
+    var aPart = [];
+    parcelles.forEach(function(pc) {
+      var seule = couperEnVannes(pc, limite);
+      aPart = aPart.concat(egaliser(pc, seule.length, limite) || seule);
+    });
+    var unSeulModele = elements.every(function(x) {
+      return x.modele === elements[0].modele;
+    });
+    if (aPart.length === remplis.length && !(limite > 0 && laPlusChargee(aPart) > limite + 1e-9)) return aPart;
+    var groupe = unSeulModele ? egaliser(elements, remplis.length, limite) : null;
+    if (groupe && groupe.length === remplis.length && laPlusChargee(groupe) <= laPlusChargee(remplis) + 1e-9 && melangees(groupe) <= melangees(remplis) && pirePerteDesPaquets(groupe, premier) <= pirePerteDesPaquets(remplis, premier) + 1e-9) return groupe;
+    return remplis;
+  }
+  function pirePerteDesPaquets(paquets, premier) {
+    return paquets.reduce(function(pire, pq, k) {
+      var debit = pq.reduce(function(t, x) {
+        return t + x.debit;
+      }, 0);
+      var p = perteDuReseau({ points: pq.map(function(x) {
+        return x.pt;
+      }), debitUnitaire: pq.length ? debit / pq.length : 0 }, premier + k);
+      return p && p.total > pire ? p.total : pire;
+    }, 0);
+  }
+  function laPlusChargee(paquets) {
+    return paquets.reduce(function(m, pq) {
+      return Math.max(m, pq.reduce(function(t, x) {
+        return t + x.debit;
+      }, 0));
+    }, 0);
+  }
+  function melangees(paquets) {
+    return paquets.filter(function(pq) {
+      return pq.some(function(x) {
+        return x.zoneId !== pq[0].zoneId;
+      });
+    }).length;
+  }
+  function egaliser(tetes, combien, limite) {
+    var n = tetes.length;
+    if (combien <= 1 || combien > n) return null;
+    var cumul = [0];
+    tetes.forEach(function(x, i2) {
+      cumul.push(cumul[i2] + x.debit);
+    });
+    var moyenne = cumul[n] / combien;
+    var cout = [], coupe = [];
+    for (var j = 0; j <= combien; j++) {
+      cout.push([]);
+      coupe.push([]);
+      for (var i = 0; i <= n; i++) {
+        cout[j].push(Infinity);
+        coupe[j].push(-1);
+      }
+    }
+    cout[0][0] = 0;
+    for (j = 1; j <= combien; j++) {
+      for (i = j; i <= n; i++) {
+        for (var m = j - 1; m < i; m++) {
+          if (cout[j - 1][m] === Infinity) continue;
+          var d = cumul[i] - cumul[m];
+          if (limite > 0 && d > limite + 1e-9) continue;
+          var c = cout[j - 1][m] + (d - moyenne) * (d - moyenne);
+          if (c <= cout[j][i] + 1e-12) {
+            cout[j][i] = c;
+            coupe[j][i] = m;
+          }
+        }
+      }
+    }
+    if (cout[combien][n] === Infinity) return null;
+    var paquets = [];
+    for (i = n, j = combien; j > 0; j--) {
+      var debut = coupe[j][i];
+      paquets.unshift(tetes.slice(debut, i));
+      i = debut;
+    }
+    return paquets;
+  }
+  function decouperUneFois(egales) {
     var dispo = debitDisponible();
     var limite = limiteParVoie();
     var groupes = {}, ordre = [], poses = [];
     etat.zones.forEach(function(z) {
       var p = poser(z);
       if (p.debit <= 0) return;
-      var clef = p.cle + "|" + TYPES[z.type].famille;
+      var clef = p.cle + "|" + TYPES[z.type].famille + (p.cle === "turbine" ? "|" + modeleDe(p.m) : "");
       if (!groupes[clef]) {
         groupes[clef] = { zones: [], nomDeZone: {}, membres: [], debit: 0, m: p.m, cle: p.cle };
         ordre.push(clef);
       }
       groupes[clef].zones.push(z.nom || TYPES[z.type].nom);
       groupes[clef].nomDeZone[z.id] = z.nom || TYPES[z.type].nom;
-      groupes[clef].membres.push({ zoneId: z.id, points: p.points });
+      groupes[clef].membres.push({ zoneId: z.id, modele: modeleDe(p.m), points: p.points });
       groupes[clef].debit += p.debit;
       groupes[clef].nombre = (groupes[clef].nombre || 0) + p.nombre;
       if (p.m && p.m.buse && p.ecartEntreTetes > 0) {
@@ -3597,7 +3888,7 @@ var CALCUL = (() => {
       g.membres.forEach(function(mb) {
         if (!mb.points) return;
         mb.points.forEach(function(pt) {
-          suite.push({ zoneId: mb.zoneId, pt, debit: pt.debit || 0 });
+          suite.push({ zoneId: mb.zoneId, modele: mb.modele, pt, debit: pt.debit || 0 });
         });
       });
       if (!suite.length) {
@@ -3611,6 +3902,7 @@ var CALCUL = (() => {
         return;
       }
       var paquets = couperEnVannes(suite, limite);
+      if (egales) paquets = partsEgales(suite, paquets, limite, premier);
       var debits = paquets.map(function(pq) {
         return pq.reduce(function(t, x) {
           return t + x.debit;
@@ -3649,16 +3941,20 @@ var CALCUL = (() => {
   }
   var METRES_PAR_SORTIE = 100;
   var RACCORD_LIGNE_SEULE = "MID6341";
+  var LIGNES_MASSIF_MAX = 250;
   var SORTIES_GOUTTE = ["boucle", "deux-bouts", "ligne"];
   function sortiesGoutte(d) {
     var zones = [], sorties = 0, lignes = [];
     etat.zones.forEach(function(z) {
       var p = poser(z);
       if (!p.m || p.m.type !== "gaine" || !p.nombre) return;
-      var vannes2 = ((d.reseauxDeZone || {})[z.id] || []).length || 1;
+      var deLaZone = (d.reseauxDeZone || {})[z.id] || [];
+      var vannes2 = deLaZone.length || 1;
       var n = Math.max(Math.ceil(p.nombre / METRES_PAR_SORTIE - 1e-9), vannes2);
       var reponse = SORTIES_GOUTTE.indexOf(z.sortieGoutte) >= 0 ? z.sortieGoutte : null;
-      zones.push({ nom: z.nom || TYPES[z.type].nom, sorties: n, reponse });
+      var reseaux = [];
+      for (var k = 0; k < n; k++) reseaux.push(deLaZone.length ? deLaZone[k % deLaZone.length] : void 0);
+      zones.push({ id: z.id, nom: z.nom || TYPES[z.type].nom, sorties: n, reponse, reseaux });
       sorties += n;
       for (var i = 0; i < n; i++) lignes.push(p.nombre / n);
     });
@@ -3724,8 +4020,12 @@ var CALCUL = (() => {
     if (sg.zones.length) {
       phrases.push("Goutte-\xE0-goutte : la pression au bout des lignes n\u2019est pas v\xE9rifi\xE9e, la fiche du tube Toro manque.");
     }
-    if (d.secteurs.length && !CATALOGUE.nourrices[d.secteurs.length]) {
+    var nourrices = d.secteurs.length ? CATALOGUE.voiesDesNourrices(d.secteurs.length) : [];
+    if (!nourrices) {
       phrases.push("Nourrice de " + d.secteurs.length + " voies : aucune fiche, ses pi\xE8ces ne sont pas compt\xE9es.");
+    } else if (nourrices.length > 1) {
+      var distance = etat.regards && Number(etat.regards.distance) > 0 ? Number(etat.regards.distance) : 0;
+      phrases.push("Deux nourrices de " + nourrices.join(" et ") + " voies, chacune dans son regard" + (distance ? "." : " : le tuyau du t\xE9 au second regard est \xE0 mesurer."));
     }
     return phrases;
   }
@@ -3849,7 +4149,7 @@ var CALCUL = (() => {
       lignes.push({ ref, nom: x.nom, q: palaplast[ref], u: "u" });
     });
     if (d.secteurs.length) {
-      var fiche = CATALOGUE.ficheNourrice(d.secteurs.length, combienGoutteAGoutte(d));
+      var fiche = CATALOGUE.fichesNourrices(d.secteurs.length, combienGoutteAGoutte(d));
       if (fiche) {
         fiche.pieces.forEach(function(x) {
           var p = CATALOGUE.piece(x.ref);
@@ -3952,7 +4252,11 @@ var CALCUL = (() => {
     }
   }
   function dessinDesZones(d) {
+    var sg = sortiesGoutte(d);
     return etat.zones.map(function(z) {
+      var zg = sg.zones.find(function(x) {
+        return x.id === z.id;
+      });
       var p = poser(z);
       var ox = Number(z.x) || 0, oy = Number(z.y) || 0;
       return {
@@ -3971,6 +4275,13 @@ var CALCUL = (() => {
         // vis. C'est le chiffre que le poseur règle sur le terrain.
         portee: p.m ? Number(p.porteeReglee || p.m.portee) || 0 : 0,
         bridee: Boolean(p.m && p.porteeReglee && p.porteeReglee < p.m.portee - 0.01),
+        // **Les sorties du goutte-à-goutte, une par vanne qui l'alimente au moins**
+        // (`sortiesGoutte`) : le réseau de chacune. Le plan trace le Ø25 jusqu'à
+        // elles ; sans cela, aucun tuyau n'allait vers un massif (21 octobre 2026).
+        sorties: zg ? zg.reseaux : [],
+        // Les mètres de tube de la zone : sans eux, l'écran ne disait pas si une
+        // couronne de 50 m suffit (sa question du 21 octobre 2026).
+        metresDeTube: p.m && p.m.type === "gaine" ? p.nombre || 0 : 0,
         points: (p.points || []).map(function(pt) {
           return {
             x: ox + pt.x,
@@ -3982,116 +4293,6 @@ var CALCUL = (() => {
         })
       };
     });
-  }
-
-  // src/lib/arrosage/pieces.ts
-  var CAT = CATALOGUE;
-  var TE_LIGNE = "te-taraude-25-34-25";
-  var COUDE_LIGNE = "coude-taraude-25-34";
-  var TE_EGAL = "te-25-25-25";
-  var PEBD16 = "pebd16";
-  var GRILLAGE = "grillage-bleu";
-  function auRegard(l) {
-    if (!l.ref) return false;
-    return Boolean(CAT.piece(l.ref)) || l.ref === "RP403";
-  }
-  function nomDe(ref) {
-    const p = CAT.piecesReseau[ref];
-    return p ? p.marque ? `${p.marque} ${p.nom}` : p.nom : ref;
-  }
-  function piecesDuPlan(materiel, dessin, options) {
-    const parReseau = (f) => dessin ? `par r\xE9seau : ${dessin.reseaux.map((r) => f(r)).join(", ")}` : void 0;
-    const seuil = options.seuil25 > 0 ? `\xD825 jusqu\u2019\xE0 ${Math.floor(options.seuil25)} m, \xD832 au-del\xE0` : "\xD832 d\u2019office : le d\xE9bit passe trop vite en \xD825";
-    const amenee2 = [
-      {
-        ref: "pe25-amenee",
-        nom: options.amenee !== null && options.seuil25 > 0 && options.amenee > options.seuil25 ? "PEHD \xD832" : "PEHD \xD825",
-        q: options.amenee !== null ? Math.ceil(options.amenee) : null,
-        u: "ml",
-        ou: "amenee",
-        detail: options.amenee !== null ? `du piquage \xE0 la nourrice, calcul\xE9 sur le croquis, ${seuil}` : seuil
-      }
-    ];
-    if (options.compteur) {
-      amenee2.push({
-        ref: TE_EGAL,
-        reference: CAT.referenceDe(TE_EGAL),
-        nom: nomDe(TE_EGAL),
-        q: 1,
-        u: "u",
-        ou: "amenee",
-        detail: "coupe la ligne au compteur"
-      });
-    }
-    const regard = materiel.filter(auRegard).map((l) => ({
-      ...l,
-      ou: "regard",
-      detail: l.ref === "connexion" ? "2 par \xE9lectrovanne" : void 0
-    }));
-    const jardin = [];
-    const sbe = new Set(CAT.coudes.map((c) => c.ref));
-    const surLeTrace = /* @__PURE__ */ new Set([TE_LIGNE, COUDE_LIGNE, TE_EGAL]);
-    for (const l of materiel) {
-      if (auRegard(l)) continue;
-      if (dessin && surLeTrace.has(l.ref ?? "")) continue;
-      if (sbe.has(l.ref ?? "") && dessin) continue;
-      jardin.push({
-        ...l,
-        ou: "jardin",
-        detail: l.ref === PEBD16 ? "2 m par arroseur" : !dessin && surLeTrace.has(l.ref ?? "") ? "compt\xE9 sans le trac\xE9, \xE0 v\xE9rifier sur le plan" : void 0
-      });
-    }
-    if (dessin) {
-      const tetes = dessin.reseaux.flatMap((r) => r.tetes);
-      const hautParFiletage = /* @__PURE__ */ new Map();
-      for (const l of materiel) {
-        const c = CAT.corps.find((x) => x.ref === l.ref);
-        if (!c) continue;
-        const h = hautParFiletage.get(c.filetage) ?? { q: 0, noms: [] };
-        h.q += l.q;
-        h.noms.push(`${l.q} ${c.nom}`);
-        hautParFiletage.set(c.filetage, h);
-      }
-      const coudeDe = (filetage) => {
-        const c = CAT.coudes.find((x) => x.filetage === filetage);
-        if (!c) return void 0;
-        const ligne = materiel.find((l) => l.ref === c.ref);
-        return { ...c, reference: ligne?.reference ?? null };
-      };
-      const bas = coudeDe("3/4");
-      if (bas && tetes.length > 0) {
-        jardin.push({ ref: bas.ref, reference: bas.reference, nom: `${bas.nom}, ${bas.detail}`, q: tetes.length, u: "u", ou: "jardin", detail: "en bas de chaque arroseur, sur la ligne" });
-      }
-      for (const [filetage, h] of hautParFiletage) {
-        const haut = coudeDe(filetage);
-        if (haut && h.q > 0) jardin.push({ ref: haut.ref, reference: haut.reference, nom: `${haut.nom}, ${haut.detail}`, q: h.q, u: "u", ou: "jardin", detail: `en haut de ${h.noms.join(", ")}` });
-      }
-      const somme = (f) => dessin.reseaux.reduce((t, r) => t + f(r), 0);
-      const tes = somme((r) => r.tes);
-      const { sorties, tesEgaux: egauxGoutte } = options.goutte;
-      const etGoutte = (n) => n > 0 ? `, et ${n} pour le goutte-\xE0-goutte` : "";
-      const coudes = somme((r) => r.coudes) + sorties;
-      const egaux = somme((r) => r.tesEgaux) + egauxGoutte;
-      if (tes > 0) jardin.push({ ref: TE_LIGNE, reference: CAT.referenceDe(TE_LIGNE), nom: nomDe(TE_LIGNE), q: tes, u: "u", ou: "jardin", detail: parReseau((r) => r.tes) });
-      if (coudes > 0) jardin.push({ ref: COUDE_LIGNE, reference: CAT.referenceDe(COUDE_LIGNE), nom: nomDe(COUDE_LIGNE), q: coudes, u: "u", ou: "jardin", detail: `${parReseau((r) => r.coudes)}${etGoutte(sorties)}` });
-      if (egaux > 0) jardin.push({ ref: TE_EGAL, reference: CAT.referenceDe(TE_EGAL), nom: nomDe(TE_EGAL), q: egaux, u: "u", ou: "jardin", detail: `${parReseau((r) => r.tesEgaux)}${etGoutte(egauxGoutte)}` });
-      const ml = somme((r) => r.metresTuyau);
-      if (ml > 0) jardin.push({ ref: "pe25", nom: "PEHD \xD825", q: Math.ceil(ml), u: "ml", ou: "jardin", detail: parReseau((r) => r.metresTuyau) });
-      if (options.grillage) {
-        const g = CAT.piecesReseau[GRILLAGE];
-        const parRouleau = g.metresParRouleau ?? 100;
-        const metres = dessin.metresTranchee + (options.amenee ?? 0);
-        const rouleaux = Math.max(1, Math.ceil(metres / parRouleau));
-        const total = options.amenee !== null ? `${Math.ceil(dessin.metresTranchee)} m de tranch\xE9e et ${Math.ceil(options.amenee)} m d\u2019amen\xE9e au total.` : `${Math.ceil(dessin.metresTranchee)} m de tranch\xE9e au total.`;
-        const pointilles = dessin.liaisons.length > 0, amenee3 = options.amenee === null;
-        const inconnu = pointilles && amenee3 ? " Les pointill\xE9s et le tuyau d\u2019amen\xE9e ne sont pas mesur\xE9s." : pointilles ? " Les pointill\xE9s ne sont pas mesur\xE9s." : amenee3 ? " Le tuyau d\u2019amen\xE9e n\u2019est pas mesur\xE9." : "";
-        const detail = total + inconnu;
-        jardin.push({ ref: GRILLAGE, nom: g.nom, q: rouleaux, u: "u", ou: "jardin", detail });
-      }
-    } else {
-      jardin.push({ ref: "pe25", nom: "PEHD \xD825", q: null, u: "ml", ou: "jardin", detail: "le plan n\u2019est pas dessin\xE9 : \xE0 mesurer sur place" });
-    }
-    return [...amenee2, ...regard, ...jardin];
   }
 
   // src/lib/arrosage/mesure-debit.ts
@@ -4151,5 +4352,132 @@ var CALCUL = (() => {
       raison: `Aucune mesure : chronom\xE9trez un seau de ${SEAU_LITRES} L, et relevez la pression dynamique au kit buse 5.`
     };
   }
-  return __toCommonJS(entree_schema_exports);
+
+  // src/lib/arrosage/pieces.ts
+  var CAT = CATALOGUE;
+  var TE_LIGNE = "te-taraude-25-34-25";
+  var COUDE_LIGNE = "coude-taraude-25-34";
+  var TE_EGAL = "te-25-25-25";
+  var TE_COMPTEUR_32 = "te-25-32-25";
+  function raccordsEn(diametre) {
+    return diametre === 32 ? { te: "te-taraude-32-34-32", coude: "coude-taraude-32-34", egal: "te-32-32-32", pe: "pe32", nomPe: "PEHD \xD832" } : { te: TE_LIGNE, coude: COUDE_LIGNE, egal: TE_EGAL, pe: "pe25", nomPe: "PEHD \xD825" };
+  }
+  var PEBD16 = "pebd16";
+  var GRILLAGE = "grillage-bleu";
+  function auRegard(l) {
+    if (!l.ref) return false;
+    return Boolean(CAT.piece(l.ref)) || l.ref === "RP403";
+  }
+  function nomDe(ref) {
+    const p = CAT.piecesReseau[ref];
+    return p ? p.marque ? `${p.marque} ${p.nom}` : p.nom : ref;
+  }
+  function piecesDuPlan(materiel, dessin, options) {
+    const parReseau = (f) => dessin ? `par r\xE9seau : ${dessin.reseaux.map((r) => f(r)).join(", ")}` : void 0;
+    const seuil = options.seuil25 > 0 ? `\xD825 jusqu\u2019\xE0 ${Math.floor(options.seuil25)} m, \xD832 au-del\xE0` : "\xD832 d\u2019office : le d\xE9bit passe trop vite en \xD825";
+    const amenee2 = [
+      {
+        ref: "pe25-amenee",
+        nom: options.diametreAmenee ? `PEHD \xD8${options.diametreAmenee}` : options.amenee !== null && options.seuil25 > 0 && options.amenee > options.seuil25 ? "PEHD \xD832" : "PEHD \xD825",
+        q: options.amenee !== null ? Math.ceil(options.amenee) : null,
+        u: "ml",
+        ou: "amenee",
+        detail: options.amenee !== null ? `du piquage \xE0 la nourrice, calcul\xE9 sur le croquis, ${seuil}` : seuil
+      }
+    ];
+    if (options.compteur) {
+      const te = options.diametreAmenee === 32 ? TE_COMPTEUR_32 : TE_EGAL;
+      amenee2.push({
+        ref: te,
+        reference: CAT.referenceDe(te),
+        nom: nomDe(te),
+        q: 1,
+        u: "u",
+        ou: "amenee",
+        detail: "coupe la ligne au compteur"
+      });
+    }
+    if ((CAT.voiesDesNourrices(options.voies ?? 0)?.length ?? 0) > 1) {
+      const r = raccordsEn(options.diametreAmenee === 32 ? 32 : 25);
+      amenee2.push(
+        { ref: r.egal, reference: CAT.referenceDe(r.egal), nom: nomDe(r.egal), q: 1, u: "u", ou: "amenee", detail: "partage l\u2019amen\xE9e entre les deux nourrices", role: "te-nourrices" },
+        options.secondRegard && options.secondRegard > 0 ? { ref: "pe-second-regard", nom: r.nomPe, q: options.secondRegard, u: "ml", ou: "amenee", detail: "du t\xE9 au second regard", role: "pe-second-regard" } : { ref: "pe-second-regard", nom: r.nomPe, q: null, u: "ml", ou: "amenee", detail: "du t\xE9 au second regard, \xE0 mesurer", role: "pe-second-regard" }
+      );
+    }
+    const regard = materiel.filter(auRegard).map((l) => ({
+      ...l,
+      ou: "regard",
+      detail: l.ref === "connexion" ? "2 par \xE9lectrovanne" : void 0
+    }));
+    const jardin = [];
+    const sbe = new Set(CAT.coudes.map((c) => c.ref));
+    const surLeTrace = /* @__PURE__ */ new Set([TE_LIGNE, COUDE_LIGNE, TE_EGAL, ...Object.values(raccordsEn(32))]);
+    for (const l of materiel) {
+      if (auRegard(l)) continue;
+      if (dessin && surLeTrace.has(l.ref ?? "")) continue;
+      if (sbe.has(l.ref ?? "") && dessin) continue;
+      jardin.push({
+        ...l,
+        ou: "jardin",
+        detail: l.ref === PEBD16 ? "2 m par arroseur" : !dessin && surLeTrace.has(l.ref ?? "") ? "compt\xE9 sans le trac\xE9, \xE0 v\xE9rifier sur le plan" : void 0
+      });
+    }
+    if (dessin) {
+      const tetes = dessin.reseaux.flatMap((r) => r.tetes);
+      const hautParFiletage = /* @__PURE__ */ new Map();
+      for (const l of materiel) {
+        const c = CAT.corps.find((x) => x.ref === l.ref);
+        if (!c) continue;
+        const h = hautParFiletage.get(c.filetage) ?? { q: 0, noms: [] };
+        h.q += l.q;
+        h.noms.push(`${l.q} ${c.nom}`);
+        hautParFiletage.set(c.filetage, h);
+      }
+      const coudeDe = (filetage) => {
+        const c = CAT.coudes.find((x) => x.filetage === filetage);
+        if (!c) return void 0;
+        const ligne = materiel.find((l) => l.ref === c.ref);
+        return { ...c, reference: ligne?.reference ?? null };
+      };
+      const bas = coudeDe("3/4");
+      if (bas && tetes.length > 0) {
+        jardin.push({ ref: bas.ref, reference: bas.reference, nom: `${bas.nom}, ${bas.detail}`, q: tetes.length, u: "u", ou: "jardin", detail: "en bas de chaque arroseur, sur la ligne" });
+      }
+      for (const [filetage, h] of hautParFiletage) {
+        const haut = coudeDe(filetage);
+        if (haut && h.q > 0) jardin.push({ ref: haut.ref, reference: haut.reference, nom: `${haut.nom}, ${haut.detail}`, q: h.q, u: "u", ou: "jardin", detail: `en haut de ${h.noms.join(", ")}` });
+      }
+      const diametreDe = (r) => options.diametres?.[r.numero] ?? 25;
+      for (const d of [25, 32]) {
+        const ceux = dessin.reseaux.filter((r) => diametreDe(r) === d);
+        if (ceux.length === 0 && d === 32) continue;
+        const k = raccordsEn(d);
+        const somme = (f) => ceux.reduce((t, r) => t + f(r), 0);
+        const par = (f) => d === 25 && ceux.length === dessin.reseaux.length ? parReseau(f) : `r\xE9seau${ceux.length > 1 ? "x" : ""} ${ceux.map((r) => r.numero + 1).join(", ")} : ${ceux.map(f).join(", ")}`;
+        const tes = somme((r) => r.tes);
+        const coudes = somme((r) => r.coudes + r.coudesDesSorties);
+        const egaux = somme((r) => r.tesEgaux + r.egauxDesSorties);
+        if (tes > 0) jardin.push({ ref: k.te, reference: CAT.referenceDe(k.te), nom: nomDe(k.te), q: tes, u: "u", ou: "jardin", detail: par((r) => r.tes) });
+        if (coudes > 0) jardin.push({ ref: k.coude, reference: CAT.referenceDe(k.coude), nom: nomDe(k.coude), q: coudes, u: "u", ou: "jardin", detail: par((r) => r.coudes + r.coudesDesSorties) });
+        if (egaux > 0) jardin.push({ ref: k.egal, reference: CAT.referenceDe(k.egal), nom: nomDe(k.egal), q: egaux, u: "u", ou: "jardin", detail: par((r) => r.tesEgaux + r.egauxDesSorties) });
+        const ml = somme((r) => r.metresTuyau);
+        if (ml > 0) jardin.push({ ref: k.pe, nom: k.nomPe, q: Math.ceil(ml), u: "ml", ou: "jardin", detail: par((r) => r.metresTuyau) });
+      }
+      if (options.grillage) {
+        const g = CAT.piecesReseau[GRILLAGE];
+        const parRouleau = g.metresParRouleau ?? 100;
+        const metres = dessin.metresTranchee + (options.amenee ?? 0);
+        const rouleaux = Math.max(1, Math.ceil(metres / parRouleau));
+        const total = options.amenee !== null ? `${Math.ceil(dessin.metresTranchee)} m de tranch\xE9e et ${Math.ceil(options.amenee)} m d\u2019amen\xE9e au total.` : `${Math.ceil(dessin.metresTranchee)} m de tranch\xE9e au total.`;
+        const pointilles = dessin.liaisons.length > 0, amenee3 = options.amenee === null;
+        const inconnu = pointilles && amenee3 ? " Les pointill\xE9s et le tuyau d\u2019amen\xE9e ne sont pas mesur\xE9s." : pointilles ? " Les pointill\xE9s ne sont pas mesur\xE9s." : amenee3 ? " Le tuyau d\u2019amen\xE9e n\u2019est pas mesur\xE9." : "";
+        const detail = total + inconnu;
+        jardin.push({ ref: GRILLAGE, nom: g.nom, q: rouleaux, u: "u", ou: "jardin", detail });
+      }
+    } else {
+      jardin.push({ ref: "pe25", nom: "PEHD \xD825", q: null, u: "ml", ou: "jardin", detail: "le plan n\u2019est pas dessin\xE9 : \xE0 mesurer sur place" });
+    }
+    return [...amenee2, ...regard, ...jardin];
+  }
+  return __toCommonJS(arrosage_schema_calcul_exports);
 })();
