@@ -40,7 +40,7 @@ try {
   await page.fill('input[name="email"]', email);
   await page.fill('input[name="password"]', motDePasse);
   await page.click('button[type="submit"]');
-  await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 60_000 }).catch(() => {});
+  await page.waitForURL((u: URL) => !u.pathname.startsWith("/login"), { timeout: 60_000 }).catch(() => {});
   await page.waitForLoadState("networkidle");
   if (page.url().includes("/login")) throw new Error(`La connexion du compte d'essai est refusée : « ${(await page.innerText("body")).replace(/\s+/g, " ").slice(0, 400)} »`);
   for (let essai = 0; essai < 3 && /documents-legaux|bienvenue/.test(page.url()); essai++) {
@@ -55,12 +55,12 @@ try {
   await page.goto(`${BASE}/reglages/comptes`, { waitUntil: "networkidle" });
   if (page.url().includes("/documents-legaux")) {
     await page.getByRole("button", { name: /^accepter$/i }).click();
-    await page.waitForURL((u) => !u.pathname.startsWith("/documents-legaux"), { timeout: 60_000 });
+    await page.waitForURL((u: URL) => !u.pathname.startsWith("/documents-legaux"), { timeout: 60_000 });
     await page.goto(`${BASE}/reglages/comptes`, { waitUntil: "networkidle" });
   }
   // Un mur de plus que la connexion ne franchit pas se DIT : l'adresse et le
   // début de l'écran où l'on s'est arrêté.
-  await page.locator('[data-atlas="compte-carburant"]').waitFor({ timeout: 30_000 }).catch(async (e) => {
+  await page.locator('[data-atlas="compte-carburant"]').waitFor({ timeout: 30_000 }).catch(async (e: unknown) => {
     throw new Error(`L'écran des numéros n'est pas venu : arrêté sur ${page.url()}, « ${(await page.innerText("body")).slice(0, 300)} »`, { cause: e });
   });
   writeFileSync(`${S}/css.txt`, await feuilles(page, contexte));
