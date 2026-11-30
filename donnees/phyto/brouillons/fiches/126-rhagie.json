@@ -1,0 +1,324 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-rhagie",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "La Rhagie (Rhagium inquisitor), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/26980/Forets-La-Rhagie",
+      "nature": "officielle",
+      "publieeLe": "2021-04-13",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-strobus",
+      "nomScientifique": "Pinus strobus",
+      "nomCommun": "Pin weymouth",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-abies",
+      "nomScientifique": "Picea abies",
+      "nomCommun": "Épicéa commun",
+      "article": "un",
+      "synonymes": [
+        "épicéa"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-sitchensis",
+      "nomScientifique": "Picea sitchensis",
+      "nomCommun": "Épicéa de Sitka",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-grandis",
+      "nomScientifique": "Abies grandis",
+      "nomCommun": "Sapin de Vancouver",
+      "article": "un",
+      "synonymes": [
+        "grandis"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "cedrus",
+      "nomScientifique": "Cedrus",
+      "nomCommun": "Cèdre",
+      "article": "un",
+      "synonymes": [
+        "cèdres"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rhagie",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "Les autres rhagies, Rhagium bifasciatum, Rhagium sycophanta et Rhagium mordax, font des dégâts semblables."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "confusions": [],
+      "nomCommun": "Rhagie",
+      "nomScientifique": "Rhagium inquisitor",
+      "agentCausal": "Un insecte, Rhagium inquisitor (la rhagie). C’est un longicorne, un coléoptère aux antennes plutôt courtes pour sa famille, dont la larve creuse l’écorce des conifères très affaiblis ou morts.",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes volent au printemps, d’avril à juillet. La larve vit dans l’écorce et peut y passer deux hivers : son développement dure 24 à 36 mois. L’adulte se forme à l’entrée de l’hiver et reste dans sa loge jusqu’aux premières chaleurs du printemps. Pendant la belle saison, il circule de jour sur les troncs des vieux arbres.",
+      "autresEssences": "La page dit que la rhagie s’attaque à tous les conifères, sans en nommer aucun.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Longicorne de couleur terreuse dont la larve creuse, dans l’écorce des conifères, de larges galeries plates remplies de sciure brune. Elle ne s’attaque qu’à des arbres très affaiblis, mourants, abattus, ou à des troncs déjà bien décomposés.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "C’est un ravageur très secondaire. Il s’attaque à des arbres très affaiblis, voire mourants, déjà attaqués par des scolytes ou l’armillaire, à des arbres abattus, ou à des troncs déjà bien décomposés depuis une dizaine d’années.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. La rhagie ne vient que sur des arbres déjà très affaiblis : regardez plutôt ce qui a affaibli l’arbre, comme des scolytes ou l’armillaire.",
+      "commentCaArrive": "La femelle pond sur l’écorce. Les larves se développent dans l’épaisseur de l’écorce, au niveau de la couche vivante, en creusant une galerie sinueuse et aplatie. Leur développement est assez lent.",
+      "gestion": "À la fin de sa croissance, la larve creuse une loge ronde garnie de copeaux de bois, où elle se transforme. L’adulte se forme à l’entrée de l’hiver, reste dans la loge jusqu’au printemps suivant, et sort avec les premières chaleurs.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur la face interne de l’écorce, larges galeries de 10 à 20 mm, aplaties et sinueuses, remplies de sciure brune semée de rares grains blancs de sciure venue du bois."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sciure brune qui remplit les galeries."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "cavite",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au bout des galeries, une loge ronde tapissée de fins copeaux de bois."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur la face interne de l’écorce, de larges galeries de 10 à 20 mm, aplaties et sinueuses, remplies de sciure brune semée de rares grains blancs.",
+        "Les galeries finissent par une loge ronde, tapissée de fins copeaux de bois.",
+        "L’adulte mesure 12 à 15 mm. Il est de teinte terreuse à jaunâtre, avec des antennes plutôt courtes pour un longicorne.",
+        "La larve a la tête très aplatie et de courtes pattes à l’avant, sans épine au bout du corps.",
+        "L’arbre était déjà très affaibli, mourant ou mort."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-strobus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea-abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea-sitchensis",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies-alba",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies-grandis",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cedrus",
+          "specificite": "frequent"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2021-04-13",
+      "sources": [
+        {
+          "source": "ephytia-rhagie",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231082",
+          "fichier": "donnees/phyto/brouillons/images/rhagie-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "La loge ronde de la rhagie, garnie de copeaux de bois, sous l’écorce."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231083",
+          "fichier": "donnees/phyto/brouillons/images/rhagie-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Une rhagie adulte, de teinte terreuse, sur du bois."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258109",
+          "fichier": "donnees/phyto/brouillons/images/rhagie-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Une galerie large et plate remplie de sciure, sur la face interne de l’écorce."
+        }
+      ],
+      "noteImpact": 0,
+      "noteAgressivite": 0,
+      "noteFrequence": 1
+    }
+  ]
+}

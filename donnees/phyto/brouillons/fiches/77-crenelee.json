@@ -131,7 +131,24 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Unbek%20Raupe%20Sept2010.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/crenelee-ensemble.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Slimguy, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "La chenille vert jaune, avec ses lignes jaunes et ses taches rougeâtres sur le dos, posée sur du gravier en Allemagne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gluphisia%20crenata%20Piazzo%2001.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/crenelee-ensemble-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Syrio, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon, brun gris, posé sur un mur, dans le Trentin en Italie."
+        }
+      ],
       "noteImpact": 2,
       "noteAgressivite": 3,
       "noteFrequence": 1

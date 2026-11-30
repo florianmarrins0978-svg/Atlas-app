@@ -1,0 +1,206 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pissode-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Pissode du pin (Pissodes castaneus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18722/Forets-Pissode-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-strobus",
+      "nomScientifique": "Pinus strobus",
+      "nomCommun": "Pin weymouth",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pissode-pin",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "D’autres pissodes du pin, Pissodes pini et Pissodes piniphilus, ne se distinguent que par l’adulte.",
+        "Les scolytes font aussi mourir les pins : l’observation des galeries permet vite de trancher."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": "Seule la recherche des insectes adultes permet de nommer l’insecte avec précision.",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Pissode du pin",
+      "nomScientifique": "Pissodes castaneus",
+      "agentCausal": "Un insecte, Pissodes castaneus ou Pissodes notatus (le pissode du pin), deux noms pour le même charançon. C’est un coléoptère à long museau, dont la larve creuse sous l’écorce des pins affaiblis.",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "collet",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Il y a le plus souvent deux générations par an, et les larves sont présentes toute l’année. Les pontes d’avril et de mai donnent des adultes dès juin. Celles de juin à septembre passent l’hiver dans leurs galeries, et donnent des adultes au printemps et en été de l’année suivante. Les adultes se reposent souvent pendant les grosses chaleurs de l’été.",
+      "autresEssences": "La page nomme seulement les pins.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Charançon des pins affaiblis, surtout des jeunes pins. Ses larves creusent sous l’écorce des galeries sinueuses qui rayonnent autour du trou de ponte, et finissent dans une loge entourée de copeaux. Elles coupent la sève, et l’arbre meurt à la fin de leur croissance.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les adultes, en mangeant l’écorce, font sécher les pousses et couler de la résine. C’est un dégât de peu d’importance, mais il épuise les tiges, qui attirent alors la ponte des femelles. Les galeries des larves bloquent la sève, et l’arbre meurt quand les larves se font leur loge. Le pissode attaque des arbres affaiblis et dépérissants, surtout des jeunes. Les arbres morts sont en général dispersés. Dans une jeune plantation, il peut révéler de mauvaises conditions d’installation, dues au climat ou à la façon de planter.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un jeune pin qui brunit, soulevez l’écorce morte : des galeries sinueuses qui rayonnent autour d’un point, finissant par une loge ovale entourée de copeaux, désignent le pissode plutôt que les scolytes.",
+      "commentCaArrive": "Les adultes mangent d’abord l’écorce des pousses, des rameaux ou du tronc. Puis la femelle creuse de petites cavités avec ses mandibules, au collet des jeunes plants ou dans l’écorce du tronc, et y pond ses œufs. Les larves entrent sous l’écorce et creusent des galeries sinueuses dans la couche vivante. Chaque galerie finit par une loge ovale d’environ 10 mm, garnie de fins copeaux de bois.",
+      "gestion": "Le cycle dépend du temps, mais on observe le plus souvent deux générations par an. Les adultes vivent de 6 à 20 mois selon les régions. Une femelle peut pondre 500 à 600 œufs, sur une longue période, entre 8 et 33 °C.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, galeries sinueuses qui rayonnent autour d’un point (la cavité de ponte), et finissent par une loge ovale entourée de copeaux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Feuillage qui brunit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Rameaux qui se dessèchent, avec de petites coulées de résine, là où les adultes ont mangé l’écorce."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Petites coulées de résine sur les rameaux et les pousses."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Le feuillage brunit.",
+        "Sous l’écorce, des galeries sinueuses rayonnent autour d’un point, la cavité de ponte, et finissent par une loge ovale entourée de copeaux.",
+        "Des rameaux sèchent, avec de petites coulées de résine, là où les adultes ont mangé l’écorce.",
+        "L’adulte est un charançon de 5 à 7 mm, la tête prolongée d’un long museau. Ses antennes partent du milieu du museau."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-strobus",
+          "specificite": "frequent"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-pissode-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1433019",
+          "fichier": "donnees/phyto/brouillons/images/pissode-pin-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Università di Udine, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Les loges du pissode, entourées de copeaux, sur la tige écorcée d’un pin noir d’Autriche."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1433020",
+          "fichier": "donnees/phyto/brouillons/images/pissode-pin-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Università di Udine, Bugwood.org",
+          "partie": "tronc",
+          "legende": "La tige d’un jeune pin noir d’Autriche abîmée par le pissode."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1433017",
+          "fichier": "donnees/phyto/brouillons/images/pissode-pin-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Fabio Stergulc, Università di Udine, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un pissode adulte sur l’écorce."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hanneton-forestier",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Hanneton forestier (Melolontha hippocastani), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20318/Forets-Hanneton-forestier",
+      "nature": "officielle",
+      "publieeLe": "2024-02-14",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hanneton-forestier",
+      "nomCommun": "Hanneton forestier",
+      "nomScientifique": "Melolontha hippocastani",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Melolontha hippocastani (le hanneton forestier), un gros coléoptère. Ses larves, les vers blancs, vivent dans le sol de la forêt et rongent les racines ; les adultes mangent les feuilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "racine",
+        "collet",
+        "feuille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Dans l’Est de la France, une génération dure 4 ans et s’étale sur 5 années. Les adultes sortent de terre en avril et en mai et mangent les feuilles, surtout en mai. On en voit chaque année, mais ils sont bien plus nombreux une année sur quatre, l’année du grand vol. Les vers blancs vivent dans le sol trois ans et demi ; ils remontent vers la surface au printemps et redescendent l’automne pour l’hiver. Les plants meurent pendant l’été.",
+      "autresEssences": "La page dit que les larves s’attaquent aux racines de diverses essences, résineuses et feuillues, et que les adultes préfèrent les feuilles des chênes.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Un gros hanneton dont les larves, des vers blancs, vivent plusieurs années dans le sol de la forêt et rongent les racines. Les plants et les semis meurent l’été, racines mangées jusqu’au collet. Les adultes mangent les feuilles des chênes en mai, surtout les années de grand vol.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "En forêt, les larves mangent les racines : les plants meurent et les semis disparaissent, quelle que soit l’essence. Une population nombreuse pendant plusieurs cycles peut même toucher des tiges déjà assez grandes. Les adultes, en mangeant les feuilles des chênes, retardent leur croissance et facilitent l’oïdium sur les pousses de juin ; comme ils ne reviennent presque jamais deux années de suite, ces dégâts comptent peu pour le peuplement, sauf si d’autres causes s’y ajoutent.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "racine",
+        "collet",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Devant des plants qui meurent l’été, arrachez-en un et regardez les racines et le sol : des racines rongées jusqu’au collet et des vers blancs désignent les hannetons.",
+      "prevention": null,
+      "commentCaArrive": "Les adultes sortent de terre en avril et en mai, mangent les feuilles des feuillus, surtout des chênes, et s’y accouplent. Les femelles retournent dans le sol, s’enterrent à 10 ou 15 cm et pondent 15 à 30 œufs, parfois une seconde fois après avoir encore mangé. Les larves sortent au bout de 4 à 6 semaines. Elles grandissent dans le sol pendant trois ans et demi, en remontant près de la surface au printemps et en redescendant l’automne. C’est à la troisième année, au dernier stade, qu’elles sont les plus nuisibles.",
+      "gestion": "Tout le cycle se passe en forêt. La quatrième année, les larves se transforment en juillet et en août, et les jeunes adultes passent l’hiver dans le sol. Ils s’envolent en avril ou en mai de l’année suivante : c’est l’année du grand vol, qui revient tous les quatre ans dans une même région.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des plants ou des semis qui meurent pendant l’été, les racines rongées jusqu’au collet."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des vers blancs dans le sol : 10 à 20 mm à l’automne de leur première année, 30 à 35 mm à l’automne de la deuxième, jusqu’à 40 à 46 mm ensuite."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les jeunes plants sèchent et meurent l’été."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En mai, les feuilles des arbres adultes, surtout des chênes, sont mangées par de gros coléoptères."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des plants ou des semis qui meurent pendant l’été, les racines rongées jusqu’au collet.",
+        "Des vers blancs dans le sol : 10 à 20 mm à l’automne de leur première année, 30 à 35 mm à l’automne de la deuxième, et jusqu’à 40 à 46 mm ensuite.",
+        "En mai, des chênes adultes dont les feuilles sont mangées par de gros coléoptères.",
+        "L’adulte, facile à reconnaître, mesure 25 à 30 mm, avec le dessus du thorax brun et velu."
+      ],
+      "criteresExclusion": [
+        "Le hanneton commun (Melolontha melolontha), très proche, dont les larves vivent dans les prairies et ne font que très rarement des dégâts en forêt. Le bout du ventre de l’adulte est long et à bords droits chez le hanneton commun, plus court et en bouton, rétréci à la base, chez le hanneton forestier.",
+        "Melolontha pectoralis, une troisième espèce assez rare, présente aussi en Alsace.",
+        "D’autres hannetons qui font des dégâts locaux en forêt, mais plus petits et qui volent l’été."
+      ],
+      "facteursFavorisants": [
+        "Une population nombreuse pendant plusieurs cycles, qui touche alors aussi des tiges plus grandes.",
+        "D’autres causes de faiblesse qui s’ajoutent aux feuilles mangées par les adultes."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Les larves du hanneton forestier et du hanneton commun ne se distinguent pas à l’œil. Seul l’adulte permet de les séparer, par le bout de son ventre.",
+      "certitudeMax": "probable",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-02-14",
+      "sources": [
+        {
+          "source": "ephytia-hanneton-forestier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Melolontha%20hippocastani%20fg03.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-forestier-feuille.jpg",
+          "licence": "CC BY-SA 2.5",
+          "credit": "Photo de Fritz Geller-Grimm, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "L’adulte du hanneton forestier en train de manger de jeunes feuilles, en Allemagne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/M%C3%A4nnchen%20des%20Waldmaik%C3%A4fers%20in%20der%20Dresdner%20Heide.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-forestier-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Rucksackschule-dresden, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Un mâle, aux antennes en éventail, sur des feuilles près de Dresde, en Allemagne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Maip%C3%B5rnika%20vastne.%20K%C3%B5rvemaa%2C%202015.%20aasta%20juuni..jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/hanneton-forestier-racine.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Sillerkiil, via Wikimedia Commons",
+          "partie": "racine",
+          "legende": "Un ver blanc, la larve du hanneton, posé à côté d’une clé pour donner sa taille, en Estonie."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 3,
+      "noteFrequence": 1
+    }
+  ]
+}

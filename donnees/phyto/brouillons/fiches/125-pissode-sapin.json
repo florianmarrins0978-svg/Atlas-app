@@ -1,0 +1,224 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pissode-sapin",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen (DSF/DGAL) et Département de la santé des forêts)",
+      "titre": "Pissode du sapin (Pissodes piceae), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18721/Forets-Pissode-du-sapin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-grandis",
+      "nomScientifique": "Abies grandis",
+      "nomCommun": "Sapin de Vancouver",
+      "article": "un",
+      "synonymes": [
+        "grandis"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pissode-sapin",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [
+        "Les scolytes, si l’on ne regarde pas les galeries sous l’écorce. Contrairement aux scolytes, le pissode ne fait pas de trou d’entrée, et ne fait pas sortir de sciure rousse au début de l’attaque."
+      ],
+      "facteursFavorisants": [
+        "Des arbres affaiblis.",
+        "Un accident climatique, sécheresse ou tornade, qui peut le faire pulluler.",
+        "Des blessures et des nœuds sur le tronc, où la femelle pond."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Pissode du sapin",
+      "nomScientifique": "Pissodes piceae",
+      "agentCausal": "Un insecte, Pissodes piceae (le pissode du sapin). C’est un coléoptère à museau allongé, dont la larve creuse sous l’écorce du tronc des sapins.",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Il y a en moyenne une génération par an, parfois une tous les deux ans. La ponte se fait de la fin du printemps au début de l’automne, avec un arrêt pendant les chaleurs de l’été. Les larves grandissent lentement en été et en automne, et finissent souvent au printemps suivant. Les galeries restent visibles sous l’écorce toute l’année.",
+      "autresEssences": "La page nomme le sapin pectiné comme hôte habituel, et les autres sapins comme hôtes possibles.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Charançon du sapin pectiné, qui s’attaque surtout aux arbres affaiblis des peuplements adultes. Ses larves creusent sous l’écorce du tronc de longues galeries qui rayonnent autour du point de ponte. Elles bloquent la sève, le feuillage brunit, et l’arbre meurt.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dommages touchent surtout les peuplements adultes. En temps normal, il s’attaque à des arbres affaiblis, mais il peut pulluler après un accident climatique (sécheresse, tornade). Il fait mourir des arbres dispersés dans les peuplements. Les galeries sous l’écorce bloquent la sève : le feuillage brunit, et l’arbre meurt à la fin du développement des larves.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Le diagnostic demande de voir tous les signes ensemble : houppier qui brunit, écorce qui se décolle, résine qui suinte, trous de pic, et sous l’écorce des galeries qui rayonnent autour d’un point.",
+      "commentCaArrive": "Avant de pondre, les adultes se nourrissent de la couche vivante sous l’écorce des branches et du tronc. La femelle pond 50 à 60 œufs au fond de cavités creusées dans l’écorce, au niveau de blessures ou de nœuds du tronc. Les jeunes larves s’écartent en rayonnant autour du lieu de ponte, en creusant sous l’écorce des galeries sinueuses de 50 à 70 cm de long et de 4 à 7 mm de large. Chacune finit par une loge ovale garnie de fins copeaux de bois.",
+      "gestion": "L’insecte passe l’hiver en larve ou en nymphe sous l’écorce. Les adultes peuvent vivre une deuxième année, après avoir passé l’hiver dans la litière. En temps normal, il s’attaque à des arbres affaiblis, mais il peut pulluler après une sécheresse ou une tornade.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, galeries qui rayonnent autour d’un point central, s’élargissent peu à peu, et finissent par une loge ovale entourée de fins copeaux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Houppier qui brunit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Écorce qui se décolle."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Résine qui suinte le long du tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Trous faits par les pics qui cherchent les larves."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Seul l’ensemble des signes permet un diagnostic précis : houppier qui brunit, écorce qui se décolle, résine qui suinte le long du tronc, trous de pic.",
+        "Sous l’écorce, des galeries rayonnent autour d’un point central, s’élargissent peu à peu, et finissent par une loge ovale entourée de fins copeaux.",
+        "L’adulte mesure 7 à 11 mm, avec un museau à l’avant de la tête. Il est rouille à brun sombre, avec sur les ailes dures une seule bande de poils jaune clair, large, en travers, en arrière du milieu.",
+        "Ses antennes partent du milieu du museau, alors que celles de l’hylobe partent du bout."
+      ],
+      "hotes": [
+        {
+          "taxon": "abies-alba",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "abies-grandis",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-pissode-sapin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100054",
+          "fichier": "donnees/phyto/brouillons/images/pissode-sapin-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries des larves sous l’écorce d’un sapin pectiné."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1329054",
+          "fichier": "donnees/phyto/brouillons/images/pissode-sapin-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Andrea Battisti, Universita di Padova, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries et les loges entourées de copeaux, sur le bois d’un sapin pectiné, en Italie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100058",
+          "fichier": "donnees/phyto/brouillons/images/pissode-sapin-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Un pissode adulte, brun à bandes claires, sur l’écorce d’un sapin pectiné."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 3
+    }
+  ]
+}

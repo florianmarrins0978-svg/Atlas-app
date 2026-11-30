@@ -1,0 +1,215 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-entomosporiose-cognassier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Entomosporiose du cognassier (Entomosporium maculatum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18821/VigiJardin-Entomosporiose-du-cognassier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cydonia",
+      "nomScientifique": "Cydonia",
+      "nomCommun": "Cognassier",
+      "article": "un",
+      "synonymes": [
+        "cognassiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "pyrus",
+      "nomScientifique": "Pyrus",
+      "nomCommun": "Poirier",
+      "article": "un",
+      "synonymes": [
+        "poiriers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "entomosporiose-cognassier",
+      "nomCommun": "Entomosporiose du cognassier",
+      "nomScientifique": "Entomosporium maculatum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Entomosporium maculatum.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fruit"
+      ],
+      "quandCaSeVoit": "La page dit que le risque court toute l’année, tant que l’arbre a des feuilles. Le champignon forme ses spores de la fin de l’hiver à presque toute l’année, sauf pendant les périodes les plus chaudes et sèches de l’été. Les premières taches apparaissent 10 à 14 jours après l’infection.",
+      "autresEssences": "La page nomme le poirier et le pommier, et dit que le champignon peut aussi s’attaquer à d’autres arbres de la famille des rosacées.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Maladie causée par un champignon, sur le cognassier, le poirier et le pommier. De petites taches rondes, brunes à rouges, couvrent les jeunes feuilles ; sur les vieilles, elles ont un centre gris avec de petits points noirs. Les feuilles tombent tôt et les fruits se couvrent de petites croûtes noires.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les feuilles tombent trop tôt, et l’arbre s’en trouve beaucoup affaibli. Dans les cas les plus graves, les fruits sont si abîmés qu’ils ne se vendent plus. Une fois bien installée, la maladie est très difficile à maîtriser. Elle progresse vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fruit"
+      ],
+      "conduiteRecommandee": "Agissez tôt : retirez les feuilles atteintes dès les premières taches, pour limiter les dégâts. Regardez chaque semaine, tant que l’arbre a des feuilles, toute la couronne et surtout les plus jeunes feuilles, car c’est là que la maladie commence. Une fois bien installée, elle est très difficile à maîtriser.",
+      "prevention": null,
+      "commentCaArrive": "Les feuilles malades tombées au sol gardent le champignon, et ce sont elles qui font l’essentiel des premières contaminations au début de la saison. Une fois la maladie installée, le centre des taches produit de grandes quantités de spores par temps humide. Les attaques des pétioles et des jeunes branches sont surtout fortes par temps frais et humide.",
+      "gestion": "Le champignon passe l’hiver dans les feuilles tombées au sol, puis dans les taches des feuilles infectées. Ses spores sont dispersées par le vent et par la pluie.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les plus jeunes feuilles, de petites taches rondes, brunes à rouges, qui peuvent se rejoindre et couvrir une grande partie de la feuille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "gris",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les feuilles plus âgées, des taches brunes au centre gris et mort, avec une bordure caractéristique brune à rouge sombre."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au centre des taches, de petits points noirs qui produisent les spores."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles tombent avant l’heure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "tache",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les pétioles et les jeunes branches sont aussi attaqués, surtout par temps frais et humide."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "gale",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur les fruits, de petites taches noires en croûte."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cydonia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pyrus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "malus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Les taches apparaissent d’abord sur les jeunes feuilles : petites, rondes, brunes à rouges.",
+        "Sur les vieilles feuilles, les taches ont un centre gris et une bordure brune à rouge sombre, avec de petits points noirs au milieu. Ces points les distinguent des taches des autres maladies des rosacées.",
+        "Sur les fruits, de petites taches noires en croûte confirment le diagnostic."
+      ],
+      "criteresExclusion": [
+        "D’autres champignons des rosacées tachent aussi les feuilles, mais sans les petits points noirs au centre des taches."
+      ],
+      "facteursFavorisants": [
+        "Un temps humide.",
+        "Un temps frais et humide, pour les attaques des pétioles et des jeunes branches.",
+        "Les feuilles malades laissées au sol, qui font les premières contaminations."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-entomosporiose-cognassier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

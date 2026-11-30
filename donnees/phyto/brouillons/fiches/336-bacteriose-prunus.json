@@ -1,0 +1,343 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-bacteriose-prunus",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Bactériose ou maladie des taches bactériennes des Prunus (Xanthomonas arboricola pv. pruni), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19561/VigiHorti-Xanthomonas-arboricola-pv-pruni-Xanthomonas-campestris-pv-pruni",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "prunus-persica",
+      "nomScientifique": "Prunus persica",
+      "nomCommun": "Pêcher",
+      "article": "un",
+      "synonymes": [
+        "pêchers",
+        "nectarinier",
+        "nectariniers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-domestica",
+      "nomScientifique": "Prunus domestica",
+      "nomCommun": "Prunier",
+      "article": "un",
+      "synonymes": [
+        "pruniers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-armeniaca",
+      "nomScientifique": "Prunus armeniaca",
+      "nomCommun": "Abricotier",
+      "article": "un",
+      "synonymes": [
+        "abricotiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-avium",
+      "nomScientifique": "Prunus avium",
+      "nomCommun": "Merisier",
+      "article": "un",
+      "synonymes": [
+        "merisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-laurocerasus",
+      "nomScientifique": "Prunus laurocerasus",
+      "nomCommun": "Laurier-cerise",
+      "article": "un",
+      "synonymes": [
+        "lauriers-cerises",
+        "laurier palme"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    },
+    {
+      "code": "prunus-salicina",
+      "nomScientifique": "Prunus salicina",
+      "nomCommun": "Prunier japonais",
+      "article": "un",
+      "synonymes": [
+        "pruniers japonais"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-cerasus",
+      "nomScientifique": "Prunus cerasus",
+      "nomCommun": "Griottier",
+      "article": "un",
+      "synonymes": [
+        "griottiers",
+        "cerisier acide"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-amygdalus",
+      "nomScientifique": "Prunus amygdalus",
+      "nomCommun": "Amandier",
+      "article": "un",
+      "synonymes": [
+        "amandiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "bacteriose-prunus",
+      "nomCommun": "Bactériose des Prunus",
+      "nomScientifique": "Xanthomonas arboricola pv. pruni",
+      "categorie": "maladie",
+      "agentCausal": "Une bactérie, Xanthomonas arboricola pv. pruni, aussi appelée Xanthomonas campestris pv. pruni. La page nomme aussi la maladie « maladie des taches bactériennes des Prunus ». En Europe, elle est apparue d’abord en Italie, puis en France dans les années 1990, et plus récemment en Suisse, en Espagne et aux Pays-Bas.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "branche",
+        "fruit"
+      ],
+      "quandCaSeVoit": "Les chancres de printemps se forment sur les rameaux d’un an avant le départ des pousses. Les symptômes des feuilles se voient le mieux en été. Les chancres d’été apparaissent après des infections de fin d’été et d’automne. La maladie avance surtout au printemps et en automne, peu en été.",
+      "autresEssences": "La page dit que la bactérie s’attaque aux différents Prunus. Le pêcher, les pruniers (Prunus domestica et surtout Prunus salicina) et l’abricotier sont les plus touchés. Les cerisiers (Prunus cerasus et Prunus avium), l’amandier, le laurier-cerise et d’autres Prunus d’ornement peuvent l’être aussi, moins gravement.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie des Prunus (pêcher, prunier, abricotier, cerisier, laurier-cerise) causée par une bactérie. De petites taches sous les feuilles meurent et tombent, et la feuille se crible de trous puis tombe. Des chancres sombres se forment sur les rameaux, et les fruits portent de petites taches creusées.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le plus grave pour l’arbre, c’est la chute des feuilles. Dans les vergers, la maladie abîme fortement les fruits. Les chancres qui font le tour d’un rameau font mourir son extrémité, et ceux qui durent plusieurs années déforment les branches. Pour l’instant, elle ne fait pas de gros dégâts dans les grandes régions de production, et elle ne menace pas les régions sèches.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Les plants de Prunus destinés à la plantation doivent venir d’une région indemne, ou d’un lieu de production sans symptôme depuis la dernière saison complète (constatation officielle). Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "rameau",
+        "fruit"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Regardez le feuillage en été, quand les taches se voient le mieux. Plantez des porte-greffes et des greffons contrôlés, avec passeport phytosanitaire européen. Désinfectez les outils de taille et de greffage, taillez par temps sec, et évitez l’arrosage par aspersion qui mouille le feuillage.",
+      "prevention": "La page demande des plants (porte-greffes et greffons) contrôlés, avec passeport phytosanitaire européen, voire certifiés. Elle conseille d’éviter les arrosages excessifs et l’aspersion qui mouille le feuillage, d’espacer assez les arbres pour éviter un air humide, de tenir compte du sol (les sols légers et sableux favorisent la bactérie, pas les sols lourds argilo-limoneux), de désinfecter les outils de taille et de greffage et de tailler par temps sec. Elle cite des traitements préventifs à base de cuivre juste avant le départ des pousses, à la chute des feuilles, après une taille et après un accident de climat ; sur feuillage, le cuivre peut brûler les feuilles et ouvrir de nouvelles portes à la bactérie, et il est à proscrire pendant la floraison.",
+      "commentCaArrive": "La bactérie entre par les pores des feuilles, les lenticelles des jeunes branches encore vertes, les bourgeons, les fruits, les cicatrices des feuilles tombées, et les plaies d’insectes ou de taille. Elle s’installe dans l’écorce et les vaisseaux, et détruit les tissus quand elle est nombreuse. Les infections demandent plus de 19 °C et des pluies légères mais fréquentes : le printemps et l’automne lui conviennent, l’été sec la freine.",
+      "gestion": "La bactérie passe l’hiver dans l’arbre, surtout au bout des pousses de l’année d’avant, dans les bourgeons et dans les feuilles tombées. Au printemps, elle fait craqueler l’écorce et forme les chancres de printemps, d’où le vent et la pluie la dispersent tout près par temps humide. Les nouvelles feuilles infectées relâchent à leur tour des bactéries jusqu’à l’automne. Elle passe aussi d’un arbre à l’autre par la taille et le greffage, et au loin avec les plants contaminés.",
+      "traitement": "Aucune méthode pour guérir un arbre atteint. En préventif, la page cite des produits à base de cuivre, juste avant le départ des pousses, à la chute des feuilles, après une taille et après un accident de climat, mais pas pendant la floraison. En cas de doute, elle demande de prévenir le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "face_inferieure",
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les feuilles, de petites taches jaunâtres qui meurent avec le temps et peuvent prendre un aspect huileux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les parties mortes se détachent et la feuille paraît criblée de trous, parfois avant que les taches se voient."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Là où l’attaque est forte, les feuilles jaunissent et tombent tôt."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "chancre",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au printemps, sur les rameaux d’un an et les gourmands, des chancres comme des ampoules foncées. S’ils font le tour du rameau, son bout meurt et le dessous du chancre fonce."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "chancre",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Après une infection de fin d’été ou d’automne, sur les rameaux de l’année, autour des lenticelles, des zones sombres qui paraissent humides."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les chancres qui durent plusieurs années déforment les branches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "tache",
+          "couleurs": [
+            "vert_anormal",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les fruits, de petites taches creusées, d’abord vert pâle et vitreuses, qui meurent et deviennent liégeuses. Des crevasses peuvent se former, et de la gomme couler par temps humide."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "prunus-persica",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-domestica",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-salicina",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-armeniaca",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-cerasus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-avium",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-amygdalus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-laurocerasus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "hotesNonExhaustifs": true,
+      "criteresDiscriminants": [
+        "Sous les feuilles, de petites taches jaunâtres qui meurent, parfois d’aspect huileux.",
+        "La feuille se crible de trous là où les taches tombent, puis elle jaunit et tombe tôt.",
+        "Sur les rameaux, des chancres comme des ampoules foncées au printemps, ou des zones sombres et humides autour des lenticelles après l’été.",
+        "Sur les fruits, de petites taches creusées, vert pâle puis liégeuses, parfois des crevasses et de la gomme."
+      ],
+      "criteresExclusion": [
+        "Les taches brunes des fruits à noyau peuvent se confondre avec des dégâts d’insectes.",
+        "Un arbre sans symptôme peut porter la bactérie."
+      ],
+      "facteursFavorisants": [
+        "Des températures au-dessus de 19 °C avec des pluies légères et fréquentes, au printemps et en automne.",
+        "Un air humide : arrosage excessif, aspersion qui mouille le feuillage, arbres trop serrés.",
+        "Les sols légers et sableux.",
+        "Les plaies de taille, de greffe ou d’insectes.",
+        "Les accidents de climat."
+      ],
+      "methodeConfirmation": "Seul un laboratoire confirme la bactérie : il l’isole sur un milieu de culture, puis fait des tests sur feuilles ou sur plantes, ou des tests biochimiques.",
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1436080",
+          "fichier": "donnees/phyto/brouillons/images/bacteriose-prunus-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une feuille de pêcher criblée de trous et de taches mortes."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1436079",
+          "fichier": "donnees/phyto/brouillons/images/bacteriose-prunus-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "fruit",
+          "legende": "De petites taches brunes creusées sur une pêche."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Xanthomonas%20arboricola%20pv.%20pruni%20WF4.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/bacteriose-prunus-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jerzy Opioła, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des taches brunes sur une feuille de prunellier, un Prunus sauvage."
+        }
+      ],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-bacteriose-prunus",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

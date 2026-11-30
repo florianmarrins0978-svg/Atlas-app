@@ -1,0 +1,167 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cicadelle-pins",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Cicadelle des pins (Haematoloma dorsata), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20346/Forets-Cicadelle-des-pins",
+      "nature": "officielle",
+      "publieeLe": "2025-06-23",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cicadelle-pins",
+      "nomCommun": "Cicadelle des pins",
+      "nomScientifique": "Haematoloma dorsata",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Haematoloma dorsata (la cicadelle des pins), un petit insecte piqueur rouge et noir qui pique les aiguilles pour se nourrir.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes apparaissent en général en avril et mai, parfois jusqu’en juin, et piquent les aiguilles au début du printemps, avant que les pousses de l’année sortent. Les œufs, pondus au sol en été ou en automne, passent l’hiver.",
+      "autresEssences": "La page cite comme hôtes habituels le pin noir, le pin laricio, le pin sylvestre et le pin d’Alep, et les autres pins comme hôtes possibles.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 6,
+      "explicationCourte": "Un petit insecte rouge à taches noires qui pique les aiguilles des pins au printemps. Les aiguilles roussissent et tombent, parfois sur toute la cime, avant la sortie des pousses de l’année. L’arbre n’est pas en danger.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "Les piqûres décolorent les aiguilles, en partie ou en entier. Peu piquées, elles restent sur les rameaux ; très piquées et toutes décolorées, elles tombent au printemps. Les pousses de l’année, qui sortent après, ne sont pas touchées. Cette perte d’aiguilles ne met pas la vie de l’arbre en jeu ; elle l’affaiblit tout au plus.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "aiguille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez de près les aiguilles roussies : de petites plages brunâtres de quelques millimètres marquent les piqûres. Au printemps, cherchez sur le feuillage l’insecte rouge à trois taches noires.",
+      "prevention": null,
+      "commentCaArrive": "Les adultes montent dans le feuillage et piquent les aiguilles pour se nourrir. Chaque piqûre décolore un peu l’aiguille ; quand elles sont nombreuses, l’aiguille se décolore entièrement et tombe.",
+      "gestion": "Les œufs sont pondus au sol en été ou en automne et passent l’hiver. Au printemps, les larves vivent sur les racines de plantes herbacées, dont elles boivent le jus. Il y a en général une génération par an, peut-être deux sur la côte méditerranéenne.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "orange"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les aiguilles roussissent, en partie ou en entier."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles roussies tombent au début du printemps, parfois sur toute la cime, avant la sortie des pousses de l’année."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les aiguilles roussies, de petites plages brunâtres très discrètes, de quelques millimètres, là où l’insecte a piqué."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au printemps, un insecte de 7 à 8 mm, aux ailes dures rouges avec trois taches noires."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des aiguilles qui roussissent puis tombent au début du printemps, avant la sortie des pousses de l’année.",
+        "Sur les aiguilles roussies, de petites plages brunâtres de quelques millimètres.",
+        "Les pousses de l’année restent saines.",
+        "Un insecte de 7 à 8 mm, rouge à trois taches noires, sur le feuillage au printemps."
+      ],
+      "criteresExclusion": [
+        "Une autre cicadelle rouge et noire très commune, Cercopis vulnerata, lui ressemble, mais elle ne vit que sur les plantes herbacées.",
+        "Sur les pins, les symptômes peuvent aussi être confondus avec ceux de la maladie des bandes rouges."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2025-06-23",
+      "sources": [
+        {
+          "source": "ephytia-cicadelle-pins",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Haematoloma%20dorsata%202.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cicadelle-pins-ensemble.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Aiwok, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "De près, la cicadelle rouge et noire posée sur une feuille, à Hambourg."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}
