@@ -26,7 +26,7 @@
 
 - **la pièce est sous la clé du noir** (`regulateur-ff34`, dans `nourrice-3d/pieces/vanne-regulateur.js`) : des dossiers enregistrés la portent, elle ne se renomme pas ;
 - **retoucher une pièce de `nourrice-3d/pieces/` périme les photos de l'éclaté du PDF** : `npx tsx scripts/rendre-nourrice-eclatee.mts`, puis commiter les 27 photos, `places.json` et `empreinte.json` (`test-pdf-du-plan-arrosage.ts` rougit sinon) ;
-- **les 32 mm sur plats sont estimés** (`DEMI`) : quand il donnera sa mesure, c'est l'échelle de toute la pièce, puis les photos à rendre ;
+- **les 32 mm sur plats sont sa mesure** (`DEMI`, 30 novembre 2026) : c'est l'échelle de toute la pièce ; la changer demande de rendre les photos de l'éclaté ;
 - **la planche du réducteur ouvre la nourrice de l'appli** (`ouvrirNourrice`) et pose elle-même « La pièce seule » dans la scène : une retouche de `S.poser` ou de `S.regarder` la concerne ;
 - **la scène décide seule si l'appareil photo a bougé** (`aBouge`, `scene.js`) : ne pas rebrancher le redessin sur le « change » des commandes de three, qui le dit à tort sur certains cadrages ;
 - **la photo du dessin de repli est couchée** (l'entrée à droite) : `COLONNE` la redresse par ses deux bouts ; une autre photo demande de relever les deux bouts de nouveau ;

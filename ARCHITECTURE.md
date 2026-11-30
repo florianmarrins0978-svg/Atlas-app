@@ -38798,16 +38798,15 @@ remplace :**
 | le PDF | les 27 photos de l'éclaté, `places.json` et `empreinte.json`, rendus de nouveau |
 | le site | `appli/vente/demo/arrosage.*` rebâti (`construire.ts`) ; la page des outils montre la pièce par `nourrice-3d/vue.js` |
 
-**Ce qui reste estimé, et qui est à lui** : les 32 mm sur plats du corps. Toute l'échelle de la pièce
-en dépend, aucune photo ne porte de règle ; il les mesurera au pied à coulisse. Le jour où la cote
-arrive : `DEMI` dans `regulateur-ff34`, puis les photos de l'éclaté à rendre de nouveau (l'empreinte
-les périme d'elle-même).
+**Les 32 mm sur plats du corps sont sa mesure** (30 novembre 2026, le soir). Toute l'échelle de la
+pièce en dépend, et aucune photo ne porte de règle : la cote avait été prise comme la cote courante
+d'un bout femelle 3/4" en laiton, recoupée par le filetage vu dans l'axe ; il a mesuré la même.
 
 **La pièce elle-même, ce qui se décide :**
 
 | | |
 |---|---|
-| l'étalon | le corps à huit pans, pris à 32 mm sur plats (estimé), recoupé par le filetage 3/4" de la photo prise dans l'axe |
+| l'étalon | le corps à huit pans, 32 mm sur plats (sa mesure), recoupé par le filetage 3/4" de la photo prise dans l'axe |
 | son sens | l'entrée en z = 0, la flèche moulée vers la sortie ; la face fléchée est la face -X, celle qu'on voit « de biais » |
 | sa pose | la cloche et le capuchon vers +Y : couchée, elle déborde de 47 et 59 mm, pour 100 mm entre deux voies |
 | le fût du corps | il traverse les pans et ressort en dôme ; sous 11,25 mm de l'axe il n'en reste que deux pans de 89 degrés, sans quoi il couperait les bouches |
