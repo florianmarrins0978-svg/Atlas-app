@@ -1,0 +1,208 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chermes-pin-weymouth",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Chermès du pin Weymouth (Eopineus strobus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20350/Forets-Chermes-du-pin-Weymouth",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus-strobus",
+      "nomScientifique": "Pinus strobus",
+      "nomCommun": "Pin weymouth",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chermes-pin-weymouth",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Chermès du pin Weymouth",
+      "nomScientifique": "Eopineus strobus",
+      "agentCausal": "Un insecte, Eopineus strobus (le chermès du pin Weymouth), un petit puceron de la famille des adelgidés. Il est aussi nommé Pineus strobi.",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "branche",
+        "rameau",
+        "aiguille"
+      ],
+      "quandCaSeVoit": "L’insecte passe l’hiver en larve, sous une cire blanche, dans les fentes de l’écorce du tronc et des grosses branches. Les pontes de printemps donnent plusieurs générations sur l’écorce. Les points blancs se voient toute l’année.",
+      "autresEssences": "La page nomme l’épinette noire (Picea mariana) et le pin Weymouth comme hôtes habituels, et l’épicéa commun et Picea glauca comme hôtes possibles. En Europe, où l’épinette noire est rare, l’insecte peut se porter sur d’autres épicéas, surtout l’épicéa commun. Les dégâts ne se voient que sur le pin Weymouth.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit puceron caché sous une cire blanche, qui couvre l’écorce du tronc du pin Weymouth de points blancs, puis d’un feutrage. Les fortes attaques font noircir et sécher l’écorce, couler la résine, sécher des branches et ralentir la croissance.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts ne se voient que sur le pin Weymouth, jeune ou âgé. Quand l’attaque est forte, l’écorce noircit, sèche, devient cassante, et se fend en laissant couler de la résine. Les branches se dessèchent et la croissance ralentit. Après des attaques répétées, des arbres meurent, surtout des jeunes tiges en pépinière, mais le plus souvent ce sont d’autres insectes des arbres affaiblis (pissodes, scolytes) qui les achèvent.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez l’écorce du tronc des pins Weymouth : des points blancs comme de petits tampons de coton montrent le chermès.",
+      "commentCaArrive": "Une partie des larves nées au printemps gagne les petites branches et se nourrit sur les vieilles aiguilles. Elles deviennent des femelles ailées qui s’envolent vers un épicéa. L’autre partie reste sur l’écorce et pond, et ses larves, sans ailes, donnent les générations qui passent l’hiver. L’insecte se multiplie vite, et doit gagner peu à peu toute l’écorce pour trouver à se nourrir.",
+      "gestion": "L’insecte passe l’hiver en larve, sous une cire blanche, dans les fentes de l’écorce du tronc ou des grosses branches. Il se répand surtout par le vent, qui emporte d’arbre en arbre les larves enveloppées de cire blanche.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "le_long_du_tronc",
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Points blancs de cire dispersés sur l’écorce du tronc, comme de petits tampons de coton, qui cachent le chermès."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "En cas d’attaque massive, feutrage blanc par plages, voire continu, qui se voit de loin."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "decoloration",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "possible",
+          "libelle": "Écorce noircie par plaques, par la fumagine qui pousse sur le miellat des pucerons."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Dans les cas extrêmes, écorce morte, fendue, et coulées de résine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Aiguilles jaunies par endroits, qui peuvent casser là. Les aiguilles de trois ans et plus des rameaux atteints meurent et tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Branches qui se dessèchent."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des points blancs dispersés sur l’écorce du tronc, comme de petits tampons de coton : la cire cache le chermès.",
+        "En cas d’attaque massive, un feutrage blanc couvre l’écorce par plages, voire partout, et se voit de loin.",
+        "L’écorce peut noircir par plaques à cause de la fumagine. Dans les cas extrêmes, elle meurt et laisse couler de la résine.",
+        "Sur les aiguilles, des jaunissements par endroits, puis la chute des aiguilles de trois ans et plus.",
+        "Les dégâts ne se voient que sur le pin Weymouth."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus-strobus",
+          "specificite": "strict"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-chermes-pin-weymouth",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1398223",
+          "fichier": "donnees/phyto/brouillons/images/chermes-pin-weymouth-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les amas blancs comme du coton sur l’écorce d’un pin Weymouth."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3040051",
+          "fichier": "donnees/phyto/brouillons/images/chermes-pin-weymouth-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "La cire blanche du chermès sur le tronc d’un jeune pin Weymouth."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4449021",
+          "fichier": "donnees/phyto/brouillons/images/chermes-pin-weymouth-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Les amas blancs à la base des aiguilles d’un pin Weymouth."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

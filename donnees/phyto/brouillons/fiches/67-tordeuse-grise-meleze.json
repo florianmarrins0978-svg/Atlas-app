@@ -1,0 +1,207 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tordeuse-grise-meleze",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Tordeuse grise du mélèze (Zeiraphera griseana), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/21259/Forets-Tordeuse-grise-du-meleze",
+      "nature": "officielle",
+      "publieeLe": "2024-10-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tordeuse-grise-meleze",
+      "nomCommun": "Tordeuse grise du mélèze",
+      "nomScientifique": "Zeiraphera griseana",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Zeiraphera griseana (la tordeuse grise du mélèze), que la page nomme aussi Zeiraphera diniana. C’est un petit papillon gris dont la chenille mange les aiguilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les chenilles vivent de la mi-mai au début juillet. Les mélèzes attaqués brunissent ou rougissent à partir de juin, et en juillet ils portent beaucoup de toiles. Les papillons volent au crépuscule, de la mi-juillet à la mi-septembre, au plus tard en octobre. L’œuf passe l’hiver.",
+      "autresEssences": "Le mélèze d’Europe est l’hôte habituel. La page cite aussi le pin cembro, le pin sylvestre et le pin à crochets comme hôtes possibles. En France, l’insecte ne vit que dans les Alpes, surtout entre 1700 et 2000 m d’altitude.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 8,
+      "explicationCourte": "Une petite chenille qui mange les aiguilles du mélèze en montagne, dans les Alpes. Les mélèzes attaqués brunissent ou rougissent à partir de juin et se couvrent de toiles en juillet. Les pullulations reviennent tous les 8 à 10 ans.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Le mélèze produit beaucoup moins de graines, et des parties de la cime des vieux arbres dépérissent. L’arbre refait ses aiguilles en puisant dans ses réserves. Il n’en meurt pas, sauf cas particulier (gel tardif, sécheresse, terrain difficile), mais sa croissance peut ralentir. Les arbres prennent un aspect brun roux, et les toiles gênent les promeneurs. Les dégâts durent 2 à 3 ans, et reviennent assez régulièrement tous les 8 à 10 ans.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les rameaux : de petits fourreaux faits d’aiguilles liées par de la soie, au bout mangé, signalent la chenille. Vérifiez aussi l’altitude : en France, l’insecte ne vit que dans les Alpes, en montagne.",
+      "prevention": null,
+      "commentCaArrive": "Les jeunes chenilles lient des aiguilles avec des fils de soie, puis les mangent, en changeant plusieurs fois d’abri. Au quatrième stade, la chenille vit dans une sorte d’entonnoir d’aiguilles collées. Au cinquième, elle tisse une toile le long d’un rameau et mange ou gâche ce qui reste d’aiguilles. Elle se laisse ensuite tomber au sol pour se changer en chrysalide.",
+      "gestion": "Il y a une génération par an. L’œuf passe l’hiver, pondu sous les écailles de l’écorce et les lichens des petits rameaux. Les pullulations reviennent tous les 8 à 10 ans depuis des siècles. Elles retombent d’elles-mêmes : les aiguilles qui repoussent nourrissent moins bien, la nourriture manque, et les ennemis naturels se multiplient, jusqu’à 70 à 80 % de chenilles parasitées deux ans après le pic.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "À partir de juin, les mélèzes attaqués prennent un aspect brunâtre ou rougeâtre."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les rameaux, de petits fourreaux faits d’aiguilles liées par des fils de soie, dont le bout est mangé."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En juillet, des toiles abondantes, où restent accrochés les excréments des chenilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "gris",
+            "noir",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une chenille de 10 à 12 mm au dernier stade : gris noirâtre à tête noire brillante, ou gris jaunâtre à deux bandes claires et tête jaune orangé à brun clair."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles sont mangées, et l’arbre les refait ensuite sur ses réserves."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des mélèzes qui brunissent ou rougissent à partir de juin, en montagne, surtout entre 1700 et 2000 m.",
+        "Sur les rameaux, de petits fourreaux faits d’aiguilles liées par de la soie, dont le bout est mangé.",
+        "En juillet, beaucoup de toiles, où restent accrochés les excréments des chenilles.",
+        "Un papillon grisâtre de 15 à 20 mm, et une chenille de 10 à 12 mm au dernier stade."
+      ],
+      "criteresExclusion": [
+        "Dans une plantation de mélèze à basse altitude, des arbres colorés un peu plus tôt en saison, avec des fourreaux faits d’une seule aiguille vidée, désignent plutôt le coléophore du mélèze (Coleophora laricella). La tordeuse grise, en France, ne vit que dans les Alpes."
+      ],
+      "facteursFavorisants": [
+        "La haute montagne : les attaques se font entre 1700 et 2000 m, au mieux vers 1850 m.",
+        "Le retour régulier des pullulations, tous les 8 à 10 ans."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-10-01",
+      "sources": [
+        {
+          "source": "ephytia-tordeuse-grise-meleze",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5429231",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-grise-meleze-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Un bouquet d’aiguilles lié par la soie, au bout mangé par la chenille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5429232",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-grise-meleze-aiguille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "La chenille entre des aiguilles liées par la soie."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/00%2020130811%20la%20thuile-108.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-grise-meleze-ensemble.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Hectonichus, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon gris, posé sur une feuille, dans la vallée d’Aoste en Italie."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

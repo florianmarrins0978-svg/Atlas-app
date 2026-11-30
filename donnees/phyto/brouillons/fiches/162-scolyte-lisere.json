@@ -1,0 +1,216 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-scolyte-lisere",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen, DSF et DGAL)",
+      "titre": "Scolyte liseré (Trypodendron lineatum), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18723/Forets-Scolyte-lisere",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "scolyte-lisere",
+      "nomCommun": "Scolyte liseré",
+      "nomScientifique": "Trypodendron lineatum",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Trypodendron lineatum (le scolyte liseré), un tout petit coléoptère qui perce le bois. La page donne aussi son ancien nom, Xyloterus lineatus. Ses larves se nourrissent de champignons que les adultes apportent dans les galeries.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc"
+      ],
+      "quandCaSeVoit": "Les adultes s’envolent tôt, à la fin de l’hiver ou au début du printemps selon le temps, dès qu’il fait environ 12 °C. Comme ils peuvent repartir pondre, on voit souvent plusieurs vols et plusieurs vagues d’attaques au printemps et en été. Les jeunes adultes quittent le bois à partir d’août pour passer l’hiver dans la litière.",
+      "autresEssences": "Surtout les sapins et les épicéas. La page nomme aussi les mélèzes et les pins.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un tout petit coléoptère rayé qui perce le bois des sapins et des épicéas, surtout le bois abattu et non écorcé, parfois des arbres sur pied très dépérissants. On voit de petits tas de sciure blanche sur le tronc. Ses galeries en échelle, noircies, abîment la qualité du bois.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "L’insecte cherche surtout le bois abattu et non écorcé, et parfois des arbres sur pied très dépérissants. Ses galeries, qui peuvent descendre à une dizaine de centimètres (5 à 6 cm en général), abîment la qualité du bois en y laissant des piqûres noires. Les troncs fins, d’environ 15 cm, sont parfois atteints jusqu’au cœur ; sur les gros troncs, les dégâts restent limités au bois tendre de l’extérieur.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Il s’attaque surtout au bois abattu et aux arbres très dépérissants : regardez aussi l’état de l’arbre.",
+      "prevention": null,
+      "commentCaArrive": "L’accouplement a lieu sur l’écorce du tronc attaqué ou à l’entrée de la galerie que la femelle a commencée. La femelle creuse ensuite une galerie qui s’enfonce de 2 à 10 cm dans le bois, souvent divisée en deux ou trois branches, et pond de chaque côté dans de petites loges. Chaque larve agrandit sa loge en une courte galerie perpendiculaire, et l’ensemble prend l’aspect d’une échelle. Des champignons, apportés par les adultes, envahissent vite les galeries et les colorent en brun foncé ; les larves s’en nourrissent pendant une dizaine de semaines.",
+      "gestion": "Les jeunes adultes quittent le bois à partir d’août et passent l’hiver dans la litière. Ils s’envolent à la fin de l’hiver ou au début du printemps, dès qu’il fait environ 12 °C. Il y a en général une génération par an, mais les adultes peuvent repartir pondre, ce qui donne plusieurs vagues d’attaques au printemps et en été.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "De petits tas de sciure blanche sur le tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Dans le bois, une galerie fine, de moins de 2 mm, avec de courtes galeries de part et d’autre en forme d’échelle, bordées de noir."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De petits trous d’entrée de moins de 2 mm dans l’écorce."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petits tas de sciure blanche sur le tronc.",
+        "Dans le bois, une galerie fine, de moins de 2 mm, avec de courtes galeries de part et d’autre en forme d’échelle, bordées de noir.",
+        "Le plus souvent sur du bois abattu et non écorcé, ou sur des arbres sur pied très dépérissants.",
+        "L’adulte mesure 2,8 à 3,8 mm. Ses ailes dures portent des bandes foncées dans la longueur, qui alternent avec des bandes brun jaune."
+      ],
+      "criteresExclusion": [
+        "Les autres scolytes qui percent le bois des résineux."
+      ],
+      "facteursFavorisants": [
+        "Le bois abattu et non écorcé.",
+        "Les arbres sur pied très dépérissants."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-scolyte-lisere",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258204",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-lisere-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "tronc",
+          "legende": "De petits tas de sciure blanche sur l’écorce d’un tronc attaqué."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2112005",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-lisere-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Une galerie en échelle, bordée de noir, dans le bois d’un épicéa."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258205",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-lisere-tronc-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "tronc",
+          "legende": "L’adulte, tout petit, aux ailes dures rayées dans la longueur."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

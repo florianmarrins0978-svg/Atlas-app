@@ -1,0 +1,373 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-mouches-mineuses-liriomyza",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Mouche mineuse américaine (Liriomyza trifolii) et mouche mineuse sud-américaine (Liriomyza huidobrensis), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19398/VigiHorti-Liriomyza-trifolii-Liriomyza-huidobrensis",
+      "nature": "officielle",
+      "publieeLe": "2014-06-27",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "chrysanthemum",
+      "nomScientifique": "Chrysanthemum",
+      "nomCommun": "Chrysanthème",
+      "article": "un",
+      "synonymes": [
+        "Dendranthema",
+        "chrysanthèmes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "gerbera",
+      "nomScientifique": "Gerbera",
+      "nomCommun": "Gerbera",
+      "article": "un",
+      "synonymes": [
+        "gerberas"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "verbena",
+      "nomScientifique": "Verbena",
+      "nomCommun": "Verveine",
+      "article": "une",
+      "synonymes": [
+        "verveines"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "tagetes",
+      "nomScientifique": "Tagetes",
+      "nomCommun": "Œillet d’Inde",
+      "article": "un",
+      "synonymes": [
+        "œillets d’Inde",
+        "tagète"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "dahlia",
+      "nomScientifique": "Dahlia",
+      "nomCommun": "Dahlia",
+      "article": "un",
+      "synonymes": [
+        "dahlias"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "dianthus",
+      "nomScientifique": "Dianthus",
+      "nomCommun": "Œillet",
+      "article": "un",
+      "synonymes": [
+        "œillets"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "gypsophila",
+      "nomScientifique": "Gypsophila",
+      "nomCommun": "Gypsophile",
+      "article": "une",
+      "synonymes": [
+        "gypsophiles"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "tropaeolum",
+      "nomScientifique": "Tropaeolum",
+      "nomCommun": "Capucine",
+      "article": "une",
+      "synonymes": [
+        "capucines"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "bidens",
+      "nomScientifique": "Bidens",
+      "nomCommun": "Bidens",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "primula",
+      "nomScientifique": "Primula",
+      "nomCommun": "Primevère",
+      "article": "une",
+      "synonymes": [
+        "primevères"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "zinnia",
+      "nomScientifique": "Zinnia",
+      "nomCommun": "Zinnia",
+      "article": "un",
+      "synonymes": [
+        "zinnias"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "aster",
+      "nomScientifique": "Aster",
+      "nomCommun": "Aster",
+      "article": "un",
+      "synonymes": [
+        "asters"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "amaranthus",
+      "nomScientifique": "Amaranthus",
+      "nomCommun": "Amarante",
+      "article": "une",
+      "synonymes": [
+        "amarantes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mouches-mineuses-liriomyza",
+      "nomCommun": "Mouches mineuses américaine et sud-américaine",
+      "nomScientifique": "Liriomyza trifolii, Liriomyza huidobrensis",
+      "categorie": "ravageur",
+      "agentCausal": "Deux insectes très proches, deux petites mouches dont les larves creusent des galeries (des mines) dans les feuilles : Liriomyza trifolii, la mouche mineuse américaine, et Liriomyza huidobrensis, la mouche mineuse sud-américaine. Elles se ressemblent et vivent de la même façon.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Sous serre, les mineuses se voient dès février et jusqu’au retour des grands froids ; la mineuse américaine peut s’y voir toute l’année. Le cycle complet dure 14 jours à 30 °C et 64 jours à 14 °C.",
+      "autresEssences": "La page cite, pour la mineuse américaine, 25 familles de plantes, dont de nombreux légumes et, en ornement, Bidens, dahlia, œillet (Dianthus), chrysanthème (Dendranthema), gerbera, gypsophile, œillet d’Inde (Tagetes) et capucine (Tropaeolum). Pour la mineuse sud-américaine, 14 familles, dont amarante, aster, chrysanthème, dahlia, œillet, gypsophile, primevère, œillet d’Inde, capucine, verveine et zinnia. Les dégâts sont forts surtout sur les chrysanthèmes, les gerberas, les verveines et les œillets d’Inde.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Deux petites mouches venues d’Amérique, dont les larves creusent dans les feuilles des galeries blanches et sinueuses. Elles attaquent beaucoup de fleurs et de légumes, surtout sous serre : chrysanthème, gerbera, verveine, œillet d’Inde. Organismes réglementés pour les plants de plantes herbacées.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Ces deux mineuses font beaucoup de dégâts, surtout sur les chrysanthèmes, les gerberas, les verveines et les œillets d’Inde. Les mines réduisent la surface verte des feuilles : les boutures et les plants repiqués poussent moins, et sur les boutures les jeunes feuilles peuvent être entièrement détruites. Les piqûres de ponte et de nourriture laissent des taches mortes et liégeuses qui abîment l’aspect des plantes et font baisser leur prix de vente.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les végétaux herbacés destinés à la plantation (hors graminées, semences, bulbes, cormes et rhizomes) doivent venir d’une zone indemne, ou d’un lieu de production inspecté chaque mois sans signe des deux mineuses pendant les trois mois avant la récolte, ou avoir été inspectés et traités juste avant la vente. Arrêté du 4 avril 1990 : les végétaux contaminés par Liriomyza huidobrensis ne peuvent pas être vendus en France et doivent être détruits sous le contrôle d’un agent habilité.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Ce sont des organismes réglementés : si vous les soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Passez une fois par semaine dans les cultures pour repérer les feuilles minées : les attaques commencent par foyers. Les panneaux jaunes englués, contrôlés chaque semaine, aident à repérer les adultes. Des plants contaminés par la mineuse sud-américaine ne doivent pas être vendus.",
+      "prevention": "La page conseille de garder la serre propre, sans débris de plantes ni mauvaises herbes, qui hébergent les mineuses, et de cultiver les pieds-mères sur un substrat neuf ou désinfecté. Les larves craignent le froid : après la coupe, garder les boutures 3 à 4 jours sous serre pour laisser éclore les œufs, puis 1 à 2 semaines à 0 °C pour tuer les larves (méthode validée sur des boutures de chrysanthème).",
+      "commentCaArrive": "Les femelles piquent les feuilles pour pondre ou pour se nourrir. Les œufs, blanchâtres, sont pondus sous la peau de la feuille et éclosent en 2 à 5 jours. Les larves creusent leurs mines pendant 4 à 7 jours, en passant du blanchâtre à l’orangé, jusqu’à 3 ou 3,5 mm. La mineuse américaine finit souvent sa transformation dans le terreau, la mineuse sud-américaine toujours dans la feuille. Les mouches se plaisent entre 25 et 30 °C, et ne se développent plus vers 10 °C.",
+      "gestion": "Sur de grandes distances, les mineuses voyagent avec les plantes contaminées échangées. Sur place, elles volent peu. La mineuse américaine, venue d’Amérique du Nord, est en Europe depuis 1976 ; la mineuse sud-américaine est arrivée aux Pays-Bas en 1987 et en France en 1990.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. En lutte biologique, elle cite deux petites guêpes parasites : Dacnusa sibirica, par temps frais et en prévention, et Diglyphus isaea, par temps chaud et contre une attaque déjà installée (2 à 3 lâchers d’un insecte pour 4 à 6 m² pendant 15 jours). Une mouche prédatrice naturelle, Coenosia attenuata, suffit souvent seule dans le sud de la France, et le nématode Steinernema feltiae aide aussi. Elle cite aussi trois matières actives homologuées à sa date, et prévient que des résistances apparaissent : il faut alterner les produits. Vérifiez l’autorisation en vigueur de chaque produit avant de l’employer.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "galerie",
+          "couleurs": [
+            "blanc",
+            "noir",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des mines blanches, sinueuses, enroulées et de forme irrégulière, avec des zones noires ou brunes. Celles de la mineuse sud-américaine suivent volontiers les nervures."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Des piqûres de ponte et de nourriture qui deviennent de petites taches mortes et liégeuses."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les boutures, des jeunes feuilles parfois entièrement détruites."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "De petites mouches de 1,3 à 2,5 mm, à tête et antennes jaunes, au dos gris noir marqué d’une tache jaune brillante."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "chrysanthemum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "gerbera",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "verbena",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "tagetes",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "dahlia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "dianthus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "gypsophila",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "tropaeolum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "bidens",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "primula",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "zinnia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "aster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "amaranthus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des mines blanches dans les feuilles, sinueuses, enroulées et irrégulières, avec des zones noires ou brunes.",
+        "Des piqûres qui deviennent de petites taches mortes et liégeuses.",
+        "De petites mouches de 1,3 à 2,5 mm, à tête jaune, au dos gris noir avec une tache jaune brillante.",
+        "Dans la mine, une larve blanchâtre à orangée, de 3 mm environ."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "La chaleur : les mouches se plaisent entre 25 et 30 °C.",
+        "La culture sous serre, où elles se voient de février aux grands froids, ou toute l’année pour la mineuse américaine.",
+        "Les débris de plantes et les mauvaises herbes dans la serre, qui les hébergent."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Une loupe qui grossit dix fois aide à reconnaître une mineuse piégée. Mais pour séparer à coup sûr les deux espèces, un spécialiste doit disséquer les organes génitaux d’un mâle.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-06-27",
+      "sources": [
+        {
+          "source": "ephytia-mouches-mineuses-liriomyza",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5368099",
+          "fichier": "donnees/phyto/brouillons/images/mouches-mineuses-liriomyza-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Merle Shepard, Gerald R. Carner et P.A.C. Ooi, Insects and their Natural Enemies Associated with Vegetables and Soybean in Southeast Asia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une feuille de pomme de terre couverte des mines de la mouche mineuse sud-américaine."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5368095",
+          "fichier": "donnees/phyto/brouillons/images/mouches-mineuses-liriomyza-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Merle Shepard, Gerald R. Carner et P.A.C. Ooi, Insects and their Natural Enemies Associated with Vegetables and Soybean in Southeast Asia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une mouche mineuse sud-américaine adulte, à tête jaune, sur une feuille piquée de petits points."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5368098",
+          "fichier": "donnees/phyto/brouillons/images/mouches-mineuses-liriomyza-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Merle Shepard, Gerald R. Carner et P.A.C. Ooi, Insects and their Natural Enemies Associated with Vegetables and Soybean in Southeast Asia, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des mines sinueuses creusées par les larves dans des feuilles."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

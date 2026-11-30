@@ -1,0 +1,170 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-altise-radis",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Altise du radis (Phyllotreta spp.), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18730/VigiJardin-Altise-du-radis",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "raphanus-sativus",
+      "nomScientifique": "Raphanus sativus",
+      "nomCommun": "Radis",
+      "article": "un",
+      "synonymes": [
+        "radis"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "altise-radis",
+      "nomCommun": "Altise du radis",
+      "nomScientifique": "Phyllotreta spp.",
+      "categorie": "ravageur",
+      "agentCausal": "Des insectes, les altises (Phyllotreta), de petits coléoptères noirs et brillants. Leur aspect change selon l’espèce : altise noire, altise des crucifères…",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "D’avril à septembre, surtout quand il fait chaud. Les adultes passent l’hiver dans le sol.",
+      "autresEssences": "La page cite aussi le chou, le chou-fleur, le navet et les autres crucifères, y compris celles qui poussent seules ou qu’on sème en engrais vert.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "De petits coléoptères noirs et brillants qui sautent quand on touche la plante. Ils rongent les feuilles du radis et y font de petits trous ronds. Sur les semis, ils peuvent détruire toutes les jeunes plantes.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Quand il fait chaud et que les altises sont nombreuses, les dégâts peuvent être très importants. Les morsures détruisent les feuilles et empêchent les légumes de se développer : la récolte peut être en grande partie perdue. Une attaque très précoce, dès la levée, peut détruire tous les semis.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les feuilles une fois par semaine, d’avril à septembre : de petits coléoptères noirs qui sautent quand on touche la plante, et des trous ronds dans les feuilles, signalent les altises. Surveillez surtout les semis, qu’une attaque précoce peut détruire entièrement.",
+      "prevention": null,
+      "commentCaArrive": "Au réveil, au printemps, les altises se regroupent sur les plantes et rongent les feuilles. Elles pondent sur le sol, près du collet. Les œufs se développent en une dizaine de jours. Les larves se nourrissent trois à quatre semaines, puis se transforment dans le sol pendant une dizaine de jours. Il n’y a qu’une génération par an.",
+      "gestion": "Les adultes passent l’hiver dans le sol, sous les mottes de terre. Ils remontent sur les plantes au printemps. Dès qu’on effleure la plante, ils sautent sur place et se laissent tomber au sol pour se cacher.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des morsures sur les feuilles, qui le plus souvent ne traversent pas. Parfois la feuille est percée d’un petit trou rond, qui s’agrandit quand elle pousse."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "De petits coléoptères noirs et brillants sur les feuilles, qui sautent sur place dès qu’on touche la plante."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une attaque très précoce, dès la levée, peut détruire toutes les jeunes plantes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "raphanus-sativus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petits trous ronds et des morsures dans les feuilles du radis.",
+        "Les insectes sont sur la plante au moment de l’attaque : de petits coléoptères noirs et brillants.",
+        "Ils sautent sur place dès qu’on touche les feuilles ou qu’on frappe le sol, et se laissent tomber à terre."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les températures élevées.",
+        "Les sols chauds et secs, comme les sols sableux qui se réchauffent vite au printemps. L’insecte craint l’humidité."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-altise-radis",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1243030",
+          "fichier": "donnees/phyto/brouillons/images/altise-radis-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Deux altises noires et leurs trous ronds dans une feuille de chou."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2200092",
+          "fichier": "donnees/phyto/brouillons/images/altise-radis-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De nombreuses altises sur une jeune feuille de brocoli criblée de trous."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1243033",
+          "fichier": "donnees/phyto/brouillons/images/altise-radis-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "Un jeune plant de brocoli aux feuilles rongées par les altises."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

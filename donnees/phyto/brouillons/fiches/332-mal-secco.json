@@ -1,0 +1,218 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-mal-secco",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Mal secco, mal sec (Phoma tracheiphila), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19506/VigiHorti-Phoma-tracheiphila",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "citrus",
+      "nomScientifique": "Citrus",
+      "nomCommun": "Agrume",
+      "article": "un",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "mal-secco",
+      "nomCommun": "Mal secco",
+      "nomScientifique": "Phoma tracheiphila",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Phoma tracheiphila, que la page nomme aussi Deuterophoma tracheiphila. Il vit dans les vaisseaux du bois. La maladie s’appelle aussi « mal sec ». Il est présent dans tous les pays autour de la Méditerranée, France comprise, sauf l’Espagne, le Portugal et le Maroc.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "rameau",
+        "feuille",
+        "branche",
+        "tronc"
+      ],
+      "quandCaSeVoit": "Les symptômes apparaissent au printemps et en automne. En été, la chaleur bloque le champignon et les symptômes n’avancent plus.",
+      "autresEssences": "La page dit que la maladie touche surtout le citronnier (Citrus limon). Elle cite aussi des dégâts sur le bergamotier (Citrus bergamia), le bigaradier (Citrus aurantium), le cédratier (Citrus medica), le limettier (Citrus aurantifolia) et Citrus jambhiri. Les autres agrumes ne sont touchés que de temps en temps.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 11,
+      "explicationCourte": "Maladie des agrumes, surtout du citronnier, causée par un champignon qui vit dans le bois. Le bout des rameaux sèche, les feuilles sèches restent accrochées puis tombent, et le bois coupé est taché d’orange ou de saumon. L’arbre peut mourir en 1 à 2 ans.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La maladie avance plutôt lentement, mais elle peut tuer l’arbre 1 à 2 ans après l’infection, d’autant plus vite que l’arbre est vigoureux. Les fruits sont moins nombreux et de moins bonne qualité. Quand l’infection part des racines, l’arbre meurt plus vite.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants d’agrumes (Citrus, Fortunella, Poncirus et leurs hybrides, sauf fruits et semences) doivent venir d’une zone reconnue indemne, ou d’un schéma de certification officiel. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "feuille",
+        "branche"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Fendez en long un rameau suspect : un bois taché d’orange ou de saumon désigne cette maladie. Dès les premiers signes, coupez les brindilles et les branches atteintes et brûlez-les. Désinfectez les outils après la taille et brûlez les déchets de taille, où le champignon survit plus de 4 mois. Évitez l’arrosage par aspersion.",
+      "prevention": "La page conseille des citronniers peu sensibles : ’Santa Teresa’ et ’Villafranca’ le sont moins, alors que ’Eureka’, ’Lisbonne’, ’SRA 6’ ou ’Citron de Menton’ le sont beaucoup. Elle déconseille l’arrosage par aspersion, demande de désinfecter les outils après la taille, et même les plaies de taille, et de brûler les déchets de taille.",
+      "commentCaArrive": "Le champignon entre par une plaie, gagne les vaisseaux du bois, et la sève l’emporte vers le bout des branches : la circulation de la sève en souffre. Les plaies viennent de la taille, du travail du sol, du vent, du gel ou de la grêle. Il lui faut des températures douces, et les pires dégâts ont lieu au printemps et en automne. Quand il entre par les racines, l’arbre meurt plus vite ; quand il ne touche que le cœur du bois, presque rien ne se voit du dehors.",
+      "gestion": "Le champignon se propage par ses spores et par des morceaux de lui-même, présents sur les brindilles, sur le tronc et dans les débris des arbres atteints. Près de l’arbre, le vent et la pluie les dispersent. Au loin, il voyage avec les plants contaminés. Il survit plus de 4 mois dans les déchets de taille.",
+      "traitement": "La page cite le mancozèbe, un fongicide de contact, en traitement préventif des plants de pépinière, avec des produits homologués, à renouveler après les pluies ; selon elle, il ne serait efficace qu’en pépinière. Vérifiez qu’il est toujours autorisé avant tout usage : la page date de 2013. Les arbres très atteints se taillent et se regreffent avec des variétés tolérantes. Avant toute initiative, la page demande de prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "Le bout des rameaux se dessèche et leur écorce brunit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Avant que le rameau meure, ses feuilles sèchent mais restent accrochées, enroulées en cuillère vers le haut."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Puis les feuilles tombent, mais leur queue reste fixée au rameau."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "pustule",
+          "couleurs": [
+            "noir",
+            "gris"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les brindilles flétries, de petits grains noirs au milieu de zones grisâtres : les fructifications du champignon."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "rose",
+            "orange"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Coupé en deux, le bois atteint montre des zones roses, orange ou saumon, typiques de cette maladie."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La maladie descend peu à peu jusqu’aux grosses branches. Des gourmands poussent à leur base, et des rejets partent du porte-greffe."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "citrus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Le bout des rameaux se dessèche et leur écorce brunit, au printemps ou en automne.",
+        "Les feuilles sèches restent accrochées, enroulées en cuillère vers le haut, puis elles tombent en laissant leur queue fixée au rameau.",
+        "Sur les brindilles flétries, de petits grains noirs dans des zones grisâtres.",
+        "Fendu en long, le bois atteint montre des zones roses, orange ou saumon : c’est le signe le plus sûr.",
+        "Des gourmands poussent à la base des branches atteintes, et des rejets partent du porte-greffe."
+      ],
+      "criteresExclusion": [
+        "Au début, le dessèchement du bout des rameaux et le brunissement de l’écorce ressemblent à une anthracnose.",
+        "Un manque d’eau, un coup de climat ou une autre maladie peuvent donner les mêmes signes extérieurs. Seules les taches orange ou saumon du bois sont typiques du mal secco."
+      ],
+      "facteursFavorisants": [
+        "Les plaies de taille ou de travail du sol.",
+        "Le vent, le gel et la grêle, qui blessent l’arbre.",
+        "Les températures douces du printemps et de l’automne.",
+        "Les tempêtes et les gelées, après lesquelles de grosses épidémies peuvent éclater.",
+        "L’arrosage par aspersion, qui disperse le champignon.",
+        "Les variétés de citronnier sensibles, comme ’Eureka’, ’Lisbonne’, ’SRA 6’ ou ’Citron de Menton’.",
+        "Un arbre vigoureux, chez qui la maladie avance plus vite."
+      ],
+      "informationsRequises": [
+        "Une photo du bois d’un rameau suspect fendu en long, pour voir s’il porte des zones orangées ou saumon."
+      ],
+      "methodeConfirmation": "Seule une mise en culture en laboratoire, à partir du bois atteint, identifie le champignon avec certitude. Les analyses officielles se font au Laboratoire de la santé des végétaux, près de Nancy.",
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Mal%20Secco%20Disease%20Branch%20Cross%20Section.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mal-secco-branche.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de Liberato JR, Cacciola SO et Magnano di San Lio G, PaDIL, via Wikimedia Commons",
+          "partie": "branche",
+          "legende": "Une branche malade coupée en travers : le bois est largement taché."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Leaf%20symptoms.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mal-secco-feuille.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de Liberato JR, Cacciola SO et Magnano di San Lio G, PaDIL, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une feuille de citronnier malade, jaunie le long des nervures."
+        }
+      ],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-mal-secco",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "informations_requises"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

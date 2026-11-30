@@ -1,0 +1,183 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cladosporiose-melon",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cladosporiose du melon (Cladosporium cucumerinum), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18779/VigiJardin-Cladosporiose-du-melon",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cucumis-melo",
+      "nomScientifique": "Cucumis melo",
+      "nomCommun": "Melon",
+      "article": "un",
+      "synonymes": [
+        "melons"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cladosporiose-melon",
+      "nomCommun": "Cladosporiose du melon",
+      "nomScientifique": "Cladosporium cucumerinum",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Cladosporium cucumerinum.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fruit"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à septembre. La plante peut être touchée à tous ses stades.",
+      "autresEssences": "La page dit que les autres plantes de la famille du melon, les cucurbitacées, sont aussi sensibles, sans les nommer.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 9,
+      "explicationCourte": "Maladie causée par un champignon, très courante sur le melon. Les feuilles portent des taches rondes qui brunissent, les tiges et les fruits des plaies creuses. Sur les fruits, une croûte de liège se forme et les déforme.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Une croûte de liège se forme sur la peau des fruits atteints : ils se déforment et ne se vendent plus. En cas de forte attaque, la récolte peut beaucoup baisser. La maladie progresse assez vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "fruit",
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à septembre, les feuilles et les tiges des melons : des taches rondes qui brunissent, avec un léger duvet vert olive au centre, signalent la maladie.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon pousse entre les cellules de la plante, ce qui lui permet de l’envahir vite tout entière. Il se plaît vers 18 °C, avec des nuits fraîches.",
+      "gestion": "Le champignon passe l’hiver dans les débris de culture. Il forme ses spores sur toutes les parties malades, et le vent les emporte.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "gris",
+            "jaune"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "frequent",
+          "libelle": "Des taches plus ou moins rondes qui brunissent et meurent en vieillissant, parfois grisâtres, entourées d’un halo jaune plus ou moins large."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les tiges, des plaies creuses."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "gale",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les fruits, des plaies creuses, puis une croûte de liège sur la peau."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les fruits atteints se déforment."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "vert_anormal"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au centre des plaies, un léger duvet vert olive."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "vert_anormal"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au centre des taches des feuilles, le même léger duvet vert olive."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cucumis-melo",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les feuilles, des taches plus ou moins rondes, qui brunissent en vieillissant, parfois grises, entourées d’un halo jaune.",
+        "Sur les tiges et sur les fruits, des plaies creuses.",
+        "Au centre des taches et des plaies, un léger duvet vert olive.",
+        "Les fruits se couvrent d’une croûte de liège et se déforment."
+      ],
+      "criteresExclusion": [
+        "La bactériose du melon donne sur les feuilles des taches assez semblables. Seuls les dégâts sur les tiges et sur les fruits permettent de les distinguer."
+      ],
+      "facteursFavorisants": [
+        "Une température proche de 18 °C.",
+        "Des nuits fraîches."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-cladosporiose-melon",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

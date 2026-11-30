@@ -1,0 +1,210 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-psylle-poirier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Psylle du poirier (Cacopsylla pyri), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18963/VigiJardin-Psylle-du-poirier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "pyrus",
+      "nomCommun": "Poirier",
+      "nomScientifique": "Pyrus",
+      "port": "feuillu",
+      "rang": "genre",
+      "synonymes": [
+        "poiriers"
+      ]
+    },
+    {
+      "article": "un",
+      "code": "malus",
+      "nomCommun": "Pommier",
+      "nomScientifique": "Malus",
+      "port": "feuillu",
+      "rang": "genre",
+      "synonymes": [
+        "pommiers"
+      ]
+    },
+    {
+      "code": "cydonia",
+      "nomScientifique": "Cydonia",
+      "nomCommun": "Cognassier",
+      "article": "un",
+      "synonymes": [
+        "cognassiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "psylle-poirier",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-psylle-poirier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Psylla%20pyri.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/psylle-poirier-ensemble.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Mick E. Talbot, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un psylle du poirier adulte, de 3 mm environ."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Psylle du poirier",
+      "nomScientifique": "Cacopsylla pyri",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cacopsylla pyri (le psylle du poirier). C’est un petit insecte piqueur qui suce la sève ; il ressemble beaucoup à un puceron, et l’adulte à une petite cigale.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes reprennent leur activité dès janvier. La page situe la période à risque de février à octobre. Ce sont la troisième et la quatrième générations qui pullulent et font le plus de dégâts ; la dernière apparaît en septembre ou en octobre.",
+      "autresEssences": "En plus du poirier, la page nomme le pommier, rarement, et très exceptionnellement le cognassier.",
+      "periodeDebutMois": 2,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un petit insecte piqueur, proche du puceron, qui suce la sève du poirier. Il rejette un liquide sucré qui brûle les feuilles et se couvre d’une poussière noire. La récolte baisse, l’arbre s’épuise, et les feuilles peuvent tomber dès août.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les larves et les adultes pompent beaucoup de sève : la récolte baisse et l’arbre s’épuise peu à peu. Leur liquide sucré brûle les feuilles et se couvre d’une poussière noire, laide à voir. Dans les attaques les plus graves, les feuilles tombent dès le mois d’août, ce qui affaiblit encore l’arbre.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "bourgeon",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. De février à octobre, regardez chaque semaine la base des bourgeons : un liquide collant y signale les premières larves de la saison. Surveillez ensuite les brûlures sur les feuilles.",
+      "commentCaArrive": "Les adultes se nourrissent dès janvier, puis s’accouplent. Les premières femelles pondent leurs œufs par groupes de 6 à 10, à la base des bourgeons et dans les creux de l’écorce ; celles des générations suivantes pondent sur les parties vertes et sur les queues des fleurs. Chaque femelle pond de 400 à 600 œufs, qui éclosent en 6 à 25 jours selon la chaleur. Les larves de la première génération entrent dans les bourgeons des feuilles ; les suivantes vivent sous les jeunes feuilles, dans une goutte de liquide sucré, puis sur les queues des fleurs et des fruits et sur les jeunes rameaux.",
+      "gestion": "L’adulte passe l’hiver dans le verger, sur les arbres mais aussi sur n’importe quel support, dans les fissures de l’écorce. Il y a 4 à 6 générations par an selon la région et le temps. Les deux premières sont peu nombreuses ; ce sont la troisième et la quatrième qui pullulent. À l’automne, les dernières se dispersent sur tout le feuillage.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "bourgeon",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au début de la saison, du miellat collant à la base des bourgeons, avec des larves plates, jaunes puis brun foncé."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les jeunes feuilles, des larves plates baignant dans une goutte de miellat."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des brûlures sur les feuilles, causées par le miellat."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles sont salies de miellat collant, sur lequel pousse une poussière noire, la fumagine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans les attaques les plus graves, les feuilles tombent dès le mois d’août."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pyrus",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "malus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "cydonia",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Du liquide collant à la base des bourgeons et sous les jeunes feuilles, avec des larves plates, jaunes puis brun foncé.",
+        "Des brûlures sur les feuilles, et une poussière noire sur le liquide collant.",
+        "L’adulte ressemble à une petite cigale aux ailes transparentes. L’hiver, il est foncé, mesure 2,7 à 3 mm et porte de fines bandes sombres en travers du ventre ; l’été, il est plus petit et plus clair.",
+        "En groupe, les insectes font un bruit qu’on entend nettement.",
+        "Juste avant d’éclore, les œufs, blancs puis jaunes puis orange, montrent deux points rouges : les yeux de la larve."
+      ]
+    }
+  ]
+}

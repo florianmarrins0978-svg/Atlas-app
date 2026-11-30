@@ -1,0 +1,172 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-galle-feuilles-hetre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Galle des feuilles de hêtre (Mikiola fagi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20307/Forets-Galle-des-feuilles-de-hetre",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "galle-feuilles-hetre",
+      "nomCommun": "Galle des feuilles de hêtre",
+      "nomScientifique": "Mikiola fagi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Mikiola fagi, une petite mouche (une cécidomyie) dont la larve fait pousser une galle sur la feuille du hêtre.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les petites mouches sortent à la fin de mars ou au début d’avril, juste avant le débourrement, et pondent au début du printemps. Les galles se forment ensuite sur les feuilles, vertes puis rouges, et tombent au sol à partir d’octobre.",
+      "autresEssences": "La page ne nomme aucun autre arbre que le hêtre.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une petite mouche dont la larve fait pousser sur la feuille du hêtre une galle en forme de citron, verte puis rouge. Très fréquente, elle n’a en général aucun effet sur l’arbre.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "En général, l’arbre n’en souffre pas. Seuls de très jeunes hêtres, quand les galles sont très nombreuses, peuvent en être gênés dans leur croissance.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Sur un arbre adulte, ces galles n’ont en général aucun effet ; regardez seulement les très jeunes hêtres quand elles sont très nombreuses.",
+      "commentCaArrive": "Au début du printemps, les petites mouches pondent leurs œufs un par un sur les feuilles. Après l’éclosion, la larve fait gonfler les tissus de la feuille, qui forment autour d’elle une galle qui la protège. Il n’y a qu’une larve par galle.",
+      "gestion": "À partir d’octobre, la galle se détache et tombe au sol avec la larve dedans. La larve y passe l’hiver et s’y transforme. Les petites mouches sortent à la fin de mars ou au début d’avril. Beaucoup de parasites accompagnent les pullulations et font fortement baisser le nombre d’insectes.",
+      "facteursFavorisants": [
+        "Les endroits ensoleillés, comme les lisières et le haut des arbres, où les galles sont plus nombreuses."
+      ],
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "face_superieure",
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le dessus de la feuille, souvent sur une nervure, des galles en forme de citron de 8 à 10 mm de haut, vertes puis rouges à l’extérieur."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous la feuille, à l’endroit de la galle, une petite bosse."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans la galle, une seule larve blanche de 3 à 4 mm, un petit asticot."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fagus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur le dessus des feuilles, des galles en forme de citron : ovales et terminées en pointe.",
+        "Elles mesurent environ 8 à 10 mm de haut sur 5 mm de large, et sont le plus souvent posées sur une nervure.",
+        "D’abord vertes dans toute leur épaisseur, elles rougissent ensuite, seulement à l’extérieur.",
+        "Sous la feuille, à l’endroit de la galle, on voit une petite bosse.",
+        "Dans chaque galle vit une seule larve blanche de 3 à 4 mm."
+      ],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-galle-feuilles-hetre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371164",
+          "fichier": "donnees/phyto/brouillons/images/galle-feuilles-hetre-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des galles rouges en forme de citron, posées sur la nervure d’une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2169016",
+          "fichier": "donnees/phyto/brouillons/images/galle-feuilles-hetre-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Haruta Ovidiu, University of Oradea, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des galles vertes et rouges sur des feuilles de hêtre, en Roumanie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371163",
+          "fichier": "donnees/phyto/brouillons/images/galle-feuilles-hetre-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des galles de près, ovales et terminées en pointe."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

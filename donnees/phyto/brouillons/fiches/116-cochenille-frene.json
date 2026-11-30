@@ -1,0 +1,155 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-frene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Cochenille du frêne (Pseudochermes fraxini), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19069/Forets-Cochenille-du-frene",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "sorbus-aucuparia",
+      "nomScientifique": "Sorbus aucuparia",
+      "nomCommun": "Sorbier des oiseleurs",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-frene",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Des arbres déjà affaiblis.",
+        "Un tronc brusquement mis en pleine lumière."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Cochenille du frêne",
+      "nomScientifique": "Pseudochermes fraxini",
+      "agentCausal": "Un insecte, Pseudochermes fraxini (la cochenille du frêne). C’est une petite cochenille qui pique l’écorce pour se nourrir.",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Une génération par an. Les larves des femelles et les nymphes des mâles passent l’hiver, et deviennent adultes à la mi-mars. Les œufs sont pondus en mai et en juin. Les jeunes larves se dispersent sur l’écorce puis se fixent, et restent fixées jusqu’à l’automne. Le feutrage se voit sur l’écorce, et en hiver il cache de petites larves jaune orangé.",
+      "autresEssences": "La page nomme le frêne comme hôte habituel, et le sorbier des oiseleurs comme hôte possible.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petite cochenille qui couvre l’écorce du frêne de plages de feutrage floconneux. Quand elle pullule, ses nombreuses piqûres peuvent ralentir la croissance, sans tuer les tiges.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "Sur des arbres souvent déjà affaiblis, quand le tronc est brusquement mis en pleine lumière, les cochenilles peuvent pulluler. Leurs nombreuses piqûres de l’écorce peuvent alors ralentir la croissance, sans faire mourir les tiges.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez l’écorce du tronc et des branches : des plages de feutrage floconneux, avec en hiver de petites larves jaune orangé dessous, montrent la cochenille.",
+      "commentCaArrive": "Les œufs sont pondus en mai et en juin. Les jeunes larves rougeâtres qui en sortent se dispersent sur l’écorce, puis se fixent pour se nourrir en piquant l’écorce. Elles passent au stade suivant dès le mois d’août, et restent fixées jusqu’à l’automne.",
+      "gestion": "Il y a une génération par an. À l’automne, les mâles, mobiles mais sans ailes, cherchent les femelles. Les larves des femelles et les nymphes des mâles passent l’hiver sur l’écorce, et deviennent adultes à la mi-mars.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "feutrage_blanc",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Feutrage floconneux qui couvre l’écorce du tronc et des branches, par plages séparées."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "orange"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "En hiver, sous le feutrage, petites larves ovales jaune orangé."
+        }
+      ],
+      "criteresDiscriminants": [
+        "L’écorce du tronc et des branches est couverte de plages séparées de feutrage floconneux.",
+        "En hiver, ce feutrage cache de petites larves ovales jaune orangé.",
+        "Sur le frêne, aucune autre cause ne donne ce signe."
+      ],
+      "hotes": [
+        {
+          "taxon": "fraxinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "sorbus-aucuparia",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-frene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

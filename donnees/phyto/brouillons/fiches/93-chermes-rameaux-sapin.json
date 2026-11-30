@@ -1,0 +1,234 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chermes-rameaux-sapin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Chermès des rameaux de sapin (Adelges (Dreyfusia) nordmannianae), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19385/Forets-Chermes-des-rameaux-de-sapin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-nordmanniana",
+      "nomScientifique": "Abies nordmanniana",
+      "nomCommun": "Sapin de Nordmann",
+      "article": "un",
+      "synonymes": [
+        "nordmann"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-orientalis",
+      "nomScientifique": "Picea orientalis",
+      "nomCommun": "Épicéa d’Orient",
+      "article": "un",
+      "synonymes": [
+        "épicéa oriental"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chermes-rameaux-sapin",
+      "nomCommun": "Chermès des rameaux de sapin",
+      "nomScientifique": "Adelges nordmannianae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Adelges nordmannianae (le chermès des rameaux de sapin), une sorte de puceron. On l’appelle aussi Dreyfusia nordmannianae ou Dreyfusia nusslini. Venu du Caucase, où il vit sur le sapin de Nordmann, il est passé sur le sapin pectiné en France au XIXe siècle.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "aiguille"
+      ],
+      "quandCaSeVoit": "Les points blancs ne se voient qu’une fois dans l’année, en plus grand nombre au printemps. Au printemps aussi, on voit les jeunes insectes sans cire, comme de petits points noirs. Deux générations au plus se suivent pendant la saison, avec un arrêt en été.",
+      "autresEssences": "Le sapin de Nordmann et le sapin pectiné sont ses hôtes habituels. L’insecte passe aussi par l’épicéa d’Orient, où il forme des galles en ananas. Il ne s’installe pas sur l’épicéa commun.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 6,
+      "explicationCourte": "Une sorte de puceron qui pique les jeunes rameaux et les aiguilles du sapin, et se couvre de petits tampons de cire blanche. Les aiguilles se tordent puis jaunissent. Sur les jeunes sapins, des attaques répétées dessèchent les rameaux, et la mort de la cime peut tuer l’arbre.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il s’attaque aux jeunes peuplements, aux arbres de moins de 15 cm de diamètre environ. Ses piqûres tordent les aiguilles. Des attaques massives et répétées font sécher les aiguilles, puis les rameaux. C’est surtout grave quand la cime dépérit : l’arbre peut alors en mourir.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez les jeunes sapins, et surtout leur cime : quand elle dépérit, l’arbre peut en mourir.",
+      "commentCaArrive": "Les insectes se nourrissent en piquant les rameaux et les aiguilles. Sur le sapin, des femelles se reproduisent seules, sans mâle, et leurs générations se maintiennent sur l’arbre sans fin, même sans épicéa à proximité.",
+      "gestion": "Le cycle complet passe par deux arbres, le sapin et l’épicéa d’Orient. Des femelles ailées passent de l’épicéa au sapin. Sur le sapin, les générations de femelles seules se maintiennent en continu, et l’attaque dure en général plusieurs années.",
+      "facteursFavorisants": [
+        "Une mise en lumière brutale du peuplement, par une coupe de régénération ou un abri enlevé trop vite.",
+        "Les jeunes peuplements, aux arbres de moins de 15 cm de diamètre environ."
+      ],
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les jeunes rameaux, des points blancs comme de petits tampons d’ouate : la cire de l’insecte."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au printemps, de petits points noirs : les jeunes insectes encore sans cire."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des aiguilles tordues en vrille, souvent sur plusieurs années de pousse."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles tordues jaunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des rameaux déformés, qui se dessèchent après des attaques répétées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "La cime dépérit, ce qui peut aller jusqu’à la mort de l’arbre."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies-alba",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "abies-nordmanniana",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "picea-orientalis",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur les jeunes rameaux du sapin, des points blancs comme de petits tampons d’ouate. Ils ne se voient qu’une fois dans l’année, surtout au printemps.",
+        "Au printemps, les jeunes insectes sans cire se voient comme de petits points noirs.",
+        "Les aiguilles attaquées se tordent en vrille, puis jaunissent. Comme l’attaque dure souvent plusieurs années, les aiguilles de plusieurs pousses sont touchées.",
+        "Les rameaux peuvent se déformer et se dessécher.",
+        "Sur l’épicéa d’Orient seulement, des galles en forme d’ananas."
+      ],
+      "criteresExclusion": [
+        "Dans les Vosges, une espèce voisine, Dreyfusia merkeri, fait apparaître les points blancs deux fois dans l’année, car elle a deux générations.",
+        "Le puceron des pousses du sapin (Mindarus abietinus) ne tord que les aiguilles de l’année, moins fort et vers le haut, et en général sans les faire jaunir."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-chermes-rameaux-sapin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dreyfusia%20nordmannianae%20a1%20(1).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chermes-rameaux-sapin-rameau.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jerzy Opioła, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Des points de cire blanche sur un rameau de sapin pectiné aux aiguilles tordues, en Pologne."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/0534096",
+          "fichier": "donnees/phyto/brouillons/images/chermes-rameaux-sapin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des pousses de sapin aux aiguilles tordues et jaunies."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dreyfusia%20nordmannianae%20a1%20(3).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chermes-rameaux-sapin-rameau-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jerzy Opioła, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Un rameau de sapin pectiné attaqué : aiguilles vrillées, certaines déjà brunes, en Pologne."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 3
+    }
+  ]
+}

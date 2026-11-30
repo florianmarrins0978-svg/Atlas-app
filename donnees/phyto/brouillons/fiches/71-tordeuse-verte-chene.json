@@ -1,0 +1,224 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tordeuse-verte-chene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Tordeuse verte du chêne (Tortrix viridana), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19065/Forets-Tordeuse-verte-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "quercus-suber",
+      "nomScientifique": "Quercus suber",
+      "nomCommun": "Chêne-liège",
+      "article": "un",
+      "synonymes": [
+        "chêne liège",
+        "chênes-lièges"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tordeuse-verte-chene",
+      "nomCommun": "Tordeuse verte du chêne",
+      "nomScientifique": "Tortrix viridana",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Tortrix viridana (la tordeuse verte du chêne), un petit papillon vert dont la chenille mange les bourgeons et les feuilles des chênes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "bourgeon",
+        "feuille",
+        "fleur",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les chenilles sortent des œufs en avril et mai, au débourrement des chênes, et mangent bourgeons et feuilles pendant 3 à 4 semaines. Elles se changent en chrysalides fin mai ou début juin, et les papillons volent en juin, surtout au crépuscule. Les œufs passent l’hiver sur les jeunes rameaux.",
+      "autresEssences": "La page dit que l’insecte ne s’attaque qu’aux chênes, mais à tous : ceux qui perdent leurs feuilles (chêne sessile, pédonculé, pubescent...) comme ceux qui les gardent (chêne vert, chêne-liège...).",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 6,
+      "explicationCourte": "Une petite chenille verte à tête noire qui mange les bourgeons puis les feuilles des chênes, au printemps. Elle s’abrite dans deux ou trois feuilles roulées en cornet et liées par de la soie. Le chêne refait vite ses feuilles en juin, mais l’oïdium peut alors détruire les nouvelles pousses.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les bourgeons des fleurs sont détruits, ce qui compromet les glands et gêne le renouvellement des jeunes chênes. Les bourgeons des feuilles, puis les feuilles, sont mangés, et l’arbre perd de sa surface de feuillage, ce qui peut l’affaiblir. Comme les chenilles ne restent que quelques semaines, le chêne refait vite ses feuilles en juin, même s’il a été entièrement dépouillé. Le danger principal est alors l’oïdium, qui peut détruire les nouvelles pousses et arrêter la croissance de l’arbre.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "bourgeon",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Au printemps, cherchez les feuilles roulées en cornet et liées par de la soie : la chenille est dedans. En juin, vous pouvez repérer les papillons en secouant les branches basses dans la journée. Après une forte attaque, surveillez les nouvelles pousses, que l’oïdium peut détruire.",
+      "prevention": null,
+      "commentCaArrive": "Les œufs éclosent quand la chaleur cumulée du printemps est suffisante, au moment où les chênes débourrent. Les jeunes chenilles entrent dans les bourgeons et s’y nourrissent, puis mangent les feuilles pendant 3 à 4 semaines. Elles plient ou roulent des feuilles pour s’en faire un abri, d’où elles sortent pour manger, et s’y changent souvent en chrysalides.",
+      "gestion": "Le papillon sort 2 à 3 semaines après la chrysalide, en juin. Après l’accouplement, la femelle pond ses œufs toujours par deux, sur de jeunes rameaux ou sur les cicatrices des feuilles, dans le haut des chênes. Couverts de poussière ou de lichen, ils se voient mal, et ils passent l’hiver jusqu’au printemps suivant.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des groupes de 2 à 3 feuilles roulées en cornet et liées par des fils de soie, avec dedans la chenille et ses crottes."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "En avril et mai, une chenille verte à tête noire, d’environ 20 mm à la fin, avec de petites verrues noires sur le corps."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les bourgeons sont mangés de l’intérieur par les jeunes chenilles, et le débourrement se fait en mosaïque au printemps."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le feuillage est mangé, parfois en entier, puis repousse en juin."
+        },
+        {
+          "nature": "signe",
+          "partie": "houppier",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En pullulation, de nombreux fils de soie pendent des arbres. Ce signe se voit aussi avec d’autres insectes."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une chrysalide brune dans une feuille roulée ou pendante."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "quercus-suber",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des groupes de 2 à 3 feuilles roulées en cornet, liées par de la soie, avec la chenille et ses crottes dedans.",
+        "En avril et mai, une chenille verte à tête noire d’environ 20 mm, avec de petites verrues noires.",
+        "Un débourrement en mosaïque au printemps, quand les jeunes chenilles ont mangé les bourgeons.",
+        "En juin, des papillons verts de 18 à 23 mm d’envergure, qui volent en nombre au crépuscule.",
+        "Une chrysalide brune dans une feuille roulée ou pendante."
+      ],
+      "criteresExclusion": [
+        "D’autres tordeuses (Archips, Pandemis...) mangent aussi les feuilles des chênes, avec des chenilles presque pareilles.",
+        "Les fils de soie qui pendent des arbres ne sont pas propres à cet insecte."
+      ],
+      "facteursFavorisants": [
+        "Une éclosion qui tombe au moment du débourrement des chênes.",
+        "L’oïdium après l’attaque, qui peut détruire les nouvelles pousses."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "D’autres tordeuses mangent les feuilles des chênes, et leurs chenilles se ressemblent beaucoup. Pour savoir laquelle est en cause, il faut récolter des chrysalides et les garder quelques semaines dans une boîte, jusqu’à la sortie des papillons.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-tordeuse-verte-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "methode_confirmation",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101018",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-verte-chene-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "La chenille verte à tête noire sur une feuille de chêne trouée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5429228",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-verte-chene-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une feuille roulée en cornet, à côté de feuilles trouées."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101020",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-verte-chene-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Deux papillons vert clair posés sur une feuille de chêne."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-oidium-vigne",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Oïdium de la vigne (Erysiphe necator), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18933/VigiJardin-Oidium-de-la-vigne",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "vitis",
+      "nomScientifique": "Vitis",
+      "nomCommun": "Vigne",
+      "article": "une",
+      "synonymes": [
+        "vignes",
+        "cep de vigne"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "oidium-vigne",
+      "nomCommun": "Oïdium de la vigne",
+      "nomScientifique": "Erysiphe necator",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Erysiphe necator, que la page nomme aussi Uncinula necator. Elle rappelle qu'il est venu d'Amérique, qu'il est arrivé en Europe en 1845, et qu'il est aujourd'hui dans tous les vignobles.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fruit"
+      ],
+      "quandCaSeVoit": "La période à risque va de mai à octobre. En début de saison, la maladie se montre d'abord sur les feuilles les plus basses, près du sol.",
+      "autresEssences": "La page dit que ce champignon s'attaque seulement à la vigne.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, qui ne s'attaque qu'à la vigne. Un feutrage blanc à gris, comme de la poussière, couvre les feuilles, les rameaux verts et les jeunes grains. Les grains éclatent et sèchent, et la récolte peut beaucoup baisser.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les pertes de récolte peuvent être importantes. La récolte diminue directement, et les ceps s'affaiblissent peu à peu.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fruit",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez toute la vigne chaque semaine de mai à octobre, le matin si possible, en commençant par les feuilles les plus proches du sol : c'est là que la maladie se montre en premier.",
+      "prevention": "La page signale que des viticulteurs plantent des rosiers en bout de rang : l'oïdium y apparaît avant celui de la vigne, ce qui sert d'alerte. Elle signale aussi qu'il existe des cépages tolérants à l'oïdium.",
+      "commentCaArrive": "Au printemps, des spores sortent de petits organes de conservation restés dans l'écorce, et touchent d'abord les feuilles les plus basses. Le champignon caché dans les écailles des bourgeons peut aussi envahir d'un coup toute une jeune pousse. Il aime une chaleur de 18 à 27 °C et un air très humide, sans pluie.",
+      "gestion": "Le champignon passe l'hiver dans de petits organes de conservation, et dans les écailles des bourgeons qui dorment. Le feutrage blanc fabrique vite beaucoup de spores, que le vent emporte : elles font de nouvelles contaminations pendant toute la saison.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc",
+            "gris"
+          ],
+          "localisations": [
+            "face_superieure",
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur les feuilles âgées, des taches poudreuses blanchâtres, sur une face ou sur les deux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les jeunes pousses, la feuille se décolore par taches et brunit sous le feutrage."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les jeunes pousses, la feuille se déforme."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "possible",
+          "libelle": "Par endroits, la feuille jaunit sous le champignon, puis meurt un peu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "tache",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur les rameaux encore verts, de grandes marques brunâtres, en surface."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les jeunes grains, avant qu'ils changent de couleur, se couvrent plus ou moins d'un feutrage blanc."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "fente",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les grains touchés prennent en surface un aspect de liège, puis ils éclatent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les plus jeunes grains peuvent mourir et tomber, et les autres restent petits."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "vitis",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Un feutrage blanc à gris, comme de la poussière, qui se voit à l'œil nu sur les feuilles, les rameaux verts et les grains.",
+        "Sur les feuilles âgées, des taches poudreuses blanchâtres, sur une face ou sur les deux.",
+        "Sur les jeunes pousses, les feuilles se décolorent par taches, brunissent et se déforment.",
+        "Sur les rameaux encore verts, de grandes marques brunâtres en surface.",
+        "Les jeunes grains se couvrent de feutrage blanc, prennent un aspect de liège et éclatent. Les plus petits meurent et tombent."
+      ],
+      "criteresExclusion": [
+        "Le mildiou de la vigne (Plasmopara viticola) : ses taches sont huileuses et jaunies, elles avancent très vite, et le dessus de la feuille reste sans feutrage. Le feutrage se trouve dessous, et le bord des taches reste humide.",
+        "Sur les jeunes grains, le mildiou les fait pourrir : ils se couvrent d'un feutrage gris, ou ils prennent une teinte brunâtre."
+      ],
+      "facteursFavorisants": [
+        "Une température de 18 à 27 °C.",
+        "Un air très humide, sans pluie.",
+        "Des grains encore jeunes, avant qu'ils changent de couleur, et des rameaux encore verts. Après, ils ne craignent plus."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-oidium-vigne",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Echter%20Mehltau%20der%20Rebe.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-vigne-fruit.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de Bauer Karl, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "Le feutrage blanc et farineux du champignon sur des grains de raisin."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gruga-0115.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-vigne-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Björn Sothmann, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une feuille de vigne malade, jaunie et brunie par plages, piquetée de points noirs."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Oidiumbefall%20von%20Beeren.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-vigne-fruit-2.jpg",
+          "licence": "CC BY 3.0 AT",
+          "credit": "Photo de Bauer Karl, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "À gauche, des grains abîmés par l'oïdium, qui ont éclaté et séché. À droite, une grappe saine."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

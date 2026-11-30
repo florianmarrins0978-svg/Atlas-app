@@ -1,0 +1,172 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-carpocapse-pommier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Carpocapse du pommier (Cydia pomonella), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18467/VigiJardin-Carpocapse-du-pommier-Cydia-pomonella",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "malus",
+      "nomScientifique": "Malus",
+      "nomCommun": "Pommier",
+      "article": "un",
+      "synonymes": [
+        "pommiers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "carpocapse-pommier",
+      "nomCommun": "Carpocapse du pommier",
+      "nomScientifique": "Cydia pomonella",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cydia pomonella (le carpocapse du pommier), qu’on a aussi appelé Laspeyresia pomonella. C’est un petit papillon de 16 à 19 mm d’envergure. Sa chenille, le « ver » des pommes, a la tête brun foncé et le corps rose pâle à rougeâtre ; elle mesure 16 à 20 mm.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "fruit"
+      ],
+      "quandCaSeVoit": "Les papillons volent de la fin avril à la fin mai, et les chenilles entrent dans les fruits à partir de la fin mai. La page conseille de regarder les fruits d’avril à octobre.",
+      "autresEssences": "La page cite aussi le poirier, et, avec un point d’interrogation, les pêches, les prunes, les abricots et les noix.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Le ver des pommes : la chenille d’un petit papillon entre dans la pomme, creuse une galerie jusqu’aux pépins et les mange. La pomme porte un trou bordé d’excréments. Elle tombe avant l’heure, pourrit ou se garde mal.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Une partie de la récolte est perdue : les fruits attaqués tombent avant l’heure ou pourrissent. Ils ne se vendent plus et se conservent mal. La partie mangée par le ver s’enlève, et le reste de la chair se mange.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Une fois par semaine, d’avril à octobre, regardez les endroits où deux fruits se touchent, ou un fruit et une feuille. Dès qu’un fruit est percé, cherchez les papillons.",
+      "prevention": null,
+      "commentCaArrive": "Les papillons sortent de la fin avril à la fin mai et s’envolent au crépuscule quand il fait plus de 15 °C. Chaque femelle pond 30 à 50 œufs, un par un, sur les feuilles, les fruits ou les rameaux. Les œufs éclosent à la fin mai, en 6 à 18 jours selon la chaleur. La jeune chenille se promène 2 à 5 jours, puis entre dans la pomme, souvent par l’œil, et creuse jusqu’aux pépins, où elle est à l’abri. Il y a 1 à 2 générations par an, parfois 3 dans le Midi.",
+      "gestion": "La chenille sort du fruit quand elle a fini de grandir et s’installe dans l’écorce pour se transformer. Elle donne un papillon d’une deuxième génération, ou bien elle passe l’hiver dans l’écorce et se transforme au printemps.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "perforation",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Un trou dans la pomme, à la bordure rongée, avec les excréments bruns de la chenille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "galerie",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "À la coupe, une galerie en spirale qui va jusqu’aux pépins, mangés par la chenille."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rose"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans le fruit, une chenille rose pâle à rougeâtre, à tête brun foncé, de 16 à 20 mm."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "malus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Un trou dans la pomme, à la bordure rongée et garnie d’excréments.",
+        "À la coupe, une galerie en spirale jusqu’aux pépins, qui sont mangés.",
+        "Une chenille rose pâle à tête brun foncé dans le fruit.",
+        "Les fruits attaqués tombent avant l’heure ou pourrissent."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le climat chaud et sec, d’après la biologie décrite par la page. Sa carte d’identité dit pourtant le contraire : le temps froid et humide.",
+        "Les papillons ne s’envolent que quand il fait plus de 15 °C au crépuscule.",
+        "Les variétés tardives, ou de saison, craignent peu la première génération : leur peau est dure."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-carpocapse-pommier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1236184",
+          "fichier": "donnees/phyto/brouillons/images/carpocapse-pommier-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Le trou d’entrée de la chenille dans une pomme."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5443216",
+          "fichier": "donnees/phyto/brouillons/images/carpocapse-pommier-fruit-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Une pomme coupée : la galerie de la chenille, pleine d’excréments, jusqu’aux pépins."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1243015",
+          "fichier": "donnees/phyto/brouillons/images/carpocapse-pommier-fruit-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "fruit",
+          "legende": "La chenille au cœur d’une pomme coupée, près des pépins."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

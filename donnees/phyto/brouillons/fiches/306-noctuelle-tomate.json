@@ -1,0 +1,303 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-noctuelle-tomate",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Héliothis, noctuelle défoliatrice de la tomate (Heliothis armigera), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19393/VigiHorti-Heliothis-armigera",
+      "nature": "officielle",
+      "publieeLe": "2014-06-27",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "solanum-lycopersicum",
+      "nomScientifique": "Solanum lycopersicum",
+      "nomCommun": "Tomate",
+      "article": "une",
+      "synonymes": [
+        "tomates"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "cyclamen",
+      "nomScientifique": "Cyclamen",
+      "nomCommun": "Cyclamen",
+      "article": "un",
+      "synonymes": [
+        "cyclamens"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "chrysanthemum",
+      "nomScientifique": "Chrysanthemum",
+      "nomCommun": "Chrysanthème",
+      "article": "un",
+      "synonymes": [
+        "Dendranthema",
+        "chrysanthèmes"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "dianthus",
+      "nomScientifique": "Dianthus",
+      "nomCommun": "Œillet",
+      "article": "un",
+      "synonymes": [
+        "œillets"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "pelargonium",
+      "nomScientifique": "Pelargonium",
+      "nomCommun": "Géranium",
+      "article": "un",
+      "synonymes": [
+        "pélargonium",
+        "géraniums"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "zea-mays",
+      "nomScientifique": "Zea mays",
+      "nomCommun": "Maïs",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "code": "helianthus",
+      "nomScientifique": "Helianthus",
+      "nomCommun": "Tournesol",
+      "article": "un",
+      "synonymes": [
+        "tournesols"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "nicotiana",
+      "nomScientifique": "Nicotiana",
+      "nomCommun": "Tabac",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "noctuelle-tomate",
+      "nomCommun": "Héliothis, noctuelle de la tomate",
+      "nomScientifique": "Heliothis armigera",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Heliothis armigera (l’héliothis, ou noctuelle défoliatrice de la tomate), un papillon de nuit dont les chenilles font les dégâts. La page indique qu’il porte aussi le nom d’Helicoverpa armigera.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "bourgeon",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Le papillon arrive d’Europe du Sud et du Maghreb en mai et juin et reste tout l’été ; il ne passe pas l’hiver en France. Dehors, trois générations se suivent ; sous serre, elles se suivent sans arrêt de l’été à l’automne. La période à risque va de mai à octobre, plus longue sous abri, et le pic de dégâts tombe en septembre et en octobre.",
+      "autresEssences": "La page dit que l’insecte attaque environ 120 espèces de plantes : des plantes d’ornement et des légumes (dont la tomate), le maïs, le tournesol, le tabac et des arbres fruitiers. Le cyclamen est très touché. La réglementation vise les plants de chrysanthème (Dendranthema), d’œillet (Dianthus) et de géranium (Pelargonium).",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un papillon de nuit migrateur dont les chenilles dévorent les tiges, les feuilles et les fleurs de très nombreuses plantes : tomate, plantes à fleurs, maïs, tournesol. Elles percent des trous dans les boutons floraux, les pétales et les feuilles, et s’y cachent. Organisme réglementé pour les plants de chrysanthème, d’œillet et de géranium.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les chenilles dévorent les tiges, les fleurs et les feuilles, et percent des trous dans les boutons floraux, les pétales et les feuilles. Une femelle pond de 1 500 à 4 000 œufs : le risque de dégâts est donc important dès la première génération. Sur le cyclamen, très touché, les fleurs sortent aux pétales troués et sans loges à pollen, fanent tôt et prennent plus facilement la pourriture grise (botrytis).",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants de Dendranthema (chrysanthème), Dianthus (œillet) et Pelargonium (géranium) destinés à la plantation n’ont un passeport phytosanitaire européen valide que si le service officiel a constaté qu’aucun signe d’Helicoverpa armigera n’a été vu sur le lieu de production depuis le début de la dernière saison de végétation, ou que les plants ont reçu un traitement approprié.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "fleur",
+        "bourgeon",
+        "feuille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. De mai à octobre, regardez souvent les plantes, surtout les boutons floraux : cherchez des morsures, des trous et des excréments de jeunes chenilles. En cas de doute, coupez un bouton ou une tige pour trouver la chenille cachée dedans. Le pic de dégâts tombe en septembre et en octobre.",
+      "prevention": "La page dit que le commerce de plantes, de fleurs coupées et de légumes peut apporter des œufs ou des chenilles. Elle conseille de redoubler de vigilance si les cultures autour de la serre sont des plantes hôtes, et cite les filets anti-insectes. Les pièges lumineux à ultraviolets du commerce peuvent faire entrer encore plus de papillons dans une serre ouverte par temps chaud, et des essais ne les ont pas montrés efficaces. Les pièges à phéromones servent à repérer les premiers vols, pas à lutter : ils n’attirent que les mâles.",
+      "commentCaArrive": "Les femelles pondent sur les plantes, surtout sous les feuilles, sur les jeunes pousses et sur les plantes en fleur. Les œufs, de moins d’un millimètre, striés, blancs puis bruns, éclosent en 4 jours à 25 °C. Les jeunes chenilles, celles qui font les dégâts, percent les organes de la plante pour s’en nourrir et s’y cachent. Une fois nourries, elles descendent dans le sol, entre 2 et 8 cm, pour se transformer en chrysalide.",
+      "gestion": "Le papillon migre chaque année d’Europe du Sud et du Maghreb vers la France, où il vit surtout dans la moitié sud. Il ne peut pas y passer l’hiver dehors ; sous abri, des chrysalides peuvent se conserver. Le commerce de plantes, de fleurs coupées et de légumes transporte des œufs et des chenilles.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle renvoie à un tableau des substances autorisées en France en cultures florales, et cite Bacillus thuringiensis. Ses conseils : traiter le plus tôt possible, car les jeunes chenilles sont les plus sensibles ; traiter le soir, car les chenilles sortent la nuit et Bacillus thuringiensis craint les ultraviolets ; bien couvrir le feuillage ; renouveler tous les 8 à 10 jours en alternant les substances, car les chenilles résistent de plus en plus ; refaire un traitement de contact après plus de 20 mm de pluie ; pour Bacillus thuringiensis, corriger la bouillie si son pH atteint 8. Vérifiez l’autorisation en vigueur de chaque produit avant de l’employer.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des trous dans les boutons floraux et les pétales."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des trous dans les feuilles, et des feuilles dévorées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des boutons et des tiges percés, avec des excréments, où la jeune chenille se cache pour manger."
+        },
+        {
+          "nature": "signe",
+          "partie": "fleur",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des chenilles blanc jaune à brun rouge, un peu tachetées, à tête brune mouchetée ; plus âgées, elles portent de fines bandes foncées et claires."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur le cyclamen, des fleurs aux pétales troués, sans loges à pollen, qui fanent tôt."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "solanum-lycopersicum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cyclamen",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "chrysanthemum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "dianthus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pelargonium",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "zea-mays",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "helianthus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "nicotiana",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des trous dans les boutons floraux, les pétales et les feuilles.",
+        "Des chenilles cachées à l’intérieur des boutons et des tiges, avec des excréments.",
+        "Des chenilles blanc jaune à brun rouge, un peu tachetées, à tête brune mouchetée ; plus âgées, rayées de fines bandes foncées et claires.",
+        "Un papillon de 4 cm d’envergure : la femelle est brun orangé, le mâle gris vert et plus petit ; les ailes de derrière sont crème, bordées d’une bande brun foncé."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le sud de la France, où le papillon est surtout présent.",
+        "La fin de l’été : le pic de population et de dégâts tombe en septembre et en octobre.",
+        "Des plantes hôtes cultivées autour de la serre.",
+        "La chaleur : les œufs éclosent en 4 jours à 25 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Pour confirmer qu’un papillon est bien cette noctuelle, il faut s’adresser au Laboratoire de la santé des végétaux de Montpellier, qui l’examine et le mesure. Une loupe aide à voir les œufs et les jeunes chenilles.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-06-27",
+      "sources": [
+        {
+          "source": "ephytia-noctuelle-tomate",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5586524",
+          "fichier": "donnees/phyto/brouillons/images/noctuelle-tomate-fruit.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Metin Gulesci, Leaf Tobacco, Bugwood.org",
+          "partie": "fruit",
+          "legende": "Une chenille de l’héliothis qui perce une tomate verte."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371127",
+          "fichier": "donnees/phyto/brouillons/images/noctuelle-tomate-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une chenille âgée, rayée de bandes claires et foncées, sur une feuille."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5371129",
+          "fichier": "donnees/phyto/brouillons/images/noctuelle-tomate-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "Le papillon adulte, posé sur une feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

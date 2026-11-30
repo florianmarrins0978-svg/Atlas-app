@@ -1,0 +1,295 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-phytoptes-erinose",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Phytoptes, agents d’érinose (Eriophyes sp.), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20363/Forets-Phytoptes-agents-d-erinose",
+      "nature": "officielle",
+      "publieeLe": "2024-08-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "tilia",
+      "nomScientifique": "Tilia",
+      "nomCommun": "Tilleul",
+      "article": "un",
+      "synonymes": [
+        "tilleuls"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "juglans",
+      "nomScientifique": "Juglans",
+      "nomCommun": "Noyer",
+      "article": "un",
+      "synonymes": [
+        "noyers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "alnus",
+      "nomScientifique": "Alnus",
+      "nomCommun": "Aulne",
+      "article": "un",
+      "synonymes": [
+        "aulnes",
+        "aulne glutineux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "phytoptes-erinose",
+      "nomCommun": "Phytoptes, agents d’érinose",
+      "nomScientifique": "Eriophyes",
+      "categorie": "ravageur",
+      "agentCausal": "Un acarien, Eriophyes (les phytoptes), de minuscules acariens invisibles à l’œil nu. La page en cite plusieurs espèces, chacune propre à un arbre : Eriophyes macrochelus sur l’érable, Eriophyes tiliae sur le tilleul, Eriophyes fraxini sur le frêne, Aceria nervisequa et Aceria stenapis sur le hêtre.",
+      "agentType": "acarien",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "bourgeon"
+      ],
+      "quandCaSeVoit": "Le duvet sous la feuille est blanc crème, puis devient brun rougeâtre au cours de l’été. Sur le frêne, le phytopte envahit les fleurs dès le début du printemps.",
+      "autresEssences": "La page cite diverses essences feuillues : le chêne, le hêtre, l’érable, le tilleul, le noyer et l’aulne, et le frêne pour le phytopte de ses fleurs. Chaque espèce de phytopte vit sur un seul arbre.",
+      "explicationCourte": "De minuscules acariens, invisibles à l’œil nu, qui vivent en colonies sous les feuilles de nombreux feuillus. Ils font pousser sous la feuille un duvet épais, blanc crème puis brun rougeâtre, et souvent une galle sur le dessus. C’est plus spectaculaire que nuisible.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "Les galles se voient beaucoup, mais elles font peu de tort à l’arbre.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fleur"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces acariens. Retournez la feuille : le duvet épais, blanc crème puis brun rougeâtre, signe leur présence.",
+      "commentCaArrive": "Ces acariens vivent en colonies sous les feuilles. Leurs piqûres font pousser par endroits les poils de la feuille, ce qui forme un duvet épais : c’est l’érinose. Sur le dessus, la feuille se déforme souvent en galle. Ils peuvent aussi vivre sur les écailles des bourgeons et sur les fleurs.",
+      "hotesNonExhaustifs": true,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc",
+            "brun",
+            "rouge"
+          ],
+          "localisations": [
+            "face_inferieure",
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous la feuille, par endroits, un duvet très épais, à peu près rond, blanc crème, qui devient brun rougeâtre au cours de l’été."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sur le dessus, la feuille est déformée en galle, de forme très variable selon l’espèce."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "possible",
+          "libelle": "Sur le tilleul, des galles en forme de doigts, vertes puis rouges. Sur l’érable, des galles en tête d’épingle."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "nervure",
+            "bord"
+          ],
+          "poids": "possible",
+          "libelle": "Sur le hêtre, le duvet suit les nervures, ou le bord de la feuille selon l’espèce."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur le frêne, au début du printemps, les bouquets de fleurs se déforment en amas brunâtres."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "tilia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "juglans",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "alnus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fraxinus",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sous la feuille, par endroits, un duvet très épais, à peu près rond, blanc crème, qui devient brun rougeâtre au cours de l’été.",
+        "Sur le dessus, la feuille est souvent déformée en galle, de forme très variable selon l’espèce.",
+        "Sur l’érable, des galles en forme de tête d’épingle. Sur le tilleul, souvent des galles en forme de doigts, vertes puis rouges.",
+        "Sur le hêtre, le duvet suit les nervures ou le bord de la feuille, selon l’espèce.",
+        "Sur le frêne, au début du printemps, les bouquets de fleurs se déforment en amas brunâtres.",
+        "Les acariens eux-mêmes, longs d’un dixième de millimètre, ne se voient pas à l’œil nu."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-07",
+      "sources": [
+        {
+          "source": "ephytia-phytoptes-erinose",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Aceria%20nervisequa%20erinea%20on%20Fagus%20sylvatica,%20Trawscoed,%20North%20Wales,%20June%202020.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/phytoptes-erinose-feuille.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de janetgraham84new, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le duvet blanc de l’érinose le long des nervures d’une feuille de hêtre, au pays de Galles."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Galle%20Lindengallmilbe%20Eriophyes%20tiliae.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/phytoptes-erinose-feuille-2.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de Holger Krisp, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des galles rouges en forme de doigts sur une feuille de tilleul, en Allemagne."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/0541019",
+          "fichier": "donnees/phyto/brouillons/images/phytoptes-erinose-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De jeunes galles claires en forme de doigts sur une feuille de tilleul."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

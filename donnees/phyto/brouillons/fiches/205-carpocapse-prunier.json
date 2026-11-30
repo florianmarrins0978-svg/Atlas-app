@@ -1,0 +1,179 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-carpocapse-prunier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Carpocapse du prunier (Grapholita funebrana), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18764/VigiJardin-Carpocapse-du-prunier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "prunus-domestica",
+      "nomScientifique": "Prunus domestica",
+      "nomCommun": "Prunier",
+      "article": "un",
+      "synonymes": [
+        "pruniers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "carpocapse-prunier",
+      "nomCommun": "Carpocapse du prunier",
+      "nomScientifique": "Grapholita funebrana",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Grapholita funebrana (le carpocapse du prunier), qu’on a aussi appelé Cydia ou Laspeyresia funebrana. C’est un petit papillon gris brun de 13 à 15 mm d’envergure. Sa chenille, le « ver » des prunes, a le dos rose vif et la tête brun foncé ; elle mesure 10 à 12 mm. Ce n’est pas la même espèce que le carpocapse du pommier.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "fruit"
+      ],
+      "quandCaSeVoit": "Au printemps pour la première génération, en été pour la seconde, qui fait le plus de dégâts. La page conseille de regarder les fruits d’avril à octobre.",
+      "autresEssences": "La page dit ce ravageur propre au prunier.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Le ver des prunes : la chenille d’un petit papillon entre dans la prune et mange la chair. Le fruit fonce, reste petit, laisse couler des gouttes de gomme par le trou d’entrée, puis tombe avant l’heure et pourrit. Les variétés tardives perdent beaucoup de fruits.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les pertes de récolte sont fortes, surtout sur les variétés tardives, car les fruits attaqués tombent tôt. Les dégâts de la première génération passent souvent inaperçus ; ce sont les chenilles de la seconde qui font les grosses pertes.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "fruit"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Une fois par semaine, d’avril à octobre, regardez les endroits où deux fruits se touchent, ou un fruit et une feuille, et cherchez les gouttes de gomme sur les prunes. Dès qu’un fruit est percé, cherchez les papillons. Pour les confitures ou les bocaux, retirez toutes les déjections, sinon le goût s’en ressent.",
+      "prevention": null,
+      "commentCaArrive": "Les papillons volent à la tombée du jour. Les femelles commencent à pondre quand les prunes font environ 10 mm, et pendant un mois environ : 45 œufs chacune, un par un, sous les fruits. Ils éclosent en 9 à 15 jours selon la chaleur. La chenille entre très vite dans la chair et descend vers la queue du fruit, où elle coupe les vaisseaux qui le nourrissent. Il y a deux générations par an.",
+      "gestion": "Après 20 à 25 jours, la chenille quitte le fruit et se transforme dans l’écorce ou sur le sol, dans un petit cocon soyeux. Le papillon sort 10 à 15 jours plus tard. Les chenilles passent l’hiver à l’abri sur l’écorce.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "gomme",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Quelques gouttes de gomme coulent par le petit trou où la chenille est entrée."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le fruit attaqué prend d’abord une couleur foncée, et il ne grossit pas jusqu’au bout."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fruit",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un petit trou d’entrée dans la prune."
+        },
+        {
+          "nature": "signe",
+          "partie": "fruit",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rose"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans la chair, une chenille de 10 à 12 mm au dos rose vif et à la tête brun foncé, avec ses déjections."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "prunus-domestica",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des gouttes de gomme qui coulent d’un petit trou dans la prune : c’est le signe des chenilles de la seconde génération.",
+        "Le fruit fonce, reste petit, puis tombe avant l’heure.",
+        "Dans la chair, une chenille au dos rose vif et à tête brun foncé, avec ses déjections."
+      ],
+      "criteresExclusion": [
+        "Au printemps, les fruits qui tombent à cause de la première génération se confondent avec la chute naturelle des fruits mal fécondés.",
+        "Ces dégâts précoces peuvent aussi ressembler à ceux de la tenthrède du prunier (Hoplocampa minuta, anciennement flava). Mais la tenthrède attaque très tôt, dès la fin de la floraison."
+      ],
+      "facteursFavorisants": [
+        "Le temps froid et humide, d’après la page.",
+        "Les variétés tardives, sur lesquelles la seconde génération fait les plus grosses pertes."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-carpocapse-prunier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2017%2008%2008%20Grapholita%20funebrana2.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/carpocapse-prunier-fruit.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Slimguy, via Wikimedia Commons, recadrée",
+          "partie": "fruit",
+          "legende": "Une prune ouverte : la chenille rose contre le noyau, entourée de ses déjections."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2017%2008%2008%20Grapholita%20funebrana.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/carpocapse-prunier-fruit-2.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Slimguy, via Wikimedia Commons",
+          "partie": "fruit",
+          "legende": "La chenille rose à tête brune, de près, dans la chair d’une prune."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grapholita%20funebrana%20FvL.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/carpocapse-prunier-ensemble.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Fvlamoen, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon adulte, gris brun, ailes repliées."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,328 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-hylobe-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Hylobe du pin (Hylobius abietis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18716/Forets-Hylobe-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-strobus",
+      "nomScientifique": "Pinus strobus",
+      "nomCommun": "Pin weymouth",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-abies",
+      "nomScientifique": "Picea abies",
+      "nomCommun": "Épicéa commun",
+      "article": "un",
+      "synonymes": [
+        "épicéa"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-sitchensis",
+      "nomScientifique": "Picea sitchensis",
+      "nomCommun": "Épicéa de Sitka",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-grandis",
+      "nomScientifique": "Abies grandis",
+      "nomCommun": "Sapin de Vancouver",
+      "article": "un",
+      "synonymes": [
+        "grandis"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "cedrus",
+      "nomScientifique": "Cedrus",
+      "nomCommun": "Cèdre",
+      "article": "un",
+      "synonymes": [
+        "cèdres"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "hylobe-pin",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": "Après une coupe rase de résineux, la page conseille de laisser passer un hiver, voire deux ou trois ans, avant de replanter.",
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Une coupe ou un chablis de résineux récent, qui laisse des souches fraîches.",
+        "Des arbres mourants, où l’insecte pond aussi."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "confusions": [],
+      "nomCommun": "Hylobe du pin",
+      "nomScientifique": "Hylobius abietis",
+      "agentCausal": "Un insecte, Hylobius abietis (l’hylobe du pin). C’est un gros charançon, un coléoptère à museau allongé. Seuls les adultes font des dégâts, en rongeant l’écorce des jeunes plants.",
+      "partiesAtteintes": [
+        "collet",
+        "tronc",
+        "rameau",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les adultes sont actifs pendant toute la belle saison, mais les dégâts se voient surtout au printemps et à la fin de l’été. Ils pondent au printemps, et les larves vivent dans les racines des souches pendant 4 à 16 mois. Les adultes passent l’hiver dans la litière.",
+      "autresEssences": "La page dit que l’hylobe s’attaque à tous les résineux, sans en nommer aucun.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 9,
+      "explicationCourte": "Gros charançon brun à bandes jaunes, le principal ennemi des jeunes plantations de résineux. Les adultes rongent l’écorce au collet des jeunes plants, qui meurent si l’écorce est rongée tout autour. Les dégâts sont à craindre après une coupe de résineux, qui laisse des souches fraîches où il pond.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "C’est le principal ravageur des jeunes plantations de résineux, dans toute la France, depuis plus d’un siècle. Seuls les adultes font des dégâts : les larves, dans les racines des souches, ne font pas de mal. Quelques plages rongées sont supportées par une jeune tige déjà grande. Mais un semis ou un plant d’un ou deux ans rongé au collet peut mourir, et une plantation entière peut disparaître en quelques semaines quand l’insecte pullule.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "collet",
+        "rameau",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Après une coupe rase de résineux, il est conseillé d’attendre un hiver, voire deux ou trois ans, avant de replanter. Regardez le collet des jeunes plants : des plages d’écorce rongées montrent le passage de l’hylobe.",
+      "commentCaArrive": "Au printemps, les adultes mangent d’abord de l’écorce de jeunes tiges, puis pondent, de préférence dans les grosses racines des souches de résineux coupés depuis peu ou d’arbres mourants. La larve creuse sous l’écorce des racines et s’y nourrit. Ce sont les adultes qui rongent l’écorce des plants, au collet ou sur les rameaux bas.",
+      "gestion": "Le cycle dure en général un an, deux ans en montagne ou les années fraîches. Les larves grandissent de 4 à 16 mois dans les racines, puis se transforment dans une loge garnie de gros copeaux. Le jeune adulte sort du sol à l’automne ou au printemps suivant. Les adultes vivent jusqu’à deux ans et passent l’hiver dans la litière. Les dégâts sont à craindre surtout après une coupe ou un chablis de résineux, qui laisse des souches fraîches.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "au_collet",
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Écorce rongée au collet des jeunes plants, par plages irrégulières qui se rejoignent plus ou moins."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Écorce rongée par plages sur les rameaux bas."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Jeune tige qui sèche quand l’écorce de l’axe principal est rongée sur tout son tour."
+        }
+      ],
+      "criteresDiscriminants": [
+        "L’écorce est rongée au collet des jeunes plants, ou sur les rameaux bas, par plages irrégulières qui se rejoignent plus ou moins.",
+        "Quand l’écorce de la tige est rongée sur tout son tour, le jeune plant sèche.",
+        "Les dégâts suivent une coupe ou un chablis de résineux, qui a laissé des souches fraîches.",
+        "L’adulte est un gros charançon trapu de 6 à 14 mm (10 mm en moyenne). Ses ailes dures sont brunes, avec quatre bandes jaunâtres en travers. Ses antennes partent du bout de son museau."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-strobus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea-abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea-sitchensis",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies-alba",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies-grandis",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cedrus",
+          "specificite": "frequent"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-hylobe-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1141018",
+          "fichier": "donnees/phyto/brouillons/images/hylobe-pin-collet.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "collet",
+          "legende": "L’écorce rongée par l’hylobe au collet d’un jeune plant."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2111084",
+          "fichier": "donnees/phyto/brouillons/images/hylobe-pin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Un hylobe adulte ronge l’écorce d’un rameau de pin sylvestre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544056",
+          "fichier": "donnees/phyto/brouillons/images/hylobe-pin-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Les morsures de l’hylobe sur un rameau d’épicéa commun."
+        }
+      ],
+      "noteImpact": 3,
+      "noteAgressivite": 3,
+      "noteFrequence": 2
+    }
+  ]
+}

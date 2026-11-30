@@ -1,0 +1,185 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cecidomyie-aiguilles-douglas",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cécidomyie des aiguilles du douglas (Contarinia pseudotsugae), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/24097/Forets-Cecidomyie-des-aiguilles-du-douglas",
+      "nature": "officielle",
+      "publieeLe": "2024-09-02",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cecidomyie-aiguilles-douglas",
+      "nomCommun": "Cécidomyie des aiguilles du douglas",
+      "nomScientifique": "Contarinia pseudotsugae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Contarinia pseudotsugae (la cécidomyie des aiguilles du douglas), une petite mouche. La page en fait un groupe de trois espèces voisines, C. pseudotsugae, C. cuniculator et C. constricta, venues du Canada et des États-Unis, et trouvées en France pour la première fois en 2015.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille"
+      ],
+      "quandCaSeVoit": "Les adultes pondent vers le mois de mai, sur les bourgeons qui débourrent. Les galles se voient bien d’août à décembre. Les larves quittent les aiguilles en novembre et en décembre pour passer l’hiver dans le sol.",
+      "autresEssences": "La page ne nomme aucun autre arbre que le douglas.",
+      "periodeDebutMois": 8,
+      "periodeFinMois": 12,
+      "explicationCourte": "Une petite mouche venue d’Amérique du Nord, dont les larves vivent dans les aiguilles de l’année du douglas. Elles y forment des renflements jaunes à violet foncé, et les aiguilles finissent par tomber. Pour l’instant, en France, les dégâts restent faibles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Pour l’instant, en France, les attaques ont peu d’effet sur le douglas. Mais en Amérique du Nord, d’où vient l’insecte, les années de pullulation, 75 à 100 % des aiguilles de l’année peuvent être attaquées, et elles finissent par tomber. Ce sont surtout les jeunes arbres qui s’affaiblissent, car les aiguilles de l’année forment une grande part de leur feuillage. L’insecte peut aussi rester discret, sans faire de dégâts, pendant de longues années.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "aiguille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez les galles et la chute des aiguilles d’une année sur l’autre : en Amérique du Nord, les années de pullulation font de vrais dégâts.",
+      "commentCaArrive": "Les adultes ne vivent que quelques jours. Vers le mois de mai, ils pondent sur les bourgeons en train de débourrer. Les larves entrent dans les jeunes aiguilles, parfois plusieurs dans la même, et y forment une galle qui déforme et colore les tissus. Le dernier stade de la larve apparaît vers la mi-septembre.",
+      "gestion": "En novembre et en décembre, surtout quand il fait froid, les larves quittent les aiguilles et s’enterrent dans le sol, où elles passent l’hiver dans un cocon. Rouges, jaunes ou blanches, elles peuvent couvrir le sol par millions à la fin de l’automne, et elles savent sauter. Elles se transforment vers avril, et les adultes sortent vers mai.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "deformation",
+          "couleurs": [
+            "jaune",
+            "rouge",
+            "violet"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les aiguilles de l’année, des renflements (les galles) qui déforment l’aiguille, jaunes à violet foncé, plus ou moins rougeâtres, jamais à son bout."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun",
+            "violet"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "D’août à décembre, des aiguilles de l’année tachées de jaune à violet foncé."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "rouge",
+            "jaune",
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "À partir de l’automne, des larves rouges, jaunes ou blanches dans l’aiguille ouverte."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les années de forte attaque, les aiguilles de l’année tombent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Seules les aiguilles de l’année sont touchées.",
+        "Elles portent des renflements (les galles) qui les déforment, bruns à jaunâtres, teintés de rougeâtre et de violet foncé. On les voit bien d’août à décembre.",
+        "Les galles ne sont normalement jamais au bout de l’aiguille, ce qui les distingue des rougissements dus aux champignons.",
+        "À partir de l’automne, en ouvrant une aiguille atteinte, on trouve assez facilement la larve.",
+        "Les rameaux ne portent aucune partie morte."
+      ],
+      "criteresExclusion": [
+        "La rouille suisse (Phaeocryptopus gaeumannii) fait aussi tomber des aiguilles, mais ce sont celles des années passées, alors que la cécidomyie ne touche que les aiguilles de l’année.",
+        "Sirococcus conigenus fait aussi tomber des aiguilles, mais il fait mourir des parties de rameaux, ce que ne fait pas la cécidomyie."
+      ],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-09-02",
+      "sources": [
+        {
+          "source": "ephytia-cecidomyie-aiguilles-douglas",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Galls%20of%20Contarinia%20pseudotsugae%20(31256602723).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cecidomyie-aiguilles-douglas-aiguille.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Gilles San Martin, via Wikimedia Commons",
+          "partie": "aiguille",
+          "legende": "Des aiguilles de douglas déformées et brunies par les galles, en Belgique."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1241572",
+          "fichier": "donnees/phyto/brouillons/images/cecidomyie-aiguilles-douglas-aiguille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service, USDA Forest Service, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des aiguilles de l’année tachées de jaune et de rouge par les galles, sur un douglas."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Contarinia%20pseudotsugae%20s.l.%20larvae%20(32027664796).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cecidomyie-aiguilles-douglas-aiguille-3.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Gilles San Martin, via Wikimedia Commons",
+          "partie": "aiguille",
+          "legende": "Des larves dans une aiguille de douglas ouverte, en Belgique."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 2,
+      "noteFrequence": 1
+    }
+  ]
+}

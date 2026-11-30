@@ -1,0 +1,175 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cynips-chataignier",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Cynips du châtaignier (Dryocosmus kuriphilus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20335/Forets-Cynips-du-chataignier",
+      "nature": "officielle",
+      "publieeLe": "2024-08-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "castanea",
+      "nomScientifique": "Castanea",
+      "nomCommun": "Châtaignier",
+      "article": "un",
+      "synonymes": [
+        "châtaigniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cynips-chataignier",
+      "nomCommun": "Cynips du châtaignier",
+      "nomScientifique": "Dryocosmus kuriphilus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Dryocosmus kuriphilus (le cynips du châtaignier), une toute petite guêpe venue de Chine.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon"
+      ],
+      "quandCaSeVoit": "Les galles se forment en avril, au débourrement, à mesure que la larve se nourrit. Les adultes sortent et s’envolent de juin à août, et pondent aussitôt dans les bourgeons. L’hiver, les jeunes larves sont dans les bourgeons, sans rien qui se voie.",
+      "autresEssences": "La page ne nomme aucun autre arbre que le châtaignier.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 8,
+      "explicationCourte": "Une toute petite guêpe noire venue de Chine, qui pond dans les bourgeons du châtaignier. Au débourrement, des galles de 5 à 20 mm se forment, surtout sur les feuilles, qui se déforment. La récolte de châtaignes peut chuter fortement.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les galles déforment les feuilles, réduisent leur surface et gênent la floraison et la formation des fruits. Pour les producteurs de châtaignes, l’effet est lourd : là où l’insecte arrive, la récolte baisse de 50 à 70 % depuis de nombreuses années. En forêt, l’effet semble moindre, mais les galles sèches pourraient laisser entrer le chancre du châtaignier.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "bourgeon",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez les galles sèches restées sur l’arbre : elles pourraient laisser entrer le chancre du châtaignier.",
+      "commentCaArrive": "L’insecte se reproduit sans mâle : il n’y a que des femelles, qui pondent chacune 100 à 150 œufs. De juin à août, elles les déposent dans les bourgeons, par groupes de 3 à 5. Les œufs éclosent 30 à 40 jours plus tard, et les jeunes larves passent l’hiver dans le bourgeon. En avril, au débourrement, la galle grossit à mesure que la larve se nourrit.",
+      "gestion": "Les larves passent l’hiver cachées dans les bourgeons, sans aucun signe visible. Elles se transforment de mai à juillet, puis les adultes s’envolent de juin à août et vont pondre dans de nouveaux bourgeons. Comme chaque femelle pond seule, sans accouplement, l’insecte se multiplie très vite.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Au débourrement, des galles de 5 à 20 mm, surtout sur les feuilles, qui se déforment autour."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des galles qui se forment à la place des jeunes pousses, à partir des bourgeons pondus l’été d’avant."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des galles sèches et brunes qui restent sur les rameaux."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "De juin à août, une toute petite guêpe de 2,5 à 3 mm, au corps noir, aux pattes jaunes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "castanea",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Au débourrement, des galles de 5 à 20 mm se forment, surtout sur les feuilles.",
+        "Les feuilles portant des galles sont déformées et plus petites.",
+        "La floraison et la formation des châtaignes sont perturbées.",
+        "L’adulte est une toute petite guêpe de 2,5 à 3 mm, au corps noir, aux pattes et à la base des antennes jaunes."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-29",
+      "sources": [
+        {
+          "source": "ephytia-cynips-chataignier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410744",
+          "fichier": "donnees/phyto/brouillons/images/cynips-chataignier-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des galles vertes au bout d’une jeune pousse de châtaignier, entre les feuilles déformées."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410746",
+          "fichier": "donnees/phyto/brouillons/images/cynips-chataignier-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une galle sur la nervure d’une feuille de châtaignier, qui se recourbe autour."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5410749",
+          "fichier": "donnees/phyto/brouillons/images/cynips-chataignier-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "feuille",
+          "legende": "L’adulte, une toute petite guêpe noire, sur une feuille de châtaignier."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

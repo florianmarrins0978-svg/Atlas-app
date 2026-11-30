@@ -1,0 +1,264 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-papillon-palmivore",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Papillon palmivore sur palmier (Paysandisia archon), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18943/VigiJardin-Papillon-palmivore-sur-palmier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "trachycarpus",
+      "nomScientifique": "Trachycarpus",
+      "nomCommun": "Palmier de Chine",
+      "article": "un",
+      "synonymes": [
+        "trachycarpus",
+        "palmier chanvre"
+      ],
+      "rang": "genre",
+      "port": "palmier"
+    },
+    {
+      "code": "chamaerops",
+      "nomScientifique": "Chamaerops",
+      "nomCommun": "Palmier nain",
+      "article": "un",
+      "synonymes": [
+        "chamaerops"
+      ],
+      "rang": "genre",
+      "port": "palmier"
+    },
+    {
+      "code": "phoenix",
+      "nomScientifique": "Phoenix",
+      "nomCommun": "Phoenix",
+      "article": "un",
+      "synonymes": [
+        "palmier dattier",
+        "palmier des Canaries"
+      ],
+      "rang": "genre",
+      "port": "palmier"
+    },
+    {
+      "code": "washingtonia",
+      "nomScientifique": "Washingtonia",
+      "nomCommun": "Washingtonia",
+      "article": "un",
+      "synonymes": [
+        "washingtonias"
+      ],
+      "rang": "genre",
+      "port": "palmier"
+    },
+    {
+      "code": "livistona",
+      "nomScientifique": "Livistona",
+      "nomCommun": "Livistona",
+      "article": "un",
+      "synonymes": [
+        "livistonas"
+      ],
+      "rang": "genre",
+      "port": "palmier"
+    },
+    {
+      "code": "sabal",
+      "nomScientifique": "Sabal",
+      "nomCommun": "Sabal",
+      "article": "un",
+      "synonymes": [
+        "sabals"
+      ],
+      "rang": "genre",
+      "port": "palmier"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "papillon-palmivore",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-papillon-palmivore",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/D%C3%A9gats%20des%20larves%20de%20Papillon%20Paysandisia%20archon%20sur%20les%20palmiers.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/papillon-palmivore-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Yukof, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des palmes percées de trous en ligne par les chenilles."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Larves%20Paysandisia.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/papillon-palmivore-ensemble.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de RuB R. Benezet, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Les grosses chenilles blanches du papillon."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Paysandisia%20archon-Calvisson%20%281%29-20130706.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/papillon-palmivore-ensemble-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Daniel Villafruela, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon adulte, les ailes ouvertes."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Papillon palmivore",
+      "nomScientifique": "Paysandisia archon",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Paysandisia archon (le papillon palmivore), que la page écrit Paysandia archon. C’est un grand papillon ; ce sont ses chenilles qui creusent les palmiers.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "tronc",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Toute l’année : la page situe la période à risque sur toute l’année. Les premiers signes n’apparaissent que plusieurs mois après l’entrée de la chenille dans le palmier.",
+      "autresEssences": "La page dit que ce papillon s’attaque seulement aux palmiers. Elle nomme comme sensibles en France Livistona chinensis, L. decipiens, L. saribus, Phoenix dactylifera, P. reclinata, les Sabal, Trachycarpus fortunei, Washingtonia filifera et Chamaerops humilis.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un grand papillon dont la chenille creuse des galeries dans les palmiers. Les palmes sont percées, de la sciure apparaît, puis le palmier se dessèche et finit par mourir. C’est un organisme réglementé, surveillé dans le sud de la France.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les galeries des chenilles peuvent tuer le palmier. Les palmes se dessèchent, puis toute la plante, et le palmier dépérit sans retour, dans un délai très variable. Avec le charançon rouge du palmier, c’est une grande menace pour les palmiers du sud de la France.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. À chaque taille, regardez les palmes et leur base : des trous dans les palmes, des trous et des galeries à leur base, ou de la sciure, signalent la chenille. Ce papillon est un organisme réglementé, que les services de l’État surveillent pour limiter sa propagation : sa présence sur un palmier doit obligatoirement être signalée.",
+      "commentCaArrive": "C’est la chenille qui fait les dégâts. Elle entre dans le palmier et y creuse des galeries, et les premiers signes n’apparaissent que plusieurs mois après son entrée. Les œufs ont la taille et l’aspect de grains de riz.",
+      "gestion": "L’insecte passe l’hiver dans le sol, sous forme de chrysalide. Il n’y a qu’une génération par an. Ce papillon, venu d’Argentine, a été introduit par accident en Europe ; des foyers ont été trouvés en France, en Corse, dans l’Hérault et dans le Var, près d’Hyères.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les palmes sont percées de trous."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "insertion_branche"
+          ],
+          "poids": "cardinal",
+          "libelle": "À la base des palmes, des trous d’entrée et des galeries, qu’on voit au moment de la taille."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [
+            "insertion_branche"
+          ],
+          "poids": "frequent",
+          "libelle": "De la sciure, facile à repérer sur les jeunes palmiers."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les palmes se dessèchent, puis le palmier entier."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans le palmier, de grosses chenilles blanches, jusqu’à 8 cm de long et 1 cm d’épaisseur."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "trachycarpus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "chamaerops",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "phoenix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "washingtonia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "livistona",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "sabal",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des palmes percées de trous.",
+        "À la base des palmes, des trous d’entrée et des galeries, bien visibles au moment de la taille.",
+        "De la sciure, surtout sur les jeunes palmiers.",
+        "La chenille est blanche et grosse : jusqu’à 8 cm de long et 1 cm d’épaisseur. La chrysalide est marron.",
+        "Le papillon mesure jusqu’à 11 cm d’envergure. Ses ailes de devant sont vert olive, celles de derrière rouge orangé, avec des taches blanches et noires."
+      ]
+    }
+  ]
+}

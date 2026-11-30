@@ -1,0 +1,245 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-xylebore-disparate",
+      "organisme": "INRAE, Ephytia (auteurs : L. Nageleisen, DSF et DGAL, et Département de la santé des forêts)",
+      "titre": "Xylébore disparate (Xyleborus dispar), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18705/Forets-Xylebore-disparate",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "castanea",
+      "nomScientifique": "Castanea",
+      "nomCommun": "Châtaignier",
+      "article": "un",
+      "synonymes": [
+        "châtaigniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "xylebore-disparate",
+      "nomCommun": "Xylébore disparate",
+      "nomScientifique": "Xyleborus dispar",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Xyleborus dispar (le xylébore disparate), un tout petit coléoptère noir qui perce le bois. La page le range aussi sous le nom Anisandrus. Il doit son nom à la différence de taille entre le mâle et la femelle. Ses larves se nourrissent d’un champignon que la femelle apporte dans les galeries.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "rameau",
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les femelles s’envolent au printemps, de la fin mars au début avril, et selon les années jusqu’en mai. Les nouveaux adultes apparaissent en juillet et en août, et restent dans les galeries jusqu’au printemps suivant. Il y a une génération par an.",
+      "autresEssences": "Surtout les chênes, les châtaigniers et les hêtres. La page nomme aussi les arbres fruitiers et les érables, sans fermer la liste.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 5,
+      "explicationCourte": "Un tout petit coléoptère noir qui perce des galeries en anneau dans le bois des chênes, des châtaigniers et des hêtres affaiblis. On voit d’abord le feuillage flétrir sur les jeunes tiges et les petites branches, puis de petits trous noirs qui suintent. Les jeunes tiges fortement attaquées peuvent mourir ou casser au vent.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les femelles s’installent surtout sur des arbres affaiblis (accidents du climat, sols ou stations qui ne leur conviennent pas) et sur les grumes récemment coupées. Les galeries, surtout dans le bois tendre de l’extérieur, abîment la valeur du bois en y laissant des piqûres noires ou blanches. Sur les tiges fines, les galeries en anneau font une zone fragile qui casse au vent. Quand l’attaque est forte, les jeunes tiges peuvent dépérir et mourir, car la sève ne circule plus.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Sur les tiges fines, les galeries en anneau font une zone fragile qui peut casser au vent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "branche",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Il s’installe surtout sur des arbres affaiblis : regardez aussi ce qui a pu affaiblir l’arbre.",
+      "prevention": null,
+      "commentCaArrive": "La femelle, déjà fécondée, s’envole au printemps à la recherche d’un arbre qui lui convient. Elle perce une galerie qui entre dans le bois, puis une galerie en anneau qui suit les cernes. Elle pond dans de courtes galeries qui partent vers le haut et vers le bas. Seules les femelles creusent : elles sèment dans les galeries les spores d’un champignon qu’elles portent sur le corps, et ce champignon nourrit les larves, qui ne savent pas creuser.",
+      "gestion": "Les nouveaux adultes apparaissent en juillet et en août et restent dans les galeries jusqu’au printemps suivant. Les mâles ne volent pas : ils s’accouplent avec les femelles dans les galeries où ils sont nés. Ce sont les femelles fécondées qui s’envolent vers d’autres arbres.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Premier signe qui attire l’œil : le feuillage flétrit sur les jeunes tiges ou les petites branches."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le tronc et les branches, de petits trous noirs."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De la sève qui suinte autour des petits trous."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parfois, de la sciure blanche rejetée."
+        },
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans une branche cassée, des galeries en anneau qui suivent les cernes du bois."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "castanea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Le feuillage flétrit sur les jeunes tiges ou les petites branches.",
+        "Sur le tronc et les branches, de petits trous noirs d’où suinte la sève, parfois avec de la sciure blanche.",
+        "Dans une branche cassée, des galeries en anneau qui suivent les cernes du bois.",
+        "La femelle adulte est un coléoptère noir de 3 à 3,8 mm. Le mâle, tout rond, mesure 1,8 à 2,4 mm."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes qui percent le bois des feuillus : d’autres Xyleborus, Xylosandrus germanus (le scolyte noir du Japon), Trypodendron signatum et Trypodendron domesticum."
+      ],
+      "facteursFavorisants": [
+        "Les arbres affaiblis par des causes variées, comme des accidents du climat ou une station qui ne leur convient pas.",
+        "Les grumes récemment coupées et laissées au sol."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Cassez une branche atteinte : les galeries en anneau, qui suivent les cernes du bois, permettent de conclure. Trouver les insectes dans les galeries le confirme.",
+      "certitudeMax": "probable",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-xylebore-disparate",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515029",
+          "fichier": "donnees/phyto/brouillons/images/xylebore-disparate-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "De la sève qui suinte d’un tronc de chêne pédonculé attaqué."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101025",
+          "fichier": "donnees/phyto/brouillons/images/xylebore-disparate-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Les galeries noircies de l’insecte dans le bois d’un chêne."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2111078",
+          "fichier": "donnees/phyto/brouillons/images/xylebore-disparate-tronc-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Les galeries noires dans une tige d’érable sycomore coupée."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

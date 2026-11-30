@@ -1,0 +1,268 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-chancre-scleroderrien",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Chancre scléroderrien (Gremmeniella abietina), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19504/VigiHorti-Gremmeniella-abietina",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chancre-scleroderrien",
+      "nomCommun": "Chancre scléroderrien",
+      "nomScientifique": "Gremmeniella abietina",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Gremmeniella abietina, natif d’Europe, présent aussi au Japon et en Amérique du Nord. La page distingue trois variétés, parfois divisées en races, qui n’ont ni la même agressivité ni les mêmes besoins de climat. En France, les dégâts se voient surtout dans l’Est.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "aiguille",
+        "bourgeon",
+        "rameau",
+        "branche",
+        "tronc"
+      ],
+      "quandCaSeVoit": "L’hiver après l’infection, les bourgeons laissent couler de la résine. Les symptômes ne se voient bien qu’au printemps suivant, un an après l’infection. Les aiguilles tombent au cours de l’été. La page demande de regarder les jeunes pins de pépinière début mai, puis de chercher les chancres en été et en automne.",
+      "autresEssences": "La page nomme comme hôtes principaux les pins, les épicéas et les sapins, et dit que les pins souffrent le plus. Elle cite parmi les plus touchés Pinus sylvestris, Pinus nigra, Pinus strobus, Pinus contorta et Picea abies, ainsi que Pinus cembra et Pinus mugo, des pins de montagne. Le règlement vise aussi les plants de mélèze et de douglas.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie des conifères, surtout des pins, causée par un champignon. Un an après l’infection, les aiguilles rougissent en partant de leur base, les bourgeons meurent, et de petites boules noires apparaissent sur les rameaux. Les jeunes plants en meurent souvent.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Tout dépend de l’âge et de la taille des arbres. En pépinière, les jeunes plants meurent souvent dès l’année qui suit l’infection. Les jeunes arbres qui survivent perdent des aiguilles, s’affaiblissent et prennent plus facilement d’autres maladies. Les arbres plus âgés peuvent se déformer, mais ils s’en remettent mieux. La maladie fait surtout du tort en pépinière et dans les jeunes plantations, et les pins sont les plus touchés.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Zones protégées d’Irlande et d’Irlande du Nord : les plants de sapin, mélèze, épicéa, pin et douglas qui y sont envoyés doivent venir d’une pépinière dont le lieu de production est officiellement reconnu indemne (passeport phytosanitaire). Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "aiguille",
+        "bourgeon",
+        "rameau"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. En pépinière, regardez les jeunes pins début mai : une couleur orange ou brune à la base des aiguilles doit alerter. Continuez de chercher les chancres en été et en automne, et soyez très attentif quand le temps est frais et pluvieux. Sur un arbre atteint en partie, coupez et brûlez les branches malades, puis gardez l’arbre à part pour vérifier que la maladie ne revient pas.",
+      "prevention": "La page demande d’être très vigilant par temps pluvieux et frais, vers 17 °C. Elle signale que l’ombre et les plantations trop serrées ou mal aérées favorisent le champignon.",
+      "commentCaArrive": "Le champignon entre dans les bourgeons, dans les pousses qui se forment et parfois dans le bois des rameaux, par les plaies. Il lui faut un temps frais et humide : l’idéal, ce sont des pluies de quelques heures vers 17 °C. Il avance ensuite dans l’arbre pendant l’hiver, quand l’arbre est au repos.",
+      "gestion": "Le vent emporte ses spores très loin par temps frais et humide, du printemps à juillet. D’une branche à l’autre, ou d’un arbre au voisin, les spores passent avec les éclaboussures de la pluie ou de l’arrosage. Le champignon passe l’hiver dans l’arbre et forme de nouvelles fructifications au printemps suivant. Deux ans après l’infection, d’autres fructifications lui permettent de gagner d’autres plantations.",
+      "traitement": "La page, écrite en 2013, cite la matière active chlorothalonil, efficace sur les jeunes plants, en préventif en juin et juillet et à renouveler tous les 15 jours. Elle ajoute que l’organisation européenne de protection des plantes recommande un traitement au chlorothalonil avant toute expédition. Vérifiez qu’elle est toujours autorisée avant tout usage. Sur un arbre atteint en partie, elle demande de couper et brûler les branches malades et de garder l’arbre à part ; les semis et les plants qui gardent des symptômes après traitement s’éliminent. Un bain d’eau à 55 °C n’a été essayé qu’une fois, en essai, et n’est pas approuvé en pépinière. Avant toute initiative, la page demande de prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "orange",
+            "brun"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Au printemps, un an après l’infection, les aiguilles deviennent orange ou brunes en partant de leur base, puis sèchent entièrement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Les bourgeons atteints sont morts et ne s’ouvrent pas. S’ils ne sont touchés qu’en partie, les jeunes pousses restent petites et rabougries."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L’hiver qui suit l’infection, les bourgeons laissent couler de la résine et meurent à leur base."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "pustule",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les rameaux atteints, de petites boules noires de 0,5 à 2 mm : les fructifications du champignon."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "pustule",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L’année d’après, aux mêmes endroits, de petites coupes brunes d’environ 1,5 mm."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au cours de l’été, les aiguilles se détachent et tombent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "decoloration",
+          "couleurs": [
+            "vert_anormal"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand on gratte l’écorce d’une branche atteinte, le bois dessous a pris une couleur verte."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les jeunes plants et les petits arbres portent des chancres sur leur tige principale."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Au printemps, des aiguilles orange ou brunes en partant de leur base, qui sèchent ensuite entièrement.",
+        "Des bourgeons morts qui ne s’ouvrent pas, ou des jeunes pousses petites et rabougries.",
+        "Sur les rameaux atteints, de petites boules noires de 0,5 à 2 mm, puis l’année suivante de petites coupes brunes d’environ 1,5 mm aux mêmes endroits.",
+        "Sous l’écorce grattée d’une branche atteinte, un bois devenu vert.",
+        "Sur l’épicéa commun, le champignon avance plus lentement et attaque plutôt le milieu des branches que le bout des pousses, mais les aiguilles brunissent dès l’année suivante."
+      ],
+      "facteursFavorisants": [
+        "Les périodes pluvieuses et fraîches, autour de 17 °C.",
+        "Des pluies de quelques heures, qui permettent aux spores d’infecter.",
+        "L’ombre.",
+        "Les plantations trop serrées et mal aérées.",
+        "Les éclaboussures de la pluie ou de l’arrosage, qui portent les spores d’une branche à l’autre.",
+        "Le jeune âge : les plants de pépinière et les jeunes plantations souffrent le plus."
+      ],
+      "methodeConfirmation": "En cas de doute, des branches atteintes s’envoient à un laboratoire de mycologie forestière, qui reconnaît le champignon à sa forme ; la race ne se détermine qu’avec une analyse moléculaire.",
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5044073",
+          "fichier": "donnees/phyto/brouillons/images/chancre-scleroderrien-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des aiguilles qui rougissent en partant de leur base, sur des rameaux bas."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544039",
+          "fichier": "donnees/phyto/brouillons/images/chancre-scleroderrien-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "De petites fructifications noires du champignon sur un rameau d’épicéa commun dégarni."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5038075",
+          "fichier": "donnees/phyto/brouillons/images/chancre-scleroderrien-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service, Northeastern Area, Bugwood.org",
+          "partie": "branche",
+          "legende": "Sous l’écorce d’un pin rouge d’Amérique (Pinus resinosa), le bois a pris une teinte verdâtre."
+        }
+      ],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-chancre-scleroderrien",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

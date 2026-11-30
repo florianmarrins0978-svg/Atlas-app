@@ -1,0 +1,212 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chancre-bacterien-kiwi",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Chancre bactérien du kiwi (Pseudomonas syringae pv. actinidiae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18746/VigiJardin-Chancre-bacterien-du-kiwi",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "actinidia",
+      "nomScientifique": "Actinidia",
+      "nomCommun": "Kiwi",
+      "article": "un",
+      "synonymes": [
+        "kiwis",
+        "actinidia"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chancre-bacterien-kiwi",
+      "nomCommun": "Chancre bactérien du kiwi",
+      "nomScientifique": "Pseudomonas syringae pv. actinidiae",
+      "categorie": "maladie",
+      "agentCausal": "Une bactérie, Pseudomonas syringae pv. actinidiae, souvent appelée Psa. La page explique que, parmi les nombreuses souches de Pseudomonas syringae, c’est la seule qui semble pouvoir se propager dans les vaisseaux de sève du kiwi.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "rameau",
+        "branche",
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à novembre. Les infections sont les plus fortes à la fin de l’automne et au début du printemps. Les rameaux et les feuilles sèchent avant que les écoulements n’apparaissent.",
+      "autresEssences": "La page ne nomme aucune autre plante que le kiwi. Les pieds mâles comme les pieds femelles, autofertiles compris, peuvent être touchés, et les jeunes pieds de moins de 5 ans sont les plus sensibles.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 11,
+      "explicationCourte": "Maladie causée par une bactérie, sur le kiwi. Les feuilles portent des taches entourées de jaune, les rameaux sèchent, puis des chancres apparaissent sur le tronc et les branches, d’où coule parfois un liquide. La plante s’affaiblit et finit par mourir. C’est un organisme réglementé.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La bactérie affaiblit le kiwi, qui finit par mourir à plus ou moins long terme. Une grande partie de la récolte est aussi perdue. Elle risque de détruire de nombreuses cultures de kiwi : une grave épidémie a touché le Latium, en Italie, en 2009. La maladie progresse vite.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "tronc",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Désinfectez les outils de taille entre chaque pied de kiwi : la bactérie circule dans les vaisseaux de sève, et les outils la transportent. Regardez chaque semaine, d’avril à novembre, les feuilles, le bois et l’écorce : des taches entourées de jaune, un bois de couleur anormale ou un liquide qui coule signalent la maladie. C’est un organisme réglementé.",
+      "prevention": null,
+      "commentCaArrive": "La bactérie entre dans le kiwi par les fleurs, par les plaies de taille et par les cicatrices laissées par la chute des feuilles. Les blessures de l’écorce faites par les fils de palissage ou par le gel lui ouvrent aussi la porte. Elle peut vivre sur la plante sans la rendre malade, donc sans aucun symptôme. Une fois entrée, elle se multiplie et s’étend à partir du point d’infection. Des études menées en Chine montrent des infections plus fortes après un hiver plus froid et un printemps plus humide.",
+      "gestion": "La bactérie se garde sur l’écorce et à l’intérieur de la plante. Elle serait propagée par le vent, par la pluie et par les outils de taille. Comme elle entre par les cicatrices des feuilles, les infections culminent à la fin de l’automne et au début du printemps, et la taille d’hiver les favorise probablement.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "brun",
+            "jaune"
+          ],
+          "localisations": [
+            "eparse",
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches mortes de forme variable, entourées d’un halo jaune, qui se rejoignent parfois en grandes plages mortes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les rameaux et les feuilles sèchent, avant que les écoulements n’apparaissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des chancres sur le tronc."
+        },
+        {
+          "nature": "symptome",
+          "partie": "branche",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des chancres sur les branches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [
+            "blanc",
+            "brun",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un liquide gommeux coule parfois des chancres, blanchâtre à brunâtre, et des écoulements rouges sont signalés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sous l’écorce, le bois montre des traînées brunes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "necrose",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les étamines foncent et meurent, et toute la fleur peut être gagnée. Ce signe n’est pas propre à la maladie, et il se voit mal."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "actinidia",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les feuilles, des taches mortes de forme variable, entourées d’un halo jaune, qui se rejoignent parfois.",
+        "Des chancres sur le tronc et les branches, d’où coule parfois un liquide gommeux, blanchâtre à brunâtre, ou rouge.",
+        "Sous l’écorce, le bois montre des traînées brunes.",
+        "Les rameaux et les feuilles sèchent avant que les écoulements n’apparaissent."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le vent et la pluie.",
+        "Les plaies de taille, la taille d’hiver et des outils de taille non désinfectés.",
+        "Les blessures de l’écorce dues aux fils de palissage ou au gel.",
+        "Des pieds jeunes, de moins de 5 ans, plus sensibles.",
+        "Un hiver plus froid suivi d’un printemps plus humide."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-chancre-bacterien-kiwi",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pseudomonas%20syringae%20pv.%20actinidiae%20Takikawa%20et%20al.%201989.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/chancre-bacterien-kiwi-feuille.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Bevan Weir, New Zealand Fungarium, via Wikimedia Commons, recadrée",
+          "partie": "feuille",
+          "legende": "Une feuille de kiwi couverte de petites taches brunes entourées de jaune."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

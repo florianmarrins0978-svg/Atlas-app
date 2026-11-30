@@ -1,0 +1,215 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chermes-tronc-sapin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Chermès du tronc du sapin (Adelges piceae), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20328/Forets-Chermes-du-tronc-du-sapin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies-grandis",
+      "nomScientifique": "Abies grandis",
+      "nomCommun": "Sapin de Vancouver",
+      "article": "un",
+      "synonymes": [
+        "grandis"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chermes-tronc-sapin",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "L’ouverture des peuplements ou l’élagage, qui mettent les troncs en lumière.",
+        "Les peuplements réguliers d’une seule essence, plus sensibles à la dispersion par le vent."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Chermès du tronc du sapin",
+      "nomScientifique": "Adelges piceae",
+      "agentCausal": "Un insecte, Adelges (Dreyfusia) piceae (le chermès du tronc du sapin), un petit puceron de la famille des adelgidés.",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce",
+        "branche",
+        "rameau"
+      ],
+      "quandCaSeVoit": "L’insecte passe l’hiver en larve dans les fissures de l’écorce. Au printemps, les adultes pondent. Une partie des larves donne au début de l’été des adultes ailés, l’autre s’arrête de grandir pendant l’été. À l’automne apparaissent les larves qui passeront l’hiver. Les points blancs se voient sur le tronc toute l’année.",
+      "autresEssences": "La page nomme le sapin pectiné comme hôte habituel, et les autres sapins comme hôtes possibles.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Petit puceron du sapin pectiné, caché sous une cire blanche, qui couvre l’écorce du tronc de points blancs, puis d’un feutrage. Il peut tuer des zones de l’écorce, déformer des rameaux, affaiblir l’arbre et ralentir sa croissance, et il attire les pissodes et les scolytes.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Le chermès vit surtout sur le tronc, et parfois sur les branches. Il peut tuer des zones de la couche vivante sous l’écorce, déformer certains rameaux en tumeurs, et faire des cernes irréguliers de bois anormal. Une forte attaque affaiblit l’arbre et ralentit sa croissance. Les coulées de résine attirent les insectes des arbres affaiblis, et les sapins atteints peuvent subir des attaques de pissode ou de scolytes. Les dégâts se voient surtout dans les peuplements réguliers adultes, ou presque adultes.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez l’écorce du tronc des sapins : des points blancs comme de petits tampons de coton montrent le chermès.",
+      "commentCaArrive": "Le chermès fait tout son cycle sur le sapin, sans autre arbre. Les femelles se reproduisent seules, sans mâle, sur l’écorce du tronc et des grosses branches. Au printemps, chaque adulte pond 300 à 400 œufs. La mise en lumière des troncs favorise l’insecte, mais on trouve aussi des sapins atteints dans des peuplements fermés, au climat humide.",
+      "gestion": "L’insecte passe l’hiver en larve dans les fissures de l’écorce. En été, des adultes ailés le dispersent dans le peuplement, et le vent emporte aussi les larves de proche en proche. Les pluies, les grands froids, ses ennemis (coccinelles, syrphes) et le manque de place quand il pullule freinent ses populations.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "le_long_du_tronc",
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Points blancs de cire sur l’écorce, comme de petits tampons de coton, qui cachent le chermès."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "En cas d’attaque massive, feutrage blanc par plages, voire continu, qui se voit de loin."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Dans les cas extrêmes, coulées de résine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Rameaux déformés en tumeurs."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des points blancs sur l’écorce du tronc, comme de petits tampons de coton : la cire cache le chermès.",
+        "En cas d’attaque massive, un feutrage blanc couvre l’écorce par plages, voire partout, et se voit de loin.",
+        "Dans les cas extrêmes, de la résine coule sur le tronc.",
+        "Certains rameaux peuvent porter des tumeurs."
+      ],
+      "hotes": [
+        {
+          "taxon": "abies-alba",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "abies-grandis",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-chermes-tronc-sapin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1201013",
+          "fichier": "donnees/phyto/brouillons/images/chermes-tronc-sapin-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Wayne Brewer, Auburn University, Bugwood.org",
+          "partie": "tronc",
+          "legende": "La cire blanche du chermès sur le tronc d’un sapin pectiné."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2253068",
+          "fichier": "donnees/phyto/brouillons/images/chermes-tronc-sapin-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Jerald E. Dewey, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les points blancs du chermès, serrés sur l’écorce d’un tronc."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1510053",
+          "fichier": "donnees/phyto/brouillons/images/chermes-tronc-sapin-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service - Region 8 - Southern, USDA Forest Service, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Le tronc d’un sapin couvert de points blancs."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

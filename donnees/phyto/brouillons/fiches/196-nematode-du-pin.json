@@ -1,0 +1,284 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-nematode-du-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Nématode du pin (Bursaphelenchus xylophilus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/21257/Forets-Nematode-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2026-01-08",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "cedrus",
+      "nomScientifique": "Cedrus",
+      "nomCommun": "Cèdre",
+      "article": "un",
+      "synonymes": [
+        "cèdres"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "tsuga",
+      "nomScientifique": "Tsuga",
+      "nomCommun": "Tsuga",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "categorie": "ravageur",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme de quarantaine prioritaire dans l’Union européenne. En France, premier foyer détecté en novembre 2025 sur pin maritime, dans le sud des Landes : selon la réglementation européenne, une zone infestée de 500 m autour du foyer et une zone tampon de 20 km autour d’elle, où s’appliquent des mesures phytosanitaires sévères pour l’éradiquer.",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "code": "nematode-du-pin",
+      "nomCommun": "Nématode du pin",
+      "nomScientifique": "Bursaphelenchus xylophilus",
+      "agentCausal": "Un ver microscopique qui vit dans le bois, Bursaphelenchus xylophilus. Il passe d’un arbre à l’autre porté par un insecte, un coléoptère longicorne du genre Monochamus.",
+      "agentType": "nematode",
+      "partiesAtteintes": [
+        "aiguille",
+        "houppier",
+        "branche",
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Le longicorne qui porte le nématode vole d’avril à octobre : c’est alors que les pins sont contaminés. Quand il fait chaud, l’arbre flétrit puis meurt 30 à 50 jours après.",
+      "autresEssences": "La page cite surtout les pins : pin maritime, pin noir, pin sylvestre et pin radiata. D’autres conifères peuvent aussi l’héberger : sapin, cèdre, mélèze, épicéa, douglas et tsuga. La plupart des pins d’Asie y sont très sensibles.",
+      "explicationCourte": "Ver microscopique du bois des pins, transporté par un longicorne. Il bouche les vaisseaux du bois : les aiguilles jaunissent, rougissent, puis tout l’arbre flétrit et meurt, parfois en quelques semaines. Organisme de quarantaine prioritaire dans l’Union européenne, trouvé en France pour la première fois en novembre 2025, dans les Landes.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le nématode peut faire flétrir tout l’arbre, puis le tuer. Quand le pin est sensible et que l’air est chaud, l’arbre meurt en quelques semaines. Au Japon, en Chine, en Corée et à Taïwan, il tue énormément de pins. Au Portugal, où il a été trouvé en 1999, il tue de nombreux pins maritimes dans tout le pays. S’il s’installait, les conséquences pour l’économie, la nature et la société pourraient être importantes.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "houppier",
+        "aiguille",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ce ver. C’est un organisme de quarantaine prioritaire dans l’Union européenne : autour d’un foyer, des mesures phytosanitaires sévères s’appliquent pour l’éradiquer. Sur un pin dont les aiguilles jaunissent, rougissent puis flétrissent, regardez l’écorce : des encoches en travers et des trous de sortie ronds signalent le longicorne qui transporte le nématode.",
+      "commentCaArrive": "Le nématode passe d’un pin malade à un pin sain grâce à un longicorne du genre Monochamus. Au printemps, les jeunes insectes sortent du bois chargés de nématodes et mangent l’écorce des pousses de 1 à 3 ans, surtout dans la cime des pins vivants. Les nématodes entrent alors dans le bois par ces morsures. Ils se multiplient d’abord dans la cime, puis gagnent le tronc par les vaisseaux du bois. Entre 20 et 25 °C, une génération ne prend que 4 à 6 jours (12 jours à 15 °C) : par temps chaud, des millions de nématodes bouchent en quelques semaines les vaisseaux d’une grande partie de l’arbre. La sève ne circule plus, et l’arbre flétrit puis meurt, 30 à 50 jours après.",
+      "gestion": "Les femelles du longicorne pondent dans l’écorce des arbres affaiblis ou morts depuis peu, y compris ceux que le nématode a tués, et dans les branches et les troncs abattus depuis peu. Leurs larves creusent sous l’écorce en été et en automne, puis s’enfoncent dans le bois pour passer l’hiver. Les nématodes du bois se glissent dans l’insecte juste avant sa sortie. Les adultes, qui vivent plusieurs semaines, volent d’avril à octobre sur plusieurs centaines de mètres, voire plusieurs kilomètres, et mangent sur plusieurs arbres. Il y a d’habitude une génération par an, parfois une en deux ans quand le climat ne s’y prête pas.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les aiguilles jaunissent, puis rougissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Tout le houppier flétrit, puis l’arbre meurt, en quelques semaines quand il fait chaud."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur l’écorce, des encoches en travers, creusées par le longicorne pour pondre, et des trous ronds, avec ou sans écorce, par où les insectes adultes sont sortis."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sous l’écorce, les larves du longicorne creusent leurs galeries dans l’aubier."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "cedrus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "tsuga",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les aiguilles jaunissent, puis rougissent, puis tout le houppier flétrit.",
+        "Quand le pin est sensible et l’air chaud, l’arbre meurt en quelques semaines.",
+        "Sur l’écorce, des encoches en travers, creusées par le longicorne pour pondre.",
+        "Sous l’écorce, les larves du longicorne creusent leurs galeries dans l’aubier.",
+        "Des trous ronds, avec ou sans écorce autour, marquent la sortie des insectes adultes.",
+        "Des scolytes et d’autres insectes de sous l’écorce attaquent ensuite l’arbre affaibli."
+      ],
+      "facteursFavorisants": [
+        "Un pin sensible : pin maritime, pin noir, pin sylvestre, pin radiata.",
+        "Un air chaud : entre 20 et 25 °C, les nématodes se multiplient très vite.",
+        "La présence de longicornes du genre Monochamus, qui transportent le nématode.",
+        "Des arbres affaiblis, morts depuis peu, ou des branches et des troncs abattus depuis peu, où ces longicornes pondent."
+      ],
+      "noteImpact": 3,
+      "noteAgressivite": 3,
+      "noteFrequence": 0,
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1442034",
+          "fichier": "donnees/phyto/brouillons/images/nematode-du-pin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Forest Service, Region 2, Rocky Mountain Region, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Les aiguilles brunes et pendantes d’un pin tué par le nématode, un an après sa mort."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4387009",
+          "fichier": "donnees/phyto/brouillons/images/nematode-du-pin-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de L.D. Dwinell, USDA Forest Service, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les encoches de ponte creusées dans l’écorce par la femelle du longicorne qui porte le nématode."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4387006",
+          "fichier": "donnees/phyto/brouillons/images/nematode-du-pin-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de L.D. Dwinell, USDA Forest Service, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "Un longicorne du genre Monochamus, l’insecte qui transporte le nématode d’un pin à l’autre."
+        }
+      ],
+      "sourcesAJourLe": "2026-01-08",
+      "sources": [
+        {
+          "source": "ephytia-nematode-du-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ]
+    }
+  ]
+}

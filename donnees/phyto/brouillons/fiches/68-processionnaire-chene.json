@@ -1,0 +1,195 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-processionnaire-chene",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Processionnaire du chêne (Thaumetopoea processionea), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19062/Forets-Processionnaire-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "processionnaire-chene",
+      "nomCommun": "Processionnaire du chêne",
+      "nomScientifique": "Thaumetopoea processionea",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Thaumetopoea processionea (la processionnaire du chêne), un papillon de nuit dont les chenilles vivent en colonies et se déplacent en file.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "houppier",
+        "tronc",
+        "branche"
+      ],
+      "quandCaSeVoit": "Les chenilles sortent des œufs en avril, au débourrement, et mangent les feuilles jusqu’en juin ou au début de juillet. Le jour, elles restent dans leurs nids de soie, sur le tronc ou sous les grosses branches. Les papillons volent en juillet et en août. Les œufs passent l’hiver sur les fins rameaux du haut de l’arbre.",
+      "autresEssences": "La page ne nomme aucun autre arbre que les chênes qui perdent leurs feuilles en hiver.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 7,
+      "explicationCourte": "Des chenilles très urticantes qui mangent les feuilles des chênes au printemps. Le jour, elles se tiennent dans des nids de soie plaqués sur le tronc ou sous les grosses branches, et elles se déplacent en file. Leurs poils provoquent des allergies, même quand les chenilles sont parties.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les chenilles mangent le feuillage des chênes d’avril à juin ou début juillet, et peuvent aussi manger la pousse de la Saint-Jean. En pullulation, l’arbre peut perdre toutes ses feuilles. Un arbre vigoureux y survit, même dépouillé une année, mais plusieurs années de suite l’affaiblissent et l’exposent à d’autres parasites. Avec l’oïdium en été, il peut dépérir. Les poils des chenilles sont aussi un vrai danger pour les gens.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "allergisant",
+      "risqueHumainAnimalNote": "Les chenilles sont très urticantes à partir du troisième stade : elles lâchent dans l’air des poils qui irritent la peau. Le risque reste après le départ des chenilles, car les poils restent dans les nids. L’allergie s’aggrave d’une fois sur l’autre et peut devenir très invalidante, pour les professionnels comme pour le public.",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "tronc",
+        "branche",
+        "feuille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez le tronc et le dessous des grosses branches : des nids de soie plaqués sur l’écorce signalent l’insecte. Ne touchez ni les chenilles ni les nids, même vides : les poils urticants y restent.",
+      "prevention": null,
+      "commentCaArrive": "Les œufs éclosent tous ensemble au débourrement, en avril. Les chenilles d’une même ponte vivent en colonie. Elles mangent la nuit et passent le jour dans un nid de soie, plaqué sur le tronc ou sous les grosses branches, qui grossit avec elles. Elles vont du nid aux rameaux en procession, et mangent le feuillage jusqu’en juillet.",
+      "gestion": "Il y a une génération par an. Les chenilles se changent en chrysalides dans les nids. Les papillons volent la nuit, en juillet et en août, et ne vivent qu’un ou deux jours. La femelle pond 30 à 300 œufs sur les fins rameaux du haut de l’arbre, de préférence côté sud, et les œufs passent l’hiver. Les pullulations montent pendant 3 à 5 ans, puis s’effondrent quand les ennemis naturels interviennent en masse ; ils tiennent ensuite l’insecte à un niveau bas pendant de longues années.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc",
+            "insertion_branche"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des nids de soie plaqués sur l’écorce du tronc ou sous les grosses branches."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "gris",
+            "brun",
+            "noir"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des chenilles urticantes qui se déplacent en file sur le tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "gris",
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Une chenille de plus de 5 cm au dernier stade, à tête brun noir, aux flancs brun clair, couverte de longs poils gris argenté, avec des plaques rouge brun sur le dos."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le houppier perd une partie de ses feuilles, presque toutes en pullulation, surtout dans un bois clair."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des nids de soie plaqués sur l’écorce du tronc ou sous les grosses branches.",
+        "Des chenilles qui se déplacent en file sur le tronc.",
+        "Une chenille de plus de 5 cm au dernier stade, à tête brun noir, aux flancs brun clair, avec de longs poils gris argenté et des plaques rouge brun sur le dos.",
+        "Un houppier en partie dépouillé de ses feuilles, d’avril à juin ou début juillet."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un peuplement clair, où le chêne peut perdre presque toutes ses feuilles.",
+        "Plusieurs années de suite sans feuilles, et l’oïdium en été."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-processionnaire-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "risque_humain_animal",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101011",
+          "fichier": "donnees/phyto/brouillons/images/processionnaire-chene-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Un nid de soie plaqué sur le tronc d’un chêne, plein de chenilles."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101013",
+          "fichier": "donnees/phyto/brouillons/images/processionnaire-chene-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des chenilles aux longs poils gris argenté, serrées sur des feuilles de chêne."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101012",
+          "fichier": "donnees/phyto/brouillons/images/processionnaire-chene-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "branche",
+          "legende": "Une branche de chêne dépouillée, où les chenilles avancent en file."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

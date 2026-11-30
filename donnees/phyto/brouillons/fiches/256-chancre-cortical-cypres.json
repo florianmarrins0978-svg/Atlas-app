@@ -1,0 +1,190 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chancre-cortical-cypres",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Chancre cortical du cyprès (Seiridium cardinale), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18769/VigiJardin-Chancre-cortical-du-cypres",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "cupressus",
+      "nomScientifique": "Cupressus",
+      "nomCommun": "Cyprès",
+      "article": "un",
+      "synonymes": [
+        "cyprès de Provence"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "taxodium",
+      "nomScientifique": "Taxodium",
+      "nomCommun": "Cyprès chauve",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chancre-cortical-cypres",
+      "nomCommun": "Chancre cortical du cyprès",
+      "nomScientifique": "Seiridium cardinale",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Seiridium cardinale.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "rameau",
+        "aiguille",
+        "branche",
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre. L’arbre peut être touché à tous ses stades.",
+      "autresEssences": "La page dit que la maladie touche les rameaux des Cupressacées, la famille du cyprès. Elle nomme Cupressus sempervirens, Cupressus macrocarpa, Cupressus arizonica et Taxodium, et sa liste se termine par des points de suspension.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le cyprès et les arbres de sa famille. Les jeunes rameaux jaunissent, brunissent et sèchent. À leur base, l’écorce se creuse et rougit, et de la résine coule le long du tronc : c’est le signe le plus sûr.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les jeunes rameaux sèchent. Des chancres se forment sur les rameaux et parfois sur le tronc, la résine s’en écoule et les rameaux dépérissent. La maladie progresse modérément.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Regardez chaque semaine, d’avril à octobre, la base des plus jeunes rameaux et les blessures de l’écorce : un écoulement de résine est le premier signe.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon entre par les plaies de taille et par les écorchures de l’écorce. Il peut aussi s’installer dans les blessures et les craquelures de l’écorce. Il a besoin d’humidité à chaque étape : pour infecter, pour se développer, pour former ses spores, et pour que le chancre et l’écoulement de résine avancent. Il pousse le mieux à 25 °C, mais il peut pousser entre 6 °C et 35 °C. Ses spores germent vite, et il n’a pas besoin d’eau sur l’écorce pendant longtemps pour s’installer.",
+      "gestion": null,
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les jeunes rameaux portés par les branches principales, ou par le tronc, se dessèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles jaunissent et ne se tiennent plus dressées, puis elles brunissent et sèchent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Un écoulement de résine caractéristique à la base du rameau atteint."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "chancre",
+          "couleurs": [
+            "rouge",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Autour du point d’entrée du champignon, l’écorce se creuse un peu, rougit puis brunit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "De la résine coule le long du tronc à partir des chancres : c’est le signe le plus caractéristique."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "cupressus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "taxodium",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Les jeunes rameaux jaunissent, s’affaissent, puis brunissent et sèchent.",
+        "À la base du rameau atteint, un écoulement de résine.",
+        "Autour du point d’entrée, l’écorce se creuse un peu, rougit puis brunit.",
+        "De la résine coule le long du tronc à partir des chancres : c’est le signe le plus caractéristique."
+      ],
+      "criteresExclusion": [
+        "Un dépérissement du cyprès sans parasite peut ressembler, mais il n’y a alors pas d’écoulement de résine.",
+        "Un puceron, Cinara cupressi, fait aussi sécher le feuillage, mais on voit alors les pucerons."
+      ],
+      "facteursFavorisants": [
+        "Les plaies de taille et les écorchures de l’écorce.",
+        "L’humidité.",
+        "Une température proche de 25 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-chancre-cortical-cypres",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

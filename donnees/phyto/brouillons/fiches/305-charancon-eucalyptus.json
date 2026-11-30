@@ -1,0 +1,195 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-charancon-eucalyptus",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Charançon de l’eucalyptus (Gonipterus scutellatus), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19423/VigiHorti-Gonipterus-scutellatus",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "eucalyptus",
+      "nomScientifique": "Eucalyptus",
+      "nomCommun": "Eucalyptus",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "charancon-eucalyptus",
+      "nomCommun": "Charançon de l’eucalyptus",
+      "nomScientifique": "Gonipterus scutellatus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Gonipterus scutellatus (le charançon de l’eucalyptus), un coléoptère venu d’Australie.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les adultes sont actifs du printemps à l’automne, surtout au printemps et à l’automne, et passent l’hiver dans le sol. La page conseille de surveiller surtout au printemps et à l’automne.",
+      "autresEssences": "La page dit que l’insecte ne mange que des feuilles d’eucalyptus, avec des préférences. En Espagne et en Italie, E. globulus, E. obliqua, E. longifolia, E. grandis et E. propinqua sont les plus attaqués ; E. punctata, E. camaldulensis, E. robusta, E. maidenii, E. smithii et E. viminalis sont aussi cités comme sensibles. E. botryoides, E. citriodora, E. saligna, E. sideroxylon, E. radiata et E. regnans sont peu touchés, et les eucalyptus cultivés pour leur feuillage (E. cinerea, E. gunnii, E. polyanthemos, E. stuartiana, E. rostrata) ne le sont presque pas en Italie.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 11,
+      "explicationCourte": "Un charançon venu d’Australie, dont les larves et les adultes mangent les feuilles d’eucalyptus : sillons décolorés et bords dentelés. En France, les dégâts restent limités à quelques feuilles. Organisme réglementé pour certaines zones protégées.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "En France, les dégâts se limitent à quelques feuilles plus ou moins mangées. Ailleurs, les larves peuvent manger des feuilles entières et faire dépérir les tiges et les jeunes branches, et les adultes mangent même l’écorce des branches. L’arbre attaqué fait parfois des rejets à partir de bourgeons dormants.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : seuls les plants d’eucalyptus envoyés en Grèce et aux Açores (Portugal) doivent porter un passeport phytosanitaire européen. Avant l’envoi, ces végétaux (hors fruits et semences) doivent être reconnus sans terre et traités contre Gonipterus scutellatus avec un produit autorisé, ou venir d’une région indemne, ce qui n’est pas le cas de la France.",
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Au printemps et à l’automne, cherchez sur les eucalyptus des feuilles creusées de sillons et aux bords dentelés, avec des larves dessus. Les adultes se laissent tomber quand on les dérange : frappez le bout des pousses au-dessus d’une feuille blanche pour les récupérer. Une seule détection dans l’entreprise empêche d’envoyer des plants vers la Grèce et le Portugal.",
+      "prevention": "La page rappelle que la réglementation européenne exige que les eucalyptus circulent sans terre. Elle cite des eucalyptus peu touchés à choisir (E. botryoides, E. citriodora, E. saligna, E. sideroxylon, E. radiata, E. regnans), et note qu’en Italie les eucalyptus cultivés pour leur feuillage ne sont presque pas attaqués. Si des dégâts apparaissent malgré tout, elle conseille d’éviter de cultiver l’eucalyptus sur un sol pauvre.",
+      "commentCaArrive": "Larves et adultes mangent les feuilles ; les adultes rongent le bord des feuilles et l’écorce des jeunes rameaux. Les femelles pondent sur les feuilles, surtout les jeunes, des paquets d’une dizaine d’œufs dans de petites capsules foncées de 2 à 3 mm. Les larves mangent les feuilles pendant une trentaine de jours, puis se laissent tomber et s’enterrent à 5 cm pour devenir adultes, ce qui prend encore une trentaine de jours. Un adulte vit de 2 à 6 mois.",
+      "gestion": "Les adultes volent. Sur de grandes distances, l’insecte voyage avec les eucalyptus transportés, sur leurs feuilles, ou en nymphe dans la terre autour des racines. Venu d’Australie, il s’est installé dans le sud-est de la France et en Italie dans les années 1970, puis en Espagne et au Portugal dans les années 1990. Les adultes passent l’hiver dans le sol.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle conseille d’enlever à la main toutes les capsules d’œufs et les larves visibles, de supprimer les pousses atteintes, et de labourer le sol sur au moins 5 cm pour déterrer les nymphes. Des lâchers d’Anaphes nitens, une petite guêpe australienne qui parasite les œufs du charançon, ont fait baisser durablement ses populations en France, en Italie, en Espagne et en Californie. Elle indique aussi qu’un produit à base de pyréthrinoïde serait efficace, à choisir parmi ceux autorisés contre les ravageurs des arbres et arbustes d’ornement.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [
+            "face_superieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des sillons décolorés creusés à la surface des feuilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des feuilles aux bords rongés et dentelés."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des larves jaune vert, rayées de noir sur les côtés et plus ou moins tachées de noir, couvertes d’une matière gluante, qui traînent souvent un filet d’excréments."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "gris",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des charançons gris à brun rouge, couverts de petits poils, de 0,5 à 1,5 cm, qui se laissent tomber quand on les dérange."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur les jeunes feuilles, de petites capsules foncées de 2 à 3 mm qui contiennent chacune une dizaine d’œufs."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est forte, les tiges et les jeunes branches dépérissent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "eucalyptus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des sillons décolorés à la surface des feuilles d’eucalyptus, et des bords dentelés.",
+        "Des larves jaune vert rayées de noir sur les côtés, gluantes, qui traînent un filet d’excréments.",
+        "Des charançons gris à brun rouge, poilus, de 0,5 à 1,5 cm, qui se confondent avec la feuille et se laissent tomber quand on les dérange.",
+        "Seuls les eucalyptus sont touchés."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les espèces d’eucalyptus les plus sensibles, comme E. globulus.",
+        "Un sol pauvre, où l’arbre est plus sensible et supporte moins bien la perte de ses feuilles."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Les insectes et leurs dégâts permettent un repérage assez fiable. Pour confirmer, il faut envoyer des insectes récoltés à un laboratoire d’entomologie.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-charancon-eucalyptus",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Starr-120329-4005-Eucalyptus%20globulus-habitat%20and%20Gonipterus%20scutellatus%20weevil-Hosmers%20Grove%20HNP-Maui%20(25044921491).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/charancon-eucalyptus-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Forest et Kim Starr, via Wikimedia Commons, recadrée",
+          "partie": "feuille",
+          "legende": "Un charançon de l’eucalyptus sur une feuille d’Eucalyptus globulus au bout rongé, à Hawaï."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

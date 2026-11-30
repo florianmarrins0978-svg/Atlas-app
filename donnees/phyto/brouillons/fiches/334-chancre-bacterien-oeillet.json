@@ -1,0 +1,203 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-chancre-bacterien-oeillet",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Chancre bactérien de l’œillet (Pseudomonas caryophylli), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19556/VigiHorti-Pseudomonas-caryophylli-Burkholderia-caryophylli",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "dianthus",
+      "nomScientifique": "Dianthus",
+      "nomCommun": "Œillet",
+      "article": "un",
+      "synonymes": [
+        "œillets",
+        "oeillet"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chancre-bacterien-oeillet",
+      "nomCommun": "Chancre bactérien de l’œillet",
+      "nomScientifique": "Pseudomonas caryophylli",
+      "categorie": "maladie",
+      "agentCausal": "Une bactérie, Pseudomonas caryophylli, aussi appelée Burkholderia caryophylli. La page la dit plutôt rare : en Europe, sa présence n’est confirmée qu’en Italie ; ailleurs, on la trouve aux États-Unis, en Amérique du Sud, en Inde et au Japon.",
+      "agentType": "bacterie",
+      "partiesAtteintes": [
+        "ensemble",
+        "racine",
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les tiges éclatent en chancres quand le sol est entre 14 et 18 °C ; vers 20 °C, on voit surtout la plante flétrir. Par temps froid, la plante infectée ne montre rien.",
+      "autresEssences": "La page nomme l’œillet (Dianthus) comme plante hôte principale, et aucune autre plante.",
+      "explicationCourte": "Maladie de l’œillet causée par une bactérie qui bouche les vaisseaux. La plante flétrit, ses racines pourrissent, ses tiges gonflent puis éclatent en chancres d’où suinte un gel jaune-brun. C’est un organisme réglementé, rare en Europe.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "La bactérie fait des dégâts sérieux : elle bouche les vaisseaux, et la plante flétrit puis meurt. Des champignons s’installent souvent et hâtent sa mort. Parfois la bactérie avance lentement, et la plante ne dépérit qu’au bout de plusieurs semaines.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants d’œillet (Dianthus) destinés à la plantation doivent venir de pieds-mères reconnus indemnes par des tests officiels faits dans les deux dernières années, sans symptôme observé. Fiche rangée parmi les organismes de quarantaine de VigiHorti.",
+      "diagnosticPhoto": "possible",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ensemble",
+        "rameau",
+        "racine"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Retirez les plantes atteintes le plus vite possible pour freiner la bactérie. Vérifiez que les plants achetés ont un passeport phytosanitaire en règle. Surveillez de près les pieds-mères, surtout par temps frais, quand les signes se voient moins.",
+      "prevention": "La page demande de vérifier que les plants importés ont un passeport phytosanitaire en règle, car la bactérie voyage surtout avec des boutures prises sur des plantes qui la portent sans le montrer. Elle conseille un substrat plutôt inerte et pauvre en matière organique, comme du sable de rivière. Elle signale qu’au Japon quelques variétés d’œillet se sont montrées résistantes.",
+      "commentCaArrive": "La bactérie entre par des plaies, surtout celles des racines, puis gagne tous les vaisseaux de la plante. En se multipliant, elle les bouche, et la plante flétrit. La plante se défend en épaississant et en durcissant ses tissus autour des vaisseaux. La bactérie pousse mieux au-dessus de 20 °C ; par temps froid, la plante infectée ne montre aucun symptôme.",
+      "gestion": "La bactérie voyage surtout avec les boutures prises sur des plantes qui la portent sans le montrer. D’une plante à l’autre, elle passe par l’eau d’arrosage et par le gel qui suinte des chancres.",
+      "traitement": "Aucun produit. La page demande de supprimer les plantes atteintes le plus vite possible et de désinfecter l’eau d’arrosage quand elle circule en circuit fermé. Avant toute initiative, elle demande de prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "La plante flétrit, car ses vaisseaux sont bouchés."
+        },
+        {
+          "nature": "symptome",
+          "partie": "racine",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les racines portent des zones pourries, brunes et humides, et la plante s’arrache facilement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "gris",
+            "jaune"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "frequent",
+          "libelle": "Le feuillage devient d’abord grisâtre, puis jaunit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les tiges gonflent et durcissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "chancre",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Quand le sol est entre 14 et 18 °C, les tiges éclatent et de profonds chancres se forment."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "ecoulement",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans ces chancres suinte un gel jaune-brun, plein de bactéries."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Coupées en long, les tiges montrent des bandes jaunes à brunâtres, gluantes."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "dianthus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "La plante flétrit, et elle s’arrache facilement : ses racines portent des zones pourries, brunes et humides.",
+        "Le feuillage devient d’abord grisâtre, puis jaunit.",
+        "Les tiges gonflent et durcissent, puis elles peuvent éclater en chancres profonds d’où suinte un gel jaune-brun.",
+        "Coupées en long, les tiges montrent des bandes jaunes à brunâtres, gluantes."
+      ],
+      "facteursFavorisants": [
+        "Les plaies, surtout sur les racines.",
+        "Les températures au-dessus de 20 °C, qui aident la bactérie à pousser.",
+        "Un sol entre 14 et 18 °C, qui fait éclater les tiges en chancres.",
+        "Les boutures prises sur des pieds qui portent la bactérie sans symptôme.",
+        "L’eau d’arrosage, qui porte la bactérie d’une plante à l’autre.",
+        "Les champignons qui s’installent ensuite et hâtent la mort de la plante."
+      ],
+      "methodeConfirmation": "La bactérie se confirme en laboratoire : par une mise en culture d’un prélèvement, par immunofluorescence ou par un test ELISA.",
+      "images": [],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-chancre-bacterien-oeillet",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}

@@ -1,0 +1,232 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-oidium-laurier-cerise",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Oïdium perforant du laurier-cerise (Podosphaera pannosa), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18918/VigiJardin-Oidium-perforant-du-laurier-cerise",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "prunus-laurocerasus",
+      "nomScientifique": "Prunus laurocerasus",
+      "nomCommun": "Laurier-cerise",
+      "article": "un",
+      "synonymes": [
+        "lauriers-cerises",
+        "laurier palme"
+      ],
+      "rang": "espece",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "oidium-laurier-cerise",
+      "nomCommun": "Oïdium perforant du laurier-cerise",
+      "nomScientifique": "Podosphaera pannosa",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Podosphaera pannosa, que la page nomme aussi Sphaerotheca pannosa.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "bourgeon",
+        "fleur"
+      ],
+      "quandCaSeVoit": "La période à risque va de mars à octobre. La maladie peut apparaître tôt au printemps et continuer toute la saison. En été, elle forme des plaques duveteuses sur les feuilles.",
+      "autresEssences": "La page dit que ce champignon peut toucher d'autres plantes de la même famille (les rosacées), comme Prunus cerasus, et qu'il cause aussi l'oïdium du pêcher et de l'abricotier (Prunus persica).",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le laurier-cerise. Le feutrage blanc reste très discret, mais les feuilles se déforment et finissent criblées de petits trous. Les pousses, les boutons et les fleurs peuvent aussi être touchés.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "C'est une maladie très courante. Elle peut faire des dégâts particulièrement importants au moment de la floraison, et l'arbuste peut beaucoup perdre de sa beauté. Le bout des rameaux très atteints peut mourir entièrement.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte pour cette maladie. Devant des feuilles trouées, retournez-les : l'oïdium commence par un feutrage blanc sous la feuille, ce qui le distingue des trous faits par une bactérie ou par un insecte.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon vit à la surface de la feuille et se nourrit de ses cellules. Il y fabrique ses spores, en petites chaînes. Il aime un temps chaud et humide sans eau sur les feuilles, comme par temps orageux : beaucoup d'humidité avec du soleil. Ses spores germent très vite quand l'air est presque saturé d'eau (vers 99 %), et pas du tout en dessous de 75 %.",
+      "gestion": "Le champignon passe l'hiver sur les rameaux et à l'intérieur des bourgeons, sous forme de filaments. Au printemps, ses spores, portées par le vent, font les premières contaminations, et cela continue pendant une grande partie de la saison.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Les parties touchées meurent et tombent, et la feuille prend un aspect criblé de trous caractéristique."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Un feutrage blanc très discret, d'aspect farineux, qui commence sous les feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_superieure",
+            "face_inferieure",
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "En été, des plaques duveteuses jusqu'à 1 cm, au bord finement dentelé, sur les deux faces de la feuille, isolées ou réunies."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles touchées se déforment. Quand l'attaque est forte, elles restent petites et crispées, avec une queue courte et arquée."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Le bout des rameaux pousse mal et se courbe en crosse, ou devient sinueux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sous le feutrage, l'écorce perd sa couleur, devient brunâtre à noirâtre, puis sèche."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Le bout des rameaux très atteints peut mourir entièrement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "bourgeon",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Le bourgeon du bout du rameau avorte le plus souvent."
+        },
+        {
+          "nature": "signe",
+          "partie": "fleur",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les boutons floraux et les pétales peuvent aussi être touchés."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "prunus-laurocerasus",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Un feutrage blanc très discret, d'aspect farineux, qui commence sous les feuilles.",
+        "Les feuilles touchées se déforment. Quand l'attaque est forte, elles restent petites et crispées, avec une queue courte et arquée, et du champignon sur les deux faces.",
+        "Le bout des rameaux pousse mal, se courbe en crosse ou devient sinueux, et le bourgeon du bout avorte souvent.",
+        "Sous le feutrage, l'écorce devient brunâtre à noirâtre, puis sèche.",
+        "En été, des plaques duveteuses jusqu'à 1 cm, au bord finement dentelé, sur les deux faces de la feuille.",
+        "Les parties touchées meurent et tombent, et la feuille prend un aspect criblé de trous caractéristique."
+      ],
+      "criteresExclusion": [
+        "Des trous dans les feuilles peuvent aussi venir d'une criblure due à une bactérie, ou d'insectes qui mangent les feuilles. L'oïdium, lui, commence par un feutrage blanc sous la feuille."
+      ],
+      "facteursFavorisants": [
+        "Un temps chaud et humide, sans eau sur les feuilles, comme par temps orageux.",
+        "Une forte humidité de l'air avec du soleil.",
+        "Un air presque saturé d'eau (vers 99 %) : les spores germent alors très vite. En dessous de 75 %, elles ne germent pas."
+      ],
+      "informationsRequises": [
+        "Une photo du dessous d'une feuille touchée : l'attaque commence par un feutrage blanc sous la feuille."
+      ],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-oidium-laurier-cerise",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "informations_requises"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

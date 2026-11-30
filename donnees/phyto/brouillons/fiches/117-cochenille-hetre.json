@@ -1,0 +1,171 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-hetre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Cochenille du hêtre (Cryptococcus fagisuga), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19067/Forets-Cochenille-du-hetre",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-hetre",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Cochenille du hêtre",
+      "nomScientifique": "Cryptococcus fagisuga",
+      "agentCausal": "Un insecte, Cryptococcus fagisuga (la cochenille du hêtre). C’est une cochenille minuscule, d’un demi-millimètre, qui pique l’écorce pour se nourrir. Elle va souvent avec un champignon de l’écorce, Neonectria coccinea.",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "La femelle, couverte d’un feutrage cireux, pond de juin à août. En septembre, les œufs donnent de minuscules larves mobiles qui cherchent les fines fissures de l’écorce, puis se fixent en octobre pour passer l’hiver. En mai, elles deviennent des femelles adultes, toujours fixées, sous un épais feutrage. Les points blancs se voient sur le tronc toute l’année.",
+      "autresEssences": "La page nomme seulement le hêtre.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Cochenille minuscule qui couvre l’écorce du tronc du hêtre de points blancs cotonneux, parfois en larges plages. Seule, elle fait peu de dégâts visibles. Mais elle ouvre la porte à un champignon de l’écorce, Neonectria coccinea, et les deux ensemble tuent souvent l’arbre.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Des colonies abondantes ne font pas toujours de dégâts visibles. Mais quand la cochenille s’associe au champignon Neonectria coccinea, l’issue est souvent fatale pour l’arbre. De nombreux suintements de sève noircie sur le tronc, là où l’écorce se fend, annoncent une perte de vigueur sans retour. Quand le tronc est couvert de feutrage blanc, le champignon peut envahir tout l’arbre et le tuer.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ecorce",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez les hêtres couverts de points blancs : de nombreux suintements noirâtres sur le tronc annoncent que l’arbre perd sa vigueur sans retour.",
+      "commentCaArrive": "En septembre, les œufs donnent naissance à de minuscules larves mobiles, à trois paires de pattes. Elles cherchent les très fines fissures de l’écorce, sur le tronc et les branches, et y enfoncent leur rostre pour se nourrir. Le champignon Neonectria coccinea entre ensuite dans l’arbre par les piqûres de l’insecte.",
+      "gestion": "Il n’y a qu’une génération par an, et pas de mâles. Les larves se fixent en octobre et passent l’hiver, déjà couvertes d’un dépôt cireux. En mai, elles deviennent des femelles adultes, toujours fixées sous un épais feutrage cireux, et pondent de juin à août. Des prédateurs (coccinelles) et des parasites (petites guêpes) tiennent les populations. Un automne pluvieux, au moment où les larves se déplacent, freine la cochenille.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "le_long_du_tronc",
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Points blancs cotonneux d’environ un millimètre sur l’écorce du tronc, qui peuvent former de larges plages visibles de loin."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Suintements noirâtres sur le tronc, là où l’écorce se fend, quand le champignon Neonectria coccinea est installé."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parties mortes sous l’écorce, avec le champignon Neonectria coccinea."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des points blancs, cotonneux, d’environ un millimètre, sur l’écorce du tronc. Ils peuvent former de larges plages qui se voient de loin.",
+        "Des suintements noirâtres et des parties mortes sous l’écorce accompagnent le champignon Neonectria coccinea. Seuls, ils ne désignent pas la cochenille : ils disent que l’écorce est abîmée.",
+        "Un tronc couvert de feutrage blanc annonce une attaque très forte."
+      ],
+      "hotes": [
+        {
+          "taxon": "fagus",
+          "specificite": "strict"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-hetre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101048",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-hetre-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "La laine cireuse blanche de la cochenille, de près, sur le tronc d’un hêtre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2113047",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-hetre-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les cochenilles sous leur cire blanche, en points serrés sur l’écorce d’un hêtre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5046099",
+          "fichier": "donnees/phyto/brouillons/images/cochenille-hetre-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Cochenilles blanches et taches noires suintantes sur le tronc d’un hêtre d’Amérique."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

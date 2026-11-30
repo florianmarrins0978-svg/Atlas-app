@@ -1,0 +1,168 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cochenille-pin-maritime",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Cochenille du pin maritime (Matsucoccus feytaudi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19089/Forets-Cochenille-du-pin-maritime",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cochenille-pin-maritime",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le climat du Sud-Est de la France.",
+        "Les pins maritimes de provenance locale du Sud-Est, particulièrement réceptifs.",
+        "Les jeunes pins de régénération naturelle, dès que leur écorce se craquelle."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Cochenille du pin maritime",
+      "nomScientifique": "Matsucoccus feytaudi",
+      "agentCausal": "Un insecte, Matsucoccus feytaudi (la cochenille du pin maritime). C’est une cochenille minuscule, qui enfonce son rostre dans la couche vivante sous l’écorce pour se nourrir.",
+      "partiesAtteintes": [
+        "tronc",
+        "branche",
+        "ecorce",
+        "rameau",
+        "aiguille"
+      ],
+      "quandCaSeVoit": "Les adultes apparaissent fin janvier. Les œufs éclosent fin mars, et les jeunes larves mobiles se fixent au fond des creux de l’écorce. Les larves suivantes, qui sécrètent des fils de soie blanche, s’arrêtent de grandir de juin à août, puis reprennent en hiver et donnent des adultes fin janvier. Les insectes sont sur le tronc toute l’année.",
+      "autresEssences": "La page nomme seulement le pin maritime.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Cochenille minuscule qui vit dans les fissures de l’écorce du pin maritime. Les aiguilles jaunissent au bout des pousses, et des amas blancs comme du coton et de petits grains noirs se voient dans l’écorce. Elle affaiblit l’arbre, qui est alors tué par le pissode du pin.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Le plus souvent, la cochenille seule tue peu d’arbres, ou aucun. Mais elle les affaiblit, et ouvre ainsi la porte au pissode du pin (Pissodes notatus), qui les tue. Sur la côte, l’hylésine du pin (Tomicus) attaque aussi. Dans le Var, depuis sa découverte en 1958, elle a conduit à la destruction ou à la coupe du pin maritime sur 120 000 ha en moins de vingt ans. En Corse, plusieurs milliers d’hectares dépérissent.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez le fond des fissures de l’écorce du tronc : des amas blancs comme du coton et de petits grains noirâtres en files montrent la cochenille.",
+      "commentCaArrive": "Les jeunes larves, mobiles, se fixent au fond des creux de l’écorce et enfoncent leur rostre dans la couche vivante sous l’écorce pour s’y nourrir. Une femelle en donne 250 à 300. Les femelles adultes n’ont pas d’ailes, les mâles en ont.",
+      "gestion": "Les adultes apparaissent fin janvier, et les œufs éclosent fin mars. Les larves du deuxième stade, sans pattes, sécrètent des fils de soie blanche. Elles s’arrêtent de grandir de juin à août, reprennent en hiver, et donnent des adultes fin janvier. La cochenille a gagné la Corse au milieu des années 1990 et s’y étend largement, et elle progresse en Italie. Dans les Landes, où elle est connue depuis 1838, elle n’a jamais fait de dégâts. Les peuplements au-dessus de 400 à 450 m d’altitude, exposés au nord ou à l’est, semblent en bon état.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Dans les creux de l’écorce du tronc, filaments cireux blancs comme du coton, qui couvrent les nymphes des mâles et les œufs."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Petits grains noirâtres alignés en files plus ou moins fournies, au fond des fissures de l’écorce."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Bouquet d’aiguilles qui jaunit au bout des pousses."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "Petits grains noirâtres de 1 à 2 mm entre les écailles de la base des pousses de l’année ou des années d’avant."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Au bout des pousses, un bouquet d’aiguilles jaunit.",
+        "Entre les écailles de la base des pousses, de l’année ou des années d’avant, de petits grains noirâtres de 1 à 2 mm.",
+        "Coupée en long, la base de la pousse montre sous les écailles une couche vivante plus ou moins translucide, ou d’aspect graineux.",
+        "Au fond des fissures de l’écorce du tronc, des filaments cireux blancs comme du coton, et de petits grains noirâtres alignés en files."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "strict"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-cochenille-pin-maritime",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": 3,
+      "noteAgressivite": 2,
+      "noteFrequence": 2
+    }
+  ]
+}

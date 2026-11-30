@@ -1,0 +1,226 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tordeuse-aiguilles-epicea",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Tordeuse des aiguilles de l'épicéa (Epinotia tedella), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20337/Forets-Tordeuse-des-aiguilles-de-l-epicea",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tordeuse-aiguilles-epicea",
+      "nomCommun": "Tordeuse des aiguilles de l’épicéa",
+      "nomScientifique": "Epinotia tedella",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Epinotia tedella (la tordeuse des aiguilles de l’épicéa), un tout petit papillon dont la chenille creuse les aiguilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les papillons volent en juin et juillet, parfois dès mai ou jusqu’en août. Les chenilles creusent les aiguilles pendant l’été et l’automne, et les dégâts peuvent durer jusqu’en novembre. En automne, la cime des arbres attaqués paraît chétive et brun rouille. Les chenilles passent l’hiver au sol.",
+      "autresEssences": "L’épicéa est l’hôte habituel. La page cite aussi le douglas et le mélèze comme hôtes possibles.",
+      "periodeDebutMois": 7,
+      "periodeFinMois": 11,
+      "explicationCourte": "Une petite chenille qui creuse les aiguilles de l’épicéa, puis les lie par paquets avec de la soie et ses crottes. Les aiguilles roussissent par paquets, et en automne la cime prend une teinte brun rouille. L’arbre n’est en général pas en danger.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "L’avenir de l’arbre n’est pas en jeu : la chenille épargne les bourgeons. L’arbre ne perd que très rarement toutes ses aiguilles ; les dégâts restent par plages, en « fenêtres ». Après plusieurs années d’attaque, l’arbre peut tout de même s’affaiblir.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "aiguille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les rameaux : des paquets d’aiguilles rousses liées par de la soie et remplis de crottes signalent la chenille. Surveillez l’arbre d’une année sur l’autre, car c’est après plusieurs années d’attaque qu’il peut s’affaiblir.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond ses œufs un par un sur les aiguilles, et ils éclosent en 10 à 11 jours. La chenille entre dans l’aiguille par sa base et la creuse jusqu’à la pointe. Ensuite, avec des fils de soie, elle lie plusieurs aiguilles (jusqu’à 16) en un petit nid où ses crottes restent accrochées, qui l’abrite quand elle est trop grosse pour l’aiguille. Dérangée, elle part s’installer ailleurs dans l’arbre : on trouve donc des plages dégarnies sans chenille.",
+      "gestion": "Il y a une seule génération par an. En automne, les chenilles descendent au bout d’un fil jusqu’au sol, où elles passent l’hiver. Elles se changent en chrysalides de la mi-avril à la mi-mai.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "orange"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les rameaux, des aiguilles qui roussissent par paquets, liées par de la soie et remplies de crottes."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "De petits nids de soie qui réunissent jusqu’à 16 aiguilles, avec les crottes de la chenille accrochées dedans."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les aiguilles sont creusées de l’intérieur. Une aiguille creusée ne porte en général qu’un seul trou, qui sert d’entrée et de sortie."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "brun",
+            "orange"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "En automne, la cime des arbres attaqués paraît chétive, de couleur brun rouille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des plages dégarnies en « fenêtres », dont certaines sans chenille."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des aiguilles qui roussissent par paquets, liées par de la soie et remplies de crottes.",
+        "Une aiguille creusée ne porte en général qu’un seul trou.",
+        "En automne, la cime paraît chétive, de couleur brun rouille.",
+        "Une chenille de 9 à 10 mm, brun jaunâtre à verdâtre, avec deux bandes brun rougeâtre sur le dos.",
+        "Un papillon de 12 à 13 mm d’envergure, aux ailes de devant brun rougeâtre barrées de taches argentées."
+      ],
+      "criteresExclusion": [
+        "Un fourreau de peu d’aiguilles, avec deux trous bien distincts et sans crottes dans le nid, désigne plutôt une autre tordeuse, Epinotia pygmaeana.",
+        "Dans une plantation de moins de 15 ans, un fourreau de cinq aiguilles au plus désigne plutôt Epinotia nanana."
+      ],
+      "facteursFavorisants": [
+        "Une météo favorable, qui fait durer les dégâts jusqu’en novembre.",
+        "Plusieurs années d’attaque de suite."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-tordeuse-aiguilles-epicea",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544045",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-aiguilles-epicea-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des rameaux d’épicéa commun aux aiguilles rousses, réunies par paquets."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/0534088",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-aiguilles-epicea-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Des pousses d’épicéa commun aux aiguilles creusées, qui jaunissent."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1329030",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-aiguilles-epicea-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Andrea Battisti, Università di Padova, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Le petit papillon, posé sur un rameau d’épicéa commun, en Italie."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

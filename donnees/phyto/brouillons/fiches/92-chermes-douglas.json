@@ -1,0 +1,228 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-chermes-douglas",
+      "organisme": "INRAE, Ephytia (auteur : Département de la Santé des Forêts)",
+      "titre": "Chermès du Douglas (Gilletteella cooleyi), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18712/Forets-Chermes-du-Douglas",
+      "nature": "officielle",
+      "publieeLe": "2024-08-29",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-sitchensis",
+      "nomScientifique": "Picea sitchensis",
+      "nomCommun": "Épicéa de Sitka",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "picea-pungens",
+      "nomScientifique": "Picea pungens",
+      "nomCommun": "Épicéa du Colorado",
+      "article": "un",
+      "synonymes": [
+        "épicéa bleu",
+        "épicéa piquant"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "chermes-douglas",
+      "nomCommun": "Chermès du Douglas",
+      "nomScientifique": "Gilletteella cooleyi",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Gilletteella cooleyi (le chermès du douglas), une sorte de puceron. On l’appelle aussi Adelges cooleyi.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Au début du printemps, de petits points noirs sous les aiguilles du douglas, puis de petites boules blanches. Les années de pullulation, l’arbre paraît givré au printemps. En été, les aiguilles piquées se tachent de jaune et se déforment.",
+      "autresEssences": "Le douglas et l’épicéa de Sitka sont ses hôtes habituels. La page cite aussi l’épicéa du Colorado (Picea pungens) comme hôte possible. Sur l’épicéa de Sitka, l’insecte forme des galles sur les pousses.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 8,
+      "explicationCourte": "Une sorte de puceron qui vit sur les aiguilles du douglas, couvert de cire blanche : au printemps, l’arbre paraît givré. En été, les aiguilles se tachent de jaune et se déforment. Les dégâts restent en général très limités.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "En général, les conséquences sont très limitées pour l’arbre. Certaines années, l’insecte pullule dans les jeunes peuplements clairs. Sur le douglas, les aiguilles piquées se marbrent de jaune et se déforment, et une attaque très forte fait parfois tomber une partie des aiguilles. Sur l’épicéa de Sitka, les galles déforment les pousses.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "aiguille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez surtout les jeunes peuplements clairs : c’est là qu’il pullule certaines années.",
+      "commentCaArrive": "Sur le douglas, les insectes se fixent sur les aiguilles et se couvrent vite d’une cire blanche. Ils se nourrissent en piquant les aiguilles. La dernière génération donne des femelles ailées qui partent sur les épicéas.",
+      "gestion": "Le cycle complet dure plus de deux ans et passe par deux arbres : l’épicéa de Sitka, où naît la seule génération avec mâles et femelles et où se forment les galles, puis le douglas. En France, l’insecte vit surtout sur le douglas, où il se maintient sans fin par des générations de femelles seules, dont certaines passent l’hiver sur l’arbre. Les femelles ailées repartent ensuite vers les épicéas.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous les aiguilles du douglas, de petites boules blanches : les insectes couverts de cire. Les années de pullulation, l’arbre paraît givré au printemps."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Au début du printemps, de petits points noirs sous les aiguilles : les jeunes insectes."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "tache",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En été, des marbrures jaunâtres sur les aiguilles piquées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des aiguilles déformées par les piqûres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Sur l’épicéa de Sitka, des galles en ananas très allongées sur les pousses."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est très forte, une partie des aiguilles tombe."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "strict"
+        },
+        {
+          "taxon": "picea-sitchensis",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea-pungens",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Sur le douglas, au début du printemps, de petits points noirs sous les aiguilles, puis de petites boules blanches : ce sont les insectes couverts de cire.",
+        "Les années de pullulation, le douglas paraît givré au printemps.",
+        "En été, les aiguilles piquées se marbrent de jaune et se déforment.",
+        "Sur l’épicéa de Sitka, des galles en forme d’ananas, très allongées, sur les pousses."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "prevention": null,
+      "traitement": null,
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2024-08-29",
+      "sources": [
+        {
+          "source": "ephytia-chermes-douglas",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544066",
+          "fichier": "donnees/phyto/brouillons/images/chermes-douglas-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "De petites boules de cire blanche sous les aiguilles d’un douglas."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/4544065",
+          "fichier": "donnees/phyto/brouillons/images/chermes-douglas-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Petr Kapitola, Central Institute for Supervising and Testing in Agriculture, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des rameaux de douglas couverts d’insectes blancs, qui paraissent givrés."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2254041",
+          "fichier": "donnees/phyto/brouillons/images/chermes-douglas-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Scott Tunnock, USDA Forest Service, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des galles allongées en forme d’ananas sur les pousses d’un épicéa."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 3
+    }
+  ]
+}

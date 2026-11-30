@@ -1,0 +1,257 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-psylle-albizia",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Psylle sur Albizia (Acizzia jamatonica), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18958/VigiJardin-Psylle-sur-Albizia",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "albizia",
+      "nomScientifique": "Albizia",
+      "nomCommun": "Albizia",
+      "article": "un",
+      "synonymes": [
+        "arbre à soie",
+        "acacia de Constantinople"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "olea-europaea",
+      "nomScientifique": "Olea europaea",
+      "nomCommun": "Olivier",
+      "article": "un",
+      "synonymes": [
+        "oliviers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "article": "un",
+      "code": "citrus",
+      "nomCommun": "Agrume",
+      "nomScientifique": "Citrus",
+      "port": "feuillu",
+      "rang": "genre",
+      "synonymes": [
+        "agrumes",
+        "oranger",
+        "citronnier"
+      ]
+    },
+    {
+      "code": "ficus-carica",
+      "nomScientifique": "Ficus carica",
+      "nomCommun": "Figuier",
+      "article": "un",
+      "synonymes": [
+        "figuiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-armeniaca",
+      "nomScientifique": "Prunus armeniaca",
+      "nomCommun": "Abricotier",
+      "article": "un",
+      "synonymes": [
+        "abricotiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "hedera",
+      "nomScientifique": "Hedera",
+      "nomCommun": "Lierre",
+      "article": "un",
+      "synonymes": [
+        "lierres"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "psylle-albizia",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-psylle-albizia",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Psylle de l’albizia",
+      "nomScientifique": "Acizzia jamatonica",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Acizzia jamatonica (le psylle de l’albizia). C’est un petit insecte piqueur de 2 mm environ, aux yeux rouges, qui suce la sève.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque d’avril à octobre. Plusieurs générations se chevauchent chaque année. L’adulte est jaune vert en été et devient rose brun à l’approche de l’hiver.",
+      "autresEssences": "En plus de l’albizia, la page nomme l’olivier, les agrumes, le figuier, l’abricotier et le lierre.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un petit insecte piqueur aux yeux rouges, qui vit en colonies sur l’albizia. Il rejette un liquide sucré abondant qui coule et tache tout ce qui est sous l’arbre, et sur lequel pousse une poussière noire. Les feuilles et les pousses attaquées sèchent avant l’heure.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts restent limités, mais des attaques fortes et répétées peuvent affaiblir l’arbre. Le liquide sucré coule et tache tout ce qui se trouve dessous, et une poussière noire y pousse. Les feuilles et les pousses attaquées sèchent en tout ou en partie avant l’heure, et une forte attaque peut faire perdre ses feuilles à l’arbre très tôt.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. D’avril à octobre, regardez chaque semaine si du liquide collant apparaît, et cherchez l’insecte sur les feuilles, à la loupe, surtout le long des nervures.",
+      "commentCaArrive": "Les larves et les adultes vivent en colonies sur les feuilles, les fleurs et les jeunes pousses, et ils en sucent la sève. Ils rejettent un liquide sucré abondant, le miellat, sur lequel pousse une poussière noire, la fumagine. Les œufs, jaune orangé et d’environ 0,3 mm, sont pondus le long des petites feuilles.",
+      "gestion": "L’insecte passe l’hiver à l’état adulte. Les générations sont nombreuses et se chevauchent dans l’année, et les colonies mêlent en même temps des adultes ailés, des larves et des nymphes.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune",
+            "rose",
+            "brun"
+          ],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des colonies de petits insectes jaune vert à rose brun, aux yeux rouges, surtout le long des nervures."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des perles de miellat d’un blanc givré."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles sont salies de miellat collant, sur lequel pousse une poussière noire, la fumagine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles attaquées sèchent, en tout ou en partie, avant l’heure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les jeunes pousses attaquées sèchent avant l’heure."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est forte, l’arbre perd ses feuilles très tôt."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "albizia",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "olea-europaea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "citrus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "ficus-carica",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-armeniaca",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "hedera",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Un liquide sucré abondant, qui coule et tache tout ce qui se trouve sous l’arbre.",
+        "Des perles de miellat d’un blanc givré, et une poussière noire sur les feuilles.",
+        "À la loupe, le long des nervures, des colonies mêlant adultes ailés, larves et nymphes.",
+        "L’adulte mesure 1,8 à 2,3 mm. Il est jaune vert en été, rose brun à l’approche de l’hiver, et ses yeux sont rouges. Les larves sont vert jaunâtre, aux yeux rouges elles aussi."
+      ]
+    }
+  ]
+}

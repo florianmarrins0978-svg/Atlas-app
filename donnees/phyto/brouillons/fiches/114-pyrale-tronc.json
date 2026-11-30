@@ -1,0 +1,236 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pyrale-tronc",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Pyrale du tronc (Dioryctria sylvestrella), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19131/Forets-Pyrale-du-tronc",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-pinaster",
+      "nomScientifique": "Pinus pinaster",
+      "nomCommun": "Pin maritime",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-strobus",
+      "nomScientifique": "Pinus strobus",
+      "nomCommun": "Pin weymouth",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pyrale-tronc",
+      "categorie": "ravageur",
+      "agentType": "insecte",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "La galerie crée des zones fragiles dans le tronc, plus sensibles au vent.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Des arbres vigoureux, que la pyrale préfère.",
+        "Des blessures sur le tronc.",
+        "Un élagage précoce : la taille de branches vertes fait couler de la résine à la plaie."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "confusions": [],
+      "nomCommun": "Pyrale du tronc",
+      "nomScientifique": "Dioryctria sylvestrella",
+      "agentCausal": "Un insecte, Dioryctria sylvestrella (la pyrale du tronc). C’est un papillon, et c’est sa chenille qui creuse sous l’écorce du tronc.",
+      "partiesAtteintes": [
+        "tronc",
+        "ecorce"
+      ],
+      "quandCaSeVoit": "Les papillons volent de la mi-juin à la fin juillet environ. La chenille creuse sous l’écorce jusqu’à l’automne, y passe l’hiver, puis reprend au printemps. On la trouve dans sa boule de résine de l’hiver à l’été, et elle se transforme au début de l’été. Dans le Sud-Ouest, et plus souvent dans le Sud-Est, une deuxième génération partielle vole parfois jusqu’en septembre ou en octobre. Les coulées de résine restent sur le tronc.",
+      "autresEssences": "La page nomme les pins comme hôtes habituels, et parfois le sapin et l’épicéa.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Papillon dont la chenille creuse une galerie sous l’écorce du tronc des pins. Elle fait couler beaucoup de résine blanche, qui durcit en boule colorée par ses crottes. La galerie rend le tronc plus fragile au vent, abîme le bois, et tue rarement l’arbre.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "La chenille creuse sous l’écorce une galerie irrégulière. Elle peut créer des zones fragiles qui rendent l’arbre plus sensible au vent, abîmer la qualité du bois, et, rarement, tuer l’arbre en faisant le tour du tronc.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "tronc",
+        "ecorce"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les coulées de résine sur le tronc : une boule de résine colorée de jaune à brun violacé, avec une galerie dessous, montre la chenille.",
+      "commentCaArrive": "Les femelles pondent leurs œufs un par un dans les creux de l’écorce. La jeune chenille entre dans l’écorce et creuse une galerie où elle se nourrit jusqu’à l’automne. En entrant, elle fait couler beaucoup de résine, qui forme une boule en entonnoir. La pyrale préfère les arbres vigoureux et les arbres blessés, en particulier ceux élagués trop tôt, quand la taille de branches vertes fait couler la résine.",
+      "gestion": "La chenille passe en général l’hiver dans sa galerie, reprend au printemps, et se transforme au début de l’été. Le papillon sort de la mi-juin à la fin juillet environ et pond à son tour. Une deuxième génération partielle s’observe parfois dans le Sud-Ouest, jusqu’en septembre, et plus souvent dans le Sud-Est, jusqu’en octobre.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Abondante résine blanche qui coule et durcit en masse sur le tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [
+            "jaune",
+            "brun",
+            "violet"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "En haut de la coulée, une boule de résine colorée de jaune à brun rouge violacé par les crottes de la chenille."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sous la boule de résine, galeries rondes ou en plages plus ou moins régulières, creusées par la chenille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "possible",
+          "libelle": "Quand les attaques sont nombreuses, tronc couvert de coulées de résine bien visibles de loin."
+        }
+      ],
+      "criteresDiscriminants": [
+        "Une abondante résine blanche coule et durcit en masse sur le tronc.",
+        "En haut de la coulée, la résine forme une boule colorée de jaune à brun rouge violacé par les crottes de la chenille.",
+        "Sous cette boule, l’écorce cache des galeries rondes, ou des plages plus ou moins régulières.",
+        "De l’hiver à l’été, la chenille est dans la boule de résine. À la fin de sa croissance, elle a la tête brune et le corps rosé à verdâtre, semé de points noirs.",
+        "Quand les attaques sont nombreuses, le tronc se couvre de coulées de résine bien visibles de loin."
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-pinaster",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-strobus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        }
+      ],
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-pyrale-tronc",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dioryctria%20sylvestrella%20attack%20%2831765946080%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pyrale-tronc-tronc.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Gilles San Martin, via Wikimedia Commons, recadrée",
+          "partie": "tronc",
+          "legende": "Les coulées de résine de la pyrale sur le tronc d’un pin maritime, dans le massif des Maures."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Dioryctria%20sylvestrella%202.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pyrale-tronc-ensemble.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de dhobern, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon, gris, photographié à Gastes."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

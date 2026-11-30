@@ -1,0 +1,248 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pieride-chou",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Piéride du chou (Pieris brassicae), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18948/VigiJardin-Pieride-du-chou",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "article": "un",
+      "code": "brassica-oleracea",
+      "nomCommun": "Chou",
+      "nomScientifique": "Brassica oleracea",
+      "port": "autre",
+      "rang": "espece",
+      "synonymes": [
+        "choux",
+        "chou cabus",
+        "chou frisé",
+        "chou-fleur",
+        "brocoli"
+      ]
+    },
+    {
+      "code": "brassica-rapa",
+      "nomScientifique": "Brassica rapa",
+      "nomCommun": "Navet",
+      "article": "un",
+      "synonymes": [
+        "navets",
+        "rave"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    },
+    {
+      "article": "un",
+      "code": "raphanus-sativus",
+      "nomCommun": "Radis",
+      "nomScientifique": "Raphanus sativus",
+      "port": "autre",
+      "rang": "espece",
+      "synonymes": [
+        "radis"
+      ]
+    },
+    {
+      "code": "tropaeolum",
+      "nomScientifique": "Tropaeolum",
+      "nomCommun": "Capucine",
+      "article": "une",
+      "synonymes": [
+        "capucines"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    },
+    {
+      "code": "reseda",
+      "nomScientifique": "Reseda",
+      "nomCommun": "Réséda",
+      "article": "un",
+      "synonymes": [
+        "réséda odorant"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pieride-chou",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "D’autres piérides, comme la piéride du navet et la piéride de la rave, se confondent très facilement avec elle pour un œil non exercé.",
+        "La noctuelle du chou, Mamestra brassicae, est un papillon de nuit brun verdâtre et gris clair. Sa chenille, de 40 à 45 mm, a le corps lisse, vert à brun grisâtre, avec une ligne claire sur le dos et quatre gros points noirs en carré sur chaque anneau.",
+        "La fausse chenille de la tenthrède décape le dessous des feuilles ; plus âgée et foncée, elle les ronge par le dessous et par le bord, et ne laisse que les grosses nervures. Elle donne une petite guêpe de 6 à 8 mm, au ventre jaune orangé, à la tête et au dos noir brillant."
+      ],
+      "facteursFavorisants": [
+        "Un temps chaud et ensoleillé, où les papillons sont actifs.",
+        "Un climat doux, qui permet une troisième génération."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-pieride-chou",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Brokkoli%20Gro%C3%9Fer%20Kohlwei%C3%9Fling%2C%20Larven%2C%20Schlaghecken-3.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pieride-chou-feuille.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des chenilles sur une feuille de brocoli trouée."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pieris%20brassicae%20eggs%2C%20groot%20koolwitje%20eitjes%20%281%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pieride-chou-feuille-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Un groupe serré d’œufs jaunes, allongés, pondus sur une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cabbage%20White%20butterfly%20larvae%20%28Pieris%20brassicae%29%20-%20geograph.org.uk%20-%204111658.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pieride-chou-feuille-3.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Walter Baxter, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Les jeunes chenilles, en groupe sur une feuille."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Piéride du chou",
+      "nomScientifique": "Pieris brassicae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Pieris brassicae (la piéride du chou). C’est un papillon blanc ; ce sont ses chenilles qui mangent les feuilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille"
+      ],
+      "quandCaSeVoit": "Les papillons volent en mai, puis en août. Les chenilles de la seconde génération peuvent faire des dégâts d’août à octobre. La page situe la période à risque d’avril à octobre, avec un pic en fin d’été.",
+      "autresEssences": "En plus des choux (chou, chou-fleur, brocoli, chou noir de Toscane), la page nomme le navet, le radis et la capucine. En grand groupe, les chenilles s’attaquent parfois au réséda odorant.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un papillon blanc dont les chenilles mangent les feuilles des choux, du navet, du radis et de la capucine. Elles rongent la feuille jusqu’à n’en laisser que les nervures. Les œufs jaunes sont pondus en groupes sous les feuilles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les chenilles peuvent pulluler quand les conditions leur conviennent. L’attaque peut être grave sur les choux d’ornement de l’été, comme le chou noir de Toscane. Sur les choux pommés, la perte de récolte est moyenne ; elle est plus forte sur les choux-fleurs et les brocolis.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. D’avril à octobre, regardez chaque semaine le dessous des feuilles : les groupes d’œufs et les jeunes chenilles s’y voient avant les gros dégâts. Le vol des papillons blancs au printemps est la première alerte.",
+      "commentCaArrive": "Les papillons volent de jour, par temps chaud et ensoleillé. Chaque femelle pond une centaine d’œufs allongés et jaunâtres, d’environ 1,5 mm, en groupes serrés de 20 à 40 sous les feuilles. Les chenilles rongent d’abord la surface de la feuille, puis toute son épaisseur, en commençant par les feuilles extérieures. Elles vivent souvent en groupe.",
+      "gestion": "Il y a deux générations par an, parfois trois quand le climat est plus doux. Les chenilles de la seconde génération se transforment en chrysalides, et c’est sous cette forme, dans le sol, que l’insecte passe l’hiver.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles sont rongées, d’abord en surface, puis de part en part."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "frequent",
+          "libelle": "Après le passage des chenilles, il ne reste souvent que les nervures des feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des chenilles en groupe sur les feuilles, jusqu’à 4 ou 5 cm de long."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous les feuilles, des groupes serrés de 20 à 40 œufs jaunâtres et allongés."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "brassica-oleracea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "brassica-rapa",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "raphanus-sativus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "tropaeolum",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "reseda",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Les feuilles sont rongées jusqu’à n’en garder que les nervures, en commençant par les feuilles extérieures.",
+        "Sous les feuilles, des groupes serrés de 20 à 40 œufs jaunâtres et allongés, d’environ 1,5 mm.",
+        "Les chenilles, vert grisâtre et d’aspect velouté, mesurent jusqu’à 4 ou 5 cm. Elles vivent souvent en groupe.",
+        "Le papillon est blanc jaunâtre, à tête noire, et mesure 4 à 6 cm d’ailes ouvertes. Il vole de jour, par temps chaud et ensoleillé."
+      ]
+    }
+  ]
+}

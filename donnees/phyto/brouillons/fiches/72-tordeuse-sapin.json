@@ -1,0 +1,221 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tordeuse-sapin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Tordeuse du sapin (Choristoneura murinana), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19084/Forets-Tordeuse-du-sapin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies-alba",
+      "nomScientifique": "Abies alba",
+      "nomCommun": "Sapin pectiné",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "cedrus",
+      "nomScientifique": "Cedrus",
+      "nomCommun": "Cèdre",
+      "article": "un",
+      "synonymes": [
+        "cèdres"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tordeuse-sapin",
+      "nomCommun": "Tordeuse du sapin",
+      "nomScientifique": "Choristoneura murinana",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Choristoneura murinana (la tordeuse du sapin), un petit papillon beige dont la chenille mange les jeunes aiguilles du sapin.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "bourgeon",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Au printemps, les chenilles entrent dans les bourgeons qui s’ouvrent et mangent les jeunes aiguilles pendant environ 8 semaines. Elles se changent en chrysalides de la fin juin au début juillet, et les papillons volent en juillet. Les jeunes chenilles passent l’hiver sous les écailles des pousses.",
+      "autresEssences": "Le sapin pectiné est l’hôte habituel. La page cite aussi le cèdre comme hôte possible.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 7,
+      "explicationCourte": "Une chenille verte à tête noire qui mange les aiguilles de l’année du sapin, au printemps. Les aiguilles gardent leurs bords, qui sèchent et rougissent, et le pourtour de la cime prend une teinte rouge. Après plusieurs années, le sapin s’affaiblit et sa cime s’aplatit.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Le sapin perd des aiguilles et sa surface de feuillage diminue. Il s’affaiblit d’autant plus que les attaques se répètent. Exceptionnellement, après 5 à 6 années de suite, il peut perdre presque toutes ses aiguilles. D’autres ravageurs, comme les pissodes et les scolytes, peuvent alors hâter sa mort.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "aiguille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Au printemps, regardez les pousses de l’année : des aiguilles rongées dont les bords sèchent en rouge brun, et de petits fourreaux d’aiguilles sèches liées par la soie, signalent la chenille. Surveillez le sapin d’une année sur l’autre, car ce sont les attaques répétées qui l’affaiblissent.",
+      "prevention": null,
+      "commentCaArrive": "Au printemps, les jeunes chenilles gagnent les bourgeons qui s’ouvrent, y entrent et commencent à manger. Elles tissent en même temps un fourreau lâche de quelques aiguilles pour s’abriter. D’abord, elles percent les aiguilles en leur milieu ; plus grandes, elles mangent toute l’aiguille sauf les bords, qui sèchent et tombent. Chaque chenille détruit en moyenne 120 aiguilles, soit une ou deux pousses de mai.",
+      "gestion": "Il y a une seule génération par an. Les œufs sont pondus en été sur les aiguilles, en se chevauchant comme des tuiles. Les jeunes chenilles grandissent en 10 à 15 jours, se cachent dans les creux de l’écorce, puis passent l’hiver sous les écailles des pousses. La chrysalide dure 10 à 16 jours, et les papillons volent en juillet.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "dessechement",
+          "couleurs": [
+            "rouge",
+            "brun"
+          ],
+          "localisations": [
+            "bord"
+          ],
+          "poids": "cardinal",
+          "libelle": "Seules les aiguilles de l’année sont mangées, et pas en entier : leurs bords restent, sèchent et prennent une couleur rouge brun."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des fourreaux faits d’aiguilles sèches rassemblées par des fils de soie."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "decoloration",
+          "couleurs": [
+            "rouge"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le pourtour de la cime rougit."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des rameaux sans aiguilles dans la cime, et des « fenêtres » sur les rameaux là où toutes les aiguilles d’une année ont été mangées."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au début de la saison, des trous au milieu des aiguilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une chenille verte à tête noire, d’une vingtaine de millimètres à la fin."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies-alba",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cedrus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Seules les aiguilles de l’année sont mangées, et leurs bords restent : ils sèchent et deviennent rouge brun.",
+        "Des fourreaux d’aiguilles sèches rassemblées par de la soie.",
+        "Le pourtour de la cime rougit, et des rameaux restent sans aiguilles.",
+        "Après des attaques répétées, la cime du sapin s’aplatit.",
+        "Une chenille verte à tête noire d’une vingtaine de millimètres, et un petit papillon beige de 17 à 25 mm, aux ailes en toit au repos."
+      ],
+      "criteresExclusion": [
+        "D’autres tordeuses mangent les aiguilles du sapin, en particulier Zeiraphera rufimitrana."
+      ],
+      "facteursFavorisants": [
+        "Des attaques répétées plusieurs années de suite.",
+        "Les ravageurs secondaires, comme les pissodes et les scolytes, qui peuvent hâter la mort d’un sapin affaibli."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-tordeuse-sapin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515003",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-sapin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des pousses de sapin pectiné aux jeunes aiguilles mangées et rougies."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515004",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-sapin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Une jeune chenille à tête noire entre les aiguilles neuves d’un sapin pectiné."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2515006",
+          "fichier": "donnees/phyto/brouillons/images/tordeuse-sapin-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des rameaux de sapin pectiné restés sans aiguilles après les attaques."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

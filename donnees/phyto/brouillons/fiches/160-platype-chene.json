@@ -1,0 +1,276 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-platype-chene",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen, DSF et DGAL)",
+      "titre": "Platype du chêne (Platypus cylindrus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20354/Forets-Platype-du-chene",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "castanea",
+      "nomScientifique": "Castanea",
+      "nomCommun": "Châtaignier",
+      "article": "un",
+      "synonymes": [
+        "châtaigniers"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fraxinus",
+      "nomScientifique": "Fraxinus",
+      "nomCommun": "Frêne",
+      "article": "un",
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "prunus-avium",
+      "nomScientifique": "Prunus avium",
+      "nomCommun": "Merisier",
+      "article": "un",
+      "synonymes": [
+        "merisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    },
+    {
+      "code": "tilia",
+      "nomScientifique": "Tilia",
+      "nomCommun": "Tilleul",
+      "article": "un",
+      "synonymes": [
+        "tilleuls"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "ulmus",
+      "nomScientifique": "Ulmus",
+      "nomCommun": "Orme",
+      "article": "un",
+      "synonymes": [
+        "ormes",
+        "orme champêtre",
+        "orme lisse",
+        "orme de montagne"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "platype-chene",
+      "nomCommun": "Platype du chêne",
+      "nomScientifique": "Platypus cylindrus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Platypus cylindrus (le platype), un petit coléoptère qui perce le bois. Ses larves se nourrissent d’un champignon (Ambrosia) que la femelle apporte dans les galeries.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "collet"
+      ],
+      "quandCaSeVoit": "Les adultes s’envolent en juin et en juillet, plus tôt en zone méditerranéenne. Le forage et la ponte s’étalent sur près de deux mois, et l’été on trouve des larves de tous âges dans les galeries. Dans le Sud, surtout sur le chêne-liège, un second vol a lieu en automne. Il y a une génération par an.",
+      "autresEssences": "Surtout les chênes. La page nomme aussi, de temps en temps, le châtaignier, le hêtre, le frêne, le merisier, le tilleul et l’orme, sans fermer la liste.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un petit coléoptère brun foncé qui perce des galeries très profondes dans le tronc des chênes stressés, des chablis et des grumes fraîchement abattues. On voit une sciure blanche très fine sur l’écorce. Le bois perd beaucoup de sa valeur, et une forte attaque au pied du tronc aide l’arbre à dépérir.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "C’est un insecte qui profite de la faiblesse des arbres : il envahit les arbres stressés, les chablis et les grumes fraîchement abattues. Ses galeries, très profondes (jusqu’à 30 cm) et fines (1,8 à 2,2 mm), font perdre beaucoup de valeur au bois. Quand il attaque en masse le pied du tronc, il participe au dépérissement de l’arbre.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "collet"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Il s’installe sur des arbres déjà stressés : regardez le pied du tronc, où une sciure blanche très fine sur l’écorce signale un forage en cours, et cherchez aussi ce qui a pu affaiblir l’arbre.",
+      "prevention": null,
+      "commentCaArrive": "La femelle perce une galerie qui traverse l’écorce et le bois jusqu’au cœur de l’arbre. Là, elle se divise en deux longs bras à plat, souvent sinueux, sur lesquels la femelle creuse de courtes loges où elle pond. En creusant, elle sème les spores d’un champignon dont les larves se nourrissent. Le mâle reste dans les galeries et rejette la sciure dehors. Les larves se transforment dans de courts couloirs perpendiculaires, rangés comme les barreaux d’une échelle.",
+      "gestion": "Les jeunes adultes passent le plus souvent l’hiver dans les galeries de leur mère, puis s’envolent en juin et en juillet vers d’autres arbres affaiblis. L’insecte aime la chaleur : il ne pullule que les années chaudes.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur l’écorce, une sciure blanche faite de tout petits copeaux de bois, rejetée pendant le forage."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "De petits trous d’entrée de 1,8 à 2,2 mm, surtout au pied du tronc."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans le bois, une galerie très profonde, de plusieurs dizaines de centimètres, qui se sépare en bras sinueux, et de courtes galeries perpendiculaires rangées en échelle."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "castanea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "fraxinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "prunus-avium",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "tilia",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "ulmus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur l’écorce, une sciure blanche faite de tout petits copeaux de bois, rejetée pendant le forage.",
+        "Dans le bois, une galerie très profonde, de plusieurs dizaines de centimètres, qui se sépare en plusieurs bras sinueux.",
+        "De courtes galeries de larves, perpendiculaires, rangées comme les barreaux d’une échelle.",
+        "L’adulte est un petit coléoptère allongé, brun foncé, de 4,7 à 5,8 mm."
+      ],
+      "criteresExclusion": [
+        "Les scolytes qui percent le bois, comme les Xyleborus, et notamment Xyleborus dryographus."
+      ],
+      "facteursFavorisants": [
+        "Les arbres stressés, les chablis et les grumes fraîchement abattues.",
+        "En zone méditerranéenne, les chênes-lièges qu’on vient de démascler (récolter le liège).",
+        "Les années chaudes : l’insecte aime la chaleur et ne pullule que ces années-là."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-platype-chene",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100088",
+          "fichier": "donnees/phyto/brouillons/images/platype-chene-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Les galeries fines et noires du platype dans le bois d’un chêne-liège."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Platypus%20cylindrus%20291434457.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/platype-chene-tronc-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Gilles San Martin, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "L’adulte, petit coléoptère allongé brun foncé, vu de très près."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1329063",
+          "fichier": "donnees/phyto/brouillons/images/platype-chene-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Andrea Battisti, Universita di Padova, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "L’adulte sur l’écorce d’un chêne pédonculé, en Italie."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

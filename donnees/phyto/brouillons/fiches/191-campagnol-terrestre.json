@@ -1,0 +1,158 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-campagnol-terrestre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Campagnol terrestre (Arvicola terrestris), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20371/Forets-Campagnol-terrestre",
+      "nature": "officielle",
+      "publieeLe": "2015-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [],
+  "fiches": [
+    {
+      "categorie": "ravageur",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [
+        "Dans le sud de la France (en Provence notamment), ce peut être le campagnol souterrain (Pitymis subterraneus).",
+        "Une forme semi-aquatique de ce campagnol vit au bord des rivières et dans les marais à végétation abondante. En France, on ne la connaîtrait que sur la côte de la Somme, du Pas-de-Calais et du Nord, mais ses limites restent mal connues."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "code": "campagnol-terrestre",
+      "nomCommun": "Campagnol terrestre",
+      "nomScientifique": "Arvicola terrestris",
+      "agentCausal": "Un animal, le campagnol terrestre (Arvicola terrestris), un rongeur qui vit surtout sous terre.",
+      "agentType": "inconnu",
+      "partiesAtteintes": [
+        "racine",
+        "collet",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les dégâts s’étalent dans le temps, avec un maximum à la fin de l’hiver, quand sa nourriture habituelle, les rhizomes des plantes herbacées, manque.",
+      "autresEssences": "La page dit qu’il s’attaque aux feuillus comme aux résineux, sans nommer d’arbre. Des dégâts sont aussi signalés, plus ponctuellement, dans les peupleraies.",
+      "explicationCourte": "Dégâts d’un rongeur qui vit sous terre. Il coupe et mange les racines des jeunes arbres, qui jaunissent, sèchent et meurent vite. Il peut aussi ronger l’écorce du collet. Ses tas de terre, comme des taupinières, sont le signe le plus visible de sa présence.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Il détruit les racines, et les arbres attaqués meurent à brève échéance. Il peut aussi ronger l’écorce du collet sur 15 à 20 cm : les blessures ne se réparent pas, et l’arbre meurt si l’écorce est rongée tout autour. Les lisières de forêt et les plantations au milieu des prairies sont les plus touchées.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "ensemble",
+        "collet",
+        "racine"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre ces dégâts. Regardez autour du plant qui sèche : des galeries sous terre et des tas de terre comme des taupinières montrent que ce campagnol est là.",
+      "commentCaArrive": "Ce rongeur vit dans les zones agricoles, les vergers, les lisières de forêt et les jeunes peuplements envahis d’herbes. Il vit surtout sous terre et mange surtout des rhizomes et des racines. Les dégâts sont les plus forts à la fin de l’hiver, quand les rhizomes des plantes herbacées manquent.",
+      "gestion": "Il creuse des galeries et rejette la terre en tas, comme des taupinières. Une femelle peut avoir 4 à 6 portées de 1 à 8 petits (4 en moyenne) de mars à octobre, et plus tard si l’hiver est doux, et les jeunes se reproduisent à 8 ou 9 semaines. D’habitude, on compte 40 à 50 campagnols par hectare. Lors des pullulations, qui durent en général 2 ans, il peut y en avoir 1000 par hectare, puis leur nombre tombe presque à zéro d’un coup. Ce cycle revient tous les 6 à 8 ans.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Le plant jaunit puis sèche, et souvent la végétation autour aussi."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Jaunissement du plant attaqué."
+        },
+        {
+          "nature": "signe",
+          "partie": "racine",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Autour du plant, des galeries sous terre et des tas de terre comme des taupinières. Les racines sont coupées et mangées, avec des traces de dents de 1,5 à 2,4 mm de large."
+        },
+        {
+          "nature": "symptome",
+          "partie": "collet",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [
+            "au_collet"
+          ],
+          "poids": "possible",
+          "libelle": "Parfois, l’écorce du collet rongée sur 15 à 20 cm."
+        }
+      ],
+      "hotes": [],
+      "criteresDiscriminants": [
+        "Le plant jaunit puis sèche, et souvent la végétation autour aussi.",
+        "Autour, des galeries sous terre et des tas de terre comme des taupinières.",
+        "Les racines coupées et mangées.",
+        "Les traces des dents se voient : 1,5 à 2,4 mm de large.",
+        "Parfois, l’écorce du collet rongée sur 15 à 20 cm.",
+        "L’animal : 12,5 à 22 cm de long sans la queue, une queue de 4,5 à 13 cm, et 60 à 80 g."
+      ],
+      "facteursFavorisants": [
+        "Des plantations en lisière de forêt ou au milieu des prairies.",
+        "Des jeunes peuplements envahis d’herbes.",
+        "La fin de l’hiver, quand les rhizomes des plantes herbacées manquent.",
+        "Les années de pullulation, qui reviennent tous les 6 à 8 ans."
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 2,
+      "noteFrequence": 2,
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Arvicola%20terrestris.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/campagnol-terrestre-ensemble.jpg",
+          "licence": "domaine public",
+          "credit": "Photo de Rabensteiner, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un campagnol terrestre dans les monts Métallifères, en Allemagne."
+        }
+      ],
+      "sourcesAJourLe": "2015-07-03",
+      "sources": [
+        {
+          "source": "ephytia-campagnol-terrestre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ]
+    }
+  ]
+}

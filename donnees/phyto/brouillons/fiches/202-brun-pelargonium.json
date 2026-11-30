@@ -1,0 +1,200 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-brun-pelargonium",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Brun du pélargonium ou du géranium (Cacyreus marshalii), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18751/VigiJardin-Brun-du-pelargonium-ou-du-geranium",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pelargonium",
+      "nomScientifique": "Pelargonium",
+      "nomCommun": "Géranium",
+      "article": "un",
+      "synonymes": [
+        "pélargonium",
+        "géraniums"
+      ],
+      "rang": "genre",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "brun-pelargonium",
+      "nomCommun": "Brun du pélargonium",
+      "nomScientifique": "Cacyreus marshalii",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cacyreus marshalii (le brun du pélargonium ou du géranium). C’est un petit papillon vert-brun taché de brun plus foncé, d’environ 2 cm d’envergure. Sa chenille, verte et brune, longue et fine, fait les dégâts.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "fleur",
+        "rameau",
+        "feuille",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "De mars à octobre.",
+      "autresEssences": "La page ne nomme aucune autre plante que le pélargonium (ou géranium). Elle dit que l’insecte attaque tous les types de pélargonium.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un petit papillon brun dont la chenille creuse l’intérieur des tiges du pélargonium. Les boutons floraux paraissent grignotés et noircissent, les tiges noircissent et cassent. Une forte attaque fait dépérir toute la plante.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Une forte attaque peut faire dépérir toute la plante, et la floraison diminue beaucoup. Les générations se suivent vite et l’insecte pond beaucoup : il est difficile à maîtriser. Il s’attaque à tous les pélargoniums et s’installe très bien en ville : c’est une menace sérieuse pour les jardinières et les balconnières.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme nuisible réglementé, sans texte cité.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "fleur",
+        "rameau",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Une fois par semaine, de mars à octobre, regardez les boutons floraux, puis les feuilles et les tiges, et cherchez les œufs sous les feuilles. La chenille, cachée dans la tige, est à l’abri des insecticides qui agissent par contact.",
+      "prevention": null,
+      "commentCaArrive": "Le papillon pond sous les feuilles. Les chenilles entrent dans les tiges et en mangent l’intérieur, comme une mineuse. La tige vidée devient fragile et casse sous le poids des feuilles et des fleurs. Un cycle peut se faire en 33 jours : jusqu’à 6 générations par an dans son pays d’origine, 3 dans le sud de la France.",
+      "gestion": "Le papillon ne migre pas. Il a été trouvé pour la première fois en France en 1997, à Amélie-les-Bains (Pyrénées-Orientales), sans doute arrivé par accident depuis la Catalogne. Il s’est vite étendu dans le Sud-Est, vers l’est jusqu’à la région lyonnaise, puis vers le nord par la vallée du Rhône. On ne sait pas comment il passe l’hiver.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "necrose",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les boutons floraux paraissent grignotés, noircissent et sonnent creux au toucher. Ce sont les premiers signes visibles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La chenille vit dans la tige et en mange l’intérieur."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "decoloration",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les tiges et les hampes florales noircissent, à cause des excréments des chenilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La tige vidée casse sous le poids des feuilles et des fleurs."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Des œufs pondus sous les feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "vert_anormal",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Une chenille verte et brune, longue et fine, dans la tige ou sur la plante."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pelargonium",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Les boutons floraux paraissent grignotés, noircissent et sonnent creux au toucher.",
+        "Les tiges et les hampes florales noircissent, puis cassent sous le poids des feuilles et des fleurs.",
+        "Des œufs sous les feuilles : c’est là qu’il faut les chercher pour repérer l’insecte.",
+        "Une chenille verte et brune, longue et fine, à l’intérieur de la tige.",
+        "Un petit papillon vert-brun taché de brun foncé, d’environ 2 cm d’envergure, autour des pélargoniums."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le milieu urbain, où l’insecte s’installe très bien.",
+        "Le sud de la France, où il est arrivé en premier."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-brun-pelargonium",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cacyreus%20marshalii%20-%20Flickr%20-%20gailhampshire.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/brun-pelargonium-feuille.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de gailhampshire, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le papillon adulte, ailes fermées, posé sur une feuille."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cacyreus%20marshalii%20-%20Flickr%20-%20gailhampshire%20%283%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/brun-pelargonium-fleur.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de gailhampshire, via Wikimedia Commons",
+          "partie": "fleur",
+          "legende": "Le papillon adulte posé sur une fleur blanche."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-platype-sapin",
+      "organisme": "INRAE, Ephytia (auteur : A. Sallé, Département de la santé des forêts, DGAL et ministère de l’Agriculture)",
+      "titre": "Platype du sapin (Treptoplatypus oxyurus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/27485/Forets-Platype-du-sapin",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "cedrus",
+      "nomScientifique": "Cedrus",
+      "nomCommun": "Cèdre",
+      "article": "un",
+      "synonymes": [
+        "cèdres"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "platype-sapin",
+      "nomCommun": "Platype du sapin",
+      "nomScientifique": "Treptoplatypus oxyurus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Treptoplatypus oxyurus (le platype du sapin), un petit coléoptère qui perce le bois. La page donne aussi son ancien nom, Platypus oxyurus. Ses larves se nourrissent d’un champignon que les adultes apportent dans les galeries.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "collet"
+      ],
+      "quandCaSeVoit": "Œufs, larves et adultes vivent ensemble dans les galeries. D’après le calendrier de la page, on trouve des larves et des adultes toute l’année, des œufs de juillet à avril, et des nymphes en juin et en juillet ; le texte, lui, place la transformation en juillet et en août. Les adultes sortent et partent peu après.",
+      "autresEssences": "Surtout le sapin pectiné (Abies alba) et le sapin de Céphalonie (Abies cephalonica). La page le signale aussi sur le pin sylvestre (Pinus sylvestris) et sur le cèdre de l’Atlas (Cedrus atlantica).",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un petit coléoptère brun rouge qui perce des galeries profondes et noires dans le tronc des sapins stressés ou dépérissants, des chablis, des grumes et des souches. On voit une sciure blanche sur l’écorce. Il abîme surtout la valeur du bois. En France, on le trouve surtout dans les Pyrénées et en Corse.",
+      "gravite": "faible",
+      "graviteSelonLaSource": "C’est un insecte qui profite de la faiblesse des arbres : il s’installe sur les sapins stressés ou dépérissants, les chablis, les grumes fraîchement abattues et les souches. Ses galeries, d’environ 1 mm de diamètre, font perdre beaucoup de valeur au bois.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "collet"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Il s’installe sur des sapins déjà stressés ou dépérissants : regardez aussi ce qui a pu affaiblir l’arbre.",
+      "prevention": null,
+      "commentCaArrive": "Le couple perce une galerie qui traverse l’écorce et le bois jusqu’au cœur de l’arbre : la femelle creuse, le mâle rejette la sciure. Les galeries font souvent plus de 20 cm, avec parfois des bras qui pointent vers le cœur, le tout à plat dans le tronc. En creusant, les adultes sèment les spores d’un champignon, blanc au début puis sombre, qui tapisse les galeries et les fait paraître noires ; les larves s’en nourrissent. La femelle pond pendant plusieurs mois, au moins jusqu’au printemps qui suit l’attaque. Les larves se transforment dans de courts couloirs perpendiculaires, rangés en échelle.",
+      "gestion": "C’est une espèce d’Europe, surtout présente dans le sud (Espagne, Sardaigne, sud de l’Italie, Croatie, Grèce). En France, on la trouve surtout dans les Pyrénées et en Corse. Elle est peu fréquente, mais elle peut être très abondante par endroits. Les adultes partent peu après leur transformation.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur l’écorce, une sciure blanche rejetée pendant le forage. Au début, elle est faite de courtes fibres blanchâtres."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Dans le bois, une galerie très profonde, de plusieurs dizaines de centimètres, souvent séparée en bras sinueux, et noircie par le champignon."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des trous fins, d’environ 1 mm de diamètre."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "cedrus",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur l’écorce, une sciure blanche rejetée pendant le forage. Au début, elle est faite de courtes fibres blanchâtres.",
+        "Dans le bois, une galerie très profonde, de plusieurs dizaines de centimètres, souvent séparée en plusieurs bras sinueux.",
+        "De courtes galeries perpendiculaires, rangées comme les barreaux d’une échelle, où les larves se transforment.",
+        "L’adulte mesure 4,5 à 5 mm. Il est brun rouge clair, plus foncé au bout des ailes dures, étroit, allongé et cylindrique."
+      ],
+      "criteresExclusion": [
+        "D’autres insectes qui percent le bois du sapin, comme le scolyte liseré (Trypodendron lineatum). Sans l’insecte adulte, la différence est difficile à faire."
+      ],
+      "facteursFavorisants": [
+        "Les sapins stressés ou dépérissants, les chablis, les grumes fraîchement abattues et les souches."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Il faut trouver l’insecte adulte : sans lui, on distingue difficilement ses galeries de celles d’autres insectes qui percent le bois du sapin, comme le scolyte liseré.",
+      "certitudeMax": "probable",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-platype-sapin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2100090",
+          "fichier": "donnees/phyto/brouillons/images/platype-sapin-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "L’adulte, brun rouge, vu de très près. Il a été trouvé sur un sapin pectiné."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

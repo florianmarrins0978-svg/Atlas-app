@@ -1,0 +1,197 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-bupreste-thuya",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Bupreste du thuya (Ovalisia festiva), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18756/VigiJardin-Bupreste-du-thuya",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "thuja",
+      "nomScientifique": "Thuja",
+      "nomCommun": "Thuya",
+      "article": "un",
+      "synonymes": [
+        "thuyas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "bupreste-thuya",
+      "nomCommun": "Bupreste du thuya",
+      "nomScientifique": "Ovalisia festiva",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Ovalisia festiva (le bupreste du thuya), qu’on a aussi appelé Palmar festiva ou Lampra festiva. C’est un coléoptère de 7 à 11 mm, allongé, vert métallique aux reflets bleutés, aux ailes tachées de sombre. Sa larve blanche, de 15 à 20 mm, a la forme d’un marteau : la tête est enfoncée dans un thorax très large.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "branche",
+        "tronc",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Toute l’année : les larves vivent dans le bois et y passent l’hiver. Les adultes sortent de mai à août et se posent au bout des rameaux, en plein soleil, aux heures chaudes.",
+      "autresEssences": "La page cite aussi le cyprès et le genévrier.",
+      "periodeDebutMois": 1,
+      "periodeFinMois": 12,
+      "explicationCourte": "Un petit coléoptère vert métallique dont la larve creuse des galeries sous l’écorce du thuya. Quelques branches sèchent d’un coup, ici et là. Puis l’arbuste meurt, car les galeries coupent la montée de la sève.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les végétaux meurent peu à peu. Les galeries des larves coupent la circulation de la sève dans les branches et le tronc, et un arbuste attaqué est condamné.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "branche",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Surveillez les rameaux qui sèchent. Dès les premiers signes, enlevez un peu d’écorce : des galeries larges et plates, en spirale, pleines de vermoulure, signalent le bupreste. Par les chaudes journées d’été, cherchez les adultes vert métallique au bout des rameaux.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond dans les fentes de l’écorce des tiges ou du tronc, juste après l’accouplement. Les larves creusent pendant l’hiver, dans le tronc et à la base des branches, des galeries larges, plates, sinueuses ou en spirale, juste sous l’écorce. Elles abîment ainsi les vaisseaux qui portent la sève. Fin mars, début avril, elles se transforment dans l’écorce, ou sous l’écorce si elle est mince. Les adultes sortent de mai à août. Il y a une génération par an.",
+      "gestion": "L’insecte passe l’hiver à l’état de larve, dans le bois. Les adultes aiment le soleil et la chaleur : ils volent en plein soleil aux heures chaudes et se posent au bout des rameaux. Le reste du temps, ils restent cachés et immobiles.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "Quelques branches sèchent brutalement, çà et là sur l’arbuste."
+        },
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sous l’écorce, des galeries larges, plates, sinueuses ou en spirale, pleines de vermoulure, dans le tronc et à la base des branches."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "frequent",
+          "libelle": "Sous l’écorce du tronc, les mêmes galeries larges et plates des larves."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "vert_anormal"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Par temps chaud et ensoleillé, en été, des coléoptères vert métallique de 7 à 11 mm posés au bout des rameaux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "À la fin, l’arbuste entier dépérit et meurt."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "thuja",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Quelques branches sèchent brutalement, çà et là sur le thuya.",
+        "Sous l’écorce, des galeries larges, plates, en spirale, pleines de vermoulure.",
+        "Dans le bois, une larve blanche de 15 à 20 mm en forme de marteau.",
+        "En été, aux heures chaudes, des coléoptères vert métallique aux reflets bleutés au bout des rameaux."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Le soleil et la chaleur, que l’adulte recherche."
+      ],
+      "informationsRequises": [
+        "Une photo des galeries, sous l’écorce d’un rameau ou d’une branche qui sèche."
+      ],
+      "methodeConfirmation": "Enlever un peu d’écorce sur un rameau qui sèche : les galeries larges et plates, en spirale et pleines de vermoulure, confirment le bupreste.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-bupreste-thuya",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Lamprodila%20festiva%20natur1.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/bupreste-thuya-rameau.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Siga, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Le bupreste adulte, vert métallique taché de noir, sur un rameau."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Lamprodila%20festiva%20natur2.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/bupreste-thuya-rameau-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Siga, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Le même insecte vu de côté, posé sur un rameau."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

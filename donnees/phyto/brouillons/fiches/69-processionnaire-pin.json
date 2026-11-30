@@ -1,0 +1,241 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-processionnaire-pin",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Processionnaire du pin (Thaumetopoea pityocampa), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19306/Forets-Processionnaire-du-pin",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "cedrus",
+      "nomScientifique": "Cedrus",
+      "nomCommun": "Cèdre",
+      "article": "un",
+      "synonymes": [
+        "cèdres"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "cupressus-macrocarpa",
+      "nomScientifique": "Cupressus macrocarpa",
+      "nomCommun": "Cyprès de Lambert",
+      "article": "un",
+      "synonymes": [
+        "cyprès de Monterey"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "processionnaire-pin",
+      "nomCommun": "Processionnaire du pin",
+      "nomScientifique": "Thaumetopoea pityocampa",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Thaumetopoea pityocampa (la processionnaire du pin), un papillon de nuit dont les chenilles vivent en colonies dans un nid de soie et se déplacent en file.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les papillons volent la nuit, de la fin juin à août, et les chenilles sortent des œufs un mois plus tard. À l’automne, elles tissent leur nid d’hiver, blanc, en haut de l’arbre, et mangent les aiguilles tout l’hiver. De la fin janvier à la fin mai selon les régions, elles quittent le nid en procession pour s’enterrer dans le sol. Sur certaines côtes de l’Atlantique (Cap Ferret, île de Ré, golfe du Morbihan, sud du Finistère), ces processions peuvent avoir lieu avant l’hiver.",
+      "autresEssences": "Les pins sont les hôtes habituels. La page cite aussi le cèdre, le douglas et le cyprès de Lambert comme hôtes possibles.",
+      "periodeDebutMois": 9,
+      "periodeFinMois": 5,
+      "explicationCourte": "Des chenilles urticantes qui mangent les aiguilles des pins de l’automne au printemps. Elles passent l’hiver dans un nid de soie blanc, bien en lumière en haut de l’arbre, puis descendent en file pour s’enterrer. Leurs poils sont dangereux pour les gens et les animaux, même quand les nids sont vides.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les chenilles mangent de plus en plus d’aiguilles à mesure qu’elles grandissent, et les pins perdent leurs aiguilles en hiver et au début du printemps. Ils poussent moins, mais un arbre en bonne santé supporte bien l’attaque. Un arbre affaibli, ou un jeune arbre attaqué plusieurs années de suite, en souffre plus longtemps et résiste moins aux scolytes et au pissode ; il peut alors mourir, mais c’est exceptionnel. Les poils urticants gênent fortement le travail en forêt et la fréquentation des lieux touristiques.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "irritant",
+      "risqueHumainAnimalNote": "À partir du troisième stade, les poils des chenilles provoquent des urtications. Les nids d’hiver restent une source de poils urticants même après le départ des chenilles. Un nid doit faire prendre toutes les précautions pour les personnes et les animaux sensibles.",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "houppier",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Ne touchez ni les nids ni les chenilles, même quand le nid semble vide : les poils urticants y restent. Un nid de soie blanc en haut d’un pin doit faire prendre toutes les précautions pour les personnes et les animaux sensibles. Surveillez surtout les jeunes pins et les arbres affaiblis.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond ses œufs en un manchon de 4 à 5 cm autour de deux aiguilles ou plus. Un mois plus tard, les jeunes chenilles sortent et vivent en groupe : elles mangent les aiguilles la nuit et s’abritent dans de petits nids de soie qu’elles quittent en se déplaçant. À l’automne, elles tissent leur nid d’hiver sur la partie la plus ensoleillée de l’arbre, souvent en hauteur, et continuent de grandir jusqu’à la fin de l’hiver.",
+      "gestion": "Il y a une génération par an, avec des années de pullulation suivies d’années de recul. Au dernier stade, les chenilles quittent le nid en procession et s’enterrent dans le sol, où elles se changent en chrysalides dans un cocon. Elles peuvent y rester en attente un, deux ou trois ans, ce qui fait sortir la même année des papillons de plusieurs générations. Plus le climat est doux, plus les papillons sortent tard et plus les chenilles grandissent vite.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "cardinal",
+          "libelle": "À la fin de l’automne, des nids d’hiver en soie dense et blanche, sur les parties bien éclairées de l’arbre."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des chenilles en groupe, jaune vert et longues de 3 mm au début, roussâtres avec des soies blanches sur les côtés et près de 5 cm au dernier stade."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "dessechement",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En automne, des bouquets d’aiguilles mangées en partie par les jeunes chenilles, frisées et brun paille."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En hiver et au début du printemps, l’arbre peut perdre toutes ses aiguilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En été, la ponte : un manchon de 4 à 5 cm autour de deux aiguilles ou plus."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "cedrus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "cupressus-macrocarpa",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Des nids d’hiver en soie dense et blanche, sur les parties bien éclairées de l’arbre, à la fin de l’automne.",
+        "Des chenilles qui descendent du nid en file pour s’enterrer, de la fin janvier à la fin mai selon les régions.",
+        "Au dernier stade, une chenille de près de 5 cm, roussâtre, avec des soies blanches sur les côtés.",
+        "En automne, des bouquets d’aiguilles mangées en partie, frisées et brun paille."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les peuplements clairs, les lisières sud, les clairières et les arbres isolés sur une crête.",
+        "Un arbre affaibli par le climat ou le sol, ou un jeune arbre attaqué plusieurs années de suite.",
+        "Un climat doux, qui accélère la croissance des chenilles."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-processionnaire-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "risque_humain_animal",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1241017",
+          "fichier": "donnees/phyto/brouillons/images/processionnaire-pin-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de John Ghent, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Un nid de soie blanc couvert de chenilles, entre les aiguilles."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1329077",
+          "fichier": "donnees/phyto/brouillons/images/processionnaire-pin-ensemble.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Andrea Battisti, Università di Padova, Bugwood.org",
+          "partie": "ensemble",
+          "legende": "Des processions de chenilles au sol, qui vont s’enterrer, en Italie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101007",
+          "fichier": "donnees/phyto/brouillons/images/processionnaire-pin-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "La ponte, un manchon gris autour de deux aiguilles de pin."
+        }
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 3
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-pyrale-buis",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Pyrale du buis (Cydalima perspectalis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/24583/Forets-Pyrale-du-buis",
+      "nature": "officielle",
+      "publieeLe": "2017-09-18",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "buxus",
+      "nomScientifique": "Buxus",
+      "nomCommun": "Buis",
+      "article": "un",
+      "synonymes": [
+        "buis commun"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "pyrale-buis",
+      "nomCommun": "Pyrale du buis",
+      "nomScientifique": "Cydalima perspectalis",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cydalima perspectalis (la pyrale du buis), un papillon de nuit dont la chenille mange le buis. Il est envahissant : venu d’Asie de l’Est, il a été repéré en France en 2008.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "bourgeon",
+        "rameau",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "Les chenilles sortent de l’hiver en février et commencent à manger. Elles se changent en chrysalides fin mars ou début avril, et les premiers papillons volent fin mai ou début juin. Deux à trois générations se suivent jusqu’à l’automne. Les jeunes chenilles passent l’hiver dans un cocon de feuilles et de soie.",
+      "autresEssences": "La page dit que la pyrale ne s’attaque qu’au buis.",
+      "periodeDebutMois": 2,
+      "periodeFinMois": 10,
+      "explicationCourte": "Une chenille verte à tête noire qui mange les feuilles puis l’écorce verte du buis, sous un réseau de soie. Le buis se décolore et peut perdre toutes ses feuilles. Elle fait deux à trois générations par an et ne s’attaque qu’au buis.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les chenilles peuvent faire de très gros dégâts. Après une attaque légère, le buis refait des feuilles ; en pullulation, il est entièrement dépouillé. Il refeuille en général la saison suivante, mais la pyrale revient souvent sur les jeunes feuilles, et certaines tiges dépérissent. Ces pertes de feuilles affaiblissent fortement le buis. Quand il meurt en masse, le risque d’incendie augmente pour un temps, et le sol des pentes est moins bien retenu.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "ensemble",
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez l’intérieur du buis : des toiles de soie, des chenilles vertes à tête noire et des crottes vert foncé au pied signalent la pyrale. Surveillez le buis pendant qu’il refait ses feuilles, car la pyrale y revient souvent.",
+      "prevention": null,
+      "commentCaArrive": "En février, les chenilles sortent de l’hiver et mangent les feuilles et l’écorce verte des pousses. Jeunes, elles raclent la surface des feuilles ; plus grandes, elles mangent tout le feuillage. Quand il n’y a plus de feuilles, affamées, elles rongent l’écorce verte des rameaux, des fines branches jusqu’au pied de l’arbuste.",
+      "gestion": "Il y a deux à trois générations par an en France. Les papillons volent la nuit. Chaque femelle vit une quinzaine de jours et peut pondre plus de 2000 œufs. Les jeunes chenilles passent l’hiver dans un cocon de feuilles et de soie blanche, entre les feuilles ou dans des fentes voisines.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir",
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Une chenille vert clair rayée de vert foncé sur la longueur, à tête noire et luisante, avec des verrues noires et quelques longs poils blancs."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "toile",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Un réseau de soie qui recouvre le buis là où les chenilles mangent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles se racornissent et le buis se décolore."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le buis perd une partie ou la totalité de ses feuilles, et l’écorce verte des rameaux est rongée."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Certaines tiges dépérissent, surtout quand la pyrale revient sur un buis qui refait ses feuilles."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "buxus",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une chenille vert clair rayée de vert foncé, à tête noire et luisante, avec des verrues noires et de longs poils blancs isolés.",
+        "Un réseau de soie sur le buis, des feuilles racornies, et un buis qui se décolore.",
+        "Au pied du buis, beaucoup de crottes vert foncé.",
+        "Un papillon d’environ 5 cm, blanc lustré, aux ailes blanches et brunes avec des reflets dorés et violets."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Deux à trois générations par an, et des femelles qui pondent chacune plus de 2000 œufs.",
+        "Un buis qui refait ses feuilles : la pyrale l’attaque souvent à ce moment."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2017-09-18",
+      "sources": [
+        {
+          "source": "ephytia-pyrale-buis",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cydalima%20perspectalis6638.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pyrale-buis-feuille.jpg",
+          "licence": "CC0",
+          "credit": "Photo de I. Sáček senior, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une chenille à tête noire dans un buis aux feuilles mangées et séchées, en République tchèque."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Buchsbaumzuensler%20gespinst%20Cydalima%20perspectalis%204410.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pyrale-buis-feuille-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de AtelierMonpli, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "De près, la chenille rayée dans sa soie, au milieu de ses crottes vertes, sur un buis."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Cydalima%20perspectalis6646.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/pyrale-buis-rameau.jpg",
+          "licence": "CC0",
+          "credit": "Photo de I. Sáček senior, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Des rameaux de buis rongés, aux feuilles sèches et prises dans la soie."
+        }
+      ],
+      "noteImpact": 3,
+      "noteAgressivite": 3,
+      "noteFrequence": 2
+    }
+  ]
+}

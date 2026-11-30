@@ -1,0 +1,284 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-petit-bostryche-pin",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Scolytes Ips aminitus, Ips duplicatus, Ips sexdentatus, Ips cembrae, Ips typographus : le petit bostryche du pin (Ips amitinus), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19458/VigiHorti-Ips-aminitus-etc",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea-abies",
+      "nomScientifique": "Picea abies",
+      "nomCommun": "Épicéa commun",
+      "article": "un",
+      "synonymes": [
+        "épicéa"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus-sylvestris",
+      "nomScientifique": "Pinus sylvestris",
+      "nomCommun": "Pin sylvestre",
+      "article": "un",
+      "synonymes": [],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "petit-bostryche-pin",
+      "nomCommun": "Petit bostryche du pin",
+      "nomScientifique": "Ips amitinus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Ips amitinus (le petit bostryche du pin), un scolyte : un petit coléoptère qui se nourrit de bois et creuse ses galeries sous l’écorce. La page l’écrit « Ips aminitus » et le traite avec quatre autres Ips réglementés (I. duplicatus, I. sexdentatus, I. cembrae, I. typographus), qui ont leurs propres fiches. Ce qu’elle dit des dégâts vaut pour tous ces Ips.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "ecorce",
+        "tronc",
+        "rameau",
+        "aiguille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes volent de mars à juin, quand il fait 15 à 20 °C. Une deuxième génération peut s’envoler en juillet et en août s’il fait assez chaud. Ce scolyte passe l’hiver adulte hors de l’arbre, dans la végétation en décomposition.",
+      "autresEssences": "La page donne comme hôtes principaux l’épicéa commun (Picea abies), le pin sylvestre (Pinus sylvestris) et d’autres pins, le mélèze et le sapin. Elle le situe dans les zones de montagne de France et d’Europe, au-dessus de 1 000 m.",
+      "periodeDebutMois": 3,
+      "periodeFinMois": 8,
+      "explicationCourte": "Un petit scolyte de montagne qui creuse ses galeries sous l’écorce de l’épicéa, des pins, du mélèze et du sapin, surtout sur des arbres affaiblis. Les rameaux sèchent, les aiguilles jaunissent puis brunissent, et l’arbre peut mourir en quelques mois. Organisme réglementé pour certaines zones protégées.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les galeries creusées sous l’écorce par les larves et les adultes gênent la circulation de la sève. Les rameaux sèchent peu à peu, et leurs aiguilles jaunissent puis brunissent. Selon le nombre d’insectes, l’arbre peut mourir en quelques mois. Ces scolytes apportent aussi des champignons (Ophiostoma) qui envahissent le bois et le font bleuir.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : règles de circulation des végétaux d’Abies, Larix, Picea et Pinus de plus de 3 m de haut (hors fruits et semences) envoyés vers certaines zones protégées.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "ecorce",
+        "tronc",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Regardez de près le tronc des arbres qui jaunissent : de petits trous de 1 à 2 mm, de la sciure dans les fentes de l’écorce, parfois de la résine autour des trous. En pépinière, inspectez les parcelles à la fin de l’été, puis de nouveau avant la mi-avril, avant la sortie des premiers adultes.",
+      "prevention": "La page conseille de soigner la croissance et la vigueur des arbres, avec une bonne alimentation en eau et en éléments minéraux, car les arbres affaiblis sont attaqués en premier. Elle rappelle que le transport de grumes infestées (des troncs abattus avec leur écorce) disperse le ravageur.",
+      "commentCaArrive": "Les insectes déjà installés dans un arbre libèrent des odeurs (des phéromones) qui en attirent d’autres. Ils creusent des galeries sous l’écorce pour s’accoupler et pondre. Les larves, blanches à tête noire, sans pattes, d’environ 5 mm, creusent à leur tour pour se nourrir, puis deviennent adultes et sortent en perçant des trous ronds dans l’écorce. Ces scolytes s’installent de préférence dans des arbres affaiblis ou stressés, après une sécheresse ou une tempête.",
+      "gestion": "Les adultes volent plusieurs kilomètres, dans le sens du vent. Le transport de grumes infestées disperse aussi l’insecte. Le petit bostryche du pin passe l’hiver adulte hors de l’arbre, dans des galeries creusées dans la végétation en décomposition.",
+      "traitement": "Avant toute intervention, la page demande de prendre contact avec le SRAL. Elle conseille d’arracher entièrement les arbres infestés et de les brûler, puis d’inspecter chacun des autres arbres de la parcelle pour vérifier qu’il n’y a pas d’autre foyer.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "De petits trous de 1 à 2 mm dans l’écorce, percés par les adultes."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "sciure",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "De la sciure dans les fentes de l’écorce, près des trous."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sous l’écorce, les galeries creusées par les adultes et les larves ; leur dessin change selon l’espèce d’Ips."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "ecoulement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Parfois, de petits tubes de résine autour des trous ; sur un arbre très attaqué, des coulées de résine et une écorce qui éclate."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [
+            "jaune",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les rameaux sèchent peu à peu, et leurs aiguilles jaunissent puis brunissent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "L’arbre peut mourir en quelques mois."
+        },
+        {
+          "nature": "signe",
+          "partie": "ecorce",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "De petits coléoptères d’au plus 5 mm, foncés à noirs, couverts de poils clairs, dont l’arrière des ailes dures est aplati et dentelé."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea-abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus-sylvestris",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "De petits trous de 1 à 2 mm dans l’écorce, avec de la sciure dans les fentes tout près.",
+        "Sous l’écorce, des galeries creusées par les adultes et les larves.",
+        "Des rameaux qui sèchent, aux aiguilles jaunes puis brunes.",
+        "De petits coléoptères d’au plus 5 mm, foncés, poilus, dont l’arrière des ailes dures est aplati et dentelé."
+      ],
+      "criteresExclusion": [
+        "Les autres Ips réglementés (I. duplicatus, I. sexdentatus, I. cembrae, I. typographus) font les mêmes dégâts. Leurs galeries n’ont pas le même dessin, et seul un spécialiste distingue les espèces à coup sûr."
+      ],
+      "facteursFavorisants": [
+        "Des arbres affaiblis ou stressés, par exemple après une sécheresse ou une tempête.",
+        "Une température de 15 à 20 °C au printemps, qui déclenche le vol des adultes.",
+        "Un été chaud, qui permet une deuxième génération."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Distinguer les espèces d’Ips à l’œil nu demande un spécialiste. En cas de doute, il faut s’adresser au SRAL ou au Laboratoire de la santé des végétaux de Montpellier, laboratoire national de référence pour les insectes.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-petit-bostryche-pin",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "prevention",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258319",
+          "fichier": "donnees/phyto/brouillons/images/petit-bostryche-pin-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Les galeries en étoile du petit bostryche, sur le bois mis à nu sous l’écorce."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1190016",
+          "fichier": "donnees/phyto/brouillons/images/petit-bostryche-pin-ecorce-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la santé des forêts, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Des galeries et des adultes noirs sous l’écorce d’un épicéa commun."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1258320",
+          "fichier": "donnees/phyto/brouillons/images/petit-bostryche-pin-ecorce-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Stanislaw Kinelski, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "D’autres galeries du petit bostryche creusées dans le bois."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-psylle-eleagnus",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Psylle de l’eleagnus (Cacopsylla fulguralis), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/25517/VigiJardin-Psylle-de-l-eleagnus",
+      "nature": "officielle",
+      "publieeLe": "2019-03-01",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "elaeagnus",
+      "nomScientifique": "Elaeagnus",
+      "nomCommun": "Éléagnus",
+      "article": "un",
+      "synonymes": [
+        "chalef",
+        "elaeagnus",
+        "éléagnus de Ebbinge"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "psylle-eleagnus",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Toute la saison, sauf par très grand froid ou par très forte chaleur : les adultes sont actifs dès 2 à 3 °C et s’arrêtent au-delà de 30 à 35 °C."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-01",
+      "sources": [
+        {
+          "source": "ephytia-psylle-eleagnus",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "gravite_selon_la_source"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "nomCommun": "Psylle de l’éléagnus",
+      "nomScientifique": "Cacopsylla fulguralis",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Cacopsylla fulguralis (le psylle de l’éléagnus). C’est un petit insecte piqueur de 2 mm environ, qui suce la sève.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau"
+      ],
+      "quandCaSeVoit": "La page situe la période à risque de février à octobre. Les adultes sont actifs dès 2 à 3 °C ; ils disparaissent quand il fait plus de 30 à 35 °C, puis reviennent à l’automne jusqu’aux gelées.",
+      "autresEssences": "La page dit que beaucoup d’arbres et d’arbustes ont leurs psylles, mais que celui-ci ne vit que sur les Elaeagnus.",
+      "periodeDebutMois": 2,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un petit insecte piqueur qui ne vit que sur l’éléagnus. Ses larves rejettent un liquide sucré et des filaments blancs, sur lesquels pousse une poussière noire. Les jeunes pousses et les feuilles se déforment, et une forte attaque fait mourir et tomber les feuilles.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les jeunes pousses et les feuilles se déforment. Les feuilles se couvrent d’un liquide collant, puis d’une poussière noire. Quand l’attaque est forte, les feuilles meurent et tombent.",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "feuille",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. De février à octobre, regardez chaque semaine si les feuilles collent, et cherchez l’insecte sur le dessus des feuilles.",
+      "commentCaArrive": "La femelle pond de 10 à 20 œufs sous les feuilles, parfois dessus. Les œufs, d’environ 0,3 mm, sont crème puis jaune orangé. La larve grandit en 30 jours environ, de 0,4 à 1,8 mm. Jeune, elle s’abrite sous les écailles des bourgeons et sous les débris collés au revers des feuilles ; plus âgée, on la voit sous les feuilles ou sur les tiges. Elle suce la sève et rejette un liquide sucré, le miellat, sur lequel pousse une poussière noire, la fumagine.",
+      "gestion": "Les adultes ont des ailes : ils se déplacent facilement et passent d’une plante à l’autre. Ils sont actifs dès 2 à 3 °C, s’arrêtent l’été quand il fait plus de 30 à 35 °C, et reviennent à l’automne jusqu’aux gelées.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des filaments blancs rejetés par les larves, avec du miellat collant : c’est ce qui trahit l’insecte."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "tache",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles sont salies de miellat collant, sur lequel pousse une poussière noire, la fumagine."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les jeunes pousses se déforment."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les feuilles se déforment."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est forte, les feuilles meurent et tombent."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "De petits insectes bruns de 2 mm environ, ailés, et leurs larves sous les feuilles ou sur les tiges."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "elaeagnus",
+          "specificite": "strict"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des filaments blancs et un liquide collant sur les feuilles, puis une poussière noire.",
+        "Les jeunes pousses et les feuilles se déforment.",
+        "L’adulte mesure 2 à 2,5 mm, il est brun plus ou moins foncé et porte des ailes transparentes.",
+        "Ce psylle ne vit que sur l’éléagnus."
+      ]
+    }
+  ]
+}

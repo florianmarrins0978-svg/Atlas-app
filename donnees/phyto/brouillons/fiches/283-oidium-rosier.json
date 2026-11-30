@@ -1,0 +1,210 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-oidium-rosier",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Oïdium du rosier (Podosphaera pannosa), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/18923/VigiJardin-Oidium-du-rosier",
+      "nature": "officielle",
+      "publieeLe": "2019-03-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "rosa",
+      "nomScientifique": "Rosa",
+      "nomCommun": "Rosier",
+      "article": "un",
+      "synonymes": [
+        "rosiers"
+      ],
+      "rang": "genre",
+      "port": "arbuste"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "oidium-rosier",
+      "nomCommun": "Oïdium du rosier",
+      "nomScientifique": "Podosphaera pannosa",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Podosphaera pannosa, que la page nomme aussi Sphaerotheca pannosa. On appelle aussi cette maladie le blanc du rosier.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "rameau",
+        "fleur"
+      ],
+      "quandCaSeVoit": "La période à risque va d'avril à octobre. La maladie se montre surtout au printemps et à l'automne. En été, il fait en général trop chaud pour elle.",
+      "autresEssences": "La page ne nomme aucune autre plante que le rosier.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Maladie causée par un champignon, sur le rosier. Les jeunes pousses et les feuilles se couvrent de taches poudreuses blanches, les feuilles se déforment et les boutons de fleurs sèchent. Elle revient surtout au printemps et à l'automne.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les feuilles peuvent se déformer fortement, et les boutons de fleurs envahis par le champignon se dessèchent.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "feuille",
+        "fleur",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte n'est décrit pour cette maladie, mais toute lutte doit commencer dès les premières taches sur les feuilles. Regardez donc les deux faces des feuilles chaque semaine, d'avril à octobre. Au tout début, on ne voit qu'une légère décoloration, surtout sous la feuille.",
+      "prevention": null,
+      "commentCaArrive": "Le champignon aime les tissus jeunes. Il se développe quand les nuits sont fraîches et humides, avec de la rosée le matin, et que les journées sont assez chaudes et sèches. Un temps chaud et humide sans eau sur les feuilles, comme par temps orageux, lui convient aussi. Une fois installé, il s'étale à la surface et fabrique beaucoup de spores en chaînes.",
+      "gestion": "Ses spores peuvent passer l'hiver sur les débris de plantes malades, à la surface du sol. Le champignon peut aussi passer l'hiver dans la plante, sous forme de filaments. Ses spores sont surtout emportées par le vent.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "en_plages"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des taches poudreuses blanchâtres sur les feuilles."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "poudre_blanche",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "Les jeunes pousses se couvrent aussi de taches poudreuses blanchâtres."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "La feuille peut se déformer fortement."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [
+            "face_inferieure"
+          ],
+          "poids": "possible",
+          "libelle": "Au tout début, une légère décoloration de la feuille, surtout visible dessous."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les boutons de fleurs envahis par le champignon se dessèchent."
+        },
+        {
+          "nature": "signe",
+          "partie": "fleur",
+          "motif": "feutrage_blanc",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Le feutrage blanc peut couvrir les boutons de fleurs."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "rosa",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Au tout début, une légère décoloration des feuilles, surtout visible sous la feuille.",
+        "Puis des taches poudreuses blanchâtres sur les jeunes pousses et sur les feuilles.",
+        "Les feuilles peuvent se déformer fortement.",
+        "Les boutons de fleurs envahis se dessèchent.",
+        "Quand le feutrage blanc se voit bien, l'attaque est déjà avancée."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Des nuits fraîches et humides, avec de la rosée le matin, suivies de journées assez chaudes et sèches.",
+        "Un temps chaud et humide, sans eau sur les feuilles, comme par temps orageux.",
+        "Les tissus jeunes : les pousses et les jeunes feuilles."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-03-07",
+      "sources": [
+        {
+          "source": "ephytia-oidium-rosier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5573812",
+          "fichier": "donnees/phyto/brouillons/images/oidium-rosier-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Dr. Parthasarathy Seethapathy, Amrita School of Agricultural Sciences, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des taches poudreuses blanches sur une feuille de rosier."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Ruhland%2C%20Grenzstr.%203%2C%20Echter%20Rosentaupilz%20auf%20Rosenknospen%2C%20Fr%C3%BChsommer%2C%2002.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-rosier-fleur.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Wilhelm Zimmerling PAR, via Wikimedia Commons",
+          "partie": "fleur",
+          "legende": "Des boutons de rosier couverts du feutrage blanc du champignon."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Podosphaera%20pannosa%20G44%20%283%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/oidium-rosier-rameau.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jerzy Opioła, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Le feutrage blanc du champignon sur la tige d'un églantier (Rosa canina)."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

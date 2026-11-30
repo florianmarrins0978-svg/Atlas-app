@@ -1,0 +1,198 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-petite-saperde",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Petite saperde (Saperda populnea), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19055/Forets-Petite-saperde",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "petite-saperde",
+      "nomCommun": "Petite saperde",
+      "nomScientifique": "Saperda populnea",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Saperda populnea (la petite saperde), un petit coléoptère à longues antennes.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "rameau",
+        "branche",
+        "tronc"
+      ],
+      "quandCaSeVoit": "Les adultes sortent en mai et en juin, et les femelles pondent en juin et en juillet. Le développement dure en général 2 ans, parfois 3.",
+      "autresEssences": "Surtout le peuplier. La page nomme aussi le saule.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 7,
+      "explicationCourte": "Un petit capricorne noir taché de jaune qui pond dans les jeunes tiges et les petites branches des peupliers. On voit des entailles en fer à cheval et des renflements les uns derrière les autres, en chapelet. La tige atteinte peut sécher ou casser, surtout en pépinière et en très jeune plantation.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "L’insecte fait surtout du tort aux pépinières et aux très jeunes plantations. Les galeries abîment les tissus de la tige, qui peut sécher, et elles la font casser plus facilement sous le vent, le gel ou le givre. Les blessures peuvent aussi laisser entrer des champignons, comme Dothichiza.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Les tiges percées par les galeries cassent plus facilement sous le vent, le gel ou le givre.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "rameau",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les jeunes tiges, les rejets et les petites branches : des entailles en fer à cheval et des renflements en chapelet sont ses signes.",
+      "prevention": null,
+      "commentCaArrive": "En juin et en juillet, la femelle creuse avec ses mâchoires une entaille en fer à cheval sur une tige fine, de moins de 3 cm, et y pond un œuf ; elle en pond une centaine. La tige réagit en formant un renflement, que la jeune larve mange en premier. Les larves sortent en moins de 15 jours, creusent d’abord une galerie en demi-cercle, puis atteignent le cœur de la tige à la fin de l’été et y creusent une galerie qui monte, où elles passent l’hiver. Elles continuent de manger jusqu’en septembre ou octobre de l’année suivante, puis se transforment au bout de leur galerie.",
+      "gestion": "Les adultes sortent en mai et en juin par un trou rond, puis montent dans le houppier manger les feuilles. Les larves passent deux hivers dans la tige.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sur les jeunes tiges et les petites branches, des entailles en fer à cheval, les deux branches du fer tournées vers le haut."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des renflements les uns derrière les autres sur la tige, comme un chapelet."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Un trou de sortie rond."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "La tige principale des jeunes plants peut sécher, ou casser au niveau des galeries."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur les jeunes tiges, les rejets et les petites branches, des entailles en fer à cheval, les deux branches du fer tournées vers le haut.",
+        "Des renflements les uns derrière les autres sur la tige, comme un chapelet.",
+        "Un trou de sortie rond.",
+        "L’adulte est un petit capricorne de 10 à 15 mm, noir avec des bandes et des taches jaunâtres sur la tête et sur les ailes dures (4 à 5 taches par aile), et de longues antennes annelées.",
+        "La larve, sans pattes et blanche, mesure 20 mm à la fin de sa croissance."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Les pépinières et les très jeunes plantations.",
+        "Les tiges et les rameaux fins, de moins de 3 cm de diamètre, où la femelle pond."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-petite-saperde",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1141013",
+          "fichier": "donnees/phyto/brouillons/images/petite-saperde-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une entaille de ponte en fer à cheval sur une tige renflée."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1141005",
+          "fichier": "donnees/phyto/brouillons/images/petite-saperde-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une tige attaquée, avec ses renflements en chapelet."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1141003",
+          "fichier": "donnees/phyto/brouillons/images/petite-saperde-rameau-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "rameau",
+          "legende": "L’adulte, noir taché de jaune, sur une tige."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 2
+    }
+  ]
+}

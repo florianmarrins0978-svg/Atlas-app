@@ -1,0 +1,173 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-cecidomyie-chou-fleur",
+      "organisme": "INRAE, Ephytia",
+      "titre": "Cécidomyie du chou-fleur (Contarinia nasturtii), rubrique VigiJardin",
+      "url": "https://ephytia.inrae.fr/fr/C/26195/VigiJardin-Cecidomyie-du-chou-fleur",
+      "nature": "officielle",
+      "publieeLe": "2019-11-12",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "brassica-oleracea",
+      "nomScientifique": "Brassica oleracea",
+      "nomCommun": "Chou",
+      "article": "un",
+      "synonymes": [
+        "choux",
+        "chou cabus",
+        "chou frisé",
+        "chou-fleur",
+        "brocoli"
+      ],
+      "rang": "espece",
+      "port": "autre"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "cecidomyie-chou-fleur",
+      "nomCommun": "Cécidomyie du chou-fleur",
+      "nomScientifique": "Contarinia nasturtii",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Contarinia nasturtii (la cécidomyie du chou-fleur), une toute petite mouche brun clair de moins de 2 mm, aux ailes velues. Seules ses larves font des dégâts.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "feuille",
+        "fleur",
+        "bourgeon",
+        "ensemble"
+      ],
+      "quandCaSeVoit": "De mai à août. Les mouches volent surtout en juin, en juillet et en août. La page conseille de regarder les jeunes plants chaque semaine, de juin à août.",
+      "autresEssences": "La page cite aussi le brocoli, les choux pommés et le radis.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 8,
+      "explicationCourte": "Une minuscule mouche dont les larves attaquent le cœur des jeunes choux-fleurs. Les feuilles se tordent et se boursouflent, et la pomme ne se forme pas : le chou devient « borgne ». Les plaies laissent ensuite entrer la pourriture.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les dégâts sont forts et peuvent être très graves : souvent, la pomme du chou-fleur ne se forme pas. Les blessures des larves laissent entrer des bactéries et des champignons, qui font pourrir la plante.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "bourgeon",
+        "ensemble"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Une fois par semaine, de juin à août, regardez les jeunes plants : des feuilles tordues et boursouflées, un cœur qui ne forme pas de pomme. Avec une petite loupe, cherchez les larves au cœur du chou-fleur.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond des paquets d’une dizaine d’œufs sur la queue des jeunes feuilles ou sur la pomme. Ils éclosent en 3 à 5 jours. Les larves attaquent de préférence les jeunes plants : elles rejettent une salive qui digère les tissus en train de pousser. Elles ont besoin d’humidité, et elles peuvent arrêter de grandir en attendant de meilleures conditions. Elles sont adultes au bout de trois semaines.",
+      "gestion": "Les larves se laissent tomber au sol et tissent un cocon dans les premiers centimètres de terre. Les mouches en sortent deux semaines plus tard et ne vivent qu’un à trois jours. Trois générations se chevauchent ainsi de mai au début de l’automne.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les feuilles se courbent et se boursouflent."
+        },
+        {
+          "nature": "symptome",
+          "partie": "fleur",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "La pomme ne se forme pas ; à sa place, une petite bosse au cœur du chou-fleur, qu’on dit « borgne »."
+        },
+        {
+          "nature": "signe",
+          "partie": "bourgeon",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au cœur du chou-fleur, là où il pousse, des larves qu’on voit à la loupe."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "necrose",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Les blessures laissent entrer bactéries et champignons, et la plante pourrit."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "brassica-oleracea",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Sur un jeune chou-fleur, les feuilles se courbent et se boursouflent.",
+        "La pomme ne se forme pas : le chou est « borgne », avec une petite bosse à la place.",
+        "À la loupe, des larves au cœur du chou-fleur, là où il pousse."
+      ],
+      "criteresExclusion": [
+        "Des feuilles boursouflées et une pomme qui ne se forme pas peuvent aussi venir de fortes chaleurs ou d’une carence, sans aucun insecte."
+      ],
+      "facteursFavorisants": [
+        "L’humidité, dont les larves ont besoin.",
+        "Les jeunes plants, que les larves attaquent de préférence."
+      ],
+      "informationsRequises": [
+        "Une photo de près du cœur du chou-fleur, où l’on cherche les larves."
+      ],
+      "methodeConfirmation": "Chercher les larves à la loupe au cœur du chou-fleur, là où il pousse. Les mouches adultes, trop petites et vivant trop peu de temps, ne se voient presque pas à l’œil nu.",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2019-11-12",
+      "sources": [
+        {
+          "source": "ephytia-cecidomyie-chou-fleur",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion",
+            "methode_confirmation"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Draaihartigheid%20bij%20bloemkool%20%28Contarinia%20nasturtii%20damage%20on%20cauliflower%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/cecidomyie-chou-fleur-ensemble.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un chou-fleur attaqué : le cœur sans pomme, entouré de feuilles déformées."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

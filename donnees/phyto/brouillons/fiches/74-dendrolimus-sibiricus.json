@@ -1,0 +1,230 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-dendrolimus-sibiricus",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Dendrolimus sibiricus (Dendrolimus superans sibiricus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/26453/Forets-Dendrolimus-sibiricus",
+      "nature": "officielle",
+      "publieeLe": "2022-02-25",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "dendrolimus-sibiricus",
+      "nomCommun": "Dendrolimus sibiricus",
+      "nomScientifique": "Dendrolimus superans sibiricus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Dendrolimus superans sibiricus (que la page écrit aussi Dendrolimus sibericus), un grand papillon de nuit dont la chenille mange les aiguilles des résineux. Il vit aujourd’hui en Sibérie, dans le nord-est de la Chine, le nord de la Mongolie et en Corée du Nord. La page ne le signale pas en France, où vit en revanche une espèce voisine, Dendrolimus pini.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "rameau",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les papillons volent en mai et juin. Les jeunes chenilles sortent en juin et juillet et mangent jusqu’à l’automne, puis passent l’hiver dans la litière. Elles remontent sur les troncs au printemps et mangent le feuillage jusqu’à l’automne suivant. Le cycle dure en général deux ans, parfois un seul quand il fait chaud.",
+      "autresEssences": "La page dit que l’insecte s’attaque à tous les résineux, et dans son pays d’origine à la très grande majorité d’entre eux (pins, épicéas, sapins, mélèzes). La sensibilité des résineux de France n’est pas connue.",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Un grand papillon de nuit de Sibérie, qui n’est pas signalé en France, dont la très grande chenille mange les aiguilles de presque tous les résineux. Ses pullulations peuvent dépouiller et tuer des forêts entières. En France, les forêts de montagne et du nord seraient les plus exposées.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Les chenilles peuvent dépouiller très fortement les résineux, jusqu’à faire mourir les arbres en masse. On ne sait pas comment les résineux de France y résisteraient. Les pullulations reviennent en général tous les dix ans environ, durent 2 à 3 ans, et suivent souvent des années sèches.",
+      "impactMecanique": "inconnu",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "rameau",
+        "aiguille",
+        "tronc"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez la taille des chenilles qui mangent les aiguilles : en fin de croissance, celle-ci mesure de 5 à 8 cm, bien plus que les autres chenilles des résineux. En mai ou juin, un très grand papillon brun violet, avec un point blanc au milieu des ailes de devant, est un autre signe.",
+      "prevention": null,
+      "commentCaArrive": "La femelle pond 200 à 250 œufs, par petits groupes, sur les aiguilles et les branches, plutôt dans le bas de la cime, parfois sur le tronc. Les chenilles mangent les aiguilles et parfois l’écorce des jeunes rameaux, du printemps à l’automne. Elles passent deux hivers dans la litière, au pied des arbres, et remontent par les troncs au printemps. Elles se changent en chrysalides dans la cime, en mai et juin.",
+      "gestion": "Les populations font de grandes pullulations sur de grandes surfaces. L’insecte préfère les versants sud des montagnes. En France, les forêts de montagne ou du nord du pays seraient plus exposées que celles de plaine ou du sud.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Des chenilles de très grande taille en fin de croissance, de 5 à 8 cm, sur les rameaux."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Les résineux perdent leurs aiguilles, parfois en grande partie."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "violet",
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "En mai et juin, un grand papillon de 4 à 10 cm d’envergure, aux ailes brun violet avec un point blanc au milieu des ailes de devant."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "brun",
+            "jaune"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des œufs ovales d’environ 2 mm, brun jaune à verdâtres, en petits groupes sur les aiguilles, les branches et parfois le tronc."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une très grande chenille en fin de croissance, jusqu’à 5 à 8 cm : sa taille la distingue des autres chenilles des résineux.",
+        "En mai et juin, un grand papillon aux ailes brun violet, avec un point blanc au milieu des ailes de devant.",
+        "Des œufs en petits groupes sur les aiguilles, les branches et parfois le tronc.",
+        "Des résineux qui perdent beaucoup d’aiguilles."
+      ],
+      "criteresExclusion": [
+        "Dendrolimus pini, une espèce voisine présente en France, peut être confondue avec lui."
+      ],
+      "facteursFavorisants": [
+        "Les années sèches, que suivent souvent les pullulations.",
+        "Les versants sud des montagnes, que l’insecte préfère.",
+        "Un climat chaud, qui peut faire tenir son cycle en un an au lieu de deux."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2022-02-25",
+      "sources": [
+        {
+          "source": "ephytia-dendrolimus-sibiricus",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "criteres_exclusion"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1335018",
+          "fichier": "donnees/phyto/brouillons/images/dendrolimus-sibiricus-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de John Ghent, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Une grande chenille velue, grise et noire, sur un rameau de mélèze de Sibérie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5174044",
+          "fichier": "donnees/phyto/brouillons/images/dendrolimus-sibiricus-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Vladimir Petko, V.N. Sukachev Institute of Forest SB RAS, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Le papillon posé sur un tronc de mélèze, avec le petit point blanc sur chaque aile de devant, en Mongolie."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/2130071",
+          "fichier": "donnees/phyto/brouillons/images/dendrolimus-sibiricus-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de David R. Lance, USDA APHIS PPQ, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Deux chenilles allongées sur les rameaux d’un résineux."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 3,
+      "noteFrequence": 0
+    }
+  ]
+}

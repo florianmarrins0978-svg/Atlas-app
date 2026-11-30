@@ -1,0 +1,267 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-scolyte-noir-japon",
+      "organisme": "INRAE, Ephytia (auteur : L. Nageleisen, DSF et DGAL)",
+      "titre": "Scolyte noir du Japon (Xylosandrus germanus), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20361/Forets-Scolyte-noir-du-Japon",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "quercus",
+      "nomScientifique": "Quercus",
+      "nomCommun": "Chêne",
+      "article": "un",
+      "synonymes": [
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "betula",
+      "nomScientifique": "Betula",
+      "nomCommun": "Bouleau",
+      "article": "un",
+      "synonymes": [
+        "bouleaux"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "carpinus",
+      "nomScientifique": "Carpinus",
+      "nomCommun": "Charme",
+      "article": "un",
+      "synonymes": [
+        "charmes"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "prunus-avium",
+      "nomScientifique": "Prunus avium",
+      "nomCommun": "Merisier",
+      "article": "un",
+      "synonymes": [
+        "merisiers"
+      ],
+      "rang": "espece",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "scolyte-noir-japon",
+      "nomCommun": "Scolyte noir du Japon",
+      "nomScientifique": "Xylosandrus germanus",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Xylosandrus germanus (le scolyte noir du Japon), un tout petit coléoptère noir qui perce le bois, venu du Japon et de Corée. Ses larves se nourrissent d’un champignon (souvent un Ophiostoma) que la femelle apporte dans les galeries.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "branche"
+      ],
+      "quandCaSeVoit": "Les femelles s’envolent en mars et en avril, puis creusent et pondent pendant quelques semaines. Deux générations par an semblent possibles quand le climat s’y prête, car la larve grandit en cinq à six semaines ; en Allemagne, on n’en voit en général qu’une.",
+      "autresEssences": "La page nomme les chênes, les hêtres, les bouleaux, les charmes, les épicéas, les sapins, les arbres fruitiers et la vigne. En Alsace, il a d’abord été trouvé sur le chêne rouge, le chêne pédonculé et le merisier. C’est l’une des espèces qui s’attaquent au plus grand nombre d’arbres, feuillus comme résineux.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Un tout petit coléoptère noir brillant, venu d’Asie, qui perce des galeries courtes dans le bois des arbres très dépérissants et des grumes fraîchement abattues, de presque toutes les essences. Il s’est répandu dans toute la France. Seul l’insecte adulte permet d’être sûr que c’est lui.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "C’est un insecte qui profite de la faiblesse des arbres : il attaque surtout les arbres très dépérissants, de toute taille, et les grumes fraîchement abattues. Ses galeries font perdre de la valeur au bois, mais restent peu profondes. Par temps sec, il peut participer à la mort de jeunes plants. Il gagne du terrain, et il est à surveiller de près pour les dégâts qu’il pourrait faire, notamment sur la vigne, les fruitiers et les feuillus précieux.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "branche"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Il s’installe surtout sur des arbres très dépérissants : regardez aussi ce qui a pu affaiblir l’arbre, et surveillez les jeunes plants par temps sec.",
+      "prevention": null,
+      "commentCaArrive": "La femelle creuse un couloir de 2 à 3 cm de profondeur, qu’elle élargit en une petite chambre d’environ 1 cm³. Elle creuse parfois d’autres galeries vers de nouvelles chambres. Elle y pond ses œufs par petits tas, au fil des quelques semaines du forage, si bien qu’on trouve tous les stades de l’insecte dans les galeries. Les larves mangent un champignon dont la femelle a semé les spores. Les jeunes mâles fécondent les femelles dans les chambres, puis meurent ou sont rejetés dehors avec la sciure et les déjections.",
+      "gestion": "L’insecte vient du Japon et de Corée. Il est signalé en Allemagne, dans la vallée du Rhin, depuis 1952, et a été trouvé en Alsace en 1988 et 1989. Il a depuis gagné toute la France. Il vit souvent avec d’autres scolytes qui percent le bois, comme Xyleborus dispar et Xyleborus saxeseni.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "De petits trous d’entrée de 1,1 à 1,8 mm dans le bois."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Sous chaque trou, une galerie qui s’élargit en une petite chambre d’environ 1 cm³. Parfois, plusieurs chambres reliées par une galerie."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Dans les chambres, des insectes de tous les stades à la fois : œufs en petits tas, larves, adultes noirs brillants."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "quercus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "betula",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "carpinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "prunus-avium",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Une galerie de 1,1 à 1,8 mm de diamètre qui s’élargit en une petite chambre d’environ 1 cm³. Parfois, plusieurs chambres reliées par une galerie.",
+        "La femelle adulte est un tout petit coléoptère noir brillant, de 2 à 2,3 mm. Le mâle, rarement vu, est deux fois plus petit et tout rond.",
+        "Surtout sur des arbres très dépérissants ou des grumes fraîchement abattues."
+      ],
+      "criteresExclusion": [
+        "D’autres scolytes qui percent le bois, notamment les Xyleborus."
+      ],
+      "facteursFavorisants": [
+        "Les arbres très dépérissants, de toute taille, et les grumes fraîchement abattues.",
+        "La sécheresse, qui l’aide à s’attaquer aux jeunes plants.",
+        "Un climat favorable, qui permet deux générations par an."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Seul l’examen de l’insecte adulte permet de confirmer de quel insecte il s’agit.",
+      "certitudeMax": "probable",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-scolyte-noir-japon",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/2101032",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-noir-japon-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Louis-Michel Nageleisen, Département de la Santé des Forêts, Bugwood.org",
+          "partie": "tronc",
+          "legende": "Des adultes qui sortent par dizaines de l’écorce d’un hêtre."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Xylosandrus%20germanus%20%2831299710464%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-noir-japon-tronc-2.jpg",
+          "licence": "CC BY-SA 2.0",
+          "credit": "Photo de Gilles San Martin, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "Un adulte noir brillant dans sa galerie, au cœur du bois."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Black%20Stem%20Borer%20-%20Flickr%20-%20treegrow.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/scolyte-noir-japon-tronc-3.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de Katja Schulz, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "L’adulte, tout petit coléoptère noir brillant, vu de très près, aux États-Unis."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

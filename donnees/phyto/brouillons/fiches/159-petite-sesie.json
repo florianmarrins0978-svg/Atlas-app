@@ -1,0 +1,209 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-petite-sesie",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Petite sésie (Paranthrene tabaniformis), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/19056/Forets-Petite-sesie",
+      "nature": "officielle",
+      "publieeLe": "2026-08-24",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "salix",
+      "nomScientifique": "Salix",
+      "nomCommun": "Saule",
+      "article": "un",
+      "synonymes": [
+        "saules"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "petite-sesie",
+      "nomCommun": "Petite sésie du peuplier",
+      "nomScientifique": "Paranthrene tabaniformis",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Paranthrene tabaniformis (la petite sésie du peuplier), un papillon qui ressemble à une guêpe et dont la chenille vit dans le bois des jeunes tiges.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "tronc",
+        "rameau"
+      ],
+      "quandCaSeVoit": "Les papillons sortent à la fin du printemps, et la ponte a lieu en juin et en juillet. La chenille creuse jusqu’en octobre, se repose l’hiver et finit sa croissance au printemps. Le cycle dure en général un an, parfois deux quand le froid a retardé la sortie des papillons.",
+      "autresEssences": "Surtout le peuplier. La page nomme aussi le saule.",
+      "periodeDebutMois": 5,
+      "periodeFinMois": 7,
+      "explicationCourte": "Un papillon qui ressemble à une guêpe, dont la chenille creuse une galerie au cœur des jeunes tiges de peuplier. On voit un renflement de la tige, l’écorce décollée autour d’un trou, et un cordon de sciure blanche. En pépinière et en jeune plantation, la tige peut casser ou le plant sécher.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les dégâts se voient surtout en pépinière et en jeune plantation. La tige risque de casser au niveau des galeries, et les plants peuvent sécher quand l’attaque est forte.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "La jeune tige risque de casser au niveau des galeries.",
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "tronc",
+        "rameau"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre cet insecte. Regardez les jeunes tiges : un renflement avec l’écorce décollée autour d’un trou, et un cordon de sciure blanche, sont ses signes.",
+      "prevention": null,
+      "commentCaArrive": "En juin et en juillet, la femelle pond dans les creux de l’écorce de jeunes plants de 1 à 3 ans, de préférence, ou d’arbres plus âgés au niveau d’une blessure. Dès sa sortie de l’œuf, la chenille traverse l’écorce et creuse dans le bois une galerie de 3 ou 4 cm dans le sens de la tige. La tige réagit en formant un renflement à cet endroit. La chenille continue sa galerie jusqu’en octobre, se repose l’hiver, puis finit sa croissance au printemps et revient vers son trou d’entrée pour s’y transformer.",
+      "gestion": "Les papillons sortent à la fin du printemps par le trou d’entrée de la chenille. Le cycle dure un an, ou deux quand le froid a retardé la sortie des papillons de l’année d’avant.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Un renflement de la jeune tige à l’endroit de l’attaque."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "sciure",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Un cordon de sciure blanche qui sort d’un trou."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "exfoliation_ecorce",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "L’écorce se décolle autour du trou d’entrée."
+        },
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "galerie",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Au cœur de la tige, une galerie qui peut atteindre 8 cm de long."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ensemble",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est forte, les plants peuvent sécher."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "salix",
+          "specificite": "occasionnel"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Un renflement de la jeune tige, avec l’écorce décollée autour d’un trou, et un cordon de sciure blanche.",
+        "Au cœur de la tige, une galerie qui peut atteindre 8 cm de long.",
+        "Le papillon ressemble à une guêpe : ventre noir traversé de 3 ou 4 fines bandes jaunes, ailes transparentes, jusqu’à 35 mm d’une aile à l’autre.",
+        "La chenille, crème à tête marron, a trois paires de pattes à l’avant et cinq paires de fausses pattes. Elle mesure 25 à 35 mm à la fin de sa croissance."
+      ],
+      "criteresExclusion": [
+        "Sur les cépées, la grande sésie, dont la galerie est plus large.",
+        "Sur les jeunes tiges et les rameaux, la petite saperde, qui fait aussi un renflement de la tige."
+      ],
+      "facteursFavorisants": [
+        "Les jeunes plants de 1 à 3 ans, en pépinière et en jeune plantation.",
+        "Les blessures de l’écorce, par où l’insecte attaque les arbres plus âgés."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "certitudeMax": "elevee",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-08-24",
+      "sources": [
+        {
+          "source": "ephytia-petite-sesie",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231254",
+          "fichier": "donnees/phyto/brouillons/images/petite-sesie-tronc.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "tronc",
+          "legende": "De la sciure qui sort d’un trou sur une jeune tige."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231253",
+          "fichier": "donnees/phyto/brouillons/images/petite-sesie-tronc-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "tronc",
+          "legende": "La chenille dans sa galerie, au cœur d’une tige ouverte."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1231257",
+          "fichier": "donnees/phyto/brouillons/images/petite-sesie-ecorce.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Gyorgy Csoka, Hungary Forest Research Institute, Bugwood.org",
+          "partie": "ecorce",
+          "legende": "Le papillon, noir rayé de jaune, qui ressemble à une guêpe."
+        }
+      ],
+      "noteImpact": 2,
+      "noteAgressivite": 1,
+      "noteFrequence": 1
+    }
+  ]
+}

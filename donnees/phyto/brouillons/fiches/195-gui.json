@@ -1,0 +1,214 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-gui",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Gui (Viscum album), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/20368/Forets-Gui",
+      "nature": "officielle",
+      "publieeLe": "2017-07-03",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "categorie": "ravageur",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "aucun",
+      "referenceReglementaire": null,
+      "prevention": null,
+      "traitement": null,
+      "confusions": [],
+      "criteresExclusion": [],
+      "informationsRequises": [],
+      "methodeConfirmation": null,
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "code": "gui",
+      "nomCommun": "Gui",
+      "nomScientifique": "Viscum album",
+      "agentCausal": "Une plante qui vit sur l’arbre, le gui (Viscum album). Elle est verte et fait sa propre photosynthèse, mais elle prend à l’arbre son eau et ses sels minéraux : c’est une demi-parasite. La page distingue trois sous-espèces selon l’arbre : le gui des feuillus (Viscum album album), le gui du pin (Viscum album austriacum) et le gui du sapin (Viscum album abietis).",
+      "agentType": "inconnu",
+      "partiesAtteintes": [
+        "branche",
+        "tronc",
+        "houppier"
+      ],
+      "quandCaSeVoit": "La page ne donne pas de saison. Les feuilles du gui restent sur la plante environ 18 mois.",
+      "autresEssences": "La page cite comme hôtes habituels les peupliers, les pins, les sapins et des feuillus divers, arbres comme arbustes, sans les nommer.",
+      "explicationCourte": "Plante à moitié parasite qui forme des boules vertes sur le tronc et les branches. Elle puise l’eau de l’arbre par des suçoirs enfoncés dans le bois. L’arbre pousse moins, le bout des branches sèche, et le bois se déforme et se perce là où le gui est fixé. Dans les sapinières sèches de basse altitude, le gui peut tuer les sapins en plusieurs dizaines d’années.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Le gui ralentit la croissance de l’arbre, réduit ses fruits, fait sécher le bout des branches et l’affaiblit, ce qui le rend plus sensible à d’autres ravageurs. C’est particulièrement grave dans les sapinières sèches : en basse altitude, il peut tuer les sapins en plusieurs dizaines d’années. Là où il est fixé, le bois gonfle et se déforme, et ses suçoirs percent l’aubier, ce qui fait perdre de la valeur à une partie de la bille.",
+      "diagnosticPhoto": "possible",
+      "photosUtiles": [
+        "branche",
+        "tronc",
+        "houppier"
+      ],
+      "conduiteRecommandee": "Aucun traitement ni aucune méthode de lutte contre le gui. Surveillez surtout les sapins en terrain sec et en basse altitude : c’est là que le gui finit par tuer les arbres, en plusieurs dizaines d’années.",
+      "commentCaArrive": "Les oiseaux, très friands des fruits blancs du gui, en dispersent les graines. Collantes, elles se fixent sur l’écorce d’un autre arbre et y germent. Le gui enfonce alors ses suçoirs à travers l’écorce jusque dans l’aubier du tronc et des branches, et il y puise l’eau et les sels minéraux de la sève de l’arbre.",
+      "gestion": "Les oiseaux portent les graines d’arbre en arbre. Sur l’arbre, des cordons qui courent sous l’écorce permettent au gui de se multiplier et de gagner du terrain. Ses fleurs mâles et ses fleurs femelles, discrètes, poussent sur des pieds différents.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [
+            "insertion_branche"
+          ],
+          "poids": "cardinal",
+          "libelle": "Des touffes de gui en boule, aux feuilles allongées et persistantes, sur le tronc et les branches. Là où il est fixé, le bois gonfle."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "frequent",
+          "libelle": "La cime flétrit, et le bout des branches sèche."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "deformation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Chez le sapin, la croissance se bloque et la cime devient multiple."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "perforation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Sur un arbre abattu, l’aubier est percé par les suçoirs du gui, et le bois est déformé."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "frequent"
+        }
+      ],
+      "criteresDiscriminants": [
+        "Des touffes vertes en boule sur le tronc et les branches, faites de rameaux ramifiés et de feuilles allongées qui restent environ 18 mois.",
+        "Des fruits blancs et charnus.",
+        "La cime flétrit, et chez le sapin la croissance se bloque et la cime devient multiple.",
+        "Sur un arbre abattu, le bois est déformé et l’aubier est percé de petits trous."
+      ],
+      "facteursFavorisants": [
+        "Les oiseaux, qui mangent les fruits et portent les graines d’arbre en arbre.",
+        "Les sapinières sèches de basse altitude, où les dégâts sont les plus graves."
+      ],
+      "noteImpact": 1,
+      "noteAgressivite": 1,
+      "noteFrequence": 2,
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gui%20tronc%20sapin%20pectin%C3%A9.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/gui-tronc.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Moinats, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "Une touffe de gui sur le tronc d’un sapin pectiné, en France."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5464206",
+          "fichier": "donnees/phyto/brouillons/images/gui-branche.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Jan Samanek, Phytosanitary Administration, Bugwood.org",
+          "partie": "branche",
+          "legende": "Les feuilles allongées et les fruits blancs du gui, sur un peuplier."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Abies%20alba%20viscum%20album%20abietis%2001.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/gui-tronc-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Moinats, via Wikimedia Commons",
+          "partie": "tronc",
+          "legende": "Le bois d’un sapin pectiné percé de petits trous, là où le gui avait enfoncé ses suçoirs."
+        }
+      ],
+      "sourcesAJourLe": "2017-07-03",
+      "sources": [
+        {
+          "source": "ephytia-gui",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "facteurs_favorisants"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "version": "ephytia-2026-11-29",
+  "sources": [
+    {
+      "code": "ephytia-tenthrede-epinette",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Diprion ou tenthrède européenne de l’épinette (Gilpinia hercyniae), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19453/VigiHorti-Gilpinia-hercyniae",
+      "nature": "officielle",
+      "publieeLe": "2014-11-07",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "tenthrede-epinette",
+      "nomCommun": "Tenthrède européenne de l’épinette",
+      "nomScientifique": "Gilpinia hercyniae",
+      "categorie": "ravageur",
+      "agentCausal": "Un insecte, Gilpinia hercyniae (la tenthrède européenne de l’épinette, ou diprion), que la page nomme aussi Diprion hercyniae. C’est un hyménoptère : l’adulte a la forme d’une guêpe, et ses larves ressemblent à des chenilles, ce qu’on appelle des fausses chenilles.",
+      "agentType": "insecte",
+      "partiesAtteintes": [
+        "aiguille",
+        "houppier"
+      ],
+      "quandCaSeVoit": "Les adultes apparaissent au début de l’été. Les larves mangent les vieilles aiguilles pendant une quarantaine de jours, puis passent l’hiver en cocon au sol. La page conseille d’inspecter les épicéas de la mi-juin à la fin septembre.",
+      "autresEssences": "La page dit que l’insecte ne vit que sur les épicéas (genre Picea) : l’épicéa commun (P. abies), P. glauca, l’épicéa de Sitka (P. sitchensis), P. pungens, P. mariana et P. rubens.",
+      "periodeDebutMois": 6,
+      "periodeFinMois": 9,
+      "explicationCourte": "Une tenthrède dont les fausses chenilles vertes mangent les vieilles aiguilles des épicéas, en partant de leur pointe. Les dégâts restent souvent limités là où l’épicéa pousse naturellement, mais ils peuvent être forts ailleurs. Organisme réglementé ; sa présence en France n’a jamais été confirmée.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Les larves mangent les vieilles aiguilles en partant de leur pointe. Là où l’épicéa pousse naturellement, des ennemis naturels freinent l’insecte et les dégâts restent souvent limités. Mais l’arbre peut perdre beaucoup d’aiguilles et s’affaiblir, surtout s’il est planté hors de sa région d’origine ou dans un sol pauvre en phosphore.",
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Directive européenne 2000/29/CE : les plants d’épicéa (Picea) destinés à la plantation, hors semences, doivent avoir un passeport phytosanitaire européen qui les dit indemnes de Gilpinia hercyniae pour entrer dans les zones protégées de Grèce, d’Irlande et du Royaume-Uni (Irlande du Nord, île de Man, Jersey).",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "aiguille",
+        "houppier"
+      ],
+      "conduiteRecommandee": "C’est un organisme réglementé : si vous le soupçonnez, prévenez le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. De la mi-juin à la fin septembre, regardez les aiguilles de plus d’un an des épicéas : cherchez des fausses chenilles vertes et des aiguilles mangées depuis la pointe. N’envoyez aucun plant d’épicéa vers les zones protégées.",
+      "prevention": null,
+      "commentCaArrive": "Les femelles se reproduisent presque toujours sans mâle. Elles entaillent la pointe des vieilles aiguilles, celles de l’année d’avant, et y pondent leurs œufs un par un. Les œufs, verts, éclosent au bout de 10 jours. Les larves mangent surtout les vieilles aiguilles, car celles de l’année semblent contenir des substances qui les repoussent.",
+      "gestion": "Les adultes volent loin, portés par les courants d’air. Sur de grandes distances, l’insecte voyage avec les plants dont les aiguilles portent des larves. Les larves passent l’hiver en cocon dans la litière du sol ou dans la mousse. L’insecte vit partout où poussent les épicéas en Europe, en Amérique du Nord depuis les années 1920 et 1930, et dans quelques pays d’Asie.",
+      "traitement": "Après une identification officielle, la page conseille de vérifier les parties aériennes, qui peuvent porter œufs et larves, et de retirer les premiers centimètres du sol pour enlever les cocons. En Europe centrale, des ennemis naturels régulent l’insecte, dont un virus qui lui est propre, Borrelinavirus hercyniae. Au Canada et au Royaume-Uni, des ennemis naturels importés (ce virus, la mouche Drino bohemica, la petite guêpe Exenterus vellicatus) ont permis de le maîtriser.",
+      "symptomes": [
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "cardinal",
+          "libelle": "Les vieilles aiguilles sont mangées en partant de leur pointe ; les aiguilles de l’année sont épargnées."
+        },
+        {
+          "nature": "signe",
+          "partie": "aiguille",
+          "motif": "amas_insectes",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Des fausses chenilles vertes, rayées dans la longueur de bandes claires, de 3 à 20 mm, sur les vieilles aiguilles."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Quand l’attaque est forte, l’arbre perd beaucoup d’aiguilles et s’affaiblit."
+        },
+        {
+          "nature": "signe",
+          "partie": "rameau",
+          "motif": "amas_insectes",
+          "couleurs": [
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Au début de l’été, des adultes en forme de guêpe, de 6 à 9 mm, noirs avec des zones crème."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "picea",
+          "specificite": "strict"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Ce sont les vieilles aiguilles qui sont mangées, en partant de leur pointe.",
+        "Des fausses chenilles vertes, rayées dans la longueur de bandes claires, de 3 à 20 mm.",
+        "Au début de l’été, des adultes en forme de guêpe, de 6 à 9 mm, noirs avec des zones crème.",
+        "Seuls les épicéas sont touchés."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Des épicéas plantés hors de leur région d’origine.",
+        "Un sol pauvre en phosphore, qui rend l’épicéa moins résistant."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "L’identification officielle se fait au Laboratoire de la santé des végétaux de Montpellier, laboratoire national de référence pour les insectes et les acariens.",
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-tenthrede-epinette",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "gestion",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "facteurs_favorisants",
+            "traitement",
+            "methode_confirmation",
+            "gravite_selon_la_source",
+            "autres_essences",
+            "reference_reglementaire"
+          ]
+        }
+      ],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/European%20spruce%20sawfly%20caterpillar%20(NH266)%20(14518187086).jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tenthrede-epinette-aiguille.jpg",
+          "licence": "CC BY 2.0",
+          "credit": "Photo de David Short, via Wikimedia Commons",
+          "partie": "aiguille",
+          "legende": "Une fausse chenille verte rayée de blanc sur des aiguilles d’épicéa."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Gilpinia%20hercyniae.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tenthrede-epinette-ensemble.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Stuart Tingley, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un adulte, noir et crème, en forme de guêpe."
+        }
+      ],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

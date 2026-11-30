@@ -1,0 +1,291 @@
+{
+  "sources": [
+    {
+      "code": "ephytia-rouille-medusae-peuplier",
+      "organisme": "INRAE, Ephytia (auteur : GIE-FPSO)",
+      "titre": "Rouille du peuplier (Melampsora medusae), VigiHorti, organismes de quarantaine",
+      "url": "https://ephytia.inrae.fr/fr/C/19502/VigiHorti-Melampsora-medusae",
+      "publieeLe": "2014-11-07",
+      "nature": "officielle",
+      "consulteeLe": "2026-11-29"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "populus",
+      "nomScientifique": "Populus",
+      "nomCommun": "Peuplier",
+      "article": "un",
+      "synonymes": [
+        "peupliers",
+        "peuplier noir",
+        "peuplier deltoïde",
+        "peuplier hybride",
+        "peuplier euraméricain"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "abies",
+      "nomScientifique": "Abies",
+      "nomCommun": "Sapin",
+      "article": "un",
+      "synonymes": [
+        "sapins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "larix",
+      "nomScientifique": "Larix",
+      "nomCommun": "Mélèze",
+      "article": "un",
+      "synonymes": [],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pinus",
+      "nomScientifique": "Pinus",
+      "nomCommun": "Pin",
+      "article": "un",
+      "synonymes": [
+        "pins"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "picea",
+      "nomScientifique": "Picea",
+      "nomCommun": "Épicéa",
+      "article": "un",
+      "synonymes": [
+        "épicéas"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    },
+    {
+      "code": "pseudotsuga-menziesii",
+      "nomScientifique": "Pseudotsuga menziesii",
+      "nomCommun": "Douglas",
+      "article": "un",
+      "synonymes": [
+        "sapin de Douglas"
+      ],
+      "rang": "espece",
+      "port": "conifere"
+    },
+    {
+      "code": "tsuga",
+      "nomScientifique": "Tsuga",
+      "nomCommun": "Pruche",
+      "article": "une",
+      "synonymes": [
+        "pruches",
+        "tsuga"
+      ],
+      "rang": "genre",
+      "port": "conifere"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "rouille-medusae-peuplier",
+      "nomCommun": "Rouille du peuplier",
+      "nomScientifique": "Melampsora medusae",
+      "categorie": "maladie",
+      "agentCausal": "Un champignon, Melampsora medusae, une rouille venue d’Amérique du Nord. Il lui faut deux plantes pour boucler son cycle : le peuplier, son hôte principal, et un conifère. En France, la page ne le signale qu’en Aquitaine et en Midi-Pyrénées, de loin en loin.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "feuille",
+        "houppier",
+        "aiguille"
+      ],
+      "quandCaSeVoit": "Sur le peuplier, les pustules apparaissent dès le début de l’été, et les croûtes brun-noir en automne. La page demande de surveiller les peupliers du début de l’été à l’automne, et les conifères du printemps à la fin de l’été.",
+      "autresEssences": "La page nomme les peupliers (Populus) comme hôtes principaux, et comme hôtes de passage des conifères : sapin (Abies), mélèze (Larix), pin (Pinus), épicéa (Picea), douglas (Pseudotsuga menziesii) et pruche (Tsuga).",
+      "periodeDebutMois": 4,
+      "periodeFinMois": 10,
+      "explicationCourte": "Rouille du peuplier causée par un champignon venu d’Amérique du Nord, qui passe aussi par les conifères. En été, de petites pustules jaune orangé couvrent le dessous des feuilles, et l’arbre peut perdre toutes ses feuilles en quelques semaines. C’est un organisme de quarantaine, rare en France.",
+      "gravite": "vigilance",
+      "graviteSelonLaSource": "Cette rouille peut faire tomber toutes les feuilles d’un peuplier en quelques semaines. L’arbre, surtout s’il est jeune, grandit alors moins en hauteur et en épaisseur, cette année et parfois la suivante. Les fortes attaques dérèglent l’arbre, et des pertes de feuilles répétées laissent s’installer d’autres parasites. En France, elle n’est signalée que de loin en loin, et pour l’instant elle pèse peu.",
+      "statutReglementaire": "quarantaine",
+      "referenceReglementaire": "Organisme de quarantaine. Directive 2000/29/CE : les plants de peuplier, sapin, mélèze, épicéa, pin, douglas et pruche destinés à la plantation doivent venir d’un lieu de production où aucun symptôme n’a été vu depuis la dernière saison complète, faute de quoi le passeport phytosanitaire n’est pas délivré.",
+      "diagnosticPhoto": "indicatif",
+      "certitudeMax": "probable",
+      "photosUtiles": [
+        "feuille",
+        "aiguille"
+      ],
+      "conduiteRecommandee": "C’est un organisme de quarantaine : au moindre doute, prenez contact avec le service régional de l’alimentation (SRAL) avant de faire quoi que ce soit. Sur le terrain, cette rouille ne se distingue pas des autres rouilles du peuplier : seul un laboratoire peut le dire. Surveillez les peupliers du début de l’été à l’automne, et les conifères voisins du printemps à la fin de l’été. À l’automne, ramassez les feuilles mortes des peupliers, ou broyez-les et enfouissez-les : le champignon y passe l’hiver.",
+      "prevention": "En pépinière, la page conseille de choisir des variétés de peuplier résistantes à cette rouille, aux autres rouilles et aux autres maladies, et de mélanger le plus possible les variétés sur une même parcelle. Elle demande des plantations bien aérées et, sur les jeunes plants, un arrosage au pied qui ne mouille pas le feuillage. Si possible, ne pas planter de peupliers près des conifères, ni l’inverse. Elle signale que l’excès d’azote et le manque de potassium favorisent le champignon, et conseille d’enlever les feuilles mortes de peuplier, en les ramassant ou en les broyant et les enfouissant.",
+      "commentCaArrive": "Au début de l’été, des spores venues des aiguilles de conifères entrent dans les feuilles de peuplier par leurs pores. Des pustules se forment sous les feuilles, et leurs spores, portées par le vent, passent de peuplier en peuplier. L’attaque commence par le bas de l’arbre puis gagne tout l’arbre. Un temps doux et humide aide le champignon ; au-dessus de 25 °C, par temps sec, la maladie peut s’arrêter.",
+      "gestion": "En automne, des croûtes brun-noir se forment sur les feuilles. Elles portent des spores qui passent l’hiver sur les feuilles mortes au sol, dans l’écorce ou dans les bourgeons du peuplier. Au printemps, le vent porte de nouvelles spores sur les conifères, où elles infectent les aiguilles d’un an, puis, au début de l’été, les conifères renvoient des spores vers les peupliers. Le vent peut porter les spores très loin, jusqu’à 2 000 km.",
+      "traitement": "La page dit que des traitements chimiques contre les rouilles du peuplier sont possibles, dès l’apparition des pustules orange, sans nommer de produit. Avant toute initiative, elle demande de prendre contact avec le SRAL.",
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "jaune",
+            "orange"
+          ],
+          "localisations": [
+            "face_inferieure",
+            "eparse"
+          ],
+          "poids": "cardinal",
+          "libelle": "En été, sous les feuilles de peuplier, de petites pustules jaune orangé d’environ un millimètre."
+        },
+        {
+          "nature": "symptome",
+          "partie": "houppier",
+          "motif": "defoliation",
+          "couleurs": [],
+          "localisations": [
+            "base"
+          ],
+          "poids": "frequent",
+          "libelle": "L’attaque part du bas de l’arbre puis gagne tout l’arbre, qui peut perdre toutes ses feuilles en quelques semaines."
+        },
+        {
+          "nature": "signe",
+          "partie": "feuille",
+          "motif": "pustule",
+          "couleurs": [
+            "brun",
+            "noir"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "En automne, des croûtes brun-noir sur les feuilles : le champignon s’y prépare à passer l’hiver."
+        },
+        {
+          "nature": "symptome",
+          "partie": "aiguille",
+          "motif": "decoloration",
+          "couleurs": [],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Sur les conifères, les aiguilles d’un an se décolorent, meurent et tombent."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "populus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "abies",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "larix",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pinus",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "picea",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "pseudotsuga-menziesii",
+          "specificite": "occasionnel"
+        },
+        {
+          "taxon": "tsuga",
+          "specificite": "occasionnel"
+        }
+      ],
+      "criteresDiscriminants": [
+        "En été, sous les feuilles de peuplier, de petites pustules jaune orangé d’environ un millimètre.",
+        "L’attaque commence par le bas de l’arbre, puis les feuilles tombent sur tout l’arbre, parfois en quelques semaines.",
+        "En automne, des croûtes brun-noir sur les feuilles.",
+        "Sur les conifères voisins, les aiguilles d’un an se décolorent, meurent et tombent."
+      ],
+      "criteresExclusion": [
+        "Deux autres rouilles du peuplier donnent les mêmes taches : Melampsora larici-populina, la rouille la plus répandue et la plus inquiétante en France, et Melampsora allii-populina, plus courante aussi. Seul un laboratoire les sépare."
+      ],
+      "facteursFavorisants": [
+        "Un temps doux et humide.",
+        "Une forte humidité de l’air, dans des plantations mal aérées.",
+        "Des peupliers plantés près de conifères, car le champignon passe de l’un à l’autre.",
+        "L’excès d’azote et le manque de potassium.",
+        "Des variétés de peuplier sensibles."
+      ],
+      "methodeConfirmation": "Seule une observation au microscope par un laboratoire spécialisé distingue cette rouille des autres rouilles du peuplier. Le laboratoire national de référence est le Laboratoire de la santé des végétaux, à Nancy.",
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5369744",
+          "fichier": "donnees/phyto/brouillons/images/rouille-medusae-peuplier-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Les pustules orangées du champignon sous une feuille de peuplier, au début d’octobre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/3035088",
+          "fichier": "donnees/phyto/brouillons/images/rouille-medusae-peuplier-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Robert L. Anderson, USDA Forest Service, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De très nombreuses petites pustules jaune orangé sous une feuille de peuplier."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5202099",
+          "fichier": "donnees/phyto/brouillons/images/rouille-medusae-peuplier-aiguille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Steven Katovich, Bugwood.org",
+          "partie": "aiguille",
+          "legende": "Les fructifications orangées du champignon sur des aiguilles de mélèze d’Amérique (Larix laricina)."
+        }
+      ],
+      "impactMecanique": "inconnu",
+      "impactMecaniqueNote": null,
+      "risqueHumainAnimal": "inconnu",
+      "risqueHumainAnimalNote": null,
+      "confusions": [],
+      "hotesNonExhaustifs": false,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null,
+      "informationsRequises": [],
+      "sourcesAJourLe": "2014-11-07",
+      "sources": [
+        {
+          "source": "ephytia-rouille-medusae-peuplier",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "criteres_exclusion",
+            "facteurs_favorisants",
+            "comment_ca_arrive",
+            "quand_ca_se_voit",
+            "prevention",
+            "traitement",
+            "methode_confirmation"
+          ]
+        }
+      ]
+    }
+  ],
+  "version": "ephytia-2026-11-29"
+}
