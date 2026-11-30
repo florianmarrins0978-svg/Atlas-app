@@ -1,5 +1,19 @@
 # Prochaines tâches
 
+## ⏳ MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : LA PLANCHE ATTEND SON CHOIX (30 novembre 2026)
+
+Sa demande : *« une planche améliorée de la catégorie Mes prix et le catalogue, dans les tarifs ; ces deux pages
+ne respectent pas vraiment la direction artistique de l'application »*. Il avait raison : les deux écrans gardent
+l'en-tête commune (surtitres « Tarifs & catalogue » et « Réglages »), des capitales de 11 px, des croix grises et
+des ajouts en vert, quand « Mes tarifs », qui y mène, est passé aux Réglages soignés le 26 octobre.
+`appli/soignee/mes-prix-et-catalogue.html`, posée sur les vrais écrans (sources et données dans
+`appli/soignee/mes-prix-et-catalogue-source/`, `construire.mjs` la reconstruit). **Rien dans `src/` avant son
+choix.** À trancher par lui : « Retirer » un travail au bout de son titre doré ou en bas de son paquet ; la ligne
+sous le titre de Mes prix, gardée ou non. **Deux défauts d'aujourd'hui vus en la faisant, non corrigés** :
+le bandeau du retrait de Mes prix écrit « — » dans sa phrase (`GrillesPrixClient.tsx` l. 694 et 695, dans un
+gabarit de texte que `test-aucun-tiret.ts` ne lit pas, donc le contrôle aussi est à reprendre) ; retirer un mot du
+catalogue efface sans Annuler (`MesMots.tsx`, `retirer`).
+
 ## ⏳ L'ESSAI AVEC LA CARTE (LE MODÈLE A) : BATTERIE VERTE LE 29 NOVEMBRE 2026, PART SUR `main` SANS ATTENDRE LA TVA
 
 **Planche** `appli/soignee/essai-avec-carte.html`, sur ses vrais écrans. **Ses décisions, à ne pas lui redemander :**
