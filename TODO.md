@@ -28,6 +28,23 @@ siens, et chaque renvoi se relit un par un (CHANGELOG, TODO, PROJECT_STATE,
 HANDOVER, `docs/coins-du-ticket-et-fec.*`, les commentaires du code), jamais
 par un remplacement aveugle (`CLAUDE.md` §6, B).
 
+## ⏳ UNE PLANCHE À REGARDER : LES NUMÉROS DE SON COMPTABLE, ET UN DOCUMENT À LUI ENVOYER (30 novembre 2026)
+
+**Sa question :** *« mon comptable peut-il me donner un exemple de bilan, pour
+reprendre tous ces numéros d'un coup ? »*. Un bilan regroupe les comptes ;
+c'est son FEC d'une année close qui les porte un par un.
+`appli/soignee/numeros-du-comptable.html`, sur le vrai écran Numéros de
+compte : un seul compte sous la racine que Cause propose, il est repris ;
+deux, l'artisan choisit ; aucun, le numéro de Cause reste. **Ce qui
+l'attend :** la regarder.
+
+**Sa demande du même jour :** un document des questions pour le comptable,
+illustré. `appli/soignee/questions-au-comptable.html` (neuf questions, les
+photos par `appli/scripts/questions-au-comptable-photos.cjs`), et son PDF
+envoyé dans la conversation. Ses réponses tranchent : le schéma de
+l'autoliquidation, la franchise, les comptes, la caisse, le plafond des
+espèces, le logiciel de caisse, le FEC.
+
 ## ⏳ UNE PLANCHE À REGARDER : RIEN NE S'EFFACE, LE LOGICIEL DE CAISSE (29 novembre 2026)
 
 **Sa demande :** *« fais une planche du point 1, 2 et 3, surtout pour le
