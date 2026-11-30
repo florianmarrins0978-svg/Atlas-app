@@ -305,6 +305,36 @@ async function main() {
     assert.ok(ordreDesCategories().indexOf("clients") === 0);
   });
 
+  await test("l'Excel dit l'autoliquidée : sa colonne dans Achats, et sa catégorie au 4452 dans Comptes", async () => {
+    const martin = ligne({ ref: "A 190", jour: "2026-10-29", libelle: "VIR TERRASSEMENT MARTIN", sens: "sortie", ttc: 240000, ht: 240000, tva: 0, autoliquidee: 48000, cle: "soustraitance", compte: "604", tiers: "Terrassement Martin", justificatif: "ticket", pieceEnMots: "Ticket", pieceDate: "2026-10-20" });
+    const avec = [...lignes, martin];
+    const feuilles = feuillesDuDossier({
+      ventes: registre.periode,
+      lignes: avec,
+      ecritures: ecrituresDuDossier(entree({ lignes: avec })),
+      comptes: { ...COMPTES, tvaDeductible: "44566", tvaImmobilisations: "44562" },
+      compteDesVentes: "706",
+      pageDe: {},
+      compteDe: (c) => avec.find((l) => l.cle === c)?.compte ?? "",
+    });
+    const fichiers = entreesDuZip(await ecrireClasseur(feuilles, new Date("2026-11-02T10:00:00Z")));
+    const achats = fichiers.get("xl/worksheets/sheet2.xml")!;
+    const rangs = achats.split("<row ").slice(1);
+    const cellules = (r: string) => [...r.matchAll(/<c r="([A-Z]+)\d+"[^>]*>(.*?)<\/c>/g)].map((m) => [m[1]!, (/<v>([^<]*)<\/v>/.exec(m[2]!)?.[1] ?? m[2]!.replace(/<[^>]+>/g, ""))] as const);
+    const tete = cellules(rangs[0]!);
+    const col = tete.find(([, t]) => t === "TVA autoliquidée")?.[0];
+    const colTva = tete.find(([, t]) => t === "TVA")?.[0];
+    assert.ok(col, "la colonne de l'autoliquidée manque");
+    const martinRang = cellules(rangs.find((r) => r.includes(">A 190<"))!);
+    assert.equal(Number(martinRang.find(([c]) => c === col)?.[1]), 480);
+    assert.equal(Number(martinRang.find(([c]) => c === colTva)?.[1]), 0, "une facture autoliquidée ne porte aucune TVA payée");
+    assert.equal(Number(cellules(rangs.at(-1)!).find(([c]) => c === col)?.[1]), 480, "le total de la colonne");
+    const balance = fichiers.get("xl/worksheets/sheet4.xml")!;
+    const r4452 = balance.split("<row ").find((r) => r.includes(">4452<"));
+    assert.ok(r4452, "le 4452 manque de la balance");
+    assert.match(r4452, /TVA autoliquidée/, "le 4452 ne dit pas sa catégorie");
+  });
+
   // ─── Les espèces : la planche « Le FEC, deux cas », validée le 29 novembre 2026.
   // Mme Garnier paie sa facture de 660 € en espèces le 14 ; l'argent est
   // déposé à la banque le 21.

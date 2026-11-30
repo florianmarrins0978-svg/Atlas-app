@@ -150,7 +150,10 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promis
           fournisseur: l.ticket.fournisseur,
           date: l.ticket.dateAchat,
           totalTtc: l.ticket.totalTtc,
-          tva: l.ticket.tvaDeductible,
+          // Autoliquidée, la facture ne porte aucune TVA payée : sa déductible
+          // est l'autoliquidation, qui se dit à part sur le ticket réécrit.
+          tva: l.ticket.tvaAutoliquidee !== null ? null : l.ticket.tvaDeductible,
+          autoliquidee: l.ticket.tvaAutoliquidee,
           photo: await original(l),
           photoNette: l.ticket.photoNetteCle ? await lire(l.ticket.photoNetteCle, "image") : null,
           lignes: l.ticket.lignesImprimees,
