@@ -153,6 +153,22 @@
           "credit": "Photo de Howard F. Schwartz, Colorado State University, Bugwood.org",
           "partie": "feuille",
           "legende": "Une feuille d’oignon pâlie et pliée par le mildiou."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Peronospora%20destructor.JPG?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-oignon-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Howard F. Schwartz, Colorado State University, Bugwood.org, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le feutrage grisâtre du champignon, de près, sur une feuille d’oignon."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Falscher%20Mehltau%201%20%28Peronospora%20destructor%29-DLR-NW-jk.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-oignon-feuille-3.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jochen Kreiselmaier, DLR Rheinpfalz, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une feuille d’oignon jaunie par endroits, où le feutrage gris du champignon commence à se former."
         }
       ],
       "noteImpact": null,

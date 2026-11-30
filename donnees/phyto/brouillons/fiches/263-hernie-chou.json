@@ -178,6 +178,22 @@
           "credit": "Photo de David B. Langston, University of Georgia, Bugwood.org",
           "partie": "racine",
           "legende": "Des racines de chou déformées en grosses boules."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Knolvoet%20bij%20bloemkool%20%28Plasmodiophora%20brassicae%20on%20cauliflower%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/hernie-chou-racine-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "racine",
+          "legende": "Des racines de chou-fleur gonflées en bosses blanches, dans la motte."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Plasmodiophora%20brassicae%20on%20cauliflower%2C%20Knolvoet%20bij%20bloemkool%20%281%29.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/hernie-chou-racine-3.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Rasbak, via Wikimedia Commons",
+          "partie": "racine",
+          "legende": "Un chou-fleur arraché : des racines épaissies et bosselées sortent de la motte."
         }
       ],
       "noteImpact": null,

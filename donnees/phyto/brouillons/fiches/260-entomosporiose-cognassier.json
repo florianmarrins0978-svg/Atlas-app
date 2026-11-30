@@ -206,7 +206,16 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Entomosporium%20on%20Cydonia%20leaves.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/entomosporiose-cognassier-feuille.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Cymbella, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "De petites taches brunes et noires sur les feuilles d’un cognassier, dont certaines jaunissent."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

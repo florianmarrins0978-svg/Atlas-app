@@ -259,6 +259,14 @@
           "credit": "Photo de Markus Hagenlocher, via Wikimedia Commons",
           "partie": "fruit",
           "legende": "Des fruits encore verts marbrés de plages violacées, signe de la sharka."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Scharka%20Blattsymptome.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/sharka-feuille.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Markus Hagenlocher, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une feuille marquée d'anneaux et de taches vert clair, signe de la sharka."
         }
       ],
       "impactMecanique": "inconnu",

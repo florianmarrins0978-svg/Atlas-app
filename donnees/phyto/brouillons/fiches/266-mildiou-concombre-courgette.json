@@ -169,6 +169,14 @@
           "credit": "Photo de Edward Sikora, Auburn University, Bugwood.org, recadrée",
           "partie": "feuille",
           "legende": "Une mosaïque de petites taches anguleuses sur une feuille jaunie de citrouille, de la même espèce que la courgette."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pseudoperonospora%20cubensis%20host%20symptones.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/mildiou-concombre-courgette-feuille-2.jpg",
+          "licence": "CC BY 3.0 AU",
+          "credit": "Photo de Wanpen Srichart, Department of Agriculture, Thailand, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des taches jaunes anguleuses, limitées par les nervures, qui brunissent au centre. L’auteur ne nomme pas la plante."
         }
       ],
       "noteImpact": null,

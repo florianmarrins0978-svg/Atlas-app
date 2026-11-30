@@ -170,6 +170,22 @@
           "credit": "Photo de Nicole Sanchez, Oregon State University, Bugwood.org",
           "partie": "collet",
           "legende": "La base pourrie d'une laitue, avec des grains noirs du champignon."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5506171",
+          "fichier": "donnees/phyto/brouillons/images/sclerotinia-laitue-collet-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Nicole Sanchez, Oregon State University, Bugwood.org",
+          "partie": "collet",
+          "legende": "Le pied d’une laitue dont les feuilles du bas pourrissent et deviennent molles et luisantes."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/1436133",
+          "fichier": "donnees/phyto/brouillons/images/sclerotinia-laitue-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une laitue dont les feuilles brunissent et s’affaissent, pourries par le champignon."
         }
       ],
       "noteImpact": null,

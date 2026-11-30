@@ -150,7 +150,24 @@
         "Une taille sévère ou un regreffage, qui peuvent réveiller une infection cachée."
       ],
       "methodeConfirmation": "Seul un laboratoire confirme le phytoplasme ; la méthode reconnue en France est la PCR, sur des racines en hiver et des branches le reste de l’année.",
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Hexenbesen-Apfel.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/proliferation-pommier-rameau.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de MarkusHagenlocher, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Un balai de sorcière, fait de pousses dressées et serrées, sur un pommier « Boskoop » atteint de prolifération."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Apfeltriebsucht.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/proliferation-pommier-rameau-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de MarkusHagenlocher, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "Un balai de sorcière au sommet d’un pommier « Boskoop » atteint de prolifération."
+        }
+      ],
       "impactMecanique": "inconnu",
       "impactMecaniqueNote": null,
       "risqueHumainAnimal": "inconnu",

@@ -147,7 +147,16 @@
         "La présence de Brugmansia ou de Solanum jasminoides porteurs, près des tomates et des pommes de terre."
       ],
       "methodeConfirmation": "Tout symptôme suspect se confirme en laboratoire, de préférence par des techniques moléculaires (électrophorèse, hybridation, PCR après transcription inverse). Un test sur des tomates sensibles est possible en entreprise, mais demande 4 à 6 semaines.",
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/0656096",
+          "fichier": "donnees/phyto/brouillons/images/tubercule-fuseau-racine.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de USDA Agricultural Research Service, Bugwood.org",
+          "partie": "racine",
+          "legende": "Des tubercules de pomme de terre sains, ronds, à côté de tubercules atteints par le viroïde, allongés et bosselés."
+        }
+      ],
       "impactMecanique": "inconnu",
       "impactMecaniqueNote": null,
       "risqueHumainAnimal": "inconnu",
