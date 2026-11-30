@@ -82,6 +82,9 @@ export const PHOTOS: Record<string, string> = {
   "MID6352": "MID6352.png",
   "MID6371": "MID6371.png",
   "pe25-amenee": "pehd.jpg",
+  // Le tuyau du té au second regard est le tube de l'amenée, poursuivi (sa règle du 23 novembre 2026) :
+  // sans sa ligne, sa vignette disait « photo à venir » pour toujours (30 novembre 2026).
+  "pe-second-regard": "pehd.jpg",
   "pe25": "pehd.jpg",
   "pe32": "pehd.jpg",
   "RBT640": "RBT640.jpg",

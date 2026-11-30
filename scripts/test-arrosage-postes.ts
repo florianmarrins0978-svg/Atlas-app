@@ -284,6 +284,26 @@ cas("le pointillé n'est dit que sous le réseau qui l'emprunte", () => {
   exige(avec.some(Boolean) && !avec.every(Boolean), `pointillés par réseau : ${avec.join(", ")}`);
 });
 
+// Sa question du 30 novembre 2026, devant la planche du second regard : « c'est normal que [...] il y a
+// marqué photo à venir pour le PEHD et qu'elle ne vient jamais ? » Non : c'est le même tube que l'amenée.
+cas("deux nourrices : chaque pièce de l'amenée a sa photo, le PEHD du second regard compris", () => {
+  const sept = calculerEtDessiner({
+    seau: 10, temps: 20, compteur: "oui", regardVersZone: 6, couronne: 50,
+    zones: [
+      { id: 1, type: "gazon", nom: "P1", x: 0, y: 0, L: 30, l: 22 },
+      { id: 2, type: "gazon", nom: "P2", x: 32, y: 0, L: 20, l: 15 },
+      { id: 3, type: "gazon", nom: "P3", x: 54, y: 0, L: 12, l: 12 },
+    ],
+    pression: 3, amenee: 10, nourrice: { x: 31, y: 6 }, piquage: { x: 31, y: 0 },
+  } as ParametresPlan, null);
+  exige(sept.plan.secteurs.length > 6, `${sept.plan.secteurs.length} réseaux : il en faut plus de six pour deux nourrices`);
+  const p = composerLesPostes({ plan: sept.plan, dessin: sept.dessin, compteur: true, amenee: 10, retouches: RETOUCHES_VIERGES });
+  const regard = p.amenee.find((x) => x.cle === "am:pe-regard");
+  exige(!!regard, "le PEHD du té au second regard n'est pas dans l'amenée");
+  const sans = p.amenee.filter((x) => !x.photo).map((x) => x.detail);
+  exige(sans.length === 0, `pièces de l'amenée sans photo : ${sans.join(", ")}`);
+});
+
 cas("chaque photo de la table est servie par l'application, la même qu'en appli/, et une référence sans photo rend null", () => {
   // Un fichier qui porte son dossier (les photos du robinet) se lit à la racine de public/ et d'appli/.
   const chemin = (f: string) => (f.includes("/") ? f : `arrosage-photos/${f}`);
