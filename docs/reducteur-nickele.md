@@ -47,10 +47,20 @@ Pas éprouvé : un iPhone (rendu logiciel ici).
 
 ## La batterie
 
-*(à remplir à la fin de la batterie)*
+Jouée le 30 novembre 2026 sur ton oui, niveau 3.
+
+| | |
+|---|---|
+| types, style, mémoire, construction, connexion derrière un proxy | verts |
+| suites base | **631 sur 632** : le rouge (`test-garde-fusion-main`) venait de ce lot, quatre vieux tirets entrés avec le nom (« Buse X — Rain Bird » dans les copies figées des planches) ; accordés au catalogue (« Buse X (Rain Bird) »), rejoué vert, 70 sur 70 |
+| suites navigateur | **217 sur 219** : `test-anneau-dictee-e2e` vert au second passage, sur `main` comme ici ; `test-poser-une-date-e2e` (la fin de mois) rouge pareil sur `main`, pas ce lot |
+| le garde-fou de `main` | fusion ouverte, sans rouge nouveau |
+
+Hors batterie : `verifier-maquette-arrosage-plan` est rouge sur `main` aussi (la planche `arrosage-plan.html` n'a plus le dessin qu'il cherche), pas ce lot.
 
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
 | Les 32 mm sur plats du corps, au pied à coulisse : toute l'échelle de la pièce en dépend | toi |
+| La branche de l'arrosage (`claude/laughing-wright-xxntzg`) se fusionnera avec deux conflits à résoudre : `CHANGELOG.md` et les quatre copies figées du calcul des planches (`appli/arrosage-*-calcul.js`). Aucun sur la scène 3D | la session qui la livrera |
