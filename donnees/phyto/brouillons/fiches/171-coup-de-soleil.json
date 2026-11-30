@@ -17,7 +17,11 @@
       "nomScientifique": "Fagus",
       "nomCommun": "Hêtre",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "hêtre commun",
+        "fayard",
+        "hêtres"
+      ],
       "rang": "genre",
       "port": "feuillu"
     },
@@ -26,7 +30,9 @@
       "nomScientifique": "Acer",
       "nomCommun": "Érable",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "érables"
+      ],
       "rang": "genre",
       "port": "feuillu"
     },
@@ -36,8 +42,8 @@
       "nomCommun": "Douglas",
       "article": "un",
       "synonymes": [
-        "douglas",
-        "sapin de Douglas"
+        "sapin de Douglas",
+        "douglas"
       ],
       "rang": "espece",
       "port": "conifere"

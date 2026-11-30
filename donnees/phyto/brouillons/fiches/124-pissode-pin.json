@@ -28,7 +28,9 @@
       "nomScientifique": "Pinus pinaster",
       "nomCommun": "Pin maritime",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "pin des Landes"
+      ],
       "rang": "espece",
       "port": "conifere"
     },

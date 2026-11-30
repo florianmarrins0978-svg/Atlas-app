@@ -18,7 +18,10 @@
       "nomCommun": "Chêne",
       "article": "un",
       "synonymes": [
-        "chênes"
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
       ],
       "rang": "genre",
       "port": "feuillu"
@@ -51,6 +54,8 @@
       "nomCommun": "Hêtre",
       "article": "un",
       "synonymes": [
+        "hêtre commun",
+        "fayard",
         "hêtres"
       ],
       "rang": "genre",

@@ -17,7 +17,9 @@
       "nomScientifique": "Abies alba",
       "nomCommun": "Sapin pectiné",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "sapin blanc"
+      ],
       "rang": "espece",
       "port": "conifere"
     },
@@ -38,6 +40,7 @@
       "nomCommun": "Sapin de Vancouver",
       "article": "un",
       "synonymes": [
+        "sapin grandissime",
         "grandis"
       ],
       "rang": "espece",

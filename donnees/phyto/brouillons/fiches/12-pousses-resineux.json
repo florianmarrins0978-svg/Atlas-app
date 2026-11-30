@@ -17,7 +17,10 @@
       "nomScientifique": "Larix",
       "nomCommun": "Mélèze",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
       "rang": "genre",
       "port": "conifere"
     },
@@ -26,7 +29,9 @@
       "nomScientifique": "Abies alba",
       "nomCommun": "Sapin pectiné",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "sapin blanc"
+      ],
       "rang": "espece",
       "port": "conifere"
     },

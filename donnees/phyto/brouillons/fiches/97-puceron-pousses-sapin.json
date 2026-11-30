@@ -17,7 +17,9 @@
       "nomScientifique": "Abies alba",
       "nomCommun": "Sapin pectiné",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "sapin blanc"
+      ],
       "rang": "espece",
       "port": "conifere"
     },

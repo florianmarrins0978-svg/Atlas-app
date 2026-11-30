@@ -39,7 +39,10 @@
       "nomScientifique": "Larix",
       "nomCommun": "Mélèze",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
       "rang": "genre",
       "port": "conifere"
     },

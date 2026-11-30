@@ -40,7 +40,8 @@
       "nomCommun": "Douglas",
       "article": "un",
       "synonymes": [
-        "sapin de Douglas"
+        "sapin de Douglas",
+        "douglas"
       ],
       "rang": "espece",
       "port": "conifere"
@@ -61,7 +62,9 @@
       "nomScientifique": "Abies alba",
       "nomCommun": "Sapin pectiné",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "sapin blanc"
+      ],
       "rang": "espece",
       "port": "conifere"
     },

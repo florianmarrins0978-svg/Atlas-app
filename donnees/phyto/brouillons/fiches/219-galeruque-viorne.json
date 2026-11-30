@@ -17,7 +17,9 @@
       "nomScientifique": "Viburnum",
       "nomCommun": "Viorne",
       "article": "une",
-      "synonymes": [],
+      "synonymes": [
+        "viornes"
+      ],
       "rang": "genre",
       "port": "arbuste"
     }

@@ -17,7 +17,9 @@
       "nomScientifique": "Pinus",
       "nomCommun": "Pin",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "pins"
+      ],
       "rang": "genre",
       "port": "conifere"
     },
@@ -26,7 +28,9 @@
       "nomScientifique": "Abies",
       "nomCommun": "Sapin",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "sapins"
+      ],
       "rang": "genre",
       "port": "conifere"
     },
@@ -36,6 +40,7 @@
       "nomCommun": "Mélèze",
       "article": "un",
       "synonymes": [
+        "mélèzes",
         "mélèze d’Europe"
       ],
       "rang": "genre",
@@ -46,7 +51,9 @@
       "nomScientifique": "Acer",
       "nomCommun": "Érable",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "érables"
+      ],
       "rang": "genre",
       "port": "feuillu"
     },
@@ -55,7 +62,12 @@
       "nomScientifique": "Fraxinus",
       "nomCommun": "Frêne",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "frênes",
+        "frêne commun",
+        "frêne élevé",
+        "frêne oxyphylle"
+      ],
       "rang": "genre",
       "port": "feuillu"
     },
@@ -64,7 +76,9 @@
       "nomScientifique": "Carpinus",
       "nomCommun": "Charme",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "charmes"
+      ],
       "rang": "genre",
       "port": "feuillu"
     },
@@ -73,7 +87,9 @@
       "nomScientifique": "Corylus",
       "nomCommun": "Noisetier",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "noisetiers"
+      ],
       "rang": "genre",
       "port": "arbuste"
     },
@@ -82,7 +98,11 @@
       "nomScientifique": "Fagus",
       "nomCommun": "Hêtre",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "hêtre commun",
+        "fayard",
+        "hêtres"
+      ],
       "rang": "genre",
       "port": "feuillu"
     },
@@ -92,7 +112,10 @@
       "nomCommun": "Chêne",
       "article": "un",
       "synonymes": [
-        "chêne sessile"
+        "chênes",
+        "chêne pédonculé",
+        "chêne sessile",
+        "chêne vert"
       ],
       "rang": "genre",
       "port": "feuillu"
@@ -111,7 +134,9 @@
       "nomScientifique": "Robinia",
       "nomCommun": "Robinier",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "robiniers"
+      ],
       "rang": "genre",
       "port": "feuillu"
     }

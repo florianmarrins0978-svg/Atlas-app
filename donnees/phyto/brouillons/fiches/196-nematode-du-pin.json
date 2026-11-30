@@ -37,7 +37,9 @@
       "nomScientifique": "Pinus pinaster",
       "nomCommun": "Pin maritime",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "pin des Landes"
+      ],
       "rang": "espece",
       "port": "conifere"
     },
@@ -57,7 +59,10 @@
       "nomScientifique": "Larix",
       "nomCommun": "Mélèze",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
       "rang": "genre",
       "port": "conifere"
     },
@@ -89,7 +94,8 @@
       "nomCommun": "Douglas",
       "article": "un",
       "synonymes": [
-        "sapin de Douglas"
+        "sapin de Douglas",
+        "douglas"
       ],
       "rang": "espece",
       "port": "conifere"
@@ -99,7 +105,11 @@
       "nomScientifique": "Tsuga",
       "nomCommun": "Tsuga",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "pruches",
+        "tsuga",
+        "pruche"
+      ],
       "rang": "genre",
       "port": "conifere"
     }

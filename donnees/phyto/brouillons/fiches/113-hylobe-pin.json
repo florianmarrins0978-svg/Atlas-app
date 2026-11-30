@@ -28,7 +28,9 @@
       "nomScientifique": "Pinus pinaster",
       "nomCommun": "Pin maritime",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "pin des Landes"
+      ],
       "rang": "espece",
       "port": "conifere"
     },
@@ -88,7 +90,9 @@
       "nomScientifique": "Abies alba",
       "nomCommun": "Sapin pectiné",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "sapin blanc"
+      ],
       "rang": "espece",
       "port": "conifere"
     },
@@ -98,6 +102,7 @@
       "nomCommun": "Sapin de Vancouver",
       "article": "un",
       "synonymes": [
+        "sapin grandissime",
         "grandis"
       ],
       "rang": "espece",
@@ -109,7 +114,8 @@
       "nomCommun": "Douglas",
       "article": "un",
       "synonymes": [
-        "sapin de Douglas"
+        "sapin de Douglas",
+        "douglas"
       ],
       "rang": "espece",
       "port": "conifere"
@@ -119,7 +125,10 @@
       "nomScientifique": "Larix",
       "nomCommun": "Mélèze",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
       "rang": "genre",
       "port": "conifere"
     },

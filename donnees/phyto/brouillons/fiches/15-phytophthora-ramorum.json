@@ -17,7 +17,10 @@
       "nomScientifique": "Larix",
       "nomCommun": "Mélèze",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "mélèzes",
+        "mélèze d’Europe"
+      ],
       "rang": "genre",
       "port": "conifere"
     },
@@ -104,7 +107,8 @@
       "article": "un",
       "synonymes": [
         "hêtre commun",
-        "fayard"
+        "fayard",
+        "hêtres"
       ],
       "rang": "genre",
       "port": "feuillu"
@@ -211,7 +215,8 @@
       "nomCommun": "Douglas",
       "article": "un",
       "synonymes": [
-        "sapin de Douglas"
+        "sapin de Douglas",
+        "douglas"
       ],
       "rang": "espece",
       "port": "conifere"

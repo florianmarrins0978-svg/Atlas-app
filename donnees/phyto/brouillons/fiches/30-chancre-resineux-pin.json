@@ -28,7 +28,9 @@
       "nomScientifique": "Pinus pinaster",
       "nomCommun": "Pin maritime",
       "article": "un",
-      "synonymes": [],
+      "synonymes": [
+        "pin des Landes"
+      ],
       "rang": "espece",
       "port": "conifere"
     },
@@ -47,7 +49,8 @@
       "nomCommun": "Douglas",
       "article": "un",
       "synonymes": [
-        "sapin de Douglas"
+        "sapin de Douglas",
+        "douglas"
       ],
       "rang": "espece",
       "port": "conifere"
