@@ -38553,3 +38553,17 @@ enregistrés la portent).
 **Le fichier ne quitte pas le téléphone.** Il est lu dans le navigateur (`decoderTexte`, UTF-8 avec repli Latin-1, que l'arrêté du FEC permet) ; le serveur ne reçoit qu'une liste de numéros, relue par la règle de la feuille d'un compte. Rien n'arrive par là qu'il ne pourrait taper un par un.
 
 **Une seule règle pour un numéro et pour cent** : `numerosApres` (`categories-comptables.ts`), qu'emploient la feuille d'une catégorie et la reprise. Un numéro illisible refuse la reprise entière : on ne prend pas la moitié d'un fichier. Le décodeur de texte vit dans `src/lib/decoder-texte.ts`, partagé avec la lecture des tarifs, qui en avait une copie.
+
+## §625 : L'autoliquidation se note sur l'achat, se calcule au serveur, et s'écrit au jour du paiement
+
+**Sa planche** `appli/soignee/autoliquidation.html`, corrigée puis validée le 30 novembre 2026. La facture d'un sous-traitant du bâtiment arrive sans TVA, avec la mention « Autoliquidation » (CGI art. 283-2 nonies) : c'est l'artisan qui la doit, et la déduit s'il est à la TVA.
+
+**Sur l'achat, pas à côté** (migration 0203, expand seul). `autoliquidation` dit le geste, `tva_autoliquidee` la TVA due ; une contrainte les tient ensemble. `total_ttc` porte alors le hors taxe, la date celle du paiement (rescrit BOI-RES-TVA-000269, 8.4), `tva_ticket` zéro. `tva_deductible` garde son sens : la même somme à la TVA, zéro en franchise.
+
+**Le serveur calcule, le navigateur propose** : `achatAutoliquide` (`src/lib/achat-tva.ts`), la même règle pour la feuille (qui l'annonce) et pour `creerAchatTva` (qui l'écrit, la franchise lue sur l'entreprise). 20 % ou 5,5 %, jamais 10 % (BOFiP du 9 septembre 2026).
+
+**La mention fait foi, lue deux fois** : le modèle rend `autoliquidation`, et le code la cherche dans les lignes recopiées (`lire-ticket.ts`). Un « oui » en toutes lettres ne compte pas : seul un vrai booléen ou la mention écrite. La facture suivante du même fournisseur (`nomDeFournisseur`, sans casse ni accents) allume l'interrupteur d'avance et le dit ; un appui de l'artisan l'emporte. La feuille lit la franchise et ces fournisseurs à son ouverture (`contexteAutoliquidationAction`) : elle s'ouvre depuis Ma TVA et depuis le Check up, et faire traverser ces données à cinq parents aurait été pire.
+
+**Ma TVA** ajoute la TVA autoliquidée à la collectée, et dit « Dont X autoliquidée, sur une base de Y », que la déclaration demande ; la calculette de la collectée retombe sur le même total. **Le FEC** l'écrit au journal OD le jour de la ligne de banque qui paie : 44566 au débit, 4452 au crédit ; en franchise, la charge elle-même au débit. Elle se ramène au payé comme une TVA de ticket.
+
+**Pas encore** : la ligne autoliquidée dans le PDF et l'Excel du dossier, et les cases de la CA3 nommées à l'écran (`TODO.md`).

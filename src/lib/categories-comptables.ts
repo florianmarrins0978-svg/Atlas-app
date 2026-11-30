@@ -112,6 +112,7 @@ export const CATEGORIES_COMPTABLES = {
   tvaEnAttente: { nom: "TVA en attente du paiement", famille: "tva", propose: "44574", tva: null, couleur: "virement", pourquoi: "La TVA de vos travaux est due à l'encaissement : elle attend ici que le client paie. Le 44574 est d'usage, il n'est pas dans le plan comptable." },
   tvaDeductible: { nom: "TVA déductible", famille: "tva", propose: "44566", tva: null, couleur: "virement", pourquoi: "La TVA de vos achats." },
   tvaImmobilisations: { nom: "TVA sur le matériel de plus de 500 €", famille: "tva", propose: "44562", tva: null, couleur: "virement", pourquoi: "La TVA d'un matériel qui s'amortit se range à part." },
+  tvaAutoliquidee: { nom: "TVA autoliquidée", famille: "tva", propose: "4452", tva: null, couleur: "virement", pourquoi: "La TVA que vous devez sur la facture d'un sous-traitant en autoliquidation, le jour où vous la payez." },
 } as const satisfies Record<string, Definition>;
 
 export type CleCompta = keyof typeof CATEGORIES_COMPTABLES;
@@ -325,6 +326,7 @@ export const INTITULES_PCG: Readonly<Record<string, string>> = {
   "4421": "Prélèvements à la source, impôt sur le revenu",
   "44551": "TVA à décaisser",
   "44562": "TVA sur immobilisations",
+  "4452": "TVA due intracommunautaire",
   "44566": "TVA sur autres biens et services",
   "44571": "TVA collectée",
   "44574": "TVA sur encaissements, en attente",

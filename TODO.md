@@ -158,7 +158,7 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
 4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
    forme : sa remarque dit déjà « pas d'historique visible ».
 
-## ⏳ LE FEC, DEUX CAS : LES ESPÈCES CODÉES (29 novembre 2026), L'AUTOLIQUIDATION ATTEND SA PLANCHE
+## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, EN ATTENTE DE LA BATTERIE COMMUNE
 
 `appli/soignee/fec-deux-cas.html` : le sous-traitant en autoliquidation (4452
 et 44566, au jour du paiement, 20 %) et le paiement en espèces (journal de
@@ -173,8 +173,20 @@ corrigée le 29.
 espèces sont codées** (`ARCHITECTURE.md` §621) : journal de caisse 530, dépôt
 par la réponse « Espèces déposées » (migration 0201) et le 58, dossier refusé
 si la caisse passerait sous zéro. **Pas codé :** les espèces gardées pour soi
-(108), faute d'un geste pour le dire ; l'autoliquidation, qui attend la
-planche de l'interrupteur. **Pas regardé ici :** la réponse « Espèces
+(108), faute d'un geste pour le dire. ~~L'autoliquidation, qui attend la
+planche de l'interrupteur.~~ **L'autoliquidation est codée le 30 novembre**
+(sa réponse *« 2 oui »*, `ARCHITECTURE.md` §625, migration 0203) :
+l'interrupteur de la feuille de l'achat, 20 % ou 5,5 %, « Payée le » ; la
+mention lue sur la facture ; la suivante du même fournisseur allumée d'avance ;
+Ma TVA qui la compte dans la collectée (avec sa base) et la déductible, sauf en
+franchise ; le FEC au journal OD (44566 et 4452, ou la charge en franchise).
+Vert ici : `test-achat-tva.ts`, `test-lecture-ticket.ts`,
+`test-dossier-trois-fichiers.ts` (18/18), `test-achats-autoliquides-db.ts`
+(6/6, sans vider la base). `test-autoliquidation-e2e.ts` part avec la
+batterie. **Pas fait :** le PDF et l'Excel du dossier ne montrent pas encore
+la ligne autoliquidée (le FEC la porte) ; la case de la déclaration (lignes
+A2, 08 et 20 de la CA3) n'est pas nommée à l'écran. **Le comptable confirme**
+la franchise (question 2 du document). **Pas regardé ici :** la réponse « Espèces
 déposées » à l'écran du Check up (la base de démonstration de ce poste avait
 été vidée par une suite) ; la batterie la parcourt.
 

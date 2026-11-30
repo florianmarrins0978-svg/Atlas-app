@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import {
+  achatAutoliquide,
+  nomDeFournisseur,
+  tvaAutoliquidee,
   achatComplet,
   factureRepasExigee,
   montantSaisi,
@@ -282,6 +285,20 @@ cas("un repas perso sans TVA se note, et ne se récupère pas", () => {
 
 cas("sans lecture, la feuille s'ouvre vide, au taux de 20", () => {
   assert.deepEqual(saisieDepuisLaLecture(null), { ttc: "", taux: "20", tva: "", tvaEcrite: false });
+});
+
+cas("autoliquidée : 20 % du hors taxe, dus et déduits ; en franchise, dus et pas déduits", () => {
+  assert.deepEqual(achatAutoliquide({ baseHt: 2400, taux: 20, franchise: false }), { tvaAutoliquidee: 480, tvaRecuperee: 480 });
+  assert.deepEqual(achatAutoliquide({ baseHt: 2400, taux: 20, franchise: true }), { tvaAutoliquidee: 480, tvaRecuperee: 0 });
+  assert.equal(tvaAutoliquidee(2400, 5.5), 132);
+  assert.equal(tvaAutoliquidee(1234.56, 20), 246.91);
+  assert.equal(achatAutoliquide({ baseHt: null, taux: 20, franchise: false }), null, "sans hors taxe, rien ne se calcule");
+  assert.equal(achatAutoliquide({ baseHt: 0, taux: 20, franchise: false }), null);
+});
+
+cas("le même fournisseur se reconnaît, quelle que soit sa casse", () => {
+  assert.equal(nomDeFournisseur("  Terrassement   Martin "), nomDeFournisseur("TERRASSEMENT MARTIN"));
+  assert.equal(nomDeFournisseur("Élagage Sàrl"), "ELAGAGE SARL");
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} TVA d'un achat — ${echecs} échec(s).`);

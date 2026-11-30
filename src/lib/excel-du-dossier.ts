@@ -24,7 +24,7 @@ export type EntreeDeLExcel = {
   ventes: readonly RangDuRegistre[];
   lignes: readonly LigneComptable[];
   ecritures: readonly EcritureFec[];
-  comptes: ComptesDuDossier & { tvaDeductible: string; tvaImmobilisations: string };
+  comptes: ComptesDuDossier & { tvaImmobilisations: string };
   /** Le numéro du compte des ventes, celui du registre. */
   compteDesVentes: string;
   /** La page du PDF où commence chaque catégorie. */

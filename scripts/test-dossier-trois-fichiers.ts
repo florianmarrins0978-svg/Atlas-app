@@ -47,7 +47,7 @@ async function test(nom: string, fn: () => void | Promise<void>) {
   }
 }
 
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574" };
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
 const factures: FactureDuDossier[] = [
   { numero: "F-2026-038", date: "2026-09-17", client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ date: "2026-10-08", montant: 257400, especes: false }] },
@@ -128,7 +128,7 @@ async function main() {
 
   await test("la TVA d'une ligne vient de sa pièce, ramenée au prorata de ce qui est sorti du compte", () => {
     const base = { cle: "carburant" as const, sens: "sortie" as const, franchise: false, perdu: false };
-    assert.deepEqual(montantsDeLaLigne({ ...base, ttc: 8115, piece: { genre: "ticket", tva: 1353, ttc: 8115 } }), { ht: 6762, tva: 1353, tvaNonLue: false });
+    assert.deepEqual(montantsDeLaLigne({ ...base, ttc: 8115, piece: { genre: "ticket", tva: 1353, ttc: 8115 } }), { ht: 6762, tva: 1353, tvaNonLue: false, autoliquidee: 0 });
     // Le ticket dit 52,00 € dont 8,67 € de TVA, la banque 54,10 € : la TVA suit le payé.
     assert.equal(montantsDeLaLigne({ ...base, ttc: 5410, piece: { genre: "ticket", tva: 867, ttc: 5200 } }).tva, 902);
     // Une facture payée en partie déduit sa part de TVA, pas toute.
@@ -137,8 +137,8 @@ async function main() {
 
   await test("rien ne se devine : une TVA non lue se dit, et ce qui ne déduit pas rend zéro", () => {
     const base = { sens: "sortie" as const, ttc: 12000, franchise: false, perdu: false };
-    assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "non-lue" } }), { ht: 12000, tva: 0, tvaNonLue: true });
-    assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "facture", ht: null, ttc: 12000 } }), { ht: 12000, tva: 0, tvaNonLue: true });
+    assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "non-lue" } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 });
+    assert.deepEqual(montantsDeLaLigne({ ...base, cle: "materiaux", piece: { genre: "facture", ht: null, ttc: 12000 } }), { ht: 12000, tva: 0, tvaNonLue: true, autoliquidee: 0 });
     assert.equal(montantsDeLaLigne({ ...base, cle: "assurances", piece: { genre: "facture", ht: 10000, ttc: 12000 } }).tva, 0, "une assurance n'a pas de TVA à déduire");
     assert.equal(montantsDeLaLigne({ ...base, cle: "carburant", perdu: true, piece: { genre: "aucune" } }).tva, 0, "un ticket perdu ne déduit rien");
     assert.equal(montantsDeLaLigne({ ...base, cle: "carburant", franchise: true, piece: { genre: "ticket", tva: 2000, ttc: 12000 } }).tva, 0, "en franchise, rien ne se déduit");
@@ -208,6 +208,25 @@ async function main() {
     assert.ok(!franchise.some((x) => x.compte.startsWith("445")), "une franchise a écrit de la TVA");
     assert.equal(franchise.find((x) => x.piece === "F-2026-041" && x.compte === "706")?.credit, 378000);
     assert.ok(ecrituresEquilibrees(debits).ok && ecrituresEquilibrees(franchise).ok);
+  });
+
+  // L'autoliquidation d'un sous-traitant (sa planche, validée le 30 novembre
+  // 2026) : sa facture de 2 400 € HT arrive sans TVA, payée 2 400 € ; 480 €
+  // dus au 4452, déduits au 44566, au jour du paiement ; en franchise, la
+  // charge les porte.
+  await test("une facture autoliquidée : hors taxe payé, 480 € dus et déduits au jour du paiement", () => {
+    const base = { cle: "soustraitance" as const, sens: "sortie" as const, franchise: false, perdu: false };
+    assert.deepEqual(montantsDeLaLigne({ ...base, ttc: 240000, piece: { genre: "ticket", tva: 0, ttc: 240000, autoliquidee: 48000 } }), { ht: 240000, tva: 0, tvaNonLue: false, autoliquidee: 48000 });
+    assert.equal(montantsDeLaLigne({ ...base, franchise: true, ttc: 240000, piece: { genre: "ticket", tva: 0, ttc: 240000, autoliquidee: 48000 } }).autoliquidee, 48000, "en franchise, elle reste due");
+    assert.equal(montantsDeLaLigne({ ...base, ttc: 120000, piece: { genre: "ticket", tva: 0, ttc: 240000, autoliquidee: 48000 } }).autoliquidee, 24000, "payée à moitié, la moitié est due");
+    const martin = ligne({ ref: "A 190", jour: "2026-10-29", libelle: "VIR TERRASSEMENT MARTIN", sens: "sortie", ttc: 240000, ht: 240000, tva: 0, autoliquidee: 48000, cle: "soustraitance", compte: "604", tiers: "Terrassement Martin", justificatif: "ticket", pieceEnMots: "Ticket", pieceDate: "2026-10-20" });
+    const avec = ecrituresDuDossier(entree({ lignes: [...lignes, martin] }));
+    const od = avec.filter((x) => x.piece === "A 190" && x.journal === "OD");
+    assert.deepEqual(od.map((x) => [x.compte, x.debit, x.credit, x.date]), [["44566", 48000, 0, "2026-10-29"], ["4452", 0, 48000, "2026-10-29"]]);
+    assert.ok(ecrituresEquilibrees(avec).ok);
+    const enFranchise = ecrituresDuDossier(entree({ franchise: true, lignes: [martin] }));
+    assert.deepEqual(enFranchise.filter((x) => x.journal === "OD").map((x) => [x.compte, x.debit, x.credit]), [["604", 48000, 0], ["4452", 0, 48000]]);
+    assert.ok(ecrituresEquilibrees(enFranchise).ok);
   });
 
   await test("le lettrage relie ce qui se solde ICI, et seulement cela", () => {

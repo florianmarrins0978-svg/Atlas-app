@@ -4,6 +4,8 @@ import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { releveTvaCollecteeParTaux } from "@/server/repositories/factures";
 import { reglementsRetiresDeLaPeriode } from "@/server/repositories/paiements-facture";
+import { listerAchatsTva } from "@/server/repositories/achats-tva";
+import Decimal from "decimal.js";
 import { enEuros } from "@/lib/euros";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { lirePeriode, periodeCourante, libellePeriode, PERIODICITE_TVA_PAR_DEFAUT } from "@/server/periode-tva";
@@ -38,10 +40,16 @@ export default async function TvaCollecteePage({
   const periodicite = entreprise?.periodiciteTva ?? PERIODICITE_TVA_PAR_DEFAUT;
   const periode = lirePeriode(periodicite, annee, t) ?? periodeCourante(periodicite);
 
-  const [{ releve, lignes }, retires] = await Promise.all([
+  const [{ releve, lignes }, retires, achats] = await Promise.all([
     releveTvaCollecteeParTaux(ctx, periode.debut, periode.fin),
     reglementsRetiresDeLaPeriode(ctx, periode.debut, periode.fin),
+    listerAchatsTva(ctx, periode.debut, periode.fin),
   ]);
+  // La TVA autoliquidée entre dans la collectée de Ma TVA : la calculette
+  // retombe sur le même total. Son montant est la base hors taxe plus la TVA
+  // due, pour que le récapitulatif par taux retrouve la base.
+  const autoliquides = achats.filter((a) => a.autoliquidation && a.tvaAutoliquidee !== null);
+  const totalTva = autoliquides.reduce((t, a) => t.plus(new Decimal(a.tvaAutoliquidee as string)), new Decimal(releve.totalTva)).toFixed(2);
   const aujourdHui = jourIso(new Date());
   const reglements = releve.regime === "encaissements";
 
@@ -58,7 +66,7 @@ export default async function TvaCollecteePage({
         />
 
         <section className="px-6">
-          {lignes.length === 0 ? (
+          {lignes.length === 0 && autoliquides.length === 0 ? (
             <p className="mt-6 text-center text-[13px]" style={{ color: colors.inkSoft }}>
               {reglements ? "Aucun règlement reçu sur cette période." : "Aucune facture émise sur cette période."}
             </p>
@@ -68,8 +76,8 @@ export default async function TvaCollecteePage({
               // Aux encaissements, une ligne est un RÈGLEMENT : un acompte n'est
               // qu'une part de sa facture, et « Facture » mentirait sur le montant.
               montant={reglements ? "Encaissé" : "Facturé"}
-              totalTva={releve.totalTva}
-              pieces={lignes.map((l, i) => ({
+              totalTva={totalTva}
+              pieces={[...lignes.map((l, i) => ({
                 cle: `${l.factureId}|${l.dateEmission}|${l.totalTtc}|${i}`,
                 nom: l.clientNom ?? "Client non renseigné",
                 sous: [
@@ -85,7 +93,19 @@ export default async function TvaCollecteePage({
                     ? undefined
                     : visionneuseDeLaFacture({ id: l.factureId, numeroCommercial: l.numeroCommercial }),
                 parts: l.parts.map((p) => ({ taux: p.taux, montant: p.ttc, tva: p.tva })),
-              }))}
+              })),
+              ...autoliquides.map((a) => ({
+                cle: `auto|${a.id}`,
+                nom: a.fournisseur,
+                sous: ["Autoliquidation", `payée le ${jourCourt(a.dateAchat, aujourdHui)}`],
+                parts: [
+                  {
+                    taux: a.tauxTva,
+                    montant: a.totalTtc === null ? null : new Decimal(a.totalTtc).plus(new Decimal(a.tvaAutoliquidee as string)).toFixed(2),
+                    tva: a.tvaAutoliquidee as string,
+                  },
+                ],
+              }))]}
             />
           )}
 

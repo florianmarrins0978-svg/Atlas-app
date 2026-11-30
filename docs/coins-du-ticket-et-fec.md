@@ -194,7 +194,7 @@ Ta validation du 29 : *« je valide la planche du FEC corrigée »*.
 
 **Pas codé, et pourquoi :**
 - les espèces que tu gardes pour toi (le 108) : il faudrait un geste pour le dire, il n'existe pas. En attendant, elles restent en caisse, ce que le plan comptable permet ;
-- l'autoliquidation : elle attend que tu regardes la planche de l'interrupteur.
+- ~~l'autoliquidation : elle attend que tu regardes la planche de l'interrupteur.~~ Codée le 30 novembre (section 11).
 
 **Éprouvé ici :** les écritures (17 sur 17), l'arrêt du dossier en base, refusé puis accepté (16 sur 16), « Mon année », le PDF. **Pas regardé ici :** la réponse « Espèces déposées » à l'écran, la base de démonstration de ce poste ayant été vidée par une suite. La batterie la parcourra.
 
@@ -231,3 +231,29 @@ Ta remarque du 29 sur la planche « Rien ne s'efface » : une erreur de 500 € 
 **Ce qui reste pour l'attestation :** noter qui a fait le geste, l'archive de fin d'année, et l'attestation elle-même. Tant que ce n'est pas fait, l'attestation ne se signe pas.
 
 **Trouvé en chemin, et corrigé sur `main` :** le script de la planche des numéros du comptable faisait rougir le contrôle des types de tout le dépôt. Une planche ne passe par aucun contrôle avant `main` ; elle l'aurait fait payer à la prochaine batterie de chaque session.
+
+## 10. Les numéros de ton comptable : codé
+
+Ta réponse du 30 : *« 1 oui »*. Dans Réglages, Numéros de compte, « Reprendre ceux de mon comptable » : tu choisis son FEC, Cause le lit dans le téléphone. Un seul compte sous le numéro de Cause, il est repris ; deux, tu choisis ; aucun, le numéro de Cause reste.
+
+**Éprouvé ici :** la règle (7 sur 7). **Pas joué ici :** la suite navigateur, avec la batterie.
+
+## 11. L'autoliquidation : codée
+
+Ta réponse du 30 : *« 2 oui »*.
+
+| | |
+|---|---|
+| **la feuille de l'achat** | l'interrupteur, 20 % ou 5,5 %, « Payée le », le montant hors taxe |
+| **la facture lue** | la mention « Autoliquidation » allume l'interrupteur |
+| **la suivante** | la facture suivante du même fournisseur l'allume aussi, et le dit |
+| **Ma TVA** | 480 € dans la collectée, avec sa base de 2 400 €, et 480 € dans la déductible ; en franchise, 480 € dus et rien de déduit |
+| **le FEC** | au jour du paiement : 44566 et 4452, ou la charge en franchise |
+
+**Fait autrement que la planche :** quand l'interrupteur est allumé, les lignes « Taux » et « TVA du ticket » disparaissent, et « Total payé » devient « Total hors taxe » : une facture autoliquidée n'a ni taux ni TVA, et deux taux sur la même feuille se seraient contredits.
+
+**Éprouvé ici :** les règles, le FEC (18 sur 18), l'enregistrement sous la garde de la base (6 sur 6, sans vider la base). **Pas joué ici :** la suite navigateur, avec la batterie ; la lecture de la mention par l'IA, sans clé ici, à essayer sur ton espace avec une vraie facture.
+
+**Pas encore fait :** la ligne dans le PDF et l'Excel du dossier (le FEC la porte déjà). **Le comptable confirme** la franchise, question 2 du document.
+
+**Trouvé en chemin :** un test rougissait depuis le lot des espèces, sans que je l'aie vu. Corrigé.

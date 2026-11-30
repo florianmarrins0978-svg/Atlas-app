@@ -6,6 +6,10 @@ Ses quatre photos du 29, détourées (`appli/arrosage-photos/regulateur-ff34-*.p
 
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 
+## L'AUTOLIQUIDATION D'UN SOUS-TRAITANT : CODÉE (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
+
+Sa planche validée le 30. L'interrupteur dans la feuille de l'achat (20 % ou 5,5 %, « Payée le »), la mention lue sur la facture, la suivante allumée d'avance ; Ma TVA la compte due et déduite, due seulement en franchise ; le FEC au journal OD (migration 0203, `ARCHITECTURE.md` §625). Vert ici : les règles, le FEC, `test-achats-autoliquides-db.ts` (6/6) ; la suite navigateur part avec la batterie. Pas fait : la ligne dans le PDF et l'Excel du dossier.
+
 ## LES NUMÉROS DE SON COMPTABLE, REPRIS DE SON FEC : CODÉ (30 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
 Sa planche validée le 30. Réglages, Numéros de compte, « Reprendre ceux de mon comptable » : le FEC lu dans le téléphone, un compte seul repris, deux à choisir (`ARCHITECTURE.md` §624). Vert ici : `test-numeros-du-comptable.ts` (7/7) ; la suite navigateur part avec la batterie.
@@ -20,7 +24,7 @@ Sa planche validée le 29. Un avertissement sous le montant, dans les trois écr
 
 ## LES ESPÈCES DANS LE FEC D'IMPORT : CODÉES (29 novembre 2026), EN ATTENTE DE LA BATTERIE COMMUNE
 
-Sa planche « Le FEC, deux cas », validée le 29. Journal de caisse (530), dépôt « Espèces déposées » par le 58 (migration 0201), dossier refusé si la caisse passerait sous zéro (`ARCHITECTURE.md` §621). Vert ici : `test-dossier-trois-fichiers.ts` (17/17), `test-dossiers-comptables-db.ts` (16/16), `test-mon-annee.ts`, `test-dossier-comptable-pdf.ts`. L'autoliquidation attend la planche de l'interrupteur.
+Sa planche « Le FEC, deux cas », validée le 29. Journal de caisse (530), dépôt « Espèces déposées » par le 58 (migration 0201), dossier refusé si la caisse passerait sous zéro (`ARCHITECTURE.md` §621). Vert ici : `test-dossier-trois-fichiers.ts` (17/17), `test-dossiers-comptables-db.ts` (16/16), `test-mon-annee.ts`, `test-dossier-comptable-pdf.ts`. L'autoliquidation est codée le 30 (section du dessus).
 
 ## LES COINS DU TICKET AU DOIGT ET LA PHOTO FLOUE À LA PRISE DE VUE : CODÉS (29 novembre 2026), EN ATTENTE DE SA BATTERIE
 

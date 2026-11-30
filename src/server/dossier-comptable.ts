@@ -98,7 +98,13 @@ function justificatifDe(l: LigneDuReleve): { genre: Justificatif; mots: string }
 }
 
 function chiffresDe(l: LigneDuReleve): ChiffresDeLaPiece {
-  if (l.justification === "ticket" && l.ticket) return { genre: "ticket", tva: enCentimes(l.ticket.tvaDeductible), ttc: l.ticket.totalTtc === null ? null : enCentimes(l.ticket.totalTtc) };
+  if (l.justification === "ticket" && l.ticket) {
+    const ttc = l.ticket.totalTtc === null ? null : enCentimes(l.ticket.totalTtc);
+    // Autoliquidée, la facture ne porte aucune TVA payée : sa déductible est
+    // celle de l'autoliquidation, qui s'écrit à part (`fecDImport`, journal OD).
+    if (l.ticket.tvaAutoliquidee !== null) return { genre: "ticket", tva: 0, ttc, autoliquidee: enCentimes(l.ticket.tvaAutoliquidee) };
+    return { genre: "ticket", tva: enCentimes(l.ticket.tvaDeductible), ttc };
+  }
   if (l.justification === "facture" && l.factureRecue) {
     return { genre: "facture", ht: l.factureRecue.totalHt === null ? null : enCentimes(l.factureRecue.totalHt), ttc: l.factureRecue.totalTtc === null ? null : enCentimes(l.factureRecue.totalTtc) };
   }
@@ -252,6 +258,7 @@ export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; a
     tvaEnAttente: compte("tvaEnAttente"),
     tvaDeductible: compte("tvaDeductible"),
     tvaImmobilisations: compte("tvaImmobilisations"),
+    tvaAutoliquidee: compte("tvaAutoliquidee"),
   };
 
   const garde = gardeJusquAu(demande.au);

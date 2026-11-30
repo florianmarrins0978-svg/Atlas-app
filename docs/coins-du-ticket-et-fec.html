@@ -471,7 +471,7 @@
 <p><strong>Pas codé, et pourquoi :</strong></p>
 <ul>
 <li>les espèces que tu gardes pour toi (le 108) : il faudrait un geste pour le dire, il n'existe pas. En attendant, elles restent en caisse, ce que le plan comptable permet ;</li>
-<li>l'autoliquidation : elle attend que tu regardes la planche de l'interrupteur.</li>
+<li>~~l'autoliquidation : elle attend que tu regardes la planche de l'interrupteur.~~ Codée le 30 novembre (section 11).</li>
 </ul>
 <p><strong>Éprouvé ici :</strong> les écritures (17 sur 17), l'arrêt du dossier en base, refusé puis accepté (16 sur 16), « Mon année », le PDF. <strong>Pas regardé ici :</strong> la réponse « Espèces déposées » à l'écran, la base de démonstration de ce poste ayant été vidée par une suite. La batterie la parcourra.</p>
 <h2 id="8-plus-de-1-000--en-espèces--codé">8. Plus de 1 000 € en espèces : codé</h2>
@@ -531,6 +531,42 @@
 <p><strong>Éprouvé ici :</strong> la migration sur deux entreprises qui ont déjà des paiements (10 sur 10), et rouge si la reprise oublie l'entreprise : zéro ligne reprise, sans erreur. Les vrais gestes de l'appli, sans vider la base (6 sur 6). Une erreur trouvée en chemin : effacer une entreprise entière faisait échouer le journal, corrigé. <strong>Pas joué ici :</strong> la batterie, à la fin, sur ton accord.</p>
 <p><strong>Ce qui reste pour l'attestation :</strong> noter qui a fait le geste, l'archive de fin d'année, et l'attestation elle-même. Tant que ce n'est pas fait, l'attestation ne se signe pas.</p>
 <p><strong>Trouvé en chemin, et corrigé sur <code>main</code> :</strong> le script de la planche des numéros du comptable faisait rougir le contrôle des types de tout le dépôt. Une planche ne passe par aucun contrôle avant <code>main</code> ; elle l'aurait fait payer à la prochaine batterie de chaque session.</p>
+<h2 id="10-les-numéros-de-ton-comptable--codé">10. Les numéros de ton comptable : codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta réponse du 30 : <em>« 1 oui »</em>. Dans Réglages, Numéros de compte, « Reprendre ceux de mon comptable » : tu choisis son FEC, Cause le lit dans le téléphone. Un seul compte sous le numéro de Cause, il est repris ; deux, tu choisis ; aucun, le numéro de Cause reste.</p>
+<p><strong>Éprouvé ici :</strong> la règle (7 sur 7). <strong>Pas joué ici :</strong> la suite navigateur, avec la batterie.</p>
+<h2 id="11-lautoliquidation--codée">11. L'autoliquidation : codée</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta réponse du 30 : <em>« 2 oui »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la feuille de l'achat</strong></td>
+<td>l'interrupteur, 20 % ou 5,5 %, « Payée le », le montant hors taxe</td>
+</tr>
+<tr>
+<td><strong>la facture lue</strong></td>
+<td>la mention « Autoliquidation » allume l'interrupteur</td>
+</tr>
+<tr>
+<td><strong>la suivante</strong></td>
+<td>la facture suivante du même fournisseur l'allume aussi, et le dit</td>
+</tr>
+<tr>
+<td><strong>Ma TVA</strong></td>
+<td>480 € dans la collectée, avec sa base de 2 400 €, et 480 € dans la déductible ; en franchise, 480 € dus et rien de déduit</td>
+</tr>
+<tr>
+<td><strong>le FEC</strong></td>
+<td>au jour du paiement : 44566 et 4452, ou la charge en franchise</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fait autrement que la planche :</strong> quand l'interrupteur est allumé, les lignes « Taux » et « TVA du ticket » disparaissent, et « Total payé » devient « Total hors taxe » : une facture autoliquidée n'a ni taux ni TVA, et deux taux sur la même feuille se seraient contredits.</p>
+<p><strong>Éprouvé ici :</strong> les règles, le FEC (18 sur 18), l'enregistrement sous la garde de la base (6 sur 6, sans vider la base). <strong>Pas joué ici :</strong> la suite navigateur, avec la batterie ; la lecture de la mention par l'IA, sans clé ici, à essayer sur ton espace avec une vraie facture.</p>
+<p><strong>Pas encore fait :</strong> la ligne dans le PDF et l'Excel du dossier (le FEC la porte déjà). <strong>Le comptable confirme</strong> la franchise, question 2 du document.</p>
+<p><strong>Trouvé en chemin :</strong> un test rougissait depuis le lot des espèces, sans que je l'aie vu. Corrigé.</p>
 </main>
 </body>
 </html>

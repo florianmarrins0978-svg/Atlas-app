@@ -1,11 +1,14 @@
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { achatsTva } from "../db/schema";
+import { achatsTva, entreprises } from "../db/schema";
 import type { Ctx } from "./context";
 import {
+  achatAutoliquide,
+  nomDeFournisseur,
   recuperation,
   type NatureAchat,
+  type TauxAutoliquidation,
   type RepasAchat,
   type SaisieAchat,
   type VehiculeAchat,
@@ -35,6 +38,8 @@ export type AchatTva = {
   pourquoi: string | null;
   justificatif: boolean | null;
   tvaTicket: string | null;
+  autoliquidation: boolean;
+  tvaAutoliquidee: string | null;
 };
 
 /**
@@ -64,6 +69,8 @@ export async function listerAchatsTva(ctx: Ctx, debut: string, fin: string) {
         pourquoi: achatsTva.pourquoi,
         justificatif: achatsTva.justificatif,
         tvaTicket: achatsTva.tvaTicket,
+        autoliquidation: achatsTva.autoliquidation,
+        tvaAutoliquidee: achatsTva.tvaAutoliquidee,
       })
       .from(achatsTva)
       .where(
@@ -105,6 +112,45 @@ export async function totalTvaDeductible(ctx: Ctx, debut: string, fin: string): 
 }
 
 /**
+ * La TVA autoliquidée d'une période, et la base hors taxe qui la porte : elle
+ * entre dans la TVA collectée de Ma TVA (la déclaration la demande avec sa
+ * base). Comptée par la base, comme la déductible.
+ */
+export async function totalAutoliquide(ctx: Ctx, debut: string, fin: string): Promise<{ tva: number; base: number }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [row] = await tx
+      .select({
+        tva: sql<string>`COALESCE(SUM(${achatsTva.tvaAutoliquidee}), 0)::text`,
+        base: sql<string>`COALESCE(SUM(${achatsTva.totalTtc}), 0)::text`,
+      })
+      .from(achatsTva)
+      .where(and(isNull(achatsTva.deletedAt), eq(achatsTva.autoliquidation, true), gte(achatsTva.dateAchat, debut), lte(achatsTva.dateAchat, fin)));
+    return { tva: Number(row?.tva ?? 0), base: Number(row?.base ?? 0) };
+  });
+}
+
+/**
+ * Les fournisseurs dont la DERNIÈRE facture était autoliquidée : la suivante
+ * allume l'interrupteur d'avance (sa planche, « La suivante »). Leur dernière
+ * facture ne l'était pas : il l'a éteint, on n'insiste pas.
+ */
+export async function fournisseursAutoliquides(ctx: Ctx): Promise<string[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const lignes = await tx
+      .select({ fournisseur: achatsTva.fournisseur, autoliquidation: achatsTva.autoliquidation })
+      .from(achatsTva)
+      .where(isNull(achatsTva.deletedAt))
+      .orderBy(desc(achatsTva.dateAchat), desc(achatsTva.createdAt));
+    const vus = new Map<string, boolean>();
+    for (const l of lignes) {
+      const nom = nomDeFournisseur(l.fournisseur);
+      if (!vus.has(nom)) vus.set(nom, l.autoliquidation);
+    }
+    return [...vus].filter(([, oui]) => oui).map(([nom]) => nom);
+  });
+}
+
+/**
  * Enregistrer un achat.
  *
  * **La part qui compte se calcule ICI, jamais ne se reçoit.** Le navigateur
@@ -131,6 +177,8 @@ export async function creerAchatTva(
     photoNetteCle?: string | null;
     lignesImprimees?: LigneImprimee[] | null;
     saisie: SaisieAchat;
+    /** Le taux d'une facture autoliquidée ; `totalTtc` est alors son hors taxe. */
+    autoliquidation?: TauxAutoliquidation | null;
   }
 ) {
   // Une précision qui ne concerne pas cette nature ne s'enregistre pas : un
@@ -154,6 +202,17 @@ export async function creerAchatTva(
     tvaTicket: data.tvaTicket,
   });
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    // **L'autoliquidation se calcule ICI**, comme la part qui se déduit : sur
+    // le hors taxe et le taux, et zéro de déductible en franchise, que le
+    // serveur lit sur l'entreprise. Rien de ce qui compte ne vient du navigateur.
+    let auto: { tvaAutoliquidee: number; tvaRecuperee: number } | null = null;
+    if (data.autoliquidation) {
+      const [e] = await tx.select({ regimeTva: entreprises.regimeTva }).from(entreprises).where(eq(entreprises.id, ctx.entrepriseId)).limit(1);
+      auto = achatAutoliquide({ baseHt: data.totalTtc ?? null, taux: data.autoliquidation, franchise: e?.regimeTva === "franchise" });
+      // L'action refuse avant d'arriver ici un hors taxe vide : ce cas n'a pas
+      // d'écran, il se dit fort plutôt que d'enregistrer une TVA nulle.
+      if (!auto) throw new Error("Un achat autoliquidé sans montant hors taxe lisible.");
+    }
     const [row] = await tx
       .insert(achatsTva)
       .values({
@@ -163,9 +222,12 @@ export async function creerAchatTva(
         // Les `numeric` se posent en chaînes : un nombre flottant recollé par
         // le pilote perdrait des centimes sur les grands montants.
         totalTtc: data.totalTtc === null || data.totalTtc === undefined ? null : data.totalTtc.toFixed(2),
-        tauxTva: data.tauxTva === null || data.tauxTva === undefined ? null : data.tauxTva.toFixed(2),
-        tvaTicket: data.tvaTicket.toFixed(2),
-        tvaDeductible: tvaRecuperee.toFixed(2),
+        tauxTva: auto ? (data.autoliquidation as number).toFixed(2) : data.tauxTva === null || data.tauxTva === undefined ? null : data.tauxTva.toFixed(2),
+        // Une facture autoliquidée ne porte aucune TVA payée au fournisseur.
+        tvaTicket: auto ? "0.00" : data.tvaTicket.toFixed(2),
+        tvaDeductible: (auto ? auto.tvaRecuperee : tvaRecuperee).toFixed(2),
+        autoliquidation: auto !== null,
+        tvaAutoliquidee: auto ? auto.tvaAutoliquidee.toFixed(2) : null,
         nature: data.nature,
         vehicule,
         repas,

@@ -3347,6 +3347,12 @@ export const achatsTva = pgTable("achats_tva", {
   /** La TVA écrite sur le ticket, celle qu'il a payée. `null` sur un achat
    *  d'avant 0129, où elle se confondait avec la part déductible. */
   tvaTicket: numeric("tva_ticket", { precision: 12, scale: 2 }),
+  /** La facture d'un sous-traitant en autoliquidation (migration 0203) : sans
+   *  TVA, que l'artisan doit lui-même. `totalTtc` porte alors le hors taxe, la
+   *  date est celle du paiement, et `tvaAutoliquidee` la TVA due, calculée
+   *  par le serveur (`achatAutoliquide`). */
+  autoliquidation: boolean("autoliquidation").notNull().default(false),
+  tvaAutoliquidee: numeric("tva_autoliquidee", { precision: 12, scale: 2 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),

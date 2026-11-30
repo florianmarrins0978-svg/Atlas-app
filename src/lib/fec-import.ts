@@ -36,11 +36,11 @@ import { codeDuTiers, tauxEnMots, tvaDuPaiement, type EncaissementEnEspeces, typ
  * que ce fichier ne solde pas reste ouverte : la lettrer mentirait.
  */
 
-export type Journal = "VT" | "HA" | "BQ" | "CA";
-const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "Banque", CA: "Caisse" };
+export type Journal = "VT" | "HA" | "BQ" | "CA" | "OD";
+const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "Banque", CA: "Caisse", OD: "Opérations diverses" };
 
 /** Les numéros des comptes que le dossier emploie hors des catégories de dépenses. */
-export type ComptesDuDossier = Record<"clients" | "fournisseurs" | "banque" | "caisse" | "ventes" | "tvaCollectee" | "tvaEnAttente", string>;
+export type ComptesDuDossier = Record<"clients" | "fournisseurs" | "banque" | "caisse" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee", string>;
 
 export type EcritureFec = {
   journal: Journal;
@@ -219,6 +219,15 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       }
       continue;
     }
+    // **L'autoliquidation d'un sous-traitant**, au jour du paiement (rescrit
+    // BOI-RES-TVA-000269, 8.4) : la TVA due au 4452, déduite au 44566 ; en
+    // franchise, elle ne se déduit pas et pèse sur la charge même.
+    if (l.autoliquidee && l.autoliquidee > 0) {
+      ecrire("OD", l.jour, l.ref, l.pieceDate ?? l.jour, l.tiers ? `Autoliquidation ${l.tiers}` : `Autoliquidation ${lib}`, [
+        e.franchise ? { compte: l.compte, lib: intitule(l.compte, l.cle), debit: l.autoliquidee } : { compte: C.tvaDeductible, debit: l.autoliquidee },
+        { compte: C.tvaAutoliquidee, credit: l.autoliquidee },
+      ]);
+    }
     const charge: Mouvement[] = [
       { compte: l.compte, lib: intitule(l.compte, l.cle), debit: l.ht },
       ...(l.compteTva && l.tva > 0 ? [{ compte: l.compteTva, debit: l.tva }] : []),
@@ -243,10 +252,10 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
   // se numérote sans trou dans cet ordre (un achat se date de sa facture, qui
   // peut précéder la ligne de banque d'avant lui). Le numéro porte le premier
   // jour du dossier : deux dossiers n'en partagent jamais un.
-  const rangDuJournal: Record<Journal, number> = { VT: 0, HA: 1, BQ: 2, CA: 3 };
+  const rangDuJournal: Record<Journal, number> = { VT: 0, HA: 1, BQ: 2, CA: 3, OD: 4 };
   brutes.sort((a, b) => rangDuJournal[a.journal] - rangDuJournal[b.journal] || a.date.localeCompare(b.date) || a.ordre - b.ordre);
   const numeros = new Map<number, string>();
-  const compte: Record<Journal, number> = { VT: 0, HA: 0, BQ: 0, CA: 0 };
+  const compte: Record<Journal, number> = { VT: 0, HA: 0, BQ: 0, CA: 0, OD: 0 };
   const prefixe = e.du.replace(/-/g, "");
   return brutes.map(({ ordre: o, ...b }) => {
     if (!numeros.has(o)) numeros.set(o, `${b.journal}${prefixe}${String(++compte[b.journal]).padStart(4, "0")}`);

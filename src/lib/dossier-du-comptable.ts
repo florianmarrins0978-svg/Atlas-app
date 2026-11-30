@@ -59,14 +59,15 @@ export const prendUnNumeroA = (l: { factureEmise: string | null }) => l.factureE
 
 /** Ce que la pièce dit de ses chiffres, en centimes. */
 export type ChiffresDeLaPiece =
-  | { genre: "ticket"; tva: number | null; ttc: number | null }
+  /** `autoliquidee` : la TVA due sur la facture d'un sous-traitant, qui n'en porte aucune (migration 0203). */
+  | { genre: "ticket"; tva: number | null; ttc: number | null; autoliquidee?: number }
   | { genre: "facture"; ht: number | null; ttc: number | null }
   /** Une pièce dont la TVA n'a pas été lue : une facture jointe sans ses totaux. */
   | { genre: "non-lue" }
   /** Pas de pièce chiffrée : un motif, un ticket perdu, le relevé lui-même. */
   | { genre: "aucune" };
 
-export type MontantsDeLaLigne = { ht: number; tva: number; tvaNonLue: boolean };
+export type MontantsDeLaLigne = { ht: number; tva: number; tvaNonLue: boolean; autoliquidee: number };
 
 /**
  * Le hors taxe et la TVA déductible d'une ligne de banque.
@@ -91,6 +92,18 @@ export function montantsDeLaLigne(a: {
   perdu: boolean;
   piece: ChiffresDeLaPiece;
 }): MontantsDeLaLigne {
+  // **L'autoliquidée se compte même en franchise** : elle y est due, et ne s'y
+  // déduit pas (le FEC le dit, `fecDImport`). Ramenée au payé comme la TVA.
+  const autoliquidee =
+    a.sens === "sortie" && a.piece.genre === "ticket" && a.piece.autoliquidee
+      ? a.piece.ttc && a.piece.ttc > 0 && a.piece.ttc !== a.ttc
+        ? Math.round((a.piece.autoliquidee * a.ttc) / a.piece.ttc)
+        : a.piece.autoliquidee
+      : 0;
+  return { ...montantsHorsAutoliquidation(a), autoliquidee };
+}
+
+function montantsHorsAutoliquidation(a: Parameters<typeof montantsDeLaLigne>[0]): Omit<MontantsDeLaLigne, "autoliquidee"> {
   const sans = { ht: a.ttc, tva: 0, tvaNonLue: false };
   if (a.sens === "entree" || a.franchise || a.perdu || tvaDe(a.cle) === null) return sans;
   const borne = (t: number) => Math.max(0, Math.min(a.ttc, t));
@@ -329,6 +342,8 @@ export type LigneComptable = {
   ht: number;
   tva: number;
   tvaNonLue: boolean;
+  /** La TVA autoliquidée de la facture d'un sous-traitant, due au jour du paiement. */
+  autoliquidee?: number;
   cle: CleCompta;
   compte: string;
   /** Le compte de sa TVA, quand elle en déduit. */
