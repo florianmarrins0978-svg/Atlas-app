@@ -9,7 +9,7 @@ Le tuyau au plus court en PE (`trace.ts`), les parts égales (`partsEgales`), un
 Batterie complète au vert, complément d'après-fusion au vert. L'écran du plan au robinet n'a pas encore été regardé.
 ## LE RÉDUCTEUR NICKELÉ DANS LA NOURRICE EN 3D (30 novembre 2026) : DANS L'APPLI
 
-Sur son « oui » du 30 novembre (*« J'ai vu la planche et elle me va »*) : sa pièce est celle de la nourrice (`appli/nourrice-3d/pieces/vanne-regulateur.js`, la clé `regulateur-ff34` inchangée), sur l'écran du plan, les photos de l'éclaté du PDF, la page des outils du site et le dessin de repli ; « Réducteur de pression PN15 3/4" » au catalogue ; sa photo de profil dans la liste des pièces. `appli/regulateur-3d/` a disparu. Corrigé avec lui : la scène 3D qui redessinait sans fin sur certains cadrages (`ARCHITECTURE.md` §620, `scripts/test-scene-3d-au-repos.ts`). Reste à lui : les 32 mm sur plats du corps, au pied à coulisse.
+Sur son « oui » du 30 novembre (*« J'ai vu la planche et elle me va »*) : sa pièce est celle de la nourrice (`appli/nourrice-3d/pieces/vanne-regulateur.js`, la clé `regulateur-ff34` inchangée), sur l'écran du plan, les photos de l'éclaté du PDF, la page des outils du site et le dessin de repli ; « Réducteur de pression PN15 3/4" » au catalogue ; sa photo de profil dans la liste des pièces. `appli/regulateur-3d/` a disparu. Corrigé avec lui : la scène 3D qui redessinait sans fin sur certains cadrages (`ARCHITECTURE.md` §620, `scripts/test-scene-3d-au-repos.ts`). Les 32 mm sur plats du corps sont sa mesure, le même soir.
 
 ## LA PAGE « QUI SOMMES-NOUS » DU SITE (24 et 29 novembre 2026) : SIX FORMES EN DEUX PLANCHES, À CHOISIR
 

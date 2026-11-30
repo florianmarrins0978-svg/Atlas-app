@@ -134,9 +134,8 @@ le 30 novembre 2026.
 2026 :** *« tu peux le nommer réducteur de pression PN15 en 3/4 de pouce »*.
 Écrit comme le catalogue écrit un pouce, dans ses deux copies
 (`src/lib/arrosage/catalogue.js`, `appli/arrosage-catalogue.js`). L'ancien
-« Régulateur de pression FF 3/4" » ne se remet pas. **Reste à lui** : les 32 mm
-sur plats du corps, l'étalon de toute la pièce en 3D, estimés faute de règle
-sur ses photos ; il les mesurera au pied à coulisse.
+« Régulateur de pression FF 3/4" » ne se remet pas. **Son corps fait 32 mm sur
+plats**, sa mesure du 30 novembre 2026 : c'est l'étalon de toute la pièce en 3D.
 
 **Informer n'est pas proposer.** S'il demande ce que change tel ou tel
 emplacement, on répond avec des chiffres — l'amenée s'allonge, les lignes

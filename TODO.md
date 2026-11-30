@@ -52,8 +52,8 @@ la pièce dans `nourrice-3d/pieces/vanne-regulateur.js` (clé `regulateur-ff34`)
 `nourrice-3d/matieres.js`, `appli/regulateur-3d/` supprimé, la planche sur `ouvrirNourrice` sans son bouton
 « Noir » ; « Réducteur de pression PN15 3/4" » au catalogue et partout où l'ancien nom était recopié ; sa photo
 de profil dans la liste des pièces et le dessin de repli (`COLONNE`) ; les 27 photos de l'éclaté rendues ; la
-démonstration du site rebâtie. `ARCHITECTURE.md` §619. **Reste à lui :** les 32 mm sur plats du corps, au pied
-à coulisse (l'échelle de la pièce en dépend).
+démonstration du site rebâtie. `ARCHITECTURE.md` §619. ~~**Reste à lui :** les 32 mm sur plats du corps, au pied
+à coulisse~~ : **mesurés par lui le 30 novembre 2026, 32 mm**, la pièce ne change pas.
 
 ## ✅ ~~LA SCÈNE 3D REDESSINE SANS FIN SUR CERTAINS CADRAGES (vu le 30 novembre 2026, non corrigé)~~ CORRIGÉE LE 30 NOVEMBRE 2026
 

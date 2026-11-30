@@ -300,8 +300,9 @@ export default {
   // LE SENS DE L'EAU se lit sur la pièce : la flèche moulée pointe de l'entrée vers la sortie. Cloche en
   // haut et flèche vers la droite, on regarde la face qui porte « MADE IN ITALY » : c'est la face -X.
   //
-  // L'ÉTALON est le corps à huit pans, pris à 32 mm sur plats (la cote courante d'un bout femelle 3/4" en
-  // laiton, ESTIMÉE : aucune photo ne porte de règle). La photo prise dans l'axe la recoupe : la bouche y
+  // L'ÉTALON est le corps à huit pans, 32 mm sur plats : sa mesure du 30 novembre 2026 (aucune photo ne
+  // porte de règle ; la cote avait d'abord été prise comme celle, courante, d'un bout femelle 3/4" en
+  // laiton, et il l'a mesurée la même). La photo prise dans l'axe la recoupe : la bouche y
   // fait 0,80 fois le corps, et le sommet du filetage 3/4" (26,44 mm) 0,83 fois 32. Les deux photos de
   // profil donnent alors, à 3 % près l'une de l'autre (7,19 et 6,41 pixels par millimètre) :
   //

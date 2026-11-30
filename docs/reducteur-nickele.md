@@ -62,5 +62,5 @@ Hors batterie : `verifier-maquette-arrosage-plan` est rouge sur `main` aussi (la
 
 | | Qui |
 |---|---|
-| Les 32 mm sur plats du corps, au pied à coulisse : toute l'échelle de la pièce en dépend | toi |
+| ~~Les 32 mm sur plats du corps, au pied à coulisse~~ mesurés par toi le 30 novembre : 32 mm, la pièce ne change pas | fait |
 | La branche de l'arrosage (`claude/laughing-wright-xxntzg`) se fusionnera avec deux conflits à résoudre : `CHANGELOG.md` et les quatre copies figées du calcul des planches (`appli/arrosage-*-calcul.js`). Aucun sur la scène 3D | la session qui la livrera |
