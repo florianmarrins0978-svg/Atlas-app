@@ -22,8 +22,8 @@ de vue, avec « Reprendre la photo ». Dans Ma TVA et sur la carte du relevé
 (`ARCHITECTURE.md` §612). **Batterie : une seule, à la fin, pour l'ensemble des lots** (sa consigne du 29).
 
 **À la fusion de `main`, avant de pousser :** la session « Adresse du site
-fini » (branche `claude/modest-pascal-l7ma19`) pose §612 à §619 sur `main`
-(message du 29 novembre au soir). Nos §612, §613 et §614 se renumérotent après les
+fini » (branche `claude/modest-pascal-l7ma19`) pose §612 à §618 sur `main`
+(messages du 29 novembre au soir et du 30 au matin). Nos §612, §613 et §614 se renumérotent après les
 siens, et chaque renvoi se relit un par un (CHANGELOG, TODO, PROJECT_STATE,
 HANDOVER, `docs/coins-du-ticket-et-fec.*`, les commentaires du code), jamais
 par un remplacement aveugle (`CLAUDE.md` §6, B).
