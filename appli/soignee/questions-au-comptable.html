@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions pour le comptable</title>
+<!--
+  QUESTIONS POUR LE COMPTABLE — sa demande du 30 novembre 2026 : « un petit
+  document avec toutes les questions qu'on a envie de lui poser, auxquelles on
+  a des doutes, agrémentées de photos pour illustrer le propos ».
+
+  Les photos sont les planches telles que l'artisan les verra, prises par
+  `appli/scripts/questions-au-comptable-photos.cjs` (rejouer ce script après
+  avoir retouché une planche). Chaque question porte sa source et ce que Cause
+  fait ou propose, pour que le comptable réponde sans rien chercher. La page
+  s'imprime en PDF : une question ne se coupe pas d'une page à l'autre.
+-->
+<style>
+:root {
+  --encre: #1c1c1a;
+  --doux: #4a4a44;
+  --muet: #615c52;
+  --or: #6e5220;
+  --fond: #f5f3ee;
+  --carte: #faf9f5;
+  --filet: rgba(28, 28, 26, 0.12);
+  --sable: #ede3d2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --encre: #ece9e1; --doux: #cfcabd; --muet: #a9a393; --or: #d8b373;
+    --fond: #1d1c1a; --carte: #262522; --filet: rgba(236, 233, 225, 0.16); --sable: #3a3326;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --encre: #ece9e1; --doux: #cfcabd; --muet: #a9a393; --or: #d8b373;
+  --fond: #1d1c1a; --carte: #262522; --filet: rgba(236, 233, 225, 0.16); --sable: #3a3326;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font: 16px/1.55 -apple-system, "Segoe UI", Inter, Roboto, system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 760px; margin: 0 auto; padding: 28px 16px 56px; }
+.titre-doc { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 34px; line-height: 1.1; margin: 0 0 6px; }
+.qui { margin: 0; color: var(--muet); font-size: 14.5px; }
+.chapeau { margin: 18px 0 0; font-size: 17px; color: var(--doux); max-width: 62ch; }
+.sommaire { margin: 22px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--filet); }
+.sommaire li { padding: 9px 0; border-bottom: 1px solid var(--filet); font-size: 15px; }
+.sommaire a { color: var(--encre); text-decoration: none; display: flex; gap: 12px; }
+.sommaire b { color: var(--or); min-width: 1.6em; font-variant-numeric: tabular-nums; }
+.question { margin-top: 40px; padding-top: 26px; border-top: 2px solid var(--encre); break-inside: avoid; page-break-inside: avoid; }
+.question h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 24px; line-height: 1.2; margin: 0 0 12px; }
+.question h2 span { display: block; font: 600 12px/1 -apple-system, system-ui, sans-serif; letter-spacing: 0.18em; text-transform: uppercase; color: var(--or); margin-bottom: 8px; }
+.question p { margin: 10px 0 0; max-width: 64ch; }
+.question ul { margin: 10px 0 0; padding-left: 20px; max-width: 64ch; }
+.question li { margin-top: 5px; }
+.demande { margin-top: 16px; padding: 14px 16px; border-radius: 10px; background: var(--sable); break-inside: avoid; page-break-inside: avoid; }
+.demande strong { display: block; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--or); margin-bottom: 4px; }
+.source { color: var(--muet); font-size: 13.5px; }
+.photos { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px; }
+figure { margin: 0; flex: 0 1 260px; }
+figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--filet); background: #fff; }
+figcaption { margin-top: 6px; font-size: 13px; color: var(--muet); }
+table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--filet); vertical-align: top; }
+th { font-size: 12.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muet); font-weight: 600; }
+.fin { margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--filet); color: var(--doux); }
+@media (max-width: 520px) {
+  .titre-doc { font-size: 29px; }
+  figure { flex-basis: calc(50% - 7px); }
+}
+@media print {
+  @page { size: A4; margin: 16mm 14mm; }
+  body { background: #fff; font-size: 11.5pt; }
+  main { max-width: none; padding: 0; }
+  .question { margin-top: 18pt; padding-top: 12pt; }
+  figure { flex-basis: 52mm; }
+  .sommaire a { color: inherit; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="titre-doc">Questions pour le comptable</h1>
+  <p class="qui">Florian Martins, pour Cause, logiciel de gestion des artisans. 30 novembre 2026.</p>
+  <p class="chapeau">Cause prépare chaque mois, pour votre logiciel, un PDF, un Excel et un FEC d'import. Avant de figer certaines règles, nous voulons votre avis. Chaque question montre l'écran tel que l'artisan le verra, et la source sur laquelle nous nous appuyons.</p>
+
+  <ol class="sommaire">
+    <li><a href="#q1"><b>1</b>L'autoliquidation : 480&nbsp;€ dus et 480&nbsp;€ déduits</a></li>
+    <li><a href="#q2"><b>2</b>L'autoliquidation en franchise en base</a></li>
+    <li><a href="#q3"><b>3</b>Le taux en sous-traitance : 20&nbsp;%, jamais 10&nbsp;%</a></li>
+    <li><a href="#q4"><b>4</b>Ce qui entre dans l'autoliquidation, en paysage</a></li>
+    <li><a href="#q5"><b>5</b>Les comptes de l'autoliquidation</a></li>
+    <li><a href="#q6"><b>6</b>Les espèces : la caisse, le dépôt, l'argent gardé</a></li>
+    <li><a href="#q7"><b>7</b>Une facture de plus de 1&nbsp;000&nbsp;€ payée en partie en espèces</a></li>
+    <li><a href="#q8"><b>8</b>Cause est-il un logiciel de caisse ?</a></li>
+    <li><a href="#q9"><b>9</b>Le FEC d'import et vos numéros de compte</a></li>
+  </ol>
+
+  <section class="question" id="q1">
+    <h2><span>Question 1</span>L'autoliquidation d'un sous-traitant : 480&nbsp;€ dus et 480&nbsp;€ déduits, est-ce juste ?</h2>
+    <p>Exemple : un sous-traitant en terrassement facture 2&nbsp;400&nbsp;€ hors taxe, avec la mention « Autoliquidation ». L'artisan qui lui a confié les travaux le paie par virement.</p>
+    <ul>
+      <li>Cause compte 480&nbsp;€ de TVA due (20&nbsp;%) et les mêmes 480&nbsp;€ en TVA déductible : le solde est nul.</li>
+      <li>Les deux se rangent le mois du paiement du sous-traitant, pas celui de sa facture.</li>
+      <li>Sur la déclaration : la base de 2&nbsp;400&nbsp;€ en ligne A2, 480&nbsp;€ en ligne 08, 480&nbsp;€ en ligne 20.</li>
+    </ul>
+    <div class="photos">
+      <figure><img src="questions-au-comptable/1-autoliquidation-facture.png" alt="La feuille de l'achat : l'interrupteur Autoliquidation allumé, 480&nbsp;€ de TVA autoliquidée" loading="lazy"><figcaption>La facture reçue : Cause lit la mention et allume l'interrupteur.</figcaption></figure>
+      <figure><img src="questions-au-comptable/2-autoliquidation-ma-tva.png" alt="Ma TVA : 480&nbsp;€ collectés, 480&nbsp;€ déductibles, 0&nbsp;€ à payer" loading="lazy"><figcaption>Le relevé de TVA du mois : 480&nbsp;€, moins 480&nbsp;€.</figcaption></figure>
+    </div>
+    <p class="source">Sources : BOI-TVA-DECLA-10-10-20 § 536 et 537 ; rescrit BOI-RES-TVA-000269, question 8.4 ; notice de la déclaration 3310-CA3&nbsp;2026.</p>
+    <div class="demande"><strong>Notre question</strong>Ces trois lignes, et ce mois-là, sont-ils ceux que vous attendez ?</div>
+  </section>
+
+  <section class="question" id="q2">
+    <h2><span>Question 2</span>En franchise en base, l'artisan paie-t-il cette TVA sans la déduire ?</h2>
+    <p>Un artisan en franchise confie un terrassement à un sous-traitant, qui facture en autoliquidation. Cause montrerait 480&nbsp;€ à payer, et rien en déductible.</p>
+    <p>Aucun texte ne le dit en toutes lettres. Nous le lisons ainsi : le texte vise un « preneur assujetti », et la franchise ne change pas cette qualité ; la déduction suit le droit commun, que la franchise interdit.</p>
+    <div class="photos">
+      <figure><img src="questions-au-comptable/3-autoliquidation-franchise.png" alt="Ma TVA en franchise : 480&nbsp;€ collectés, 0&nbsp;€ déductible, 480&nbsp;€ à payer" loading="lazy"><figcaption>En franchise : 480&nbsp;€ à payer, rien de déduit.</figcaption></figure>
+    </div>
+    <p class="source">Sources : BOI-TVA-DECLA-10-10-20 § 140 et § 537 ; BOI-TVA-DECLA-40-10-20 § 20.</p>
+    <div class="demande"><strong>Notre question</strong>Est-ce juste ? Et sur quelle déclaration l'artisan en franchise paie-t-il cette TVA ?</div>
+  </section>
+
+  <section class="question" id="q3">
+    <h2><span>Question 3</span>Le taux en sous-traitance : 20&nbsp;%, et jamais 10&nbsp;% ?</h2>
+    <p>Depuis le BOFiP du 9 septembre 2026, le taux de 10&nbsp;% ne s'applique plus aux travaux qu'un sous-traitant fournit à son donneur d'ordre. Le 5,5&nbsp;% reste possible si le donneur d'ordre certifie, sur le devis ou la facture, une rénovation énergétique qui y a droit.</p>
+    <p>Mais l'exemple du BOI-TVA-DECLA-10-10-20 § 538, publié le même jour, autoliquide encore à 10&nbsp;%. Cause propose 20&nbsp;% d'office, et 5,5&nbsp;% au choix.</p>
+    <p class="source">Sources : BOI-TVA-LIQ-30-20-90-40 § 20 (9 septembre 2026) ; BOI-TVA-DECLA-10-10-20 § 538.</p>
+    <div class="demande"><strong>Notre question</strong>Appliquez-vous 20&nbsp;% partout en sous-traitance, hors rénovation énergétique certifiée ?</div>
+  </section>
+
+  <section class="question" id="q4">
+    <h2><span>Question 4</span>Ce qui entre dans l'autoliquidation, en paysage</h2>
+    <table>
+      <thead><tr><th>Travaux du sous-traitant</th><th>Notre lecture</th><th>Source</th></tr></thead>
+      <tbody>
+        <tr><td>Aménagement de jardin, terrassement, clôture définitive, maçonnerie</td><td>Concernés</td><td>BOI-TVA-CHAMP-10-10-40-30 § 60 et 70 ; rescrit 4.5 et 4.6</td></tr>
+        <tr><td>Arrosage enterré</td><td>Concerné, selon nous : des « travaux de réseaux humides »</td><td>Rescrit, question 3.1</td></tr>
+        <tr><td>Entretien dans le même contrat que des travaux</td><td>Concerné : le contrat s'autoliquide en entier</td><td>Rescrit, questions 2 et 6.1</td></tr>
+        <tr><td>Élagage seul, entretien seul (tonte, taille)</td><td>Pas concernés</td><td>Rescrit, questions 4.4 et 6.1</td></tr>
+        <tr><td>Plantation seule, abattage seul</td><td>Pas concernés, selon nous, par analogie avec le débroussaillage et le déboisement</td><td>BOI-TVA-CHAMP-10-10-40-30 § 110</td></tr>
+      </tbody>
+    </table>
+    <div class="demande"><strong>Notre question</strong>Partagez-vous ces lectures, surtout pour l'arrosage enterré, la plantation seule et l'abattage seul ?</div>
+  </section>
+
+  <section class="question" id="q5">
+    <h2><span>Question 5</span>Les comptes de l'autoliquidation</h2>
+    <p>Cause écrit la charge au 604, et la TVA autoliquidée le jour du paiement : due au 4452, déduite au 44566. Le plan comptable nomme le 4452 « TVA due intracommunautaire » ; aucun compte n'y est propre à l'autoliquidation en France.</p>
+    <div class="photos">
+      <figure><img src="questions-au-comptable/4-fec-autoliquidation.png" alt="Les écritures du FEC : la facture, son paiement, puis la TVA autoliquidée au 44566 et au 4452" loading="lazy"><figcaption>Les écritures du FEC d'import, proposées.</figcaption></figure>
+    </div>
+    <p class="source">Source : plan comptable général, version du 1er janvier 2026 (anc.gouv.fr).</p>
+    <div class="demande"><strong>Notre question</strong>Quels comptes voulez-vous, pour la charge et pour les deux TVA ? Ils se changent dans Cause, catégorie par catégorie.</div>
+  </section>
+
+  <section class="question" id="q6">
+    <h2><span>Question 6</span>Les espèces : la caisse, le dépôt à la banque, l'argent gardé par l'artisan</h2>
+    <ul>
+      <li>Un paiement noté « espèces » entre au 530, le jour où il est reçu, au journal de caisse. La facture se solde, sa TVA passe de 44574 à 44571.</li>
+      <li>Le dépôt à la banque passe de la caisse à la banque par le 58, qui revient à zéro.</li>
+      <li>Cause refuse d'arrêter un dossier dont la caisse passerait sous zéro.</li>
+      <li>L'argent que l'artisan garde pour lui sortirait de la caisse vers le 108.</li>
+    </ul>
+    <p>Le plan comptable de 2026 ne connaît que le 53 « Caisse » ; le 530 en est la subdivision.</p>
+    <div class="photos">
+      <figure><img src="questions-au-comptable/5-fec-especes-deposees.png" alt="Les écritures : la facture, le règlement en espèces au 530, puis le dépôt par le 58" loading="lazy"><figcaption>Payé en espèces, puis déposé à la banque.</figcaption></figure>
+      <figure><img src="questions-au-comptable/6-fec-especes-gardees.png" alt="Les écritures : la facture, le règlement en espèces au 530, puis la sortie vers le 108" loading="lazy"><figcaption>Payé en espèces, gardé par l'artisan.</figcaption></figure>
+    </div>
+    <p class="source">Sources : plan comptable 2026, art. 1215-53 et 1215-58, compte 108 ; BOI-BIC-DECLA-30-20-20 § 140 et § 150.</p>
+    <div class="demande"><strong>Notre question</strong>Ce schéma vous convient-il ? Pour l'argent gardé, préférez-vous une écriture par mois, ou une à chaque fois ?</div>
+  </section>
+
+  <section class="question" id="q7">
+    <h2><span>Question 7</span>Une facture de plus de 1&nbsp;000&nbsp;€ payée en partie en espèces</h2>
+    <p>Cause prévient dès que les espèces d'une même facture dépasseraient 1&nbsp;000&nbsp;€, celles déjà reçues comprises, sans rien empêcher de noter. Selon l'INC, deux moyens de paiement se combinent « en respectant le plafond des espèces » : une facture de 1&nbsp;440&nbsp;€ réglée 1&nbsp;000&nbsp;€ en espèces et 440&nbsp;€ par chèque serait permise.</p>
+    <div class="photos">
+      <figure><img src="questions-au-comptable/7-especes-plafond.png" alt="L'écran Il vous a payé : 1&nbsp;440&nbsp;€ en espèces, et l'avertissement Plus de 1&nbsp;000&nbsp;€ en espèces" loading="lazy"><figcaption>L'avertissement, sous le montant.</figcaption></figure>
+    </div>
+    <p class="source">Sources : code monétaire et financier, art. L112-6 et D112-3 ; service-public, fiche F10999 ; INC, « Les espèces : vos questions, nos réponses ».</p>
+    <div class="demande"><strong>Notre question</strong>Est-ce aussi votre lecture, ou faut-il compter la facture entière dès qu'un euro est payé en espèces ?</div>
+  </section>
+
+  <section class="question" id="q8">
+    <h2><span>Question 8</span>Cause est-il un « logiciel de caisse » ?</h2>
+    <p>Cause note les paiements des clients particuliers. Selon le BOFiP, un logiciel de gestion qui suit ces encaissements « doit être sécurisé » : l'artisan soumis à la TVA doit présenter une attestation de l'éditeur, sinon 7&nbsp;500&nbsp;€ d'amende par logiciel.</p>
+    <p>Ce que nous prévoyons :</p>
+    <ul>
+      <li>un paiement noté ne s'efface plus ; une correction s'écrit en plus, invisible à l'écran, lisible par l'administration ;</li>
+      <li>une empreinte chaînée qui prouve qu'aucun paiement n'a été modifié ;</li>
+      <li>une archive par an, à garder six ans ;</li>
+      <li>l'attestation au modèle de l'administration, signée par l'éditeur puis par l'artisan.</li>
+    </ul>
+    <div class="photos">
+      <figure><img src="questions-au-comptable/8-mes-donnees-paiements.png" alt="Mes données : paiements intacts, archive 2026, attestation de caisse" loading="lazy"><figcaption>Dans Mes données : les paiements, l'archive, l'attestation.</figcaption></figure>
+      <figure><img src="questions-au-comptable/9-attestation.png" alt="L'attestation de caisse : ce que Cause atteste, et la partie de l'artisan à signer" loading="lazy"><figcaption>L'attestation, à signer.</figcaption></figure>
+    </div>
+    <p class="source">Sources : CGI art. 286, I, 3° bis ; BOI-TVA-DECLA-30-10-30 § 10 à 260 ; BOI-CF-INF-20-10-20 § 550 à 580 ; modèle BOI-LETTRE-000242.</p>
+    <div class="demande"><strong>Notre question</strong>Partagez-vous cette lecture ? Une trace gardée en coulisse, sans affichage, vous paraît-elle suffire ?</div>
+  </section>
+
+  <section class="question" id="q9">
+    <h2><span>Question 9</span>Le FEC d'import et vos numéros de compte</h2>
+    <p>Cause sort, pour chaque période, un FEC d'import : 18 colonnes, en ISO 8859-15, journaux VT, HA, BQ et CA, lettrage des factures soldées. Il ne prend jamais le nom du FEC de l'exercice, et sa colonne ValidDate reste vide : c'est vous qui validez.</p>
+    <p>Les numéros de compte proposés se changent dans Cause. Nous pourrions aussi les reprendre de votre FEC d'une année close : chaque catégorie prendrait votre compte quand il n'y a aucun doute, et l'artisan choisirait les autres.</p>
+    <div class="demande"><strong>Notre question</strong>Votre logiciel reprend-il ce fichier tel quel ? Préférez-vous que Cause reprenne vos numéros, ou faites-vous la correspondance de votre côté ?</div>
+  </section>
+
+  <p class="fin">Merci. Vos réponses peuvent s'écrire sous chaque question, ou nous être envoyées comme il vous convient.</p>
+</main>
+</body>
+</html>
