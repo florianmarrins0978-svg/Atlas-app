@@ -329,9 +329,13 @@ function Amenee({ parts, compteur, regards, onRegards }: { parts: { voies: numbe
   // **Le plan se recalcule à la sortie du champ, pas à chaque chiffre** : sept
   // vannes se recalculent en une demi-seconde, et « 40 » en coûterait deux.
   // Le schéma, lui, suit la frappe. Une saisie illisible repart à mesurer,
-  // comme sur la planche : rien ne se devine.
-  const poser = () => {
-    if (distance !== regards.distance) onRegards?.({ ...regards, distance });
+  // comme sur la planche : rien ne se devine. La valeur posée est celle que le
+  // champ porte au moment où on le quitte, jamais celle du dernier rendu :
+  // sous charge, celle-ci a une frappe de retard (`test-valeur-du-champ.ts`).
+  const poser = (valeur: string) => {
+    const l = lireLaDistance(valeur);
+    const d = l.ok ? l.distance : null;
+    if (d !== regards.distance) onRegards?.({ ...regards, distance: d });
   };
   // Le dessin à la largeur de la plage sur un téléphone (390 moins les marges) : un point du dessin, un pixel.
   const texte = { fontSize: 13, fill: colors.inkSoft };
@@ -369,7 +373,7 @@ function Amenee({ parts, compteur, regards, onRegards }: { parts: { voies: numbe
             value={saisie}
             aria-invalid={!lu.ok}
             onChange={(e) => setSaisie(e.target.value)}
-            onBlur={poser}
+            onBlur={(e) => poser(e.currentTarget.value)}
             onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
             className="mt-[5px] block w-full min-w-0 flex-1 rounded-[10px] border-0 px-[12px] py-3 text-[16px] tabular-nums"
             style={{ backgroundColor: colors.cream, color: colors.ink, boxShadow: `inset 0 0 0 ${lu.ok ? 1 : 1.5}px ${lu.ok ? colors.line : colors.alert}` }}
