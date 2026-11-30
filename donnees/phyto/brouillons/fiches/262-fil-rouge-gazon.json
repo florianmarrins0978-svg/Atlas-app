@@ -155,7 +155,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Laetisaria%20fuciformis%20258033390.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/fil-rouge-gazon-feuille.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de bjoerns, iNaturalist, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des brins d'herbe desséchés, rosés, hérissés de petits fils rouges."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Laetisaria%20fuciformis%20163075288.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/fil-rouge-gazon-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de bjoerns, iNaturalist, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Une petite touffe rose du champignon accrochée à un brin d'herbe, en Allemagne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Laetisaria%20fuciformis%2048549054.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/fil-rouge-gazon-feuille-3.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Tina Ellegaard Poulsen, iNaturalist, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Des touffes roses et cotonneuses du champignon dans l'herbe, au Danemark."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

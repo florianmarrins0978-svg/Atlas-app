@@ -180,7 +180,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5507239",
+          "fichier": "donnees/phyto/brouillons/images/cylindrocladium-buis-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Mary Ann Hansen, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des feuilles de buis tachées de brun au bout d'un rameau, avec une marge sombre."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5507241",
+          "fichier": "donnees/phyto/brouillons/images/cylindrocladium-buis-rameau.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Mary Ann Hansen, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Des stries noires sur les tiges d'un buis qui a perdu ses feuilles."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5507256",
+          "fichier": "donnees/phyto/brouillons/images/cylindrocladium-buis-rameau-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Mary Ann Hansen, Virginia Polytechnic Institute and State University, Bugwood.org",
+          "partie": "rameau",
+          "legende": "Au cœur d'un buis, des tiges striées de noir et des feuilles mortes."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

@@ -363,7 +363,16 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Opogona%20sacchari.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/teigne-bananier-ensemble.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Scot Nelson, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Le papillon adulte de la teigne du bananier, à côté de l'étui de sa chenille."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

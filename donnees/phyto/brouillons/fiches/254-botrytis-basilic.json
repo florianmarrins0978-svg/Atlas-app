@@ -161,6 +161,22 @@
           "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
           "partie": "rameau",
           "legende": "La moisissure grise du champignon sur une tige morte de basilic."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Basilikum%20Botrytis%20cinerea%20Topfpflanze-3-JS.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/botrytis-basilic-rameau-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Josef Schlaghecken, via Wikimedia Commons",
+          "partie": "rameau",
+          "legende": "La moisissure grise du champignon sur une pousse de basilic détruite."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Basilikum%20Botrytis%20cinerea%20Befall--J-Gabler.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/botrytis-basilic-ensemble.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Jutta Gabler, Julius Kühn-Institut, via Wikimedia Commons",
+          "partie": "ensemble",
+          "legende": "Un basilic en pot très atteint : une grande partie de ses feuilles est morte."
         }
       ],
       "noteImpact": null,

@@ -193,6 +193,14 @@
           "credit": "Photo de B. Schoenmakers, Waarneming.nl, via Wikimedia Commons",
           "partie": "ensemble",
           "legende": "L’agrile adulte vu de dessus, noir avec de petites taches blanches, aux Pays-Bas."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Agrilus%20ater%20up.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/agrile-peuplier-ecorce.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Siga, via Wikimedia Commons",
+          "partie": "ecorce",
+          "legende": "Un agrile du peuplier adulte posé sur l'écorce d'un peuplier, en Hongrie."
         }
       ],
       "noteImpact": 1,

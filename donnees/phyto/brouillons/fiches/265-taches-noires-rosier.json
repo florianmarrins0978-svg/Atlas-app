@@ -173,7 +173,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://www.forestryimages.org/browse/image/5573446",
+          "fichier": "donnees/phyto/brouillons/images/taches-noires-rosier-feuille.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Des taches noires aux bords flous sur les folioles d'un rosier."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5573448",
+          "fichier": "donnees/phyto/brouillons/images/taches-noires-rosier-feuille-2.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
+          "partie": "feuille",
+          "legende": "Une feuille de rosier qui jaunit autour des taches noires, avant de tomber."
+        },
+        {
+          "url": "https://www.forestryimages.org/browse/image/5220093",
+          "fichier": "donnees/phyto/brouillons/images/taches-noires-rosier-feuille-3.jpg",
+          "licence": "CC BY 3.0 US",
+          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
+          "partie": "feuille",
+          "legende": "De près, des taches noires aux bords frangés sur une foliole de rosier."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

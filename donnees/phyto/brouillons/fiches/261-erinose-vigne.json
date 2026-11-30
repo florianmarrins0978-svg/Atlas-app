@@ -155,6 +155,22 @@
           "credit": "Photo de Jody Fetzer, Maryland National Capital Park and Planning Commission, Bugwood.org",
           "partie": "feuille",
           "legende": "Le duvet blanchâtre de l’érinose sous une feuille de vigne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Erinose%20vigne%20dessus.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/erinose-vigne-feuille-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo d'Olivier Lemoine, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Les boursouflures de l'érinose sur le dessus d'une feuille de vigne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Erinose%20vigne%20dessous.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/erinose-vigne-feuille-3.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo d'Olivier Lemoine, via Wikimedia Commons",
+          "partie": "feuille",
+          "legende": "Le feutrage blanc de l'érinose dans les creux, sous une feuille de vigne."
         }
       ],
       "noteImpact": null,
