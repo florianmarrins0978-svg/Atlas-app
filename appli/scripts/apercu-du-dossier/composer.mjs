@@ -40,7 +40,6 @@ await composer({
       return t.content.firstElementChild;
     };
     const OEIL = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-none"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
-    const CADENAS = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="flex-none"><rect x="5" y="10.5" width="14" height="10" rx="2"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></svg>';
 
     // ─── La feuille : le même bouton, à la même place, qui mène à l'aperçu ───
     const f = etat("feuille");
@@ -57,19 +56,18 @@ await composer({
     // ─── L'aperçu : la visionneuse de Cause, le dossier dedans, rien de rangé ───
     const a = etat("apercu");
     a.querySelector("h1").textContent = "Du 1ᵉʳ au 30 novembre";
-    a.querySelector("h1").nextElementSibling.textContent = "Aperçu, rien n'est rangé";
     const pile = a.querySelector('[data-atlas="page-pdf"]').closest(".flex.flex-col");
     pile.replaceChildren(...pages.map((src, i) => html(`<img src="${src}" alt="Page ${i + 1} sur ${pages.length}" data-atlas="page-pdf" style="width:100%;height:auto;display:block;background:#fff">`)));
-    pile.parentElement.after(
-      html(`<div class="mx-6 mt-4 rounded-[12px] px-4 py-[13px] text-[14.5px] leading-[1.45]" style="background-color:var(--atlas-carteAmbreFond, #ede3d2);color:var(--atlas-carteAmbreTexte, #806031)">Une erreur se corrige sur sa ligne, dans le Check up, puis le dossier se revoit.</div>`)
-    );
-    // La barre du bas de l'appli, recopiée d'`ActionBas` : sa classe et sa
-    // place, sous la colonne, au-dessus des onglets.
-    const bas = html(`<div class="atlas-colonne-fixe z-10 px-[22px] pb-3 pt-3" style="bottom:var(--atlas-barre);background:linear-gradient(to top, var(--atlas-cream, #f5f3ee) 72%, transparent)">
-      <button type="button" class="atlas-plein flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-full px-[22px] text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)" data-atlas="arreter-et-ranger" data-dit="Rangé : le dossier part dans Mes dossiers tel que vous venez de le voir, et ne change plus.">${CADENAS}Arrêter et ranger</button>
-      <button type="button" class="mt-1 flex min-h-[48px] w-full items-center justify-center text-[16px] font-semibold" style="color:var(--atlas-orTexte, #8b6835)" data-va="feuille" data-dit="Retour au Check up : corrigez la ligne, puis revoyez le dossier.">Corriger</button>
+    // La capsule flottante de la visionneuse, recopiée de `VisionneusePdf.tsx`
+    // (« action-saut-de-page ») : un plein et un cerclé côte à côte, posés
+    // au-dessus des onglets. Sa direction, et non la barre des réglages.
+    const bas = html(`<div class="atlas-colonne-fixe z-[19] px-4" style="bottom:calc(var(--atlas-barre) + 12px)">
+      <div class="flex items-center gap-1.5 rounded-full p-2" style="background:var(--atlas-card, #faf9f5);box-shadow:0 6px 24px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 22%, transparent), 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))">
+        <button type="button" class="atlas-plein min-h-12 min-w-0 flex-[1.3] rounded-full px-2 text-[15px] font-semibold leading-tight" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)" data-atlas="arreter-et-ranger" data-dit="Rangé : le dossier part dans Mes dossiers tel que vous venez de le voir, et ne change plus.">Arrêter et ranger</button>
+        <button type="button" class="min-h-12 min-w-0 flex-1 rounded-full px-2 text-[15px] font-semibold leading-tight" style="color:var(--atlas-ink, #1c1c1a);box-shadow:inset 0 0 0 1.5px var(--atlas-line, rgba(28,28,26,0.12))" data-va="feuille" data-dit="Retour au Check up : corrigez la ligne, puis revoyez le dossier.">Corriger</button>
+      </div>
     </div>`);
-    a.querySelector("main > div > div").append(html('<div aria-hidden="true" style="height:150px"></div>'), bas);
+    a.querySelector("main > div > div").append(html('<div aria-hidden="true" style="height:96px"></div>'), bas);
     const retour = a.querySelector('a[aria-label="Retour"]');
     retour.dataset.va = "feuille";
     a.querySelectorAll("a, button").forEach((b) => {
