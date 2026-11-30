@@ -157,8 +157,10 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
    `fermeture-compte.ts`, lu le 30 novembre) ;
 3. **l'attestation** au modèle BOI-LETTRE-000242, volet 1 signé par lui pour
    chaque grande version ;
-4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
-   forme : sa remarque dit déjà « pas d'historique visible ».
+4. l'écran (« intacts ou touchés », l'archive, l'attestation à signer) :
+   planche `appli/soignee/attestation-de-caisse.html` (30 novembre), sans
+   l'historique qu'il a refusé, attend son choix. **Avant qu'il signe le
+   volet 1** : le total cumulé des encaissements n'existe pas encore.
 
 ## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, SUR MAIN DEPUIS c54090ded
 
@@ -188,7 +190,8 @@ Vert ici : `test-achat-tva.ts`, `test-lecture-ticket.ts`,
 batterie. ~~Le PDF et l'Excel du dossier ne montrent pas la ligne
 autoliquidée~~ (fait le 30 novembre). **Pas fait :** la case de la
 déclaration (lignes A2, 08 et 20 de la CA3) n'est pas nommée à l'écran ; sa
-planche attend un serveur de développement, donc son « oui ». **Le comptable confirme**
+planche, `appli/soignee/cases-de-la-declaration.html` (30 novembre), attend
+son choix. **Le comptable confirme**
 la franchise (question 2 du document). **Pas regardé ici :** la réponse « Espèces
 déposées » à l'écran du Check up (la base de démonstration de ce poste avait
 été vidée par une suite) ; la batterie la parcourt.
