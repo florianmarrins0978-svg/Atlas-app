@@ -36,6 +36,7 @@ import {
   reglementsRetires,
   journalDesPaiements,
   cloturesDuJournal,
+  attestationsCaisse,
   tranchesGrille,
   factures,
   fragmentsDocuments,
@@ -223,6 +224,7 @@ export async function exporterEntreprise(
       leJournal,
       sesClotures,
       leControle,
+      sesAttestations,
       sesContrats,
       sesEnvoisDeDates,
       sonModeleEntretien,
@@ -400,7 +402,9 @@ export async function exporterEntreprise(
       // La clôture de chaque année (0204), et ce que dit la relecture de la
       // chaîne, faite par la base elle-même au moment de l'export.
       tx.select().from(cloturesDuJournal).where(eq(cloturesDuJournal.entrepriseId, e)).orderBy(cloturesDuJournal.annee),
-      tx.execute(sql`SELECT lignes::int AS lignes, rompu_au::int AS "rompuAu", raison FROM controler_journal_des_paiements()`).then((x) => x.rows),
+      tx.execute(sql`SELECT lignes::int AS lignes, rompu_au::int AS "rompuAu", raison, total_du_journal()::text AS "totalEncaisse" FROM controler_journal_des_paiements()`).then((x) => x.rows),
+      // L'attestation de caisse qu'il a signée (0205) : c'est elle qu'il montre au contrôleur.
+      tx.select().from(attestationsCaisse).where(eq(attestationsCaisse.entrepriseId, e)),
       // Ses contrats d'entretien (0107) et les envois de leurs dates (0108) :
       // un contrat accepté porte la preuve de l'accord (empreinte, heure,
       // adresse) et les prix que ses passages factureront. Rien ne le refait.
@@ -631,6 +635,7 @@ export async function exporterEntreprise(
       journal_des_paiements: leJournal,
       clotures_du_journal: sesClotures,
       controle_du_journal: leControle,
+      attestations_caisse: sesAttestations,
       contrats_entretien: sesContrats,
       envois_dates_contrat: sesEnvoisDeDates,
       // Sans les jetons — voir la requête ci-dessus.

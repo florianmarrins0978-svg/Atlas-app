@@ -2944,10 +2944,27 @@ export const cloturesDuJournal = pgTable(
     dernierRang: bigint("dernier_rang", { mode: "number" }).notNull(),
     derniereEmpreinte: text("derniere_empreinte").notNull(),
     closeLe: timestamp("close_le", { withTimezone: true }).notNull(),
+    /** Ce que l'année a encaissé, et le total depuis le premier paiement (migration 0205). */
+    totalAnnee: numeric("total_annee", { precision: 14, scale: 2 }),
+    grandTotal: numeric("grand_total", { precision: 14, scale: 2 }),
     empreintePrecedente: text("empreinte_precedente").notNull(),
     empreinte: text("empreinte").notNull(),
   },
   (t) => [unique("clotures_du_journal_annee_unique").on(t.entrepriseId, t.annee)]
+);
+
+/** L'attestation de caisse signée par l'artisan, pour une version de Cause (migration 0205). */
+export const attestationsCaisse = pgTable(
+  "attestations_caisse",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id").notNull(),
+    version: text("version").notNull(),
+    signePar: uuid("signe_par").notNull(),
+    nomDuSignataire: text("nom_du_signataire").notNull(),
+    signeLe: timestamp("signe_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("attestations_caisse_version_unique").on(t.entrepriseId, t.version)]
 );
 
 export const lignesFacture = pgTable(

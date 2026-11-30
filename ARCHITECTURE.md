@@ -38931,3 +38931,16 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 **L'année se clôt au premier paiement de la suivante** (heure de Paris), dans la même transaction, chaînée à la clôture d'avant, sans tâche planifiée. Écartée : une clôture par le planificateur, qui aurait dû poser un contexte par entreprise depuis une route sans session. **Le coût assumé** : une année sans paiement après elle reste ouverte ; le journal porte tout, seule la ligne de clôture attend (`TODO.md`).
 
 **Le contrôle est une fonction de la base**, `controler_journal_des_paiements()`, en SECURITY INVOKER : sous la RLS de qui l'appelle, il ne relit que son entreprise et rend le premier rang rompu. Il tourne dans la base parce que JavaScript arrondit l'heure à la milliseconde, et l'empreinte la lit à la microseconde. **Mes données** porte son verdict, les clôtures, et l'heure exacte de chaque ligne (`ecritLeExact`), pour qu'un contrôleur recalcule la chaîne hors de Cause.
+
+## §628 : L'attestation de caisse se lit dans Mes données, et ne se signe qu'après l'éditeur
+
+**Ses deux « oui » du 30 novembre 2026**, devant `appli/soignee/attestation-de-caisse.html` et `cases-de-la-declaration.html` (migration 0205).
+
+**Le volet 1 est un geste de l'éditeur, et il vit dans le code** (`VOLET_1_SIGNE_LE`, `src/lib/attestation-caisse.ts`). Tant qu'il est nul, l'écran dit que l'éditeur n'a pas signé, « Signer » reste éteint, le serveur refuse la signature et le PDF ne part pas (409). Écartée : afficher « Signé par Florian Martins » dès la planche validée. Valider un dessin n'est pas signer une attestation, et une fausse attestation est un délit. **Il se pose sur son « je signe », et une version neuve du texte (`VERSION_ATTESTEE`) demande une signature neuve des deux côtés.**
+
+**Le volet 2 se signe au nom de son compte**, lu dans la base, jamais envoyé par le navigateur : on signe pour soi. Une ligne par version, que l'application écrit et ne corrige ni n'efface (0205). Un seul texte pour l'écran et le PDF (`contenuDeLAttestationDeCaisse`) : l'écran en lit le résumé, le PDF la phrase entière avec SIRET et adresse.
+
+**Le total cumulé se lit dans le journal, jamais dans `paiements_facture`** : le dernier état de chaque paiement, rien s'il est retiré. Un paiement effacé à la main de la table vivante ne le ferait pas baisser. Chaque clôture d'année le fige avec le total de l'année, dans son empreinte. Aucune clôture n'existait encore sur une base réelle : la forme de l'empreinte d'une clôture a changé sans rien rendre faux.
+
+**Les cases de la déclaration** (`casesDeLaDeclaration`, `src/lib/achat-tva.ts`) : base en A2, taxe sur la ligne de son taux (08 ou 09), déduite en 20. **En franchise, l'écran se tait** : ce que l'artisan dépose alors n'est pas vérifié, et « déduite en ligne 20 » y serait faux.
+

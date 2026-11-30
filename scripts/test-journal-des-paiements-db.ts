@@ -162,7 +162,8 @@ async function main() {
   await test("la base relit la chaîne et la dit intacte ; l'export porte le contrôle, les clôtures et l'heure exacte", async () => {
     const n = (await journal(A)).length;
     const e = await exporterEntreprise(A);
-    assert.deepStrictEqual(e.tables.controle_du_journal, [{ lignes: n, rompuAu: null, raison: null }]);
+    const [controle] = e.tables.controle_du_journal as { lignes: number; rompuAu: null; raison: null; totalEncaisse: string }[];
+    assert.deepStrictEqual({ ...controle, totalEncaisse: undefined }, { lignes: n, rompuAu: null, raison: null, totalEncaisse: undefined });
     assert.ok(Array.isArray(e.tables.clotures_du_journal), "les clôtures manquent à l'export");
     const [premiere] = e.tables.journal_des_paiements as { ecritLeExact: string }[];
     assert.match(premiere!.ecritLeExact, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/, "l'heure à la microseconde manque : la chaîne ne se recalculerait pas hors de Cause");

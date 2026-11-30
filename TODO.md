@@ -155,12 +155,13 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
    elle n'est close qu'au paiement suivant. Un compte fermé garde son journal
    (l'effacement des trente jours ne touche que ce qui n'est pas une pièce,
    `fermeture-compte.ts`, lu le 30 novembre) ;
-3. **l'attestation** au modèle BOI-LETTRE-000242, volet 1 signé par lui pour
-   chaque grande version ;
-4. l'écran (« intacts ou touchés », l'archive, l'attestation à signer) :
-   planche `appli/soignee/attestation-de-caisse.html` (30 novembre), sans
-   l'historique qu'il a refusé, attend son choix. **Avant qu'il signe le
-   volet 1** : le total cumulé des encaissements n'existe pas encore.
+3. ~~**l'attestation** au modèle BOI-LETTRE-000242~~ : codée le 30 novembre
+   (0205, `ARCHITECTURE.md` §628). **Reste son geste** : signer le volet 1 de
+   la version de décembre 2026, c'est-à-dire poser `VOLET_1_SIGNE_LE` sur son
+   « je signe » ; d'ici là, aucun artisan ne peut signer sa partie ;
+4. ~~l'écran (« intacts ou touchés », l'archive, l'attestation à signer)~~ :
+   sa planche validée le 30 novembre, codée le même jour, avec le total
+   cumulé des encaissements (0205).
 
 ## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, SUR MAIN DEPUIS c54090ded
 
@@ -189,9 +190,9 @@ Vert ici : `test-achat-tva.ts`, `test-lecture-ticket.ts`,
 (6/6, sans vider la base). `test-autoliquidation-e2e.ts` part avec la
 batterie. ~~Le PDF et l'Excel du dossier ne montrent pas la ligne
 autoliquidée~~ (fait le 30 novembre). **Pas fait :** la case de la
-déclaration (lignes A2, 08 et 20 de la CA3) n'est pas nommée à l'écran ; sa
-planche, `appli/soignee/cases-de-la-declaration.html` (30 novembre), attend
-son choix. **Le comptable confirme**
+déclaration ~~n'est pas nommée à l'écran~~ : codée le 30 novembre sur sa
+planche validée (A2, 08 ou 09, 20 ; rien en franchise, ce qu'il y dépose
+n'est pas vérifié). **Le comptable confirme**
 la franchise (question 2 du document). **Pas regardé ici :** la réponse « Espèces
 déposées » à l'écran du Check up (la base de démonstration de ce poste avait
 été vidée par une suite) ; la batterie la parcourt.
