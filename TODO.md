@@ -528,6 +528,21 @@ vérifie la valeur envoyée contre un faux Stripe : il n'aurait jamais vu ce
 refus. À corriger à la racine (l'en-tête de version, ou le paramètre que
 cette version attend), avec un test qui rougit d'abord. Niveau 3 (argent).
 
+**CORRIGÉ LE 30 NOVEMBRE 2026 sur `claude/youthful-hawking-3unyly`, ATTEND
+SA BATTERIE** (niveau 3, argent ; sur son « oui »). Lu dans la documentation
+de Stripe à la version 2026-11-18.endive (`docs.stripe.com` autorisé pour
+cela) : `billing_cycle_anchor` est un **objet**, `billing_cycle_anchor[type]=now`.
+Deux changements dans `stripe.ts` : cet objet, et l'en-tête
+`Stripe-Version: 2026-11-18.endive` sur chaque appel (`VERSION_DE_STRIPE`),
+pour que le compte réel, ouvert à part, parle la même version que le test.
+`test-paiement-stripe` : le faux Stripe exige cette version et refuse
+l'ancienne forme comme le vrai l'a refusée ; 48 rouges sans la correction,
+72 verts avec. **Reste, après la batterie** : refaire sur son espace la
+montée Entreprise vers Illimité ; puis à éprouver contre Stripe, jamais
+joués : la descente (calendrier), le passage à l'année, « Refuser » avec
+remboursement. **Et le crochet se déclare chez Stripe à la version
+2026-11-18.endive**, sinon ses événements n'ont pas la forme que l'appli lit.
+
 
 **Le module Paysage y est réuni depuis le 24 novembre 2026** (son « oui » :
 même écran, une seule version 4). Ce que la réunion a tranché, **déduit de ses
