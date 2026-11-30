@@ -8,6 +8,7 @@ import { longueurDeLAmenee } from "../src/lib/arrosage/geometrie-croquis";
 import { debitRetenu } from "../src/lib/arrosage/mesure-debit";
 import { ROBINET, departDeLOutil, departsPossibles, voiesManquantes } from "../src/lib/arrosage/robinet";
 import { calculerEtDessiner } from "../src/lib/arrosage/le-plan";
+import { distanceDesRegards } from "../src/lib/arrosage/regards";
 
 /**
  * LES RÈGLES DU PATRON, AVEC SES CHIFFRES — et un rouge ici ne se réécrit JAMAIS.
@@ -542,6 +543,38 @@ regle("18 octobre 2026", "« si on descend du robinet et qu'on a un réseau qui 
 });
 
 // ── LA PROCHAINE RÈGLE S'AJOUTE ICI, sous ce repère — jamais au-dessus ──────
+
+regle("30 novembre 2026", "« oui » : avec « Ailleurs », le second regard se place au doigt sur le plan ; ses réseaux partent de lui, et la distance entre les deux regards se calcule", () => {
+  const zones = [
+    { id: 1, type: "gazon", nom: "P1", x: 0, y: 0, L: 30, l: 22 },
+    { id: 2, type: "gazon", nom: "P2", x: 32, y: 0, L: 20, l: 15 },
+    { id: 3, type: "gazon", nom: "P3", x: 54, y: 0, L: 12, l: 12 },
+  ];
+  const premier = { x: 31, y: 6 }, second = { x: 60, y: 6 };
+  const base = { seau: 10, temps: 20, pression: 3, compteur: "oui", zones, amenee: 10, regardVersZone: 6, nourrice: premier, piquage: { x: 31, y: 0 } };
+  const dessin = (regards: unknown) => calculerEtDessiner({ ...base, regards } as never, null).dessin!;
+  const ici = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y) < 0.01;
+  // D'où part chaque réseau : de son regard, ou du bout du pointillé qui en sort (une pelouse d'un autre tenant).
+  const partDe = (d: ReturnType<typeof dessin>, numero: number, regard: { x: number; y: number }) => {
+    const r = d.reseaux.find((x) => x.numero === numero)!;
+    const entrees = [regard, ...d.liaisons.filter((l) => ici(l.de, regard)).map((l) => l.a)];
+    return r.lignes.some((l) => entrees.some((e) => ici(l[0], e)));
+  };
+  const pose = dessin({ ou: "ailleurs", distance: 29, place: second });
+  const depuis = (CATALOGUE as unknown as { voiesDesNourrices(n: number): number[] }).voiesDesNourrices(pose.reseaux.length)[0];
+  exige(pose.reseaux.length > 6 && pose.second?.depuis === depuis && ici(pose.second.nourrice, second), `le second regard posé en 60, 6 : ${JSON.stringify(pose.second)}`);
+  for (const r of pose.reseaux) {
+    const sien = r.numero >= depuis ? second : premier, autre = r.numero >= depuis ? premier : second;
+    exige(partDe(pose, r.numero, sien) && !partDe(pose, r.numero, autre), `R${r.numero + 1} doit partir du regard ${r.numero >= depuis ? 2 : 1}`);
+  }
+  // Pas encore placé, ou côte à côte : tout part du premier, et rien ne se trace depuis une place oubliée.
+  for (const regards of [{ ou: "ailleurs", distance: null }, { ou: "cote", distance: 29, place: second }]) {
+    const d = dessin(regards);
+    exige(!d.second && d.reseaux.every((r) => partDe(d, r.numero, premier)), `${JSON.stringify(regards)} : tout doit partir du premier regard`);
+  }
+  // La distance se calcule sur le plan, en suivant les axes comme un tuyau : 29 m de 31, 6 à 60, 6.
+  exige(distanceDesRegards(premier, second) === 29 && distanceDesRegards(premier, premier) === null, `distance des regards : ${distanceDesRegards(premier, second)}`);
+});
 
 regle("29 novembre 2026", "« ça peut être les deux, soit côte à côte, soit ailleurs dans le jardin ; il faut que l'utilisateur puisse choisir et mettre la distance qui sépare les deux regards » : tapée, le tuyau du té au second regard la prend et sa perte entre dans la pression ; vide, il reste à mesurer", () => {
   // Son jardin de deux nourrices (30 × 22, 20 × 15 et 12 × 12 à 3 bar), la nourrice et le piquage posés.

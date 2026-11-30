@@ -189,6 +189,12 @@ export type Dessin = {
   /** Le trait pointillé quand le regard est hors de la pelouse, ou sur un autre morceau. */
   liaisons: Segment[];
   reseaux: ReseauDessine[];
+  /**
+   * LE SECOND REGARD, PLACÉ PAR LUI — sa réponse du 30 novembre 2026 (« oui »,
+   * planche `appli/arrosage-second-regard-au-doigt.html`). Les réseaux à partir
+   * de `depuis` partent de lui ; absent, tout part de `nourrice`.
+   */
+  second?: { nourrice: Point; etiquette: Point & { ancre: "start" | "middle" | "end" }; depuis: number };
 };
 
 export type ResultatDessin =
@@ -901,4 +907,55 @@ function pointLePlusProche(p: Point, contour: Point[]): Point {
     }
   }
   return meilleur;
+}
+
+/** Les zones réduites aux têtes et aux sorties de certains réseaux : chacun se trace depuis SON regard. */
+function seulementLesReseaux(zones: ZoneDessinee[], garder: (reseau: number) => boolean): ZoneDessinee[] {
+  return zones.map((z) => ({
+    ...z,
+    points: z.points.filter((p) => p.reseau !== undefined && garder(p.reseau)),
+    sorties: z.sorties?.map((r) => (r !== undefined && garder(r) ? r : undefined)),
+  }));
+}
+
+/**
+ * DEUX REGARDS, DEUX DÉPARTS — au-delà de six voies, le second regard posé
+ * « Ailleurs » par lui (sa réponse du 30 novembre 2026). Les réseaux avant
+ * `depuis` se tracent depuis le premier, les autres depuis le second : un tuyau
+ * tracé depuis un regard où il ne part pas ferait creuser au mauvais endroit.
+ *
+ * Le tracé lui-même est celui de `dessinerPlan`, joué deux fois : une seule
+ * façon de tracer un réseau (`CLAUDE.md` §3). La tranchée des deux se compte
+ * bout à bout ; deux tranchées qui se recouvriraient sont comptées deux fois,
+ * le sens sûr pour une longueur à creuser.
+ */
+export function dessinerDeuxRegards(
+  zones: ZoneDessinee[],
+  premier: Point,
+  second: Point,
+  depuis: number,
+  couleurs: string[]
+): ResultatDessin {
+  const un = dessinerPlan(seulementLesReseaux(zones, (r) => r < depuis), premier, couleurs);
+  const deux = dessinerPlan(seulementLesReseaux(zones, (r) => r >= depuis), second, couleurs);
+  if (!un.ok) return un;
+  if (!deux.ok) return deux;
+  const boite = (v: string) => v.split(" ").map(Number);
+  const [x1, y1, l1, h1] = boite(un.dessin.viewBox);
+  const [x2, y2, l2, h2] = boite(deux.dessin.viewBox);
+  const gauche = Math.min(x1, x2), haut = Math.min(y1, y2);
+  const droite = Math.max(x1 + l1, x2 + l2), bas = Math.max(y1 + h1, y2 + h2);
+  return {
+    ok: true,
+    reserves: [...new Set([...un.reserves, ...deux.reserves])],
+    dessin: {
+      ...un.dessin,
+      viewBox: `${gauche} ${haut} ${droite - gauche} ${bas - haut}`,
+      tranchee: [...un.dessin.tranchee, ...deux.dessin.tranchee],
+      metresTranchee: Math.round((un.dessin.metresTranchee + deux.dessin.metresTranchee) * 10) / 10,
+      liaisons: [...un.dessin.liaisons, ...deux.dessin.liaisons],
+      reseaux: [...un.dessin.reseaux, ...deux.dessin.reseaux].sort((a, b) => a.numero - b.numero),
+      second: { nourrice: second, etiquette: deux.dessin.etiquetteNourrice, depuis },
+    },
+  };
 }

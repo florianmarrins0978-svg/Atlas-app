@@ -59,6 +59,9 @@ export default function PlanDessine({
   const unSeul = reseau !== undefined;
   const clip = unSeul ? `pelouse-plan-${reseau}` : "pelouse-plan";
   const pointilles = liaisons ?? dessin.liaisons;
+  const premier = { point: dessin.nourrice, etiquette: dessin.etiquetteNourrice };
+  const second = dessin.second ? { point: dessin.second.nourrice, etiquette: dessin.second.etiquette } : null;
+  const regardsMontres = !second ? [premier] : !unSeul ? [premier, second] : reseau >= dessin.second!.depuis ? [second] : [premier];
   const svg = (
     <svg
       viewBox={dessin.viewBox}
@@ -216,19 +219,24 @@ export default function PlanDessine({
           robinet : une petite croix blanche et le mot (sa règle du 18 octobre 2026).
           Le blanc de la croix est la carte : sur Nuit et Sylve, où l'encre est
           claire, c'est elle qui reste lisible dessus. */}
-      <g data-atlas="nourrice">
-        {piquage === "robinet" ? (
-          <>
-            <path d={croix(dessin.nourrice.x, dessin.nourrice.y)} stroke={colors.ink} strokeWidth={0.34} strokeLinecap="round" fill="none" />
-            <path d={croix(dessin.nourrice.x, dessin.nourrice.y)} stroke={colors.card} strokeWidth={0.16} strokeLinecap="round" fill="none" />
-          </>
-        ) : (
-          <rect x={dessin.nourrice.x - REGARD.demiLargeur} y={dessin.nourrice.y - REGARD.demiHauteur} width={2 * REGARD.demiLargeur} height={2 * REGARD.demiHauteur} rx={0.3} fill={colors.card} stroke={colors.ink} strokeWidth={REGARD.trait} />
-        )}
-        <text x={dessin.etiquetteNourrice.x} y={dessin.etiquetteNourrice.y} textAnchor={dessin.etiquetteNourrice.ancre} fontSize={0.95} fontFamily={font.display} fill={colors.ink}>
-          {piquage === "robinet" ? "robinet" : "nourrice"}
-        </text>
-      </g>
+      {/* **Deux regards, au-delà de six voies, le second posé par lui** (sa
+          réponse du 30 novembre 2026) : un réseau montre le regard d'où il
+          part ; le plan entier montre les deux. */}
+      {regardsMontres.map((g, k) => (
+        <g key={k} data-atlas={k === 0 && g === premier ? "nourrice" : "second-regard"}>
+          {piquage === "robinet" ? (
+            <>
+              <path d={croix(g.point.x, g.point.y)} stroke={colors.ink} strokeWidth={0.34} strokeLinecap="round" fill="none" />
+              <path d={croix(g.point.x, g.point.y)} stroke={colors.card} strokeWidth={0.16} strokeLinecap="round" fill="none" />
+            </>
+          ) : (
+            <rect x={g.point.x - REGARD.demiLargeur} y={g.point.y - REGARD.demiHauteur} width={2 * REGARD.demiLargeur} height={2 * REGARD.demiHauteur} rx={0.3} fill={colors.card} stroke={colors.ink} strokeWidth={REGARD.trait} />
+          )}
+          <text x={g.etiquette.x} y={g.etiquette.y} textAnchor={g.etiquette.ancre} fontSize={0.95} fontFamily={font.display} fill={colors.ink}>
+            {piquage === "robinet" ? "robinet" : "nourrice"}
+          </text>
+        </g>
+      ))}
     </svg>
   );
 

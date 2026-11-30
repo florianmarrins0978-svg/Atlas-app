@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type PointerEvent as Pointeur } from "react";
 import { colors, font, libelleCaps } from "@/lib/design-tokens";
 import { OMBRE_VIGNETTE } from "./Vignette";
 import Nourrice3D from "./Nourrice3D";
@@ -9,7 +9,9 @@ import { PHOTOS_NOURRICE } from "@/lib/arrosage/photos-nourrice";
 import { photoDe } from "@/lib/arrosage/photos";
 import type { Retouches } from "@/lib/arrosage/retouches";
 import { CATALOGUE } from "@/lib/arrosage/catalogue.js";
-import { lireLaDistance, metres, phraseDuSecondRegard, type Regards } from "@/lib/arrosage/regards";
+import { distanceDesRegards, lireLaDistance, metres, phraseDuSecondRegard, type Regards } from "@/lib/arrosage/regards";
+import type { ParametresPlan } from "@/lib/arrosage/consignes";
+import { nomDeLaZone } from "@/lib/arrosage/zones-du-plan";
 import { Chips } from "./PiecesDuReseau";
 
 const CAT = CATALOGUE as unknown as { piece(ref: string): { nom: string; marque?: string } | null };
@@ -55,6 +57,7 @@ export default function NourriceEclatee({
   compteur = true,
   regards = { ou: "cote", distance: null },
   onRegards,
+  jardin,
 }: {
   /**
    * Les réseaux qui ont leur voie, dans l'ordre du dessin (`voiesVivantes`) : un
@@ -74,6 +77,8 @@ export default function NourriceEclatee({
   /** Au-delà de six voies, le second regard : côte à côte ou ailleurs, et la distance qu'il tape. */
   regards?: Regards;
   onRegards?: (r: Regards) => void;
+  /** Les zones et le premier regard, pour poser le second au doigt sur le plan en mètres. */
+  jardin?: Jardin;
 }) {
   const [prete, setPrete] = useState(false);
   const [montree, setMontree] = useState<{ ref: string } | null>(null);
@@ -105,7 +110,7 @@ export default function NourriceEclatee({
 
   return (
     <div data-atlas="nourrice-eclatee">
-      {deux && <Amenee parts={parts} compteur={compteur} regards={regards} onRegards={onRegards} />}
+      {deux && <Amenee parts={parts} compteur={compteur} regards={regards} onRegards={onRegards} jardin={jardin} />}
       {/* Le dessin et sa légende dans une même plage : celle de la planche soignée du 26 octobre 2026. */}
       <div className="mt-4 rounded-[6px] px-[14px] pb-[14px] pt-4" style={{ backgroundColor: colors.card }}>
       {/* La nourrice en 3D, sa planche du 22 novembre 2026 ; le dessin d'avant reste pour l'appareil qui ne sait pas l'afficher. */}
@@ -321,7 +326,89 @@ function Badge({ n, x, y, teinte }: { n: number; x: number; y: number; teinte?: 
  * second regard la prend (la liste, et sa perte dans la pression) ; vide, il
  * reste en tirets, « à mesurer », sa longueur ne se lit sur aucun croquis.
  */
-function Amenee({ parts, compteur, regards, onRegards }: { parts: { voies: number }[]; compteur: boolean; regards: Regards; onRegards?: (r: Regards) => void }) {
+type Jardin = { zones: ParametresPlan["zones"]; premier: { x: number; y: number } | null };
+
+/** L'aimant de la pose au doigt : celui des zones (sa réponse du 20 octobre 2026). */
+const AIMANT = 0.5;
+const aimante = (v: number) => Math.round(v / AIMANT) * AIMANT;
+
+/**
+ * LE SECOND REGARD, POSÉ AU DOIGT — sa réponse du 30 novembre 2026 (« oui »,
+ * planche `appli/arrosage-second-regard-au-doigt.html`). Sur le plan en mètres,
+ * comme une zone (`ZonesDuPlan.tsx`, `PoserAuDoigt`). Rien n'est posé tant
+ * qu'il n'a pas glissé : le regard se place par lui, jamais par l'outil.
+ */
+function PoserLeSecondRegard({ jardin, ici, onPose }: { jardin: Jardin & { premier: { x: number; y: number } }; ici: { x: number; y: number } | null; onPose: (p: { x: number; y: number }) => void }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const [glisse, setGlisse] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
+  const { premier } = jardin;
+  const zones = jardin.zones.filter((z) => Number.isFinite(z.x) && Number.isFinite(z.y));
+  const larg = (z: (typeof zones)[number]) => z.L ?? z.ml ?? 0;
+  const haut = (z: (typeof zones)[number]) => (z.type === "haie" ? 0.3 : z.l ?? 0);
+  const x0 = Math.min(premier.x, ...zones.map((z) => z.x!)) - 3, y0 = Math.min(premier.y, ...zones.map((z) => z.y!)) - 3;
+  const x1 = Math.max(premier.x, ...zones.map((z) => z.x! + larg(z))) + 3, y1 = Math.max(premier.y, ...zones.map((z) => z.y! + haut(z))) + 3;
+  // Le cadre se lit à la largeur du téléphone : sur un jardin de 70 m, un mot d'un mètre n'a que cinq pixels.
+  const k = Math.max(1, (x1 - x0) / 30);
+  const metresDu = (e: Pointeur) => {
+    const m = svg.current?.getScreenCTM();
+    if (!m) return null;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
+  };
+  // Avant tout geste, il attend à côté du premier, en pointillé : ce n'est pas une place.
+  const vu = glisse ? { x: aimante(glisse.x), y: aimante(glisse.y) } : ici ?? { x: premier.x, y: premier.y + 2 * k };
+  const regard = (p: { x: number; y: number }, nom: string, actif: boolean) => (
+    <g>
+      <rect x={p.x - 0.8 * k} y={p.y - 0.55 * k} width={1.6 * k} height={1.1 * k} rx={0.2 * k} fill={actif ? colors.or : colors.card} fillOpacity={actif ? 0.55 : 1} stroke={colors.ink} strokeWidth={(actif && glisse ? 0.16 : 0.08) * k} />
+      <text x={p.x + 1.1 * k} y={p.y + 0.3 * k} fontSize={0.8 * k} fill={colors.ink}>{nom}</text>
+    </g>
+  );
+  return (
+    <>
+      <p className="mt-3 text-[13.5px]" style={{ color: colors.muted }}>Glissez le second regard à sa place.</p>
+      <svg
+        ref={svg}
+        viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`}
+        className="mt-1 block w-full rounded-[12px]"
+        style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 1px ${colors.line}`, touchAction: "none", userSelect: "none", maxHeight: 280 }}
+        data-atlas="poser-le-second-regard"
+        onPointerMove={(e) => {
+          const m = glisse && metresDu(e);
+          if (glisse && m) setGlisse({ ...glisse, x: m.x - glisse.dx, y: m.y - glisse.dy });
+        }}
+        onPointerUp={() => {
+          if (glisse) onPose({ x: aimante(glisse.x), y: aimante(glisse.y) });
+          setGlisse(null);
+        }}
+      >
+        {zones.map((z) => (
+          <g key={z.id}>
+            <rect x={z.x} y={z.y} width={larg(z)} height={haut(z)} fill={colors.card} stroke={colors.muted} strokeWidth={0.08 * k} />
+            <text x={z.x! + 0.4 * k} y={z.y! + 1.1 * k} fontSize={0.8 * k} fill={colors.inkSoft}>{nomDeLaZone(z)}</text>
+          </g>
+        ))}
+        <path d={`M${premier.x} ${premier.y} H${vu.x} V${vu.y}`} fill="none" stroke={colors.ink} strokeWidth={0.12 * k} strokeDasharray={ici || glisse ? undefined : `${0.4 * k} ${0.35 * k}`} />
+        {regard(premier, "Regard 1", false)}
+        {regard(vu, "Regard 2", true)}
+        {/* Un regard ne s'attrape pas au doigt à sa taille : la prise déborde, à l'échelle du cadre. */}
+        <rect
+          x={vu.x - 1.8 * k} y={vu.y - 1.6 * k} width={3.6 * k} height={3.2 * k} fill="transparent" style={{ cursor: "grab" }}
+          data-atlas="prise-second-regard"
+          onPointerDown={(e) => {
+            const m = metresDu(e);
+            if (!m) return;
+            e.preventDefault();
+            svg.current?.setPointerCapture(e.pointerId);
+            setGlisse({ x: vu.x, y: vu.y, dx: m.x - vu.x, dy: m.y - vu.y });
+          }}
+        />
+      </svg>
+    </>
+  );
+}
+
+function Amenee({ parts, compteur, regards, onRegards, jardin }: { parts: { voies: number }[]; compteur: boolean; regards: Regards; onRegards?: (r: Regards) => void; jardin?: Jardin }) {
+  const [ouvert, setOuvert] = useState(false);
   const r = (debut: number, n: number) => `R${debut + 1} à R${debut + n}`;
   const [saisie, setSaisie] = useState(regards.distance === null ? "" : String(regards.distance).replace(".", ","));
   const lu = lireLaDistance(saisie);
@@ -361,7 +448,7 @@ function Amenee({ parts, compteur, regards, onRegards }: { parts: { voies: numbe
         ))}
       </svg>
       <span className={`mt-3 block ${libelleCaps}`} style={{ color: colors.muted }}>Les deux regards</span>
-      <Chips valeur={regards.ou} choix={[["cote", "Côte à côte"], ["ailleurs", "Ailleurs"]]} onChoix={(ou) => onRegards?.({ ou, distance })} libelle="Les deux regards" />
+      <Chips valeur={regards.ou} choix={[["cote", "Côte à côte"], ["ailleurs", "Ailleurs"]]} onChoix={(ou) => onRegards?.({ ou, distance, place: ou === "ailleurs" ? regards.place ?? null : null })} libelle="Les deux regards" />
       <label className="mt-3 block min-w-0">
         <span className={`block ${libelleCaps}`} style={{ color: colors.muted }}>Distance entre les deux regards</span>
         <span className="flex items-center gap-2">
@@ -382,11 +469,38 @@ function Amenee({ parts, compteur, regards, onRegards }: { parts: { voies: numbe
           <span className="mt-[5px] text-[15px]" style={{ color: colors.inkSoft }}>m</span>
         </span>
       </label>
-      {regards.ou === "ailleurs" && (
+      {regards.ou === "ailleurs" && !regards.place && (
         <p className="mb-0 mt-3 text-[14px] font-semibold leading-[1.45]" style={{ color: colors.alert }} data-atlas="reserve-second-regard">
           {phraseDuSecondRegard(parts[0].voies, parts[0].voies + parts[1].voies)}
         </p>
       )}
+      {regards.ou === "ailleurs" && jardin?.premier && (ouvert ? (
+        <div data-atlas="placer-le-second-regard">
+          <PoserLeSecondRegard
+            jardin={{ ...jardin, premier: jardin.premier }}
+            ici={regards.place ?? null}
+            onPose={(place) => {
+              // Posé, la distance se calcule sur le plan ; le champ la montre, et il peut la retoucher.
+              const d = distanceDesRegards(jardin.premier!, place);
+              setSaisie(d === null ? "" : String(d).replace(".", ","));
+              onRegards?.({ ou: "ailleurs", distance: d, place });
+            }}
+          />
+          <button type="button" onClick={() => setOuvert(false)} className="mt-2 min-h-[44px] bg-transparent px-1 text-[14px] underline" style={{ color: colors.inkSoft }} data-atlas="fermer-le-second-regard">
+            Fermer
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOuvert(true)}
+          className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-full bg-transparent text-[15.5px]"
+          style={{ border: `1.5px dashed ${colors.line}`, color: colors.ink }}
+          data-atlas="ouvrir-le-second-regard"
+        >
+          {regards.place ? "Déplacer le second regard" : "Placer le second regard"}
+        </button>
+      ))}
     </div>
   );
 }

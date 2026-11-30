@@ -223,6 +223,10 @@ console.log("\n=== Ce que la discussion peut changer ===\n");
   dire(!cotesDuPlanTiennentDebout(regards({ ou: "cote", distance: 0 })).ok, "une distance nulle est refusée : vide, c'est null");
   dire(!cotesDuPlanTiennentDebout(regards({ ou: "dessous", distance: 2 })).ok, "un emplacement hors des deux choix est refusé");
   dire(!cotesDuPlanTiennentDebout(regards(null)).ok, "des regards vides sont refusés");
+  // **Sa place, posée au doigt (30 novembre 2026), vient du navigateur aussi** : elle décide d'où partent des réseaux.
+  dire(cotesDuPlanTiennentDebout(regards({ ou: "ailleurs", distance: 29, place: { x: 60, y: 6 } })).ok, "un second regard posé en 60, 6 passe");
+  dire(!cotesDuPlanTiennentDebout(regards({ ou: "ailleurs", distance: 29, place: { x: "60", y: 6 } })).ok, "une place en texte est refusée");
+  dire(!cotesDuPlanTiennentDebout(regards({ ou: "ailleurs", distance: 29, place: { x: 1e9, y: 6 } })).ok, "une place à mille kilomètres est refusée");
 
   // Ce qu'il tape : la virgule, le vide, et ce qui ne se lit pas.
   const l = (t: string) => { const r = lireLaDistance(t); return r.ok ? r.distance : "refus"; };

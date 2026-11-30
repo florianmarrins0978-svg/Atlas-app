@@ -38705,9 +38705,8 @@ rajouter. Sinon après, c'est bon, tu peux coder. »*
 | le PDF | deux photos côte à côte, à la même hauteur (chacune est recadrée sur sa nourrice, aucune échelle commune), numérotées comme l'écran. **Avant, le PDF d'un plan à sept réseaux ne se composait pas** : il cherchait la photo d'une nourrice de sept voies, qui n'existe pas (`test-pdf-du-plan-arrosage.ts`, vu rouge) |
 
 **Ce qui n'est pas fait.** ~~Le montage d'un devis de fournisseur (`montageDuDevis`) au-delà de six
-électrovannes ; les instantanés des planches d'arrosage~~ (faits le 29 novembre). Reste : « Ailleurs »
-ne place pas le second regard sur le plan, qui trace encore ses réseaux depuis le premier, et le dit
-(`TODO.md`).
+électrovannes ; les instantanés des planches d'arrosage~~ (faits le 29 novembre). ~~« Ailleurs » ne place pas le second regard sur le plan~~ : posé au doigt
+depuis le 30 novembre (§627).
 
 **Conditions générales version 4** : l'article 14.6, déduit de la page
 publiée, et depuis le 24 novembre les articles 14.1 et 14.2 du module Paysage
@@ -38919,3 +38918,23 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 **Ma TVA** ajoute la TVA autoliquidée à la collectée, et dit « Dont X autoliquidée, sur une base de Y », que la déclaration demande ; la calculette de la collectée retombe sur le même total. **Le FEC** l'écrit au journal OD le jour de la ligne de banque qui paie : 44566 au débit, 4452 au crédit ; en franchise, la charge elle-même au débit. Elle se ramène au payé comme une TVA de ticket.
 
 **Pas encore** : la ligne autoliquidée dans le PDF et l'Excel du dossier, et les cases de la CA3 nommées à l'écran (`TODO.md`).
+
+## §627 : Le second regard posé au doigt, et ses réseaux tracés depuis lui
+
+**Sa réponse du 30 novembre 2026** à « Avec « Ailleurs », veux-tu pouvoir placer le second regard au
+doigt sur le plan ? » : *« oui »*, puis, devant la planche posée sur le vrai écran
+(`appli/arrosage-second-regard-au-doigt.html`) : *« Oui code »*.
+
+| | |
+|---|---|
+| la saisie | `parametres.regards.place`, en mètres sur le repère des zones (`regards.ts`) ; relue par `cotesDuPlanTiennentDebout` (deux nombres, bornés). Absente : pas placé |
+| le geste | dans le cadre de l'amenée, sous « Ailleurs » : « Placer le second regard », glissé sur le plan en mètres comme une zone, l'aimant à 50 cm (`PoserLeSecondRegard`, `NourriceEclatee.tsx`). Rien n'est posé tant qu'il n'a pas glissé : le regard se place par lui |
+| la distance | posé, elle se **calcule** (`distanceDesRegards`, en suivant les axes, au décimètre, sa règle « calculée, ni lue ni supposée ») et entre dans le champ, où il peut la retoucher |
+| le tracé | `dessinerDeuxRegards` (`plan-dessine.ts`) joue `dessinerPlan` deux fois : les réseaux du premier depuis lui, ceux à partir de `voiesDesNourrices(n)[0]` depuis le second. Une seule façon de tracer (§3). Les tranchées s'additionnent (deux qui se recouvriraient comptent double, le sens sûr) |
+| le dessin | `Dessin.second` ; chaque carte montre le regard d'où son réseau part, le plan entier les deux, le PDF suit (il peint `PlanDessine`). `liaisonsDuReseau` ne garde que les pointillés du regard du réseau |
+| côte à côte | la place est ignorée, et effacée au choix « Côte à côte » |
+
+**Ce qui n'est pas fait** : le tuyau du té au second regard ne se dessine pas sur les cartes (il est
+dans la liste, à sa distance) ; un réseau supprimé de la liste ne change pas le partage des réseaux
+entre les deux regards, qui se fait sur le calcul.
+

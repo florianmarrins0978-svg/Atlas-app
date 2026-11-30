@@ -1,5 +1,6 @@
 import { calculerPlan } from "./calcul.js";
-import { dessinerPlan, type Dessin, type ZoneDessinee } from "./plan-dessine";
+import { CATALOGUE } from "./catalogue.js";
+import { dessinerDeuxRegards, dessinerPlan, type Dessin, type ZoneDessinee } from "./plan-dessine";
 import { piecesDuPlan, type LigneCalcul, type Piece } from "./pieces";
 import type { ParametresPlan } from "./consignes";
 import type { Montage } from "./robinet";
@@ -121,14 +122,22 @@ export function calculerEtDessiner(parametres: ParametresPlan, sansDessin: strin
   } else if (nez && !depart) {
     reservesDuDessin.push("Le croquis ne situe pas le robinet : le plan est calculé, mais il n’est pas dessiné.");
   } else {
-    const dessine = dessinerPlan(
-      plan.dessin,
-      // **La nourrice EN MÈTRES**, sur le même repère que les zones. Lui passer
-      // la fraction lue dessinerait un jardin d'un mètre de large : le défaut
-      // aurait été muet, puisque tout resterait cohérent entre soi.
-      depart,
-      plan.couleurs
-    );
+    // **Le second regard posé « Ailleurs », au-delà de six voies** (sa réponse
+    // du 30 novembre 2026) : ses réseaux partent de lui. Côte à côte, ou pas
+    // encore placé, tout part du premier, et l'écran le dit.
+    const voies = (CATALOGUE as unknown as { voiesDesNourrices(n: number): number[] | null }).voiesDesNourrices(plan.secteurs.length);
+    const second = !nez && parametres.regards?.ou === "ailleurs" ? parametres.regards.place ?? null : null;
+    const dessine =
+      second && depart && voies && voies.length === 2
+        ? dessinerDeuxRegards(plan.dessin, depart, second, voies[0], plan.couleurs)
+        : dessinerPlan(
+            plan.dessin,
+            // **La nourrice EN MÈTRES**, sur le même repère que les zones. Lui passer
+            // la fraction lue dessinerait un jardin d'un mètre de large : le défaut
+            // aurait été muet, puisque tout resterait cohérent entre soi.
+            depart,
+            plan.couleurs
+          );
     // Si le tracé lui-même n'aboutit pas, c'est le dessin qui manque, pas le
     // plan. Seule l'absence de nourrice retire tout (`croquis-complet.ts`).
     if (dessine.ok) {
