@@ -1247,14 +1247,86 @@ async function composerUneFois(
     ? tauxCourt(data.reductionPourcent)
     : "";
   const placeDeLaRemise = remiseCourte ? 0 : 24;
-  const xTtc = DROITE;
-  const xTaux = DROITE - 74; // centre de « TVA % »
-  const xNet = DROITE - 92;
-  const xRem = DROITE - 150; // centre de « Rem. % »
-  const xPrix = DROITE - 170 + placeDeLaRemise;
-  const xUnite = DROITE - 226 + placeDeLaRemise; // centre de « Unité »
-  const xQte = DROITE - 254 + placeDeLaRemise;
-  const largeurLibelleChiffree = xQte - MARGE - 34;
+
+  // Le net et le TTC de chaque ligne viennent de la règle commune : les
+  // centimes tombent juste, la colonne fait exactement la base du taux.
+  const papier = lignesDuPapier(data.lignes, data.tauxTva, data.reductionPourcent ?? null);
+
+  // **Chaque colonne se place d'après ce qu'elle porte — sa capture du
+  // 30 novembre 2026**, « jour/homme » imprimé par dessus « 400,00 € ». Les
+  // places fixes étaient calées sur « u » et un prix à trois chiffres. Elles
+  // restent la place par défaut ; une colonne ne glisse vers la gauche que si
+  // son contenu, MESURÉ dans la police du document, toucherait sa voisine de
+  // droite. Un devis ordinaire s'imprime donc au point près comme avant.
+  const GOUTTIERE = 4;
+  const tailleLigne = 9;
+  // Sans chiffrage (fiche de chantier), aucune colonne ne s'imprime : rien à
+  // mesurer, et une quantité vide n'y est pas une erreur.
+  const largeurDe = (textes: () => string[], police: PDFFont = ctx.sans) =>
+    options.sansChiffrage
+      ? 0
+      : Math.max(0, ...textes().map((t) => police.widthOfTextAtSize(surLePapier(t), tailleLigne)));
+  const largeurEnTete = (contenu: string) =>
+    largeurEspacee(surLePapier(contenu), ctx.sansGras, 7, APPROCHE_ETIQUETTE);
+  const chiffrees = papier.lignes.filter(
+    (p) => !ligneAttendSonPrix({ libelle: p.ligne.libelle, montant: p.ligne.montant, aChiffrer: p.ligne.aChiffrer })
+  );
+  const attendSonPrix = chiffrees.length < papier.lignes.length;
+
+  // L'en-tête et les lignes sont deux rangées distinctes : chacune se mesure
+  // seule. Les confondre ferait glisser « Unité » parce que son en-tête est
+  // plus large que le prix des LIGNES, qui ne sont pas sur la même rangée.
+  let bordLignes = Infinity;
+  let bordEnTete = Infinity;
+  const placer = (defaut: number, centre: boolean, lignes: number, enTete: number) => {
+    const part = (largeur: number) => (centre ? largeur / 2 : largeur);
+    const x = Math.min(
+      defaut,
+      bordLignes - GOUTTIERE - (centre ? lignes / 2 : 0),
+      bordEnTete - GOUTTIERE - (centre ? enTete / 2 : 0)
+    );
+    bordLignes = x - part(lignes);
+    bordEnTete = x - part(enTete);
+    return x;
+  };
+  const xTtc = placer(
+    DROITE,
+    false,
+    largeurDe(() => chiffrees.map((p) => formatMontant(p.ttc, data.devise)), ctx.sansGras),
+    largeurEnTete("TOTAL TTC")
+  );
+  const xTaux = placer(DROITE - 74, true, largeurDe(() => chiffrees.map((p) => tauxCourt(p.taux))), largeurEnTete("TVA %")); // centre de « TVA % »
+  const xNet = placer(
+    DROITE - 92,
+    false,
+    Math.max(
+      largeurDe(() => chiffrees.map((p) => formatMontant(p.net, data.devise))),
+      attendSonPrix ? largeurDe(() => ["à chiffrer"], ctx.sansGras) : 0
+    ),
+    largeurEnTete("TOTAL HT")
+  );
+  const xRem = remiseCourte
+    ? placer(DROITE - 150, true, largeurDe(() => [remiseCourte]), largeurEnTete("REM. %")) // centre de « Rem. % »
+    : 0;
+  const xPrix = placer(
+    DROITE - 170 + placeDeLaRemise,
+    false,
+    largeurDe(() => chiffrees.map((p) => formatMontant(p.ligne.prixUnitaire, data.devise))),
+    largeurEnTete("P.U. HT")
+  );
+  const xUnite = placer(
+    DROITE - 226 + placeDeLaRemise,
+    true,
+    largeurDe(() => papier.lignes.map((p) => uniteDeLaLigne(p.ligne.unite))),
+    largeurEnTete("UNITÉ")
+  ); // centre de « Unité »
+  const xQte = placer(
+    DROITE - 254 + placeDeLaRemise,
+    false,
+    largeurDe(() => papier.lignes.map((p) => quantiteLisible(p.ligne.quantite))),
+    largeurEnTete("QTÉ")
+  );
+  const largeurLibelleChiffree = Math.min(xQte - 34, bordLignes - GOUTTIERE) - MARGE;
 
   const ecrireCentre = (contenu: string, centre: number, yy: number, style: Style) => {
     const police = style.police ?? ctx.sans;
@@ -1297,9 +1369,6 @@ async function composerUneFois(
     y -= 12;
   }
 
-  // Le net et le TTC de chaque ligne viennent de la règle commune : les
-  // centimes tombent juste, la colonne fait exactement la base du taux.
-  const papier = lignesDuPapier(data.lignes, data.tauxTva, data.reductionPourcent ?? null);
   const blocs = [
     { supplement: false, lignes: papier.lignes.filter((p) => !p.ligne.supplement) },
     { supplement: true, lignes: papier.lignes.filter((p) => Boolean(p.ligne.supplement)) },
