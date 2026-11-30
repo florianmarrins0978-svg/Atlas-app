@@ -3,6 +3,7 @@ import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
+import { jourIso } from "../src/lib/jour";
 
 /**
  * L'AUTOLIQUIDATION, jouée comme lui depuis Ma TVA (sa planche
@@ -49,7 +50,7 @@ async function main() {
   await nettoyer();
   const browser = await lancerNavigateur();
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
-  const aujourdHui = new Date().toISOString().slice(0, 10);
+  const aujourdHui = jourIso(new Date());
   try {
     await seConnecter(page);
     const ouvrirLaFeuille = async () => {
