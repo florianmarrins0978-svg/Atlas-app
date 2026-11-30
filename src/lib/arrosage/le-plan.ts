@@ -217,6 +217,7 @@ function lePlan(plan: Calcule, dessin: Dessin | null, parametres: ParametresPlan
       diametres,
       diametreAmenee: plan.amenee.diametre,
       voies: plan.secteurs.length,
+      secondRegard: parametres.regards?.distance ?? null,
     }),
     materiel: plan.materiel,
     dessinDuCalcul: plan.dessin,

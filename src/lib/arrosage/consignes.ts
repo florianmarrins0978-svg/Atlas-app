@@ -1,6 +1,7 @@
 import { lireLesCotesLues, type CotesLues } from "./lu-sur-la-photo";
 import { CATALOGUE } from "./catalogue.js";
 import type { Depart, Montage } from "./robinet";
+import { regardsTiennentDebout, type Regards } from "./regards";
 
 /**
  * CE QUE LA DISCUSSION A LE DROIT DE CHANGER — et rien d'autre.
@@ -123,6 +124,14 @@ export type ParametresPlan = {
    * réseaux le Ø25 (sa règle du 20 octobre 2026, « la C »).
    */
   diametres?: { amenee?: 25 | 32; reseaux?: Record<number, 25 | 32> };
+  /**
+   * Au-delà de six voies, le second regard (sa planche du 29 novembre 2026,
+   * `appli/arrosage-deux-regards.html`) : côte à côte ou ailleurs, et la
+   * distance entre les deux regards qu'il tape, en mètres (`null` : à mesurer,
+   * rien ne se devine). Le tuyau du té au second regard la prend, et sa perte
+   * entre dans la pression (`calcul.js`, `amenee`).
+   */
+  regards?: Regards;
 };
 
 export type LectureConsigne =
@@ -338,6 +347,11 @@ export function cotesDuPlanTiennentDebout(
         return { ok: false, raison: "Le tuyau choisi n’est ni du Ø25, ni du Ø32." };
       }
     }
+  }
+  // **La distance entre les deux regards** (sa planche du 29 novembre 2026) :
+  // elle entre dans la pression ; relue avec la même borne que l'écran.
+  if (parametres.regards !== undefined && !regardsTiennentDebout(parametres.regards)) {
+    return { ok: false, raison: "La distance entre les deux regards n’est pas lisible." };
   }
   return { ok: true };
 }

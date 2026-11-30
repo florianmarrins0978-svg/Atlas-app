@@ -128,6 +128,8 @@ export function piecesDuPlan(
     diametreAmenee?: 25 | 32;
     /** Le nombre de réseaux : au-delà de six, deux nourrices, et l'amenée se partage. Absent : une seule. */
     voies?: number;
+    /** La distance qu'il a tapée entre les deux regards, en mètres (sa planche du 29 novembre 2026). Absent : à mesurer. */
+    secondRegard?: number | null;
   }
 ): Piece[] {
   const parReseau = (f: (r: Dessin["reseaux"][number]) => number) =>
@@ -169,12 +171,15 @@ export function piecesDuPlan(
   // 23 novembre 2026, `CATALOGUE.fichesNourrices`) : *« prévoir un Té de plus
   // pour faire arriver l'eau dans la nouvelle nourrice »*. Le té est du
   // diamètre de l'amenée ; le tuyau jusqu'au second regard n'est sur aucun
-  // croquis, il se mesure.
+  // croquis : il prend la distance qu'il a tapée entre les deux regards (sa
+  // planche du 29 novembre 2026), sinon il se mesure.
   if ((CAT.voiesDesNourrices(options.voies ?? 0)?.length ?? 0) > 1) {
     const r = raccordsEn(options.diametreAmenee === 32 ? 32 : 25);
     amenee.push(
       { ref: r.egal, reference: CAT.referenceDe(r.egal), nom: nomDe(r.egal), q: 1, u: "u", ou: "amenee", detail: "partage l’amenée entre les deux nourrices", role: "te-nourrices" },
-      { ref: "pe-second-regard", nom: r.nomPe, q: null, u: "ml", ou: "amenee", detail: "du té au second regard, à mesurer", role: "pe-second-regard" },
+      options.secondRegard && options.secondRegard > 0
+        ? { ref: "pe-second-regard", nom: r.nomPe, q: options.secondRegard, u: "ml", ou: "amenee", detail: "du té au second regard", role: "pe-second-regard" }
+        : { ref: "pe-second-regard", nom: r.nomPe, q: null, u: "ml", ou: "amenee", detail: "du té au second regard, à mesurer", role: "pe-second-regard" },
     );
   }
 

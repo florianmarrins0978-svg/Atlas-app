@@ -3268,6 +3268,7 @@ var CALCUL = (() => {
   }
   function amenee(d) {
     var longueur = Number(etat.amenee) || 0;
+    var second = d.secteurs.length > 6 && etat.regards && Number(etat.regards.distance) > 0 ? Number(etat.regards.distance) : 0;
     var pire = d.secteurs.reduce(function(s, x) {
       return Math.max(s, x.debit || 0);
     }, 0);
@@ -3277,17 +3278,18 @@ var CALCUL = (() => {
       if (p.m && p.m.pression) exigee = Math.max(exigee, p.m.pression);
     });
     var t25 = CATALOGUE.tuyaux.pe25, t32 = CATALOGUE.tuyaux.pe32;
-    var perte25 = perteDeCharge(pire, longueur, t25.dInterieur);
-    var perte32 = perteDeCharge(pire, longueur, t32.dInterieur);
+    var perte25 = perteDeCharge(pire, longueur + second, t25.dInterieur);
+    var perte32 = perteDeCharge(pire, longueur + second, t32.dInterieur);
     var source = Number(etat.pression) || 0;
     var budget = source - exigee;
-    var tropLoin = longueur > 0 && pire > 0 && exigee > 0 && source - perte25 < exigee;
+    var tropLoin = longueur + second > 0 && pire > 0 && exigee > 0 && source - perte25 < exigee;
     var suffit = !tropLoin;
     var motif = tropLoin ? "longueur" : null;
     var choix = etat.diametres && etat.diametres.amenee;
     var diametre = choix === 25 || choix === 32 ? choix : suffit ? 25 : 32;
     return {
       longueur,
+      secondRegard: second,
       debit: pire,
       exigee,
       source,
@@ -4020,7 +4022,8 @@ var CALCUL = (() => {
     if (!nourrices) {
       phrases.push("Nourrice de " + d.secteurs.length + " voies : aucune fiche, ses pi\xE8ces ne sont pas compt\xE9es.");
     } else if (nourrices.length > 1) {
-      phrases.push("Deux nourrices de " + nourrices.join(" et ") + " voies, chacune dans son regard : le tuyau du t\xE9 au second regard est \xE0 mesurer.");
+      var distance2 = etat.regards && Number(etat.regards.distance) > 0 ? Number(etat.regards.distance) : 0;
+      phrases.push("Deux nourrices de " + nourrices.join(" et ") + " voies, chacune dans son regard" + (distance2 ? "." : " : le tuyau du t\xE9 au second regard est \xE0 mesurer."));
     }
     return phrases;
   }
@@ -5063,7 +5066,7 @@ var CALCUL = (() => {
       const r = raccordsEn(options.diametreAmenee === 32 ? 32 : 25);
       amenee2.push(
         { ref: r.egal, reference: CAT.referenceDe(r.egal), nom: nomDe(r.egal), q: 1, u: "u", ou: "amenee", detail: "partage l\u2019amen\xE9e entre les deux nourrices", role: "te-nourrices" },
-        { ref: "pe-second-regard", nom: r.nomPe, q: null, u: "ml", ou: "amenee", detail: "du t\xE9 au second regard, \xE0 mesurer", role: "pe-second-regard" }
+        options.secondRegard && options.secondRegard > 0 ? { ref: "pe-second-regard", nom: r.nomPe, q: options.secondRegard, u: "ml", ou: "amenee", detail: "du t\xE9 au second regard", role: "pe-second-regard" } : { ref: "pe-second-regard", nom: r.nomPe, q: null, u: "ml", ou: "amenee", detail: "du t\xE9 au second regard, \xE0 mesurer", role: "pe-second-regard" }
       );
     }
     const regard = materiel.filter(auRegard).map((l) => ({

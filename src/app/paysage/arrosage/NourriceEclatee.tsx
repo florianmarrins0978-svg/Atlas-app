@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { colors, font } from "@/lib/design-tokens";
+import { colors, font, libelleCaps } from "@/lib/design-tokens";
 import { OMBRE_VIGNETTE } from "./Vignette";
 import Nourrice3D from "./Nourrice3D";
 import { composerLesNourrices, etatsDesNourrices, HAUT, ordreDesNourrices, resteDesNourrices, supprimeesParModele, type EtatPose, type NourriceComposee } from "@/lib/arrosage/nourrice-eclatee";
@@ -9,6 +9,8 @@ import { PHOTOS_NOURRICE } from "@/lib/arrosage/photos-nourrice";
 import { photoDe } from "@/lib/arrosage/photos";
 import type { Retouches } from "@/lib/arrosage/retouches";
 import { CATALOGUE } from "@/lib/arrosage/catalogue.js";
+import { lireLaDistance, metres, phraseDuSecondRegard, type Regards } from "@/lib/arrosage/regards";
+import { Chips } from "./PiecesDuReseau";
 
 const CAT = CATALOGUE as unknown as { piece(ref: string): { nom: string; marque?: string } | null };
 
@@ -51,6 +53,8 @@ export default function NourriceEclatee({
   nombre,
   onTouche,
   compteur = true,
+  regards = { ou: "cote", distance: null },
+  onRegards,
 }: {
   /**
    * Les réseaux qui ont leur voie, dans l'ordre du dessin (`voiesVivantes`) : un
@@ -67,6 +71,9 @@ export default function NourriceEclatee({
   onTouche: (ref: string, nom: string, voir?: () => void) => void;
   /** Le piquage : au compteur, ou au robinet. Le schéma de l'amenée le nomme. */
   compteur?: boolean;
+  /** Au-delà de six voies, le second regard : côte à côte ou ailleurs, et la distance qu'il tape. */
+  regards?: Regards;
+  onRegards?: (r: Regards) => void;
 }) {
   const [prete, setPrete] = useState(false);
   const [montree, setMontree] = useState<{ ref: string } | null>(null);
@@ -98,7 +105,7 @@ export default function NourriceEclatee({
 
   return (
     <div data-atlas="nourrice-eclatee">
-      {deux && <Amenee parts={parts} compteur={compteur} />}
+      {deux && <Amenee parts={parts} compteur={compteur} regards={regards} onRegards={onRegards} />}
       {/* Le dessin et sa légende dans une même plage : celle de la planche soignée du 26 octobre 2026. */}
       <div className="mt-4 rounded-[6px] px-[14px] pb-[14px] pt-4" style={{ backgroundColor: colors.card }}>
       {/* La nourrice en 3D, sa planche du 22 novembre 2026 ; le dessin d'avant reste pour l'appareil qui ne sait pas l'afficher. */}
@@ -306,12 +313,26 @@ function Badge({ n, x, y, teinte }: { n: number; x: number; y: number; teinte?: 
 
 /**
  * L'AMENÉE DES DEUX NOURRICES, celle de sa planche du 23 novembre 2026 : du
- * piquage au té, puis un tuyau vers chaque regard, le second en tirets, sa
- * longueur ne se lit sur aucun croquis. Le té et le tuyau se comptent dans la
- * liste (« Té des deux nourrices », `postes.ts`), pas ici.
+ * piquage au té, puis un tuyau vers chaque regard. Le té et le tuyau se
+ * comptent dans la liste (« Té des deux nourrices », `postes.ts`), pas ici.
+ *
+ * **Le second regard**, sa planche du 29 novembre 2026 : côte à côte ou
+ * ailleurs, et la distance entre les deux qu'il tape. Tapée, le tuyau du té au
+ * second regard la prend (la liste, et sa perte dans la pression) ; vide, il
+ * reste en tirets, « à mesurer », sa longueur ne se lit sur aucun croquis.
  */
-function Amenee({ parts, compteur }: { parts: { voies: number }[]; compteur: boolean }) {
+function Amenee({ parts, compteur, regards, onRegards }: { parts: { voies: number }[]; compteur: boolean; regards: Regards; onRegards?: (r: Regards) => void }) {
   const r = (debut: number, n: number) => `R${debut + 1} à R${debut + n}`;
+  const [saisie, setSaisie] = useState(regards.distance === null ? "" : String(regards.distance).replace(".", ","));
+  const lu = lireLaDistance(saisie);
+  const distance = lu.ok ? lu.distance : null;
+  // **Le plan se recalcule à la sortie du champ, pas à chaque chiffre** : sept
+  // vannes se recalculent en une demi-seconde, et « 40 » en coûterait deux.
+  // Le schéma, lui, suit la frappe. Une saisie illisible repart à mesurer,
+  // comme sur la planche : rien ne se devine.
+  const poser = () => {
+    if (distance !== regards.distance) onRegards?.({ ...regards, distance });
+  };
   // Le dessin à la largeur de la plage sur un téléphone (390 moins les marges) : un point du dessin, un pixel.
   const texte = { fontSize: 13, fill: colors.inkSoft };
   const titre = { fontSize: 14, fontWeight: 600, fill: colors.ink };
@@ -323,10 +344,10 @@ function Amenee({ parts, compteur }: { parts: { voies: number }[]; compteur: boo
         <text x={0} y={80} style={texte}>{compteur ? "Compteur" : "Robinet"}</text>
         <path d="M70 75 H128" style={tuyau} />
         <path d="M128 75 V31 H184" style={tuyau} />
-        <path d="M128 75 V123 H184" style={{ ...tuyau, strokeDasharray: "5 5" }} />
+        <path d="M128 75 V123 H184" style={distance ? tuyau : { ...tuyau, strokeDasharray: "5 5" }} />
         <path d="M128 66 L137 75 L128 84 L119 75 Z" style={{ fill: colors.or, stroke: colors.ink, strokeWidth: 1.2 }} />
         <text x={142} y={80} style={texte}>Té</text>
-        <text x={120} y={110} textAnchor="end" style={texte}>à mesurer</text>
+        <text x={120} y={110} textAnchor="end" style={texte}>{distance ? metres(distance) : "à mesurer"}</text>
         {parts.map((p, i) => (
           <g key={i}>
             <rect x={184} y={i ? 100 : 8} width={133} height={46} rx={6} style={{ fill: colors.cream, stroke: colors.ink, strokeWidth: 1.5 }} />
@@ -335,6 +356,33 @@ function Amenee({ parts, compteur }: { parts: { voies: number }[]; compteur: boo
           </g>
         ))}
       </svg>
+      <span className={`mt-3 block ${libelleCaps}`} style={{ color: colors.muted }}>Les deux regards</span>
+      <Chips valeur={regards.ou} choix={[["cote", "Côte à côte"], ["ailleurs", "Ailleurs"]]} onChoix={(ou) => onRegards?.({ ou, distance })} libelle="Les deux regards" />
+      <label className="mt-3 block min-w-0">
+        <span className={`block ${libelleCaps}`} style={{ color: colors.muted }}>Distance entre les deux regards</span>
+        <span className="flex items-center gap-2">
+          <input
+            inputMode="decimal"
+            enterKeyHint="done"
+            autoComplete="off"
+            placeholder="à mesurer"
+            value={saisie}
+            aria-invalid={!lu.ok}
+            onChange={(e) => setSaisie(e.target.value)}
+            onBlur={poser}
+            onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+            className="mt-[5px] block w-full min-w-0 flex-1 rounded-[10px] border-0 px-[12px] py-3 text-[16px] tabular-nums"
+            style={{ backgroundColor: colors.cream, color: colors.ink, boxShadow: `inset 0 0 0 ${lu.ok ? 1 : 1.5}px ${lu.ok ? colors.line : colors.alert}` }}
+            data-atlas="distance-des-regards"
+          />
+          <span className="mt-[5px] text-[15px]" style={{ color: colors.inkSoft }}>m</span>
+        </span>
+      </label>
+      {regards.ou === "ailleurs" && (
+        <p className="mb-0 mt-3 text-[14px] font-semibold leading-[1.45]" style={{ color: colors.alert }} data-atlas="reserve-second-regard">
+          {phraseDuSecondRegard(parts[0].voies, parts[0].voies + parts[1].voies)}
+        </p>
+      )}
     </div>
   );
 }

@@ -828,6 +828,11 @@ function pirePerteDeReseau(d){
 /* Ce que devient l'amenée compteur → regard, une fois le jardin découpé. */
 function amenee(d){
   var longueur = Number(etat.amenee) || 0;
+  // **LE SECOND REGARD** (sa planche du 29 novembre 2026) : au-delà de six voies, le tuyau du té au second
+  // regard fait la distance qu'il a tapée. Le plus gros réseau peut être sur le second : sa perte se compte
+  // sur l'amenée et ce tuyau ensemble, comme le calcul compte déjà le pire (le plus gros débit, la pire
+  // ligne). Vide, la longueur n'est pas devinée, et le plan dit qu'elle est à mesurer (`manquants`).
+  var second = d.secteurs.length > 6 && etat.regards && Number(etat.regards.distance) > 0 ? Number(etat.regards.distance) : 0;
   var pire = d.secteurs.reduce(function(s, x){ return Math.max(s, x.debit || 0); }, 0);
   // La pression dont les buses posées ont besoin : celle à laquelle leur
   // portée et leur débit sont donnés au catalogue. En dessous, la portée
@@ -838,14 +843,14 @@ function amenee(d){
     if (p.m && p.m.pression) exigee = Math.max(exigee, p.m.pression);
   });
   var t25 = CATALOGUE.tuyaux.pe25, t32 = CATALOGUE.tuyaux.pe32;
-  var perte25 = perteDeCharge(pire, longueur, t25.dInterieur);
-  var perte32 = perteDeCharge(pire, longueur, t32.dInterieur);
+  var perte25 = perteDeCharge(pire, longueur + second, t25.dInterieur);
+  var perte32 = perteDeCharge(pire, longueur + second, t32.dInterieur);
   var source = Number(etat.pression) || 0;
   var budget = source - exigee;
 
   // **La longueur seule fait passer en Ø32** depuis le 16 octobre 2026 : la
   // perte cumulée mange le budget. La vitesse n'est plus un motif.
-  var tropLoin = longueur > 0 && pire > 0 && exigee > 0 && (source - perte25 < exigee);
+  var tropLoin = longueur + second > 0 && pire > 0 && exigee > 0 && (source - perte25 < exigee);
   var suffit = !tropLoin;
   var motif = tropLoin ? 'longueur' : null;
   // **L'outil PROPOSE, il peut refuser** — sa règle du 20 octobre 2026 : le
@@ -856,7 +861,7 @@ function amenee(d){
   var choix = etat.diametres && etat.diametres.amenee;
   var diametre = choix === 25 || choix === 32 ? choix : (suffit ? 25 : 32);
 
-  return { longueur:longueur, debit:pire, exigee:exigee, source:source,
+  return { longueur:longueur, secondRegard:second, debit:pire, exigee:exigee, source:source,
            perte25:perte25, perte32:perte32, suffit:suffit, motif:motif,
            auRegard: source - (diametre === 25 ? perte25 : perte32),
            perte: diametre === 25 ? perte25 : perte32,
@@ -2129,7 +2134,8 @@ function manquants(d){
     phrases.push('Nourrice de ' + d.secteurs.length + ' voies : aucune fiche, ses pièces ne sont pas comptées.');
   } else if (nourrices.length > 1){
     // Sa règle du 23 novembre 2026 : deux nourrices, deux regards, un té sur l'amenée.
-    phrases.push('Deux nourrices de ' + nourrices.join(' et ') + ' voies, chacune dans son regard : le tuyau du té au second regard est à mesurer.');
+    var distance = etat.regards && Number(etat.regards.distance) > 0 ? Number(etat.regards.distance) : 0;
+    phrases.push('Deux nourrices de ' + nourrices.join(' et ') + ' voies, chacune dans son regard' + (distance ? '.' : ' : le tuyau du té au second regard est à mesurer.'));
   }
   return phrases;
 }

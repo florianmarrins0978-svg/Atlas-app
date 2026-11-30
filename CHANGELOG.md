@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-11-30
+
+- **Le second regard : côte à côte ou ailleurs, et la distance qui le sépare du premier** (sa planche du 29 novembre, `appli/arrosage-deux-regards.html`, *« il faut que l'utilisateur puisse choisir et mettre la distance qui sépare les deux regards »*, puis *« Je valide la planche tu peux coder »*). Au-delà de six voies, le cadre de l'amenée porte « Côte à côte » ou « Ailleurs » et « Distance entre les deux regards », en mètres, la virgule acceptée. Tapée, le tuyau du té au second regard la prend (schéma en trait plein, liste, PDF), la phrase « à mesurer » disparaît, et sa perte s'ajoute à celle de l'amenée : sur son jardin de 30 × 22, 20 × 15 et 12 × 12 à 3 bar, 12,5 m font passer la perte de l'amenée de 0,13 à 0,28 bar ; 40 m la font passer d'elle-même en Ø32. Cette perte est comptée **pour tous les réseaux** (on ne sait pas, au calcul, lesquels iront au second regard : la plus forte, règle 2). Le plan se recalcule à la sortie du champ, pas à chaque chiffre. Une saisie illisible s'encadre de rouge et repart « à mesurer » ; un plan enregistré avec une distance hors de 0 à 500 m est refusé à la relecture. « Ailleurs » : *« R5 à R8 partent du second regard : le plan les trace depuis le premier. »* Ce que ça évite : un tuyau de quarante mètres oublié dans la liste et dans la pression. Tenu par `test-regles-du-patron.ts` (vu rouge quand la distance n'entre plus dans la perte) et `test-consignes-arrosage.ts` ; le geste (taper, sortir, Entrée, les deux choix) joué dans Chromium sur un banc client. Pas de batterie.
+
 ## 2026-11-29
 
 - **La nourrice en 3D, à deux nourrices : une à la fois une fois éclatée, et un numéro par pièce** (sa planche du 29 novembre, *« c'est une à la fois »* puis *« B un par pièces »*). Éclatées, « Nourrice 1, Nourrice 2 » choisit celle qui se montre, à la taille d'une seule ; montées, elles restent côte à côte. Chaque sorte de pièce porte son numéro une fois : à douze voies, 10 numéros au lieu de 34. La seconde, seule, garde R7 à R12 et les numéros de la liste.

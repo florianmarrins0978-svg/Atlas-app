@@ -543,6 +543,30 @@ regle("18 octobre 2026", "« si on descend du robinet et qu'on a un réseau qui 
 
 // ── LA PROCHAINE RÈGLE S'AJOUTE ICI, sous ce repère — jamais au-dessus ──────
 
+regle("29 novembre 2026", "« ça peut être les deux, soit côte à côte, soit ailleurs dans le jardin ; il faut que l'utilisateur puisse choisir et mettre la distance qui sépare les deux regards » : tapée, le tuyau du té au second regard la prend et sa perte entre dans la pression ; vide, il reste à mesurer", () => {
+  // Son jardin de deux nourrices (30 × 22, 20 × 15 et 12 × 12 à 3 bar), la nourrice et le piquage posés.
+  const zones = [
+    { id: 1, type: "gazon", nom: "P1", x: 0, y: 0, L: 30, l: 22 },
+    { id: 2, type: "gazon", nom: "P2", x: 32, y: 0, L: 20, l: 15 },
+    { id: 3, type: "gazon", nom: "P3", x: 54, y: 0, L: 12, l: 12 },
+  ];
+  const base = { seau: 10, temps: 20, pression: 3, compteur: "oui", zones, amenee: 10, regardVersZone: 6, nourrice: { x: 31, y: 6 }, piquage: { x: 31, y: 0 } };
+  const leve = (distance: number | null) => calculerEtDessiner({ ...base, regards: { ou: "ailleurs", distance } } as never, null).plan;
+  const brut = (distance: number | null) => calculerPlan({ ...base, regards: { ou: "cote", distance } } as never).amenee;
+  const tuyau = (p: ReturnType<typeof leve>) => p.pieces.find((x) => x.ref === "pe-second-regard");
+  const vide = leve(null), tape = leve(40);
+  exige(vide.secteurs.length > 6 && tape.secteurs.length > 6, `${vide.secteurs.length} et ${tape.secteurs.length} vannes : ce jardin a deux nourrices`);
+  exige(tuyau(vide)?.q === null && /à mesurer/.test(tuyau(vide)?.detail ?? ""), `vide, le tuyau du té au second regard reste à mesurer, pas « ${tuyau(vide)?.q} »`);
+  exige(tuyau(tape)?.q === 40 && !/à mesurer/.test(tuyau(tape)?.detail ?? ""), `40 m tapés, le tuyau en compte ${tuyau(tape)?.q}`);
+  exige(vide.reserves.some((x) => /second regard est à mesurer/.test(x)) && !tape.reserves.some((x) => /second regard est à mesurer/.test(x)), "le plan dit « à mesurer » tant que la distance n'est pas tapée, et plus après");
+  // La perte : 40 m de plus sur la même amenée. Ce qui se calcule se compte exactement (règle 2).
+  const sans = brut(null), avec = brut(40);
+  exige(avec.secondRegard === 40 && avec.perte25 > sans.perte25 * 3, `la perte en Ø25 passe de ${sans.perte25.toFixed(2)} à ${avec.perte25.toFixed(2)} bar : les 40 m doivent y entrer`);
+  // Six voies ou moins : une nourrice, un regard, la distance ne sert à rien et ne coûte rien.
+  const seul = calculerPlan({ ...base, zones: [zones[2]], regards: { ou: "cote", distance: 40 } } as never).amenee;
+  exige(seul.secondRegard === 0, `une seule nourrice, et ${seul.secondRegard} m comptés vers un second regard qui n'existe pas`);
+});
+
 regle("23 novembre 2026", "« faire une deuxième nourrice avec une nouvelle voie, et donc prévoir un Té de plus pour faire arriver l'eau dans la nouvelle nourrice », « moitié-moitié », « deux regards » : au-delà de six voies, deux nourrices", () => {
   // 30 × 22, 20 × 15 et 12 × 12 à 3 bar : 7 vannes, donc 4 + 3. (Le 15 × 12 du premier jet ne
   // demande plus que 6 vannes depuis la règle de Rain Bird du même soir, 1,7 bar au bout.)

@@ -254,6 +254,7 @@ export function composerLesPostes({ plan, dessin, compteur, amenee, robinet = nu
   if (!(robinet && !compteur && robinet.montage === "nez")) {
     for (const l of plan.pieces.filter((p) => p.ou === "amenee" && p.role)) {
       if (l.role === "te-nourrices") amenees.push(poser("am:te-nourrices", l.ref ?? TE_EGAL, nomDe(l.ref ?? TE_EGAL, M), "Té des deux nourrices", 1));
+      else if (l.q) amenees.push(poser("am:pe-regard", "pe-second-regard", l.nom, `${l.nom}, du té au second regard`, l.q, "ml"));
       else amenees.push(poser("am:pe-regard", "pe-second-regard", l.nom, `${l.nom}, du té au second regard, à mesurer`, 0, "ml"));
     }
   }
