@@ -65,7 +65,6 @@ ou une batterie à lui) : que la scène décide elle-même si l'appareil photo a
 place et son orientation à celles de la dernière image, au lieu de croire chaque « change ». Test
 rouge d'abord : ce cadrage-là, et zéro image en trois secondes.
 
-## ⏳ UNE PLANCHE À REGARDER : LES DEUX REGARDS (29 novembre 2026)
 ## ✅ LES DEUX REGARDS : VALIDÉE ET CODÉE SUR LA BRANCHE DE L'ARROSAGE (30 novembre 2026)
 
 Sa réponse : *« ça peut être les deux, soit côte à côte, soit ailleurs dans le jardin. Donc il faut que
