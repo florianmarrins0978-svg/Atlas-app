@@ -1074,6 +1074,15 @@
         ],
         "createdAt": "2026-11-29T21:57:01.434Z",
         "reason": "agent : seul signalement, les petits titres en or #B98B47 sur le crème (2,8 pour 1), la charte de l'appli recopiée de la planche validée appli/arrosage-nourrice-3d.html ; consigne du patron du 25 octobre 2026 (TODO.md) : le doré de l'appli partout dans les planches"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "appli/soignee/mes-prix-et-catalogue.html"
+        ],
+        "createdAt": "2026-11-30T22:11:22.947Z",
+        "reason": "palette de l'appli Cause : fonds #f5f3ee de src/lib/design-tokens.ts et #ebe8e1 du banc des planches (appli/soignee/kit.css), retenus par le patron"
       }
     ]
   }
