@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr" translate="no">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mes prix et le catalogue</title>
+<!--
+  PLANCHE, RIEN N'EST CODÉ (CLAUDE.md §3 bis). Sa demande du 30 novembre 2026 : « une planche améliorée
+  de Mes prix et du catalogue, dans les tarifs : ces deux pages ne respectent pas vraiment la direction
+  artistique de l'application ».
+
+  POSÉE SUR LES VRAIS ÉCRANS (§3 bis, 2 quinquies). « Aujourd'hui » est rendu par les composants de
+  l'appli eux-mêmes (GrillesPrixClient, MotsProposes, MesMots), avec la barre du bas, le style et les
+  chartes de l'appli. « Proposé » est bâti avec les pièces de src/ (EnTeteEcran soignée, Paquet,
+  PastilleIcone, Picto, CocheRonde, TiroirDesRetires, useRetraits) et les règles de src/lib/
+  (grille-prix.ts, mots-catalogue.ts). La grammaire suivie est celle de « Mes tarifs », codée le
+  26 octobre 2026 depuis ses planches des Réglages soignés.
+
+  Reconstruire : node appli/soignee/mes-prix-et-catalogue-source/construire.mjs
+  Les données de démonstration et leur source : mes-prix-et-catalogue-source/donnees.ts.
+-->
+<style>
+  :root { --serif: ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+          --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif; --gouttiere: 16px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #ebe8e1; color: #1c1c1a; font: 16px/1.5 var(--sans); padding-bottom: 48px; }
+  ::selection { background: rgba(185,139,71,0.28); }
+  button { font: inherit; border: 0; background: none; cursor: pointer; color: inherit; }
+  .tete { max-width: 1080px; margin: 0 auto; padding: 22px var(--gouttiere) 6px; }
+  .sommaire { display: inline-flex; align-items: center; min-height: 44px; margin-left: -8px; padding: 0 8px;
+              border-radius: 10px; text-decoration: none; font-size: 15px; font-weight: 600; color: #2f3b2f; }
+  h1 { margin: 6px 0 0; font: 400 32px/1.08 var(--serif); letter-spacing: -0.012em; }
+  .verdict { margin: 10px 0 0; max-width: 40em; font-size: 16px; line-height: 1.5; color: #4a4a44; }
+  .barre { position: sticky; top: 0; z-index: 30; background: #ebe8e1; border-bottom: 1px solid rgba(28,28,26,0.08); }
+  .barre-dedans { max-width: 1080px; margin: 0 auto; padding: 8px var(--gouttiere);
+                  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .onglets { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: rgba(28,28,26,0.07); }
+  .onglets button { min-height: 40px; padding: 0 14px; border-radius: 9px; font-size: 15px; font-weight: 600; color: #4a4a44; }
+  .onglets button[aria-pressed="true"] { background: #faf9f5; color: #1c1c1a; box-shadow: 0 1px 2px rgba(28,28,26,0.10); }
+  .onglets button:focus-visible, .sommaire:focus-visible { outline: 2px solid #8b6835; outline-offset: 1px; }
+  .seul-telephone { display: inline-flex; }
+  .charte { margin-left: auto; }
+  .scene { max-width: 1080px; margin: 0 auto; padding: 16px var(--gouttiere) 0;
+           display: grid; gap: 28px; justify-content: center; grid-template-columns: minmax(0, 390px); }
+  .legende { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: #4a4a44; text-align: center;
+             letter-spacing: 0.12em; text-transform: uppercase; }
+  .cadre { position: relative; width: 390px; max-width: calc(100% - 20px); height: 760px; margin: 14px auto 12px;
+           border-radius: 30px; overflow: hidden; background: #f5f3ee;
+           box-shadow: 0 0 0 10px #1c1c1a, 0 18px 40px -12px rgba(28,28,26,0.45); }
+  .cadre iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .colonne[hidden] { display: none; }
+  .notes { max-width: 34em; margin: 24px auto 0; padding: 0 var(--gouttiere); font-size: 16px; line-height: 1.55; }
+  .notes h2 { margin: 26px 0 8px; font: 400 22px/1.2 var(--serif); }
+  .notes ul { margin: 0; padding: 0; list-style: none; }
+  .notes li { position: relative; padding: 9px 0 9px 22px; border-top: 1px solid rgba(28,28,26,0.09); }
+  .notes li::before { content: ""; position: absolute; left: 3px; top: 19px; width: 8px; height: 8px;
+                      border-radius: 50%; background: #B98B47; }
+  .notes .vu li::before { background: transparent; box-shadow: inset 0 0 0 1.5px #8a8578; }
+  .notes .a-trancher li::before { border-radius: 2px; background: #9C3B2E; }
+  @media (max-width: 480px) {
+    .onglets button { padding: 0 11px; }
+    .charte { margin-left: 0; }
+  }
+  @media (min-width: 900px) {
+    .scene { grid-template-columns: repeat(2, minmax(0, 390px)); }
+    .colonne[hidden] { display: block; }
+    .seul-telephone { display: none; }
+  }
+</style>
+<body>
+<header class="tete">
+  <a class="sommaire" href="../essais.html">Toutes les planches</a>
+  <h1>Mes prix et le catalogue</h1>
+  <p class="verdict">Les deux écrans prennent la grammaire de Mes tarifs : même en-tête, mêmes paquets dorés, mêmes lignes, mêmes ajouts en or. Les mots, les règles et les gestes ne changent pas.</p>
+</header>
+
+<div class="barre"><div class="barre-dedans">
+  <div class="onglets" role="group" aria-label="Écran">
+    <button type="button" data-ecran="prix" aria-pressed="true">Mes prix</button>
+    <button type="button" data-ecran="catalogue" aria-pressed="false">Le catalogue</button>
+  </div>
+  <div class="onglets seul-telephone" role="group" aria-label="Version">
+    <button type="button" data-version="propose" aria-pressed="true">Proposé</button>
+    <button type="button" data-version="aujourdhui" aria-pressed="false">Aujourd'hui</button>
+  </div>
+  <div class="onglets charte" role="group" aria-label="Charte">
+    <button type="button" data-charte="origine" aria-pressed="true">Origine</button>
+    <button type="button" data-charte="nuit" aria-pressed="false">Nuit</button>
+  </div>
+</div></div>
+
+<main class="scene">
+  <section class="colonne" data-colonne="aujourdhui" hidden>
+    <p class="legende">Aujourd'hui</p>
+    <div class="cadre"><iframe title="L'écran d'aujourd'hui" data-version="aujourdhui"></iframe></div>
+  </section>
+  <section class="colonne" data-colonne="propose">
+    <p class="legende">Proposé</p>
+    <div class="cadre"><iframe title="L'écran proposé" data-version="propose"></iframe></div>
+  </section>
+</main>
+
+<article class="notes">
+  <div data-notes="prix">
+    <h2>Mes prix</h2>
+    <ul>
+      <li>L'en-tête de Mes tarifs : le retour et l'assistant sur une ligne, le titre seul. Le surtitre « Tarifs & catalogue » part, c'était l'ancien nom de l'écran d'avant.</li>
+      <li>Les deux paragraphes deviennent une ligne, à la même place : « Vos devis les remplissent tout seuls. Une case vide reste une question. »</li>
+      <li>« Régler mes mesures » garde sa place en tête, en ligne de renvoi comme sur Mes tarifs.</li>
+      <li>Chaque travail devient un paquet au titre doré. Ses façons d'abattre et ses hauteurs de fût sont des lignes en serif, avec le nombre de prix posés.</li>
+      <li>Une case se lit comme un tarif : le prix à droite, en gras, et « d'un devis » dessous quand il vient d'un devis. On la touche pour l'ouvrir : son champ, puis Retirer la tranche et Fermer.</li>
+      <li>Les croix grises partent. Retirer passe par la ligne ouverte, puis par le tiroir Annuler de l'appli, qui dit combien de prix partent avec.</li>
+      <li>Les ajouts passent en or avec leur rond, comme « Ajouter un tarif ». La tranche neuve dit toujours combien de cases elle ajoutera, avant d'être posée.</li>
+      <li>Les phrases d'aide sous chaque travail partent. L'unité reste écrite, sous le prix : « par tonne », « par mètre linéaire ».</li>
+      <li>Le compte « 4 cases remplies sur 82 » part : chaque façon dit déjà le sien.</li>
+    </ul>
+  </div>
+  <div data-notes="catalogue" hidden>
+    <h2>Le catalogue</h2>
+    <ul>
+      <li>Le titre devient « Le catalogue », le nom de la ligne qui y mène depuis Mes tarifs. Le surtitre « Réglages » part. La phrase sous le titre ne change pas.</li>
+      <li>Prestations et Matériels prennent le titre doré d'un paquet. Les cartes encadrées une à une deviennent les lignes d'une seule plage.</li>
+      <li>Vos mots sont en retrait sous leur entrée, avec Retirer. Retirer passe par le tiroir Annuler : aujourd'hui, le mot part sans retour.</li>
+      <li>« Nouvelle prestation » et « Nouveau matériel » prennent la ligne d'ajout en or, au bout de leur liste.</li>
+      <li>Les refus restent ceux de l'appli. Essayez « arbre » sous Élagage.</li>
+    </ul>
+  </div>
+  <h2>Vu en la faisant, dans l'appli d'aujourd'hui</h2>
+  <ul class="vu">
+    <li>Sur Mes prix, le bandeau qui suit un retrait écrit un tiret au milieu de sa phrase. Le contrôle des tirets ne le voit pas.</li>
+    <li>Sur le catalogue, Retirer efface un mot sans Annuler.</li>
+  </ul>
+  <h2>À trancher par toi</h2>
+  <ul class="a-trancher">
+    <li>Retirer un travail entier : au bout de son titre doré, en gris (proposé), ou en bas de son paquet ?</li>
+    <li>La ligne sous le titre de Mes prix : la garder, ou ne rien écrire ?</li>
+  </ul>
+</article>
+
+<script>
+  const etat = { ecran: "prix", version: "propose", charte: "origine" };
+  const cadres = [...document.querySelectorAll("iframe[data-version]")];
+  function peindre() {
+    for (const f of cadres) {
+      const src = `mes-prix-et-catalogue-ecran.html?ecran=${etat.ecran}&version=${f.dataset.version}&charte=${etat.charte}`;
+      if (f.getAttribute("src") !== src) f.setAttribute("src", src);
+    }
+    for (const c of document.querySelectorAll("[data-colonne]")) c.hidden = c.dataset.colonne !== etat.version;
+    for (const n of document.querySelectorAll("[data-notes]")) n.hidden = n.dataset.notes !== etat.ecran;
+    for (const cle of ["ecran", "version", "charte"])
+      for (const b of document.querySelectorAll(`button[data-${cle}]`)) b.setAttribute("aria-pressed", String(b.dataset[cle] === etat[cle]));
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    for (const cle of ["ecran", "version", "charte"]) if (b.dataset[cle]) etat[cle] = b.dataset[cle];
+    peindre();
+  });
+  peindre();
+</script>
+</body>
+</html>
