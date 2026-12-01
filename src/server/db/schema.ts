@@ -149,6 +149,12 @@ export const entreprises = pgTable("entreprises", {
    */
   numerosComptes: jsonb("numeros_comptes").$type<Record<string, string>>().notNull().default({}),
   /**
+   * Le mois où finit l'exercice (migration 0205) : 12, l'année civile, par
+   * défaut. Le journal des paiements se clôt à la fin de chaque exercice
+   * (`src/lib/exercice.ts`).
+   */
+  moisFinExercice: smallint("mois_fin_exercice").notNull().default(12),
+  /**
    * Le capital social et le RCS (migration 0072) — n'ont de sens que pour une
    * société, jamais une EI ou une micro-entreprise (`formeADuCapital`).
    * Le RCS n'a pas de second numéro : c'est le SIREN, déjà dans le SIRET.

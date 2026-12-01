@@ -18,10 +18,38 @@
 --    par signature ; elle ne se réécrit pas. Le volet 1, celui de l'éditeur,
 --    est le même pour tous : il vit dans le code (`src/lib/attestation-caisse.ts`).
 --
--- Expansion seule : deux colonnes nullables, une table, des fonctions.
+-- 3. **La clôture suit l'EXERCICE de l'entreprise, pas l'année civile**
+--    (1er décembre 2026, son « corrige le trou »). Le BOFiP
+--    (BOI-TVA-DECLA-30-10-30) demande une clôture annuelle, ou par exercice
+--    quand l'exercice ne suit pas l'année civile : une société qui clôt au
+--    30 juin doit fermer son journal au 30 juin. `mois_fin_exercice` dit le
+--    mois où l'exercice finit (12 par défaut, l'année civile, celle d'une
+--    micro-entreprise) ; `annee` nomme l'exercice par l'année où il finit,
+--    ce qui ne change rien pour l'année civile.
+--
+--    **Une clôture reprend ce qui suit la précédente, rang par rang**, jamais
+--    une plage de dates relue après coup : si le mois de fin change, aucune
+--    ligne n'est close deux fois, et aucune n'est oubliée.
+--
+-- Expansion seule : deux colonnes nullables, une colonne à défaut, une table,
+-- des fonctions. L'ancien code tourne tel quel dessus.
 
 ALTER TABLE "clotures_du_journal" ADD COLUMN "total_annee" numeric(14, 2);
 ALTER TABLE "clotures_du_journal" ADD COLUMN "grand_total" numeric(14, 2);
+
+ALTER TABLE "entreprises" ADD COLUMN "mois_fin_exercice" smallint NOT NULL DEFAULT 12
+  CONSTRAINT "entreprises_mois_fin_exercice_valide" CHECK ("mois_fin_exercice" BETWEEN 1 AND 12);
+
+-- L'exercice d'un jour, nommé par l'année où il finit : avec une fin en juin,
+-- le 15 juillet 2026 est dans l'exercice 2027. La même règle que
+-- `exerciceDuJour` (`src/lib/exercice.ts`), éprouvée des deux côtés.
+CREATE FUNCTION exercice_du_jour(p_jour date, p_mois_fin smallint) RETURNS integer
+LANGUAGE sql
+IMMUTABLE
+SET search_path = public, pg_temp
+AS $$
+  SELECT extract(year FROM p_jour)::integer + CASE WHEN extract(month FROM p_jour) > p_mois_fin THEN 1 ELSE 0 END
+$$;
 
 -- Le total net au rang donné : le dernier état de chaque paiement jusque-là.
 CREATE FUNCTION total_du_journal_au_rang(p_entreprise uuid, p_rang bigint) RETURNS numeric
@@ -62,7 +90,10 @@ DECLARE
   v_quand timestamptz := clock_timestamp();
   v_auteur uuid := NULLIF(current_setting('app.auteur_id', true), '')::uuid;
   v_annee integer;
-  v_cloture record;
+  v_mois_fin smallint;
+  v_premier bigint;
+  v_clos_jusqua bigint;
+  v_annee_close integer;
   v_avant_cloture text;
   v_total numeric;
   v_total_avant numeric;
@@ -74,31 +105,30 @@ BEGIN
    ORDER BY j.rang DESC
    LIMIT 1;
 
-  -- L'année de la dernière ligne est passée : elle se clôt, avant la première
-  -- ligne de la nouvelle. Une seule année à clore : celles d'entre les deux
-  -- n'ont aucune ligne.
+  -- L'exercice de la dernière ligne est passé : il se clôt, avant la première
+  -- ligne du nouveau. Une seule clôture à écrire : les exercices d'entre les
+  -- deux n'ont aucune ligne.
   IF v_ecrit_avant IS NOT NULL THEN
-    v_annee := extract(year FROM v_ecrit_avant AT TIME ZONE 'Europe/Paris')::integer;
-    IF v_annee < extract(year FROM v_quand AT TIME ZONE 'Europe/Paris')::integer
-       AND NOT EXISTS (SELECT 1 FROM clotures_du_journal c WHERE c.entreprise_id = p.entreprise_id AND c.annee = v_annee) THEN
-      SELECT count(*) AS lignes, min(j.rang) AS premier, max(j.rang) AS dernier INTO v_cloture
-        FROM journal_des_paiements j
-       WHERE j.entreprise_id = p.entreprise_id
-         AND extract(year FROM j.ecrit_le AT TIME ZONE 'Europe/Paris')::integer = v_annee;
-      SELECT c.empreinte INTO v_avant_cloture
-        FROM clotures_du_journal c WHERE c.entreprise_id = p.entreprise_id ORDER BY c.annee DESC LIMIT 1;
-      v_avant_cloture := COALESCE(v_avant_cloture, repeat('0', 64));
-      v_total := total_du_journal_au_rang(p.entreprise_id, v_cloture.dernier);
-      SELECT c.grand_total INTO v_total_avant
-        FROM clotures_du_journal c WHERE c.entreprise_id = p.entreprise_id ORDER BY c.annee DESC LIMIT 1;
-      INSERT INTO clotures_du_journal (entreprise_id, annee, lignes, premier_rang, dernier_rang, derniere_empreinte, close_le,
-        total_annee, grand_total, empreinte_precedente, empreinte)
-      VALUES (p.entreprise_id, v_annee, v_cloture.lignes, v_cloture.premier, v_cloture.dernier, v_avant, v_quand,
-        v_total - COALESCE(v_total_avant, 0), v_total, v_avant_cloture,
-        encode(sha256(convert_to(concat_ws('|', v_avant_cloture, p.entreprise_id::text, v_annee::text, v_cloture.lignes::text,
-          v_cloture.premier::text, v_cloture.dernier::text, v_avant,
-          to_char(v_quand AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
-          (v_total - COALESCE(v_total_avant, 0))::text, v_total::text), 'UTF8')), 'hex'));
+    SELECT e.mois_fin_exercice INTO v_mois_fin FROM entreprises e WHERE e.id = p.entreprise_id;
+    v_annee := exercice_du_jour((v_ecrit_avant AT TIME ZONE 'Europe/Paris')::date, v_mois_fin);
+    IF v_annee < exercice_du_jour((v_quand AT TIME ZONE 'Europe/Paris')::date, v_mois_fin) THEN
+      SELECT c.empreinte, c.grand_total, c.dernier_rang, c.annee INTO v_avant_cloture, v_total_avant, v_clos_jusqua, v_annee_close
+        FROM clotures_du_journal c WHERE c.entreprise_id = p.entreprise_id ORDER BY c.dernier_rang DESC LIMIT 1;
+      -- Tout ce qui suit la clôture précédente, jusqu'à la dernière ligne : ni
+      -- relu par dates, ni deux fois. Rien de neuf depuis, rien à clore.
+      IF v_rang > COALESCE(v_clos_jusqua, 0) AND v_annee > COALESCE(v_annee_close, 0) THEN
+        v_avant_cloture := COALESCE(v_avant_cloture, repeat('0', 64));
+        v_premier := COALESCE(v_clos_jusqua, 0) + 1;
+        v_total := total_du_journal_au_rang(p.entreprise_id, v_rang);
+        INSERT INTO clotures_du_journal (entreprise_id, annee, lignes, premier_rang, dernier_rang, derniere_empreinte, close_le,
+          total_annee, grand_total, empreinte_precedente, empreinte)
+        VALUES (p.entreprise_id, v_annee, v_rang - v_premier + 1, v_premier, v_rang, v_avant, v_quand,
+          v_total - COALESCE(v_total_avant, 0), v_total, v_avant_cloture,
+          encode(sha256(convert_to(concat_ws('|', v_avant_cloture, p.entreprise_id::text, v_annee::text, (v_rang - v_premier + 1)::text,
+            v_premier::text, v_rang::text, v_avant,
+            to_char(v_quand AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+            (v_total - COALESCE(v_total_avant, 0))::text, v_total::text), 'UTF8')), 'hex'));
+      END IF;
     END IF;
   END IF;
 

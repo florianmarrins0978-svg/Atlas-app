@@ -130,6 +130,53 @@ async function main() {
       }
     });
 
+    // Son « corrige le trou » du 1er décembre 2026 : la clôture suit l'exercice
+    // (BOI-TVA-DECLA-30-10-30), pas l'année civile.
+    await cas("l'exercice d'un jour se nomme par l'année où il finit", async () => {
+      const { rows } = await client.query(`SELECT
+        exercice_du_jour('2026-06-30', 6::smallint) AS fin_juin,
+        exercice_du_jour('2026-07-01', 6::smallint) AS juillet,
+        exercice_du_jour('2026-12-31', 12::smallint) AS civile,
+        exercice_du_jour('2027-01-01', 12::smallint) AS janvier`);
+      assert.deepEqual(rows[0], { fin_juin: 2026, juillet: 2027, civile: 2026, janvier: 2027 });
+    });
+
+    await cas("l'exercice se clôt à SA fin, l'année civile ne bouge pas, et rien ne se clôt deux fois", async () => {
+      await client.query("BEGIN");
+      try {
+        // Les lignes de A et de B reculent de deux mois ; A finit son exercice
+        // le mois dernier, B suit l'année civile.
+        await client.query(`ALTER TABLE "journal_des_paiements" NO FORCE ROW LEVEL SECURITY`);
+        await client.query(`ALTER TABLE "journal_des_paiements" DISABLE TRIGGER "journal_des_paiements_immuable"`);
+        await client.query(`UPDATE "journal_des_paiements" SET "ecrit_le" = now() - interval '2 months'`);
+        await client.query(`ALTER TABLE "journal_des_paiements" ENABLE TRIGGER "journal_des_paiements_immuable"`);
+        await client.query(`ALTER TABLE "journal_des_paiements" FORCE ROW LEVEL SECURITY`);
+        await client.query(`UPDATE "entreprises" SET "mois_fin_exercice" = extract(month FROM (now() AT TIME ZONE 'Europe/Paris') - interval '1 month')::smallint WHERE id = $1`, [A]);
+        const { rows: avant } = await client.query(`SELECT
+          exercice_du_jour(((now() - interval '2 months') AT TIME ZONE 'Europe/Paris')::date, 12::smallint) <> exercice_du_jour((now() AT TIME ZONE 'Europe/Paris')::date, 12::smallint) AS civile_change`);
+        assert.equal(avant[0].civile_change, false, "il y a deux mois tombe dans une autre année civile : ce cas ne prouverait rien sur B, à rejouer après le 1er mars");
+
+        await client.query(`SELECT set_config('app.entreprise_id', $1, true)`, [A]);
+        await client.query(`INSERT INTO "paiements_facture" ("entreprise_id", "facture_id", "date_paiement", "montant") VALUES ($1, $2, CURRENT_DATE, 50)`, [A, FACTURE]);
+        const { rows: a } = await client.query(`SELECT lignes::int, premier_rang::int, dernier_rang::int, total_annee::text FROM clotures_du_journal`);
+        assert.deepEqual(a, [{ lignes: 5, premier_rang: 1, dernier_rang: 5, total_annee: "420.00" }], "l'exercice de A ne s'est pas clos à sa fin");
+
+        // Le mois de fin revient à décembre : la clôture déjà écrite ne se
+        // refait pas, et la ligne neuve reste ouverte.
+        await client.query(`UPDATE "entreprises" SET "mois_fin_exercice" = 12 WHERE id = $1`, [A]);
+        await client.query(`INSERT INTO "paiements_facture" ("entreprise_id", "facture_id", "date_paiement", "montant") VALUES ($1, $2, CURRENT_DATE, 10)`, [A, FACTURE]);
+        const { rows: n } = await client.query(`SELECT count(*)::int AS n FROM clotures_du_journal`);
+        assert.equal(n[0].n, 1, "un changement de fin d'exercice a clos deux fois");
+
+        await client.query(`SELECT set_config('app.entreprise_id', $1, true)`, [B]);
+        await client.query(`INSERT INTO "paiements_facture" ("entreprise_id", "facture_id", "date_paiement", "montant") VALUES ($1, $2, CURRENT_DATE, 1)`, [B, FACTURE]);
+        const { rows: b } = await client.query(`SELECT count(*)::int AS n FROM clotures_du_journal`);
+        assert.equal(b[0].n, 0, "B suit l'année civile : rien ne devait se clore");
+      } finally {
+        await client.query("ROLLBACK");
+      }
+    });
+
     await cas("l'application signe, et ne corrige ni n'efface une signature", async () => {
       await client.query(`GRANT USAGE ON SCHEMA "${SCHEMA}" TO atlas_app`);
       const c = await appli.connect();

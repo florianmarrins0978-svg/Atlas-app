@@ -38980,3 +38980,17 @@ entre les deux regards, qui se fait sur le calcul.
 
 **Ce que ça coûte.** L'écran compose le dossier, puis la visionneuse demande son PDF, qui le recompose : deux compositions par aperçu. Accepté : rien n'est gardé entre les deux, donc rien ne peut diverger, et un aperçu se regarde une fois par mois.
 
+## §632 : Le journal des paiements se clôt à la fin de l'EXERCICE, et chaque clôture reprend ce qui suit la précédente
+
+**Son « corrige le trou » du 1er décembre 2026.** La clôture de 0204 suivait l'année civile. Le BOFiP (BOI-TVA-DECLA-30-10-30) demande une clôture annuelle, **ou par exercice quand l'exercice ne suit pas l'année civile** : une société qui finit au 30 juin aurait eu un journal fermé au 31 décembre, ce que la règle ne prévoit pas.
+
+**Ce qui est fait, dans 0205 corrigée en place** (elle n'est passée sur aucune base servie : son espace suit `main`, et elle n'y est pas) : `entreprises.mois_fin_exercice` (12 par défaut, l'année civile, celle d'une micro-entreprise), `exercice_du_jour(jour, mois)` qui nomme l'exercice par l'année où il finit (la colonne `annee` des clôtures garde donc son sens pour l'année civile), et la même règle en TypeScript (`src/lib/exercice.ts`) pour l'écran.
+
+**La clôture ne relit plus de dates.** Elle reprend les rangs qui suivent la clôture précédente, jusqu'à la dernière ligne. Si le mois de fin change, aucune ligne n'est close deux fois et aucune n'est oubliée ; l'exercice de transition est plus long, comme dans la vie d'une entreprise qui change de date de clôture. `test-migration-0205-base-habitee.ts` le prouve, et rougit sur l'ancienne 0205.
+
+**Ce qui reste distinct, et doit le rester :** l'arrêt du dossier comptable, qu'il choisit au jour près, autant de fois qu'il veut (§631). La clôture du journal ne touche ni ses dossiers ni ses dates, et ne se voit pas.
+
+**Ce qui attend :** la ligne « Fin de l'exercice » d'Identité, sur sa planche `appli/soignee/fin-d-exercice.html`. Tant qu'elle n'est pas codée, toutes les entreprises restent au 31 décembre, ce qui est le comportement d'avant.
+
+**Une base d'agent où l'ancienne 0205 est passée** (le runner enregistre les migrations par nom) ne prend pas la correction : y rejouer à la main la colonne, `exercice_du_jour` et `journaliser_paiement` de 0205. Aucune base servie n'est dans ce cas.
+
