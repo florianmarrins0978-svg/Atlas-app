@@ -6,6 +6,7 @@ import { colors, couleursDocument, font, voile } from "@/lib/design-tokens";
 import ChampAdresse from "@/components/atlas/ChampAdresse";
 import ChampTelephone from "./ChampTelephone";
 import ChampFormeJuridique from "./ChampFormeJuridique";
+import ChampFinDExercice from "./ChampFinDExercice";
 import { majIdentiteAction } from "./actions";
 import { deposerAttestationAction, retirerAttestationAction } from "./attestation-actions";
 import { ATTESTATION_FORMATS, refusDeLAttestation } from "@/lib/attestation-decennale";
@@ -61,6 +62,8 @@ import { ceQuiManqueALaDeclaration, type CompteDeLActiviteACote } from "@/lib/se
 type Identite = {
   nom: string;
   formeJuridique: string;
+  /** Migration 0205 : le mois où finit l'année comptable (`src/lib/exercice.ts`). */
+  moisFinExercice: number;
   adresse: string;
   siret: string;
   /** Migration 0128 : facultative, imprimée après le SIRET (`appli/numero-rm.html`). */
@@ -311,6 +314,15 @@ export default function IdentiteClient({
           valeur={valeurs.formeJuridique}
           onChange={(v) => ecrire("formeJuridique", v)}
           onFini={(v) => enregistrer({ formeJuridique: v })}
+        />
+        {/* Sa planche du 1er décembre 2026 (`appli/soignee/fin-d-exercice.html`) :
+            le journal des paiements se ferme ce jour-là (BOI-TVA-DECLA-30-10-30). */}
+        <ChampFinDExercice
+          valeur={valeurs.moisFinExercice}
+          onChoix={(m) => {
+            ecrire("moisFinExercice", m);
+            enregistrer({ moisFinExercice: m });
+          }}
         />
         {/* **Silence, pas grisé** (migration 0072) : les deux champs
             disparaissent entièrement pour une entreprise individuelle ou une

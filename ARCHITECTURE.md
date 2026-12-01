@@ -38990,7 +38990,7 @@ entre les deux regards, qui se fait sur le calcul.
 
 **Ce qui reste distinct, et doit le rester :** l'arrêt du dossier comptable, qu'il choisit au jour près, autant de fois qu'il veut (§631). La clôture du journal ne touche ni ses dossiers ni ses dates, et ne se voit pas.
 
-**Ce qui attend :** la ligne « Fin de l'exercice » d'Identité, sur sa planche `appli/soignee/fin-d-exercice.html`. Tant qu'elle n'est pas codée, toutes les entreprises restent au 31 décembre, ce qui est le comportement d'avant.
+**Où il la choisit :** Réglages, Identité, sous la forme juridique, « Fin de votre année comptable » (`ChampFinDExercice.tsx`, planche `appli/soignee/fin-d-exercice.html` validée le 1er décembre 2026). Le mot « exercice » ne s'affiche pas : *« je lis ça, je sais pas pourquoi il y a ça »*. Une ligne dessous dit quand en changer. Réservé au patron, comme toute l'identité ; un mois hors de 1 à 12 est refusé par l'action, ignoré par le dépôt, et interdit par la base. `test-fin-d-exercice-e2e.ts` joue son geste jusqu'à la base.
 
 **Une base d'agent où l'ancienne 0205 est passée** (le runner enregistre les migrations par nom) ne prend pas la correction : y rejouer à la main la colonne, `exercice_du_jour` et `journaliser_paiement` de 0205. Aucune base servie n'est dans ce cas.
 

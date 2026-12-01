@@ -8,7 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-01
 
-- **Le journal des paiements se clôt à la fin de l'exercice de l'entreprise, plus seulement au 31 décembre** (`ARCHITECTURE.md` §632, 0205 corrigée en place). Évite un journal fermé à la mauvaise date pour une société qui finit au 30 juin, ce que la règle des logiciels de caisse ne prévoit pas. La ligne « Fin de l'exercice » attend sa planche.
+- **Le journal des paiements se clôt à la fin de l'exercice de l'entreprise, plus seulement au 31 décembre** (`ARCHITECTURE.md` §632, 0205 corrigée en place). Évite un journal fermé à la mauvaise date pour une société qui finit au 30 juin, ce que la règle des logiciels de caisse ne prévoit pas. Il la choisit dans Identité, « Fin de votre année comptable », planche validée le jour même.
 
 - **On voit le dossier avant de l'arrêter, en ses trois fichiers** (`ARCHITECTURE.md` §631) : « Voir le dossier » remplace « Arrêter et ranger » dans la feuille, et l'aperçu montre le PDF, l'Excel et le FEC, composés sans rien ranger. Avant, une erreur vue après coup restait dans un dossier qui ne change plus.
 

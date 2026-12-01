@@ -3,6 +3,7 @@
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { PreuveRecenteExigeeError } from "@/server/preuve-recente";
+import { moisFinValide } from "@/lib/exercice";
 import { SiretMalFormeError, mettreAJourEntreprise, reconfirmerLeSiret } from "@/server/repositories/entreprises";
 
 /**
@@ -51,6 +52,8 @@ export async function majIdentiteAction(data: {
   capitalSocial?: string;
   villeRcs?: string;
   mentionsLegalesPosition?: "sous_nom" | "bas";
+  /** Migration 0205 : le mois où finit l'année comptable, de 1 à 12. */
+  moisFinExercice?: number;
   /** Migration 0094 — voir `src/lib/mentions-obligatoires.ts`. */
   assureurDecennale?: string;
   /** Migration 0121 : ses coordonnées (loi 96-603, art. 22-2). */
@@ -71,6 +74,10 @@ export async function majIdentiteAction(data: {
   // chaque document, et une pièce sans émetteur n'est pas une pièce.
   if (data.nom !== undefined && data.nom.trim() === "") {
     return { ok: false, raison: "Le nom de l'entreprise ne peut pas être vide." };
+  }
+
+  if (data.moisFinExercice !== undefined && moisFinValide(data.moisFinExercice) === null) {
+    return { ok: false, raison: "Ce mois n'existe pas." };
   }
 
   // **Les coordonnées bancaires demandent une identité récente** : c'est

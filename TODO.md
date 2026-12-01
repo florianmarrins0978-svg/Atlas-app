@@ -152,9 +152,8 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
 2. ~~**l'archive annuelle** et **le contrôle de la chaîne**~~ : codés le
    30 novembre (0204). L'année se clôt au premier paiement de la suivante, et
    Mes données porte le contrôle. **Par exercice depuis le 1er décembre**
-   (§632) : la base suit `mois_fin_exercice`. **Reste** : la ligne « Fin de
-   l'exercice » d'Identité, planche `appli/soignee/fin-d-exercice.html`, ⏳ À
-   REGARDER. **Reste** : une année sans paiement après
+   (§632) : la base suit `mois_fin_exercice`, qu'il choisit dans Identité
+   (« Fin de votre année comptable », planche validée et codée le 1er décembre). **Reste** : une année sans paiement après
    elle n'est close qu'au paiement suivant. Un compte fermé garde son journal
    (l'effacement des trente jours ne touche que ce qui n'est pas une pièce,
    `fermeture-compte.ts`, lu le 30 novembre) ;

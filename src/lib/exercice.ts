@@ -25,6 +25,17 @@ export function bornesDeLExercice(exercice: number, moisFin: number): { du: stri
   return { du: debut, au: fin };
 }
 
+/** Les douze fins de mois, telles que la ligne d'Identité les dit (sa planche du 1er décembre 2026). */
+export const FINS_DE_MOIS = [
+  "31 janvier", "28 février", "31 mars", "30 avril", "31 mai", "30 juin",
+  "31 juillet", "31 août", "30 septembre", "31 octobre", "30 novembre", "31 décembre",
+] as const;
+
+/** La fin d'exercice en mots : « 30 juin ». */
+export function finDExerciceEnMots(moisFin: number): string {
+  return FINS_DE_MOIS[moisFin - 1] ?? FINS_DE_MOIS[MOIS_FIN_PAR_DEFAUT - 1];
+}
+
 /** Un mois de fin lisible, ou `null` : de 1 à 12, rien d'autre. */
 export function moisFinValide(v: unknown): number | null {
   return typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 12 ? v : null;

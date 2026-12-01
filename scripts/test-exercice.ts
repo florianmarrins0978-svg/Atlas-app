@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { bornesDeLExercice, exerciceDuJour, moisFinValide } from "../src/lib/exercice";
+import { bornesDeLExercice, exerciceDuJour, finDExerciceEnMots, FINS_DE_MOIS, moisFinValide } from "../src/lib/exercice";
 
 // L'EXERCICE COMPTABLE, sans base : la même règle que `exercice_du_jour`
 // (migration 0205), dont `test-migration-0205-base-habitee.ts` éprouve les
@@ -35,6 +35,12 @@ test("ses bornes : l'année civile, ou du lendemain de sa fin à sa fin", () => 
 test("un mois de fin s'écrit de 1 à 12, rien d'autre", () => {
   assert.equal(moisFinValide(6), 6);
   for (const v of [0, 13, 6.5, "6", null, undefined]) assert.equal(moisFinValide(v), null);
+});
+
+test("la ligne d'Identité dit la fin en mots, douze mois, décembre par défaut", () => {
+  assert.equal(FINS_DE_MOIS.length, 12);
+  assert.equal(finDExerciceEnMots(6), "30 juin");
+  assert.equal(finDExerciceEnMots(12), "31 décembre");
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);
