@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Contre-audit des CGU de Cause (version 4)</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="contre-audit-des-cgu-de-cause-version-4">Contre-audit des CGU de Cause (version 4)</h1>
+<h2 id="ce-que-la-version-5-a-repris-1er-décembre-2026">Ce que la version 5 a repris (1er décembre 2026)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Dans la version 5</th>
+</tr></thead><tbody>
+<tr>
+<td>Notes de rédaction dans le contrat (N1)</td>
+<td>retirées (article 1, 11.2, 14.8)</td>
+</tr>
+<tr>
+<td>Article 2, acceptation</td>
+<td>« par un geste exprès », ce que fait l'écran</td>
+</tr>
+<tr>
+<td>Article 3</td>
+<td>« fiche de chantier », la plateforme agréée, le diagnostic végétal</td>
+</tr>
+<tr>
+<td>Article 4</td>
+<td>photos, documents et coordonnées des clients nommés</td>
+</tr>
+<tr>
+<td>Article 6</td>
+<td>l'export n'est pas une extraction interdite</td>
+</tr>
+<tr>
+<td>Article 10</td>
+<td>« obligation de moyens », sans « renforcée »</td>
+</tr>
+<tr>
+<td>11.2 Plafond</td>
+<td>plancher : le prix annuel de la formule souscrite ou essayée</td>
+</tr>
+<tr>
+<td>11.5 Délai</td>
+<td>un an, responsabilité seule, hors prix de l'abonnement</td>
+</tr>
+<tr>
+<td>Article 12</td>
+<td>résiliation pour manquement après trente jours, motivée par écrit</td>
+</tr>
+<tr>
+<td>Article 13</td>
+<td>Data Act ; ses factures au départ : garder dix ans ou effacer, garder sans réponse</td>
+</tr>
+<tr>
+<td>14.2 Essai</td>
+<td>la fiche de chantier seulement avec l'option Paysage</td>
+</tr>
+<tr>
+<td>14.4</td>
+<td>la phrase pour les consommateurs retirée</td>
+</tr>
+<tr>
+<td>14.8 Rétractation</td>
+<td>réécrite : en ligne, aucune ; hors établissement, quatorze jours</td>
+</tr>
+<tr>
+<td>Article 15</td>
+<td>acceptation par un geste, refus remboursé, comme le code</td>
+</tr>
+<tr>
+<td>Article 18</td>
+<td>deux cas, commerçant ou non</td>
+</tr>
+</tbody></table></div>
+<p><strong>Restent ouverts</strong> : le contrat de sous-traitance et la politique de confidentialité (juriste), le téléphone de Scaleway, la TVA, l'attestation de caisse, et dans le code la mise en demeure avant coupure et l'e-mail de préavis à trente jours.</p>
+<p>Date : 30 novembre 2026. Audit en lecture seule : aucun fichier du dépôt modifié, aucun commit.</p>
+<h2 id="0-ce-qui-a-été-examiné-et-les-limites">0. Ce qui a été examiné, et les limites</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>Texte audité</td>
+<td>CGU version « 4 », <code>src/server/documents-legaux/versions.ts</code> l.841 à 1179, <code>enVigueurLe: 2027-01-04</code>. Identique sur <code>origin/main</code> (commit <code>ee39c97</code>, 24 novembre)</td>
+</tr>
+<tr>
+<td>Autres documents</td>
+<td>contrat de sous-traitance <code>canevas-1</code> (seule version), politique de confidentialité <code>canevas-1</code> et <code>canevas-2</code>, page publique <code>public/confidentialite.html</code> (brouillon 0.1), <code>appli/vente/mentions-legales-cause.html</code></td>
+</tr>
+<tr>
+<td>Code lu</td>
+<td>abonnements et Stripe, essai, changement de formule, webhook de paiement, export, fermeture de compte et purges, fournisseurs d'IA, sécurité, rôles, acceptation des documents</td>
+</tr>
+<tr>
+<td>Sources juridiques</td>
+<td>recherches web sur Légifrance, service-public, DGCCRF, justice.gouv.fr, BOFiP et commentaires de cabinets. <strong>Les textes de Légifrance n'ont pas pu être lus en entier depuis ici</strong> : quand une affirmation repose sur ma connaissance d'un texte plutôt que sur une lecture du jour, je le signale</td>
+</tr>
+<tr>
+<td>Non vérifiable ici</td>
+<td>sa base réelle, le titulaire des comptes Stripe, Scaleway, Brevo et du nom de domaine, les contrats signés avec Anthropic et OpenAI, la configuration de relance du tableau de bord Stripe</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fait structurant, qui commande tout le reste :</strong> Cause n'est encore hébergé nulle part (<code>HANDOVER.md</code> l.158). Aucun artisan réel n'a donc encore accepté la version 4. Tout ce qui suit se règle <strong>avant</strong> la mise en service, sans coût de migration contractuelle. Mais un nouvel inscrit accepte la version 4 <strong>dès que la base est migrée</strong> (<code>scripts/run-migrations.ts</code> l.72 à 86) : le jour où l'appli est servie, ce texte engage tel quel.</p>
+<hr>
+<h2 id="1-les-critiques-reçues-point-par-point">1. Les critiques reçues, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<h3 id="a-identité-juridique-de-léditeur-article-1">A. Identité juridique de l'éditeur (article 1)</h3>
+<p><strong>Critique initiale.</strong> Possible incohérence entre l'entrepreneur individuel des CGU et une personne morale évoquée pour le nom de domaine.</p>
+<p><strong>Constat indépendant.</strong></p>
+<ul>
+<li>Le dépôt ne contient <strong>aucune trace d'une société constituée</strong>. Il contient l'inverse : un extrait Kbis du 19 novembre 2026 (entrepreneur individuel, RCS Versailles 133 027 037, nom commercial Cause), et une synthèse de dépôt au guichet unique (micro-entrepreneur, micro BIC) relevés dans <code>TODO.md</code> l.1381.</li>
+<li>La « société » n'existe que comme <strong>conseil</strong> : <code>docs/A-FAIRE.md</code> §4 (« constituer une société »), la politique de confidentialité publique (« la société reste à constituer ») et <code>TODO.md</code> l.9613. Le dossier Afnic de cause.fr est en attente de pièces ; rien n'indique au nom de qui il a été déposé.</li>
+<li>L'article 1 v4 est cohérent avec le Kbis : nom, mention « entrepreneur individuel » (exigée près du nom par le Code de commerce depuis la réforme de l'EI de 2022), RCS, SIREN.</li>
+<li>Les factures d'abonnement émises par l'appli prennent l'identité du vendeur dans des variables (<code>ATLAS_VENDEUR_NOM</code>, <code>_SIRET</code>, <code>_TVA</code>…, <code>src/server/env.ts</code> l.707 à 712). Elles refusent de partir si un champ manque. Leur valeur réelle n'est pas vérifiable ici.</li>
+</ul>
+<p><strong>Verdict : NUANCER.</strong> Il n'y a pas d'incohérence dans les CGU. Le risque réel se trouve ailleurs que là où la critique le cherche :</p>
+<ol>
+<li><strong>le numéro de TVA FR37133027037</strong> figure à l'article 1, et l'article 14 ajoute 20 % de TVA, alors qu'au 29 novembre <strong>l'option pour la TVA n'était pas envoyée</strong> et que VIES dit le numéro non valide (<code>TODO.md</code> l.1381). Facturer de la TVA en franchise rend cette TVA exigible quand même, et met un numéro inactif sur des factures B2B. C'est opérationnel, et bloquant pour la première facture ;</li>
+<li>l'<strong>alignement des titulaires</strong> : contrat Stripe, compte Scaleway, Brevo, nom de domaine, comptes Anthropic et OpenAI doivent tous être au nom de l'EI. Une incohérence ici (par exemple un compte Stripe ouvert « en société ») ferait encaisser par une autre personne que celle qui contracte ;</li>
+<li><strong>le reste des documents dit encore « Atlas »</strong> et « éditeur à constituer » : DPA <code>canevas-1</code>, confidentialité <code>canevas-2</code>, page publique de confidentialité.</li>
+</ol>
+<p><strong>Risque concret.</strong> Faible sur l'article 1 lui-même. Élevé sur la TVA, et immédiat dès la première facture.</p>
+<p><strong>Action.</strong> Conserver l'article 1. Envoyer l'option TVA (article 293 F du CGI) et attendre VIES valide avant la première facture. Vérifier les titulaires des cinq comptes. Si une société est créée plus tard, l'article 19 (cession sur « transfert de son activité ») suffit à transférer les contrats, avec information des clients.</p>
+<p><strong>Une correction de forme dans l'article 1 :</strong> il faut supprimer le paragraphe « Pourquoi ces mentions… Les omettre est puni… ». C'est une note de rédaction, sans place dans un contrat (voir le nouveau risque N1).</p>
+<hr>
+<h3 id="b-contrat-de-sous-traitance-rgpd-articles-2-et-8">B. Contrat de sous-traitance RGPD (articles 2 et 8)</h3>
+<p><strong>Critique initiale.</strong> L'absence de DPA finalisé est bloquante.</p>
+<p><strong>Constat indépendant.</strong></p>
+<ul>
+<li>La seule version, <code>sous_traitance canevas-1</code>, porte « Canevas non juridique », le nom « Atlas » et deux rubriques « À rédiger », dont l'annexe des sous-traitants. Pourtant <code>acceptationRequise: true</code> : <strong>les comptes acceptent aujourd'hui un canevas</strong>.</li>
+<li>L'article 8 des CGU annonce un contrat « distinct » qui donne la liste des sous-traitants ultérieurs. Cette liste n'existe nulle part.</li>
+<li>Les traitements réels, lus dans le code :</li>
+</ul>
+<div class="tablewrap"><table><thead><tr>
+<th>Données des clients de l'artisan</th>
+<th>Où elles partent</th>
+</tr></thead><tbody>
+<tr>
+<td>audio des dictées</td>
+<td>OpenAI Whisper (US)</td>
+</tr>
+<tr>
+<td>texte dicté, chantier, et via l'assistant <strong>nom, téléphone, e-mail, adresse</strong> du client (<code>ai/tools/lire-clients.ts</code> l.19 à 44)</td>
+<td>Anthropic ou OpenAI (US)</td>
+</tr>
+<tr>
+<td>photos de chantier (EXIF retirés), PDF, tickets, croquis</td>
+<td>fournisseur de vision, même fournisseur que le modèle de langue</td>
+</tr>
+<tr>
+<td>e-mails transactionnels</td>
+<td>Brevo</td>
+</tr>
+<tr>
+<td>mouvements bancaires (noms des payeurs)</td>
+<td>Enable Banking</td>
+</tr>
+<tr>
+<td>événements de chantier, intitulé et lieu</td>
+<td>iCloud CalDAV, Google Agenda, si l'artisan les relie</td>
+</tr>
+<tr>
+<td>erreurs</td>
+<td>Sentry, en option</td>
+</tr>
+<tr>
+<td>factures électroniques</td>
+<td>plateforme agréée, Pennylane</td>
+</tr>
+</tbody></table></div>
+<ul>
+<li>Aucun réglage de conservation chez les fournisseurs d'IA n'est posé dans le code : pas de rétention nulle, pas de <code>store:false</code>. Aucune pseudonymisation. <code>docs/RGPD.md</code> §3 est périmé : Brevo, Stripe, Enable Banking et les agendas n'y figurent pas, et Deepgram et Google y sont présentés comme possibles alors que ce sont des stubs.</li>
+</ul>
+<p><strong>Verdict : CONFIRMER le blocage, NUANCER la forme.</strong></p>
+<p>L'article 28 §3 du RGPD exige « un contrat ou un autre acte juridique », <strong>écrit, y compris sous forme électronique</strong> (art. 28 §9). Rien n'impose un document séparé : une annexe intégrée aux CGU, acceptée en même temps, suffit si elle contient les mentions obligatoires de l'art. 28 §3 :</p>
+<ul>
+<li>objet, durée, nature, finalité ;</li>
+<li>types de données et catégories de personnes ;</li>
+<li>instructions documentées ;</li>
+<li>confidentialité du personnel ;</li>
+<li>mesures de l'art. 32 ;</li>
+<li>sous-traitants ultérieurs et conditions de leur ajout ;</li>
+<li>assistance aux droits des personnes et aux art. 32 à 36 ;</li>
+<li>suppression ou restitution en fin de contrat ;</li>
+<li>éléments d'audit.</li>
+</ul>
+<p>Le choix entre annexe et document séparé est donc une affaire de maintenance. <strong>Ma recommandation : un document séparé, versionné comme aujourd'hui.</strong> Changer de fournisseur d'IA modifie l'annexe sans imposer une nouvelle acceptation des CGU entières, et le mécanisme <code>sous_traitance</code> existe déjà.</p>
+<p><strong>Ce que le DPA doit dire, et que la critique n'a pas vu :</strong></p>
+<ol>
+<li><strong>les transferts hors EEE</strong> : Anthropic et OpenAI sont des sociétés américaines. Le transfert repose sur le Data Privacy Framework (si les deux sont certifiés : <strong>à vérifier sur la liste officielle</strong>) ou sur les clauses contractuelles types. Ce sont leurs DPA à eux qui le portent : il faut les accepter dans les consoles et les référencer ;</li>
+<li><strong>la conservation chez les fournisseurs d'IA</strong> : les conditions API de ces fournisseurs excluent par défaut l'entraînement et prévoient une conservation courte contre les abus (de mémoire, environ 30 jours ; à confirmer dans les contrats signés). Le DPA doit dire ce qui est vrai, pas « aucune conservation » ;</li>
+<li><strong>le délai d'alerte en cas de violation</strong> : « sans délai » est bien, mais un chiffre (48 h) se tient et se prouve mieux. Aujourd'hui, aucune procédure n'est en place : <code>docs/INCIDENT_RESPONSE.md</code> laisse l'escalade « [À COMPLÉTER] ;</li>
+<li><strong>la fin de contrat</strong> : c'est le point le plus délicat, traité au nouveau risque N4. Garder dix ans les factures de l'artisan n'est pas une obligation du sous-traitant ;</li>
+<li><strong>les connecteurs que l'artisan active lui-même</strong> (iCloud, Google, sa banque, sa plateforme agréée) : ce sont plutôt ses propres prestataires. Il faut le dire pour ne pas les faire entrer dans la liste des sous-traitants ultérieurs de Cause.</li>
+</ol>
+<p><strong>Risque concret.</strong> Le défaut de DPA conforme expose surtout l'artisan, qui est responsable de traitement, et Cause par ricochet (art. 28 et 83 §4 du RGPD). La probabilité d'un contrôle CNIL sur un éditeur débutant est faible. Le coût réel est commercial : un artisan sérieux ou son comptable le demandera, et une fuite sans DPA met Cause en tort sur tous les plans.</p>
+<p><strong>Action.</strong> Faire rédiger le DPA (juriste), avec l'annexe des sous-traitants tirée du code et non de <code>docs/RGPD.md</code>. D'ici là, <strong>ne pas mettre en service</strong>. Remplacer dans l'article 2 « document distinct, à faire rédiger » par le titre réel du document.</p>
+<p><strong>Effets secondaires.</strong> Toute addition de fournisseur (un nouveau modèle d'IA) imposera une notification préalable avec droit d'opposition. C'est une contrainte d'exploitation réelle, à prévoir dans la façon de changer de fournisseur.</p>
+<hr>
+<h3 id="c-fonctionnalités-et-options-articles-3-et-14">C. Fonctionnalités et options (articles 3 et 14)</h3>
+<p><strong>Critique initiale.</strong> Incohérence possible entre fiche d'entretien, fiche de chantier, option paysage et essai.</p>
+<p><strong>Constat indépendant (code).</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>CGU</th>
+<th>Code</th>
+<th>Écart</th>
+</tr></thead><tbody>
+<tr>
+<td>art. 3 : « fiches d'entretien » ; art. 14.1 : « fiche de chantier »</td>
+<td><strong>une seule fonction</strong> <code>fiche-chantier</code>, dont les écrans disent « fiche d'entretien » (<code>paysage/fiche/actions.ts</code> l.53 à 151)</td>
+<td><strong>rédactionnel</strong> : deux noms pour une chose</td>
+</tr>
+<tr>
+<td>14.1 : outils de paysage (arrosage, diagnostic, fiche) en option à 6 €, « aucune formule ne les comprend »</td>
+<td>conforme (<code>src/lib/abonnements.ts</code> l.~275)</td>
+<td>aucun</td>
+</tr>
+<tr>
+<td>14.1 : un plan et un diagnostic offerts « une seule fois par entreprise »</td>
+<td>compté par <code>entreprise_id</code>, pas par SIREN</td>
+<td>mineur, la CGU dit « par entreprise » et reste juste à la lettre</td>
+</tr>
+<tr>
+<td>14.2 : l'essai ouvre « les outils de la formule choisie, <strong>ainsi que la fiche de chantier</strong> »</td>
+<td><strong>faux dans le chemin avec carte</strong> : pendant l'essai Stripe, le statut est « actif », et la règle <code>OUVERTES_PENDANT_L_ESSAI</code> ne joue que pour le statut « essai » (<code>abonnements.ts</code> l.308, l.343)</td>
+<td><strong>promesse non tenue</strong></td>
+</tr>
+<tr>
+<td>14.2 : « un seul essai par entreprise, reconnue à son SIREN »</td>
+<td>tenu à l'inscription. <strong>Trou</strong> : un SIREN déjà essayé, saisi après la pose de la carte, n'arrête pas l'essai</td>
+<td>promesse partiellement tenue</td>
+</tr>
+<tr>
+<td>14.2 : l'essai « commence quand vous enregistrez un moyen de paiement » ET « au terme d'un essai ouvert sans moyen de paiement, lecture seule »</td>
+<td>les deux chemins existent ; le second seulement si Stripe n'est pas configuré (<code>creer-un-compte/actions.ts</code> l.56)</td>
+<td>contradiction interne apparente</td>
+</tr>
+<tr>
+<td><code>fonctionOuverte</code> renvoie vrai sans ligne d'abonnement</td>
+<td>les entreprises anciennes ont tout</td>
+<td>sans effet contractuel, à connaître</td>
+</tr>
+</tbody></table></div>
+<p><strong>Verdict : CONFIRMER, mais l'écart principal n'est pas celui que la critique visait.</strong> Le mot « entretien » ou « chantier » se corrige en un mot. La vraie faute est que <strong>l'article 14.2 promet la fiche de chantier pendant l'essai et que le code ne la donne pas</strong>.</p>
+<p><strong>Le choix est commercial, et il lui revient</strong>, pas à moi :</p>
+<ul>
+<li><strong>soit</strong> la fiche de chantier est ouverte pendant l'essai : alors le code se corrige, et la CGU reste ;</li>
+<li><strong>soit</strong> elle ne l'est pas : alors on retire « ainsi que la fiche de chantier » de 14.2.</li>
+</ul>
+<p><strong>Le chemin « sans carte »</strong> : si la production exige toujours la carte, la phrase finale de 14.2 décrit un chemin qui ne doit jamais servir, et elle trouble la lecture. Je la garderais tout de même, réécrite en cas résiduel. Elle est vraie dès que Stripe tombe en configuration, et une CGU qui tait un chemin réel est pire qu'une phrase en trop.</p>
+<p><strong>Rédaction proposée (art. 3, une seule correction) :</strong> « … et outils de métier (plan d'arrosage, diagnostic végétal, fiche de chantier), selon la formule souscrite (article 14). »</p>
+<p><strong>Rédaction proposée (art. 14.2), si la fiche n'est PAS ouverte pendant l'essai :</strong></p>
+<blockquote>L'abonnement est précédé d'un essai gratuit de quinze jours, un seul par entreprise, reconnue à son numéro SIREN. L'essai commence quand vous enregistrez un moyen de paiement sur la page sécurisée du prestataire de paiement (article 14.3) ; rien n'est prélevé pendant l'essai. Les outils de la formule et des options choisies sont ouverts ; le plan d'arrosage et le diagnostic végétal sont offerts une fois, comme le prévoit l'article 14.1. La date et le montant du premier prélèvement vous sont indiqués avant l'enregistrement du moyen de paiement.  Vous pouvez résilier à tout moment pendant l'essai, sans frais, depuis Réglages, Abonnement : rien ne vous est alors prélevé, et vous gardez l'accès jusqu'au terme de l'essai. Sans résiliation, l'abonnement commence au terme de l'essai, avec le premier prélèvement.  Si un essai a été ouvert sans moyen de paiement, rien n'est prélevé et aucun abonnement ne commence : à son terme, le service passe en lecture seule, vos données restant consultables et exportables.</blockquote>
+<p><strong>Effets secondaires.</strong> Aucun sur les prix. Le trou du SIREN saisi après coup doit se corriger dans le code, sinon la phrase « un seul par entreprise » reste une promesse à moitié tenue.</p>
+<hr>
+<h3 id="d-plafond-de-responsabilité-article-112-et--obligation-de-moyens-renforcée--article-10">D. Plafond de responsabilité (article 11.2) et « obligation de moyens renforcée » (article 10)</h3>
+<p><strong>Critique initiale.</strong> Compléter le plancher, à valider avec un juriste et l'assureur.</p>
+<p><strong>Constat indépendant.</strong></p>
+<ul>
+<li>La formule actuelle est « le plus élevé » de (a) les sommes versées sur douze mois et (b) un plancher vide. Le texte accepté contient donc littéralement « [À COMPLÉTER, un montant plancher, en euros] » et une note qui explique pourquoi il n'est pas rempli.</li>
+<li><strong>Droit applicable</strong> (confiance haute sur les textes, moyenne sur leur portée exacte en jurisprudence) : - art. <strong>1170 C. civ.</strong> : la clause qui prive de sa substance l'obligation essentielle est réputée non écrite. C'est la codification de la ligne Chronopost (1996) et Faurecia (Cass. com., 29 juin 2010) : un plafond n'est écarté que s'il est dérisoire au point de vider l'obligation essentielle ; - art. <strong>1171 C. civ.</strong> (déséquilibre significatif, contrats d'adhésion), et <strong>L.442-1 C. com.</strong> entre partenaires commerciaux. Leur articulation fait l'objet d'une jurisprudence récente (à faire confirmer par le juriste) ; - <strong>faute lourde et dol</strong> écartent la clause (art. 1231-3, déjà rappelé en 11.3).</li>
+<li><strong>Ce que paie réellement un client</strong> : de 39 € HT par mois (Artisan) à 159 € HT (Illimité), plus 6 € pour le paysage. Pendant l'essai et le premier mois, les sommes versées valent <strong>0 €</strong>. Le plafond « sommes versées » est donc nul pour un client en essai, presque nul pour un client du premier mois : c'est exactement le cas où le juge l'écarterait. On reviendrait alors à une responsabilité <strong>non plafonnée</strong>.</li>
+</ul>
+<p><strong>Verdict : CONFIRMER le problème, REJETER la méthode « un montant fixe à trouver avec l'assureur ».</strong> Un montant fixe en euros n'a pas de fondement. Trop bas, il est écarté ; trop haut (par exemple 10 000 €), il expose un éditeur seul à 260 fois ce que paie un client Artisan.</p>
+<p><strong>Le critère non arbitraire</strong> : rattacher le plancher au <strong>prix annuel de la formule souscrite ou essayée</strong>, options comprises. Il est connu dès l'essai (la formule est choisie avant la carte), proportionné à ce que le client achète, et jamais nul.</p>
+<p><strong>Rédaction proposée (11.2) :</strong></p>
+<blockquote>En tout état de cause, et pour l'ensemble des dommages confondus survenus au cours d'une même année contractuelle, la responsabilité de l'éditeur est plafonnée au plus élevé des deux montants suivants : le total des sommes que vous avez effectivement versées au titre de l'abonnement au cours des douze mois précédant le fait générateur ; le prix annuel hors taxes, en vigueur à cette date, de la formule et des options souscrites ou, pendant l'essai, choisies.</blockquote>
+<p><strong>Ce qu'il reste à valider dehors</strong> : l'assureur RC professionnelle ou cyber. Le plafond n'a de sens que si l'assurance couvre au moins ce montant. Et, s'il existe, un plafond de garantie de l'assureur ne se reporte pas dans la CGU, il la borne.</p>
+<p><strong>« Obligation de moyens renforcée » (art. 10) : REJETER le maintien.</strong> En droit français, « renforcée » signifie que la faute est <strong>présumée</strong> : c'est à l'éditeur de prouver qu'il n'en a pas commis. C'est une charge que Cause s'impose sans contrepartie. Et elle contredit l'article 9 (« obligation de moyens »). Elle est d'autant plus risquée que l'article 10 affirme des « procédures de sauvegarde et de restauration documentées » qui <strong>ne tournent pas</strong> (point I, sauvegardes). Rédaction : « Il s'agit d'une obligation de moyens. »</p>
+<p><strong>Effets secondaires.</strong> Le plancher fait monter le plafond d'un client récent de 0 à environ 470 € (Artisan) ou 1 900 € (Illimité). C'est le prix de sa validité.</p>
+<hr>
+<h3 id="e-mentions-légales-article-1">E. Mentions légales (article 1)</h3>
+<p><strong>Critique initiale.</strong> Compléter le téléphone de l'hébergeur et vérifier les références SREN.</p>
+<p><strong>Constat indépendant.</strong></p>
+<ul>
+<li>La loi SREN (loi 2024-449 du 21 mai 2024) a bien inséré les <strong>articles 1-1 et 1-2</strong> dans la loi pour la confiance dans l'économie numérique (LCEN). L'article 1-1 vise l'éditeur d'un service de communication au public en ligne. L'article 1-2 punit le manquement d'<strong>un an d'emprisonnement et 75 000 € d'amende</strong>. Les références du texte sont donc exactes (confirmé par les textes publiés, lecture intégrale de Légifrance non faite ici).</li>
+<li>Le <strong>téléphone de l'hébergeur</strong> faisait partie des mentions de l'ancien article 6-III (nom, adresse, téléphone du prestataire d'hébergement), et le nouveau texte en reprend le contenu. Il est donc <strong>obligatoire</strong>, sous réserve d'une relecture du texte consolidé.</li>
+<li><strong>Où ces mentions doivent vivre</strong> : sur le <strong>site et l'appli</strong> (page de mentions légales accessible), pas nécessairement dans le contrat. Le contrat, lui, doit identifier le cocontractant (identité, adresse, RCS, TVA, contact) ; c'est aussi ce qu'exige l'art. 19 de la LCEN pour le commerce électronique.</li>
+<li><strong>Aucune page <code>/mentions-legales</code> n'existe dans <code>src/app</code>.</strong> Seule la page du site de vente (<code>appli/vente/mentions-legales-cause.html</code>) les porte.</li>
+</ul>
+<p><strong>Verdict : CONFIRMER le téléphone, NUANCER le reste.</strong></p>
+<ul>
+<li>Ajouter le téléphone de Scaleway, relevé sur une source officielle de Scaleway et non sur un annuaire (le dépôt note que deux annuaires en donnent deux différents).</li>
+<li>Retirer de l'article 1 le paragraphe « Pourquoi ces mentions… puni d'un an… ». C'est une note interne, et menacer ses propres clients d'une sanction pénale dans son contrat n'a aucun sens.</li>
+<li><strong>Nouveau</strong> : ajouter une page de mentions légales accessible depuis l'appli elle-même, puisque l'appli est aussi un service en ligne.</li>
+</ul>
+<p><strong>Facultatif et à ne pas ajouter</strong> : capital social (une EI n'en a pas), délégué à la protection des données (non obligatoire ici).</p>
+<hr>
+<h3 id="f-responsabilité-articles-111-114-115">F. Responsabilité (articles 11.1, 11.4, 11.5)</h3>
+<p><strong>11.1, dommages indirects. Verdict : REJETER la refonte.</strong> L'art. 1231-4 C. civ. ne répare déjà que la « suite immédiate et directe » de l'inexécution. Telle qu'écrite (« dès lors que ces préjudices ne sont pas la suite immédiate et directe »), la clause n'exclut <strong>que ce que la loi exclut déjà</strong>. Elle est donc valide, peu contestable, et d'une utilité modeste : elle sert surtout de liste pédagogique. La durcir (exclure la perte d'exploitation même directe) ouvrirait un débat au regard des articles 1170 et 1171. La laisser telle quelle est le bon équilibre.</p>
+<p>Une seule réserve, à garder pour le juriste : « toute action dirigée contre vous par un tiers ». Après une fuite imputable à Cause, les clients de l'artisan peuvent agir contre lui. L'art. 82 §5 du RGPD lui donne alors un recours contre le sous-traitant pour sa part de responsabilité. Une clause qui l'écarte d'office risque d'être inefficace sur ce point. L'article 11.3 protège les <strong>personnes concernées</strong>, pas ce recours. Je ne réécris pas, je signale.</p>
+<p><strong>11.4, garantie du client. Verdict : CONSERVER.</strong> Bornée à un usage « contraire aux présentes conditions ou à la loi », elle est proportionnée et courante. Elle ne vise pas l'usage normal du service.</p>
+<p><strong>11.5, délai de douze mois. Verdict : CONFIRMER (à réécrire).</strong> Deux défauts réels :</p>
+<ol>
+<li>l'<strong>art. 2254 al. 3 C. civ.</strong> interdit d'aménager la prescription des actions en paiement ou en répétition de « tout ce qui est payable par années ou à des termes périodiques plus courts ». Un abonnement mensuel ou annuel en relève. La clause ne peut donc s'appliquer <strong>ni à la réclamation d'un abonnement impayé, ni au remboursement d'un abonnement trop perçu</strong>. Écrite pour « toute action », elle est en partie non écrite ;</li>
+<li>« <strong>à peine de forclusion</strong> » : l'art. 2254 aménage une <strong>prescription</strong>, pas un délai de forclusion. Le mot est impropre et pourrait se lire comme une tentative d'échapper aux causes de suspension et d'interruption.</li>
+</ol>
+<p><strong>Rédaction proposée (11.5) :</strong></p>
+<blockquote>Conformément à l'article 2254 du Code civil, toute action en responsabilité fondée sur les présentes se prescrit par un an à compter du jour où son titulaire a connu ou aurait dû connaître les faits lui permettant de l'exercer. Ce délai ne s'applique pas aux actions en paiement ou en remboursement du prix de l'abonnement.</blockquote>
+<p><strong>Effets secondaires.</strong> Le délai devient réciproque et limité à la responsabilité. C'est moins large, mais tenable.</p>
+<hr>
+<h3 id="g-droit-de-rétractation-article-148">G. Droit de rétractation (article 14.8)</h3>
+<p><strong>Critique initiale.</strong> La formulation sur L.221-3 doit être revue.</p>
+<p><strong>Constat indépendant.</strong></p>
+<ul>
+<li><strong>L.221-3 C. consom.</strong> étend certaines protections (information, contrats hors établissement, rétractation) aux contrats conclus entre professionnels <strong>hors établissement</strong>, à trois conditions cumulatives : l'objet du contrat n'entre pas dans le champ de l'activité principale du professionnel sollicité, et celui-ci emploie <strong>cinq salariés au plus</strong> (source : fiche DGCCRF ; Cass. 1re civ. 31 août 2022 rappelle ces conditions). La preuve du hors établissement pèse sur celui qui invoque le texte.</li>
+<li><strong>La souscription de Cause est en ligne.</strong> C'est un contrat <strong>à distance</strong>, pas hors établissement : <strong>L.221-3 ne s'applique pas</strong> au parcours normal.</li>
+<li><strong>Le texte actuel est faux, et dangereux par son a contrario</strong> : il dit que la rétractation « ne s'applique pas » au-delà de cinq salariés OU dans l'activité principale. Lu à rebours, il <strong>l'accorde à presque tous les clients de Cause</strong> (un paysagiste de cinq salariés au plus, dont l'activité principale n'est pas le logiciel), et cela <strong>même en ligne</strong>. S'y ajoute la note acceptée telle quelle : « Le doute doit se trancher en faveur de l'accorder ».</li>
+<li><strong>Le seul cas réel</strong> : un abonnement conclu physiquement chez l'artisan, sur un chantier ou sur un salon, lors d'une démonstration. Là, L.221-3 joue, et une rétractation non annoncée se prolonge de douze mois.</li>
+<li><strong>L'essai de quinze jours, résiliable sans frais, couvre déjà en pratique plus que les quatorze jours.</strong> Sauf dans le cas d'un SIREN déjà essayé, qui est débité immédiatement.</li>
+</ul>
+<p><strong>Verdict : CONFIRMER, avec une conclusion plus nette que la critique.</strong></p>
+<p><strong>Rédaction proposée (14.8) :</strong></p>
+<blockquote>Cause est souscrit en ligne, entre professionnels : ce contrat à distance n'ouvre pas le droit de rétractation prévu par le Code de la consommation. L'essai gratuit de l'article 14.2 permet de renoncer sans frais pendant quinze jours.  Si votre abonnement est conclu hors établissement au sens de l'article L.221-1 du Code de la consommation (par exemple lors d'une démonstration chez vous), que votre entreprise emploie cinq salariés au plus et que Cause n'entre pas dans le champ de votre activité principale, vous disposez d'un délai de quatorze jours pour vous rétracter, conformément aux articles L.221-3 et L.221-18 du même code, en le notifiant à l'adresse de l'article 1.</blockquote>
+<p><strong>Effets secondaires.</strong> Si Florian vend un jour en démonstration, il devra remettre le formulaire type de rétractation et l'information précontractuelle. Tant qu'il ne vend qu'en ligne, rien ne change.</p>
+<hr>
+<h3 id="h-tribunal-compétent-article-18">H. Tribunal compétent (article 18)</h3>
+<p><strong>Critique initiale.</strong> Ajouter « dans les limites permises par la loi ».</p>
+<p><strong>Constat indépendant.</strong></p>
+<ul>
+<li><strong>Art. 48 CPC</strong> : une clause qui déroge à la compétence territoriale est <strong>réputée non écrite</strong> sauf entre personnes ayant toutes contracté <strong>en qualité de commerçant</strong>, et si elle est spécifiée de façon très apparente.</li>
+<li><strong>Les clients de Cause sont majoritairement NON commerçants.</strong> Un artisan inscrit au registre des métiers n'est pas commerçant. Et les entreprises de jardins, d'espaces verts et d'élagage relèvent en grande partie du <strong>régime agricole</strong> (MSA). Sur ce dernier point, confiance moyenne : c'est le cas courant, pas une règle universelle.</li>
+<li><strong>La clause est donc sans effet contre la plupart des clients</strong> : ils pourront assigner ou être assignés selon le droit commun, et pour un non-commerçant devant le <strong>tribunal judiciaire</strong>, pas le tribunal de commerce.</li>
+<li><strong>Versailles fait partie des douze tribunaux de commerce devenus « tribunal des activités économiques »</strong> (expérimentation 2025 à 2028, arrêté du 5 juillet 2024). L'appellation « tribunal de commerce » est donc inexacte pendant l'expérimentation.</li>
+</ul>
+<p><strong>Verdict : NUANCER.</strong> La réserve générique proposée n'apporte rien : la clause resterait trompeuse pour l'artisan non commerçant, qui croirait devoir plaider à Versailles. Mieux vaut <strong>distinguer les deux cas</strong>.</p>
+<p><strong>Rédaction proposée (art. 18, second alinéa) :</strong></p>
+<blockquote>En cas de différend, les parties s'efforcent d'abord de trouver une solution amiable. À défaut d'accord dans un délai de trente jours à compter de la première réclamation écrite : si vous avez la qualité de commerçant, le litige est porté devant la juridiction consulaire du ressort du siège de l'éditeur (tribunal de commerce ou tribunal des activités économiques de Versailles), y compris en cas de pluralité de défendeurs ou d'appel en garantie ; dans les autres cas, la juridiction compétente est déterminée selon les règles de droit commun.</blockquote>
+<p>Les mots « y compris en procédure d'urgence » sont retirés : le juge des référés reste compétent selon ses propres règles, et la clause ne peut guère les écarter. Le juriste tranchera.</p>
+<hr>
+<h3 id="i-les-autres-recommandations">I. Les autres recommandations</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Constat (code)</th>
+<th>Nature</th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Preuve de l'acceptation</strong></td>
+<td>table <code>acceptations_documents</code> : utilisateur, version et empreinte SHA-256 du texte, date, IP, agent utilisateur, phrase affichée. Acceptation par un bouton bloquant après l'inscription</td>
+<td>bonne pratique, bien tenue</td>
+<td><strong>CONSERVER</strong>. Seule correction : l'art. 2 dit « vous les acceptez en créant un compte », alors que c'est un bouton « Accepter » distinct. Écrire : « Vous les acceptez par un geste exprès lors de la création de votre compte. »</td>
+</tr>
+<tr>
+<td><strong>Données transmises à l'IA</strong> (art. 4)</td>
+<td>partent aussi les <strong>photos, PDF, tickets</strong> et, via l'assistant, <strong>nom, téléphone, e-mail, adresse</strong> des clients</td>
+<td>obligation de transparence (art. 13 RGPD, et loyauté du contrat)</td>
+<td><strong>CONFIRMER</strong>. L'art. 4 sous-décrit : il ne parle que des dictées et du chantier. Rédaction : « …le contenu de vos dictées, les informations de vos chantiers et de vos clients que vous consultez avec l'assistant, et les images et documents que vous lui faites lire sont transmis aux fournisseurs listés dans [le contrat de sous-traitance]. » Le renvoi doit viser un document qui contient vraiment la liste (voir N2)</td>
+</tr>
+<tr>
+<td><strong>Limites d'usage</strong> (art. 6, « volumes disproportionnés »)</td>
+<td>« sans limitation de nombre » en 14.1</td>
+<td>choix commercial</td>
+<td><strong>CONSERVER</strong>. La tension n'est qu'apparente : c'est un garde-fou d'usage loyal. Préciser en art. 6 « procéder à une extraction massive ou automatisée, hors la fonction d'export » pour ne pas entraver le droit d'export</td>
+</tr>
+<tr>
+<td><strong>Licence sur les contenus</strong> (art. 7)</td>
+<td>aucun entraînement ni analytics dans le code</td>
+<td>conforme</td>
+<td><strong>CONSERVER</strong>. Exception à dire : les « idées » envoient le prénom, le rôle et l'entreprise à l'éditeur (déjà dans la confidentialité <code>canevas-2</code>)</td>
+</tr>
+<tr>
+<td><strong>Disponibilité et assistance</strong> (art. 9, 14.1)</td>
+<td>aucune convention de service ; « l'assistance » est incluse sans canal défini</td>
+<td>choix commercial</td>
+<td><strong>CONSERVER l'art. 9</strong>. Préciser en une phrase le canal d'assistance (e-mail de l'art. 1) et l'absence de délai garanti, sinon « assistance » reste un engagement sans contour</td>
+</tr>
+<tr>
+<td><strong>Sauvegardes</strong> (art. 10)</td>
+<td><strong>aucune sauvegarde de production n'existe</strong> ; la procédure est écrite (<code>docs/PRODUCTION_BACKUP_RESTORE.md</code>, fournisseur « [À COMPLÉTER] »), restauration éprouvée seulement sur une base de développement</td>
+<td>engagement contractuel non tenu</td>
+<td><strong>CONFIRMER, bloquant</strong> : mettre en place les sauvegardes Scaleway et faire <strong>une restauration réelle</strong> avant la mise en service. Sinon la phrase « procédures de sauvegarde et de restauration documentées » est fausse le premier jour</td>
+</tr>
+<tr>
+<td><strong>Suspension et résiliation</strong> (art. 12, 14.5)</td>
+<td><code>invoice.payment_failed</code> <strong>non traité</strong> ; impayé = bandeau sans restriction ; seule l'annulation Stripe met en lecture seule, <strong>à la date que fixent les réglages de relance Stripe</strong>. Aucune mise en demeure ni délai de 15 jours codé</td>
+<td>promesse contractuelle</td>
+<td><strong>CONFIRMER</strong>. Soit régler Stripe (relances, annulation au plus tôt à J+15 après un message de mise en demeure), soit réécrire. Le code est plus souple que la CGU, sauf si Stripe annule avant 15 jours : alors Cause coupe en violation de son propre contrat. Le titre « résiliation par l'éditeur » ne décrit d'ailleurs qu'une suspension : ajouter la résiliation pour manquement grave non réparé dans les trente jours</td>
+</tr>
+<tr>
+<td><strong>Export</strong> (art. 10, 13)</td>
+<td>archive ZIP : <code>donnees.json</code> (environ 80 tables), fichiers natifs, LISEZ-MOI. Propriétaire seul, ré-authentification. Exclus : idées, comptes, acceptations</td>
+<td>conforme pour l'essentiel</td>
+<td><strong>CONSERVER</strong>. « S'ouvre sans Cause » est vrai (JSON et fichiers), mais peu pratique pour un artisan. Un CSV des clients et des factures serait une amélioration, pas une obligation</td>
+</tr>
+<tr>
+<td><strong>Parcours d'essai</strong></td>
+<td>voir C</td>
+<td></td>
+<td>voir C</td>
+</tr>
+<tr>
+<td><strong>Changement de formule</strong> (14.6)</td>
+<td><strong>conforme au code</strong> (<code>changement-de-formule.ts</code>, Stripe <code>proration_behavior none</code>, <code>subscription_schedules</code>)</td>
+<td></td>
+<td><strong>CONSERVER</strong>. Une précision honnête : en descente, « les accès en surnombre sont supprimés », et le code efface aussi leurs <strong>photos</strong> de profil. Rien à changer dans la CGU</td>
+</tr>
+<tr>
+<td><strong>Modification des CGU</strong> (art. 15) et <strong>hausse de prix</strong> (14.7)</td>
+<td><strong>aucune notification à 30 jours n'est codée</strong> : l'utilisateur découvre la nouvelle version le jour où elle est exigée. Le code fait mieux sur un point : refuser déclenche une résiliation avec remboursement au prorata</td>
+<td>promesse contractuelle</td>
+<td><strong>CONFIRMER</strong>. L'e-mail existe (Brevo) : il faut envoyer, à la publication d'une version et de toute hausse, un message « moyen durable » trente jours avant. Remplacer « la poursuite de l'utilisation vaut acceptation » par ce que fait le code : « La nouvelle version vous est présentée à votre connexion ; si vous la refusez, l'abonnement est résilié et la part non utilisée vous est remboursée. »</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-ce-que-la-critique-initiale-na-pas-vu">2. Ce que la critique initiale n'a pas vu</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<h3 id="n1-le-contrat-accepté-contient-des-notes-de-rédaction-nouveau-risque-élevé">N1. Le contrat accepté contient des notes de rédaction. NOUVEAU RISQUE, élevé</h3>
+<p>On y lit :</p>
+<ul>
+<li>« Pourquoi ces mentions… Les omettre est puni d'un an… » (art. 1) ;</li>
+<li>« [À COMPLÉTER, un montant plancher] » et « se décide avec le juriste et l'assureur, pas ici » (11.2) ;</li>
+<li>« [À COMPLÉTER, à faire confirmer : … Le doute doit se trancher en faveur de l'accorder.] » (14.8) ;</li>
+<li>« [À COMPLÉTER : document distinct, à faire rédiger] » (art. 2).</li>
+</ul>
+<p><strong>Risque.</strong> Une clause à trou est inopposable, et une note qui dit « le doute doit se trancher en faveur de l'accorder » sera lue par un juge comme l'intention de l'éditeur (art. 1190 C. civ. : dans le doute, le contrat d'adhésion s'interprète contre celui qui l'a proposé). <strong>Le texte n'est pas présentable à un client</strong> en l'état.</p>
+<p><strong>Action.</strong> Une <strong>version 5</strong> sans aucune note, à publier avant la mise en service. Puisque personne n'a encore accepté la 4 en production, le coût est nul.</p>
+<h3 id="n2-les-cgu-renvoient-à-des-documents-vides-nouveau-risque-élevé">N2. Les CGU renvoient à des documents vides. NOUVEAU RISQUE, élevé</h3>
+<p>L'art. 4 renvoie à la politique de confidentialité pour <strong>la liste des fournisseurs d'IA</strong>. L'art. 10 y renvoie pour <strong>les durées de conservation</strong>. Or :</p>
+<ul>
+<li><code>confidentialite canevas-2</code> : « À compléter une fois l'hébergement choisi », sans aucun fournisseur ;</li>
+<li>la page publique est un brouillon 0.1 qui dit « Atlas » et « la société reste à constituer ».</li>
+</ul>
+<p>Le contrat promet une information qui n'existe pas. C'est aussi un manquement direct à l'art. 13 du RGPD pour les données de l'abonné lui-même.</p>
+<p><strong>Action.</strong> Rédiger la politique de confidentialité réelle, à partir du <strong>code</strong> (le relevé du point B), pas de <code>docs/RGPD.md</code>, qui est périmé.</p>
+<h3 id="n3-le-data-act-sapplique-à-cause-depuis-le-12-septembre-2025-nouveau-risque-moyen">N3. Le Data Act s'applique à Cause depuis le 12 septembre 2025. NOUVEAU RISQUE, moyen</h3>
+<p>Le règlement (UE) 2023/2854, chapitre VI, vise les fournisseurs de « services de traitement de données », <strong>SaaS compris</strong>, pour leurs clients établis dans l'Union. Je n'ai trouvé <strong>aucune exemption PME</strong> pour ce chapitre (confiance moyenne : à confirmer par le juriste). Son art. 25 impose au contrat des clauses précises :</p>
+<ul>
+<li>droit de changer de fournisseur ou de récupérer ses données sur demande, avec un <strong>préavis au plus de deux mois</strong> ;</li>
+<li>une période de transition, en principe <strong>trente jours au plus</strong>, pendant laquelle le service continue ;</li>
+<li>la <strong>liste exhaustive</strong> des données exportables ;</li>
+<li>une période de récupération d'<strong>au moins trente jours</strong> ;</li>
+<li>la <strong>garantie d'effacement complet</strong> ensuite ;</li>
+<li>la fin du contrat à l'issue.</li>
+</ul>
+<p>L'art. 29 interdit en outre tout <strong>frais de changement à partir du 12 janvier 2027</strong>. Avant cette date, seuls des frais réduits au coût réel sont admis.</p>
+<p><strong>Ce que Cause tient déjà</strong> : un export complet, structuré et lisible par machine (JSON), gratuit, à tout moment, et trente jours de lecture seule après la fin. <strong>Ce qui manque</strong> : la rédaction elle-même ; la liste des données exportées ; la garantie d'effacement (voir N4) ; et la phrase de l'art. 13 « reprise, conversion… devis distinct », qui pourrait se lire comme un frais de changement.</p>
+<p><strong>Rédaction proposée (ajout à l'art. 13) :</strong></p>
+<blockquote>Vous pouvez à tout moment demander à récupérer vos données ou à passer chez un autre fournisseur. Le préavis est celui de la résiliation (article 12), et ne dépasse jamais deux mois. L'export comprend l'ensemble des données de votre entreprise listées dans le fichier LISEZ-MOI de l'archive, dans un format structuré, couramment utilisé et lisible par machine. Il reste disponible au moins trente jours après la fin du contrat, sans frais. Passé ce délai, vos données sont effacées, sous les seules réserves de l'alinéa précédent, et l'effacement vous est confirmé.</blockquote>
+<p>Il faut retirer « Aucune prestation de reprise… devis distinct », ou la limiter à un service sans rapport avec le changement de fournisseur.</p>
+<h3 id="n4-la-conservation--dix-ans---décision-déjà-prise-mal-écrite-et-sans-fin-dans-le-code-nouveau-risque-moyen">N4. La conservation « dix ans » : décision déjà prise, mal écrite, et sans fin dans le code. NOUVEAU RISQUE, moyen</h3>
+<p><strong>Correction de ce rapport, noir sur blanc.</strong> Ma première version proposait de tout effacer à trente jours. C'était ignorer une décision déjà prise, consignée dans <code>docs/QUESTIONS.md</code> question 33 (5 novembre 2026). Les factures, avoirs, devis acceptés et contrats acceptés, avec leurs PDF, restent dix ans, en lecture seule. Tout le reste s'efface à trente jours, y compris les devis jamais acceptés. Puis l'archive s'efface au bout de dix ans. Cette décision est juridiquement défendable : l'art. 28 §3 g du RGPD laisse au responsable de traitement le choix entre effacer et restituer, et l'artisan exprime ce choix en acceptant le contrat. <strong>Je la maintiens.</strong> Ce qui suit porte sur sa rédaction et sur son exécution, pas sur le choix.</p>
+<p>Ce qui ne va pas aujourd'hui :</p>
+<p>L'art. 13 garde après la fin du contrat « les pièces comptables, conservées dix ans en application de l'article L.123-22 du Code de commerce ». Mais :</p>
+<ul>
+<li><strong>L.123-22 oblige le commerçant, c'est-à-dire l'artisan</strong>, à garder ses pièces. Il n'oblige pas son prestataire. En fin de contrat, le sous-traitant doit <strong>supprimer ou restituer</strong> (art. 28 §3 g RGPD), sauf si une loi <strong>lui</strong> impose de conserver. Ce n'est pas le cas ;</li>
+<li>dans le code, aucune purge à dix ans n'existe : factures, devis acceptés et contrats restent <strong>sans limite</strong>, nominatifs. La ligne <code>users</code> n'est jamais supprimée ;</li>
+<li>la purge des trente jours est écrite, mais <strong>aucun planificateur ne l'appelle</strong> (<code>docs/DEPLOIEMENT-PURGE.md</code>).</li>
+</ul>
+<p><strong>Ce qu'il faut corriger pour tenir sa décision :</strong></p>
+<ol>
+<li><strong>l'article 13</strong> doit fonder la conservation sur <strong>l'instruction de l'artisan</strong>, et non sur L.123-22. Il doit aussi dire ce qui reste, l'accès en lecture seule, et l'effacement au bout de dix ans. Rédaction proposée :</li>
+</ol>
+<blockquote>À compter de la fin du contrat, vos données restent consultables et exportables pendant trente jours. Passé ce délai, elles sont effacées, à l'exception de vos factures, avoirs, devis et contrats acceptés, de leurs documents, ainsi que des fiches des clients et chantiers qui les portent. Ces éléments restent conservés pendant dix ans à compter de leur date, sur votre instruction donnée par l'acceptation des présentes, et consultables en lecture seule. Au terme de ces dix ans, ils sont effacés. Vous pouvez demander leur effacement anticipé ; vous restez seul tenu de vos propres obligations de conservation.</blockquote>
+<ol>
+<li><strong>le code</strong> doit effacer l'archive au bout de dix ans : aujourd'hui rien ne l'efface. Il doit aussi brancher la purge des trente jours, et décider du sort de la ligne <code>users</code>, jamais effacée ;</li>
+<li><strong>le contrat de sous-traitance</strong> doit reprendre cette instruction et cette durée.</li>
+</ol>
+<p>À part de tout cela, Cause garde dix ans ses propres factures d'abonnement adressées à l'artisan, pour son propre compte. Pour celles-là, L.123-22 s'applique bien à Cause.</p>
+<h3 id="n5-le-statut-du-logiciel-de-caisse-nouveau-risque-moyen-déjà-connu-du-dépôt">N5. Le statut du logiciel de caisse. NOUVEAU RISQUE, moyen, déjà connu du dépôt</h3>
+<p>Cause enregistre des encaissements de particuliers (« J'ai reçu le paiement »). C'est le périmètre de l'art. 286, I, 3° bis du CGI. L'artisan assujetti à la TVA doit détenir l'attestation de l'éditeur, de nouveau admise depuis le 21 février 2026 (loi de finances 2026, art. 125), ou un certificat. Sinon, l'amende est de <strong>7 500 €</strong> par logiciel, à <strong>sa</strong> charge. <code>docs/A-FAIRE.md</code> §19 le suit, et l'attestation n'est pas encore signable.</p>
+<p><strong>Les CGU n'en disent rien.</strong> Il ne faut pas les compléter avant que ce soit vrai. Mais avant la mise en service, de deux choses l'une :</p>
+<ul>
+<li>l'attestation est prête, et l'art. 3 dit où la trouver ;</li>
+<li>ou l'art. 3 dit noir sur blanc que le suivi des encaissements n'est pas encore couvert par une attestation.</li>
+</ul>
+<p>Se taire, c'est laisser un artisan s'exposer sans le savoir.</p>
+<h3 id="n6-la-facture-électronique-à-corriger-échéance-2027">N6. La facture électronique. À CORRIGER, échéance 2027</h3>
+<p>Depuis le <strong>1er septembre 2026</strong>, toute entreprise doit pouvoir <strong>recevoir</strong> des factures électroniques, et ce via une plateforme agréée. Au <strong>1er septembre 2027</strong>, les micro-entreprises et les PME devront les <strong>émettre</strong> et faire leur e-reporting (service-public, economie.gouv.fr).</p>
+<p>Deux conséquences :</p>
+<ol>
+<li><strong>pour les artisans</strong> : Cause n'est pas une plateforme agréée ; il se relie à une plateforme (Pennylane). L'art. 3 doit le dire : « Cause n'est pas une plateforme agréée de facturation électronique ; la transmission de vos factures passe par la plateforme que vous y reliez » ;</li>
+<li><strong>pour Cause lui-même</strong> : ses factures d'abonnement sont B2B. Envoyées en PDF Factur-X par e-mail, elles ne seront plus conformes au 1er septembre 2027. Cause doit choisir sa propre plateforme d'ici là. Ce n'est pas un sujet de CGU, mais une échéance.</li>
+</ol>
+<h3 id="n7-le-diagnostic-végétal-et-les-traitements-à-vérifier">N7. Le diagnostic végétal et les traitements. À VÉRIFIER</h3>
+<p>Les fiches phytosanitaires affichent des champs <code>traitement</code>, <code>gestion</code> et <code>conduite recommandée</code>, issus de sources citées (<code>src/server/diagnostic/moteur.ts</code> l.215 à 239). Le conseil à l'utilisation de produits phytopharmaceutiques est une activité réglementée et soumise à agrément (Code rural, L.254-1 et suivants, séparation du conseil et de la vente). Je ne peux pas dire, sans juriste, si un affichage de fiches sourcées en relève. Confiance faible sur la qualification.</p>
+<p><strong>Action</strong> : ajouter à l'art. 3 une phrase propre au diagnostic : « Le diagnostic végétal est une aide à l'identification fondée sur des fiches publiques citées ; il ne constitue pas un conseil à l'utilisation de produits phytopharmaceutiques. » <strong>Et</strong> faire valider que l'écran ne recommande aucun produit nommé.</p>
+<h3 id="n8-le-règlement-sur-les-services-numériques-dsa-à-améliorer">N8. Le règlement sur les services numériques (DSA). À AMÉLIORER</h3>
+<p>Un SaaS qui stocke les contenus de ses utilisateurs est un « service d'hébergement » au sens du règlement (UE) 2022/2065. Les obligations des articles 11 à 17 ne connaissent pas d'exemption pour les micro-entreprises, contrairement à celles des plateformes :</p>
+<ul>
+<li>point de contact ;</li>
+<li>information sur les restrictions de contenu dans les conditions ;</li>
+<li>mécanisme de signalement ;</li>
+<li>motivation d'une suspension.</li>
+</ul>
+<p>Confiance moyenne sur l'application à un SaaS B2B fermé. Le risque d'un contrôle est faible. <strong>Coût minime</strong> : une phrase en art. 6 (« tout contenu illicite peut être signalé à l'adresse de l'article 1 ») et une motivation écrite des suspensions de l'art. 12.</p>
+<h3 id="n9-petites-incohérences-internes-à-améliorer">N9. Petites incohérences internes. À AMÉLIORER</h3>
+<ul>
+<li><strong>14.4</strong> cite L.215-1 pour les consommateurs, alors que l'art. 2 dit que Cause n'est pas destiné aux consommateurs. Inoffensif, mais à supprimer pour la lisibilité.</li>
+<li><strong>14.3</strong> : la facture est dite « mise à disposition dans Réglages, Abonnement ». En réalité, le bouton ouvre le <strong>portail Stripe</strong> (factures Stripe), tandis que la facture Factur-X de Cause part par e-mail et n'apparaît que dans l'export. Il y a donc deux factures possibles pour un même paiement. C'est <strong>à vérifier</strong> : si Stripe émet aussi sa facture, une seule doit faire foi.</li>
+<li><strong>19, Intégralité</strong> : il faut lister les documents par leur titre réel une fois qu'ils existent.</li>
+</ul>
+<hr>
+<h2 id="3-priorisation">3. Priorisation</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<h3 id="1-bloquant-avant-lancement">1. Bloquant avant lancement</h3>
+<ol>
+<li><strong>Version 5 des CGU sans aucune note ni case vide</strong> (N1), qui intègre les corrections ci-dessous.</li>
+<li><strong>Le DPA réel</strong>, avec l'annexe des sous-traitants tirée du code et le transfert vers les États-Unis encadré (B).</li>
+<li><strong>La politique de confidentialité réelle</strong>, qui contient ce que les art. 4 et 10 lui font promettre (N2).</li>
+<li><strong>Les sauvegardes de production en place, et une restauration réellement faite</strong> (I, art. 10).</li>
+<li><strong>La TVA</strong> : l'option envoyée et le numéro valide dans VIES avant la première facture, ou les prix sans TVA (A).</li>
+<li><strong>Le plafond 11.2</strong> rattaché au prix annuel de la formule (D).</li>
+<li><strong>14.8 réécrit</strong> : l'a contrario actuel accorde la rétractation à presque tous les clients (G).</li>
+</ol>
+<h3 id="2-à-corriger-avant-lancement-si-possible">2. À corriger avant lancement si possible</h3>
+<ol>
+<li><strong>14.2 aligné sur le code</strong> : la fiche de chantier pendant l'essai (sa décision), et le trou du SIREN saisi après la carte (C).</li>
+<li><strong>12 et 14.5 alignés sur Stripe</strong> : mise en demeure, puis 15 jours avant toute coupure, réglés dans Stripe ou réécrits (I).</li>
+<li><strong>Notification à 30 jours</strong> des nouvelles CGU et des hausses de prix, par e-mail (I).</li>
+<li><strong>Purge des 30 jours branchée</strong>, et décision sur la conservation des factures de l'artisan (N4).</li>
+<li><strong>Clauses de changement de fournisseur du Data Act</strong> en art. 13 (N3).</li>
+<li><strong>11.5 réécrit</strong> (F), <strong>art. 18 réécrit</strong> (H).</li>
+<li><strong>Art. 4 complété</strong> (photos, documents, coordonnées des clients) (I).</li>
+<li><strong>« Obligation de moyens renforcée » retirée</strong> (D).</li>
+<li><strong>Attestation de caisse</strong> : prête, ou dite non couverte (N5).</li>
+<li><strong>Téléphone de Scaleway</strong>, et une page de mentions légales dans l'appli (E).</li>
+</ol>
+<h3 id="3-à-améliorer-ultérieurement">3. À améliorer ultérieurement</h3>
+<ul>
+<li>Mention plateforme agréée (N6), et facture électronique de Cause avant septembre 2027.</li>
+<li>Phrase sur le diagnostic végétal (N7), une fois la qualification validée.</li>
+<li>Point de contact et signalement (N8).</li>
+<li>Canal d'assistance défini, export en CSV, art. 6 « hors la fonction d'export ».</li>
+<li>Les petites incohérences (N9) et le mot « fiche d'entretien » (C).</li>
+</ul>
+<h3 id="4-à-ne-pas-modifier">4. À ne pas modifier</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Recommandation</th>
+<th>Pourquoi je la rejette</th>
+</tr></thead><tbody>
+<tr>
+<td>Refondre 11.1 (dommages indirects)</td>
+<td>elle n'exclut que ce que la loi exclut déjà (art. 1231-4) ; la durcir créerait un risque au regard de 1170 et 1171</td>
+</tr>
+<tr>
+<td>Supprimer ou affaiblir 11.4 (garantie du client)</td>
+<td>elle est bornée à l'usage illicite ou contraire au contrat ; elle est proportionnée</td>
+</tr>
+<tr>
+<td>Ajouter une réserve générique « dans les limites de la loi » à l'art. 18</td>
+<td>elle laisserait la clause trompeuse pour les non-commerçants ; la distinction en deux cas fait mieux</td>
+</tr>
+<tr>
+<td>Fixer un plancher en euros « avec l'assureur »</td>
+<td>il n'a pas de fondement et peut exposer à 260 fois ce que paie le client ; le prix annuel de la formule est le critère</td>
+</tr>
+<tr>
+<td>Faire du DPA un document distinct par principe</td>
+<td>ce n'est pas exigé ; je le recommande séparé pour la maintenance, pas pour la loi</td>
+</tr>
+<tr>
+<td>Ajouter capital social ou délégué à la protection des données</td>
+<td>une EI n'a pas de capital ; aucun délégué n'est obligatoire ici</td>
+</tr>
+<tr>
+<td>Toucher à 14.6 (changement de formule)</td>
+<td>conforme au code et clair</td>
+</tr>
+<tr>
+<td>Toucher à 17 (preuve)</td>
+<td>adossé à une trace réelle (empreinte, IP, date)</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="4-tableau-récapitulatif">4. Tableau récapitulatif</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Clause</th>
+<th>Risque</th>
+<th>Certitude</th>
+<th>Décision</th>
+<th>Action</th>
+<th>Juriste</th>
+</tr></thead><tbody>
+<tr>
+<td>1 Identité</td>
+<td>faible (CGU), élevé (TVA)</td>
+<td>haute</td>
+<td>NUANCER</td>
+<td>retirer la note ; TVA ; titulaires des comptes</td>
+<td>non</td>
+</tr>
+<tr>
+<td>1 Mentions, téléphone hébergeur</td>
+<td>faible</td>
+<td>moyenne à haute</td>
+<td>CONFIRMER</td>
+<td>ajouter ; page dans l'appli</td>
+<td>non</td>
+</tr>
+<tr>
+<td>2 et 8, DPA</td>
+<td>élevé</td>
+<td>haute</td>
+<td>CONFIRMER, forme nuancée</td>
+<td>rédiger, annexe tirée du code</td>
+<td><strong>oui</strong></td>
+</tr>
+<tr>
+<td>3 et 14.1, nom de la fiche</td>
+<td>faible</td>
+<td>haute</td>
+<td>CONFIRMER</td>
+<td>un mot</td>
+<td>non</td>
+</tr>
+<tr>
+<td>14.2 Essai</td>
+<td>moyen</td>
+<td>haute</td>
+<td>CONFIRMER</td>
+<td>aligner code ou texte (sa décision)</td>
+<td>non</td>
+</tr>
+<tr>
+<td>4 IA</td>
+<td>moyen</td>
+<td>haute</td>
+<td>CONFIRMER</td>
+<td>compléter la liste des données</td>
+<td>non</td>
+</tr>
+<tr>
+<td>10 « renforcée »</td>
+<td>moyen</td>
+<td>haute</td>
+<td>REJETER son maintien</td>
+<td>retirer</td>
+<td>non</td>
+</tr>
+<tr>
+<td>10 Sauvegardes</td>
+<td>élevé</td>
+<td>haute</td>
+<td>CONFIRMER</td>
+<td>mettre en place et restaurer pour de vrai</td>
+<td>non</td>
+</tr>
+<tr>
+<td>11.1 Indirects</td>
+<td>faible</td>
+<td>moyenne</td>
+<td>REJETER la refonte</td>
+<td>conserver ; signaler l'art. 82 §5</td>
+<td>oui, en relecture</td>
+</tr>
+<tr>
+<td>11.2 Plafond</td>
+<td>élevé</td>
+<td>moyenne</td>
+<td>NUANCER</td>
+<td>prix annuel de la formule</td>
+<td><strong>oui</strong>, et l'assureur</td>
+</tr>
+<tr>
+<td>11.4 Garantie</td>
+<td>faible</td>
+<td>moyenne</td>
+<td>REJETER</td>
+<td>conserver</td>
+<td>non</td>
+</tr>
+<tr>
+<td>11.5 Délai</td>
+<td>moyen</td>
+<td>haute</td>
+<td>CONFIRMER</td>
+<td>réécrire (2254 al. 3)</td>
+<td>oui, en relecture</td>
+</tr>
+<tr>
+<td>12 et 14.5 Impayé</td>
+<td>moyen</td>
+<td>moyenne à haute</td>
+<td>CONFIRMER</td>
+<td>Stripe ou texte</td>
+<td>non</td>
+</tr>
+<tr>
+<td>13 Fin de contrat</td>
+<td>moyen</td>
+<td>haute</td>
+<td>NOUVEAU RISQUE</td>
+<td>purge, conservation, Data Act</td>
+<td><strong>oui</strong></td>
+</tr>
+<tr>
+<td>14.8 Rétractation</td>
+<td>élevé</td>
+<td>haute</td>
+<td>CONFIRMER</td>
+<td>réécrire</td>
+<td>oui, en relecture</td>
+</tr>
+<tr>
+<td>15 et 14.7 Notification</td>
+<td>moyen</td>
+<td>haute</td>
+<td>CONFIRMER</td>
+<td>e-mail à 30 jours</td>
+<td>non</td>
+</tr>
+<tr>
+<td>18 Tribunal</td>
+<td>moyen</td>
+<td>haute (art. 48) ; moyenne (qualité des clients)</td>
+<td>NUANCER</td>
+<td>deux cas</td>
+<td>oui, en relecture</td>
+</tr>
+<tr>
+<td>Notes dans le texte</td>
+<td>élevé</td>
+<td>haute</td>
+<td>NOUVEAU RISQUE</td>
+<td>version 5 propre</td>
+<td>non</td>
+</tr>
+<tr>
+<td>Confidentialité vide</td>
+<td>élevé</td>
+<td>haute</td>
+<td>NOUVEAU RISQUE</td>
+<td>rédiger</td>
+<td><strong>oui</strong></td>
+</tr>
+<tr>
+<td>Data Act</td>
+<td>moyen</td>
+<td>moyenne</td>
+<td>NOUVEAU RISQUE</td>
+<td>clauses art. 25</td>
+<td><strong>oui</strong></td>
+</tr>
+<tr>
+<td>Caisse (286 CGI)</td>
+<td>moyen</td>
+<td>haute</td>
+<td>NOUVEAU RISQUE</td>
+<td>attestation ou mention</td>
+<td>non</td>
+</tr>
+<tr>
+<td>Facture électronique</td>
+<td>faible maintenant</td>
+<td>haute</td>
+<td>À AMÉLIORER</td>
+<td>mention ; plateforme pour 2027</td>
+<td>non</td>
+</tr>
+<tr>
+<td>Diagnostic et phyto</td>
+<td>incertain</td>
+<td>faible</td>
+<td>À VÉRIFIER</td>
+<td>phrase et vérification de l'écran</td>
+<td><strong>oui</strong></td>
+</tr>
+<tr>
+<td>DSA</td>
+<td>faible</td>
+<td>moyenne</td>
+<td>À AMÉLIORER</td>
+<td>contact et signalement</td>
+<td>non</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="5-ma-conclusion--ce-que-je-ferais-si-je-lançais-cause">5. Ma conclusion : ce que je ferais si je lançais Cause</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Je ne lancerais pas avec la version 4.</strong> Ses défauts sont surtout dans ce qui l'entoure :</p>
+<ul>
+<li>le contrat accepté contient des cases vides et des notes ;</li>
+<li>il renvoie à une politique de confidentialité et à un contrat de sous-traitance qui n'existent pas ;</li>
+<li>il promet des sauvegardes qui ne tournent pas.</li>
+</ul>
+<p>Ce sont trois engagements faux dès le premier jour. Aucune clause bien tournée ne les rattrape.</p>
+<p><strong>Ce que je ferais, dans l'ordre :</strong></p>
+<ol>
+<li>faire écrire par un juriste le DPA et la politique de confidentialité, à partir d'un relevé tiré du code (celui de ce rapport), et non de <code>docs/RGPD.md</code> ;</li>
+<li>publier une <strong>version 5</strong> des CGU qui reprend les rédactions proposées ici pour 2, 3, 4, 10, 11.2, 11.5, 13, 14.2, 14.8, 15 et 18, sans une seule note ;</li>
+<li>mettre les sauvegardes en place, faire une restauration réelle, et brancher le planificateur des purges ;</li>
+<li>régler Stripe (relance et coupure au plus tôt à J+15 après mise en demeure) et l'e-mail de préavis à trente jours ;</li>
+<li>régler la TVA avant la première facture.</li>
+</ol>
+<p><strong>Ce que je refuserais :</strong></p>
+<ul>
+<li>un plancher en euros tiré d'un chiffre rond ;</li>
+<li>toute réécriture de 11.1 et 11.4, qui sont valides et proportionnées ;</li>
+<li>la réserve générique à l'article 18 ;</li>
+<li>l'ajout de mentions « de modèle » sans obligation.</li>
+</ul>
+<p><strong>Ce qui lui revient à lui, et à personne d'autre :</strong></p>
+<ul>
+<li>la fiche de chantier pendant l'essai (ouvrir dans le code, ou retirer du texte) ;</li>
+<li>le sort des factures de ses clients après la fin : <strong>déjà tranché le 5 novembre 2026</strong> (dix ans en lecture seule, <code>docs/QUESTIONS.md</code> question 33), à écrire dans l'article 13 et à tenir dans le code ;</li>
+<li>la fiche de chantier pendant l'essai : <strong>tranché le 30 novembre 2026</strong>, elle n'est ouverte que si l'option Paysage est prise avec l'essai. Il faut retirer la promesse de 14.2 et fermer la fiche dans le chemin sans carte ;</li>
+<li>le choix d'un juriste et de l'assureur.</li>
+</ul>
+<p><strong>Niveau de confiance global.</strong> Haute sur les écarts entre le texte et le code : ils sont lus ligne à ligne. Haute sur L.221-3, l'art. 48 CPC, l'art. 2254 et la LCEN, avec une réserve : je n'ai pas lu leur version intégrale sur Légifrance aujourd'hui. Moyenne sur le Data Act appliqué à un SaaS de cette taille et sur le DSA. Faible sur la qualification du diagnostic végétal. Ce qui ferait changer mes conclusions : un texte consolidé différent de ce qu'en disent les sources secondaires, un contrat fournisseur d'IA qui exclut la conservation, ou une décision de sa part sur l'essai et la conservation.</p>
+<hr>
+<h3 id="sources-consultées">Sources consultées</h3>
+<ul>
+<li><a href="https://www.legifrance.gouv.fr/jorf/article_jo/JORFARTI000049563632" target="_blank" rel="noopener">Loi SREN, Légifrance</a> ; <a href="https://www.senat.fr/leg/pjl23-470.pdf" target="_blank" rel="noopener">texte adopté, Sénat</a></li>
+<li><a href="https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques-et-les-faq/petits-professionnels-vous-avez-14-jours-pour-vous-retracter" target="_blank" rel="noopener">DGCCRF, petits professionnels et contrats hors établissement</a> ; <a href="https://www.dalloz-actualite.fr/flash/precision-sur-champ-d-application-des-contrats-conclus-hors-etablissement" target="_blank" rel="noopener">Dalloz actualité, champ d'application</a></li>
+<li><a href="https://larevue.squirepattonboggs.com/la-clause-attributive-de-juridiction_a771.html" target="_blank" rel="noopener">Clause attributive de compétence, Squire Patton Boggs</a> ; <a href="https://www.dalloz-actualite.fr/document/civ-2e-30-janv-2013-f-pbi-n-11-24723" target="_blank" rel="noopener">Cass. 2e civ. 30 janv. 2013</a></li>
+<li><a href="https://www.justice.gouv.fr/actualites/actualite/lancement-lexperimentation-du-tribunal-activites-economiques" target="_blank" rel="noopener">Ministère de la Justice, tribunal des activités économiques</a> ; <a href="https://entreprendre.service-public.gouv.fr/actualites/A17504" target="_blank" rel="noopener">service-public</a></li>
+<li><a href="https://www.simonnetavocat.fr/?p=270485" target="_blank" rel="noopener">Aménagement conventionnel de la prescription</a> ; <a href="https://www.economie.gouv.fr/dgccrf/les-fiches-pratiques-et-les-faq/delais-de-prescription" target="_blank" rel="noopener">DGCCRF, délais de prescription</a></li>
+<li><a href="https://www.dlapiper.com/en-lu/insights/publications/2025/07/understanding-switching-termination-rights-under-the-data-act" target="_blank" rel="noopener">DLA Piper, Data Act et changement de fournisseur</a> ; <a href="https://www.mishcon.com/news/eu-data-act-what-cloud-service-vendors-need-to-know-about-new-switching-rights" target="_blank" rel="noopener">Mishcon</a> ; <a href="https://www.bclplaw.com/print/v2/content/1563856/key-implications-for-cloud-service-providers.pdf" target="_blank" rel="noopener">BCLP</a></li>
+<li><a href="https://www.economie.gouv.fr/tout-savoir-sur-la-facturation-%C3%A9lectronique-pour-les-entreprises" target="_blank" rel="noopener">economie.gouv.fr, facturation électronique</a> ; <a href="https://entreprendre.service-public.gouv.fr/actualites/A18953?lang=fr" target="_blank" rel="noopener">service-public, calendrier</a></li>
+<li><a href="https://bofip.impots.gouv.fr/bofip/10691-PGP.html" target="_blank" rel="noopener">BOFiP, logiciels de caisse</a> ; <a href="https://www.economie.gouv.fr/entreprises/certification-logiciel-caisse" target="_blank" rel="noopener">economie.gouv.fr, certification</a></li>
+</ul>
+</main>
+</body>
+</html>

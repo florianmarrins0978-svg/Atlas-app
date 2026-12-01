@@ -1,5 +1,24 @@
 # Prochaines tâches
 
+## ⏳ LES CONDITIONS GÉNÉRALES, VERSION 5 : RÉDIGÉE LE 1er DÉCEMBRE 2026, LA BATTERIE À JOUER, PUIS CE QUI RESTE AVANT LE LANCEMENT
+
+Rédigée d'après le contre-audit (`docs/contre-audit-cgu-v4.md`, section « Ce que la version 5 a repris »), sur son
+« tu peux coder et écrire la version 5 » du 1er décembre. Niveau 3 (rayon de 107 points d'entrée) : la batterie
+attend son « oui ». **Ce qu'elle ne règle pas, et qui bloque le lancement** :
+
+| | qui |
+|---|---|
+| le contrat de sous-traitance (article 28 du RGPD), annexe des sous-traitants tirée du CODE (le relevé est dans le contre-audit, point B ; `docs/RGPD.md` §3 est périmé) | un juriste |
+| la politique de confidentialité réelle (`confidentialite` canevas, page publique « Atlas ») | un juriste |
+| le téléphone de Scaleway, sur une source officielle | lui |
+| l'option TVA envoyée et FR37133027037 valide dans VIES avant la première facture | lui |
+| les sauvegardes de production, et une restauration réelle | moi, une fois l'hébergement posé |
+| la mise en demeure et les quinze jours avant toute coupure pour impayé (12, 14.5 ; `invoice.payment_failed` n'est pas traité, Stripe décide seul) | moi |
+| l'e-mail de préavis à trente jours d'une nouvelle version et d'une hausse de prix (14.7, 15) | moi, avec le nom de domaine |
+| le trou du SIREN saisi après la carte (14.2), et la fiche de chantier fermée dans l'essai sans carte | moi |
+| l'attestation de caisse (`docs/A-FAIRE.md` §19), dont l'article 3 ne dit encore rien | moi, puis lui |
+| le bandeau « brouillon » de la page publique, qui dit encore « Atlas » et « la société reste à constituer » | moi, hors du texte du contrat |
+
 ## ⏳ GARDER SES FACTURES AU DÉPART : UNE PLANCHE À REGARDER (30 NOVEMBRE 2026)
 
 **Planche** `appli/soignee/garder-ses-factures.html`, posée sur ses vrais écrans Fermer mon compte et Avant de

@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-01
+
+- **Conditions générales, version 5** (`src/server/documents-legaux/versions.ts`, page `appli/conditions-utilisation.html` et `public/`, en vigueur le 4 janvier 2027). Elle reprend le contre-audit de la version 4 (`docs/contre-audit-cgu-v4.md`) : plus aucune note de rédaction acceptée comme une clause, un plafond qui ne vaut plus zéro pendant l'essai (le prix annuel de la formule), une rétractation qui ne s'accorde plus a contrario à presque tous les artisans (14.8), un tribunal en deux cas (article 48 du code de procédure civile), un délai pour agir qui ne vise plus le prix de l'abonnement (article 2254 du code civil), « obligation de moyens » sans « renforcée », le Data Act à l'article 13. Et ses deux décisions : la fiche de chantier pendant l'essai seulement avec l'option Paysage, et ses factures au départ (garder dix ans ou effacer, garder sans réponse). Ce que ça évite : faire accepter à de vrais artisans un contrat qui se contredit et promet ce que le code ne fait pas. **Deux [À COMPLÉTER] restent** (téléphone de Scaleway, contrat de sous-traitance) : la version ne doit pas s'imposer avant ce contrat.
+
 ## 2026-11-30
 
 - **Les colonnes du tableau d'un devis ou d'une facture ne se chevauchent plus** (sa capture du 30 novembre : « jour/homme » imprimé par dessus « 400,00 € »). Les colonnes avaient des places fixes, calées sur « u » et un prix à trois chiffres. Elles gardent ces places, et une colonne ne glisse vers la gauche que si son contenu, mesuré dans la police du document, toucherait sa voisine (4 pt au moins, l'en-tête et les lignes mesurés chacun sur sa rangée). Un devis ordinaire s'imprime au point près comme avant : les empreintes figées de `test-fiche-chantier-pdf.ts` n'ont pas bougé. Tenu par `scripts/test-colonnes-du-devis-pdf.ts`, vu rouge avant (écart de -2,8 pt sur sa capture, -15,3 pt pour un prix à cinq chiffres). Batterie pas jouée (niveau 3, attend son accord).

@@ -1,5 +1,9 @@
 # État du projet
 
+## LES CONDITIONS GÉNÉRALES, VERSION 5 (1er décembre 2026) : RÉDIGÉES, LA BATTERIE À JOUER
+
+Elles reprennent le contre-audit de la version 4 (`docs/contre-audit-cgu-v4.md`) et ses deux décisions (fiche de chantier pendant l'essai seulement avec l'option Paysage ; ses factures au départ, gardées dix ans sauf s'il demande l'effacement). En vigueur le 4 janvier 2027. **Pas publiables auprès de vrais artisans avant le contrat de sous-traitance et la politique de confidentialité, à faire rédiger** : la liste est en tête de `TODO.md`. Le code de la question des factures au départ est un lot à part.
+
 ## LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
 
 Le tuyau au plus court en PE (`trace.ts`), les parts égales (`partsEgales`), un modèle de turbine par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, et le surpresseur proposé quand il manque), une vanne de plus dès qu'elle y donne 0,1 bar (`avecLaPression`), deux nourrices au-delà de six voies (`fichesNourrices`). `ARCHITECTURE.md` §616. Ses décisions notées dans `.claude/rules/arrosage.md` : le PE reste à 150, Darcy et le 140 n'entrent pas ; la 3504 d'office. Les deux nourrices à l'écran (3D à côté, une flèche chacune, l'amenée en schéma) et sur le PDF (deux photos), sur sa planche choisie `appli/arrosage-deux-nourrices.html`. Reste : la batterie, sur son accord.
