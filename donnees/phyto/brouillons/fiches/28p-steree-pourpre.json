@@ -106,7 +106,7 @@
       "symptomes": [
         {
           "nature": "signe",
-          "partie": "tronc",
+          "partie": "champignon_sur_bois",
           "motif": "carpophore",
           "couleurs": [
             "violet",
@@ -282,7 +282,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chondrostereum%20purpureum%20107160896.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/steree-pourpre-champignon_sur_bois.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Michel Langeveld, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "Les lames violacées de la stérée pourpre sur une tige, aux Pays-Bas."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chondrostereum%20purpureum%20051120A.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/steree-pourpre-champignon_sur_bois-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Strobilomyces, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "La stérée pourpre au pied d’un tronc, dans un jardin de Massy, en Île-de-France."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Chondrostereum%20purpureum%2060777189.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/steree-pourpre-champignon_sur_bois-3.jpg",
+          "licence": "CC0",
+          "credit": "Photo de Алексей Владимирович, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "La stérée pourpre en lames serrées sur le bois, en Russie."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

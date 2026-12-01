@@ -49,7 +49,7 @@
       "symptomes": [
         {
           "nature": "signe",
-          "partie": "tronc",
+          "partie": "champignon_sur_bois",
           "motif": "carpophore",
           "couleurs": [],
           "localisations": [
@@ -84,7 +84,8 @@
       "criteresDiscriminants": [
         "Le champignon sort sur le tronc et sur les branches.",
         "On le trouve sur les feuillus comme sur les résineux.",
-        "Il donne une pourriture blanche du bois."
+        "Il donne une pourriture blanche du bois.",
+        "Avant que le champignon sorte, la pourriture ne se voit pas de l’extérieur."
       ],
       "criteresExclusion": [],
       "facteursFavorisants": [
@@ -118,7 +119,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Trametes%20versicolor%202025%20G1.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tramete-couleur-changeante-champignon_sur_bois.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de George Chernilevsky, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "La tramète à couleur changeante et ses bandes de couleur, en Ukraine."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Trametes%20versicolor%20-%20Coriolus%20versicolor%20-%20Polyporus%20versicolor%20-%20Schmetterlingstramete%20-%20Bunte%20Tramete%20-%20Schmetterlingsporling%20-%2001.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tramete-couleur-changeante-champignon_sur_bois-2.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Norbert Nagel, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "La tramète à couleur changeante sur du bois couvert de mousse, en Allemagne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Trametes%20versicolor%20342735621.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/tramete-couleur-changeante-champignon_sur_bois-3.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de Matej Frančeškin, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "Une touffe de tramètes à couleur changeante, en Slovénie."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

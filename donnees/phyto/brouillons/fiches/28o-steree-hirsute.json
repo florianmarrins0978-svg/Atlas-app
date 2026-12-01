@@ -64,7 +64,7 @@
       "symptomes": [
         {
           "nature": "signe",
-          "partie": "tronc",
+          "partie": "champignon_sur_bois",
           "motif": "carpophore",
           "couleurs": [],
           "localisations": [
@@ -104,7 +104,8 @@
       "criteresDiscriminants": [
         "Le champignon sort sur le tronc et sur les branches.",
         "On le trouve surtout sur les chênes.",
-        "Il donne une échauffure blanche du bois, un début de pourriture blanche."
+        "Il donne une échauffure blanche du bois, un début de pourriture blanche.",
+        "Avant que le champignon sorte, la pourriture ne se voit pas de l’extérieur."
       ],
       "criteresExclusion": [],
       "facteursFavorisants": [
@@ -138,7 +139,32 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/False%20turkey-tail%20-%20Stereum%20hirsutum%20-%2002.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/steree-hirsute-champignon_sur_bois.jpg",
+          "licence": "CC BY-SA 3.0",
+          "credit": "Photo de Norbert Nagel, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "La stérée hirsute sur du bois, en Allemagne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Stereum%20hirsutum%20%28Gele%20korstzwam%29%20%28d.j.b.%29%2003.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/steree-hirsute-champignon_sur_bois-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Dominicus Johannes Bergsma, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "La stérée hirsute mouillée par la pluie sur une branche morte, aux Pays-Bas."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Stereum%20hirsutum%202025%20G1.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/steree-hirsute-champignon_sur_bois-3.jpg",
+          "licence": "CC BY 4.0",
+          "credit": "Photo de George Chernilevsky, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "La stérée hirsute sur un chicot, en Ukraine."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

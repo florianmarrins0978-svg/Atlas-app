@@ -77,7 +77,7 @@
       "symptomes": [
         {
           "nature": "signe",
-          "partie": "tronc",
+          "partie": "champignon_sur_bois",
           "motif": "carpophore",
           "couleurs": [],
           "localisations": [
@@ -121,7 +121,8 @@
       "criteresDiscriminants": [
         "Le champignon sort sur le tronc et sur les branches.",
         "On le trouve surtout sur les chênes et le hêtre.",
-        "Il donne une pourriture blanche du bois."
+        "Il donne une pourriture blanche du bois.",
+        "Avant que le champignon sorte, la pourriture ne se voit pas de l’extérieur."
       ],
       "criteresExclusion": [],
       "facteursFavorisants": [
@@ -155,7 +156,24 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/2026-09-15%20Meripilus%20giganteus%20%28Z5-11000E%29%20by%20Achim%20Lammerts.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/polypore-geant-champignon_sur_bois.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Achim Lammerts, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "Des touffes de polypore géant au pied d’un hêtre malade, en Allemagne."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Meripilus%20giganteus%20JPG2b.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/polypore-geant-champignon_sur_bois-2.jpg",
+          "licence": "CC BY 3.0",
+          "credit": "Photo de Jean-Pol Grandmont, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "Le polypore géant, à Houyet, en Belgique."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

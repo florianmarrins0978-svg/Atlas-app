@@ -64,7 +64,7 @@
       "symptomes": [
         {
           "nature": "signe",
-          "partie": "collet",
+          "partie": "champignon_sur_bois",
           "motif": "carpophore",
           "couleurs": [],
           "localisations": [
@@ -95,7 +95,8 @@
       "criteresDiscriminants": [
         "Le champignon sort au pied de l’arbre, à la base du tronc.",
         "On le trouve surtout sur les chênes.",
-        "Il pourrit le cœur du bois : une pourriture blanche, qui défait le bois en fibres."
+        "Il pourrit le cœur du bois : une pourriture blanche, qui défait le bois en fibres.",
+        "Avant que le champignon sorte, la pourriture ne se voit pas de l’extérieur."
       ],
       "criteresExclusion": [],
       "facteursFavorisants": [
@@ -129,7 +130,24 @@
           ]
         }
       ],
-      "images": [],
+      "images": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grifola%20frondosa%20172752932.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/polypore-touffe-champignon_sur_bois.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Michel Langeveld, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "Le polypore en touffe au pied d’un arbre, aux Pays-Bas."
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Grifola%20frondosa.jpg?width=1200",
+          "fichier": "donnees/phyto/brouillons/images/polypore-touffe-champignon_sur_bois-2.jpg",
+          "licence": "CC BY-SA 4.0",
+          "credit": "Photo de Sinisa Radic, via Wikimedia Commons",
+          "partie": "champignon_sur_bois",
+          "legende": "Une grosse touffe de polypore en touffe, dans la nature."
+        }
+      ],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null
