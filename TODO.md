@@ -15,9 +15,26 @@ Ce qui se tient : ne jamais affirmer une fiche fausse, et le MESURER.
 2. **Le vocabulaire des insectes** (chenille, velue, verrues, ponte en éponge,
    nid de soie, galerie) : sans lui, le bombyx disparate et les autres chenilles
    du chêne ne se départagent pas. Proposé, en attente de son oui.
-3. **La comparaison avec les photos des fiches** : l'IA vérifie signe par signe
-   les deux ou trois pistes retenues ; une seule tient, sinon il choisit ou
-   reprend une photo. Planche d'abord (§3 bis).
+3. **TROIS PISTES AVEC UN POURCENTAGE, COMME PLANTNET — sa décision du 1er
+   décembre 2026** : *« tu sors un premier résultat avec un pourcentage, un
+   deuxième, un troisième ; l'utilisateur va voir résineux, bon bah non, il va
+   l'écarter, et il choisira le meilleur »*. Le refus sec (« pistes trop
+   proches ») disparaît au profit de la liste. L'IA compare SA photo aux photos
+   des fiches retenues, parmi les fiches vérifiées seulement
+   (`appliquerClassement` interdit toute fiche inventée). Planche d'abord (§3 bis).
+4. **Arbre non reconnu — même jour** : *« il peut mettre arbre non reconnu et un
+   message pour que l'utilisateur écrive l'essence de l'arbre ; comme ça il ira
+   regarder dans ses fiches avec la bonne essence »*. Cela remplace sa règle du
+   20 août (« essence incertaine, pas de diagnostic ») : l'écran montre les
+   pistes, dit « arbre non reconnu », et un champ où il écrit l'essence relance
+   le classement avec elle.
+5. **Le test de ses deux photos du 1er décembre** (champignon laqué rouge-brun
+   au pied d'une souche de chêne, sans doute un ganoderme résineux) : aucune
+   fiche ne le nomme ; le moteur refuse (lignivores des feuillus 0,91, phéole
+   0,84, collybie 0,68, armillaire 0,60). La phéole sur chêne n'est PAS une
+   panne : la page la dit possible, rarement, sur chêne. Les mots manquent pour
+   « laqué », « en console », « pores » ; chercher les champignons courants que
+   les fiches n'ont pas encore.
 
 ## ⏳ LES FICHES DE L'INRAE À VÉRIFIER, À CÔTÉ DE LEUR PAGE (19 novembre 2026)
 
