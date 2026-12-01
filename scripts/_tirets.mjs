@@ -101,10 +101,25 @@ export function fautesDansDuCode(source, { tsx = true } = {}) {
     if (!touche) return;
     const { line } = arbre.getLineAndCharacterOfPosition(noeud.getStart());
     fautes.push({ ligne: line + 1, texte: texte.trim() });
+    return true;
   };
+  const regarderLeDebut = (brut, noeud) => {
+    const texte = String(brut).replace(/\s+/g, " ");
+    if (!DEBUT.test(texte)) return;
+    const { line } = arbre.getLineAndCharacterOfPosition(noeud.getStart());
+    fautes.push({ ligne: line + 1, texte: texte.trim() });
+  };
+  // **Une chaîne qui COMMENCE par « — mot » est la fin d'une phrase** (30 novembre
+  // 2026) : « {nom} retirée{" — aucun prix n'était posé."} ». Le mot d'avant
+  // vit dans un autre morceau, et sans ce cas le bandeau de Mes prix est passé.
+  // **Un gabarit qui commence par le tiret seul** (« ` — ${n} prix` ») le pose
+  // de même entre ce qui précède à l'écran et la valeur.
   const visiter = (n) => {
-    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) regarder(n.text, n, false, chaineQuiSepare(n));
-    else if (ts.isTemplateHead(n) || ts.isTemplateTail(n)) regarder(n.text, n, true);
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+      if (!regarder(n.text, n, false, chaineQuiSepare(n))) regarderLeDebut(n.text, n);
+    }
+    else if (ts.isTemplateHead(n)) regarder(n.text, n, true, true);
+    else if (ts.isTemplateTail(n)) regarder(n.text, n, true);
     else if (ts.isTemplateMiddle(n)) regarder(n.text, n, true, true);
     else if (ts.isJsxText(n)) regarder(n.text, n, true, aCoteDUneValeur(n));
     ts.forEachChild(n, visiter);

@@ -9,6 +9,11 @@ L'archive gardée dix ans s'efface à son terme (migration 0210), et un abonneme
 ## L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, NON ÉPROUVÉ EN BASE
 
 Impayé (mise en demeure par e-mail, lecture seule quinze jours après, rien supprimé), préavis d'une nouvelle version par e-mail, fiche de chantier fermée pendant l'essai sans l'option Paysage, SIREN déjà essayé saisi après la carte. Branche `claude/abonnement-conforme`, `ARCHITECTURE.md` §629. Les suites base et la batterie attendent son « oui » (`TODO.md`).
+## MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : CODÉS (30 novembre 2026), EN ATTENTE DE LEUR BATTERIE
+
+La planche `appli/soignee/mes-prix-et-catalogue.html`, codée telle que « Proposé » la montre : `GrillesPrixClient.tsx`,
+`src/app/catalogue/CatalogueClient.tsx`, `LignesSoignees.tsx`. Retirer passe par `useRetraits` sur les deux écrans.
+Ni batterie ni écran regardé : voir `TODO.md`.
 
 ## LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
 

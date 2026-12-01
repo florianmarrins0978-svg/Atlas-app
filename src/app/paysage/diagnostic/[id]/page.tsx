@@ -228,7 +228,7 @@ async function Rendu({
       {source && (
         <p className="mt-[18px] text-[12.5px] leading-[1.55]" style={{ color: colors.muted }} data-atlas="diagnostic-source">
           <span style={{ color: colors.inkSoft }}>{source.organisme}</span>
-          {" · consultée le "}
+          {", consultée le "}
           {dateCitee(source.consulteeLe)}
         </p>
       )}

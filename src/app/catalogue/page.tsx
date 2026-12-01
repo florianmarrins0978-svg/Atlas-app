@@ -2,8 +2,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { listerCartes, motsAProposer } from "@/server/repositories/mots-catalogue";
-import MotsProposes from "./MotsProposes";
-import MesMots from "./MesMots";
+import CatalogueClient from "./CatalogueClient";
 import { garderLaPage } from "@/server/garde-page";
 
 export const dynamic = "force-dynamic";
@@ -45,34 +44,18 @@ export default async function CataloguePage() {
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
       <div className="pb-24">
+        {/* **L'EN-TÊTE SOIGNÉE DEPUIS LE 30 NOVEMBRE 2026**, celle de « Mes
+            tarifs » (planche `appli/soignee/mes-prix-et-catalogue.html`). Le
+            titre reprend le nom de la ligne qui y mène, « Le catalogue », et le
+            surtitre « Réglages » part. La phrase ne change pas. */}
         <EnTeteEcran
-          surtitre="Réglages"
-          titre="Catalogue"
+          allure="soignee"
+          titre="Le catalogue"
           retour={{ href: "/reglages/tarifs", libelle: "Retour aux tarifs" }}
+          precision="Les mots que Cause reconnaît quand vous dictez."
         />
 
-        {/* « En doré, les vôtres, visibles de vous seul » est parti le
-            11 octobre 2026 (planche `appli/catalogue-les-mots.html`) : ses mots
-            ont désormais leur ligne avec « Retirer », il n'y a plus de couleur
-            à expliquer. */}
-        <p className="mx-[26px] mt-[14px] max-w-[32ch] text-[14px] leading-[1.55]" style={{ color: colors.inkSoft }}>
-          Les mots que Cause reconnaît quand vous dictez.
-        </p>
-
-        <MotsProposes proposes={proposes} />
-
-        <MesMots
-          famille="prestation"
-          titre="Prestations"
-          cartesInitiales={prestations}
-          libelleNouvelle="Nouvelle prestation"
-        />
-        <MesMots
-          famille="materiel"
-          titre="Matériels"
-          cartesInitiales={materiels}
-          libelleNouvelle="Nouveau matériel"
-        />
+        <CatalogueClient prestations={prestations} materiels={materiels} proposes={proposes} />
       </div>
     </div>
   );

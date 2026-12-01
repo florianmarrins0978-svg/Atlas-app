@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
-import { GRILLES_PAR_DEFAUT, cellulesDe, type NatureGrille } from "../src/lib/grille-prix";
+import { GRILLES_PAR_DEFAUT, type NatureGrille } from "../src/lib/grille-prix";
 import { ADRESSE } from "./_adresse";
 
 /** Les natures affichées, dans l'ordre de l'écran (`GrillesPrixClient`). */
@@ -52,102 +52,83 @@ async function main() {
 
   // **Le décompte AVANT de remplir quoi que ce soit.**
   //
-  // Ce contrôle attendait « 1 case remplie » — il se croyait seul à écrire dans
-  // cette grille. Il ne l'est pas : sur le devis, enregistrer une ligne range
-  // son prix dans la bonne case (`apprendrePrixGrille`), et c'est même le
-  // sujet du produit — *« je fais plein de devis et dans un mois tu sauras les
-  // remplir tout seul »*. Toute suite qui chiffre un devis avant celle-ci
-  // remplit donc une case, et l'ordre alphabétique décide de qui passe en
-  // premier. Le 13 août 2026, une suite nouvelle nommée « choix-civilite » est
-  // arrivée avant « grille-prix » : le décompte a dit 2, et le contrôle a
-  // accusé l'écran d'un défaut qui n'existait pas.
+  // Ce contrôle se croyait seul à écrire dans cette grille. Il ne l'est pas :
+  // sur le devis, enregistrer une ligne range son prix dans la bonne case
+  // (`apprendrePrixGrille`), et toute suite qui chiffre un devis avant celle-ci
+  // remplit donc une case. On mesure l'ÉCART que produit notre propre saisie,
+  // seule chose dont ce contrôle réponde.
   //
-  // On mesure donc l'ÉCART que produit notre propre saisie, seule chose dont
-  // ce contrôle réponde.
-  // L'écran arrive en deux temps : le décompte n'existe qu'une fois les
-  // grilles peintes. Le lire trop tôt rendait « CHARGEMENT… » et faisait
-  // accuser l'écran de n'annoncer aucun décompte.
-  //
-  // **Le motif désigne le REPLI, avec son décompte.** Depuis le 14 août 2026 la
-  // rangée porte aussi une croix « Retirer Fût 10 à 15 m » : un motif lâche
-  // en trouvait deux, et l'échec accusait l'écran de ne plus afficher sa
-  // rangée — alors qu'il en affichait une de plus.
-  await page.getByRole("button", { name: /^Fût 10 à 15 m \d+ \/ \d+$/ }).waitFor({ timeout: 30_000 });
-  const decompteAvant = await lireDecompte(page);
+  // **Le décompte est celui de la RANGÉE depuis le 30 novembre 2026** (planche
+  // `appli/soignee/mes-prix-et-catalogue.html`) : « 4 cases remplies sur 82 »
+  // est parti à sa demande, chaque façon et chaque hauteur dit le sien
+  // (« 1 prix sur 8 », « Aucun prix »). Le contrôle lit donc celui-là
+  // (`CLAUDE.md` §5 bis).
+  const RANGEE = /^Fût 10 à 15 m (Aucun prix|\d+ prix sur \d+)$/;
+  await page.getByRole("button", { name: RANGEE }).waitFor({ timeout: 30_000 });
+  const decompteAvant = await lireDecompte(page, RANGEE);
 
   // --- 2. Un prix saisi survit au rechargement -----------------------------
   //
   // Le bloc « 10 à 15 m », le diamètre « 40 à 50 cm » : la case qu'un chêne
-  // ordinaire désigne.
-  await page.getByRole("button", { name: /^Fût 10 à 15 m \d+ \/ \d+$/ }).click();
-  // **Le nom accessible porte la grille ET la rangée.** Depuis l'arrivée du
-  // dessouchage, « 40 à 50 cm » désigne deux cases à l'écran : un tronc à fendre
-  // et une souche à arracher. Viser le libellé court seul rendrait ce contrôle
-  // ambigu — et, le jour où il choisirait la mauvaise, il vérifierait le prix
-  // d'une souche en croyant vérifier celui d'une fente.
+  // ordinaire désigne. Elle se lit comme un tarif, et s'ouvre au toucher.
+  await page.getByRole("button", { name: RANGEE }).click();
+  await ouvrirLaCase(page, RANGEE);
+  // **Le nom accessible porte la grille ET la rangée.** « 40 à 50 cm » désigne
+  // aussi une souche à arracher : viser le libellé court seul vérifierait un
+  // jour le prix d'une souche en croyant vérifier celui d'une fente.
   const champ = page.getByLabel("Fendre le bois, Fût 10 à 15 m, 40 à 50 cm");
   await champ.fill("270");
-  // Le prix part au serveur quand le champ perd le focus — comme sur le devis.
-  await page.getByRole("button", { name: /^Fût 10 à 15 m \d+ \/ \d+$/ }).click();
+  // Entrée enregistre et referme, comme « Fermer ».
+  await champ.press("Enter");
   await page.waitForTimeout(1200);
 
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /^Fût 10 à 15 m \d+ \/ \d+$/ }).click();
-  assert.equal(
-    await page.getByLabel("Fendre le bois, Fût 10 à 15 m, 40 à 50 cm").inputValue(),
-    "270",
-    "Le prix ne survit pas au rechargement : le patron croirait avoir mal tapé."
-  );
+  await page.getByRole("button", { name: RANGEE }).click();
+  const caseLue = await laRangee(page, RANGEE).getByRole("button", { name: /^40 à 50 cm/ }).innerText();
+  assert.match(caseLue, /270/, `Le prix ne survit pas au rechargement : le patron croirait avoir mal tapé. Lu : « ${caseLue} »`);
   console.log("  ✓ un prix saisi survit au rechargement");
 
   // --- 3. Le décompte dit ce qui reste à faire -----------------------------
-  // **Le total se calcule, il ne se recopie pas.** Il était écrit « 73 » en dur,
-  // et ajouter deux natures le 8 août 2026 a fait échouer ce contrôle pour une
-  // bonne raison qui n'était pas la sienne. Dérivé des grilles, il suit.
-  const TOTAL = NATURES.reduce((n, nature) => n + cellulesDe(nature, GRILLES_PAR_DEFAUT).length, 0);
+  // **Le total se calcule, il ne se recopie pas** : une rangée a autant de
+  // cases que de tranches de diamètre.
+  const TOTAL = GRILLES_PAR_DEFAUT.axes.diametres.length;
   const corps = await page.locator("body").innerText();
-  const decompteApres = await lireDecompte(page);
-  assert.equal(
-    decompteApres.total,
-    TOTAL,
-    `Le décompte annonce ${decompteApres.total} cases au lieu de ${TOTAL}.`
-  );
+  const decompteApres = await lireDecompte(page, RANGEE);
+  assert.equal(decompteApres.total, TOTAL, `La rangée annonce ${decompteApres.total} cases au lieu de ${TOTAL}.`);
   assert.equal(
     decompteApres.remplies,
     decompteAvant.remplies + 1,
     `Le décompte n'a pas suivi la case qu'on vient de remplir : ` +
       `${decompteAvant.remplies} avant, ${decompteApres.remplies} après.`
   );
-  console.log(`  ✓ elle dit combien de cases sont remplies, sur ${TOTAL}`);
+  console.log(`  ✓ la rangée dit combien de prix sont posés, sur ${TOTAL}`);
 
   // --- 3 bis. Les CINQ grilles sont là -------------------------------------
   //
   // **Ses réponses du 8 août**, à deux séries de questions : l'abattage à la
   // technique × le diamètre, la haie au mètre linéaire, puis « le dessouchage
   // oui, et les grumes aussi ». Une grille qui n'apparaît pas à l'écran
-  // n'existe pas pour lui — elle ne se remplira jamais.
-  for (const titre of [
-    "Abattre un arbre",
-    "Enlever les grumes",
-    "Fendre le bois",
-    "Dessoucher",
-    "Tailler une haie",
-  ]) {
-    assert.match(corps, new RegExp(titre), `La grille « ${titre} » n'est pas à l'écran.`);
+  // n'existe pas pour lui : elle ne se remplira jamais.
+  //
+  // Insensible à la casse : `innerText` rend le texte TEL QU'IL S'AFFICHE, et
+  // le titre d'un paquet est en capitales.
+  for (const titre of NATURES.map((n) => GRILLES_PAR_DEFAUT.natures.find((x) => x.cle === n)!.titre)) {
+    assert.match(corps, new RegExp(titre, "i"), `La grille « ${titre} » n'est pas à l'écran.`);
   }
   assert.match(
     corps,
     /Prix du mètre linéaire/,
-    "La haie n'a pas son champ : elle n'a qu'une case, elle doit se remplir sans déplier quoi que ce soit."
+    "La haie n'a pas sa case : elle n'a qu'un prix, elle doit se remplir sans déplier quoi que ce soit."
   );
-  // Le dessouchage n'a qu'un axe : ses huit diamètres doivent être là sans
-  // qu'on ait à déplier quoi que ce soit.
-  assert.match(
-    corps,
-    // Insensible à la casse : `innerText` rend le texte TEL QU'IL S'AFFICHE, et
-    // ce libellé est en petites capitales — il remonte donc en majuscules.
-    /diamètre de la souche/i,
-    "Le dessouchage ne montre pas son axe : ses huit cases sont repliées pour rien."
+  // Le dessouchage n'a qu'un axe : ses diamètres doivent être là sans qu'on ait
+  // à déplier quoi que ce soit.
+  const souches = page
+    .locator("section", { has: page.getByRole("heading", { name: "Dessoucher" }) })
+    .getByRole("button", { name: /(Sans prix|€|d'un devis)$/ });
+  assert.equal(
+    await souches.count(),
+    TOTAL,
+    "Le dessouchage ne montre pas toutes ses cases : elles sont repliées pour rien."
   );
   console.log("  ✓ les cinq grilles sont à l'écran, chacune dans sa forme");
 
@@ -168,17 +149,15 @@ async function main() {
   //
   // Se corriger doit être possible. Une case qu'on vide redevient une question
   // posée ; un zéro enregistré se proposerait sur un devis.
+  await ouvrirLaCase(page, RANGEE);
   await page.getByLabel("Fendre le bois, Fût 10 à 15 m, 40 à 50 cm").fill("");
-  await page.getByRole("button", { name: /^Fût 10 à 15 m \d+ \/ \d+$/ }).click();
+  await page.getByLabel("Fendre le bois, Fût 10 à 15 m, 40 à 50 cm").press("Enter");
   await page.waitForTimeout(1200);
   await page.reload({ waitUntil: "networkidle" });
-  await page.getByRole("button", { name: /^Fût 10 à 15 m \d+ \/ \d+$/ }).waitFor({ timeout: 30_000 });
-  // **On revient au décompte de DÉPART, pas à zéro.** Attendre « Aucune case
-  // remplie » supposait encore que ce contrôle est seul à écrire dans cette
-  // grille — or toute suite qui chiffre un devis avant lui y range un prix.
-  // C'est le même piège qu'au décompte d'entrée, et il s'est repris ici une
-  // ligne plus bas.
-  const decompteFinal = await lireDecompte(page);
+  await page.getByRole("button", { name: RANGEE }).waitFor({ timeout: 30_000 });
+  // **On revient au décompte de DÉPART, pas à zéro** : toute suite qui chiffre
+  // un devis avant celle-ci y range un prix.
+  const decompteFinal = await lireDecompte(page, RANGEE);
   assert.equal(
     decompteFinal.remplies,
     decompteAvant.remplies,
@@ -196,26 +175,27 @@ main().catch((e) => {
   process.exit(1);
 });
 
+/** La rangée « Fût 10 à 15 m » de la fente, et ce qu'elle déplie. */
+function laRangee(page: Page, rangee: RegExp) {
+  return page.locator("li", { has: page.getByRole("button", { name: rangee }) }).last();
+}
+
+/** Touche la case « 40 à 50 cm » de la rangée dépliée : son champ s'ouvre. */
+async function ouvrirLaCase(page: Page, rangee: RegExp) {
+  await laRangee(page, rangee).getByRole("button", { name: /^40 à 50 cm/ }).click();
+  await page.getByLabel("Fendre le bois, Fût 10 à 15 m, 40 à 50 cm").waitFor({ timeout: 10_000 });
+}
+
 /**
- * « N case(s) remplie(s) sur M », lu sur l'écran des grilles.
+ * « N prix sur M », ou « Aucun prix », lu sur la rangée.
  *
- * Une seule écriture de cette lecture : recopiée aux deux endroits qui en ont
+ * Une seule écriture de cette lecture : recopiée aux trois endroits qui en ont
  * besoin, elle finirait par lire deux choses différentes du même écran.
  */
-async function lireDecompte(page: Page): Promise<{ remplies: number; total: number }> {
-  const corps = await page.locator("body").innerText();
-  // **« Aucune case remplie sur 82 » est un décompte, lui aussi.** L'écran
-  // change de phrase à zéro, pour dire ce qui va se passer plutôt qu'un « 0 »
-  // sec — et une lecture qui n'attendrait que des chiffres accuserait alors
-  // l'écran de n'annoncer aucun décompte, sur une grille toute neuve.
-  const aucune = /Aucune\s+case\s+remplie\s+sur\s+(\d+)/i.exec(corps);
-  if (aucune) return { remplies: 0, total: Number(aucune[1]) };
-
-  const trouve = /(\d+)\s+cases?\s+remplies?\s+sur\s+(\d+)/.exec(corps);
-  if (!trouve) {
-    throw new Error(
-      `L'écran n'annonce aucun décompte. Lu : « ${corps.replace(/\s+/g, " ").slice(0, 200)} »`
-    );
-  }
+async function lireDecompte(page: Page, rangee: RegExp): Promise<{ remplies: number; total: number }> {
+  const lu = (await page.getByRole("button", { name: rangee }).innerText()).replace(/\s+/g, " ");
+  if (/Aucun prix/.test(lu)) return { remplies: 0, total: GRILLES_PAR_DEFAUT.axes.diametres.length };
+  const trouve = /(\d+) prix sur (\d+)/.exec(lu);
+  if (!trouve) throw new Error(`La rangée n'annonce aucun décompte. Lu : « ${lu} »`);
   return { remplies: Number(trouve[1]), total: Number(trouve[2]) };
 }

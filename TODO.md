@@ -79,18 +79,27 @@ réponse ; « effacer » efface à J+30 tout ce que porte le compte, sauf `TABLE
   le fichier que l'entreprise porte encore).
 
 ## ⏳ MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : LA PLANCHE ATTEND SON CHOIX (30 novembre 2026)
+## MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : CODÉS (30 novembre 2026), EN ATTENTE DE LEUR BATTERIE
 
 Sa demande : *« une planche améliorée de la catégorie Mes prix et le catalogue, dans les tarifs ; ces deux pages
-ne respectent pas vraiment la direction artistique de l'application »*. Il avait raison : les deux écrans gardent
-l'en-tête commune (surtitres « Tarifs & catalogue » et « Réglages »), des capitales de 11 px, des croix grises et
-des ajouts en vert, quand « Mes tarifs », qui y mène, est passé aux Réglages soignés le 26 octobre.
-`appli/soignee/mes-prix-et-catalogue.html`, posée sur les vrais écrans (sources et données dans
-`appli/soignee/mes-prix-et-catalogue-source/`, `construire.mjs` la reconstruit). **Rien dans `src/` avant son
-choix.** À trancher par lui : « Retirer » un travail au bout de son titre doré ou en bas de son paquet ; la ligne
-sous le titre de Mes prix, gardée ou non. **Deux défauts d'aujourd'hui vus en la faisant, non corrigés** :
-le bandeau du retrait de Mes prix écrit « — » dans sa phrase (`GrillesPrixClient.tsx` l. 694 et 695, dans un
-gabarit de texte que `test-aucun-tiret.ts` ne lit pas, donc le contrôle aussi est à reprendre) ; retirer un mot du
-catalogue efface sans Annuler (`MesMots.tsx`, `retirer`).
+ne respectent pas vraiment la direction artistique de l'application »*, puis, devant la planche
+(`appli/soignee/mes-prix-et-catalogue.html`) : *« Tu peux coder cette planche pas de batterie »*.
+
+**Codés le 30 novembre 2026, tels que « Proposé » les montre.** Ses deux questions n'avaient pas reçu de réponse
+écrite : **notre décision, à lui dire**, la version de la planche, donc « Retirer » au bout du titre doré d'un
+travail, et la ligne « Vos devis les remplissent tout seuls. Une case vide reste une question. » gardée sous le
+titre. `GrillesPrixClient.tsx` réécrit, `src/app/catalogue/CatalogueClient.tsx` remplace `MesMots.tsx` et
+`MotsProposes.tsx`, les pièces communes dans `src/components/atlas/reglages/LignesSoignees.tsx`. Les deux défauts
+vus en faisant la planche partent avec : le bandeau à tiret de Mes prix est remplacé par le tiroir des retirés,
+et retirer un mot du catalogue passe par « Annuler ». **Reste :**
+- **la batterie**, sur son « oui » (niveau 3 : l'écran des prix). Trois suites navigateur ont été réécrites sans
+  être jouées : `test-grille-prix-e2e`, `test-cases-reglables-e2e`, `test-catalogue-mes-mots-e2e` ;
+- **regarder les deux écrans** (`npm run voir -- /reglages/prix` et `/catalogue`) : pas fait, aucun serveur
+  lancé ici sans son accord ;
+- ~~`test-aucun-tiret.ts` ne voyait pas le tiret du bandeau~~ **repris le 30 novembre 2026** : `_tirets.mjs`
+  refuse une chaîne qui commence par « — mot » et un gabarit qui commence par « — » devant une valeur ;
+- `ReglagesClient.tsx` (Mes tarifs) porte encore sa propre copie du champ au trait doré : la faire passer par
+  `LignesSoignees.tsx` sortait du lot.
 
 ## ⏳ L'ESSAI AVEC LA CARTE (LE MODÈLE A) : BATTERIE VERTE LE 29 NOVEMBRE 2026, PART SUR `main` SANS ATTENDRE LA TVA
 

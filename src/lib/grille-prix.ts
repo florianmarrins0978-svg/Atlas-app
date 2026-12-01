@@ -312,6 +312,18 @@ export const CELLULE_GRUMES = "tonne";
 export const CELLULE_HAIE = "ml";
 
 /**
+ * L'unité d'une grille à une seule case, telle que l'écran l'écrit sous le prix
+ * (« par tonne ») : seules les deux cases d'origine en portent une. Un travail
+ * ajouté par le patron n'en a pas, et rien ne se devine (`docs/AGENT.md` §3).
+ */
+export function uniteDeCaseUnique(nature: Nature): string | null {
+  if (nature.forme !== "une-case") return null;
+  if (nature.cleUnique === CELLULE_GRUMES) return "tonne";
+  if (nature.cleUnique === CELLULE_HAIE) return "mètre linéaire";
+  return null;
+}
+
+/**
  * Les cinq natures d'origine, dans l'ordre du chantier — pas dans celui du code.
  *
  * L'abattage d'abord : c'est le poste qui porte le plus gros écart chez lui —

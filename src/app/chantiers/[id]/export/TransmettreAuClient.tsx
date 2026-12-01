@@ -235,7 +235,7 @@ export default function TransmettreAuClient({
               d'adresse e-mail enregistré — saisissez-le » cumulait deux fautes
               d'accord. Le patron relève ce genre de chose, et il a raison. */}
           {clientNom} {LIBELLE[canalChoisi].manque}
-          {clientId ? ` — ${LIBELLE[canalChoisi].invite}` : "."}
+          {clientId ? `, ${LIBELLE[canalChoisi].invite}` : "."}
         </p>
       )}
 

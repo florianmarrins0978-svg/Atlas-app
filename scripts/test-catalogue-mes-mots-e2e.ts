@@ -39,7 +39,8 @@ async function main() {
   // Son chemin, pas une adresse tapée : on y arrive par « Tarifs & catalogue ».
   await page.goto(`${RACINE}/reglages/tarifs`, { waitUntil: "networkidle" });
   await page.getByRole("link", { name: /Le catalogue/ }).click();
-  await page.getByRole("heading", { name: "Catalogue" }).waitFor({ timeout: 15000 });
+  // « Le catalogue » depuis le 30 novembre 2026 : le nom de la ligne qui y mène.
+  await page.getByRole("heading", { name: "Le catalogue" }).waitFor({ timeout: 15000 });
 
   // --- 1. Le mot du jargon a disparu de l'écran -----------------------------
   const texte = await page.locator("body").innerText();
@@ -85,6 +86,10 @@ async function main() {
     mot,
     { timeout: 15000 }
   );
+  // **Le retrait ne s'écrit qu'à la fermeture du tiroir** depuis le 30 novembre
+  // 2026 (`useRetraits`) : le mot partait sans « Annuler ». Recharger avant
+  // mesurerait la course entre le départ de la page et l'écriture.
+  await page.locator(".atlas-tiroir[data-ouvert='oui']").first().waitFor({ state: "detached", timeout: 20000 });
   await page.reload({ waitUntil: "networkidle" });
   assert.ok(
     !(await page.locator("body").innerText()).includes(mot),

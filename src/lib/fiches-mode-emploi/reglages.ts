@@ -172,11 +172,11 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     intitule: "Remplir ou effacer un prix dans la grille (abattage, dessouchage, haie)",
     motsCles: ["grille", "case", "diametre", "hauteur", "abattage", "dessouchage", "remplir", "montant", "effacer"],
     geste:
-      "Touchez la case du diamètre voulu et écrivez le montant : il s'enregistre en quittant la case. " +
-      "Pour l'abattage, touchez d'abord la façon de faire pour ouvrir ses cases. Videz la case pour effacer le prix.",
+      "Touchez la ligne du diamètre voulu, écrivez le montant, puis « Fermer ». " +
+      "Pour l'abattage, touchez d'abord la façon de faire pour ouvrir ses lignes. Videz le prix pour l'effacer.",
     reserve: "Une case vide reste une question : Cause vous la posera sur le chantier.",
     source: "src/app/reglages/prix/GrillesPrixClient.tsx",
-    preuves: ["Aucune case remplie sur", "aria-expanded={ouvert}", "onBlur={(e) => onPoser(nature, cle, e.target.value)}"],
+    preuves: ["Sans prix", "aria-expanded={deplie}", "onBlur={(e) => onPoser(e.target.value)}", "Fermer"],
   },
   {
     id: "reglages-prix-retirer-travail",
@@ -184,10 +184,13 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ou: `${R}, puis Tarifs & catalogue, puis Mes prix`,
     intitule: "Retirer un travail ou une tranche de la grille des prix",
     motsCles: ["retirer", "supprimer", "enlever", "travail", "tranche", "grille", "croix", "prix"],
-    geste: "Touchez la croix à droite du travail ou de la tranche. « Annuler » la remet aussitôt.",
+    geste:
+      "Touchez « Retirer » au bout du titre du travail. Pour une tranche, ouvrez une de ses lignes, puis " +
+      "« Retirer la tranche ». « Annuler » la remet aussitôt.",
     reserve: "Les prix posés ne sont pas effacés : ils reviennent si vous remettez le travail.",
     source: "src/app/reglages/prix/GrillesPrixClient.tsx",
-    preuves: ["Retirer le travail", "Retirer la tranche", "Annuler"],
+    preuves: ["Retirer le travail", "Retirer la tranche"],
+    ailleurs: [{ source: "src/components/atlas/TiroirDesRetires.tsx", preuves: ["Annuler"] }],
   },
   {
     id: "reglages-facon-abattre",
@@ -195,24 +198,25 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ou: `${R}, puis Tarifs & catalogue, puis Mes prix, sous l'abattage`,
     intitule: "Ajouter une façon d'abattre (abattage par câble, démontage)",
     motsCles: ["facon", "abattre", "abattage", "technique", "cable", "demontage", "ajouter", "methode"],
-    geste: "Sous l'abattage, touchez « + Ajouter une façon d'abattre », écrivez son nom, puis « Ajouter ».",
+    geste: "Sous l'abattage, touchez « Ajouter une façon d'abattre », écrivez son nom, puis « Ajouter ».",
     source: "src/app/reglages/prix/GrillesPrixClient.tsx",
-    preuves: ["Ajouter une façon d&apos;abattre", "Nom de la façon d'abattre", "Ajouter"],
+    preuves: ["Ajouter une façon d'abattre", "Nom de la façon d'abattre"],
+    ailleurs: [{ source: "src/components/atlas/reglages/LignesSoignees.tsx", preuves: ['libelle = "Ajouter"'] }],
   },
   {
     id: "reglages-mesures",
     ecran: "Mes mesures",
-    ou: `${R}, puis Tarifs & catalogue, puis Mes prix, puis « Régler mes mesures »`,
+    ou: `${R}, puis Tarifs & catalogue, puis Mes prix, puis « Mes mesures »`,
     intitule: "Régler les tranches de diamètre et de hauteur des grilles de prix",
     motsCles: ["mesures", "tranche", "tranches", "diametre", "hauteur", "cm", "borne", "ajouter", "retirer"],
     geste:
-      "Touchez « Régler mes mesures », puis « Ajouter un diamètre » ou « Ajouter une hauteur ». " +
+      "Touchez « Mes mesures », puis « Ajouter un diamètre » ou « Ajouter une hauteur ». " +
       "Écrivez de et à, puis « Ajouter ». Pour retirer une tranche, touchez sa croix.",
     reserve: "Laissez « à » vide pour dire « et plus ». Retirer une tranche n'efface aucun prix, et « Annuler » la remet.",
     source: "src/app/reglages/prix/mesures/MesMesuresClient.tsx",
     preuves: ["Ajouter un diamètre", "Ajouter une hauteur", "Ajouter", "Annuler"],
     ailleurs: [
-      { source: "src/app/reglages/prix/GrillesPrixClient.tsx", preuves: ["Régler mes mesures"] },
+      { source: "src/app/reglages/prix/GrillesPrixClient.tsx", preuves: ['href="/reglages/prix/mesures"', "Mes mesures"] },
       { source: "src/app/reglages/prix/mesures/page.tsx", preuves: ["n&apos;efface aucun prix"] },
     ],
   },
