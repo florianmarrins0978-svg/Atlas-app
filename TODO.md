@@ -278,7 +278,7 @@ feuille devient « Voir le dossier », l'aperçu se compose sans rien ranger, un
 erreur se corrige sur sa ligne, et « Arrêter et ranger » vit sous l'aperçu.
 Planche validée le 1er décembre 2026 (« Tu peux coder »), après son ajout :
 l'aperçu montre les TROIS fichiers, PDF, Excel et FEC (§631). Codé :
-`composerLeDossier`, `apercu/page.tsx`, `apercu/pdf/route.ts`. **Reste** : les
+`composerLeDossier`, `src/app/termines/comptable/apercu/page.tsx`, `src/app/termines/comptable/apercu/pdf/route.ts`. **Reste** : les
 suites `test-dossiers-comptables-db` et `-e2e` à jouer (il a refusé toute
 batterie le 1er décembre), puis main. Écartée : remplacer un dossier rangé par une version
 neuve (deux dossiers pour une période, le comptable sur le mauvais).
