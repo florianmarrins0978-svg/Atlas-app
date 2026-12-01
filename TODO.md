@@ -28,6 +28,16 @@ Ce qui se tient : ne jamais affirmer une fiche fausse, et le MESURER.
    20 août (« essence incertaine, pas de diagnostic ») : l'écran montre les
    pistes, dit « arbre non reconnu », et un champ où il écrit l'essence relance
    le classement avec elle.
+6. **Ses trois oui du 1er décembre au soir.** (a) Chaque photo des fiches est
+   comparée à celles de la page de l'INRAE ; une photo d'un autre organisme est
+   retirée, une photo douteuse reste pour qu'il tranche. Les photos de l'INRAE
+   ne servent qu'à comparer, hors du dépôt : les mentions légales d'Ephytia
+   interdisent l'usage commercial et la modification (il a écrit à l'INRAE,
+   sans réponse). (b) Les photos d'Ephytia que PlantNet publie sous licence
+   libre : il faut sa clé PlantNet (compte gratuit), passée dans l'adresse de
+   chaque appel, donc sur son espace. (c) Une fiche par champignon du tableau
+   des lignivores des feuillus (figure 1 de la page), l'armillaire ayant déjà
+   les siennes ; la fiche de groupe 28a reste jusqu'à ce qu'il tranche.
 5. **Le test de ses deux photos du 1er décembre** (champignon laqué rouge-brun
    au pied d'une souche de chêne, sans doute un ganoderme résineux) : aucune
    fiche ne le nomme ; le moteur refuse (lignivores des feuillus 0,91, phéole
