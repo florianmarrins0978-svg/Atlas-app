@@ -88,7 +88,8 @@ async function main() {
     });
 
     await cas("sans réponse, le bouton dit pourquoi, et RIEN ne se ferme en base", async () => {
-      await page.locator('[data-atlas="confirmer-fermeture"]').click();
+      // Pâle (aria-disabled) : Playwright n'y touche pas sans force, le patron si.
+      await page.locator('[data-atlas="confirmer-fermeture"]').click({ force: true });
       await page.getByText("Choisissez d'abord pour vos factures.").waitFor({ timeout: 5_000 });
       await page.waitForTimeout(800);
       assert.equal((await lireLaReponse()).fermeture, null, "le compte s'est fermé sans réponse");
@@ -107,7 +108,8 @@ async function main() {
         page.locator('[data-atlas="compte-ferme"], [data-atlas="fermeture-programmee"]').first().waitFor({ timeout: 10_000 }),
       ]);
       if (await preuve.isVisible()) {
-        await preuve.locator('input[type="password"]').fill("demo1234");
+        // Le repère est posé sur le titre de la feuille, pas sur un conteneur.
+        await page.getByLabel("Votre mot de passe").fill("demo1234");
         await page.locator('[data-atlas="prouver-identite"]').click();
       }
       await page.locator('[data-atlas="compte-ferme"], [data-atlas="fermeture-programmee"]').first().waitFor({ timeout: 15_000 });
