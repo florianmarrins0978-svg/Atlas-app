@@ -397,6 +397,15 @@ export const entreprises = pgTable("entreprises", {
   /** L'e-mail parti sept jours avant l'effacement (`aPrevenir`), une seule fois. */
   prevenuLe: timestamp("prevenu_le", { withTimezone: true }),
   /**
+   * SES FACTURES AU DÉPART (migration 0209) : sa réponse en fermant ou en
+   * résiliant, quand, par qui, et la phrase lue. NULL : il n'a fait aucun
+   * geste, et l'on garde (`effacerAussiLesPieces`).
+   */
+  facturesAuDepart: text("factures_au_depart", { enum: ["garder", "effacer"] }),
+  facturesAuDepartLe: timestamp("factures_au_depart_le", { withTimezone: true }),
+  facturesAuDepartPar: uuid("factures_au_depart_par").references(() => users.id, { onDelete: "set null" }),
+  facturesAuDepartPhrase: text("factures_au_depart_phrase"),
+  /**
    * Mon année se montre-t-elle aussi sur Terminés (migration 0181) ? Sa règle
    * du 8 novembre 2026 : *« il ne faut pas que ça s'affiche de base »*. Faux
    * tant qu'il ne l'a pas allumé, dans Réglages, Mon année.

@@ -25,16 +25,22 @@ import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
 import { abonnementDeLEntreprise, enregistrerLAbonnement } from "@/server/repositories/abonnements";
 import { lireLaFermeture, programmerLaFermeture, retirerLaFermeture } from "@/server/repositories/fermeture-compte";
 import { demanderLaResiliation, retirerLaResiliation } from "@/server/paiement/stripe";
-import { commentRouvrir, dateDeFermeture } from "@/lib/fermeture-compte";
+import { commentRouvrir, dateDEffacement, dateDeFermeture, estChoixFactures, phraseLue, CHOISIR_D_ABORD } from "@/lib/fermeture-compte";
 import { logger } from "@/server/logger";
 
 export type ReponseFermeture = { ok: true } | { ok: false; message: string; preuveExigee?: true };
 
 const INJOIGNABLE = "Le paiement ne répond pas. Réessayez dans un instant.";
 
-export async function fermerLeCompteAction(): Promise<ReponseFermeture> {
+/**
+ * `choix` : sa réponse pour ses factures. **Sans elle, rien ne ferme** (planche
+ * du 1er décembre 2026) ; l'action est appelable directement, elle relit donc
+ * la réponse ici plutôt que de croire le bouton pâle.
+ */
+export async function fermerLeCompteAction(choix: unknown): Promise<ReponseFermeture> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "fermer le compte");
+  if (!estChoixFactures(choix)) return { ok: false, message: CHOISIR_D_ABORD };
   try {
     await exigerPreuveRecente(ctx, GESTES_SENSIBLES.fermerLeCompte);
   } catch (e) {
@@ -67,8 +73,13 @@ export async function fermerLeCompteAction(): Promise<ReponseFermeture> {
     await enregistrerLAbonnement(ctx, r.etat);
   }
 
-  await programmerLaFermeture(ctx, effectiveLe, maintenant);
-  logger.info("Fermeture du compte demandée", { entrepriseId: ctx.entrepriseId, effectiveLe: effectiveLe.toISOString() });
+  await programmerLaFermeture(
+    ctx,
+    effectiveLe,
+    { choix, phrase: phraseLue("fermer", choix, dateDEffacement(effectiveLe)) },
+    maintenant
+  );
+  logger.info("Fermeture du compte demandée", { entrepriseId: ctx.entrepriseId, effectiveLe: effectiveLe.toISOString(), factures: choix });
   revalidatePath("/reglages/donnees/fermer");
   revalidatePath("/");
   return { ok: true };

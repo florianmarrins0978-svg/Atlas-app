@@ -38919,3 +38919,16 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 **Ma TVA** ajoute la TVA autoliquidée à la collectée, et dit « Dont X autoliquidée, sur une base de Y », que la déclaration demande ; la calculette de la collectée retombe sur le même total. **Le FEC** l'écrit au journal OD le jour de la ligne de banque qui paie : 44566 au débit, 4452 au crédit ; en franchise, la charge elle-même au débit. Elle se ramène au payé comme une TVA de ticket.
 
 **Pas encore** : la ligne autoliquidée dans le PDF et l'Excel du dossier, et les cases de la CA3 nommées à l'écran (`TODO.md`).
+
+## §627 : « Les effacer » efface tout ce qui n'est pas sur la liste de ce qui reste, et la base garde la porte
+
+**Sa décision du 30 novembre et du 1er décembre 2026** (planche `appli/soignee/garder-ses-factures.html`) : en partant, l'artisan choisit de garder ses pièces dix ans ou de les effacer. Trois choix de structure, et leur pourquoi.
+
+**La liste écrite est celle de ce qui RESTE** (`TABLES_QUI_RESTENT`, `src/server/repositories/fermeture-compte.ts`) : toute autre table qui porte `entreprise_id` s'efface. Écrire la liste de ce qui part aurait oublié, sans un mot, la première table neuve qui porte des données de ses clients. L'ordre ne s'écrit pas non plus : chaque table est tentée dans un point de reprise, celle qu'une clé retient encore attend le tour suivant (23503, et 23502 pour la clé composée `chantiers` vers `clients` en `SET NULL`), et un tour sans progrès lève. Puis la purge **recompte** : sous FORCE RLS, une table sans règle de suppression ne voit rien et ne dit rien. Le journal des paiements l'a fait, et c'est le recomptage du contrôle qui l'a vu.
+
+**La porte a deux serrures, dont une dans la base.** Le modèle de 0068 (`atlas.effacement_client`, un réglage de transaction) ne suffit pas : n'importe quelle transaction peut poser un réglage, et celui-ci ouvre l'effacement d'une facture émise. `effacement_du_compte_autorise` exige en plus que le compte ait répondu « effacer » et soit fermé ; les huit déclencheurs d'immuabilité la lisent en tête, et rien d'autre n'y change. Les trente jours, eux, restent dans `resteAEffacer` : les recopier dans le SQL ferait deux règles.
+
+**L'application ne reçoit aucun droit de suppression neuf.** Sept tables refusent tout DELETE à `atlas_app` (le journal, les acceptations défaites, les pièces du comptable, les objectifs de l'année) ; la suppression passe par `effacer_une_table_du_compte`, sous le propriétaire, qui revérifie le contexte, les deux serrures et le nom de table. Lui accorder DELETE aurait ouvert ces tables à toute session, tous les jours.
+
+Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et vide veut dire garder : la règle du 5 novembre (question 33) devient le défaut, le côté qui ne détruit rien. Un compte qui rouvre oublie sa réponse (`REPONSE_OUBLIEE`), pour qu'un ancien « effacer » ne vaille jamais pour un départ qu'il n'a pas redit.
+

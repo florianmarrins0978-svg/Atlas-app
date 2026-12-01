@@ -1,20 +1,42 @@
 # Prochaines tâches
 
-## ⏳ GARDER SES FACTURES AU DÉPART : UNE PLANCHE À REGARDER (30 NOVEMBRE 2026)
+## ⏳ GARDER SES FACTURES AU DÉPART : CODÉ LE 1ER DÉCEMBRE 2026, ATTEND SA BATTERIE (niveau 3, migration 0209)
 
-**Planche** `appli/soignee/garder-ses-factures.html`, posée sur ses vrais écrans Fermer mon compte et Avant de
-partir. **Ses décisions du 30 novembre et du 1er décembre 2026, à ne pas lui redemander :** l'artisan qui part
-(fin d'essai, résiliation ou fermeture) choisit de garder ses factures dix ans ou de les effacer ; la question monte
-au toucher de « Fermer mon compte » et se pose aussi dans « Avant de partir » (sa réponse « A, aux deux endroits ») ;
-**rien n'est choisi d'avance, et ni la fermeture ni la résiliation ne partent sans réponse** ; sans aucun geste
-de sa part (impayé, carte expirée), on garde
-(c'est la règle du 5 novembre, `docs/QUESTIONS.md` question 33, qui devient le défaut) ; « effacer » efface aussi
-factures, avoirs, devis et contrats acceptés à la fin des trente jours, et sa réponse est gardée (qui, quand, quoi,
-la phrase lue), sans aucune donnée de ses clients. Cause garde dans tous les cas ses propres factures d'abonnement.
-**Rien n'est codé.** À faire une fois la planche choisie : l'article 13 de la version 5 des conditions (instruction
-de l'artisan, lecture seule, effacement à dix ans), l'effacement des pièces sur « non », l'enregistrement de la
-réponse, l'effacement de l'archive à dix ans (aucun code ne le fait aujourd'hui), et le déclencheur des purges
-(rien ne l'appelle). Le contre-audit des CGU qui l'a fait naître est hors dépôt (envoyé le 30 novembre 2026).
+~~Une planche à regarder~~ : **validée le 1er décembre 2026** (*« Parfait, tu peux coder »*), planche
+`appli/soignee/garder-ses-factures.html`. **Ses décisions, à ne pas lui redemander :** l'artisan qui part choisit
+de garder ses factures dix ans ou de les effacer ; la question monte au toucher de « Fermer mon compte » et se pose
+aussi dans « Avant de partir » ; rien n'est choisi d'avance, ni la fermeture ni la résiliation ne partent sans
+réponse ; sans aucun geste de sa part (impayé, carte expirée), on garde ; les réponses choisies et les raisons du
+départ s'allument dans le vert de l'appli.
+
+**Codé** (branche `claude/garder-ses-factures`) : migration 0209 (sa réponse, quand, qui, la phrase lue, sur
+`entreprises` ; la porte d'effacement à deux serrures dans les huit déclencheurs d'immuabilité ; la fonction
+`effacer_une_table_du_compte` ; la règle de suppression du journal des paiements) ; les règles dans
+`src/lib/fermeture-compte.ts` ; la feuille « Vos factures » (`ChoixDesFactures`, posée dans `FermerClient` et
+`AvantDePartir`) ; **résilier programme désormais la fermeture du compte** à la fin de ce qui est payé, avec sa
+réponse ; « effacer » efface à J+30 tout ce que porte le compte, sauf `TABLES_QUI_RESTENT`
+(`src/server/repositories/fermeture-compte.ts`), et le recompte.
+
+**Ce qui attend :**
+
+| | |
+|---|---|
+| la batterie complète | niveau 3 (`drizzle/`, gravité argent), **son « oui » d'abord** |
+| `test-garder-ses-factures-e2e.ts` | écrite, **jamais jouée** : la suite navigateur demande aussi son accord |
+| les deux écrans regardés dans l'appli | pas faits ici sans serveur ; la planche, elle, l'a été |
+| l'article 13 de la version 5 | rédigé par la session des CGU, hors de ce lot |
+
+**Hors lot, inscrits ici et non codés :**
+
+- **l'archive gardée dix ans ne s'efface jamais** : aucune purge à dix ans n'existe ; les pièces d'un compte qui
+  a répondu « garder » (ou rien) restent sans limite ;
+- **le planificateur des purges** : `POST /api/cron/purge-fichiers` n'est appelé par rien
+  (`docs/DEPLOIEMENT-PURGE.md`), donc ni les trente jours ni l'effacement n'ont lieu tant qu'il n'est pas branché ;
+- **la fermeture quand Stripe annule seul** (impayé, carte expirée) : aucun compte ne se ferme sans un geste ;
+- **la ligne `entreprises`** (nom, coordonnées, logo) reste après « effacer » : c'est le cocontractant de Cause,
+  que ses factures d'abonnement nomment. À trancher avec le juriste si « vos réglages » doit l'inclure ;
+- les copies d'attestation décennale des devis et factures ne partent pas en fichier (elles désignent souvent
+  le fichier que l'entreprise porte encore).
 
 ## ⏳ MES PRIX ET LE CATALOGUE DANS LA GRAMMAIRE DE MES TARIFS : LA PLANCHE ATTEND SON CHOIX (30 novembre 2026)
 

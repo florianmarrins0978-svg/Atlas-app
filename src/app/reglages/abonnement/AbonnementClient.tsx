@@ -66,6 +66,7 @@ export default function AbonnementClient({
   echeance,
   prevu,
   comptesQuiPartent,
+  effacementSiDepart,
 }: {
   /** `null` quand il n'a pas d'abonnement. */
   formuleActuelle: FormuleCode | null;
@@ -86,6 +87,8 @@ export default function AbonnementClient({
   prevu: Choix | null;
   /** Par formule, les accès qui partiraient avec elle (`lesComptesQuiPartent`). */
   comptesQuiPartent: Record<FormuleCode, number>;
+  /** En ISO : le jour où tout s'effacerait s'il résiliait maintenant en répondant « Les effacer ». */
+  effacementSiDepart: string;
 }) {
   const [periodicite, setPeriodicite] = useState<Periodicite>(periodiciteActuelle ?? "mensuelle");
   // Abonné, sa formule est touchée d'avance ; sinon la moins chère, la
@@ -268,6 +271,7 @@ export default function AbonnementClient({
           formuleActuelle={formuleActuelle}
           modules={modulesActuels}
           periodicite={periodiciteActuelle}
+          effacementLe={effacementSiDepart}
           fermer={() => setPartir(false)}
           proposer={(code) => {
             setPartir(false);

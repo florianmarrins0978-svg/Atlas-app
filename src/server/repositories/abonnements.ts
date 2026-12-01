@@ -17,7 +17,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
 import { abonnements, entreprises, evenementsPaiement, membresEntreprise } from "../db/schema";
-import { abonnementRouvreLeCompte } from "@/lib/fermeture-compte";
+import { REPONSE_OUBLIEE, abonnementRouvreLeCompte } from "@/lib/fermeture-compte";
 import { estModule, roleFabrique, type EquipeComptee, type FormuleCode, type ModuleCode, type Periodicite, type StatutAbonnement } from "@/lib/abonnements";
 import { lesComptesQuiPartent, memesModules, type Choix } from "@/lib/changement-de-formule";
 import { doitPoserSaCarte } from "@/lib/essai-avec-carte";
@@ -409,6 +409,6 @@ async function rouvrirSiRepris(
   if (!abonnementRouvreLeCompte(etat)) return;
   await tx
     .update(entreprises)
-    .set({ fermetureDemandeeLe: null, fermetureLe: null, resteEffaceLe: null, prevenuLe: null })
+    .set({ fermetureDemandeeLe: null, fermetureLe: null, resteEffaceLe: null, prevenuLe: null, ...REPONSE_OUBLIEE })
     .where(and(eq(entreprises.id, entrepriseId), sql`${entreprises.fermetureLe} IS NOT NULL`));
 }

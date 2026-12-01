@@ -3,13 +3,22 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { colors, surPlein } from "@/lib/design-tokens";
+import { colors, font, surPlein } from "@/lib/design-tokens";
+import BottomSheet from "@/components/atlas/BottomSheet";
+import ChoixDesFactures from "@/components/atlas/reglages/ChoixDesFactures";
 import Paquet from "@/components/atlas/reglages/Paquet";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
 import ActionBas from "@/components/atlas/reglages/ActionBas";
 import Picto, { type NomPicto } from "@/components/atlas/reglages/Picto";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
-import type { CommentRouvrir, EtatFermeture } from "@/lib/fermeture-compte";
+import {
+  CHOISIR_D_ABORD,
+  QUESTION_FACTURES,
+  effacerAussiLesPieces,
+  type ChoixFactures,
+  type CommentRouvrir,
+  type EtatFermeture,
+} from "@/lib/fermeture-compte";
 import BoutonTelecharger from "../BoutonTelecharger";
 import { fermerLeCompteAction, rouvrirLeCompteAction, type ReponseFermeture } from "./actions";
 
@@ -69,6 +78,8 @@ export default function FermerClient({
   effetEnMots,
   resteOuvert,
   effacementEnMots,
+  effacementLe,
+  choixFactures,
   nomFichier,
 }: {
   statut: EtatFermeture["statut"];
@@ -77,12 +88,22 @@ export default function FermerClient({
   /** La fermeture prend effet plus tard : la fin de ce qui est payé. */
   resteOuvert: boolean;
   effacementEnMots: string | null;
+  /** En ISO, pour la ligne d'« effacer » de la feuille ; null une fois tout effacé. */
+  effacementLe: string | null;
+  /** Sa réponse déjà donnée, en fermant ou en résiliant ; null tant qu'il n'a rien dit. */
+  choixFactures: ChoixFactures | null;
   nomFichier: string;
 }) {
   const router = useRouter();
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
   const [preuve, setPreuve] = useState<string | null>(null);
+  // La feuille « Vos factures » : l'écran ne change pas, elle monte au toucher
+  // de « Fermer mon compte », et rien n'y est choisi d'avance (planche du
+  // 1er décembre 2026).
+  const [question, setQuestion] = useState(false);
+  const [choix, setChoix] = useState<ChoixFactures | null>(null);
+  const [attente, setAttente] = useState<string | null>(null);
 
   async function agir(geste: () => Promise<ReponseFermeture>) {
     setEnCours(true);
@@ -90,6 +111,7 @@ export default function FermerClient({
     try {
       const r = await geste();
       if (r.ok) {
+        setQuestion(false);
         router.refresh();
         return;
       }
@@ -102,6 +124,9 @@ export default function FermerClient({
 
   const ouvert = statut === "ouvert";
   const ferme = statut === "fermee" || statut === "archivee";
+  // Il a répondu « Les effacer » : l'écran ne lui promet plus dix ans.
+  const toutPart = !ouvert && effacerAussiLesPieces(choixFactures);
+  const fermerAvecSaReponse = () => fermerLeCompteAction(choix);
 
   return (
     <>
@@ -116,18 +141,37 @@ export default function FermerClient({
         <div className="mx-[22px] mt-6">
           <PlageTon ton="ambre" dataAtlas="compte-ferme">
             {statut === "fermee"
-              ? `Compte fermé. Le reste s'efface le ${effacementEnMots}.`
-              : "Compte fermé. Vos pièces restent dix ans."}
+              ? toutPart
+                ? `Compte fermé. Tout s'efface le ${effacementEnMots}.`
+                : `Compte fermé. Le reste s'efface le ${effacementEnMots}.`
+              : toutPart
+                ? "Compte fermé. Tout a été effacé."
+                : "Compte fermé. Vos pièces restent dix ans."}
           </PlageTon>
         </div>
       )}
 
-      <Paquet titre="Reste dix ans">
-        <Liste lignes={RESTE} teinte={colors.or} />
-      </Paquet>
-      <Quand>Vous les lisez et les téléchargez avec votre mot de passe.</Quand>
+      {!toutPart && (
+        <>
+          <Paquet titre="Reste dix ans">
+            <Liste lignes={RESTE} teinte={colors.or} />
+          </Paquet>
+          <Quand>Vous les lisez et les téléchargez avec votre mot de passe.</Quand>
+        </>
+      )}
 
-      {statut !== "archivee" && (
+      {toutPart && statut !== "archivee" && (
+        <>
+          <Paquet titre={`S'efface le ${effacementEnMots}`}>
+            <Liste lignes={[...RESTE, ...PART]} teinte={colors.inkSoft} />
+          </Paquet>
+          <Quand>
+            {statut === "programmee" ? `Votre compte reste ouvert jusqu'au ${effetEnMots}.` : "D'ici là, Rouvrir mon compte rend tout."}
+          </Quand>
+        </>
+      )}
+
+      {!toutPart && statut !== "archivee" && (
         <>
           <Paquet titre={`S'efface le ${effacementEnMots}`}>
             <Liste lignes={PART} teinte={colors.inkSoft} />
@@ -155,7 +199,11 @@ export default function FermerClient({
           <button
             type="button"
             disabled={enCours}
-            onClick={() => agir(fermerLeCompteAction)}
+            onClick={() => {
+              setChoix(null);
+              setAttente(null);
+              setQuestion(true);
+            }}
             data-atlas="fermer-mon-compte"
             className={bouton}
             style={{ backgroundColor: colors.alert, color: surPlein }}
@@ -205,9 +253,60 @@ export default function FermerClient({
         onAbandon={() => setPreuve(null)}
         onProuve={() => {
           setPreuve(null);
-          void agir(fermerLeCompteAction);
+          void agir(fermerAvecSaReponse);
         }}
       />
+
+      {/* Une date d'effacement existe tant que rien n'est effacé : c'est le
+          seul moment où la question se pose. */}
+      {effacementLe && (
+        <BottomSheet open={question && preuve === null} onBackdropClick={enCours ? undefined : () => setQuestion(false)}>
+          <div role="dialog" aria-modal="true" aria-label={QUESTION_FACTURES.fermer} data-atlas="vos-factures">
+            <h2 className="mb-4 mt-1.5 text-[26px] leading-[1.15]" style={{ fontFamily: font.display }}>
+              {QUESTION_FACTURES.fermer}
+            </h2>
+            <ChoixDesFactures
+              choix={choix}
+              onChoix={(c) => {
+                setChoix(c);
+                setAttente(null);
+              }}
+              effacementLe={effacementLe}
+            />
+            {(attente || refus) && (
+              <p role="alert" className="mt-4 text-[15px] leading-[1.45]" style={{ color: colors.alert }}>
+                {attente ?? refus}
+              </p>
+            )}
+            <div className="mt-6 flex flex-col gap-3">
+              <button
+                type="button"
+                disabled={enCours}
+                aria-disabled={choix === null}
+                data-atlas="confirmer-fermeture"
+                onClick={() => {
+                  // Pâle et non éteint : un bouton éteint ne dit pas pourquoi.
+                  if (choix === null) setAttente(CHOISIR_D_ABORD);
+                  else void agir(fermerAvecSaReponse);
+                }}
+                className={bouton}
+                style={{ backgroundColor: colors.alert, color: surPlein, opacity: choix === null ? 0.4 : undefined }}
+              >
+                {enCours ? "Un instant…" : "Fermer mon compte"}
+              </button>
+              <button
+                type="button"
+                disabled={enCours}
+                onClick={() => setQuestion(false)}
+                className="min-h-[48px] w-full text-[16px] font-semibold disabled:opacity-60"
+                style={{ color: colors.inkSoft }}
+              >
+                Annuler
+              </button>
+            </div>
+          </div>
+        </BottomSheet>
+      )}
     </>
   );
 }

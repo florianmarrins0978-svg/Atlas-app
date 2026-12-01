@@ -3,7 +3,9 @@
 import { useState, useTransition } from "react";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
-import { colors, font, voile } from "@/lib/design-tokens";
+import { colors, font, surPlein, voile } from "@/lib/design-tokens";
+import ChoixDesFactures from "@/components/atlas/reglages/ChoixDesFactures";
+import { CHOISIR_D_ABORD, QUESTION_FACTURES, type ChoixFactures } from "@/lib/fermeture-compte";
 import { formule, montantDu, type FormuleCode, type ModuleCode, type Periodicite } from "@/lib/abonnements";
 import { RAISONS_DEPART, TEXTE_DEPART_MAX, formuleMoinsChere, type RaisonDepart } from "@/lib/resiliation";
 import { resilierAction } from "./actions";
@@ -26,6 +28,7 @@ export default function AvantDePartir({
   formuleActuelle,
   modules,
   periodicite,
+  effacementLe,
   fermer,
   proposer,
 }: {
@@ -33,12 +36,17 @@ export default function AvantDePartir({
   /** Ses outils restent avec la formule moins chère : partir d'une formule n'est pas partir des outils. */
   modules: readonly ModuleCode[];
   periodicite: Periodicite;
+  /** En ISO : le jour où tout s'effacerait, pour la ligne d'« effacer ». */
+  effacementLe: string;
   fermer: () => void;
   /** Ouvre la feuille du changement pour la formule moins chère. */
   proposer: (code: FormuleCode) => void;
 }) {
   const [raison, setRaison] = useState<RaisonDepart | null>(null);
   const [texte, setTexte] = useState("");
+  // Rien n'est choisi d'avance, et « Résilier quand même » attend la réponse
+  // (planche du 1er décembre 2026).
+  const [factures, setFactures] = useState<ChoixFactures | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const moinsChere = formuleMoinsChere(formuleActuelle);
@@ -100,9 +108,11 @@ export default function AvantDePartir({
                 // Retoucher la même la retire : on peut partir sans répondre.
                 onClick={() => setRaison(choisie ? null : r.code)}
                 className="min-h-[44px] rounded-full px-4 text-[15px]"
+                // Dans le vert de l'appli, comme la réponse sur ses factures
+                // juste dessous : sa demande sur la planche du 1er décembre.
                 style={{
-                  backgroundColor: choisie ? colors.ink : "transparent",
-                  color: choisie ? colors.cream : colors.ink,
+                  backgroundColor: choisie ? colors.plein : "transparent",
+                  color: choisie ? surPlein : colors.ink,
                   boxShadow: choisie ? "none" : `inset 0 0 0 1px ${colors.line}`,
                 }}
               >
@@ -122,6 +132,18 @@ export default function AvantDePartir({
           style={{ backgroundColor: colors.card, color: colors.ink, boxShadow: `inset 0 0 0 1px ${colors.lineSoft}` }}
         />
 
+        <p className="mb-2.5 mt-[22px] text-[16px]" style={{ color: colors.ink }}>
+          {QUESTION_FACTURES.resilier}
+        </p>
+        <ChoixDesFactures
+          choix={factures}
+          onChoix={(c) => {
+            setFactures(c);
+            setMessage(null);
+          }}
+          effacementLe={effacementLe}
+        />
+
         {message && (
           <div className="mt-4" role="alert">
             <PlageTon ton="rouge">{message}</PlageTon>
@@ -135,9 +157,18 @@ export default function AvantDePartir({
             type="button"
             disabled={enCours}
             data-atlas="resilier-quand-meme"
-            onClick={() => agir(() => resilierAction(raison, texte))}
+            aria-disabled={factures === null}
+            onClick={() => {
+              // Pâle et non éteint : un bouton éteint ne dit pas pourquoi.
+              if (factures === null) setMessage(CHOISIR_D_ABORD);
+              else agir(() => resilierAction(raison, texte, factures));
+            }}
             className="min-h-[56px] w-full rounded-full px-[22px] text-[17px] font-semibold disabled:opacity-60"
-            style={{ color: colors.alert, boxShadow: `inset 0 0 0 1.5px ${voile(colors.alert, 0.6)}` }}
+            style={{
+              color: colors.alert,
+              boxShadow: `inset 0 0 0 1.5px ${voile(colors.alert, 0.6)}`,
+              opacity: factures === null ? 0.4 : undefined,
+            }}
           >
             {enCours ? "Un instant…" : "Résilier quand même"}
           </button>

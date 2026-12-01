@@ -95,6 +95,7 @@ test("« Attention au mot » est une simple ligne, sans encadré bleu", () => {
       echeance: null,
       prevu: null,
       comptesQuiPartent: { artisan: 0, entreprise: 0, illimite: 0 },
+      effacementSiDepart: "2027-01-17T12:00:00.000Z",
     })
   );
   const i = html.indexOf("Attention au mot.");

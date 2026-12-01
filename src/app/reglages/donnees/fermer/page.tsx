@@ -30,7 +30,7 @@ export default async function FermerPage() {
   }
 
   const maintenant = new Date();
-  const [{ etat, aUneLigneDAbonnement }, abonnement, entreprise] = await Promise.all([
+  const [{ etat, aUneLigneDAbonnement, choixFactures }, abonnement, entreprise] = await Promise.all([
     lireLaFermeture(ctx, maintenant),
     abonnementDeLEntreprise(ctx),
     getEntreprise(ctx),
@@ -52,6 +52,8 @@ export default async function FermerPage() {
           effetEnMots={jourEnMots(effet)}
           resteOuvert={effet.getTime() > maintenant.getTime()}
           effacementEnMots={effacement ? jourEnMots(effacement) : null}
+          effacementLe={effacement ? effacement.toISOString() : null}
+          choixFactures={choixFactures}
           nomFichier={nomFichierSauvegarde(entreprise?.nom ?? "Entreprise", maintenant)}
         />
       </div>

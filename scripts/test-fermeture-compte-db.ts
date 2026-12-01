@@ -17,11 +17,14 @@ import * as lignesPrixRepo from "../src/server/repositories/lignes-prix";
 import { creerEnvoi, enregistrerReponse } from "../src/server/repositories/envois-devis";
 import { donnerUnAcces } from "../src/server/repositories/membres-entreprise";
 import {
+  TABLES_QUI_RESTENT,
   effacerLeResteDesComptesFermes,
   lireLaFermeture,
   programmerLaFermeture,
   retirerLaFermeture,
 } from "../src/server/repositories/fermeture-compte";
+import { noterPaiement } from "../src/server/repositories/paiements-facture";
+import type { ChoixFactures } from "../src/lib/fermeture-compte";
 import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
 import { nettoyerBase } from "./_test-db";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
@@ -145,6 +148,45 @@ async function fermerIlYA(ctx: Ctx, jours: number) {
   );
 }
 
+/** Sa réponse posée comme le ferait le geste, avec sa date et sa phrase (contrainte de 0209). */
+async function repondre(ctx: Ctx, choix: ChoixFactures) {
+  await pool.query(
+    `UPDATE entreprises
+        SET factures_au_depart = $2, factures_au_depart_le = now(), factures_au_depart_par = $3,
+            factures_au_depart_phrase = $4
+      WHERE id = $1`,
+    [ctx.entrepriseId, choix, ctx.utilisateurId, `Vos factures : ${choix}`]
+  );
+}
+
+/**
+ * Ce que porte un compte, table par table, compté sous `atlas_app` avec SON
+ * contexte : la RLS ne cache rien de ce qu'on mesure, et ne montre rien d'un
+ * autre compte. Une table vide ici l'est pour de vrai.
+ */
+async function lignesParTable(ctx: Ctx): Promise<Record<string, number>> {
+  const c = await pool.connect();
+  try {
+    await c.query("BEGIN");
+    await c.query("SELECT set_config('app.entreprise_id', $1, true)", [ctx.entrepriseId]);
+    const { rows: tables } = await c.query<{ t: string }>(
+      `SELECT c.relname AS t FROM pg_class c
+         JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
+         JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'entreprise_id' AND NOT a.attisdropped
+        WHERE c.relkind = 'r' AND c.relname <> 'entreprises' AND has_table_privilege(c.oid, 'SELECT') ORDER BY 1`
+    );
+    const n: Record<string, number> = {};
+    for (const { t } of tables) {
+      const { rows } = await c.query<{ n: number }>(`SELECT count(*)::int AS n FROM "${t}" WHERE entreprise_id = $1`, [ctx.entrepriseId]);
+      n[t] = rows[0]!.n;
+    }
+    await c.query("COMMIT");
+    return n;
+  } finally {
+    c.release();
+  }
+}
+
 async function idDe(email: string): Promise<string> {
   const { rows } = await pool.query<{ id: string }>("SELECT id FROM users WHERE email = $1", [email]);
   assert.ok(rows[0], `utilisateur ${email} introuvable`);
@@ -156,7 +198,12 @@ async function main() {
 
   await test("une fermeture DEMANDÉE ne ferme rien : il écrit jusqu'à la fin de ce qui est payé", async () => {
     const ctx = await contexte("programmee");
-    await programmerLaFermeture(ctx, new Date(MAINTENANT.getTime() + 20 * JOUR), MAINTENANT);
+    await programmerLaFermeture(
+      ctx,
+      new Date(MAINTENANT.getTime() + 20 * JOUR),
+      { choix: "garder", phrase: "Vos factures : Les garder dix ans." },
+      MAINTENANT
+    );
     const { etat } = await lireLaFermeture(ctx);
     assert.equal(etat.statut, "programmee");
     const c = await clientsRepo.creerClient(ctx, { nom: "Encore permis" });
@@ -279,6 +326,151 @@ async function main() {
       tx.select({ statut: facturesTable.statut }).from(facturesTable).where(eq(facturesTable.id, dansFerme.factureId))
     );
     assert.equal(lu[0]?.statut, "emise");
+  });
+
+  // ─── « LES EFFACER » (migration 0209, planche du 1er décembre 2026) ───────
+  //
+  // Le même montage que plus haut, plus un paiement (le journal des paiements
+  // et son déclencheur), sur un compte qui a répondu « Les effacer ». Le
+  // contrôle COMPTE ce qui part, table par table, et vérifie qu'un compte qui
+  // n'a pas répondu ainsi ne peut rien effacer, même porte posée.
+  const efface = await contexte("tout-efface");
+  const garde = await contexte("tout-garde");
+  const dansEfface = await remplir(efface);
+  const dansGarde = await remplir(garde);
+  assert.ok((await noterPaiement(efface, dansEfface.factureId, { date: "2026-11-06", montant: "100.00", moyen: "especes" })).ok);
+  assert.ok((await noterPaiement(garde, dansGarde.factureId, { date: "2026-11-06", montant: "100.00", moyen: "especes" })).ok);
+  await repondre(efface, "effacer");
+  await repondre(garde, "garder");
+  await fermerIlYA(efface, 31);
+  await fermerIlYA(garde, 31);
+  const avantEffacer = await lignesParTable(efface);
+
+  await test("le montage d'« effacer » porte de quoi mesurer : facture, devis, journal des paiements", async () => {
+    for (const t of ["factures", "devis", "clients", "chantiers", "paiements_facture", "journal_des_paiements"]) {
+      assert.ok((avantEffacer[t] ?? 0) > 0, `rien dans ${t} avant la purge : la mesure ne prouverait rien`);
+    }
+  });
+
+  /**
+   * Sous `atlas_app`, contexte posé, porte ouverte : tout ce qu'une session
+   * égarée pourrait faire. Pas par `withEntreprise`, dont la lecture seule
+   * d'un compte fermé refuserait avant même que le déclencheur parle : c'est
+   * la serrure de la BASE qu'on éprouve ici.
+   */
+  async function essayerAvecLaPorte(ctx: Ctx, requete: string, valeurs: unknown[]) {
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query("SELECT set_config('app.entreprise_id', $1, true)", [ctx.entrepriseId]);
+      await c.query("SELECT set_config('atlas.effacement_compte', 'oui', true)");
+      await c.query(requete, valeurs);
+    } finally {
+      await c.query("ROLLBACK");
+      c.release();
+    }
+  }
+
+  await test("la porte seule n'efface rien d'un compte qui n'a pas répondu « effacer »", async () => {
+    await assert.rejects(
+      () => essayerAvecLaPorte(garde, "DELETE FROM factures WHERE id = $1", [dansGarde.factureId]),
+      /facture émise ne peut pas être supprimée/
+    );
+    await assert.rejects(
+      () => essayerAvecLaPorte(garde, "DELETE FROM journal_des_paiements WHERE entreprise_id = $1", [garde.entrepriseId]),
+      /journal des paiements ne se modifie pas|permission denied/
+    );
+    await assert.rejects(
+      () => essayerAvecLaPorte(garde, "SELECT effacer_une_table_du_compte('factures', $1)", [garde.entrepriseId]),
+      /n'a pas demandé à être effacé/
+    );
+  });
+
+  await test("même pour un compte qui a dit « effacer », le contexte d'un autre ne passe pas", async () => {
+    await assert.rejects(
+      () => essayerAvecLaPorte(garde, "SELECT effacer_une_table_du_compte('factures', $1)", [efface.entrepriseId]),
+      /le contexte n'est pas celui de ce compte/
+    );
+    await assert.rejects(
+      () => essayerAvecLaPorte(efface, "SELECT effacer_une_table_du_compte('entreprises', $1)", [efface.entrepriseId]),
+      /n'est pas une table d'un compte/
+    );
+  });
+
+  await test("trente et un jours après : tout part, sauf ce qui reste à Cause", async () => {
+    const r = await effacerLeResteDesComptesFermes(MAINTENANT);
+    assert.ok(r.comptesEntierementEffaces >= 1, `aucun compte entièrement effacé : ${JSON.stringify(r)}`);
+    const apres = await lignesParTable(efface);
+    const restent = new Set<string>(TABLES_QUI_RESTENT);
+    const encore = Object.entries(apres).filter(([t, n]) => n > 0 && !restent.has(t));
+    assert.deepEqual(encore, [], `il reste des lignes : ${JSON.stringify(encore)}`);
+    const { rows } = await pool.query<{ reponse: string; reste: Date | null }>(
+      "SELECT factures_au_depart AS reponse, reste_efface_le AS reste FROM entreprises WHERE id = $1",
+      [efface.entrepriseId]
+    );
+    assert.equal(rows[0]?.reponse, "effacer", "sa réponse doit survivre : c'est la preuve de son instruction");
+    assert.ok(rows[0]?.reste, "le compte n'a pas reçu sa date : il repasserait");
+    // Compté avec son contexte : `membres_entreprise` est sous RLS.
+    assert.ok((apres.membres_entreprise ?? 0) >= 1, "le patron ne pourrait plus se connecter pour lire ses factures Cause");
+  });
+
+  await test("le compte qui a répondu « garder » garde sa facture, son devis accepté et son journal", async () => {
+    const apres = await lignesParTable(garde);
+    assert.ok(apres.factures! >= 1, "la facture gardée dix ans est partie");
+    assert.ok(apres.journal_des_paiements! >= 1, "le journal des paiements d'un compte gardé est parti");
+    const lu = await withEntreprise(garde.utilisateurId, garde.entrepriseId, async (tx) =>
+      tx.select({ id: devisTable.id }).from(devisTable).where(eq(devisTable.id, dansGarde.devisAccepteId))
+    );
+    assert.equal(lu.length, 1, "le devis accepté d'un compte gardé est parti");
+  });
+
+  await test("chaque table qui reste existe, et porte bien entreprise_id", async () => {
+    const { rows } = await pool.query<{ t: string }>(
+      `SELECT c.relname AS t FROM pg_class c
+         JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'entreprise_id' AND NOT a.attisdropped
+        WHERE c.relkind = 'r' AND c.relname = ANY($1)`,
+      [[...TABLES_QUI_RESTENT]]
+    );
+    const vues = new Set(rows.map((r) => r.t));
+    assert.deepEqual(TABLES_QUI_RESTENT.filter((t) => !vues.has(t)), [], "une table qui reste n'existe plus : la liste a vieilli");
+    // Le recomptage ne voit que ce que l'application peut lire : une table
+    // qu'elle ne lit pas et qui s'efface échapperait à la preuve.
+    const { rows: illisibles } = await pool.query<{ t: string }>(
+      `SELECT c.relname AS t FROM pg_class c
+         JOIN pg_namespace n ON n.oid = c.relnamespace AND n.nspname = 'public'
+         JOIN pg_attribute a ON a.attrelid = c.oid AND a.attname = 'entreprise_id' AND NOT a.attisdropped
+        WHERE c.relkind = 'r' AND NOT has_table_privilege(c.oid, 'SELECT')`
+    );
+    const restent = new Set<string>(TABLES_QUI_RESTENT);
+    assert.deepEqual(illisibles.map((r) => r.t).filter((t) => !restent.has(t)), [], "une table effacée échappe au recomptage");
+  });
+
+  await test("rouvrir oublie la réponse : un ancien « effacer » ne vaut pas pour le départ suivant", async () => {
+    const ctx = await contexte("oublie");
+    await repondre(ctx, "effacer");
+    await fermerIlYA(ctx, 2);
+    await retirerLaFermeture(ctx);
+    const { rows } = await pool.query<{ reponse: string | null; phrase: string | null }>(
+      "SELECT factures_au_depart AS reponse, factures_au_depart_phrase AS phrase FROM entreprises WHERE id = $1",
+      [ctx.entrepriseId]
+    );
+    assert.equal(rows[0]?.reponse, null);
+    assert.equal(rows[0]?.phrase, null);
+  });
+
+  await test("la fermeture garde sa réponse, qui l'a donnée, et la phrase lue", async () => {
+    const ctx = await contexte("trace");
+    await programmerLaFermeture(ctx, new Date(MAINTENANT.getTime() + 20 * JOUR), { choix: "effacer", phrase: "Vos factures : Les effacer." }, MAINTENANT);
+    const { rows } = await pool.query<{ reponse: string; par: string; phrase: string; le: Date }>(
+      `SELECT factures_au_depart AS reponse, factures_au_depart_par AS par, factures_au_depart_phrase AS phrase,
+              factures_au_depart_le AS le FROM entreprises WHERE id = $1`,
+      [ctx.entrepriseId]
+    );
+    assert.equal(rows[0]?.reponse, "effacer");
+    assert.equal(rows[0]?.par, ctx.utilisateurId);
+    assert.equal(rows[0]?.phrase, "Vos factures : Les effacer.");
+    assert.ok(rows[0]?.le);
+    assert.equal((await lireLaFermeture(ctx)).choixFactures, "effacer");
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échec(s)`);

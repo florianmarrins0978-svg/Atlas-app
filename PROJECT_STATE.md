@@ -277,6 +277,8 @@ Lot `lot/franchise-plafond`, sur `main` par la batterie commune, d'après `appli
 
 Branche `lot/fermeture-compte`, d'après `appli/soignee/fermer-mon-compte.html` (choix A) et la question 33 de `docs/QUESTIONS.md` (*« très bien code ça »*, et aucune batterie sans son accord). « Fermer mon compte » en bas de Mes données ; lecture seule et salariés refusés une fois fermé (`withEntreprise`) ; trente jours après, la purge planifiée efface le reste client par client ; se réabonner rouvre. Règles `src/lib/fermeture-compte.ts`, dépôt `src/server/repositories/fermeture-compte.ts`, écran `src/app/reglages/donnees/fermer/`, migration `0174`. `ARCHITECTURE.md` §566. Suites pures vertes (`test-fermeture-compte`, vue rouge contre une règle cassée) ; `test-fermeture-compte-db` verte dans la batterie commune, 13 sur 13 (elle se trompait deux fois, corrigée) ; types et style verts. Ce qui reste, dont la preuve d'acceptation d'un devis qui part avec le client, est dans `TODO.md`.
 
+**Garder ses factures au départ, codé le 1er décembre 2026** (branche `claude/garder-ses-factures`, planche `appli/soignee/garder-ses-factures.html` validée) : en fermant comme en résiliant, « Les garder dix ans » ou « Les effacer », rien d'avance, rien ne part sans réponse ; résilier programme la fermeture ; « effacer » efface tout le compte à J+30 sauf ce qui reste à Cause. Migration `0209`, `ARCHITECTURE.md` §627. Suites base et pures vertes, vues rouges ; la suite navigateur est écrite et non jouée, la batterie attend son accord (`TODO.md`).
+
 ---
 ## LA MISE EN PAGE DU DEVIS, CODÉE (4 novembre 2026), SUR `main` LE 4 NOVEMBRE
 
