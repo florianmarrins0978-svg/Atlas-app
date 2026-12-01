@@ -3,8 +3,11 @@
 ## ⏳ GARDER SES FACTURES AU DÉPART : UNE PLANCHE À REGARDER (30 NOVEMBRE 2026)
 
 **Planche** `appli/soignee/garder-ses-factures.html`, posée sur ses vrais écrans Fermer mon compte et Avant de
-partir. **Ses décisions du 30 novembre 2026, à ne pas lui redemander :** l'artisan qui part (fin d'essai,
-résiliation ou fermeture) choisit de garder ses factures dix ans ou de les effacer ; **sans réponse, on garde**
+partir. **Ses décisions du 30 novembre et du 1er décembre 2026, à ne pas lui redemander :** l'artisan qui part
+(fin d'essai, résiliation ou fermeture) choisit de garder ses factures dix ans ou de les effacer ; la question monte
+au toucher de « Fermer mon compte » et se pose aussi dans « Avant de partir » (sa réponse « A, aux deux endroits ») ;
+**rien n'est choisi d'avance, et ni la fermeture ni la résiliation ne partent sans réponse** ; sans aucun geste
+de sa part (impayé, carte expirée), on garde
 (c'est la règle du 5 novembre, `docs/QUESTIONS.md` question 33, qui devient le défaut) ; « effacer » efface aussi
 factures, avoirs, devis et contrats acceptés à la fin des trente jours, et sa réponse est gardée (qui, quand, quoi,
 la phrase lue), sans aucune donnée de ses clients. Cause garde dans tous les cas ses propres factures d'abonnement.
