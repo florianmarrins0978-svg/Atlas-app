@@ -131,6 +131,7 @@ export async function withEntreprise<T>(
         role: membresEntreprise.role,
         statut: abonnements.statut,
         periodeFin: abonnements.periodeFin,
+        miseEnDemeureLe: abonnements.miseEnDemeureLe,
         fermetureDemandeeLe: entreprises.fermetureDemandeeLe,
         fermetureLe: entreprises.fermetureLe,
         resteEffaceLe: entreprises.resteEffaceLe,
@@ -160,7 +161,10 @@ export async function withEntreprise<T>(
     const abonnementFerme =
       !options.pourSortirDeLEssai &&
       adhesion.statut !== null &&
-      enLectureSeule({ statut: adhesion.statut, periodeFin: adhesion.periodeFin }, maintenant);
+      enLectureSeule(
+        { statut: adhesion.statut, periodeFin: adhesion.periodeFin, miseEnDemeureLe: adhesion.miseEnDemeureLe },
+        maintenant
+      );
     const lectureSeule = abonnementFerme || (ferme && !options.pourSortirDeLEssai && !options.pourRouvrirLeCompte);
 
     if (!lectureSeule) return fn(tx);
@@ -174,7 +178,7 @@ export async function withEntreprise<T>(
       if (!estUnRefusDeLectureSeule(e)) throw e;
       // Rendre le refus bavard AVANT de le lever : sans cette ligne, un « ça ne
       // marche pas » chez lui n'aurait aucune trace à lire (`AGENTS.md`).
-      logger.warn("Écriture refusée : lecture seule (essai terminé, abonnement résilié ou compte fermé)", { entrepriseId, ferme });
+      logger.warn("Écriture refusée : lecture seule (essai terminé, abonnement résilié, impayé après mise en demeure, ou compte fermé)", { entrepriseId, ferme });
       throw new LectureSeuleError(entrepriseId);
     }
   });

@@ -400,12 +400,23 @@ export async function adressesDesPatronsDans(
   tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
   entrepriseId: string
 ): Promise<string[]> {
-  const lignes = await tx
-    .select({ email: users.email })
+  return (await patronsDans(tx, entrepriseId)).map((p) => p.email);
+}
+
+/**
+ * Les patrons avec leur compte, pour ce qui se rattache à la PERSONNE : le
+ * préavis d'une nouvelle version des conditions, que chacun a acceptées pour
+ * lui (`preavis-documents.ts`). La même lecture que les adresses, pas une seconde.
+ */
+export async function patronsDans(
+  tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
+  entrepriseId: string
+): Promise<{ utilisateurId: string; email: string }[]> {
+  return tx
+    .select({ utilisateurId: users.id, email: users.email })
     .from(membresEntreprise)
     .innerJoin(users, eq(users.id, membresEntreprise.utilisateurId))
     .where(and(eq(membresEntreprise.entrepriseId, entrepriseId), eq(membresEntreprise.role, "proprietaire")));
-  return lignes.map((l) => l.email);
 }
 
 /**

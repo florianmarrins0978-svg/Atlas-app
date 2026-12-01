@@ -1,7 +1,14 @@
 // La phrase au-dessus de « Accepter », et le contrôle de ce qu'il a lu
 // (`src/lib/acceptation-documents.ts`, planche du 17 octobre 2026).
 import assert from "node:assert";
-import { exigeeMaintenant, memesDocuments, phraseDAcceptation } from "../src/lib/acceptation-documents";
+import {
+  aPrevenirDuPreavis,
+  courrielDePreavis,
+  exigeeMaintenant,
+  memesDocuments,
+  phraseDAcceptation,
+  preavisTropCourt,
+} from "../src/lib/acceptation-documents";
 import { VERSIONS_DOCUMENTS } from "../src/server/documents-legaux/versions";
 
 let echecs = 0;
@@ -76,6 +83,32 @@ cas("chaque nouvelle version déclare son entrée en vigueur, au moins trente jo
     if (premiere || PUBLIEES_AVANT_LA_REGLE.has(`${v.type}:${v.version}`)) continue;
     assert.ok(v.enVigueurLe, `${v.type} ${v.version} ne dit pas quand elle s'impose (article 15)`);
   }
+});
+
+// LE PRÉAVIS NOTIFIÉ (contre-audit des CGU, 1er décembre 2026) : l'article 15
+// promet une notification « par un moyen durable » trente jours avant ; rien ne
+// l'envoyait, et le patron découvrait la version le jour où elle s'imposait.
+const LE = new Date("2027-01-04T00:00:00Z");
+const AVANT = new Date("2026-12-01T09:00:00Z");
+const base = { enVigueurLe: LE, aAccepteUnePrecedente: true, aAccepteCelleCi: false, dejaPrevenu: false };
+cas("le patron qui a accepté la précédente est prévenu, une seule fois, avant l'entrée en vigueur", () => {
+  assert.equal(aPrevenirDuPreavis(base, AVANT), true);
+  assert.equal(aPrevenirDuPreavis({ ...base, dejaPrevenu: true }, AVANT), false, "déjà prévenu");
+  assert.equal(aPrevenirDuPreavis({ ...base, aAccepteCelleCi: true }, AVANT), false, "elle est déjà acceptée");
+  assert.equal(aPrevenirDuPreavis({ ...base, aAccepteUnePrecedente: false }, AVANT), false, "rien d'accepté avant : il l'accepte à l'entrée");
+  assert.equal(aPrevenirDuPreavis({ ...base, enVigueurLe: null }, AVANT), false, "sans date, aucun préavis à tenir");
+  assert.equal(aPrevenirDuPreavis(base, LE), false, "en vigueur : c'est l'acceptation qui la présente");
+});
+cas("un préavis de moins de trente jours se reconnaît, pour être dit", () => {
+  assert.equal(preavisTropCourt(AVANT, LE), false);
+  assert.equal(preavisTropCourt(new Date("2026-12-10T00:00:00Z"), LE), true);
+});
+cas("l'e-mail du préavis dit le document, la date, et le droit de refuser", () => {
+  const c = courrielDePreavis({ titre: "Conditions générales d'utilisation", enVigueurLe: LE });
+  assert.match(c.texte, /4 janvier 2027/);
+  assert.match(c.texte, /Conditions générales d'utilisation/);
+  assert.match(c.texte, /refus/);
+  assert.doesNotMatch(c.objet + c.texte, /[—–·]/);
 });
 
 if (echecs > 0) process.exit(1);

@@ -6,6 +6,9 @@ Elles reprennent le contre-audit de la version 4 (`docs/contre-audit-cgu-v4.md`)
 ## LA FIN D'UN COMPTE JUSQU'AU BOUT (1er décembre 2026) : CODÉE SUR `claude/fin-de-compte`, SUITES BASE À JOUER
 
 L'archive gardée dix ans s'efface à son terme (migration 0210), et un abonnement que Stripe arrête seul ferme le compte. Lot posé sur celui des factures au départ (0209), lui aussi en attente. Les suites base sont écrites et non jouées : sa consigne du 1er décembre, « Pas de batterie ! ». Le planificateur des purges n'est toujours appelé par rien.
+## L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, NON ÉPROUVÉ EN BASE
+
+Impayé (mise en demeure par e-mail, lecture seule quinze jours après, rien supprimé), préavis d'une nouvelle version par e-mail, fiche de chantier fermée pendant l'essai sans l'option Paysage, SIREN déjà essayé saisi après la carte. Branche `claude/abonnement-conforme`, `ARCHITECTURE.md` §629. Les suites base et la batterie attendent son « oui » (`TODO.md`).
 
 ## LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
 

@@ -2210,6 +2210,22 @@ export const documentsLegaux = pgTable(
   ]
 );
 
+// Le préavis de l'article 15, une fois parti (migration 0213) : une ligne par
+// patron et par version, posée seulement sur un e-mail réellement envoyé.
+export const preavisDocuments = pgTable(
+  "preavis_documents",
+  {
+    utilisateurId: uuid("utilisateur_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    documentId: uuid("document_id")
+      .notNull()
+      .references(() => documentsLegaux.id, { onDelete: "restrict" }),
+    envoyeLe: timestamp("envoye_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.utilisateurId, t.documentId] })]
+);
+
 // La preuve, au sens de docs/RGPD.md §8 condition 3. Sans elle, une case cochée
 // est invérifiable le jour exact où elle compte.
 export const acceptationsDocuments = pgTable(
@@ -4231,6 +4247,11 @@ export const abonnements = pgTable(
     carteRequise: boolean("carte_requise").notNull().default(false),
     essaiJusquAu: timestamp("essai_jusqu_au", { withTimezone: true }),
     sessionDeCarte: text("session_de_carte"),
+    // Migration 0212 : l'impayé, sa mise en demeure, puis quinze jours
+    // (`src/lib/impaye.ts`, CGU 14.5). La seconde ne se pose que sur un
+    // e-mail réellement parti.
+    impayeDepuis: timestamp("impaye_depuis", { withTimezone: true }),
+    miseEnDemeureLe: timestamp("mise_en_demeure_le", { withTimezone: true }),
     annulationDemandee: boolean("annulation_demandee").notNull().default(false),
     clientPrestataire: text("client_prestataire"),
     abonnementPrestataire: text("abonnement_prestataire"),

@@ -49,7 +49,30 @@ export function joursDEssaiAuPaiement(a: Pick<AbonnementPourLaCarte, "essaiDejaP
   return a.essaiDejaPris ? 0 : JOURS_ESSAI;
 }
 
-export type ChoixDeLEssai = { formule: FormuleCode; periodicite: Periodicite; modules: readonly ModuleCode[] };
+/**
+ * L'ESSAI DU PRESTATAIRE COURT-IL ? La carte est posée, l'abonnement existe
+ * chez lui, et sa fin d'essai est devant nous.
+ *
+ * **Le statut lu est alors « actif », jamais « essai »** : c'est ce qui
+ * laissait passer un SIREN déjà essayé saisi après la carte, le contrôle ne
+ * regardant que l'essai sans carte (contre-audit des CGU, 1er décembre 2026).
+ * La même règle que l'inscription s'applique alors : un SIREN déjà essayé n'a
+ * aucun jour d'essai (`joursDEssaiAuPaiement`).
+ */
+export function essaiDuPrestataireEnCours(
+  a: { statut: string; abonnementPrestataire: string | null; essaiJusquAu: Date | null } | null | undefined,
+  maintenant: Date
+): boolean {
+  return (
+    !!a &&
+    a.statut === "actif" &&
+    !!a.abonnementPrestataire &&
+    !!a.essaiJusquAu &&
+    a.essaiJusquAu.getTime() > maintenant.getTime()
+  );
+}
+
+export type ChoixDeLEssai ={ formule: FormuleCode; periodicite: Periodicite; modules: readonly ModuleCode[] };
 
 /**
  * **CE QUE « VOTRE ESSAI » PROPOSE QUAND RIEN N'A ÉTÉ CHOISI** — la formule la

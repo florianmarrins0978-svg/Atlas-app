@@ -915,6 +915,25 @@ export async function demanderLaResiliation(params: {
   return { ok: true, etat };
 }
 
+/**
+ * ARRÊTER L'ESSAI TOUT DE SUITE — un SIREN qui a déjà eu le sien, saisi après
+ * la carte (`essaiDuPrestataireEnCours`). Le premier prélèvement part alors,
+ * comme à l'inscription d'une entreprise déjà essayée : zéro jour d'essai.
+ */
+export async function arreterLEssai(params: {
+  abonnementPrestataire: string;
+}): Promise<{ ok: true; etat: EtatVenuDuPrestataire } | Echec> {
+  const r = await appeler(
+    `/v1/subscriptions/${encodeURIComponent(params.abonnementPrestataire)}`,
+    "POST",
+    corpsFormulaire({ trial_end: "now" })
+  );
+  if (!r.ok) return r;
+  const etat = lireUnAbonnement(r.donnees);
+  if (!etat) return { ok: false, erreur: "prestataire_refuse" };
+  return { ok: true, etat };
+}
+
 /** « Ne pas arrêter » : la résiliation demandée est retirée, l'abonnement continue. */
 export async function retirerLaResiliation(params: {
   abonnementPrestataire: string;
