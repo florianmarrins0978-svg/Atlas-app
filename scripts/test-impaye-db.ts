@@ -13,7 +13,7 @@ import { mettreEnDemeure } from "../src/server/repositories/impayes";
 import { nettoyerBase } from "./_test-db";
 
 // ═══════════════════════════════════════════════════════════════════════════
-// L'IMPAYÉ EN BASE : MISE EN DEMEURE, PUIS QUINZE JOURS (migration 0210)
+// L'IMPAYÉ EN BASE : MISE EN DEMEURE, PUIS QUINZE JOURS (migration 0212)
 // ═══════════════════════════════════════════════════════════════════════════
 //
 // CGU version 5, articles 12 et 14.5 ; contre-audit du 30 novembre 2026. Par

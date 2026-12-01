@@ -2194,7 +2194,7 @@ export const documentsLegaux = pgTable(
   ]
 );
 
-// Le préavis de l'article 15, une fois parti (migration 0211) : une ligne par
+// Le préavis de l'article 15, une fois parti (migration 0213) : une ligne par
 // patron et par version, posée seulement sur un e-mail réellement envoyé.
 export const preavisDocuments = pgTable(
   "preavis_documents",
@@ -4231,7 +4231,7 @@ export const abonnements = pgTable(
     carteRequise: boolean("carte_requise").notNull().default(false),
     essaiJusquAu: timestamp("essai_jusqu_au", { withTimezone: true }),
     sessionDeCarte: text("session_de_carte"),
-    // Migration 0210 : l'impayé, sa mise en demeure, puis quinze jours
+    // Migration 0212 : l'impayé, sa mise en demeure, puis quinze jours
     // (`src/lib/impaye.ts`, CGU 14.5). La seconde ne se pose que sur un
     // e-mail réellement parti.
     impayeDepuis: timestamp("impaye_depuis", { withTimezone: true }),

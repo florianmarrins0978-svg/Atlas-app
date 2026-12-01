@@ -38926,8 +38926,8 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 | Promesse | Ce qui tient maintenant |
 |---|---|
-| 12 et 14.5 : suspension quinze jours après mise en demeure | `src/lib/impaye.ts` ; `abonnements.impaye_depuis` et `mise_en_demeure_le` (0210) ; `withEntreprise` coupe par `enLectureSeule` |
-| 15 : préavis notifié trente jours avant | `aPrevenirDuPreavis` ; `preavis_documents` (0211), par personne comme `acceptations_documents` |
+| 12 et 14.5 : suspension quinze jours après mise en demeure | `src/lib/impaye.ts` ; `abonnements.impaye_depuis` et `mise_en_demeure_le` (0212) ; `withEntreprise` coupe par `enLectureSeule` |
+| 15 : préavis notifié trente jours avant | `aPrevenirDuPreavis` ; `preavis_documents` (0213), par personne comme `acceptations_documents` |
 | 14.2 : la fiche de chantier pendant l'essai, seulement avec l'option Paysage | `OUVERTES_PENDANT_L_ESSAI` supprimée : l'essai ouvre ce que la formule et les options ouvrent |
 | 14.2 : un essai par SIREN | `essaiDuPrestataireEnCours` : la carte posée, un SIREN déjà essayé arrête l'essai du prestataire (`trial_end=now`) |
 

@@ -46,7 +46,7 @@ export type Abonnement = {
   essaiJusquAu: Date | null;
   /** La session de paiement ouverte pour la carte, à relire (migration 0199). */
   sessionDeCarte: string | null;
-  /** Le jour où la mise en demeure d'un impayé est partie (migration 0210, `src/lib/impaye.ts`). */
+  /** Le jour où la mise en demeure d'un impayé est partie (migration 0212, `src/lib/impaye.ts`). */
   miseEnDemeureLe: Date | null;
 };
 
@@ -174,7 +174,7 @@ function versLaLigne(etat: EtatVenuDuPrestataire) {
     // n'a plus rien à dire.
     sessionDeCarte: null,
     ...(etat.changementPrevu ? {} : { formulePrevue: null, periodicitePrevue: null, modulesPrevus: null }),
-    // **L'impayé garde son premier jour** (migration 0210) : le prestataire
+    // **L'impayé garde son premier jour** (migration 0212) : le prestataire
     // rejoue « impayé » à chaque relance, et la date ne doit pas avancer avec.
     // Tout autre statut, à commencer par un paiement réussi, efface les deux :
     // la mise en demeure ne vaut que pour l'impayé qu'elle nommait.

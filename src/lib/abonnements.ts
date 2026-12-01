@@ -119,7 +119,7 @@ type AbonnementLu =
       statut: StatutAbonnement;
       periodeFin: Date | null;
       essaiDejaPris?: boolean;
-      /** La mise en demeure d'un impayé, posée sur un envoi réel (migration 0210, `src/lib/impaye.ts`). */
+      /** La mise en demeure d'un impayé, posée sur un envoi réel (migration 0212, `src/lib/impaye.ts`). */
       miseEnDemeureLe?: Date | null;
     }
   | null

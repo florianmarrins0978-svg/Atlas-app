@@ -2,7 +2,7 @@
 
 ## ⏳ L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, LES SUITES BASE ET LA BATTERIE À JOUER
 
-Branche `claude/abonnement-conforme`, migrations 0210 (impayé) et 0211 (préavis), `ARCHITECTURE.md` §627. **Aucune
+Branche `claude/abonnement-conforme`, migrations 0212 (impayé) et 0213 (préavis), `ARCHITECTURE.md` §627. **Aucune
 suite base ni navigateur n'a été jouée** : sa consigne du 1er décembre, *« Pas de batterie ! »*. Restent à jouer, avec
 son « oui » : `test-impaye-db.ts` (neuve), `test-essai-avec-carte-db.ts` (deux cas neufs), `test-essai-lecture-seule-db.ts`,
 `test-migrations-sous-rls.ts`, `test-migrations-banc.ts`, puis la batterie (niveau 3 : `drizzle/`, `with-entreprise`).
