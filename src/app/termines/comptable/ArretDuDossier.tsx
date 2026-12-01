@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
+import Link from "next/link";
 import { colors } from "@/lib/design-tokens";
 import { jourComplet } from "@/lib/pour-mon-comptable";
-import { arreterDossierAction } from "./actions";
+import { adresseDeLApercu } from "@/lib/apercu-du-dossier";
 import Icone from "@/components/atlas/IconeTrait";
 
 /**
@@ -16,6 +16,10 @@ import Icone from "@/components/atlas/IconeTrait";
  * bouton le dit d'avance** (planche du 25 octobre) : il s'ouvrait sur un refus,
  * c'est-à-dire après qu'il avait déjà touché. Le serveur refuse de toute façon
  * un dossier incomplet (`arreterLeDossier`).
+ *
+ * **On VOIT le dossier avant de le ranger** (sa planche du 1er décembre
+ * 2026) : le bouton, à la même place, ouvre l'aperçu, et c'est sous l'aperçu
+ * que vit « Arrêter et ranger » (`apercu/ApercuDuDossier.tsx`).
  */
 export default function ArretDuDossier({
   du,
@@ -35,23 +39,8 @@ export default function ArretDuDossier({
   onOuvert: (ouvert: boolean) => void;
   onPasse: (texte: string) => void;
 }) {
-  const router = useRouter();
-  const [enCours, demarrer] = useTransition();
   const [debut, setDebut] = useState(du);
   const [fin, setFin] = useState(aujourdhui);
-  const [refus, setRefus] = useState<string | null>(null);
-
-  function arreter() {
-    setRefus(null);
-    demarrer(async () => {
-      const r = await arreterDossierAction(premier ? debut : null, fin);
-      if (!r.ok) {
-        setRefus(r.raison);
-        return;
-      }
-      router.push("/termines/comptable/dossiers");
-    });
-  }
 
   const champ = { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.cream, color: colors.ink };
   const attend = aJustifier > 0;
@@ -93,20 +82,15 @@ export default function ArretDuDossier({
             Le dossier ira du {jourComplet(premier ? debut : du)} au {jourComplet(fin)}.
           </p>
           <div className="mt-3.5 flex items-center gap-2">
-            <button type="button" disabled={enCours} onClick={arreter} className="atlas-plein inline-flex min-h-[54px] flex-1 items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium disabled:opacity-60" style={{ backgroundColor: colors.plein, color: colors.card }} data-atlas="arreter-et-ranger">
-              <Icone nom="cadenas" taille={21} />
-              {enCours ? "Rangement…" : "Arrêter et ranger"}
-            </button>
-            <button type="button" disabled={enCours} onClick={() => onOuvert(false)} className="min-h-[54px] px-3 text-[16px] font-medium" style={{ color: colors.inkSoft }}>
+            <Link href={adresseDeLApercu({ du: premier ? debut : null, au: fin })} className="atlas-plein inline-flex min-h-[54px] flex-1 items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium" style={{ backgroundColor: colors.plein, color: colors.card }} data-atlas="voir-le-dossier">
+              <Icone nom="oeil" taille={21} />
+              Voir le dossier
+            </Link>
+            <button type="button" onClick={() => onOuvert(false)} className="min-h-[54px] px-3 text-[16px] font-medium" style={{ color: colors.inkSoft }}>
               Annuler
             </button>
           </div>
         </>
-      )}
-      {refus && (
-        <p role="alert" className="mt-2.5 rounded-[12px] px-3.5 py-2.5 text-[14px]" style={{ backgroundColor: colors.carteRougeFond, color: colors.carteRougeTexte }}>
-          {refus}
-        </p>
       )}
     </section>
   );

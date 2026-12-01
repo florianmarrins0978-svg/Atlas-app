@@ -46,6 +46,8 @@ export type PieceDeLaLigne =
       date: string;
       totalTtc: string | null;
       tva: string | null;
+      /** La TVA due sur la facture d'un sous-traitant (migration 0203) : elle n'est pas payée, et ne se dit donc jamais « dont TVA ». */
+      autoliquidee?: string | null;
       photo: Fichier | null;
       /** La photo recadrée et nettoyée au téléphone (migration 0200), posée sous le ticket réécrit. */
       photoNette: Fichier | null;
@@ -82,7 +84,7 @@ export type DonneesDossier = {
   /** Le registre (`registreDesVentes`) : les ventes de la période, et celles d'avant payées pendant. */
   ventes: { periode: RangDuRegistre[]; avant: RangDuRegistre[] };
   /** Les numéros que le registre et les phrases citent, tels que Réglages les donne. */
-  comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations", string>;
+  comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee", string>;
   exigibilite: "encaissements" | "debits";
   franchise: boolean;
 };
@@ -438,8 +440,9 @@ function rangsDeLaPiece(piece: PieceDeLaLigne, p: Polices): Rang[] | null {
         { genre: "titre", t: jourComplet(piece.date), police: p.sans, taille: 8.8, h: 12.4 },
         { genre: "blanc", h: 3 },
       ];
-      if (recopie) return [...tete, ...recopie.map((l) => rang(l.g, l.d, l.surligne))];
-      return [...tete, rang("Total TTC", piece.totalTtc ? enEuros(piece.totalTtc) : "non lu", true), ...(piece.tva ? [rang("dont TVA", enEuros(piece.tva), false)] : [])];
+      const auto = piece.autoliquidee ? [rang("Autoliquidation", enEuros(piece.autoliquidee), false)] : [];
+      if (recopie) return [...tete, ...recopie.map((l) => rang(l.g, l.d, l.surligne)), ...auto];
+      return [...tete, rang("Total TTC", piece.totalTtc ? enEuros(piece.totalTtc) : "non lu", true), ...(piece.tva ? [rang("dont TVA", enEuros(piece.tva), false)] : []), ...auto];
     }
     case "facture":
       return [nom(piece.societe), { genre: "titre", t: piece.nom, police: p.sans, taille: 8.5, h: 11 }, { genre: "blanc", h: 5 }, totalTtc(piece.totalTtc)];
@@ -546,7 +549,15 @@ function planifier(l: LignePourLeDossier, p: Polices, vignette: Embarque | null)
   return {
     l,
     libelle,
-    sous: l.tvaNonLue ? "TVA à lire sur la pièce" : l.tva > 0 ? `HT ${euros(l.ht)}, TVA ${euros(l.tva)}` : null,
+    sous: l.tvaNonLue
+      ? "TVA à lire sur la pièce"
+      : l.autoliquidee
+        ? // Son hors taxe est son TTC (rien n'est payé en TVA) : le redire
+          // faisait couper la ligne dans sa colonne.
+          `TVA autoliquidée ${euros(l.autoliquidee)}`
+        : l.tva > 0
+          ? `HT ${euros(l.ht)}, TVA ${euros(l.tva)}`
+          : null,
     rangs,
     phrase: enLignes(phrase, 9, L_PIECE),
     ecart: rangs && suite && l.piece ? enLignes([{ t: `${nomDeLaPiece(l.piece)}${suite}`, police: p.gras, teinte: teinteDeLaSuite }], 8, L_PIECE) : [],
@@ -576,7 +587,15 @@ function motDeLaCategorie(k: CleCompta, lignes: readonly LignePourLeDossier[], d
   if (k === "clients") return "Chaque paiement porte le numéro de sa facture, celui du registre des ventes.";
   if (k === "aClasser") return "Les lignes que Cause n'a pas su ranger, à votre comptable de les classer.";
   const comptesTva = [...new Set(lignes.filter((l) => l.tva > 0 && l.compteTva).map((l) => l.compteTva!))];
-  if (comptesTva.length > 0) return `TVA déduite au ${comptesTva.join(" et au ")}.`;
+  // L'autoliquidée se dit à part : elle n'est pas payée au fournisseur, elle
+  // est due à l'État, et ne se déduit qu'hors franchise (CGI art. 283-2 nonies).
+  const auto = lignes.some((l) => (l.autoliquidee ?? 0) > 0)
+    ? d.franchise
+      ? `TVA autoliquidée due au ${d.comptes.tvaAutoliquidee}, non déduite en franchise.`
+      : `TVA autoliquidée due au ${d.comptes.tvaAutoliquidee} et déduite au ${d.comptes.tvaDeductible}.`
+    : null;
+  if (comptesTva.length > 0) return [`TVA déduite au ${comptesTva.join(" et au ")}.`, auto].filter(Boolean).join(" ");
+  if (auto) return auto;
   if (d.franchise && lignes.some((l) => l.sens === "sortie")) return "Entreprise en franchise de TVA : rien ne se déduit.";
   return null;
 }

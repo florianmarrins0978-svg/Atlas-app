@@ -85,6 +85,15 @@ async function main() {
       assert.ok((await page.locator('[data-atlas="collectee-autoliquidee"]').count()) >= 1);
     });
 
+    // Sa planche `cases-de-la-declaration.html`, validée le 30 novembre 2026.
+    await test("sous l'autoliquidée, les lignes de la déclaration ; une case touchée dit ce qui y va", async () => {
+      assert.match(await page.locator('[data-atlas="cases-de-la-declaration"]').innerText(), /Base en ligne A2, TVA en ligne 08, déduite en ligne 20\./);
+      await page.click('[data-atlas="case-08"]');
+      assert.match(await page.locator('[data-atlas="ce-qui-va-dans-la-case"]').innerText(), /480,00\s€ : avec la TVA de vos ventes à 20 %/);
+      await page.click('[data-atlas="case-A2"]');
+      assert.match(await page.locator('[data-atlas="ce-qui-va-dans-la-case"]').innerText(), /2\s400,00\s€ hors taxe/);
+    });
+
     await test("la facture suivante du même fournisseur allume l'interrupteur d'avance, et le dit", async () => {
       await ouvrirLaFeuille();
       assert.strictEqual(await page.getAttribute('[data-atlas="bascule-autoliquidation"]', "aria-checked"), "false");

@@ -30,7 +30,8 @@ import { receptionsDesFactures } from "@/server/repositories/envois-factures";
 import { receptionEnMots } from "@/lib/reception-facture";
 import { facturesEnAttente } from "@/server/repositories/paiements-facture";
 import { listerAchatsTva, totalAutoliquide, totalTvaDeductible, type AchatTva } from "@/server/repositories/achats-tva";
-import { natureEnMots, recuperation, tvaDue } from "@/lib/achat-tva";
+import { casesDeLaDeclaration, natureEnMots, recuperation, tvaDue } from "@/lib/achat-tva";
+import CasesDeLaDeclaration from "./CasesDeLaDeclaration";
 import CompleterRepas from "./CompleterRepas";
 import { facturesAvecAncienIban } from "@/server/repositories/factures";
 import { garderLaPage } from "@/server/garde-page";
@@ -155,6 +156,12 @@ export default async function ReleveTvaPage({
   // et dans la déductible du même montant, sauf en franchise.
   const collectee = Math.round((Number(releve.totalTva) + autoliquide.tva) * 100) / 100;
   const autoliquides = achats.filter((a) => a.autoliquidation);
+  // La ligne de la déclaration de chaque montant, par son taux ; en franchise, rien.
+  const cases = autoliquide.tva > 0 ? casesDeLaDeclaration(autoliquides.map((a) => Number(a.tauxTva)), entreprise?.regimeTva === "franchise") : null;
+  const taxeParLigne = {
+    "08": enEuros(autoliquides.filter((a) => Number(a.tauxTva) === 20).reduce((s, a) => s + Number(a.tvaAutoliquidee ?? 0), 0)),
+    "09": enEuros(autoliquides.filter((a) => Number(a.tauxTva) === 5.5).reduce((s, a) => s + Number(a.tvaAutoliquidee ?? 0), 0)),
+  };
   // **Le chiffre des mois oubliés** (planche `appli/tva-paiements-oublies.html`,
   // la B). Aux débits, rien n'attend : tout est déclaré à l'émission, et la
   // liste d'attente n'y est pas montrée — un chiffre pointerait vers le vide.
@@ -235,6 +242,7 @@ export default async function ReleveTvaPage({
               Dont {enEuros(autoliquide.tva)} autoliquidée, sur une base de {enEuros(autoliquide.base)}.
             </p>
           )}
+          {cases && <CasesDeLaDeclaration cases={cases} base={enEuros(autoliquide.base)} taxeParLigne={taxeParLigne} />}
           <LigneMontant
             libelle="TVA déductible"
             montant={enEuros(deductible)}

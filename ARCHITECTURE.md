@@ -38705,9 +38705,8 @@ rajouter. Sinon après, c'est bon, tu peux coder. »*
 | le PDF | deux photos côte à côte, à la même hauteur (chacune est recadrée sur sa nourrice, aucune échelle commune), numérotées comme l'écran. **Avant, le PDF d'un plan à sept réseaux ne se composait pas** : il cherchait la photo d'une nourrice de sept voies, qui n'existe pas (`test-pdf-du-plan-arrosage.ts`, vu rouge) |
 
 **Ce qui n'est pas fait.** ~~Le montage d'un devis de fournisseur (`montageDuDevis`) au-delà de six
-électrovannes ; les instantanés des planches d'arrosage~~ (faits le 29 novembre). Reste : « Ailleurs »
-ne place pas le second regard sur le plan, qui trace encore ses réseaux depuis le premier, et le dit
-(`TODO.md`).
+électrovannes ; les instantanés des planches d'arrosage~~ (faits le 29 novembre). ~~« Ailleurs » ne place pas le second regard sur le plan~~ : posé au doigt
+depuis le 30 novembre (§627).
 
 **Conditions générales version 4** : l'article 14.6, déduit de la page
 publiée, et depuis le 24 novembre les articles 14.1 et 14.2 du module Paysage
@@ -38920,7 +38919,82 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 **Pas encore** : la ligne autoliquidée dans le PDF et l'Excel du dossier, et les cases de la CA3 nommées à l'écran (`TODO.md`).
 
-## §627 : « Les effacer » efface tout ce qui n'est pas sur la liste de ce qui reste, et la base garde la porte
+## §627 : Le second regard posé au doigt, et ses réseaux tracés depuis lui
+
+**Sa réponse du 30 novembre 2026** à « Avec « Ailleurs », veux-tu pouvoir placer le second regard au
+doigt sur le plan ? » : *« oui »*, puis, devant la planche posée sur le vrai écran
+(`appli/arrosage-second-regard-au-doigt.html`) : *« Oui code »*.
+
+| | |
+|---|---|
+| la saisie | `parametres.regards.place`, en mètres sur le repère des zones (`regards.ts`) ; relue par `cotesDuPlanTiennentDebout` (deux nombres, bornés). Absente : pas placé |
+| le geste | dans le cadre de l'amenée, sous « Ailleurs » : « Placer le second regard », glissé sur le plan en mètres comme une zone, l'aimant à 50 cm (`PoserLeSecondRegard`, `NourriceEclatee.tsx`). Rien n'est posé tant qu'il n'a pas glissé : le regard se place par lui |
+| la distance | posé, elle se **calcule** (`distanceDesRegards`, en suivant les axes, au décimètre, sa règle « calculée, ni lue ni supposée ») et entre dans le champ, où il peut la retoucher |
+| le tracé | `dessinerDeuxRegards` (`plan-dessine.ts`) joue `dessinerPlan` deux fois : les réseaux du premier depuis lui, ceux à partir de `voiesDesNourrices(n)[0]` depuis le second. Une seule façon de tracer (§3). Les tranchées s'additionnent (deux qui se recouvriraient comptent double, le sens sûr) |
+| le dessin | `Dessin.second` ; chaque carte montre le regard d'où son réseau part, le plan entier les deux, le PDF suit (il peint `PlanDessine`). `liaisonsDuReseau` ne garde que les pointillés du regard du réseau |
+| côte à côte | la place est ignorée, et effacée au choix « Côte à côte » |
+
+**Ce qui n'est pas fait** : le tuyau du té au second regard ne se dessine pas sur les cartes (il est
+dans la liste, à sa distance) ; un réseau supprimé de la liste ne change pas le partage des réseaux
+entre les deux regards, qui se fait sur le calcul.
+
+## §628 : Le journal des paiements note son auteur, se clôt chaque année, et la base relit sa chaîne
+
+**Sa demande du 30 novembre 2026 :** *« fais ce qu'il reste à faire »*, après §624 (migration 0204).
+
+**L'auteur passe par `app.auteur_id`, jamais par `app.utilisateur_id`.** Les politiques des tables cloisonnées par personne (documents légaux, double vérification, codes de vérification) lisent `app.utilisateur_id` : le poser dans `withEntreprise` les aurait ouvertes dans toutes les transactions. Un nom qu'aucune politique ne lit ne donne accès à rien ; `test-journal-des-paiements-db.ts` vérifie qu'il le reste. Un geste fait sans session (Cause seule, la reprise de 0202) n'a pas d'auteur : la colonne reste vide, jamais devinée.
+
+**L'auteur entre EN DERNIER dans l'empreinte**, que `concat_ws` saute quand il est NULL : une ligne de 0202 se calcule exactement comme avant. La migration le prouve sur chaque ligne, entreprise par entreprise sous FORCE RLS, et refuse de passer sinon ; son épreuve rougit si la relecture se fait sans contexte (elle compterait zéro ligne). **La règle de l'empreinte vit dans une seule fonction**, `empreinte_du_journal`, que l'écriture et le contrôle appellent.
+
+**L'année se clôt au premier paiement de la suivante** (heure de Paris), dans la même transaction, chaînée à la clôture d'avant, sans tâche planifiée. Écartée : une clôture par le planificateur, qui aurait dû poser un contexte par entreprise depuis une route sans session. **Le coût assumé** : une année sans paiement après elle reste ouverte ; le journal porte tout, seule la ligne de clôture attend (`TODO.md`).
+
+**Le contrôle est une fonction de la base**, `controler_journal_des_paiements()`, en SECURITY INVOKER : sous la RLS de qui l'appelle, il ne relit que son entreprise et rend le premier rang rompu. Il tourne dans la base parce que JavaScript arrondit l'heure à la milliseconde, et l'empreinte la lit à la microseconde. **Mes données** porte son verdict, les clôtures, et l'heure exacte de chaque ligne (`ecritLeExact`), pour qu'un contrôleur recalcule la chaîne hors de Cause.
+
+## §629 : L'attestation de caisse se lit dans Mes données, et ne se signe qu'après l'éditeur
+
+**Ses deux « oui » du 30 novembre 2026**, devant `appli/soignee/attestation-de-caisse.html` et `cases-de-la-declaration.html` (migration 0205).
+
+**Le volet 1 est un geste de l'éditeur, et il vit dans le code** (`VOLET_1_SIGNE_LE`, `src/lib/attestation-caisse.ts`). Tant qu'il est nul, l'écran dit que l'éditeur n'a pas signé, « Signer » reste éteint, le serveur refuse la signature et le PDF ne part pas (409). Écartée : afficher « Signé par Florian Martins » dès la planche validée. Valider un dessin n'est pas signer une attestation, et une fausse attestation est un délit. **Il se pose sur son « je signe », et une version neuve du texte (`VERSION_ATTESTEE`) demande une signature neuve des deux côtés.** Posé le 30 novembre 2026, sur son « je signe » après relecture des quatre phrases.
+
+**Le volet 2 se signe au nom de son compte**, lu dans la base, jamais envoyé par le navigateur : on signe pour soi. Une ligne par version, que l'application écrit et ne corrige ni n'efface (0205). Un seul texte pour l'écran et le PDF (`contenuDeLAttestationDeCaisse`) : l'écran en lit le résumé, le PDF la phrase entière avec SIRET et adresse.
+
+**Le total cumulé se lit dans le journal, jamais dans `paiements_facture`** : le dernier état de chaque paiement, rien s'il est retiré. Un paiement effacé à la main de la table vivante ne le ferait pas baisser. Chaque clôture d'année le fige avec le total de l'année, dans son empreinte. Aucune clôture n'existait encore sur une base réelle : la forme de l'empreinte d'une clôture a changé sans rien rendre faux.
+
+**Les cases de la déclaration** (`casesDeLaDeclaration`, `src/lib/achat-tva.ts`) : base en A2, taxe sur la ligne de son taux (08 ou 09), déduite en 20. **En franchise, l'écran se tait** : ce que l'artisan dépose alors n'est pas vérifié, et « déduite en ligne 20 » y serait faux.
+
+## §630 : Aucune catégorie ne se devine sur le libellé de la banque : le ticket tranche
+
+**Sa décision du 30 novembre 2026**, après avoir vu 23 lignes « À classer » (471), dont des pleins chez TotalEnergies. Proposé : ranger d'avance en Carburant les stations qui ne vendent que de l'essence. **Sa question l'a tranché** : *« si dans un Total Énergie je vais acheter un sandwich, est-ce qu'il va comprendre que c'est de la nourriture ? »* Non : la banque écrit le même libellé pour un plein et pour un sandwich, et deviner sur le montant ferait d'un bidon d'huile à 12 € un repas. Sa réponse : *« autant qu'on laisse comme ça ; lorsque le ticket est scanné, Cause tranchera »*.
+
+**Donc** : une ligne sans justificatif reste « À classer » tant qu'il ne choisit pas sa catégorie (`poserCategorie`) ; la nature lue sur le ticket la range (`categorieProposee`). Ne pas rouvrir sans un fait neuf : une erreur dans un dossier comptable coûte plus qu'une case vide.
+
+## §631 : Le dossier se voit avant de s'arrêter, en ses trois fichiers, par la composition même de l'arrêt
+
+**Sa demande du 30 novembre 2026** : *« ça serait bien de pouvoir voir le document comptable avant de l'arrêter et de l'envoyer au comptable, car s'il y a une erreur, comment on la corrige ? »* Puis, devant la planche qui ne montrait que le PDF : *« ils sont où les autres documents ? Il y en avait 3. Et ils ont pas tous la même tête. »* Planche `appli/soignee/apercu-du-dossier.html`, validée le 1er décembre 2026.
+
+**Ce qui est fait.** `arreterLeDossier` est coupé en deux : `composerLeDossier` (les refus, puis le PDF, les feuilles de l'Excel, le classeur et le texte du FEC, sans rien écrire) et l'arrêt, qui compose puis range. L'aperçu (`/termines/comptable/apercu?au=…[&du=…]`) et sa route PDF appellent `composerLeDossier` : **une seule composition**, donc ce qui se voit est ce qui part (la suite base compare le FEC rangé à celui de l'aperçu, à l'octet). Le bouton de la feuille, à la même place, devient « Voir le dossier » ; « Arrêter et ranger » et « Corriger » vivent dans la capsule de la visionneuse.
+
+**Chaque fichier avec sa tête** : le PDF dans la visionneuse de Cause, l'Excel en classeur à quatre onglets, le FEC en colonnes (neuf des dix-huit, les autres partent dans le fichier). Le tout aux jetons de la charte : un classeur peint en vert Excel en dur serait illisible sur les chartes sombres.
+
+**Écarté.** Remplacer un dossier rangé par une version neuve : deux dossiers pour une période, et le comptable sur le mauvais (0144 refuse l'UPDATE et le DELETE, et c'est voulu). Ranger un brouillon puis le valider : un dossier de plus en base, pour un geste qui n'a besoin d'aucune trace.
+
+**Ce que ça coûte.** L'écran compose le dossier, puis la visionneuse demande son PDF, qui le recompose : deux compositions par aperçu. Accepté : rien n'est gardé entre les deux, donc rien ne peut diverger, et un aperçu se regarde une fois par mois.
+
+## §632 : Le journal des paiements se clôt à la fin de l'EXERCICE, et chaque clôture reprend ce qui suit la précédente
+
+**Son « corrige le trou » du 1er décembre 2026.** La clôture de 0204 suivait l'année civile. Le BOFiP (BOI-TVA-DECLA-30-10-30) demande une clôture annuelle, **ou par exercice quand l'exercice ne suit pas l'année civile** : une société qui finit au 30 juin aurait eu un journal fermé au 31 décembre, ce que la règle ne prévoit pas.
+
+**Ce qui est fait, dans 0205 corrigée en place** (elle n'est passée sur aucune base servie : son espace suit `main`, et elle n'y est pas) : `entreprises.mois_fin_exercice` (12 par défaut, l'année civile, celle d'une micro-entreprise), `exercice_du_jour(jour, mois)` qui nomme l'exercice par l'année où il finit (la colonne `annee` des clôtures garde donc son sens pour l'année civile), et la même règle en TypeScript (`src/lib/exercice.ts`) pour l'écran.
+
+**La clôture ne relit plus de dates.** Elle reprend les rangs qui suivent la clôture précédente, jusqu'à la dernière ligne. Si le mois de fin change, aucune ligne n'est close deux fois et aucune n'est oubliée ; l'exercice de transition est plus long, comme dans la vie d'une entreprise qui change de date de clôture. `test-migration-0205-base-habitee.ts` le prouve, et rougit sur l'ancienne 0205.
+
+**Ce qui reste distinct, et doit le rester :** l'arrêt du dossier comptable, qu'il choisit au jour près, autant de fois qu'il veut (§631). La clôture du journal ne touche ni ses dossiers ni ses dates, et ne se voit pas.
+
+**Où il la choisit :** Réglages, Identité, sous la forme juridique, « Fin de votre année comptable » (`ChampFinDExercice.tsx`, planche `appli/soignee/fin-d-exercice.html` validée le 1er décembre 2026). Le mot « exercice » ne s'affiche pas : *« je lis ça, je sais pas pourquoi il y a ça »*. Une ligne dessous dit quand en changer. Réservé au patron, comme toute l'identité ; un mois hors de 1 à 12 est refusé par l'action, ignoré par le dépôt, et interdit par la base. `test-fin-d-exercice-e2e.ts` joue son geste jusqu'à la base.
+
+**Une base d'agent où l'ancienne 0205 est passée** (le runner enregistre les migrations par nom) ne prend pas la correction : y rejouer à la main la colonne, `exercice_du_jour` et `journaliser_paiement` de 0205. Aucune base servie n'est dans ce cas.
+
+## §633 : « Les effacer » efface tout ce qui n'est pas sur la liste de ce qui reste, et la base garde la porte
 
 **Sa décision du 30 novembre et du 1er décembre 2026** (planche `appli/soignee/garder-ses-factures.html`) : en partant, l'artisan choisit de garder ses pièces dix ans ou de les effacer. Trois choix de structure, et leur pourquoi.
 
@@ -38932,9 +39006,9 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et vide veut dire garder : la règle du 5 novembre (question 33) devient le défaut, le côté qui ne détruit rien. Un compte qui rouvre oublie sa réponse (`REPONSE_OUBLIEE`), pour qu'un ancien « effacer » ne vaille jamais pour un départ qu'il n'a pas redit.
 
-## §628 : L'archive gardée dix ans s'efface d'un bloc, sur une marque que la base refuse avant le terme
+## §634 : L'archive gardée dix ans s'efface d'un bloc, sur une marque que la base refuse avant le terme
 
-**1er décembre 2026, migration 0210.** Un compte qui a répondu « garder », ou rien, garde ses pièces dix ans ; rien ne les effaçait ensuite. `effacerLesArchivesEchues` lit la dernière échéance que la base calcule (`derniere_echeance_de_l_archive`, sous la RLS de l'appelant), la règle pure décide (`archiveAEffacer`, qui reprend `archiveEchue`), puis l'archive part par `effacerToutLeCompteDans`, le chemin de « effacer » (§627), qui recompte.
+**1er décembre 2026, migration 0210.** Un compte qui a répondu « garder », ou rien, garde ses pièces dix ans ; rien ne les effaçait ensuite. `effacerLesArchivesEchues` lit la dernière échéance que la base calcule (`derniere_echeance_de_l_archive`, sous la RLS de l'appelant), la règle pure décide (`archiveAEffacer`, qui reprend `archiveEchue`), puis l'archive part par `effacerToutLeCompteDans`, le chemin de « effacer » (§633), qui recompte.
 
 **D'un bloc, jamais pièce par pièce** : c'était déjà la règle écrite de `archiveEchue` (un avoir tient à sa facture, une facture à son devis). L'effacer pièce à pièce aurait demandé une date par déclencheur et laissé des orphelins.
 
@@ -38943,7 +39017,7 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 **La règle d'échéance vit à deux endroits, et c'est assumé** : `echeanceConservation` pour l'écran, `echeance_de_conservation` en SQL pour la serrure, qui ne peut pas lire le code. `test-fermeture-compte-db.ts` les confronte. La base y ajoute les avoirs et les paiements avec LEUR date, plus tardive que leur facture : elle est plus prudente que l'écran, jamais moins. Une pièce sans date sûre (facture numérotée jamais émise) rend NULL : rien ne part, et le journal le dit.
 
 **Stripe qui arrête seul ferme le compte** (`abonnementFermeLeCompte`, `fermerSiArreteSansLui`) : sans réponse, donc « garder » ; une fermeture déjà posée ne bouge pas, et une reprise rouvre comme avant. L'impayé ne ferme rien, il se règle encore.
-## §629 : L'impayé coupe quinze jours après une mise en demeure RÉELLEMENT partie, et le préavis d'une version part par e-mail
+## §635 : L'impayé coupe quinze jours après une mise en demeure RÉELLEMENT partie, et le préavis d'une version part par e-mail
 
 **D'où ça vient.** Le contre-audit des conditions générales (30 novembre 2026, rangé dans `docs/` avec la version 5 des conditions, lot voisin) a relevé quatre promesses que le code ne tenait pas. Sa consigne du 1er décembre : *« Code ce qu'il reste à coder »*.
 
@@ -38963,3 +39037,4 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 **Le préavis trop court se dit.** Une version déployée tard laisse moins de trente jours : l'e-mail part, et `logger.error` demande de repousser `enVigueurLe`. Le mécanisme d'acceptation (`exigeeMaintenant`) n'a pas été touché.
 
 **Ce qui n'est pas fait** : la hausse de prix (14.7), faute de tout mécanisme de hausse dans le code ; la phrase à l'écran pour le SIREN saisi après la carte, faute de place prévue (une planche d'abord) ; le planificateur, que rien n'appelle encore.
+**Pas encore** : les cases de la CA3 nommées à l'écran (`TODO.md`). ~~La ligne autoliquidée dans le PDF et l'Excel du dossier.~~ Faite le 30 novembre : le ticket réécrit dit « Autoliquidation » et jamais « dont TVA » (ce serait une TVA payée), la ligne « TVA autoliquidée X », la catégorie son compte, l'Excel sa colonne et sa catégorie dans la balance.

@@ -1,4 +1,5 @@
 import { positionEffective } from "@/lib/mentions-legales";
+import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -80,6 +81,7 @@ export default async function IdentitePage() {
         initial={{
           nom: e?.nom ?? "",
           formeJuridique: e?.formeJuridique ?? "",
+          moisFinExercice: e?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT,
           adresse: e?.adresse ?? "",
           siret: e?.siret ?? "",
           numeroRm: e?.numeroRm ?? "",

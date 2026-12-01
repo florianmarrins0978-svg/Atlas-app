@@ -149,6 +149,12 @@ export const entreprises = pgTable("entreprises", {
    */
   numerosComptes: jsonb("numeros_comptes").$type<Record<string, string>>().notNull().default({}),
   /**
+   * Le mois où finit l'exercice (migration 0205) : 12, l'année civile, par
+   * défaut. Le journal des paiements se clôt à la fin de chaque exercice
+   * (`src/lib/exercice.ts`).
+   */
+  moisFinExercice: smallint("mois_fin_exercice").notNull().default(12),
+  /**
    * Le capital social et le RCS (migration 0072) — n'ont de sens que pour une
    * société, jamais une EI ou une micro-entreprise (`formeADuCapital`).
    * Le RCS n'a pas de second numéro : c'est le SIREN, déjà dans le SIRET.
@@ -2949,6 +2955,8 @@ export const journalDesPaiements = pgTable(
     solde: boolean("solde").notNull(),
     origine: text("origine").notNull(),
     ecritLe: timestamp("ecrit_le", { withTimezone: true }).notNull(),
+    /** Qui a fait le geste (migration 0204) ; vide quand Cause l'a fait seule, ou pour la reprise de 0202. */
+    ecritPar: uuid("ecrit_par"),
     empreintePrecedente: text("empreinte_precedente").notNull(),
     empreinte: text("empreinte").notNull(),
   },
@@ -2956,6 +2964,45 @@ export const journalDesPaiements = pgTable(
     unique("journal_des_paiements_rang_unique").on(t.entrepriseId, t.rang),
     index("journal_des_paiements_paiement_idx").on(t.entrepriseId, t.paiementId),
   ]
+);
+
+/**
+ * La clôture de chaque année du journal des paiements (migration 0204) :
+ * écrite par la base au premier paiement de l'année suivante, chaînée à la
+ * précédente, et que l'application ne peut que lire.
+ */
+export const cloturesDuJournal = pgTable(
+  "clotures_du_journal",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id").notNull(),
+    annee: integer("annee").notNull(),
+    lignes: bigint("lignes", { mode: "number" }).notNull(),
+    premierRang: bigint("premier_rang", { mode: "number" }).notNull(),
+    dernierRang: bigint("dernier_rang", { mode: "number" }).notNull(),
+    derniereEmpreinte: text("derniere_empreinte").notNull(),
+    closeLe: timestamp("close_le", { withTimezone: true }).notNull(),
+    /** Ce que l'année a encaissé, et le total depuis le premier paiement (migration 0205). */
+    totalAnnee: numeric("total_annee", { precision: 14, scale: 2 }),
+    grandTotal: numeric("grand_total", { precision: 14, scale: 2 }),
+    empreintePrecedente: text("empreinte_precedente").notNull(),
+    empreinte: text("empreinte").notNull(),
+  },
+  (t) => [unique("clotures_du_journal_annee_unique").on(t.entrepriseId, t.annee)]
+);
+
+/** L'attestation de caisse signée par l'artisan, pour une version de Cause (migration 0205). */
+export const attestationsCaisse = pgTable(
+  "attestations_caisse",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id").notNull(),
+    version: text("version").notNull(),
+    signePar: uuid("signe_par").notNull(),
+    nomDuSignataire: text("nom_du_signataire").notNull(),
+    signeLe: timestamp("signe_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("attestations_caisse_version_unique").on(t.entrepriseId, t.version)]
 );
 
 export const lignesFacture = pgTable(

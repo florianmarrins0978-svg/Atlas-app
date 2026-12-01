@@ -162,6 +162,18 @@ const HORS_CHARTE: Array<{
   },
   {
     /**
+     * **Les cartes de « Les paiements » dans Mes données**, depuis le
+     * 30 novembre 2026 (sa planche `appli/soignee/attestation-de-caisse.html`,
+     * validée) : l'attestation se touche, et c'est une carte pleine largeur
+     * qui porte un titre et sa phrase, sous la copie des données qui a la même
+     * forme. Une plage, pas un geste en capsule.
+     */
+    motif: /^src[/\\]app[/\\]reglages[/\\]donnees[/\\]CarteDesPaiements\.tsx$/,
+    pourquoi: "carte pleine largeur qu'on parcourt (l'attestation de caisse), plage et non geste en capsule",
+    seulement: /data-atlas=\{repere\}/,
+  },
+  {
+    /**
      * **La ligne du plafond de la franchise, juste sous ces deux cartes** —
      * sa planche du 5 novembre 2026 (`appli/soignee/franchise-plafond.html`,
      * A, retenue le 6 novembre). Une plage teintée pleine largeur, ambre puis

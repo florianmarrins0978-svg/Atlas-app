@@ -145,6 +145,30 @@ async function main() {
     assert.deepStrictEqual(lignes.map((l) => Number(l.rang)), lignes.map((_, i) => i + 1));
   });
 
+  // Migration 0204 : qui a fait le geste, et la relecture de la chaîne.
+  await test("chaque geste porte son auteur : celui de la session qui l'a fait", async () => {
+    const auteurs = await withEntreprise(A.utilisateurId, A.entrepriseId, async (tx) => {
+      const r = await tx.execute(sql`SELECT DISTINCT ecrit_par::text AS auteur FROM journal_des_paiements`);
+      return r.rows.map((x) => (x as { auteur: string | null }).auteur);
+    });
+    assert.deepStrictEqual(auteurs, [A.utilisateurId]);
+  });
+
+  await test("l'auteur n'ouvre rien : aucune politique de la base ne lit app.auteur_id", async () => {
+    const { rows } = await pool.query(`SELECT policyname FROM pg_policies WHERE coalesce(qual, '') || coalesce(with_check, '') LIKE '%app.auteur_id%'`);
+    assert.deepStrictEqual(rows, []);
+  });
+
+  await test("la base relit la chaîne et la dit intacte ; l'export porte le contrôle, les clôtures et l'heure exacte", async () => {
+    const n = (await journal(A)).length;
+    const e = await exporterEntreprise(A);
+    const [controle] = e.tables.controle_du_journal as { lignes: number; rompuAu: null; raison: null; totalEncaisse: string }[];
+    assert.deepStrictEqual({ ...controle, totalEncaisse: undefined }, { lignes: n, rompuAu: null, raison: null, totalEncaisse: undefined });
+    assert.ok(Array.isArray(e.tables.clotures_du_journal), "les clôtures manquent à l'export");
+    const [premiere] = e.tables.journal_des_paiements as { ecritLeExact: string }[];
+    assert.match(premiere!.ecritLeExact, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z$/, "l'heure à la microseconde manque : la chaîne ne se recalculerait pas hors de Cause");
+  });
+
   await fermerLimiteur();
   await pool.end();
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

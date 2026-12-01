@@ -17,7 +17,7 @@ import {
 } from "@/lib/dossier-du-comptable";
 import { ecrituresDuDossier, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
-import { ecrireClasseur } from "@/lib/xlsx";
+import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { logger } from "./logger";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "./storage";
 import { getEntreprise } from "./repositories/entreprises";
@@ -47,6 +47,22 @@ import { jourIso } from "@/lib/jour";
  */
 
 export type ResultatArret = { ok: true; id: string } | { ok: false; raison: string };
+
+/**
+ * Le dossier composé, pas encore rangé : ce que l'aperçu montre, et ce que
+ * l'arrêt range tel quel. Le FEC reste ici en texte : l'aperçu le lit en
+ * colonnes, le rangement l'écrit en ISO 8859-15.
+ */
+export type DossierCompose = {
+  du: string;
+  au: string;
+  gardeJusquAu: string;
+  pdf: Uint8Array;
+  excel: Uint8Array;
+  feuilles: Feuille[];
+  fec: string;
+};
+export type ResultatComposition = { ok: true; dossier: DossierCompose } | { ok: false; raison: string };
 
 /**
  * Un fichier rangé, lu dans le stockage. Une pièce disparue n'empêche pas le
@@ -150,7 +166,10 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promis
           fournisseur: l.ticket.fournisseur,
           date: l.ticket.dateAchat,
           totalTtc: l.ticket.totalTtc,
-          tva: l.ticket.tvaDeductible,
+          // Autoliquidée, la facture ne porte aucune TVA payée : sa déductible
+          // est l'autoliquidation, qui se dit à part sur le ticket réécrit.
+          tva: l.ticket.tvaAutoliquidee !== null ? null : l.ticket.tvaDeductible,
+          autoliquidee: l.ticket.tvaAutoliquidee,
           photo: await original(l),
           photoNette: l.ticket.photoNetteCle ? await lire(l.ticket.photoNetteCle, "image") : null,
           lignes: l.ticket.lignesImprimees,
@@ -199,7 +218,17 @@ async function piecesDejaRangees(ctx: Ctx, du: string): Promise<Record<string, n
   return { [annee]: avant.filter((l) => prendUnNumeroA({ factureEmise: l.factureEmise?.numero ?? null })).length };
 }
 
-export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatArret> {
+/**
+ * VOIR LE DOSSIER AVANT DE L'ARRÊTER — sa demande du 30 novembre 2026 : *« ça
+ * serait bien de pouvoir voir le document comptable avant de l'arrêter et de
+ * l'envoyer au comptable, car s'il y a une erreur, comment on la corrige ? »*
+ * (planche `appli/soignee/apercu-du-dossier.html`, validée le 1er décembre).
+ *
+ * **Une seule composition pour l'aperçu et pour l'arrêt** : les mêmes refus,
+ * les mêmes trois fichiers. Rien n'est écrit, ni dans la base ni dans le
+ * stockage ; un dossier rangé, lui, ne change plus (0144).
+ */
+export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatComposition> {
   const enCours = await dossierEnCours(ctx, demande.maintenant);
   // Le début ne se choisit qu'au PREMIER dossier ; ensuite, c'est le lendemain
   // du précédent, et rien d'autre : deux dossiers ne couvrent jamais un même jour.
@@ -276,21 +305,27 @@ export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; a
     franchise: x.franchise,
   });
   const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, especes });
-  const fec = enIso885915(texteDuFec(ecritures));
-  const excel = await ecrireClasseur(
-    feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte }),
-    demande.maintenant
-  );
+  const fec = texteDuFec(ecritures);
+  const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
+  const excel = await ecrireClasseur(feuilles, demande.maintenant);
 
+  return { ok: true, dossier: { du, au: demande.au, gardeJusquAu: garde, pdf, excel, feuilles, fec } };
+}
+
+/** « Arrêter et ranger » : le dossier composé comme l'aperçu l'a montré, puis rangé, et il ne change plus. */
+export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatArret> {
+  const c = await composerLeDossier(ctx, demande);
+  if (!c.ok) return c;
+  const { du, au, gardeJusquAu: garde, pdf, excel, fec } = c.dossier;
   const dossier = `entreprises/${ctx.entrepriseId}/dossiers`;
   const [objetPdf, objetExcel, objetFec] = await Promise.all([
     enregistrerObjet(dossier, Buffer.from(pdf), ".pdf", "application/pdf"),
     enregistrerObjet(dossier, Buffer.from(excel), ".xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"),
-    enregistrerObjet(dossier, Buffer.from(fec), ".txt", "text/plain; charset=iso-8859-15"),
+    enregistrerObjet(dossier, Buffer.from(enIso885915(fec)), ".txt", "text/plain; charset=iso-8859-15"),
   ]);
   const r = await rangerDossier(ctx, {
     du,
-    au: demande.au,
+    au,
     fichierCle: objetPdf.storageKey,
     tailleOctets: objetPdf.tailleOctets,
     empreinte: objetPdf.checksum,

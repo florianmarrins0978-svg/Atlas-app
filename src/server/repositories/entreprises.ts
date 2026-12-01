@@ -29,6 +29,7 @@ import { FORMATS_NUMERO } from "@/lib/numero-documents";
 import type { CleCouleur } from "@/lib/couleurs-planning";
 import { MAX_EQUIPES, MAX_SALARIES } from "@/lib/equipes";
 import { capitalEnBase } from "@/lib/mentions-legales";
+import { moisFinValide } from "@/lib/exercice";
 import { lireObjet } from "../storage";
 import type { AttestationDocument, LogoDocument } from "../pdf/document-commun";
 import { logger } from "../logger";
@@ -151,6 +152,8 @@ export async function mettreAJourEntreprise(
     nombreEquipes?: number;
     nombreSalaries?: number;
     periodiciteTva?: "mensuelle" | "trimestrielle";
+    /** Le mois où finit l'exercice (migration 0205, `src/lib/exercice.ts`). */
+    moisFinExercice?: number;
     adresse?: string | null;
     siret?: string | null;
     numeroRm?: string | null;
@@ -427,6 +430,12 @@ export async function mettreAJourEntreprise(
     // levée par une action serveur n'atteint jamais l'écran du patron
     // (`AGENTS.md`). Le refus se fait donc ici, en silence et sans casse : la
     // périodicité reste celle d'avant, et le réglage n'a simplement pas bougé.
+    // Un mois hors de 1 à 12 ne s'écrit pas : la base le refuserait de toute
+    // façon (`entreprises_mois_fin_exercice_valide`), et l'action l'a déjà dit.
+    if (data.moisFinExercice !== undefined) {
+      const m = moisFinValide(data.moisFinExercice);
+      if (m !== null) valeurs.moisFinExercice = m;
+    }
     if (data.periodiciteTva === "mensuelle" || data.periodiciteTva === "trimestrielle") {
       valeurs.periodiciteTva = data.periodiciteTva;
     }

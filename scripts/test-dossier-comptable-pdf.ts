@@ -60,7 +60,7 @@ async function pdfVide(): Promise<Uint8Array> {
   return d.save();
 }
 
-const COMPTES = { ventes: "706", clients: "411", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562" };
+const COMPTES = { ventes: "706", clients: "411", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaImmobilisations: "44562", tvaAutoliquidee: "4452" };
 const COMPTE: Partial<Record<CleCompta, string>> = { carburant: "6061", materiaux: "601", aClasser: "471", impots: "635", prelevement: "108", loyer: "6132", clients: "411", apport: "108", repas: "6256", remboursement: "471" };
 
 /** Une ligne du dossier ; ce qui n'est pas dit est ce qu'une ligne sans pièce porte. */
@@ -286,6 +286,23 @@ async function main() {
     // Les lignes d'une catégorie se suivent par date : septembre avant octobre.
     assert.ok(carburant.texte.indexOf("CB ESSO") < carburant.texte.indexOf("CB TOTALENERGIES"));
     assert.match(clients!.texte, /F2026-000028 21\/10 VIR LALA/, "un paiement de client ne porte pas le numéro de sa facture");
+  });
+
+  // L'autoliquidation (migration 0203) : la facture du sous-traitant ne porte
+  // aucune TVA payée. Son ticket réécrit ne doit pas dire « dont TVA » (ce
+  // serait une TVA payée), et la ligne dit ce qui est dû.
+  await test("une facture autoliquidée dit sa TVA due, au 4452 et déduite au 44566, et son ticket n'invente pas de TVA payée", async () => {
+    const martin = ligne({ ref: "A 190", jour: "2026-10-29", libelle: "VIR TERRASSEMENT MARTIN", sens: "sortie", montant: "2400.00", cle: "soustraitance", compte: "604", autoliquidee: 48000, piece: ticket({ fournisseur: "Terrassement Martin", date: "2026-10-20", totalTtc: "2400.00", tva: null, autoliquidee: "480.00" }), ecart: { genre: "juste" } });
+    const lus = await lirePages(await dossier([martin]));
+    const page = lus.find((p) => p.texte.startsWith("Sous-traitance 604"));
+    assert.ok(page, "la page de la sous-traitance manque");
+    // Sous la ligne, sans « … » : la colonne coupait « HT …, TVA autoliquidée ».
+    assert.match(page.texte, /VIR TERRASSEMENT MARTIN TVA autoliquidée 480,00 € -2\s400,00 €/);
+    assert.match(page.texte, /TVA autoliquidée due au 4452 et déduite au 44566\./);
+    assert.match(page.texte, /Autoliquidation 480,00 €/);
+    assert.doesNotMatch(page.texte, /dont TVA/);
+    const franchise = tout(await lirePages(await dossier([martin], { franchise: true })));
+    assert.match(franchise, /TVA autoliquidée due au 4452, non déduite en franchise\./);
   });
 
   await test("le registre des ventes compte les avoirs, les règlements, et les factures d'avant payées pendant", async () => {

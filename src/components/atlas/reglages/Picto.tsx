@@ -54,7 +54,9 @@ export type NomPicto =
   | "email"
   | "corbeille"
   | "euro"
-  | "horloge-sable";
+  | "horloge-sable"
+  | "bouclier"
+  | "bouclier-alerte";
 
 const TRACES: Record<NomPicto, React.ReactNode> = {
   suivant: <path d="M9 5l7 7-7 7" />,
@@ -208,6 +210,19 @@ const TRACES: Record<NomPicto, React.ReactNode> = {
   // L'avance immédiate (lot 3), recopiés du kit : « Il paie la moitié », puis
   // « En attente de Mr. Lambert ».
   euro: <path d="M16.5 7.2A6 6 0 1 0 16.5 16.8M5.5 10.5h8M5.5 13.5h8" />,
+  // Le journal des paiements (Mes données, 30 novembre 2026) : intact, ou touché.
+  bouclier: (
+    <>
+      <path d="M12 3.5l7 3v5.2c0 4.3-2.9 7.6-7 8.8-4.1-1.2-7-4.5-7-8.8V6.5z" />
+      <path d="M8.8 12.2l2.2 2.2 4.2-4.4" />
+    </>
+  ),
+  "bouclier-alerte": (
+    <>
+      <path d="M12 3.5l7 3v5.2c0 4.3-2.9 7.6-7 8.8-4.1-1.2-7-4.5-7-8.8V6.5z" />
+      <path d="M12 8.5v4.5M12 16.2v.3" />
+    </>
+  ),
   "horloge-sable": (
     <>
       <path d="M5.5 3.5h13M5.5 20.5h13" />

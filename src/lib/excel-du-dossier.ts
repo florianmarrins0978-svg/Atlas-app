@@ -83,9 +83,11 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
   const A = sortiesDansLOrdre(e.lignes);
   const achats: Feuille = {
     nom: "Achats",
-    largeurs: [10, 11, 22, 26, 9, 11, 10, 11, 11, 38, 30, 9],
+    largeurs: [10, 11, 22, 26, 9, 11, 10, 11, 13, 11, 38, 30, 9],
     lignes: [
-      ["Pièce", "Date", "Payé à", "Catégorie", "Compte", "HT", "TVA", "Compte TVA", "TTC", "Ligne de banque", "Justificatif", "Page PDF"].map((t) => T(t)),
+      // « TVA autoliquidée » à part : elle n'est pas payée au fournisseur, elle
+      // est due à l'État (4452) ; la mêler à la TVA ferait HT + TVA ≠ TTC.
+      ["Pièce", "Date", "Payé à", "Catégorie", "Compte", "HT", "TVA", "Compte TVA", "TVA autoliquidée", "TTC", "Ligne de banque", "Justificatif", "Page PDF"].map((t) => T(t)),
       ...A.map((l) => [
         T(l.ref),
         D(l.jour),
@@ -95,6 +97,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
         N(l.ht),
         N(l.tva),
         T(l.tva > 0 ? l.compteTva : ""),
+        l.autoliquidee ? N(l.autoliquidee) : ({ t: "vide" } as Cellule),
         N(l.ttc),
         T(l.libelle),
         T(l.tvaNonLue ? `${l.pieceEnMots}, TVA à lire sur la pièce` : l.pieceEnMots),
@@ -109,7 +112,8 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
         somme("F", A.length, total(A, (l) => l.ht)),
         somme("G", A.length, total(A, (l) => l.tva)),
         { t: "vide" },
-        somme("I", A.length, total(A, (l) => l.ttc)),
+        somme("I", A.length, total(A, (l) => l.autoliquidee ?? 0)),
+        somme("J", A.length, total(A, (l) => l.ttc)),
       ],
     ],
   };
@@ -157,6 +161,7 @@ export function feuillesDuDossier(e: EntreeDeLExcel): Feuille[] {
     [e.comptes.tvaCollectee, nomCategorie("tvaCollectee")],
     [e.comptes.tvaEnAttente, nomCategorie("tvaEnAttente")],
     [e.comptes.tvaDeductible, nomCategorie("tvaDeductible")],
+    [e.comptes.tvaAutoliquidee, nomCategorie("tvaAutoliquidee")],
     [e.comptes.tvaImmobilisations, nomCategorie("tvaImmobilisations")],
   ];
   const categoriesDu = (compte: string) => [

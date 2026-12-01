@@ -229,6 +229,10 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     "/reglages/documents/message",
     "/reglages/documents/numero",
     "/reglages/donnees",
+    // L'attestation de caisse et son PDF (30 novembre 2026) vivent sous Mes
+    // données, et en héritent la fermeture : le patron signe pour son entreprise.
+    "/reglages/donnees/attestation",
+    "/reglages/donnees/attestation/pdf",
     // Fermer le compte (5 novembre 2026) vit sous Mes données, et hérite de
     // sa fermeture : c'est le geste du patron, et de lui seul.
     "/reglages/donnees/fermer",
@@ -256,6 +260,9 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     // dossier montre chaque ligne de banque et ses montants. La pièce d'une
     // ligne (ticket, facture) se sert par sa propre route, fermée de même.
     "/termines/comptable",
+    // L'aperçu du dossier avant l'arrêt (1er décembre 2026), fermé comme le dossier.
+    "/termines/comptable/apercu",
+    "/termines/comptable/apercu/pdf",
     // L'attestation signée du comptable (27 octobre 2026), fermée comme son dossier.
     "/termines/comptable/attestations/xxxx/pdf",
     "/termines/comptable/bilans/xxxx/xxxx",

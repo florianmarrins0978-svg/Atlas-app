@@ -1349,7 +1349,7 @@ qu'avec des entreprises, celui dont tous les paiements passent par la banque.
 
 - ~~« Remettre » efface la trace d'un paiement retiré ;~~ (30 novembre 2026 : le journal la garde)
 - ~~un acompte reçu sur une facture en brouillon se modifie ou se supprime sans trace ;~~ (idem)
-- ~~aucune empreinte qui prouve qu'un paiement n'a pas bougé~~ (idem), aucune archive annuelle.
+- ~~aucune empreinte qui prouve qu'un paiement n'a pas bougé~~ (idem), ~~aucune archive annuelle~~ (30 novembre 2026 : chaque année se ferme, avec ce qu'elle a encaissé et le total depuis le début).
 
 **Tant que ce n'est pas corrigé, l'attestation ne se signe pas.**
 
@@ -1357,11 +1357,11 @@ qu'avec des entreprises, celui dont tous les paiements passent par la banque.
 
 | | Qui | Où en est-on |
 |---|---|---|
-| choisir la forme : la planche `appli/soignee/journal-des-paiements.html` | vous | planche du 29 novembre 2026, à regarder |
+| ~~choisir la forme~~ | vous | ~~fait le 30 novembre 2026 : sans historique visible, puis votre « oui » à `appli/soignee/attestation-de-caisse.html`~~ |
 | le journal où rien ne s'efface, l'empreinte chaînée | moi | fait le 30 novembre 2026, en coulisse, sans rien changer à l'écran |
-| qui a fait le geste, l'archive annuelle | moi | à faire |
-| l'attestation générée pour chaque artisan, dans Mes données | moi | après le journal |
-| signer le volet 1 pour chaque grande version | vous | quand le journal est en place |
+| ~~qui a fait le geste, l'archive annuelle~~ | moi | ~~fait le 30 novembre 2026~~ |
+| ~~l'attestation générée pour chaque artisan, dans Mes données~~ | moi | ~~fait le 30 novembre 2026 : elle se lit, et se signera dès que le volet 1 l'est~~ |
+| ~~signer le volet 1 pour la version de décembre 2026~~ | vous | ~~fait le 30 novembre 2026 : votre « je signe », après relecture des quatre phrases~~. Une version neuve du texte demandera une signature neuve |
 
 Le détail et les sources : `docs/coins-du-ticket-et-fec.md`, section 6.
 

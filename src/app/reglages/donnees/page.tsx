@@ -12,6 +12,9 @@ import BoutonTelecharger from "./BoutonTelecharger";
 import Picto from "@/components/atlas/reglages/Picto";
 import Link from "next/link";
 import { garderLaPage } from "@/server/garde-page";
+import { etatDesPaiements } from "@/server/repositories/attestation-caisse";
+import { attestationDue } from "@/lib/attestation-caisse";
+import CarteDesPaiements from "./CarteDesPaiements";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +55,8 @@ export default async function DonneesPage() {
   // 26 octobre 2026) : c'est le même que celui que porte `download`, et non
   // une seconde écriture qui finirait par diverger.
   const nomFichier = nomFichierSauvegarde(entreprise?.nom ?? "Entreprise", new Date());
+  const paiements = await etatDesPaiements(ctx);
+  const annee = new Date().getFullYear();
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -104,6 +109,23 @@ export default async function DonneesPage() {
               </span>
             </PlageTon>
           </div>
+        </Paquet>
+
+        {/* **LES PAIEMENTS** (sa planche `attestation-de-caisse.html`, validée le
+            30 novembre 2026) : la base relit la chaîne à chaque ouverture, dit
+            l'archive de l'année, et mène à l'attestation quand elle est due.
+            Aucun historique ici : sa remarque du 29 novembre, la trace reste
+            en coulisse, dans le fichier ci-dessus. */}
+        <Paquet titre="Les paiements" sansPlage>
+          {paiements.rompuAu === null ? (
+            <CarteDesPaiements picto="bouclier" ton="vert" titre="Paiements intacts" sous="Vérifiés à l'ouverture de cet écran." repere="paiements-intacts" />
+          ) : (
+            <CarteDesPaiements picto="bouclier-alerte" ton="rouge" titre="Un paiement a été touché" sous={`Hors de Cause, le paiement n° ${paiements.rompuAu}. Son original reste dans vos données.`} repere="paiement-touche" />
+          )}
+          <CarteDesPaiements picto="carton" ton="vert" titre={`Archive ${annee}`} sous={`Close au premier paiement de ${annee + 1}. Elle part avec vos données.`} repere="archive-de-l-annee" />
+          {attestationDue(entreprise?.regimeTva) && (
+            <CarteDesPaiements picto="document" ton="ambre" titre="Attestation de caisse" sous="À montrer en cas de contrôle des impôts." repere="vers-attestation" href="/reglages/donnees/attestation" />
+          )}
         </Paquet>
 
         {/* **FERMER SON COMPTE, À LA PLACE DE L'ADRESSE — 5 novembre 2026.**

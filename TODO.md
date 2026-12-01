@@ -3,7 +3,7 @@
 ## ⏳ LES CONDITIONS GÉNÉRALES, VERSION 5 : RÉDIGÉE LE 1er DÉCEMBRE 2026, LA BATTERIE À JOUER, PUIS CE QUI RESTE AVANT LE LANCEMENT
 ## ⏳ L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, LES SUITES BASE ET LA BATTERIE À JOUER
 
-Branche `claude/abonnement-conforme`, migrations 0212 (impayé) et 0213 (préavis), `ARCHITECTURE.md` §629. **Aucune
+Branche `claude/abonnement-conforme`, migrations 0212 (impayé) et 0213 (préavis), `ARCHITECTURE.md` §635. **Aucune
 suite base ni navigateur n'a été jouée** : sa consigne du 1er décembre, *« Pas de batterie ! »*. Restent à jouer, avec
 son « oui » : `test-impaye-db.ts` (neuve), `test-essai-avec-carte-db.ts` (deux cas neufs), `test-essai-lecture-seule-db.ts`,
 `test-migrations-sous-rls.ts`, `test-migrations-banc.ts`, puis la batterie (niveau 3 : `drizzle/`, `with-entreprise`).
@@ -145,7 +145,7 @@ Le tuyau au plus court en PE, les parts égales, un modèle par vanne, le minimu
 - ~~**Le montage d'un devis de fournisseur au-delà de six électrovannes** : il ne compose qu'une nourrice.~~ **Codé le 29 novembre 2026** (sa demande : *« fais-moi le tout dans l'ordre »*) : `montageDuDevis` passe par `composerLesNourrices` et `fichesNourrices`, deux nourrices dessinées l'une sous l'autre (`DepuisUnDevis.tsx`), ce qui manque compté sur les deux fiches. `test-devis-du-plan.ts`, vu rouge.
 - ~~**Les mots « goutte-à-goutte » de deux voies voisines se chevauchent** sur la nourrice en 3D, à corriger dans le module.~~ Sa réponse du 23 novembre 2026 : GAG et l'escalier, planche `appli/arrosage-nourrice-3d-gag.html`, puis *« c'est bien »* et *« pareil pour 12 vannes »*. **Codé** (`reperes.js`, et l'écran de secours `Dessin`) : sa section plus haut.
 - ~~**Le second regard se place par lui**, comme le premier : le croquis ne le porte pas encore, et le tuyau du té au second regard reste « à mesurer ».~~ **Tranché et codé le 30 novembre 2026** sur sa planche `appli/arrosage-deux-regards.html` (*« soit côte à côte, soit ailleurs dans le jardin… il faut que l'utilisateur puisse choisir et mettre la distance »*, puis *« Je valide la planche tu peux coder »*) : « Côte à côte » ou « Ailleurs » et la distance tapée, dans l'amenée ; le tuyau la prend, sa perte entre dans la pression, vide il reste à mesurer (`regards.ts`, `Amenee`, `calcul.js`). Règle datée dans `test-regles-du-patron.ts`, vue rouge.
-- **« Ailleurs » ne place pas le second regard sur le plan** : ses réseaux sont encore tracés depuis le premier, leurs tuyaux et tranchées comptés de là, et la réserve le dit dans le cadre de l'amenée. Le placer au doigt : **il le veut** (son « oui » du 30 novembre), et la planche attend son choix : `appli/arrosage-second-regard-au-doigt.html`, posée sur le vrai écran du plan (ses sources dans `appli/arrosage-second-regard-au-doigt-source/`). La distance s'y calcule sur le plan, les réseaux du second regard partent de lui. Rien de codé dans `src/` avant son « oui ». Le PDF ne porte aucune réserve, celle-ci comprise.
+- ~~**« Ailleurs » ne place pas le second regard sur le plan**~~ : **codé le 30 novembre 2026** sur son « Oui code » (`ARCHITECTURE.md` §627). Le second regard se pose au doigt, ses réseaux partent de lui, la distance se calcule. Attend la batterie, avec la photo du PEHD du second regard. Reste : le tuyau du té au second regard n'est pas dessiné sur les cartes. Le PDF ne porte aucune réserve.
 - ~~**Les instantanés des planches d'arrosage** ne portent aucune de ces règles.~~ **Reconstruits le 29 novembre 2026** (`scripts/reconstruire-instantanes-arrosage.mjs`, les cinq d'un coup) ; les onze planches qui s'en servent s'ouvrent sans erreur, leurs buses suivent Rain Bird.
 - ~~**Les numéros de la nourrice en 3D s'entassent à douze voies, en vue éclatée.**~~ **Tranché et codé le 29 novembre 2026** sur sa planche `appli/arrosage-nourrice-3d-numeros-12.html` : *« c'est une à la fois »* (éclatées, une nourrice à la fois, « Nourrice 1, Nourrice 2 » sous la vue ; montées, côte à côte), puis *« B un par pièces »* (un numéro par modèle, sur sa première pose restée ; toucher sa ligne allume les autres). Ses couleurs par pièce, montrées en C, ne sont pas retenues. `nourrice-3d/numeros.js`, `vue.js`, `Nourrice3D.tsx`.
 - **`scripts/verifier-maquette-arrosage-plan.mjs` plante** (`TypeError: Cannot read properties of null (reading 'getAttribute')`), avec les anciens instantanés comme avec les neufs : un repère de `appli/arrosage-plan.html` qu'il cherche n'existe plus. Il n'est pas dans la batterie, c'est pourquoi rien ne l'a dit. Vu le 29 novembre 2026.
@@ -238,7 +238,7 @@ espèces, le logiciel de caisse, le FEC.
 qu'elle a supprimé. Réponse proposée : la loi exige la trace, l'écran n'a pas à
 la montrer. Puis son « Continu » du 30.
 
-**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §624, migration 0202) : le
+**Codé le 30 novembre 2026** (`ARCHITECTURE.md` §624 et §628, migrations 0202 et 0204) : le
 journal des paiements, écrit par un déclencheur de la base à chaque paiement
 noté, corrigé ou retiré, chaîné par empreinte, que l'application ne peut que
 lire. Les paiements déjà là y sont repris. Il part dans Mes données. **Rien ne
@@ -248,17 +248,40 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
 
 **Reste à faire** (`docs/A-FAIRE.md` §19), dans cet ordre :
 
-1. **qui a fait le geste** : `withEntreprise` ne pose que l'entreprise.
-   Poser aussi `app.utilisateur_id` ouvrirait, dans toutes ses transactions,
-   les tables cloisonnées par personne (documents légaux, double
-   vérification) : à décider à part, avec une suite qui le prouve sans fuite ;
-2. **l'archive annuelle** (clôture de l'exercice, figée, avec l'empreinte de
-   la dernière ligne) et **le contrôle de la chaîne** lisible par lui ou un
-   contrôleur, dans Mes données ;
-3. **l'attestation** au modèle BOI-LETTRE-000242, volet 1 signé par lui pour
-   chaque grande version ;
-4. le reste de la planche (« intacts ou touchés hors de Cause ») attend sa
-   forme : sa remarque dit déjà « pas d'historique visible ».
+1. ~~**qui a fait le geste**~~ : codé le 30 novembre (migration 0204,
+   `ARCHITECTURE.md` §628), par `app.auteur_id`, qu'aucune politique ne lit ;
+2. ~~**l'archive annuelle** et **le contrôle de la chaîne**~~ : codés le
+   30 novembre (0204). L'année se clôt au premier paiement de la suivante, et
+   Mes données porte le contrôle. **Par exercice depuis le 1er décembre**
+   (§632) : la base suit `mois_fin_exercice`, qu'il choisit dans Identité
+   (« Fin de votre année comptable », planche validée et codée le 1er décembre). **Reste** : une année sans paiement après
+   elle n'est close qu'au paiement suivant. Un compte fermé garde son journal
+   (l'effacement des trente jours ne touche que ce qui n'est pas une pièce,
+   `fermeture-compte.ts`, lu le 30 novembre) ;
+3. ~~**l'attestation** au modèle BOI-LETTRE-000242~~ : codée le 30 novembre
+   (0205, `ARCHITECTURE.md` §629). Le volet 1 est signé : son « je signe » du
+   30 novembre, posé dans `VOLET_1_SIGNE_LE` ;
+4. ~~l'écran (« intacts ou touchés », l'archive, l'attestation à signer)~~ :
+   sa planche validée le 30 novembre, codée le même jour, avec le total
+   cumulé des encaissements (0205).
+
+## ✅ VOIR LE DOSSIER AVANT DE L'ARRÊTER : CODÉ LE 1er DÉCEMBRE 2026, SUR LA BRANCHE (batterie pas encore jouée)
+
+**Sa remarque du 30 novembre 2026 :** *« ça serait bien de pouvoir voir le
+document comptable avant de l'arrêter et de l'envoyer au comptable, car s'il y
+a une erreur, comment on la corrige ? »* Lu dans le code : « Arrêter et
+ranger » range tout de suite, pour de bon (`dossiers_comptables` sans UPDATE
+ni DELETE, 0144), et un dossier rangé ne se refait pas (« Ce dossier est déjà
+rangé »). Son « oui » à l'idée, puis la planche
+`appli/soignee/apercu-du-dossier.html`, sur les vrais écrans : le bouton de la
+feuille devient « Voir le dossier », l'aperçu se compose sans rien ranger, une
+erreur se corrige sur sa ligne, et « Arrêter et ranger » vit sous l'aperçu.
+Planche validée le 1er décembre 2026 (« Tu peux coder »), après son ajout :
+l'aperçu montre les TROIS fichiers, PDF, Excel et FEC (§631). Codé :
+`composerLeDossier`, `apercu/page.tsx`, `apercu/pdf/route.ts`. **Reste** : les
+suites `test-dossiers-comptables-db` et `-e2e` à jouer (il a refusé toute
+batterie le 1er décembre), puis main. Écartée : remplacer un dossier rangé par une version
+neuve (deux dossiers pour une période, le comptable sur le mauvais).
 
 ## ⏳ VOIR LE DOSSIER AVANT DE L'ARRÊTER : PLANCHE À REGARDER (30 novembre 2026)
 
@@ -299,9 +322,11 @@ franchise ; le FEC au journal OD (44566 et 4452, ou la charge en franchise).
 Vert ici : `test-achat-tva.ts`, `test-lecture-ticket.ts`,
 `test-dossier-trois-fichiers.ts` (18/18), `test-achats-autoliquides-db.ts`
 (6/6, sans vider la base). `test-autoliquidation-e2e.ts` part avec la
-batterie. **Pas fait :** le PDF et l'Excel du dossier ne montrent pas encore
-la ligne autoliquidée (le FEC la porte) ; la case de la déclaration (lignes
-A2, 08 et 20 de la CA3) n'est pas nommée à l'écran. **Le comptable confirme**
+batterie. ~~Le PDF et l'Excel du dossier ne montrent pas la ligne
+autoliquidée~~ (fait le 30 novembre). **Pas fait :** la case de la
+déclaration ~~n'est pas nommée à l'écran~~ : codée le 30 novembre sur sa
+planche validée (A2, 08 ou 09, 20 ; rien en franchise, ce qu'il y dépose
+n'est pas vérifié). **Le comptable confirme**
 la franchise (question 2 du document). **Pas regardé ici :** la réponse « Espèces
 déposées » à l'écran du Check up (la base de démonstration de ce poste avait
 été vidée par une suite) ; la batterie la parcourt.
