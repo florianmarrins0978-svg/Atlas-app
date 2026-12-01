@@ -248,16 +248,7 @@
           ]
         }
       ],
-      "images": [
-        {
-          "url": "https://www.forestryimages.org/browse/image/5361507",
-          "fichier": "donnees/phyto/brouillons/images/nematode-tiges-bulbes-racine.jpg",
-          "licence": "CC BY 3.0 US",
-          "credit": "Photo de Howard F. Schwartz, Colorado State University, Bugwood.org",
-          "partie": "racine",
-          "legende": "Des bulbes d’oignon abîmés par le nématode des tiges et des bulbes."
-        }
-      ],
+      "images": [],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

@@ -153,24 +153,7 @@
           ]
         }
       ],
-      "images": [
-        {
-          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Tranzschelia%20discolor%20%2833%29.jpg?width=1200",
-          "fichier": "donnees/phyto/brouillons/images/rouille-prunier-feuille.jpg",
-          "licence": "CC BY-SA 4.0",
-          "credit": "Photo de Colin Meurk, via Wikimedia Commons",
-          "partie": "feuille",
-          "legende": "Les taches jaunes de la rouille sur une feuille de pêcher, et non de prunier."
-        },
-        {
-          "url": "https://www.forestryimages.org/browse/image/5373855",
-          "fichier": "donnees/phyto/brouillons/images/rouille-prunier-feuille-2.jpg",
-          "licence": "CC BY 3.0 US",
-          "credit": "Photo de Florida Division of Plant Industry, Florida Department of Agriculture and Consumer Services, Bugwood.org",
-          "partie": "feuille",
-          "legende": "Une feuille de pêcher, et non de prunier, semée de taches de rouille."
-        }
-      ],
+      "images": [],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null
