@@ -1,0 +1,291 @@
+{
+  "version": "ephytia-2026-12-01",
+  "sources": [
+    {
+      "code": "ephytia-steree-pourpre",
+      "organisme": "INRAE, Ephytia (auteur : Département de la santé des forêts)",
+      "titre": "Champignons lignivores des feuillus (Chondrostereum purpureum), rubrique Forêts",
+      "url": "https://ephytia.inrae.fr/fr/C/18710/Forets-Champignons-lignivores-des-feuillus",
+      "nature": "officielle",
+      "publieeLe": "2015-11-10",
+      "consulteeLe": "2026-12-01"
+    },
+    {
+      "code": "ephytia-hypp-chondrostereum-purpureum",
+      "organisme": "INRAE, Ephytia, encyclopédie Hypp (auteur : S. Chamont)",
+      "titre": "Chondrostereum purpureum (plomb parasitaire), encyclopédie Hypp",
+      "url": "https://ephytia.inrae.fr/fr/C/11573/Hypp-encyclopedie-en-protection-des-plantes-Chondrostereum-purpureum-plomb-parasitaire",
+      "nature": "officielle",
+      "publieeLe": "2026-03-19",
+      "consulteeLe": "2026-12-01"
+    },
+    {
+      "code": "ephytia-hypp-chondrostereum-symptomes",
+      "organisme": "INRAE, Ephytia, encyclopédie Hypp (auteurs : S. Chamont et F. Gil)",
+      "titre": "Chondrostereum purpureum (plomb parasitaire), caractéristiques et symptômes de la maladie, encyclopédie Hypp",
+      "url": "https://ephytia.inrae.fr/fr/C/16242/Hypp-encyclopedie-en-protection-des-plantes-Caracteristiques-et-symptomes-de-la-maladie",
+      "nature": "officielle",
+      "publieeLe": "2026-03-19",
+      "consulteeLe": "2026-12-01"
+    },
+    {
+      "code": "ephytia-hypp-chondrostereum-biologie",
+      "organisme": "INRAE, Ephytia, encyclopédie Hypp (auteurs : S. Chamont et F. Gil)",
+      "titre": "Chondrostereum purpureum (plomb parasitaire), biologie et épidémiologie, encyclopédie Hypp",
+      "url": "https://ephytia.inrae.fr/fr/C/16243/Hypp-encyclopedie-en-protection-des-plantes-Biologie-epidemiologie",
+      "nature": "officielle",
+      "publieeLe": "2026-03-19",
+      "consulteeLe": "2026-12-01"
+    }
+  ],
+  "taxons": [
+    {
+      "code": "fagus",
+      "nomScientifique": "Fagus",
+      "nomCommun": "Hêtre",
+      "article": "un",
+      "synonymes": [
+        "hêtre commun",
+        "fayard",
+        "hêtres"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    },
+    {
+      "code": "acer",
+      "nomScientifique": "Acer",
+      "nomCommun": "Érable",
+      "article": "un",
+      "synonymes": [
+        "érables"
+      ],
+      "rang": "genre",
+      "port": "feuillu"
+    }
+  ],
+  "fiches": [
+    {
+      "code": "steree-pourpre",
+      "nomCommun": "Stérée pourpre",
+      "nomScientifique": "Chondrostereum purpureum",
+      "categorie": "champignon_lignivore",
+      "agentCausal": "Un champignon, Chondrostereum purpureum, la stérée pourpre, qu’on a aussi appelé Stereum purpureum. Il vit sur le bois mort, mais il attaque aussi les arbres affaiblis. C’est lui qui donne la maladie du plomb parasitaire.",
+      "agentType": "champignon",
+      "partiesAtteintes": [
+        "champignon_sur_bois",
+        "tronc",
+        "branche",
+        "feuille",
+        "rameau",
+        "ecorce",
+        "collet"
+      ],
+      "quandCaSeVoit": "La page sur le plomb parasitaire dit que l’arbre se contamine surtout à l’automne, après de fortes pluies, et que les attaques sont rares de juin à août. Les champignons ne sortent souvent que plusieurs années après l’infection.",
+      "autresEssences": "Le tableau de la page nomme le hêtre, les érables et d’autres feuillus. Une autre page d’Ephytia (l’encyclopédie Hypp) cite aussi l’amélanchier, les aulnes, le bouleau, le charme, les chênes, les cornouillers, le lilas, le marronnier, le micocoulier, les ormes, les peupliers, le platane, les saules, le sorbier, le tulipier de Virginie, le rosier et le groseillier. Chez les résineux, elle cite parfois le douglas, la pruche de l’Ouest, des sapins et le thuya géant. Elle dit que les dégâts comptent surtout dans les vergers, sur les pommiers, les pruniers et les pêchers.",
+      "periodeDebutMois": null,
+      "periodeFinMois": null,
+      "explicationCourte": "Champignon qui abîme le bois des feuillus, surtout du hêtre et des érables. Il sort sur le tronc et sur les branches en petites lames violacées. Il donne une échauffure blanche du bois, et les feuilles prennent un reflet argenté : c’est le plomb parasitaire, qui peut tuer l’arbre.",
+      "gravite": "importante",
+      "graviteSelonLaSource": "Ce champignon abîme l’aubier, le bois jeune juste sous l’écorce. Un tronc abîmé perd énormément de sa valeur, et les dégâts dépendent du temps pendant lequel le champignon a agi. Il peut aussi tuer l’arbre : il libère des poisons qui montent avec la sève, tuent d’abord la partie atteinte, puis peuvent tuer l’arbre entier. Les branches dépérissent et les rameaux meurent au bout de quelques années. Il fait surtout des dégâts dans les vergers.",
+      "impactMecanique": "possible",
+      "impactMecaniqueNote": "Le bois de l’aubier s’abîme et les branches peuvent dépérir. Rien n’est dit sur la tenue de l’arbre ni sur un risque de chute.",
+      "risqueHumainAnimal": "inconnu",
+      "statutReglementaire": "aucun",
+      "diagnosticPhoto": "indicatif",
+      "photosUtiles": [
+        "champignon_sur_bois",
+        "tronc",
+        "feuille"
+      ],
+      "conduiteRecommandee": "Aucun traitement pour ce champignon. Surveillez l’arbre : quand le champignon sort, le bois pourrit souvent depuis longtemps déjà. Limitez les blessures faites aux arbres, car une écorce intacte est leur meilleure protection.",
+      "prevention": "La page dit que la lutte contre ces champignons est préventive : limiter les blessures des arbres, surtout pendant l’abattage et le débardage. Pour elle, une écorce intacte protège mieux un arbre que tout le reste.",
+      "commentCaArrive": "Les spores, portées par le vent, se posent sur une blessure fraîche, par exemple une coupe de taille. Elles sont aspirées dans les vaisseaux du bois et y germent, dès 10 °C s’il y a de l’eau. Le champignon gagne ensuite les branches et le tronc. Il libère des poisons qui montent avec la sève et tuent les parties atteintes.",
+      "gestion": "Le champignon se forme sur les branches mortes, seulement quand l’air est très humide (plus de 90 % d’humidité). Il lâche ses spores, que le vent emporte vers d’autres arbres blessés.",
+      "traitement": null,
+      "symptomes": [
+        {
+          "nature": "signe",
+          "partie": "tronc",
+          "motif": "carpophore",
+          "couleurs": [
+            "violet",
+            "gris",
+            "blanc",
+            "rose",
+            "brun"
+          ],
+          "localisations": [
+            "le_long_du_tronc"
+          ],
+          "poids": "cardinal",
+          "libelle": "Sur le tronc, de petites lames minces posées les unes sur les autres, de 0,5 cm à 3 cm de large, souples et coriaces comme du caoutchouc. Le dessus est gris blanc et velouté, le dessous violacé, du brun au rose lilas sur les bords. Au début, ce n’est qu’une croûte sur le bois."
+        },
+        {
+          "nature": "signe",
+          "partie": "branche",
+          "motif": "carpophore",
+          "couleurs": [
+            "violet",
+            "gris",
+            "blanc",
+            "rose",
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Il sort aussi sur les branches."
+        },
+        {
+          "nature": "symptome",
+          "partie": "tronc",
+          "motif": "pourriture_bois",
+          "couleurs": [
+            "blanc"
+          ],
+          "localisations": [],
+          "poids": "frequent",
+          "libelle": "Le bois de l’aubier s’abîme : c’est une échauffure blanche, un début de pourriture blanche. Les branches très atteintes finissent par une pourriture sèche."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "decoloration",
+          "couleurs": [
+            "gris",
+            "vert_anormal"
+          ],
+          "localisations": [
+            "toute_la_surface"
+          ],
+          "poids": "frequent",
+          "libelle": "Les feuilles prennent un reflet argenté ou couleur de plomb, vert pâle, parfois laiteux : la peau de la feuille se décolle. C’est le plomb parasitaire."
+        },
+        {
+          "nature": "symptome",
+          "partie": "feuille",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [
+            "nervure"
+          ],
+          "poids": "possible",
+          "libelle": "Des morceaux de feuille tombent, laissant des trous aux bords bruns et effilochés. Les feuilles s’enroulent et sèchent, avec des taches brun rouille le long de la nervure du milieu."
+        },
+        {
+          "nature": "symptome",
+          "partie": "ecorce",
+          "motif": "necrose",
+          "couleurs": [
+            "brun"
+          ],
+          "localisations": [],
+          "poids": "possible",
+          "libelle": "Des parties mortes sur l’écorce, et le bois brunit, par exemple près d’une coupe de taille. De la gomme peut couler ensuite."
+        },
+        {
+          "nature": "symptome",
+          "partie": "rameau",
+          "motif": "dessechement",
+          "couleurs": [],
+          "localisations": [
+            "sommet"
+          ],
+          "poids": "possible",
+          "libelle": "Le bout des rameaux sèche. Les rameaux restent courts et chétifs, puis meurent au bout de quelques années."
+        }
+      ],
+      "hotes": [
+        {
+          "taxon": "fagus",
+          "specificite": "frequent"
+        },
+        {
+          "taxon": "acer",
+          "specificite": "frequent"
+        }
+      ],
+      "confusions": [],
+      "criteresDiscriminants": [
+        "Le champignon sort sur le tronc et sur les branches.",
+        "On le trouve surtout sur le hêtre et les érables, et sur d’autres feuillus.",
+        "Il donne une échauffure blanche de l’aubier, un début de pourriture blanche.",
+        "Le champignon forme de petites lames minces, posées les unes sur les autres, de 0,5 cm à 3 cm de large. Au début, ce n’est qu’une croûte sur le bois.",
+        "Le dessus des lames est gris blanc, velouté ou poilu, parfois en bandes grises et pourpres. Le dessous est violacé, lisse, du brun au rose lilas sur les bords.",
+        "Il est souple et coriace, comme du caoutchouc. En vieillissant, il se couvre de poils blanchâtres.",
+        "Il sort sur l’écorce au pied de l’arbre ou à la base des pousses mortes, souvent plusieurs années après l’infection, une fois l’arbre mort.",
+        "Les feuilles prennent un reflet argenté ou couleur de plomb, vert pâle ou laiteux. C’est ce reflet qui donne son nom au plomb parasitaire.",
+        "Les signes sont répartis au hasard sur l’arbre."
+      ],
+      "criteresExclusion": [],
+      "facteursFavorisants": [
+        "Un printemps froid et humide suivi d’un été pluvieux, selon la page sur le plomb parasitaire. La maladie est donc fréquente sous un climat océanique et tempéré.",
+        "Les blessures fraîches, comme les coupes de taille, par où entrent les spores.",
+        "Les fortes pluies d’automne, saison où l’arbre se contamine le plus.",
+        "Les blessures et les fissures de l’écorce, et celles faites pendant l’abattage et le débardage, selon la page sur les lignivores."
+      ],
+      "informationsRequises": [],
+      "methodeConfirmation": "Pour repérer la pourriture avant que le champignon sorte, il faut sonder le bois à la tarière et faire une mise en culture en laboratoire.",
+      "certitudeMax": "probable",
+      "hotesNonExhaustifs": true,
+      "niveauValidation": "validee",
+      "origine": "reelle",
+      "version": 1,
+      "sourcesAJourLe": "2026-03-19",
+      "sources": [
+        {
+          "source": "ephytia-steree-pourpre",
+          "champs": [
+            "conduite_recommandee",
+            "gravite",
+            "statut_reglementaire",
+            "symptomes",
+            "hotes",
+            "explication_courte",
+            "gestion",
+            "agent_causal",
+            "parties_atteintes",
+            "criteres_discriminants",
+            "impact_mecanique",
+            "methode_confirmation"
+          ]
+        },
+        {
+          "source": "ephytia-hypp-chondrostereum-purpureum",
+          "champs": [
+            "agent_causal",
+            "symptomes",
+            "criteres_discriminants",
+            "gravite"
+          ]
+        },
+        {
+          "source": "ephytia-hypp-chondrostereum-symptomes",
+          "champs": [
+            "symptomes",
+            "criteres_discriminants",
+            "gravite",
+            "parties_atteintes",
+            "explication_courte"
+          ]
+        },
+        {
+          "source": "ephytia-hypp-chondrostereum-biologie",
+          "champs": [
+            "gestion",
+            "comment_ca_arrive",
+            "facteurs_favorisants",
+            "quand_ca_se_voit",
+            "autres_essences"
+          ]
+        }
+      ],
+      "images": [],
+      "noteImpact": null,
+      "noteAgressivite": null,
+      "noteFrequence": null
+    }
+  ]
+}

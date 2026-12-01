@@ -197,32 +197,7 @@
           ]
         }
       ],
-      "images": [
-        {
-          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Prunus%20domestica%20%27Opal%27%20with%20Monilinia%20fructigena.jpg?width=1200",
-          "fichier": "donnees/phyto/brouillons/images/moniliose-cerisier-fruit.jpg",
-          "licence": "CC BY-SA 3.0",
-          "credit": "Photo de Rasbak, via Wikimedia Commons",
-          "partie": "fruit",
-          "legende": "Les petits coussinets du champignon sur une prune, et non sur une cerise."
-        },
-        {
-          "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Monilia%20fructigena%2C%202006-08-24.jpg?width=1200",
-          "fichier": "donnees/phyto/brouillons/images/moniliose-cerisier-fruit-2.jpg",
-          "licence": "CC BY-SA 3.0",
-          "credit": "Photo de Algirdas, via Wikimedia Commons",
-          "partie": "fruit",
-          "legende": "Des coussinets rangés en cercles sur des fruits pourris tombés au sol."
-        },
-        {
-          "url": "https://www.forestryimages.org/browse/image/1233205",
-          "fichier": "donnees/phyto/brouillons/images/moniliose-cerisier-fleur.jpg",
-          "licence": "CC BY 3.0 US",
-          "credit": "Photo de Clemson University, USDA Cooperative Extension Slide Series, Bugwood.org",
-          "partie": "fleur",
-          "legende": "Une fleur desséchée par la maladie, restée au bout d'un rameau."
-        }
-      ],
+      "images": [],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null

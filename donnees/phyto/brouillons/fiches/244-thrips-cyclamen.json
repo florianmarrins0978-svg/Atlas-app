@@ -66,16 +66,7 @@
           ]
         }
       ],
-      "images": [
-        {
-          "url": "https://www.forestryimages.org/browse/image/1243097",
-          "fichier": "donnees/phyto/brouillons/images/thrips-cyclamen-fleur.jpg",
-          "licence": "CC BY 3.0 US",
-          "credit": "Photo de Whitney Cranshaw, Colorado State University, Bugwood.org",
-          "partie": "fleur",
-          "legende": "Les stries argentées laissées par ce thrips sur une fleur, ici de glaïeul."
-        }
-      ],
+      "images": [],
       "noteImpact": null,
       "noteAgressivite": null,
       "noteFrequence": null,
