@@ -25,7 +25,7 @@ document.addEventListener("click", (ev) => {
 
 await composer({
   css: readFileSync(`${S}/css.txt`, "utf8"),
-  titre: "La fin de votre exercice",
+  titre: "La fin de votre année comptable",
   surtitre: "Réglages, identité",
   etapes: [
     { va: "ligne", mot: "La ligne" },
@@ -48,7 +48,7 @@ await composer({
     };
     const remplacerLibelle = (bloc) => {
       const marche = document.createTreeWalker(bloc, NodeFilter.SHOW_TEXT);
-      for (let t = marche.nextNode(); t; t = marche.nextNode()) if (t.nodeValue.includes("Forme juridique")) t.nodeValue = t.nodeValue.replace("Forme juridique", "Fin de l'exercice");
+      for (let t = marche.nextNode(); t; t = marche.nextNode()) if (t.nodeValue.includes("Forme juridique")) t.nodeValue = t.nodeValue.replace("Forme juridique", "Fin de votre année comptable");
     };
     const valeurDe = (bouton) => bouton.querySelector("span");
 
@@ -67,6 +67,14 @@ await composer({
       if (nom === "choisi") v.dataset.valeurExercice = "";
       sonBouton.setAttribute("aria-expanded", String(nom === "mois"));
       sonBouton.dataset.va = nom === "mois" ? "ligne" : "mois";
+      // Sa remarque du 1er décembre 2026 : « je lis ça, je sais pas pourquoi
+      // il y a ça ». Le mot du comptable (« exercice ») part, et une ligne dit
+      // ce que c'est, comme le SIREN sous le SIRET.
+      const sous = document.createElement("p");
+      sous.className = "mt-1 text-[13.5px] leading-[1.4]";
+      sous.style.cssText = "color:var(--atlas-inkSoft, #4a4a44);font-weight:400";
+      sous.textContent = "Presque toujours le 31 décembre. Si votre comptable arrête vos comptes à une autre date, mettez la sienne.";
+      neuf.append(sous);
       bloc.after(neuf);
 
       if (nom === "mois" && liste) {
