@@ -49,3 +49,50 @@ export function exigeeMaintenant(enVigueurLe: Date | null, aAccepteUnePrecedente
   return maintenant.getTime() >= enVigueurLe.getTime();
 }
 
+/** Le préavis de l'article 15 : trente jours entre la notification et l'entrée en vigueur. */
+export const JOURS_DE_PREAVIS = 30;
+
+/**
+ * LE PRÉAVIS NOTIFIÉ — l'article 15 promet une notification « par un moyen
+ * durable » au moins trente jours avant (contre-audit des CGU, 1er décembre
+ * 2026). Jusque-là rien ne partait : `exigeeMaintenant` tenait le délai, mais
+ * le patron ne découvrait la version que le jour où elle s'imposait.
+ *
+ * Le prévenu est celui que la version attend : il a accepté une précédente, pas
+ * celle-ci, et elle n'est pas encore en vigueur. Une seule fois.
+ */
+export function aPrevenirDuPreavis(
+  p: { enVigueurLe: Date | null; aAccepteUnePrecedente: boolean; aAccepteCelleCi: boolean; dejaPrevenu: boolean },
+  maintenant: Date
+): boolean {
+  if (!p.enVigueurLe || !p.aAccepteUnePrecedente || p.aAccepteCelleCi || p.dejaPrevenu) return false;
+  return maintenant.getTime() < p.enVigueurLe.getTime();
+}
+
+/**
+ * Le préavis tient-il ses trente jours ? Une version publiée tard (déployée
+ * après la date prévue) laisse moins de temps que le contrat ne le promet : on
+ * prévient quand même, et cela se DIT au journal, pour que la date d'entrée en
+ * vigueur soit repoussée plutôt que le contrat enfreint en silence.
+ */
+export function preavisTropCourt(prevenuLe: Date, enVigueurLe: Date): boolean {
+  return enVigueurLe.getTime() - prevenuLe.getTime() < JOURS_DE_PREAVIS * 24 * 60 * 60 * 1000;
+}
+
+/** « 4 janvier 2027 », à l'heure de Paris. */
+function jourEnMots(d: Date): string {
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
+}
+
+/** L'E-MAIL DU PRÉAVIS — le document, la date, et ce qu'il peut faire d'ici là. */
+export function courrielDePreavis(p: { titre: string; enVigueurLe: Date }): { objet: string; texte: string } {
+  const jour = jourEnMots(p.enVigueurLe);
+  return {
+    objet: `Une nouvelle version de vos ${p.titre.toLowerCase()} le ${jour}`,
+    texte:
+      `Une nouvelle version des ${p.titre} de Cause entre en vigueur le ${jour}.\n\n` +
+      "Elle vous sera présentée à votre connexion ce jour-là. En cas de refus, votre abonnement est résilié " +
+      "et la part non utilisée de la période en cours vous est remboursée.",
+  };
+}
+

@@ -52,6 +52,7 @@
  */
 
 import { compteFerme, type Fermeture } from "./fermeture-compte";
+import { coupePourImpaye } from "./impaye";
 import type { Role } from "./acces-roles";
 
 export type FormuleCode = "artisan" | "entreprise" | "illimite";
@@ -113,7 +114,16 @@ export type EtatEssai =
   | { statut: "en-cours"; joursRestants: number; alerte: boolean; fin: Date }
   | { statut: "termine"; fin: Date; dejaPris?: boolean };
 
-type AbonnementLu = { statut: StatutAbonnement; periodeFin: Date | null; essaiDejaPris?: boolean } | null | undefined;
+type AbonnementLu =
+  | {
+      statut: StatutAbonnement;
+      periodeFin: Date | null;
+      essaiDejaPris?: boolean;
+      /** La mise en demeure d'un impayé, posée sur un envoi réel (migration 0210, `src/lib/impaye.ts`). */
+      miseEnDemeureLe?: Date | null;
+    }
+  | null
+  | undefined;
 
 /**
  * OÙ EN EST L'ESSAI — `null` quand il n'y en a pas.
@@ -147,7 +157,7 @@ export function etatDeLEssai(abonnement: AbonnementLu, maintenant: Date): EtatEs
  * pas : Stripe garde l'abonnement « actif » jusqu'à la date payée, et il garde
  * tout jusque-là.
  */
-export type EtatAcces = EtatEssai | { statut: "resilie" } | { statut: "ferme" };
+export type EtatAcces = EtatEssai | { statut: "resilie" } | { statut: "ferme" } | { statut: "impaye" };
 
 /**
  * **Le compte fermé passe avant tout le reste** (5 novembre 2026, question 33
@@ -162,6 +172,8 @@ export function etatDeLAcces(
 ): EtatAcces | null {
   if (compteFerme(fermeture, maintenant)) return { statut: "ferme" };
   if (abonnement?.statut === "resilie") return { statut: "resilie" };
+  // Quinze jours après la mise en demeure restée sans paiement (CGU 14.5).
+  if (coupePourImpaye(abonnement, maintenant)) return { statut: "impaye" };
   return etatDeLEssai(abonnement, maintenant);
 }
 
@@ -175,7 +187,7 @@ export function etatDeLAcces(
  */
 export function enLectureSeule(abonnement: AbonnementLu, maintenant: Date): boolean {
   const acces = etatDeLAcces(abonnement, maintenant);
-  return acces?.statut === "termine" || acces?.statut === "resilie";
+  return acces?.statut === "termine" || acces?.statut === "resilie" || acces?.statut === "impaye";
 }
 
 /** Ce que dit l'écran quand il appuie quand même sur un bouton qui écrit ; `null` quand tout est ouvert. */
@@ -184,6 +196,7 @@ export function phraseLectureSeule(acces: EtatAcces | null): string | null {
   if (acces?.statut === "termine") return "Votre essai est terminé. Choisissez une formule pour créer de nouveau.";
   if (acces?.statut === "resilie") return "Votre abonnement est terminé. Choisissez une formule pour créer de nouveau.";
   if (acces?.statut === "ferme") return "Votre compte est fermé. Rouvrez-le dans Mes données pour créer de nouveau.";
+  if (acces?.statut === "impaye") return "Votre paiement n'est pas passé. Changez de carte dans Abonnement pour créer de nouveau.";
   return null;
 }
 
@@ -191,6 +204,7 @@ export function phraseLectureSeule(acces: EtatAcces | null): string | null {
 export function texteDuRuban(etat: EtatAcces): string {
   if (etat.statut === "ferme") return "Compte fermé, lecture seule";
   if (etat.statut === "resilie") return "Abonnement terminé, lecture seule";
+  if (etat.statut === "impaye") return "Paiement en attente, lecture seule";
   if (etat.statut === "termine" && etat.dejaPris) return "Essai déjà utilisé par votre entreprise";
   if (etat.statut === "termine") return "Essai terminé, lecture seule";
   return etat.joursRestants > 1
@@ -302,12 +316,6 @@ export function moduleDe(code: string | null | undefined): Module | null {
 }
 
 /**
- * Ce qui s'ouvre pendant l'essai sans rien compter : les fiches de chantier ne
- * coûtent aucune IA. L'arrosage et le diagnostic, eux, sont l'offre.
- */
-const OUVERTES_PENDANT_L_ESSAI: readonly FonctionReservee[] = ["fiche-chantier"];
-
-/**
  * LES OUTILS OFFERTS UNE FOIS — sa demande du 19 novembre 2026 : *« un seul
  * essai pour le plan d'arrosage de gratuit et ensuite ils doivent payer »*, et
  * un diagnostic aussi. Une fois par entreprise, essai compris.
@@ -339,8 +347,11 @@ export function fonctionOuverte(abonnement: AbonnementPourAcces, fonction: Fonct
   const f = formule(abonnement.formule);
   if (!f) return true;
   if (f.fonctions.includes(fonction)) return true;
-  if (abonnement.modules.some((m) => moduleDe(m)?.fonctions.includes(fonction))) return true;
-  return abonnement.statut === "essai" && OUVERTES_PENDANT_L_ESSAI.includes(fonction);
+  // **Aucune exception pour l'essai** (sa décision du 30 novembre 2026, CGU
+  // version 5, article 14.2) : la fiche de chantier est dans l'option Paysage,
+  // et l'essai ouvre ce que la formule et les options choisies ouvrent, rien de
+  // plus. Elle s'ouvrait à tout essai sans carte.
+  return abonnement.modules.some((m) => moduleDe(m)?.fonctions.includes(fonction));
 }
 
 /** Ouverte, offerte une fois, ou fermée : ce que l'écran montre et ce que la garde laisse passer. */

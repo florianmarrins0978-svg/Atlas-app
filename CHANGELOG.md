@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-01
+
+- **L'abonnement tient ce que disent les conditions générales** (`ARCHITECTURE.md` §627), sur sa consigne *« Code ce qu'il reste à coder »* après le contre-audit. Un impayé met en demeure les patrons par e-mail, et l'accès passe en lecture seule quinze jours pleins après cet e-mail, sans rien supprimer ; un paiement réussi rouvre tout (`src/lib/impaye.ts`, migration 0210). Une nouvelle version des documents légaux est annoncée par e-mail à chaque patron qui a accepté la précédente, une seule fois (migration 0211). L'essai sans carte n'ouvre plus la fiche de chantier : elle vient avec l'option Paysage. Un SIREN déjà essayé, saisi après la carte, arrête l'essai du prestataire. Ce que ça évite : une coupure plus rapide que le contrat, décidée par le tableau de bord de Stripe ; un changement de conditions découvert le jour où il s'impose ; un second essai obtenu en tapant le SIRET plus tard.
+
 ## 2026-11-30
 
 - **Les colonnes du tableau d'un devis ou d'une facture ne se chevauchent plus** (sa capture du 30 novembre : « jour/homme » imprimé par dessus « 400,00 € »). Les colonnes avaient des places fixes, calées sur « u » et un prix à trois chiffres. Elles gardent ces places, et une colonne ne glisse vers la gauche que si son contenu, mesuré dans la police du document, toucherait sa voisine (4 pt au moins, l'en-tête et les lignes mesurés chacun sur sa rangée). Un devis ordinaire s'imprime au point près comme avant : les empreintes figées de `test-fiche-chantier-pdf.ts` n'ont pas bougé. Tenu par `scripts/test-colonnes-du-devis-pdf.ts`, vu rouge avant (écart de -2,8 pt sur sa capture, -15,3 pt pour un prix à cinq chiffres). Batterie pas jouée (niveau 3, attend son accord).

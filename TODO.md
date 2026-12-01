@@ -1,5 +1,21 @@
 # Prochaines tâches
 
+## ⏳ L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, LES SUITES BASE ET LA BATTERIE À JOUER
+
+Branche `claude/abonnement-conforme`, migrations 0210 (impayé) et 0211 (préavis), `ARCHITECTURE.md` §627. **Aucune
+suite base ni navigateur n'a été jouée** : sa consigne du 1er décembre, *« Pas de batterie ! »*. Restent à jouer, avec
+son « oui » : `test-impaye-db.ts` (neuve), `test-essai-avec-carte-db.ts` (deux cas neufs), `test-essai-lecture-seule-db.ts`,
+`test-migrations-sous-rls.ts`, `test-migrations-banc.ts`, puis la batterie (niveau 3 : `drizzle/`, `with-entreprise`).
+
+| Reste | Pourquoi |
+|---|---|
+| une suite base du préavis (`prevenirDesNouvellesVersions`) | elle demande un faux Brevo : non écrite |
+| la hausse de prix notifiée trente jours avant (14.7) | aucun mécanisme de hausse n'existe ; l'écrire quand une hausse se décidera |
+| la phrase à l'écran quand un SIREN déjà essayé arrête l'essai | aucune place prévue où le SIRET se saisit : une planche d'abord |
+| le planificateur qui appelle `api/cron/purge-fichiers` | rien ne l'appelle : la mise en demeure ne repart que par le crochet |
+| la liste des impayés pour le planificateur | elle parcourt toutes les entreprises (FORCE RLS) : une vue réservée si les comptes se comptent par milliers |
+| un préavis de moins de trente jours | se dit au journal ; repousser alors `enVigueurLe` dans `versions.ts` |
+
 ## ⏳ GARDER SES FACTURES AU DÉPART : UNE PLANCHE À REGARDER (30 NOVEMBRE 2026)
 
 **Planche** `appli/soignee/garder-ses-factures.html`, posée sur ses vrais écrans Fermer mon compte et Avant de

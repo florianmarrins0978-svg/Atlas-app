@@ -5,6 +5,8 @@ import { purgerAudiosTranscrits, purgerPhotosDiagnostic } from "@/server/reposit
 import { purgerLesDossiersOublies } from "@/server/repositories/dossiers-arrosage";
 import { noterPurgeReussie } from "@/server/journal-purge";
 import { effacerLeResteDesComptesFermes, prevenirAvantLEffacement } from "@/server/repositories/fermeture-compte";
+import { mettreEnDemeureLesImpayes } from "@/server/repositories/impayes";
+import { prevenirDesNouvellesVersions } from "@/server/repositories/preavis-documents";
 import { getEnv } from "@/server/env";
 import { logger } from "@/server/logger";
 import { idRequeteValideOuGenere, executerAvecContexte } from "@/server/request-context";
@@ -56,6 +58,11 @@ export async function POST(request: Request) {
       // L'e-mail d'avant l'effacement d'abord : le jour où les deux tombent
       // ensemble, il part avant que rien ne s'efface.
       const comptesPrevenus = await prevenirAvantLEffacement();
+      // Le contrat avant les fichiers : la mise en demeure d'un impayé que le
+      // crochet n'a pas pu envoyer, et le préavis d'une nouvelle version des
+      // conditions (CGU 14.5 et 15). L'une et l'autre ne partent qu'une fois.
+      const misesEnDemeure = await mettreEnDemeureLesImpayes();
+      const preavis = await prevenirDesNouvellesVersions();
       const { comptesEffaces, clientsEffaces } = await effacerLeResteDesComptesFermes();
       // **Les dossiers d'arrosage oubliés depuis cinq ans** (migration 0193) :
       // leur photo et leur PDF sont partis le jour de l'oubli, il ne reste que
@@ -97,8 +104,8 @@ export async function POST(request: Request) {
         preuvesPurgees,
       });
 
-      logger.info("Purge planifiée exécutée", { nombrePurges, audiosPurges, photosPurgees, comptesEffaces, clientsEffaces, comptesPrevenus, dossiersEffaces });
-      return NextResponse.json({ statut: "ok", nombrePurges, audiosPurges, photosPurgees, preuvesPurgees, comptesEffaces, comptesPrevenus });
+      logger.info("Purge planifiée exécutée", { nombrePurges, audiosPurges, photosPurgees, comptesEffaces, clientsEffaces, comptesPrevenus, dossiersEffaces, misesEnDemeure, preavis });
+      return NextResponse.json({ statut: "ok", nombrePurges, audiosPurges, photosPurgees, preuvesPurgees, comptesEffaces, comptesPrevenus, misesEnDemeure, preavis });
     } catch (err) {
       logger.error("Échec de la purge planifiée des fichiers", { erreur: err });
       return NextResponse.json({ erreur: "Échec de la purge." }, { status: 500 });

@@ -1,5 +1,9 @@
 # État du projet
 
+## L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, NON ÉPROUVÉ EN BASE
+
+Impayé (mise en demeure par e-mail, lecture seule quinze jours après, rien supprimé), préavis d'une nouvelle version par e-mail, fiche de chantier fermée pendant l'essai sans l'option Paysage, SIREN déjà essayé saisi après la carte. Branche `claude/abonnement-conforme`, `ARCHITECTURE.md` §627. Les suites base et la batterie attendent son « oui » (`TODO.md`).
+
 ## LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
 
 Le tuyau au plus court en PE (`trace.ts`), les parts égales (`partsEgales`), un modèle de turbine par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, et le surpresseur proposé quand il manque), une vanne de plus dès qu'elle y donne 0,1 bar (`avecLaPression`), deux nourrices au-delà de six voies (`fichesNourrices`). `ARCHITECTURE.md` §616. Ses décisions notées dans `.claude/rules/arrosage.md` : le PE reste à 150, Darcy et le 140 n'entrent pas ; la 3504 d'office. Les deux nourrices à l'écran (3D à côté, une flèche chacune, l'amenée en schéma) et sur le PDF (deux photos), sur sa planche choisie `appli/arrosage-deux-nourrices.html`. Reste : la batterie, sur son accord.

@@ -46,6 +46,8 @@ export type Abonnement = {
   essaiJusquAu: Date | null;
   /** La session de paiement ouverte pour la carte, à relire (migration 0199). */
   sessionDeCarte: string | null;
+  /** Le jour où la mise en demeure d'un impayé est partie (migration 0210, `src/lib/impaye.ts`). */
+  miseEnDemeureLe: Date | null;
 };
 
 /**
@@ -73,6 +75,7 @@ export async function abonnementDeLEntreprise(ctx: Ctx): Promise<Abonnement | nu
         carteRequise: abonnements.carteRequise,
         essaiJusquAu: abonnements.essaiJusquAu,
         sessionDeCarte: abonnements.sessionDeCarte,
+        miseEnDemeureLe: abonnements.miseEnDemeureLe,
       })
       .from(abonnements)
       .where(eq(abonnements.entrepriseId, ctx.entrepriseId))
@@ -171,6 +174,13 @@ function versLaLigne(etat: EtatVenuDuPrestataire) {
     // n'a plus rien à dire.
     sessionDeCarte: null,
     ...(etat.changementPrevu ? {} : { formulePrevue: null, periodicitePrevue: null, modulesPrevus: null }),
+    // **L'impayé garde son premier jour** (migration 0210) : le prestataire
+    // rejoue « impayé » à chaque relance, et la date ne doit pas avancer avec.
+    // Tout autre statut, à commencer par un paiement réussi, efface les deux :
+    // la mise en demeure ne vaut que pour l'impayé qu'elle nommait.
+    ...(etat.statut === "impaye"
+      ? { impayeDepuis: sql`coalesce(${abonnements.impayeDepuis}, now())` }
+      : { impayeDepuis: null, miseEnDemeureLe: null }),
     updatedAt: new Date(),
   };
 }
@@ -275,7 +285,13 @@ export async function enregistrerLAbonnement(ctx: Ctx, etat: EtatVenuDuPrestatai
     async (tx) => {
       await tx
         .insert(abonnements)
-        .values({ entrepriseId: ctx.entrepriseId, ...versLaLigne(etat) })
+        // Une ligne neuve n'a pas d'impayé d'avant à garder : l'expression qui
+        // relit la colonne ne vaut que pour la mise à jour.
+        .values({
+          entrepriseId: ctx.entrepriseId,
+          ...versLaLigne(etat),
+          ...(etat.statut === "impaye" ? { impayeDepuis: new Date() } : {}),
+        })
         .onConflictDoUpdate({ target: abonnements.entrepriseId, set: versLaLigne(etat) });
       await rouvrirSiRepris(tx, ctx.entrepriseId, etat);
     },
@@ -316,8 +332,8 @@ export async function appliquerDepuisLeCrochet(
   evenementId: string,
   typeEvenement: string,
   etat: EtatVenuDuPrestataire
-): Promise<{ applique: boolean; comptesRetires: number; photosOrphelines: string[] }> {
-  const rien = { applique: false, comptesRetires: 0, photosOrphelines: [] };
+): Promise<{ applique: boolean; entrepriseId: string | null; comptesRetires: number; photosOrphelines: string[] }> {
+  const rien = { applique: false, entrepriseId: null, comptesRetires: 0, photosOrphelines: [] };
   return db.transaction(async (tx) => {
     await tx.execute(sql`SELECT set_config('app.abonnement_prestataire', ${etat.abonnementPrestataire}, true)`);
 
@@ -373,7 +389,7 @@ export async function appliquerDepuisLeCrochet(
       ligne.periodicitePrevue === etat.periodicite &&
       memesModules((ligne.modulesPrevus ?? []).filter(estModule), etat.modules) &&
       ligne.formule !== etat.formule;
-    if (!descenteQuiPrendEffet) return { applique: true, comptesRetires: 0, photosOrphelines: [] };
+    if (!descenteQuiPrendEffet) return { applique: true, entrepriseId: ligne.entrepriseId, comptesRetires: 0, photosOrphelines: [] };
 
     const equipe = await tx
       .select({ id: membresEntreprise.id, role: membresEntreprise.role, depuis: membresEntreprise.createdAt })
@@ -381,7 +397,7 @@ export async function appliquerDepuisLeCrochet(
       .where(eq(membresEntreprise.entrepriseId, ligne.entrepriseId))
       .orderBy(asc(membresEntreprise.createdAt));
     const partent = lesComptesQuiPartent(equipe, etat.formule);
-    if (partent.length === 0) return { applique: true, comptesRetires: 0, photosOrphelines: [] };
+    if (partent.length === 0) return { applique: true, entrepriseId: ligne.entrepriseId, comptesRetires: 0, photosOrphelines: [] };
 
     // L'ADHÉSION seulement, comme `retirerUnAcces` : le compte, ses devis et
     // ses factures restent à l'entreprise.
@@ -391,6 +407,7 @@ export async function appliquerDepuisLeCrochet(
       .returning({ photo: membresEntreprise.photoStorageKey });
     return {
       applique: true,
+      entrepriseId: ligne.entrepriseId,
       comptesRetires: retires.length,
       photosOrphelines: retires.map((r) => r.photo).filter((p): p is string => typeof p === "string"),
     };

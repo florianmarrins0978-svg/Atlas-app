@@ -4,6 +4,7 @@ import path from "node:path";
 import {
   CHOIX_PAR_DEFAUT,
   doitPoserSaCarte,
+  essaiDuPrestataireEnCours,
   joursDEssaiAuPaiement,
   ligneDeLEssaiPose,
   ligneDeLaFormule,
@@ -146,6 +147,19 @@ async function main() {
   // chaque onglet ramenait ici.
   await cas("l'écran de la carte n'a pas de barre du bas", () => {
     assert.equal(estEcranSansNavigation("/essai"), true);
+  });
+  // **Un SIREN déjà essayé, saisi APRÈS la carte** (contre-audit des CGU, 1er
+  // décembre 2026) : l'essai du prestataire court, le statut lu est « actif »,
+  // et le contrôle du SIREN ne regardait que le statut « essai ». Un second
+  // essai restait donc possible en tapant le SIRET plus tard.
+  await cas("l'essai du prestataire en cours se reconnaît, pour l'arrêter si son SIREN l'a déjà eu", () => {
+    const pose = { statut: "actif" as const, abonnementPrestataire: "sub_1", essaiJusquAu: new Date(MAINTENANT.getTime() + 5 * 86_400_000) };
+    assert.equal(essaiDuPrestataireEnCours(pose, MAINTENANT), true, "carte posée, essai qui court");
+    assert.equal(essaiDuPrestataireEnCours({ ...pose, essaiJusquAu: new Date(MAINTENANT.getTime() - 1000) }, MAINTENANT), false, "essai fini");
+    assert.equal(essaiDuPrestataireEnCours({ ...pose, essaiJusquAu: null }, MAINTENANT), false, "abonnement payé, sans essai");
+    assert.equal(essaiDuPrestataireEnCours({ ...pose, abonnementPrestataire: null }, MAINTENANT), false, "rien chez le prestataire");
+    assert.equal(essaiDuPrestataireEnCours({ ...pose, statut: "resilie" as const }, MAINTENANT), false, "résilié");
+    assert.equal(essaiDuPrestataireEnCours(null, MAINTENANT), false, "sans abonnement");
   });
   await cas("les conditions du compte neuf mènent à « Votre essai » quand la carte reste à poser", () => {
     assert.match(lire("src/app/documents-legaux/actions.ts"), /return "\/essai\?debut=1"/);

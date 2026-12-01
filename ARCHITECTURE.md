@@ -38919,3 +38919,24 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 **Ma TVA** ajoute la TVA autoliquidée à la collectée, et dit « Dont X autoliquidée, sur une base de Y », que la déclaration demande ; la calculette de la collectée retombe sur le même total. **Le FEC** l'écrit au journal OD le jour de la ligne de banque qui paie : 44566 au débit, 4452 au crédit ; en franchise, la charge elle-même au débit. Elle se ramène au payé comme une TVA de ticket.
 
 **Pas encore** : la ligne autoliquidée dans le PDF et l'Excel du dossier, et les cases de la CA3 nommées à l'écran (`TODO.md`).
+
+## §627 : L'impayé coupe quinze jours après une mise en demeure RÉELLEMENT partie, et le préavis d'une version part par e-mail
+
+**D'où ça vient.** Le contre-audit des conditions générales (30 novembre 2026, rangé dans `docs/` avec la version 5 des conditions, lot voisin) a relevé quatre promesses que le code ne tenait pas. Sa consigne du 1er décembre : *« Code ce qu'il reste à coder »*.
+
+| Promesse | Ce qui tient maintenant |
+|---|---|
+| 12 et 14.5 : suspension quinze jours après mise en demeure | `src/lib/impaye.ts` ; `abonnements.impaye_depuis` et `mise_en_demeure_le` (0210) ; `withEntreprise` coupe par `enLectureSeule` |
+| 15 : préavis notifié trente jours avant | `aPrevenirDuPreavis` ; `preavis_documents` (0211), par personne comme `acceptations_documents` |
+| 14.2 : la fiche de chantier pendant l'essai, seulement avec l'option Paysage | `OUVERTES_PENDANT_L_ESSAI` supprimée : l'essai ouvre ce que la formule et les options ouvrent |
+| 14.2 : un essai par SIREN | `essaiDuPrestataireEnCours` : la carte posée, un SIREN déjà essayé arrête l'essai du prestataire (`trial_end=now`) |
+
+**Pourquoi la date de la mise en demeure, et pas celle du refus.** L'article 12 promet un avertissement avant toute suspension. Couper quinze jours après le REFUS couperait un artisan que rien n'a averti si l'e-mail n'est pas parti. La date ne se pose donc que sur un envoi réel, et le service `dev` (qui journalise sans rien envoyer) ne compte pas : sans Brevo, rien ne coupe, et le journal le dit.
+
+**Pourquoi le statut de l'abonnement plutôt que l'événement `invoice.payment_failed`.** Le crochet relit déjà l'objet d'abonnement en entier, parce que deux événements arrivés dans le désordre laisseraient sinon un état faux. `past_due` donne `impaye` ; le premier jour se garde (`coalesce`) quand le prestataire rejoue l'impayé à chaque relance ; tout autre statut efface les deux dates.
+
+**Deux chemins pour une seule fonction** (`mettreEnDemeure`) : le crochet l'appelle dès l'impayé, après sa transaction ; l'opération planifiée la rejoue pour chaque compte. Elle parcourt toutes les entreprises, parce que `abonnements` est sous FORCE RLS et ne se liste pas sans contexte ; une vue réservée au planificateur serait la suite à grande échelle.
+
+**Le préavis trop court se dit.** Une version déployée tard laisse moins de trente jours : l'e-mail part, et `logger.error` demande de repousser `enVigueurLe`. Le mécanisme d'acceptation (`exigeeMaintenant`) n'a pas été touché.
+
+**Ce qui n'est pas fait** : la hausse de prix (14.7), faute de tout mécanisme de hausse dans le code ; la phrase à l'écran pour le SIREN saisi après la carte, faute de place prévue (une planche d'abord) ; le planificateur, que rien n'appelle encore.

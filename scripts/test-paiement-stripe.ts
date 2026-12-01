@@ -931,6 +931,17 @@ async function main() {
       assert.equal(champs(envois()[2].corps).get("cancel_at_period_end"), "false");
     });
 
+    // Un SIREN déjà essayé, saisi après la carte : l'essai du prestataire
+    // s'arrête tout de suite, zéro jour d'essai, comme à l'inscription.
+    await cas("arrêter l'essai demande sa fin maintenant, et rien d'autre", async () => {
+      const arret = await stripe.arreterLEssai({ abonnementPrestataire: "sub_123" });
+      assert.equal(arret.ok, true);
+      const c = champs(envois()[3].corps);
+      assert.equal(envois()[3].chemin, "/v1/subscriptions/sub_123");
+      assert.equal(c.get("trial_end"), "now");
+      assert.deepEqual([...c.keys()], ["trial_end"]);
+    });
+
     serveur.close();
   }
 

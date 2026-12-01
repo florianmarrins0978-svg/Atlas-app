@@ -11,6 +11,7 @@ import {
   retenirLaSessionDeCarte,
   type EtatVenuDuPrestataire,
 } from "../src/server/repositories/abonnements";
+import { mettreAJourEntreprise } from "../src/server/repositories/entreprises";
 import { CHOIX_PAR_DEFAUT } from "../src/lib/essai-avec-carte";
 import { FORMULE_DE_LESSAI } from "../src/lib/abonnements";
 import { nettoyerBase } from "./_test-db";
@@ -126,6 +127,28 @@ async function main() {
     assert.equal((await abonnementDeLEntreprise(second))?.essaiDejaPris, true);
     await retenirLaSessionDeCarte(second, "cs_test_d2");
     assert.equal((await ligne(second)).sessionDeCarte, "cs_test_d2");
+  });
+
+  // Contre-audit des CGU, 1er décembre 2026 : le contrôle du SIREN ne jouait
+  // qu'en statut « essai ». La carte posée, le statut lu est « actif » pendant
+  // l'essai du prestataire, et un SIREN déjà essayé, tapé après coup, gardait
+  // ses quinze jours. Le paiement n'est pas branché ici : l'appel au
+  // prestataire échoue en « non configuré » et se journalise ; ce que la base
+  // retient, elle, se vérifie.
+  await test("LE SIREN DÉJÀ ESSAYÉ SAISI APRÈS LA CARTE : l'essai est marqué pris", async () => {
+    await compte("g1", true, "552 100 554 00013");
+    const second = await compte("g2", true);
+    await enregistrerLAbonnement(second, posee("g2"));
+    assert.equal((await abonnementDeLEntreprise(second))?.essaiDejaPris, false, "rien n'est encore su du SIREN");
+    await mettreAJourEntreprise(second, { siret: "552 100 554 00013" });
+    assert.equal((await abonnementDeLEntreprise(second))?.essaiDejaPris, true, "l'essai d'un SIREN déjà essayé ne court plus");
+  });
+
+  await test("un SIREN neuf saisi après la carte ne touche pas l'essai", async () => {
+    const c = await compte("h", true);
+    await enregistrerLAbonnement(c, posee("h"));
+    await mettreAJourEntreprise(c, { siret: "732 829 320 00074" });
+    assert.equal((await abonnementDeLEntreprise(c))?.essaiDejaPris, false);
   });
 
   await test("une session ne se retient plus sur un abonnement déjà posé", async () => {

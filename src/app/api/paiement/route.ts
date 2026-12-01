@@ -4,6 +4,7 @@ import { verifierSignature } from "@/lib/signature-stripe";
 import { lireUnAbonnement, lireUneFacturePayee } from "@/server/paiement/stripe";
 import { emettreLaFactureDAbonnement } from "@/server/repositories/factures-atlas";
 import { appliquerDepuisLeCrochet } from "@/server/repositories/abonnements";
+import { mettreEnDemeure } from "@/server/repositories/impayes";
 import { supprimerObjet } from "@/server/storage";
 import { getEnv } from "@/server/env";
 import { logger } from "@/server/logger";
@@ -122,6 +123,13 @@ export async function POST(request: Request) {
     // `false` = abonnement inconnu, ou événement déjà vu. Les deux valent un
     // 200 : il n'y a rien à refaire, et le redemander ne changerait rien.
     if (!resultat.applique) logger.info("Crochet de paiement sans effet", { type });
+    // **Un paiement refusé met en demeure tout de suite** (CGU 14.5) : les
+    // quinze jours avant la lecture seule partent de l'e-mail, pas du refus.
+    // Après la transaction, jamais dedans : un envoi d'e-mail ne tient pas une
+    // transaction ouverte. Un échec se rattrape à l'opération planifiée.
+    if (resultat.applique && resultat.entrepriseId && etat.statut === "impaye") {
+      await mettreEnDemeure(resultat.entrepriseId);
+    }
     // La descente confirmée a pris effet : les accès en trop sont partis, et
     // leurs photos s'effacent, comme quand le patron retire un accès.
     if (resultat.comptesRetires > 0) {

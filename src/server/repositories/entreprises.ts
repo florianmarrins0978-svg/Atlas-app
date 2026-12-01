@@ -6,6 +6,8 @@ import { demanderAuRegistre, type VerdictDuRegistre } from "../registre-entrepri
 import { abonnements, entreprises, entrepriseCompteurs, users, membresEntreprise } from "../db/schema";
 import { siretBienForme, sirenDeLEssai } from "@/lib/siren";
 import { prendreLEssaiDuSiren } from "./essais-par-siren";
+import { essaiDuPrestataireEnCours } from "@/lib/essai-avec-carte";
+import { arreterLEssai } from "../paiement/stripe";
 import type { Ctx } from "./context";
 import { remettreLeModeleDans } from "./prestations-entretien";
 import { normaliserConditions, type ConditionsLues } from "@/lib/conditions-documents";
@@ -250,7 +252,7 @@ export async function mettreAJourEntreprise(
     couleursPlanning?: Partial<Record<CleCouleur, string | null>>;
   }
 ) {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+  const { ligne, essaiAArreter } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     /**
      * **L'IBAN et son titulaire ne changent pas sans une identité récente**, et
      * la garde vit ICI, là où la colonne s'écrit (audit du 25 octobre 2026, R1).
@@ -460,8 +462,12 @@ export async function mettreAJourEntreprise(
     // décision du 23 novembre 2026). Le SIRET tapé plus tard, dans Réglages ou
     // sur un devis, ferme le chemin de « Passer » à la création : si une AUTRE
     // entreprise a déjà eu l'essai de ce SIREN, l'essai en cours s'arrête là.
-    // Un abonnement payé n'est pas touché : seul un essai encore ouvert l'est.
+    // Un abonnement payé n'est pas touché : seul un essai encore ouvert l'est,
+    // sans carte (statut « essai ») ou chez le prestataire, la carte posée
+    // (statut « actif » avec une fin d'essai devant nous). Le second manquait :
+    // taper le SIRET après la carte rouvrait un essai à un SIREN qui l'avait eu.
     const siren = sirenDeLEssai(siretTape);
+    let essaiAArreter: string | null = null;
     if (siren !== null && !(await prendreLEssaiDuSiren(tx, siren, ctx.entrepriseId))) {
       const maintenant = new Date();
       await tx
@@ -474,9 +480,41 @@ export async function mettreAJourEntreprise(
             gt(abonnements.periodeFin, maintenant)
           )
         );
+      const [abonnement] = await tx
+        .select({
+          statut: abonnements.statut,
+          abonnementPrestataire: abonnements.abonnementPrestataire,
+          essaiJusquAu: abonnements.essaiJusquAu,
+        })
+        .from(abonnements)
+        .where(eq(abonnements.entrepriseId, ctx.entrepriseId))
+        .limit(1);
+      if (abonnement && essaiDuPrestataireEnCours(abonnement, maintenant)) {
+        await tx
+          .update(abonnements)
+          .set({ essaiDejaPris: true })
+          .where(eq(abonnements.entrepriseId, ctx.entrepriseId));
+        essaiAArreter = abonnement.abonnementPrestataire;
+      }
     }
-    return e ?? null;
+    return { ligne: e ?? null, essaiAArreter };
   });
+
+  // **Le prestataire s'appelle APRÈS la transaction** : un appel réseau ne tient
+  // pas une transaction ouverte, et le SIRET, lui, est déjà écrit. Le crochet
+  // rapportera ensuite la fin d'essai réelle (`essaiJusquAu`), depuis l'objet
+  // du prestataire. Un échec se dit au journal : l'essai courrait encore chez
+  // lui, et c'est à reprendre à la main.
+  if (essaiAArreter) {
+    const r = await arreterLEssai({ abonnementPrestataire: essaiAArreter });
+    if (!r.ok) {
+      logger.error("Essai du prestataire non arrêté pour un SIREN déjà essayé", {
+        entrepriseId: ctx.entrepriseId,
+        erreur: r.erreur,
+      });
+    }
+  }
+  return ligne;
 }
 
 /**

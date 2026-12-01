@@ -452,12 +452,20 @@ cas("« essai gratuit 15 jours » — la durée est la sienne, et la fin tombe q
   assert.equal((FIN.getTime() - DEBUT.getTime()) / 86_400_000, 15);
 });
 
-cas("pendant l'essai, tout s'essaie : l'équipe sans plafond, les fiches de chantier ouvertes", () => {
+cas("pendant l'essai, l'équipe s'essaie sans plafond, les absences et les retours sont ouverts", () => {
   assert.equal(FORMULE_DE_LESSAI, "illimite");
-  for (const f of ["absences", "retours", "fiche-chantier"] as const) {
+  for (const f of ["absences", "retours"] as const) {
     assert.equal(accesALaFonction(ESSAI, f, false), "ouverte", f);
   }
   assert.deepEqual(placePourUnAcces(FORMULE_DE_LESSAI, EQUIPE(100, 100), "commercial"), { ok: true });
+});
+
+// **Sa décision du 30 novembre 2026** : la fiche de chantier fait partie de
+// l'option Paysage à 6 € ; pendant l'essai, elle ne s'ouvre qu'avec l'option
+// choisie (CGU version 5, article 14.2). L'essai sans carte l'ouvrait à tous.
+cas("pendant l'essai, la fiche de chantier ne s'ouvre qu'avec les outils de paysage", () => {
+  assert.equal(accesALaFonction(ESSAI, "fiche-chantier", false), "fermee", "essai sans l'option");
+  assert.equal(accesALaFonction({ ...ESSAI, modules: ["paysage"] }, "fiche-chantier", false), "ouverte", "essai avec l'option");
 });
 
 // **Un plan d'arrosage et un diagnostic offerts, une seule fois par
