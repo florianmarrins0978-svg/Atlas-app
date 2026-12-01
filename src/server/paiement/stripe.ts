@@ -95,6 +95,23 @@ function corpsFormulaire(champs: Record<string, string | number | undefined>): s
   return p.toString();
 }
 
+/**
+ * LA VERSION DE STRIPE QUE CE FICHIER PARLE, écrite plutôt que subie.
+ *
+ * Sans cet en-tête, Stripe répond selon la version par défaut du COMPTE, qui
+ * dépend du jour où il a été créé : le code supposait une forme, le compte en
+ * parlait une autre. Payé le 30 novembre 2026 sur son compte de test
+ * (2026-11-18.endive) : `billing_cycle_anchor=now` refusé en « Invalid
+ * object », cette version voulant un objet. Le compte réel, ouvert à part,
+ * peut avoir une autre version par défaut : l'en-tête leur impose la même.
+ *
+ * **La changer est un lot à part** : relire chaque paramètre envoyé ici dans
+ * la documentation de la nouvelle version, et le crochet (son point d'entrée
+ * chez Stripe se déclare à CETTE version, sinon les événements arrivent dans
+ * une autre forme que celle que `lireUnAbonnement` lit).
+ */
+const VERSION_DE_STRIPE = "2026-11-18.endive";
+
 async function appeler(
   chemin: string,
   methode: "GET" | "POST" | "DELETE",
@@ -109,6 +126,7 @@ async function appeler(
       method: methode,
       headers: {
         Authorization: `Bearer ${cle}`,
+        "Stripe-Version": VERSION_DE_STRIPE,
         ...(corps ? { "Content-Type": "application/x-www-form-urlencoded" } : {}),
       },
       body: corps,
@@ -638,7 +656,7 @@ async function libererLeCalendrier(brut: Record<string, unknown>): Promise<{ ok:
  *
  * | `facon` | Ce que Stripe reçoit | Ce qui est débité |
  * |---|---|---|
- * | `monter-au-mois` | `billing_cycle_anchor=now`, `proration_behavior=none` | le mois entier de la nouvelle formule, aujourd'hui devient l'échéance |
+ * | `monter-au-mois` | `billing_cycle_anchor[type]=now`, `proration_behavior=none` | le mois entier de la nouvelle formule, aujourd'hui devient l'échéance |
  * | `passer-a-l-annee` | les mêmes | l'année entière |
  * | `monter-a-l-annee` | `proration_behavior=always_invoice`, `proration_date` = début de la période | l'ancienne année créditée en entier, la nouvelle due en entier : la DIFFÉRENCE ENTIÈRE, jamais au prorata ; l'échéance ne bouge pas |
  *
@@ -702,7 +720,7 @@ export async function monterToutDeSuite(params: {
       payment_behavior: "error_if_incomplete",
       ...(params.facon === "monter-a-l-annee"
         ? { proration_behavior: "always_invoice", proration_date: debut ?? undefined }
-        : { proration_behavior: "none", billing_cycle_anchor: "now" }),
+        : { proration_behavior: "none", "billing_cycle_anchor[type]": "now" }),
       // La formule se relit dans les étiquettes, ici comme au premier paiement :
       // une seule façon de savoir quelle formule porte un abonnement.
       "metadata[formule]": params.formule,

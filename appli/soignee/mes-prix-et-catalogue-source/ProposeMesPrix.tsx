@@ -56,7 +56,7 @@ export default function ProposeMesPrix({ grilles, initiales }: { grilles: Grille
         setAxes((cur) => ({
           ...cur,
           [axe === "diametre" ? "diametres" : axe === "hauteur" ? "hauteurs" : "techniques"]: (
-            cur[axe === "diametre" ? "diametres" : axe === "hauteur" ? "hauteurs" : "techniques"] as { cle: string }[]
+            cur[axe === "diametre" ? "diametres" : axe === "hauteur" ? "hauteurs" : "techniques"] as readonly { cle: string }[]
           ).filter((t) => t.cle !== cle),
         }));
     },

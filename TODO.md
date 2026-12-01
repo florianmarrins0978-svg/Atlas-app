@@ -542,6 +542,38 @@ Batterie complète au vert, puis le complément d'après-fusion (types, lint), p
 
 ## ⏳ CHANGER DE FORMULE : CODÉ LE 23 NOVEMBRE 2026 SUR `claude/ecstatic-einstein-g0dncn`, ATTEND SA BATTERIE
 
+**⚠️ ÉPROUVÉ CONTRE STRIPE LE 30 NOVEMBRE 2026 : LA MONTÉE AU MOIS EST REFUSÉE.**
+Sur son espace, clé de test, Entreprise vers Illimité : la feuille annonce
+159 € HT, « Confirmer » rend « Le paiement n'a pas pu s'ouvrir ». Le journal
+de Stripe (Workbench, Logs, 22:00:22 et 22:00:29 UTC) : `POST
+/v1/subscriptions/sub_…` en **400**, `{"message": "Invalid object", "param":
+"billing_cycle_anchor", "type": "invalid_request_error"}`. Rien n'est débité
+(seul `POST /v1/prices` a réussi avant). La cause vient de
+`monterToutDeSuite`, `billing_cycle_anchor: "now"` (`src/server/paiement/stripe.ts`) :
+la version d'API du compte (aucun en-tête `Stripe-Version` n'est posé) ne
+l'accepte pas sous cette forme. **Non tranché** : la version d'API du compte
+(lisible sur le détail de la requête), et la forme qu'elle attend. La
+documentation de Stripe n'est pas joignable depuis le nuage. `test-paiement-stripe`
+vérifie la valeur envoyée contre un faux Stripe : il n'aurait jamais vu ce
+refus. À corriger à la racine (l'en-tête de version, ou le paramètre que
+cette version attend), avec un test qui rougit d'abord. Niveau 3 (argent).
+
+**CORRIGÉ LE 30 NOVEMBRE 2026 sur `claude/youthful-hawking-3unyly`, ATTEND
+SA BATTERIE** (niveau 3, argent ; sur son « oui »). Lu dans la documentation
+de Stripe à la version 2026-11-18.endive (`docs.stripe.com` autorisé pour
+cela) : `billing_cycle_anchor` est un **objet**, `billing_cycle_anchor[type]=now`.
+Deux changements dans `stripe.ts` : cet objet, et l'en-tête
+`Stripe-Version: 2026-11-18.endive` sur chaque appel (`VERSION_DE_STRIPE`),
+pour que le compte réel, ouvert à part, parle la même version que le test.
+`test-paiement-stripe` : le faux Stripe exige cette version et refuse
+l'ancienne forme comme le vrai l'a refusée ; 48 rouges sans la correction,
+72 verts avec. **Reste, après la batterie** : refaire sur son espace la
+montée Entreprise vers Illimité ; puis à éprouver contre Stripe, jamais
+joués : la descente (calendrier), le passage à l'année, « Refuser » avec
+remboursement. **Et le crochet se déclare chez Stripe à la version
+2026-11-18.endive**, sinon ses événements n'ont pas la forme que l'appli lit.
+
+
 **Le module Paysage y est réuni depuis le 24 novembre 2026** (son « oui » :
 même écran, une seule version 4). Ce que la réunion a tranché, **déduit de ses
 règles et non dit par lui** (`ARCHITECTURE.md` §615 et §617) :
@@ -675,7 +707,7 @@ Sa demande : *« Regarde les sessions qui attendent de jouer une batterie et fus
 - **Ce que cela coûte, et qu'il doit savoir le jour où il y revient** : sans Darcy, le calcul garde Hazen-Williams, que la session Darcy a trouvé trop optimiste de 4 à 25 % sur la perte du tuyau (le dernier arroseur reçoit un peu moins que ce que l'outil annonce). Le reprendre, c'est accepter le plan réuni de la planche, ou trancher autrement.
 - **L'abonnement** (`claude/happy-cannon-2rci5s`) n'y est pas : son sujet est l'argent. ~~sa branche n'a plus d'histoire commune avec `main`~~ **faux, corrigé le 24 novembre 2026** : c'était une copie partielle de l'historique (clone superficiel). Sa base commune avec `main` est `d495de84`, et il ne lui manque que trois commits.
 
-## TRANCHÉ : CHANGER DE FORMULE (23 novembre 2026), À CODER
+## ~~TRANCHÉ : CHANGER DE FORMULE (23 novembre 2026), À CODER~~ **CODÉ LE 23 NOVEMBRE 2026, sur `main` le 24** : voir « CHANGER DE FORMULE » plus haut, où vit la suite
 
 **Trouvé par son essai contre le vrai Stripe** (clé de test, son espace) : un
 toucher sur « Entreprise » change la formule **sans confirmation et sans rien
