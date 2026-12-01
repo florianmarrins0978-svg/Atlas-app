@@ -249,6 +249,55 @@ async function main() {
   });
 
   // ─────────────────────────────────────────────────────────────────────────
+  console.log("\n── Stripe arrête seul l'abonnement : le compte se ferme (1er décembre 2026) ──\n");
+
+  async function fermeture(entrepriseId: string) {
+    const r = (await db.execute(
+      sql`SELECT fermeture_le, factures_au_depart FROM entreprises WHERE id = ${entrepriseId}`
+    )) as unknown as { rows: { fermeture_le: Date | null; factures_au_depart: string | null }[] };
+    return r.rows[0];
+  }
+
+  await test("ANNULÉ PAR LE PRESTATAIRE, sans geste du patron : la fermeture se pose, sans réponse (on garde)", async () => {
+    const ctx = await contexte("Arrêtée par Stripe");
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_STOP" }));
+    assert.equal((await fermeture(ctx.entrepriseId)).fermeture_le, null, "le compte était déjà fermé : le contrôle ne prouverait rien");
+    await appliquerDepuisLeCrochet("evt_stop", "customer.subscription.deleted", etat({ abonnementPrestataire: "sub_STOP", statut: "resilie" }));
+    const f = await fermeture(ctx.entrepriseId);
+    assert.ok(f.fermeture_le, "l'abonnement arrêté par le prestataire n'a pas fermé le compte");
+    assert.equal(f.factures_au_depart, null, "une réponse a été inventée à sa place");
+  });
+
+  await test("une fermeture qu'il a déjà demandée, avec SA réponse, ne bouge pas quand Stripe confirme la fin", async () => {
+    const ctx = await contexte("Résiliée par lui");
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_LUI" }));
+    const sienne = new Date("2026-12-18T00:00:00Z");
+    await db.execute(sql`UPDATE entreprises SET fermeture_demandee_le = now(), fermeture_le = ${sienne},
+      factures_au_depart = 'effacer', factures_au_depart_le = now(), factures_au_depart_phrase = 'Les effacer'
+      WHERE id = ${ctx.entrepriseId}`);
+    await appliquerDepuisLeCrochet("evt_lui", "customer.subscription.deleted", etat({ abonnementPrestataire: "sub_LUI", statut: "resilie" }));
+    const f = await fermeture(ctx.entrepriseId);
+    assert.equal(new Date(f.fermeture_le!).toISOString(), sienne.toISOString(), "sa date de fermeture a été écrasée");
+    assert.equal(f.factures_au_depart, "effacer", "sa réponse a été écrasée");
+  });
+
+  await test("un impayé ne ferme rien : il se règle encore", async () => {
+    const ctx = await contexte("Impayée");
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_IMP" }));
+    await appliquerDepuisLeCrochet("evt_imp", "customer.subscription.updated", etat({ abonnementPrestataire: "sub_IMP", statut: "impaye" }));
+    assert.equal((await fermeture(ctx.entrepriseId)).fermeture_le, null, "un impayé a fermé le compte");
+  });
+
+  await test("arrêté par Stripe, puis repris : le compte se rouvre", async () => {
+    const ctx = await contexte("Reprise");
+    await enregistrerLAbonnement(ctx, etat({ abonnementPrestataire: "sub_REP" }));
+    await appliquerDepuisLeCrochet("evt_rep1", "customer.subscription.deleted", etat({ abonnementPrestataire: "sub_REP", statut: "resilie" }));
+    assert.ok((await fermeture(ctx.entrepriseId)).fermeture_le, "le compte ne s'est pas fermé : le contrôle ne prouverait rien");
+    await appliquerDepuisLeCrochet("evt_rep2", "customer.subscription.updated", etat({ abonnementPrestataire: "sub_REP", statut: "actif" }));
+    assert.equal((await fermeture(ctx.entrepriseId)).fermeture_le, null, "la reprise n'a pas rouvert le compte");
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
   console.log("\n── La descente confirmée, le jour où elle prend effet ──\n");
 
   // Sa décision du 23 novembre 2026 : passer d'Entreprise à Artisan avec

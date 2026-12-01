@@ -17,7 +17,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
 import { abonnements, entreprises, evenementsPaiement, membresEntreprise } from "../db/schema";
-import { abonnementRouvreLeCompte } from "@/lib/fermeture-compte";
+import { REPONSE_OUBLIEE, abonnementFermeLeCompte, abonnementRouvreLeCompte } from "@/lib/fermeture-compte";
 import { estModule, roleFabrique, type EquipeComptee, type FormuleCode, type ModuleCode, type Periodicite, type StatutAbonnement } from "@/lib/abonnements";
 import { lesComptesQuiPartent, memesModules, type Choix } from "@/lib/changement-de-formule";
 import { doitPoserSaCarte } from "@/lib/essai-avec-carte";
@@ -363,6 +363,7 @@ export async function appliquerDepuisLeCrochet(
     // Les deux chemins, et pas seulement le retour du paiement : il peut payer
     // puis fermer l'onglet, et seul le crochet saura alors qu'il est revenu.
     await rouvrirSiRepris(tx, ligne.entrepriseId, etat);
+    await fermerSiArreteSansLui(tx, ligne.entrepriseId, etat, new Date());
 
     // La FORMULE change, et c'est celle qu'il a notée, avec son rythme et ses
     // modules : seul un changement de formule retire des accès, jamais le
@@ -398,6 +399,29 @@ export async function appliquerDepuisLeCrochet(
 }
 
 /**
+ * Ferme le compte dont le prestataire a arrêté l'abonnement sans geste du
+ * patron (`abonnementFermeLeCompte`) : l'effacement de l'article 13 court
+ * alors depuis ce jour, comme après une fermeture qu'il aurait demandée.
+ *
+ * **Une fermeture déjà posée ne bouge pas** (la condition SQL) : s'il a
+ * résilié lui-même, sa date et SA réponse restent, et Stripe ne fait que
+ * confirmer la fin. Sans fermeture, aucune réponse n'est écrite : les colonnes
+ * vides veulent dire « garder », sa règle du 30 novembre 2026.
+ */
+async function fermerSiArreteSansLui(
+  tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
+  entrepriseId: string,
+  etat: EtatVenuDuPrestataire,
+  maintenant: Date
+): Promise<void> {
+  if (!abonnementFermeLeCompte(etat)) return;
+  await tx
+    .update(entreprises)
+    .set({ fermetureDemandeeLe: maintenant, fermetureLe: maintenant, resteEffaceLe: null, prevenuLe: null, updatedAt: maintenant })
+    .where(and(eq(entreprises.id, entrepriseId), sql`${entreprises.fermetureLe} IS NULL`));
+}
+
+/**
  * Retire la fermeture d'un compte dont l'abonnement reprend
  * (`abonnementRouvreLeCompte`). Ce que la purge a effacé ne revient pas.
  */
@@ -409,6 +433,6 @@ async function rouvrirSiRepris(
   if (!abonnementRouvreLeCompte(etat)) return;
   await tx
     .update(entreprises)
-    .set({ fermetureDemandeeLe: null, fermetureLe: null, resteEffaceLe: null, prevenuLe: null })
+    .set({ fermetureDemandeeLe: null, fermetureLe: null, resteEffaceLe: null, prevenuLe: null, ...REPONSE_OUBLIEE })
     .where(and(eq(entreprises.id, entrepriseId), sql`${entreprises.fermetureLe} IS NOT NULL`));
 }

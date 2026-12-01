@@ -187,6 +187,7 @@ test("LA DESCENTE PRÉVUE : « Garder Entreprise » en bas, la date sur la carte
       echeance: LE_23_DEC,
       prevu: { formule: "artisan", periodicite: "mensuelle", modules: [] },
       comptesQuiPartent: { artisan: 0, entreprise: 0, illimite: 0 },
+      effacementSiDepart: "2027-01-17T12:00:00.000Z",
     })
   );
   assert.match(html, /data-atlas="garder-la-formule"[^>]*>Garder Entreprise</);
@@ -208,6 +209,7 @@ test("sans descente prévue, aucun « Garder »", () => {
       echeance: LE_23_DEC,
       prevu: null,
       comptesQuiPartent: { artisan: 0, entreprise: 0, illimite: 0 },
+      effacementSiDepart: "2027-01-17T12:00:00.000Z",
     })
   );
   assert.ok(!html.includes("garder-la-formule"));

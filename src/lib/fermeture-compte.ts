@@ -1,4 +1,5 @@
 import type { StatutAbonnement } from "./abonnements";
+import { archiveEchue } from "./conservation";
 
 /**
  * FERMER SON COMPTE — ses décisions du 5 novembre 2026 (`docs/QUESTIONS.md`,
@@ -33,6 +34,71 @@ export type Fermeture = {
   effectiveLe: Date | null;
   resteEffaceLe: Date | null;
 };
+
+/**
+ * SES FACTURES AU DÉPART — ses décisions du 30 novembre et du 1er décembre
+ * 2026 (planche `appli/soignee/garder-ses-factures.html`, migration 0209).
+ *
+ * Il répond en fermant comme en résiliant, et rien n'est choisi d'avance : ni
+ * l'un ni l'autre ne part sans réponse. Sans aucun geste de sa part (impayé,
+ * carte expirée), la réponse manque, et manquer veut dire garder : la règle du
+ * 5 novembre (question 33) devient le défaut, le côté qui ne détruit rien.
+ */
+export type ChoixFactures = "garder" | "effacer";
+
+export const LIBELLES_CHOIX: Record<ChoixFactures, string> = {
+  garder: "Les garder dix ans",
+  effacer: "Les effacer",
+};
+
+/** La question, telle que chaque feuille la pose. */
+export const QUESTION_FACTURES = {
+  fermer: "Vos factures",
+  resilier: "Vos factures après votre départ",
+} as const;
+export type LieuDeLaQuestion = keyof typeof QUESTION_FACTURES;
+
+/** Une réponse venue du navigateur ne se croit pas : l'action la relit ici. */
+export function estChoixFactures(v: unknown): v is ChoixFactures {
+  return v === "garder" || v === "effacer";
+}
+
+/** Le refus d'un départ sans réponse, le même mot à l'écran et dans l'action. */
+export const CHOISIR_D_ABORD = "Choisissez d'abord pour vos factures.";
+
+/** Les pièces gardées dix ans partent-elles aussi ? Seulement s'il l'a dit. */
+export function effacerAussiLesPieces(choix: ChoixFactures | null | undefined): boolean {
+  return choix === "effacer";
+}
+
+/**
+ * Un compte qui rouvre oublie sa réponse : elle valait pour CE départ. Gardée,
+ * un ancien « effacer » s'appliquerait à une fermeture future sans qu'il l'ait
+ * redit, par exemple celle qu'un impayé provoquerait. Les quatre colonnes de la
+ * migration 0209 partent ensemble, comme sa contrainte l'exige.
+ */
+export const REPONSE_OUBLIEE = {
+  facturesAuDepart: null,
+  facturesAuDepartLe: null,
+  facturesAuDepartPar: null,
+  facturesAuDepartPhrase: null,
+} as const;
+
+/** La ligne sous les deux pastilles, une fois l'une touchée. */
+export function ligneDuChoix(choix: ChoixFactures, effacementLe: Date): string {
+  return choix === "effacer"
+    ? `Effacées le ${jourEnMots(effacementLe)}. Téléchargez-les avant.`
+    : "Vous les lisez et les téléchargez avec votre mot de passe.";
+}
+
+/**
+ * La phrase qu'il a lue, gardée avec sa réponse : la question, son choix, et
+ * la ligne qui le suivait. Calculée par la même règle que l'écran, sur la même
+ * date : l'action la recompose plutôt que de recevoir un texte du navigateur.
+ */
+export function phraseLue(lieu: LieuDeLaQuestion, choix: ChoixFactures, effacementLe: Date): string {
+  return `${QUESTION_FACTURES[lieu]} : ${LIBELLES_CHOIX[choix]}. ${ligneDuChoix(choix, effacementLe)}`;
+}
 
 export type EtatFermeture =
   | { statut: "ouvert" }
@@ -129,6 +195,43 @@ export function abonnementRouvreLeCompte(etat: { statut: StatutAbonnement; annul
 }
 
 /**
+ * LE PRESTATAIRE A ARRÊTÉ L'ABONNEMENT, SANS GESTE DE SA PART : LE COMPTE SE
+ * FERME (1er décembre 2026, l'article 13 de la version 5 des conditions).
+ *
+ * Impayé laissé sans suite, carte expirée, essai jamais converti : Stripe
+ * annule, et rien ne fermait le compte. Il restait en lecture seule pour
+ * toujours, avec les clients de l'artisan dedans, alors que le contrat promet
+ * l'effacement trente jours après la fin. **Sans réponse, on garde** (sa règle
+ * du 30 novembre) : la fermeture se pose sans rien dans les colonnes de la
+ * réponse. `impaye` ne ferme rien : il se règle encore.
+ */
+export function abonnementFermeLeCompte(etat: { statut: StatutAbonnement }): boolean {
+  return etat.statut === "resilie";
+}
+
+/**
+ * L'ARCHIVE GARDÉE DIX ANS S'EFFACE À SON TERME (article 13 de la version 5).
+ *
+ * Seulement pour un compte dont le reste est déjà parti (`archivee`), qui a
+ * répondu « garder » ou rien (« effacer » n'a plus d'archive), et quand la
+ * DERNIÈRE de ses pièces est échue : la règle de `archiveEchue`, qui efface
+ * l'archive d'un bloc (un avoir tient à sa facture, une facture à son devis).
+ * Les échéances viennent de la règle qui les dit à l'écran
+ * (`echeanceConservation`) ; une pièce sans date sûre n'en a pas, et rien ne
+ * part.
+ */
+export function archiveAEffacer(
+  f: Fermeture | null | undefined,
+  choix: ChoixFactures | null | undefined,
+  echeances: Date[],
+  maintenant: Date
+): boolean {
+  if (effacerAussiLesPieces(choix)) return false;
+  if (etatDeLaFermeture(f, maintenant).statut !== "archivee") return false;
+  return archiveEchue(echeances, maintenant);
+}
+
+/**
  * « 5 décembre 2026 », à l'heure de Paris : l'écran dit un jour, et une date
  * posée à minuit en temps universel ne doit pas s'y lire la veille.
  */
@@ -153,8 +256,22 @@ export function aPrevenir(f: Fermeture | null | undefined, prevenuLe: Date | nul
   return maintenant.getTime() >= e.effacementLe.getTime() - JOURS_AVANT_PREVENIR * UN_JOUR_MS;
 }
 
-export function courrielAvantEffacement(effacementLe: Date): { objet: string; texte: string } {
+export function courrielAvantEffacement(
+  effacementLe: Date,
+  choix: ChoixFactures | null
+): { objet: string; texte: string } {
   const jour = jourEnMots(effacementLe);
+  // Il a demandé que tout parte : l'e-mail ne doit pas lui promettre dix ans
+  // qu'il a refusés, c'est le dernier moment où il peut encore télécharger.
+  if (effacerAussiLesPieces(choix)) {
+    return {
+      objet: `Votre compte Cause s'efface le ${jour}`,
+      texte:
+        `Votre compte Cause est fermé. Le ${jour}, tout s'efface, comme vous l'avez demandé : ` +
+        "vos factures et vos avoirs, vos devis et contrats, vos chantiers et vos clients, vos réglages.\n\n" +
+        "Pour en garder une copie, téléchargez vos données avant cette date : Réglages, puis Mes données.",
+    };
+  }
   return {
     objet: `Votre compte Cause s'efface le ${jour}`,
     texte:

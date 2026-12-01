@@ -11,6 +11,7 @@ import { FORMULES, etatAffiche, formuleChoisie, modulesChoisis, type FormuleCode
 import { changementAVenir, lesComptesQuiPartent } from "@/lib/changement-de-formule";
 import { logger } from "@/server/logger";
 import AbonnementClient from "./AbonnementClient";
+import { dateDEffacement, dateDeFermeture } from "@/lib/fermeture-compte";
 import CreditsIA from "./CreditsIA";
 import { creditsIADeLEntreprise } from "@/server/repositories/consommation-ia";
 import EtatDeLAbonnement from "./EtatDeLAbonnement";
@@ -128,6 +129,9 @@ export default async function AbonnementPage({
         echeance={abonnement?.periodeFin?.toISOString() ?? null}
         prevu={prevu}
         comptesQuiPartent={comptesQuiPartent}
+        // Le jour où tout s'effacerait s'il partait maintenant et répondait
+        // « Les effacer » : la même règle que la fermeture qu'il programmerait.
+        effacementSiDepart={dateDEffacement(dateDeFermeture(abonnement, maintenant)).toISOString()}
       />
     </div>
   );

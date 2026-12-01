@@ -34,6 +34,14 @@ import {
   retirerLaResiliation,
 } from "@/server/paiement/stripe";
 import { revalidatePath } from "next/cache";
+import { lireLaFermeture, programmerLaFermeture } from "@/server/repositories/fermeture-compte";
+import {
+  CHOISIR_D_ABORD,
+  dateDEffacement,
+  dateDeFermeture,
+  estChoixFactures,
+  phraseLue,
+} from "@/lib/fermeture-compte";
 import { adresseDeRetour, retourConfigure } from "@/server/paiement/retour";
 import {
   equipeTientDansLaFormule,
@@ -369,10 +377,17 @@ export async function garderLaFormuleAction(): Promise<ReponsePaiement> {
  *
  * La raison et le texte sont REVALIDÉS ici : l'action est appelable
  * directement, et un texte sans borne partirait tel quel chez le prestataire.
+ *
+ * **Résilier, c'est partir** (planche du 1er décembre 2026, qu'il a validée :
+ * « l'abonnement s'arrête le 18 décembre, tout s'efface le 17 janvier ») : la
+ * fermeture du compte se programme à la fin de ce qui est payé, avec sa
+ * réponse pour ses factures, et sans elle rien ne part. « Ne pas arrêter » la
+ * retire, par l'abonnement repris (`abonnementRouvreLeCompte`).
  */
-export async function resilierAction(raison: string | null, texte: string | null): Promise<ReponsePaiement> {
+export async function resilierAction(raison: string | null, texte: string | null, choix: unknown): Promise<ReponsePaiement> {
   const ctx = await getCurrentCtx();
   await exigerProprietaire(ctx, "résilier l’abonnement");
+  if (!estChoixFactures(choix)) return { ok: false, message: CHOISIR_D_ABORD };
 
   const limite = await verifierLimite(`ouvrirLePaiement:${ctx.entrepriseId}`, LIMITES.ouvrirLePaiement);
   if (!limite.autorise) return { ok: false, message: "Patientez un instant, puis réessayez." };
@@ -389,9 +404,24 @@ export async function resilierAction(raison: string | null, texte: string | null
   });
   if (!r.ok) return { ok: false, message: phrase(r.erreur) };
 
-  logger.info("Résiliation demandée", { entrepriseId: ctx.entrepriseId, raison: estRaisonDepart(raison) ? raison : null });
+  logger.info("Résiliation demandée", { entrepriseId: ctx.entrepriseId, raison: estRaisonDepart(raison) ? raison : null, factures: choix });
   await enregistrerLAbonnement(ctx, r.etat);
+
+  // Lue AVANT la résiliation : c'est sa période payée qui fixe le jour. Une
+  // fermeture déjà demandée (par Fermer mon compte) garde sa réponse à elle.
+  const maintenant = new Date();
+  const { etat } = await lireLaFermeture(ctx, maintenant);
+  if (etat.statut === "ouvert") {
+    const effectiveLe = dateDeFermeture(abonnement, maintenant);
+    await programmerLaFermeture(
+      ctx,
+      effectiveLe,
+      { choix, phrase: phraseLue("resilier", choix, dateDEffacement(effectiveLe)) },
+      maintenant
+    );
+  }
   revalidatePath("/reglages/abonnement");
+  revalidatePath("/reglages/donnees/fermer");
   return { ok: true };
 }
 

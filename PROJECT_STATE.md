@@ -3,6 +3,9 @@
 ## LES CONDITIONS GÉNÉRALES, VERSION 5 (1er décembre 2026) : RÉDIGÉES, LA BATTERIE À JOUER
 
 Elles reprennent le contre-audit de la version 4 (`docs/contre-audit-cgu-v4.md`) et ses deux décisions (fiche de chantier pendant l'essai seulement avec l'option Paysage ; ses factures au départ, gardées dix ans sauf s'il demande l'effacement). En vigueur le 4 janvier 2027. **Pas publiables auprès de vrais artisans avant le contrat de sous-traitance et la politique de confidentialité, à faire rédiger** : la liste est en tête de `TODO.md`. Le code de la question des factures au départ est un lot à part.
+## LA FIN D'UN COMPTE JUSQU'AU BOUT (1er décembre 2026) : CODÉE SUR `claude/fin-de-compte`, SUITES BASE À JOUER
+
+L'archive gardée dix ans s'efface à son terme (migration 0210), et un abonnement que Stripe arrête seul ferme le compte. Lot posé sur celui des factures au départ (0209), lui aussi en attente. Les suites base sont écrites et non jouées : sa consigne du 1er décembre, « Pas de batterie ! ». Le planificateur des purges n'est toujours appelé par rien.
 
 ## LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
 
@@ -280,6 +283,8 @@ Lot `lot/franchise-plafond`, sur `main` par la batterie commune, d'après `appli
 ## FERMER SON COMPTE, CODÉ (5 novembre 2026), SUR `main` LE 7 NOVEMBRE
 
 Branche `lot/fermeture-compte`, d'après `appli/soignee/fermer-mon-compte.html` (choix A) et la question 33 de `docs/QUESTIONS.md` (*« très bien code ça »*, et aucune batterie sans son accord). « Fermer mon compte » en bas de Mes données ; lecture seule et salariés refusés une fois fermé (`withEntreprise`) ; trente jours après, la purge planifiée efface le reste client par client ; se réabonner rouvre. Règles `src/lib/fermeture-compte.ts`, dépôt `src/server/repositories/fermeture-compte.ts`, écran `src/app/reglages/donnees/fermer/`, migration `0174`. `ARCHITECTURE.md` §566. Suites pures vertes (`test-fermeture-compte`, vue rouge contre une règle cassée) ; `test-fermeture-compte-db` verte dans la batterie commune, 13 sur 13 (elle se trompait deux fois, corrigée) ; types et style verts. Ce qui reste, dont la preuve d'acceptation d'un devis qui part avec le client, est dans `TODO.md`.
+
+**Garder ses factures au départ, codé le 1er décembre 2026** (branche `claude/garder-ses-factures`, planche `appli/soignee/garder-ses-factures.html` validée) : en fermant comme en résiliant, « Les garder dix ans » ou « Les effacer », rien d'avance, rien ne part sans réponse ; résilier programme la fermeture ; « effacer » efface tout le compte à J+30 sauf ce qui reste à Cause. Migration `0209`, `ARCHITECTURE.md` §627. Suites base et pures vertes, vues rouges ; la suite navigateur est écrite et non jouée, la batterie attend son accord (`TODO.md`).
 
 ---
 ## LA MISE EN PAGE DU DEVIS, CODÉE (4 novembre 2026), SUR `main` LE 4 NOVEMBRE
