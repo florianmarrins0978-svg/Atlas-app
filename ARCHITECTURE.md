@@ -38968,3 +38968,15 @@ entre les deux regards, qui se fait sur le calcul.
 
 **Donc** : une ligne sans justificatif reste « À classer » tant qu'il ne choisit pas sa catégorie (`poserCategorie`) ; la nature lue sur le ticket la range (`categorieProposee`). Ne pas rouvrir sans un fait neuf : une erreur dans un dossier comptable coûte plus qu'une case vide.
 
+## §631 : Le dossier se voit avant de s'arrêter, en ses trois fichiers, par la composition même de l'arrêt
+
+**Sa demande du 30 novembre 2026** : *« ça serait bien de pouvoir voir le document comptable avant de l'arrêter et de l'envoyer au comptable, car s'il y a une erreur, comment on la corrige ? »* Puis, devant la planche qui ne montrait que le PDF : *« ils sont où les autres documents ? Il y en avait 3. Et ils ont pas tous la même tête. »* Planche `appli/soignee/apercu-du-dossier.html`, validée le 1er décembre 2026.
+
+**Ce qui est fait.** `arreterLeDossier` est coupé en deux : `composerLeDossier` (les refus, puis le PDF, les feuilles de l'Excel, le classeur et le texte du FEC, sans rien écrire) et l'arrêt, qui compose puis range. L'aperçu (`/termines/comptable/apercu?au=…[&du=…]`) et sa route PDF appellent `composerLeDossier` : **une seule composition**, donc ce qui se voit est ce qui part (la suite base compare le FEC rangé à celui de l'aperçu, à l'octet). Le bouton de la feuille, à la même place, devient « Voir le dossier » ; « Arrêter et ranger » et « Corriger » vivent dans la capsule de la visionneuse.
+
+**Chaque fichier avec sa tête** : le PDF dans la visionneuse de Cause, l'Excel en classeur à quatre onglets, le FEC en colonnes (neuf des dix-huit, les autres partent dans le fichier). Le tout aux jetons de la charte : un classeur peint en vert Excel en dur serait illisible sur les chartes sombres.
+
+**Écarté.** Remplacer un dossier rangé par une version neuve : deux dossiers pour une période, et le comptable sur le mauvais (0144 refuse l'UPDATE et le DELETE, et c'est voulu). Ranger un brouillon puis le valider : un dossier de plus en base, pour un geste qui n'a besoin d'aucune trace.
+
+**Ce que ça coûte.** L'écran compose le dossier, puis la visionneuse demande son PDF, qui le recompose : deux compositions par aperçu. Accepté : rien n'est gardé entre les deux, donc rien ne peut diverger, et un aperçu se regarde une fois par mois.
+

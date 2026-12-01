@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-01
+
+- **On voit le dossier avant de l'arrêter, en ses trois fichiers** (`ARCHITECTURE.md` §631) : « Voir le dossier » remplace « Arrêter et ranger » dans la feuille, et l'aperçu montre le PDF, l'Excel et le FEC, composés sans rien ranger. Avant, une erreur vue après coup restait dans un dossier qui ne change plus.
+
 ## 2026-11-30
 
 - **Le téléchargement de l'attestation passe par la porte commune des PDF, et ses deux adresses sont fermées au commercial** : les deux rouges de la batterie arrêtée (`test-tous-les-pdf.ts`, `test-acces-roles.ts`). Le lien posé à la main aurait ouvert le PDF sur iPhone au lieu de le ranger.

@@ -6,7 +6,8 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, type MouvementEnBase } from "../src/server/repositories/banque";
 import { marquerTicketPerdu, lignesDuReleve, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
-import { arreterLeDossier } from "../src/server/dossier-comptable";
+import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
+import { enIso885915 } from "../src/lib/fec-import";
 import { lireObjet } from "../src/server/storage";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
@@ -96,12 +97,32 @@ async function main() {
     assert.equal(r.ok, false);
   });
 
-  let premierId = "";
-  await test("une fois justifié, le premier dossier se range du jour choisi au jour d'arrêt", async () => {
+  // Sa demande du 30 novembre 2026 : voir le dossier avant de l'arrêter. Le
+  // même refus que l'arrêt, et rien de rangé tant qu'il ne l'a pas dit.
+  await test("l'aperçu refuse comme l'arrêt tant qu'une ligne attend sa pièce", async () => {
+    const r = await composerLeDossier(ctx, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
+    assert.equal(r.ok, false);
+    assert.match((r as { raison: string }).raison, /^2 lignes attendent encore un justificatif/);
+  });
+
+  let apercu: DossierCompose | null = null;
+  await test("l'aperçu compose les trois fichiers sans rien ranger", async () => {
     for (const l of await lignesDuReleve(ctx, "2026-01-01", "2026-06-30")) {
       const r = await marquerTicketPerdu(ctx, l.id);
       assert.equal(r.ok, true);
     }
+    const r = await composerLeDossier(ctx, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
+    assert.equal(r.ok, true, JSON.stringify(r));
+    apercu = (r as { dossier: DossierCompose }).dossier;
+    assert.equal(Buffer.from(apercu.pdf).subarray(0, 5).toString("latin1"), "%PDF-");
+    assert.equal(Buffer.from(apercu.excel).subarray(0, 2).toString("latin1"), "PK");
+    assert.deepEqual(apercu.feuilles.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Comptes"]);
+    assert.match(apercu.fec, /^JournalCode\tJournalLib\tEcritureNum/);
+    assert.equal((await listerDossiers(ctx)).length, 0, "l'aperçu ne doit rien ranger");
+  });
+
+  let premierId = "";
+  await test("une fois justifié, le premier dossier se range du jour choisi au jour d'arrêt", async () => {
     const r = await arreterLeDossier(ctx, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
     assert.equal(r.ok, true, JSON.stringify(r));
     premierId = (r as { id: string }).id;
@@ -132,6 +153,9 @@ async function main() {
     assert.equal(fec.length, 1 + 4, fec.join("\n"));
     assert.deepEqual([...new Set(fec.slice(1).map((l) => l.split("\t")[8]))], ["A 001", "A 002"], "les pièces ne portent pas leur numéro");
     assert.ok(fec.slice(1).some((l) => l.split("\t")[4] === "471"));
+    // Ce qu'il a vu dans l'aperçu est exactement ce qui part au comptable.
+    assert.ok(apercu, "l'aperçu n'a pas été composé");
+    assert.deepEqual(await lireObjet(f.fecCle), Buffer.from(enIso885915(apercu.fec)), "le FEC rangé n'est pas celui de l'aperçu");
     const [d] = (await listerDossiers(ctx)).filter((x) => x.id === premierId);
     assert.deepEqual([d?.excel, d?.fec], [true, true]);
   });

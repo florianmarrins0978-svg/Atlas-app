@@ -130,12 +130,25 @@ async function main() {
     [entreprise]
   );
 
-  await test("le premier dossier demande son début, se range, et mène à Mes dossiers", async () => {
+  await test("le premier dossier demande son début, se voit, se range, et mène à Mes dossiers", async () => {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
     await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
     await carte.locator('[data-atlas="date-debut"]').fill(hier);
     await carte.locator('[data-atlas="date-arret"]').fill(aujourdhui);
-    await carte.locator('[data-atlas="arreter-et-ranger"]').click();
+    // Sa demande du 30 novembre 2026 : voir le dossier avant de l'arrêter. La
+    // feuille ne range plus rien ; l'aperçu montre les trois fichiers.
+    assert.equal(await carte.locator('[data-atlas="arreter-et-ranger"]').count(), 0);
+    await carte.locator('[data-atlas="voir-le-dossier"]').click();
+    await page.waitForURL(/\/termines\/comptable\/apercu\?/, { timeout: 60_000 });
+    await page.waitForSelector('[data-atlas="page-pdf"]', { timeout: 60_000 });
+    assert.equal((await pool.query(`SELECT count(*)::int AS n FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise])).rows[0].n, 0, "l'aperçu a rangé le dossier");
+    await page.click('[data-atlas="apercu-excel"]');
+    for (const nom of ["Ventes", "Achats", "Banque", "Comptes"]) assert.equal(await page.locator(`[data-atlas="onglet-${nom}"]`).count(), 1, `l'onglet ${nom} manque`);
+    await page.click('[data-atlas="onglet-Banque"]');
+    assert.match(await page.locator('[data-atlas="apercu-classeur"]').innerText(), /QUINCAILLERIE/);
+    await page.click('[data-atlas="apercu-fec"]');
+    assert.match(await page.locator('[data-atlas="apercu-texte-fec"]').innerText(), /JournalCode[\s\S]*BQ/);
+    await page.click('[data-atlas="arreter-et-ranger"]');
     await page.waitForURL(`${BASE}/termines/comptable/dossiers`, { timeout: 60_000 });
     await page.waitForSelector('[data-atlas="dossier-range"]');
     const texte = await page.locator('[data-atlas="dossiers-ranges"]').innerText();

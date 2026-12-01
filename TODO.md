@@ -162,7 +162,7 @@ rouge sans le contexte de la reprise) et `test-journal-des-paiements-db.ts`
    sa planche validée le 30 novembre, codée le même jour, avec le total
    cumulé des encaissements (0205).
 
-## ⏳ VOIR LE DOSSIER AVANT DE L'ARRÊTER : PLANCHE À REGARDER (30 novembre 2026)
+## ✅ VOIR LE DOSSIER AVANT DE L'ARRÊTER : CODÉ LE 1er DÉCEMBRE 2026, SUR LA BRANCHE (batterie pas encore jouée)
 
 **Sa remarque du 30 novembre 2026 :** *« ça serait bien de pouvoir voir le
 document comptable avant de l'arrêter et de l'envoyer au comptable, car s'il y
@@ -173,7 +173,11 @@ rangé »). Son « oui » à l'idée, puis la planche
 `appli/soignee/apercu-du-dossier.html`, sur les vrais écrans : le bouton de la
 feuille devient « Voir le dossier », l'aperçu se compose sans rien ranger, une
 erreur se corrige sur sa ligne, et « Arrêter et ranger » vit sous l'aperçu.
-**Attend son choix.** Écartée : remplacer un dossier rangé par une version
+Planche validée le 1er décembre 2026 (« Tu peux coder »), après son ajout :
+l'aperçu montre les TROIS fichiers, PDF, Excel et FEC (§631). Codé :
+`composerLeDossier`, `apercu/page.tsx`, `apercu/pdf/route.ts`. **Reste** : les
+suites `test-dossiers-comptables-db` et `-e2e` à jouer (il a refusé toute
+batterie le 1er décembre), puis main. Écartée : remplacer un dossier rangé par une version
 neuve (deux dossiers pour une période, le comptable sur le mauvais).
 
 ## ✅ LE FEC, DEUX CAS : LES ESPÈCES (29 novembre 2026) ET L'AUTOLIQUIDATION (30 novembre 2026) CODÉES, SUR MAIN DEPUIS c54090ded
