@@ -72,9 +72,12 @@ async function main() {
     // sur le mois en cours : du 27 au 31, le jour visé n'y est pas, et la suite
     // rougissait sur un écran sain, une semaine par mois (26 septembre 2026,
     // le 1er octobre cherché dans septembre). On avance comme lui, par
-    // « Mois suivant ».
+    // « Mois suivant ». **Et hier, le 1er du mois, c'est le mois d'avant**
+    // (1er décembre 2026, le 30 novembre cherché dans décembre) : on recule
+    // alors, par « Mois précédent ».
+    const sens = jour < new Date().toISOString().slice(0, 8) + "01" ? "Mois précédent" : "Mois suivant";
     for (let essai = 0; essai < 2 && (await laCase.count()) === 0; essai++) {
-      await page.getByRole("button", { name: "Mois suivant" }).click();
+      await page.getByRole("button", { name: sens }).click();
       await page.waitForTimeout(400);
     }
     assert.ok(
