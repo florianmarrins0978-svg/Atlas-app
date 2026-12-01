@@ -8,6 +8,8 @@ import {
   etatDeLaFermeture,
   jourEnMots,
   abonnementRouvreLeCompte,
+  abonnementFermeLeCompte,
+  archiveAEffacer,
   aPrevenir,
   courrielAvantEffacement,
   JOURS_AVANT_PREVENIR,
@@ -238,6 +240,58 @@ cas("rouvrir oublie la réponse, ses quatre colonnes ensemble", () => {
     "facturesAuDepartPar",
     "facturesAuDepartPhrase",
   ]);
+});
+
+console.log("\n=== Stripe arrête seul l'abonnement : le compte se ferme ===\n");
+
+cas("résilié chez le prestataire (impayé, carte expirée, essai non converti) : le compte se ferme", () => {
+  assert.equal(abonnementFermeLeCompte({ statut: "resilie" }), true);
+});
+
+cas("actif, essai, impayé : rien ne ferme, l'impayé se règle encore", () => {
+  for (const statut of ["actif", "essai", "impaye"] as const) {
+    assert.equal(abonnementFermeLeCompte({ statut }), false);
+  }
+});
+
+console.log("\n=== L'archive gardée dix ans s'efface à son terme ===\n");
+
+const fermeIlYAOnzeAns = { demandeeLe: new Date("2015-01-10T00:00:00Z"), effectiveLe: new Date("2015-01-10T00:00:00Z"), resteEffaceLe: new Date("2015-02-10T00:00:00Z") };
+const echeance2026 = new Date("2026-12-31T00:00:00Z");
+
+cas("archivée, gardée, dernière pièce échue : elle s'efface", () => {
+  assert.equal(archiveAEffacer(fermeIlYAOnzeAns, "garder", [echeance2026], new Date("2027-01-02T00:00:00Z")), true);
+});
+
+cas("sans réponse, c'est garder : elle s'efface aussi à son terme", () => {
+  assert.equal(archiveAEffacer(fermeIlYAOnzeAns, null, [echeance2026], new Date("2027-01-02T00:00:00Z")), true);
+});
+
+cas("le dernier jour de conservation, rien ne part", () => {
+  assert.equal(archiveAEffacer(fermeIlYAOnzeAns, "garder", [echeance2026], new Date("2026-12-31T12:00:00Z")), false);
+});
+
+cas("une seule pièce encore dans ses dix ans retient toute l'archive", () => {
+  assert.equal(
+    archiveAEffacer(fermeIlYAOnzeAns, "garder", [echeance2026, new Date("2031-12-31T00:00:00Z")], new Date("2027-01-02T00:00:00Z")),
+    false
+  );
+});
+
+cas("aucune date sûre : on ne conclut pas, rien ne part", () => {
+  assert.equal(archiveAEffacer(fermeIlYAOnzeAns, "garder", [], new Date("2090-01-01T00:00:00Z")), false);
+});
+
+cas("un compte ouvert, programmé ou encore dans ses trente jours n'a pas d'archive à effacer", () => {
+  const ouvert = { demandeeLe: null, effectiveLe: null, resteEffaceLe: null };
+  const fermeSansPurge = { ...fermeIlYAOnzeAns, resteEffaceLe: null };
+  for (const f of [ouvert, fermeSansPurge]) {
+    assert.equal(archiveAEffacer(f, "garder", [echeance2026], new Date("2090-01-01T00:00:00Z")), false);
+  }
+});
+
+cas("« effacer » n'a pas d'archive : tout est déjà parti au bout des trente jours", () => {
+  assert.equal(archiveAEffacer(fermeIlYAOnzeAns, "effacer", [echeance2026], new Date("2090-01-01T00:00:00Z")), false);
 });
 
 console.log("\n=== Le jour dit à l'écran ===\n");

@@ -28,11 +28,14 @@ réponse ; « effacer » efface à J+30 tout ce que porte le compte, sauf `TABLE
 
 **Hors lot, inscrits ici et non codés :**
 
-- **l'archive gardée dix ans ne s'efface jamais** : aucune purge à dix ans n'existe ; les pièces d'un compte qui
-  a répondu « garder » (ou rien) restent sans limite ;
+- ~~**l'archive gardée dix ans ne s'efface jamais**~~ : codé le 1er décembre 2026 (branche `claude/fin-de-compte`,
+  migration 0210, `effacerLesArchivesEchues`), d'un bloc quand la dernière pièce est échue ; ses suites base
+  restent à jouer ;
 - **le planificateur des purges** : `POST /api/cron/purge-fichiers` n'est appelé par rien
   (`docs/DEPLOIEMENT-PURGE.md`), donc ni les trente jours ni l'effacement n'ont lieu tant qu'il n'est pas branché ;
-- **la fermeture quand Stripe annule seul** (impayé, carte expirée) : aucun compte ne se ferme sans un geste ;
+- ~~**la fermeture quand Stripe annule seul**~~ : codé le 1er décembre 2026 (`fermerSiArreteSansLui`), sans réponse
+  donc « garder », sans écraser une fermeture qu'il a demandée ; `test-abonnement-db.ts` reste à jouer. L'essai SANS
+  carte qui arrive à son terme ne ferme toujours rien (pas de Stripe, donc pas d'annulation) ;
 - **la ligne `entreprises`** (nom, coordonnées, logo) reste après « effacer » : c'est le cocontractant de Cause,
   que ses factures d'abonnement nomment. À trancher avec le juriste si « vos réglages » doit l'inclure ;
 - les copies d'attestation décennale des devis et factures ne partent pas en fichier (elles désignent souvent

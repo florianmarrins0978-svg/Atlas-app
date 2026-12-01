@@ -406,6 +406,13 @@ export const entreprises = pgTable("entreprises", {
   facturesAuDepartPar: uuid("factures_au_depart_par").references(() => users.id, { onDelete: "set null" }),
   facturesAuDepartPhrase: text("factures_au_depart_phrase"),
   /**
+   * Le jour où la purge a effacé l'archive gardée dix ans (migration 0210).
+   * Un déclencheur refuse de la poser avant l'échéance de la dernière pièce ;
+   * plus récente que `fermetureLe`, c'est elle qui ouvre la porte des
+   * déclencheurs d'immuabilité.
+   */
+  archiveEffaceeLe: timestamp("archive_effacee_le", { withTimezone: true }),
+  /**
    * Mon année se montre-t-elle aussi sur Terminés (migration 0181) ? Sa règle
    * du 8 novembre 2026 : *« il ne faut pas que ça s'affiche de base »*. Faux
    * tant qu'il ne l'a pas allumé, dans Réglages, Mon année.

@@ -38932,3 +38932,14 @@ réducteur), et la planche de la nourrice porte depuis le même réducteur.
 
 Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et vide veut dire garder : la règle du 5 novembre (question 33) devient le défaut, le côté qui ne détruit rien. Un compte qui rouvre oublie sa réponse (`REPONSE_OUBLIEE`), pour qu'un ancien « effacer » ne vaille jamais pour un départ qu'il n'a pas redit.
 
+## §628 : L'archive gardée dix ans s'efface d'un bloc, sur une marque que la base refuse avant le terme
+
+**1er décembre 2026, migration 0210.** Un compte qui a répondu « garder », ou rien, garde ses pièces dix ans ; rien ne les effaçait ensuite. `effacerLesArchivesEchues` lit la dernière échéance que la base calcule (`derniere_echeance_de_l_archive`, sous la RLS de l'appelant), la règle pure décide (`archiveAEffacer`, qui reprend `archiveEchue`), puis l'archive part par `effacerToutLeCompteDans`, le chemin de « effacer » (§627), qui recompte.
+
+**D'un bloc, jamais pièce par pièce** : c'était déjà la règle écrite de `archiveEchue` (un avoir tient à sa facture, une facture à son devis). L'effacer pièce à pièce aurait demandé une date par déclencheur et laissé des orphelins.
+
+**La porte s'ouvre par une MARQUE, pas par l'échéance relue à chaque ligne.** Relue ligne à ligne, l'échéance se viderait au milieu de l'effacement (les pièces parties ne disent plus rien) et la porte se refermerait sur les dernières tables. La marque `archive_effacee_le` est refusée par un déclencheur tant que la dernière échéance n'est pas passée ; elle n'ouvre la porte que si elle est plus récente que la fermeture en cours, de sorte qu'un compte rouvert puis refermé ne rouvre rien pour ses pièces neuves.
+
+**La règle d'échéance vit à deux endroits, et c'est assumé** : `echeanceConservation` pour l'écran, `echeance_de_conservation` en SQL pour la serrure, qui ne peut pas lire le code. `test-fermeture-compte-db.ts` les confronte. La base y ajoute les avoirs et les paiements avec LEUR date, plus tardive que leur facture : elle est plus prudente que l'écran, jamais moins. Une pièce sans date sûre (facture numérotée jamais émise) rend NULL : rien ne part, et le journal le dit.
+
+**Stripe qui arrête seul ferme le compte** (`abonnementFermeLeCompte`, `fermerSiArreteSansLui`) : sans réponse, donc « garder » ; une fermeture déjà posée ne bouge pas, et une reprise rouvre comme avant. L'impayé ne ferme rien, il se règle encore.

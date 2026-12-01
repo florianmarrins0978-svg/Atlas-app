@@ -1,5 +1,9 @@
 # État du projet
 
+## LA FIN D'UN COMPTE JUSQU'AU BOUT (1er décembre 2026) : CODÉE SUR `claude/fin-de-compte`, SUITES BASE À JOUER
+
+L'archive gardée dix ans s'efface à son terme (migration 0210), et un abonnement que Stripe arrête seul ferme le compte. Lot posé sur celui des factures au départ (0209), lui aussi en attente. Les suites base sont écrites et non jouées : sa consigne du 1er décembre, « Pas de batterie ! ». Le planificateur des purges n'est toujours appelé par rien.
+
 ## LE PLAN D'ARROSAGE ET SES SIX CORRECTIONS DU 23 NOVEMBRE : CODÉES, LA BATTERIE À JOUER
 
 Le tuyau au plus court en PE (`trace.ts`), les parts égales (`partsEgales`), un modèle de turbine par vanne, le minimum de Rain Bird au dernier arroseur (1,7 bar, et le surpresseur proposé quand il manque), une vanne de plus dès qu'elle y donne 0,1 bar (`avecLaPression`), deux nourrices au-delà de six voies (`fichesNourrices`). `ARCHITECTURE.md` §616. Ses décisions notées dans `.claude/rules/arrosage.md` : le PE reste à 150, Darcy et le 140 n'entrent pas ; la 3504 d'office. Les deux nourrices à l'écran (3D à côté, une flèche chacune, l'amenée en schéma) et sur le PDF (deux photos), sur sa planche choisie `appli/arrosage-deux-nourrices.html`. Reste : la batterie, sur son accord.

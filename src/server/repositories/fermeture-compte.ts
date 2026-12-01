@@ -18,6 +18,7 @@ import {
   dateDEffacement,
   etatDeLaFermeture,
   REPONSE_OUBLIEE,
+  archiveAEffacer,
   effacerAussiLesPieces,
   resteAEffacer,
   type ChoixFactures,
@@ -437,6 +438,81 @@ export async function effacerLeResteDesComptesFermes(maintenant: Date = new Date
     }
   }
   return { comptesEffaces, clientsEffaces, comptesEntierementEffaces };
+}
+
+export type RapportArchives = { archivesEffacees: number; archivesSansDate: number };
+
+/**
+ * DIX ANS APRÈS, L'ARCHIVE GARDÉE S'EFFACE (article 13 de la version 5 des
+ * conditions, migration 0210).
+ *
+ * Opération planifiée, dans le même passage que les autres purges. Pour chaque
+ * compte dont le reste est parti, qui a répondu « garder » ou rien : la base
+ * dit la dernière échéance de ses pièces (`derniere_echeance_de_l_archive`), la
+ * règle pure décide (`archiveAEffacer`), et l'archive part d'un bloc par le
+ * chemin déjà éprouvé de « effacer » (`effacerToutLeCompteDans`), qui recompte.
+ *
+ * **Deux serrures, comme en 0209.** Poser `archive_effacee_le` est refusé par
+ * la base tant qu'une pièce est dans ses dix ans ; et sans cette marque, aucun
+ * déclencheur d'immuabilité ne cède. Une erreur ici annule tout le compte : il
+ * n'est pas marqué, et repasse demain.
+ *
+ * **Une pièce sans date sûre retient l'archive, et cela se dit** : la base rend
+ * NULL, rien ne part, et le journal le nomme (une facture numérotée jamais
+ * émise, un devis accepté sans date de réponse).
+ */
+export async function effacerLesArchivesEchues(maintenant: Date = new Date()): Promise<RapportArchives> {
+  // `entreprises` n'est pas sous RLS : la liste se lit sans contexte. Une
+  // marque plus ancienne que la fermeture vient d'un compte rouvert puis
+  // refermé : ses pièces neuves ont leurs dix ans à elles.
+  const candidats = await db
+    .select({
+      id: entreprises.id,
+      demandeeLe: entreprises.fermetureDemandeeLe,
+      effectiveLe: entreprises.fermetureLe,
+      resteEffaceLe: entreprises.resteEffaceLe,
+      choixFactures: entreprises.facturesAuDepart,
+    })
+    .from(entreprises)
+    .where(
+      and(
+        isNotNull(entreprises.resteEffaceLe),
+        isNotNull(entreprises.fermetureLe),
+        sql`${entreprises.facturesAuDepart} IS DISTINCT FROM 'effacer'`,
+        sql`(${entreprises.archiveEffaceeLe} IS NULL OR ${entreprises.archiveEffaceeLe} <= ${entreprises.fermetureLe})`
+      )
+    );
+
+  let archivesEffacees = 0;
+  let archivesSansDate = 0;
+  for (const c of candidats) {
+    try {
+      const effacee = await db.transaction(async (tx) => {
+        await tx.execute(sql`SELECT set_config('app.entreprise_id', ${c.id}, true)`);
+        const r = (await tx.execute(
+          sql`SELECT derniere_echeance_de_l_archive(${c.id}::uuid)::text AS echeance,
+                     EXISTS (SELECT 1 FROM factures WHERE entreprise_id = ${c.id} AND emise_le IS NULL) AS sans_date`
+        )) as unknown as { rows: { echeance: string | null; sans_date: boolean }[] };
+        const { echeance, sans_date } = r.rows[0] ?? { echeance: null, sans_date: false };
+        if (echeance === null && sans_date) {
+          archivesSansDate++;
+          logger.info("Archive retenue : une facture numérotée n'a jamais été émise, sa date n'est pas sûre", { entrepriseId: c.id });
+        }
+        const echeances = echeance ? [new Date(`${echeance}T00:00:00Z`)] : [];
+        if (!archiveAEffacer(c, c.choixFactures, echeances, maintenant)) return false;
+        // La marque d'abord : la base la refuse si une pièce est encore dans
+        // ses dix ans, et c'est elle qui ouvre la porte pour la suite.
+        await tx.update(entreprises).set({ archiveEffaceeLe: maintenant, updatedAt: maintenant }).where(eq(entreprises.id, c.id));
+        const parties = await effacerToutLeCompteDans(tx, c.id);
+        logger.info("Archive gardée dix ans effacée à son terme", { entrepriseId: c.id, parties });
+        return true;
+      });
+      if (effacee) archivesEffacees++;
+    } catch (e) {
+      logger.error("Échec de l'effacement d'une archive échue", { entrepriseId: c.id, erreur: e });
+    }
+  }
+  return { archivesEffacees, archivesSansDate };
 }
 
 /**

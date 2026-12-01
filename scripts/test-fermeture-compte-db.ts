@@ -19,6 +19,7 @@ import { donnerUnAcces } from "../src/server/repositories/membres-entreprise";
 import {
   TABLES_QUI_RESTENT,
   effacerLeResteDesComptesFermes,
+  effacerLesArchivesEchues,
   lireLaFermeture,
   programmerLaFermeture,
   retirerLaFermeture,
@@ -26,6 +27,7 @@ import {
 import { noterPaiement } from "../src/server/repositories/paiements-facture";
 import type { ChoixFactures } from "../src/lib/fermeture-compte";
 import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { echeanceConservation } from "../src/lib/conservation";
 import { nettoyerBase } from "./_test-db";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
 
@@ -70,29 +72,29 @@ async function contexte(suffixe: string): Promise<Ctx> {
 }
 
 /** Un compte rempli comme un vrai : ce que la loi garde, et ce qui part. */
-async function remplir(ctx: Ctx) {
+async function remplir(ctx: Ctx, depuis = 60) {
   const facture = await clientsRepo.creerClient(ctx, { nom: "M. Vasseur", telephone: "0622000022" });
   const ch1 = await chantiersRepo.creerChantier(ctx, { nom: "Terrasse", clientId: facture.id });
   await lignesPrixRepo.ajouterLignePrix(ctx, ch1.id, "Dallage", "900.00");
   const d1 = await devisRepo.getOuCreerDevisBrouillon(ctx, ch1.id);
   await devisRepo.envoyerDevis(ctx, d1.id);
-  await facturesRepo.terminerChantier(ctx, ch1.id, ilYA(60));
+  await facturesRepo.terminerChantier(ctx, ch1.id, ilYA(depuis));
   const f = await facturesRepo.getFacturePourChantier(ctx, ch1.id);
   assert.ok(f, "le montage n'a pas produit de facture : il n'y aurait rien à mesurer");
-  await facturesRepo.emettreFacture(ctx, f.facture.id, ilYA(60));
+  await facturesRepo.emettreFacture(ctx, f.facture.id, ilYA(depuis));
 
   const accepte = await clientsRepo.creerClient(ctx, { nom: "Mme Costa", telephone: "0655443322" });
   const ch2 = await chantiersRepo.creerChantier(ctx, { nom: "Muret", clientId: accepte.id });
   const d2 = await devisRepo.getOuCreerDevisBrouillon(ctx, ch2.id);
   const envoi = await creerEnvoi(
     ctx,
-    { chantierId: ch2.id, devisId: d2.id, canal: "sms", datesProposees: [versJourIso(ajouterJours(ilYA(50), 10))], contenuDevis: "devis" },
-    ilYA(50)
+    { chantierId: ch2.id, devisId: d2.id, canal: "sms", datesProposees: [versJourIso(ajouterJours(ilYA(depuis - 10), 10))], contenuDevis: "devis" },
+    ilYA(depuis - 10)
   );
   await enregistrerReponse(
     envoi.jeton,
-    { decision: "accepte" as const, signature: SIGNATURE_ESSAI, demarrageAnticipe: true, dateRetenue: versJourIso(ajouterJours(ilYA(50), 10)) },
-    ilYA(50)
+    { decision: "accepte" as const, signature: SIGNATURE_ESSAI, demarrageAnticipe: true, dateRetenue: versJourIso(ajouterJours(ilYA(depuis - 10), 10)) },
+    ilYA(depuis - 10)
   );
 
   const jamais = await clientsRepo.creerClient(ctx, { nom: "M. Prospect", telephone: "0611111111" });
@@ -471,6 +473,98 @@ async function main() {
     assert.equal(rows[0]?.phrase, "Vos factures : Les effacer.");
     assert.ok(rows[0]?.le);
     assert.equal((await lireLaFermeture(ctx)).choixFactures, "effacer");
+  });
+
+  // ─── DIX ANS APRÈS, L'ARCHIVE GARDÉE S'EFFACE (migration 0210) ───────────
+  //
+  // Un compte dont les pièces ont douze ans, fermé, sans réponse (donc
+  // « garder ») : à J+30 le reste part, puis l'archive part d'un bloc. Le
+  // compte « garde » d'au-dessus, aux pièces de deux mois, est le témoin : sa
+  // base refuse la marque, et rien ne bouge.
+  const DOUZE_ANS = 12 * 366;
+  const ancien = await contexte("archive-ancienne");
+  const dansAncien = await remplir(ancien, DOUZE_ANS);
+  assert.ok(
+    (await noterPaiement(ancien, dansAncien.factureId, { date: versJourIso(ilYA(DOUZE_ANS)), montant: "100.00", moyen: "especes" })).ok
+  );
+  await fermerIlYA(ancien, 31);
+  await effacerLeResteDesComptesFermes(MAINTENANT);
+  const avantArchive = await lignesParTable(ancien);
+
+  await test("le montage de l'archive porte de quoi mesurer, et le reste est déjà parti", async () => {
+    for (const t of ["factures", "devis", "clients", "paiements_facture", "journal_des_paiements"]) {
+      assert.ok((avantArchive[t] ?? 0) > 0, `rien dans ${t} : l'archive ne prouverait rien`);
+    }
+    const { rows } = await pool.query<{ reste: Date | null; reponse: string | null }>(
+      "SELECT reste_efface_le AS reste, factures_au_depart AS reponse FROM entreprises WHERE id = $1",
+      [ancien.entrepriseId]
+    );
+    assert.ok(rows[0]?.reste, "le reste n'est pas parti : ce n'est pas une archive");
+    assert.equal(rows[0]?.reponse, null, "le montage devait rester sans réponse, c'est le cas « garder » par défaut");
+  });
+
+  await test("la base dit la même échéance que l'écran (`echeanceConservation`)", async () => {
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query("SELECT set_config('app.entreprise_id', $1, true)", [garde.entrepriseId]);
+      const { rows } = await c.query<{ e: string | null }>("SELECT derniere_echeance_de_l_archive($1)::text AS e", [garde.entrepriseId]);
+      await c.query("COMMIT");
+      // Ses pièces datent de cette année ou de la précédente : la plus tardive décide.
+      const attendue = echeanceConservation(MAINTENANT, 10).toISOString().slice(0, 10);
+      const plusTot = echeanceConservation(ilYA(60), 10).toISOString().slice(0, 10);
+      assert.ok(rows[0]?.e === attendue || rows[0]?.e === plusTot, `la base dit ${rows[0]?.e}, l'écran ${plusTot} ou ${attendue}`);
+    } finally {
+      c.release();
+    }
+  });
+
+  await test("sans le contexte du compte, la base ne voit aucune pièce et ne conclut rien", async () => {
+    const { rows } = await pool.query<{ e: string | null }>("SELECT derniere_echeance_de_l_archive($1)::text AS e", [ancien.entrepriseId]);
+    assert.equal(rows[0]?.e, null);
+  });
+
+  await test("la base refuse de marquer une archive dont une pièce est dans ses dix ans", async () => {
+    await effacerLeResteDesComptesFermes(MAINTENANT);
+    const c = await pool.connect();
+    try {
+      await c.query("BEGIN");
+      await c.query("SELECT set_config('app.entreprise_id', $1, true)", [garde.entrepriseId]);
+      await assert.rejects(
+        () => c.query("UPDATE entreprises SET archive_effacee_le = now() WHERE id = $1", [garde.entrepriseId]),
+        /encore dans ses dix ans/
+      );
+    } finally {
+      await c.query("ROLLBACK");
+      c.release();
+    }
+  });
+
+  await test("la base refuse de marquer un compte ouvert, quelles que soient ses pièces", async () => {
+    const ouvert = await contexte("archive-ouvert");
+    await assert.rejects(
+      () => pool.query("UPDATE entreprises SET archive_effacee_le = now() WHERE id = $1", [ouvert.entrepriseId]),
+      /n'a pas d'archive gardée/
+    );
+  });
+
+  await test("douze ans après : l'archive part d'un bloc, sauf ce qui reste à Cause", async () => {
+    const r = await effacerLesArchivesEchues(MAINTENANT);
+    assert.ok(r.archivesEffacees >= 1, `aucune archive effacée : ${JSON.stringify(r)}`);
+    const apres = await lignesParTable(ancien);
+    const restent = new Set<string>(TABLES_QUI_RESTENT);
+    const encore = Object.entries(apres).filter(([t, n]) => n > 0 && !restent.has(t));
+    assert.deepEqual(encore, [], `il reste des lignes : ${JSON.stringify(encore)}`);
+    const { rows } = await pool.query<{ marque: Date | null }>("SELECT archive_effacee_le AS marque FROM entreprises WHERE id = $1", [ancien.entrepriseId]);
+    assert.ok(rows[0]?.marque, "l'archive est partie sans être marquée : elle repasserait");
+  });
+
+  await test("l'archive de deux mois n'a pas bougé, et rien ne repasse", async () => {
+    const r = await effacerLesArchivesEchues(MAINTENANT);
+    assert.equal(r.archivesEffacees, 0, `une archive a été effacée au second passage : ${JSON.stringify(r)}`);
+    const apres = await lignesParTable(garde);
+    assert.ok(apres.factures! >= 1, "la facture d'une archive récente est partie");
+    assert.ok(apres.journal_des_paiements! >= 1, "le journal d'une archive récente est parti");
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échec(s)`);

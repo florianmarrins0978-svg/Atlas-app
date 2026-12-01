@@ -1,4 +1,5 @@
 import type { StatutAbonnement } from "./abonnements";
+import { archiveEchue } from "./conservation";
 
 /**
  * FERMER SON COMPTE — ses décisions du 5 novembre 2026 (`docs/QUESTIONS.md`,
@@ -191,6 +192,43 @@ export function commentRouvrir(etat: EtatFermeture, aUneLigneDAbonnement: boolea
  */
 export function abonnementRouvreLeCompte(etat: { statut: StatutAbonnement; annulationDemandee: boolean }): boolean {
   return etat.statut === "actif" && !etat.annulationDemandee;
+}
+
+/**
+ * LE PRESTATAIRE A ARRÊTÉ L'ABONNEMENT, SANS GESTE DE SA PART : LE COMPTE SE
+ * FERME (1er décembre 2026, l'article 13 de la version 5 des conditions).
+ *
+ * Impayé laissé sans suite, carte expirée, essai jamais converti : Stripe
+ * annule, et rien ne fermait le compte. Il restait en lecture seule pour
+ * toujours, avec les clients de l'artisan dedans, alors que le contrat promet
+ * l'effacement trente jours après la fin. **Sans réponse, on garde** (sa règle
+ * du 30 novembre) : la fermeture se pose sans rien dans les colonnes de la
+ * réponse. `impaye` ne ferme rien : il se règle encore.
+ */
+export function abonnementFermeLeCompte(etat: { statut: StatutAbonnement }): boolean {
+  return etat.statut === "resilie";
+}
+
+/**
+ * L'ARCHIVE GARDÉE DIX ANS S'EFFACE À SON TERME (article 13 de la version 5).
+ *
+ * Seulement pour un compte dont le reste est déjà parti (`archivee`), qui a
+ * répondu « garder » ou rien (« effacer » n'a plus d'archive), et quand la
+ * DERNIÈRE de ses pièces est échue : la règle de `archiveEchue`, qui efface
+ * l'archive d'un bloc (un avoir tient à sa facture, une facture à son devis).
+ * Les échéances viennent de la règle qui les dit à l'écran
+ * (`echeanceConservation`) ; une pièce sans date sûre n'en a pas, et rien ne
+ * part.
+ */
+export function archiveAEffacer(
+  f: Fermeture | null | undefined,
+  choix: ChoixFactures | null | undefined,
+  echeances: Date[],
+  maintenant: Date
+): boolean {
+  if (effacerAussiLesPieces(choix)) return false;
+  if (etatDeLaFermeture(f, maintenant).statut !== "archivee") return false;
+  return archiveEchue(echeances, maintenant);
 }
 
 /**
