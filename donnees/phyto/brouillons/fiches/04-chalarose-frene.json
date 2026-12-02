@@ -225,6 +225,14 @@
           "credit": "Photo de bjoerns, iNaturalist, via Wikimedia Commons",
           "partie": "champignon_sur_bois",
           "legende": "De près, les petites coupes blanches du champignon sur une tige de feuille de frêne tombée, en Allemagne."
+        },
+        {
+          "url": null,
+          "licence": "réservée à Cause",
+          "credit": "Photo de Cause",
+          "fichier": "donnees/phyto/brouillons/images/chalarose-frene-collet.jpg",
+          "partie": "collet",
+          "legende": "Une nécrose au collet d’un frêne : l’écorce morte, brun clair, monte en flammes depuis le pied."
         }
       ],
       "noteImpact": 3,
