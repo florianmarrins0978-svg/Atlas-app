@@ -3,8 +3,9 @@
 <head>
 <!-- PLANCHE du 2 décembre 2026, posée sur le vrai site (cause-2-visite.html,
      copié tel quel) : sa demande « deux boutons cliquables, un pour les PC
-     Windows, Mac, et l'autre pour les téléphones ». Seul ajout : le bloc
-     « telecharger » dans la fin, et ses deux feuilles. Cause n'est sur
+     Windows, Mac, et l'autre pour les téléphones ». Seuls ajouts : la bande
+     « telecharger » avant la fin, son entrée dans la barre, le menu et le
+     pied, et ses deux feuilles. Cause n'est sur
      aucune boutique : elle s'installe depuis son adresse (QUESTIONS.md,
      chemin B), et cette adresse n'existe qu'avec l'hébergement
      (A-FAIRE.md point 3). Le bouton « Ouvrir Cause » le dit donc.
@@ -995,9 +996,9 @@ html.anime .geant.vu span{transform:none}
 }
 
 /* Télécharger : deux boutons, chacun ouvre sa feuille de gestes. */
-.telecharger{margin-top:56px;padding-top:40px;border-top:1px solid rgba(255,255,255,.14)}
-.telecharger h3{font:400 clamp(28px,6vw,36px)/1.1 var(--display);color:inherit}
-.telecharger .actions{margin-top:22px}
+.telecharger{padding-bottom:calc(clamp(88px,12vw,150px) + var(--coin))}
+.telecharger .chapo{margin-top:20px;font-size:clamp(19px,2vw,22px);color:var(--encre-2);max-width:30em}
+.telecharger .actions .bouton{flex:1 1 220px;max-width:320px}
 .fe .bascule{margin-top:20px}
 .fe-etapes{margin:22px 0 0;padding:0;list-style:none;counter-reset:etape}
 .fe-etapes li{counter-increment:etape;position:relative;padding:12px 0 12px 48px;font-size:17px;line-height:1.4;border-top:1px solid var(--trait)}
@@ -1117,6 +1118,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
     <nav class="liens" aria-label="Rubriques">
       <a href="#fonctionnement">Comment ça marche</a>
       <a href="#prix">Les prix</a>
+      <a href="#telecharger">Télécharger</a>
       <a href="#questions">Vos questions</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -1132,9 +1134,10 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
   <button type="button" class="ferme">Fermer</button>
   <a href="#fonctionnement" style="--i:0">Comment ça marche</a>
   <a href="#prix" style="--i:1">Les prix</a>
-  <a href="#questions" style="--i:2">Vos questions</a>
-  <a href="#contact" style="--i:3">Contact</a>
-  <a class="bouton" href="#prix" style="--i:4">Essayer 15 jours gratuits</a>
+  <a href="#telecharger" style="--i:2">Télécharger l'appli</a>
+  <a href="#questions" style="--i:3">Vos questions</a>
+  <a href="#contact" style="--i:4">Contact</a>
+  <a class="bouton" href="#prix" style="--i:5">Essayer 15 jours gratuits</a>
 </nav>
 
 <main>
@@ -1453,18 +1456,23 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
   </div>
 </section>
 
+<section class="telecharger papier nappe" id="telecharger">
+  <div class="large">
+    <h2 class="mot" data-monte>Téléchargez Cause<span class="point">.</span></h2>
+    <p class="chapo">Sur votre téléphone et sur votre ordinateur. La même appli, partout.</p>
+    <div class="actions">
+      <button type="button" class="bouton" data-ouvre="feuille-telephone">Sur mon téléphone</button>
+      <button type="button" class="bouton" data-ouvre="feuille-ordinateur">Sur mon ordinateur</button>
+    </div>
+  </div>
+</section>
+
 <section class="fin nuit nappe" id="essayer">
   <div class="couchant" aria-hidden="true"></div>
   <div class="large">
     <h2 data-monte>Quinze jours pour retrouver vos soirées.</h2>
     <div class="actions"><a class="bouton" href="#prix">Essayer 15 jours gratuits</a></div>
     <p class="rassure">0 € pendant 15 jours. Sans engagement.</p>
-    <div class="telecharger" id="telecharger">
-      <h3>Cause sur votre téléphone et votre ordinateur.</h3>
-      <div class="actions">
-        <button type="button" class="bouton" data-ouvre="feuille-telephone">Sur mon téléphone</button>
-        <button type="button" class="bouton clair" data-ouvre="feuille-ordinateur">Sur mon ordinateur</button>
-      </div>
       <p class="rassure">iPhone, Android, Windows et Mac. Une seule appli, la même partout.</p>
     </div>
   </div>
@@ -1565,6 +1573,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
           <li><a href="#fonctionnement">Comment ça marche</a></li>
           <li><a href="#prix">Les prix</a></li>
           <li><a href="#prix">Essai gratuit</a></li>
+          <li><a href="#telecharger">Télécharger l'appli</a></li>
         </ul></div>
         <div><h3>Aide</h3><ul>
           <li><a href="#questions">Vos questions</a></li>
@@ -1701,7 +1710,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
       entrees.forEach(function(e){ e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target); });
       pouce.classList.toggle("vu", visibles.size === 0);
     });
-    tous(".ouverture, #prix, #essayer, #contact, .pied").forEach(function(c){ veille.observe(c); });
+    tous(".ouverture, #prix, #telecharger, #essayer, #contact, .pied").forEach(function(c){ veille.observe(c); });
   }
 
   // La boucle du défilement, la seule de la page. Elle lit d'abord toutes
