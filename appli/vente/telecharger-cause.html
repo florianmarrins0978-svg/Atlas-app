@@ -7,7 +7,10 @@
      « telecharger » dans la fin, et ses deux feuilles. Cause n'est sur
      aucune boutique : elle s'installe depuis son adresse (QUESTIONS.md,
      chemin B), et cette adresse n'existe qu'avec l'hébergement
-     (A-FAIRE.md point 3). Le bouton « Ouvrir Cause » le dit donc. -->
+     (A-FAIRE.md point 3). Le bouton « Ouvrir Cause » le dit donc.
+     Sa demande du même jour : sur téléphone, mener à l'App Store ou à
+     Google Play. Cause n'y est pas encore publiée : chaque boutique le dit
+     d'une ligne, et celle du téléphone qui lit la page passe en premier. -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f1e6">
@@ -1000,6 +1003,9 @@ html.anime .geant.vu span{transform:none}
 .fe-etapes li{counter-increment:etape;position:relative;padding:12px 0 12px 48px;font-size:17px;line-height:1.4;border-top:1px solid var(--trait)}
 .fe-etapes li::before{content:counter(etape);position:absolute;left:0;top:10px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--action);color:var(--action-texte);font:600 15px/1 var(--texte)}
 .fe-etapes b{font-weight:600}
+.fe-boutiques{display:flex;flex-direction:column;margin-top:6px}
+.fe-boutiques .bouton+.bouton{margin-top:12px}
+.fe-boutiques .bouton.autre{background:transparent;color:var(--action);box-shadow:inset 0 0 0 1.5px var(--action)}
 .fe-dit{min-height:1.4em;margin-top:12px;font-size:15px;color:var(--encre-2)}
 </style>
 <!-- La visite guidée, posée sur son accord du 23 novembre 2026 : une carte sous
@@ -1499,9 +1505,11 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
 <dialog class="fe" id="feuille-telephone" aria-labelledby="feuille-telephone-titre">
   <div class="fe-haut"><button type="button" class="fe-fermer">Fermer</button></div>
   <h2 id="feuille-telephone-titre">Sur votre téléphone.</h2>
-  <div class="bascule" role="group" aria-label="Votre appareil"><button type="button" data-onglet="iphone" aria-pressed="false">iPhone</button><button type="button" data-onglet="android" aria-pressed="false">Android</button></div>
-  <ol class="fe-etapes" data-pour="iphone" hidden><li>Touchez <b>Ouvrir Cause</b>, dans Safari.</li><li>Touchez le bouton <b>Partager</b>, en bas de l'écran.</li><li>Choisissez <b>Sur l'écran d'accueil</b>, puis <b>Ajouter</b>.</li><li>L'icône de Cause est sur votre écran. Elle s'ouvre en plein écran, comme une appli.</li></ol><ol class="fe-etapes" data-pour="android" hidden><li>Touchez <b>Ouvrir Cause</b>, dans Chrome.</li><li>Touchez les <b>trois points</b>, en haut à droite.</li><li>Choisissez <b>Installer l'application</b>, puis <b>Installer</b>.</li><li>L'icône de Cause est sur votre écran. Elle s'ouvre en plein écran, comme une appli.</li></ol>
-  <button type="button" class="bouton fe-ouvrir">Ouvrir Cause</button>
+  <p class="fe-choix">Téléchargez Cause sur la boutique de votre téléphone.</p>
+  <div class="fe-boutiques">
+    <button type="button" class="bouton" data-boutique="iphone">App Store, pour iPhone</button>
+    <button type="button" class="bouton" data-boutique="android">Google Play, pour Android</button>
+  </div>
   <p class="fe-dit" aria-live="polite"></p>
 </dialog>
 <dialog class="fe" id="feuille-ordinateur" aria-labelledby="feuille-ordinateur-titre">
@@ -2498,6 +2506,10 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
   document.querySelectorAll("[data-ouvre]").forEach(function(b){
     var f = document.getElementById(b.dataset.ouvre);
     var choisir = function(k){
+      var boutiques = f.querySelector(".fe-boutiques");
+      if (boutiques) boutiques.querySelectorAll("[data-boutique]").forEach(function(o){
+        var la = o.dataset.boutique === k; o.classList.toggle("autre", !la); if (la) boutiques.prepend(o);
+      });
       f.querySelectorAll("[data-onglet]").forEach(function(o){ o.setAttribute("aria-pressed", String(o.dataset.onglet === k)); });
       f.querySelectorAll("[data-pour]").forEach(function(l){ l.hidden = l.dataset.pour !== k; });
     };
@@ -2505,9 +2517,15 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
     var fermer = function(){ f.close ? f.close() : f.removeAttribute("open"); };
     f.querySelector(".fe-fermer").addEventListener("click", fermer);
     f.addEventListener("click", function(e){ if (e.target === f) fermer(); });
-    f.querySelector(".fe-ouvrir").addEventListener("click", function(){
+    var ouvrir = f.querySelector(".fe-ouvrir");
+    if (ouvrir) ouvrir.addEventListener("click", function(){
       f.querySelector(".fe-dit").textContent = "Ici s'ouvrira l'adresse de Cause, dès qu'elle sera en ligne.";
     });
+    f.querySelectorAll("[data-boutique]").forEach(function(o){ o.addEventListener("click", function(){
+      f.querySelector(".fe-dit").textContent = o.dataset.boutique === "iphone"
+        ? "Ici s'ouvrira la page de Cause sur l'App Store, dès qu'elle y sera publiée."
+        : "Ici s'ouvrira la page de Cause sur Google Play, dès qu'elle y sera publiée.";
+    }); });
     b.addEventListener("click", function(){
       choisir(depart[f.id]); f.querySelector(".fe-dit").textContent = "";
       f.showModal ? f.showModal() : f.setAttribute("open", "");
