@@ -38,6 +38,14 @@ Ce qui se tient : ne jamais affirmer une fiche fausse, et le MESURER.
    chaque appel, donc sur son espace. (c) Une fiche par champignon du tableau
    des lignivores des feuillus (figure 1 de la page), l'armillaire ayant déjà
    les siennes ; la fiche de groupe 28a reste jusqu'à ce qu'il tranche.
+7. **Une photo de l'INRAE dans une fiche, sur son ordre du 2 décembre 2026** :
+   *« Supprime la deuxième photo et rajoute moi cette photo, je te demande pas
+   ton avis ! »*. La brunissure des feuilles du peuplier porte la figure de Jean
+   Pinon (Ephytia, « © Pinon »), reprise sans licence libre ni accord écrit ; sa
+   licence le dit (« de l’INRAE, sans accord écrit »), l'import l'accepte parce
+   qu'elle ne se fait pas passer pour une licence. Le risque, dit avant : les
+   mentions d'Ephytia interdisent l'usage commercial. À retirer si l'INRAE le
+   demande ; une demande à Jean Pinon lui-même reste possible.
 5. **Le test de ses deux photos du 1er décembre** (champignon laqué rouge-brun
    au pied d'une souche de chêne, sans doute un ganoderme résineux) : aucune
    fiche ne le nomme ; le moteur refuse (lignivores des feuillus 0,91, phéole
