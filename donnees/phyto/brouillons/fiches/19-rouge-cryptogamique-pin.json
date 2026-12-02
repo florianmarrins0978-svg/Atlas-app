@@ -204,6 +204,14 @@
           "credit": "Photo de Joseph OBrien, USDA Forest Service, Bugwood.org",
           "partie": "aiguille",
           "legende": "Des aiguilles de pin desséchées, devenues gris pâle."
+        },
+        {
+          "url": null,
+          "licence": "réservée à Cause",
+          "credit": "Photo de Cause",
+          "fichier": "donnees/phyto/brouillons/images/rouge-cryptogamique-pin-houppier.jpg",
+          "partie": "houppier",
+          "legende": "Des jeunes pins aux aiguilles roussies par endroits."
         }
       ],
       "noteImpact": 2,
