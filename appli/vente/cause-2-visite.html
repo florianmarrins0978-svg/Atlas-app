@@ -69,7 +69,7 @@
       l'ouverture suivent le pointeur ;
     · à l'ouverture, la feuille du devis glisse de derrière le téléphone et
       s'écrit de haut en bas : « Cause écrit le devis » ;
-    · « Vous êtes artisan. Pas secrétaire. » : les trois corvées se barrent
+    · « Vous êtes artisan. La gestion, vous en avez assez. » : les trois corvées se barrent
       d'un trait d'or, et la réponse n'arrive qu'une fois la troisième
       barrée ;
     · les métiers sortent d'un flou une fois leur titre monté : Paysagiste
@@ -489,12 +489,11 @@ html.anime .socle.repos > .tourne,html.anime .socle.repos > .leve{transform:none
 .ouverture h1{font-size:clamp(52px,13.6vw,96px);line-height:.93}
 .ouverture h1 em{font-style:italic;color:var(--feuille)}
 .ouverture .chapo{margin:24px auto 0;font-size:clamp(19px,2vw,22px);line-height:1.45;color:var(--encre-2);max-width:30em}
-.ouverture .actions{justify-content:center}
-/* Le chapo et les boutons arrivent tout de suite, sans attendre le titre
-   ni sa police : le bouton d'essai ne doit jamais se faire attendre. */
-html.anime .ouverture .chapo,html.anime .ouverture .actions,html.anime .ouverture .rassure{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .8s var(--sortie)}
+/* Le chapo arrive tout de suite, sans attendre le titre ni sa police. Plus
+   aucun bouton d'essai ici, sa demande du 2 décembre 2026 : posé tout en
+   haut, il menait droit aux prix, et l'on sautait tout le site qui défile. */
+html.anime .ouverture .chapo,html.anime .ouverture .rassure{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .8s var(--sortie)}
 html.anime .ouverture.pret .chapo{opacity:1;transform:none}
-html.anime .ouverture.pret .actions{opacity:1;transform:none;transition-delay:.06s}
 html.anime .ouverture.pret .rassure{opacity:1;transform:none;transition-delay:.12s}
 /* Le plateau : la feuille et le téléphone y sont deux objets, à deux
    distances. Le pointeur (sur ordinateur) et le défilement les déplacent
@@ -531,7 +530,6 @@ html.anime .plateau.flotte .feuille{animation:flotte-feuille 9s ease-in-out infi
 @media (min-width:960px){
   .ouverture-grille{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;text-align:left;gap:56px}
   .ouverture .chapo{margin-inline:0}
-  .ouverture .actions{justify-content:flex-start}
   .plateau{height:640px;--rx:2deg;--ry:-9deg}
   .pose-feuille{width:62%;right:7%;top:56px}
   .pose-appareil{width:300px;left:9%;top:auto;bottom:-96px}
@@ -1122,10 +1120,6 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
     <div>
       <h1 data-monte>Le devis part avant que vous quittiez <em>le chantier.</em></h1>
       <p class="chapo">Vous dictez le chantier. Cause écrit le devis. Votre client accepte sur son téléphone.</p>
-      <div class="actions">
-        <a class="bouton" href="#prix">Essayer 15 jours gratuits</a>
-        <a class="bouton clair" href="#prix">Voir les prix</a>
-      </div>
       <p class="rassure">0 € aujourd'hui. Tout est ouvert pendant l'essai.</p>
       <a class="visite-entree" href="../visite-guidee.html">
         <span class="visite-entree-ecran"><img src="images/visite-apercu.jpg" alt="" width="1170" height="1992" decoding="async"></span>
@@ -1145,7 +1139,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
 
 <section class="douleur nuit nappe">
   <div class="large douleur-grille">
-    <h2 data-monte>Vous êtes artisan. Pas secrétaire.</h2>
+    <h2 data-monte>Vous êtes artisan. La gestion, vous en avez assez.</h2>
     <div>
       <ul class="corvees" data-vu="0.6">
         <li><span>Les devis retapés le soir.</span></li>
