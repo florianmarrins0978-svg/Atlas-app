@@ -1,5 +1,16 @@
 # Prochaines tâches
 
+## ⏳ FAILLES DES DÉPENDANCES (2 décembre 2026) : TROIS CORRIGÉES SUR LA BRANCHE, DEUX ATTENDENT UNE VERSION MAJEURE
+
+`npm audit fix` (commit 719969261) : cross-spawn (critique, Windows seulement),
+typescript-eslint, terser. Niveau 3 (`package-lock.json`) : la batterie attend son « oui ».
+
+Restent, outils de construction et de migration seulement, jamais servis :
+- esbuild sous drizzle-kit : le correctif proposé REDESCEND drizzle-kit en 0.18. Ne pas
+  l'appliquer ; attendre un drizzle-kit qui quitte `@esbuild-kit`.
+- glob et minimatch sous les greffons de Sentry : il faut `@sentry/nextjs` 11, version
+  majeure, donc un lot à part avec sa batterie.
+
 ## ⏳ LES CONDITIONS GÉNÉRALES, VERSION 5 : RÉDIGÉE LE 1er DÉCEMBRE 2026, LA BATTERIE À JOUER, PUIS CE QUI RESTE AVANT LE LANCEMENT
 ## ⏳ L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, LES SUITES BASE ET LA BATTERIE À JOUER
 
