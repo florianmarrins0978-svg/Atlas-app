@@ -8,6 +8,9 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-02
 
+- **Site de vente : « Pas secrétaire » retiré** (`appli/vente/cause-2-visite.html`). Sa remarque : la phrase dénigre les secrétaires. Le titre devient « Vous êtes artisan. Votre métier, c'est le chantier. », même place, même mise en scène (les trois corvées se barrent dessous).
+- **Planche : télécharger Cause depuis le site** (`appli/vente/telecharger-cause.html`, copie du vrai site). Sa demande : deux boutons, un pour le téléphone, un pour l'ordinateur. Posés dans la fin, sous l'essai ; chacun ouvre une feuille de gestes (iPhone ou Android, Windows ou Mac), l'onglet de départ suit l'appareil. Cause n'est sur aucune boutique et s'installe depuis son adresse (`docs/QUESTIONS.md`, chemin B) : « Ouvrir Cause » ne mène nulle part tant que l'appli n'est pas hébergée (`docs/A-FAIRE.md` point 3), et le dit. Chaque bouton touché sur un iPhone simulé. Rien dans le site retenu.
+
 - **Site de vente : plus de bouton d'essai tout en haut** (`appli/vente/cause-2-visite.html`). Sa demande : *« on a tout de suite envie de cliquer dessus et on va louper tout le site dynamique »*. « Essayer 15 jours gratuits » et « Voir les prix » menaient droit aux prix ; ils sont retirés de l'ouverture, avec leurs règles de style. Restent l'« Essai gratuit » de la barre, le bouton sous le pouce (il n'apparaît qu'une fois l'ouverture passée) et ceux des prix et de la fin. Regardé à 390 et 1280 px.
 
 ## 2026-12-01
