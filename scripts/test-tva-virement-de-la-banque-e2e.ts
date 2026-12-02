@@ -69,19 +69,28 @@ async function factureEnAttente(page: Page, suffixe: string, montant: string) {
   await page.click('[data-atlas="envoyer-la-facture"]');
   await page.waitForSelector("text=arrêtée", { timeout: 15000 });
   const { rows } = await pool.query(
-    "SELECT id, entreprise_id, numero_commercial, total_ttc FROM factures WHERE chantier_id = $1",
+    "SELECT id, entreprise_id, numero_commercial, total_ttc, to_char(date_emission, 'YYYY-MM-DD') AS date_emission FROM factures WHERE chantier_id = $1",
     [chantierId]
   );
   assert.equal(rows.length, 1, "la facture n'a pas été émise : rien n'est mesuré");
-  return rows[0] as { id: string; entreprise_id: string; numero_commercial: string; total_ttc: string };
+  return rows[0] as { id: string; entreprise_id: string; numero_commercial: string; total_ttc: string; date_emission: string };
 }
 
-/** Ce que la lecture de la banque aurait rangé : un virement d'aujourd'hui, le numéro dans le libellé. */
-async function virementVu(f: { entreprise_id: string; numero_commercial: string }, montant: string) {
+/**
+ * Ce que la lecture de la banque aurait rangé : un virement du jour de la
+ * facture, le numéro dans le libellé.
+ *
+ * **Le jour de la facture, jamais CURRENT_DATE.** La base compte en UTC, la
+ * facture se date au jour de Paris : entre minuit à Paris et minuit en UTC, le
+ * virement tombait la VEILLE de sa facture, et l'appli refuse à bon droit
+ * qu'un virement paie une facture émise après lui (`rapprochement-bancaire.ts`).
+ * Rouge deux fois de suite le 1er décembre 2026 à 23 h 34 UTC.
+ */
+async function virementVu(f: { entreprise_id: string; numero_commercial: string; date_emission: string }, montant: string) {
   const { rows } = await pool.query(
     `INSERT INTO virements_recus (entreprise_id, cle, jour, montant, payeur, libelle)
-     VALUES ($1, $2, CURRENT_DATE, $3, 'M BANQUE', $4) RETURNING id, to_char(jour, 'YYYY-MM-DD') AS jour`,
-    [f.entreprise_id, `essai-${Date.now()}-${Math.random()}`, montant, `VIR ${f.numero_commercial}`]
+     VALUES ($1, $2, $5::date, $3, 'M BANQUE', $4) RETURNING id, to_char(jour, 'YYYY-MM-DD') AS jour`,
+    [f.entreprise_id, `essai-${Date.now()}-${Math.random()}`, montant, `VIR ${f.numero_commercial}`, f.date_emission]
   );
   return rows[0] as { id: string; jour: string };
 }
