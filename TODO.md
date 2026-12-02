@@ -11,6 +11,12 @@ Restent, outils de construction et de migration seulement, jamais servis :
 - glob et minimatch sous les greffons de Sentry : il faut `@sentry/nextjs` 11, version
   majeure, donc un lot à part avec sa batterie.
 
+**Défaut trouvé en chemin** : `scripts/_empreinte-des-sources.mjs` ne surveille que
+`src/`, `scripts/` et `drizzle/`. Un lot qui ne touche que `package-lock.json` (ou
+`package.json`, `next.config`, `tsconfig`) se fait dire « rien n'a bougé », et la
+batterie refuse de partir sans `--forcer`. Le garde-fou de `main` lit la même
+empreinte : à vérifier qu'il ne laisse pas passer un tel lot sans mesure.
+
 ## ⏳ LES CONDITIONS GÉNÉRALES, VERSION 5 : RÉDIGÉE LE 1er DÉCEMBRE 2026, LA BATTERIE À JOUER, PUIS CE QUI RESTE AVANT LE LANCEMENT
 ## ⏳ L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, LES SUITES BASE ET LA BATTERIE À JOUER
 
