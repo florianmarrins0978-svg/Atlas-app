@@ -207,11 +207,11 @@
         },
         {
           "url": null,
-          "licence": "réservée à Cause",
-          "credit": "Photo de Cause",
-          "fichier": "donnees/phyto/brouillons/images/rouge-cryptogamique-pin-houppier.jpg",
-          "partie": "houppier",
-          "legende": "Des jeunes pins aux aiguilles roussies par endroits."
+          "fichier": "donnees/phyto/brouillons/images/rouge-cryptogamique-pin-rameau.jpg",
+          "licence": "fournie par l’éditeur de Cause",
+          "credit": "Photo transmise par l’éditeur de Cause",
+          "partie": "aiguille",
+          "legende": "De près, des aiguilles de pin rousses sur un rameau, entre des aiguilles encore vertes."
         }
       ],
       "noteImpact": 2,
