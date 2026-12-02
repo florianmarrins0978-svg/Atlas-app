@@ -11,6 +11,11 @@ Restent, outils de construction et de migration seulement, jamais servis :
 - glob et minimatch sous les greffons de Sentry : il faut `@sentry/nextjs` 11, version
   majeure, donc un lot à part avec sa batterie.
 
+**`appli/` (la coque Capacitor) a son propre verrou** : cross-spawn (critique) et
+tar 7.5.24 corrigés le 2 décembre. Restent tar (grave), glob, minimatch : la version
+saine de tar est la 8, et `@capacitor/cli` 7 exige `^7`. Attendre un Capacitor qui
+l'accepte, ou forcer par `overrides` et éprouver `npm run cap:sync` sur son PC.
+
 **Défaut trouvé en chemin** : `scripts/_empreinte-des-sources.mjs` ne surveille que
 `src/`, `scripts/` et `drizzle/`. Un lot qui ne touche que `package-lock.json` (ou
 `package.json`, `next.config`, `tsconfig`) se fait dire « rien n'a bougé », et la
