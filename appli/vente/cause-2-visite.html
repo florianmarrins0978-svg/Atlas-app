@@ -983,6 +983,21 @@ html.anime .geant.vu span{transform:none}
 @media (prefers-reduced-motion:reduce){
   .pouce,.bouton,.bouton::after,.bascule button,.liens a::after,.questions summary::after{transition:none}
 }
+
+/* Télécharger : deux boutons, chacun ouvre sa feuille de gestes. */
+.telecharger{padding-bottom:clamp(88px,12vw,150px)}
+.telecharger .chapo{margin-top:20px;font-size:clamp(19px,2vw,22px);color:var(--encre-2);max-width:30em}
+.telecharger .actions .bouton{flex:1 1 220px;max-width:320px}
+.fe .bascule{margin-top:20px}
+.fe-etapes{margin:22px 0 0;padding:0;list-style:none;counter-reset:etape}
+.fe-etapes li{counter-increment:etape;position:relative;padding:12px 0 12px 48px;font-size:17px;line-height:1.4;border-top:1px solid var(--trait)}
+.fe-etapes li::before{content:counter(etape);position:absolute;left:0;top:10px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--action);color:var(--action-texte);font:600 15px/1 var(--texte)}
+.fe-etapes b{font-weight:600}
+.fe-boutiques{display:flex;flex-direction:column;margin-top:6px}
+.fe-boutiques .bouton+.bouton{margin-top:12px}
+.fe-boutiques .bouton.autre{background:transparent;color:var(--action);box-shadow:inset 0 0 0 1.5px var(--action)}
+.fe-dit{.fe-dit{min-height:1.4em;margin-top:12px;font-size:15px;color:var(--encre-2)}
+
 </style>
 <!-- La visite guidée, posée sur son accord du 23 novembre 2026 : une carte sous
      l'ouverture et sous l'option des outils (le petit téléphone qui gigote, « 1, 2, 3,
@@ -1096,6 +1111,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
     <nav class="liens" aria-label="Rubriques">
       <a href="#fonctionnement">Comment ça marche</a>
       <a href="#prix">Les prix</a>
+      <a href="#telecharger">Télécharger</a>
       <a href="#questions">Vos questions</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -1111,9 +1127,10 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
   <button type="button" class="ferme">Fermer</button>
   <a href="#fonctionnement" style="--i:0">Comment ça marche</a>
   <a href="#prix" style="--i:1">Les prix</a>
-  <a href="#questions" style="--i:2">Vos questions</a>
-  <a href="#contact" style="--i:3">Contact</a>
-  <a class="bouton" href="#prix" style="--i:4">Essayer 15 jours gratuits</a>
+  <a href="#telecharger" style="--i:2">Télécharger l'appli</a>
+  <a href="#questions" style="--i:3">Vos questions</a>
+  <a href="#contact" style="--i:4">Contact</a>
+  <a class="bouton" href="#prix" style="--i:5">Essayer 15 jours gratuits</a>
 </nav>
 
 <main>
@@ -1300,6 +1317,17 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
   </div>
 </section>
 
+<section class="telecharger papier nappe" id="telecharger">
+  <div class="large">
+    <h2 class="mot" data-monte>Téléchargez Cause<span class="point">.</span></h2>
+    <p class="chapo">Sur votre téléphone et sur votre ordinateur. La même appli, partout.</p>
+    <div class="actions">
+      <button type="button" class="bouton" data-ouvre="feuille-telephone">Sur mon téléphone</button>
+      <button type="button" class="bouton" data-ouvre="feuille-ordinateur">Sur mon ordinateur</button>
+    </div>
+  </div>
+</section>
+
 <section class="papier" id="prix">
   <div class="large">
     <div class="prix-tete">
@@ -1475,6 +1503,24 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
 <div class="pouce" id="pouce"><a class="bouton" href="#prix">Essayer 15 jours gratuits</a></div>
 
 
+<dialog class="fe" id="feuille-telephone" aria-labelledby="feuille-telephone-titre">
+  <div class="fe-haut"><button type="button" class="fe-fermer">Fermer</button></div>
+  <h2 id="feuille-telephone-titre">Sur votre téléphone.</h2>
+  <p class="fe-choix">Téléchargez Cause sur la boutique de votre téléphone.</p>
+  <div class="fe-boutiques">
+    <button type="button" class="bouton" data-boutique="iphone">App Store, pour iPhone</button>
+    <button type="button" class="bouton" data-boutique="android">Google Play, pour Android</button>
+  </div>
+  <p class="fe-dit" aria-live="polite"></p>
+</dialog>
+<dialog class="fe" id="feuille-ordinateur" aria-labelledby="feuille-ordinateur-titre">
+  <div class="fe-haut"><button type="button" class="fe-fermer">Fermer</button></div>
+  <h2 id="feuille-ordinateur-titre">Sur votre ordinateur.</h2>
+  <div class="bascule" role="group" aria-label="Votre appareil"><button type="button" data-onglet="windows" aria-pressed="false">Windows</button><button type="button" data-onglet="mac" aria-pressed="false">Mac</button></div>
+  <ol class="fe-etapes" data-pour="windows" hidden><li>Cliquez sur <b>Ouvrir Cause</b>, dans Chrome ou Edge.</li><li>Cliquez sur l'icône <b>Installer</b>, au bout de la barre d'adresse.</li><li>Confirmez avec <b>Installer</b>.</li><li>Cause a son icône dans le menu Démarrer et sa propre fenêtre.</li></ol><ol class="fe-etapes" data-pour="mac" hidden><li>Cliquez sur <b>Ouvrir Cause</b>, dans Safari.</li><li>Dans le menu <b>Fichier</b>, choisissez <b>Ajouter au Dock</b>.</li><li>Confirmez avec <b>Ajouter</b>.</li><li>Cause a son icône dans le Dock et sa propre fenêtre.</li></ol>
+  <button type="button" class="bouton fe-ouvrir">Ouvrir Cause</button>
+  <p class="fe-dit" aria-live="polite"></p>
+</dialog>
 <dialog class="fe" id="feuille-essai" aria-labelledby="fe-titre">
   <div class="fe-haut">
     <button type="button" class="fe-retour" hidden>Retour</button>
@@ -1520,6 +1566,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
           <li><a href="#fonctionnement">Comment ça marche</a></li>
           <li><a href="#prix">Les prix</a></li>
           <li><a href="#prix">Essai gratuit</a></li>
+          <li><a href="#telecharger">Télécharger l'appli</a></li>
         </ul></div>
         <div><h3>Aide</h3><ul>
           <li><a href="#questions">Vos questions</a></li>
@@ -1656,7 +1703,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
       entrees.forEach(function(e){ e.isIntersecting ? visibles.add(e.target) : visibles.delete(e.target); });
       pouce.classList.toggle("vu", visibles.size === 0);
     });
-    tous(".ouverture, #prix, #essayer, #contact, .pied").forEach(function(c){ veille.observe(c); });
+    tous(".ouverture, #telecharger, #prix, #essayer, #contact, .pied").forEach(function(c){ veille.observe(c); });
   }
 
   // La boucle du défilement, la seule de la page. Elle lit d'abord toutes
@@ -2448,6 +2495,44 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
   feuille.addEventListener("click", function(e){ if (e.target === feuille) feuille.close(); });
 
   peindre();
+})();
+</script>
+
+<script>
+// Les deux feuilles d'installation (sa demande du 2 décembre 2026). L'onglet de départ suit
+// l'appareil qui lit la page ; l'autre reste à un toucher.
+(function(){
+  var ua = navigator.userAgent, ipad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+  var depart = { "feuille-telephone": /Android/.test(ua) ? "android" : "iphone",
+                 "feuille-ordinateur": /Macintosh/.test(ua) && !ipad ? "mac" : "windows" };
+  document.querySelectorAll("[data-ouvre]").forEach(function(b){
+    var f = document.getElementById(b.dataset.ouvre);
+    var choisir = function(k){
+      var boutiques = f.querySelector(".fe-boutiques");
+      if (boutiques) boutiques.querySelectorAll("[data-boutique]").forEach(function(o){
+        var la = o.dataset.boutique === k; o.classList.toggle("autre", !la); if (la) boutiques.prepend(o);
+      });
+      f.querySelectorAll("[data-onglet]").forEach(function(o){ o.setAttribute("aria-pressed", String(o.dataset.onglet === k)); });
+      f.querySelectorAll("[data-pour]").forEach(function(l){ l.hidden = l.dataset.pour !== k; });
+    };
+    f.querySelectorAll("[data-onglet]").forEach(function(o){ o.addEventListener("click", function(){ choisir(o.dataset.onglet); }); });
+    var fermer = function(){ f.close ? f.close() : f.removeAttribute("open"); };
+    f.querySelector(".fe-fermer").addEventListener("click", fermer);
+    f.addEventListener("click", function(e){ if (e.target === f) fermer(); });
+    var ouvrir = f.querySelector(".fe-ouvrir");
+    if (ouvrir) ouvrir.addEventListener("click", function(){
+      f.querySelector(".fe-dit").textContent = "Ici s'ouvrira l'adresse de Cause, dès qu'elle sera en ligne.";
+    });
+    f.querySelectorAll("[data-boutique]").forEach(function(o){ o.addEventListener("click", function(){
+      f.querySelector(".fe-dit").textContent = o.dataset.boutique === "iphone"
+        ? "Ici s'ouvrira la page de Cause sur l'App Store, dès qu'elle y sera publiée."
+        : "Ici s'ouvrira la page de Cause sur Google Play, dès qu'elle y sera publiée.";
+    }); });
+    b.addEventListener("click", function(){
+      choisir(depart[f.id]); f.querySelector(".fe-dit").textContent = "";
+      f.showModal ? f.showModal() : f.setAttribute("open", "");
+    });
+  });
 })();
 </script>
 </body>

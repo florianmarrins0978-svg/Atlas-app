@@ -8,6 +8,8 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-03
 
+- **Site de vente : « Téléchargez Cause. » posé sur le site** (`appli/vente/cause-2-visite.html`), juste sous « Voyez l'appli en vrai. », sur sa demande (*« pourquoi sur cause-2 il n'y a pas les boutons ? »*). Repris de la planche `telecharger-cause.html` : les deux boutons, leurs feuilles (App Store et Google Play, Windows et Mac), et « Télécharger » dans la barre, le menu et le pied. Rien n'est publié sur les boutiques ni hébergé : chaque bouton le dit d'une ligne. Touché sur téléphone et ordinateur.
+- **Visite guidée : l'étape de l'assistant** (`appli/visite-guidee.html`) dit maintenant « Une question sur le fonctionnement de l'appli ? Demandez-lui : il la connaît par cœur, et tous vos devis, même anciens. » L'assistant cherche bien dans le mode d'emploi (`src/server/ai/tools/rechercher-mode-emploi.ts`).
 - **Site de vente : la visite guidée au-dessus de « Dictez »** (`appli/vente/cause-2-visite.html`, et la planche `telecharger-cause.html` qui le copie). Sa demande : la première carte « La visite guidée de l'appli » quitte l'ouverture et se pose juste avant le premier chapitre, « Dictez. ». La carte sous les prix ne bouge pas. Regardé à 390 et 1280 px.
 
 ## 2026-12-02
