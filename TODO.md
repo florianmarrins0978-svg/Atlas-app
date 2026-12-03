@@ -1,6 +1,16 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, LE C ET LE S SE REGARDENT (3 décembre 2026)
+## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
+
+**Sa réponse devant la sixième planche (ci-dessous), le même jour :** *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion. »*
+
+**La planche :** `appli/icone-de-cause-7.html`. Les deux visages du C et du S restent (planche 6) ; s'ajoute ce qui dit la gestion : X (une feuille de devis, les deux lettres en en-tête, les lignes, le total et la coche en or), Y (« Cause » en toutes lettres, deux lignes cochées dessous), Z (« Cause » en toutes lettres, trois pictos dessous : devis, planning, facture). **Ce qu'il a à dire : une lettre, un trait, un fond.** R, U, V, W (le mot seul) ne sont pas écartés tant qu'il ne l'a pas dit.
+
+- **Plus il y a de choses, moins elles se lisent à 60 px** : X reste une feuille, Y et Z deviennent un mot et des points. Dit dans la conversation.
+- Le jour du choix, le tracé se recopie dans `public/icone-source.svg` depuis la console : `document.querySelector('.fiche svg').outerHTML`.
+- Pas regardé dans Safari, ni cherché si une marque porte déjà un dessin proche.
+
+## ⏳ LA PLANCHE D'AVANT : L'ICÔNE DE CAUSE, LE C ET LE S SE REGARDENT (3 décembre 2026)
 
 **Sa réponse devant la cinquième planche (ci-dessous), le même jour :** *« Essaye en mieux et plus jolie, avec le C et le S pas seulement au-dessus : faut que le C et le S se parlent. »*
 
