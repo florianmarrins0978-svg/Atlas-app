@@ -17,21 +17,27 @@
   Ici le haut du C EST un visage de profil qui regarde à droite, le haut
   du S EST un visage qui regarde à gauche : ils sont face à face. Toujours
   un seul trait, d'une seule couleur, qui ne se lève jamais.
-    R  Le mot. « Cause » en toutes lettres : le C et le S en grand, face à
-       face par-dessus « au », comme sur son dessin au feutre.
-    T  Le C et le S. Les deux lettres seules, en grand.
-  (Pas de S dans les lettres des planches : on le confondrait avec la
-  lettre du dessin.)
+CAUSE EN TOUTES LETTRES, QUATRE STYLES. Sa demande du même jour, avant
+  même d'avoir l'adresse de cette planche : « Cause en toutes lettres et
+  fais-moi plusieurs styles différents. » Le dessin des deux lettres
+  seules (T) a donc quitté la planche ; il vit dans V, avec le mot dessous.
+    R  D'un seul trait. Le mot entier sans lever la main.
+    U  Trait et serif. Le C et le S dessinés, « au » et « e » dans la
+       serif des devis (celle du C de l'icône d'aujourd'hui).
+    V  L'emblème et le mot. Les deux visages en grand, « Cause » dessous.
+    W  En capitales. CAUSE au trait, le A, le U et le E en bâtons.
+  (Pas de S ni de T dans les lettres : S se confondrait avec le dessin,
+  T a été retiré.)
 
   LE TRAIT : fin (comme ses deux références) ou épais (ce qui tient à la
   taille d'une icône). Un réglage de la planche, pour qu'il voie les deux.
 
-  À 60 px, R perd « au » et « e » ; T reste lisible. Dit dans la
-  conversation.
+  À 60 px, le mot entier est petit dans les quatre ; V garde ses deux
+  visages lisibles. Dit dans la conversation.
 
   LE TRAIT EST CALCULÉ : des courbes de Bézier écrites dans le script
-  (`VISAGE`, `grandC`, `grandS`, `LIEES`), raccordées par `relier`. Aucune
-  police, aucune image.
+  (`VISAGE`, `grandC`, `grandS`, `LIEES`), raccordées par `relier`. La
+  serif est en tracés (`SERIF`). Aucune police, aucune image.
 
   TOUT DESSIN TIENT DANS LE CERCLE CENTRAL DE 80 % (rayon 204,8 sur 512),
   ce qu'Android garde depuis le 18 novembre.
@@ -237,14 +243,14 @@ p { margin:0 }
       <button type="button" data-trait="epais" aria-pressed="true">Trait épais</button>
     </div>
     <button type="button" class="pastille" id="soleil" aria-pressed="false">Plein soleil</button>
-    <button type="button" class="pastille" id="ensemble" aria-pressed="false">Les deux</button>
+    <button type="button" class="pastille" id="ensemble" aria-pressed="false">Les quatre</button>
     <button type="button" class="pastille" id="melanger">Mélanger</button>
   </div>
 
   <section class="fiche" aria-live="polite">
     <span class="tuile bordee" data-icone></span>
     <div class="mots">
-      <span class="sceau" id="lettre" aria-hidden="true">T</span>
+      <span class="sceau" id="lettre" aria-hidden="true">U</span>
       <h2 id="nom"></h2>
       <p id="desc"></p>
     </div>
@@ -273,8 +279,10 @@ p { margin:0 }
     <div class="groupe">
       <p>Le dessin</p>
       <div class="rang">
-        <button type="button" class="vignette" data-choix="T" aria-pressed="true" aria-label="Dessin T, le C et le S"><span class="tuile" data-fixe="T"></span>T</button>
-        <button type="button" class="vignette" data-choix="R" aria-pressed="false" aria-label="Dessin R, le mot"><span class="tuile" data-fixe="R"></span>R</button>
+        <button type="button" class="vignette" data-choix="R" aria-pressed="false" aria-label="Dessin R, le mot d'un seul trait"><span class="tuile" data-fixe="R"></span>R</button>
+        <button type="button" class="vignette" data-choix="U" aria-pressed="true" aria-label="Dessin U, le trait et la serif"><span class="tuile" data-fixe="U"></span>U</button>
+        <button type="button" class="vignette" data-choix="V" aria-pressed="false" aria-label="Dessin V, l'emblème et le mot"><span class="tuile" data-fixe="V"></span>V</button>
+        <button type="button" class="vignette" data-choix="W" aria-pressed="false" aria-label="Dessin W, les capitales"><span class="tuile" data-fixe="W"></span>W</button>
       </div>
     </div>
     <div class="groupe">
@@ -379,18 +387,63 @@ p { margin:0 }
     return '<path d="' + d + '" fill="none" stroke="' + couleur + '" stroke-width="' + epais + '" stroke-linecap="round" stroke-linejoin="round"/>';
   };
 
+  // Les lettres de la serif des devis, en tracés (atlas-archive-serif-400).
+  // `g` et `d` : les bords gauche et droit de l'encre, dans les unités de la police.
+  var SERIF = {
+    C: { g: 84, d: 1253, trace: "M774 -20Q448 -20 266 158Q84 335 84 655Q84 1001 259 1178Q434 1356 778 1356Q987 1356 1227 1305L1233 1012H1167L1137 1186Q1067 1229 974 1252Q882 1276 786 1276Q529 1276 411 1125Q293 974 293 657Q293 365 416 211Q540 57 776 57Q890 57 991 84Q1092 112 1151 158L1188 358H1253L1247 43Q1027 -20 774 -20Z" },
+    a: { g: 72, d: 881, trace: "M465 961Q619 961 692 898Q764 835 764 705V70L881 45V0H623L604 94Q490 -20 313 -20Q72 -20 72 260Q72 354 108 416Q145 477 225 510Q305 542 457 545L598 549V696Q598 793 562 839Q527 885 453 885Q353 885 270 838L236 721H180V926Q342 961 465 961ZM598 479 467 475Q333 470 286 423Q238 376 238 266Q238 90 381 90Q449 90 498 106Q548 121 598 145Z" },
+    u: { g: 27, d: 989, trace: "M313 268Q313 96 473 96Q597 96 705 127V870L563 895V940H870V70L989 45V0H715L707 76Q636 37 543 8Q450 -20 387 -20Q147 -20 147 256V870L27 895V940H313Z" },
+    s: { g: 84, d: 723, trace: "M723 264Q723 124 634 52Q546 -20 373 -20Q303 -20 218 -6Q134 9 86 27V258H131L180 127Q255 59 375 59Q569 59 569 225Q569 347 416 399L327 428Q226 461 180 495Q134 529 109 578Q84 628 84 698Q84 822 168 894Q253 965 397 965Q500 965 655 934V729H608L566 838Q513 885 399 885Q318 885 276 845Q233 805 233 737Q233 680 272 641Q310 602 388 576Q535 526 580 503Q625 480 656 446Q688 413 706 370Q723 327 723 264Z" },
+    e: { g: 80, d: 838, trace: "M260 473V455Q260 317 290 240Q321 164 384 124Q448 84 551 84Q605 84 679 93Q753 102 801 113V57Q753 26 670 3Q588 -20 502 -20Q283 -20 182 98Q80 216 80 477Q80 723 183 844Q286 965 477 965Q838 965 838 555V473ZM477 885Q373 885 318 801Q262 717 262 553H664Q664 732 618 808Q572 885 477 885Z" }
+  };
+  /** Un mot en serif, dont le bord gauche est à `x` et le pied à `y`. Rend le tracé et sa largeur. */
+  function serif(mot, x, y, e, couleur, espace) {
+    var depart = x;
+    var trace = mot.split("").map(function (l) {
+      var forme = SERIF[l];
+      var chemin = '<path transform="translate(' + (x - forme.g * e).toFixed(2) + " " + y + ") scale(" + e + " -" + e + ')" d="' + forme.trace + '" fill="' + couleur + '"/>';
+      x += (forme.d - forme.g) * e + espace;
+      return chemin;
+    }).join("");
+    return { trace: trace, large: x - espace - depart };
+  }
+
   // `fin`, `epais` : l'épaisseur du trait, sur 512.
   var CAUSE = {
-    T: { nom: "Le C et le S", choix: "le C et le S", desc: "Deux lettres, deux visages face à face, un seul trait.", fin: 9, epais: 15,
-      dessin: function (encre, epais) {
-        return trait(tracer(relier([grandC(90, 378, 236), grandS(292, 378, 236)], 0.4)), encre, epais);
-      } },
-    R: { nom: "Le mot", choix: "le mot", desc: "Cause en toutes lettres. Le C et le S se parlent par-dessus le reste.", fin: 7, epais: 11,
+    R: { nom: "D'un seul trait", choix: "le mot d'un seul trait", desc: "Cause écrit sans lever la main. Le C et le S se parlent par-dessus le reste.", fin: 7, epais: 11,
       dessin: function (encre, epais) {
         var h = 126, y = 336, x = 58;
         var S = grandS(x + 0.98 * h + 84, y, h, ".36,1.04 .64,1.04 .8,.92");
         var e = poser(E_FINAL, x + 0.98 * h + 84 + 1.12 * h, y, 40);
         return trait(tracer(relier([grandC(x, y, h), ecrire("au", x + 0.98 * h, y, 40), S, e], 0.5)), encre, epais);
+      } },
+    // Les deux visages au trait, le reste du mot dans la serif des devis :
+    // le « au » et le « e » de l'icône d'aujourd'hui.
+    U: { nom: "Trait et serif", choix: "le trait et la serif", desc: "Le C et le S dessinés, le reste du mot dans la lettre de vos devis.", fin: 8, epais: 11,
+      dessin: function (encre, epais) {
+        var h = 124, y = 328, e = 0.062, x = 58;
+        var au = serif("au", x + 0.92 * h, y, e, encre, 5);
+        var xS = x + 0.92 * h + au.large + 2;
+        var fin = serif("e", xS + 0.84 * h, y, e, encre, 0);
+        return trait(tracer(grandC(x, y, h)), encre, epais) + au.trace + trait(tracer(grandS(xS, y, h)), encre, epais) + fin.trace;
+      } },
+    // L'emblème et son nom : les deux lettres en grand, le mot entier dessous.
+    V: { nom: "L'emblème et le mot", choix: "l'emblème et le mot", desc: "Les deux visages en grand, Cause écrit dessous.", fin: 8, epais: 13,
+      dessin: function (encre, epais) {
+        var mot = serif("Cause", 0, 0, 0.05, encre, 5);
+        return trait(tracer(relier([grandC(116, 306, 190), grandS(279, 306, 190)], 0.4)), encre, epais) +
+          '<g transform="translate(' + (256 - mot.large / 2).toFixed(1) + ' 412)">' + mot.trace + "</g>";
+      } },
+    // Tout en capitales, au même trait : le A, le U et le E sont des bâtons.
+    W: { nom: "En capitales", choix: "les capitales", desc: "CAUSE en capitales au trait. Le C et le S ont un visage.", fin: 7, epais: 11,
+      dessin: function (encre, epais) {
+        var h = 84, y = 298, x = 68, pas = 13;
+        var xA = x + 0.9 * h + pas, xU = xA + 0.8 * h + pas, xS = xU + 0.68 * h + pas, xE = xS + 0.76 * h + pas;
+        var p = function (px, py) { return px.toFixed(1) + " " + py.toFixed(1); };
+        var A = "M" + p(xA, y) + "L" + p(xA + 0.4 * h, y - h) + "L" + p(xA + 0.8 * h, y) + "M" + p(xA + 0.16 * h, y - 0.36 * h) + "L" + p(xA + 0.64 * h, y - 0.36 * h);
+        var U = "M" + p(xU, y - h) + "L" + p(xU, y - 0.36 * h) + "C" + p(xU, y + 0.12 * h) + " " + p(xU + 0.68 * h, y + 0.12 * h) + " " + p(xU + 0.68 * h, y - 0.36 * h) + "L" + p(xU + 0.68 * h, y - h);
+        var E = "M" + p(xE + 0.56 * h, y - h) + "L" + p(xE, y - h) + "L" + p(xE, y) + "L" + p(xE + 0.56 * h, y) + "M" + p(xE, y - 0.52 * h) + "L" + p(xE + 0.46 * h, y - 0.52 * h);
+        return trait(tracer(grandC(x, y, h)) + A + U + tracer(grandS(xS, y, h)) + E, encre, epais);
       } }
   };
   // Les voisines : des dessins génériques, aux couleurs qu'on trouve sur un vrai bureau.
@@ -440,10 +493,10 @@ p { margin:0 }
   var QUAI = ["telephone", "navigateur", "messages", "musique"];
   var ordre = {
     seul: ["agenda", "photos", "appareil", "meteo", "horloge", "plans", "notes", "rappels", "reglages", "calculette", "banque", "cause", "fichiers", "sante", "mail", "contacts"],
-    ensemble: ["agenda", "photos", "T", "meteo", "horloge", "plans", "notes", "rappels", "reglages", "contacts", "banque", "calculette", "fichiers", "sante", "mail", "R"]
+    ensemble: ["agenda", "photos", "R", "meteo", "horloge", "plans", "notes", "rappels", "reglages", "U", "banque", "V", "fichiers", "sante", "mail", "W"]
   };
 
-  var etat = { choix: "T", fond: "creme", trait: "epais", forme: "iphone", papier: "clair", soleil: false, ensemble: false };
+  var etat = { choix: "U", fond: "creme", trait: "epais", forme: "iphone", papier: "clair", soleil: false, ensemble: false };
   var reduit = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var un = function (s) { return document.querySelector(s); };
   var tous = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };

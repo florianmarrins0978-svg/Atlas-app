@@ -4,10 +4,12 @@
 
 **Sa réponse devant la cinquième planche (ci-dessous), le même jour :** *« Essaye en mieux et plus jolie, avec le C et le S pas seulement au-dessus : faut que le C et le S se parlent. »*
 
-**La planche :** `appli/icone-de-cause-6.html`. Les lettres sont les personnes : le haut du C est un visage de profil qui regarde à droite, le haut du S un visage qui regarde à gauche, toujours d'un seul trait. T (les deux lettres seules), R (« Cause » en toutes lettres, le C et le S en grand par-dessus « au »), un réglage trait fin ou épais, trois fonds. **Ce qu'il a à dire : une lettre, un trait, un fond.** La lettre S est sautée (on la confondrait avec le S du dessin).
+**Puis, avant même d'avoir l'adresse :** *« Cause en toutes lettres et fais-moi plusieurs styles différents. »*
 
-- **R perd « au » et « e » à 60 px**, et son S porte un trait qui descend de la nuque vers le « e » (le prix de la ligne continue). T tient en petit. Dit dans la conversation.
-- **Le trait est calculé** dans le script (`VISAGE`, `grandC`, `grandS`). Le jour du choix, le tracé se recopie dans `public/icone-source.svg` depuis la console : `document.querySelector('.fiche svg').outerHTML`.
+**La planche :** `appli/icone-de-cause-6.html`. Les lettres sont les personnes : le haut du C est un visage de profil qui regarde à droite, le haut du S un visage qui regarde à gauche. Quatre styles du mot entier : R (d'un seul trait), U (les deux visages au trait, « au » et « e » dans la serif des devis), V (l'emblème : les deux lettres en grand, « Cause » dessous), W (CAUSE en capitales au trait), un réglage trait fin ou épais, trois fonds. **Ce qu'il a à dire : une lettre, un trait, un fond.** Les lettres S et T sont sautées (S se confondrait avec le dessin ; T, les deux lettres seules, a quitté la planche avant qu'il la voie et vit dans V).
+
+- **Le mot entier est petit à 60 px dans les quatre** ; V garde ses deux visages lisibles. Dans R, le S porte un trait qui descend de la nuque vers le « e » (le prix de la ligne continue). Dit dans la conversation.
+- **Le trait est calculé** dans le script (`VISAGE`, `grandC`, `grandS`), la serif est en tracés (`SERIF`). Le jour du choix, le tracé se recopie dans `public/icone-source.svg` depuis la console : `document.querySelector('.fiche svg').outerHTML`.
 - Pas regardé dans Safari, ni cherché si une marque porte déjà un dessin proche.
 
 ## ⏳ LA PLANCHE D'AVANT : L'ICÔNE DE CAUSE, D'UN SEUL TRAIT (3 décembre 2026)

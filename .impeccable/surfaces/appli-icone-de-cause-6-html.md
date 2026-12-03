@@ -9,7 +9,7 @@ related_targets: []
 
 Mode : Operate. Sixième planche de l'icône. Sa réponse du 3 décembre 2026 devant la cinquième : « avec le C et le S pas seulement au-dessus : faut que le C et le S se parlent ».
 
-Ce qui change par rapport à la cinquième : les lettres SONT les personnes. Le haut du C et le haut du S sont deux visages de profil, face à face. Deux dessins (T les deux lettres, R le mot), un réglage trait fin ou épais.
+Ce qui change par rapport à la cinquième : les lettres SONT les personnes. Le haut du C et le haut du S sont deux visages de profil, face à face. Puis sa demande suivante : « Cause en toutes lettres et fais-moi plusieurs styles différents ». Quatre styles du mot entier (R d'un seul trait, U trait et serif, V l'emblème et le mot, W en capitales), un réglage trait fin ou épais.
 
 Ce qui ne bouge pas : les quatre planches d'avant et le banc d'essai, recopié.
 
@@ -27,5 +27,5 @@ Regardée le 3 décembre 2026 sur captures (grand, 60 et 29 px, iPhone et Androi
 ## Ce qui reste ouvert
 
 - Sa lettre et son fond. Rien ne s'installe avant.
-- R perd « au » et « e » à 60 px ; T tient.
+- Le mot entier est petit à 60 px dans les quatre ; V garde ses visages lisibles.
 - Safari n'a pas été regardé.
