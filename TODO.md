@@ -1,6 +1,17 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, LE C ET LE S QUI SE PARLENT (3 décembre 2026)
+## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, D'UN SEUL TRAIT (3 décembre 2026)
+
+**Sa réponse devant la quatrième planche (ci-dessous), le même jour, avec deux images de dessins faits d'une seule ligne (un chat, deux visages) :** *« J'imaginais plus quelque chose un peu comme les photos que je t'ai envoyées, avec le mot cause écrit en toutes lettres, et le C, le S, peut-être, ou alors tu écris cause en un seul trait, et tu essayes de dessiner deux personnes qui se parlent en même temps. »*
+
+**La planche :** `appli/icone-de-cause-5.html`. Trois dessins, chacun une ligne continue d'une seule couleur : O (les deux visages, « Cause » écrit entre leurs épaules), P (le C et le S, une boucle sur chacun), Q (le mot seul, le C et le s coiffés d'une boucle), sur trois fonds. **Ce qu'il a à dire : une lettre et un fond.** K à N (la quatrième planche) ne sont pas écartés tant qu'il ne l'a pas dit.
+
+- **Le trait fin perd le mot en petit** : à 60 px, « Cause » dans O fait 5 px de haut ; P tient. Dit dans la conversation.
+- **Le s coiffé de Q peut se lire comme un 8.** Dit dans la conversation.
+- **Le trait est calculé** dans le script de la planche (`LIEES`, `PROFIL`, `relier`), sans police ni image. Le jour du choix, le tracé final se recopie dans `public/icone-source.svg` (la console : `document.querySelector('.fiche svg').outerHTML`).
+- Pas regardé dans Safari, ni cherché si une marque porte déjà un dessin proche.
+
+## ⏳ LA PLANCHE D'AVANT : L'ICÔNE DE CAUSE, LE C ET LE S QUI SE PARLENT (3 décembre 2026)
 
 Sa demande, depuis son téléphone, avec la photo d'un dessin au feutre (le mot « Cause », le C et le S plus grands, un petit rond sur chacun, des traits entre les deux) : *« pour la miniature de l'application Cause, [...] le C et le S, il faudrait que ça représente deux personnes qui se parlent. [...] Soit les couleurs de l'appli, soit tu me reprends le style minimaliste qu'on a déjà mis. Et je te laisse me proposer plusieurs styles différents. »*
 
