@@ -1018,6 +1018,9 @@ html.anime .geant.vu span{transform:none}
 .visite-entree-ecran{display:block;width:104px;padding:4px;margin-top:-34px;border-radius:21px;background:linear-gradient(155deg,#26302a,#0d120f 40%);box-shadow:0 20px 30px -16px rgba(var(--ombre),.75),inset 0 0 0 1px #39433c;transform:rotate(-5deg);transform-origin:50% 88%;transition:transform .6s var(--sortie);animation:visite-gigote 3.2s ease-in-out .8s infinite}
 @keyframes visite-gigote{0%,38%,100%{transform:rotate(-5deg)}6%{transform:rotate(4deg)}12.5%{transform:rotate(-12deg)}19%{transform:rotate(3deg)}25.5%{transform:rotate(-10deg)}32%{transform:rotate(-2deg)}}
 .visite-entree.sous-les-prix{margin:56px auto 0}
+/* Au-dessus de « Dictez », sa demande du 3 décembre 2026 : elle quitte
+   l'ouverture pour la porte du premier chapitre. */
+.visite-entree.avant-dictez{margin:0 auto clamp(64px,9vw,110px)}
 .visite-entree-ecran img{display:block;width:100%;height:auto;aspect-ratio:1170/1992;border-radius:17px;object-fit:cover;object-position:top}
 .visite-entree-texte{display:grid;gap:8px;justify-items:start}
 .visite-entree-texte b{font:400 clamp(25px,6.6vw,30px)/1.05 var(--display);letter-spacing:-.005em;text-wrap:balance}
@@ -1148,14 +1151,6 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
       <h1 data-monte>Le devis part avant que vous quittiez <em>le chantier.</em></h1>
       <p class="chapo">Vous dictez le chantier. Cause écrit le devis. Votre client accepte sur son téléphone.</p>
       <p class="rassure">0 € aujourd'hui. Tout est ouvert pendant l'essai.</p>
-      <a class="visite-entree" href="../visite-guidee.html">
-        <span class="visite-entree-ecran"><img src="images/visite-apercu.jpg" alt="" width="1170" height="1992" decoding="async"></span>
-        <span class="visite-entree-texte">
-          <b>La visite guidée de l'appli</b>
-          <span class="dit">Les vrais écrans, guidés pas à pas. Dix minutes, sans compte.</span>
-          <span class="visite-entree-bouton">Commencer la visite</span>
-        </span>
-      </a>
     </div>
     <div class="scene plateau socle" id="plateau" data-t aria-hidden="true">
       <div class="pose pose-feuille"><div class="entre entre-feuille"><figure class="feuille blanche"><img src="images/nov-devis.jpg" alt="" width="1654" height="2339"></figure></div></div>
@@ -1194,6 +1189,16 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
 </section>
 
 <section class="chapitre" id="fonctionnement">
+  <div class="large">
+      <a class="visite-entree avant-dictez" href="../visite-guidee.html">
+        <span class="visite-entree-ecran"><img src="images/visite-apercu.jpg" alt="" width="1170" height="1992" decoding="async"></span>
+        <span class="visite-entree-texte">
+          <b>La visite guidée de l'appli</b>
+          <span class="dit">Les vrais écrans, guidés pas à pas. Dix minutes, sans compte.</span>
+          <span class="visite-entree-bouton">Commencer la visite</span>
+        </span>
+      </a>
+  </div>
   <div class="large chap-grille">
     <div class="chap-texte">
       <h2 class="mot" data-monte>Dictez<span class="point">.</span></h2>

@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-03
+
+- **Site de vente : la visite guidée au-dessus de « Dictez »** (`appli/vente/cause-2-visite.html`, et la planche `telecharger-cause.html` qui le copie). Sa demande : la première carte « La visite guidée de l'appli » quitte l'ouverture et se pose juste avant le premier chapitre, « Dictez. ». La carte sous les prix ne bouge pas. Regardé à 390 et 1280 px.
+
 ## 2026-12-02
 
 - **Site de vente : « Pas secrétaire » retiré** (`appli/vente/cause-2-visite.html`). Sa remarque : la phrase dénigre les secrétaires. Le titre devient « Vous êtes artisan. Votre métier, c'est le chantier. », même place, même mise en scène (les trois corvées se barrent dessous). **Revu le soir même** (*« dire qu'on en a marre de la gestion »*) : « Vous êtes artisan. La gestion, vous en avez assez. »
