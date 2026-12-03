@@ -1,6 +1,16 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, D'UN SEUL TRAIT (3 décembre 2026)
+## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, LE C ET LE S SE REGARDENT (3 décembre 2026)
+
+**Sa réponse devant la cinquième planche (ci-dessous), le même jour :** *« Essaye en mieux et plus jolie, avec le C et le S pas seulement au-dessus : faut que le C et le S se parlent. »*
+
+**La planche :** `appli/icone-de-cause-6.html`. Les lettres sont les personnes : le haut du C est un visage de profil qui regarde à droite, le haut du S un visage qui regarde à gauche, toujours d'un seul trait. T (les deux lettres seules), R (« Cause » en toutes lettres, le C et le S en grand par-dessus « au »), un réglage trait fin ou épais, trois fonds. **Ce qu'il a à dire : une lettre, un trait, un fond.** La lettre S est sautée (on la confondrait avec le S du dessin).
+
+- **R perd « au » et « e » à 60 px**, et son S porte un trait qui descend de la nuque vers le « e » (le prix de la ligne continue). T tient en petit. Dit dans la conversation.
+- **Le trait est calculé** dans le script (`VISAGE`, `grandC`, `grandS`). Le jour du choix, le tracé se recopie dans `public/icone-source.svg` depuis la console : `document.querySelector('.fiche svg').outerHTML`.
+- Pas regardé dans Safari, ni cherché si une marque porte déjà un dessin proche.
+
+## ⏳ LA PLANCHE D'AVANT : L'ICÔNE DE CAUSE, D'UN SEUL TRAIT (3 décembre 2026)
 
 **Sa réponse devant la quatrième planche (ci-dessous), le même jour, avec deux images de dessins faits d'une seule ligne (un chat, deux visages) :** *« J'imaginais plus quelque chose un peu comme les photos que je t'ai envoyées, avec le mot cause écrit en toutes lettres, et le C, le S, peut-être, ou alors tu écris cause en un seul trait, et tu essayes de dessiner deux personnes qui se parlent en même temps. »*
 
