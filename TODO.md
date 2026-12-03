@@ -1,5 +1,27 @@
 # Prochaines tâches
 
+## ⏳ FAILLES DES DÉPENDANCES (2 décembre 2026) : TROIS CORRIGÉES SUR LA BRANCHE, DEUX ATTENDENT UNE VERSION MAJEURE
+
+`npm audit fix` (commit 719969261) : cross-spawn (critique, Windows seulement),
+typescript-eslint, terser. Niveau 3 (`package-lock.json`) : la batterie attend son « oui ».
+
+Restent, outils de construction et de migration seulement, jamais servis :
+- esbuild sous drizzle-kit : le correctif proposé REDESCEND drizzle-kit en 0.18. Ne pas
+  l'appliquer ; attendre un drizzle-kit qui quitte `@esbuild-kit`.
+- glob et minimatch sous les greffons de Sentry : il faut `@sentry/nextjs` 11, version
+  majeure, donc un lot à part avec sa batterie.
+
+**`appli/` (la coque Capacitor) a son propre verrou** : cross-spawn (critique) et
+tar 7.5.24 corrigés le 2 décembre. Restent tar (grave), glob, minimatch : la version
+saine de tar est la 8, et `@capacitor/cli` 7 exige `^7`. Attendre un Capacitor qui
+l'accepte, ou forcer par `overrides` et éprouver `npm run cap:sync` sur son PC.
+
+**Défaut trouvé en chemin** : `scripts/_empreinte-des-sources.mjs` ne surveille que
+`src/`, `scripts/` et `drizzle/`. Un lot qui ne touche que `package-lock.json` (ou
+`package.json`, `next.config`, `tsconfig`) se fait dire « rien n'a bougé », et la
+batterie refuse de partir sans `--forcer`. Le garde-fou de `main` lit la même
+empreinte : à vérifier qu'il ne laisse pas passer un tel lot sans mesure.
+
 ## ⏳ LES CONDITIONS GÉNÉRALES, VERSION 5 : RÉDIGÉE LE 1er DÉCEMBRE 2026, LA BATTERIE À JOUER, PUIS CE QUI RESTE AVANT LE LANCEMENT
 ## ⏳ L'ABONNEMENT TIENT LES CGU (1er décembre 2026) : CODÉ, LES SUITES BASE ET LA BATTERIE À JOUER
 
@@ -2221,6 +2243,44 @@ publié : il le tape). Planche sur le vrai écran Mon entreprise, sur son « oui
 Le code de l'appli (l'essai avec Stripe, l'option à 6 €) et les conditions
 générales (article 14.2) sont des lots à part, qui restent à faire.
 
+## 🔜 LA CARTE DE VISITE À QR CODE : ATTEND CAUSE.FR ET L'INSTALLATION CHEZ SCALEWAY (son idée du 2 décembre 2026)
+
+**Sa demande :** *« J'aimerais réaliser une carte de visite avec un QR code pour
+pouvoir télécharger l'appli directement »*, puis, une fois dit ce qui manque :
+*« n'oublie pas cette idée, enregistre-la ! On fera ça quand on aura le nom de
+domaine et l'hébergeur. »* **Rien n'est commencé, et c'est son choix** : on ne
+la lui repropose pas avant que les deux conditions soient remplies.
+
+**Pourquoi elle attend.** Un QR code imprimé ne se corrige plus. Aujourd'hui
+l'appli n'est hébergée nulle part et n'est sur aucune boutique ; seule l'adresse
+provisoire des planches répond. Une carte qui pointerait vers elle deviendrait
+inutile le jour où le site passe sur cause.fr.
+
+| La condition | Où elle en est | Qui |
+|---|---|---|
+| cause.fr accordé | l'Afnic attend les pièces que son bureau d'enregistrement n'a pas transmises (section du site de vente, juste en dessous) | lui |
+| l'appli installée chez Scaleway | l'hébergeur est choisi, l'installation reste (`docs/lot-sauvegarde-cloture.md` §11) | lui, puis moi |
+
+**Ce qui lui a été recommandé le 2 décembre, sans réponse de sa part :**
+
+| | |
+|---|---|
+| ce que le QR code contient | `https://cause.fr`, et rien de plus long : une adresse courte donne un carré moins dense, qui se lit mieux sur 85 × 55 mm, et elle ne changera jamais |
+| ce qu'il ne contient pas | une adresse provisoire, ni un service de « QR code dynamique » : ses cartes dépendraient de l'abonnement d'un tiers |
+| où mène l'adresse | à la page qui fait installer Cause : aujourd'hui l'ajout à l'écran d'accueil (`docs/QUESTIONS.md`, chemin B), plus tard les boutiques. La bande « telecharger » du site en est la planche (`appli/vente/telecharger-cause.html`, 2 décembre) ; la carte ne change pas quand la page change |
+| le dessin | la maquette d'abord (`CLAUDE.md` §3 bis), dans `appli/`, recto et verso à 85 × 55 mm, avec un QR code qui fonctionne |
+| avant de commander l'impression | une carte imprimée à la vraie taille, scannée par un iPhone et un Android |
+
+**Ce qui existe déjà** : `qrcode-generator` est dans les dépendances
+(`src/server/code-carre.ts`, le code de la double vérification, niveau de
+correction M). Pour l'imprimeur, un fichier vectoriel (SVG ou PDF) et la marge
+blanche de quatre cases autour du carré, que la norme exige.
+
+**Sa question ouverte, à lui poser au moment de la maquette** : quel e-mail sur
+la carte. `contact@cause.fr` n'existe pas encore, et `edennature.contact@gmail.com`
+est celui d'Eden Nature. Le reste est dans `CLAUDE.md` §0 bis (nom, téléphone,
+nom commercial), et ne se redemande pas.
+
 ## ⏳ LE SITE DE VENTE, C'EST `appli/vente/cause-2-visite.html` (sa décision du 22 novembre 2026, son adresse du 23) ; restent le nom de domaine, trois points vus dans l'appli, et ce qui manque pour vendre
 
 **Sa décision du 22 novembre 2026.** À ma question « quelle page devient le
@@ -2250,6 +2310,7 @@ dans la page elle-même ; rien de tout cela n'est commencé) :
 | les mentions légales (`mentions-legales-cause.html`) | huit « à compléter » : siège, SIREN, TVA, directeur de la publication, téléphone, hébergeur, responsable du traitement, exercice des droits | lui, quand sa micro-entreprise a son SIREN |
 | la description de la page | elle dit encore « Planche : le site de vente de Cause, en mouvement. », et c'est ce que montre l'aperçu d'un lien partagé | moi, le jour où elle part sur le domaine |
 | l'accueil du dossier | l'adresse qui finit par `/vente/` sert toujours la planche du 27 septembre, au nom d'Atlas ; la visite guidée n'y renvoie plus (23 novembre : ouverte seule, elle ramène à `cause-2-visite.html`) | moi, au moment de poser le site sur son domaine. **La session de la visite guidée travaille dans ces fichiers** (`claude/loving-rubin-606gqy`, le 22 au soir) : rien n'y a été touché d'ici |
+| la carte de visite à QR code (son idée du 2 décembre) | nulle part encore : elle attend ce domaine et l'installation chez Scaleway | moi, le jour où les deux répondent (section juste au-dessus) |
 
 **Ce qui suit raconte la planche, du 17 au 19 novembre.**
 
