@@ -1,5 +1,19 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, LE C ET LE S QUI SE PARLENT (3 décembre 2026)
+
+Sa demande, depuis son téléphone, avec la photo d'un dessin au feutre (le mot « Cause », le C et le S plus grands, un petit rond sur chacun, des traits entre les deux) : *« pour la miniature de l'application Cause, [...] le C et le S, il faudrait que ça représente deux personnes qui se parlent. [...] Soit les couleurs de l'appli, soit tu me reprends le style minimaliste qu'on a déjà mis. Et je te laisse me proposer plusieurs styles différents. »*
+
+**La planche :** `appli/icone-de-cause-4.html`, à côté des trois premières, qui ne bougent pas. Quatre styles, K (les deux lettres : le C installé et son S, une tête chacun), L (les deux bonshommes au trait rond, trois points entre les têtes), M (les deux bulles), N (le mot entier, comme sur sa feuille), chacun sur trois fonds. **Ce qu'il a à dire : une lettre et un fond.** L'icône installée reste le C du 18 novembre tant qu'il n'a pas répondu.
+
+**À savoir pour la suite :**
+
+- **Le S n'est pas retourné.** Sur son dessin violet il est en miroir, face au C. Un S en miroir ne se lit plus comme un S. Dit dans la conversation ; à lui de dire s'il y tient.
+- **N (le mot) se brouille en petit** : à 60 px, « au » et « e » font 4 px de haut. Dit dans la conversation.
+- **Les lettres sont des tracés** relevés dans `src/server/pdf/polices/atlas-archive-serif-400.ttf` (l'objet `LETTRES` de la planche), sans police.
+- **Chaque dessin tient dans le cercle central de 80 %** (rayon 204,8 sur 512), ce qu'Android garde. Le jour du choix : `public/icone-source.svg` prend le dessin et son fond, `npm run icones`, puis le niveau se calcule (`npm run niveau`). Le fond du manifeste et de l'écran de lancement est à regarder si le fond n'est plus crème.
+- **Pas regardé dans Safari** (ce poste n'a que Chromium), ni cherché si une marque porte déjà un dessin proche.
+
 ## ⏳ FAILLES DES DÉPENDANCES (2 décembre 2026) : TROIS CORRIGÉES SUR LA BRANCHE, DEUX ATTENDENT UNE VERSION MAJEURE
 
 `npm audit fix` (commit 719969261) : cross-spawn (critique, Windows seulement),
