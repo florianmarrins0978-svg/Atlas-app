@@ -358,7 +358,7 @@ protège la base ; elle ne la remplace pas.
 | **SCW-16 bis** | **un nom de clé distinct et daté** par dépôt, + cycle de vie ≥ **31 j** sur SCW-12 | `atlas-YYYYMMDD-HHmm.sql.gz` | 720 versions verrouillées par mois d'un seul objet, facture sans fin | **OUI** |
 | **SCW-17** | `AUTH_SECRET` dans Secret Manager | avec sa date | agendas illisibles **en silence** | **OUI** |
 | **SCW-18** | règle de rotation : ne jamais supprimer une version < 30 j | — | une vieille sauvegarde devient inutilisable | **OUI** |
-| **SCW-19** | instance Redis gérée | la plus petite | Atlas refuse de démarrer | **OUI** |
+| **SCW-19** | ~~instance Redis gérée~~ **facultative** depuis la migration 0214 (4 décembre 2026) | aucune | rien : en production, le limiteur compte dans PostgreSQL | non |
 | **SCW-20** | **ne PAS** sauvegarder Redis | — | argent et temps dépensés pour rien | — |
 | **SCW-21** | alerte d'échec de sauvegarde | adresse réellement lue | on le découvre le jour de l'incident | **OUI** |
 | **SCW-22** | restauration d'essai complète | avant le 1er client, puis tous les 3 mois | on découvre le défaut au pire moment | **OUI** |

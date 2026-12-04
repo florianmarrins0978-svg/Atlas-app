@@ -53,9 +53,9 @@ function rejouer(dossier: string, suite: string): string {
   // lui donne alors un rang libre, donc un port à elle et son coin de Redis.
   //
   // **Le reste de l'environnement passe tel quel**, et c'est mesuré, pas
-  // supposé : le moteur refuse de démarrer sans `REDIS_URL` — *« le limiteur
-  // bloque au bout de 5 connexions par quart d'heure »* — et sans
-  // `DATABASE_URL` il n'a aucune base d'essai. Les rangs d'atelier nomment des
+  // supposé : sans `DATABASE_URL`, le moteur n'a aucune base d'essai, et ne
+  // peut pas remettre à zéro les seuils de connexion entre deux suites (ils
+  // vivent en base depuis la migration 0214). Les rangs d'atelier nomment des
   // bases (`atlas_test_a1`…) que la machine n'a pas forcément créées ; les
   // inventer ici rendrait « indéterminé » à chaque comparaison.
   //

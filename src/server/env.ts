@@ -615,13 +615,10 @@ function construireEnv(): Env {
     throw new ErreurConfiguration("CRON_SECRET manquant ou trop court en production (16 caractères minimum).");
   }
 
-  // Le rate limiting en mémoire n'est jamais partagé entre plusieurs
-  // instances : REDIS_URL est donc obligatoire en production, comme pour le
-  // stockage — échec explicite au démarrage plutôt qu'un rate limit
-  // silencieusement inefficace une fois déployé.
-  if (exigencesDeProduction && !optionnel("REDIS_URL")) {
-    throw new ErreurConfiguration("REDIS_URL manquant en production (la limitation de débit en mémoire n'est jamais autorisée).");
-  }
+  // **REDIS_URL n'est plus exigée en production** (4 décembre 2026) : le
+  // limiteur de production compte dans PostgreSQL (`rate-limit/postgres.ts`,
+  // migration 0214), partagé entre toutes les instances comme Redis l'était.
+  // Le compteur en mémoire, lui, n'est toujours jamais choisi en production.
 
   /**
    * **LES ADRESSES DE FOURNISSEURS NE SE DÉTOURNENT PAS EN PRODUCTION.**
@@ -690,10 +687,9 @@ function construireEnv(): Env {
     proxySauts: Math.max(0, Math.trunc(Number(optionnel("ATLAS_PROXY_SAUTS")) || 0)),
     rpId: optionnel("ATLAS_RP_ID")?.trim().toLowerCase() || undefined,
     // **`optionnel()`, pas `process.env` en brut** — audit final, 29 août 2026.
-    // Lue directement, une valeur blanche (`REDIS_URL=" "`) est *truthy* : elle
-    // franchissait le refus ci-dessus, puis le magasin échouait à chaque appel
-    // et la limitation retombait sur un compteur en mémoire, par instance —
-    // exactement l'état que ce refus déclare « jamais autorisé en production ».
+    // Lue directement, une valeur blanche (`REDIS_URL=" "`) est *truthy* : hors
+    // production, le magasin Redis échouait alors à chaque appel, et la
+    // limitation retombait sur son secours en mémoire sans que rien ne le dise.
     googleClientId: optionnel("AUTH_GOOGLE_ID"),
     googleClientSecret: optionnel("AUTH_GOOGLE_SECRET"),
     appleClientId: optionnel("AUTH_APPLE_ID"),

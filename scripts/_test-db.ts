@@ -58,6 +58,9 @@ const TABLES = [
   // survit à l'entreprise effacée). Sans elle ici, le SIREN pris par une suite
   // retirerait l'essai du compte de la suivante.
   "essais_par_siren",
+  // Les compteurs du limiteur de production (0214) : sans elle ici, les essais
+  // d'une suite compteraient dans la suivante.
+  "limites_debit",
 ];
 
 // Connexion courte et dédiée : les suites terminent par pool.end() sur le pool

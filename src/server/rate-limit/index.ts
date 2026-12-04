@@ -1,5 +1,6 @@
 import { getEnv } from "../env";
 import { MagasinLimiteMemoire } from "./memoire";
+import { MagasinLimitePostgres } from "./postgres";
 import { MagasinLimiteRedis } from "./redis";
 import type { MagasinLimite } from "./types";
 export { LIMITES } from "./types";
@@ -8,7 +9,7 @@ let magasin: MagasinLimite | null = null;
 
 /**
  * Le magasin de SECOURS, en mémoire, pour les jours où le principal ne répond
- * pas. Créé seulement s'il sert — une installation dont Redis tient n'en a
+ * pas. Créé seulement s'il sert — une installation dont le magasin tient n'en a
  * jamais l'usage. Voir `verifierLimite` pour ce qu'il répare.
  */
 let secours: MagasinLimiteMemoire | null = null;
@@ -22,13 +23,13 @@ function getMagasin(): MagasinLimite {
   if (magasin) return magasin;
   const env = getEnv();
 
+  // **En production, PostgreSQL TOUJOURS, même si REDIS_URL est posée** (4
+  // décembre 2026). La base est déjà partagée entre toutes les instances ; et
+  // son espace, qui tourne en production avec un Redis, doit éprouver le
+  // chemin exact de Scaleway, pas un autre. Hors production, rien ne change :
+  // Redis s'il est là, la mémoire sinon (un seul processus, c'est exact).
   if (env.nodeEnv === "production") {
-    if (!env.redisUrl) {
-      throw new Error(
-        "REDIS_URL manquant en production : la limitation de débit en mémoire n'est jamais autorisée en production (non partagée entre instances)."
-      );
-    }
-    magasin = new MagasinLimiteRedis(env.redisUrl);
+    magasin = new MagasinLimitePostgres();
   } else {
     magasin = env.redisUrl ? new MagasinLimiteRedis(env.redisUrl) : new MagasinLimiteMemoire();
   }

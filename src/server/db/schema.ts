@@ -3953,6 +3953,20 @@ export const tentativesConnexion = pgTable("tentatives_connexion", {
   bloqueJusqua: timestamp("bloque_jusqua", { withTimezone: true }),
 });
 
+// --- Limiteur de débit en production (migration 0214, 4 décembre 2026) ------
+//
+// Remplace Redis. Table UNLOGGED (vidée après un arrêt brutal de la base, ce
+// qui ne rouvre qu'une fenêtre de quelques minutes) : le pourquoi vit en tête
+// de `drizzle/0214_limites_de_debit.sql`. Lue et écrite par
+// `src/server/rate-limit/postgres.ts`, et par lui seul.
+export const limitesDebit = pgTable("limites_debit", {
+  /** SHA-256 hexadécimal de la clé complète, jamais la clé elle-même. */
+  empreinte: text("empreinte").primaryKey(),
+  compte: integer("compte").notNull(),
+  /** Fin de la fenêtre, fixée par le premier essai. */
+  expireA: timestamp("expire_a", { withTimezone: true }).notNull(),
+});
+
 // --- Clés d'appareil : « Ouvrir avec Face ID » (migration 0063) -------------
 //
 // **Aucune donnée biométrique ici.** Le visage ne quitte jamais le téléphone :

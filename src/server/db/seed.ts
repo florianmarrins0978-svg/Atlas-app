@@ -310,6 +310,8 @@ async function main() {
     // **`tentatives_connexion` ne descend d'aucune entreprise : CASCADE ne
     // l'emporte pas**, il faut la nommer. `essais_par_siren` non plus (0195) :
     // gardé, le SIREN d'un compte d'essai effacé retirerait l'essai du suivant.
+    // `limites_debit` non plus (0214) : un seuil atteint survivrait au jeu
+    // refait, et la connexion de démonstration serait refusée.
     //
     // Trouvé le 23 août 2026 par `npm run verifier:connexion`, et par lui seul :
     // le jeu de démonstration venait d'être refait, le compte recréé — et
@@ -326,7 +328,7 @@ async function main() {
         lignes_facture, factures, lignes_devis, devis, lignes_prix, photos, notes_vocales,
         materiel, prestations, chantiers, clients, tarifs,
         entreprise_compteurs, membres_entreprise, entreprises, users,
-        tentatives_connexion, cles_appareil, essais_par_siren
+        tentatives_connexion, cles_appareil, essais_par_siren, limites_debit
       RESTART IDENTITY CASCADE
     `);
 

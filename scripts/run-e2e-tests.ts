@@ -2,7 +2,6 @@ import { openSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { spawnSync, spawn } from "node:child_process";
 import path from "node:path";
-import Redis from "ioredis";
 import { SUITES_SERVEUR } from "./_suites-serveur";
 import { phraseDEchec, phraseDeCompte } from "./_bilan-suites.mjs";
 import { CODE_NON_MESURABLE } from "./_outil-requis";
@@ -38,78 +37,50 @@ function attendre(ms: number) {
 // Le compteur est donc remis à zéro entre deux suites — qui sont indépendantes
 // et représentent chacune une session distincte. Le contrôle reste entier à
 // l'intérieur d'une suite, et sa logique propre est couverte par
-// test-rate-limit.ts et test-rate-limit-redis-real.ts.
+// test-rate-limit.ts, test-rate-limit-redis-real.ts et test-limite-postgres-db.ts.
 //
-// Suppose REDIS_URL : avec l'adaptateur mémoire, le compteur vit dans le
-// processus serveur et reste hors d'atteinte.
+// **Ces compteurs vivent en base depuis le 4 décembre 2026** (migration
+// 0214) : le serveur des suites tourne en production (`next start`), où le
+// limiteur compte dans `limites_debit`. Redis n'y joue plus aucun rôle.
+//
+// **On vide TOUTE la table, pas seulement `connexion:`.** Les clés n'y sont
+// que des empreintes, on ne peut donc plus choisir par préfixe. C'est sans
+// perte : les suites sont indépendantes, et l'ancienne liste de préfixes
+// (`connexion:`, puis `reponse-devis:` le 25 août, puis `creation-compte:` le
+// 13 septembre) s'allongeait à chaque seuil qui faisait rougir la suite
+// d'après. Vider le tout ferme ce piège pour les seuils de demain.
+//
+// **Et la seconde moitié, ajoutée le 23 août 2026 avec la temporisation par
+// compte** (audit, constat C1) : une suite qui éprouve délibérément des
+// connexions ratées (`test-connexion-limite-e2e.ts`) laisse derrière elle un
+// compte temporisé, et la suivante échouerait sur une redirection qui
+// n'arrive jamais.
+//
+// **Un échec ici arrête la batterie.** Payé le 14 août 2026 : quand cette
+// remise à zéro se taisait, vingt suites rougissaient sur « dépassement de
+// délai » à la connexion, un message qui accusait un formulaire qui allait très
+// bien. Un verdict faux de vingt minutes coûte plus qu'un refus immédiat.
 async function reinitialiserLimiteConnexion() {
-  await reinitialiserSeuilRedis();
-  await reinitialiserTemporisationEnBase();
-}
-
-async function reinitialiserSeuilRedis() {
-  const url = process.env.REDIS_URL;
-  if (!url) return;
-  const redis = new Redis(url, { lazyConnect: true, maxRetriesPerRequest: 1 });
-  try {
-    // **`reponse-devis:*` a rejoint la liste le 25 août 2026, avec F9.**
-    //
-    // Le compteur par SOURCE de cette action est commun à tout le monde tant
-    // que `ATLAS_PROXY_SAUTS` n'est pas posé — ce qui est le cas ici, où tout
-    // part de 127.0.0.1 sans mandataire. Les suites qui répondent à un devis
-    // s'additionnent donc dans un seul seau, d'une suite à l'autre : sans ce
-    // nettoyage, la batterie finirait par se bloquer elle-même, et le refus
-    // arriverait sur la trentième suite plutôt que sur celle qui l'a causé.
-    // C'est exactement le piège déjà payé sur `connexion:`.
-    //
-    // **`creation-compte:*` a rejoint la liste le 13 septembre 2026**, avec la
-    // suite qui entre par la porte. Elle appuie deux fois sur « Créer mon
-    // compte » — une fois pour le parcours, une fois pour la base en retard —
-    // et ces deux essais s'additionnent, dans le même seau que toute autre
-    // suite qui créerait un compte. Sans ce nettoyage, la cinquième tombe sur
-    // « Trop d'essais depuis cet appareil » et accuse le produit.
-    const cles = [
-      ...(await redis.keys("ratelimit:connexion:*")),
-      ...(await redis.keys("ratelimit:reponse-devis:*")),
-      ...(await redis.keys("ratelimit:creation-compte:*")),
-    ];
-    if (cles.length > 0) await redis.del(...cles);
-  } catch (err) {
-    console.warn(`⚠ Réinitialisation de la limite de connexion impossible : ${err instanceof Error ? err.message : err}`);
-  } finally {
-    await redis.quit();
-  }
-}
-
-/**
- * **La seconde moitié, ajoutée le 23 août 2026 avec la temporisation par
- * compte** (audit, constat C1) — et sans elle, la batterie se serait mordu la
- * queue.
- *
- * Le raisonnement du haut de ce fichier vaut mot pour mot pour la nouvelle
- * couche : une suite qui éprouve délibérément des connexions ratées
- * (`test-connexion-limite-e2e.ts`) laisse derrière elle un compte temporisé.
- * La suite suivante, qui n'a rien demandé, aurait alors échoué sur une
- * redirection post-connexion qui n'arrive jamais — le symptôme exact qui a
- * motivé la remise à zéro de Redis, un cran plus bas.
- *
- * **Cette couche-ci vit en base**, précisément pour survivre à une panne de
- * Redis : elle ne se vide donc pas avec lui.
- */
-async function reinitialiserTemporisationEnBase() {
   const url = process.env.DATABASE_URL;
-  if (!url) return;
+  if (!url) {
+    console.error("❌ DATABASE_URL n'est pas posée : les seuils de connexion ne peuvent pas être remis à zéro entre deux suites.");
+    process.exit(1);
+  }
   const { Client } = await import("pg");
   const client = new Client({ connectionString: url });
   try {
     await client.connect();
+    await client.query("DELETE FROM limites_debit");
     await client.query("DELETE FROM tentatives_connexion");
   } catch (err) {
-    console.warn(
-      `⚠ Réinitialisation de la temporisation de connexion impossible : ${err instanceof Error ? err.message : err}`
+    console.error(
+      `❌ Remise à zéro des seuils de connexion impossible : ${err instanceof Error ? err.message : err}\n` +
+        "   Sans elle, à partir de la sixième suite, toute connexion serait refusée et\n" +
+        "   les suites accuseraient le formulaire. La batterie s'arrête ici."
     );
+    process.exit(1);
   } finally {
-    await client.end().catch(() => undefined);
+    await client.end();
   }
 }
 
@@ -282,38 +253,6 @@ async function main() {
         "   code, peut-être d'une autre branche — et leur résultat ne voudrait rien dire.\n" +
         "   Le plus souvent, c'est un orphelin du banc d'essai :\n" +
         "     pgrep -af 'next-server|next dev'   puis   kill -9 <pid>"
-    );
-    process.exit(1);
-  }
-
-  // **Et sans REDIS_URL, la batterie se saborde à la sixième suite.**
-  //
-  // Payé le 14 août 2026 : lancée sans cette variable, elle a rendu vingt
-  // rouges — et pas un seul ne désignait le coupable. Tous disaient la même
-  // chose, « dépassement de délai en attendant la redirection après la
-  // connexion », c'est-à-dire : le formulaire de connexion est cassé. Il ne
-  // l'était pas. Le limiteur de débit n'accepte que cinq connexions par quart
-  // d'heure pour un même couple (compte, adresse IP) ; toutes les suites se
-  // connectent avec le même compte depuis 127.0.0.1, et le compteur ne se remet
-  // à zéro entre deux suites QUE s'il vit dans Redis — celui de l'adaptateur
-  // mémoire est enfermé dans le processus serveur, hors d'atteinte.
-  //
-  // `reinitialiserLimiteConnexion` se taisait alors et rendait la main : le
-  // seul garde-fou de la batterie s'éteignait sans un mot. On refuse désormais
-  // de partir, plutôt que de rendre pendant vingt minutes un verdict faux.
-  //
-  // (`monter-base-locale.sh` ne pose délibérément PAS REDIS_URL : les suites
-  // BASE laisseraient une connexion ioredis ouverte et ne rendraient jamais la
-  // main. C'est bien à l'appelant des suites navigateur de la poser.)
-  if (!process.env.REDIS_URL) {
-    console.error(
-      "❌ REDIS_URL n'est pas posée, et sans elle cette batterie ne veut rien dire.\n" +
-        "   Le limiteur de connexion bloque au bout de 5 connexions par quart d'heure ;\n" +
-        "   il ne se remet à zéro entre deux suites que s'il vit dans Redis. Sans quoi,\n" +
-        "   à partir de la sixième suite, TOUT échoue sur « dépassement de délai » à la\n" +
-        "   connexion — un message qui accuse le formulaire alors qu'il va très bien.\n" +
-        "   Relancer avec :\n" +
-        "     REDIS_URL=redis://localhost:6379 npm run test:e2e"
     );
     process.exit(1);
   }

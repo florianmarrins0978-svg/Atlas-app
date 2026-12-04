@@ -1,5 +1,14 @@
 # Prochaines tâches
 
+## ⏳ LE LIMITEUR DANS POSTGRESQL (4 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+
+Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Niveau 3 (migration, sécurité) : `npm run verifier:avant-livraison`, **sur son « oui » explicite**. La suite base `test-limite-postgres-db.ts` est verte ici ; rien d'autre de la batterie n'a été joué.
+
+- **à mesurer sur Scaleway** : le débit du limiteur sur la base DB-DEV-S (la carte est la clé la plus chaude) ;
+- **l'estimation d'hébergement Scaleway** vit sur `claude/dazzling-johnson-hkxi8i`, la branche d'une autre session : la ligne Redis y devient « facultatif », à reporter par elle ou à la fusion (le texte est dans `docs/lot-limiteur-postgres.md`) ;
+- **la batterie passe encore `REDIS_URL` aux étapes navigateur** (`_etapes-batterie.ts`, `_bases-essai.ts`) : sans effet depuis ce lot, puisque leur serveur tourne en production. À retirer dans un lot d'outillage, une fois cette batterie verte ;
+- **son espace garde son service Redis** (`.devcontainer/docker-compose.yml`) : il ne sert plus en production. Le retirer est un autre lot, sur son accord.
+
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 
 **Sa réponse devant la sixième planche (ci-dessous), le même jour :** *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion. »*

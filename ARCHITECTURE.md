@@ -39038,3 +39038,23 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 
 **Ce qui n'est pas fait** : la hausse de prix (14.7), faute de tout mécanisme de hausse dans le code ; la phrase à l'écran pour le SIREN saisi après la carte, faute de place prévue (une planche d'abord) ; le planificateur, que rien n'appelle encore.
 **Pas encore** : les cases de la CA3 nommées à l'écran (`TODO.md`). ~~La ligne autoliquidée dans le PDF et l'Excel du dossier.~~ Faite le 30 novembre : le ticket réécrit dit « Autoliquidation » et jamais « dont TVA » (ce serait une TVA payée), la ligne « TVA autoliquidée X », la catégorie son compte, l'Excel sa colonne et sa catégorie dans la balance.
+
+## §636 : En production, le limiteur de débit compte dans PostgreSQL, jamais dans Redis
+
+**D'où ça vient.** La bêta sur Scaleway (4 décembre 2026) : Redis ne servait qu'au limiteur (`src/server/rate-limit/`), et l'appli refusait de démarrer sans `REDIS_URL`. Le compteur en mémoire reste refusé : le conteneur s'éteint quand personne ne s'en sert et peut tourner en deux exemplaires.
+
+| Décision | Pourquoi |
+|---|---|
+| **PostgreSQL toujours en production, même avec `REDIS_URL`** | son espace tourne en production avec un Redis : avec « Redis s'il est là », il aurait éprouvé un autre chemin que Scaleway. Un seul chemin de production, éprouvé chez lui |
+| **une seule requête** `INSERT … ON CONFLICT DO UPDATE` | lire puis écrire perd des essais sous la charge. `test-limite-postgres-db.ts` le prouve : une version en deux temps laissait passer 1 000 essais pour un seuil de 600 |
+| **table UNLOGGED** | aucune attente du disque par essai, et des copies horaires qui ne grossissent pas d'un compteur. Prix : après un arrêt brutal de la base ou une bascule de réplica, la table repart vide, soit une fenêtre de quelques minutes rouverte, comme au redémarrage de Redis. Les mots de passe ratés vivent ailleurs (`tentatives_connexion`, journalisée) |
+| **l'heure de la base** (`now()`) | deux instances aux horloges différentes compteraient deux fenêtres pour une même clé |
+| **empreinte SHA-256 sans mise en minuscules** | les clés portent e-mails et IP (rien en clair) et des jetons sensibles à la casse (deux jetons, deux compteurs) |
+| **compte plafonné à `max + 1`** | un martèlement ne déborde pas l'entier, et le refus est déjà acquis |
+| **purge par paquets de 5 000**, dans la purge planifiée | une purge massive ne tient pas des milliers de verrous d'un coup |
+
+**La charge.** Mesuré sur le poste de l'agent (pas sur Scaleway) : environ 7 000 essais par seconde sur UNE clé, 15 000 sur des clés différentes. La clé la plus chaude est celle de la carte (`carte:<entreprise>`, 400 tuiles par minute) : c'est elle qui écrit le plus. Jusqu'à quelques milliers d'utilisateurs simultanés, la base suffit (confiance moyenne : non mesuré sur la plus petite base Scaleway). Au delà, le limiteur n'est qu'une part de la charge de la base, qui devra grossir de toute façon ; revenir à Redis est un petit lot, `redis.ts` est gardé et éprouvé (`test-rate-limit-redis-real.ts`).
+
+**Le secours mémoire reste** (`verifierLimite`) : si la base ne répond pas à cet instant, le seuil compte en mémoire plutôt que d'enfermer dehors ou d'ouvrir en grand. Une base vraiment couchée fait tomber l'appli de toute façon.
+
+**Les suites navigateur** tournent en production (`next start`) : leur lanceur vide `limites_debit` et `tentatives_connexion` entre deux suites, et s'arrête si ce ménage échoue (`run-e2e-tests.ts`). Les clés n'étant que des empreintes, on ne choisit plus par préfixe : on vide tout, ce qui ferme aussi le piège des préfixes oubliés (`reponse-devis:`, `creation-compte:`).

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { purgerFichiersEnAttente } from "@/server/repositories/fichiers";
 import { purgerPreuvesPerimees } from "@/server/preuve-recente";
+import { purgerLimitesEchues } from "@/server/rate-limit/postgres";
 import { purgerAudiosTranscrits, purgerPhotosDiagnostic } from "@/server/repositories/retention";
 import { purgerLesDossiersOublies } from "@/server/repositories/dossiers-arrosage";
 import { noterPurgeReussie } from "@/server/journal-purge";
@@ -85,6 +86,9 @@ export async function POST(request: Request) {
        * mort qu'on aurait présenté comme un nettoyage effectif.
        */
       const preuvesPurgees = await purgerPreuvesPerimees();
+      // Les compteurs du limiteur échus (migration 0214) : même raisonnement,
+      // rien de la sécurité n'en dépend, l'échéance est relue à chaque essai.
+      const limitesPurgees = await purgerLimitesEchues();
 
       /**
        * **ON NOTE LE SUCCÈS ICI, ET NULLE PART AILLEURS.**
@@ -108,8 +112,8 @@ export async function POST(request: Request) {
         preuvesPurgees,
       });
 
-      logger.info("Purge planifiée exécutée", { nombrePurges, audiosPurges, photosPurgees, comptesEffaces, clientsEffaces, archivesEffacees, archivesSansDate, comptesPrevenus, dossiersEffaces, misesEnDemeure, preavis });
-      return NextResponse.json({ statut: "ok", nombrePurges, audiosPurges, photosPurgees, preuvesPurgees, comptesEffaces, archivesEffacees, comptesPrevenus, misesEnDemeure, preavis });
+      logger.info("Purge planifiée exécutée", { nombrePurges, audiosPurges, photosPurgees, comptesEffaces, clientsEffaces, archivesEffacees, archivesSansDate, comptesPrevenus, dossiersEffaces, misesEnDemeure, preavis, limitesPurgees });
+      return NextResponse.json({ statut: "ok", nombrePurges, audiosPurges, photosPurgees, preuvesPurgees, comptesEffaces, archivesEffacees, comptesPrevenus, misesEnDemeure, preavis, limitesPurgees });
     } catch (err) {
       logger.error("Échec de la purge planifiée des fichiers", { erreur: err });
       return NextResponse.json({ erreur: "Échec de la purge." }, { status: 500 });

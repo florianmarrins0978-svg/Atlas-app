@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le limiteur de débit dans PostgreSQL : verdict du lot</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-limiteur-de-débit-dans-postgresql--verdict-du-lot">Le limiteur de débit dans PostgreSQL : verdict du lot</h1>
+<p>4 décembre 2026. Lot : remplacer Redis par un compteur dans PostgreSQL pour la bêta sur Scaleway.</p>
+<h2 id="en-bref">En bref</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>État</strong></td>
+<td>codé et commité sur la branche de session, <strong>pas sur <code>main</code></strong></td>
+</tr>
+<tr>
+<td><strong>Éprouvé ici</strong></td>
+<td>la suite base <code>test-limite-postgres-db.ts</code> (18 cas), au vert, sous <code>atlas_app</code></td>
+</tr>
+<tr>
+<td><strong>Pas joué</strong></td>
+<td>la batterie complète (niveau 3), qui attend ton « oui »</td>
+</tr>
+<tr>
+<td><strong>Redis en production</strong></td>
+<td>n'est plus exigé, et n'est plus utilisé même s'il est posé</td>
+</tr>
+</tbody></table></div>
+<h2 id="verdict-point-par-point">Verdict point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point du plan</th>
+<th>Verdict</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>1. Migration 0214, table <code>limites_debit</code></td>
+<td>fait, <strong>avec deux ajouts</strong> : table UNLOGGED et fillfactor 70 (voir plus bas)</td>
+<td><code>drizzle/0214_limites_de_debit.sql</code></td>
+</tr>
+<tr>
+<td>1. Schéma et seed</td>
+<td>fait, plus le ménage des suites base (<code>_test-db.ts</code>)</td>
+<td><code>schema.ts</code>, <code>seed.ts</code>, <code>scripts/_test-db.ts</code></td>
+</tr>
+<tr>
+<td>2. Compteur en une requête atomique</td>
+<td>fait</td>
+<td><code>src/server/rate-limit/postgres.ts</code></td>
+</tr>
+<tr>
+<td>2. <code>rendre</code> sans descendre sous zéro ni rouvrir une fenêtre échue</td>
+<td>fait</td>
+<td>même fichier</td>
+</tr>
+<tr>
+<td>2. Purge appelée par la purge planifiée</td>
+<td>fait, <strong>par paquets de 5 000</strong></td>
+<td><code>src/app/api/cron/purge-fichiers/route.ts</code></td>
+</tr>
+<tr>
+<td>3. « Redis si REDIS_URL, sinon PostgreSQL » en production</td>
+<td><strong>fait autrement</strong> : PostgreSQL toujours</td>
+<td><code>src/server/rate-limit/index.ts</code></td>
+</tr>
+<tr>
+<td>4. <code>env.ts</code> n'exige plus Redis en production</td>
+<td>fait</td>
+<td><code>src/server/env.ts</code>, <code>scripts/test-env.ts</code></td>
+</tr>
+<tr>
+<td>4. « Banc déclaré : Redis reste EXIGÉ »</td>
+<td><strong>ne tient plus</strong>, retiré de la liste (raison ci-dessous)</td>
+<td><code>scripts/test-env.ts</code></td>
+</tr>
+<tr>
+<td>5. Tests rouge puis vert</td>
+<td>fait, et <strong>le contrôle a dû être durci</strong> (voir plus bas)</td>
+<td><code>scripts/test-limite-postgres-db.ts</code></td>
+</tr>
+<tr>
+<td>6. Mémoire du dépôt</td>
+<td>fait</td>
+<td><code>ARCHITECTURE.md</code> §636, <code>CHANGELOG.md</code>, <code>PROJECT_STATE.md</code>, <code>HANDOVER.md</code>, <code>TODO.md</code></td>
+</tr>
+<tr>
+<td>6. Ligne SCW-19</td>
+<td>fait : Redis facultatif</td>
+<td><code>docs/lot-sauvegarde-cloture.md</code></td>
+</tr>
+<tr>
+<td>6. <code>docs/hebergement-scaleway-estimation.md</code></td>
+<td><strong>pas fait</strong> : ce fichier vit sur la branche d'une autre session</td>
+<td>voir « Ce qui reste »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>PostgreSQL toujours en production, même avec REDIS_URL.</strong> Ton espace tourne en production et a un Redis. Avec « Redis s'il est là », il aurait continué à compter dans Redis, et le compteur PostgreSQL serait arrivé sur Scaleway sans avoir jamais tourné chez toi. Maintenant ton espace éprouve exactement le chemin de Scaleway. Conséquence : le banc n'a plus besoin de Redis, d'où le test « Banc déclaré » qui ne l'exige plus.</p>
+<p><strong>Une table UNLOGGED.</strong> Ses écritures n'attendent pas le disque : c'est ce qui tient la charge. Le prix : si la base s'arrête brutalement, les compteurs repartent à zéro, ce qui rouvre une fenêtre de quelques minutes (exactement ce que faisait un redémarrage de Redis). Le compteur des mots de passe ratés n'est pas concerné : il vit dans une autre table, qui, elle, est écrite sur disque.</p>
+<p><strong>L'empreinte sans mise en minuscules.</strong> Le modèle (<code>tentatives_connexion</code>) met la clé en minuscules. Ici ce serait une faute : certaines clés portent le jeton d'un lien de devis, et deux jetons qui ne diffèrent que par la casse auraient partagé un compteur. Un test le prouve.</p>
+<p><strong>Le lanceur des suites navigateur.</strong> Il exigeait Redis pour remettre les compteurs à zéro entre deux suites. Il vide maintenant la table en base, et <strong>s'arrête si ce ménage échoue</strong> au lieu de laisser vingt suites accuser le formulaire de connexion (le piège du 14 août).</p>
+<h2 id="ce-que-la-revue-de-mon-propre-travail-a-corrigé">Ce que la revue de mon propre travail a corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Mon premier test de charge ne prouvait rien.</strong> Je l'ai confronté à une version volontairement fausse du compteur (lire puis écrire) : il est resté vert. Les 1 000 essais arrivaient sur une clé neuve, donc tous passaient par la création, qui est atomique. Corrigé : un premier essai crée la clé, puis 999 arrivent en même temps. La version fausse laisse alors passer 1 000 essais pour un seuil de 600, et le test rougit.</p>
+<h2 id="la-charge--ce-qui-est-mesuré-et-ce-qui-ne-lest-pas">La charge : ce qui est mesuré, et ce qui ne l'est pas</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Mesuré sur le poste de l'agent</th>
+</tr></thead><tbody>
+<tr>
+<td>1 000 essais simultanés sur une même clé</td>
+<td>comptés sans perte, environ 7 000 par seconde</td>
+</tr>
+<tr>
+<td>5 000 clés différentes en même temps</td>
+<td>0,3 seconde, environ 15 000 par seconde</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que ça veut dire pour 1 000 ou 10 000 utilisateurs.</strong> Jusqu'à quelques milliers d'utilisateurs simultanés, le limiteur tient dans la base (confiance moyenne). <strong>Ce n'est pas mesuré sur Scaleway</strong> : la plus petite base y est bien moins puissante que ce poste. La source la plus forte est la carte (chaque tuile compte un essai). À 10 000 utilisateurs simultanés, la base entière devra grossir de toute façon, pas seulement pour le limiteur. Si le limiteur devient alors le goulot, revenir à Redis est un petit lot : <code>redis.ts</code> est gardé et éprouvé.</p>
+<p>Personne ne peut promettre « aucun problème » à 10 000 utilisateurs sans l'avoir mesuré à cette échelle. Ce qui est promis : le compteur ne perd aucun essai sous la charge, et la limite où il faudra changer est connue.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>La batterie complète</strong> (niveau 3)</td>
+<td>toi : ton « oui »</td>
+</tr>
+<tr>
+<td><code>docs/hebergement-scaleway-estimation.md</code> : la ligne Redis devient « facultatif, le limiteur compte dans PostgreSQL (migration 0214) », et la ligne « Avec Redis géré : environ 35 € de plus » devient sans objet</td>
+<td>la session de <code>claude/dazzling-johnson-hkxi8i</code>, ou à la fusion de sa branche</td>
+</tr>
+<tr>
+<td>Mesurer le limiteur sur la base Scaleway</td>
+<td>à la mise en place de la bêta</td>
+</tr>
+<tr>
+<td>Retirer <code>REDIS_URL</code> des étapes navigateur de la batterie (sans effet désormais)</td>
+<td>un lot d'outillage, après cette batterie</td>
+</tr>
+<tr>
+<td>Retirer le service Redis de ton espace</td>
+<td>sur ton accord, un autre lot</td>
+</tr>
+<tr>
+<td>Le chiffre de 35 € par mois</td>
+<td>repris de l'autre session, <strong>non revérifié</strong> sur les prix Scaleway</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
