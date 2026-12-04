@@ -1,5 +1,22 @@
 # Prochaines tâches
 
+
+## ⏳ AVANT LE PREMIER VRAI CLIENT : LA CONFIDENTIALITÉ ET LE CONTRAT DE SOUS-TRAITANCE (relevé le 4 décembre 2026, remis à plus tard par lui)
+
+Les CGU (version 6) disent que ces deux documents en font partie. Ni l'un ni l'autre n'est fini :
+`appli/confidentialite.html` porte 16 « [À COMPLÉTER] », dit encore « Atlas », et sa liste des
+prestataires est vide ; le contrat de sous-traitance (article 28 du RGPD) n'est pas écrit.
+
+| ce qu'il doit dire, et que le code ne sait pas | |
+|---|---|
+| les prestataires qui ont une clé sur son appli en ligne | Anthropic, OpenAI, Gemini, Deepgram, Brevo, Stripe, Google, Apple, Pennylane ; Scaleway en France pour la base, les photos, Redis ? |
+| par où partent les SMS aux clients | ou s'ils ne sont pas branchés |
+| un délégué à la protection des données | non obligatoire ; proposition : aucun, écrire à contact@cause.fr |
+
+Ensuite : rédiger les deux à partir du code, faire relire le contrat par un juriste, une
+seule batterie. Et le téléphone de Scaleway : les CGU portent deux numéros non officiels
+(RIPE, CB Insights) ; garder le bon quand leur support répond.
+
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 
 **Sa réponse devant la sixième planche (ci-dessous), le même jour :** *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion. »*
