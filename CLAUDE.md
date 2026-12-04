@@ -83,6 +83,8 @@ relevé sur son extrait Kbis du 19 novembre 2026.
 | Nom | Florian Martins |
 | Entreprise | entreprise individuelle, nom commercial **Cause** |
 | Immatriculation | RCS Versailles 133 027 037 (SIREN 133 027 037), le 19/11/2026 |
+| SIRET | 133 027 037 00018 (son annuaire, le 4 décembre 2026) |
+| TVA intracommunautaire | FR37133027037 (non valide dans VIES au 29 novembre 2026 : l'option pour la TVA attend les impôts) |
 | Début d'activité | 17/11/2026 |
 | Activité déclarée | Édition de logiciels applicatifs et mise à disposition par abonnement en ligne d'un logiciel de gestion destiné aux artisans |
 | Son entreprise de paysage | Eden Nature (celle qui sert à éprouver l'appli) |
