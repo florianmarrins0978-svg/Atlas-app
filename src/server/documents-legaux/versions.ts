@@ -1569,12 +1569,14 @@ ARTICLE 19 : Dispositions diverses
      * **L'ADRESSE DE CAUSE, 4 décembre 2026.** Sa décision : *« l'adresse
      * contact@cause.fr est désormais en ligne, c'est l'adresse qui sera
      * utilisée par défaut pour tout ce qui a à faire avec l'application »*.
-     * Seule la ligne « Contact » de l'article 1 change depuis la version 5 ;
+     * Seules les lignes « Contact » et « Hébergeur » de l'article 1 changent
+     * depuis la version 5 : Scaleway ne publie aucun numéro, les deux sont
+     * relevés chez RIPE et CB Insights, sur son choix du 4 décembre ;
      * une version acceptée ne se réécrit pas, d'où une version neuve.
      *
      * `enVigueurLe` : celui de la version 5, qui n'a engagé personne et
-     * reste à plus de trente jours. Les deux [À COMPLÉTER] de la version 5
-     * restent, et la même réserve avec eux : pas de vrais artisans avant le
+     * reste à plus de trente jours. Le contrat de sous-traitance reste
+     * [À COMPLÉTER], et la même réserve avec lui : pas de vrais artisans avant le
      * contrat de sous-traitance (`TODO.md`).
      */
     type: "cgu",
@@ -1604,7 +1606,7 @@ Téléphone : 06 79 98 45 14
 
 Contact : contact@cause.fr
 
-Hébergeur : Scaleway SAS, 8 rue de la Ville-l’Évêque, 75008 Paris, RCS Paris 433 115 904, téléphone [À COMPLÉTER]
+Hébergeur : Scaleway SAS, 8 rue de la Ville-l’Évêque, 75008 Paris, RCS Paris 433 115 904, téléphone +33 1 73 50 20 00 ou +33 1 84 13 00 50
 
 ARTICLE 2 : Ce que ce document engage
 

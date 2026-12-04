@@ -8,7 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-04
 
-- **contact@cause.fr devient l'adresse de Cause** (sa décision du jour). Une seule constante, `COURRIEL_DE_CAUSE` (`src/lib/contact-cause.ts`) ; `CONTACT_ATLAS`, qui portait encore sa boîte Eden Nature en clair, la lit désormais : deux constantes pour une même question avaient divergé. Conditions générales : **version 6**, identique à la 5 sauf la ligne « Contact » de l'article 1 (une version acceptée ne se réécrit pas), même entrée en vigueur (4 janvier 2027). Pages publiées changées avec elle : `conditions-utilisation.html` (appli/ et public/), `vente/mentions-legales-cause.html`, `assistant-sur-le-devis.html`. Les planches anciennes de `docs/maquettes/` gardent l'adresse d'alors.
+- **contact@cause.fr devient l'adresse de Cause** (sa décision du jour). Une seule constante, `COURRIEL_DE_CAUSE` (`src/lib/contact-cause.ts`) ; `CONTACT_ATLAS`, qui portait encore sa boîte Eden Nature en clair, la lit désormais : deux constantes pour une même question avaient divergé. Conditions générales : **version 6**, identique à la 5 sauf la ligne « Contact » de l'article 1 (une version acceptée ne se réécrit pas), même entrée en vigueur (4 janvier 2027). Téléphone de Scaleway : Scaleway n'en publie aucun ; les deux numéros relevés chez RIPE et CB Insights sont posés, sur son choix. Pages publiées changées avec elle : `conditions-utilisation.html` (appli/ et public/), `vente/mentions-legales-cause.html`, `assistant-sur-le-devis.html`. Les planches anciennes de `docs/maquettes/` gardent l'adresse d'alors.
 
 ## 2026-12-03
 
