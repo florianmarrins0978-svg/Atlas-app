@@ -67,15 +67,15 @@
 </tr></thead><tbody>
 <tr>
 <td><strong>État</strong></td>
-<td>codé et commité sur la branche de session, <strong>pas sur <code>main</code></strong></td>
+<td>livré sur <code>main</code>, avec les CGU version 6 (fusionnées sur sa demande)</td>
 </tr>
 <tr>
 <td><strong>Éprouvé ici</strong></td>
 <td>la suite base <code>test-limite-postgres-db.ts</code> (18 cas), au vert, sous <code>atlas_app</code></td>
 </tr>
 <tr>
-<td><strong>Pas joué</strong></td>
-<td>la batterie complète (niveau 3), qui attend ton « oui »</td>
+<td><strong>Batterie complète</strong></td>
+<td>au vert : 648 suites base, 226 navigateur, connexion derrière un proxy</td>
 </tr>
 <tr>
 <td><strong>Redis en production</strong></td>
@@ -182,10 +182,6 @@
 <th></th>
 <th>Qui</th>
 </tr></thead><tbody>
-<tr>
-<td><strong>La batterie complète</strong> (niveau 3)</td>
-<td>toi : ton « oui »</td>
-</tr>
 <tr>
 <td><code>docs/hebergement-scaleway-estimation.md</code> : la ligne Redis devient « facultatif, le limiteur compte dans PostgreSQL (migration 0214) », et la ligne « Avec Redis géré : environ 35 € de plus » devient sans objet</td>
 <td>la session de <code>claude/dazzling-johnson-hkxi8i</code>, ou à la fusion de sa branche</td>

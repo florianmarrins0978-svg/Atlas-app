@@ -1,8 +1,8 @@
 # État du projet
 
-## LE LIMITEUR DE DÉBIT DANS POSTGRESQL (4 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+## ✅ LE LIMITEUR DE DÉBIT DANS POSTGRESQL (4 décembre 2026) : SUR `main`
 
-En production, les seuils comptent dans `limites_debit` (migration 0214) : Redis n'est plus exigé. Suite base verte ici, batterie non jouée. `ARCHITECTURE.md` §636, `docs/lot-limiteur-postgres.md`.
+En production, les seuils comptent dans `limites_debit` (migration 0214) : Redis n'est plus exigé. Batterie complète au vert. `ARCHITECTURE.md` §636, `docs/lot-limiteur-postgres.md`.
 
 ## LES CONDITIONS GÉNÉRALES, VERSION 5 (1er décembre 2026) : RÉDIGÉES, LA BATTERIE À JOUER
 

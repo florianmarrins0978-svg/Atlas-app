@@ -6,9 +6,9 @@
 
 | | |
 |---|---|
-| **État** | codé et commité sur la branche de session, **pas sur `main`** |
+| **État** | livré sur `main`, avec les CGU version 6 (fusionnées sur sa demande) |
 | **Éprouvé ici** | la suite base `test-limite-postgres-db.ts` (18 cas), au vert, sous `atlas_app` |
-| **Pas joué** | la batterie complète (niveau 3), qui attend ton « oui » |
+| **Batterie complète** | au vert : 648 suites base, 226 navigateur, connexion derrière un proxy |
 | **Redis en production** | n'est plus exigé, et n'est plus utilisé même s'il est posé |
 
 ## Verdict point par point
@@ -57,7 +57,6 @@ Personne ne peut promettre « aucun problème » à 10 000 utilisateurs sans l'a
 
 | | Qui |
 |---|---|
-| **La batterie complète** (niveau 3) | toi : ton « oui » |
 | `docs/hebergement-scaleway-estimation.md` : la ligne Redis devient « facultatif, le limiteur compte dans PostgreSQL (migration 0214) », et la ligne « Avec Redis géré : environ 35 € de plus » devient sans objet | la session de `claude/dazzling-johnson-hkxi8i`, ou à la fusion de sa branche |
 | Mesurer le limiteur sur la base Scaleway | à la mise en place de la bêta |
 | Retirer `REDIS_URL` des étapes navigateur de la batterie (sans effet désormais) | un lot d'outillage, après cette batterie |

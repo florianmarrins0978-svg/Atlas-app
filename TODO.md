@@ -1,8 +1,12 @@
 # Prochaines tâches
 
-## ⏳ LE LIMITEUR DANS POSTGRESQL (4 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+## LES CGU VERSION 6 PARTENT SUR `main` INCOMPLÈTES, SUR SA DÉCISION (4 décembre 2026)
 
-Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Niveau 3 (migration, sécurité) : `npm run verifier:avant-livraison`, **sur son « oui » explicite**. La suite base `test-limite-postgres-db.ts` est verte ici ; rien d'autre de la batterie n'a été joué.
+Fusionnées avec le limiteur et livrées ensemble. Sa réponse : *« pour l'instant c'est une bêta, il n'y a aucun compte ; tant qu'on n'a pas mis la facturation électronique, il va falloir remodifier les CGU »*. Il manque « pas mal de choses » (ses mots), non détaillées : à reprendre avec lui, dans la version qui ajoutera la facturation électronique.
+
+## LE LIMITEUR DANS POSTGRESQL (4 décembre 2026) : BATTERIE VERTE, LIVRÉ SUR `main`
+
+Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Batterie complète au vert le 4 décembre 2026 (648 suites base, 226 navigateur, connexion derrière un proxy), jouée sur la fusion avec les CGU v6.
 
 - **à mesurer sur Scaleway** : le débit du limiteur sur la base DB-DEV-S (la carte est la clé la plus chaude) ;
 - **l'estimation d'hébergement Scaleway** vit sur `claude/dazzling-johnson-hkxi8i`, la branche d'une autre session : la ligne Redis y devient « facultatif », à reporter par elle ou à la fusion (le texte est dans `docs/lot-limiteur-postgres.md`) ;
