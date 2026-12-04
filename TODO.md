@@ -2338,8 +2338,8 @@ correction M). Pour l'imprimeur, un fichier vectoriel (SVG ou PDF) et la marge
 blanche de quatre cases autour du carré, que la norme exige.
 
 **Sa question ouverte, à lui poser au moment de la maquette** : quel e-mail sur
-la carte. `contact@cause.fr` n'existe pas encore, et `edennature.contact@gmail.com`
-est celui d'Eden Nature. Le reste est dans `CLAUDE.md` §0 bis (nom, téléphone,
+la carte. ~~ouverte~~ **Tranché le 4 décembre 2026** : `contact@cause.fr`, en
+ligne, sert par défaut pour tout ce qui touche à l'application. Le reste est dans `CLAUDE.md` §0 bis (nom, téléphone,
 nom commercial), et ne se redemande pas.
 
 ## ⏳ LE SITE DE VENTE, C'EST `appli/vente/cause-2-visite.html` (sa décision du 22 novembre 2026, son adresse du 23) ; restent le nom de domaine, trois points vus dans l'appli, et ce qui manque pour vendre

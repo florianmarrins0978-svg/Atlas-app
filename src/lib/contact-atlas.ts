@@ -1,19 +1,16 @@
+import { COURRIEL_DE_CAUSE } from "./contact-cause";
+
 /**
- * L'adresse à laquelle un artisan écrit à Atlas.
+ * L'adresse à laquelle un artisan écrit à Cause (assistant, idées, mode
+ * d'emploi).
  *
- * **Sa demande du 9 septembre 2026 :** *« tu dis "écrivez-nous", du coup il faut
- * mettre mon contact — prépare-le, on changera l'adresse le jour où j'aurai créé
- * une pour l'appli »*.
+ * **Une seule adresse, depuis le 4 décembre 2026** : elle vivait ici en clair
+ * (sa boîte Eden Nature) pendant que `contact-cause.ts` en portait une autre
+ * pour les conditions générales. Deux constantes pour une question, et elles
+ * avaient divergé. Elle se lit désormais là-bas, et nulle part ailleurs.
  *
- * **Elle vit à UN seul endroit, et c'est tout l'intérêt de ce fichier.**
- * Recopiée dans deux écrans, elle divergerait le jour du changement : l'un des
- * deux enverrait vers une boîte que plus personne ne relève, et le client qui a
- * demandé l'effacement de son compte n'aurait jamais de réponse. Le jour venu,
- * une ligne change ici.
- *
- * **Pourquoi ce n'est PAS une variable d'environnement.** Une adresse de contact
- * n'est pas un secret, et elle doit rester lisible dans le code : posée en
- * variable, elle serait vide sur un espace mal configuré — et l'écran afficherait
- * « écrivez à » suivi de rien, ce qui est pire que de ne rien dire.
+ * Pas une variable d'environnement : une adresse de contact n'est pas un
+ * secret, et vide sur un espace mal configuré, l'écran dirait « écrivez à »
+ * suivi de rien.
  */
-export const CONTACT_ATLAS = "edennature.contact@gmail.com";
+export const CONTACT_ATLAS = COURRIEL_DE_CAUSE;
