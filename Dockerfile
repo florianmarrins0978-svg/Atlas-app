@@ -55,7 +55,25 @@ RUN DATABASE_URL=postgresql://construction:factice@127.0.0.1:1/construction \
 # `next start`).
 RUN npm prune --omit=dev --no-audit --no-fund && rm -rf .next/cache
 
-# ── 3. L'image servie ───────────────────────────────────────────────────────
+# ── 3 bis. Le migrateur (`--target migrateur`) ──────────────────────────────
+# Une seconde image, du MÊME commit que l'appli : les migrations jouées sont
+# exactement celles du code qui sera servi. Elle tourne dans le réseau privé de
+# la base, seule à porter le mot de passe `atlas_owner` (voir
+# `scripts/serveur-migrations.mjs`). Elle garde `tsx` : c'est `npm run
+# db:migrate`, le geste d'aujourd'hui, qu'elle joue.
+FROM ${NODE_IMAGE} AS migrateur
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080
+COPY --from=dependances --chown=node:node /app/node_modules ./node_modules
+COPY --chown=node:node package.json ./
+COPY --chown=node:node drizzle ./drizzle
+COPY --chown=node:node src/server/documents-legaux ./src/server/documents-legaux
+COPY --chown=node:node scripts/run-migrations.ts scripts/serveur-migrations.mjs ./scripts/
+USER node
+EXPOSE 8080
+CMD ["node", "scripts/serveur-migrations.mjs"]
+
+# ── 3. L'image servie (la cible par défaut) ─────────────────────────────────
 FROM ${NODE_IMAGE} AS execution
 WORKDIR /app
 
