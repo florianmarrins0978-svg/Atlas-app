@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LE DÉPLOIEMENT SCALEWAY (4 décembre 2026) : CODÉ, INERTE TANT QUE SES VARIABLES NE SONT PAS POSÉES
+
+`ARCHITECTURE.md` §637, `docs/lot-deploiement-scaleway.md`. Ce qu'il faut savoir avant d'y toucher :
+
+- **ne jamais faire renvoyer le journal du migrateur au workflow** : le dépôt est public, ses journaux aussi ;
+- **la vérification exige `ready`** ; `live` répond 200 même sur une configuration fausse ;
+- **une seule bascule, `scripts/deployer-scaleway.mjs`** : le workflow et le retour arrière l'appellent, ne pas réécrire l'appel à l'API dans un YAML ;
+- **éprouver en local** : `npx tsx scripts/test-deployer-scaleway.ts` (fausse API Scaleway), et l'image elle-même par `docker build` ; sur ce poste, le mandataire intercepte le HTTPS, et `npm ci` dans l'image a besoin de son certificat (copie locale du Dockerfile, jamais dans le fichier du dépôt).
+
 ## LE LIMITEUR DE DÉBIT EN PRODUCTION : POSTGRESQL (4 décembre 2026)
 
 `ARCHITECTURE.md` §636. Ce qu'il faut savoir avant d'y toucher :

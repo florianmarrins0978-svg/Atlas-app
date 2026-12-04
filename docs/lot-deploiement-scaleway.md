@@ -1,76 +1,168 @@
 # Lot : mise en ligne automatique de Cause sur Scaleway
 
-État au 4 décembre 2026, 21 h. **Lot en cours : partie 1 faite, partie 3 en attente de ta décision.** Rien n'est déployé, rien n'est sur `main`.
+Clos le 4 décembre 2026, 23 h, sur la branche `claude/trusting-archimedes-r5nhwz`. **Rien n'est sur `main`, rien n'est déployé.** Le vrai déploiement n'est **pas vérifiable ICI** : il se jouera sur ton compte Scaleway.
 
-## 0. Le préalable n'est pas rempli
+## En bref
 
-| | |
+| | Verdict |
 |---|---|
-| Le lot « limiteur dans PostgreSQL » (migration 0214) | **pas sur `main`**. Il attend sur la branche `claude/modest-albattani-fw7sim` (commit `567fefe`, 4 décembre 20 h 13) |
-| Conséquence | tant qu'il n'est pas fusionné, l'appli refuse de démarrer sans `REDIS_URL` (`src/server/env.ts:622`). Aucun premier déploiement ne doit partir avant lui |
+| 1. Dockerfile et `.dockerignore` | **fait, éprouvé ici** : l'image se construit, démarre, répond |
+| 2. Le workflow, a à d | **fait** ; chaque décision est éprouvée contre une fausse API Scaleway, le migrateur contre une vraie base |
+| 3. Où jouer les migrations | **tranché : un conteneur « migrateur » privé**, dans le réseau privé de la base (§3) |
+| 4. Les secrets | la liste exacte est au §4. C'est toi qui les poses |
+| 5. Le retour arrière | **un geste**, et un retour automatique si la vérification échoue (§5) |
+| Préalable : le limiteur dans PostgreSQL (0214) | **rempli** : arrivé sur `main` ce soir, refusionné, et l'image démarre sans Redis |
+| **Nouveau préalable trouvé** | la base Scaleway doit être **amorcée** avant la première migration (§6) |
 
-## 1. Dockerfile et .dockerignore : FAIT, éprouvé ici
+## 1. L'image
 
-| Point | Verdict | Fondement |
-|---|---|---|
-| Trois étapes (dépendances, construction, image servie) | fait | `Dockerfile` |
-| Image servie sans outil de développement ni cache de construction | fait, 400 Mo compressés | `npm prune --omit=dev`, `.next/cache` retiré |
-| Utilisateur non root | fait : `node`, uid 1000 | vérifié par `id` dans l'image |
-| Aucun secret dans l'image | vérifié : aucune variable de secret, aucun certificat du poste | `docker run … env` |
-| `.dockerignore` exclut `.env*`, `.git`, `node_modules`, `*.pem`, `cles-banque/`, `.storage` | fait | `.dockerignore` |
-| Le conteneur démarre | **oui** : `/api/health/live` 200, `/api/health/ready` 200 avec une vraie base PostgreSQL 16, `/login` 200 | essai du 4 décembre, port 3100 |
-| Arrêt propre | oui, le signal arrive au serveur (`node` lancé directement, pas `npm start`) | `docker stop` en moins d'une seconde |
-
-### Ce qui a été fait autrement que demandé, et pourquoi
-
-1. **Pas de sortie `standalone`.** L'appli lit à l'exécution des fichiers par un chemin calculé : les polices et le profil de couleur des PDF, les photos de `public/` du plan d'arrosage, `drizzle/`. Le traçage de `standalone` ne les voit pas : l'image aurait démarré, et la première facture en PDF serait tombée chez un client. Il fallait aussi toucher `next.config.ts`, que ton banc partage. L'image sert donc par `next start`, comme ton banc.
-2. **La construction reçoit des valeurs factices**, les mêmes que la CI (`.github/workflows/ci.yml`, « Build de production ») : `next build` instancie la configuration et refuse sinon. Elles ne quittent pas l'étape de construction.
-3. **Le contexte de construction garde tout le code.** Mon premier jet excluait `appli/`, `donnees/`, `maquettes/` « parce qu'ils ne s'exécutent pas » : la construction est tombée deux fois (des écrans importent des fichiers d'`appli/`, et `next build` vérifie les types de tout le dépôt). Une recherche dans le code ne l'avait pas vu ; la construction, si.
-
-### Un constat qui change l'étape d du déploiement
-
-**`/api/health/live` répond 200 même quand la configuration est fausse.** Essai fait : sans clé Brevo, `live` répondait 200 et `/login` 500. Vérifier seulement `live` laisserait passer un déploiement cassé. Le déploiement vérifiera donc aussi `/api/health/ready`, qui lit la configuration et joint la base.
-
-**La version servie se vérifie sans toucher au code** : l'image porte `ATLAS_VERSION` (format du banc : date, commit, branche), et `/api/health/banc`, déjà public, l'affiche. Essai : il a rendu `04/12/2026 18:04, 4eb561bd3, essai`.
-
-## 3. Où jouer les migrations : ma proposition, à trancher AVANT d'écrire le workflow
-
-### Ce que la doc officielle de Scaleway dit aujourd'hui
-
-Lue dans leur dépôt public `scaleway/docs-content`, le 4 décembre 2026 :
-
-| | |
+| Point | Fondement |
 |---|---|
-| Serverless Jobs | *« does not currently support Scaleway VPC or Private Networks, though this feature is under development »* (FAQ des Jobs) |
-| Serverless Containers | *« can be attached to a Private Network »* (FAQ des Containers) |
-| Base gérée | peut n'avoir **aucune** adresse publique, seulement une adresse dans le réseau privé (FAQ des bases) |
+| Trois étapes : dépendances, construction, image servie, plus une cible `migrateur` | `Dockerfile` |
+| Image servie : 400 Mo compressés, sans dépendance de développement ni cache de construction | `npm prune --omit=dev`, `.next/cache` retiré |
+| Utilisateur `node` (uid 1000), jamais root | vérifié par `id` dans les deux images |
+| Aucun secret dans l'image, aucun certificat du poste | vérifié par `env` dans l'image |
+| `.dockerignore` : `.env*`, `.git`, `node_modules`, `*.pem`, `cles-banque/`, `.storage` | `.dockerignore` |
+| Démarrage réel : `live` 200, `ready` 200 sur une vraie base PostgreSQL 16, `/login` 200 | essai du 4 décembre |
 
-**La voie « Serverless Job dans le réseau privé » n'existe donc pas encore.** Un Job ne joindrait la base que si celle-ci est ouverte sur Internet.
+**Fait autrement que demandé :**
 
-### Les voies, comparées
+1. **Pas de sortie `standalone`.** L'appli lit à l'exécution des fichiers par un chemin calculé (polices et profil de couleur des PDF, photos de `public/`, `drizzle/`) que le traçage de `standalone` ne voit pas. L'image aurait démarré, et la première facture en PDF serait tombée. Il fallait aussi toucher `next.config.ts`, que ton banc partage. L'image sert donc par `next start`, comme ton banc.
+2. **La construction reçoit des valeurs factices**, les mêmes que la CI : `next build` instancie la configuration et la refuse sinon. Elles ne sortent pas de l'étape de construction.
 
-| | A. Job Scaleway | B. Adresses autorisées | **C. Conteneur « migrateur » privé** |
+**Corrigé noir sur blanc :** mon premier `.dockerignore` excluait `appli/`, `donnees/`, `maquettes/` « parce qu'ils ne s'exécutent pas ». La construction est tombée deux fois : des écrans importent des fichiers d'`appli/`, et `next build` vérifie les types de tout le dépôt. Une recherche dans le code ne l'avait pas vu, la construction si.
+
+## 2. Le workflow
+
+`.github/workflows/deployer-scaleway.yml`, à chaque poussée sur `main` (sauf `docs/` et `.md`), et à la main.
+
+| Étape | Ce qui l'arrête |
+|---|---|
+| a. construire les deux images, étiquetées par le commit (12 caractères), et les pousser | une construction rouge |
+| b. le migrateur passe sur l'image du commit, puis joue `npm run db:migrate` sous `atlas_owner` | toute réponse autre que 200 avec `ok: true` |
+| c. **seulement si b est vert**, l'appli passe sur la nouvelle image ; on attend qu'elle soit prête **après** la demande | statut `error`, ou pas prête en 10 minutes |
+| d. l'adresse publique : `live` 200, **`ready` 200**, et `/api/health/banc` annonce **ce** commit | l'un des trois, pendant 5 minutes |
+
+**Pourquoi `ready` en plus de `live`** : à l'essai, sans clé Brevo, `live` répondait 200 et `/login` 500. `live` seul laisserait passer un déploiement cassé. `ready` lit la configuration et joint la base.
+
+**Si une migration échoue** : rien n'est basculé, l'ancienne version continue de servir. **Si d échoue après la bascule** : l'image d'avant est remise d'elle-même, et le travail reste rouge pour que tu le voies.
+
+**Deux poussées rapprochées se mettent en file**, sans s'annuler : couper un déploiement entre migration et bascule n'est jamais utile.
+
+**Rien ne part tant que Scaleway n'est pas branché** : sans variable, le travail est sauté, sans rouge. Le branchement se fait en deux temps (§4) parce que la console demande une image existante pour créer un conteneur.
+
+**Le dépôt est public, ses journaux aussi.** Aucune étape n'écrit une clé. Le migrateur ne renvoie ni journal ni erreur de la base, seulement un compte et le nom du fichier en échec : une erreur PostgreSQL peut citer l'adresse e-mail d'un client. Le détail reste dans les journaux Scaleway, que seul ton compte lit.
+
+### Ce qui l'éprouve
+
+| | Résultat |
+|---|---|
+| `scripts/test-deployer-scaleway.ts` : 20 cas, dont 11 qui doivent arrêter le déploiement | **20/20 vert** |
+| ce contrôle sait-il rougir ? vérification de `ready` retirée exprès | **rouge**, sur le bon cas |
+| l'image du migrateur sur une base neuve, sous `atlas_owner` | **221 migrations en 0,9 s**, toutes les tables à `atlas_owner` ; rejouée : 0 appliquée |
+| l'outil vérifie la vraie image de l'appli | vert sur le bon commit, rouge sur un autre |
+| **la chaîne entière, sur `main` refusionné** : base neuve, migrateur, puis appli sous `atlas_app` **sans `REDIS_URL`** | 222 migrations ; `live`, `ready`, `/login` à 200 ; bon commit vérifié |
+| types, style, pansements, tirets, nom de Cause | verts |
+| `actionlint` (contrôle des workflows) | **pas joué** : refusé sur ce poste. Relu à la main, et la relecture a trouvé deux défauts, corrigés |
+| `npm run verifier:avant-fusion` (niveau 2, exigé avant `main`) | **pas joué** : il attend ton « oui » |
+
+## 3. Où jouer les migrations : un conteneur « migrateur » privé
+
+La documentation de Scaleway (lue le 4 décembre 2026 dans leur dépôt public `scaleway/docs-content`) : *« Serverless Jobs does not currently support Scaleway VPC or Private Networks »*. Une tâche ne joindrait donc la base qu'en l'ouvrant sur Internet. Une liste d'adresses autorisées l'ouvrirait aussi, puisque les machines GitHub n'ont pas d'adresse fixe, et mettrait le mot de passe propriétaire dans GitHub.
+
+| | Job Scaleway | Adresses autorisées | **Migrateur privé (retenu)** |
 |---|---|---|---|
-| Possible aujourd'hui | non sans adresse publique sur la base | oui | oui |
 | La base a une adresse publique | oui | oui | **non** |
-| Ce qu'un attaquant peut viser | la base | la base, pendant la fenêtre | une adresse qui exige un jeton Scaleway, et qui ne sait faire qu'une chose : appliquer les migrations du dépôt |
-| Mot de passe `atlas_owner` | dans Scaleway | **dans GitHub** | dans Scaleway (Secret Manager) |
-| Point faible | base exposée | la liste des machines GitHub couvre des milliers de plages partagées par tous les clients d'Azure ; l'ouvrir à la volée laisse une règle orpheline si le nettoyage échoue | une pièce de plus à tenir |
-| Coût | quasi nul | nul | quasi nul : tourne quelques secondes par déploiement, dans la gratuité mensuelle (confiance moyenne) |
+| Mot de passe `atlas_owner` | Scaleway | GitHub | **Scaleway seulement** |
+| Ce qu'un attaquant peut viser | la base | la base | une adresse qui exige une clé Scaleway, et qui ne sait que jouer les migrations du dépôt |
+| Coût | quasi nul | nul | quasi nul : quelques secondes par déploiement (confiance moyenne sur le tarif) |
 
-### Ma recommandation : C
+Le migrateur (`scripts/serveur-migrations.mjs`) ne lit rien de la requête : il joue les migrations portées par son image, celles du commit qui va être servi. Il attend que la base réponde avant de jouer, parce que Scaleway prévient que le réseau privé peut refuser quelques secondes au démarrage. Deux appels qui se croisent : le second est refusé.
 
-Un second conteneur Serverless, `cause-migrations`, branché au réseau privé de la base, en mode **privé** (Scaleway refuse tout appel sans jeton), minimum 0, maximum 1. Il porte seul le mot de passe `atlas_owner`. Le workflow l'appelle avec un jeton ; il joue `npm run db:migrate`, exactement le geste d'aujourd'hui, et répond 200 ou une erreur. **Seulement sur 200, l'appli bascule.** La base n'a aucune adresse publique, et GitHub ne voit jamais le mot de passe propriétaire.
+**Le jour où les Jobs rejoindront un réseau privé**, on pourra remplacer ce conteneur par une tâche.
 
-Son image sort du **même Dockerfile** (une étape « migrateur », étiquetée du même commit) : les migrations jouées sont exactement celles du code qui sera servi. **Aucune route n'est ajoutée à l'appli** : le conteneur public ne sait pas migrer, et `src/` n'est pas touché. Coût en code : un petit serveur dans `scripts/` (niveau 2, pas de batterie entière).
+## 4. Les secrets et variables, et où cliquer
 
-Confiance : 75 %. Ce qui la ferait changer : la durée maximale d'une requête vers un conteneur Scaleway (si une migration longue la dépasse, il faudra un appel en deux temps), et la disponibilité des conteneurs privés reliés à un réseau privé à fr-par. Je le vérifierai sur leur doc avant de coder. **Quand les Jobs sauront rejoindre un réseau privé, on y passera** : c'est la forme la plus propre.
+**Aucun ne va dans le dépôt.** Les menus Scaleway cités sont ceux de leur documentation au 4 décembre 2026 (confiance moyenne sur les intitulés exacts).
 
-## Ce qui reste
+### Dans l'ordre
+
+1. **Réseau privé.** Console Scaleway, menu **Network**, puis **Private Networks**, **Create**, région Paris. Nom : `cause-prive`.
+2. **Base.** **Managed Databases**, ta base, onglet **Overview**, attacher `cause-prive`. Puis **retirer le point d'accès public** (« public endpoint ») : la base n'est plus joignable que par le réseau privé. Noter son **adresse privée**.
+3. **Registre.** **Containers**, puis **Container Registry**, **Create namespace**, nom `cause`, région Paris, **privé**. L'adresse est `rg.fr-par.scw.cloud/cause`.
+4. **Clé de déploiement.** **IAM**, puis **Applications**, **Create application**, nom `cause-deploiement`. Lui donner une politique limitée au projet `cause-beta` avec trois droits : `ContainerRegistryFullAccess`, `ContainersFullAccess`, `ContainersPrivateAccess`. Puis **API keys**, **Generate API key**. La clé secrète ne s'affiche qu'une fois.
+5. **GitHub, premier temps.** Dépôt, **Settings**, **Secrets and variables**, **Actions** :
+
+| Onglet | Nom | Valeur |
+|---|---|---|
+| Secrets | `SCW_SECRET_KEY` | la clé secrète de l'étape 4 |
+| Variables | `SCW_REGISTRE` | `rg.fr-par.scw.cloud/cause` |
+
+   Puis onglet **Actions**, « Déployer sur Scaleway », **Run workflow** : les deux images se construisent et se poussent, rien d'autre.
+
+6. **Les deux conteneurs.** **Serverless**, **Containers**, **Create namespace** `cause`, région Paris. Dedans, deux conteneurs, chacun depuis le registre, sur l'image que l'étape 5 vient de pousser :
+
+| | `cause` (l'appli) | `cause-migrateur` |
+|---|---|---|
+| Image | `cause:<commit>` | `cause-migrateur:<commit>` |
+| Port | 3000 | 8080 |
+| Mémoire, processeur | 1024 Mo, 500 mvCPU | 512 Mo, 250 mvCPU |
+| Instances | min 0, max 2 | min 0, max 1 |
+| Confidentialité | **Public**, HTTPS seulement | **Private** |
+| Délai d'une requête | par défaut | **15 minutes** (une migration longue) |
+| Réseau privé | `cause-prive` | `cause-prive` |
+| Vérification de santé | HTTP `/api/health/live` | HTTP `/sante` |
+
+7. **Les valeurs de l'appli** (conteneur `cause`, onglet **Settings**). Scaleway le dit : *« Secrets on Serverless Containers are not linked with Secret Manager product yet »*. **Secret Manager** (menu **Security & Identity**) garde donc la copie de référence et ses versions (SCW‑17, SCW‑18) ; le conteneur en reçoit une copie, dans sa section **Secrets**.
+
+| Secrets du conteneur (et dans Secret Manager) | |
+|---|---|
+| `DATABASE_URL` | `postgresql://atlas_app:<mot de passe>@<adresse privée>:5432/<base>`, rôle **atlas_app** |
+| `AUTH_SECRET` | 32 caractères tirés au hasard, au moins |
+| `CRON_SECRET` | 16 caractères au moins |
+| `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY` | la clé limitée au compartiment des fichiers |
+| `BREVO_API_KEY` | ta clé Brevo |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | tes clés d'IA |
+| `SENTRY_DSN` | facultatif |
+
+| Variables simples du conteneur | |
+|---|---|
+| `ATLAS_DEPLOIEMENT` | `production` |
+| `ATLAS_URL_PUBLIQUE` | l'adresse finale, par exemple `https://app.cause.fr` |
+| `ATLAS_RP_ID` | le domaine seul, par exemple `app.cause.fr`. **À fixer avant le premier compte** : le changer efface les connexions Face ID |
+| `AUTH_TRUST_HOST` | `true` (Scaleway termine le HTTPS devant l'appli) |
+| `ATLAS_PROXY_SAUTS` | `1` (un seul relais devant l'appli ; confiance moyenne, à mesurer au premier déploiement) |
+| `STORAGE_PROVIDER` | `s3` |
+| `STORAGE_S3_BUCKET` | le nom du compartiment |
+| `STORAGE_S3_REGION` | `fr-par` |
+| `STORAGE_S3_ENDPOINT` | `https://s3.fr-par.scw.cloud` |
+| `COURRIEL_EXPEDITEUR` | l'adresse d'envoi de cause.fr |
+
+8. **La valeur du migrateur** (conteneur `cause-migrateur`, **Secrets**) : `DATABASE_URL` = `postgresql://atlas_owner:<mot de passe>@<adresse privée>:5432/<base>`, rôle **atlas_owner**. C'est le seul endroit où ce mot de passe existe, avec Secret Manager.
+9. **GitHub, second temps.** **Variables** :
+
+| Nom | Valeur |
+|---|---|
+| `SCW_CONTENEUR_APPLI` | l'identifiant du conteneur `cause` (page du conteneur, « Container ID ») |
+| `SCW_CONTENEUR_MIGRATEUR` | l'identifiant de `cause-migrateur` |
+| `SCW_URL_PUBLIQUE` | la même adresse que `ATLAS_URL_PUBLIQUE` |
+
+   À partir de là, chaque poussée sur `main` déploie.
+
+## 5. Le retour arrière
+
+**Automatique** : si l'étape d échoue, l'image d'avant est remise, et le travail reste rouge.
+
+**À la main, en un geste** : GitHub, onglet **Actions**, « Revenir en arrière sur Scaleway », **Run workflow**, et le commit à remettre (12 caractères ; il figure dans l'écran Réglages et dans le nom des images du registre). Le workflow refuse ce qui n'est pas un commit, vérifie que l'image existe, la fait servir, puis vérifie l'adresse publique.
+
+**Il ne touche pas à la base** : aucune migration jouée, aucune défaite, rien de perdu. C'est sûr tant que le dépôt suit la règle « étendre, puis contracter plus tard » : une version d'avant tourne sur le schéma d'après. Revenir avant une migration qui **retire** une colonne ferait tomber des écrans, et la vérification finale le dirait.
+
+## 6. Ce qui reste, et qui peut le trancher
 
 | | Qui |
 |---|---|
-| Choisir la voie des migrations (C recommandée) | toi |
-| Fusionner le lot du limiteur (0214) | toi, après sa batterie |
-| Workflow `deployer-scaleway.yml`, liste des secrets avec où cliquer, retour arrière | moi, une fois la voie choisie |
-| Le vrai déploiement | **pas vérifiable ICI** : il se jouera sur ton compte Scaleway |
+| **Ton « oui »** pour `npm run verifier:avant-fusion` (niveau 2), puis la poussée sur `main` : sans variable Scaleway, le workflow ne fait rien | toi |
+| **L'amorçage de la base Scaleway**, une fois, avant la première migration : les droits par défaut de `atlas_owner` vers `atlas_app` (`scripts/bootstrap-postgres-ci.sql`). Plusieurs migrations ne donnent aucun droit et comptent dessus ; sans lui, l'appli démarre et `ready` est vert, mais des écrans refusent leurs tables. Comme la base n'aura plus d'adresse publique, cela doit se jouer depuis le réseau privé : **un lot à part**, avec les rôles SCW‑05 à SCW‑07 | moi, sur ton « oui » |
+| Les étapes 1 à 9 du §4 | toi |
+| Faire le ménage des vieilles images du registre (environ 400 Mo par commit ; quelques euros par mois si rien ne les efface) | plus tard |
+| Le premier vrai déploiement : **pas vérifiable ICI** | ton compte Scaleway |

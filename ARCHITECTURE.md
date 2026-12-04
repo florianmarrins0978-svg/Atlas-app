@@ -39058,3 +39058,18 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 **Le secours mémoire reste** (`verifierLimite`) : si la base ne répond pas à cet instant, le seuil compte en mémoire plutôt que d'enfermer dehors ou d'ouvrir en grand. Une base vraiment couchée fait tomber l'appli de toute façon.
 
 **Les suites navigateur** tournent en production (`next start`) : leur lanceur vide `limites_debit` et `tentatives_connexion` entre deux suites, et s'arrête si ce ménage échoue (`run-e2e-tests.ts`). Les clés n'étant que des empreintes, on ne choisit plus par préfixe : on vide tout, ce qui ferme aussi le piège des préfixes oubliés (`reponse-devis:`, `creation-compte:`).
+
+## §637 : Scaleway, on migre dans le réseau privé, on bascule ensuite, et la vérification lit `ready`
+
+**L'image sert par `next start`, pas par la sortie `standalone`.** L'appli lit à l'exécution des fichiers par un chemin calculé (`src/server/pdf/polices`, `srgb.icc`, `public/` du plan d'arrosage, `drizzle/`) que le traçage de `standalone` ne voit pas : l'image aurait démarré et la première facture en PDF serait tombée. Le contexte de construction garde tout le code, parce que `next build` vérifie les types de tout le dépôt et que des écrans importent `appli/` par `new URL(...)` ; un `.dockerignore` qui excluait « ce qui ne s'exécute pas » a fait tomber la construction deux fois.
+
+**Les migrations se jouent dans un conteneur privé, pas dans un Job ni depuis GitHub.** Au 4 décembre 2026, la doc Scaleway dit que les Serverless Jobs ne rejoignent pas de réseau privé : un Job ne joindrait la base qu'en l'ouvrant sur Internet, une liste d'adresses GitHub aussi (les machines GitHub n'ont pas d'adresse fixe), et la seconde mettrait le mot de passe `atlas_owner` dans GitHub. Le migrateur (`scripts/serveur-migrations.mjs`, cible `migrateur` du `Dockerfile`, même commit que l'appli) vit dans le réseau privé de la base, en mode privé chez Scaleway (`X-Auth-Token`), et ne lit rien de la requête. **Il ne renvoie jamais le journal** : les journaux d'un workflow d'un dépôt public sont publics, et une erreur PostgreSQL peut citer la donnée d'un client.
+
+**La vérification lit `ready`, pas seulement `live`.** Essai du 4 décembre : sans clé Brevo, `live` rendait 200 et `/login` 500. `live` ne lit ni la configuration ni la base, à dessein (un process sain ne doit pas redémarrer pour une base absente) ; c'est donc `ready` qui dit qu'un déploiement sert. Le commit servi se lit dans `/api/health/banc` (déjà public), où l'image porte `ATLAS_VERSION` au format du banc : rien n'a été ajouté à `src/`.
+
+**Un déploiement « prêt » se juge à `ready_at` POSTÉRIEUR à la demande** (`etatDuDeploiement`) : un conteneur déjà prêt sert encore l'ancienne image. `redeploy` étant déprécié chez Scaleway, l'outil redemande le déploiement explicitement s'il ne vient pas.
+
+**Le retour arrière ne touche jamais la base** : il refait servir une image déjà poussée. Il tient tant que la règle « étendre, puis contracter plus tard » est tenue.
+
+**Ce qui n'est pas tenu** : l'amorçage de la base Scaleway (droits par défaut de `atlas_owner` vers `atlas_app`, `scripts/bootstrap-postgres-ci.sql`) n'est fait par personne ; plusieurs migrations comptent dessus sans donner de droit (0081). Lot suivant, `TODO.md`.
+

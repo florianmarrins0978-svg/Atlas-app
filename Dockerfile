@@ -39,7 +39,6 @@ COPY . .
 RUN DATABASE_URL=postgresql://construction:factice@127.0.0.1:1/construction \
     AUTH_SECRET=construction-factice-jamais-servie-000000000000 \
     CRON_SECRET=construction-factice-000000 \
-    REDIS_URL=redis://127.0.0.1:1 \
     STORAGE_PROVIDER=s3 \
     STORAGE_S3_BUCKET=construction-factice \
     STORAGE_S3_ACCESS_KEY_ID=construction-factice \

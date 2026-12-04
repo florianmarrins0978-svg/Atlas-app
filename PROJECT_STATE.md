@@ -1,5 +1,9 @@
 # État du projet
 
+## LE DÉPLOIEMENT SCALEWAY (4 décembre 2026) : CODÉ ET ÉPROUVÉ ICI, ATTEND SON « OUI » (NIVEAU 2), PUIS SON BRANCHEMENT
+
+Image, migrateur privé, workflow de déploiement et de retour arrière (`docs/lot-deploiement-scaleway.md`). Reste : l'amorçage de la base Scaleway, un lot à part.
+
 ## ✅ LE LIMITEUR DE DÉBIT DANS POSTGRESQL (4 décembre 2026) : SUR `main`
 
 En production, les seuils comptent dans `limites_debit` (migration 0214) : Redis n'est plus exigé. Batterie complète au vert. `ARCHITECTURE.md` §636, `docs/lot-limiteur-postgres.md`.
