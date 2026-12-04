@@ -13,6 +13,21 @@ Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Ba
 - **la batterie passe encore `REDIS_URL` aux étapes navigateur** (`_etapes-batterie.ts`, `_bases-essai.ts`) : sans effet depuis ce lot, puisque leur serveur tourne en production. À retirer dans un lot d'outillage, une fois cette batterie verte ;
 - **son espace garde son service Redis** (`.devcontainer/docker-compose.yml`) : il ne sert plus en production. Le retirer est un autre lot, sur son accord.
 
+## ⏳ UNE PLANCHE À REGARDER : VOIR LE DOSSIER AVANT DE TOUT JUSTIFIER (4 décembre 2026)
+
+Sa demande : *« j'étais censé pouvoir voir le document que le comptable allait
+recevoir avant de lui envoyer »*. L'aperçu existe (1er décembre) mais ne
+s'ouvre qu'après la justification de toutes les lignes, par « Arrêter mon
+dossier ici ». Planche figée sur ses vrais écrans :
+`appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`. Proposé : « Voir
+le dossier » toujours sous le bouton d'arrêt ; l'aperçu dit « N lignes à
+justifier : elles n'y sont pas encore », le PDF titre « Dossier en cours » et
+sa bande dit combien attendent ; « Arrêter et ranger » attend.
+
+**Si oui, ce qu'il faudra coder** : `composerLeDossier` refuse aujourd'hui dès
+qu'une ligne attend (`src/server/dossier-comptable.ts`) ; l'aperçu doit
+composer sans elles et le dire, l'arrêt garder son refus. Niveau 3 (argent).
+
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 
 **Sa réponse devant la sixième planche (ci-dessous), le même jour :** *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion. »*
