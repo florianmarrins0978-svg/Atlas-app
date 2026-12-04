@@ -13,7 +13,7 @@ Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Ba
 - **la batterie passe encore `REDIS_URL` aux étapes navigateur** (`_etapes-batterie.ts`, `_bases-essai.ts`) : sans effet depuis ce lot, puisque leur serveur tourne en production. À retirer dans un lot d'outillage, une fois cette batterie verte ;
 - **son espace garde son service Redis** (`.devcontainer/docker-compose.yml`) : il ne sert plus en production. Le retirer est un autre lot, sur son accord.
 
-## ⏳ UNE PLANCHE À REGARDER : VOIR LE DOSSIER AVANT DE TOUT JUSTIFIER (4 décembre 2026)
+## ⏳ VOIR LE DOSSIER AVANT DE TOUT JUSTIFIER (4 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
 
 Sa demande : *« j'étais censé pouvoir voir le document que le comptable allait
 recevoir avant de lui envoyer »*. L'aperçu existe (1er décembre) mais ne
@@ -24,9 +24,10 @@ le dossier » toujours sous le bouton d'arrêt ; l'aperçu dit « N lignes à
 justifier : elles n'y sont pas encore », le PDF titre « Dossier en cours » et
 sa bande dit combien attendent ; « Arrêter et ranger » attend.
 
-**Si oui, ce qu'il faudra coder** : `composerLeDossier` refuse aujourd'hui dès
-qu'une ligne attend (`src/server/dossier-comptable.ts`) ; l'aperçu doit
-composer sans elles et le dire, l'arrêt garder son refus. Niveau 3 (argent).
+**Planche validée et CODÉE le 4 décembre 2026** (`ARCHITECTURE.md` §637),
+sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
+argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
+`test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.
 
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 

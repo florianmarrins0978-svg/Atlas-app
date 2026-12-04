@@ -47,6 +47,7 @@ export default async function PageApercuDuDossier({ searchParams }: { searchPara
             nomExcel={nomDeLExcel(nomDuFec(entreprise?.siret ?? null, r.dossier.du, r.dossier.au))}
             fec={r.dossier.fec}
             nomFec={nomDuFec(entreprise?.siret ?? null, r.dossier.du, r.dossier.au)}
+            enAttente={r.dossier.enAttente}
           />
         ) : (
           <div className={`${spacing.pageX} mt-5`}>

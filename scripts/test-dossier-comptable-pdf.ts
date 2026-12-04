@@ -113,6 +113,7 @@ const composer = (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> 
     comptes: COMPTES,
     exigibilite: "encaissements",
     franchise: false,
+    enAttente: 0,
     ...autour,
   });
 const dossier = async (lignes: LignePourLeDossier[], autour: Partial<DonneesDossier> = {}) => (await composer(lignes, autour)).pdf;
@@ -498,6 +499,27 @@ async function main() {
     assert.match(t, /Total TTC 150,00 €/);
     assert.ok(lues.length >= 3, "le ticket aurait dû déborder sur une seconde page");
     for (const p of lues.slice(1)) assert.match(p.texte, COLONNES, `la page ${p.numero} n'a pas ses colonnes`);
+  });
+
+  // Sa demande du 4 décembre 2026 : voir le dossier avant d'avoir tout
+  // justifié (planche `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`).
+  // Le PDF ne doit alors jamais se dire « justifié » ni affirmer que chaque
+  // ligne a sa pièce : c'est exactement ce qui serait faux.
+  await test("des lignes en attente : le PDF dit « Dossier en cours » et combien attendent, jamais « justifié »", async () => {
+    const lus = await lirePages(await dossier(lignes.slice(0, 2), { enAttente: 4 }));
+    const t = tout(lus);
+    assert.match(lus[0].texte, /Dossier en cours/);
+    assert.match(lus[0].texte, /4 lignes de la banque attendent leur justificatif\./);
+    assert.doesNotMatch(t, /Dossier justifié/);
+    assert.doesNotMatch(t, /Chaque ligne de la banque a son justificatif/);
+    const une = tout(await lirePages(await dossier(lignes.slice(0, 2), { enAttente: 1 })));
+    assert.match(une, /1 ligne de la banque attend son justificatif\./);
+  });
+
+  await test("sans ligne en attente, le PDF rangé reste « Dossier justifié »", async () => {
+    const t = (await lirePages(await dossier(lignes.slice(0, 2), { enAttente: 0 })))[0].texte;
+    assert.match(t, /Dossier justifié/);
+    assert.match(t, /Chaque ligne de la banque a son justificatif/);
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

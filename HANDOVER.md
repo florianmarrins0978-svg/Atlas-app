@@ -1,5 +1,13 @@
 # Reprendre le travail
 
+## L'APERÇU DU DOSSIER AVEC DES LIGNES EN ATTENTE (4 décembre 2026)
+
+`ARCHITECTURE.md` §637. Avant d'y toucher :
+
+- **la composition ne refuse plus pour des lignes en attente** : elle les écarte et les compte (`enAttente`). Le refus vit dans `arreterLeDossier`, et nulle part ailleurs ;
+- **le PDF lit `enAttente`** pour son titre et sa bande : un appel neuf à `composerDossierComptable` doit le passer (le type l'exige) ;
+- **non joués** : la suite navigateur `test-dossiers-comptables-e2e.ts` (son nouveau cas « Voir le dossier » tant qu'une ligne attend) et la batterie, sur sa consigne. Joués ici : `test-dossiers-comptables-db.ts` (rouge avec l'ancien code, puis 18 sur 18) et `test-dossier-comptable-pdf.ts` (25 sur 25).
+
 ## LE LIMITEUR DE DÉBIT EN PRODUCTION : POSTGRESQL (4 décembre 2026)
 
 `ARCHITECTURE.md` §636. Ce qu'il faut savoir avant d'y toucher :

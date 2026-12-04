@@ -38,6 +38,7 @@ export default function ApercuDuDossier({
   nomExcel,
   fec,
   nomFec,
+  enAttente,
 }: {
   /** Le début demandé, seulement au tout premier dossier. */
   du: string | null;
@@ -47,6 +48,8 @@ export default function ApercuDuDossier({
   nomExcel: string;
   fec: string;
   nomFec: string;
+  /** Les lignes qui attendent leur pièce, hors des fichiers (sa demande du 4 décembre 2026). */
+  enAttente: number;
 }) {
   const router = useRouter();
   const [vue, setVue] = useState<Vue>("pdf");
@@ -54,7 +57,16 @@ export default function ApercuDuDossier({
   const [enCours, demarrer] = useTransition();
   const [refus, setRefus] = useState<string | null>(null);
 
+  const attend = enAttente > 0;
+  const phraseDAttente = `Possible une fois ${enAttente > 1 ? `les ${enAttente} lignes justifiées.` : "la dernière ligne justifiée."}`;
+
   function ranger() {
+    // Le serveur refuserait de toute façon (`arreterLeDossier`) : le dire sans
+    // l'appeler, avec la phrase du bouton d'arrêt.
+    if (attend) {
+      setRefus(phraseDAttente);
+      return;
+    }
     setRefus(null);
     demarrer(async () => {
       const r = await arreterDossierAction(du, au);
@@ -73,6 +85,13 @@ export default function ApercuDuDossier({
 
   return (
     <>
+      {attend && (
+        <div className={`${spacing.pageX} mt-5`}>
+          <p role="alert" className="rounded-[12px] px-3.5 py-2.5 text-[15px]" style={{ backgroundColor: colors.carteRougeFond, color: colors.carteRougeTexte }} data-atlas="apercu-en-attente">
+            {enAttente > 1 ? `${enAttente} lignes à justifier : elles n’y sont pas encore.` : "1 ligne à justifier : elle n’y est pas encore."}
+          </p>
+        </div>
+      )}
       <div className={`${spacing.pageX} mt-5`}>
         <ChoixEnMots
           libelle="Les trois fichiers"
@@ -209,9 +228,10 @@ export default function ApercuDuDossier({
           <button
             type="button"
             disabled={enCours}
+            aria-disabled={attend}
             onClick={ranger}
-            className="atlas-plein min-h-12 min-w-0 flex-[1.3] rounded-full px-2 text-[15px] font-semibold leading-tight disabled:opacity-60"
-            style={{ backgroundColor: colors.plein, color: surPlein }}
+            className={`${attend ? "" : "atlas-plein "}min-h-12 min-w-0 flex-[1.3] rounded-full px-2 text-[15px] font-semibold leading-tight disabled:opacity-60`}
+            style={attend ? { backgroundColor: colors.lineSoft, color: colors.inkSoft } : { backgroundColor: colors.plein, color: surPlein }}
             data-atlas="arreter-et-ranger"
           >
             {enCours ? "Rangement…" : "Arrêter et ranger"}

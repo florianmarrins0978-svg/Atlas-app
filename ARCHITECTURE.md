@@ -39058,3 +39058,14 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 **Le secours mémoire reste** (`verifierLimite`) : si la base ne répond pas à cet instant, le seuil compte en mémoire plutôt que d'enfermer dehors ou d'ouvrir en grand. Une base vraiment couchée fait tomber l'appli de toute façon.
 
 **Les suites navigateur** tournent en production (`next start`) : leur lanceur vide `limites_debit` et `tentatives_connexion` entre deux suites, et s'arrête si ce ménage échoue (`run-e2e-tests.ts`). Les clés n'étant que des empreintes, on ne choisit plus par préfixe : on vide tout, ce qui ferme aussi le piège des préfixes oubliés (`reponse-devis:`, `creation-compte:`).
+
+## §637 : L'aperçu du dossier se compose sans les lignes qui attendent ; seul l'arrêt les refuse
+
+**Sa demande du 4 décembre 2026** : *« j'étais censé pouvoir voir le document que le comptable allait recevoir avant de lui envoyer »*. L'aperçu (1er décembre) partageait le refus de l'arrêt : tant qu'une ligne attendait sa pièce, il ne s'ouvrait pas, et son bouton n'existait même pas à l'écran. Planche validée : `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`.
+
+**Une seule composition reste la règle** (`composerLeDossier`, pour l'aperçu comme pour l'arrêt). Ce qui a bougé : la composition écarte les lignes qui attendent (`ligneAJustifier`) et les compte dans `DossierCompose.enAttente` ; c'est `arreterLeDossier` qui refuse dès que ce compte n'est pas nul, avec la phrase d'avant. Écarté : un second chemin « aperçu incomplet » à côté du premier, deux compositions finiraient par donner deux dossiers.
+
+**Le PDF ne ment jamais sur ce qu'il est.** `DonneesDossier.enAttente` décide du titre (`titreDuDossier` : « Dossier en cours » ou « Dossier justifié », sur la couverture, les pages de suite, le pied et le titre du document) et de la bande de la couverture (rouge, « N lignes de la banque attendent leur justificatif. »). Un dossier rangé en a toujours zéro.
+
+**Ce qui change dans les numéros** : les pièces « A » se numérotent sur les lignes présentes. Un aperçu incomplet peut donc montrer d'autres numéros que le dossier rangé plus tard ; l'aperçu le dit en tête (« elles n'y sont pas encore »).
+

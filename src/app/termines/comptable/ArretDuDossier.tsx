@@ -19,7 +19,9 @@ import Icone from "@/components/atlas/IconeTrait";
  *
  * **On VOIT le dossier avant de le ranger** (sa planche du 1er décembre
  * 2026) : le bouton, à la même place, ouvre l'aperçu, et c'est sous l'aperçu
- * que vit « Arrêter et ranger » (`apercu/ApercuDuDossier.tsx`).
+ * que vit « Arrêter et ranger » (`apercu/ApercuDuDossier.tsx`). Et tant que
+ * des lignes attendent, « Voir le dossier » se tient sous le bouton grisé
+ * (planche `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`).
  */
 export default function ArretDuDossier({
   du,
@@ -61,9 +63,23 @@ export default function ArretDuDossier({
             Arrêter mon dossier ici
           </button>
           {attend && (
-            <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-attend">
-              Possible une fois {aJustifier > 1 ? `les ${aJustifier} lignes justifiées.` : "la dernière ligne justifiée."}
-            </p>
+            <>
+              <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-attend">
+                Possible une fois {aJustifier > 1 ? `les ${aJustifier} lignes justifiées.` : "la dernière ligne justifiée."}
+              </p>
+              {/* Sa demande du 4 décembre 2026 : voir le dossier AVANT d'avoir
+                  tout justifié. L'aperçu se compose sans les lignes qui
+                  attendent et le dit ; l'arrêt, lui, attend toujours. */}
+              <Link
+                href={adresseDeLApercu({ du: premier ? du : null, au: aujourdhui })}
+                className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium"
+                style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
+                data-atlas="voir-le-dossier"
+              >
+                <Icone nom="oeil" taille={21} />
+                Voir le dossier
+              </Link>
+            </>
           )}
         </>
       ) : (

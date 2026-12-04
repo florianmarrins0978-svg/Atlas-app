@@ -87,7 +87,17 @@ export type DonneesDossier = {
   comptes: Record<"ventes" | "clients" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaImmobilisations" | "tvaAutoliquidee", string>;
   exigibilite: "encaissements" | "debits";
   franchise: boolean;
+  /**
+   * Les lignes du relevé qui attendent encore leur pièce, et qui ne sont donc
+   * pas dans ce dossier. Plus de zéro, c'est l'aperçu d'un dossier en cours
+   * (sa demande du 4 décembre 2026) : il ne se dit alors jamais « justifié ».
+   * Un dossier rangé en a toujours zéro (`arreterLeDossier` le refuse sinon).
+   */
+  enAttente: number;
 };
+
+/** Le titre du dossier : « justifié » n'est vrai que si aucune ligne n'attend. */
+const titreDuDossier = (d: Pick<DonneesDossier, "enAttente">) => (d.enAttente > 0 ? "Dossier en cours" : "Dossier justifié");
 
 /** Le PDF, et la page où commence chaque catégorie : l'onglet Achats de l'Excel la cite. */
 export type DossierCompose = { pdf: Uint8Array; pageDe: Partial<Record<CleCompta, number>> };
@@ -139,6 +149,8 @@ const LIEN = couleur("#8b6835");
 const ATTESTE_FOND = couleur(ORIGINE.carteVertFond);
 const ATTESTE = couleur("#2f4a26");
 const ECART = couleur(ORIGINE.carteAmbreTexte);
+const ATTEND_FOND = couleur(ORIGINE.carteRougeFond);
+const ATTEND = couleur(ORIGINE.carteRougeTexte);
 const SURLIGNE = couleur(couleursDocument.surligne);
 const SORTIE = couleur(ORIGINE.montantSortie);
 const ENTREE = couleur(ORIGINE.montantEntree);
@@ -325,6 +337,12 @@ function enTete(page: PDFPage, p: Polices, titre: string, droite: Bout[], option
 /** La coche de « tout est justifié », et l'appareil photo de « Voir la photo », dessinés à la main. */
 function coche(page: PDFPage, x: number, yHaut: number, taille: number, teinte: Teinte) {
   page.drawSvgPath("M5 12.5l4.5 4.5L19 7.5", { x, y: yHaut, scale: taille / 24, borderColor: teinte, borderWidth: 2.2, borderLineCap: LineCapStyle.Round });
+}
+/** Le triangle de « des lignes attendent », le même signe que l'écran. */
+function alerte(page: PDFPage, x: number, yHaut: number, taille: number, teinte: Teinte) {
+  const trace = { x, y: yHaut, scale: taille / 24, borderColor: teinte, borderWidth: 2, borderLineCap: LineCapStyle.Round };
+  page.drawSvgPath("M12 3.5L21.5 20h-19z", trace);
+  page.drawSvgPath("M12 10v4.5M12 17.5v0.1", trace);
 }
 function appareil(page: PDFPage, x: number, yHaut: number, taille: number, teinte: Teinte) {
   const trace = { x, y: yHaut, scale: taille / 24, borderColor: teinte, borderWidth: 2 };
@@ -798,7 +816,7 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   const { p } = c;
   const page = nouvellePage(c);
   ecrire(page, "POUR MON COMPTABLE", MARGE, HAUTEUR - 52, p.gras, 7.5, ENCRE);
-  page.drawText(papier("Dossier justifié"), { x: MARGE, y: HAUTEUR - 99, size: 30, font: p.serif, color: ENCRE });
+  page.drawText(papier(titreDuDossier(d)), { x: MARGE, y: HAUTEUR - 99, size: 30, font: p.serif, color: ENCRE });
   ecrire(page, `Du ${jourComplet(d.du)} au ${jourComplet(d.au)}`, MARGE, HAUTEUR - 124, p.serif, 15, ENCRE);
   page.drawLine({ start: { x: MARGE, y: HAUTEUR - 143 }, end: { x: LARGEUR - MARGE, y: HAUTEUR - 143 }, thickness: 0.6, color: FILET });
 
@@ -836,9 +854,24 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
 
   // Ce que le comptable vient vérifier, d'abord.
   y = Math.min(basDesColonnes - 20, HAUTEUR - 237);
-  page.drawRectangle({ x: MARGE, y: y - 34, width: UTILE, height: 34, color: ATTESTE_FOND });
-  coche(page, MARGE + 12, y - 9, 16, ATTESTE);
-  ecrire(page, "Chaque ligne de la banque a son justificatif, ou sa mention de ticket perdu.", MARGE + 40, y - 21, p.gras, 11, ATTESTE, UTILE - 52);
+  // Tant que des lignes attendent, la bande dit combien, en rouge : affirmer
+  // que tout est justifié serait faux sur l'aperçu d'un dossier en cours.
+  const attendent = d.enAttente > 0;
+  page.drawRectangle({ x: MARGE, y: y - 34, width: UTILE, height: 34, color: attendent ? ATTEND_FOND : ATTESTE_FOND });
+  if (attendent) alerte(page, MARGE + 12, y - 9, 16, ATTEND);
+  else coche(page, MARGE + 12, y - 9, 16, ATTESTE);
+  ecrire(
+    page,
+    attendent
+      ? `${d.enAttente} ${d.enAttente > 1 ? "lignes de la banque attendent leur justificatif." : "ligne de la banque attend son justificatif."}`
+      : "Chaque ligne de la banque a son justificatif, ou sa mention de ticket perdu.",
+    MARGE + 40,
+    y - 21,
+    p.gras,
+    11,
+    attendent ? ATTEND : ATTESTE,
+    UTILE - 52
+  );
   y -= 44;
 
   // Les quatre chiffres, ceux de la planche.
@@ -864,7 +897,7 @@ function couverture(c: Composition, d: DonneesDossier, sections: Section[], page
   const flux: Flux = { page, y: y - 6 };
   const suite = () => {
     flux.page = nouvellePage(c);
-    flux.y = enTete(flux.page, p, "Dossier justifié, suite", []) - 14;
+    flux.y = enTete(flux.page, p, `${titreDuDossier(d)}, suite`, []) - 14;
   };
   const xNom = MARGE + 50;
   const xPieces = LARGEUR - MARGE - 168;
@@ -1118,7 +1151,7 @@ async function photos(c: Composition, lignesDansLOrdre: LignePourLeDossier[], li
 
 export async function composerDossierComptable(d: DonneesDossier): Promise<DossierCompose> {
   const doc = await PDFDocument.create();
-  doc.setTitle(texteDuPapier(`Dossier justifié du ${jourComplet(d.du)} au ${jourComplet(d.au)}`));
+  doc.setTitle(texteDuPapier(`${titreDuDossier(d)} du ${jourComplet(d.du)} au ${jourComplet(d.au)}`));
   doc.setAuthor(texteDuPapier(d.entreprise.nom));
   doc.setCreator("Cause");
   const c: Composition = {
@@ -1176,7 +1209,7 @@ export async function composerDossierComptable(d: DonneesDossier): Promise<Dossi
 
   // ─── Les pieds de page, les numéros, puis les liens (toutes les pages existent)
   const pages = doc.getPages();
-  const pied = ["Dossier justifié", d.entreprise.nom, entreLesDeux(d.du, d.au, true)].filter(Boolean).join(", ");
+  const pied = [titreDuDossier(d), d.entreprise.nom, entreLesDeux(d.du, d.au, true)].filter(Boolean).join(", ");
   pages.forEach((pg, i) => {
     ecrire(pg, pied, MARGE, 22, c.p.sans, 7.5, ENCRE, 380);
     ecrireADroite(pg, `Page ${i + 1} sur ${pages.length}`, LARGEUR - MARGE, 22, c.p.sans, 7.5, ENCRE);

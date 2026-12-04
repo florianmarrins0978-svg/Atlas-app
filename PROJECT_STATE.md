@@ -1,5 +1,9 @@
 # État du projet
 
+## LE DOSSIER DU COMPTABLE SE VOIT AVANT D'AVOIR TOUT JUSTIFIÉ (4 décembre 2026) : CODÉ, BATTERIE À JOUER SUR SON « OUI »
+
+« Voir le dossier » sous l'arrêt grisé ; l'aperçu compose sans les lignes qui attendent et le dit ; l'arrêt refuse toujours. Branche `claude/modest-albattani-fw7sim`, pas sur `main` (niveau 3 : argent). `ARCHITECTURE.md` §637, `docs/lot-voir-avant-de-justifier.md`.
+
 ## ✅ LE LIMITEUR DE DÉBIT DANS POSTGRESQL (4 décembre 2026) : SUR `main`
 
 En production, les seuils comptent dans `limites_debit` (migration 0214) : Redis n'est plus exigé. Batterie complète au vert. `ARCHITECTURE.md` §636, `docs/lot-limiteur-postgres.md`.

@@ -47,6 +47,7 @@ const { pdf, pageDe } = await composerDossierComptable({
   comptes,
   exigibilite: "encaissements",
   franchise: false,
+  enAttente: 0,
 });
 const ecritures = ecrituresDuDossier({ du, au, exigibilite: "encaissements", franchise: false, comptes, ventes, lignes, especes: [] });
 const compteDe = (cle: CleCompta) => lignes.find((x) => x.cle === cle)?.compte ?? "";
