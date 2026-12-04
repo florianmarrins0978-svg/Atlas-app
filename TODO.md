@@ -1,5 +1,12 @@
 # Prochaines tâches
 
+## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : DOCKERFILE FAIT, LA VOIE DES MIGRATIONS ATTEND SON CHOIX
+
+- **Fait et éprouvé ici** : `Dockerfile` (trois étapes, `next start`, utilisateur `node`) et `.dockerignore`. L'image démarre : `live`, `ready` et `/login` répondent 200 sur une vraie base.
+- **Sa décision** : où jouer les migrations. Recommandé : un conteneur « migrateur » privé dans le réseau privé de la base (les Serverless Jobs ne savent pas encore rejoindre un réseau privé, doc Scaleway du 4 décembre). Détail : `docs/lot-deploiement-scaleway.md` §3.
+- **Préalable** : le lot du limiteur dans PostgreSQL (0214, branche `claude/modest-albattani-fw7sim`) doit être sur `main` avant tout déploiement.
+- **Ensuite (moi)** : `.github/workflows/deployer-scaleway.yml`, la liste des secrets, le retour arrière. L'étape d vérifie `ready` en plus de `live` : `live` répond 200 même avec une configuration fausse.
+
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 
 **Sa réponse devant la sixième planche (ci-dessous), le même jour :** *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion. »*

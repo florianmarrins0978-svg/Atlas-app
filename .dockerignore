@@ -1,0 +1,50 @@
+# Ce qui ne doit jamais entrer dans l'image de Cause.
+#
+# Le dépôt est public, et une image poussée se lit aussi bien que lui : tout
+# ce qui porte un secret, une donnée d'essai ou l'état d'une machine reste
+# dehors.
+#
+# **Le code, lui, entre en entier.** `next build` vérifie les types de TOUT le
+# dépôt (`tsconfig.json` : `**/*.ts`), et des écrans importent des fichiers
+# d'`appli/` par `new URL(...)`. Un premier jet qui excluait `appli/`,
+# `donnees/` et `maquettes/` « parce qu'ils ne s'exécutent pas » a fait
+# tomber la construction deux fois (4 décembre 2026). L'image servie, elle,
+# ne reprend que ce que le serveur lit (voir l'étape « execution » du
+# Dockerfile).
+
+# Secrets et clés, quel que soit leur dossier
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+*.pem
+**/*.pem
+*.key
+*.p12
+*.pfx
+cles-banque/
+**/secrets/
+
+# Historique, outils et état des machines
+.git
+.github
+.devcontainer
+.claude
+.vscode
+.idea
+node_modules
+**/node_modules
+.next
+.next-*
+.storage
+.atlas-*
+*.log
+coverage
+
+# Ce qui ne contient aucun code
+docs
+docker
+docker-compose.yml
+Dockerfile
+.dockerignore
