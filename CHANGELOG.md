@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-04
+
+- **contact@cause.fr devient l'adresse de Cause** (sa décision du jour). Une seule constante, `COURRIEL_DE_CAUSE` (`src/lib/contact-cause.ts`) ; `CONTACT_ATLAS`, qui portait encore sa boîte Eden Nature en clair, la lit désormais : deux constantes pour une même question avaient divergé. Conditions générales : **version 6**, identique à la 5 sauf la ligne « Contact » de l'article 1 (une version acceptée ne se réécrit pas), même entrée en vigueur (4 janvier 2027). Pages publiées changées avec elle : `conditions-utilisation.html` (appli/ et public/), `vente/mentions-legales-cause.html`, `assistant-sur-le-devis.html`. Les planches anciennes de `docs/maquettes/` gardent l'adresse d'alors.
+
 ## 2026-12-03
 
 - **Icône de Cause : une septième planche, qui dit la gestion** (`appli/icone-de-cause-7.html`). Sa réponse devant la sixième : *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion »*. Les deux visages du C et du S restent ; s'ajoutent X (une feuille de devis, les deux lettres en en-tête, le total et la coche en or), Y (le mot et deux lignes cochées), Z (le mot et trois pictos : devis, planning, facture). Rien n'est installé. Regardée dans Chromium à 390 et 320 px, chaque bouton touché ; pas regardée dans Safari.
