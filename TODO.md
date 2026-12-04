@@ -1623,6 +1623,7 @@ Le texte de l'appli dit Cause (`ARCHITECTURE.md` §581). Restent, et chacun est 
 - ~~**l'icône**~~ : **tranché le 18 novembre 2026, le C de la première planche**, installé le jour même (`ARCHITECTURE.md` §586) ;
 - **l'adresse d'envoi des courriels** : le nom affiché dit Cause, l'adresse reste celle de sa variable `COURRIEL_EXPEDITEUR`, à passer sur cause.fr quand l'Afnic aura accordé le domaine.
   **Où en est cause.fr (4 décembre 2026)** : « cause » est un **terme réservé** de l'Afnic, d'où le blocage depuis le 16 novembre ; chaque demande est examinée à la main, sur justification. Commande refaite chez OVH le 4 décembre, titulaire « Martins Florian EI » (type Entreprise, SIRET 133 027 037 00018), justification : nom commercial inscrit au Kbis. Remboursé si refus. Ne pas y prendre d'hébergement : l'offre « Starter + domaine » est déjà employée sur son compte. Une adresse Zimbra Starter vient avec le domaine.
+  **Accordé le 4 décembre 2026** : l'Afnic a validé l'examen (son seul préalable : accepter que le nom du titulaire soit public dans le Whois, comme pour toute entreprise), et OVH annonce cause.fr « enregistré chez OVHcloud ». Reste la vérification NIS2 du titulaire dans son espace OVH, **avant le 18 janvier 2027** sous peine de suspension du domaine. Ensuite : contact@cause.fr, l'envoi par Brevo et ses lignes DNS, puis `COURRIEL_EXPEDITEUR`.
 ## ✅ LIVRÉ SUR `main` : FAIRE SIGNER LA FICHE D'ENTRETIEN (17 novembre 2026)
 
 **Sa demande, qui revient sur sa décision du 16 août** (pas de signature sur les
