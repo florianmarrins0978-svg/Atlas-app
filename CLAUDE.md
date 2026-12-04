@@ -90,7 +90,8 @@ relevé sur son extrait Kbis du 19 novembre 2026.
 | Son entreprise de paysage | Eden Nature (celle qui sert à éprouver l'appli) |
 | Adresse | 10 rue Denfert Rochereau, 78200 Mantes-la-Jolie |
 | Téléphone | 06 79 98 45 14 |
-| E-mail | edennature.contact@gmail.com |
+| E-mail de Cause | **contact@cause.fr**, par défaut pour tout ce qui touche à l'application (4 décembre 2026 ; `src/lib/contact-cause.ts`) |
+| E-mail d'Eden Nature | edennature.contact@gmail.com |
 
 **Ce dépôt est PUBLIC.** Ce qui est ici se lit par n'importe qui. Son adresse
 et son téléphone y sont sur son « oui » du 27 novembre 2026, donné en le

@@ -535,7 +535,7 @@
 <tr>
 <td><strong>SCW-01</strong></td>
 <td>instance PostgreSQL gérée <strong>①</strong></td>
-<td>PG 16+ ; volume <strong>Local Storage</strong> <em>(recommandé — décision 1 bis)</em></td>
+<td>PG 16+ ; volume <strong>Local Storage</strong> <em>(tranché le 26 septembre 2026, décision 1 bis)</em></td>
 <td>non rattrapable après création</td>
 <td><strong>OUI</strong></td>
 </tr>
@@ -667,10 +667,10 @@
 </tr>
 <tr>
 <td><strong>SCW-19</strong></td>
-<td>instance Redis gérée</td>
-<td>la plus petite</td>
-<td>Atlas refuse de démarrer</td>
-<td><strong>OUI</strong></td>
+<td>~~instance Redis gérée~~ <strong>facultative</strong> depuis la migration 0214 (4 décembre 2026)</td>
+<td>aucune</td>
+<td>rien : en production, le limiteur compte dans PostgreSQL</td>
+<td>non</td>
 </tr>
 <tr>
 <td><strong>SCW-20</strong></td>
@@ -700,8 +700,29 @@
 <td>Face ID refuse de s'enregistrer</td>
 <td><strong>OUI</strong></td>
 </tr>
+<tr>
+<td><strong>SCW-24</strong></td>
+<td><strong>copie hors de Scaleway</strong> des <code>.sql.gz</code> : une par jour, gardée 30 j, verrouillée</td>
+<td>autre fournisseur, compartiment verrouillé (décision 2)</td>
+<td>un compte Scaleway suspendu, piraté ou fermé emporte la base ET ses sauvegardes</td>
+<td><strong>OUI</strong></td>
+</tr>
+<tr>
+<td><strong>SCW-25</strong></td>
+<td><strong>copie hors de Scaleway</strong> du compartiment des fichiers (PDF de factures, tickets, photos)</td>
+<td>réplication quotidienne vers le même fournisseur</td>
+<td>les PDF de factures n'existent qu'en un seul endroit</td>
+<td><strong>OUI</strong></td>
+</tr>
+<tr>
+<td><strong>SCW-26</strong></td>
+<td><strong>une copie par mois gardée 12 mois</strong>, chez le second fournisseur</td>
+<td><code>atlas-mensuel-YYYYMM.sql.gz</code></td>
+<td>un dégât silencieux (un bug qui efface) remarqué après 30 jours est définitif</td>
+<td><strong>OUI</strong></td>
+</tr>
 </tbody></table></div>
-<p><strong>Vingt points sont obligatoires avant le premier client</strong> (dix-huit, plus SCW-15 relevé de « recommandé » et SCW-16 bis ajouté — voir ci-dessous). Aucun ne demande de code : ce sont des cases à cocher.</p>
+<p><strong>Vingt-quatre points sont obligatoires avant le premier client</strong>, recomptés ligne par ligne le 26 septembre 2026 (le décompte d'origine disait vingt ; SCW-24 à SCW-26 ont été ajoutés ce jour-là, voir décision 2). SCW-24 à SCW-26 demandent un petit script de copie planifié ; tout le reste se coche en console.</p>
 <h2 id="ce-que-la-relecture-de-cohérence-a-corrigé-dans-cette-liste">Ce que la relecture de cohérence a corrigé dans cette liste</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -783,8 +804,8 @@
 <td>nous, hors de ce lot</td>
 </tr>
 <tr>
-<td>L'export d'une entreprise oublie <strong>logo et tickets de caisse</strong></td>
-<td>nous, hors de ce lot — c'est de la portabilité RGPD</td>
+<td>~~L'export d'une entreprise oublie <strong>logo et tickets de caisse</strong>~~</td>
+<td><strong>réglé</strong> : ils partent dans l'archive (<code>export-entreprise.ts</code>, « le logo et les tickets de caisse partent aussi »), constaté le 26 septembre 2026</td>
 </tr>
 <tr>
 <td>Un refus de rôle sort en <strong>500</strong> au lieu de <strong>403</strong> sur <code>/api/mes-donnees</code></td>
@@ -801,8 +822,9 @@
 <p><strong>Les copies logiques <code>.sql.gz</code> (③) vont dans le stockage objet</strong>, compartiment <code>atlas-sauvegardes</code> (SCW-12), verrouillé en Compliance 30 jours. <strong>Block Storage n'est pas retenu</strong> — et ne l'a jamais été, car ce n'était pas un candidat.</p>
 <p><strong>Ce qui a été dit de faux, et qui se corrige ici noir sur blanc.</strong> Un échange a présenté ce choix comme « Local Storage ou Block Storage pour les <code>.sql.gz</code> », en décrivant <em>Local Storage</em> comme le stockage objet de Scaleway, facturé au Go. <strong>C'est faux sur les deux points.</strong> Le stockage objet de Scaleway s'appelle <em>Object Storage</em> ; <em>Local Storage</em> et <em>Block Storage</em> ne désignent que le volume de l'instance (①). Ranger un fichier « sur du Block Storage » supposerait de monter un volume sur une machine — un détour qu'aucune partie de ce lot ne fait.</p>
 <p><strong>Ce qui reste vrai de l'intention :</strong> un <code>.sql.gz</code> est un fichier de sauvegarde, il va dans un compartiment objet verrouillé. C'était déjà le montage du lot (SCW-12 à SCW-16) ; rien n'est à changer.</p>
-<h3 id="décision-1-bis--le-volume-de-linstance-①--à-prendre-avant-de-créer-linstance">Décision 1 bis — <strong>le volume de l'instance (①)</strong> ⚠ à prendre avant de créer l'instance</h3>
-<p>C'est la vraie question que masquait la précédente, et <strong>elle reste ouverte</strong>.</p>
+<h3 id="décision-1-bis--le-volume-de-linstance-①--tranché-le-26-septembre-2026--local-storage">Décision 1 bis — <strong>le volume de l'instance (①)</strong> ✓ TRANCHÉ le 26 septembre 2026 : <strong>Local Storage</strong></h3>
+<p><em>Le patron : « fais comme tu penses être le mieux pour qu'on ait 0 problème avec les sauvegardes ». Local Storage garde deux chemins de sortie des données au lieu d'un ; la souplesse du Block Storage ne vaut pas ce second chemin.</em></p>
+<p>C'était la vraie question que masquait la précédente.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Local Storage</th>
@@ -821,7 +843,11 @@
 </tbody></table></div>
 <p><strong>Recommandation : Local Storage</strong>, pour garder <strong>deux</strong> chemins indépendants de sortie des données (② et ③) plutôt qu'un seul.</p>
 <p><strong>Mais ce n'est plus bloquant, et c'est un changement par rapport au premier rapport :</strong> la copie logique horaire (SCW-16) étant devenue obligatoire, un fichier téléchargeable existe <strong>toutes les heures</strong> quel que soit le volume. Si Block Storage est préféré pour la souplesse de redimensionnement, le dispositif tient — à la condition stricte que SCW-16 soit en place <strong>avant</strong> le premier client, ce qu'il est déjà dans cette liste.</p>
-<h3 id="décision-2--où-va-la-seconde-copie---avant-scw-12-donc-avant-le-premier-client">Décision 2 — <strong>Où va la seconde copie ?</strong> ⚠ avant SCW-12, donc avant le premier client</h3>
+<h3 id="décision-2--où-va-la-seconde-copie---tranché-le-26-septembre-2026--chez-un-autre-fournisseur">Décision 2 — <strong>Où va la seconde copie ?</strong> ✓ TRANCHÉ le 26 septembre 2026 : <strong>chez un autre fournisseur</strong></h3>
+<p><em>Même consigne du patron : « 0 problème ». La recommandation d'origine (un autre projet Scaleway) protège de l'erreur humaine, pas de la perte du compte : une carte refusée, un compte suspendu ou piraté, et la base part avec ses sauvegardes. C'est la seule panne qui efface tout d'un coup, et elle coûte quelques euros par mois à éviter.</em></p>
+<p>Donc : SCW-12 reste (autre projet Scaleway, pour restaurer vite), <strong>et</strong> SCW-24 à SCW-26 posent une copie chez un second fournisseur <strong>européen</strong>, avec un compartiment verrouillé contre l'effacement. Candidat : le stockage objet d'OVHcloud (France). <em>Confiance moyenne sur son verrou d'objets : à vérifier en console le jour J ; s'il manque, un autre fournisseur européen qui l'offre.</em> Ce fournisseur s'ajoute au registre RGPD comme sous-traitant.</p>
+<p><strong>Et un trou que la liste laissait, fermé au passage (SCW-25, SCW-26) :</strong> les PDF de factures et les tickets vivaient dans un seul compartiment, sans copie ailleurs ; et aucune sauvegarde ne dépassait 30 jours, alors qu'un bug qui efface en silence peut se voir plus tard.</p>
+<p><em>Texte d'origine de la décision, gardé pour mémoire :</em></p>
 <p><em>(Contrairement à la décision 1 bis, celle-ci n'est pas liée à la création de l'instance, et elle se rattrape : un compartiment se recrée ailleurs.)</em></p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>

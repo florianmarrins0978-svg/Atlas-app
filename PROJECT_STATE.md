@@ -1,5 +1,9 @@
 # État du projet
 
+## ✅ LE LIMITEUR DE DÉBIT DANS POSTGRESQL (4 décembre 2026) : SUR `main`
+
+En production, les seuils comptent dans `limites_debit` (migration 0214) : Redis n'est plus exigé. Batterie complète au vert. `ARCHITECTURE.md` §636, `docs/lot-limiteur-postgres.md`.
+
 ## LES CONDITIONS GÉNÉRALES, VERSION 5 (1er décembre 2026) : RÉDIGÉES, LA BATTERIE À JOUER
 
 Elles reprennent le contre-audit de la version 4 (`docs/contre-audit-cgu-v4.md`) et ses deux décisions (fiche de chantier pendant l'essai seulement avec l'option Paysage ; ses factures au départ, gardées dix ans sauf s'il demande l'effacement). En vigueur le 4 janvier 2027. **Pas publiables auprès de vrais artisans avant le contrat de sous-traitance et la politique de confidentialité, à faire rédiger** : la liste est en tête de `TODO.md`. Le code de la question des factures au départ est un lot à part.

@@ -1,11 +1,40 @@
 # Prochaines tâches
 
-## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : DOCKERFILE FAIT, LA VOIE DES MIGRATIONS ATTEND SON CHOIX
+## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : CODÉE, ATTEND SON « OUI » POUR LE NIVEAU 2, PUIS SON BRANCHEMENT
 
-- **Fait et éprouvé ici** : `Dockerfile` (trois étapes, `next start`, utilisateur `node`) et `.dockerignore`. L'image démarre : `live`, `ready` et `/login` répondent 200 sur une vraie base.
-- **Sa décision** : où jouer les migrations. Recommandé : un conteneur « migrateur » privé dans le réseau privé de la base (les Serverless Jobs ne savent pas encore rejoindre un réseau privé, doc Scaleway du 4 décembre). Détail : `docs/lot-deploiement-scaleway.md` §3.
-- **Préalable** : le lot du limiteur dans PostgreSQL (0214, branche `claude/modest-albattani-fw7sim`) doit être sur `main` avant tout déploiement.
-- **Ensuite (moi)** : `.github/workflows/deployer-scaleway.yml`, la liste des secrets, le retour arrière. L'étape d vérifie `ready` en plus de `live` : `live` répond 200 même avec une configuration fausse.
+- **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
+- **Attend son « oui »** : `npm run verifier:avant-fusion` (niveau 2), puis `main`. Sans variable Scaleway, le workflow ne fait rien.
+- **Sa part** : les étapes 1 à 9 de `docs/lot-deploiement-scaleway.md` §4 (réseau privé, base sans adresse publique, registre, clé IAM, conteneurs, secrets).
+- **Lot suivant, bloquant le premier déploiement** : amorcer la base Scaleway (droits par défaut de `atlas_owner` vers `atlas_app`, `scripts/bootstrap-postgres-ci.sql`, et SCW-05 à 07) depuis le réseau privé. Sans lui, `ready` est vert et des écrans refusent leurs tables.
+- **Plus tard** : le ménage des vieilles images du registre ; remplacer le migrateur par un Job Scaleway quand les Jobs rejoindront un réseau privé.
+
+## LES CGU VERSION 6 PARTENT SUR `main` INCOMPLÈTES, SUR SA DÉCISION (4 décembre 2026)
+
+Fusionnées avec le limiteur et livrées ensemble. Sa réponse : *« pour l'instant c'est une bêta, il n'y a aucun compte ; tant qu'on n'a pas mis la facturation électronique, il va falloir remodifier les CGU »*. Il manque « pas mal de choses » (ses mots), non détaillées : à reprendre avec lui, dans la version qui ajoutera la facturation électronique.
+
+## LE LIMITEUR DANS POSTGRESQL (4 décembre 2026) : BATTERIE VERTE, LIVRÉ SUR `main`
+
+Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Batterie complète au vert le 4 décembre 2026 (648 suites base, 226 navigateur, connexion derrière un proxy), jouée sur la fusion avec les CGU v6.
+
+- **à mesurer sur Scaleway** : le débit du limiteur sur la base DB-DEV-S (la carte est la clé la plus chaude) ;
+- **l'estimation d'hébergement Scaleway** vit sur `claude/dazzling-johnson-hkxi8i`, la branche d'une autre session : la ligne Redis y devient « facultatif », à reporter par elle ou à la fusion (le texte est dans `docs/lot-limiteur-postgres.md`) ;
+- **la batterie passe encore `REDIS_URL` aux étapes navigateur** (`_etapes-batterie.ts`, `_bases-essai.ts`) : sans effet depuis ce lot, puisque leur serveur tourne en production. À retirer dans un lot d'outillage, une fois cette batterie verte ;
+- **son espace garde son service Redis** (`.devcontainer/docker-compose.yml`) : il ne sert plus en production. Le retirer est un autre lot, sur son accord.
+
+## ⏳ UNE PLANCHE À REGARDER : VOIR LE DOSSIER AVANT DE TOUT JUSTIFIER (4 décembre 2026)
+
+Sa demande : *« j'étais censé pouvoir voir le document que le comptable allait
+recevoir avant de lui envoyer »*. L'aperçu existe (1er décembre) mais ne
+s'ouvre qu'après la justification de toutes les lignes, par « Arrêter mon
+dossier ici ». Planche figée sur ses vrais écrans :
+`appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`. Proposé : « Voir
+le dossier » toujours sous le bouton d'arrêt ; l'aperçu dit « N lignes à
+justifier : elles n'y sont pas encore », le PDF titre « Dossier en cours » et
+sa bande dit combien attendent ; « Arrêter et ranger » attend.
+
+**Si oui, ce qu'il faudra coder** : `composerLeDossier` refuse aujourd'hui dès
+qu'une ligne attend (`src/server/dossier-comptable.ts`) ; l'aperçu doit
+composer sans elles et le dire, l'arrêt garder son refus. Niveau 3 (argent).
 
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 
@@ -2336,8 +2365,8 @@ correction M). Pour l'imprimeur, un fichier vectoriel (SVG ou PDF) et la marge
 blanche de quatre cases autour du carré, que la norme exige.
 
 **Sa question ouverte, à lui poser au moment de la maquette** : quel e-mail sur
-la carte. `contact@cause.fr` n'existe pas encore, et `edennature.contact@gmail.com`
-est celui d'Eden Nature. Le reste est dans `CLAUDE.md` §0 bis (nom, téléphone,
+la carte. ~~ouverte~~ **Tranché le 4 décembre 2026** : `contact@cause.fr`, en
+ligne, sert par défaut pour tout ce qui touche à l'application. Le reste est dans `CLAUDE.md` §0 bis (nom, téléphone,
 nom commercial), et ne se redemande pas.
 
 ## ⏳ LE SITE DE VENTE, C'EST `appli/vente/cause-2-visite.html` (sa décision du 22 novembre 2026, son adresse du 23) ; restent le nom de domaine, trois points vus dans l'appli, et ce qui manque pour vendre

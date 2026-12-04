@@ -264,24 +264,14 @@ function main() {
     });
   });
 
-  test("Production sans REDIS_URL : échoue explicitement (limitation de débit en mémoire jamais autorisée)", () => {
-    avecEnv(
-      {
-        NODE_ENV: "production",
-        DATABASE_URL: "postgresql://x",
-        AUTH_SECRET: "secret-de-production",
-        STORAGE_PROVIDER: "s3",
-        STORAGE_S3_BUCKET: "mon-bucket",
-        ATLAS_URL_PUBLIQUE: "https://atlas.exemple.fr",
-        STORAGE_S3_ACCESS_KEY_ID: "AKIA...",
-        STORAGE_S3_SECRET_ACCESS_KEY: "secret-s3",
-        REDIS_URL: "",
-        CRON_SECRET: "un-secret-cron-suffisamment-long",
-      },
-      () => {
-        assert.throws(() => getEnv(), ErreurConfiguration);
-      }
-    );
+  test("Production sans REDIS_URL : démarre, le limiteur compte dans PostgreSQL", () => {
+    // **Inversé le 4 décembre 2026** (migration 0214) : en production le
+    // limiteur vit dans la base, partagé entre les instances. Exiger Redis
+    // ferait payer un service qui ne sert plus. Que le compteur soit bien dans
+    // PostgreSQL, c'est `test-limite-postgres-db.ts` qui le prouve.
+    avecEnv({ ...PRODUCTION_VALIDE, REDIS_URL: undefined }, () => {
+      assert.equal(getEnv().redisUrl, undefined);
+    });
   });
 
   test("Production sans CRON_SECRET (ou trop court) : échoue explicitement", () => {
@@ -396,16 +386,15 @@ function main() {
   // second groupe, `ATLAS_PROFIL` deviendrait un interrupteur ouvrant toutes les
   // protections de production, et rien ne le dirait.
 
-  // Ce qu'un banc d'essai possède réellement : un secret de session, un secret
-  // de tâche planifiée, un Redis. Ce qu'il ne possède pas : une clé d'IA
-  // facturée et un compartiment S3.
+  // Ce qu'un banc d'essai possède réellement : un secret de session et un
+  // secret de tâche planifiée. Ce qu'il ne possède pas : une clé d'IA facturée
+  // et un compartiment S3.
   const BANC_COMPLET = {
     ...CONSTRUCTION_SANS_SECRETS,
     NEXT_PHASE: undefined,
     ATLAS_PROFIL: "banc",
     AUTH_SECRET: "secret-de-banc-non-utilise-en-production-000",
     CRON_SECRET: "secret-de-tache-planifiee-de-banc",
-    REDIS_URL: "redis://localhost:6379",
   };
 
   test("Banc déclaré : l'IA simulée et le stockage local sont acceptés", () => {
@@ -430,11 +419,13 @@ function main() {
     );
   });
 
-  test("Banc déclaré : AUTH_SECRET, CRON_SECRET et Redis restent EXIGÉS", () => {
+  test("Banc déclaré : AUTH_SECRET et CRON_SECRET restent EXIGÉS", () => {
     // **Le profil ne relâche que ce qu'un banc ne peut pas avoir.** Un banc a
-    // déjà ces trois-là ; les rendre optionnels n'apporterait rien et laisserait
-    // passer des configurations réellement dangereuses.
-    for (const manquante of ["AUTH_SECRET", "CRON_SECRET", "REDIS_URL"]) {
+    // déjà ces deux-là ; les rendre optionnels n'apporterait rien et laisserait
+    // passer des configurations réellement dangereuses. (Redis a quitté la
+    // liste le 4 décembre 2026 : la production ne l'exige plus, le banc non
+    // plus, puisqu'il doit éprouver le même chemin que Scaleway.)
+    for (const manquante of ["AUTH_SECRET", "CRON_SECRET"]) {
       avecEnv(
         { ...BANC_COMPLET, [manquante]: undefined },
         () => {

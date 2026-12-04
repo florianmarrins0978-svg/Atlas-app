@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LE LIMITEUR DE DÉBIT EN PRODUCTION : POSTGRESQL (4 décembre 2026)
+
+`ARCHITECTURE.md` §636. Ce qu'il faut savoir avant d'y toucher :
+
+- **en production, `getMagasin` rend toujours `MagasinLimitePostgres`**, même avec `REDIS_URL` : ne pas remettre « Redis s'il est là », son espace éprouverait alors un autre chemin que Scaleway ;
+- **le compteur tient en UNE requête** (`INCREMENTER`) : la couper en lecture puis écriture perd des essais, et `test-limite-postgres-db.ts` rougit (rafale sur une clé qui existe déjà) ;
+- **`limites_debit` est UNLOGGED** : vidée après un arrêt brutal de la base, c'est voulu ;
+- **une table de plus à vider** : le seed, `_test-db.ts` et le lanceur des suites navigateur la nomment. Un seuil neuf n'a plus besoin d'être ajouté au ménage des suites navigateur.
+
 ## MES PRIX ET LE CATALOGUE (30 novembre 2026) : CODÉS, PAS ENCORE SUR `main`
 
 **Le retrait ne s'écrit plus au geste.** Sur Mes prix comme sur le catalogue, retirer un travail, une tranche ou un
