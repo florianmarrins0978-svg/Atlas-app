@@ -1,6 +1,6 @@
 # Lot : mise en ligne automatique de Cause sur Scaleway
 
-Clos le 4 décembre 2026, 23 h, sur la branche `claude/trusting-archimedes-r5nhwz`. **Rien n'est sur `main`, rien n'est déployé.** Le vrai déploiement n'est **pas vérifiable ICI** : il se jouera sur ton compte Scaleway.
+Premier lot sur `main` le 4 décembre 2026 (niveau 2 au vert, 649/649). Second lot, **l'amorçage de la base** (§6 bis), sur la branche `claude/trusting-archimedes-r5nhwz`, en attente de ton « oui ». **Rien n'est déployé.** Le vrai déploiement n'est **pas vérifiable ICI** : il se jouera sur ton compte Scaleway.
 
 ## En bref
 
@@ -12,7 +12,7 @@ Clos le 4 décembre 2026, 23 h, sur la branche `claude/trusting-archimedes-r5nhw
 | 4. Les secrets | la liste exacte est au §4. C'est toi qui les poses |
 | 5. Le retour arrière | **un geste**, et un retour automatique si la vérification échoue (§5) |
 | Préalable : le limiteur dans PostgreSQL (0214) | **rempli** : arrivé sur `main` ce soir, refusionné, et l'image démarre sans Redis |
-| **Nouveau préalable trouvé** | la base Scaleway doit être **amorcée** avant la première migration (§6) |
+| **Préalable trouvé en route** : amorcer la base Scaleway | **fait, éprouvé ici** : le migrateur l'amorce lui-même à chaque déploiement (§6 bis) |
 
 ## 1. L'image
 
@@ -64,7 +64,7 @@ Clos le 4 décembre 2026, 23 h, sur la branche `claude/trusting-archimedes-r5nhw
 | **la chaîne entière, sur `main` refusionné** : base neuve, migrateur, puis appli sous `atlas_app` **sans `REDIS_URL`** | 222 migrations ; `live`, `ready`, `/login` à 200 ; bon commit vérifié |
 | types, style, pansements, tirets, nom de Cause | verts |
 | `actionlint` (contrôle des workflows) | **pas joué** : refusé sur ce poste. Relu à la main, et la relecture a trouvé deux défauts, corrigés |
-| `npm run verifier:avant-fusion` (niveau 2, exigé avant `main`) | **pas joué** : il attend ton « oui » |
+| `npm run verifier:avant-fusion` (niveau 2, exigé avant `main`) | **649/649 vert**, puis poussé sur `main` ; le workflow y a conclu « ignoré », comme voulu |
 
 ## 3. Où jouer les migrations : un conteneur « migrateur » privé
 
@@ -88,7 +88,16 @@ Le migrateur (`scripts/serveur-migrations.mjs`) ne lit rien de la requête : il 
 ### Dans l'ordre
 
 1. **Réseau privé.** Console Scaleway, menu **Network**, puis **Private Networks**, **Create**, région Paris. Nom : `cause-prive`.
-2. **Base.** **Managed Databases**, ta base, onglet **Overview**, attacher `cause-prive`. Puis **retirer le point d'accès public** (« public endpoint ») : la base n'est plus joignable que par le réseau privé. Noter son **adresse privée**.
+2. **Base.** **Databases**, **PostgreSQL & MySQL**, ta base, onglet **Overview**, attacher `cause-prive`. Puis **retirer le point d'accès public** (« public endpoint ») : la base n'est plus joignable que par le réseau privé. Noter son **adresse privée**.
+2 bis. **Les trois utilisateurs**, onglet **Users**, **Create user**, l'interrupteur « admin » **éteint** pour les trois, **la base encore vide** :
+
+| Utilisateur | Permission sur la base |
+|---|---|
+| `atlas_owner` | **All** (il crée les tables) |
+| `atlas_app` | **Read/Write** |
+| `atlas_sauvegarde` | **Read** |
+
+   Le migrateur vérifie ces cases à chaque déploiement et refuse en nommant celle qui manque. **Ensuite, ne plus jamais recliquer « Update permissions » sur `atlas_app`** : Scaleway redonnerait alors la lecture de toutes les tables, y compris celles que des migrations lui ferment exprès (les mots de passe des comptes).
 3. **Registre.** **Containers**, puis **Container Registry**, **Create namespace**, nom `cause`, région Paris, **privé**. L'adresse est `rg.fr-par.scw.cloud/cause`.
 4. **Clé de déploiement.** **IAM**, puis **Applications**, **Create application**, nom `cause-deploiement`. Lui donner une politique limitée au projet `cause-beta` avec trois droits : `ContainerRegistryFullAccess`, `ContainersFullAccess`, `ContainersPrivateAccess`. Puis **API keys**, **Generate API key**. La clé secrète ne s'affiche qu'une fois.
 5. **GitHub, premier temps.** Dépôt, **Settings**, **Secrets and variables**, **Actions** :
@@ -162,7 +171,36 @@ Le migrateur (`scripts/serveur-migrations.mjs`) ne lit rien de la requête : il 
 | | Qui |
 |---|---|
 | **Ton « oui »** pour `npm run verifier:avant-fusion` (niveau 2), puis la poussée sur `main` : sans variable Scaleway, le workflow ne fait rien | toi |
-| **L'amorçage de la base Scaleway**, une fois, avant la première migration : les droits par défaut de `atlas_owner` vers `atlas_app` (`scripts/bootstrap-postgres-ci.sql`). Plusieurs migrations ne donnent aucun droit et comptent dessus ; sans lui, l'appli démarre et `ready` est vert, mais des écrans refusent leurs tables. Comme la base n'aura plus d'adresse publique, cela doit se jouer depuis le réseau privé : **un lot à part**, avec les rôles SCW‑05 à SCW‑07 | moi, sur ton « oui » |
-| Les étapes 1 à 9 du §4 | toi |
+| **Ton « oui »** pour `npm run verifier:avant-fusion` (niveau 2) du second lot, l'amorçage (§6 bis), puis `main` | toi |
+| Les étapes 1 à 9 du §4, 2 bis compris | toi |
 | Faire le ménage des vieilles images du registre (environ 400 Mo par commit ; quelques euros par mois si rien ne les efface) | plus tard |
 | Le premier vrai déploiement : **pas vérifiable ICI** | ton compte Scaleway |
+
+## 6 bis. Second lot : l'amorçage de la base
+
+**Le problème.** En CI et sur ton espace, un script joué en administrateur (`scripts/bootstrap-postgres-ci.sql`) donne d'avance à `atlas_app` les droits sur chaque table future. Plusieurs migrations comptent dessus et ne donnent aucun droit. Chez Scaleway personne ne le jouerait : l'appli démarrerait, `ready` serait vert, et **plus de cent tables lui seraient fermées ou amputées** (mesuré par le test, sans l'amorçage).
+
+**Ce qui est fait.** Le migrateur l'amorce lui-même, à chaque déploiement, avant et après les migrations (`scripts/_amorcer-base.mjs`). Rejoué, il ne change rien.
+
+| Point | Verdict |
+|---|---|
+| droits par défaut de `atlas_owner` vers `atlas_app` | **posés** ; les droits obtenus sont ceux de la CI, **table par table, dans les deux sens** |
+| SCW‑05 : `atlas_app` ne traverse pas la RLS | **vérifié à chaque déploiement** ; sinon refus, rien n'est basculé |
+| SCW‑06 : le rôle `atlas_sauvegarde` | à créer par toi (§4, étape 2 bis) ; le migrateur refuse s'il traverse la RLS |
+| SCW‑07 : la politique de lecture de la sauvegarde sur chaque table sous RLS | **posée après les migrations**, donc aussi sur la table créée le jour même |
+| une case de la console oubliée | **refus qui nomme la case** à cocher |
+
+**Ce qui a été corrigé avant livraison, noir sur blanc.** Ma première version :
+
+1. rejouait à chaque déploiement « tous les droits sur toutes les tables » à `atlas_app`, ce qui aurait rouvert la table des comptes que la migration 0064 lui ferme. Retiré avant le premier essai ;
+2. tentait de donner elle-même le droit de connexion. Or Scaleway l'interdit, et PostgreSQL ne lève alors qu'un avertissement. Le migrateur aurait répondu « posé », et l'appli ne se serait jamais connectée. Le test l'a montré rouge (« CONNECT à atlas_app » annoncé, rien de posé). Désormais il vérifie, et refuse en disant quoi cocher.
+
+| Épreuve | Résultat |
+|---|---|
+| `scripts/test-amorcer-base-scaleway.ts`, base neuve « à la Scaleway » | **14/14** ; **rouge sans l'amorçage** (4 échecs, dont plus de cent tables aux droits faux) |
+| l'image du migrateur rebâtie, sur une base neuve, deux fois | 222 migrations, puis 0, réponse 200 |
+| `test-deployer-scaleway.ts`, pansements, tirets, style | verts |
+| `npm run verifier:avant-fusion` (niveau 2) | **pas joué** : il attend ton « oui » |
+
+**Confiance moyenne** sur un point que je ne peux pas éprouver ici : que la case « Read/Write » de Scaleway donne bien la connexion et l'usage du schéma. Si ce n'est pas le cas, le premier déploiement s'arrête sur un refus clair, sans rien basculer.
+

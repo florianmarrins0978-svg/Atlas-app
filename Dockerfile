@@ -67,7 +67,7 @@ COPY --from=dependances --chown=node:node /app/node_modules ./node_modules
 COPY --chown=node:node package.json ./
 COPY --chown=node:node drizzle ./drizzle
 COPY --chown=node:node src/server/documents-legaux ./src/server/documents-legaux
-COPY --chown=node:node scripts/run-migrations.ts scripts/serveur-migrations.mjs ./scripts/
+COPY --chown=node:node scripts/run-migrations.ts scripts/serveur-migrations.mjs scripts/_amorcer-base.mjs ./scripts/
 USER node
 EXPOSE 8080
 CMD ["node", "scripts/serveur-migrations.mjs"]

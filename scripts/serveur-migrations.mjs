@@ -27,6 +27,7 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import pg from "pg";
+import { amorcerAvant, amorcerApres } from "./_amorcer-base.mjs";
 
 const RACINE = path.join(import.meta.dirname, "..");
 const PORT = Number(process.env.PORT ?? 8080);
@@ -58,6 +59,16 @@ async function attendreLaBase(url) {
     }
   }
   return { ok: false, code: derniere?.code ?? "inconnu" };
+}
+
+async function avecUnClient(url, geste) {
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  try {
+    return await geste(client);
+  } finally {
+    await client.end();
+  }
 }
 
 /** Joue le runner, journal vers la sortie du conteneur, et relève ce qu'il faut répondre. */
@@ -113,11 +124,24 @@ const serveur = http.createServer(async (req, res) => {
 
   enCours = true;
   try {
+    // Une erreur de l'amorçage (un droit que la console n'a pas donné) se
+    // journalise ici, et la réponse ne dit que le code SQL : jamais le texte,
+    // qui part dans un journal public.
     const base = await attendreLaBase(url);
     if (!base.ok) return repondre(res, 503, { ok: false, erreur: `base injoignable après ${ESSAIS_CONNEXION} essais (${base.code})` });
+    // L'amorçage (`_amorcer-base.mjs`) encadre le runner : avant, il refuse un
+    // `atlas_app` qui traverse la RLS et pose les droits par défaut ; après,
+    // la lecture de la sauvegarde sur chaque table, y compris celle du jour.
+    const avant = await avecUnClient(url, amorcerAvant);
+    if (!avant.ok) return repondre(res, 500, { ok: false, erreur: `amorçage refusé : ${avant.raison}` });
     const { code, sortie } = await jouerLesMigrations(url);
     const resume = resumerLeJournal(code, sortie);
-    return repondre(res, resume.ok ? 200 : 500, resume);
+    if (!resume.ok) return repondre(res, 500, resume);
+    const apres = await avecUnClient(url, (c) => amorcerApres(c, avant));
+    return repondre(res, 200, { ...resume, amorcage: { politiquesDeSauvegarde: apres.politiquesPosees, sauvegarde: apres.sauvegarde } });
+  } catch (err) {
+    console.error("Migrateur :", err);
+    return repondre(res, 500, { ok: false, erreur: `erreur SQL ${err?.code ?? "inconnue"} pendant l'amorçage, voir les journaux du migrateur` });
   } finally {
     enCours = false;
   }

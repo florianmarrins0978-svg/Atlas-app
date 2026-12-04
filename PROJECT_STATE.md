@@ -1,8 +1,8 @@
 # État du projet
 
-## LE DÉPLOIEMENT SCALEWAY (4 décembre 2026) : CODÉ ET ÉPROUVÉ ICI, ATTEND SON « OUI » (NIVEAU 2), PUIS SON BRANCHEMENT
+## LE DÉPLOIEMENT SCALEWAY (4 décembre 2026) : SUR `main`, INERTE TANT QUE SES VARIABLES NE SONT PAS POSÉES
 
-Image, migrateur privé, workflow de déploiement et de retour arrière (`docs/lot-deploiement-scaleway.md`). Reste : l'amorçage de la base Scaleway, un lot à part.
+Image, migrateur privé, workflow de déploiement et de retour arrière (`docs/lot-deploiement-scaleway.md`). L'amorçage de la base par le migrateur (§638) est codé et éprouvé ici, sur sa branche : il attend son « oui » pour le niveau 2.
 
 ## ✅ LE LIMITEUR DE DÉBIT DANS POSTGRESQL (4 décembre 2026) : SUR `main`
 

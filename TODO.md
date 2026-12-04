@@ -1,11 +1,12 @@
 # Prochaines tâches
 
-## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : CODÉE, ATTEND SON « OUI » POUR LE NIVEAU 2, PUIS SON BRANCHEMENT
+## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
 
 - **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
-- **Attend son « oui »** : `npm run verifier:avant-fusion` (niveau 2), puis `main`. Sans variable Scaleway, le workflow ne fait rien.
-- **Sa part** : les étapes 1 à 9 de `docs/lot-deploiement-scaleway.md` §4 (réseau privé, base sans adresse publique, registre, clé IAM, conteneurs, secrets).
-- **Lot suivant, bloquant le premier déploiement** : amorcer la base Scaleway (droits par défaut de `atlas_owner` vers `atlas_app`, `scripts/bootstrap-postgres-ci.sql`, et SCW-05 à 07) depuis le réseau privé. Sans lui, `ready` est vert et des écrans refusent leurs tables.
+- **Sur `main`** depuis le 4 décembre (niveau 2, 649/649). Sans variable Scaleway, le workflow ne fait rien.
+- **Attend son « oui »** : l'amorçage de la base (`scripts/_amorcer-base.mjs`, `scripts/test-amorcer-base-scaleway.ts`, 14/14, sait rougir), niveau 2, sur `claude/trusting-archimedes-r5nhwz`. `ARCHITECTURE.md` §638.
+- **Sa part** : les étapes 1 à 9 de `docs/lot-deploiement-scaleway.md` §4, 2 bis compris (les trois utilisateurs de la base et leurs cases).
+- **À mesurer au premier déploiement** : que la case « Read/Write » de Scaleway donne bien à `atlas_app` la connexion et l'usage du schéma (sinon le migrateur refuse, en le disant).
 - **Plus tard** : le ménage des vieilles images du registre ; remplacer le migrateur par un Job Scaleway quand les Jobs rejoindront un réseau privé.
 
 ## LES CGU VERSION 6 PARTENT SUR `main` INCOMPLÈTES, SUR SA DÉCISION (4 décembre 2026)

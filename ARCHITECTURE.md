@@ -39071,5 +39071,14 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 
 **Le retour arrière ne touche jamais la base** : il refait servir une image déjà poussée. Il tient tant que la règle « étendre, puis contracter plus tard » est tenue.
 
-**Ce qui n'est pas tenu** : l'amorçage de la base Scaleway (droits par défaut de `atlas_owner` vers `atlas_app`, `scripts/bootstrap-postgres-ci.sql`) n'est fait par personne ; plusieurs migrations comptent dessus sans donner de droit (0081). Lot suivant, `TODO.md`.
+**L'amorçage de la base Scaleway** est tenu par le migrateur depuis le §638.
 
+## §638 : La base Scaleway est amorcée par le migrateur, à chaque déploiement, et ce qu'il ne peut pas poser, il le vérifie
+
+**Pourquoi le migrateur.** En CI et sur le banc, `scripts/bootstrap-postgres-ci.sql`, joué en superutilisateur, pose les droits par défaut de `atlas_owner` vers `atlas_app` ; plusieurs migrations (0081, 0084, 0123…) comptent dessus et ne donnent aucun droit. Chez Scaleway, la base n'a plus d'adresse publique et personne n'a de superutilisateur : seul le migrateur la joint. Un geste « à faire une fois à la main » sur une base injoignable ne serait jamais fait. `scripts/_amorcer-base.mjs` l'encadre donc : avant les migrations, les droits par défaut (`ALTER DEFAULT PRIVILEGES FOR ROLE CURRENT_USER`, permis à tout rôle sur ses propres objets) ; après, la politique `sauvegarde_lit_tout` sur chaque table sous RLS (SCW-07), y compris celle du jour. Idempotent.
+
+**Jamais `GRANT … ON ALL TABLES` à `atlas_app`.** Rejoué à chaque déploiement, il défait les `REVOKE` des migrations (0064 ferme `users`). Les droits par défaut posés avant la première migration donnent l'état exact de la CI ; `scripts/test-amorcer-base-scaleway.ts` le prouve table par table, dans les deux sens, et après un second passage.
+
+**Connexion, usage du schéma et droit de créer se VÉRIFIENT, ils ne se posent pas.** Scaleway interdit `GRANT CONNECT` sur une base de sa console, et sans droit de transmission PostgreSQL rend un avertissement, pas une erreur : la première version annonçait « CONNECT posé » sur un droit absent. Ces droits viennent des cases de la console (`atlas_owner` « All », `atlas_app` « Read/Write », `atlas_sauvegarde` « Read », sur la base vide) ; l'amorçage refuse en nommant la case qui manque (`verdictDesRoles`). Recliquer « Update permissions » sur `atlas_app` après coup rouvrirait toutes les tables : le document de retour le lui interdit, rien dans le code ne le détecte.
+
+**SCW-05 tient au même endroit** : un `atlas_app` superutilisateur ou BYPASSRLS fait refuser la migration, donc la bascule.
