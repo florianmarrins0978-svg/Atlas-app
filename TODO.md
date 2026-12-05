@@ -3,7 +3,7 @@
 ## ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
 
 1. **L'accès limité à Scaleway** : `docs/A-FAIRE.md` §20. Il crée la clé de lecture, Claude ouvre `request_credential` (hôte `api.scaleway.com`), puis vérifie **d'abord** les sauvegardes automatiques de la base. La clé d'écriture, conteneurs seulement, vient après. Jamais de clé qui touche la base ou le stockage.
-2. **Son icône grise** : qu'il ajoute Cause une seconde fois à l'écran d'accueil depuis app.cause.fr dans Safari, et dise si le C point apparaît (entrée « L'ICÔNE RESTE LE C POINT » ci-dessous).
+2. **Son icône grise, NON RÉSOLUE** : il l'a refait depuis app.cause.fr/bienvenue (capture du 6 décembre, 0 h 26), la feuille d'ajout de Safari montre encore le C gris. Mon explication « l'iPhone garde l'icône du premier ajout » était FAUSSE. Vu de dehors, tout est juste : le lien est dans le `<head>`, l'icône et celles du manifeste partent en 200 sans connexion, PNG valide, WhatsApp l'affiche. Deux pages d'essai pour trancher, sur son téléphone : `appli/essai-icone-a.html` (le lien pointe vers app.cause.fr) et `appli/essai-icone-b.html` (une copie sur github.io). Lecture dans le commentaire des pages. Rien n'est corrigé tant qu'on ne sait pas.
 
 ## ⏳ EN PRODUCTION, LE CODE DE CRÉATION DE COMPTE NE PART PAS (5 décembre 2026, 22 h 46)
 
