@@ -45,13 +45,22 @@ sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
 argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 `test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.
 
-## ⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)
+## ⏳ L'ICÔNE RESTE LE C POINT : IL FAUT QU'ELLE ARRIVE SUR SON IPHONE (5 décembre 2026)
+
+**Sa décision, devant la planche 9 :** *« Non, j'aime pas en fait. Il faut vraiment que ça soit le C point comme celui qui était censé être dans l'appli. »* Le C point est déjà installé dans le code depuis le 18 novembre (`public/icones/apple-touch-icon.png`, regardé ce jour). Les planches 8 et 9 sont **écartées** ; elles restent, elles racontent le chemin.
+
+**Le vrai travail : son iPhone affiche la tuile de secours (C blanc sur gris).** Il n'a pas reçu l'icône. Hypothèses, aucune vérifiée : l'appli a été ajoutée avant le 18 novembre, ou depuis une adresse qui demande une connexion (iOS va chercher l'icône sans cookies).
+
+- **Le geste sûr qu'on lui donne** : ajouter Cause une seconde fois à l'écran d'accueil depuis Safari, à la même adresse, et regarder la nouvelle icône. **Ne pas lui faire supprimer l'ancienne** avant de savoir : une appli d'écran d'accueil iOS a son propre stockage, et `src/app/chantiers/[id]/notes-gardees.ts` y garde des notes dans IndexedDB ; la supprimer peut perdre des notes non envoyées (`CLAUDE.md` §4 septies).
+- Si la nouvelle est encore grise : demander depuis quelle adresse il l'ajoute, et regarder ce que cette adresse rend pour `/icones/apple-touch-icon.png` sans connexion.
+
+## ~~⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
 
 **Sa réponse devant la planche du C en couleurs (ci-dessous) :** *« garde le C blanc sur fond noir, ouvre un petit peu plus le C, pas beaucoup plus mais un petit peu plus, et écrit AUSE collé à l'intérieur du C et qui traverse et qui sort par la bouche du C. »*
 
 **La planche :** `appli/icone-de-cause-9.html`. Le C d'Inter 400 blanc sur noir, ses bouts reculés (masque `OUVERTURES`), AUSE en Inter qui part contre la paroi intérieure et sort par l'ouverture. Réglages : ouverture (comme avant, un peu plus, encore un peu), taille de AUSE (petit, moyen, grand), épaisseur (fin, gras), couleur (blanc, or, gris). **Ce qu'il a à dire : un choix par réglage.** Le mot qui dépasse oblige à rendre le C plus petit que sur la planche 8.
 
-## ⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)
+## ~~⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
 
 **Sa demande, avec une capture de son écran d'accueil (Cause y porte un C blanc sur gris) :** *« le C, gris, en vrai, je l'aime bien. Juste, garde-moi le C comme ça. Et le fond gris, tu me le mets différentes couleurs [...] je te laisse un peu te faire ton kiff. »*
 

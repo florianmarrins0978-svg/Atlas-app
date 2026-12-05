@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-05
 
+- **L'icône reste le C point** : planches 8 et 9 écartées par lui. Son iPhone montre la tuile grise de secours, donc l'icône ne lui parvient pas ; le geste sûr pour le vérifier est noté dans `TODO.md`.
 - **Planche : AUSE sort du C** (`appli/icone-de-cause-9.html`), le C blanc sur noir un peu plus ouvert.
 - **Planche : le C gris de son téléphone, en dix-huit couleurs** (`appli/icone-de-cause-8.html`).
 - **Planche : toutes les icônes de Cause sur une page** (`appli/icone-de-cause-toutes.html`) : les 24 versions des sept planches réunies, pour choisir sans ouvrir sept adresses.
