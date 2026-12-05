@@ -136,7 +136,9 @@ async function main() {
     assert.match(await page.locator('[data-atlas="apercu-en-attente"]').innerText(), /^(\d+ lignes à justifier : elles n’y sont pas encore|1 ligne à justifier : elle n’y est pas encore)\.$/);
     const ranger = page.locator('[data-atlas="arreter-et-ranger"]');
     assert.equal(await ranger.getAttribute("aria-disabled"), "true");
-    await ranger.click();
+    // Grisé par `aria-disabled`, que Playwright lit comme « pas cliquable » :
+    // lui le touche quand même, et c'est ce toucher-là qui doit dire pourquoi.
+    await ranger.click({ force: true });
     await page.waitForSelector('[role="alert"]:has-text("Possible une fois")');
     assert.equal((await pool.query(`SELECT count(*)::int AS n FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise])).rows[0].n, 0, "un dossier incomplet a été rangé");
   });
