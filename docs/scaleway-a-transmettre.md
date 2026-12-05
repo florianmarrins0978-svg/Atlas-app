@@ -152,6 +152,19 @@ Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (
 
 **Le droit.** Amsterdam est dans l'Union européenne, chez la même société (Scaleway SAS). Rien dans les conditions ni dans les mentions légales ne promet un hébergement en France (vérifié le 5 décembre 2026). L'annexe des sous-traitants du contrat de traitement des données n'est pas encore écrite (`docs/RGPD.md` §3) : quand elle le sera, elle donnera la région réelle.
 
+## G. Réponses au point d'étape du 5 décembre 2026
+
+| Question ou constat | Réponse |
+|---|---|
+| Liste complète en `nl-ams` | ce document, parties A à F |
+| Local Storage imposé ? | **préféré, pas indispensable** : Block Storage tiendrait aussi, **à condition** que la copie horaire SCW-16 tourne avant le premier client (`docs/lot-sauvegarde-cloture.md`, décision 1 bis). Comme la base est vide et se recrée de toute façon, Local Storage reste le bon choix |
+| Le retour à Paris | partie F |
+| Les noms `atlas_*` | **ils restent tels quels.** 85 migrations et l'amorçage du migrateur nomment `atlas_app` ; les renommer casserait sans rien montrer (`ARCHITECTURE.md` §581). Ce sont des noms internes, aucun client ne les voit |
+| PostgreSQL 17 | **prendre 16 si la console le propose** : c'est la version sur laquelle les 222 migrations sont éprouvées (CI et ici). 17 devrait passer, mais ce n'est **pas vérifiable ICI** |
+| L'utilisateur `cause_admin` | il reste, pour la console seulement. **Son mot de passe ne va dans aucun conteneur** : l'appli prend `atlas_app`, le migrateur `atlas_owner` |
+| « Snapshots automatisés » | c'est le nom des sauvegardes sous Block Storage. Après la recréation en Local Storage, l'onglet doit parler de **backups** ; y régler 30 jours (SCW-03) et la fréquence maximale (SCW-04) |
+| Textes légaux | « dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié) |
+
 ## Ce qui n'est pas vérifiable ICI
 
 Le vrai déploiement. Et deux points de confiance moyenne : que la case « Read/Write » donne bien à `atlas_app` la connexion à la base (sinon le migrateur refuse au premier déploiement, sans rien basculer) ; et que Scaleway n'offre pas de transfert de base entre régions.

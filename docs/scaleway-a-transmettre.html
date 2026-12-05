@@ -480,6 +480,45 @@
 </tr>
 </tbody></table></div>
 <p><strong>Le droit.</strong> Amsterdam est dans l'Union européenne, chez la même société (Scaleway SAS). Rien dans les conditions ni dans les mentions légales ne promet un hébergement en France (vérifié le 5 décembre 2026). L'annexe des sous-traitants du contrat de traitement des données n'est pas encore écrite (<code>docs/RGPD.md</code> §3) : quand elle le sera, elle donnera la région réelle.</p>
+<h2 id="g-réponses-au-point-détape-du-5-décembre-2026">G. Réponses au point d'étape du 5 décembre 2026</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Question ou constat</th>
+<th>Réponse</th>
+</tr></thead><tbody>
+<tr>
+<td>Liste complète en <code>nl-ams</code></td>
+<td>ce document, parties A à F</td>
+</tr>
+<tr>
+<td>Local Storage imposé ?</td>
+<td><strong>préféré, pas indispensable</strong> : Block Storage tiendrait aussi, <strong>à condition</strong> que la copie horaire SCW-16 tourne avant le premier client (<code>docs/lot-sauvegarde-cloture.md</code>, décision 1 bis). Comme la base est vide et se recrée de toute façon, Local Storage reste le bon choix</td>
+</tr>
+<tr>
+<td>Le retour à Paris</td>
+<td>partie F</td>
+</tr>
+<tr>
+<td>Les noms <code>atlas_*</code></td>
+<td><strong>ils restent tels quels.</strong> 85 migrations et l'amorçage du migrateur nomment <code>atlas_app</code> ; les renommer casserait sans rien montrer (<code>ARCHITECTURE.md</code> §581). Ce sont des noms internes, aucun client ne les voit</td>
+</tr>
+<tr>
+<td>PostgreSQL 17</td>
+<td><strong>prendre 16 si la console le propose</strong> : c'est la version sur laquelle les 222 migrations sont éprouvées (CI et ici). 17 devrait passer, mais ce n'est <strong>pas vérifiable ICI</strong></td>
+</tr>
+<tr>
+<td>L'utilisateur <code>cause_admin</code></td>
+<td>il reste, pour la console seulement. <strong>Son mot de passe ne va dans aucun conteneur</strong> : l'appli prend <code>atlas_app</code>, le migrateur <code>atlas_owner</code></td>
+</tr>
+<tr>
+<td>« Snapshots automatisés »</td>
+<td>c'est le nom des sauvegardes sous Block Storage. Après la recréation en Local Storage, l'onglet doit parler de <strong>backups</strong> ; y régler 30 jours (SCW-03) et la fréquence maximale (SCW-04)</td>
+</tr>
+<tr>
+<td>Textes légaux</td>
+<td>« dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié)</td>
+</tr>
+</tbody></table></div>
 <h2 id="ce-qui-nest-pas-vérifiable-ici">Ce qui n'est pas vérifiable ICI</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le vrai déploiement. Et deux points de confiance moyenne : que la case « Read/Write » donne bien à <code>atlas_app</code> la connexion à la base (sinon le migrateur refuse au premier déploiement, sans rien basculer) ; et que Scaleway n'offre pas de transfert de base entre régions.</p>
