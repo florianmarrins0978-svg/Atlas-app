@@ -164,7 +164,7 @@ Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (
 | Les noms `atlas_*` | **ils restent tels quels.** 85 migrations et l'amorçage du migrateur nomment `atlas_app` ; les renommer casserait sans rien montrer (`ARCHITECTURE.md` §581). Ce sont des noms internes, aucun client ne les voit |
 | PostgreSQL 17 | gardé avec la base. Les 222 migrations sont éprouvées en 16 ; en 17 ce n'est **pas vérifiable ICI** : le premier déploiement le dira, et un échec de migration ne bascule rien |
 | L'utilisateur `cause_admin` | il reste, pour la console seulement. **Son mot de passe ne va dans aucun conteneur** : l'appli prend `atlas_app`, le migrateur `atlas_owner` |
-| « Snapshots automatisés » | c'est le nom des sauvegardes sous Block Storage. Après la recréation en Local Storage, l'onglet doit parler de **backups** ; y régler 30 jours (SCW-03) et la fréquence maximale (SCW-04) |
+| « Snapshots automatisés » | sous Block Storage il y a aussi des **sauvegardes logiques** (onglet Sauvegardes). Leur réglage automatique se lit dans l'onglet **Paramètres** de la base : 30 jours (SCW-03), fréquence maximale (SCW-04) |
 | Textes légaux | « dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié) |
 
 ## Ce qui n'est pas vérifiable ICI
