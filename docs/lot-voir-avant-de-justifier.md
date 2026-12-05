@@ -6,9 +6,9 @@
 
 | | |
 |---|---|
-| **État** | codé sur la branche `claude/modest-albattani-fw7sim`, **pas sur `main`** |
+| **État** | **sur `main`** le 5 décembre 2026 |
 | **Niveau** | 3 (le dossier comptable touche à l'argent) : la batterie complète est obligatoire avant `main` |
-| **Batterie** | **non jouée**, sur sa consigne. Elle attend son « oui » |
+| **Batterie** | une seule pour les deux lots, le 5 décembre : 875 suites sur 876 ; le rouge venait du test (il ne savait pas toucher un bouton grisé), corrigé et rejoué vert |
 | **Joué ici** | `test-dossiers-comptables-db.ts` : rouge avec l'ancien code (2 échecs), puis 18 sur 18 ; `test-dossier-comptable-pdf.ts` : 25 sur 25 ; types, lint et les contrôles de forme |
 | **Regardé** | les deux écrans, sur le vrai serveur reconstruit : identiques à la planche |
 
@@ -38,7 +38,4 @@ Le **pied de chaque page** du PDF disait encore « Dossier justifié ». La plan
 
 ## Ce qui reste
 
-| | Qui |
-|---|---|
-| La batterie complète (environ 50 minutes), puis `main` | toi, ton « oui » |
-| La suite navigateur `test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué : elle se jouera dans la batterie | la batterie |
+Rien.

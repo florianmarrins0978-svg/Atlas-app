@@ -22,11 +22,11 @@ Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Ba
 - **la batterie passe encore `REDIS_URL` aux étapes navigateur** (`_etapes-batterie.ts`, `_bases-essai.ts`) : sans effet depuis ce lot, puisque leur serveur tourne en production. À retirer dans un lot d'outillage, une fois cette batterie verte ;
 - **son espace garde son service Redis** (`.devcontainer/docker-compose.yml`) : il ne sert plus en production. Le retirer est un autre lot, sur son accord.
 
-## ⏳ LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE (4 décembre 2026) : CODÉ LE 5 DÉCEMBRE, LA BATTERIE ATTEND SON « OUI »
+## ✅ LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE (4 décembre 2026) : SUR `main` LE 5 DÉCEMBRE
 
-Planche validée (« c'est bien »), puis le numéro de TVA demandé en plus. Codé sur `claude/modest-albattani-fw7sim` (`ARCHITECTURE.md` §640). Reste : la batterie, puis `main` ; regarder l'écran sur un serveur (pas fait ici) ; une suite navigateur demanderait un faux registre au serveur de la batterie (`REGISTRE_ENTREPRISES_BASE`), à prévoir.
+Planche validée (« c'est bien »), puis le numéro de TVA demandé en plus. Codé sur `claude/modest-albattani-fw7sim` (`ARCHITECTURE.md` §640). Batterie verte, sur `main`. Reste : regarder l'écran sur un serveur (pas fait ici) ; une suite navigateur demanderait un faux registre au serveur de la batterie (`REGISTRE_ENTREPRISES_BASE`), à prévoir.
 
-## ⏳ VOIR LE DOSSIER AVANT DE TOUT JUSTIFIER (4 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+## ✅ VOIR LE DOSSIER AVANT DE TOUT JUSTIFIER (4 décembre 2026) : SUR `main` LE 5 DÉCEMBRE
 
 Sa demande : *« j'étais censé pouvoir voir le document que le comptable allait
 recevoir avant de lui envoyer »*. L'aperçu existe (1er décembre) mais ne

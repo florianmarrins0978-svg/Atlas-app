@@ -6,8 +6,8 @@
 
 | | |
 |---|---|
-| **État** | codé sur la branche `claude/modest-albattani-fw7sim`, **pas sur `main`** |
-| **Batterie** | **non jouée**, sur ta consigne. Elle attend ton « oui » |
+| **État** | **sur `main`** le 5 décembre 2026 |
+| **Batterie** | une seule pour les deux lots, le 5 décembre : 875 suites sur 876 ; le rouge venait du test (il ne savait pas toucher un bouton grisé), corrigé et rejoué vert |
 | **Joué ici** | `test-registre-entreprises.ts` (0 échec, cas neufs : la forme, l'entreprise non publiée, l'adresse de la BAN) ; types, lint, et les contrôles de forme (tirets, flèches, code mort, couches, pansements, chartes) |
 | **Pas regardé** | l'écran lui-même : aucun serveur lancé ici. À regarder avant `main` |
 
@@ -32,5 +32,4 @@
 | | Qui |
 |---|---|
 | Regarder l'écran sur un serveur, avec un vrai SIRET | moi, sur ton « oui » pour lancer un serveur |
-| La batterie complète, puis `main` | toi, ton « oui » |
 | Une suite navigateur : elle demande un faux registre pour le serveur de la batterie | à prévoir |
