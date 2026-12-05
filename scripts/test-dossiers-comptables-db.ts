@@ -97,12 +97,18 @@ async function main() {
     assert.equal(r.ok, false);
   });
 
-  // Sa demande du 30 novembre 2026 : voir le dossier avant de l'arrêter. Le
-  // même refus que l'arrêt, et rien de rangé tant qu'il ne l'a pas dit.
-  await test("l'aperçu refuse comme l'arrêt tant qu'une ligne attend sa pièce", async () => {
+  // Sa demande du 30 novembre 2026 : voir le dossier avant de l'arrêter. Puis
+  // celle du 4 décembre : le voir AVANT d'avoir tout justifié (planche
+  // `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`). L'aperçu se
+  // compose sans les lignes qui attendent, et les compte ; l'arrêt, lui,
+  // refuse toujours (le test au-dessus).
+  await test("l'aperçu se compose sans les lignes qui attendent, et dit combien attendent", async () => {
     const r = await composerLeDossier(ctx, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
-    assert.equal(r.ok, false);
-    assert.match((r as { raison: string }).raison, /^2 lignes attendent encore un justificatif/);
+    assert.equal(r.ok, true, JSON.stringify(r));
+    const d = (r as { dossier: DossierCompose }).dossier;
+    assert.equal(d.enAttente, 2);
+    assert.doesNotMatch(d.fec, /GASOIL|ROUEN/, "une ligne qui attend sa pièce est entrée dans le FEC");
+    assert.equal((await listerDossiers(ctx)).length, 0, "l'aperçu ne doit rien ranger");
   });
 
   let apercu: DossierCompose | null = null;
@@ -114,6 +120,7 @@ async function main() {
     const r = await composerLeDossier(ctx, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
     assert.equal(r.ok, true, JSON.stringify(r));
     apercu = (r as { dossier: DossierCompose }).dossier;
+    assert.equal(apercu.enAttente, 0);
     assert.equal(Buffer.from(apercu.pdf).subarray(0, 5).toString("latin1"), "%PDF-");
     assert.equal(Buffer.from(apercu.excel).subarray(0, 2).toString("latin1"), "PK");
     assert.deepEqual(apercu.feuilles.map((f) => f.nom), ["Ventes", "Achats", "Banque", "Comptes"]);

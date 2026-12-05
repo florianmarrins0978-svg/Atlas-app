@@ -122,6 +122,27 @@ async function main() {
     assert.equal(await carte.locator('[data-atlas="arreter-et-ranger"]').count(), 0);
   });
 
+  // Sa demande du 4 décembre 2026 : voir le dossier AVANT d'avoir tout
+  // justifié (planche `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`).
+  // Par SON chemin : le bouton sous l'arrêt grisé, l'aperçu qui dit combien
+  // attendent, et « Arrêter et ranger » qui ne range rien.
+  await test("tant qu'une ligne attend, « Voir le dossier » ouvre l'aperçu, qui le dit, et rien ne se range", async () => {
+    await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+    const voir = carte.locator('[data-atlas="voir-le-dossier"]');
+    assert.equal(await voir.count(), 1, "« Voir le dossier » manque sous l'arrêt grisé");
+    await voir.click();
+    await page.waitForURL(/\/termines\/comptable\/apercu\?/, { timeout: 60_000 });
+    await page.waitForSelector('[data-atlas="page-pdf"]', { timeout: 60_000 });
+    assert.match(await page.locator('[data-atlas="apercu-en-attente"]').innerText(), /^(\d+ lignes à justifier : elles n’y sont pas encore|1 ligne à justifier : elle n’y est pas encore)\.$/);
+    const ranger = page.locator('[data-atlas="arreter-et-ranger"]');
+    assert.equal(await ranger.getAttribute("aria-disabled"), "true");
+    // Grisé par `aria-disabled`, que Playwright lit comme « pas cliquable » :
+    // lui le touche quand même, et c'est ce toucher-là qui doit dire pourquoi.
+    await ranger.click({ force: true });
+    await page.waitForSelector('[role="alert"]:has-text("Possible une fois")');
+    assert.equal((await pool.query(`SELECT count(*)::int AS n FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise])).rows[0].n, 0, "un dossier incomplet a été rangé");
+  });
+
   // Ce que le Check up aurait fait : la mention « ticket perdu » validée.
   // Et le reste du dossier en cours, au compte de démonstration, l'est aussi :
   // ce n'est pas l'objet de cette suite.

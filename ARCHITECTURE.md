@@ -39082,3 +39082,28 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 **Connexion, usage du schéma et droit de créer se VÉRIFIENT, ils ne se posent pas.** Scaleway interdit `GRANT CONNECT` sur une base de sa console, et sans droit de transmission PostgreSQL rend un avertissement, pas une erreur : la première version annonçait « CONNECT posé » sur un droit absent. Ces droits viennent des cases de la console (`atlas_owner` « All », `atlas_app` « Read/Write », `atlas_sauvegarde` « Read », sur la base vide) ; l'amorçage refuse en nommant la case qui manque (`verdictDesRoles`). Recliquer « Update permissions » sur `atlas_app` après coup rouvrirait toutes les tables : le document de retour le lui interdit, rien dans le code ne le détecte.
 
 **SCW-05 tient au même endroit** : un `atlas_app` superutilisateur ou BYPASSRLS fait refuser la migration, donc la bascule.
+
+## §639 : L'aperçu du dossier se compose sans les lignes qui attendent ; seul l'arrêt les refuse
+
+**Sa demande du 4 décembre 2026** : *« j'étais censé pouvoir voir le document que le comptable allait recevoir avant de lui envoyer »*. L'aperçu (1er décembre) partageait le refus de l'arrêt : tant qu'une ligne attendait sa pièce, il ne s'ouvrait pas, et son bouton n'existait même pas à l'écran. Planche validée : `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`.
+
+**Une seule composition reste la règle** (`composerLeDossier`, pour l'aperçu comme pour l'arrêt). Ce qui a bougé : la composition écarte les lignes qui attendent (`ligneAJustifier`) et les compte dans `DossierCompose.enAttente` ; c'est `arreterLeDossier` qui refuse dès que ce compte n'est pas nul, avec la phrase d'avant. Écarté : un second chemin « aperçu incomplet » à côté du premier, deux compositions finiraient par donner deux dossiers.
+
+**Le PDF ne ment jamais sur ce qu'il est.** `DonneesDossier.enAttente` décide du titre (`titreDuDossier` : « Dossier en cours » ou « Dossier justifié », sur la couverture, les pages de suite, le pied et le titre du document) et de la bande de la couverture (rouge, « N lignes de la banque attendent leur justificatif. »). Un dossier rangé en a toujours zéro.
+
+**Ce qui change dans les numéros** : les pièces « A » se numérotent sur les lignes présentes. Un aperçu incomplet peut donc montrer d'autres numéros que le dossier rangé plus tard ; l'aperçu le dit en tête (« elles n'y sont pas encore »).
+
+## §640 : Réglages reprend la fiche du registre sous le SIRET, et calcule le numéro de TVA
+
+**Son idée du 4 décembre 2026** : *« quand je tape mon numéro de SIRET, il ne me propose pas mon entreprise »*, puis *« et pareil pour le numéro de TVA intracommunautaire »*. Planche `appli/soignee/siret-repris-du-registre.html`.
+
+**Une seule fiche, deux écrans.** La carte « Au registre des entreprises » vivait dans `src/app/creer-un-compte/page.tsx` ; elle devient `src/components/atlas/AuRegistre.tsx`, et Réglages la monte sous le SIRET (`LigneReglage.apres`). Deux dessins auraient fini par dire la même chose autrement.
+
+**Rien ne s'écrit sans son geste.** La fiche se demande quand le champ SIRET est quitté avec un SIRET bien formé ; « Reprendre ces informations » écrit le nom (tel que le registre l'écrit, souvent en capitales : il le réécrit comme il veut), la forme (codes INSEE connus seulement, `FORME_DU_CODE`, sinon rien) et l'adresse. **L'adresse prend la forme de la Base Adresse Nationale seulement si elle y correspond exactement** (`adresseEcriteCommeLaBan`) ; sinon elle reste celle du registre : une suggestion proche serait une autre adresse.
+
+**Une entreprise en diffusion partielle** n'a ni nom ni adresse publiés : la fiche le dit, et la forme n'est pas lue non plus.
+
+**Le numéro de TVA ne se demande pas au registre : il se calcule** (`numeroTvaFrancais`, clé sur le SIREN). Il ne s'écrit que si l'entreprise est assujettie et que la case est vide (en reprenant la fiche, ou en choisissant « Assujettie ») : une entreprise en franchise n'en imprime pas, et un numéro tapé n'est jamais remplacé.
+
+**La porte serveur** (`ficheDuRegistreAction`) : titulaire seulement, limitée par `LIMITES.questionSiren` sur la clé `registre-reglages:<utilisateur>`, et toute panne rend « rien » après journalisation : l'écran reste un champ ordinaire.
+

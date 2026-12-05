@@ -20,6 +20,7 @@ import { composerTelephone, PAYS_PAR_DEFAUT } from "@/lib/telephone";
 import { etatDemi, MOT_ETAT, partDeLaBarre } from "@/lib/planning-jour";
 import { couleurDApparence } from "@/lib/couleurs-planning";
 import { charte } from "@/lib/chartes";
+import AuRegistre from "@/components/atlas/AuRegistre";
 import { colors, surPlein } from "@/lib/design-tokens";
 import PorteDeNuit, { SERIF } from "@/components/atlas/PorteDeNuit";
 import SaisieDuCode from "@/components/atlas/SaisieDuCode";
@@ -547,36 +548,6 @@ export default function CreerUnComptePage() {
 
 const REFUS_INCONNU = "Ce SIRET n'est pas au registre des entreprises. Vérifiez les chiffres.";
 const REFUS_FERME = "Ce SIRET est fermé au registre des entreprises. Tapez celui de votre adresse actuelle.";
-
-/**
- * CE QUE LE REGISTRE DIT DE CE SIRET, sous la case : sa planche du 23 novembre.
- * C'est ce qui partira sur ses devis et ses factures. Une entreprise en
- * diffusion partielle n'a ni nom ni adresse publiés : la carte n'en montre pas.
- */
-function AuRegistre({ nom, adresse }: { nom: string | null; adresse: string | null }) {
-  return (
-    <div
-      className="mt-3 rounded-[18px] px-[18px] py-[14px]"
-      data-atlas="siret-au-registre"
-      role="status"
-      style={{ background: colors.card, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
-    >
-      <p className="text-[13px] font-semibold" style={{ color: colors.muted }}>
-        Au registre des entreprises
-      </p>
-      {nom && (
-        <p className="mt-1 text-[17px] font-semibold leading-[1.35]" style={{ color: colors.ink }}>
-          {nom}
-        </p>
-      )}
-      {adresse && (
-        <p className="mt-[2px] text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-          {adresse}
-        </p>
-      )}
-    </div>
-  );
-}
 
 /**
  * LE SIREN QUI A DÉJÀ EU SON ESSAI, sous la case du SIRET : sa planche du

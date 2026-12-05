@@ -61,6 +61,12 @@ export type DossierCompose = {
   excel: Uint8Array;
   feuilles: Feuille[];
   fec: string;
+  /**
+   * Les lignes du relevé qui attendent encore leur pièce : elles ne sont PAS
+   * dans les trois fichiers. L'aperçu le dit (sa demande du 4 décembre 2026) ;
+   * l'arrêt refuse tant qu'il en reste une.
+   */
+  enAttente: number;
 };
 export type ResultatComposition = { ok: true; dossier: DossierCompose } | { ok: false; raison: string };
 
@@ -225,7 +231,9 @@ async function piecesDejaRangees(ctx: Ctx, du: string): Promise<Record<string, n
  * (planche `appli/soignee/apercu-du-dossier.html`, validée le 1er décembre).
  *
  * **Une seule composition pour l'aperçu et pour l'arrêt** : les mêmes refus,
- * les mêmes trois fichiers. Rien n'est écrit, ni dans la base ni dans le
+ * les mêmes trois fichiers. Une seule différence, sa demande du 4 décembre
+ * 2026 : des lignes qui attendent leur pièce n'empêchent pas l'aperçu (elles
+ * restent hors des fichiers, et `enAttente` les compte), mais l'arrêt. Rien n'est écrit, ni dans la base ni dans le
  * stockage ; un dossier rangé, lui, ne change plus (0144).
  */
 export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatComposition> {
@@ -237,14 +245,12 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   const refus = refusDArret({ du, au: demande.au, aujourdhui });
   if (refus) return { ok: false, raison: refus };
 
-  const lignes = await lignesDuReleve(ctx, du, demande.au);
-  const manquent = lignes.filter(ligneAJustifier).length;
-  if (manquent > 0) {
-    return {
-      ok: false,
-      raison: `${manquent} ${manquent > 1 ? "lignes attendent" : "ligne attend"} encore un justificatif avant cette date. Réglez-les d'abord au Check up.`,
-    };
-  }
+  // Une ligne qui attend sa pièce n'entre dans aucun des trois fichiers :
+  // l'aperçu montre le dossier tel qu'il est, et dit combien attendent (sa
+  // planche du 4 décembre 2026). C'est l'arrêt qui refuse, pas la composition.
+  const duReleve = await lignesDuReleve(ctx, du, demande.au);
+  const lignes = duReleve.filter((l) => !ligneAJustifier(l));
+  const enAttente = duReleve.length - lignes.length;
 
   const [entreprise, liaison, deja] = await Promise.all([getEntreprise(ctx), liaisonDeLEntreprise(ctx), piecesDejaRangees(ctx, du)]);
   const numerosPayes = lignes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
@@ -303,19 +309,27 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
     comptes,
     exigibilite,
     franchise: x.franchise,
+    enAttente,
   });
   const ecritures = ecrituresDuDossier({ du, au: demande.au, exigibilite, franchise: x.franchise, comptes, ventes: ventes.periode, lignes: pourLePdf, especes });
   const fec = texteDuFec(ecritures);
   const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
   const excel = await ecrireClasseur(feuilles, demande.maintenant);
 
-  return { ok: true, dossier: { du, au: demande.au, gardeJusquAu: garde, pdf, excel, feuilles, fec } };
+  return { ok: true, dossier: { du, au: demande.au, gardeJusquAu: garde, pdf, excel, feuilles, fec, enAttente } };
 }
 
 /** « Arrêter et ranger » : le dossier composé comme l'aperçu l'a montré, puis rangé, et il ne change plus. */
 export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatArret> {
   const c = await composerLeDossier(ctx, demande);
   if (!c.ok) return c;
+  const manquent = c.dossier.enAttente;
+  if (manquent > 0) {
+    return {
+      ok: false,
+      raison: `${manquent} ${manquent > 1 ? "lignes attendent" : "ligne attend"} encore un justificatif avant cette date. Réglez-les d'abord au Check up.`,
+    };
+  }
   const { du, au, gardeJusquAu: garde, pdf, excel, fec } = c.dossier;
   const dossier = `entreprises/${ctx.entrepriseId}/dossiers`;
   const [objetPdf, objetExcel, objetFec] = await Promise.all([

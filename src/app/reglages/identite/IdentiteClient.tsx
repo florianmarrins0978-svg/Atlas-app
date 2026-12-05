@@ -7,12 +7,14 @@ import ChampAdresse from "@/components/atlas/ChampAdresse";
 import ChampTelephone from "./ChampTelephone";
 import ChampFormeJuridique from "./ChampFormeJuridique";
 import ChampFinDExercice from "./ChampFinDExercice";
-import { majIdentiteAction } from "./actions";
+import { ficheDuRegistreAction, majIdentiteAction, type FicheDuRegistre } from "./actions";
+import AuRegistre from "@/components/atlas/AuRegistre";
+import { numeroTvaFrancais } from "@/lib/autoliquidation";
 import { deposerAttestationAction, retirerAttestationAction } from "./attestation-actions";
 import { ATTESTATION_FORMATS, refusDeLAttestation } from "@/lib/attestation-decennale";
 import BarreEnregistrer from "@/components/atlas/BarreEnregistrer";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
-import { sirenDepuisSiret } from "@/lib/siren";
+import { sirenDepuisSiret, siretBienForme } from "@/lib/siren";
 import { formeADuCapital, formeConnue } from "@/lib/formes-juridiques";
 import { capitalEnBase } from "@/lib/mentions-legales";
 import { enTeteDuDocument, type EnTeteDocument } from "@/lib/en-tete-document";
@@ -266,6 +268,54 @@ export default function IdentiteClient({
   }
 
   const siren = sirenDepuisSiret(valeurs.siret);
+
+  /**
+   * LA FICHE DU REGISTRE sous le SIRET (sa planche du 4 décembre 2026) : elle
+   * vaut pour les chiffres qui l'ont demandée, et seulement pour eux. « Repris »
+   * remplace la fiche par une ligne, jusqu'au prochain SIRET.
+   */
+  const [fiche, setFiche] = useState<{ pour: string; lue: Extract<FicheDuRegistre, { etat: "trouve" }>; reprise: boolean } | null>(null);
+  const chiffresDuSiret = valeurs.siret.replace(/\D/g, "");
+  const ficheDuSiret = fiche && fiche.pour === chiffresDuSiret ? fiche : null;
+  /** Le numéro de TVA écrit par Cause à partir du SIREN, pour le dire sous la case. */
+  const [tvaTiree, setTvaTiree] = useState<string | null>(null);
+
+  function demanderLaFiche(saisi: string) {
+    if (!siretBienForme(saisi)) return;
+    const pour = saisi.replace(/\D/g, "");
+    if (fiche?.pour === pour) return;
+    void ficheDuRegistreAction(saisi).then((lue) => {
+      if (lue.etat === "trouve") setFiche({ pour, lue, reprise: false });
+    });
+  }
+
+  /**
+   * Le numéro de TVA se CALCULE à partir du SIREN (`numeroTvaFrancais`) : il
+   * s'écrit seul, quand il n'y en a pas encore et que l'entreprise facture la
+   * TVA, comme à la création de compte (« Tiré de votre SIRET. »). Un numéro
+   * déjà tapé n'est jamais remplacé.
+   */
+  function tvaDuSiren(regime: Identite["regimeTva"]): Partial<Identite> {
+    if (regime !== "assujettie" || valeurs.numeroTva.trim() !== "" || !siren) return {};
+    const numero = numeroTvaFrancais(siren);
+    setTvaTiree(numero);
+    return { numeroTva: numero };
+  }
+
+  function reprendreLaFiche() {
+    if (!ficheDuSiret) return;
+    const { nom, adresse, forme } = ficheDuSiret.lue;
+    const partiel: Partial<Identite> = {
+      ...(nom ? { nom } : {}),
+      ...(adresse ? { adresse } : {}),
+      ...(forme ? { formeJuridique: forme } : {}),
+      ...tvaDuSiren(valeurs.regimeTva),
+    };
+    for (const [cle, v] of Object.entries(partiel)) ecrire(cle as keyof Identite, v as never);
+    enregistrer(partiel);
+    setFiche({ ...ficheDuSiret, reprise: true });
+  }
+
   const manquent = casesQuiManquent(valeurs, assureurEnregistre, attestationDeposee, sap);
   const societe = formeADuCapital(valeurs.formeJuridique);
   /**
@@ -368,13 +418,17 @@ export default function IdentiteClient({
           placeholder="14 chiffres"
           chiffres
           onChange={(v) => ecrire("siret", v)}
-          onFini={(duChamp) => enregistrer({ siret: duChamp })}
+          onFini={(duChamp) => {
+            enregistrer({ siret: duChamp });
+            demanderLaFiche(duChamp);
+          }}
           manquant={manquent.has("siret")}
           empeche="Vos factures ne sont pas conformes sans lui."
           /* Le SIREN se MONTRE, il ne se demande pas. La phrase qui disait
              « Il ne se saisit pas séparément » est partie le 26 octobre 2026 :
              le montrer suffit à le dire. */
           sous={siren ? `SIREN ${siren}, les neuf premiers chiffres.` : null}
+          apres={<LeRegistre fiche={ficheDuSiret} onReprendre={reprendreLaFiche} />}
         />
         {/* **Facultative, jamais réclamée** (son choix B du 9 octobre 2026) :
             aucun texte trouvé ne dit quelle mention un artisan porte depuis le
@@ -443,8 +497,10 @@ export default function IdentiteClient({
           <CarteChoix
             pris={valeurs.regimeTva === "assujettie"}
             onChoix={() => {
+              const tva = tvaDuSiren("assujettie");
               ecrire("regimeTva", "assujettie");
-              enregistrer({ regimeTva: "assujettie" });
+              if (tva.numeroTva) ecrire("numeroTva", tva.numeroTva);
+              enregistrer({ regimeTva: "assujettie", ...tva });
             }}
             titre="Assujettie"
             detail="Vous facturez la TVA."
@@ -464,6 +520,13 @@ export default function IdentiteClient({
                 chiffres
                 onChange={(v) => ecrire("numeroTva", v)}
                 onFini={(duChamp) => enregistrer({ numeroTva: duChamp })}
+                apres={
+                  tvaTiree !== null && valeurs.numeroTva === tvaTiree ? (
+                    <p className="-mt-1 pb-3 text-[14px] font-semibold" data-atlas="tva-tiree-du-siret" style={{ color: colors.carteVertTexte }}>
+                      Tiré de votre SIRET.
+                    </p>
+                  ) : null
+                }
               />
             </div>
             {/* ══════════════════════════════════════════════════════════════
@@ -1091,8 +1154,68 @@ function Attestation({
  * SIRET, le numéro de TVA et l'IBAN qui passent ici : une valeur en retard
  * d'une frappe part sur toutes ses factures.
  */
+/**
+ * Sous le SIRET : la fiche du registre et son bouton, puis, une fois reprise,
+ * une ligne qui le dit (planche `appli/soignee/siret-repris-du-registre.html`).
+ * Rien n'est verrouillé : le nom repris en capitales se réécrit comme on veut.
+ */
+function LeRegistre({
+  fiche,
+  onReprendre,
+}: {
+  fiche: { lue: Extract<FicheDuRegistre, { etat: "trouve" }>; reprise: boolean } | null;
+  onReprendre: () => void;
+}) {
+  if (!fiche) return null;
+  if (fiche.reprise) {
+    return (
+      <p className="pb-3 text-[14px] font-semibold" data-atlas="repris-du-registre" style={{ color: colors.carteVertTexte }}>
+        Nom, forme et adresse repris du registre.
+      </p>
+    );
+  }
+  const { nom, adresse, forme } = fiche.lue;
+  if (!nom && !adresse) {
+    return (
+      <div className="pb-3">
+        <AuRegistre
+          surCarte
+          nom={null}
+          adresse={null}
+          enDessous={
+            <p className="mt-1 text-[15px] leading-[1.45]" style={{ color: colors.ink }}>
+              Votre entreprise n’y publie ni son nom ni son adresse. Tapez-les vous-même.
+            </p>
+          }
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="pb-3">
+      <AuRegistre
+        surCarte
+        nom={nom}
+        adresse={adresse}
+        forme={formeConnue(forme)?.nom ?? null}
+        enDessous={
+          <button
+            type="button"
+            data-atlas="reprendre-le-registre"
+            onClick={onReprendre}
+            className="mt-3 inline-flex min-h-[48px] w-full items-center justify-center rounded-full px-5 text-[16px] font-medium"
+            style={{ backgroundColor: colors.card, color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
+          >
+            Reprendre ces informations
+          </button>
+        }
+      />
+    </div>
+  );
+}
+
 function Champ({
-  etiquette, valeur, onChange, onFini, placeholder, manquant, empeche, sous, chiffres,
+  etiquette, valeur, onChange, onFini, placeholder, manquant, empeche, sous, chiffres, apres,
 }: {
   etiquette: string;
   valeur: string;
@@ -1105,6 +1228,7 @@ function Champ({
   sous?: string | null;
   /** Des chiffres qui se comparent ligne à ligne : SIRET, capital, numéros. */
   chiffres?: boolean;
+  apres?: React.ReactNode;
 }) {
   const id = useId();
   return (
@@ -1113,6 +1237,7 @@ function Champ({
       htmlFor={id}
       manque={manquant}
       sous={manquant && empeche ? empeche : (sous ?? undefined)}
+      apres={apres}
     >
       <input
         id={id}

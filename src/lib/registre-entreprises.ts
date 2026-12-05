@@ -17,10 +17,28 @@
  * inventé son numéro.
  */
 export type ReponseDuRegistre =
-  | { etat: "trouve"; nom: string | null; adresse: string | null }
+  | { etat: "trouve"; nom: string | null; adresse: string | null; forme: string | null }
   | { etat: "inconnu" }
   | { etat: "ferme" }
   | { etat: "illisible" };
+
+/**
+ * LA FORME JURIDIQUE, tirée de la catégorie juridique de l'INSEE (le champ
+ * `nature_juridique`), pour la fiche reprise dans Réglages (sa planche du
+ * 4 décembre 2026). **Seuls les codes dont la correspondance est sûre** : un
+ * code qui couvre plusieurs formes (les sociétés anonymes en ont une dizaine)
+ * ne donne rien, et l'artisan choisit lui-même. Mieux vaut un champ vide
+ * qu'une forme fausse sur chaque devis.
+ */
+const FORME_DU_CODE: Record<string, string> = {
+  "1000": "EI",
+  "5202": "SNC",
+  "5498": "EURL",
+  "5499": "SARL",
+  "5710": "SAS",
+  "5720": "SASU",
+  "6540": "SCI",
+};
 
 type Etablissement = { siret?: unknown; adresse?: unknown; etat_administratif?: unknown };
 
@@ -60,5 +78,31 @@ export function lireLeRegistre(reponse: unknown, siret: string): ReponseDuRegist
     etat: "trouve",
     nom: diffusible ? texte(entreprise.nom_complet) : null,
     adresse: diffusible ? texte(etablissement.adresse) : null,
+    forme: diffusible && typeof entreprise.nature_juridique === "string" ? (FORME_DU_CODE[entreprise.nature_juridique] ?? null) : null,
   };
+}
+
+/**
+ * L'ADRESSE DU REGISTRE, ÉCRITE COMME LA BASE ADRESSE NATIONALE — le registre
+ * l'écrit en capitales (« 10 RUE DENFERT ROCHEREAU 78200 MANTES-LA-JOLIE »),
+ * et elle partirait ainsi sur chaque devis. La BAN l'écrit comme une adresse
+ * (sa planche du 4 décembre 2026).
+ *
+ * **On ne prend la forme de la BAN que si c'est EXACTEMENT la même adresse**,
+ * casse, accents et tirets mis à part. Sa première suggestion peut être une
+ * rue voisine ou une autre ville : la prendre sur une ressemblance enverrait
+ * une fausse adresse sur ses factures. Sinon, l'adresse du registre reste
+ * telle quelle, et il la corrige s'il le veut.
+ */
+export function adresseEcriteCommeLaBan(registre: string, suggestions: readonly { libelle: string }[]): string {
+  const net = (t: string) =>
+    t
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .toLowerCase()
+      .replace(/[-'’]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  const cible = net(registre);
+  return suggestions.find((s) => net(s.libelle) === cible)?.libelle ?? registre;
 }

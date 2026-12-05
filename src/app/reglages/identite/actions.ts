@@ -5,6 +5,12 @@ import { exigerProprietaire } from "@/server/autorisation";
 import { PreuveRecenteExigeeError } from "@/server/preuve-recente";
 import { moisFinValide } from "@/lib/exercice";
 import { SiretMalFormeError, mettreAJourEntreprise, reconfirmerLeSiret } from "@/server/repositories/entreprises";
+import { demanderAuRegistre } from "@/server/registre-entreprises";
+import { verifierLimite, LIMITES } from "@/server/rate-limit";
+import { logger } from "@/server/logger";
+import { siretBienForme } from "@/lib/siren";
+import { adresseEcriteCommeLaBan } from "@/lib/registre-entreprises";
+import { chercherAdresses } from "@/server/adresses/base-adresse-nationale";
 
 /**
  * L'identité de l'entreprise, écrite depuis les réglages.
@@ -99,5 +105,48 @@ export async function majIdentiteAction(data: {
     // livraison n'est pas un correctif, c'est de rendre le défaut bavard ».
     console.error("[reglages/identite] écriture refusée", erreur);
     return { ok: false, raison: "L'enregistrement n'a pas abouti. Réessayez." };
+  }
+}
+
+/** Ce que Réglages montre du registre : la fiche à reprendre, ou rien à proposer. */
+export type FicheDuRegistre = { etat: "trouve"; nom: string | null; adresse: string | null; forme: string | null } | { etat: "rien" };
+
+/**
+ * LA FICHE DU REGISTRE, sous le SIRET de Réglages — son idée du 4 décembre
+ * 2026 : *« quand je tape mon numéro de SIRET, il ne me propose pas mon
+ * entreprise »* (planche `appli/soignee/siret-repris-du-registre.html`). La
+ * création de compte la montrait déjà ; Réglages, non.
+ *
+ * **Lire, jamais écrire** : la fiche se montre, et rien ne se remplit sans
+ * « Reprendre ces informations ». Un registre muet, un numéro inconnu ou un
+ * seuil atteint rendent « rien » : l'écran ne propose alors rien, et le SIRET
+ * s'enregistre comme avant (`majIdentiteAction`).
+ *
+ * **Réservé au propriétaire**, et compté par utilisateur : c'est un service
+ * public gratuit, qu'un écran ouvert en boucle ne doit pas marteler.
+ */
+export async function ficheDuRegistreAction(siret: string): Promise<FicheDuRegistre> {
+  if (!siretBienForme(siret)) return { etat: "rien" };
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "consulter le registre des entreprises");
+  } catch {
+    return { etat: "rien" };
+  }
+  try {
+    const limite = await verifierLimite(`registre-reglages:${ctx.utilisateurId}`, LIMITES.questionSiren);
+    if (!limite.autorise) return { etat: "rien" };
+    const verdict = await demanderAuRegistre(siret);
+    if (verdict.etat !== "trouve") return { etat: "rien" };
+    if (!verdict.adresse) return verdict;
+    // Le registre écrit en capitales : la BAN donne l'écriture d'une adresse,
+    // seulement si c'est la même (`adresseEcriteCommeLaBan`). Muette, rien ne change.
+    const ban = await chercherAdresses(verdict.adresse);
+    return { ...verdict, adresse: ban.ok ? adresseEcriteCommeLaBan(verdict.adresse, ban.suggestions) : verdict.adresse };
+  } catch (erreur) {
+    logger.error("La fiche du registre n'a pas pu être lue pour Réglages", {
+      erreur: erreur instanceof Error ? erreur.message : String(erreur),
+    });
+    return { etat: "rien" };
   }
 }
