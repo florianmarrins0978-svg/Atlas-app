@@ -1,5 +1,21 @@
 # Prochaines tâches
 
+## ⏳ EN PRODUCTION, LE CODE DE CRÉATION DE COMPTE NE PART PAS (5 décembre 2026, 22 h 46)
+
+Sa capture : un premier inscrit sur https://app.cause.fr reçoit « Le code n’a pas pu partir. Appuyez sur « Renvoyer ». ». Ce texte ne sort que d'un envoi Brevo refusé ou injoignable (`src/server/repositories/verification-email.ts`, `src/server/courriel/brevo.ts`) : le code de l'appli fait ce qu'il doit, c'est la configuration de l'envoi qui manque. **Non diagnostiqué ici** : les journaux Scaleway et la console Brevo ne s'ouvrent que depuis son compte, et cet environnement ne joint pas app.cause.fr.
+
+| ordre | à vérifier, par lui | pourquoi |
+|---|---|---|
+| 1 | Brevo, Sécurité, **Adresses IP autorisées** : désactiver le blocage | Brevo refuse par défaut une clé appelée depuis une adresse inconnue, et un conteneur Scaleway n'a pas d'adresse de sortie fixe. Cause la plus probable, non prouvée |
+| 2 | Scaleway, conteneur `cause`, variable `COURRIEL_EXPEDITEUR` = `contact@cause.fr` exactement | le tableau de `docs/scaleway-a-transmettre.md` ne portait qu'une consigne (« l'adresse d'envoi de cause.fr »), jamais la valeur posée ; une adresse non vérifiée chez Brevo donne un refus 400 |
+| 3 | sinon : Cockpit, journaux du conteneur `cause`, la ligne « Brevo a refusé l'envoi » | elle porte le statut et le corps de la réponse de Brevo, donc la cause exacte |
+
+Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son code, rien n'est à refaire.
+
+**Sa capture de 22 h 49** : chez Brevo, le blocage des adresses IP est **activé pour les clés API**, une seule adresse autorisée (172.166.156.168, Microsoft, autorisée automatiquement le 14 septembre : son ancien espace), et **4 adresses non autorisées**, bloquées. C'est la cause du point 1, à 90 %. Remède retenu : désactiver le blocage pour les clés API. Autoriser les 4 adresses ne tiendrait pas, car un conteneur Scaleway change d'adresse de sortie. La clé `cause-production` ne sait qu'envoyer des e-mails transactionnels, donc le risque laissé ouvert reste borné.
+
+**Fait par lui le 5 décembre 2026** : blocage désactivé pour les clés API. Reste ouvert, à décider par lui avant les premiers clients nombreux : une adresse de sortie fixe chez Scaleway (passerelle publique sur `cause-prive`), puis le blocage réactivé avec cette seule adresse. Sans elle, une clé `cause-production` qui fuirait enverrait des e-mails au nom de contact@cause.fr depuis n'importe où.
+
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
 
 - **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
@@ -2437,6 +2453,10 @@ dans la page elle-même ; rien de tout cela n'est commencé) :
 | la description de la page | elle dit encore « Planche : le site de vente de Cause, en mouvement. », et c'est ce que montre l'aperçu d'un lien partagé | moi, le jour où elle part sur le domaine |
 | l'accueil du dossier | l'adresse qui finit par `/vente/` sert toujours la planche du 27 septembre, au nom d'Atlas ; la visite guidée n'y renvoie plus (23 novembre : ouverte seule, elle ramène à `cause-2-visite.html`) | moi, au moment de poser le site sur son domaine. **La session de la visite guidée travaille dans ces fichiers** (`claude/loving-rubin-606gqy`, le 22 au soir) : rien n'y a été touché d'ici |
 | la carte de visite à QR code (son idée du 2 décembre) | nulle part encore : elle attend ce domaine et l'installation chez Scaleway | moi, le jour où les deux répondent (section juste au-dessus) |
+
+**Relu le 5 décembre 2026, l'appli étant en ligne sur https://app.cause.fr** (sa question : *« est-ce qu'il faudrait pas héberger le site internet aussi maintenant ? »*). Le blocage principal, l'appli hébergée nulle part, est levé. Restent dans la page : les boutons « Essayer 15 jours gratuits » mènent à `#prix` et « Créer mon compte » à la planche `cause-2-inscription.html`, jamais à `https://app.cause.fr/creer-un-compte` ; le formulaire de contact n'envoie rien ; téléphone et adresse « à compléter » dans Contact (valeurs connues, `CLAUDE.md` §0 bis) ; le téléphone de Scaleway dans les mentions ; les polices chargées depuis Google (adresse IP du visiteur transmise à Google, à héberger avec le site). **Ne pas brancher cause.fr sur GitHub Pages** : ce site sert les quelque 430 planches, qui seraient toutes lisibles sous cause.fr. Proposé : un second petit conteneur Scaleway qui ne sert que les pages du site, déployé par le même flux. Prix non vérifiés. Attend son « oui ».
+
+**Son « oui » du même soir, et CODÉ le 5 décembre 2026** (`ARCHITECTURE.md` §641) : boutons d'essai vers `https://app.cause.fr/creer-un-compte`, formulaire par `mailto:` vers contact@cause.fr, téléphone et adresse remplis, polices servies par le site, descriptions sans « Planche », assemblage et conteneur `cause-site`. **Restent** : à lui, les gestes de la partie H de `docs/scaleway-a-transmettre.md` (créer le conteneur, `www.cause.fr`, la redirection du domaine nu, deux variables GitHub) ; le téléphone de Scaleway dans les mentions, toujours « à compléter » (les annuaires donnent +33 1 73 50 20 00 ou +33 1 84 13 00 50, leur page de mentions n'en donne aucun, rien d'inventé) ; la formule choisie sur le site, à passer à `/creer-un-compte`.
 
 **Ce qui suit raconte la planche, du 17 au 19 novembre.**
 

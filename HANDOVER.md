@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## LE SITE SUR CAUSE.FR (5 décembre 2026)
+
+**Les pièges :** la source du site reste `appli/vente/cause-2-visite.html` ; `scripts/assembler-site.mjs` en tire le site à la racine (les pages de `vente/` y montent, la visite guidée les rejoint) et refuse un lien vers un fichier absent. Une page neuve du site s'ajoute à `PAGES` de l'assembleur ET aux `paths` de `deployer-site.yml`, sinon elle ne part pas. Les films se nomment dans le script (`"images/nov-film-" + nom`) : d'où le dossier `images` recopié entier. La politique de contenu de `docker/site/nginx.conf` refuse toute source extérieure : une police ou un script pris ailleurs n'y chargera pas. Pour regarder le site assemblé : `node scripts/assembler-site.mjs <dossier>`, puis un serveur de fichiers.
+
 ## LA FICHE DU REGISTRE DANS RÉGLAGES (5 décembre 2026)
 
 `ARCHITECTURE.md` §640. Avant d'y toucher :

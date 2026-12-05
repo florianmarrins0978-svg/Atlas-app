@@ -46,7 +46,7 @@ import { garderLaPage } from "@/server/garde-page";
 export default async function BienvenuePage() {
   await garderLaPage();
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-hidden atlas-bas-sans-barre px-[22px] text-white">
+    <div className="atlas-sous-l-heure relative flex min-h-[100dvh] flex-col overflow-hidden atlas-bas-sans-barre px-[22px] text-white">
       <Image
         src="/images/porte-foret.jpg"
         alt=""

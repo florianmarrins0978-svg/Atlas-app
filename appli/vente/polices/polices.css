@@ -1,0 +1,12 @@
+/*
+ * Les polices du site, servies par le site lui-même (5 décembre 2026).
+ * Chargées depuis Google, elles donnaient à Google l'adresse IP de chaque
+ * visiteur, sans son accord : un tribunal allemand l'a jugé contraire au RGPD
+ * en 2022. Fichiers tirés de Fontsource, sous licence SIL OFL 1.1 (les deux
+ * LICENCE-*.txt à côté), sous-ensemble latin seulement, qui couvre le français.
+ */
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url("instrument-serif-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url("instrument-serif-latin-400-italic.woff2") format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url("hanken-grotesk-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:500;font-display:swap;src:url("hanken-grotesk-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-style:normal;font-weight:600;font-display:swap;src:url("hanken-grotesk-latin-600-normal.woff2") format("woff2")}

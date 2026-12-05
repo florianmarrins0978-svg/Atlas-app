@@ -65,7 +65,7 @@ export default function PorteDeNuit({
        * elle, ils gardent la valeur calculée à la racine — donc le repli
        * CLAIR — et l'on obtient un fond de nuit avec des champs crème.
        */
-      className={["atlas-charte-locale", className].filter(Boolean).join(" ")}
+      className={["atlas-charte-locale atlas-sous-l-heure", className].filter(Boolean).join(" ")}
       style={
         {
           ...variablesCharte(NUIT_CHARTE),
