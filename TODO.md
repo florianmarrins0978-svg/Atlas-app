@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## ⏳ EN PRODUCTION, LE CODE DE CRÉATION DE COMPTE NE PART PAS (5 décembre 2026, 22 h 46)
+
+Sa capture : un premier inscrit sur https://app.cause.fr reçoit « Le code n’a pas pu partir. Appuyez sur « Renvoyer ». ». Ce texte ne sort que d'un envoi Brevo refusé ou injoignable (`src/server/repositories/verification-email.ts`, `src/server/courriel/brevo.ts`) : le code de l'appli fait ce qu'il doit, c'est la configuration de l'envoi qui manque. **Non diagnostiqué ici** : les journaux Scaleway et la console Brevo ne s'ouvrent que depuis son compte, et cet environnement ne joint pas app.cause.fr.
+
+| ordre | à vérifier, par lui | pourquoi |
+|---|---|---|
+| 1 | Brevo, Sécurité, **Adresses IP autorisées** : désactiver le blocage | Brevo refuse par défaut une clé appelée depuis une adresse inconnue, et un conteneur Scaleway n'a pas d'adresse de sortie fixe. Cause la plus probable, non prouvée |
+| 2 | Scaleway, conteneur `cause`, variable `COURRIEL_EXPEDITEUR` = `contact@cause.fr` exactement | le tableau de `docs/scaleway-a-transmettre.md` ne portait qu'une consigne (« l'adresse d'envoi de cause.fr »), jamais la valeur posée ; une adresse non vérifiée chez Brevo donne un refus 400 |
+| 3 | sinon : Cockpit, journaux du conteneur `cause`, la ligne « Brevo a refusé l'envoi » | elle porte le statut et le corps de la réponse de Brevo, donc la cause exacte |
+
+Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son code, rien n'est à refaire.
+
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
 
 - **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
