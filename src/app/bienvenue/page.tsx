@@ -43,10 +43,18 @@ import { garderLaPage } from "@/server/garde-page";
  * blanc de l'iPhone, là où l'appui ferme l'application au lieu d'ouvrir la
  * page.
  */
+/**
+ * **LA PORTE COUVRE TOUT L'ÉCRAN, BARRE D'ÉTAT COMPRISE — 5 décembre 2026.**
+ * Le corps porte la marge haute de sécurité pour que l'heure ne recouvre pas
+ * les écrans ; posée dans le flux, la porte en était poussée d'autant, et
+ * l'appli installée montrait un bandeau clair sous l'heure (sa capture). Fixée
+ * sur l'écran entier, la photo passe sous la barre d'état, et seul le texte
+ * garde la marge (`test-porte-plein-ecran-e2e.ts`).
+ */
 export default async function BienvenuePage() {
   await garderLaPage();
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-hidden atlas-bas-sans-barre px-[22px] text-white">
+    <div className="fixed inset-0 flex flex-col overflow-y-auto atlas-bas-sans-barre px-[22px] pt-[env(safe-area-inset-top)] text-white">
       <Image
         src="/images/porte-foret.jpg"
         alt=""
