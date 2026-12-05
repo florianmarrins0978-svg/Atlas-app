@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-05
 
+- **La région Scaleway devient une variable obligatoire, `SCW_REGION`** (`ARCHITECTURE.md` §639). Paris étant fermé aux bases gérées, la pile part provisoirement à Amsterdam (`nl-ams`) ; les workflows écrivaient `fr-par` en dur et auraient cherché les conteneurs au mauvais endroit. Une région oubliée arrête désormais le déploiement en la nommant. `docs/scaleway-a-transmettre.md` réécrite en `nl-ams`, complétée de SCW-19 à SCW-26 (oubliés la veille) et du retour à Paris.
 - **Réglages reprend l'entreprise du registre sous le SIRET** (planche `appli/soignee/siret-repris-du-registre.html`, son « c'est bien » du 4 décembre). Un SIRET bien formé fait demander au registre des entreprises sa fiche (`ficheDuRegistreAction`, réservé au titulaire, limité comme à l'inscription) ; « Reprendre ces informations » remplit le nom tel que le registre l'écrit, la forme juridique et l'adresse écrite comme la Base Adresse Nationale, jamais sans son geste, et tout reste modifiable. Une entreprise non publiée le dit. Le numéro de TVA intracommunautaire se calcule sur le SIREN quand l'entreprise est assujettie et que la case est vide (« Tiré de votre SIRET. »). La fiche du registre devient un seul composant pour l'inscription et Réglages (`AuRegistre`). `ARCHITECTURE.md` §640.
 
 ## 2026-12-04

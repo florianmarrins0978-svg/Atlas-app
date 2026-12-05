@@ -21,6 +21,7 @@
 
 - **ne jamais faire renvoyer le journal du migrateur au workflow** : le dépôt est public, ses journaux aussi ;
 - **la vérification exige `ready`** ; `live` répond 200 même sur une configuration fausse ;
+- **la région ne s'écrit nulle part en dur** : `SCW_REGION` (variable GitHub, obligatoire, sans valeur par défaut) ; la pile est à Amsterdam depuis le 5 décembre 2026, Paris étant fermé aux bases gérées ;
 - **une seule bascule, `scripts/deployer-scaleway.mjs`** : le workflow et le retour arrière l'appellent, ne pas réécrire l'appel à l'API dans un YAML ;
 - **jamais de `GRANT … ON ALL TABLES` à `atlas_app` dans l'amorçage** (`scripts/_amorcer-base.mjs`) : rejoué à chaque déploiement, il rouvrirait ce que des migrations ferment (0064, `users`). Les droits par défaut suffisent, `scripts/test-amorcer-base-scaleway.ts` compare chaque table à la CI ;
 - **connexion et usage du schéma se VÉRIFIENT, ils ne se posent pas** : Scaleway interdit `GRANT CONNECT`, et PostgreSQL n'en fait qu'un avertissement ;

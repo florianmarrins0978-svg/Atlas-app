@@ -8,8 +8,10 @@
 //   node scripts/deployer-scaleway.mjs verifier --url <https://…> --commit <court>
 //
 // Lit SCW_SECRET_KEY (la clé de l'application IAM du déploiement), et
-// SCW_REGION (fr-par par défaut). SCW_API ne sert qu'aux contrôles, pour
-// parler à une fausse API.
+// SCW_REGION, sans valeur par défaut : le 5 décembre 2026 la pile est partie à
+// Amsterdam (nl-ams), Paris étant fermé aux bases gérées. Une région oubliée
+// arrête tout au lieu de viser des conteneurs parisiens qui n'existent pas.
+// SCW_API ne sert qu'aux contrôles, pour parler à une fausse API.
 //
 // **Rien de secret n'est écrit.** Les journaux d'un workflow d'un dépôt public
 // se lisent par n'importe qui : on écrit des états, des noms d'images, des
@@ -18,7 +20,6 @@
 import path from "node:path";
 
 const API = process.env.SCW_API ?? "https://api.scaleway.com";
-const REGION = process.env.SCW_REGION ?? "fr-par";
 
 // Un déploiement Scaleway prend une à trois minutes ; dix, c'est qu'il ne
 // viendra pas. Les durées se règlent par l'environnement pour les contrôles.
@@ -39,8 +40,14 @@ function cle() {
   return k;
 }
 
+function region() {
+  const r = process.env.SCW_REGION;
+  if (!r) throw new Refus("SCW_REGION absent : la variable GitHub n'est pas posée (nl-ams ou fr-par).");
+  return r;
+}
+
 async function api(methode, chemin, corps) {
-  const reponse = await fetch(`${API}/containers/v1beta1/regions/${REGION}${chemin}`, {
+  const reponse = await fetch(`${API}/containers/v1beta1/regions/${region()}${chemin}`, {
     method: methode,
     headers: { "X-Auth-Token": cle(), "content-type": "application/json" },
     body: corps ? JSON.stringify(corps) : undefined,

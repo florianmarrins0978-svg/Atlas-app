@@ -91,7 +91,7 @@ jobs:
     timeout-minutes: 45
     env:
       SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
-      SCW_REGION: fr-par
+      SCW_REGION: ${{ vars.SCW_REGION }}
       COMMIT: ${{ needs.construire.outputs.commit }}
       IMAGE_APPLI: ${{ needs.construire.outputs.appli }}
       IMAGE_MIGRATEUR: ${{ needs.construire.outputs.migrateur }}
@@ -111,6 +111,7 @@ jobs:
           for v in CONTENEUR_MIGRATEUR URL_PUBLIQUE; do
             [ -n "${!v}" ] || { echo "::error::La variable SCW_$v manque : voir docs/lot-deploiement-scaleway.md"; exit 1; }
           done
+          [ -n "$SCW_REGION" ] || { echo "::error::La variable SCW_REGION manque (nl-ams ou fr-par) : voir docs/scaleway-a-transmettre.md"; exit 1; }
 
       # b. Les migrations, dans le réseau privé de la base, sous atlas_owner.
       - name: Jouer les migrations

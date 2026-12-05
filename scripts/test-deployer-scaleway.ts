@@ -41,7 +41,7 @@ async function test(nom: string, corps: () => Promise<void> | void) {
 function lancer(args: string[], env: Record<string, string>): Promise<{ code: number | null; sortie: string }> {
   return new Promise((resolve) => {
     const enfant = spawn(process.execPath, [OUTIL, ...args], {
-      env: { ...process.env, SCW_SECRET_KEY: "cle-factice", PAS_MS: "20", RELANCE_MS: "100", ATTENTE_DEPLOIEMENT_MS: "3000", ATTENTE_VERIFICATION_MS: "600", ...env },
+      env: { ...process.env, SCW_SECRET_KEY: "cle-factice", SCW_REGION: "nl-ams", PAS_MS: "20", RELANCE_MS: "100", ATTENTE_DEPLOIEMENT_MS: "3000", ATTENTE_VERIFICATION_MS: "600", ...env },
     });
     let sortie = "";
     enfant.stdout.on("data", (d) => (sortie += d));
@@ -146,7 +146,7 @@ async function principal() {
     a.fermer();
     assert.equal(r.code, 0, r.sortie);
     assert.equal(a.conteneur.registry_image, "rg/cause:neuf");
-    assert.ok(a.appels.includes("PATCH /containers/v1beta1/regions/fr-par/containers/c1"), a.appels.join(" | "));
+    assert.ok(a.appels.includes("PATCH /containers/v1beta1/regions/nl-ams/containers/c1"), a.appels.join(" | "));
   });
   await test("bascule : un statut error arrête, code non nul", async () => {
     const a = await fausseApi("erreur");
@@ -166,6 +166,20 @@ async function principal() {
     const r = await lancer(["basculer", "--conteneur", "c1", "--image", "x"], { SCW_SECRET_KEY: "" });
     assert.notEqual(r.code, 0);
     assert.match(r.sortie, /SCW_SECRET_KEY/);
+  });
+  // Le 5 décembre 2026, Paris était fermé aux bases gérées : la pile est partie
+  // à Amsterdam. Une région écrite en dur (fr-par) aurait visé des conteneurs
+  // qui n'existent pas ; une région oubliée ne doit pas retomber sur Paris.
+  await test("sans région, rien ne part et le message nomme la variable", async () => {
+    const r = await lancer(["basculer", "--conteneur", "c1", "--image", "x"], { SCW_REGION: "" });
+    assert.notEqual(r.code, 0);
+    assert.match(r.sortie, /SCW_REGION/);
+  });
+  await test("la région donnée est celle qu'on appelle", async () => {
+    const a = await fausseApi("redeploie");
+    await lancer(["basculer", "--conteneur", "c1", "--image", "rg/cause:neuf"], { SCW_API: a.url });
+    a.fermer();
+    assert.ok(a.appels.length > 0 && a.appels.every((x) => x.includes("/regions/nl-ams/")), a.appels.join(" | "));
   });
   await test("la clé n'apparaît jamais dans ce que l'outil écrit", async () => {
     const a = await fausseApi("erreur");

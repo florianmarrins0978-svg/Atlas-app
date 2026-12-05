@@ -33,7 +33,7 @@ jobs:
     timeout-minutes: 20
     env:
       SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
-      SCW_REGION: fr-par
+      SCW_REGION: ${{ vars.SCW_REGION }}
       REGISTRE: ${{ vars.SCW_REGISTRE }}
       COMMIT: ${{ inputs.commit }}
     steps:

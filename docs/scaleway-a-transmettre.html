@@ -58,15 +58,21 @@
 <body>
 <main>
 <h1 id="scaleway--la-liste-complète-à-transmettre">Scaleway : la liste complète à transmettre</h1>
-<p>Écrite le 5 décembre 2026 pour être donnée telle quelle à une autre session, ou suivie à la main. Elle réunit deux documents qui font foi : <code>docs/lot-deploiement-scaleway.md</code> §4 (la mise en ligne) et <code>docs/lot-sauvegarde-cloture.md</code>, tableau SCW (la base et les sauvegardes). En cas d'écart, ce sont eux qui ont raison.</p>
+<p>Réécrite le 5 décembre 2026. <strong>Paris est fermé aux bases gérées</strong> (stock bas, ticket Scaleway #1643695, sans date) : toute la pile part <strong>provisoirement à Amsterdam, <code>nl-ams</code></strong>. Elle réunit <code>docs/lot-deploiement-scaleway.md</code> §4 (la mise en ligne) et <code>docs/lot-sauvegarde-cloture.md</code> §11 (SCW-01 à SCW-26). En cas d'écart, ce sont eux qui font foi.</p>
+<p><strong>Corrigé noir sur blanc</strong> : la version du 4 décembre s'arrêtait à SCW-18. Il manquait SCW-19 à SCW-26, dont la copie hors de Scaleway (SCW-24 à 26), l'alerte d'échec de sauvegarde (SCW-21) et la restauration d'essai (SCW-22). Ils sont ajoutés ci-dessous (partie D).</p>
 <h2 id="à-lire-dabord-par-la-session-qui-reçoit-cette-liste">À lire d'abord, par la session qui reçoit cette liste</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Les secrets ne vont jamais dans le dépôt, il est public.</strong> C'est le patron qui les tape dans la console et dans GitHub. Une session ne peut pas le faire.</li>
 <li><strong>Rien ne se joue à la main sur la base Scaleway</strong> : pas de seed, pas de <code>db:push</code>, pas de migration lancée depuis un poste. Les migrations passent uniquement par le conteneur <code>cause-migrateur</code>, à chaque poussée sur <code>main</code>.</li>
+<li><strong>Tout dans la même région, <code>nl-ams</code></strong> : base, réseau privé, registre, compartiments, conteneurs, Secret Manager. Un conteneur ne rejoint qu'un réseau privé de sa région.</li>
 <li><strong>L'ordre compte.</strong> Certaines cases ne se rattrapent pas après coup (marquées « une seule fois »).</li>
 <li>Les intitulés des menus viennent de la documentation Scaleway au 4 décembre 2026. Confiance moyenne sur les mots exacts, bonne sur ce qu'ils font.</li>
 </ul>
+<h2 id="pourquoi-local-storage">Pourquoi Local Storage</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Avec Local Storage, les sauvegardes automatiques de Scaleway sont des copies <strong>téléchargeables</strong> ; avec Block Storage ce sont des instantanés qui ne se restaurent qu'à l'intérieur de Scaleway, et l'on perdrait l'un des deux chemins indépendants pour sortir les données (décision 1 bis du 26 septembre 2026).</p>
+<p>Ce que ça coûte : un volume Local Storage <strong>ne s'agrandit pas</strong>, il faut changer d'instance. Choisir une taille de disque avec de la marge.</p>
 <h2 id="a-la-base-avant-tout-le-reste">A. La base (avant tout le reste)</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -78,7 +84,7 @@
 <tr>
 <td>SCW-01</td>
 <td>créer l'instance PostgreSQL gérée</td>
-<td>PostgreSQL 16 ou plus, volume <strong>Local Storage</strong>, région Paris</td>
+<td>PostgreSQL 16 ou plus, volume <strong>Local Storage</strong>, région <strong>Amsterdam (<code>nl-ams</code>)</strong></td>
 <td><strong>oui</strong>, non rattrapable</td>
 </tr>
 <tr>
@@ -102,7 +108,7 @@
 <tr>
 <td>1</td>
 <td>réseau privé : <strong>Network</strong>, <strong>Private Networks</strong>, <strong>Create</strong></td>
-<td>nom <code>cause-prive</code>, Paris</td>
+<td>nom <code>cause-prive</code>, région <strong><code>nl-ams</code></strong></td>
 <td></td>
 </tr>
 <tr>
@@ -151,7 +157,7 @@
 <tr>
 <td>SCW-08</td>
 <td>compartiment objet des fichiers (photos, PDF)</td>
-<td><code>atlas-fichiers</code>, Paris</td>
+<td><code>atlas-fichiers</code>, <strong><code>nl-ams</code></strong></td>
 </tr>
 <tr>
 <td>SCW-09</td>
@@ -171,7 +177,7 @@
 <tr>
 <td>SCW-12</td>
 <td>compartiment des copies de la base, <strong>dans un autre projet</strong></td>
-<td><code>atlas-sauvegardes</code></td>
+<td><code>atlas-sauvegardes</code>, <strong><code>nl-ams</code></strong></td>
 </tr>
 <tr>
 <td>SCW-13</td>
@@ -194,7 +200,7 @@
 <td>31 jours au moins</td>
 </tr>
 </tbody></table></div>
-<p>SCW-16 (la copie horaire elle-même, sous <code>atlas_sauvegarde</code>) : <strong>pas couverte par le déploiement</strong>. Elle reste à brancher, voir <code>docs/lot-sauvegarde-cloture.md</code>.</p>
+<p>SCW-16 (la copie horaire elle-même) : voir la partie D.</p>
 <h2 id="c-la-mise-en-ligne">C. La mise en ligne</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -205,7 +211,7 @@
 <tr>
 <td>3</td>
 <td><strong>Container Registry</strong>, <strong>Create namespace</strong></td>
-<td><code>cause</code>, Paris, <strong>privé</strong> ; adresse <code>rg.fr-par.scw.cloud/cause</code></td>
+<td><code>cause</code>, <strong><code>nl-ams</code></strong>, <strong>privé</strong> ; adresse <strong><code>rg.nl-ams.scw.cloud/cause</code></strong></td>
 </tr>
 <tr>
 <td>4</td>
@@ -215,14 +221,15 @@
 <tr>
 <td>5</td>
 <td>GitHub, dépôt, <strong>Settings</strong>, <strong>Secrets and variables</strong>, <strong>Actions</strong></td>
-<td>secret <code>SCW_SECRET_KEY</code> (la clé de l'étape 4) ; variable <code>SCW_REGISTRE</code> = <code>rg.fr-par.scw.cloud/cause</code> ; puis <strong>Actions</strong>, « Déployer sur Scaleway », <strong>Run workflow</strong> (pousse les deux images, rien d'autre)</td>
+<td>secret <code>SCW_SECRET_KEY</code> (la clé de l'étape 4) ; variables <strong><code>SCW_REGISTRE</code> = <code>rg.nl-ams.scw.cloud/cause</code></strong> et <strong><code>SCW_REGION</code> = <code>nl-ams</code></strong> ; puis <strong>Actions</strong>, « Déployer sur Scaleway », <strong>Run workflow</strong> (pousse les deux images, rien d'autre)</td>
 </tr>
 <tr>
 <td>6</td>
-<td><strong>Serverless</strong>, <strong>Containers</strong>, namespace <code>cause</code>, deux conteneurs depuis le registre</td>
+<td><strong>Serverless</strong>, <strong>Containers</strong>, namespace <code>cause</code> en <strong><code>nl-ams</code></strong>, deux conteneurs depuis le registre</td>
 <td>voir le tableau ci-dessous</td>
 </tr>
 </tbody></table></div>
+<p><code>SCW_REGION</code> est <strong>nouvelle</strong> (5 décembre) : la région était écrite en dur à Paris dans les workflows. Sans elle, le déploiement s'arrête et la nomme.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th><code>cause</code> (l'appli)</th>
@@ -269,7 +276,7 @@
 <td><code>/sante</code></td>
 </tr>
 </tbody></table></div>
-<p><strong>7. Secrets du conteneur <code>cause</code></strong> (une copie aussi dans <strong>Secret Manager</strong>, avec sa date : SCW-17 ; ne jamais supprimer une version de moins de 30 jours : SCW-18)</p>
+<p><strong>7. Secrets du conteneur <code>cause</code></strong> (une copie aussi dans <strong>Secret Manager</strong>, région <code>nl-ams</code>, avec sa date : SCW-17 ; ne jamais supprimer une version de moins de 30 jours : SCW-18)</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Nom</th>
 <th>Valeur</th>
@@ -314,11 +321,11 @@
 </tr>
 <tr>
 <td><code>ATLAS_URL_PUBLIQUE</code></td>
-<td>l'adresse finale, par exemple <code>https://app.cause.fr</code></td>
+<td><strong>ton domaine</strong>, par exemple <code>https://app.cause.fr</code>, jamais l'adresse fournie par Scaleway (voir partie E)</td>
 </tr>
 <tr>
 <td><code>ATLAS_RP_ID</code></td>
-<td>le domaine seul, par exemple <code>app.cause.fr</code>. <strong>Fixé avant le premier compte</strong> : le changer efface les connexions Face ID</td>
+<td>le domaine seul, par exemple <code>app.cause.fr</code>. <strong>Fixé avant le premier compte</strong> : le changer efface les connexions Face ID (SCW-23)</td>
 </tr>
 <tr>
 <td><code>AUTH_TRUST_HOST</code></td>
@@ -326,7 +333,7 @@
 </tr>
 <tr>
 <td><code>ATLAS_PROXY_SAUTS</code></td>
-<td><code>1</code> (à mesurer au premier déploiement)</td>
+<td><code>1</code> (à mesurer au premier déploiement, SCW-23)</td>
 </tr>
 <tr>
 <td><code>STORAGE_PROVIDER</code></td>
@@ -338,11 +345,11 @@
 </tr>
 <tr>
 <td><code>STORAGE_S3_REGION</code></td>
-<td><code>fr-par</code></td>
+<td><strong><code>nl-ams</code></strong></td>
 </tr>
 <tr>
 <td><code>STORAGE_S3_ENDPOINT</code></td>
-<td><code>https://s3.fr-par.scw.cloud</code></td>
+<td><strong><code>https://s3.nl-ams.scw.cloud</code></strong></td>
 </tr>
 <tr>
 <td><code>COURRIEL_EXPEDITEUR</code></td>
@@ -364,19 +371,118 @@
 <td>GitHub, <strong>Variables</strong></td>
 <td><code>SCW_CONTENEUR_APPLI</code> (Container ID de <code>cause</code>), <code>SCW_CONTENEUR_MIGRATEUR</code> (Container ID de <code>cause-migrateur</code>), <code>SCW_URL_PUBLIQUE</code> (même valeur que <code>ATLAS_URL_PUBLIQUE</code>)</td>
 </tr>
+<tr>
+<td>9 bis</td>
+<td>brancher ton domaine sur le conteneur <code>cause</code></td>
+<td>onglet du conteneur, domaine personnalisé, puis l'enregistrement DNS que Scaleway indique</td>
+</tr>
 </tbody></table></div>
 <p>À partir de l'étape 9, chaque poussée sur <code>main</code> déploie : migrer, basculer seulement si c'est vert, vérifier l'adresse publique, revenir en arrière tout seul sinon.</p>
-<h2 id="d-comment-savoir-que-cest-bon">D. Comment savoir que c'est bon</h2>
+<h2 id="d-ce-qui-reste-avant-le-premier-client-et-nest-pas-encore-codé">D. Ce qui reste avant le premier client, et n'est pas encore codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Quoi</th>
+<th>État</th>
+</tr></thead><tbody>
+<tr>
+<td>SCW-16</td>
+<td>la <strong>copie horaire</strong> de la base vers <code>atlas-sauvegardes</code>, sous <code>atlas_sauvegarde</code>, avec <code>ATLAS_SAUVEGARDE_RLS=1</code>, nom daté <code>atlas-AAAAMMJJ-HHmm.sql.gz</code></td>
+<td><strong>à coder</strong> : elle doit tourner dans le réseau privé, la base n'ayant plus d'adresse publique</td>
+</tr>
+<tr>
+<td>SCW-21</td>
+<td>une alerte quand une sauvegarde échoue, vers une adresse lue</td>
+<td>à coder avec SCW-16</td>
+</tr>
+<tr>
+<td>SCW-22</td>
+<td>une restauration d'essai complète</td>
+<td>avant le premier client, puis tous les 3 mois</td>
+</tr>
+<tr>
+<td>SCW-24</td>
+<td>une copie par jour <strong>hors de Scaleway</strong>, gardée 30 jours, verrouillée</td>
+<td>second fournisseur européen (candidat OVHcloud), <strong>à choisir et à coder</strong></td>
+</tr>
+<tr>
+<td>SCW-25</td>
+<td>une copie quotidienne du compartiment des fichiers chez ce même fournisseur</td>
+<td>à coder</td>
+</tr>
+<tr>
+<td>SCW-26</td>
+<td>une copie par mois gardée 12 mois, chez ce fournisseur</td>
+<td>à coder</td>
+</tr>
+<tr>
+<td>SCW-19, SCW-20</td>
+<td>Redis</td>
+<td><strong>rien à faire</strong> : facultatif depuis la migration 0214, et jamais sauvegardé</td>
+</tr>
+</tbody></table></div>
+<h2 id="e-comment-savoir-que-cest-bon">E. Comment savoir que c'est bon</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li>GitHub, <strong>Actions</strong>, « Déployer sur Scaleway », <strong>Run workflow</strong> : il doit finir <strong>vert</strong>.</li>
-<li>Ouvrir <code>https://&lt;adresse publique&gt;/api/health/ready</code> : il doit répondre 200.</li>
+<li>Ouvrir <code>https://&lt;ton domaine&gt;/api/health/ready</code> : il doit répondre 200.</li>
 <li>Ouvrir l'écran <strong>Réglages</strong> de l'appli : la version servie porte le dernier commit de <code>main</code>.</li>
 </ol>
-<p>Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (« permission All », « Read/Write », « Read »), c'est l'étape 2 bis. Le refus arrive <strong>avant</strong> toute migration : la base est encore vide, et recliquer la case nommée est alors sans danger, <code>atlas_app</code> compris. Une fois des tables créées, la case d'<code>atlas_app</code> ne se touche plus.</p>
+<p>Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (« All », « Read/Write », « Read »), c'est l'étape 2 bis. Le refus arrive <strong>avant</strong> toute migration : la base est encore vide, et recliquer la case nommée est alors sans danger, <code>atlas_app</code> compris. Une fois des tables créées, la case d'<code>atlas_app</code> ne se touche plus.</p>
+<h2 id="f-le-retour-à-paris-plus-tard--ce-qui-change">F. Le retour à Paris, plus tard : ce qui change</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Le plus simple, de loin : si Paris rouvre avant le premier client</strong>, on recrée tout à Paris sur une base vide, et l'on change les variables. Rien à transférer.</p>
+<p><strong>Après les premiers clients</strong>, c'est un déménagement :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui change</th>
+<th>Ce qu'il faut</th>
+</tr></thead><tbody>
+<tr>
+<td>Tout ce qui est régional</td>
+<td>réseau privé, base, registre, compartiments, conteneurs, Secret Manager : <strong>rien ne passe d'une région à l'autre</strong>, tout se recrée en <code>fr-par</code></td>
+<td>dérouler A, B, C à Paris</td>
+</tr>
+<tr>
+<td>Variables GitHub</td>
+<td><code>SCW_REGION</code> = <code>fr-par</code>, <code>SCW_REGISTRE</code> = <code>rg.fr-par.scw.cloud/cause</code>, les deux Container ID</td>
+<td>le workflow rebâtit les images tout seul</td>
+</tr>
+<tr>
+<td>Variables de l'appli</td>
+<td><code>STORAGE_S3_REGION</code> = <code>fr-par</code>, <code>STORAGE_S3_ENDPOINT</code> = <code>https://s3.fr-par.scw.cloud</code>, l'adresse privée dans les deux <code>DATABASE_URL</code></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>Les secrets</strong></td>
+<td><strong>reprendre les mêmes valeurs</strong>, <code>AUTH_SECRET</code> d'abord</td>
+<td>un <code>AUTH_SECRET</code> neuf déconnecte tout le monde et rend les agendas illisibles en silence (SCW-17)</td>
+</tr>
+<tr>
+<td><strong>Le domaine</strong></td>
+<td><strong>inchangé</strong> si <code>ATLAS_URL_PUBLIQUE</code> et <code>ATLAS_RP_ID</code> sont ton domaine dès aujourd'hui : on rebranche le DNS, et Face ID survit</td>
+<td>si <code>ATLAS_RP_ID</code> était l'adresse de Scaleway à Amsterdam, chaque compte perdrait son Face ID au déménagement. <strong>C'est la seule décision d'aujourd'hui qui coûte cher demain</strong></td>
+</tr>
+<tr>
+<td>La base</td>
+<td>Scaleway ne déplace pas une base d'une région à l'autre (confiance moyenne) : copie complète puis restauration, <strong>écritures arrêtées</strong> pendant ce temps</td>
+<td>se fait avec les outils de SCW-16 et SCW-22, donc <strong>après</strong> eux ; procédure à éprouver d'abord sur une copie</td>
+</tr>
+<tr>
+<td>Les fichiers</td>
+<td>copier le contenu de <code>atlas-fichiers</code> vers le compartiment de Paris</td>
+<td>la base ne range que les <strong>clés</strong> des fichiers, jamais leur adresse : rien à réécrire en base (vérifié dans le code)</td>
+</tr>
+<tr>
+<td>Les copies d'Amsterdam</td>
+<td>verrouillées 30 jours en Compliance : <strong>ineffaçables</strong> pendant ce temps</td>
+<td>environ un mois de stockage payé deux fois ; c'est aussi un filet si le déménagement rate</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le droit.</strong> Amsterdam est dans l'Union européenne, chez la même société (Scaleway SAS). Rien dans les conditions ni dans les mentions légales ne promet un hébergement en France (vérifié le 5 décembre 2026). L'annexe des sous-traitants du contrat de traitement des données n'est pas encore écrite (<code>docs/RGPD.md</code> §3) : quand elle le sera, elle donnera la région réelle.</p>
 <h2 id="ce-qui-nest-pas-vérifiable-ici">Ce qui n'est pas vérifiable ICI</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Le vrai déploiement, et un point de confiance moyenne : que la case « Read/Write » donne bien à <code>atlas_app</code> la connexion à la base. Si elle ne la donne pas, le migrateur refuse au premier déploiement en le disant, et rien n'est basculé.</p>
+<p>Le vrai déploiement. Et deux points de confiance moyenne : que la case « Read/Write » donne bien à <code>atlas_app</code> la connexion à la base (sinon le migrateur refuse au premier déploiement, sans rien basculer) ; et que Scaleway n'offre pas de transfert de base entre régions.</p>
 </main>
 </body>
 </html>

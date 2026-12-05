@@ -39107,3 +39107,8 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 
 **La porte serveur** (`ficheDuRegistreAction`) : titulaire seulement, limitée par `LIMITES.questionSiren` sur la clé `registre-reglages:<utilisateur>`, et toute panne rend « rien » après journalisation : l'écran reste un champ ordinaire.
 
+## §639 : La région Scaleway est une variable obligatoire, jamais une valeur par défaut
+
+Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #1643695) : la pile part provisoirement à Amsterdam (`nl-ams`). Les deux workflows écrivaient `fr-par` en dur, et `deployer-scaleway.mjs` retombait sur Paris : le déploiement aurait cherché à Paris des conteneurs créés à Amsterdam. La région vient donc de la variable GitHub `SCW_REGION`, **sans valeur par défaut** : une région oubliée arrête le déploiement en la nommant, au lieu de viser Paris en silence (`scripts/test-deployer-scaleway.ts`).
+
+**Ce que le retour à Paris coûte, et ce qui le rend bon marché.** Tout est régional chez Scaleway ; rien ne passe d'une région à l'autre. Les fichiers se déplacent par simple copie, parce que la base ne range que leurs clés (`storage_key`), jamais une adresse. Deux choses ne se rattrapent pas : `ATLAS_RP_ID` (Face ID est lié au domaine, d'où un domaine à soi dès le premier jour) et `AUTH_SECRET` (à reprendre à l'identique). La base, elle, demande une copie et une restauration écritures arrêtées, donc l'outillage de SCW-16 et SCW-22 d'abord. Le détail : `docs/scaleway-a-transmettre.md` partie F.

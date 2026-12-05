@@ -83,6 +83,8 @@ Le migrateur (`scripts/serveur-migrations.mjs`) ne lit rien de la requête : il 
 
 ## 4. Les secrets et variables, et où cliquer
 
+**Mis à jour le 5 décembre 2026 : la pile part provisoirement à Amsterdam (`nl-ams`)**, Paris étant fermé aux bases gérées. La liste qui fait foi pour les régions, avec la nouvelle variable GitHub `SCW_REGION`, SCW-01 à SCW-26 et le retour à Paris, est `docs/scaleway-a-transmettre.md`. Ci-dessous, la version d'origine écrite pour Paris.
+
 **Aucun ne va dans le dépôt.** Les menus Scaleway cités sont ceux de leur documentation au 4 décembre 2026 (confiance moyenne sur les intitulés exacts).
 
 ### Dans l'ordre
