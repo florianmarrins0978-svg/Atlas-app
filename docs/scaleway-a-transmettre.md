@@ -50,8 +50,8 @@ SCW-07 (la lecture de la sauvegarde sur chaque table) : **rien à faire**, le mi
 | SCW-09 | versionnage dessus | **fait** |
 | SCW-10 | Object Lock dessus | **fait** : Gouvernance, 30 jours |
 | SCW-11 | cycle de vie | **fait** : règle `purge-anciennes-versions`, versions non courantes supprimées après 31 jours, envois multiparties incomplets après 7 jours. **Jamais** d'expiration de la version actuelle |
-| SCW-12 | compartiment des copies de la base, **dans un autre projet** | `cause-sauvegardes`, **`nl-ams`** |
-| SCW-13 | Object Lock dessus | **Compliance**, 30 jours (à la création) |
+| SCW-12 | compartiment des copies de la base, **dans un autre projet** | **fait le 5 décembre 2026** : `cause-sauvegardes`, **`nl-ams`**, projet `Cause-sauvegardes`, privé, SSE-ONE |
+| SCW-13 | Object Lock dessus | **fait** : Conformité (Compliance), 30 jours |
 | SCW-14 | une clé d'accès **écriture seule** sur `cause-sauvegardes` | sans droit de suppression |
 | SCW-15 | une clé d'accès **lecture seule** sur `cause-sauvegardes` | pour restaurer |
 | SCW-16 bis | cycle de vie sur `cause-sauvegardes` | 31 jours au moins |
