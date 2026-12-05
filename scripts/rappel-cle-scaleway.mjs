@@ -4,6 +4,8 @@
 // Deux clés partagent la même date, exprès : celle du déploiement (GitHub) et
 // celle des fichiers (`cause-fichiers`, dans le conteneur `cause`). La seconde
 // est la plus grave : expirée, l'appli ne lit plus les photos ni les PDF.
+// La clé Brevo du conteneur (`cause-production`) expire le 5 décembre 2027,
+// un jour après : le même rappel la couvre.
 // Une clé expirée ne fait pas tomber l'appli servie, mais plus aucune mise à
 // jour ne part, et personne ne retient une date pendant un an. Le patron a
 // choisi le rappel plutôt qu'une clé sans fin : une clé qui fuit meurt alors
@@ -24,6 +26,7 @@ const ETAPES = [
   "3. Au même endroit, onglet Variables : mettre SCW_CLE_EXPIRE_LE à la nouvelle date (AAAA-MM-JJ).",
   "4. Scaleway : supprimer l'ancienne clé.",
   "5. Même geste pour l'application cause-fichiers (clé « Object Storage », projet préféré Cause-beta) : remplacer STORAGE_S3_ACCESS_KEY_ID et STORAGE_S3_SECRET_ACCESS_KEY dans les secrets du conteneur cause, redéployer, puis supprimer l'ancienne.",
+  "6. Brevo, SMTP et API, Clés API : générer une clé neuve « cause-production », accès restreint, seulement Emails transactionnels sur Tous ; remplacer BREVO_API_KEY dans les secrets du conteneur cause, redéployer, puis supprimer l'ancienne. Sans elle, plus aucun e-mail ne part, pas même les codes de connexion.",
   "",
   "Fermer cette fiche ensuite. Attention : si la clé de cause-fichiers expire, l'appli ne lit plus ni ne range les photos et les PDF de tes clients. Elle expire le même jour que celle du déploiement, exprès.",
 ].join("\n");

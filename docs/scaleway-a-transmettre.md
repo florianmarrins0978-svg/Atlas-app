@@ -88,7 +88,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | `AUTH_SECRET` | 32 caractères au hasard, au moins |
 | `CRON_SECRET` | 16 caractères au moins |
 | `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY` | la clé de l'application IAM **`cause-fichiers`** (créée le 5 décembre 2026, policy `cause-fichiers-droits` : `ObjectStorageObjectsRead`, `Write`, `Delete`, projet `Cause-beta` seul, donc jamais `cause-sauvegardes`). Clé à générer au moment de remplir ce secret, projet préféré Object Storage `Cause-beta`, **expiration 4 décembre 2027** comme celle du déploiement : le même rappel couvre les deux |
-| `BREVO_API_KEY` | la clé Brevo |
+| `BREVO_API_KEY` | clé Brevo **`cause-production`** créée le 5 décembre 2026 : accès restreint, **seulement Emails transactionnels sur Tous** (l'appli n'appelle que `POST /v3/smtp/email`, vérifié), expire le 5 décembre 2027 ou après 90 jours sans servir ; couverte par le même rappel |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | les clés d'IA |
 | `SENTRY_DSN` | facultatif |
 
