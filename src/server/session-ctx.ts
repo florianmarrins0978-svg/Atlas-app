@@ -44,7 +44,10 @@ export async function getCurrentCtx(): Promise<Ctx> {
  * **Le même contexte, sans exiger que la double vérification soit active.**
  * Réservé à l'écran qui l'active (`/double-verification`) et à ses actions :
  * c'est le seul endroit où un patron qui ne l'a pas encore doit pouvoir aller,
- * sans quoi `getCurrentCtx` l'y renverrait en boucle.
+ * sans quoi `getCurrentCtx` l'y renverrait en boucle. **Et à ce qui se joue
+ * AVANT tout écran**, cet écran compris : la garde de page, le rôle lu par le
+ * gabarit, les deux étapes du compte qui le précèdent (panne du 5 décembre
+ * 2026, `test-double-verification-sans-boucle.ts`).
  */
 export async function getCurrentCtxPourActiver(): Promise<Ctx> {
   return resoudreCtx(false);

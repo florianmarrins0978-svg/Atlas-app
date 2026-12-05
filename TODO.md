@@ -1,5 +1,10 @@
 # Prochaines tâches
 
+
+## LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)
+
+Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. `test-double-verification-sans-boucle.ts` tient la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
+
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
 
 - **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
