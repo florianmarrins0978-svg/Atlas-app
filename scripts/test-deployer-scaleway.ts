@@ -62,7 +62,7 @@ function serveur(gerer: (req: http.IncomingMessage, res: http.ServerResponse, co
 }
 
 /** Une fausse API Scaleway : un conteneur, et une façon de réagir au changement d'image. */
-async function fausseApi(reaction: "redeploie" | "erreur" | "ignore-redeploy") {
+async function fausseApi(reaction: "redeploie" | "erreur" | "ignore-redeploy", readyAtFige = false) {
   const appels: string[] = [];
   const conteneur: Record<string, unknown> = {
     id: "c1",
@@ -95,7 +95,7 @@ async function fausseApi(reaction: "redeploie" | "erreur" | "ignore-redeploy") {
         conteneur.error_message = "image introuvable";
       } else {
         conteneur.status = "ready";
-        conteneur.ready_at = new Date().toISOString();
+        if (!readyAtFige) conteneur.ready_at = new Date().toISOString();
       }
     }
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(conteneur));
@@ -106,22 +106,22 @@ async function fausseApi(reaction: "redeploie" | "erreur" | "ignore-redeploy") {
 async function principal() {
   console.log("Décisions pures");
 
-  await test("un conteneur prêt AVANT la demande sert encore l'ancienne image : pas fini", () => {
-    const e = etatDuDeploiement({ status: "ready", registry_image: "i:2", ready_at: "2026-12-04T10:00:00Z" }, Date.parse("2026-12-04T11:00:00Z"), "i:2");
+  await test("prêt, mais aucun déploiement vu depuis la demande : pas fini", () => {
+    const e = etatDuDeploiement({ status: "ready", registry_image: "i:2" }, "i:2", false);
     assert.equal(e.fini, false);
-    assert.equal(e.pretAvant, true);
+    assert.equal(e.pretSansDeploiementVu, true);
   });
-  await test("prêt APRÈS la demande, sur la bonne image : fini et vert", () => {
-    const e = etatDuDeploiement({ status: "ready", registry_image: "i:2", ready_at: "2026-12-04T11:00:05Z" }, Date.parse("2026-12-04T11:00:00Z"), "i:2");
-    assert.deepEqual(e, { fini: true, ok: true });
+  await test("prêt APRÈS un déploiement vu, sur la bonne image : fini et vert", () => {
+    assert.deepEqual(etatDuDeploiement({ status: "ready", registry_image: "i:2" }, "i:2", true), { fini: true, ok: true });
+  });
+  await test("en cours de déploiement : pas fini", () => {
+    assert.equal(etatDuDeploiement({ status: "pending", registry_image: "i:2" }, "i:2", true).fini, false);
   });
   await test("statut error : fini et rouge, avec le message de Scaleway", () => {
-    const e = etatDuDeploiement({ status: "error", registry_image: "i:2", error_message: "boum" }, 0, "i:2");
-    assert.deepEqual(e, { fini: true, ok: false, raison: "boum" });
+    assert.deepEqual(etatDuDeploiement({ status: "error", registry_image: "i:2", error_message: "boum" }, "i:2", true), { fini: true, ok: false, raison: "boum" });
   });
   await test("une autre image enregistrée (un second déploiement s'est croisé) : rouge", () => {
-    const e = etatDuDeploiement({ status: "ready", registry_image: "i:3", ready_at: "2026-12-04T11:00:05Z" }, 0, "i:2");
-    assert.equal(e.ok, false);
+    assert.equal(etatDuDeploiement({ status: "ready", registry_image: "i:3" }, "i:2", true).ok, false);
   });
   await test("la version se lit dans /api/health/banc, et le commit doit y être un mot entier", () => {
     const html = "<dl><dt>Version exécutée</dt><dd>04/12/2026 18:04, 4eb561bd3a1c, main</dd></dl>";
@@ -147,6 +147,15 @@ async function principal() {
     assert.equal(r.code, 0, r.sortie);
     assert.equal(a.conteneur.registry_image, "rg/cause:neuf");
     assert.ok(a.appels.includes("PATCH /containers/v1beta1/regions/nl-ams/containers/c1"), a.appels.join(" | "));
+  });
+  // Le 5 décembre 2026 : le migrateur est passé pending puis ready, deux fois,
+  // et l'outil a attendu dix minutes, parce que Scaleway ne remettait pas
+  // `ready_at` à jour. Ce qui prouve le déploiement, c'est de l'avoir VU passer.
+  await test("bascule : ready_at jamais remis à jour, le déploiement vu suffit : vert", async () => {
+    const a = await fausseApi("redeploie", true);
+    const r = await lancer(["basculer", "--conteneur", "c1", "--image", "rg/cause:neuf"], { SCW_API: a.url });
+    a.fermer();
+    assert.equal(r.code, 0, r.sortie);
   });
   await test("bascule : un statut error arrête, code non nul", async () => {
     const a = await fausseApi("erreur");

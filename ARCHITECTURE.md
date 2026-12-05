@@ -39067,7 +39067,7 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 
 **La vérification lit `ready`, pas seulement `live`.** Essai du 4 décembre : sans clé Brevo, `live` rendait 200 et `/login` 500. `live` ne lit ni la configuration ni la base, à dessein (un process sain ne doit pas redémarrer pour une base absente) ; c'est donc `ready` qui dit qu'un déploiement sert. Le commit servi se lit dans `/api/health/banc` (déjà public), où l'image porte `ATLAS_VERSION` au format du banc : rien n'a été ajouté à `src/`.
 
-**Un déploiement « prêt » se juge à `ready_at` POSTÉRIEUR à la demande** (`etatDuDeploiement`) : un conteneur déjà prêt sert encore l'ancienne image. `redeploy` étant déprécié chez Scaleway, l'outil redemande le déploiement explicitement s'il ne vient pas.
+**Un déploiement « prêt » se juge à un déploiement VU puis prêt** (`etatDuDeploiement`) : un conteneur déjà prêt sert encore l'ancienne image, donc il faut l'avoir vu passer par un autre statut depuis la demande. `ready_at` n'y entre pas : le 5 décembre 2026, Scaleway ne l'a pas remis à jour après deux déploiements réussis, et l'outil a attendu dix minutes un migrateur prêt. `redeploy` étant déprécié chez Scaleway, l'outil redemande le déploiement explicitement s'il ne vient pas.
 
 **Le retour arrière ne touche jamais la base** : il refait servir une image déjà poussée. Il tient tant que la règle « étendre, puis contracter plus tard » est tenue.
 

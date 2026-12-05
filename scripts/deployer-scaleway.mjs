@@ -67,41 +67,45 @@ const lireConteneur = (id) => api("GET", `/containers/${id}`);
  * Où en est un déploiement, d'après ce que l'API rend.
  *
  * Fonction pure : c'est elle qui décide, et elle s'éprouve sans réseau.
- * « Prêt » ne suffit pas : un conteneur prêt AVANT notre demande sert encore
- * l'ancienne image. Il faut qu'il soit devenu prêt APRÈS.
+ * « Prêt » ne suffit pas : un conteneur encore prêt sur l'ancien déploiement
+ * dit déjà la nouvelle image. Il faut avoir VU le déploiement passer (un
+ * statut autre que `ready` depuis la demande), puis le voir prêt.
+ *
+ * `ready_at` n'en dit rien : le 5 décembre 2026, Scaleway ne l'a pas remis à
+ * jour après deux déploiements réussis, et l'outil a attendu dix minutes un
+ * migrateur qui était prêt.
  */
-export function etatDuDeploiement(conteneur, demandeA, imageVoulue) {
+export function etatDuDeploiement(conteneur, imageVoulue, deploiementVu) {
   const statut = conteneur.status;
   if (statut === "error") return { fini: true, ok: false, raison: conteneur.error_message ?? "statut error, sans message" };
   if (conteneur.registry_image !== imageVoulue) return { fini: true, ok: false, raison: `l'image enregistrée est ${conteneur.registry_image}, pas ${imageVoulue}` };
-  const pretA = conteneur.ready_at ? Date.parse(conteneur.ready_at) : 0;
-  if (statut === "ready" && pretA >= demandeA) return { fini: true, ok: true };
-  return { fini: false, statut, pretAvant: statut === "ready" && pretA < demandeA };
+  if (statut === "ready" && deploiementVu) return { fini: true, ok: true };
+  return { fini: false, statut, pretSansDeploiementVu: statut === "ready" && !deploiementVu };
 }
 
 /** Fait servir `image` par le conteneur, et attend qu'il la serve. Rend l'image d'avant. */
 async function basculer(id, image) {
   const avant = await lireConteneur(id);
-  // Une seconde de marge : l'horloge de Scaleway et celle de la machine GitHub
-  // ne sont pas la même.
-  const demandeA = Date.now() - 1000;
-  await api("PATCH", `/containers/${id}`, { registry_image: image, redeploy: true });
+  const demandeA = Date.now();
+  const apres = await api("PATCH", `/containers/${id}`, { registry_image: image, redeploy: true });
   console.log(`Image demandée : ${image} (avant : ${avant.registry_image ?? "aucune"})`);
+  let deploiementVu = apres.status !== "ready";
 
   const fin = Date.now() + ATTENTE_DEPLOIEMENT_MS;
   let relance = false;
   while (Date.now() < fin) {
     await pause(PAS_MS);
-    const etat = etatDuDeploiement(await lireConteneur(id), demandeA, image);
+    const conteneur = await lireConteneur(id);
+    deploiementVu ||= conteneur.status !== "ready";
+    const etat = etatDuDeploiement(conteneur, image, deploiementVu);
     if (etat.fini) {
       if (!etat.ok) throw new Refus(`Le déploiement a échoué : ${etat.raison}`);
       console.log("Conteneur prêt sur la nouvelle image.");
       return avant.registry_image ?? null;
     }
-    // `redeploy` est déprécié chez Scaleway : s'il est ignoré, le conteneur
-    // reste « prêt » sur l'ancienne image. On demande alors le déploiement
-    // explicitement, une seule fois.
-    if (etat.pretAvant && !relance && Date.now() - demandeA > RELANCE_MS) {
+    // `redeploy` est déprécié chez Scaleway : s'il est ignoré, aucun
+    // déploiement ne se voit. On le demande alors explicitement, une fois.
+    if (etat.pretSansDeploiementVu && !relance && Date.now() - demandeA > RELANCE_MS) {
       await api("POST", `/containers/${id}/deploy`, {});
       relance = true;
       console.log("Déploiement demandé explicitement.");
