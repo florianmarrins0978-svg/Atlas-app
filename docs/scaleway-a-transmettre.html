@@ -227,7 +227,7 @@
 <tr>
 <td>6</td>
 <td><strong>Serverless</strong>, <strong>Containers</strong>, namespace <code>cause</code> en <strong><code>nl-ams</code></strong>, deux conteneurs depuis le registre</td>
-<td>voir le tableau ci-dessous</td>
+<td>namespace fait le 5 décembre 2026. <strong><code>cause-migrateur</code> créé le 5 décembre 2026</strong>, vérifié sur photo : image <code>cause-migrateur:fbc02907bb52</code>, réglages du tableau ci-dessous, HTTPS seulement, endpoint privé désactivé, sonde de démarrage non cochée. <code>cause</code> reste à créer</td>
 </tr>
 </tbody></table></div>
 <p><code>SCW_REGION</code> est <strong>nouvelle</strong> (5 décembre) : la région était écrite en dur à Paris dans les workflows. Sans elle, le déploiement s'arrête et la nomme.</p>
@@ -365,12 +365,12 @@
 <tr>
 <td>8</td>
 <td>secret du conteneur <code>cause-migrateur</code></td>
-<td><code>DATABASE_URL</code> = <code>postgresql://atlas_owner:&lt;mot de passe&gt;@&lt;adresse privée&gt;:5432/&lt;base&gt;</code>. Le seul endroit, avec Secret Manager, où ce mot de passe existe</td>
+<td><strong>posé le 5 décembre 2026</strong>. <code>DATABASE_URL</code> = <code>postgresql://atlas_owner:&lt;mot de passe&gt;@&lt;adresse privée&gt;:5432/&lt;base&gt;</code>. Le seul endroit, avec Secret Manager, où ce mot de passe existe</td>
 </tr>
 <tr>
 <td>9</td>
 <td>GitHub, <strong>Variables</strong></td>
-<td><code>SCW_CONTENEUR_APPLI</code> (Container ID de <code>cause</code>), <code>SCW_CONTENEUR_MIGRATEUR</code> (Container ID de <code>cause-migrateur</code>), <code>SCW_URL_PUBLIQUE</code> (même valeur que <code>ATLAS_URL_PUBLIQUE</code>)</td>
+<td><strong><code>SCW_CONTENEUR_MIGRATEUR</code> posée le 5 décembre 2026</strong> (<code>d5d78747-408e-40ae-a801-eef253a0828d</code>). Restent : <code>SCW_CONTENEUR_APPLI</code> (Container ID de <code>cause</code>), <code>SCW_CONTENEUR_MIGRATEUR</code> (Container ID de <code>cause-migrateur</code>), <code>SCW_URL_PUBLIQUE</code> (même valeur que <code>ATLAS_URL_PUBLIQUE</code>)</td>
 </tr>
 <tr>
 <td>9 bis</td>
