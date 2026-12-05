@@ -65,7 +65,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | 3 | **Container Registry**, **Create namespace** | **fait le 5 décembre 2026** : `cause`, **`nl-ams`**, **privé**, projet `Cause-beta` ; adresse **`rg.nl-ams.scw.cloud/cause`** |
 | 4 | **IAM**, **Applications**, **Create application** | **fait le 5 décembre 2026** (sauf la clé) : application `cause-deploiement`, policy `cause-deploiement-droits`, limitée au projet `Cause-beta`, droits `ContainerRegistryFullAccess`, `ContainersFullAccess`, `ContainersPrivateAccess` ; puis **Generate API key** (la clé secrète ne s'affiche qu'une fois). **Expiration : 4 décembre 2027**, l'organisation borne les clés à un an |
 | 5 | GitHub, dépôt, **Settings**, **Secrets and variables**, **Actions** | **secret et trois variables posés le 5 décembre 2026**, vérifiés sur photo. secret `SCW_SECRET_KEY` (la clé de l'étape 4) ; variables **`SCW_REGISTRE` = `rg.nl-ams.scw.cloud/cause`** et **`SCW_REGION` = `nl-ams`**, **`SCW_CLE_EXPIRE_LE` = `2027-12-04`** (la date d'expiration de la clé : un rappel automatique ouvre une fiche GitHub trente jours avant) ; puis **Actions**, « Déployer sur Scaleway », **Run workflow** (pousse les deux images, rien d'autre) |
-| 6 | **Serverless**, **Containers**, namespace `cause` en **`nl-ams`**, deux conteneurs depuis le registre | namespace fait le 5 décembre 2026. **`cause-migrateur` créé le 5 décembre 2026**, vérifié sur photo : image `cause-migrateur:fbc02907bb52`, réglages du tableau ci-dessous, HTTPS seulement, endpoint privé désactivé, sonde de démarrage non cochée. `cause` reste à créer |
+| 6 | **Serverless**, **Containers**, namespace `cause` en **`nl-ams`**, deux conteneurs depuis le registre | namespace fait le 5 décembre 2026. **`cause-migrateur` créé le 5 décembre 2026**, vérifié sur photo : image `cause-migrateur:fbc02907bb52`, réglages du tableau ci-dessous, HTTPS seulement, endpoint privé désactivé, sonde de démarrage non cochée. **`cause` créé le 5 décembre 2026**, statut Prêt vérifié sur photo : ID `22bb42e5-75a5-49fe-9f32-cccf3409e112`, image `cause:fbc02907bb52`, port 3000, public, HTTPS seulement, réseau privé `Cause-prive`, sonde HTTP `/api/health/live`, 10 variables et 8 secrets. Base encore vide : le premier déploiement automatique lance le migrateur |
 
 `SCW_REGION` est **nouvelle** (5 décembre) : la région était écrite en dur à Paris dans les workflows. Sans elle, le déploiement s'arrête et la nomme.
 
@@ -89,7 +89,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | `CRON_SECRET` | 16 caractères au moins |
 | `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY` | la clé de l'application IAM **`cause-fichiers`** (créée le 5 décembre 2026, policy `cause-fichiers-droits` : `ObjectStorageObjectsRead`, `Write`, `Delete`, projet `Cause-beta` seul, donc jamais `cause-sauvegardes`). Clé à générer au moment de remplir ce secret, projet préféré Object Storage `Cause-beta`, **expiration 4 décembre 2027** comme celle du déploiement : le même rappel couvre les deux |
 | `BREVO_API_KEY` | clé Brevo **`cause-production`** créée le 5 décembre 2026 : accès restreint, **seulement Emails transactionnels sur Tous** (l'appli n'appelle que `POST /v3/smtp/email`, vérifié), expire le 5 décembre 2027 ou après 90 jours sans servir ; couverte par le même rappel |
-| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | les clés d'IA |
+| `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | les clés d'IA. Anthropic : clé `cause-production` dans la console Claude. OpenAI : clé de compte de service `cause-production`, projet Default, sans expiration (son choix du 5 décembre 2026), plafond de dépenses à poser à 20 $ et alerte à 15 $ (menu Alerts) |
 | `SENTRY_DSN` | facultatif |
 
 **Variables simples du conteneur `cause`**
@@ -110,7 +110,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | | Ce qu'on fait | Valeur |
 |---|---|---|
 | 8 | secret du conteneur `cause-migrateur` | **posé le 5 décembre 2026**. `DATABASE_URL` = `postgresql://atlas_owner:<mot de passe>@<adresse privée>:5432/<base>`. Le seul endroit, avec Secret Manager, où ce mot de passe existe |
-| 9 | GitHub, **Variables** | **`SCW_CONTENEUR_MIGRATEUR` posée le 5 décembre 2026** (`d5d78747-408e-40ae-a801-eef253a0828d`). Restent : `SCW_CONTENEUR_APPLI` (Container ID de `cause`), `SCW_CONTENEUR_MIGRATEUR` (Container ID de `cause-migrateur`), `SCW_URL_PUBLIQUE` (même valeur que `ATLAS_URL_PUBLIQUE`) |
+| 9 | GitHub, **Variables** | **`SCW_CONTENEUR_MIGRATEUR` posée le 5 décembre 2026** (`d5d78747-408e-40ae-a801-eef253a0828d`). Restent : `SCW_CONTENEUR_APPLI` (`22bb42e5-75a5-49fe-9f32-cccf3409e112`), `SCW_URL_PUBLIQUE` (même valeur que `ATLAS_URL_PUBLIQUE`) |
 | 9 bis | brancher ton domaine sur le conteneur `cause` | onglet du conteneur, domaine personnalisé, puis l'enregistrement DNS que Scaleway indique |
 
 À partir de l'étape 9, chaque poussée sur `main` déploie : migrer, basculer seulement si c'est vert, vérifier l'adresse publique, revenir en arrière tout seul sinon.
