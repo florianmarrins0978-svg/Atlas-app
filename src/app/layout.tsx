@@ -34,7 +34,10 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    // **Plus de barre translucide — 5 décembre 2026.** Depuis iOS 26.1, l'iPhone
+    // pose un voile clair sur une barre translucide, et rien en CSS ne l'ôte
+    // (sa capture de 0 h 21). Sans ce style, la barre est pleine, de la couleur
+    // que l'écran déclare (`generateViewport`).
     title: "Cause",
   },
 
