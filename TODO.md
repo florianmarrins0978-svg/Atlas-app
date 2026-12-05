@@ -45,6 +45,12 @@ sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
 argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 `test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.
 
+## ⏳ L'ICÔNE DE CAUSE : TOUTES LES VERSIONS SUR UNE PAGE (5 décembre 2026)
+
+**Sa demande :** *« Ressors-moi la planche avec toutes les versions de la miniature de l'application, même les dernières. Et ensuite, moi, je vais t'envoyer une photo et je vais te demander de la décliner. »*
+
+**La planche :** `appli/icone-de-cause-toutes.html`. Les 24 icônes (A à Z, sans S ni T) relevées telles que leurs planches les peignent (forme iPhone, trait épais), A à G avec leur fond, H à Z en vert, or, crème. Une icône touchée monte sur le téléphone, la notification, l'onglet. **La suite attendue : sa photo, à décliner** en une huitième planche. L'icône installée reste C.
+
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 
 **Sa réponse devant la sixième planche (ci-dessous), le même jour :** *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion. »*
