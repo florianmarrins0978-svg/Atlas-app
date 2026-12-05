@@ -10,6 +10,8 @@ import { ADRESSE } from "./_adresse";
 // flux, était poussée d'autant : la marge montrait le fond de la page, et la
 // porte, haute d'un écran entier, débordait de la même hauteur.
 //
+// Vu ensuite sur la connexion : toute la porte de nuit était dans le même cas.
+//
 // Chromium vaut `env(safe-area-inset-top)` à zéro : la marge d'un iPhone est
 // donc posée à la main sur le corps, à la hauteur de la sienne.
 
@@ -26,35 +28,36 @@ async function cas(nom: string, verifier: () => Promise<void>) {
   }
 }
 
-async function principal() {
+// Ce qui se trouve à un pixel du haut : le corps de la page, c'est le bandeau.
+async function mesurer(chemin: string) {
   const navigateur = await lancerNavigateur();
   const contexte = await navigateur.newContext(ECRAN_DU_PATRON);
   const page = await contexte.newPage();
-  await page.goto(`${ADRESSE}/bienvenue`, { waitUntil: "networkidle" });
+  await page.goto(`${ADRESSE}${chemin}`, { waitUntil: "networkidle" });
   await page.addStyleTag({ content: `body { padding-top: ${MARGE_DE_L_IPHONE}px; }` });
-
   const mesure = await page.evaluate(() => {
-    const photo = document.querySelector('img[src*="porte-foret"]');
-    const boite = photo?.getBoundingClientRect();
+    const sousLHeure = document.elementFromPoint(window.innerWidth / 2, 1);
     return {
-      photoTrouvee: Boolean(boite && boite.height > 0),
-      haut: boite?.top ?? null,
+      sousLHeure: sousLHeure ? sousLHeure.tagName.toLowerCase() : null,
       debordement: document.documentElement.scrollHeight - window.innerHeight,
     };
   });
-
-  console.log("La porte, sous la barre d'état d'un iPhone");
-  await cas("la photo est bien mesurée (une boîte de zéro pixel ne prouve rien)", async () => {
-    if (!mesure.photoTrouvee) throw new Error("photo de la porte absente ou vide");
-  });
-  await cas("la photo commence tout en haut, sous l'heure", async () => {
-    if (mesure.haut !== 0) throw new Error(`la photo commence à ${mesure.haut} px : un bandeau clair la précède`);
-  });
-  await cas("la porte ne déborde pas de l'écran", async () => {
-    if (mesure.debordement > 0) throw new Error(`la page défile de ${mesure.debordement} px`);
-  });
-
   await navigateur.close();
+  return mesure;
+}
+
+async function principal() {
+  console.log("La porte, sous la barre d'état d'un iPhone");
+  for (const chemin of ["/bienvenue", "/login", "/creer-un-compte"]) {
+    const m = await mesurer(chemin);
+    await cas(`${chemin} : l'écran peint jusque sous l'heure`, async () => {
+      if (m.sousLHeure === null) throw new Error("rien sous l'heure : mesure impossible");
+      if (m.sousLHeure === "body" || m.sousLHeure === "html") throw new Error(`sous l'heure, c'est le ${m.sousLHeure} de la page : un bandeau clair`);
+    });
+    await cas(`${chemin} : l'écran ne déborde pas`, async () => {
+      if (m.debordement > 0) throw new Error(`la page défile de ${m.debordement} px`);
+    });
+  }
   console.log(echecs ? `\n${echecs} échec(s)` : "\nTout est vert");
   process.exit(echecs ? 1 : 0);
 }
