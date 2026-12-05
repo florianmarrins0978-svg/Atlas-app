@@ -158,7 +158,7 @@
 <tr>
 <td>SCW-08</td>
 <td>compartiment objet des fichiers (photos, PDF)</td>
-<td><code>atlas-fichiers</code>, <strong><code>nl-ams</code></strong></td>
+<td><code>cause-fichiers</code>, <strong><code>nl-ams</code></strong></td>
 </tr>
 <tr>
 <td>SCW-09</td>
@@ -178,7 +178,7 @@
 <tr>
 <td>SCW-12</td>
 <td>compartiment des copies de la base, <strong>dans un autre projet</strong></td>
-<td><code>atlas-sauvegardes</code>, <strong><code>nl-ams</code></strong></td>
+<td><code>cause-sauvegardes</code>, <strong><code>nl-ams</code></strong></td>
 </tr>
 <tr>
 <td>SCW-13</td>
@@ -187,17 +187,17 @@
 </tr>
 <tr>
 <td>SCW-14</td>
-<td>une clé d'accès <strong>écriture seule</strong> sur <code>atlas-sauvegardes</code></td>
+<td>une clé d'accès <strong>écriture seule</strong> sur <code>cause-sauvegardes</code></td>
 <td>sans droit de suppression</td>
 </tr>
 <tr>
 <td>SCW-15</td>
-<td>une clé d'accès <strong>lecture seule</strong> sur <code>atlas-sauvegardes</code></td>
+<td>une clé d'accès <strong>lecture seule</strong> sur <code>cause-sauvegardes</code></td>
 <td>pour restaurer</td>
 </tr>
 <tr>
 <td>SCW-16 bis</td>
-<td>cycle de vie sur <code>atlas-sauvegardes</code></td>
+<td>cycle de vie sur <code>cause-sauvegardes</code></td>
 <td>31 jours au moins</td>
 </tr>
 </tbody></table></div>
@@ -296,7 +296,7 @@
 </tr>
 <tr>
 <td><code>STORAGE_S3_ACCESS_KEY_ID</code>, <code>STORAGE_S3_SECRET_ACCESS_KEY</code></td>
-<td>une clé limitée à <code>atlas-fichiers</code></td>
+<td>une clé limitée à <code>cause-fichiers</code></td>
 </tr>
 <tr>
 <td><code>BREVO_API_KEY</code></td>
@@ -342,7 +342,7 @@
 </tr>
 <tr>
 <td><code>STORAGE_S3_BUCKET</code></td>
-<td><code>atlas-fichiers</code></td>
+<td><code>cause-fichiers</code></td>
 </tr>
 <tr>
 <td><code>STORAGE_S3_REGION</code></td>
@@ -388,7 +388,7 @@
 </tr></thead><tbody>
 <tr>
 <td>SCW-16</td>
-<td>la <strong>copie horaire</strong> de la base vers <code>atlas-sauvegardes</code>, sous <code>atlas_sauvegarde</code>, avec <code>ATLAS_SAUVEGARDE_RLS=1</code>, nom daté <code>atlas-AAAAMMJJ-HHmm.sql.gz</code></td>
+<td>la <strong>copie horaire</strong> de la base vers <code>cause-sauvegardes</code>, sous <code>atlas_sauvegarde</code>, avec <code>ATLAS_SAUVEGARDE_RLS=1</code>, nom daté <code>atlas-AAAAMMJJ-HHmm.sql.gz</code></td>
 <td><strong>à coder</strong> : elle doit tourner dans le réseau privé, la base n'ayant plus d'adresse publique</td>
 </tr>
 <tr>
@@ -471,7 +471,7 @@
 </tr>
 <tr>
 <td>Les fichiers</td>
-<td>copier le contenu de <code>atlas-fichiers</code> vers le compartiment de Paris</td>
+<td>copier le contenu de <code>cause-fichiers</code> vers le compartiment de Paris</td>
 <td>la base ne range que les <strong>clés</strong> des fichiers, jamais leur adresse : rien à réécrire en base (vérifié dans le code)</td>
 </tr>
 <tr>

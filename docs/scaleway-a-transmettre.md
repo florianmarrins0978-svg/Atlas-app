@@ -46,15 +46,15 @@ SCW-07 (la lecture de la sauvegarde sur chaque table) : **rien à faire**, le mi
 
 | | Ce qu'on fait | Valeur |
 |---|---|---|
-| SCW-08 | compartiment objet des fichiers (photos, PDF) | `atlas-fichiers`, **`nl-ams`** |
+| SCW-08 | compartiment objet des fichiers (photos, PDF) | `cause-fichiers`, **`nl-ams`** |
 | SCW-09 | versionnage dessus | activé |
 | SCW-10 | Object Lock dessus | **Governance**, 30 jours (à la création du compartiment) |
 | SCW-11 | cycle de vie | purger au-delà de 30 jours |
-| SCW-12 | compartiment des copies de la base, **dans un autre projet** | `atlas-sauvegardes`, **`nl-ams`** |
+| SCW-12 | compartiment des copies de la base, **dans un autre projet** | `cause-sauvegardes`, **`nl-ams`** |
 | SCW-13 | Object Lock dessus | **Compliance**, 30 jours (à la création) |
-| SCW-14 | une clé d'accès **écriture seule** sur `atlas-sauvegardes` | sans droit de suppression |
-| SCW-15 | une clé d'accès **lecture seule** sur `atlas-sauvegardes` | pour restaurer |
-| SCW-16 bis | cycle de vie sur `atlas-sauvegardes` | 31 jours au moins |
+| SCW-14 | une clé d'accès **écriture seule** sur `cause-sauvegardes` | sans droit de suppression |
+| SCW-15 | une clé d'accès **lecture seule** sur `cause-sauvegardes` | pour restaurer |
+| SCW-16 bis | cycle de vie sur `cause-sauvegardes` | 31 jours au moins |
 
 SCW-16 (la copie horaire elle-même) : voir la partie D.
 
@@ -87,7 +87,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | `DATABASE_URL` | `postgresql://atlas_app:<mot de passe>@<adresse privée>:5432/<base>` |
 | `AUTH_SECRET` | 32 caractères au hasard, au moins |
 | `CRON_SECRET` | 16 caractères au moins |
-| `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY` | une clé limitée à `atlas-fichiers` |
+| `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY` | une clé limitée à `cause-fichiers` |
 | `BREVO_API_KEY` | la clé Brevo |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | les clés d'IA |
 | `SENTRY_DSN` | facultatif |
@@ -102,7 +102,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | `AUTH_TRUST_HOST` | `true` |
 | `ATLAS_PROXY_SAUTS` | `1` (à mesurer au premier déploiement, SCW-23) |
 | `STORAGE_PROVIDER` | `s3` |
-| `STORAGE_S3_BUCKET` | `atlas-fichiers` |
+| `STORAGE_S3_BUCKET` | `cause-fichiers` |
 | `STORAGE_S3_REGION` | **`nl-ams`** |
 | `STORAGE_S3_ENDPOINT` | **`https://s3.nl-ams.scw.cloud`** |
 | `COURRIEL_EXPEDITEUR` | l'adresse d'envoi de cause.fr |
@@ -119,7 +119,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 
 | | Quoi | État |
 |---|---|---|
-| SCW-16 | la **copie horaire** de la base vers `atlas-sauvegardes`, sous `atlas_sauvegarde`, avec `ATLAS_SAUVEGARDE_RLS=1`, nom daté `atlas-AAAAMMJJ-HHmm.sql.gz` | **à coder** : elle doit tourner dans le réseau privé, la base n'ayant plus d'adresse publique |
+| SCW-16 | la **copie horaire** de la base vers `cause-sauvegardes`, sous `atlas_sauvegarde`, avec `ATLAS_SAUVEGARDE_RLS=1`, nom daté `atlas-AAAAMMJJ-HHmm.sql.gz` | **à coder** : elle doit tourner dans le réseau privé, la base n'ayant plus d'adresse publique |
 | SCW-21 | une alerte quand une sauvegarde échoue, vers une adresse lue | à coder avec SCW-16 |
 | SCW-22 | une restauration d'essai complète | avant le premier client, puis tous les 3 mois |
 | SCW-24 | une copie par jour **hors de Scaleway**, gardée 30 jours, verrouillée | second fournisseur européen (candidat OVHcloud), **à choisir et à coder** |
@@ -149,7 +149,7 @@ Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (
 | **Les secrets** | **reprendre les mêmes valeurs**, `AUTH_SECRET` d'abord | un `AUTH_SECRET` neuf déconnecte tout le monde et rend les agendas illisibles en silence (SCW-17) |
 | **Le domaine** | **inchangé** si `ATLAS_URL_PUBLIQUE` et `ATLAS_RP_ID` sont ton domaine dès aujourd'hui : on rebranche le DNS, et Face ID survit | si `ATLAS_RP_ID` était l'adresse de Scaleway à Amsterdam, chaque compte perdrait son Face ID au déménagement. **C'est la seule décision d'aujourd'hui qui coûte cher demain** |
 | La base | Scaleway ne déplace pas une base d'une région à l'autre (confiance moyenne) : copie complète puis restauration, **écritures arrêtées** pendant ce temps | se fait avec les outils de SCW-16 et SCW-22, donc **après** eux ; procédure à éprouver d'abord sur une copie |
-| Les fichiers | copier le contenu de `atlas-fichiers` vers le compartiment de Paris | la base ne range que les **clés** des fichiers, jamais leur adresse : rien à réécrire en base (vérifié dans le code) |
+| Les fichiers | copier le contenu de `cause-fichiers` vers le compartiment de Paris | la base ne range que les **clés** des fichiers, jamais leur adresse : rien à réécrire en base (vérifié dans le code) |
 | Les copies d'Amsterdam | verrouillées 30 jours en Compliance : **ineffaçables** pendant ce temps | environ un mois de stockage payé deux fois ; c'est aussi un filet si le déménagement rate |
 
 **Le droit.** Amsterdam est dans l'Union européenne, chez la même société (Scaleway SAS). Rien dans les conditions ni dans les mentions légales ne promet un hébergement en France (vérifié le 5 décembre 2026). L'annexe des sous-traitants du contrat de traitement des données n'est pas encore écrite (`docs/RGPD.md` §3) : quand elle le sera, elle donnera la région réelle.
