@@ -61,6 +61,20 @@ sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
 argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 `test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.
 
+## ⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)
+
+**Sa demande, avec une capture de son écran d'accueil (Cause y porte un C blanc sur gris) :** *« le C, gris, en vrai, je l'aime bien. Juste, garde-moi le C comme ça. Et le fond gris, tu me le mets différentes couleurs [...] je te laisse un peu te faire ton kiff. »*
+
+**La planche :** `appli/icone-de-cause-8.html`. 18 tuiles : les 7 qu'il a nommées, 11 idées. Le C est celui d'Inter 400 en tracé (SF Pro, la police d'Apple, ne se pose pas dans une icône), à 41 % de la tuile comme sur sa capture, essayé sur un morceau de son fond d'écran pris sous les icônes. **Ce qu'il a à dire : une tuile.**
+
+- **Ce C gris est la tuile de secours d'iOS** : la première lettre du nom, quand l'iPhone n'a pas trouvé d'icône. Or `apple-touch-icon` est déclarée (`src/app/layout.tsx`) et le middleware laisse passer les fichiers. Hypothèse, non vérifiée : son iPhone a ajouté l'appli par une adresse qui demande une connexion (le port de son espace), et l'icône lui a été refusée. À regarder avant d'installer l'icône choisie, sinon il verra encore le C gris. Dit dans la conversation.
+
+## ⏳ L'ICÔNE DE CAUSE : TOUTES LES VERSIONS SUR UNE PAGE (5 décembre 2026)
+
+**Sa demande :** *« Ressors-moi la planche avec toutes les versions de la miniature de l'application, même les dernières. Et ensuite, moi, je vais t'envoyer une photo et je vais te demander de la décliner. »*
+
+**La planche :** `appli/icone-de-cause-toutes.html`. Les 24 icônes (A à Z, sans S ni T) relevées telles que leurs planches les peignent (forme iPhone, trait épais), A à G avec leur fond, H à Z en vert, or, crème. Une icône touchée monte sur le téléphone, la notification, l'onglet. **La suite attendue : sa photo, à décliner** en une huitième planche. L'icône installée reste C.
+
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 
 **Sa réponse devant la sixième planche (ci-dessous), le même jour :** *« J'aimerais que ça fasse référence à l'appli, qu'on comprenne que c'est une appli de gestion. »*
