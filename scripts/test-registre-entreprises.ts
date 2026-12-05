@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
-import { lireLeRegistre } from "../src/lib/registre-entreprises";
+import { adresseEcriteCommeLaBan, lireLeRegistre } from "../src/lib/registre-entreprises";
+import { formeConnue } from "../src/lib/formes-juridiques";
 import { manquesDuDevis, type EmetteurAVerifier } from "../src/lib/mentions-manquantes";
 import { demanderAuRegistre } from "../src/server/registre-entreprises";
 
@@ -53,10 +54,10 @@ const VIDE = { results: [], total_results: 0, page: 1, per_page: 1, total_pages:
 
 async function main() {
   await cas("le siège, trouvé, avec le nom et l'adresse", () => {
-    assert.deepEqual(lireLeRegistre(laPoste(), SIEGE), { etat: "trouve", nom: "LA POSTE", adresse: "9 RUE DU COLONEL PIERRE AVIA 75015 PARIS" });
+    assert.deepEqual(lireLeRegistre(laPoste(), SIEGE), { etat: "trouve", nom: "LA POSTE", adresse: "9 RUE DU COLONEL PIERRE AVIA 75015 PARIS", forme: null });
   });
   await cas("un autre établissement, trouvé à SA propre adresse", () => {
-    assert.deepEqual(lireLeRegistre(laPoste(), "356 000 000 12345"), { etat: "trouve", nom: "LA POSTE", adresse: "1 PLACE DE LA GARE 44000 NANTES" });
+    assert.deepEqual(lireLeRegistre(laPoste(), "356 000 000 12345"), { etat: "trouve", nom: "LA POSTE", adresse: "1 PLACE DE LA GARE 44000 NANTES", forme: null });
   });
   await cas("un SIRET du bon SIREN que le registre ne connaît pas : inconnu", () => {
     assert.deepEqual(lireLeRegistre(laPoste(), "35600000099999"), { etat: "inconnu" });
@@ -71,10 +72,42 @@ async function main() {
     assert.deepEqual(lireLeRegistre(laPoste("O", "F"), AUTRE), { etat: "ferme" });
   });
   await cas("la diffusion partielle ne publie ni nom ni adresse", () => {
-    assert.deepEqual(lireLeRegistre(laPoste("P"), SIEGE), { etat: "trouve", nom: null, adresse: null });
+    assert.deepEqual(lireLeRegistre(laPoste("P"), SIEGE), { etat: "trouve", nom: null, adresse: null, forme: null });
     const masque = laPoste();
     masque.results[0].nom_complet = "[NON-DIFFUSIBLE]";
-    assert.deepEqual(lireLeRegistre(masque, SIEGE), { etat: "trouve", nom: null, adresse: "9 RUE DU COLONEL PIERRE AVIA 75015 PARIS" });
+    assert.deepEqual(lireLeRegistre(masque, SIEGE), { etat: "trouve", nom: null, adresse: "9 RUE DU COLONEL PIERRE AVIA 75015 PARIS", forme: null });
+  });
+  // Sa demande du 4 décembre 2026 (planche `appli/soignee/siret-repris-du-registre.html`) :
+  // la fiche reprise dans Réglages remplit aussi la forme juridique. Seuls les
+  // codes INSEE dont la correspondance est sûre donnent une forme ; tout autre
+  // code ne donne rien, et l'artisan la choisit lui-même.
+  await cas("la catégorie juridique donne la forme de la liste, seulement quand elle est sûre", () => {
+    const avec = (code: unknown) => {
+      const r = laPoste();
+      (r.results[0] as Record<string, unknown>).nature_juridique = code;
+      return lireLeRegistre(r, SIEGE);
+    };
+    const attendu: [string, string][] = [["1000", "EI"], ["5498", "EURL"], ["5499", "SARL"], ["5710", "SAS"], ["5720", "SASU"], ["5202", "SNC"], ["6540", "SCI"]];
+    for (const [code, sigle] of attendu) assert.equal((avec(code) as { forme: string | null }).forme, sigle, `le code ${code}`);
+    // La forme reprise doit être une ligne de la liste de Réglages, sinon elle s'afficherait « Autre ».
+    for (const [, sigle] of attendu) assert.equal(formeConnue(sigle)?.sigle, sigle, `${sigle} n'est pas dans la liste des formes`);
+    for (const code of ["5599", "9220", "", null, 1000, undefined]) assert.equal((avec(code) as { forme: string | null }).forme, null, `le code ${String(code)}`);
+  });
+  await cas("une entreprise non publiée ne donne pas sa forme non plus", () => {
+    const r = laPoste("P");
+    (r.results[0] as Record<string, unknown>).nature_juridique = "1000";
+    assert.deepEqual(lireLeRegistre(r, SIEGE), { etat: "trouve", nom: null, adresse: null, forme: null });
+  });
+  await cas("l'adresse du registre prend l'écriture de la BAN, seulement si c'est la même adresse", () => {
+    const registre = "10 RUE DENFERT ROCHEREAU 78200 MANTES-LA-JOLIE";
+    const juste = { libelle: "10 Rue Denfert Rochereau 78200 Mantes-la-Jolie" };
+    assert.equal(adresseEcriteCommeLaBan(registre, [juste]), juste.libelle);
+    assert.equal(adresseEcriteCommeLaBan(registre, [{ libelle: "Rue Denfert Rochereau 78200 Mantes-la-Jolie" }, juste]), juste.libelle);
+    // Une voisine, une autre ville, ou rien : l'adresse du registre reste.
+    assert.equal(adresseEcriteCommeLaBan(registre, [{ libelle: "12 Rue Denfert Rochereau 78200 Mantes-la-Jolie" }]), registre);
+    assert.equal(adresseEcriteCommeLaBan(registre, [{ libelle: "10 Rue Denfert Rochereau 75014 Paris" }]), registre);
+    assert.equal(adresseEcriteCommeLaBan(registre, []), registre);
+    assert.equal(adresseEcriteCommeLaBan("2 PLACE DE L'EGLISE 44000 NANTES", [{ libelle: "2 Place de l’Église 44000 Nantes" }]), "2 Place de l’Église 44000 Nantes");
   });
   await cas("une forme inattendue est illisible, jamais inconnue", () => {
     for (const r of [null, "texte", { resultats: [] }, { results: "non" }]) {

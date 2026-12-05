@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-05
+
+- **Réglages reprend l'entreprise du registre sous le SIRET** (planche `appli/soignee/siret-repris-du-registre.html`, son « c'est bien » du 4 décembre). Un SIRET bien formé fait demander au registre des entreprises sa fiche (`ficheDuRegistreAction`, réservé au titulaire, limité comme à l'inscription) ; « Reprendre ces informations » remplit le nom tel que le registre l'écrit, la forme juridique et l'adresse écrite comme la Base Adresse Nationale, jamais sans son geste, et tout reste modifiable. Une entreprise non publiée le dit. Le numéro de TVA intracommunautaire se calcule sur le SIREN quand l'entreprise est assujettie et que la case est vide (« Tiré de votre SIRET. »). La fiche du registre devient un seul composant pour l'inscription et Réglages (`AuRegistre`). `ARCHITECTURE.md` §638.
+
 ## 2026-12-04
 
 - **Le dossier du comptable se voit avant d'avoir tout justifié** (sa demande du jour, planche `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`). L'aperçu existait depuis le 1er décembre mais ne s'ouvrait qu'une fois chaque ligne justifiée : il a cru qu'il manquait. « Voir le dossier » se tient maintenant sous « Arrêter mon dossier ici » grisé. `composerLeDossier` ne refuse plus pour des lignes en attente : il compose sans elles et les compte (`enAttente`) ; l'aperçu le dit en tête, le PDF titre « Dossier en cours » et sa bande dit combien attendent, en rouge. **L'arrêt refuse toujours** (`arreterLeDossier`), et « Arrêter et ranger » grisé le dit sans appeler le serveur. Un dossier rangé reste « Dossier justifié ». Ce que ça évite : un PDF qui affirmerait « chaque ligne a son justificatif » sur un dossier incomplet. **Batterie non jouée, sur sa consigne** : pas sur `main`.

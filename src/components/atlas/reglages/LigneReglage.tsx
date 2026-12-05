@@ -19,6 +19,7 @@ export default function LigneReglage({
   manque = false,
   htmlFor,
   dataAtlas,
+  apres,
 }: {
   libelle: React.ReactNode;
   children: React.ReactNode;
@@ -28,6 +29,8 @@ export default function LigneReglage({
   /** L'identifiant du champ : toucher le libellé y pose le curseur. */
   htmlFor?: string;
   dataAtlas?: string;
+  /** Ce qui suit la ligne sans en être le texte : la fiche du registre sous le SIRET. */
+  apres?: React.ReactNode;
 }) {
   const teinteLibelle = manque ? colors.carteAmbreTexte : colors.inkSoft;
   return (
@@ -52,6 +55,7 @@ export default function LigneReglage({
           {sous}
         </p>
       )}
+      {apres}
     </div>
   );
 }

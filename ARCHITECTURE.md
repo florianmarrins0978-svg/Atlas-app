@@ -39069,3 +39069,17 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 
 **Ce qui change dans les numéros** : les pièces « A » se numérotent sur les lignes présentes. Un aperçu incomplet peut donc montrer d'autres numéros que le dossier rangé plus tard ; l'aperçu le dit en tête (« elles n'y sont pas encore »).
 
+## §638 : Réglages reprend la fiche du registre sous le SIRET, et calcule le numéro de TVA
+
+**Son idée du 4 décembre 2026** : *« quand je tape mon numéro de SIRET, il ne me propose pas mon entreprise »*, puis *« et pareil pour le numéro de TVA intracommunautaire »*. Planche `appli/soignee/siret-repris-du-registre.html`.
+
+**Une seule fiche, deux écrans.** La carte « Au registre des entreprises » vivait dans `src/app/creer-un-compte/page.tsx` ; elle devient `src/components/atlas/AuRegistre.tsx`, et Réglages la monte sous le SIRET (`LigneReglage.apres`). Deux dessins auraient fini par dire la même chose autrement.
+
+**Rien ne s'écrit sans son geste.** La fiche se demande quand le champ SIRET est quitté avec un SIRET bien formé ; « Reprendre ces informations » écrit le nom (tel que le registre l'écrit, souvent en capitales : il le réécrit comme il veut), la forme (codes INSEE connus seulement, `FORME_DU_CODE`, sinon rien) et l'adresse. **L'adresse prend la forme de la Base Adresse Nationale seulement si elle y correspond exactement** (`adresseEcriteCommeLaBan`) ; sinon elle reste celle du registre : une suggestion proche serait une autre adresse.
+
+**Une entreprise en diffusion partielle** n'a ni nom ni adresse publiés : la fiche le dit, et la forme n'est pas lue non plus.
+
+**Le numéro de TVA ne se demande pas au registre : il se calcule** (`numeroTvaFrancais`, clé sur le SIREN). Il ne s'écrit que si l'entreprise est assujettie et que la case est vide (en reprenant la fiche, ou en choisissant « Assujettie ») : une entreprise en franchise n'en imprime pas, et un numéro tapé n'est jamais remplacé.
+
+**La porte serveur** (`ficheDuRegistreAction`) : titulaire seulement, limitée par `LIMITES.questionSiren` sur la clé `registre-reglages:<utilisateur>`, et toute panne rend « rien » après journalisation : l'écran reste un champ ordinaire.
+

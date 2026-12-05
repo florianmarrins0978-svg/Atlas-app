@@ -1,5 +1,13 @@
 # Reprendre le travail
 
+## LA FICHE DU REGISTRE DANS RÉGLAGES (5 décembre 2026)
+
+`ARCHITECTURE.md` §638. Avant d'y toucher :
+
+- **la carte est `AuRegistre`, commune à l'inscription et à Réglages** : ne pas la redessiner dans un écran ;
+- **rien ne s'écrit sans « Reprendre ces informations »**, sauf le numéro de TVA calculé quand la case est vide et l'entreprise assujettie ;
+- **non joués ici** : l'écran lui-même (aucun serveur lancé, sur sa consigne) et la batterie. Aucune suite navigateur ne l'ouvre : le serveur de la batterie interrogerait le vrai registre. Joués : `test-registre-entreprises.ts` et les contrôles de forme.
+
 ## L'APERÇU DU DOSSIER AVEC DES LIGNES EN ATTENTE (4 décembre 2026)
 
 `ARCHITECTURE.md` §637. Avant d'y toucher :
