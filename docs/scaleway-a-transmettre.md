@@ -46,10 +46,10 @@ SCW-07 (la lecture de la sauvegarde sur chaque table) : **rien à faire**, le mi
 
 | | Ce qu'on fait | Valeur |
 |---|---|---|
-| SCW-08 | compartiment objet des fichiers (photos, PDF) | `cause-fichiers`, **`nl-ams`** |
-| SCW-09 | versionnage dessus | activé |
-| SCW-10 | Object Lock dessus | **Governance**, 30 jours (à la création du compartiment) |
-| SCW-11 | cycle de vie | purger au-delà de 30 jours |
+| SCW-08 | compartiment objet des fichiers (photos, PDF) | **fait le 5 décembre 2026** : `cause-fichiers`, **`nl-ams`**, privé, chiffré SSE-ONE. Essai gratuit jusqu'au 5 mars 2027 |
+| SCW-09 | versionnage dessus | **fait** |
+| SCW-10 | Object Lock dessus | **fait** : Gouvernance, 30 jours |
+| SCW-11 | cycle de vie | **fait** : règle `purge-anciennes-versions`, versions non courantes supprimées après 31 jours, envois multiparties incomplets après 7 jours. **Jamais** d'expiration de la version actuelle |
 | SCW-12 | compartiment des copies de la base, **dans un autre projet** | `cause-sauvegardes`, **`nl-ams`** |
 | SCW-13 | Object Lock dessus | **Compliance**, 30 jours (à la création) |
 | SCW-14 | une clé d'accès **écriture seule** sur `cause-sauvegardes` | sans droit de suppression |
