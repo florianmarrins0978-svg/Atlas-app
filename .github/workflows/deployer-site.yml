@@ -1,0 +1,130 @@
+# Met le site de Cause (cause.fr) en ligne sur Scaleway, à chaque mise à jour
+# de ses pages sur `main` (sa demande du 5 décembre 2026).
+#
+# Le site n'est pas l'appli : des fichiers, sans base ni migration. Il a son
+# propre conteneur (`cause-site`), à côté de `cause`, et le même registre.
+#
+#   1. assembler le site (`scripts/assembler-site.mjs`), qui refuse un site troué ;
+#   2. construire l'image `cause-site:<commit>`, la pousser ;
+#   3. faire servir cette image par le conteneur ;
+#   4. vérifier l'adresse publique, et remettre l'image d'avant sinon.
+#
+# Le branchement se fait en deux temps, comme pour l'appli :
+#   - SCW_REGISTRE posée (elle l'est) : l'image se construit et se pousse,
+#     ce qui permet de CRÉER le conteneur dans la console ;
+#   - le conteneur créé, SCW_CONTENEUR_SITE et SCW_URL_SITE posées : le
+#     déploiement entier. Où cliquer : `docs/scaleway-a-transmettre.md`, partie G.
+
+name: Déployer le site sur Scaleway
+
+on:
+  push:
+    branches: [main]
+    # Seulement ce qui change le site servi.
+    paths:
+      - "appli/vente/cause-2-visite.html"
+      - "appli/vente/outils.html"
+      - "appli/vente/mentions-legales-cause.html"
+      - "appli/visite-guidee.html"
+      - "appli/vente/images/**"
+      - "appli/vente/polices/**"
+      - "docker/site/**"
+      - "scripts/assembler-site.mjs"
+      - ".github/workflows/deployer-site.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deployer-site
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    if: vars.SCW_REGISTRE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      image: ${{ steps.version.outputs.image }}
+    env:
+      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      REGISTRE: ${{ vars.SCW_REGISTRE }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Relever le commit
+        id: version
+        run: |
+          set -euo pipefail
+          [ -n "$SCW_SECRET_KEY" ] || { echo "::error::Le secret SCW_SECRET_KEY manque : voir docs/lot-deploiement-scaleway.md"; exit 1; }
+          echo "image=$REGISTRE/cause-site:$(git rev-parse --short=12 HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Assembler le site
+        run: node scripts/assembler-site.mjs "$RUNNER_TEMP/site"
+
+      - name: Construire et pousser l'image
+        run: |
+          set -euo pipefail
+          echo "$SCW_SECRET_KEY" | docker login "${REGISTRE%%/*}" -u nologin --password-stdin
+          docker build -f docker/site/Dockerfile --build-context site="$RUNNER_TEMP/site" -t "${{ steps.version.outputs.image }}" docker/site
+          docker push "${{ steps.version.outputs.image }}"
+
+  deployer:
+    needs: construire
+    if: vars.SCW_CONTENEUR_SITE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      SCW_REGION: ${{ vars.SCW_REGION }}
+      IMAGE: ${{ needs.construire.outputs.image }}
+      CONTENEUR: ${{ vars.SCW_CONTENEUR_SITE }}
+      URL_SITE: ${{ vars.SCW_URL_SITE }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Vérifier le branchement
+        run: |
+          set -euo pipefail
+          [ -n "$URL_SITE" ] || { echo "::error::La variable SCW_URL_SITE manque : voir docs/scaleway-a-transmettre.md, partie G"; exit 1; }
+          [ -n "$SCW_REGION" ] || { echo "::error::La variable SCW_REGION manque (nl-ams ou fr-par)"; exit 1; }
+
+      - name: Noter l'image servie avant la bascule
+        id: avant
+        run: echo "image=$(node scripts/deployer-scaleway.mjs image-actuelle --conteneur "$CONTENEUR")" >> "$GITHUB_OUTPUT"
+
+      - name: Basculer le site sur la nouvelle image
+        id: bascule
+        run: node scripts/deployer-scaleway.mjs basculer --conteneur "$CONTENEUR" --image "$IMAGE"
+
+      # La page d'accueil répond, et c'est bien celle du site : son titre le dit.
+      - name: Vérifier l'adresse publique
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            code="$(curl -s -o /tmp/accueil.html -w '%{http_code}' "${URL_SITE%/}/" || true)"
+            if [ "$code" = "200" ] && grep -q "<title>[^<]*Cause" /tmp/accueil.html; then
+              echo "Adresse publique vérifiée : 200, la page du site."; exit 0
+            fi
+            echo "… $code"; sleep 10
+          done
+          echo "::error::$URL_SITE ne sert pas la page du site."; exit 1
+
+      - name: Remettre l'image d'avant
+        if: failure() && (steps.bascule.conclusion == 'success' || steps.bascule.conclusion == 'failure')
+        env:
+          AVANT: ${{ steps.avant.outputs.image }}
+        run: |
+          set -euo pipefail
+          if [ -z "$AVANT" ]; then echo "::error::Aucune image d'avant (premier déploiement) : rien à remettre."; exit 1; fi
+          node scripts/deployer-scaleway.mjs basculer --conteneur "$CONTENEUR" --image "$AVANT"
+          echo "::warning::Image d'avant remise : $AVANT."

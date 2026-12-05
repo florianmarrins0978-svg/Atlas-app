@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee">
+<title>L'icône de Cause : AUSE sort du C</title>
+<meta name="description" content="Planche : le C blanc sur noir, un peu plus ouvert, et AUSE qui part de l'intérieur du C et sort par son ouverture.">
+<!--
+  PLANCHE, rien n'est codé dans l'application. Sa demande du 5 décembre
+  2026 devant icone-de-cause-8.html : « garde le C blanc sur fond noir,
+  ouvre un petit peu plus le C, pas beaucoup plus mais un petit peu plus,
+  et écrit AUSE collé à l'intérieur du C et qui traverse et qui sort par
+  la bouche du C. »
+
+  LE C EST CELUI DE LA PLANCHE 8 (Inter 400, en tracé). Ses deux bouts sont
+  coupés à l'horizontale ; l'ouvrir, c'est remonter la coupe du haut et
+  descendre celle du bas de la même quantité (un masque, `OUVERTURES`), et
+  les bouts restent plats comme sur l'original.
+
+  AUSE EST EN INTER, en tracés relevés avec l'approche de la police (le
+  crénage compris). Son A part contre la paroi intérieure du C, sa ligne
+  est centrée sur l'ouverture, et sa hauteur se règle en part de
+  l'ouverture (`TAILLES`) : plus haut, il ne passerait plus par la bouche.
+
+  LE TOUT EST CENTRÉ ET TIENT DANS LE CERCLE CENTRAL DE 80 % qu'Android
+  garde : le mot qui dépasse oblige à rendre le C plus petit que sur la
+  planche 8.
+
+  Le choix fait : public/icone-source.svg prend le dessin de la fiche
+  (console : document.querySelector('.fiche svg').outerHTML), puis
+  `npm run icones`. Avant cela, comprendre pourquoi son iPhone affiche la
+  tuile de secours (TODO.md).
+-->
+<style>
+:root {
+  --creme:#f5f3ee; --carte:#faf9f5; --encre:#1c1c1a; --encre-2:#4a4a44;
+  --pin:#2f3b2f; --or:#B98B47; --or-texte:#8b6835; --trait:rgba(28,28,26,.12);
+  --serif:ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --sans:ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sortie:cubic-bezier(.16,1,.3,1);
+}
+* { box-sizing:border-box }
+html { -webkit-text-size-adjust:100% }
+body { margin:0; background:var(--creme); color:var(--encre); font:400 16px/1.5 var(--sans); -webkit-font-smoothing:antialiased; padding-bottom:40px }
+::selection { background:rgba(185,139,71,.32) }
+:focus-visible { outline:2px solid var(--or); outline-offset:3px; border-radius:10px }
+button { -webkit-tap-highlight-color:transparent; cursor:pointer; font:inherit; color:inherit }
+main { max-width:430px; margin:0 auto; padding:0 16px }
+h1 { font:400 28px/1.1 var(--serif); margin:16px 0 14px; letter-spacing:-.01em }
+h2 { font:400 21px/1.2 var(--serif); margin:0; letter-spacing:-.005em }
+p { margin:0 }
+
+.tuile { display:block; flex:none; overflow:hidden; border-radius:22.5% }
+.tuile svg { display:block; width:100%; height:100% }
+.android .tuile { border-radius:50% }
+
+.telephone { margin:0 -16px }
+.ecran { position:relative; overflow:hidden; border-radius:34px; background:#c98a92 url(images/fond-ecran-patron.jpg) center/cover; color:#fff; padding-bottom:12px }
+.ecran.clair { background:linear-gradient(168deg, #f5ecdf 0%, #e6eae0 42%, #d3e0e2 74%, #c9d9cc 100%); color:#1c1c1a }
+.ecran.sombre { background:linear-gradient(168deg, #23362f 0%, #141f24 46%, #0e1516 78%, #0a0f0d 100%); color:#f3f1ea }
+.etat { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font:600 15px/1 var(--sans); text-shadow:0 1px 2px rgba(0,0,0,.18) }
+.ecran.clair .etat, .ecran.sombre .etat { text-shadow:none }
+.grille { display:grid; grid-template-columns:repeat(4,60px); justify-content:space-between; row-gap:14px; padding:8px 27px 0 }
+.app { display:flex; flex-direction:column; align-items:center; gap:6px; width:60px }
+.app .tuile { width:60px; height:60px }
+.app .vide { width:60px; height:60px; border-radius:22.5%; background:rgba(255,255,255,.28); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2) }
+.ecran.clair .app .vide { background:rgba(28,28,26,.08) }
+.android .app .vide { border-radius:50% }
+.app > span:last-child { margin:0 -12px; max-width:84px; font:500 11px/13px var(--sans); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px rgba(0,0,0,.25) }
+.ecran.clair .app > span:last-child, .ecran.sombre .app > span:last-child { text-shadow:none }
+.notif { display:grid; grid-template-columns:38px 1fr; gap:1px 12px; align-items:start; margin:16px 14px 0; padding:12px 14px; border-radius:18px; background:rgba(250,249,245,.9); color:var(--encre) }
+.notif .tuile { grid-row:span 2; width:38px; height:38px }
+.notif b { font:600 14px/1.3 var(--sans) }
+.notif p { font-size:14px; line-height:1.35 }
+.maison { width:128px; height:5px; margin:16px auto 0; border-radius:3px; background:currentColor; opacity:.6 }
+
+.reglages { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px }
+.bascule { display:inline-flex; padding:3px; border-radius:999px; background:var(--carte); border:1px solid var(--trait) }
+.bascule button { border:0; background:none; min-height:38px; padding:0 13px; border-radius:999px; font:500 14.5px/1 var(--sans); color:var(--encre-2) }
+.bascule button[aria-pressed="true"] { background:var(--pin); color:var(--carte) }
+.bascule button:active { transform:scale(.97) }
+
+.fiche { margin-top:28px }
+.fiche .tuile { width:100%; max-width:300px; aspect-ratio:1; margin:0 auto; box-shadow:0 0 0 1px var(--trait) }
+
+.reglage { margin-top:22px }
+.reglage > p { font:600 14px/1.3 var(--sans); color:var(--encre) }
+.rang { display:flex; gap:12px; margin-top:10px }
+.rang button { flex:1 1 0; display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; font-size:13.5px; color:var(--encre-2); min-width:0 }
+.rang .tuile { width:100%; aspect-ratio:1; box-shadow:0 0 0 1px var(--trait) }
+.rang button[aria-pressed="true"] { color:var(--encre); font-weight:600 }
+.rang button[aria-pressed="true"] .tuile { box-shadow:0 0 0 2px var(--creme), 0 0 0 4.5px var(--pin) }
+.rang button:active .tuile { transform:scale(.96) }
+
+.pied { margin-top:28px; font-size:14px; color:var(--encre-2) }
+.pied a { color:var(--encre); text-decoration-color:var(--or); text-decoration-thickness:1.5px; text-underline-offset:3px }
+
+@media (min-width:462px) {
+  .telephone { width:410px; margin:0 auto; padding:10px; border-radius:58px; background:#101210; box-shadow:0 22px 44px -22px rgba(28,28,26,.5) }
+  .ecran { border-radius:48px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rang .tuile, .bascule button { transition:transform .16s var(--sortie), box-shadow .14s }
+  .fiche .tuile { transition:border-radius .3s var(--sortie) }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>L'icône de Cause</h1>
+
+  <div class="telephone">
+    <div class="ecran" id="ecran">
+      <div class="etat"><span>23:15</span><span aria-hidden="true">57 %</span></div>
+      <div class="grille">
+        <span class="app" aria-hidden="true"><span class="vide"></span><span>&nbsp;</span></span>
+        <span class="app" aria-hidden="true"><span class="vide"></span><span>&nbsp;</span></span>
+        <span class="app" aria-hidden="true"><span class="vide"></span><span>&nbsp;</span></span>
+        <span class="app" aria-hidden="true"><span class="vide"></span><span>&nbsp;</span></span>
+        <span class="app" aria-hidden="true"><span class="vide"></span><span>&nbsp;</span></span>
+        <span class="app" aria-hidden="true"><span class="vide"></span><span>&nbsp;</span></span>
+        <span class="app" aria-hidden="true"><span class="vide"></span><span>&nbsp;</span></span>
+        <span class="app"><span class="tuile" data-ici></span><span>Cause</span></span>
+      </div>
+      <div class="notif"><span class="tuile" data-ici></span><b>Cause</b><p>Mr. Lemaire a accepté le devis.</p></div>
+      <div class="maison" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="reglages">
+    <div class="bascule" role="group" aria-label="Téléphone">
+      <button type="button" data-forme="iphone" aria-pressed="true">iPhone</button>
+      <button type="button" data-forme="android" aria-pressed="false">Android</button>
+    </div>
+    <div class="bascule" role="group" aria-label="Fond d'écran">
+      <button type="button" data-papier="sien" aria-pressed="true">Le tien</button>
+      <button type="button" data-papier="clair" aria-pressed="false">Clair</button>
+      <button type="button" data-papier="sombre" aria-pressed="false">Sombre</button>
+    </div>
+  </div>
+
+  <section class="fiche" aria-label="L'icône en grand"><span class="tuile" data-ici></span></section>
+
+  <section class="reglage"><p>L'ouverture du C</p><div class="rang" data-reglage="ouverture"></div></section>
+  <section class="reglage"><p>La taille de AUSE</p><div class="rang" data-reglage="taille"></div></section>
+  <section class="reglage"><p>L'épaisseur de AUSE</p><div class="rang" data-reglage="graisse"></div></section>
+  <section class="reglage"><p>La couleur de AUSE</p><div class="rang" data-reglage="couleur"></div></section>
+
+  <p class="pied">Le C seul, en dix-huit couleurs, est sur <a href="icone-de-cause-8.html">la planche d'avant</a>. Rien n'est installé.</p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var GLYPHES = {"C":"M783 -20Q592 -20 442.5 72.5Q293 165 207.5 336.5Q122 508 122 744Q122 981 207.5 1152.5Q293 1324 442.5 1417Q592 1510 783 1510Q896 1510 996.5 1477Q1097 1444 1177 1380.5Q1257 1317 1310.5 1226.5Q1364 1136 1384 1021L1194 1021Q1178 1098 1139.5 1156Q1101 1214 1045.5 1254Q990 1294 923 1314Q856 1334 783 1334Q649 1334 541 1266Q433 1198 370 1066.5Q307 935 307 744Q307 554 370.5 422.5Q434 291 542 223.5Q650 156 783 156Q856 156 923 176.5Q990 197 1045.5 236.5Q1101 276 1139.5 334.5Q1178 393 1194 469L1384 469Q1365 355 1311.5 265Q1258 175 1178 111Q1098 47 997.5 13.5Q897 -20 783 -20Z","A":{"400":{"g":[[0,"M52 0L593 1490L813 1490L1361 0L1161 0L845 884Q816 966 777.5 1088.5Q739 1211 684 1401L720 1401Q666 1209 626.5 1084.5Q587 960 561 884L254 0ZM324 416L324 582L1089 582L1089 416Z"],[1413,"M763 -24Q587 -24 455.5 45Q324 114 252 234Q180 354 180 507L180 1490L370 1490L370 522Q370 415 417.5 331.5Q465 248 553 200Q641 152 763 152Q885 152 972.5 200Q1060 248 1107 331.5Q1154 415 1154 522L1154 1490L1344 1490L1344 507Q1344 354 1272 234Q1200 114 1069.5 45Q939 -24 763 -24Z"],[2937,"M657 -26Q496 -26 377.5 26Q259 78 192 171.5Q125 265 116 390L311 390Q319 306 368 251.5Q417 197 493.5 170.5Q570 144 657 144Q758 144 838.5 177Q919 210 966 270Q1013 330 1013 409Q1013 481 972.5 526Q932 571 865 600Q798 629 718 651L538 702Q358 753 258 848Q158 943 158 1091Q158 1217 226 1311.5Q294 1406 410 1458Q526 1510 670 1510Q817 1510 930 1458Q1043 1406 1108.5 1316.5Q1174 1227 1178 1114L992 1114Q979 1223 888 1282.5Q797 1342 664 1342Q568 1342 495.5 1310.5Q423 1279 383 1224.5Q343 1170 343 1100Q343 1022 391.5 974.5Q440 927 506.5 900.5Q573 874 627 859L776 818Q836 802 908.5 774Q981 746 1047 699.5Q1113 653 1155.5 581.5Q1198 510 1198 406Q1198 284 1134.5 186Q1071 88 950 31Q829 -26 657 -26Z"],[4251,"M180 0L180 1490L1088 1490L1088 1322L370 1322L370 836L1039 836L1039 668L370 668L370 168L1097 168L1097 0Z"]],"min":52,"max":5348},"700":{"g":[[0,"M49 0L558 1490L958 1490L1480 0L1141 0L902 719Q859 858 814.5 1023.5Q770 1189 721 1385L788 1385Q740 1188 698.5 1021.5Q657 855 616 719L386 0ZM367 346L367 585L1162 585L1162 346Z"],[1529,"M749 -21Q565 -21 426.5 47.5Q288 116 211.5 238Q135 360 135 523L135 1490L440 1490L440 548Q440 461 478.5 393.5Q517 326 586.5 287.5Q656 249 749 249Q843 249 912.5 287.5Q982 326 1020.5 393.5Q1059 461 1059 548L1059 1490L1365 1490L1365 523Q1365 360 1288 238Q1211 116 1072.5 47.5Q934 -21 749 -21Z"],[3028,"M681 -22Q502 -22 369.5 33Q237 88 163 196Q89 304 85 462L382 462Q388 387 427 336.5Q466 286 531 261Q596 236 678 236Q760 236 820.5 259.5Q881 283 915 326Q949 369 949 426Q949 477 918.5 511.5Q888 546 831 571Q774 596 692 615L528 656Q339 702 232 800.5Q125 899 125 1061Q125 1196 197.5 1297Q270 1398 396.5 1454Q523 1510 685 1510Q850 1510 973 1453.5Q1096 1397 1165 1296.5Q1234 1196 1236 1065L941 1065Q933 1155 864.5 1204Q796 1253 682 1253Q605 1253 550 1231Q495 1209 466.5 1170Q438 1131 438 1081Q438 1026 471 989.5Q504 953 559 930.5Q614 908 676 893L811 860Q905 839 986 803Q1067 767 1128 714.5Q1189 662 1222.5 590Q1256 518 1256 424Q1256 289 1188 188.5Q1120 88 991 33Q862 -22 681 -22Z"],[4369,"M135 0L135 1490L1132 1490L1132 1237L440 1237L440 877L1080 877L1080 628L440 628L440 253L1134 253L1134 0Z"]],"min":49,"max":5503}}};
+
+  // Le C d'Inter 400 : ses bouts sont coupés à l'horizontale, à y 1021 et
+  // 469 (unités de la police), autour d'un milieu à 745.
+  var C_HAUT = 1021, C_BAS = 469, MILIEU = 745, C_GAUCHE = 122, PAROI = 307;
+  var NOIR_HAUT = "#2C2C2E", NOIR_BAS = "#0B0B0C";
+
+  // De combien chaque bout recule, en unités de la police (l'ouverture
+  // d'origine fait 552).
+  var REGLAGES = {
+    ouverture: [["Comme avant", 0], ["Un peu plus", 60], ["Encore un peu", 120]],
+    // La hauteur des capitales de AUSE, en part de l'ouverture.
+    taille: [["Petit", 0.48], ["Moyen", 0.6], ["Grand", 0.72]],
+    graisse: [["Fin", "400"], ["Gras", "700"]],
+    couleur: [["Blanc", "#FFFFFF"], ["Or", "#F0B43C"], ["Gris", "#A9A9AE"]]
+  };
+  var etat = { ouverture: 60, taille: 0.6, graisse: "400", couleur: "#FFFFFF" };
+  var compte = 0;
+
+  function dessin(r) {
+    var id = "i" + (compte++);
+    var ouv = C_HAUT - C_BAS + 2 * r.ouverture;
+    var cap = 1490;
+    var k = (ouv * r.taille) / cap;
+    var mot = GLYPHES.A[r.graisse];
+    // Le A part collé contre la paroi intérieure du C : un écart d'un
+    // vingtième de l'ouverture, pas plus.
+    var depart = PAROI + ouv * 0.05 - mot.min * k;
+    var droite = depart + mot.max * k;
+    var large = droite - C_GAUCHE;
+    // Le dessin tient dans 74 % de la largeur et 62 % de la hauteur : de l'air autour, et le cercle d'Android respecté.
+    var s = Math.min(0.74 * 512 / large, 0.62 * 512 / 1530);
+    var tx = 256 - (C_GAUCHE + large / 2) * s, ty = 256 + MILIEU * s;
+    var lettres = mot.g.map(function (l) {
+      return '<path transform="translate(' + (depart + l[0] * k).toFixed(1) + " " + (MILIEU - cap * k / 2).toFixed(1) + ") scale(" + k.toFixed(4) + ')" d="' + l[1] + '"/>';
+    }).join("");
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true">' +
+      '<defs><linearGradient id="f' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + NOIR_HAUT + '"/><stop offset="1" stop-color="' + NOIR_BAS + '"/></linearGradient>' +
+      '<mask id="m' + id + '" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="2400"><rect x="-400" y="-400" width="2400" height="2400" fill="#fff"/>' +
+      '<rect x="760" y="' + (C_BAS - r.ouverture) + '" width="800" height="' + ouv + '" fill="#000"/></mask></defs>' +
+      '<rect width="512" height="512" fill="url(#f' + id + ')"/>' +
+      '<g transform="translate(' + tx.toFixed(2) + " " + ty.toFixed(2) + ") scale(" + s.toFixed(5) + " " + (-s).toFixed(5) + ')">' +
+      '<path d="' + GLYPHES.C + '" fill="#FFFFFF" mask="url(#m' + id + ')"/>' +
+      '<g fill="' + r.couleur + '">' + lettres + "</g></g></svg>";
+  }
+
+  var $ = function (s) { return document.querySelector(s); };
+  var tous = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var avec = function (cle, valeur) { var r = {}; for (var k in etat) r[k] = etat[k]; r[cle] = valeur; return r; };
+
+  function peindre() {
+    tous("[data-ici]").forEach(function (el) { el.innerHTML = dessin(etat); });
+    tous("[data-reglage]").forEach(function (rang) {
+      var cle = rang.dataset.reglage;
+      rang.innerHTML = REGLAGES[cle].map(function (o, i) {
+        return '<button type="button" data-i="' + i + '" aria-pressed="' + (etat[cle] === o[1]) + '"><span class="tuile">' + dessin(avec(cle, o[1])) + "</span>" + o[0] + "</button>";
+      }).join("");
+      tous('[data-reglage="' + cle + '"] button').forEach(function (b) {
+        b.addEventListener("click", function () { etat[cle] = REGLAGES[cle][+b.dataset.i][1]; peindre(); });
+      });
+    });
+  }
+
+  tous("[data-forme]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.body.classList.toggle("android", b.dataset.forme === "android");
+      tous("[data-forme]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+    });
+  });
+  tous("[data-papier]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $("#ecran").className = "ecran" + (b.dataset.papier === "sien" ? "" : " " + b.dataset.papier);
+      tous("[data-papier]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+    });
+  });
+
+  peindre();
+})();
+</script>
+</body>
+</html>

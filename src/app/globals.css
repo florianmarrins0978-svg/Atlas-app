@@ -157,6 +157,18 @@ body {
   padding-right: env(safe-area-inset-right);
 }
 
+/* **Un écran qui peint jusque sous l'heure porte la marge lui-même** — 5 décembre
+ * 2026. La porte et ses écrans de nuit ont leur propre fond, que le corps ne
+ * connaît pas : sa marge haute montrait le fond clair de la page, un bandeau
+ * sous l'heure de l'appli installée (sa capture). Ces écrans prennent la marge
+ * en dedans, et le corps la quitte quand l'un d'eux est monté. */
+body:has(.atlas-sous-l-heure) {
+  padding-top: 0;
+}
+.atlas-sous-l-heure {
+  padding-top: env(safe-area-inset-top);
+}
+
 /* La barre de navigation est en position fixe : les marges du body ne
  * l'atteignent pas. Elle porte donc la sienne.
  *

@@ -1,9 +1,30 @@
 # Prochaines tâches
 
+## ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
+
+1. **L'accès limité à Scaleway** : `docs/A-FAIRE.md` §20. Il crée la clé de lecture, Claude ouvre `request_credential` (hôte `api.scaleway.com`), puis vérifie **d'abord** les sauvegardes automatiques de la base. La clé d'écriture, conteneurs seulement, vient après. Jamais de clé qui touche la base ou le stockage.
+2. **Son icône grise** : qu'il ajoute Cause une seconde fois à l'écran d'accueil depuis app.cause.fr dans Safari, et dise si le C point apparaît (entrée « L'ICÔNE RESTE LE C POINT » ci-dessous).
+
+## ⏳ EN PRODUCTION, LE CODE DE CRÉATION DE COMPTE NE PART PAS (5 décembre 2026, 22 h 46)
+
+Sa capture : un premier inscrit sur https://app.cause.fr reçoit « Le code n’a pas pu partir. Appuyez sur « Renvoyer ». ». Ce texte ne sort que d'un envoi Brevo refusé ou injoignable (`src/server/repositories/verification-email.ts`, `src/server/courriel/brevo.ts`) : le code de l'appli fait ce qu'il doit, c'est la configuration de l'envoi qui manque. **Non diagnostiqué ici** : les journaux Scaleway et la console Brevo ne s'ouvrent que depuis son compte, et cet environnement ne joint pas app.cause.fr.
+
+| ordre | à vérifier, par lui | pourquoi |
+|---|---|---|
+| 1 | Brevo, Sécurité, **Adresses IP autorisées** : désactiver le blocage | Brevo refuse par défaut une clé appelée depuis une adresse inconnue, et un conteneur Scaleway n'a pas d'adresse de sortie fixe. Cause la plus probable, non prouvée |
+| 2 | Scaleway, conteneur `cause`, variable `COURRIEL_EXPEDITEUR` = `contact@cause.fr` exactement | le tableau de `docs/scaleway-a-transmettre.md` ne portait qu'une consigne (« l'adresse d'envoi de cause.fr »), jamais la valeur posée ; une adresse non vérifiée chez Brevo donne un refus 400 |
+| 3 | sinon : Cockpit, journaux du conteneur `cause`, la ligne « Brevo a refusé l'envoi » | elle porte le statut et le corps de la réponse de Brevo, donc la cause exacte |
+
+Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son code, rien n'est à refaire.
+
+**Sa capture de 22 h 49** : chez Brevo, le blocage des adresses IP est **activé pour les clés API**, une seule adresse autorisée (172.166.156.168, Microsoft, autorisée automatiquement le 14 septembre : son ancien espace), et **4 adresses non autorisées**, bloquées. C'est la cause du point 1, à 90 %. Remède retenu : désactiver le blocage pour les clés API. Autoriser les 4 adresses ne tiendrait pas, car un conteneur Scaleway change d'adresse de sortie. La clé `cause-production` ne sait qu'envoyer des e-mails transactionnels, donc le risque laissé ouvert reste borné.
+
+**Fait par lui le 5 décembre 2026** : blocage désactivé pour les clés API. Reste ouvert, à décider par lui avant les premiers clients nombreux : une adresse de sortie fixe chez Scaleway (passerelle publique sur `cause-prive`), puis le blocage réactivé avec cette seule adresse. Sans elle, une clé `cause-production` qui fuirait enverrait des e-mails au nom de contact@cause.fr depuis n'importe où.
 
 ## LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)
 
 Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. `test-double-verification-sans-boucle.ts` tient la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
+
 
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
 
@@ -49,6 +70,37 @@ sa bande dit combien attendent ; « Arrêter et ranger » attend.
 sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
 argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 `test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.
+
+## ⏳ L'ICÔNE RESTE LE C POINT : IL FAUT QU'ELLE ARRIVE SUR SON IPHONE (5 décembre 2026)
+
+**Sa décision, devant la planche 9 :** *« Non, j'aime pas en fait. Il faut vraiment que ça soit le C point comme celui qui était censé être dans l'appli. »* Le C point est déjà installé dans le code depuis le 18 novembre (`public/icones/apple-touch-icon.png`, regardé ce jour). Les planches 8 et 9 sont **écartées** ; elles restent, elles racontent le chemin.
+
+**Le vrai travail : son iPhone affiche la tuile de secours (C blanc sur gris).** Il n'a pas reçu l'icône. Hypothèses, aucune vérifiée : l'appli a été ajoutée avant le 18 novembre, ou depuis une adresse qui demande une connexion (iOS va chercher l'icône sans cookies).
+
+- **Le geste sûr qu'on lui donne** : ajouter Cause une seconde fois à l'écran d'accueil depuis Safari, à la même adresse, et regarder la nouvelle icône. **Ne pas lui faire supprimer l'ancienne** avant de savoir : une appli d'écran d'accueil iOS a son propre stockage, et `src/app/chantiers/[id]/notes-gardees.ts` y garde des notes dans IndexedDB ; la supprimer peut perdre des notes non envoyées (`CLAUDE.md` §4 septies).
+- Si la nouvelle est encore grise : demander depuis quelle adresse il l'ajoute, et regarder ce que cette adresse rend pour `/icones/apple-touch-icon.png` sans connexion.
+- **Regardé le 5 décembre au soir, sur son accord (hôtes `app.cause.fr` et `cause.fr` ouverts à l'environnement) :** `app.cause.fr` est juste. La page `/bienvenue` déclare `apple-touch-icon`, le fichier répond 200 sans connexion et il est identique octet pour octet à `public/icones/apple-touch-icon.png` (le C point). L'adresse de son espace (`…-3000.app.github.dev`) rend 404 sur la même icône sans connexion. Hypothèse la plus probable : l'icône de son écran d'accueil a été ajoutée depuis l'adresse de son espace, ou avant le 18 novembre. Le remède est le geste ci-dessus, depuis `app.cause.fr`.
+- **Sa capture du même soir** : l'aperçu du lien app.cause.fr dans WhatsApp montre le C point, l'écran d'accueil non. Revu : aucune page ne remplace les icônes du gabarit racine, aucun script ne touche aux `<link>`, l'icône part en 200 sans connexion avec les en-têtes de Safari. Rien à corriger côté serveur. Une icône d'écran d'accueil iOS est prise UNE fois, à l'ajout, et jamais rafraîchie ; app.cause.fr ne sert que depuis le premier déploiement réussi du 5 décembre. Une icône ajoutée avant, ou d'ailleurs, reste grise pour toujours. Pas vérifiable ici (pas de Safari) : c'est son nouvel ajout qui le dira.
+
+## ~~⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
+
+**Sa réponse devant la planche du C en couleurs (ci-dessous) :** *« garde le C blanc sur fond noir, ouvre un petit peu plus le C, pas beaucoup plus mais un petit peu plus, et écrit AUSE collé à l'intérieur du C et qui traverse et qui sort par la bouche du C. »*
+
+**La planche :** `appli/icone-de-cause-9.html`. Le C d'Inter 400 blanc sur noir, ses bouts reculés (masque `OUVERTURES`), AUSE en Inter qui part contre la paroi intérieure et sort par l'ouverture. Réglages : ouverture (comme avant, un peu plus, encore un peu), taille de AUSE (petit, moyen, grand), épaisseur (fin, gras), couleur (blanc, or, gris). **Ce qu'il a à dire : un choix par réglage.** Le mot qui dépasse oblige à rendre le C plus petit que sur la planche 8.
+
+## ~~⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
+
+**Sa demande, avec une capture de son écran d'accueil (Cause y porte un C blanc sur gris) :** *« le C, gris, en vrai, je l'aime bien. Juste, garde-moi le C comme ça. Et le fond gris, tu me le mets différentes couleurs [...] je te laisse un peu te faire ton kiff. »*
+
+**La planche :** `appli/icone-de-cause-8.html`. 18 tuiles : les 7 qu'il a nommées, 11 idées. Le C est celui d'Inter 400 en tracé (SF Pro, la police d'Apple, ne se pose pas dans une icône), à 41 % de la tuile comme sur sa capture, essayé sur un morceau de son fond d'écran pris sous les icônes. **Ce qu'il a à dire : une tuile.**
+
+- **Ce C gris est la tuile de secours d'iOS** : la première lettre du nom, quand l'iPhone n'a pas trouvé d'icône. Or `apple-touch-icon` est déclarée (`src/app/layout.tsx`) et le middleware laisse passer les fichiers. Hypothèse, non vérifiée : son iPhone a ajouté l'appli par une adresse qui demande une connexion (le port de son espace), et l'icône lui a été refusée. À regarder avant d'installer l'icône choisie, sinon il verra encore le C gris. Dit dans la conversation.
+
+## ⏳ L'ICÔNE DE CAUSE : TOUTES LES VERSIONS SUR UNE PAGE (5 décembre 2026)
+
+**Sa demande :** *« Ressors-moi la planche avec toutes les versions de la miniature de l'application, même les dernières. Et ensuite, moi, je vais t'envoyer une photo et je vais te demander de la décliner. »*
+
+**La planche :** `appli/icone-de-cause-toutes.html`. Les 24 icônes (A à Z, sans S ni T) relevées telles que leurs planches les peignent (forme iPhone, trait épais), A à G avec leur fond, H à Z en vert, or, crème. Une icône touchée monte sur le téléphone, la notification, l'onglet. **La suite attendue : sa photo, à décliner** en une huitième planche. L'icône installée reste C.
 
 ## ⏳ UNE PLANCHE À REGARDER : L'ICÔNE DE CAUSE, UNE APPLI DE GESTION (3 décembre 2026)
 
@@ -2413,6 +2465,10 @@ dans la page elle-même ; rien de tout cela n'est commencé) :
 | la description de la page | elle dit encore « Planche : le site de vente de Cause, en mouvement. », et c'est ce que montre l'aperçu d'un lien partagé | moi, le jour où elle part sur le domaine |
 | l'accueil du dossier | l'adresse qui finit par `/vente/` sert toujours la planche du 27 septembre, au nom d'Atlas ; la visite guidée n'y renvoie plus (23 novembre : ouverte seule, elle ramène à `cause-2-visite.html`) | moi, au moment de poser le site sur son domaine. **La session de la visite guidée travaille dans ces fichiers** (`claude/loving-rubin-606gqy`, le 22 au soir) : rien n'y a été touché d'ici |
 | la carte de visite à QR code (son idée du 2 décembre) | nulle part encore : elle attend ce domaine et l'installation chez Scaleway | moi, le jour où les deux répondent (section juste au-dessus) |
+
+**Relu le 5 décembre 2026, l'appli étant en ligne sur https://app.cause.fr** (sa question : *« est-ce qu'il faudrait pas héberger le site internet aussi maintenant ? »*). Le blocage principal, l'appli hébergée nulle part, est levé. Restent dans la page : les boutons « Essayer 15 jours gratuits » mènent à `#prix` et « Créer mon compte » à la planche `cause-2-inscription.html`, jamais à `https://app.cause.fr/creer-un-compte` ; le formulaire de contact n'envoie rien ; téléphone et adresse « à compléter » dans Contact (valeurs connues, `CLAUDE.md` §0 bis) ; le téléphone de Scaleway dans les mentions ; les polices chargées depuis Google (adresse IP du visiteur transmise à Google, à héberger avec le site). **Ne pas brancher cause.fr sur GitHub Pages** : ce site sert les quelque 430 planches, qui seraient toutes lisibles sous cause.fr. Proposé : un second petit conteneur Scaleway qui ne sert que les pages du site, déployé par le même flux. Prix non vérifiés. Attend son « oui ».
+
+**Son « oui » du même soir, et CODÉ le 5 décembre 2026** (`ARCHITECTURE.md` §641) : boutons d'essai vers `https://app.cause.fr/creer-un-compte`, formulaire par `mailto:` vers contact@cause.fr, téléphone et adresse remplis, polices servies par le site, descriptions sans « Planche », assemblage et conteneur `cause-site`. **Restent** : à lui, les gestes de la partie H de `docs/scaleway-a-transmettre.md` (créer le conteneur, `www.cause.fr`, la redirection du domaine nu, deux variables GitHub) ; le téléphone de Scaleway dans les mentions, toujours « à compléter » (les annuaires donnent +33 1 73 50 20 00 ou +33 1 84 13 00 50, leur page de mentions n'en donne aucun, rien d'inventé) ; la formule choisie sur le site, à passer à `/creer-un-compte`.
 
 **Ce qui suit raconte la planche, du 17 au 19 novembre.**
 

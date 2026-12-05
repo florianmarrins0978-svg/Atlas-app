@@ -1,5 +1,9 @@
 # État du projet
 
+## LE SITE DE VENTE PRÊT POUR CAUSE.FR (5 décembre 2026) : SUR SA BRANCHE
+
+Le site (`appli/vente/cause-2-visite.html`) mène à la vraie appli, n'a plus rien de maquette, et se déploie dans son propre conteneur Scaleway (`cause-site`) par `.github/workflows/deployer-site.yml`. Éprouvé ici : `test-assembler-site` (vu rouge sur l'ancienne page), le site assemblé ouvert dans un navigateur avec sa politique de contenu, polices chargées, essai, téléphone, formulaire. Reste à lui : la partie H de `docs/scaleway-a-transmettre.md`. `ARCHITECTURE.md` §641.
+
 ## LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE, ET LE NUMÉRO DE TVA (5 décembre 2026) : SUR `main`
 
 Réglages montre la fiche du registre sous le SIRET ; « Reprendre ces informations » remplit nom, forme et adresse ; le numéro de TVA se calcule sur le SIREN. Batterie du 5 décembre 2026, une seule pour les deux lots : 875 suites sur 876, puis le seul rouge (le clic du test sur un bouton grisé, pas le produit) rejoué vert seul. `ARCHITECTURE.md` §640, `docs/lot-siret-repris-du-registre.md`.
