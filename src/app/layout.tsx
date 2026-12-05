@@ -11,6 +11,7 @@ import JournalDeNavigation from "@/components/atlas/JournalDeNavigation";
 import BandeauBanc from "@/components/atlas/BandeauBanc";
 import { leBandeauDoitParler } from "@/server/etat-banc";
 import { roleDeLaSession } from "@/server/autorisation";
+import { couleurDuHaut } from "@/lib/couleur-du-haut";
 
 // **Plus aucune police n'est téléchargée depuis le 10 août 2026.** L'écran que
 // le patron a retenu était une maquette autonome : elle ne pouvait charger
@@ -83,8 +84,14 @@ export const metadata: Metadata = {
   other: { google: "notranslate" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#f5f3ee",
+// La couleur du haut suit l'écran : c'est d'elle que l'iPhone fait le voile
+// posé sous l'heure (`src/lib/couleur-du-haut.ts`).
+export async function generateViewport(): Promise<Viewport> {
+  const chemin = (await headers()).get("x-atlas-pathname");
+  return { ...VIEWPORT, themeColor: couleurDuHaut(chemin, await charteDeLaPersonne()) };
+}
+
+const VIEWPORT: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,

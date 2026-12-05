@@ -1,5 +1,6 @@
 import { lancerNavigateur, ECRAN_DU_PATRON } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
+import { lumiere } from "../src/lib/chartes";
 
 // **La photo de la porte monte jusque sous l'heure — 5 décembre 2026.**
 //
@@ -11,6 +12,11 @@ import { ADRESSE } from "./_adresse";
 // porte, haute d'un écran entier, débordait de la même hauteur.
 //
 // Vu ensuite sur la connexion : toute la porte de nuit était dans le même cas.
+//
+// **Puis, sur son iPhone, le bandeau est resté** (5 décembre 2026, 0 h 21,
+// sa capture après la mise en ligne). L'iPhone pose sous l'heure un voile de la
+// couleur que la page déclare (`theme-color`), et elle déclarait le crème de
+// l'appli sur des écrans noirs. La porte doit donc la déclarer sombre.
 //
 // Chromium vaut `env(safe-area-inset-top)` à zéro : la marge d'un iPhone est
 // donc posée à la main sur le corps, à la hauteur de la sienne.
@@ -40,6 +46,7 @@ async function mesurer(chemin: string) {
     return {
       sousLHeure: sousLHeure ? sousLHeure.tagName.toLowerCase() : null,
       debordement: document.documentElement.scrollHeight - window.innerHeight,
+      couleurDuHaut: document.querySelector('meta[name="theme-color"]')?.getAttribute("content") ?? null,
     };
   });
   await navigateur.close();
@@ -53,6 +60,10 @@ async function principal() {
     await cas(`${chemin} : l'écran peint jusque sous l'heure`, async () => {
       if (m.sousLHeure === null) throw new Error("rien sous l'heure : mesure impossible");
       if (m.sousLHeure === "body" || m.sousLHeure === "html") throw new Error(`sous l'heure, c'est le ${m.sousLHeure} de la page : un bandeau clair`);
+    });
+    await cas(`${chemin} : la couleur déclarée pour le haut est sombre`, async () => {
+      if (!m.couleurDuHaut) throw new Error("aucune couleur déclarée (theme-color)");
+      if (lumiere(m.couleurDuHaut) > 0.2) throw new Error(`la page déclare ${m.couleurDuHaut} : un voile clair sous l'heure`);
     });
     await cas(`${chemin} : l'écran ne déborde pas`, async () => {
       if (m.debordement > 0) throw new Error(`la page défile de ${m.debordement} px`);
