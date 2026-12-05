@@ -45,6 +45,12 @@ sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
 argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 `test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.
 
+## ⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)
+
+**Sa réponse devant la planche du C en couleurs (ci-dessous) :** *« garde le C blanc sur fond noir, ouvre un petit peu plus le C, pas beaucoup plus mais un petit peu plus, et écrit AUSE collé à l'intérieur du C et qui traverse et qui sort par la bouche du C. »*
+
+**La planche :** `appli/icone-de-cause-9.html`. Le C d'Inter 400 blanc sur noir, ses bouts reculés (masque `OUVERTURES`), AUSE en Inter qui part contre la paroi intérieure et sort par l'ouverture. Réglages : ouverture (comme avant, un peu plus, encore un peu), taille de AUSE (petit, moyen, grand), épaisseur (fin, gras), couleur (blanc, or, gris). **Ce qu'il a à dire : un choix par réglage.** Le mot qui dépasse oblige à rendre le C plus petit que sur la planche 8.
+
 ## ⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)
 
 **Sa demande, avec une capture de son écran d'accueil (Cause y porte un C blanc sur gris) :** *« le C, gris, en vrai, je l'aime bien. Juste, garde-moi le C comme ça. Et le fond gris, tu me le mets différentes couleurs [...] je te laisse un peu te faire ton kiff. »*

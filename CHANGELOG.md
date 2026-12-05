@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-05
 
+- **Planche : AUSE sort du C** (`appli/icone-de-cause-9.html`), le C blanc sur noir un peu plus ouvert.
 - **Planche : le C gris de son téléphone, en dix-huit couleurs** (`appli/icone-de-cause-8.html`).
 - **Planche : toutes les icônes de Cause sur une page** (`appli/icone-de-cause-toutes.html`) : les 24 versions des sept planches réunies, pour choisir sans ouvrir sept adresses.
 - **Deuxième déploiement arrêté sur « Le conteneur n'est pas prêt après 10 minutes. »** : le migrateur était passé deux fois en déploiement puis prêt, mais l'outil attendait que `ready_at` soit postérieur à la demande, et Scaleway ne le remet pas à jour. Il juge désormais sur le déploiement VU (un statut autre que `ready` depuis la demande) puis prêt (`scripts/deployer-scaleway.mjs`, test rouge d'abord dans `test-deployer-scaleway.ts`). Rien n'a été touché : arrêt avant les migrations.
