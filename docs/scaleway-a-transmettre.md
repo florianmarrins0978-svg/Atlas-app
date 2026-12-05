@@ -12,17 +12,19 @@ Réécrite le 5 décembre 2026. **Paris est fermé aux bases gérées** (stock b
 - **L'ordre compte.** Certaines cases ne se rattrapent pas après coup (marquées « une seule fois »).
 - Les intitulés des menus viennent de la documentation Scaleway au 4 décembre 2026. Confiance moyenne sur les mots exacts, bonne sur ce qu'ils font.
 
-## Pourquoi Local Storage
+## Le volume de la base : Block Storage, finalement (5 décembre 2026)
 
-Avec Local Storage, les sauvegardes automatiques de Scaleway sont des copies **téléchargeables** ; avec Block Storage ce sont des instantanés qui ne se restaurent qu'à l'intérieur de Scaleway, et l'on perdrait l'un des deux chemins indépendants pour sortir les données (décision 1 bis du 26 septembre 2026).
+**Corrigé noir sur blanc.** La liste disait Local Storage, pour une seule raison : sous Block Storage, les sauvegardes de Scaleway auraient été des instantanés non téléchargeables. **C'est faux dans la console d'aujourd'hui** : la base `Cause-beta-db`, en Block Storage, propose dans son onglet **Sauvegardes** des « exportations complètes et datées, logiques » (photo du patron, 5 décembre 2026). La raison tombe.
 
-Ce que ça coûte : un volume Local Storage **ne s'agrandit pas**, il faut changer d'instance. Choisir une taille de disque avec de la marge.
+Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque **s'agrandit** sans changer de base, et les données sont **copiées sur plusieurs disques**, alors qu'un SSD local ne survit à la panne de son disque que par la dernière sauvegarde. Le prix (environ 1 € par mois pour 10 Go) ne pèse pas.
+
+**Donc : on garde la base créée en Block Storage 5K, 10 Go. Ne pas la supprimer.** La copie horaire (SCW-16) reste obligatoire avant le premier client, comme pour tout volume.
 
 ## A. La base (avant tout le reste)
 
 | | Ce qu'on fait | Valeur | Une seule fois ? |
 |---|---|---|---|
-| SCW-01 | créer l'instance PostgreSQL gérée | PostgreSQL 16 ou plus, volume **Local Storage**, région **Amsterdam (`nl-ams`)** | **oui**, non rattrapable |
+| SCW-01 | l'instance PostgreSQL gérée | **faite** : `Cause-beta-db`, PostgreSQL 17, DB-DEV-S, **Block Storage 5K 10 Go**, chiffrée, Amsterdam | |
 | SCW-02 | sauvegardes automatiques | activées | |
 | SCW-03 | leur rétention | **30 jours** (le défaut est 7) | |
 | SCW-04 | leur fréquence | la plus haute proposée | |
@@ -157,10 +159,10 @@ Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (
 | Question ou constat | Réponse |
 |---|---|
 | Liste complète en `nl-ams` | ce document, parties A à F |
-| Local Storage imposé ? | **préféré, pas indispensable** : Block Storage tiendrait aussi, **à condition** que la copie horaire SCW-16 tourne avant le premier client (`docs/lot-sauvegarde-cloture.md`, décision 1 bis). Comme la base est vide et se recrée de toute façon, Local Storage reste le bon choix |
+| Local Storage imposé ? | **non, et l'on garde Block Storage** : voir « Le volume de la base » en tête |
 | Le retour à Paris | partie F |
 | Les noms `atlas_*` | **ils restent tels quels.** 85 migrations et l'amorçage du migrateur nomment `atlas_app` ; les renommer casserait sans rien montrer (`ARCHITECTURE.md` §581). Ce sont des noms internes, aucun client ne les voit |
-| PostgreSQL 17 | **prendre 16 si la console le propose** : c'est la version sur laquelle les 222 migrations sont éprouvées (CI et ici). 17 devrait passer, mais ce n'est **pas vérifiable ICI** |
+| PostgreSQL 17 | gardé avec la base. Les 222 migrations sont éprouvées en 16 ; en 17 ce n'est **pas vérifiable ICI** : le premier déploiement le dira, et un échec de migration ne bascule rien |
 | L'utilisateur `cause_admin` | il reste, pour la console seulement. **Son mot de passe ne va dans aucun conteneur** : l'appli prend `atlas_app`, le migrateur `atlas_owner` |
 | « Snapshots automatisés » | c'est le nom des sauvegardes sous Block Storage. Après la recréation en Local Storage, l'onglet doit parler de **backups** ; y régler 30 jours (SCW-03) et la fréquence maximale (SCW-04) |
 | Textes légaux | « dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié) |

@@ -69,10 +69,11 @@
 <li><strong>L'ordre compte.</strong> Certaines cases ne se rattrapent pas après coup (marquées « une seule fois »).</li>
 <li>Les intitulés des menus viennent de la documentation Scaleway au 4 décembre 2026. Confiance moyenne sur les mots exacts, bonne sur ce qu'ils font.</li>
 </ul>
-<h2 id="pourquoi-local-storage">Pourquoi Local Storage</h2>
+<h2 id="le-volume-de-la-base--block-storage-finalement-5-décembre-2026">Le volume de la base : Block Storage, finalement (5 décembre 2026)</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p>Avec Local Storage, les sauvegardes automatiques de Scaleway sont des copies <strong>téléchargeables</strong> ; avec Block Storage ce sont des instantanés qui ne se restaurent qu'à l'intérieur de Scaleway, et l'on perdrait l'un des deux chemins indépendants pour sortir les données (décision 1 bis du 26 septembre 2026).</p>
-<p>Ce que ça coûte : un volume Local Storage <strong>ne s'agrandit pas</strong>, il faut changer d'instance. Choisir une taille de disque avec de la marge.</p>
+<p><strong>Corrigé noir sur blanc.</strong> La liste disait Local Storage, pour une seule raison : sous Block Storage, les sauvegardes de Scaleway auraient été des instantanés non téléchargeables. <strong>C'est faux dans la console d'aujourd'hui</strong> : la base <code>Cause-beta-db</code>, en Block Storage, propose dans son onglet <strong>Sauvegardes</strong> des « exportations complètes et datées, logiques » (photo du patron, 5 décembre 2026). La raison tombe.</p>
+<p>Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque <strong>s'agrandit</strong> sans changer de base, et les données sont <strong>copiées sur plusieurs disques</strong>, alors qu'un SSD local ne survit à la panne de son disque que par la dernière sauvegarde. Le prix (environ 1 € par mois pour 10 Go) ne pèse pas.</p>
+<p><strong>Donc : on garde la base créée en Block Storage 5K, 10 Go. Ne pas la supprimer.</strong> La copie horaire (SCW-16) reste obligatoire avant le premier client, comme pour tout volume.</p>
 <h2 id="a-la-base-avant-tout-le-reste">A. La base (avant tout le reste)</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -83,9 +84,9 @@
 </tr></thead><tbody>
 <tr>
 <td>SCW-01</td>
-<td>créer l'instance PostgreSQL gérée</td>
-<td>PostgreSQL 16 ou plus, volume <strong>Local Storage</strong>, région <strong>Amsterdam (<code>nl-ams</code>)</strong></td>
-<td><strong>oui</strong>, non rattrapable</td>
+<td>l'instance PostgreSQL gérée</td>
+<td><strong>faite</strong> : <code>Cause-beta-db</code>, PostgreSQL 17, DB-DEV-S, <strong>Block Storage 5K 10 Go</strong>, chiffrée, Amsterdam</td>
+<td></td>
 </tr>
 <tr>
 <td>SCW-02</td>
@@ -492,7 +493,7 @@
 </tr>
 <tr>
 <td>Local Storage imposé ?</td>
-<td><strong>préféré, pas indispensable</strong> : Block Storage tiendrait aussi, <strong>à condition</strong> que la copie horaire SCW-16 tourne avant le premier client (<code>docs/lot-sauvegarde-cloture.md</code>, décision 1 bis). Comme la base est vide et se recrée de toute façon, Local Storage reste le bon choix</td>
+<td><strong>non, et l'on garde Block Storage</strong> : voir « Le volume de la base » en tête</td>
 </tr>
 <tr>
 <td>Le retour à Paris</td>
@@ -504,7 +505,7 @@
 </tr>
 <tr>
 <td>PostgreSQL 17</td>
-<td><strong>prendre 16 si la console le propose</strong> : c'est la version sur laquelle les 222 migrations sont éprouvées (CI et ici). 17 devrait passer, mais ce n'est <strong>pas vérifiable ICI</strong></td>
+<td>gardé avec la base. Les 222 migrations sont éprouvées en 16 ; en 17 ce n'est <strong>pas vérifiable ICI</strong> : le premier déploiement le dira, et un échec de migration ne bascule rien</td>
 </tr>
 <tr>
 <td>L'utilisateur <code>cause_admin</code></td>
