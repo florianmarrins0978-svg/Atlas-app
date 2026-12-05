@@ -1,5 +1,10 @@
 # Prochaines tâches
 
+## ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
+
+1. **L'accès limité à Scaleway** : `docs/A-FAIRE.md` §20. Il crée la clé de lecture, Claude ouvre `request_credential` (hôte `api.scaleway.com`), puis vérifie **d'abord** les sauvegardes automatiques de la base. La clé d'écriture, conteneurs seulement, vient après. Jamais de clé qui touche la base ou le stockage.
+2. **Son icône grise** : qu'il ajoute Cause une seconde fois à l'écran d'accueil depuis app.cause.fr dans Safari, et dise si le C point apparaît (entrée « L'ICÔNE RESTE LE C POINT » ci-dessous).
+
 ## ⏳ EN PRODUCTION, LE CODE DE CRÉATION DE COMPTE NE PART PAS (5 décembre 2026, 22 h 46)
 
 Sa capture : un premier inscrit sur https://app.cause.fr reçoit « Le code n’a pas pu partir. Appuyez sur « Renvoyer ». ». Ce texte ne sort que d'un envoi Brevo refusé ou injoignable (`src/server/repositories/verification-email.ts`, `src/server/courriel/brevo.ts`) : le code de l'appli fait ce qu'il doit, c'est la configuration de l'envoi qui manque. **Non diagnostiqué ici** : les journaux Scaleway et la console Brevo ne s'ouvrent que depuis son compte, et cet environnement ne joint pas app.cause.fr.
