@@ -14,7 +14,7 @@ Réécrite le 5 décembre 2026. **Paris est fermé aux bases gérées** (stock b
 
 ## Le volume de la base : Block Storage, finalement (5 décembre 2026)
 
-**Corrigé noir sur blanc.** La liste disait Local Storage, pour une seule raison : sous Block Storage, les sauvegardes de Scaleway auraient été des instantanés non téléchargeables. **C'est faux dans la console d'aujourd'hui** : la base `Cause-beta-db`, en Block Storage, propose dans son onglet **Sauvegardes** des « exportations complètes et datées, logiques » (photo du patron, 5 décembre 2026). La raison tombe.
+**Corrigé noir sur blanc.** La liste disait Local Storage, parce que sous Block Storage les copies **automatiques** de Scaleway sont des instantanés, qu'on ne télécharge pas. C'est vrai (onglet Paramètres, « Configuration des snapshots » : automatisé, tous les jours). Mais l'argument ne pèse plus : la copie horaire SCW-16, obligatoire avant le premier client quel que soit le volume, se télécharge toujours ; et l'onglet **Sauvegardes** sait faire à la demande des exportations logiques complètes (photos du patron, 5 décembre 2026).
 
 Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque **s'agrandit** sans changer de base, et les données sont **copiées sur plusieurs disques**, alors qu'un SSD local ne survit à la panne de son disque que par la dernière sauvegarde. Le prix (environ 1 € par mois pour 10 Go) ne pèse pas.
 
@@ -164,7 +164,7 @@ Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (
 | Les noms `atlas_*` | **ils restent tels quels.** 85 migrations et l'amorçage du migrateur nomment `atlas_app` ; les renommer casserait sans rien montrer (`ARCHITECTURE.md` §581). Ce sont des noms internes, aucun client ne les voit |
 | PostgreSQL 17 | gardé avec la base. Les 222 migrations sont éprouvées en 16 ; en 17 ce n'est **pas vérifiable ICI** : le premier déploiement le dira, et un échec de migration ne bascule rien |
 | L'utilisateur `cause_admin` | il reste, pour la console seulement. **Son mot de passe ne va dans aucun conteneur** : l'appli prend `atlas_app`, le migrateur `atlas_owner` |
-| « Snapshots automatisés » | sous Block Storage il y a aussi des **sauvegardes logiques** (onglet Sauvegardes). Leur réglage automatique se lit dans l'onglet **Paramètres** de la base : 30 jours (SCW-03), fréquence maximale (SCW-04) |
+| « Snapshots automatisés » | sous Block Storage il y a aussi des **sauvegardes logiques** (onglet Sauvegardes). Le réglage automatique est dans l'onglet **Paramètres**, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; passer la rétention à **30 jours** (SCW-03) |
 | Textes légaux | « dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié) |
 
 ## Ce qui n'est pas vérifiable ICI

@@ -71,7 +71,7 @@
 </ul>
 <h2 id="le-volume-de-la-base--block-storage-finalement-5-décembre-2026">Le volume de la base : Block Storage, finalement (5 décembre 2026)</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Corrigé noir sur blanc.</strong> La liste disait Local Storage, pour une seule raison : sous Block Storage, les sauvegardes de Scaleway auraient été des instantanés non téléchargeables. <strong>C'est faux dans la console d'aujourd'hui</strong> : la base <code>Cause-beta-db</code>, en Block Storage, propose dans son onglet <strong>Sauvegardes</strong> des « exportations complètes et datées, logiques » (photo du patron, 5 décembre 2026). La raison tombe.</p>
+<p><strong>Corrigé noir sur blanc.</strong> La liste disait Local Storage, parce que sous Block Storage les copies <strong>automatiques</strong> de Scaleway sont des instantanés, qu'on ne télécharge pas. C'est vrai (onglet Paramètres, « Configuration des snapshots » : automatisé, tous les jours). Mais l'argument ne pèse plus : la copie horaire SCW-16, obligatoire avant le premier client quel que soit le volume, se télécharge toujours ; et l'onglet <strong>Sauvegardes</strong> sait faire à la demande des exportations logiques complètes (photos du patron, 5 décembre 2026).</p>
 <p>Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque <strong>s'agrandit</strong> sans changer de base, et les données sont <strong>copiées sur plusieurs disques</strong>, alors qu'un SSD local ne survit à la panne de son disque que par la dernière sauvegarde. Le prix (environ 1 € par mois pour 10 Go) ne pèse pas.</p>
 <p><strong>Donc : on garde la base créée en Block Storage 5K, 10 Go. Ne pas la supprimer.</strong> La copie horaire (SCW-16) reste obligatoire avant le premier client, comme pour tout volume.</p>
 <h2 id="a-la-base-avant-tout-le-reste">A. La base (avant tout le reste)</h2>
@@ -513,7 +513,7 @@
 </tr>
 <tr>
 <td>« Snapshots automatisés »</td>
-<td>sous Block Storage il y a aussi des <strong>sauvegardes logiques</strong> (onglet Sauvegardes). Leur réglage automatique se lit dans l'onglet <strong>Paramètres</strong> de la base : 30 jours (SCW-03), fréquence maximale (SCW-04)</td>
+<td>sous Block Storage il y a aussi des <strong>sauvegardes logiques</strong> (onglet Sauvegardes). Le réglage automatique est dans l'onglet <strong>Paramètres</strong>, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; passer la rétention à <strong>30 jours</strong> (SCW-03)</td>
 </tr>
 <tr>
 <td>Textes légaux</td>

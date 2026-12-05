@@ -431,7 +431,7 @@ il va dans un compartiment objet verrouillé. C'était déjà le montage du lot
 
 ### Décision 1 bis — **le volume de l'instance (①)** ✓ TRANCHÉ le 26 septembre 2026 : **Local Storage**
 
-**Révisée le 5 décembre 2026 : Block Storage.** La console Scaleway propose des sauvegardes logiques (exportations complètes) aussi sous Block Storage : l'argument « ② non téléchargeable » ne tient plus. Block Storage garde l'agrandissement et la copie sur plusieurs disques. La base `Cause-beta-db` (Amsterdam) reste en Block Storage 5K. Le détail : `docs/scaleway-a-transmettre.md`.
+**Révisée le 5 décembre 2026 : Block Storage.** Sous Block Storage, ② reste un instantané automatique non téléchargeable (vérifié en console), mais la console fait aussi des exportations logiques à la demande, et la copie horaire ③ (SCW-16), obligatoire, se télécharge toujours : l'argument ne pèse plus. Block Storage garde l'agrandissement et la copie sur plusieurs disques. La base `Cause-beta-db` (Amsterdam) reste en Block Storage 5K. Le détail : `docs/scaleway-a-transmettre.md`.
 
 *Le patron : « fais comme tu penses être le mieux pour qu'on ait 0 problème avec les sauvegardes ». Local Storage garde deux chemins de sortie des données au lieu d'un ; la souplesse du Block Storage ne vaut pas ce second chemin.*
 
