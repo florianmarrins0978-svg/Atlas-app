@@ -32,6 +32,7 @@ cas("date absente : alerte", () => assert.equal(verdictCle(undefined, le("2026-1
 cas("date vide : alerte", () => assert.equal(verdictCle("  ", le("2026-12-05")).alerte, true));
 cas("date au format français : alerte, pas silence", () => assert.equal(verdictCle("04/12/2027", le("2026-12-05")).alerte, true));
 cas("date impossible : alerte", () => assert.equal(verdictCle("2027-02-30", le("2026-12-05")).alerte, true));
+cas("le corps nomme aussi la clé des fichiers", () => assert.match((verdictCle("2027-12-04", le("2027-12-01")) as { corps: string }).corps, /cause-fichiers.*STORAGE_S3_SECRET_ACCESS_KEY/s));
 cas("le corps dit où remettre la date", () => assert.match((verdictCle("2027-12-04", le("2027-12-01")) as { corps: string }).corps, /SCW_CLE_EXPIRE_LE/));
 
 console.log(echecs ? `\n${echecs} échec(s)` : "\nTout est vert");

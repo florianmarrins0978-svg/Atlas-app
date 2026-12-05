@@ -296,7 +296,7 @@
 </tr>
 <tr>
 <td><code>STORAGE_S3_ACCESS_KEY_ID</code>, <code>STORAGE_S3_SECRET_ACCESS_KEY</code></td>
-<td>une clé limitée à <code>cause-fichiers</code></td>
+<td>la clé de l'application IAM <strong><code>cause-fichiers</code></strong> (créée le 5 décembre 2026, policy <code>cause-fichiers-droits</code> : <code>ObjectStorageObjectsRead</code>, <code>Write</code>, <code>Delete</code>, projet <code>Cause-beta</code> seul, donc jamais <code>cause-sauvegardes</code>). Clé à générer au moment de remplir ce secret, projet préféré Object Storage <code>Cause-beta</code>, <strong>expiration 4 décembre 2027</strong> comme celle du déploiement : le même rappel couvre les deux</td>
 </tr>
 <tr>
 <td><code>BREVO_API_KEY</code></td>

@@ -87,7 +87,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | `DATABASE_URL` | `postgresql://atlas_app:<mot de passe>@<adresse privée>:5432/<base>` |
 | `AUTH_SECRET` | 32 caractères au hasard, au moins |
 | `CRON_SECRET` | 16 caractères au moins |
-| `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY` | une clé limitée à `cause-fichiers` |
+| `STORAGE_S3_ACCESS_KEY_ID`, `STORAGE_S3_SECRET_ACCESS_KEY` | la clé de l'application IAM **`cause-fichiers`** (créée le 5 décembre 2026, policy `cause-fichiers-droits` : `ObjectStorageObjectsRead`, `Write`, `Delete`, projet `Cause-beta` seul, donc jamais `cause-sauvegardes`). Clé à générer au moment de remplir ce secret, projet préféré Object Storage `Cause-beta`, **expiration 4 décembre 2027** comme celle du déploiement : le même rappel couvre les deux |
 | `BREVO_API_KEY` | la clé Brevo |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` | les clés d'IA |
 | `SENTRY_DSN` | facultatif |
