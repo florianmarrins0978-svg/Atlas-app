@@ -108,13 +108,13 @@ async function principal() {
   await test("atlas_app BYPASSRLS : on refuse", () => {
     const v = verdictDesRoles([{ rolname: "atlas_app", rolsuper: false, rolbypassrls: true }]);
     assert.equal(v.ok, false);
-    assert.match(v.raison, /traverse la RLS/);
+    assert.match(String(v.raison), /traverse la RLS/);
   });
   await test("atlas_app superutilisateur : on refuse", () => {
     assert.equal(verdictDesRoles([{ rolname: "atlas_app", rolsuper: true, rolbypassrls: false }]).ok, false);
   });
   await test("atlas_app absent : on refuse, et l'on dit où le créer", () => {
-    assert.match(verdictDesRoles([]).raison, /console Scaleway/);
+    assert.match(String(verdictDesRoles([]).raison), /console Scaleway/);
   });
   await test("atlas_sauvegarde BYPASSRLS : on refuse", () => {
     const v = verdictDesRoles([
@@ -172,7 +172,7 @@ async function principal() {
     await test("atlas_owner sans droit de créer : refus nommé, rien n'est tenté", () => {
       const v = verdictDesRoles([{ rolname: "atlas_app", rolsuper: false, rolbypassrls: false, connexion: true, usage: true }], { creer: false });
       assert.equal(v.ok, false);
-      assert.match(v.raison, /« All »/);
+      assert.match(String(v.raison), /« All »/);
     });
 
     // Chez Scaleway, `GRANT CONNECT` est refusé sur une base de la console, et
