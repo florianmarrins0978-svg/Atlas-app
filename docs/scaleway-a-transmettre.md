@@ -167,6 +167,20 @@ Si l'étape « Migrer » échoue sur un refus qui nomme une case de la console (
 | « Snapshots automatisés » | sous Block Storage il y a aussi des **sauvegardes logiques** (onglet Sauvegardes). Le réglage automatique est dans l'onglet **Paramètres**, « Configuration des snapshots » : trouvé à 7 jours, tous les jours ; passer la rétention à **30 jours** (SCW-03) |
 | Textes légaux | « dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié) |
 
+## H. Le site, sur cause.fr (5 décembre 2026)
+
+Le site n'est pas l'appli : des pages et des images, aucune base. Il a son conteneur à lui, `cause-site`, et son déploiement à lui (`.github/workflows/deployer-site.yml`, l'image assemblée par `scripts/assembler-site.mjs`). Les planches ne partent jamais sur cause.fr : c'est pourquoi le site n'est pas l'adresse GitHub des planches.
+
+| | Ce qu'on fait | Valeur |
+|---|---|---|
+| H1 | GitHub, **Actions**, « Déployer le site sur Scaleway », **Run workflow** | construit et pousse `cause-site:<commit>` dans le registre `cause`, rien d'autre |
+| H2 | **Serverless**, **Containers**, namespace `cause`, **Create container** | nom `cause-site` ; image `cause-site:<le commit le plus récent>` ; **port 8080** ; 128 Mo, 100 mvCPU ; instances **min 0**, max 1 (premier affichage plus lent après un long silence, coût quasi nul) ; **Public**, HTTPS seulement ; **aucun** réseau privé, aucune variable, aucun secret ; vérification de santé HTTP `/` |
+| H3 | onglet du conteneur, **domaine personnalisé** : `www.cause.fr` | puis chez OVH, zone DNS de cause.fr : un **CNAME** `www` vers l'adresse que Scaleway indique. Ne toucher ni aux MX, ni au SPF, ni aux lignes Brevo |
+| H4 | OVH, cause.fr : une **redirection** de `cause.fr` vers `https://www.cause.fr` | un domaine nu ne prend pas de CNAME. **Non vérifié** : qu'OVH redirige aussi en HTTPS (sinon `https://cause.fr` ne répond pas, et seul `www.cause.fr` marche) |
+| H5 | GitHub, **Variables** | `SCW_CONTENEUR_SITE` = l'ID du conteneur `cause-site` ; `SCW_URL_SITE` = `https://www.cause.fr`. Ensuite, chaque page du site modifiée sur `main` se remet en ligne seule |
+
+**Comment savoir que c'est bon** : `https://www.cause.fr` ouvre le site ; « Essayer 15 jours gratuits », une formule, puis « Créer mon compte » ouvre `https://app.cause.fr/creer-un-compte`.
+
 ## Ce qui n'est pas vérifiable ICI
 
 Le vrai déploiement. Et deux points de confiance moyenne : que la case « Read/Write » donne bien à `atlas_app` la connexion à la base (sinon le migrateur refuse au premier déploiement, sans rien basculer) ; et que Scaleway n'offre pas de transfert de base entre régions.

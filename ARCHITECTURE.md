@@ -39112,3 +39112,13 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #1643695) : la pile part provisoirement à Amsterdam (`nl-ams`). Les deux workflows écrivaient `fr-par` en dur, et `deployer-scaleway.mjs` retombait sur Paris : le déploiement aurait cherché à Paris des conteneurs créés à Amsterdam. La région vient donc de la variable GitHub `SCW_REGION`, **sans valeur par défaut** : une région oubliée arrête le déploiement en la nommant, au lieu de viser Paris en silence (`scripts/test-deployer-scaleway.ts`).
 
 **Ce que le retour à Paris coûte, et ce qui le rend bon marché.** Tout est régional chez Scaleway ; rien ne passe d'une région à l'autre. Les fichiers se déplacent par simple copie, parce que la base ne range que leurs clés (`storage_key`), jamais une adresse. Deux choses ne se rattrapent pas : `ATLAS_RP_ID` (Face ID est lié au domaine, d'où un domaine à soi dès le premier jour) et `AUTH_SECRET` (à reprendre à l'identique). La base, elle, demande une copie et une restauration écritures arrêtées, donc l'outillage de SCW-16 et SCW-22 d'abord. Le détail : `docs/scaleway-a-transmettre.md` partie F.
+
+## §641 : Le site de cause.fr est assemblé depuis les planches, et servi par son propre conteneur
+
+**Décidé le 5 décembre 2026**, sa demande : mettre le site en ligne maintenant que l'appli l'est.
+
+- **La source reste `appli/vente/cause-2-visite.html`** (sa décision du 22 novembre). Pas de copie : `scripts/assembler-site.mjs` tire au déploiement les trois pages, la visite guidée, `vente/images` et `vente/polices`, et les pose à la racine. Il refuse un lien vers un fichier absent et une police chargée depuis Google.
+- **Pas GitHub Pages** : il sert les quelque 430 planches, qui seraient toutes lisibles sous cause.fr.
+- **Un conteneur à part (`cause-site`, nginx sans privilèges, port 8080)** plutôt qu'un détour par l'appli : servir le site depuis `cause` aurait demandé un routage par domaine dans le middleware (plancher, niveau 3) pour des fichiers sans logique. Politique de contenu fermée à toute source extérieure (`docker/site/nginx.conf`).
+- **Le formulaire de contact ouvre la messagerie du visiteur** (`mailto:`), sans serveur. Une route publique de l'appli qui envoie des e-mails serait une porte à spam à garder ; écartée tant que le site n'a pas de visiteurs.
+- **L'essai ne simule plus rien** : la carte et le compte se font dans l'appli. La formule choisie sur le site ne passe pas encore à `/creer-un-compte` (le visiteur la rechoisit dans l'appli), point déjà ouvert dans `TODO.md`.

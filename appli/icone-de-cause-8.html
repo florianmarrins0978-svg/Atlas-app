@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f3ee">
+<title>L'icône de Cause : le C, en couleurs</title>
+<meta name="description" content="Planche : le C gris de son écran d'accueil, gardé tel quel, décliné sur dix-huit couleurs, essayé sur son propre fond d'écran.">
+<!--
+  PLANCHE, rien n'est codé dans l'application. Sa demande du 5 décembre
+  2026, avec une capture de son écran d'accueil où Cause porte un C blanc
+  sur une tuile grise : « le C, gris, en vrai, je l'aime bien. Juste,
+  garde-moi le C comme ça. Et le fond gris, tu me le mets différentes
+  couleurs [...] noir, beige avec le C bleu, peut-être avec le C noir,
+  crème avec le C marron, avec le C vert foncé, avec le C noir [...] je te
+  laisse un peu te faire ton kiff. »
+
+  LE C GRIS EST LA TUILE QU'iOS DESSINE QUAND IL N'A PAS TROUVÉ D'ICÔNE :
+  la première lettre du nom, en police du système (SF Pro), sur un gris.
+  SF Pro ne se pose pas dans une icône d'application (sa licence la
+  réserve aux écrans d'Apple). Le C ici est donc celui d'Inter 400
+  (src/server/pdf/polices/inter-400.ttf), relevé en tracé : le même dessin
+  à quelques unités près, et c'est lui qui sera installé.
+
+  LES PROPORTIONS SONT RELEVÉES SUR SA CAPTURE : la hauteur du C fait 41 %
+  de la tuile. Le C tient dans le cercle central de 80 % qu'Android garde.
+
+  SON FOND D'ÉCRAN (images/fond-ecran-patron.jpg) est un morceau de sa
+  capture, pris sous les icônes : aucune de ses applis n'y figure.
+
+  Le choix fait : public/icone-source.svg prend le fond et le C, puis
+  `npm run icones`. Reste à comprendre pourquoi son iPhone n'a pas trouvé
+  l'icône installée le 18 novembre (TODO.md).
+-->
+<style>
+:root {
+  --creme:#f5f3ee; --carte:#faf9f5; --encre:#1c1c1a; --encre-2:#4a4a44;
+  --pin:#2f3b2f; --or:#B98B47; --or-texte:#8b6835; --trait:rgba(28,28,26,.12);
+  --serif:ui-serif, Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  --sans:ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sortie:cubic-bezier(.16,1,.3,1);
+}
+* { box-sizing:border-box }
+html { -webkit-text-size-adjust:100% }
+body { margin:0; background:var(--creme); color:var(--encre); font:400 16px/1.5 var(--sans); -webkit-font-smoothing:antialiased; padding-bottom:calc(84px + env(safe-area-inset-bottom)) }
+::selection { background:rgba(185,139,71,.32) }
+:focus-visible { outline:2px solid var(--or); outline-offset:3px; border-radius:10px }
+button { -webkit-tap-highlight-color:transparent; cursor:pointer; font:inherit; color:inherit }
+main { max-width:430px; margin:0 auto; padding:0 16px }
+h1 { font:400 28px/1.1 var(--serif); margin:16px 0 14px; letter-spacing:-.01em }
+h2 { font:400 21px/1.2 var(--serif); margin:0; letter-spacing:-.005em }
+p { margin:0 }
+
+.tuile { display:block; flex:none; overflow:hidden; border-radius:22.5% }
+.tuile svg { display:block; width:100%; height:100% }
+.android .tuile { border-radius:50% }
+
+/* ── Le bureau, à taille réelle, sur son fond d'écran ───────────────────── */
+.telephone { margin:0 -16px }
+.ecran { position:relative; overflow:hidden; border-radius:34px; background:#c98a92 url(images/fond-ecran-patron.jpg) center/cover; color:#fff; padding-bottom:12px }
+.ecran.clair { background:linear-gradient(168deg, #f5ecdf 0%, #e6eae0 42%, #d3e0e2 74%, #c9d9cc 100%); color:#1c1c1a }
+.ecran.sombre { background:linear-gradient(168deg, #23362f 0%, #141f24 46%, #0e1516 78%, #0a0f0d 100%); color:#f3f1ea }
+.etat { height:44px; display:flex; align-items:center; justify-content:space-between; padding:0 30px; font:600 15px/1 var(--sans); text-shadow:0 1px 2px rgba(0,0,0,.18) }
+.ecran.clair .etat, .ecran.sombre .etat { text-shadow:none }
+.grille { display:grid; grid-template-columns:repeat(4,60px); justify-content:space-between; row-gap:14px; padding:8px 27px 0 }
+.app { display:flex; flex-direction:column; align-items:center; gap:6px; width:60px; margin:0; padding:0; border:0; background:none; color:inherit }
+.app .tuile { width:60px; height:60px }
+.app .vide { width:60px; height:60px; border-radius:22.5%; background:rgba(255,255,255,.28); box-shadow:inset 0 0 0 1px rgba(255,255,255,.2) }
+.ecran.clair .app .vide { background:rgba(28,28,26,.08) }
+.android .app .vide { border-radius:50% }
+.app > span:last-child { margin:0 -12px; max-width:84px; font:500 11px/13px var(--sans); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 1px 2px rgba(0,0,0,.25) }
+.ecran.clair .app > span:last-child, .ecran.sombre .app > span:last-child { text-shadow:none }
+.app:active .tuile { transform:scale(.94) }
+.app[aria-pressed="true"] .tuile { box-shadow:0 0 0 2px rgba(255,255,255,.9) }
+.maison { width:128px; height:5px; margin:18px auto 0; border-radius:3px; background:currentColor; opacity:.6 }
+
+.reglages { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px }
+.bascule { display:inline-flex; padding:3px; border-radius:999px; background:var(--carte); border:1px solid var(--trait) }
+.bascule button { border:0; background:none; min-height:38px; padding:0 13px; border-radius:999px; font:500 14.5px/1 var(--sans); color:var(--encre-2) }
+.bascule button[aria-pressed="true"] { background:var(--pin); color:var(--carte) }
+.bascule button:active { transform:scale(.97) }
+
+/* ── La fiche de la tuile choisie ───────────────────────────────────────── */
+.fiche { display:flex; align-items:center; gap:18px; margin-top:28px }
+.fiche .tuile { width:132px; height:132px; box-shadow:0 0 0 1px var(--trait) }
+.fiche p { margin-top:6px; font-size:15px; color:var(--encre-2) }
+.aimer { margin-top:12px; min-height:44px; padding:0 18px; border:0; border-radius:999px; background:var(--pin); color:var(--carte); font-weight:600; font-size:15px }
+.aimer[aria-pressed="true"] { background:var(--or); color:var(--encre) }
+.aimer:active { transform:scale(.97) }
+
+/* ── Toutes les tuiles ──────────────────────────────────────────────────── */
+.famille { margin-top:32px }
+.famille > p { margin-top:4px; font-size:14.5px; color:var(--encre-2) }
+.toutes { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px 14px; margin-top:14px }
+.choix { display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; text-align:center; min-width:0 }
+.choix .tuile { width:100%; aspect-ratio:1; box-shadow:0 0 0 1px var(--trait) }
+.choix span:last-child { font-size:13px; line-height:1.3; color:var(--encre-2); text-wrap:balance }
+.choix[aria-pressed="true"] .tuile { box-shadow:0 0 0 2px var(--creme), 0 0 0 4.5px var(--pin) }
+.choix[aria-pressed="true"] span:last-child { color:var(--encre); font-weight:600 }
+.choix.aimee span:last-child::after { content:" ♥"; color:var(--or-texte) }
+.choix:active .tuile { transform:scale(.96) }
+
+.retenues { margin-top:32px; padding:16px; border-radius:20px; background:var(--carte); box-shadow:0 0 0 1px var(--trait) }
+.retenues > p { margin-top:6px; color:var(--encre-2); font-size:14.5px }
+.retenues .rang { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px }
+.retenues .rang button { padding:0; border:0; background:none }
+.retenues .rang .tuile { width:52px; height:52px; box-shadow:0 0 0 1px var(--trait) }
+.pied { margin-top:24px; font-size:14px; color:var(--encre-2) }
+.pied a { color:var(--encre); text-decoration-color:var(--or); text-decoration-thickness:1.5px; text-underline-offset:3px }
+
+/* ── La barre : comparer, sous le pouce ─────────────────────────────────── */
+.barre { position:fixed; left:0; right:0; bottom:0; z-index:5; padding:9px 16px calc(9px + env(safe-area-inset-bottom)); background:var(--creme); border-top:1px solid var(--trait) }
+.dedans { display:flex; gap:10px; justify-content:space-between; max-width:398px; margin:0 auto }
+.dedans .bascule { flex:1 1 0 }
+.dedans .bascule button { flex:1 1 0; padding:0 8px }
+
+@media (min-width:462px) {
+  .telephone { width:410px; margin:0 auto; padding:10px; border-radius:58px; background:#101210; box-shadow:0 22px 44px -22px rgba(28,28,26,.5) }
+  .ecran { border-radius:48px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app .tuile, .choix .tuile, .bascule button, .aimer { transition:transform .16s var(--sortie), box-shadow .14s }
+  .fiche .tuile { transition:border-radius .3s var(--sortie) }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>L'icône de Cause</h1>
+
+  <div class="telephone">
+    <div class="ecran" id="ecran">
+      <div class="etat"><span>23:15</span><span aria-hidden="true">57 %</span></div>
+      <div class="grille" id="grille"></div>
+      <div class="maison" aria-hidden="true"></div>
+    </div>
+  </div>
+
+  <div class="reglages">
+    <div class="bascule" role="group" aria-label="Téléphone">
+      <button type="button" data-forme="iphone" aria-pressed="true">iPhone</button>
+      <button type="button" data-forme="android" aria-pressed="false">Android</button>
+    </div>
+    <div class="bascule" role="group" aria-label="Fond d'écran">
+      <button type="button" data-papier="sien" aria-pressed="true">Le tien</button>
+      <button type="button" data-papier="clair" aria-pressed="false">Clair</button>
+      <button type="button" data-papier="sombre" aria-pressed="false">Sombre</button>
+    </div>
+  </div>
+
+  <section class="fiche" aria-live="polite">
+    <span class="tuile" data-ici></span>
+    <div>
+      <h2 id="nom"></h2>
+      <p id="desc"></p>
+      <button type="button" class="aimer" id="aimer" aria-pressed="false">Elle me plaît</button>
+    </div>
+  </section>
+
+  <div id="familles"></div>
+
+  <section class="retenues" aria-live="polite">
+    <h2>Tes préférées</h2>
+    <p id="aucune">Touche une tuile, puis « Elle me plaît ».</p>
+    <div class="rang" id="retenues"></div>
+  </section>
+
+  <p class="pied">Les vingt-quatre dessins d'avant sont sur <a href="icone-de-cause-toutes.html">la planche de toutes les versions</a>. Rien n'est installé.</p>
+</main>
+
+<nav class="barre" aria-label="Le bureau">
+  <div class="dedans">
+    <div class="bascule" role="group" aria-label="Sur le bureau">
+      <button type="button" data-vue="une" aria-pressed="true">Une seule</button>
+      <button type="button" data-vue="toutes" aria-pressed="false">Toutes sur le bureau</button>
+    </div>
+  </div>
+</nav>
+
+<script>
+(function () {
+  "use strict";
+
+  // Le C d'Inter 400, en tracé, posé pour que sa hauteur fasse 41 % de la
+  // tuile (relevé sur sa capture) et qu'il tombe au centre.
+  var C = '<path transform="translate(152.65 358.25) scale(0.13725 -0.13725)" d="M783 -20Q592 -20 442.5 72.5Q293 165 207.5 336.5Q122 508 122 744Q122 981 207.5 1152.5Q293 1324 442.5 1417Q592 1510 783 1510Q896 1510 996.5 1477Q1097 1444 1177 1380.5Q1257 1317 1310.5 1226.5Q1364 1136 1384 1021L1194 1021Q1178 1098 1139.5 1156Q1101 1214 1045.5 1254Q990 1294 923 1314Q856 1334 783 1334Q649 1334 541 1266Q433 1198 370 1066.5Q307 935 307 744Q307 554 370.5 422.5Q434 291 542 223.5Q650 156 783 156Q856 156 923 176.5Q990 197 1045.5 236.5Q1101 276 1139.5 334.5Q1178 393 1194 469L1384 469Q1365 355 1311.5 265Q1258 175 1178 111Q1098 47 997.5 13.5Q897 -20 783 -20Z" fill="';
+
+  // [clé, nom, haut du fond, bas du fond, couleur du C]. Un fond à deux
+  // couleurs fait le léger dégradé de la tuile grise d'iOS ; à une seule, il est plat.
+  var FAMILLES = [
+    { titre: "Ce que tu as demandé", sous: "Le gris de ton téléphone, puis tes couleurs.", tuiles: [
+      ["gris", "Gris, C blanc", "#A9A9AE", "#8E8E93", "#FFFFFF", "Celle de ton téléphone."],
+      ["noir", "Noir, C blanc", "#2C2C2E", "#0B0B0C", "#FFFFFF", ""],
+      ["beige-bleu", "Beige, C bleu", "#EDE3D0", "#DCCDB2", "#1F3A68", ""],
+      ["beige-noir", "Beige, C noir", "#EDE3D0", "#DCCDB2", "#1C1C1A", ""],
+      ["creme-marron", "Crème, C marron", "#FAF6EC", "#EFE7D6", "#6B4A2E", ""],
+      ["creme-vert", "Crème, C vert foncé", "#FAF6EC", "#EFE7D6", "#15402A", "Le vert de Cause."],
+      ["creme-noir", "Crème, C noir", "#FAF6EC", "#EFE7D6", "#1C1C1A", ""]
+    ]},
+    { titre: "Mes idées", sous: "Le même C, d'autres accords.", tuiles: [
+      ["noir-or", "Noir, C or", "#2C2C2E", "#0B0B0C", "#F0B43C", "L'or de Cause sur le noir."],
+      ["noir-creme", "Noir, C crème", "#2C2C2E", "#0B0B0C", "#F3EADB", "Plus doux que le blanc."],
+      ["vert-creme", "Vert foncé, C crème", "#1D5236", "#123422", "#F6F1E6", "Les couleurs de l'appli, inversées."],
+      ["pin-or", "Vert pin, C or", "#3A4A3A", "#243024", "#F0B43C", "Le vert de l'icône d'avant."],
+      ["sauge-blanc", "Sauge, C blanc", "#AEBBA6", "#93A28A", "#FFFFFF", "Le gris de ton téléphone, en vert."],
+      ["sable-vert", "Sable, C vert foncé", "#E3D3B4", "#CDB892", "#15402A", ""],
+      ["bleu-creme", "Bleu nuit, C crème", "#26355A", "#151F3A", "#F3EADB", ""],
+      ["terre-creme", "Terre cuite, C crème", "#C1654B", "#A24C35", "#FAF3E6", "La couleur d'un pot."],
+      ["or-noir", "Or, C noir", "#F4C25A", "#E2A633", "#1C1C1A", ""],
+      ["bordeaux-rose", "Bordeaux, C rosé", "#6B2433", "#4A1622", "#F2D7D3", "Il répond à ton fond d'écran."],
+      ["blanc-noir", "Blanc, C noir", "#FFFFFF", "#F1F1F3", "#1C1C1A", "La plus sobre."]
+    ]}
+  ];
+
+  var TOUTES = {};
+  FAMILLES.forEach(function (f) { f.tuiles.forEach(function (t) { TOUTES[t[0]] = { cle: t[0], nom: t[1], haut: t[2], bas: t[3], c: t[4], desc: t[5] }; }); });
+  var ORDRE = Object.keys(TOUTES);
+
+  function tuile(t) {
+    var id = "d-" + t.cle;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + t.haut + '"/><stop offset="1" stop-color="' + t.bas + '"/></linearGradient></defs><rect width="512" height="512" fill="url(#' + id + ')"/>' + C + t.c + '"/></svg>';
+  }
+
+  var etat = { choix: "gris", vue: "une", aimees: [] };
+  var $ = function (s) { return document.querySelector(s); };
+  var tous = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  function peindreBureau() {
+    var cases;
+    if (etat.vue === "toutes") {
+      cases = ORDRE.map(function (k) { return { cle: k, nom: TOUTES[k].nom.replace(", C ", " ") }; });
+    } else {
+      cases = [null, null, null, null, null, null, null, { cle: etat.choix, nom: "Cause" }, null, null, null, null];
+    }
+    $("#grille").innerHTML = cases.map(function (c) {
+      if (!c) return '<span class="app" aria-hidden="true"><span class="vide"></span><span>&nbsp;</span></span>';
+      return '<button type="button" class="app" data-cle="' + c.cle + '" aria-pressed="' + (etat.vue === "toutes" && c.cle === etat.choix) + '" aria-label="' + TOUTES[c.cle].nom + '"><span class="tuile">' + tuile(TOUTES[c.cle]) + "</span><span>" + c.nom + "</span></button>";
+    }).join("");
+    tous("#grille [data-cle]").forEach(function (b) { b.addEventListener("click", function () { choisir(b.dataset.cle, false); }); });
+  }
+
+  function peindreToutes() {
+    $("#familles").innerHTML = FAMILLES.map(function (f) {
+      return '<section class="famille"><h2>' + f.titre + "</h2><p>" + f.sous + '</p><div class="toutes">' + f.tuiles.map(function (t) {
+        var x = TOUTES[t[0]];
+        return '<button type="button" class="choix' + (etat.aimees.indexOf(x.cle) >= 0 ? " aimee" : "") + '" data-choix="' + x.cle + '" aria-pressed="' + (x.cle === etat.choix) + '"><span class="tuile">' + tuile(x) + "</span><span>" + x.nom + "</span></button>";
+      }).join("") + "</div></section>";
+    }).join("");
+    tous("[data-choix]").forEach(function (b) { b.addEventListener("click", function () { choisir(b.dataset.choix, true); }); });
+  }
+
+  function peindreFiche() {
+    var x = TOUTES[etat.choix];
+    tous("[data-ici]").forEach(function (el) { el.innerHTML = tuile(x); });
+    $("#nom").textContent = x.nom;
+    $("#desc").textContent = x.desc;
+    $("#desc").hidden = !x.desc;
+    var aimee = etat.aimees.indexOf(x.cle) >= 0;
+    $("#aimer").setAttribute("aria-pressed", String(aimee));
+    $("#aimer").textContent = aimee ? "Retenue" : "Elle me plaît";
+  }
+
+  function peindreRetenues() {
+    $("#aucune").hidden = etat.aimees.length > 0;
+    $("#retenues").innerHTML = etat.aimees.map(function (k) {
+      return '<button type="button" data-r="' + k + '" aria-label="' + TOUTES[k].nom + '"><span class="tuile">' + tuile(TOUTES[k]) + "</span></button>";
+    }).join("");
+    tous("[data-r]").forEach(function (b) { b.addEventListener("click", function () { choisir(b.dataset.r, true); }); });
+  }
+
+  function tout() { peindreBureau(); peindreToutes(); peindreFiche(); peindreRetenues(); }
+
+  function choisir(cle, monter) {
+    etat.choix = cle;
+    tout();
+    if (monter) $("#ecran").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("#aimer").addEventListener("click", function () {
+    var i = etat.aimees.indexOf(etat.choix);
+    if (i >= 0) etat.aimees.splice(i, 1); else etat.aimees.push(etat.choix);
+    tout();
+  });
+  tous("[data-forme]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.body.classList.toggle("android", b.dataset.forme === "android");
+      tous("[data-forme]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+    });
+  });
+  tous("[data-papier]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $("#ecran").className = "ecran" + (b.dataset.papier === "sien" ? "" : " " + b.dataset.papier);
+      tous("[data-papier]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+    });
+  });
+  tous("[data-vue]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      etat.vue = b.dataset.vue;
+      tous("[data-vue]").forEach(function (o) { o.setAttribute("aria-pressed", String(o === b)); });
+      peindreBureau();
+      $("#ecran").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+
+  tout();
+})();
+</script>
+</body>
+</html>
