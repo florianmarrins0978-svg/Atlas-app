@@ -63,7 +63,7 @@ SCW-16 (la copie horaire elle-même) : voir la partie D.
 | | Ce qu'on fait | Valeur |
 |---|---|---|
 | 3 | **Container Registry**, **Create namespace** | **fait le 5 décembre 2026** : `cause`, **`nl-ams`**, **privé**, projet `Cause-beta` ; adresse **`rg.nl-ams.scw.cloud/cause`** |
-| 4 | **IAM**, **Applications**, **Create application** | `cause-deploiement`, limité au projet `cause-beta`, droits `ContainerRegistryFullAccess`, `ContainersFullAccess`, `ContainersPrivateAccess` ; puis **Generate API key** (la clé secrète ne s'affiche qu'une fois) |
+| 4 | **IAM**, **Applications**, **Create application** | **fait le 5 décembre 2026** (sauf la clé) : application `cause-deploiement`, policy `cause-deploiement-droits`, limitée au projet `Cause-beta`, droits `ContainerRegistryFullAccess`, `ContainersFullAccess`, `ContainersPrivateAccess` ; puis **Generate API key** (la clé secrète ne s'affiche qu'une fois) |
 | 5 | GitHub, dépôt, **Settings**, **Secrets and variables**, **Actions** | secret `SCW_SECRET_KEY` (la clé de l'étape 4) ; variables **`SCW_REGISTRE` = `rg.nl-ams.scw.cloud/cause`** et **`SCW_REGION` = `nl-ams`** ; puis **Actions**, « Déployer sur Scaleway », **Run workflow** (pousse les deux images, rien d'autre) |
 | 6 | **Serverless**, **Containers**, namespace `cause` en **`nl-ams`**, deux conteneurs depuis le registre | voir le tableau ci-dessous |
 
