@@ -188,17 +188,17 @@
 <tr>
 <td>SCW-14</td>
 <td>une clé d'accès <strong>écriture seule</strong> sur <code>cause-sauvegardes</code></td>
-<td>sans droit de suppression</td>
+<td>sans droit de suppression. <strong>Reportée</strong> : elle se crée avec la copie horaire (SCW-16), qui n'est pas encore codée ; ses droits exacts en dépendent</td>
 </tr>
 <tr>
 <td>SCW-15</td>
 <td>une clé d'accès <strong>lecture seule</strong> sur <code>cause-sauvegardes</code></td>
-<td>pour restaurer</td>
+<td>pour restaurer. <strong>Reportée</strong>, même raison</td>
 </tr>
 <tr>
 <td>SCW-16 bis</td>
 <td>cycle de vie sur <code>cause-sauvegardes</code></td>
-<td>31 jours au moins</td>
+<td><strong>fait le 5 décembre 2026</strong> : règle <code>purge-anciennes-versions</code>, 31 jours et 7 jours, comme <code>cause-fichiers</code></td>
 </tr>
 </tbody></table></div>
 <p>SCW-16 (la copie horaire elle-même) : voir la partie D.</p>
