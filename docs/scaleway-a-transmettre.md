@@ -29,7 +29,7 @@ Restent pour Block Storage, et Scaleway le marque « recommandé » : le disque 
 | SCW-03 | leur rétention | **30 jours** (le défaut est 7) | |
 | SCW-04 | leur fréquence | la plus haute proposée | |
 | 1 | réseau privé : **Network**, **Private Networks**, **Create** | **fait le 5 décembre 2026** : `Cause-prive` dans le VPC `Cause-VPC`, Amsterdam, 172.16.12.0/22 | |
-| 2 | attacher la base à `cause-prive`, puis **retirer le point d'accès public** | attachée le 5 décembre 2026 : adresse privée **172.16.12.2:5432**, base logique **`rdb`**. Le point d'accès public reste à retirer | |
+| 2 | attacher la base à `cause-prive`, puis **retirer le point d'accès public** | attachée le 5 décembre 2026 : adresse privée **172.16.12.2:5432**, base logique **`rdb`**. point d'accès public **retiré** le même jour | |
 | 2 bis | onglet **Users**, trois utilisateurs, interrupteur « admin » **éteint**, **sur la base encore vide** | **fait le 5 décembre 2026**, vérifié sur photo : les trois sur « Non », permissions sur `rdb` | **oui** |
 
 | Utilisateur | Permission | Pourquoi |
