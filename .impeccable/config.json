@@ -1074,6 +1074,24 @@
         ],
         "createdAt": "2026-11-29T21:57:01.434Z",
         "reason": "agent : seul signalement, les petits titres en or #B98B47 sur le crème (2,8 pour 1), la charte de l'appli recopiée de la planche validée appli/arrosage-nourrice-3d.html ; consigne du patron du 25 octobre 2026 (TODO.md) : le doré de l'appli partout dans les planches"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "appli/icone-de-cause-8.html"
+        ],
+        "createdAt": "2026-12-05T22:22:47.514Z",
+        "reason": "agent: barre d'état blanche d'iOS simulée sur son fond d'écran, comme sur sa capture"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "appli/icone-de-cause-8.html"
+        ],
+        "createdAt": "2026-12-05T22:23:53.249Z",
+        "reason": "agent: le crème est la charte de Cause et une couleur qu'il a demandée nommément"
       }
     ]
   }
