@@ -2,11 +2,14 @@
 
 ## LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE, ET LE NUMÉRO DE TVA (5 décembre 2026) : CODÉ, BATTERIE À JOUER SUR SON « OUI »
 
-Réglages montre la fiche du registre sous le SIRET ; « Reprendre ces informations » remplit nom, forme et adresse ; le numéro de TVA se calcule sur le SIREN. Branche `claude/modest-albattani-fw7sim`, pas sur `main`. `ARCHITECTURE.md` §638, `docs/lot-siret-repris-du-registre.md`.
+Réglages montre la fiche du registre sous le SIRET ; « Reprendre ces informations » remplit nom, forme et adresse ; le numéro de TVA se calcule sur le SIREN. Branche `claude/modest-albattani-fw7sim`, pas sur `main`. `ARCHITECTURE.md` §640, `docs/lot-siret-repris-du-registre.md`.
 
 ## LE DOSSIER DU COMPTABLE SE VOIT AVANT D'AVOIR TOUT JUSTIFIÉ (4 décembre 2026) : CODÉ, BATTERIE À JOUER SUR SON « OUI »
 
-« Voir le dossier » sous l'arrêt grisé ; l'aperçu compose sans les lignes qui attendent et le dit ; l'arrêt refuse toujours. Branche `claude/modest-albattani-fw7sim`, pas sur `main` (niveau 3 : argent). `ARCHITECTURE.md` §637, `docs/lot-voir-avant-de-justifier.md`.
+« Voir le dossier » sous l'arrêt grisé ; l'aperçu compose sans les lignes qui attendent et le dit ; l'arrêt refuse toujours. Branche `claude/modest-albattani-fw7sim`, pas sur `main` (niveau 3 : argent). `ARCHITECTURE.md` §639, `docs/lot-voir-avant-de-justifier.md`.
+## LE DÉPLOIEMENT SCALEWAY (4 décembre 2026) : SUR `main`, INERTE TANT QUE SES VARIABLES NE SONT PAS POSÉES
+
+Image, migrateur privé, workflow de déploiement et de retour arrière (`docs/lot-deploiement-scaleway.md`). L'amorçage de la base par le migrateur (§638) est codé et éprouvé ici, sur sa branche : il attend son « oui » pour le niveau 2.
 
 ## ✅ LE LIMITEUR DE DÉBIT DANS POSTGRESQL (4 décembre 2026) : SUR `main`
 

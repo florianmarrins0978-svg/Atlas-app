@@ -1,0 +1,148 @@
+# Met Cause en ligne sur Scaleway à chaque mise à jour de `main`.
+#
+# L'ordre est la règle de `.claude/rules/deployment-safety.md` : du code neuf
+# ne se sert JAMAIS sur une base en retard.
+#
+#   1. construire les deux images (l'appli, le migrateur), étiquetées par le commit ;
+#   2. jouer les migrations, sous `atlas_owner`, DANS le réseau privé de la base ;
+#   3. SEULEMENT si elles sont vertes, faire servir la nouvelle image ;
+#   4. vérifier que l'adresse publique sert ce commit, avec sa configuration et sa base.
+#
+# Une étape rouge arrête la suite. Une migration rouge : l'ancienne version
+# continue de servir. Une vérification rouge : l'ancienne image est remise
+# d'elle-même (les migrations, elles, restent : la règle « étendre, puis
+# contracter plus tard » garantit que l'ancien code tourne sur le schéma neuf).
+#
+# **Rien ne part tant que Scaleway n'est pas branché**, et le branchement se
+# fait en deux temps, sans rouge entre les deux :
+#   - la variable SCW_REGISTRE posée : les images se construisent et se
+#     poussent, rien d'autre. C'est ce qui permet de CRÉER les conteneurs dans
+#     la console, qui demande une image existante ;
+#   - les conteneurs créés et SCW_CONTENEUR_APPLI posée : le déploiement entier.
+# Ce qu'il faut poser, et où cliquer : `docs/lot-deploiement-scaleway.md`.
+#
+# **Le dépôt est public, ses journaux aussi** : aucune étape n'écrit une clé,
+# et le migrateur ne renvoie ni journal ni erreur de la base (voir
+# `scripts/serveur-migrations.mjs`).
+
+name: Déployer sur Scaleway
+
+on:
+  push:
+    branches: [main]
+    # Ce qui ne change rien à ce qui est servi ne redéploie pas.
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+  workflow_dispatch:
+
+# Deux poussées rapprochées se mettent en FILE, jamais en annulation : couper
+# un déploiement entre les migrations et la bascule laisserait la base en
+# avance sur le code servi (sans danger, mais sans la vérification).
+concurrency:
+  group: deployer-scaleway
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    if: vars.SCW_REGISTRE != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      commit: ${{ steps.version.outputs.commit }}
+      appli: ${{ steps.version.outputs.appli }}
+      migrateur: ${{ steps.version.outputs.migrateur }}
+    env:
+      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      REGISTRE: ${{ vars.SCW_REGISTRE }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Relever le commit et la version annoncée
+        id: version
+        run: |
+          set -euo pipefail
+          [ -n "$SCW_SECRET_KEY" ] || { echo "::error::Le secret SCW_SECRET_KEY manque : voir docs/lot-deploiement-scaleway.md"; exit 1; }
+          commit="$(git rev-parse --short=12 HEAD)"
+          date="$(git log -1 --date=format:'%d/%m/%Y %H:%M' --format=%cd)"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "atlas_version=$date, $commit, main" >> "$GITHUB_OUTPUT"
+          echo "appli=$REGISTRE/cause:$commit" >> "$GITHUB_OUTPUT"
+          echo "migrateur=$REGISTRE/cause-migrateur:$commit" >> "$GITHUB_OUTPUT"
+
+      # a. Construire et pousser, étiqueté par le commit. La clé n'est jamais
+      # écrite (--password-stdin).
+      - name: Construire et pousser les images
+        run: |
+          set -euo pipefail
+          echo "$SCW_SECRET_KEY" | docker login "${REGISTRE%%/*}" -u nologin --password-stdin
+          docker build --target execution --build-arg ATLAS_VERSION="${{ steps.version.outputs.atlas_version }}" -t "${{ steps.version.outputs.appli }}" .
+          docker build --target migrateur -t "${{ steps.version.outputs.migrateur }}" .
+          docker push "${{ steps.version.outputs.appli }}"
+          docker push "${{ steps.version.outputs.migrateur }}"
+
+  deployer:
+    needs: construire
+    if: vars.SCW_CONTENEUR_APPLI != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      SCW_REGION: fr-par
+      COMMIT: ${{ needs.construire.outputs.commit }}
+      IMAGE_APPLI: ${{ needs.construire.outputs.appli }}
+      IMAGE_MIGRATEUR: ${{ needs.construire.outputs.migrateur }}
+      CONTENEUR_APPLI: ${{ vars.SCW_CONTENEUR_APPLI }}
+      CONTENEUR_MIGRATEUR: ${{ vars.SCW_CONTENEUR_MIGRATEUR }}
+      URL_PUBLIQUE: ${{ vars.SCW_URL_PUBLIQUE }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      - name: Vérifier le branchement
+        run: |
+          set -euo pipefail
+          for v in CONTENEUR_MIGRATEUR URL_PUBLIQUE; do
+            [ -n "${!v}" ] || { echo "::error::La variable SCW_$v manque : voir docs/lot-deploiement-scaleway.md"; exit 1; }
+          done
+
+      # b. Les migrations, dans le réseau privé de la base, sous atlas_owner.
+      - name: Jouer les migrations
+        run: node scripts/deployer-scaleway.mjs migrer --conteneur "$CONTENEUR_MIGRATEUR" --image "$IMAGE_MIGRATEUR"
+
+      - name: Noter l'image servie avant la bascule
+        id: avant
+        run: |
+          set -euo pipefail
+          image="$(node scripts/deployer-scaleway.mjs image-actuelle --conteneur "$CONTENEUR_APPLI")"
+          echo "image=$image" >> "$GITHUB_OUTPUT"
+
+      # c. SEULEMENT si les migrations sont vertes : on n'arrive ici que par là.
+      - name: Basculer l'appli sur la nouvelle image
+        id: bascule
+        run: node scripts/deployer-scaleway.mjs basculer --conteneur "$CONTENEUR_APPLI" --image "$IMAGE_APPLI"
+
+      # d. L'adresse publique sert-elle ce commit, avec sa configuration et sa base ?
+      - name: Vérifier l'adresse publique
+        run: node scripts/deployer-scaleway.mjs verifier --url "$URL_PUBLIQUE" --commit "$COMMIT"
+
+      # La nouvelle image a été demandée mais ne sert pas correctement : on remet
+      # celle d'avant, et le travail reste ROUGE pour qu'on le voie.
+      - name: Remettre l'image d'avant
+        if: failure() && (steps.bascule.conclusion == 'success' || steps.bascule.conclusion == 'failure')
+        env:
+          AVANT: ${{ steps.avant.outputs.image }}
+        run: |
+          set -euo pipefail
+          if [ -z "$AVANT" ]; then
+            echo "::error::Aucune image d'avant (premier déploiement) : rien à remettre."
+            exit 1
+          fi
+          node scripts/deployer-scaleway.mjs basculer --conteneur "$CONTENEUR_APPLI" --image "$AVANT"
+          echo "::warning::Image d'avant remise : $AVANT. Le commit $COMMIT n'est PAS servi."

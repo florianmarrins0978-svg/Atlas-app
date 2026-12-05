@@ -1,0 +1,59 @@
+# Le retour arrière de Cause sur Scaleway, en un geste : GitHub, onglet
+# Actions, « Revenir en arrière sur Scaleway », « Run workflow », et le
+# commit à remettre (les 12 premiers caractères, tels qu'ils figurent dans
+# l'écran Réglages ou dans le nom de l'image).
+#
+# **Il ne touche pas à la base.** Il fait servir une image déjà construite et
+# déjà poussée, rien d'autre : aucune migration n'est jouée, aucune n'est
+# défaite, aucune donnée n'est perdue. C'est sûr parce que le dépôt suit la
+# règle « étendre, puis contracter plus tard »
+# (`.claude/rules/deployment-safety.md`) : une version d'avant tourne sur le
+# schéma d'après. Revenir avant une migration qui CONTRACTE (une colonne
+# retirée) ferait tomber des écrans : la vérification finale le dirait.
+
+name: Revenir en arrière sur Scaleway
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "Commit à remettre (12 caractères)"
+        required: true
+
+concurrency:
+  group: deployer-scaleway
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  revenir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SCW_SECRET_KEY: ${{ secrets.SCW_SECRET_KEY }}
+      SCW_REGION: fr-par
+      REGISTRE: ${{ vars.SCW_REGISTRE }}
+      COMMIT: ${{ inputs.commit }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+
+      # Le champ se tape à la main : on refuse tout ce qui n'est pas un commit,
+      # avant qu'il n'entre dans une commande.
+      - name: Vérifier que l'image existe
+        run: |
+          set -euo pipefail
+          [[ "$COMMIT" =~ ^[0-9a-f]{12}$ ]] || { echo "::error::« $COMMIT » n'est pas un commit de 12 caractères."; exit 1; }
+          echo "$SCW_SECRET_KEY" | docker login "${REGISTRE%%/*}" -u nologin --password-stdin
+          docker manifest inspect "$REGISTRE/cause:$COMMIT" > /dev/null || { echo "::error::Aucune image cause:$COMMIT dans le registre."; exit 1; }
+
+      - name: Faire servir cette image
+        run: node scripts/deployer-scaleway.mjs basculer --conteneur "${{ vars.SCW_CONTENEUR_APPLI }}" --image "$REGISTRE/cause:$COMMIT"
+
+      - name: Vérifier l'adresse publique
+        run: node scripts/deployer-scaleway.mjs verifier --url "${{ vars.SCW_URL_PUBLIQUE }}" --commit "$COMMIT"

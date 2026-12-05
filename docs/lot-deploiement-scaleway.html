@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Lot : mise en ligne automatique de Cause sur Scaleway</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="lot--mise-en-ligne-automatique-de-cause-sur-scaleway">Lot : mise en ligne automatique de Cause sur Scaleway</h1>
+<p>Premier lot sur <code>main</code> le 4 décembre 2026 (niveau 2 au vert, 649/649). Second lot, <strong>l'amorçage de la base</strong> (§6 bis), sur la branche <code>claude/trusting-archimedes-r5nhwz</code>, en attente de ton « oui ». <strong>Rien n'est déployé.</strong> Le vrai déploiement n'est <strong>pas vérifiable ICI</strong> : il se jouera sur ton compte Scaleway.</p>
+<h2 id="en-bref">En bref</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr>
+<td>1. Dockerfile et <code>.dockerignore</code></td>
+<td><strong>fait, éprouvé ici</strong> : l'image se construit, démarre, répond</td>
+</tr>
+<tr>
+<td>2. Le workflow, a à d</td>
+<td><strong>fait</strong> ; chaque décision est éprouvée contre une fausse API Scaleway, le migrateur contre une vraie base</td>
+</tr>
+<tr>
+<td>3. Où jouer les migrations</td>
+<td><strong>tranché : un conteneur « migrateur » privé</strong>, dans le réseau privé de la base (§3)</td>
+</tr>
+<tr>
+<td>4. Les secrets</td>
+<td>la liste exacte est au §4. C'est toi qui les poses</td>
+</tr>
+<tr>
+<td>5. Le retour arrière</td>
+<td><strong>un geste</strong>, et un retour automatique si la vérification échoue (§5)</td>
+</tr>
+<tr>
+<td>Préalable : le limiteur dans PostgreSQL (0214)</td>
+<td><strong>rempli</strong> : arrivé sur <code>main</code> ce soir, refusionné, et l'image démarre sans Redis</td>
+</tr>
+<tr>
+<td><strong>Préalable trouvé en route</strong> : amorcer la base Scaleway</td>
+<td><strong>fait, éprouvé ici</strong> : le migrateur l'amorce lui-même à chaque déploiement (§6 bis)</td>
+</tr>
+</tbody></table></div>
+<h2 id="1-limage">1. L'image</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Fondement</th>
+</tr></thead><tbody>
+<tr>
+<td>Trois étapes : dépendances, construction, image servie, plus une cible <code>migrateur</code></td>
+<td><code>Dockerfile</code></td>
+</tr>
+<tr>
+<td>Image servie : 400 Mo compressés, sans dépendance de développement ni cache de construction</td>
+<td><code>npm prune --omit=dev</code>, <code>.next/cache</code> retiré</td>
+</tr>
+<tr>
+<td>Utilisateur <code>node</code> (uid 1000), jamais root</td>
+<td>vérifié par <code>id</code> dans les deux images</td>
+</tr>
+<tr>
+<td>Aucun secret dans l'image, aucun certificat du poste</td>
+<td>vérifié par <code>env</code> dans l'image</td>
+</tr>
+<tr>
+<td><code>.dockerignore</code> : <code>.env<em></code>, <code>.git</code>, <code>node_modules</code>, <code></em>.pem</code>, <code>cles-banque/</code>, <code>.storage</code></td>
+<td><code>.dockerignore</code></td>
+</tr>
+<tr>
+<td>Démarrage réel : <code>live</code> 200, <code>ready</code> 200 sur une vraie base PostgreSQL 16, <code>/login</code> 200</td>
+<td>essai du 4 décembre</td>
+</tr>
+</tbody></table></div>
+<p><strong>Fait autrement que demandé :</strong></p>
+<ol>
+<li><strong>Pas de sortie <code>standalone</code>.</strong> L'appli lit à l'exécution des fichiers par un chemin calculé (polices et profil de couleur des PDF, photos de <code>public/</code>, <code>drizzle/</code>) que le traçage de <code>standalone</code> ne voit pas. L'image aurait démarré, et la première facture en PDF serait tombée. Il fallait aussi toucher <code>next.config.ts</code>, que ton banc partage. L'image sert donc par <code>next start</code>, comme ton banc.</li>
+<li><strong>La construction reçoit des valeurs factices</strong>, les mêmes que la CI : <code>next build</code> instancie la configuration et la refuse sinon. Elles ne sortent pas de l'étape de construction.</li>
+</ol>
+<p><strong>Corrigé noir sur blanc :</strong> mon premier <code>.dockerignore</code> excluait <code>appli/</code>, <code>donnees/</code>, <code>maquettes/</code> « parce qu'ils ne s'exécutent pas ». La construction est tombée deux fois : des écrans importent des fichiers d'<code>appli/</code>, et <code>next build</code> vérifie les types de tout le dépôt. Une recherche dans le code ne l'avait pas vu, la construction si.</p>
+<h2 id="2-le-workflow">2. Le workflow</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><code>.github/workflows/deployer-scaleway.yml</code>, à chaque poussée sur <code>main</code> (sauf <code>docs/</code> et <code>.md</code>), et à la main.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Ce qui l'arrête</th>
+</tr></thead><tbody>
+<tr>
+<td>a. construire les deux images, étiquetées par le commit (12 caractères), et les pousser</td>
+<td>une construction rouge</td>
+</tr>
+<tr>
+<td>b. le migrateur passe sur l'image du commit, puis joue <code>npm run db:migrate</code> sous <code>atlas_owner</code></td>
+<td>toute réponse autre que 200 avec <code>ok: true</code></td>
+</tr>
+<tr>
+<td>c. <strong>seulement si b est vert</strong>, l'appli passe sur la nouvelle image ; on attend qu'elle soit prête <strong>après</strong> la demande</td>
+<td>statut <code>error</code>, ou pas prête en 10 minutes</td>
+</tr>
+<tr>
+<td>d. l'adresse publique : <code>live</code> 200, <strong><code>ready</code> 200</strong>, et <code>/api/health/banc</code> annonce <strong>ce</strong> commit</td>
+<td>l'un des trois, pendant 5 minutes</td>
+</tr>
+</tbody></table></div>
+<p><strong>Pourquoi <code>ready</code> en plus de <code>live</code></strong> : à l'essai, sans clé Brevo, <code>live</code> répondait 200 et <code>/login</code> 500. <code>live</code> seul laisserait passer un déploiement cassé. <code>ready</code> lit la configuration et joint la base.</p>
+<p><strong>Si une migration échoue</strong> : rien n'est basculé, l'ancienne version continue de servir. <strong>Si d échoue après la bascule</strong> : l'image d'avant est remise d'elle-même, et le travail reste rouge pour que tu le voies.</p>
+<p><strong>Deux poussées rapprochées se mettent en file</strong>, sans s'annuler : couper un déploiement entre migration et bascule n'est jamais utile.</p>
+<p><strong>Rien ne part tant que Scaleway n'est pas branché</strong> : sans variable, le travail est sauté, sans rouge. Le branchement se fait en deux temps (§4) parce que la console demande une image existante pour créer un conteneur.</p>
+<p><strong>Le dépôt est public, ses journaux aussi.</strong> Aucune étape n'écrit une clé. Le migrateur ne renvoie ni journal ni erreur de la base, seulement un compte et le nom du fichier en échec : une erreur PostgreSQL peut citer l'adresse e-mail d'un client. Le détail reste dans les journaux Scaleway, que seul ton compte lit.</p>
+<h3 id="ce-qui-léprouve">Ce qui l'éprouve</h3>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>scripts/test-deployer-scaleway.ts</code> : 20 cas, dont 11 qui doivent arrêter le déploiement</td>
+<td><strong>20/20 vert</strong></td>
+</tr>
+<tr>
+<td>ce contrôle sait-il rougir ? vérification de <code>ready</code> retirée exprès</td>
+<td><strong>rouge</strong>, sur le bon cas</td>
+</tr>
+<tr>
+<td>l'image du migrateur sur une base neuve, sous <code>atlas_owner</code></td>
+<td><strong>221 migrations en 0,9 s</strong>, toutes les tables à <code>atlas_owner</code> ; rejouée : 0 appliquée</td>
+</tr>
+<tr>
+<td>l'outil vérifie la vraie image de l'appli</td>
+<td>vert sur le bon commit, rouge sur un autre</td>
+</tr>
+<tr>
+<td><strong>la chaîne entière, sur <code>main</code> refusionné</strong> : base neuve, migrateur, puis appli sous <code>atlas_app</code> <strong>sans <code>REDIS_URL</code></strong></td>
+<td>222 migrations ; <code>live</code>, <code>ready</code>, <code>/login</code> à 200 ; bon commit vérifié</td>
+</tr>
+<tr>
+<td>types, style, pansements, tirets, nom de Cause</td>
+<td>verts</td>
+</tr>
+<tr>
+<td><code>actionlint</code> (contrôle des workflows)</td>
+<td><strong>pas joué</strong> : refusé sur ce poste. Relu à la main, et la relecture a trouvé deux défauts, corrigés</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-fusion</code> (niveau 2, exigé avant <code>main</code>)</td>
+<td><strong>649/649 vert</strong>, puis poussé sur <code>main</code> ; le workflow y a conclu « ignoré », comme voulu</td>
+</tr>
+</tbody></table></div>
+<h2 id="3-où-jouer-les-migrations--un-conteneur--migrateur--privé">3. Où jouer les migrations : un conteneur « migrateur » privé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La documentation de Scaleway (lue le 4 décembre 2026 dans leur dépôt public <code>scaleway/docs-content</code>) : <em>« Serverless Jobs does not currently support Scaleway VPC or Private Networks »</em>. Une tâche ne joindrait donc la base qu'en l'ouvrant sur Internet. Une liste d'adresses autorisées l'ouvrirait aussi, puisque les machines GitHub n'ont pas d'adresse fixe, et mettrait le mot de passe propriétaire dans GitHub.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Job Scaleway</th>
+<th>Adresses autorisées</th>
+<th><strong>Migrateur privé (retenu)</strong></th>
+</tr></thead><tbody>
+<tr>
+<td>La base a une adresse publique</td>
+<td>oui</td>
+<td>oui</td>
+<td><strong>non</strong></td>
+</tr>
+<tr>
+<td>Mot de passe <code>atlas_owner</code></td>
+<td>Scaleway</td>
+<td>GitHub</td>
+<td><strong>Scaleway seulement</strong></td>
+</tr>
+<tr>
+<td>Ce qu'un attaquant peut viser</td>
+<td>la base</td>
+<td>la base</td>
+<td>une adresse qui exige une clé Scaleway, et qui ne sait que jouer les migrations du dépôt</td>
+</tr>
+<tr>
+<td>Coût</td>
+<td>quasi nul</td>
+<td>nul</td>
+<td>quasi nul : quelques secondes par déploiement (confiance moyenne sur le tarif)</td>
+</tr>
+</tbody></table></div>
+<p>Le migrateur (<code>scripts/serveur-migrations.mjs</code>) ne lit rien de la requête : il joue les migrations portées par son image, celles du commit qui va être servi. Il attend que la base réponde avant de jouer, parce que Scaleway prévient que le réseau privé peut refuser quelques secondes au démarrage. Deux appels qui se croisent : le second est refusé.</p>
+<p><strong>Le jour où les Jobs rejoindront un réseau privé</strong>, on pourra remplacer ce conteneur par une tâche.</p>
+<h2 id="4-les-secrets-et-variables-et-où-cliquer">4. Les secrets et variables, et où cliquer</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Aucun ne va dans le dépôt.</strong> Les menus Scaleway cités sont ceux de leur documentation au 4 décembre 2026 (confiance moyenne sur les intitulés exacts).</p>
+<h3 id="dans-lordre">Dans l'ordre</h3>
+<ol>
+<li><strong>Réseau privé.</strong> Console Scaleway, menu <strong>Network</strong>, puis <strong>Private Networks</strong>, <strong>Create</strong>, région Paris. Nom : <code>cause-prive</code>.</li>
+<li><strong>Base.</strong> <strong>Databases</strong>, <strong>PostgreSQL &amp; MySQL</strong>, ta base, onglet <strong>Overview</strong>, attacher <code>cause-prive</code>. Puis <strong>retirer le point d'accès public</strong> (« public endpoint ») : la base n'est plus joignable que par le réseau privé. Noter son <strong>adresse privée</strong>.</li>
+</ol>
+<p>2 bis. <strong>Les trois utilisateurs</strong>, onglet <strong>Users</strong>, <strong>Create user</strong>, l'interrupteur « admin » <strong>éteint</strong> pour les trois, <strong>la base encore vide</strong> :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Utilisateur</th>
+<th>Permission sur la base</th>
+</tr></thead><tbody>
+<tr>
+<td><code>atlas_owner</code></td>
+<td><strong>All</strong> (il crée les tables)</td>
+</tr>
+<tr>
+<td><code>atlas_app</code></td>
+<td><strong>Read/Write</strong></td>
+</tr>
+<tr>
+<td><code>atlas_sauvegarde</code></td>
+<td><strong>Read</strong></td>
+</tr>
+</tbody></table></div>
+<p>Le migrateur vérifie ces cases à chaque déploiement et refuse en nommant celle qui manque. <strong>Ensuite, ne plus jamais recliquer « Update permissions » sur <code>atlas_app</code></strong> : Scaleway redonnerait alors la lecture de toutes les tables, y compris celles que des migrations lui ferment exprès (les mots de passe des comptes).</p>
+<ol>
+<li><strong>Registre.</strong> <strong>Containers</strong>, puis <strong>Container Registry</strong>, <strong>Create namespace</strong>, nom <code>cause</code>, région Paris, <strong>privé</strong>. L'adresse est <code>rg.fr-par.scw.cloud/cause</code>.</li>
+<li><strong>Clé de déploiement.</strong> <strong>IAM</strong>, puis <strong>Applications</strong>, <strong>Create application</strong>, nom <code>cause-deploiement</code>. Lui donner une politique limitée au projet <code>cause-beta</code> avec trois droits : <code>ContainerRegistryFullAccess</code>, <code>ContainersFullAccess</code>, <code>ContainersPrivateAccess</code>. Puis <strong>API keys</strong>, <strong>Generate API key</strong>. La clé secrète ne s'affiche qu'une fois.</li>
+<li><strong>GitHub, premier temps.</strong> Dépôt, <strong>Settings</strong>, <strong>Secrets and variables</strong>, <strong>Actions</strong> :</li>
+</ol>
+<div class="tablewrap"><table><thead><tr>
+<th>Onglet</th>
+<th>Nom</th>
+<th>Valeur</th>
+</tr></thead><tbody>
+<tr>
+<td>Secrets</td>
+<td><code>SCW_SECRET_KEY</code></td>
+<td>la clé secrète de l'étape 4</td>
+</tr>
+<tr>
+<td>Variables</td>
+<td><code>SCW_REGISTRE</code></td>
+<td><code>rg.fr-par.scw.cloud/cause</code></td>
+</tr>
+</tbody></table></div>
+<p>Puis onglet <strong>Actions</strong>, « Déployer sur Scaleway », <strong>Run workflow</strong> : les deux images se construisent et se poussent, rien d'autre.</p>
+<ol>
+<li><strong>Les deux conteneurs.</strong> <strong>Serverless</strong>, <strong>Containers</strong>, <strong>Create namespace</strong> <code>cause</code>, région Paris. Dedans, deux conteneurs, chacun depuis le registre, sur l'image que l'étape 5 vient de pousser :</li>
+</ol>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th><code>cause</code> (l'appli)</th>
+<th><code>cause-migrateur</code></th>
+</tr></thead><tbody>
+<tr>
+<td>Image</td>
+<td><code>cause:&lt;commit&gt;</code></td>
+<td><code>cause-migrateur:&lt;commit&gt;</code></td>
+</tr>
+<tr>
+<td>Port</td>
+<td>3000</td>
+<td>8080</td>
+</tr>
+<tr>
+<td>Mémoire, processeur</td>
+<td>1024 Mo, 500 mvCPU</td>
+<td>512 Mo, 250 mvCPU</td>
+</tr>
+<tr>
+<td>Instances</td>
+<td>min 0, max 2</td>
+<td>min 0, max 1</td>
+</tr>
+<tr>
+<td>Confidentialité</td>
+<td><strong>Public</strong>, HTTPS seulement</td>
+<td><strong>Private</strong></td>
+</tr>
+<tr>
+<td>Délai d'une requête</td>
+<td>par défaut</td>
+<td><strong>15 minutes</strong> (une migration longue)</td>
+</tr>
+<tr>
+<td>Réseau privé</td>
+<td><code>cause-prive</code></td>
+<td><code>cause-prive</code></td>
+</tr>
+<tr>
+<td>Vérification de santé</td>
+<td>HTTP <code>/api/health/live</code></td>
+<td>HTTP <code>/sante</code></td>
+</tr>
+</tbody></table></div>
+<ol>
+<li><strong>Les valeurs de l'appli</strong> (conteneur <code>cause</code>, onglet <strong>Settings</strong>). Scaleway le dit : <em>« Secrets on Serverless Containers are not linked with Secret Manager product yet »</em>. <strong>Secret Manager</strong> (menu <strong>Security &amp; Identity</strong>) garde donc la copie de référence et ses versions (SCW‑17, SCW‑18) ; le conteneur en reçoit une copie, dans sa section <strong>Secrets</strong>.</li>
+</ol>
+<div class="tablewrap"><table><thead><tr>
+<th>Secrets du conteneur (et dans Secret Manager)</th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td><code>postgresql://atlas_app:&lt;mot de passe&gt;@&lt;adresse privée&gt;:5432/&lt;base&gt;</code>, rôle <strong>atlas_app</strong></td>
+</tr>
+<tr>
+<td><code>AUTH_SECRET</code></td>
+<td>32 caractères tirés au hasard, au moins</td>
+</tr>
+<tr>
+<td><code>CRON_SECRET</code></td>
+<td>16 caractères au moins</td>
+</tr>
+<tr>
+<td><code>STORAGE_S3_ACCESS_KEY_ID</code>, <code>STORAGE_S3_SECRET_ACCESS_KEY</code></td>
+<td>la clé limitée au compartiment des fichiers</td>
+</tr>
+<tr>
+<td><code>BREVO_API_KEY</code></td>
+<td>ta clé Brevo</td>
+</tr>
+<tr>
+<td><code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code></td>
+<td>tes clés d'IA</td>
+</tr>
+<tr>
+<td><code>SENTRY_DSN</code></td>
+<td>facultatif</td>
+</tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr>
+<th>Variables simples du conteneur</th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><code>ATLAS_DEPLOIEMENT</code></td>
+<td><code>production</code></td>
+</tr>
+<tr>
+<td><code>ATLAS_URL_PUBLIQUE</code></td>
+<td>l'adresse finale, par exemple <code>https://app.cause.fr</code></td>
+</tr>
+<tr>
+<td><code>ATLAS_RP_ID</code></td>
+<td>le domaine seul, par exemple <code>app.cause.fr</code>. <strong>À fixer avant le premier compte</strong> : le changer efface les connexions Face ID</td>
+</tr>
+<tr>
+<td><code>AUTH_TRUST_HOST</code></td>
+<td><code>true</code> (Scaleway termine le HTTPS devant l'appli)</td>
+</tr>
+<tr>
+<td><code>ATLAS_PROXY_SAUTS</code></td>
+<td><code>1</code> (un seul relais devant l'appli ; confiance moyenne, à mesurer au premier déploiement)</td>
+</tr>
+<tr>
+<td><code>STORAGE_PROVIDER</code></td>
+<td><code>s3</code></td>
+</tr>
+<tr>
+<td><code>STORAGE_S3_BUCKET</code></td>
+<td>le nom du compartiment</td>
+</tr>
+<tr>
+<td><code>STORAGE_S3_REGION</code></td>
+<td><code>fr-par</code></td>
+</tr>
+<tr>
+<td><code>STORAGE_S3_ENDPOINT</code></td>
+<td><code>https://s3.fr-par.scw.cloud</code></td>
+</tr>
+<tr>
+<td><code>COURRIEL_EXPEDITEUR</code></td>
+<td>l'adresse d'envoi de cause.fr</td>
+</tr>
+</tbody></table></div>
+<ol>
+<li><strong>La valeur du migrateur</strong> (conteneur <code>cause-migrateur</code>, <strong>Secrets</strong>) : <code>DATABASE_URL</code> = <code>postgresql://atlas_owner:&lt;mot de passe&gt;@&lt;adresse privée&gt;:5432/&lt;base&gt;</code>, rôle <strong>atlas_owner</strong>. C'est le seul endroit où ce mot de passe existe, avec Secret Manager.</li>
+<li><strong>GitHub, second temps.</strong> <strong>Variables</strong> :</li>
+</ol>
+<div class="tablewrap"><table><thead><tr>
+<th>Nom</th>
+<th>Valeur</th>
+</tr></thead><tbody>
+<tr>
+<td><code>SCW_CONTENEUR_APPLI</code></td>
+<td>l'identifiant du conteneur <code>cause</code> (page du conteneur, « Container ID »)</td>
+</tr>
+<tr>
+<td><code>SCW_CONTENEUR_MIGRATEUR</code></td>
+<td>l'identifiant de <code>cause-migrateur</code></td>
+</tr>
+<tr>
+<td><code>SCW_URL_PUBLIQUE</code></td>
+<td>la même adresse que <code>ATLAS_URL_PUBLIQUE</code></td>
+</tr>
+</tbody></table></div>
+<p>À partir de là, chaque poussée sur <code>main</code> déploie.</p>
+<h2 id="5-le-retour-arrière">5. Le retour arrière</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Automatique</strong> : si l'étape d échoue, l'image d'avant est remise, et le travail reste rouge.</p>
+<p><strong>À la main, en un geste</strong> : GitHub, onglet <strong>Actions</strong>, « Revenir en arrière sur Scaleway », <strong>Run workflow</strong>, et le commit à remettre (12 caractères ; il figure dans l'écran Réglages et dans le nom des images du registre). Le workflow refuse ce qui n'est pas un commit, vérifie que l'image existe, la fait servir, puis vérifie l'adresse publique.</p>
+<p><strong>Il ne touche pas à la base</strong> : aucune migration jouée, aucune défaite, rien de perdu. C'est sûr tant que le dépôt suit la règle « étendre, puis contracter plus tard » : une version d'avant tourne sur le schéma d'après. Revenir avant une migration qui <strong>retire</strong> une colonne ferait tomber des écrans, et la vérification finale le dirait.</p>
+<h2 id="6-ce-qui-reste-et-qui-peut-le-trancher">6. Ce qui reste, et qui peut le trancher</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Ton « oui »</strong> pour <code>npm run verifier:avant-fusion</code> (niveau 2), puis la poussée sur <code>main</code> : sans variable Scaleway, le workflow ne fait rien</td>
+<td>toi</td>
+</tr>
+<tr>
+<td><strong>Ton « oui »</strong> pour <code>npm run verifier:avant-fusion</code> (niveau 2) du second lot, l'amorçage (§6 bis), puis <code>main</code></td>
+<td>toi</td>
+</tr>
+<tr>
+<td>Les étapes 1 à 9 du §4, 2 bis compris</td>
+<td>toi</td>
+</tr>
+<tr>
+<td>Faire le ménage des vieilles images du registre (environ 400 Mo par commit ; quelques euros par mois si rien ne les efface)</td>
+<td>plus tard</td>
+</tr>
+<tr>
+<td>Le premier vrai déploiement : <strong>pas vérifiable ICI</strong></td>
+<td>ton compte Scaleway</td>
+</tr>
+</tbody></table></div>
+<h2 id="6-bis-second-lot--lamorçage-de-la-base">6 bis. Second lot : l'amorçage de la base</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Le problème.</strong> En CI et sur ton espace, un script joué en administrateur (<code>scripts/bootstrap-postgres-ci.sql</code>) donne d'avance à <code>atlas_app</code> les droits sur chaque table future. Plusieurs migrations comptent dessus et ne donnent aucun droit. Chez Scaleway personne ne le jouerait : l'appli démarrerait, <code>ready</code> serait vert, et <strong>plus de cent tables lui seraient fermées ou amputées</strong> (mesuré par le test, sans l'amorçage).</p>
+<p><strong>Ce qui est fait.</strong> Le migrateur l'amorce lui-même, à chaque déploiement, avant et après les migrations (<code>scripts/_amorcer-base.mjs</code>). Rejoué, il ne change rien.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr>
+<td>droits par défaut de <code>atlas_owner</code> vers <code>atlas_app</code></td>
+<td><strong>posés</strong> ; les droits obtenus sont ceux de la CI, <strong>table par table, dans les deux sens</strong></td>
+</tr>
+<tr>
+<td>SCW‑05 : <code>atlas_app</code> ne traverse pas la RLS</td>
+<td><strong>vérifié à chaque déploiement</strong> ; sinon refus, rien n'est basculé</td>
+</tr>
+<tr>
+<td>SCW‑06 : le rôle <code>atlas_sauvegarde</code></td>
+<td>à créer par toi (§4, étape 2 bis) ; le migrateur refuse s'il traverse la RLS</td>
+</tr>
+<tr>
+<td>SCW‑07 : la politique de lecture de la sauvegarde sur chaque table sous RLS</td>
+<td><strong>posée après les migrations</strong>, donc aussi sur la table créée le jour même</td>
+</tr>
+<tr>
+<td>une case de la console oubliée</td>
+<td><strong>refus qui nomme la case</strong> à cocher</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui a été corrigé avant livraison, noir sur blanc.</strong> Ma première version :</p>
+<ol>
+<li>rejouait à chaque déploiement « tous les droits sur toutes les tables » à <code>atlas_app</code>, ce qui aurait rouvert la table des comptes que la migration 0064 lui ferme. Retiré avant le premier essai ;</li>
+<li>tentait de donner elle-même le droit de connexion. Or Scaleway l'interdit, et PostgreSQL ne lève alors qu'un avertissement. Le migrateur aurait répondu « posé », et l'appli ne se serait jamais connectée. Le test l'a montré rouge (« CONNECT à atlas_app » annoncé, rien de posé). Désormais il vérifie, et refuse en disant quoi cocher.</li>
+</ol>
+<div class="tablewrap"><table><thead><tr>
+<th>Épreuve</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>scripts/test-amorcer-base-scaleway.ts</code>, base neuve « à la Scaleway »</td>
+<td><strong>14/14</strong> ; <strong>rouge sans l'amorçage</strong> (4 échecs, dont plus de cent tables aux droits faux)</td>
+</tr>
+<tr>
+<td>l'image du migrateur rebâtie, sur une base neuve, deux fois</td>
+<td>222 migrations, puis 0, réponse 200</td>
+</tr>
+<tr>
+<td><code>test-deployer-scaleway.ts</code>, pansements, tirets, style</td>
+<td>verts</td>
+</tr>
+<tr>
+<td><code>npm run verifier:avant-fusion</code> (niveau 2)</td>
+<td><strong>pas joué</strong> : il attend ton « oui »</td>
+</tr>
+</tbody></table></div>
+<p><strong>Confiance moyenne</strong> sur un point que je ne peux pas éprouver ici : que la case « Read/Write » de Scaleway donne bien la connexion et l'usage du schéma. Si ce n'est pas le cas, le premier déploiement s'arrête sur un refus clair, sans rien basculer.</p>
+</main>
+</body>
+</html>

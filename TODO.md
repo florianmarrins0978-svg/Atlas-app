@@ -1,5 +1,14 @@
 # Prochaines tâches
 
+## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
+
+- **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
+- **Sur `main`** depuis le 4 décembre (niveau 2, 649/649). Sans variable Scaleway, le workflow ne fait rien.
+- **Attend son « oui »** : l'amorçage de la base (`scripts/_amorcer-base.mjs`, `scripts/test-amorcer-base-scaleway.ts`, 14/14, sait rougir), niveau 2, sur `claude/trusting-archimedes-r5nhwz`. `ARCHITECTURE.md` §638.
+- **Sa part** : les étapes 1 à 9 de `docs/lot-deploiement-scaleway.md` §4, 2 bis compris (les trois utilisateurs de la base et leurs cases).
+- **À mesurer au premier déploiement** : que la case « Read/Write » de Scaleway donne bien à `atlas_app` la connexion et l'usage du schéma (sinon le migrateur refuse, en le disant).
+- **Plus tard** : le ménage des vieilles images du registre ; remplacer le migrateur par un Job Scaleway quand les Jobs rejoindront un réseau privé.
+
 ## LES CGU VERSION 6 PARTENT SUR `main` INCOMPLÈTES, SUR SA DÉCISION (4 décembre 2026)
 
 Fusionnées avec le limiteur et livrées ensemble. Sa réponse : *« pour l'instant c'est une bêta, il n'y a aucun compte ; tant qu'on n'a pas mis la facturation électronique, il va falloir remodifier les CGU »*. Il manque « pas mal de choses » (ses mots), non détaillées : à reprendre avec lui, dans la version qui ajoutera la facturation électronique.
@@ -15,7 +24,7 @@ Migration 0214, `src/server/rate-limit/postgres.ts`, `ARCHITECTURE.md` §636. Ba
 
 ## ⏳ LE SIRET QUI REPREND L'ENTREPRISE DU REGISTRE (4 décembre 2026) : CODÉ LE 5 DÉCEMBRE, LA BATTERIE ATTEND SON « OUI »
 
-Planche validée (« c'est bien »), puis le numéro de TVA demandé en plus. Codé sur `claude/modest-albattani-fw7sim` (`ARCHITECTURE.md` §638). Reste : la batterie, puis `main` ; regarder l'écran sur un serveur (pas fait ici) ; une suite navigateur demanderait un faux registre au serveur de la batterie (`REGISTRE_ENTREPRISES_BASE`), à prévoir.
+Planche validée (« c'est bien »), puis le numéro de TVA demandé en plus. Codé sur `claude/modest-albattani-fw7sim` (`ARCHITECTURE.md` §640). Reste : la batterie, puis `main` ; regarder l'écran sur un serveur (pas fait ici) ; une suite navigateur demanderait un faux registre au serveur de la batterie (`REGISTRE_ENTREPRISES_BASE`), à prévoir.
 
 ## ⏳ VOIR LE DOSSIER AVANT DE TOUT JUSTIFIER (4 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
 
@@ -28,7 +37,7 @@ le dossier » toujours sous le bouton d'arrêt ; l'aperçu dit « N lignes à
 justifier : elles n'y sont pas encore », le PDF titre « Dossier en cours » et
 sa bande dit combien attendent ; « Arrêter et ranger » attend.
 
-**Planche validée et CODÉE le 4 décembre 2026** (`ARCHITECTURE.md` §637),
+**Planche validée et CODÉE le 4 décembre 2026** (`ARCHITECTURE.md` §639),
 sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
 argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 `test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.

@@ -2,7 +2,7 @@
 
 ## LA FICHE DU REGISTRE DANS RÉGLAGES (5 décembre 2026)
 
-`ARCHITECTURE.md` §638. Avant d'y toucher :
+`ARCHITECTURE.md` §640. Avant d'y toucher :
 
 - **la carte est `AuRegistre`, commune à l'inscription et à Réglages** : ne pas la redessiner dans un écran ;
 - **rien ne s'écrit sans « Reprendre ces informations »**, sauf le numéro de TVA calculé quand la case est vide et l'entreprise assujettie ;
@@ -10,11 +10,21 @@
 
 ## L'APERÇU DU DOSSIER AVEC DES LIGNES EN ATTENTE (4 décembre 2026)
 
-`ARCHITECTURE.md` §637. Avant d'y toucher :
+`ARCHITECTURE.md` §639. Avant d'y toucher :
 
 - **la composition ne refuse plus pour des lignes en attente** : elle les écarte et les compte (`enAttente`). Le refus vit dans `arreterLeDossier`, et nulle part ailleurs ;
 - **le PDF lit `enAttente`** pour son titre et sa bande : un appel neuf à `composerDossierComptable` doit le passer (le type l'exige) ;
 - **non joués** : la suite navigateur `test-dossiers-comptables-e2e.ts` (son nouveau cas « Voir le dossier » tant qu'une ligne attend) et la batterie, sur sa consigne. Joués ici : `test-dossiers-comptables-db.ts` (rouge avec l'ancien code, puis 18 sur 18) et `test-dossier-comptable-pdf.ts` (25 sur 25).
+## LE DÉPLOIEMENT SCALEWAY (4 décembre 2026) : CODÉ, INERTE TANT QUE SES VARIABLES NE SONT PAS POSÉES
+
+`ARCHITECTURE.md` §637 et §638, `docs/lot-deploiement-scaleway.md`. Ce qu'il faut savoir avant d'y toucher :
+
+- **ne jamais faire renvoyer le journal du migrateur au workflow** : le dépôt est public, ses journaux aussi ;
+- **la vérification exige `ready`** ; `live` répond 200 même sur une configuration fausse ;
+- **une seule bascule, `scripts/deployer-scaleway.mjs`** : le workflow et le retour arrière l'appellent, ne pas réécrire l'appel à l'API dans un YAML ;
+- **jamais de `GRANT … ON ALL TABLES` à `atlas_app` dans l'amorçage** (`scripts/_amorcer-base.mjs`) : rejoué à chaque déploiement, il rouvrirait ce que des migrations ferment (0064, `users`). Les droits par défaut suffisent, `scripts/test-amorcer-base-scaleway.ts` compare chaque table à la CI ;
+- **connexion et usage du schéma se VÉRIFIENT, ils ne se posent pas** : Scaleway interdit `GRANT CONNECT`, et PostgreSQL n'en fait qu'un avertissement ;
+- **éprouver en local** : `npx tsx scripts/test-deployer-scaleway.ts` (fausse API Scaleway), et l'image elle-même par `docker build` ; sur ce poste, le mandataire intercepte le HTTPS, et `npm ci` dans l'image a besoin de son certificat (copie locale du Dockerfile, jamais dans le fichier du dépôt).
 
 ## LE LIMITEUR DE DÉBIT EN PRODUCTION : POSTGRESQL (4 décembre 2026)
 

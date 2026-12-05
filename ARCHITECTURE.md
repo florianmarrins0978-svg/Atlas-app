@@ -39059,7 +39059,31 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 
 **Les suites navigateur** tournent en production (`next start`) : leur lanceur vide `limites_debit` et `tentatives_connexion` entre deux suites, et s'arrête si ce ménage échoue (`run-e2e-tests.ts`). Les clés n'étant que des empreintes, on ne choisit plus par préfixe : on vide tout, ce qui ferme aussi le piège des préfixes oubliés (`reponse-devis:`, `creation-compte:`).
 
-## §637 : L'aperçu du dossier se compose sans les lignes qui attendent ; seul l'arrêt les refuse
+## §637 : Scaleway, on migre dans le réseau privé, on bascule ensuite, et la vérification lit `ready`
+
+**L'image sert par `next start`, pas par la sortie `standalone`.** L'appli lit à l'exécution des fichiers par un chemin calculé (`src/server/pdf/polices`, `srgb.icc`, `public/` du plan d'arrosage, `drizzle/`) que le traçage de `standalone` ne voit pas : l'image aurait démarré et la première facture en PDF serait tombée. Le contexte de construction garde tout le code, parce que `next build` vérifie les types de tout le dépôt et que des écrans importent `appli/` par `new URL(...)` ; un `.dockerignore` qui excluait « ce qui ne s'exécute pas » a fait tomber la construction deux fois.
+
+**Les migrations se jouent dans un conteneur privé, pas dans un Job ni depuis GitHub.** Au 4 décembre 2026, la doc Scaleway dit que les Serverless Jobs ne rejoignent pas de réseau privé : un Job ne joindrait la base qu'en l'ouvrant sur Internet, une liste d'adresses GitHub aussi (les machines GitHub n'ont pas d'adresse fixe), et la seconde mettrait le mot de passe `atlas_owner` dans GitHub. Le migrateur (`scripts/serveur-migrations.mjs`, cible `migrateur` du `Dockerfile`, même commit que l'appli) vit dans le réseau privé de la base, en mode privé chez Scaleway (`X-Auth-Token`), et ne lit rien de la requête. **Il ne renvoie jamais le journal** : les journaux d'un workflow d'un dépôt public sont publics, et une erreur PostgreSQL peut citer la donnée d'un client.
+
+**La vérification lit `ready`, pas seulement `live`.** Essai du 4 décembre : sans clé Brevo, `live` rendait 200 et `/login` 500. `live` ne lit ni la configuration ni la base, à dessein (un process sain ne doit pas redémarrer pour une base absente) ; c'est donc `ready` qui dit qu'un déploiement sert. Le commit servi se lit dans `/api/health/banc` (déjà public), où l'image porte `ATLAS_VERSION` au format du banc : rien n'a été ajouté à `src/`.
+
+**Un déploiement « prêt » se juge à `ready_at` POSTÉRIEUR à la demande** (`etatDuDeploiement`) : un conteneur déjà prêt sert encore l'ancienne image. `redeploy` étant déprécié chez Scaleway, l'outil redemande le déploiement explicitement s'il ne vient pas.
+
+**Le retour arrière ne touche jamais la base** : il refait servir une image déjà poussée. Il tient tant que la règle « étendre, puis contracter plus tard » est tenue.
+
+**L'amorçage de la base Scaleway** est tenu par le migrateur depuis le §638.
+
+## §638 : La base Scaleway est amorcée par le migrateur, à chaque déploiement, et ce qu'il ne peut pas poser, il le vérifie
+
+**Pourquoi le migrateur.** En CI et sur le banc, `scripts/bootstrap-postgres-ci.sql`, joué en superutilisateur, pose les droits par défaut de `atlas_owner` vers `atlas_app` ; plusieurs migrations (0081, 0084, 0123…) comptent dessus et ne donnent aucun droit. Chez Scaleway, la base n'a plus d'adresse publique et personne n'a de superutilisateur : seul le migrateur la joint. Un geste « à faire une fois à la main » sur une base injoignable ne serait jamais fait. `scripts/_amorcer-base.mjs` l'encadre donc : avant les migrations, les droits par défaut (`ALTER DEFAULT PRIVILEGES FOR ROLE CURRENT_USER`, permis à tout rôle sur ses propres objets) ; après, la politique `sauvegarde_lit_tout` sur chaque table sous RLS (SCW-07), y compris celle du jour. Idempotent.
+
+**Jamais `GRANT … ON ALL TABLES` à `atlas_app`.** Rejoué à chaque déploiement, il défait les `REVOKE` des migrations (0064 ferme `users`). Les droits par défaut posés avant la première migration donnent l'état exact de la CI ; `scripts/test-amorcer-base-scaleway.ts` le prouve table par table, dans les deux sens, et après un second passage.
+
+**Connexion, usage du schéma et droit de créer se VÉRIFIENT, ils ne se posent pas.** Scaleway interdit `GRANT CONNECT` sur une base de sa console, et sans droit de transmission PostgreSQL rend un avertissement, pas une erreur : la première version annonçait « CONNECT posé » sur un droit absent. Ces droits viennent des cases de la console (`atlas_owner` « All », `atlas_app` « Read/Write », `atlas_sauvegarde` « Read », sur la base vide) ; l'amorçage refuse en nommant la case qui manque (`verdictDesRoles`). Recliquer « Update permissions » sur `atlas_app` après coup rouvrirait toutes les tables : le document de retour le lui interdit, rien dans le code ne le détecte.
+
+**SCW-05 tient au même endroit** : un `atlas_app` superutilisateur ou BYPASSRLS fait refuser la migration, donc la bascule.
+
+## §639 : L'aperçu du dossier se compose sans les lignes qui attendent ; seul l'arrêt les refuse
 
 **Sa demande du 4 décembre 2026** : *« j'étais censé pouvoir voir le document que le comptable allait recevoir avant de lui envoyer »*. L'aperçu (1er décembre) partageait le refus de l'arrêt : tant qu'une ligne attendait sa pièce, il ne s'ouvrait pas, et son bouton n'existait même pas à l'écran. Planche validée : `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`.
 
@@ -39069,7 +39093,7 @@ Sans réponse (aucun geste : impayé, carte expirée), la colonne reste vide, et
 
 **Ce qui change dans les numéros** : les pièces « A » se numérotent sur les lignes présentes. Un aperçu incomplet peut donc montrer d'autres numéros que le dossier rangé plus tard ; l'aperçu le dit en tête (« elles n'y sont pas encore »).
 
-## §638 : Réglages reprend la fiche du registre sous le SIRET, et calcule le numéro de TVA
+## §640 : Réglages reprend la fiche du registre sous le SIRET, et calcule le numéro de TVA
 
 **Son idée du 4 décembre 2026** : *« quand je tape mon numéro de SIRET, il ne me propose pas mon entreprise »*, puis *« et pareil pour le numéro de TVA intracommunautaire »*. Planche `appli/soignee/siret-repris-du-registre.html`.
 
