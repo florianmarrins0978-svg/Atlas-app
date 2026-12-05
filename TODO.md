@@ -5,7 +5,7 @@
 - **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
 - **Sur `main`** depuis le 4 décembre (niveau 2, 649/649). Sans variable Scaleway, le workflow ne fait rien.
 - **Attend son « oui »** : l'amorçage de la base (`scripts/_amorcer-base.mjs`, `scripts/test-amorcer-base-scaleway.ts`, 14/14, sait rougir), niveau 2, sur `claude/trusting-archimedes-r5nhwz`. `ARCHITECTURE.md` §638.
-- **Sa part** : les étapes 1 à 9 de `docs/lot-deploiement-scaleway.md` §4, 2 bis compris (les trois utilisateurs de la base et leurs cases).
+- **Sa part** : les étapes 1 à 9 de `docs/lot-deploiement-scaleway.md` §4, 2 bis compris (les trois utilisateurs de la base et leurs cases). Tout réuni avec SCW-01 à 18, à transmettre tel quel : `docs/scaleway-a-transmettre.md`.
 - **À mesurer au premier déploiement** : que la case « Read/Write » de Scaleway donne bien à `atlas_app` la connexion et l'usage du schéma (sinon le migrateur refuse, en le disant).
 - **Plus tard** : le ménage des vieilles images du registre ; remplacer le migrateur par un Job Scaleway quand les Jobs rejoindront un réseau privé.
 
