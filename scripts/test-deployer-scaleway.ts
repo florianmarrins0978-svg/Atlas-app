@@ -13,7 +13,7 @@ import { resumerLeJournal } from "./serveur-migrations.mjs";
  * Le vrai déploiement ne se joue pas ici : il demande le compte du patron.
  * Ce qui se joue, c'est chaque décision de l'outil, contre une fausse API qui
  * répond comme la vraie (chemins et champs relevés dans le SDK officiel,
- * `scaleway-sdk-go`, `api/container/v1beta1`), et le vrai migrateur contre une
+ * `@scaleway/sdk-container` 2.24.0, version v1), et le vrai migrateur contre une
  * vraie base quand elle est montée.
  *
  * Chaque cas qui doit ARRÊTER le déploiement est joué : un contrôle qui n'a
@@ -61,15 +61,24 @@ function serveur(gerer: (req: http.IncomingMessage, res: http.ServerResponse, co
   });
 }
 
-/** Une fausse API Scaleway : un conteneur, et une façon de réagir au changement d'image. */
-async function fausseApi(reaction: "redeploie" | "erreur" | "ignore-redeploy") {
+/**
+ * Une fausse API Scaleway, celle de la version v1 (`@scaleway/sdk-container`
+ * 2.24.0, `dist/v1`) : chemins `/containers/v1/…`, champs `image`,
+ * `public_endpoint`, `updated_at`, plus de `ready_at`. Changer l'image
+ * déploie aussitôt (statut `updating`).
+ *
+ * Et elle répond 404 « Container was not found » à l'ancienne v1beta1 : c'est
+ * ce que Scaleway a répondu le 5 décembre 2026 pour un conteneur créé dans la
+ * console, et ce qui a arrêté le premier déploiement.
+ */
+async function fausseApi(reaction: "redeploie" | "erreur" | "reste-pret") {
   const appels: string[] = [];
   const conteneur: Record<string, unknown> = {
     id: "c1",
     status: "ready",
-    registry_image: "rg/cause:ancien",
-    ready_at: new Date(Date.now() - 3600_000).toISOString(),
-    domain_name: "cause-c1.functions.fnc.fr-par.scw.cloud",
+    image: "rg/cause:ancien",
+    updated_at: new Date(Date.now() - 3600_000).toISOString(),
+    public_endpoint: "https://cause-c1.functions.fnc.nl-ams.scw.cloud",
     error_message: null,
   };
   let lectures = 0;
@@ -79,23 +88,26 @@ async function fausseApi(reaction: "redeploie" | "erreur" | "ignore-redeploy") {
       res.writeHead(401).end("{}");
       return;
     }
+    if (!req.url?.startsWith("/containers/v1/")) {
+      res.writeHead(404, { "content-type": "application/json" }).end('{"message":"Container was not found"}');
+      return;
+    }
     if (req.method === "PATCH") {
-      const voulu = JSON.parse(corps);
-      conteneur.registry_image = voulu.registry_image;
-      if (reaction !== "ignore-redeploy") conteneur.status = "pending";
+      conteneur.image = JSON.parse(corps).image;
+      conteneur.updated_at = new Date().toISOString();
+      if (reaction !== "reste-pret") conteneur.status = "updating";
       lectures = 0;
     }
-    if (req.method === "POST" && req.url?.endsWith("/deploy")) {
-      conteneur.status = "pending";
+    if (req.method === "POST" && req.url.endsWith("/redeploy")) {
+      conteneur.status = "updating";
       lectures = 0;
     }
-    if (req.method === "GET" && conteneur.status === "pending" && ++lectures >= 2) {
+    if (req.method === "GET" && conteneur.status === "updating" && ++lectures >= 2) {
       if (reaction === "erreur") {
         conteneur.status = "error";
         conteneur.error_message = "image introuvable";
       } else {
         conteneur.status = "ready";
-        conteneur.ready_at = new Date().toISOString();
       }
     }
     res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(conteneur));
@@ -106,22 +118,22 @@ async function fausseApi(reaction: "redeploie" | "erreur" | "ignore-redeploy") {
 async function principal() {
   console.log("Décisions pures");
 
-  await test("un conteneur prêt AVANT la demande sert encore l'ancienne image : pas fini", () => {
-    const e = etatDuDeploiement({ status: "ready", registry_image: "i:2", ready_at: "2026-12-04T10:00:00Z" }, Date.parse("2026-12-04T11:00:00Z"), "i:2");
+  await test("prêt, mais aucun déploiement vu depuis la demande : pas fini", () => {
+    const e = etatDuDeploiement({ status: "ready", image: "i:2" }, "i:2", false);
     assert.equal(e.fini, false);
-    assert.equal(e.pretAvant, true);
+    assert.equal(e.pretSansDeploiementVu, true);
   });
-  await test("prêt APRÈS la demande, sur la bonne image : fini et vert", () => {
-    const e = etatDuDeploiement({ status: "ready", registry_image: "i:2", ready_at: "2026-12-04T11:00:05Z" }, Date.parse("2026-12-04T11:00:00Z"), "i:2");
-    assert.deepEqual(e, { fini: true, ok: true });
+  await test("prêt APRÈS un déploiement vu, sur la bonne image : fini et vert", () => {
+    assert.deepEqual(etatDuDeploiement({ status: "ready", image: "i:2" }, "i:2", true), { fini: true, ok: true });
+  });
+  await test("en cours de déploiement : pas fini", () => {
+    assert.equal(etatDuDeploiement({ status: "updating", image: "i:2" }, "i:2", true).fini, false);
   });
   await test("statut error : fini et rouge, avec le message de Scaleway", () => {
-    const e = etatDuDeploiement({ status: "error", registry_image: "i:2", error_message: "boum" }, 0, "i:2");
-    assert.deepEqual(e, { fini: true, ok: false, raison: "boum" });
+    assert.deepEqual(etatDuDeploiement({ status: "error", image: "i:2", error_message: "boum" }, "i:2", true), { fini: true, ok: false, raison: "boum" });
   });
   await test("une autre image enregistrée (un second déploiement s'est croisé) : rouge", () => {
-    const e = etatDuDeploiement({ status: "ready", registry_image: "i:3", ready_at: "2026-12-04T11:00:05Z" }, 0, "i:2");
-    assert.equal(e.ok, false);
+    assert.equal(etatDuDeploiement({ status: "ready", image: "i:3" }, "i:2", true).ok, false);
   });
   await test("la version se lit dans /api/health/banc, et le commit doit y être un mot entier", () => {
     const html = "<dl><dt>Version exécutée</dt><dd>04/12/2026 18:04, 4eb561bd3a1c, main</dd></dl>";
@@ -145,8 +157,28 @@ async function principal() {
     const r = await lancer(["basculer", "--conteneur", "c1", "--image", "rg/cause:neuf"], { SCW_API: a.url });
     a.fermer();
     assert.equal(r.code, 0, r.sortie);
-    assert.equal(a.conteneur.registry_image, "rg/cause:neuf");
-    assert.ok(a.appels.includes("PATCH /containers/v1beta1/regions/nl-ams/containers/c1"), a.appels.join(" | "));
+    assert.equal(a.conteneur.image, "rg/cause:neuf");
+    assert.ok(a.appels.includes("PATCH /containers/v1/regions/nl-ams/containers/c1"), a.appels.join(" | "));
+  });
+  // Le 5 décembre 2026 : l'ancienne API répondait 404 pour un conteneur bien là.
+  await test("aucun appel ne vise l'ancienne API v1beta1", async () => {
+    const a = await fausseApi("redeploie");
+    await lancer(["basculer", "--conteneur", "c1", "--image", "rg/cause:neuf"], { SCW_API: a.url });
+    a.fermer();
+    assert.ok(a.appels.length > 0 && a.appels.every((x) => x.includes("/containers/v1/")), a.appels.join(" | "));
+  });
+  await test("l'image déjà servie n'est pas redéployée : vert, sans PATCH", async () => {
+    const a = await fausseApi("redeploie");
+    const r = await lancer(["basculer", "--conteneur", "c1", "--image", "rg/cause:ancien"], { SCW_API: a.url });
+    a.fermer();
+    assert.equal(r.code, 0, r.sortie);
+    assert.ok(!a.appels.some((x) => x.startsWith("PATCH")), a.appels.join(" | "));
+  });
+  await test("image-actuelle lit le champ « image » de la v1", async () => {
+    const a = await fausseApi("redeploie");
+    const r = await lancer(["image-actuelle", "--conteneur", "c1"], { SCW_API: a.url });
+    a.fermer();
+    assert.equal(r.sortie.trim(), "rg/cause:ancien");
   });
   await test("bascule : un statut error arrête, code non nul", async () => {
     const a = await fausseApi("erreur");
@@ -155,12 +187,12 @@ async function principal() {
     assert.notEqual(r.code, 0);
     assert.match(r.sortie, /image introuvable/);
   });
-  await test("bascule : si Scaleway ignore « redeploy », le déploiement est demandé explicitement", async () => {
-    const a = await fausseApi("ignore-redeploy");
+  await test("bascule : si le changement d'image ne lance rien, le déploiement est demandé explicitement", async () => {
+    const a = await fausseApi("reste-pret");
     const r = await lancer(["basculer", "--conteneur", "c1", "--image", "rg/cause:neuf"], { SCW_API: a.url });
     a.fermer();
     assert.equal(r.code, 0, r.sortie);
-    assert.ok(a.appels.some((x) => x.endsWith("/containers/c1/deploy")), a.appels.join(" | "));
+    assert.ok(a.appels.some((x) => x.endsWith("/containers/c1/redeploy")), a.appels.join(" | "));
   });
   await test("sans clé, rien ne part et le message nomme le secret manquant", async () => {
     const r = await lancer(["basculer", "--conteneur", "c1", "--image", "x"], { SCW_SECRET_KEY: "" });
