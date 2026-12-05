@@ -12,6 +12,8 @@ Sa capture : un premier inscrit sur https://app.cause.fr reçoit « Le code n’
 
 Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son code, rien n'est à refaire.
 
+**Sa capture de 22 h 49** : chez Brevo, le blocage des adresses IP est **activé pour les clés API**, une seule adresse autorisée (172.166.156.168, Microsoft, autorisée automatiquement le 14 septembre : son ancien espace), et **4 adresses non autorisées**, bloquées. C'est la cause du point 1, à 90 %. Remède retenu : désactiver le blocage pour les clés API. Autoriser les 4 adresses ne tiendrait pas, car un conteneur Scaleway change d'adresse de sortie. La clé `cause-production` ne sait qu'envoyer des e-mails transactionnels, donc le risque laissé ouvert reste borné.
+
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
 
 - **Fait** : `Dockerfile` (cibles `execution` et `migrateur`), `.dockerignore`, `scripts/serveur-migrations.mjs`, `scripts/deployer-scaleway.mjs`, `.github/workflows/deployer-scaleway.yml` et `revenir-en-arriere-scaleway.yml`. Éprouvé : `scripts/test-deployer-scaleway.ts` (20/20, sait rougir), image servie et migrateur réels sur une vraie base. `ARCHITECTURE.md` §637.
