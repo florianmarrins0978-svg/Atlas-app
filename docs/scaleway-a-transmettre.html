@@ -520,6 +520,41 @@
 <td>« dans l'Union européenne », jamais « en France », tant que la pile est à Amsterdam. Les textes actuels ne disent pas « en France » (vérifié)</td>
 </tr>
 </tbody></table></div>
+<h2 id="h-le-site-sur-causefr-5-décembre-2026">H. Le site, sur cause.fr (5 décembre 2026)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le site n'est pas l'appli : des pages et des images, aucune base. Il a son conteneur à lui, <code>cause-site</code>, et son déploiement à lui (<code>.github/workflows/deployer-site.yml</code>, l'image assemblée par <code>scripts/assembler-site.mjs</code>). Les planches ne partent jamais sur cause.fr : c'est pourquoi le site n'est pas l'adresse GitHub des planches.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qu'on fait</th>
+<th>Valeur</th>
+</tr></thead><tbody>
+<tr>
+<td>H1</td>
+<td>GitHub, <strong>Actions</strong>, « Déployer le site sur Scaleway », <strong>Run workflow</strong></td>
+<td>construit et pousse <code>cause-site:&lt;commit&gt;</code> dans le registre <code>cause</code>, rien d'autre</td>
+</tr>
+<tr>
+<td>H2</td>
+<td><strong>Serverless</strong>, <strong>Containers</strong>, namespace <code>cause</code>, <strong>Create container</strong></td>
+<td>nom <code>cause-site</code> ; image <code>cause-site:&lt;le commit le plus récent&gt;</code> ; <strong>port 8080</strong> ; 128 Mo, 100 mvCPU ; instances <strong>min 0</strong>, max 1 (premier affichage plus lent après un long silence, coût quasi nul) ; <strong>Public</strong>, HTTPS seulement ; <strong>aucun</strong> réseau privé, aucune variable, aucun secret ; vérification de santé HTTP <code>/</code></td>
+</tr>
+<tr>
+<td>H3</td>
+<td>onglet du conteneur, <strong>domaine personnalisé</strong> : <code>www.cause.fr</code></td>
+<td>puis chez OVH, zone DNS de cause.fr : un <strong>CNAME</strong> <code>www</code> vers l'adresse que Scaleway indique. Ne toucher ni aux MX, ni au SPF, ni aux lignes Brevo</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>OVH, cause.fr : une <strong>redirection</strong> de <code>cause.fr</code> vers <code>https://www.cause.fr</code></td>
+<td>un domaine nu ne prend pas de CNAME. <strong>Non vérifié</strong> : qu'OVH redirige aussi en HTTPS (sinon <code>https://cause.fr</code> ne répond pas, et seul <code>www.cause.fr</code> marche)</td>
+</tr>
+<tr>
+<td>H5</td>
+<td>GitHub, <strong>Variables</strong></td>
+<td><code>SCW_CONTENEUR_SITE</code> = l'ID du conteneur <code>cause-site</code> ; <code>SCW_URL_SITE</code> = <code>https://www.cause.fr</code>. Ensuite, chaque page du site modifiée sur <code>main</code> se remet en ligne seule</td>
+</tr>
+</tbody></table></div>
+<p><strong>Comment savoir que c'est bon</strong> : <code>https://www.cause.fr</code> ouvre le site ; « Essayer 15 jours gratuits », une formule, puis « Créer mon compte » ouvre <code>https://app.cause.fr/creer-un-compte</code>.</p>
 <h2 id="ce-qui-nest-pas-vérifiable-ici">Ce qui n'est pas vérifiable ICI</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le vrai déploiement. Et deux points de confiance moyenne : que la case « Read/Write » donne bien à <code>atlas_app</code> la connexion à la base (sinon le migrateur refuse au premier déploiement, sans rien basculer) ; et que Scaleway n'offre pas de transfert de base entre régions.</p>

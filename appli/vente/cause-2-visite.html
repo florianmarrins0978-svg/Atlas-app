@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f1e6">
 <title>Cause pour les artisans</title>
-<meta name="description" content="Planche : le site de vente de Cause, en mouvement.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<meta name="description" content="Cause, le logiciel des artisans : du devis dicté à la facture, sans rien retaper. Essai gratuit 15 jours.">
+<link rel="stylesheet" href="polices/polices.css">
 <!--
   CETTE PAGE EST LE SITE, DEPUIS LE 22 NOVEMBRE 2026. À « quelle page devient
   le site ? », sa réponse, après l'avoir vue sur son iPhone (« tout est
@@ -940,7 +938,7 @@ html.anime .option-outils.vu .outils-liste li{opacity:1;transform:none}
 .contact input:focus,.contact select:focus,.contact textarea:focus{outline:none;border-color:var(--action);box-shadow:0 0 0 3px color-mix(in srgb,var(--action) 18%,transparent)}
 .contact textarea{min-height:140px;resize:vertical}
 .contact .bouton{margin-top:6px}
-.contact .reponse-maquette{font-size:15px;color:var(--encre-2);min-height:22px}
+.contact .reponse{font-size:15px;color:var(--encre-2);min-height:22px}
 .coordonnees{margin:40px 0 0;display:grid}
 .coordonnees div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 0;border-top:1px solid var(--trait);font-size:16px}
 .coordonnees div:last-child{border-bottom:1px solid var(--trait)}
@@ -1028,7 +1026,7 @@ html.anime .geant.vu span{transform:none}
 /* Choisir sa formule avant l'essai (sa planche du 23 novembre 2026, validée le même jour). */
 .formule{cursor:pointer;transition:box-shadow .35s var(--sortie)}
 .formule .coche{position:absolute;top:20px;right:20px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--action);color:var(--action-texte);opacity:0;transform:scale(.4);transition:opacity .2s ease,transform .45s var(--sortie)}
-.formule .coche svg,.fe-ok svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.formule .coche svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .formule.choisie{box-shadow:0 0 0 3px var(--action),0 34px 60px -38px rgba(var(--ombre),.55)}
 .formule.choisie .coche{opacity:1;transform:none}
 /* Une fois le choix fait, Entreprise perd son cerne vert de mise en avant :
@@ -1093,13 +1091,6 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
 .frise span{font-size:16px;color:var(--encre-2)}
 .fe-note{margin-top:4px;font-size:16px;color:var(--encre-2)}
 .fe .bouton{width:100%;margin-top:22px}
-.place-stripe{display:flex;gap:16px;align-items:flex-start;margin-top:22px;padding:22px 20px;border-radius:20px;background:var(--fond);box-shadow:inset 0 0 0 1.5px var(--trait)}
-.place-stripe svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--encre);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.place-stripe p{display:grid;gap:4px}
-.place-stripe b{font:600 17px/1.25 var(--texte)}
-.place-stripe span{font-size:16px;color:var(--encre-2)}
-.fe-ok{display:grid;place-items:center;width:64px;height:64px;margin:6px 0 18px;border-radius:50%;background:var(--action);color:var(--action-texte)}
-.f-court{margin-top:10px;font-size:17px;color:var(--encre-2)}
 @media (prefers-reduced-motion:reduce){.formule .coche,.interrupteur::after,.r-outils .r-prix,.ajout-outils{transition:none}.fe[open]{animation:none}}
 </style>
 </head>
@@ -1477,9 +1468,9 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
       <h2 class="mot" data-monte>Contact.</h2>
       <p class="chapo">Une question avant d'essayer ? On vous répond.</p>
       <dl class="coordonnees">
-        <div><dt>E-mail</dt><dd>contact@cause.fr</dd></div>
-        <div><dt>Téléphone</dt><dd><span class="a-completer">à compléter</span></dd></div>
-        <div><dt>Adresse</dt><dd><span class="a-completer">à compléter</span></dd></div>
+        <div><dt>E-mail</dt><dd><a href="mailto:contact@cause.fr">contact@cause.fr</a></dd></div>
+        <div><dt>Téléphone</dt><dd><a href="tel:+33679984514">06 79 98 45 14</a></dd></div>
+        <div><dt>Adresse</dt><dd>10 rue Denfert Rochereau, 78200 Mantes-la-Jolie</dd></div>
       </dl>
     </div>
     <form id="formulaire-contact">
@@ -1493,7 +1484,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
       </div>
       <label>Votre message<textarea name="message" required></textarea></label>
       <button class="bouton" type="submit">Envoyer</button>
-      <p class="reponse-maquette" aria-live="polite"></p>
+      <p class="reponse" aria-live="polite"></p>
     </form>
   </div>
 </section>
@@ -1523,7 +1514,6 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
 </dialog>
 <dialog class="fe" id="feuille-essai" aria-labelledby="fe-titre">
   <div class="fe-haut">
-    <button type="button" class="fe-retour" hidden>Retour</button>
     <button type="button" class="fe-fermer">Fermer</button>
   </div>
   <div class="fe-etape" data-etape="1">
@@ -1535,22 +1525,7 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
       <li><b class="f-date"></b><span class="f-depart"></span></li>
     </ol>
     <p class="fe-note">Vous arrêtez avant : rien n'est prélevé.</p>
-    <button type="button" class="bouton" data-suite="2">Continuer</button>
-  </div>
-  <div class="fe-etape" data-etape="2" hidden>
-    <h2>Votre carte ou votre IBAN</h2>
-    <div class="place-stripe">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
-      <p><b>La page sécurisée de Stripe</b><span>Elle s'ouvre ici : votre carte bancaire, ou votre IBAN pour un prélèvement.</span></p>
-    </div>
-    <p class="fe-note">0 € prélevé aujourd'hui.</p>
-    <button type="button" class="bouton" data-suite="3">Enregistrer</button>
-  </div>
-  <div class="fe-etape" data-etape="3" hidden>
-    <span class="fe-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-    <h2>C'est parti.</h2>
-    <p class="f-court"></p>
-    <a class="bouton" href="cause-2-inscription.html">Créer mon compte</a>
+    <a class="bouton" href="https://app.cause.fr/creer-un-compte">Créer mon compte</a>
   </div>
 </dialog>
 
@@ -1618,10 +1593,17 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
   tous("a", menu).forEach(function(a){ a.addEventListener("click", function(){ basculer(false); }); });
   addEventListener("keydown", function(e){ if (e.key === "Escape" && menu.classList.contains("ouvert")) basculer(false, true); });
 
-  // La maquette n'a pas de serveur : le formulaire le dit au lieu de faire semblant d'envoyer.
+  // Le site n'a pas de serveur (5 décembre 2026) : le formulaire ouvre la
+  // messagerie du visiteur, son message déjà écrit pour contact@cause.fr. Un
+  // envoi par le serveur de l'appli demanderait une route publique qui
+  // écrit des e-mails, donc une porte à spam à garder : écarté tant que
+  // personne ne vient. Rien ne part sans son geste à lui, comme dans l'appli.
   document.getElementById("formulaire-contact").addEventListener("submit", function(e){
     e.preventDefault();
-    un(".reponse-maquette", this).textContent = "Maquette : ce formulaire n'envoie encore rien.";
+    var d = new FormData(this), ligne = function(nom, v){ return v ? nom + " : " + v + "\n" : ""; };
+    var corps = d.get("message") + "\n\n" + ligne("Nom", d.get("nom")) + ligne("Téléphone", d.get("telephone")) + ligne("E-mail", d.get("email")) + ligne("Métier", d.get("metier"));
+    location.href = "mailto:contact@cause.fr?subject=" + encodeURIComponent("Question sur Cause, de " + d.get("nom")) + "&body=" + encodeURIComponent(corps);
+    un(".reponse", this).textContent = "Votre messagerie s'ouvre avec votre message. Il reste à l'envoyer.";
   });
 
   // Le mois ou l'année : le prix de chaque carte vient de ses attributs, recopiés
@@ -2471,26 +2453,19 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
 
 
   // La feuille de l'essai.
-  var etape = 1, retour = un(".fe-retour", feuille);
-  var montrer = function(n){
-    etape = n;
-    tous(".fe-etape", feuille).forEach(function(e){ e.hidden = Number(e.getAttribute("data-etape")) !== n; });
-    retour.hidden = n === 1 || n === 3;
-    var h = un(".fe-etape:not([hidden]) h2", feuille); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
-    feuille.scrollTop = 0;
-  };
+  // Une seule étape depuis le 5 décembre 2026 : la carte et le compte se font
+  // dans l'appli (/creer-un-compte, puis Stripe). Les deux étapes dessinées
+  // ici pour la planche auraient fait croire à un paiement qui n'existe pas.
   var ouvrir = function(){
     var c = carte(), p = periode();
     un(".fe-choix", feuille).textContent = nomDuChoix() + ", " + total() + ".";
     un(".f-avant", feuille).textContent = "Avant le " + date;
     un(".f-date", feuille).textContent = "Le " + date;
     un(".f-depart", feuille).textContent = "Votre formule démarre : " + total() + ".";
-    un(".f-court", feuille).textContent = "Votre essai court jusqu'au " + date + ". Tout est ouvert.";
-    montrer(1);
+    var h = un("h2", feuille); h.setAttribute("tabindex", "-1");
     if (feuille.showModal) feuille.showModal(); else feuille.setAttribute("open", "");
+    h.focus({ preventScroll: true }); feuille.scrollTop = 0;
   };
-  tous("[data-suite]", feuille).forEach(function(b){ b.addEventListener("click", function(){ montrer(Number(b.getAttribute("data-suite"))); }); });
-  retour.addEventListener("click", function(){ montrer(etape - 1); });
   un(".fe-fermer", feuille).addEventListener("click", function(){ feuille.close ? feuille.close() : feuille.removeAttribute("open"); });
   feuille.addEventListener("click", function(e){ if (e.target === feuille) feuille.close(); });
 
@@ -2521,12 +2496,12 @@ body.a-choisi .formule.mise:not(.choisie){box-shadow:0 0 0 1px rgba(var(--ombre)
     f.addEventListener("click", function(e){ if (e.target === f) fermer(); });
     var ouvrir = f.querySelector(".fe-ouvrir");
     if (ouvrir) ouvrir.addEventListener("click", function(){
-      f.querySelector(".fe-dit").textContent = "Ici s'ouvrira l'adresse de Cause, dès qu'elle sera en ligne.";
+      location.href = "https://app.cause.fr";
     });
     f.querySelectorAll("[data-boutique]").forEach(function(o){ o.addEventListener("click", function(){
       f.querySelector(".fe-dit").textContent = o.dataset.boutique === "iphone"
-        ? "Ici s'ouvrira la page de Cause sur l'App Store, dès qu'elle y sera publiée."
-        : "Ici s'ouvrira la page de Cause sur Google Play, dès qu'elle y sera publiée.";
+        ? "Cause arrive bientôt sur l'App Store. En attendant, ouvrez app.cause.fr dans Safari, touchez Partager, puis Sur l'écran d'accueil."
+        : "Cause arrive bientôt sur Google Play. En attendant, ouvrez app.cause.fr dans Chrome, touchez le menu, puis Installer l'application.";
     }); });
     b.addEventListener("click", function(){
       choisir(depart[f.id]); f.querySelector(".fe-dit").textContent = "";
