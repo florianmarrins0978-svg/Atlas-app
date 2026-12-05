@@ -9,6 +9,7 @@
 - **Avant le premier client, à coder** : SCW-16 (copie horaire dans le réseau privé), SCW-21 (alerte), SCW-24 à 26 (copies hors de Scaleway). Le retour à Paris après des clients en dépend.
 - **Retour à Paris** : si Paris rouvre avant le premier client, tout recréer à Paris. Après, déménagement : `docs/scaleway-a-transmettre.md` partie F.
 - **À mesurer au premier déploiement** : que la case « Read/Write » de Scaleway donne bien à `atlas_app` la connexion et l'usage du schéma (sinon le migrateur refuse, en le disant).
+- **La clé de déploiement expire le 4 décembre 2027** : le rappel (`rappel-cle-scaleway.yml`) ouvre une fiche trente jours avant ; il exige la variable `SCW_CLE_EXPIRE_LE`, à reposer à chaque clé neuve.
 - **Plus tard** : le ménage des vieilles images du registre ; remplacer le migrateur par un Job Scaleway quand les Jobs rejoindront un réseau privé.
 
 ## LES CGU VERSION 6 PARTENT SUR `main` INCOMPLÈTES, SUR SA DÉCISION (4 décembre 2026)

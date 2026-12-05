@@ -1,0 +1,34 @@
+name: Rappel de la clé Scaleway
+
+# Ouvre une fiche « Refaire la clé de déploiement Scaleway » trente jours avant
+# l'expiration de la clé (variable SCW_CLE_EXPIRE_LE), puis la tient à jour
+# chaque jour tant qu'elle reste ouverte. GitHub prévient le propriétaire du
+# dépôt par e-mail à l'ouverture.
+#
+# Né le 5 décembre 2026 : l'organisation Scaleway borne une clé à un an, et le
+# patron a préféré un rappel à une clé sans fin (scripts/rappel-cle-scaleway.mjs).
+# Muet tant que le déploiement n'est pas configuré (SCW_REGISTRE vide).
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  rappel:
+    if: vars.SCW_REGISTRE != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      - name: Regarder la date d'expiration de la clé
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCW_CLE_EXPIRE_LE: ${{ vars.SCW_CLE_EXPIRE_LE }}
+        run: node scripts/rappel-cle-scaleway.mjs
