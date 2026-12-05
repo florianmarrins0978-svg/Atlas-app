@@ -69,6 +69,7 @@ argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 
 - **Le geste sûr qu'on lui donne** : ajouter Cause une seconde fois à l'écran d'accueil depuis Safari, à la même adresse, et regarder la nouvelle icône. **Ne pas lui faire supprimer l'ancienne** avant de savoir : une appli d'écran d'accueil iOS a son propre stockage, et `src/app/chantiers/[id]/notes-gardees.ts` y garde des notes dans IndexedDB ; la supprimer peut perdre des notes non envoyées (`CLAUDE.md` §4 septies).
 - Si la nouvelle est encore grise : demander depuis quelle adresse il l'ajoute, et regarder ce que cette adresse rend pour `/icones/apple-touch-icon.png` sans connexion.
+- **Regardé le 5 décembre au soir, sur son accord (hôtes `app.cause.fr` et `cause.fr` ouverts à l'environnement) :** `app.cause.fr` est juste. La page `/bienvenue` déclare `apple-touch-icon`, le fichier répond 200 sans connexion et il est identique octet pour octet à `public/icones/apple-touch-icon.png` (le C point). L'adresse de son espace (`…-3000.app.github.dev`) rend 404 sur la même icône sans connexion. Hypothèse la plus probable : l'icône de son écran d'accueil a été ajoutée depuis l'adresse de son espace, ou avant le 18 novembre. Le remède est le geste ci-dessus, depuis `app.cause.fr`.
 
 ## ~~⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
 
