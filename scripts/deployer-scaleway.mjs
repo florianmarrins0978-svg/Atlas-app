@@ -13,14 +13,6 @@
 // arrête tout au lieu de viser des conteneurs parisiens qui n'existent pas.
 // SCW_API ne sert qu'aux contrôles, pour parler à une fausse API.
 //
-// **L'API est la v1 de Serverless Containers, jamais v1beta1.** Le 5 décembre
-// 2026, le premier déploiement s'est arrêté sur « 404 Container was not
-// found » : la v1beta1 ne voyait pas le migrateur, pourtant prêt dans la
-// console. Chemins et champs relevés dans le SDK officiel
-// (`@scaleway/sdk-container` 2.24.0, `dist/v1`) : `image` remplace
-// `registry_image`, `public_endpoint` remplace `domain_name`, `ready_at`
-// n'existe plus, et changer l'image déploie aussitôt.
-//
 // **Rien de secret n'est écrit.** Les journaux d'un workflow d'un dépôt public
 // se lisent par n'importe qui : on écrit des états, des noms d'images, des
 // codes HTTP ; jamais une clé, jamais le corps d'une erreur de la base.
@@ -34,8 +26,8 @@ const API = process.env.SCW_API ?? "https://api.scaleway.com";
 const ATTENTE_DEPLOIEMENT_MS = Number(process.env.ATTENTE_DEPLOIEMENT_MS ?? 10 * 60 * 1000);
 const ATTENTE_VERIFICATION_MS = Number(process.env.ATTENTE_VERIFICATION_MS ?? 5 * 60 * 1000);
 const PAS_MS = Number(process.env.PAS_MS ?? 10 * 1000);
-// Si aucun déploiement n'est visible ce délai après le changement d'image, on
-// le demande explicitement (voir `basculer`).
+// Si l'API ne redéploie pas d'elle-même après le changement d'image, on le
+// lui demande au bout de ce délai (voir `basculer`).
 const RELANCE_MS = Number(process.env.RELANCE_MS ?? 60 * 1000);
 
 class Refus extends Error {}
@@ -55,7 +47,7 @@ function region() {
 }
 
 async function api(methode, chemin, corps) {
-  const reponse = await fetch(`${API}/containers/v1/regions/${region()}${chemin}`, {
+  const reponse = await fetch(`${API}/containers/v1beta1/regions/${region()}${chemin}`, {
     method: methode,
     headers: { "X-Auth-Token": cle(), "content-type": "application/json" },
     body: corps ? JSON.stringify(corps) : undefined,
@@ -75,47 +67,42 @@ const lireConteneur = (id) => api("GET", `/containers/${id}`);
  * Où en est un déploiement, d'après ce que l'API rend.
  *
  * Fonction pure : c'est elle qui décide, et elle s'éprouve sans réseau.
- * « Prêt » ne suffit pas : un conteneur encore prêt sur l'ancien déploiement
- * dit déjà la nouvelle image. La v1 n'a plus de `ready_at` pour les
- * départager : il faut avoir VU le déploiement passer (un statut autre que
- * `ready` depuis la demande), puis le voir prêt.
+ * « Prêt » ne suffit pas : un conteneur prêt AVANT notre demande sert encore
+ * l'ancienne image. Il faut qu'il soit devenu prêt APRÈS.
  */
-export function etatDuDeploiement(conteneur, imageVoulue, deploiementVu) {
+export function etatDuDeploiement(conteneur, demandeA, imageVoulue) {
   const statut = conteneur.status;
   if (statut === "error") return { fini: true, ok: false, raison: conteneur.error_message ?? "statut error, sans message" };
-  if (conteneur.image !== imageVoulue) return { fini: true, ok: false, raison: `l'image enregistrée est ${conteneur.image}, pas ${imageVoulue}` };
-  if (statut === "ready" && deploiementVu) return { fini: true, ok: true };
-  return { fini: false, statut, pretSansDeploiementVu: statut === "ready" && !deploiementVu };
+  if (conteneur.registry_image !== imageVoulue) return { fini: true, ok: false, raison: `l'image enregistrée est ${conteneur.registry_image}, pas ${imageVoulue}` };
+  const pretA = conteneur.ready_at ? Date.parse(conteneur.ready_at) : 0;
+  if (statut === "ready" && pretA >= demandeA) return { fini: true, ok: true };
+  return { fini: false, statut, pretAvant: statut === "ready" && pretA < demandeA };
 }
 
 /** Fait servir `image` par le conteneur, et attend qu'il la serve. Rend l'image d'avant. */
 async function basculer(id, image) {
   const avant = await lireConteneur(id);
-  // Les images portent le commit : la même étiquette, c'est le même contenu.
-  // La redéployer ne changerait rien, et aucun déploiement ne se verrait.
-  if (avant.image === image && avant.status === "ready") {
-    console.log(`Image déjà servie : ${image}.`);
-    return avant.image;
-  }
-  const demandeA = Date.now();
-  const apres = await api("PATCH", `/containers/${id}`, { image });
-  console.log(`Image demandée : ${image} (avant : ${avant.image ?? "aucune"})`);
-  let deploiementVu = apres.status !== "ready";
+  // Une seconde de marge : l'horloge de Scaleway et celle de la machine GitHub
+  // ne sont pas la même.
+  const demandeA = Date.now() - 1000;
+  await api("PATCH", `/containers/${id}`, { registry_image: image, redeploy: true });
+  console.log(`Image demandée : ${image} (avant : ${avant.registry_image ?? "aucune"})`);
 
   const fin = Date.now() + ATTENTE_DEPLOIEMENT_MS;
   let relance = false;
   while (Date.now() < fin) {
     await pause(PAS_MS);
-    const conteneur = await lireConteneur(id);
-    deploiementVu ||= conteneur.status !== "ready";
-    const etat = etatDuDeploiement(conteneur, image, deploiementVu);
+    const etat = etatDuDeploiement(await lireConteneur(id), demandeA, image);
     if (etat.fini) {
       if (!etat.ok) throw new Refus(`Le déploiement a échoué : ${etat.raison}`);
       console.log("Conteneur prêt sur la nouvelle image.");
-      return avant.image ?? null;
+      return avant.registry_image ?? null;
     }
-    if (etat.pretSansDeploiementVu && !relance && Date.now() - demandeA > RELANCE_MS) {
-      await api("POST", `/containers/${id}/redeploy`, {});
+    // `redeploy` est déprécié chez Scaleway : s'il est ignoré, le conteneur
+    // reste « prêt » sur l'ancienne image. On demande alors le déploiement
+    // explicitement, une seule fois.
+    if (etat.pretAvant && !relance && Date.now() - demandeA > RELANCE_MS) {
+      await api("POST", `/containers/${id}/deploy`, {});
       relance = true;
       console.log("Déploiement demandé explicitement.");
     } else {
@@ -129,9 +116,7 @@ async function basculer(id, image) {
 async function migrer(id, image) {
   await basculer(id, image);
   const conteneur = await lireConteneur(id);
-  // `public_endpoint` est rendu avec son « https:// » dans la console ; le SDK
-  // ne dit pas si l'API l'écrit aussi. On ne parie pas : il est ajouté s'il manque.
-  const url = `${conteneur.public_endpoint.replace(/^(?!https?:\/\/)/, "https://").replace(/\/$/, "")}/migrer`;
+  const url = `https://${conteneur.domain_name}/migrer`;
   // Un migrateur à zéro instance met quelques secondes à se réveiller, et le
   // relais de Scaleway répond 502 à 504 pendant ce temps. Ces trois-là se
   // réessaient ; tout autre refus arrête le déploiement.
@@ -196,7 +181,7 @@ function option(nom) {
 
 async function principal() {
   const geste = process.argv[2];
-  if (geste === "image-actuelle") return console.log((await lireConteneur(option("conteneur"))).image ?? "");
+  if (geste === "image-actuelle") return console.log((await lireConteneur(option("conteneur"))).registry_image ?? "");
   if (geste === "basculer") return void (await basculer(option("conteneur"), option("image")));
   if (geste === "migrer") return migrer(option("conteneur"), option("image"));
   if (geste === "verifier") return verifier(option("url").replace(/\/$/, ""), option("commit"));
