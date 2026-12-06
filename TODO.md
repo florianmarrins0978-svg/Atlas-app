@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
+
+Sur la branche `claude/trusting-archimedes-r5nhwz` (commit « Descendre le haut de l'appli installée sous le flou de l'heure »). Son choix sur trois pages d'essai : l'essai C, 32 points (`appli/essai-flou-c.html`). Touche `src/app/globals.css`, donc niveau 3 : **il a refusé la batterie le 6 décembre** (*« Pas de batterie »*). Rien ne part sur `main` sans elle et sans son « oui ». Une fois en ligne : retirer les trois pages `appli/essai-flou-*.html` et leurs liens d'`appli/essais.html`.
+
 ## ~~LE COMPTE NEUF SANS PRIX INVENTÉ, LA CARTE « VOS PRIX », LE CAMION HORS DU DEVIS~~ LIVRÉS LE 6 DÉCEMBRE 2026, BATTERIE VERTE
 
 Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accord (*« une seule batterie pour l'ensemble »*) : plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne, un arbre par ligne (§645) ; la carte « Vos prix » de l'accueil (§646) ; le camion hors du devis, le pin sur une ligne (§647). **Batterie complète au vert le 6 décembre 2026** : 656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy. Ce qui reste :
