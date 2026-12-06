@@ -11,7 +11,7 @@ import JournalDeNavigation from "@/components/atlas/JournalDeNavigation";
 import BandeauBanc from "@/components/atlas/BandeauBanc";
 import { leBandeauDoitParler } from "@/server/etat-banc";
 import { roleDeLaSession } from "@/server/autorisation";
-import { couleurDuHaut } from "@/lib/couleur-du-haut";
+import { couleurDuHaut, FOND_DE_LA_PORTE } from "@/lib/couleur-du-haut";
 
 // **Plus aucune police n'est téléchargée depuis le 10 août 2026.** L'écran que
 // le patron a retenu était une maquette autonome : elle ne pouvait charger
@@ -217,7 +217,14 @@ export default async function RootLayout({
     // alimenter les classes Tailwind. Posées sur le corps, elles auraient été
     // invisibles de là, et la moitié de l'écran serait restée dans l'ancienne
     // charte : vu sur une capture, la bande sous la barre de navigation.
-    <html lang="fr" translate="no" style={charteChoisie ? (variablesEnStyle(charteChoisie) as React.CSSProperties) : undefined}>
+    // `--atlas-fond-de-la-porte` est posé pour tous : la porte se monte aussi
+    // après une navigation interne, que ce gabarit ne rejoue pas, et
+    // `globals.css` le donne à la page dès qu'elle est là.
+    <html
+      lang="fr"
+      translate="no"
+      style={{ "--atlas-fond-de-la-porte": FOND_DE_LA_PORTE, ...(charteChoisie ? variablesEnStyle(charteChoisie) : {}) } as React.CSSProperties}
+    >
       <body className="font-body antialiased">
         {/* **L'adresse d'abord, les conditions ensuite**, au chargement
             complet : le renvoi part avant le premier octet. Chaque écran les
