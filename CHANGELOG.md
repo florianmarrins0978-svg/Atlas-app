@@ -8,6 +8,8 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-06
 
+- **Le verrou de la batterie ne se rouvre plus avant la fin de la mesure.** Il cédait à quarante-cinq minutes de silence, processus vivant : la batterie en dure soixante-cinq, ses suites navigateur plus de quarante-cinq sans un signe, et le dossier redevenait libre à la fin de chaque batterie (vu à la 64ᵉ minute, le 6 décembre). Le plafond protégeait d'un numéro de processus recyclé : la naissance du processus, gardée dans le verrou, le fait désormais. Le signe de vie entre les étapes (`signer`) est retiré avec lui. `scripts/verrou-batterie.mjs`, `scripts/test-verrou-batterie.ts` (vu rouge avant).
+
 - **« Facultatif. » sous la question de l'IBAN, à la création du compte.** Sa demande : que les gens sachent qu'ils peuvent la passer sans problème. La question n'était déjà pas obligatoire (« Passer » existait) ; seul le mot manquait. `src/lib/creation-compte.ts`, tenu par `scripts/test-creation-compte.ts` (vu rouge avant).
 
 - **L'icône de Cause s'ajoute enfin avec le C point sur l'écran d'accueil de l'iPhone.** La feuille d'ajout de Safari montrait une tuile grise avec la lettre C, alors que le lien était juste, l'icône servie en 200 et visible dans la feuille de partage. Ce qui manquait : un fichier d'icône à la racine du site. `public/apple-touch-icon.png`, plus `-precomposed`, `-180x180` et `-180x180-precomposed` ; le `<link>` du gabarit racine vise `/apple-touch-icon.png` ; `scripts/generer-icones.mjs` les écrit. Batterie complète au vert, et confirmé par lui sur son iPhone. `ARCHITECTURE.md` §643.

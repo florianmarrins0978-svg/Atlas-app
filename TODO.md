@@ -14,7 +14,9 @@ Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants 
 
 Il a écrit : *« il n'y a pas d'appli d'authentification qui s'ouvre »*, après « Ajouter à mon appli d'authentification » (`SectionDoubleVerification.tsx`, lien `otpauth://`). Il a d'abord tapé un code faux, puis la feuille d'iOS « Ajouter un code de validation » (appli Mots de passe) est apparue, et l'activation a abouti. On ne sait pas si c'est le bouton qui l'a ouverte. Deux points à vérifier sur son iPhone avant de toucher : le lien ouvre-t-il l'appli Mots de passe depuis l'appli installée ; et la phrase de l'étape cite Google Authenticator, alors que l'appli Mots de passe de l'iPhone suffit.
 
-## ⏳ LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR (6 décembre 2026)
+## ~~LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR~~ CORRIGÉ LE 6 DÉCEMBRE 2026
+
+**Corrigé à la racine** (sa demande : « Corrige le défaut ») : le plafond de silence est retiré, le verrou garde la naissance de son processus contre un numéro recyclé (`verrou-batterie.mjs`, `naissance`), et la batterie ne signe plus rien. `test-verrou-batterie.ts` : une batterie d'une heure sans un signe tient le dossier (vu rouge avant), un numéro repris par un autre processus ne tient rien, et le verrou posé par `prendreLeVerrou` porte bien sa naissance.
 
 Constaté pendant la batterie du lot IBAN : à la 64ᵉ minute, `node scripts/verrou-batterie.mjs etat` répondait « Aucune batterie en cours : le dossier est libre », alors que le processus 26256 vivait et mesurait encore. Le dernier signe du verrou datait du lancement des suites navigateur (`dernierSigne`), et celles-ci durent plus que le plafond de silence de quarante-cinq minutes. La garde ne protège donc plus la fin de chaque batterie, contrairement à ce que dit `CLAUDE.md` §5 (« un verrou dont le processus vit tient désormais »). À corriger dans `scripts/verrou-batterie.mjs` (un processus vivant qui est bien celui de la batterie ne devrait pas céder au plafond), test rouge d'abord.
 
