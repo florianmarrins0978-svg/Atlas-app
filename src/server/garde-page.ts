@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { accueilDuRole, cheminAutorise } from "@/lib/acces-roles";
 import { estCheminPublic } from "@/lib/chemins-publics";
 import { accesDeLaPersonne } from "@/server/autorisation";
-import { getCurrentCtxPourActiver } from "@/server/session-ctx";
+import { getCurrentCtx } from "@/server/session-ctx";
 import { garderLAdresseVerifiee, garderLesDocumentsLegaux } from "@/server/garde-etapes-du-compte";
 import { CompteFermeError } from "@/server/db/with-entreprise";
 import { carteAPoser } from "@/server/repositories/abonnements";
@@ -16,9 +16,9 @@ export const CHEMIN_COMPTE_FERME = "/compte-ferme";
 /**
  * L'écran de la carte à poser — le modèle A, sa réponse du 24 novembre 2026 :
  * *« Oui appli fermée ! »*. Tant que `carteAPoser`, tout écran y renvoie, sauf
- * les étapes qui le précèdent (le code, les conditions), les deux écrans qui
- * ne lisent rien de l'entreprise (le compte fermé, la double vérification) :
- * les y renvoyer les ferait tourner en rond. Et **Réglages, Abonnement**, où
+ * les étapes qui le précèdent (le code, les conditions), l'écran qui ne lit
+ * rien de l'entreprise (le compte fermé) : l'y renvoyer le ferait tourner en
+ * rond. Et **Réglages, Abonnement**, où
  * mène « Changer » : les trois formules y sont, et s'abonner y pose la carte
  * avec l'essai (`sabonnerAction`). Son seul autre geste ouvert est
  * le retour aux réglages, qui ramène ici.
@@ -29,7 +29,6 @@ const OUVERTS_SANS_CARTE = [
   "/verifier-email",
   "/documents-legaux",
   CHEMIN_COMPTE_FERME,
-  "/double-verification",
   "/reglages/abonnement",
 ];
 
@@ -80,13 +79,7 @@ export async function garderLaPage(): Promise<void> {
   let ctx;
   let acces;
   try {
-    // **Sans exiger la double vérification — la panne du 5 décembre 2026.**
-    // Cette garde tourne AUSSI sur `/double-verification` et sur les deux
-    // étapes qui la précèdent : l'exiger ici renvoyait l'écran qui l'active à
-    // lui-même (« trop de redirections », au premier soir de la production).
-    // Elle reste exigée par `getCurrentCtx`, que chaque écran appelle pour lire
-    // ses données (`test-double-verification-sans-boucle.ts`).
-    ctx = await getCurrentCtxPourActiver();
+    ctx = await getCurrentCtx();
     acces = await accesDeLaPersonne(ctx);
   } catch (err) {
     /**

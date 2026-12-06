@@ -39,9 +39,9 @@ Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son co
 
 **Fait par lui le 5 décembre 2026** : blocage désactivé pour les clés API. Reste ouvert, à décider par lui avant les premiers clients nombreux : une adresse de sortie fixe chez Scaleway (passerelle publique sur `cause-prive`), puis le blocage réactivé avec cette seule adresse. Sans elle, une clé `cause-production` qui fuirait enverrait des e-mails au nom de contact@cause.fr depuis n'importe où.
 
-## LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)
+## ~~LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)~~ SANS OBJET le 6 décembre 2026 : l'obligation est retirée à sa demande (`ARCHITECTURE.md` §644)
 
-Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. `test-double-verification-sans-boucle.ts` tient la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
+Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. le contrôle de la boucle (retiré le 6 décembre) tenait la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
 
 
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2

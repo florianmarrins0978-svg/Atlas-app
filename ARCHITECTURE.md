@@ -39143,3 +39143,17 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 
 **Ce qu'on ne fait pas** : remettre l'icône dans un sous-dossier, ou retirer un des quatre noms. Lequel des quatre la feuille lit vraiment n'a pas été isolé ; les garder tous coûte quatre fichiers de 30 Ko. `scripts/generer-icones.mjs` les régénère ensemble.
 
+
+## §644 : La double vérification est facultative, elle ne s'allume que dans Réglages
+
+**Sa demande du 6 décembre 2026 :** *« une fois dans l'appli, si on coche la double vérification, faut qu'elle apparaisse ; mais là tu crées ton compte, il la demande d'office, et impossible de rentrer dans l'appli sans ! »*
+
+**Ce qui se passait.** Sa réponse « A » du 30 septembre l'avait rendue obligatoire pour le patron et la facturation, en production réelle seulement : `getCurrentCtx` les renvoyait à `/double-verification` tant qu'elle n'était pas activée. Un compte neuf sur app.cause.fr ne voyait donc rien de Cause avant d'avoir installé une appli d'authentification. La batterie ne le voyait pas : elle sert le profil banc, où l'obligation dormait.
+
+**Décision : retirer l'obligation, pas la contourner.** `doubleVerificationObligatoire` disparaît, avec ce qui n'existait que pour elle : l'écran `/double-verification` et `ActivationObligatoire`, `getCurrentCtxPourActiver` (né pour que cet écran ne se renvoie pas à lui-même, §ci-dessus la panne du 5 décembre ; ses quatre appelants reprennent `getCurrentCtx`), le verrou de l'interrupteur et la ligne « Obligatoire pour votre rôle. », le refus de désactiver par rôle dans `desactiverAction`, et le rôle que `resoudreAdhesion` ne rendait plus que pour elle.
+
+**Ce qui ne change pas.** Allumée depuis Réglages, Double vérification, elle s'exige toujours à la connexion par mot de passe, Google et Apple (`authorize`, `attenteSiCodeExige`) ; Face ID entre sans code ; « Ne plus demander sur cet appareil » vaut trente jours. Les comptes qui l'ont déjà activée la gardent, et peuvent maintenant l'éteindre.
+
+**Le prix, dit à lui :** un patron qui ne l'allume pas entre avec son seul mot de passe, donc un mot de passe volé ouvre son IBAN et ses clients. C'est le choix qu'il a fait en connaissance.
+
+Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancien code, quatre échecs), qui remplace le contrôle de la boucle du 5 décembre : la boucle qu'il gardait ne peut plus exister.
