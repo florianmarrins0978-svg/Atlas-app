@@ -66,7 +66,7 @@ import { prixDUneLigneDictee, quantiteDictee, type TarifDeVente } from "../../li
 // **Et « dictee »** (21 octobre 2026) : le prix est celui qu'il a prononcé dans
 // sa note. Ni tarif, ni calcul : sa parole, et c'est ce que l'écran doit dire.
 //
-// **Et plus jamais « chiffrage »** (6 décembre 2026, `ARCHITECTURE.md` §644) :
+// **Et plus jamais « chiffrage »** (6 décembre 2026, `ARCHITECTURE.md` §645) :
 // le calcul depuis les paramètres ne vit plus que dans l'orchestrateur de
 // l'assistant. Le type le dit, pour qu'aucun écran ne garde un cas mort.
 export type OriginePrix = Exclude<SourcePrix, "chiffrage"> | "achat" | "dictee";

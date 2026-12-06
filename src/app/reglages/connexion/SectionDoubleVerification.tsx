@@ -34,24 +34,15 @@ import {
  * **Ce que la planche soignée change, et rien d'autre** : l'étape se lit d'un
  * coup d'œil (trois traits dorés, « Étape 2 sur 3 » en toutes lettres) ; le
  * bouton de chaque étape passe sous le pouce, au-dessus de la barre, toujours
- * au même endroit ; allumée, elle le dit en vert ; obligatoire pour le rôle,
- * une ligne le dit au lieu d'un interrupteur grisé qui ne répond rien.
+ * au même endroit ; allumée, elle le dit en vert.
  *
- * Utilisée deux fois : sa rubrique de Réglages, et l'écran où le patron est
- * envoyé tant qu'il ne l'a pas activée (`apresActivation` le ramène alors chez
- * lui). Ce que cet écran-là pose sous la section passe par `children`, au-dessus
- * du bouton du bas : posé après, il serait caché par lui.
+ * **Facultative pour tous** (sa demande du 6 décembre 2026) : elle ne s'allume
+ * qu'ici, et chacun peut l'éteindre.
  */
 export default function SectionDoubleVerification({
   etatInitial,
-  obligatoire,
-  apresActivation,
-  children,
 }: {
   etatInitial: EtatDoubleVerification;
-  obligatoire: boolean;
-  apresActivation?: () => void;
-  children?: React.ReactNode;
 }) {
   const [etat, setEtat] = useState(etatInitial);
   const [etape, setEtape] = useState<0 | 1 | 2 | 3>(0);
@@ -67,7 +58,7 @@ export default function SectionDoubleVerification({
     setRefus(null);
     setSaisie("");
     if (etat.active) {
-      if (!obligatoire) setDesactivation((d) => !d);
+      setDesactivation((d) => !d);
       return;
     }
     if (etape > 0) {
@@ -127,12 +118,9 @@ export default function SectionDoubleVerification({
     setEtape(0);
     setCodes([]);
     setNotes(false);
-    apresActivation?.();
   }
 
   const allume = etat.active || etape > 0;
-  /** Elle tient, et le rôle interdit de l'éteindre : l'interrupteur ne peut rien. */
-  const verrouillee = etat.active && obligatoire;
   const vert = teintesDuTon("vert");
   // Désactiver accepte aussi un code de secours, qui porte des lettres : le
   // clavier chiffré l'empêcherait d'être tapé sur un téléphone.
@@ -199,7 +187,7 @@ export default function SectionDoubleVerification({
             aria-checked={allume}
             aria-label="Double vérification"
             data-atlas="double-verification"
-            disabled={enCours || verrouillee}
+            disabled={enCours}
             onClick={basculer}
             className="relative h-8 w-[52px] flex-none rounded-full disabled:opacity-55"
             // Allumé, le vert des bascules des Réglages soignés (sa planche du
@@ -214,21 +202,6 @@ export default function SectionDoubleVerification({
             />
           </button>
         </div>
-        {/* **Obligatoire pour le rôle, et l'écran le DIT** (sa planche
-            soignée) : un interrupteur grisé qui ne répond rien se lit comme une
-            panne. Vrai seulement là où la règle s'applique — le patron et la
-            facturation, en production (`doubleVerificationObligatoire`). */}
-        {verrouillee && (
-          <p
-            className="mt-3 flex items-center gap-2 pt-3 text-[14.5px]"
-            style={{ color: colors.inkSoft, boxShadow: `inset 0 1px 0 ${colors.line}` }}
-          >
-            <span className="flex" style={{ color: colors.or }}>
-              <Trace taille={18}>{TRACE_CADENAS}</Trace>
-            </span>
-            Obligatoire pour votre rôle.
-          </p>
-        )}
       </div>
 
       {refus && (
@@ -366,7 +339,7 @@ export default function SectionDoubleVerification({
         </div>
       )}
 
-      {desactivation && etat.active && !obligatoire && (
+      {desactivation && etat.active && (
         <div>
           <p className={`${DIT} mt-5`}>Pour la désactiver, tapez un code de l&apos;appli ou un code de secours.</p>
           {champCode(false)}
@@ -381,8 +354,6 @@ export default function SectionDoubleVerification({
           </button>
         </div>
       )}
-
-      {children}
 
       {/* **Continuer, Vérifier, Terminer : sous le pouce, toujours au même
           endroit** (sa planche soignée). Au milieu de l'écran, chaque étape

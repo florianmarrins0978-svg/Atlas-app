@@ -39144,7 +39144,21 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 **Ce qu'on ne fait pas** : remettre l'icône dans un sous-dossier, ou retirer un des quatre noms. Lequel des quatre la feuille lit vraiment n'a pas été isolé ; les garder tous coûte quatre fichiers de 30 Ko. `scripts/generer-icones.mjs` les régénère ensemble.
 
 
-## §644 : Aucun prix ne se calcule depuis des coûts qu'il n'a pas réglés, et chaque arbre a sa ligne
+## §644 : La double vérification est facultative, elle ne s'allume que dans Réglages
+
+**Sa demande du 6 décembre 2026 :** *« une fois dans l'appli, si on coche la double vérification, faut qu'elle apparaisse ; mais là tu crées ton compte, il la demande d'office, et impossible de rentrer dans l'appli sans ! »*
+
+**Ce qui se passait.** Sa réponse « A » du 30 septembre l'avait rendue obligatoire pour le patron et la facturation, en production réelle seulement : `getCurrentCtx` les renvoyait à `/double-verification` tant qu'elle n'était pas activée. Un compte neuf sur app.cause.fr ne voyait donc rien de Cause avant d'avoir installé une appli d'authentification. La batterie ne le voyait pas : elle sert le profil banc, où l'obligation dormait.
+
+**Décision : retirer l'obligation, pas la contourner.** `doubleVerificationObligatoire` disparaît, avec ce qui n'existait que pour elle : l'écran `/double-verification` et `ActivationObligatoire`, `getCurrentCtxPourActiver` (né pour que cet écran ne se renvoie pas à lui-même, §ci-dessus la panne du 5 décembre ; ses quatre appelants reprennent `getCurrentCtx`), le verrou de l'interrupteur et la ligne « Obligatoire pour votre rôle. », le refus de désactiver par rôle dans `desactiverAction`, et le rôle que `resoudreAdhesion` ne rendait plus que pour elle.
+
+**Ce qui ne change pas.** Allumée depuis Réglages, Double vérification, elle s'exige toujours à la connexion par mot de passe, Google et Apple (`authorize`, `attenteSiCodeExige`) ; Face ID entre sans code ; « Ne plus demander sur cet appareil » vaut trente jours. Les comptes qui l'ont déjà activée la gardent, et peuvent maintenant l'éteindre.
+
+**Le prix, dit à lui :** un patron qui ne l'allume pas entre avec son seul mot de passe, donc un mot de passe volé ouvre son IBAN et ses clients. C'est le choix qu'il a fait en connaissance.
+
+Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancien code, quatre échecs), qui remplace le contrôle de la boucle du 5 décembre : la boucle qu'il gardait ne peut plus exister.
+
+## §645 : Aucun prix ne se calcule depuis des coûts qu'il n'a pas réglés, et chaque arbre a sa ligne
 
 **Constat du 6 décembre 2026, sur un compte neuf.** Dictée sans prix (« une journée à 3 bonhommes »), aucun tarif : le devis portait 1 100 € sur le cerisier, aucune ligne de main d'œuvre, et « Élagage d'un chêne / Taille d'un charme / Élagage d'un pin » sur une seule ligne.
 
@@ -39158,7 +39172,7 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 
 **Ce qu'on ne fait pas.** Rendre les paramètres de chiffrage réglables pour garder le calcul : ce sont des coûts, pas des prix de vente, et le patron raisonne en prix de vente (sa grille, ses tarifs). **Encore servi** par l'outil de l'assistant `calculer-chiffrage` (`src/server/ai/tools/`), sur les mêmes valeurs par défaut : inscrit dans `TODO.md`.
 
-## §645 : La carte « Vos prix » se déduit des prix posés, et « Plus tard » est un témoin de session
+## §646 : La carte « Vos prix » se déduit des prix posés, et « Plus tard » est un témoin de session
 
 **Son idée du 6 décembre 2026**, après un premier devis dicté sur un compte neuf sans aucun prix : un message à l'arrivée qui mène à ses prix. Planche `appli/soignee/vos-prix-a-l-accueil.html`, choisie le jour même avec sa règle.
 

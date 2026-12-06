@@ -11,7 +11,7 @@ import { enEuros } from "@/lib/euros";
 // Libellé court de l'origine. Aucune formulation ne doit laisser croire que
 // l'application décide du prix : elle retrouve un tarif, une grille, un prix
 // d'achat ou le prix qu'il a dicté (plus aucun calcul depuis des paramètres,
-// `ARCHITECTURE.md` §644).
+// `ARCHITECTURE.md` §645).
 const LIBELLE_ORIGINE: Record<OriginePrix, string> = {
   tarif: "Tarif de l'entreprise",
   tarifs_ambigus: "Plusieurs tarifs possibles",

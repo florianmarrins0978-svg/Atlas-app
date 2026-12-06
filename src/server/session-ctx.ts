@@ -7,9 +7,6 @@ import type { Ctx } from "./repositories/context";
 import { coupureDesJetons, sessionFermee } from "./repositories/compte";
 import { instantDAuthentification, sessionCoupee, sessionTropAncienne } from "../lib/identite-session";
 import { enrichirContexteRequete } from "./request-context";
-import { doubleVerificationObligatoire } from "../lib/double-verification";
-import { etatDoubleVerification } from "./repositories/double-verification";
-import { horsProductionReelle } from "./source-visiteur";
 
 export class NonAuthentifieError extends Error {
   constructor() {
@@ -37,23 +34,6 @@ export class AucuneEntrepriseError extends Error {
 // l'instant (première adhésion trouvée) — le changement d'entreprise pour un
 // utilisateur multi-sociétés n'est pas encore un besoin du produit.
 export async function getCurrentCtx(): Promise<Ctx> {
-  return resoudreCtx(true);
-}
-
-/**
- * **Le même contexte, sans exiger que la double vérification soit active.**
- * Réservé à l'écran qui l'active (`/double-verification`) et à ses actions :
- * c'est le seul endroit où un patron qui ne l'a pas encore doit pouvoir aller,
- * sans quoi `getCurrentCtx` l'y renverrait en boucle. **Et à ce qui se joue
- * AVANT tout écran**, cet écran compris : la garde de page, le rôle lu par le
- * gabarit, les deux étapes du compte qui le précèdent (panne du 5 décembre
- * 2026, `test-double-verification-sans-boucle.ts`).
- */
-export async function getCurrentCtxPourActiver(): Promise<Ctx> {
-  return resoudreCtx(false);
-}
-
-async function resoudreCtx(exigerDoubleVerification: boolean): Promise<Ctx> {
   // Dérogation strictement réservée aux tests automatisés : impossible à
   // activer en production (double garde — NODE_ENV et présence explicite de
   // la variable), utilisée uniquement pour exercer les Server Actions depuis
@@ -148,26 +128,7 @@ async function resoudreCtx(exigerDoubleVerification: boolean): Promise<Ctx> {
     redirect("/api/session-perimee");
   }
 
-  const { entrepriseId, role } = await resoudreAdhesion(utilisateurId);
-
-  /**
-   * **LA DOUBLE VÉRIFICATION OBLIGATOIRE se tient ICI** — sa réponse « A » du
-   * 30 septembre 2026 : le patron et la facturation ne vont nulle part sans
-   * l'avoir activée. Ici et pas dans le gabarit des pages : les actions serveur
-   * et les routes passent toutes par cette fonction, et une garde d'affichage
-   * se contournerait en les appelant directement.
-   *
-   * En production réelle seulement (`doubleVerificationObligatoire`) : la
-   * batterie entre en patron dans plus de cent suites, et le banc d'essai garde
-   * ses comptes tels qu'ils sont.
-   */
-  if (
-    exigerDoubleVerification &&
-    doubleVerificationObligatoire(role, !horsProductionReelle()) &&
-    !(await etatDoubleVerification(utilisateurId)).active
-  ) {
-    redirect("/double-verification");
-  }
+  const { entrepriseId } = await resoudreAdhesion(utilisateurId);
 
   return {
     entrepriseId,
@@ -178,7 +139,7 @@ async function resoudreCtx(exigerDoubleVerification: boolean): Promise<Ctx> {
   };
 }
 
-async function resoudreAdhesion(utilisateurId: string): Promise<{ entrepriseId: string; role: string }> {
+async function resoudreAdhesion(utilisateurId: string): Promise<{ entrepriseId: string }> {
   return db.transaction(async (tx) => {
     // Fixe app.utilisateur_id (jamais app.entreprise_id, encore inconnu à ce
     // stade) — condition d'application de la politique RLS dédiée au
@@ -186,7 +147,7 @@ async function resoudreAdhesion(utilisateurId: string): Promise<{ entrepriseId: 
     await tx.execute(sql`SELECT set_config('app.utilisateur_id', ${utilisateurId}, true)`);
 
     const [membre] = await tx
-      .select({ entrepriseId: membresEntreprise.entrepriseId, role: membresEntreprise.role })
+      .select({ entrepriseId: membresEntreprise.entrepriseId })
       .from(membresEntreprise)
       .where(eq(membresEntreprise.utilisateurId, utilisateurId))
       .orderBy(membresEntreprise.createdAt)
@@ -218,6 +179,6 @@ async function resoudreAdhesion(utilisateurId: string): Promise<{ entrepriseId: 
       throw new AucuneEntrepriseError(utilisateurId);
     }
     enrichirContexteRequete({ utilisateurId, entrepriseId: membre.entrepriseId });
-    return { entrepriseId: membre.entrepriseId, role: membre.role };
+    return { entrepriseId: membre.entrepriseId };
   });
 }

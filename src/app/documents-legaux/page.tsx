@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { acceptationsDe, documentsAAccepter } from "@/server/repositories/documents-legaux";
-import { getCurrentCtxPourActiver } from "@/server/session-ctx";
+import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { abonnementDeLEntreprise } from "@/server/repositories/abonnements";
 import { getEntreprise } from "@/server/repositories/entreprises";
@@ -74,13 +74,9 @@ export default async function DocumentsLegauxPage() {
  * données, alors que l'article 15 et l'export permanent lui promettent le
  * contraire (`docs/A-FAIRE.md` §17). Un salarié, lui, n'emporte ni ne résilie
  * l'entreprise.
- *
- * `getCurrentCtxPourActiver`, et non `getCurrentCtx` : cette page passe avant
- * la double vérification, et l'exiger ici renverrait vers un écran qui
- * renvoie ici. L'action qui résilie, elle, l'exige.
  */
 async function optionDeRefus(): Promise<OptionRefus | null> {
-  const ctx = await getCurrentCtxPourActiver();
+  const ctx = await getCurrentCtx();
   if (!(await estProprietaire(ctx))) return null;
 
   const [abonnement, entreprise] = await Promise.all([abonnementDeLEntreprise(ctx), getEntreprise(ctx)]);

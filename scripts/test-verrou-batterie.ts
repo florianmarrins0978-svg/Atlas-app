@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { naissance } from "./verrou-batterie.mjs";
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
@@ -47,16 +48,15 @@ function demander(outil: string, entree: Record<string, unknown>): { refuse: boo
 }
 
 /** Un verrou posé à la main, avec le signe de vie qu'on veut lui donner. */
-function poserVerrou(ageDuSigneMs = 0) {
+/**
+ * Un verrou comme la batterie l'écrit, au nom de NOTRE processus : vivant par
+ * construction, et né quand il est né. `nee` permet d'en écrire un au nom d'un
+ * autre processus qui aurait porté le même numéro.
+ */
+function poserVerrou(ageMs = 120_000, nee: string | null = naissance(process.pid)) {
   writeFileSync(
     VERROU,
-    JSON.stringify({
-      // Notre propre processus : il est vivant, par construction.
-      pid: process.pid,
-      quoi: "batterie d'essai",
-      debut: Date.now() - 120_000,
-      dernierSigne: Date.now() - ageDuSigneMs,
-    }),
+    JSON.stringify({ pid: process.pid, quoi: "batterie d'essai", debut: Date.now() - ageMs, naissance: nee }),
     "utf8"
   );
 }
@@ -78,7 +78,7 @@ try {
   });
 
   // ─── 2. AVEC UN VERROU FRAIS, CE QUI ÉCRIT EST REFUSÉ ────────────────────
-  poserVerrou(0);
+  poserVerrou();
   test("pendant une batterie, écrire un fichier est REFUSÉ", () => {
     const r = demander("Write", { file_path: "src/x.ts", content: "x" });
     assert.ok(r.refuse, "le garde a laissé écrire pendant une mesure");
@@ -145,7 +145,7 @@ try {
   // Ce qui prouve qu'une batterie tourne, c'est que **son processus est
   // vivant** — pas qu'un fichier a été retouché récemment.
   poserVerrou(200_000);
-  test("un verrou muet depuis trois minutes TIENT si son processus vit", () => {
+  test("un verrou posé depuis trois minutes TIENT si son processus vit", () => {
     const r = demander("Write", { file_path: "src/x.ts", content: "x" });
     assert.ok(
       r.refuse,
@@ -157,21 +157,79 @@ try {
   // ─── 5. UN VERROU DONT LE PROCESSUS EST MORT NON PLUS ────────────────────
   writeFileSync(
     VERROU,
-    JSON.stringify({ pid: 2_147_483_600, quoi: "batterie morte", debut: Date.now(), dernierSigne: Date.now() }),
+    JSON.stringify({ pid: 2_147_483_600, quoi: "batterie morte", debut: Date.now(), naissance: "1" }),
     "utf8"
   );
   test("un verrou dont le processus a disparu ne bloque plus", () => {
     assert.equal(demander("Write", { file_path: "src/x.ts", content: "x" }).refuse, false);
   });
 
-  // ─── 5 bis. UN SILENCE DE PLUS D'UNE HEURE NE VAUT PLUS RIEN ─────────────
+  // ─── 5 bis. UNE BATTERIE D'UNE HEURE TIENT LE DOSSIER JUSQU'AU BOUT ──────
   //
-  // Le plafond n'est pas une seconde preuve de vie : c'est le garde-fou contre
-  // un PID que le système aurait recyclé longtemps après. Une batterie ne dure
-  // jamais quarante-cinq minutes.
-  poserVerrou(60 * 60_000);
-  test("un verrou silencieux depuis une heure ne bloque plus, même vivant", () => {
+  // **Payé le 6 décembre 2026, pendant la batterie du lot IBAN.** Le verrou se
+  // tenait aussi à un silence de quarante-cinq minutes au plus, « une batterie
+  // ne dure jamais quarante-cinq minutes ». Elle en dure soixante-cinq, et ses
+  // suites navigateur seules plus de quarante-cinq, sans un signe : à la
+  // 64ᵉ minute, `etat` disait le dossier libre, processus vivant. La fin de
+  // chaque batterie n'était plus protégée.
+  //
+  // Le verrou ci-dessous est celui d'une vraie batterie à sa 60ᵉ minute, avec
+  // le dernier signe qu'elle aurait posé au lancement des suites navigateur.
+  writeFileSync(
+    VERROU,
+    JSON.stringify({
+      pid: process.pid,
+      quoi: "batterie d'une heure",
+      debut: Date.now() - 60 * 60_000,
+      dernierSigne: Date.now() - 50 * 60_000,
+      naissance: naissance(process.pid),
+    }),
+    "utf8"
+  );
+  test("une batterie qui mesure depuis une heure, sans un signe, TIENT encore le dossier", () => {
+    assert.ok(
+      demander("Write", { file_path: "src/x.ts", content: "x" }).refuse,
+      "le verrou a cédé à un silence alors que la batterie vit : la fin de la mesure est ouverte aux voisines"
+    );
+  });
+
+  // ─── 5 ter. UN NUMÉRO RECYCLÉ NE TIENT RIEN ──────────────────────────────
+  //
+  // Le danger que le plafond de silence couvrait : la batterie meurt sans
+  // rendre son verrou, et le système redonne plus tard son numéro à un autre
+  // processus. Ce qui les distingue, c'est l'instant où chacun est né.
+  poserVerrou(120_000, "un-autre-processus");
+  test("un verrou au nom d'un numéro repris par un autre processus ne bloque plus", () => {
     assert.equal(demander("Write", { file_path: "src/x.ts", content: "x" }).refuse, false);
+  });
+
+  // ─── 5 quater. LA BATTERIE ÉCRIT CE QUE LA GARDE RECONNAÎT ───────────────
+  //
+  // Les cas ci-dessus écrivent le verrou à la main : ils éprouvent la lecture.
+  // Celui-ci le fait poser par `prendreLeVerrou`, dans un autre processus, comme
+  // la batterie, et vérifie que la garde reconnaît ce qu'il a écrit (`CLAUDE.md`
+  // §5 quater : le geste, pas la fonction qu'on vient d'écrire).
+  if (existsSync(VERROU)) unlinkSync(VERROU);
+  test("le verrou que pose la batterie porte la naissance de son processus", () => {
+    const env = { ...process.env };
+    delete env.ATLAS_VERROU_BATTERIE;
+    const sortie = execFileSync(
+      "node",
+      [
+        "--input-type=module",
+        "-e",
+        `const v = await import(${JSON.stringify(path.join(RACINE, "scripts", "verrou-batterie.mjs"))});
+         v.prendreLeVerrou("batterie d'essai");
+         const lu = v.lireVerrou();
+         console.log(JSON.stringify({ moi: process.pid, lu }));`,
+      ],
+      { encoding: "utf8", env }
+    );
+    const { moi, lu } = JSON.parse(sortie);
+    assert.ok(lu, "le verrou que la batterie vient de poser ne se lit pas comme vivant");
+    assert.equal(lu.pid, moi);
+    assert.ok(lu.naissance, "le verrou ne porte pas la naissance de son processus");
+    assert.equal(existsSync(VERROU), false, "le verrou n'a pas été rendu à la sortie du processus");
   });
 
   // ─── 6. ET UN FICHIER ABÎMÉ NE GÈLE PAS LE DOSSIER ───────────────────────

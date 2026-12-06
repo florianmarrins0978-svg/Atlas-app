@@ -2,11 +2,11 @@
 
 ## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : CODÉ, BATTERIE À JOUER
 
-Sur un compte sans tarif, une dictée sans prix ne pose plus aucun montant ; la main d'œuvre dictée a sa ligne, à chiffrer ; chaque arbre a sa ligne. Sur `claude/upbeat-hawking-tapl49`, niveau 3 : suites base et batterie attendent son « oui ». `ARCHITECTURE.md` §644, `docs/lot-compte-neuf-sans-prix-invente.md`.
+Sur un compte sans tarif, une dictée sans prix ne pose plus aucun montant ; la main d'œuvre dictée a sa ligne, à chiffrer ; chaque arbre a sa ligne. Sur `claude/upbeat-hawking-tapl49`, niveau 3 : suites base et batterie attendent son « oui ». `ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`.
 
 ## LA CARTE « VOS PRIX » SUR L'ACCUEIL D'UN COMPTE SANS PRIX (6 décembre 2026) : CODÉE, PAS ENCORE SUR `main`
 
-Choisie par lui sur sa planche. Au patron seul, tant qu'aucun prix n'est posé ; « Plus tard » jusqu'à la prochaine ouverture ; un prix l'éteint. Tests écrits, pas joués : ils attendent son « oui » (`ARCHITECTURE.md` §645).
+Choisie par lui sur sa planche. Au patron seul, tant qu'aucun prix n'est posé ; « Plus tard » jusqu'à la prochaine ouverture ; un prix l'éteint. Tests écrits, pas joués : ils attendent son « oui » (`ARCHITECTURE.md` §646).
 
 ## L'ÉCRAN D'ERREUR DU GABARIT, EN FRANÇAIS ET QUI DIT LA CAUSE (6 décembre 2026)
 

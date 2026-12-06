@@ -1036,10 +1036,13 @@ jamais. Le verrou se déclarait donc mort au bout de quatre-vingt-dix secondes e
 rouvrait le dossier **au milieu de la mesure** — une session voisine a écrit, et
 le verdict est parti à la poubelle sous ses yeux.
 
-Un verrou dont le processus vit tient désormais, muet ou non. Le silence n'est
-plus qu'un plafond de dernier recours — quarante-cinq minutes — contre un PID
-recyclé par le système. En cas de doute :
-`node scripts/verrou-batterie.mjs etat`, et `rendre --force` s'il ment.
+Un verrou dont le processus vit tient désormais, muet ou non, **et sans
+plafond** : la parade contre un numéro de processus recyclé est la
+**naissance** du processus, gardée dans le verrou, jamais un délai de silence.
+Le plafond de quarante-cinq minutes a été retiré le 6 décembre 2026 : la
+batterie en dure soixante-cinq, ses suites navigateur plus de quarante-cinq
+sans un signe, et le dossier se rouvrait à la fin de chaque mesure. En cas de
+doute : `node scripts/verrou-batterie.mjs etat`, et `rendre --force` s'il ment.
 
 **`redis-cli FLUSHALL` VIDE LE LIMITEUR DE TOUTES LES SESSIONS — et ce n'est
 plus une consigne, c'est un refus.**

@@ -2,7 +2,7 @@
 
 ## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
-`ARCHITECTURE.md` §644, `docs/lot-compte-neuf-sans-prix-invente.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`. Avant d'y toucher :
 
 - **aucun prix ne sort des `parametres_chiffrage`** dans la chaîne de la dictée : sans tarif ni grille, `origine: "aucun"` et le devis s'écrit « à chiffrer ». Ne pas rétablir un repli « calculé » : c'est ce qu'il a vu comme un prix inventé, deux fois (7 août, 6 décembre) ;
 - **`mainOeuvreDictee` rend `tarif: null`** quand il a dicté jours et hommes sans prix du jour : tout appelant doit traiter ce cas (pas de carte de répartition, une ligne Main d'œuvre à chiffrer) ;
@@ -11,7 +11,11 @@
 
 ## LA CARTE « VOS PRIX » DE L'ACCUEIL (6 décembre 2026) : CODÉE, ATTEND SA BATTERIE
 
-Son idée et son oui du jour (`appli/soignee/vos-prix-a-l-accueil.html`). Lot à part, parti de `main`, niveau 3 (les prix). La règle et ses raisons : `ARCHITECTURE.md` §645. **Rien n'a été joué en base ni au navigateur** : `test-prix-poses-db.ts`, `test-carte-vos-prix-e2e.ts`, la batterie et l'écran regardé attendent son « oui ». Sur un compte neuf, `npm run voir -- /` doit montrer « Vos prix » au-dessus de la visite guidée, serrée à 12 px.
+Son idée et son oui du jour (`appli/soignee/vos-prix-a-l-accueil.html`). Lot à part, parti de `main`, niveau 3 (les prix). La règle et ses raisons : `ARCHITECTURE.md` §646. **Rien n'a été joué en base ni au navigateur** : `test-prix-poses-db.ts`, `test-carte-vos-prix-e2e.ts`, la batterie et l'écran regardé attendent son « oui ». Sur un compte neuf, `npm run voir -- /` doit montrer « Vos prix » au-dessus de la visite guidée, serrée à 12 px.
+
+## LA DOUBLE VÉRIFICATION EST FACULTATIVE (6 décembre 2026)
+
+Sa demande : elle ne s'allume que dans Réglages, Double vérification ; plus aucun compte n'est renvoyé vers un écran d'activation forcée. Ne pas la remettre obligatoire sans lui : `ARCHITECTURE.md` §644. L'écran `/double-verification` et `getCurrentCtxPourActiver` n'existent plus.
 
 ## L'ÉCRAN D'ERREUR DU GABARIT (6 décembre 2026) : SA PANNE N'EST PAS COMPRISE
 
@@ -819,9 +823,8 @@ connexion :
   `atlas-connexion-en-attente`, puis le fournisseur `second-facteur`. Ne pas
   inventer de session « à moitié entrée » ;
 - **Face ID n'y passe jamais** ; Google et Apple, si ;
-- **l'obligation** (patron, facturation) vit dans `getCurrentCtx` et ne mord
-  qu'en production réelle. `/double-verification` passe par
-  `getCurrentCtxPourActiver`, sinon il se renverrait à lui-même.
+- **plus d'obligation depuis le 6 décembre 2026** (sa demande, `ARCHITECTURE.md`
+  §644) : elle s'allume dans Réglages, pour qui le veut.
 
 
 ## LA FACTURE SUIT LE DEVIS : 7 octobre 2026, SUR `main` LE 8

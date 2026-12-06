@@ -2,7 +2,7 @@
 
 ## ⏳ LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : CODÉ SUR `claude/upbeat-hawking-tapl49`, BATTERIE À JOUER
 
-Plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne même sans prix du jour, un arbre par ligne (`ARCHITECTURE.md` §644, `docs/lot-compte-neuf-sans-prix-invente.md`). Niveau 3 (l'argent, 68 points d'entrée). Joués ici : types, style, `test-lignes-vendables` (rouge puis vert), les contrôles de forme. **Non joués, sur sa consigne** : les suites base (`test-proposition-prix`, `test-main-oeuvre-dictee-db`, `test-devis-grilles`, `test-dictee-devis-identite`) et la batterie. Rien ne part sur `main` avant son « oui » et une batterie verte.
+Plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne même sans prix du jour, un arbre par ligne (`ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`). Niveau 3 (l'argent, 68 points d'entrée). Joués ici : types, style, `test-lignes-vendables` (rouge puis vert), les contrôles de forme. **Non joués, sur sa consigne** : les suites base (`test-proposition-prix`, `test-main-oeuvre-dictee-db`, `test-devis-grilles`, `test-dictee-devis-identite`) et la batterie. Rien ne part sur `main` avant son « oui » et une batterie verte.
 
 ## À VÉRIFIER : « TVA (20 %) » SUR LE DEVIS D'UN COMPTE EN FRANCHISE (6 décembre 2026)
 
@@ -10,15 +10,25 @@ Vu en regardant l'écran du devis d'un compte neuf créé en franchise de TVA (`
 
 ## VOS PRIX, À L'ACCUEIL : CODÉE LE 6 DÉCEMBRE 2026, ATTEND SA BATTERIE
 
-**Il l'a choisie le jour même** (*« tu peux coder la planche vos prix à l'accueil »*), règle comprise. Codée dans un lot à part, parti de `main` : `CarteVosPrix.tsx`, `aDejaUnPrix` (`src/server/repositories/prix-poses.ts`), le témoin « Plus tard » (`src/lib/carte-vos-prix.ts`). Niveau 3 (les prix). **Pas joués, faute de son « oui »** : `test-prix-poses-db.ts`, `test-carte-vos-prix-e2e.ts`, la batterie, et l'écran regardé (`npm run voir -- /` sur un compte neuf). `ARCHITECTURE.md` §645.
+**Il l'a choisie le jour même** (*« tu peux coder la planche vos prix à l'accueil »*), règle comprise. Codée dans un lot à part, parti de `main` : `CarteVosPrix.tsx`, `aDejaUnPrix` (`src/server/repositories/prix-poses.ts`), le témoin « Plus tard » (`src/lib/carte-vos-prix.ts`). Niveau 3 (les prix). **Pas joués, faute de son « oui »** : `test-prix-poses-db.ts`, `test-carte-vos-prix-e2e.ts`, la batterie, et l'écran regardé (`npm run voir -- /` sur un compte neuf). `ARCHITECTURE.md` §646.
 
 Son idée, après un premier devis dicté sur un compte sans prix : *« un petit message qui s'affiche en expliquant, et qui mène vers ce raccourci : remplissez vos prix pour pouvoir commencer à faire vos devis à la dictée »*. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/vos-prix-a-l-accueil.html, posée sur l'accueil figé d'un compte neuf (celui de la planche de l'inscription, 23 novembre ; pas refigé, un serveur demande son « oui »). Une carte « Vos prix » au-dessus de la visite guidée, dans la même grammaire ; « Remplir mes prix » ouvre Mes tarifs (`/reglages/tarifs`, qui mène aussi à ses grilles). Règle proposée : la carte se montre tant que l'entreprise n'a aucun prix (ni tarif, ni case de grille) ; « Plus tard » la cache jusqu'à la prochaine ouverture ; un prix posé l'éteint pour de bon.
 
 ## ⏳ CE QUE LE LOT DU COMPTE NEUF A TROUVÉ ET N'A PAS TOUCHÉ (6 décembre 2026)
 
-1. **L'assistant calcule encore un prix depuis les paramètres par défaut.** L'outil `calculer-chiffrage` (`src/server/ai/tools/calculer-chiffrage.ts`, `chiffrerChantier`) multiplie toujours les coûts que la table pose à la création d'un compte, chef d'équipe compris, et l'orchestrateur en propose une ligne « Prestation (prix calculé) » (`src/server/orchestrateur/proposition-builder.ts`, `sourcePrix = "chiffrage"`). Même défaut que §644, sur un autre chemin, à ceci près que la ligne attend son geste. L'outil doit refuser de conclure tant que ses coûts ne sont pas réglés, ou disparaître. À trancher avec lui (c'est une fonction de l'assistant).
+1. **L'assistant calcule encore un prix depuis les paramètres par défaut.** L'outil `calculer-chiffrage` (`src/server/ai/tools/calculer-chiffrage.ts`, `chiffrerChantier`) multiplie toujours les coûts que la table pose à la création d'un compte, chef d'équipe compris, et l'orchestrateur en propose une ligne « Prestation (prix calculé) » (`src/server/orchestrateur/proposition-builder.ts`, `sourcePrix = "chiffrage"`). Même défaut que §645, sur un autre chemin, à ceci près que la ligne attend son geste. L'outil doit refuser de conclure tant que ses coûts ne sont pas réglés, ou disparaître. À trancher avec lui (c'est une fonction de l'assistant).
 2. **« Élagage » avec un É majuscule n'est pas reconnu** quand l'IA ne donne pas la nature (`natureDuLibelle`, `src/lib/natures-prestation.ts` : « Élagage d'un chêne » rend `null`, « elagage d'un chêne » rend `elagage`). Le `\b` d'une expression régulière ne voit pas de frontière avant une lettre accentuée. Test rouge d'abord.
 3. **Le panneau sans prix propose « Compléter la durée et l'équipe » même quand il les a dictées** (`src/app/chantiers/[id]/DevisDepuisDictee.tsx`). Sur son compte neuf, ce qui manque est son prix du jour : le bouton utile mènerait à ses tarifs. Changement d'écran : maquette d'abord (`CLAUDE.md` §3 bis).
+
+## ⏳ UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI (6 décembre 2026)
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/les-verts-de-l-appli.html`. Sa question : plusieurs verts dans l'appli ? Oui, huit en Origine (`CHANGELOG.md`, 6 décembre). La planche montre le vrai micro de la note vocale dans chacun. **Rien n'est codé ; il dit lesquels garder.** S'il en retire, ce sont des jetons de `src/lib/chartes.ts` (Origine, et ce qu'ils deviennent dans les six autres chartes) : niveau à calculer, et chaque écran qui les emploie se regarde.
+
+## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/fiche-client-plus-jolie.html`. Sa demande : *« Propose-moi quelque chose de plus joli pour cette page-là. »* Trois onglets sur la vraie fiche figée : Aujourd'hui, A (mêmes cases et mêmes places, remises d'aplomb), B (A, et le devis sur un socle clair en bas). **Rien n'est codé ; il choisit A, B ou rien.** Ce que le code demandera s'il choisit : `FormulaireNouveauChantier.tsx` (espacements, adresse en zone de texte qui grandit, socle pour B), `DicterCoordonnees.tsx` (la phrase de la dictée sous le titre, plus dans la colonne du micro), `ChoixCivilite.tsx` (le rail, **qui change aussi « Ses coordonnées »**, `SesCoordonnees.tsx`, le même composant). Contrôle à refaire alors : que la fiche tienne sans défiler sur 430 × 932 avec une adresse de deux lignes.
+
+**Défaut trouvé en regardant sa capture, indépendant de son choix :** « Je rédige à la main » est collé à gauche, alors que `PrimaryButton` lui donne `width: 66%` et `alignSelf: center`. `align-self` ne fait rien dans un parent qui n'est pas flex (le `<div>` qui l'entoure, `FormulaireNouveauChantier.tsx`, `part="66%"`). Les deux propositions le centrent ; s'il n'en retient aucune, il reste à corriger (test rouge d'abord : la position du bouton sous le micro).
 
 ## ⏳ SA PANNE SUR L'IPHONE : À SURVEILLER, LA CAUSE N'EST PAS CONNUE (6 décembre 2026)
 
@@ -30,11 +40,17 @@ Depuis l'icône de Cause sur son iPhone : la page anglaise « This page couldn't
 
 Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants / S'abonner » est flou, comme le titre « Double vérification » juste avant. Aucun flou n'est écrit dans Cause (`RubanEssai.tsx` est un simple bandeau, aucun `backdrop-filter` dans `src/`) : c'est l'iPhone (iOS 26) qui floute une bande sous l'heure, plus haute que `env(safe-area-inset-top)`, et le ruban commence juste à cette marge (`globals.css`, `body`). La correction fait commencer l'écran sous cette bande, ce qui demande de la mesurer sur son iPhone (une page d'essai ouverte depuis l'icône). **Sa décision : « Si une autre session travaille dessus on attend. »** C'est la session de la bande sous l'heure (`claude/trusting-archimedes-r5nhwz`, « que l'iPhone peint sous l'heure ») qui la prend.
 
+## ⏳ « CE CODE N'EST PAS LE BON » APRÈS UNE ACTIVATION RECOMMENCÉE (6 décembre 2026, non corrigé)
+
+`commencerActivation` (`src/server/repositories/double-verification.ts`) tire une clé neuve (`randomBytes(20)`) à chaque appel. Recommencer l'activation (retour, rechargement, second appui) remplace la clé en attente : le code de l'appli d'authentification, inscrite avec la première, est alors refusé. Cause probable de son « Ce code n'est pas le bon » du 6 décembre, non reproduite. Correction proposée, pas encore validée par lui : garder la clé en attente tant que l'activation n'est pas confirmée (test rouge d'abord : deux `commencerActivation` de suite rendent la même clé). Niveau 3 (authentification).
+
 ## ⏳ LA DOUBLE VÉRIFICATION SUR SON IPHONE : LE BOUTON N'A RIEN OUVERT (6 décembre 2026, non vérifié)
 
 Il a écrit : *« il n'y a pas d'appli d'authentification qui s'ouvre »*, après « Ajouter à mon appli d'authentification » (`SectionDoubleVerification.tsx`, lien `otpauth://`). Il a d'abord tapé un code faux, puis la feuille d'iOS « Ajouter un code de validation » (appli Mots de passe) est apparue, et l'activation a abouti. On ne sait pas si c'est le bouton qui l'a ouverte. Deux points à vérifier sur son iPhone avant de toucher : le lien ouvre-t-il l'appli Mots de passe depuis l'appli installée ; et la phrase de l'étape cite Google Authenticator, alors que l'appli Mots de passe de l'iPhone suffit.
 
-## ⏳ LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR (6 décembre 2026)
+## ~~LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR~~ CORRIGÉ LE 6 DÉCEMBRE 2026
+
+**Corrigé à la racine** (sa demande : « Corrige le défaut ») : le plafond de silence est retiré, le verrou garde la naissance de son processus contre un numéro recyclé (`verrou-batterie.mjs`, `naissance`), et la batterie ne signe plus rien. `test-verrou-batterie.ts` : une batterie d'une heure sans un signe tient le dossier (vu rouge avant), un numéro repris par un autre processus ne tient rien, et le verrou posé par `prendreLeVerrou` porte bien sa naissance.
 
 Constaté pendant la batterie du lot IBAN : à la 64ᵉ minute, `node scripts/verrou-batterie.mjs etat` répondait « Aucune batterie en cours : le dossier est libre », alors que le processus 26256 vivait et mesurait encore. Le dernier signe du verrou datait du lancement des suites navigateur (`dernierSigne`), et celles-ci durent plus que le plafond de silence de quarante-cinq minutes. La garde ne protège donc plus la fin de chaque batterie, contrairement à ce que dit `CLAUDE.md` §5 (« un verrou dont le processus vit tient désormais »). À corriger dans `scripts/verrou-batterie.mjs` (un processus vivant qui est bien celui de la batterie ne devrait pas céder au plafond), test rouge d'abord.
 
@@ -59,9 +75,9 @@ Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son co
 
 **Fait par lui le 5 décembre 2026** : blocage désactivé pour les clés API. Reste ouvert, à décider par lui avant les premiers clients nombreux : une adresse de sortie fixe chez Scaleway (passerelle publique sur `cause-prive`), puis le blocage réactivé avec cette seule adresse. Sans elle, une clé `cause-production` qui fuirait enverrait des e-mails au nom de contact@cause.fr depuis n'importe où.
 
-## LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)
+## ~~LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)~~ SANS OBJET le 6 décembre 2026 : l'obligation est retirée à sa demande (`ARCHITECTURE.md` §644)
 
-Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. `test-double-verification-sans-boucle.ts` tient la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
+Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. le contrôle de la boucle (retiré le 6 décembre) tenait la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
 
 
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
