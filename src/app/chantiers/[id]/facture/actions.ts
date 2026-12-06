@@ -25,6 +25,7 @@ import {
   FacturePasPriseParLaPlateformeError,
   FacturePasPriseParLUrssafError,
   FacturePasseLePlafondError,
+  FactureAvecTvaEnFranchiseError,
   FinChantierImpossibleError,
 } from "@/server/repositories/factures";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
@@ -134,7 +135,8 @@ export async function emettreFactureAction(
     if (
       err instanceof FactureDejaEmiseError ||
       err instanceof FactureEnRetardSurLeDevisError ||
-      err instanceof FacturePasPriseParLaPlateformeError
+      err instanceof FacturePasPriseParLaPlateformeError ||
+      err instanceof FactureAvecTvaEnFranchiseError
     ) {
       return { succes: false, erreur: err.message };
     }
@@ -170,7 +172,8 @@ export async function envoyerALUrssafAction(factureId: string): Promise<Resultat
       err instanceof FactureDejaEmiseError ||
       err instanceof FactureEnRetardSurLeDevisError ||
       err instanceof FacturePasPriseParLUrssafError ||
-      err instanceof FacturePasseLePlafondError
+      err instanceof FacturePasseLePlafondError ||
+      err instanceof FactureAvecTvaEnFranchiseError
     ) {
       return { succes: false, erreur: err.message };
     }

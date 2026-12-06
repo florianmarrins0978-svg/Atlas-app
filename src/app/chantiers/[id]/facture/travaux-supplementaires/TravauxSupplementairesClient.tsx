@@ -22,6 +22,7 @@ import {
   tauxTvaValide,
   totauxAvecReduction,
 } from "@/lib/reduction-devis";
+import { lignesDeLaPiece } from "@/lib/franchise-tva";
 import {
   Cellule,
   ChiffreSaisi,
@@ -118,6 +119,7 @@ export default function TravauxSupplementairesClient({
   numeroDevis,
   devisId,
   tauxTvaFacture,
+  franchise,
   reductionPourcent,
   mainDoeuvreHt,
   mainOeuvre,
@@ -146,6 +148,12 @@ export default function TravauxSupplementairesClient({
    *  aucune de ses lignes n'a été acceptée d'avance, donc aucune à protéger. */
   devisId: string | null;
   tauxTvaFacture: string;
+  /**
+   * En franchise, la phrase qui tient lieu de TVA (`ligneDeTvaFranchise`),
+   * `null` sinon. Comme sur l'écran de la facture : ses lignes n'ont pas de
+   * taux à elles, aucune TVA ne s'ajoute, et le total est « à payer ».
+   */
+  franchise: string | null;
   reductionPourcent: string | null;
   /**
    * ─── CE QUI ARRIVE ICI LE 21 SEPTEMBRE 2026 ──────────────────────────────
@@ -317,8 +325,8 @@ export default function TravauxSupplementairesClient({
    * l'avait bloqué.
    */
   const categories = useMemo(
-    () => lignesParCategorie(saisies, tauxTvaFacture),
-    [saisies, tauxTvaFacture]
+    () => lignesParCategorie(lignesDeLaPiece(saisies, franchise !== null), tauxTvaFacture),
+    [saisies, tauxTvaFacture, franchise]
   );
 
   /**
@@ -835,7 +843,7 @@ export default function TravauxSupplementairesClient({
                   }}
                   repere="poser-main-doeuvre"
                 />
-                {rang === categories.length - 1 && (
+                {rang === categories.length - 1 && franchise === null && (
                   <PastilleAjout
                     libelle="Ajouter une TVA"
                     icone="plus"
@@ -895,12 +903,21 @@ export default function TravauxSupplementairesClient({
             </div>
           </>
         )}
-        {totaux.parTaux.map((c) => (
-          <div key={c.taux} className="flex items-center justify-between py-1.5 text-[15.5px]" style={{ color: colors.inkSoft }}>
-            <span>TVA {tauxLisible(c.taux)} %</span>
-            <span className="tabular-nums">{enEuros(c.tva)}</span>
+        {franchise !== null ? (
+          <div className="flex items-baseline justify-between gap-4 py-1.5 text-[15.5px]" style={{ color: colors.inkSoft }}>
+            <span>{franchise}</span>
+            <span data-atlas="tva-franchise" className="flex-shrink-0 whitespace-nowrap tabular-nums">
+              {enEuros(0)}
+            </span>
           </div>
-        ))}
+        ) : (
+          totaux.parTaux.map((c) => (
+            <div key={c.taux} className="flex items-center justify-between py-1.5 text-[15.5px]" style={{ color: colors.inkSoft }}>
+              <span>TVA {tauxLisible(c.taux)} %</span>
+              <span className="tabular-nums">{enEuros(c.tva)}</span>
+            </div>
+          ))
+        )}
         {/* ─── LE TOTAL TTC, AU MILIEU, EN OR — sa planche du 2 novembre 2026 :
             « en plus gros », puis « trop gros, juste milieu » : 46 px, ici
             comme sur la facture. L'intitulé reste à l'encre (sa demande du
@@ -908,7 +925,7 @@ export default function TravauxSupplementairesClient({
             de bas de page). */}
         <div className="mt-2.5 pt-3.5 text-center" style={{ boxShadow: `inset 0 1px 0 ${colors.line}` }}>
           <p className="text-[13px] font-semibold uppercase tracking-[0.12em]" style={{ color: colors.ink }}>
-            Total TTC
+            {franchise !== null ? "Total à payer" : "Total TTC"}
           </p>
           <p
             data-atlas="total-ttc"

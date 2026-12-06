@@ -44,3 +44,50 @@ export function sousFranchise(
   if (regimeTva != null) return regimeTva === "franchise";
   return Number(tauxTva) === 0;
 }
+
+/**
+ * UNE PIÈCE SANS TVA : la sous-traitance, ou la franchise.
+ *
+ * Sa question du 6 décembre 2026 : choisir la franchise ne changeait aucun
+ * taux, et devis comme factures partaient à 20 %. Or une TVA écrite sur une
+ * facture est due, même en franchise (BOFiP, BOI-TVA-DECLA-40-10-20, § 60 ;
+ * `docs/franchise-tva-ce-que-dit-la-loi.md`).
+ *
+ * **Les deux s'écrivent pareil en base** : les taux de la pièce à zéro
+ * (`TAUX_SANS_TVA`, `src/lib/autoliquidation.ts`). Tout ce qui lit les lignes
+ * rend alors une pièce sans TVA (l'écran, le papier, le relevé, le FEC), et
+ * aucun ne peut l'oublier. Seule la phrase les sépare : « Autoliquidation »
+ * pour l'une, `mentionFranchise` pour l'autre.
+ *
+ * Le régime est celui de l'entreprise AUJOURD'HUI : une pièce qui naît, ou un
+ * brouillon qu'on réécrit, suit ce qui est vrai le jour où il partira.
+ */
+export function sansTva(p: {
+  autoliquidation: boolean | null | undefined;
+  regimeTva: "assujettie" | "franchise" | null | undefined;
+}): boolean {
+  return p.autoliquidation === true || p.regimeTva === "franchise";
+}
+
+/**
+ * Les lignes telles que la pièce les porte : **sans taux à elles sur une pièce
+ * sans TVA**, elles suivent son zéro. Leur catégorie reste sur la feuille des
+ * prix, et revient avec la TVA si l'entreprise quitte la franchise.
+ *
+ * Une seule règle pour le document (`getOuCreerDevisBrouillon`, la facture
+ * qui naît) et pour l'écran qui le montre : deux auraient fini par diverger,
+ * et l'écran aurait compté une TVA que la pièce ne porte pas.
+ */
+export function lignesDeLaPiece<L extends { tauxTva?: string | null }>(lignes: L[], sans: boolean): L[] {
+  return sans ? lignes.map((l) => ({ ...l, tauxTva: null })) : lignes;
+}
+
+/**
+ * La ligne de TVA d'un écran en franchise, au jour de la pièce : la phrase de
+ * la loi, raccourcie à ce qu'une ligne de total peut porter. Sa remarque du
+ * 6 décembre 2026 : *« sur la facture il n'y a pas l'article »*. Le papier,
+ * lui, porte la phrase entière (`mentionFranchise`).
+ */
+export function ligneDeTvaFranchise(jour: string): string {
+  return jour >= PASSAGE_AU_CIBS ? "TVA non applicable, art. L. 233-3 du CIBS" : "TVA non applicable, art. 293 B du CGI";
+}

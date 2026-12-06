@@ -9,8 +9,9 @@
 /*
   LE PLAFOND DE LA FRANCHISE DE TVA. Ce qui existe dans src/ : le réglage
   « Franchise en base » de Votre TVA (src/app/reglages/identite/IdentiteClient.tsx),
-  qui imprime la mention 293 B et retire la TVA des devis et des factures
-  (src/server/repositories/devis.ts et factures.ts lisent regimeTva). AUCUN
+  qui imprime la mention 293 B (src/server/repositories/devis.ts et factures.ts
+  lisent regimeTva). Elle ne retirait PAS la TVA : jusqu'au 6 décembre 2026,
+  les pièces partaient à 20 % sous la mention (pieces-sans-tva.ts). AUCUN
   compteur nulle part : cherché le 5 novembre 2026, ni seuil, ni plafond, ni
   37 500 dans src/lib et src/server.
 

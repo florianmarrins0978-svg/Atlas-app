@@ -11,6 +11,7 @@ import {
   type PeriodeContrat,
   type PrestationContrat,
 } from "@/lib/contrats-entretien";
+import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
 
 /**
  * LE CONTRAT D'ENTRETIEN SUR LE PAPIER, par la fabrique des devis.
@@ -48,8 +49,19 @@ function eurosEcrits(v: string): string {
   return `${entiere.replace(/\B(?=(\d{3})+(?!\d))/g, " ")},${decimales} €`;
 }
 
+/**
+ * Le contrat est-il en franchise ? Il n'a ni sous-traitance ni régime figé :
+ * sans TVA, c'est la franchise (`sousFranchise`), où il naît à zéro
+ * (`contrats-entretien.ts`).
+ */
+function enFranchise(d: DonneesContratPdf): boolean {
+  return sousFranchise(null, d.tauxTva);
+}
+
 /** Les conditions, en phrases : la période, la reconduction, la météo, la facture. */
 function conditionsDuContrat(d: DonneesContratPdf, ttc: string): string {
+  // « TTC » dit qu'une taxe est comprise : en franchise, il n'y en a aucune.
+  const taxe = enFranchise(d) ? "" : " TTC";
   const phrases = [
     `${periodeEnLettres(d.periode)}${d.reconduit ? ", reconduit à son terme sauf résiliation un mois avant" : ""}.`,
     "Les passages sont fixés d'un mois à l'autre selon la météo.",
@@ -58,8 +70,8 @@ function conditionsDuContrat(d: DonneesContratPdf, ttc: string): string {
     const m = mensualites(ttc, d.periode.dureeMois);
     phrases.push(
       m.montant === m.derniere
-        ? `Facturation : ${m.nombre} mensualités de ${eurosEcrits(m.montant)} TTC, le 1er de chaque mois.`
-        : `Facturation : ${m.nombre - 1} mensualités de ${eurosEcrits(m.montant)} TTC et une de ${eurosEcrits(m.derniere)}, le 1er de chaque mois.`
+        ? `Facturation : ${m.nombre} mensualités de ${eurosEcrits(m.montant)}${taxe}, le 1er de chaque mois.`
+        : `Facturation : ${m.nombre - 1} mensualités de ${eurosEcrits(m.montant)}${taxe} et une de ${eurosEcrits(m.derniere)}, le 1er de chaque mois.`
     );
   } else {
     phrases.push("Chaque passage est facturé une fois fait. Un passage qui n'a pas lieu n'est pas facturé.");
@@ -108,16 +120,22 @@ export async function composerContratPdf(
         ["Durée", `${d.periode.dureeMois} mois${d.reconduit ? ", reconduit" : ""}`],
       ],
       titreNotes: "CONDITIONS DU CONTRAT",
-      libelleTotalTtc: "Total TTC du contrat",
+      // En franchise, ni ligne ni colonne de TVA, et pas de « TTC » : la même
+      // règle que le devis (sa A du 6 décembre 2026).
+      libelleTotalTtc: enFranchise(d) ? "Total du contrat" : "Total TTC du contrat",
+      sansTva: enFranchise(d),
+      sansColonnesDeTva: enFranchise(d),
       apresTotal:
         d.facturation === "mois"
           ? [{ libelle: "Soit par mois", montant: mensualites(totaux.totalTtc, d.periode.dureeMois).montant, style: "grand" }]
           : [],
-      mentionLegale: (x) =>
-        d.signature
+      mentionLegale: (x) => {
+        const base = d.signature
           ? `Contrat établi par ${x.entrepriseNom}. Accepté et signé en ligne par le client le ${jourNumerique(d.signature.jour)}.`
           : `Contrat établi par ${x.entrepriseNom}. Bon pour accord donné par le client sur le lien reçu, ` +
-            "ou daté et signé ci-contre.",
+            "ou daté et signé ci-contre.";
+        return enFranchise(d) ? `${base} ${mentionFranchise(d.dateDuDocument)}` : base;
+      },
       cadreSignature: true,
       signature: d.signature
         ? { png: d.signature.png, phrase: `Signé en ligne par ${d.signature.nom}, le ${jourNumerique(d.signature.jour)}.` }

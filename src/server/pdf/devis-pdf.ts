@@ -284,7 +284,16 @@ function mentionDuDevis(d: DevisPdfData, signature: SignatureDuClient | null): s
   // L'autoliquidation passe avant le taux : à 0 % sur un devis d'avant 0118,
   // `sousFranchise` répondrait « franchise » (la même garde que la facture).
   if (d.autoliquidation) return `${base} ${MENTION_AUTOLIQUIDATION}`;
-  return sousFranchise(d.regimeTva, d.tauxTva) ? `${base} ${mentionFranchise(d.dateEmission)}` : base;
+  return enFranchise(d) ? `${base} ${mentionFranchise(d.dateEmission)}` : base;
+}
+
+/**
+ * Le devis est-il en franchise ? L'autoliquidation d'abord, pour la raison
+ * écrite juste au-dessus : la mention, les colonnes et le mot du total se
+ * lisent sur cette seule réponse.
+ */
+function enFranchise(d: DevisPdfData): boolean {
+  return !d.autoliquidation && sousFranchise(d.regimeTva, d.tauxTva);
 }
 
 /**
@@ -327,8 +336,11 @@ export async function composerDevisPdf(
       : [],
     // L'échéancier sous le total ; `sansChiffrage` le saute avec les totaux.
     apresTotal: lignesApresTotal(data),
-    sansTva: !!data.autoliquidation,
-    libelleTotalTtc: data.autoliquidation ? "Total à payer" : undefined,
+    // En franchise comme en sous-traitance, aucune TVA ; en franchise, ni
+    // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).
+    sansTva: !!data.autoliquidation || enFranchise(data),
+    sansColonnesDeTva: enFranchise(data),
+    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? "Total à payer" : undefined,
     // Ses conditions générales, après le bon pour accord.
     // Ses conditions générales, puis le formulaire de rétractation.
     annexes: [annexeConditionsGenerales(data, sansPrix), annexeFormulaire(data, sansPrix)].filter(

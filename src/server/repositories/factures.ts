@@ -71,12 +71,14 @@ import { caseParDefaut, laCaseExiste } from "../../lib/services-a-la-personne";
 import { papierServicesALaPersonne, type CaseDuDocument } from "./services-a-la-personne";
 import { delaiDePaiement, echeanceMaxJours, referenceChorusLue } from "../../lib/facture-publique";
 import type { Creneau } from "../../lib/disponibilites";
+import { numeroTvaLu, TAUX_SANS_TVA } from "../../lib/autoliquidation";
+import { lignesDeLaPiece, sansTva } from "../../lib/franchise-tva";
 import {
-  numeroTvaLu,
-  TAUX_SANS_TVA,
-  tauxRendus,
-  tauxSousAutoliquidation,
-} from "../../lib/autoliquidation";
+  facturesEncoreALaTva,
+  mettreSansTvaCeQuiNEstPasParti,
+  poserLesTauxSansTva,
+  rendreLesTaux,
+} from "./pieces-sans-tva";
 import { avecCivilite, type CiviliteChoisie, type CiviliteClient } from "../../lib/civilite";
 import {
   categoriesDeLAvoir,
@@ -430,15 +432,36 @@ async function adressesDuJour(
   };
 }
 
+/** Une ligne d'une facture qui naît ou se reprend, avant d'avoir sa facture. */
+type LigneDeLaFactureNeuve = Omit<typeof lignesFacture.$inferInsert, "entrepriseId" | "factureId">;
+
+/**
+ * La facture se fera-t-elle sans TVA ? La sous-traitance vient du devis repris
+ * (ou de rien, sans devis), la franchise du régime d'aujourd'hui (`sansTva`) :
+ * **un devis envoyé à 20 % avant la franchise se facture sans TVA**, puisque
+ * c'est aujourd'hui que la facture part (BOFiP, BOI-TVA-DECLA-40-10-20, § 60).
+ */
+function auRegimeDuJour(
+  instantane: OrigineDeLaFacture,
+  regimeTva: "assujettie" | "franchise" | null | undefined
+): { instantane: OrigineDeLaFacture; sans: boolean } {
+  const sans = sansTva({ autoliquidation: instantane.autoliquidation, regimeTva });
+  if (!sans) return { instantane, sans };
+  // Le hors taxe EST le prix : aucune taxe ne s'y ajoute.
+  return { instantane: { ...instantane, tauxTva: TAUX_SANS_TVA, totalTva: "0.00", totalTtc: instantane.totalHt }, sans };
+}
+
+/** Les lignes posées sur leur facture, telles que la pièce les porte (`lignesDeLaPiece`). */
+function lignesAPoser(entrepriseId: string, factureId: string, lignes: LigneDeLaFactureNeuve[], sans: boolean) {
+  return lignesDeLaPiece(
+    lignes.map((l) => ({ ...l, tauxTva: l.tauxTva ?? null })),
+    sans
+  ).map((l) => ({ ...l, entrepriseId, factureId }));
+}
+
 /** Les lignes de la facture, recopiées de celles du devis. */
-function lignesRecopiees(
-  entrepriseId: string,
-  factureId: string,
-  lignes: (typeof lignesDevis.$inferSelect)[]
-) {
+function lignesDuDevis(lignes: (typeof lignesDevis.$inferSelect)[]): LigneDeLaFactureNeuve[] {
   return lignes.map((l) => ({
-    entrepriseId,
-    factureId,
     libelle: l.libelle,
     quantite: l.quantite,
     prixUnitaire: l.prixUnitaire,
@@ -521,19 +544,14 @@ export async function terminerChantier(ctx: Ctx, chantierId: string, maintenant:
       .where(eq(lignesDevis.devisId, devisSource.id))
       .orderBy(asc(lignesDevis.ordre));
 
-    const facture = await poserLaFactureBrouillon(tx, ctx, {
+    return poserLaFactureBrouillon(tx, ctx, {
       chantierId,
       // Du devis : le client, les prix et le délai — ce qu'il a accepté.
       instantane: instantaneDuDevis(devisSource),
+      lignes: lignesDuDevis(lignes),
       maintenant,
       delaiDuDevis: devisSource,
     });
-
-    if (lignes.length > 0) {
-      await tx.insert(lignesFacture).values(lignesRecopiees(ctx.entrepriseId, facture.id, lignes));
-    }
-
-    return facture;
   });
 }
 
@@ -567,7 +585,7 @@ async function poserLaFactureDuPassage(
   const montant = ligne ? montantDeLaLigne("1", ligne.prixUnitaireHt) : null;
   const totaux = montant ? totauxAvecReduction([{ montant, tauxTva: taux }], taux, null) : null;
 
-  const facture = await poserLaFactureBrouillon(tx, ctx, {
+  return poserLaFactureBrouillon(tx, ctx, {
     chantierId: chantier.id,
     instantane: {
       devisId: null,
@@ -586,25 +604,24 @@ async function poserLaFactureDuPassage(
       totalTva: totaux?.totalTva ?? "0.00",
       totalTtc: totaux?.totalTtc ?? "0.00",
     },
+    lignes:
+      ligne && montant
+        ? [
+            {
+              libelle: ligne.libelle,
+              quantite: "1",
+              unite: "passage",
+              prixUnitaire: ligne.prixUnitaireHt,
+              montant,
+              tauxTva: taux,
+              ordre: 1,
+              // Sans devis, une ligne est ordinaire, jamais un supplément (0085).
+              supplement: false,
+            },
+          ]
+        : [],
     maintenant,
   });
-
-  if (ligne && montant) {
-    await tx.insert(lignesFacture).values({
-      entrepriseId: ctx.entrepriseId,
-      factureId: facture.id,
-      libelle: ligne.libelle,
-      quantite: "1",
-      unite: "passage",
-      prixUnitaire: ligne.prixUnitaireHt,
-      montant,
-      tauxTva: taux,
-      ordre: 1,
-      // Sans devis, une ligne est ordinaire, jamais un supplément (0085).
-      supplement: false,
-    });
-  }
-  return facture;
 }
 
 /**
@@ -622,22 +639,27 @@ async function poserLaFactureDuPassage(
  * c'est-à-dire une facture sans mention légale, invisible tant qu'on ne facture
  * qu'avec devis (`CLAUDE.md` §3).
  *
- * Ce qui reste au dehors, et c'est voulu : les LIGNES. Elles sont recopiées du
- * devis d'un côté, saisies à la main de l'autre — il n'y a rien à mettre en
- * commun.
+ * **Les LIGNES y passent aussi depuis le 6 décembre 2026.** Recopiées du devis,
+ * tirées du contrat, ou aucune sans devis : elles restaient au dehors, faute de
+ * rien à mettre en commun. Leur TAUX l'est devenu : une facture en franchise
+ * naît sans TVA (`auRegimeDuJour`), et le régime se lit ici, avec le reste de
+ * l'émetteur. Laissée à chaque porte, la règle en aurait oublié une.
  */
 async function poserLaFactureBrouillon(
   tx: DbOrTx,
   ctx: Ctx,
   {
     chantierId,
-    instantane,
+    instantane: origine,
+    lignes = [],
     maintenant,
     delaiDuDevis,
   }: {
     chantierId: string;
     /** Le client et les prix — du devis, ou de la fiche client. */
     instantane: OrigineDeLaFacture;
+    /** Ses lignes : du devis, du contrat, ou aucune (une facture directe naît vide). */
+    lignes?: LigneDeLaFactureNeuve[];
     maintenant: Date;
     /**
      * Le délai de paiement du devis d'origine, celui que le client a accepté.
@@ -667,6 +689,7 @@ async function poserLaFactureBrouillon(
     .from(entreprises)
     .where(eq(entreprises.id, ctx.entrepriseId))
     .limit(1);
+  const { instantane, sans } = auRegimeDuJour(origine, entrepriseCourante?.regimeTva);
 
   // **La case d'une facture née SANS devis suit la règle d'un devis neuf**
   // (migration 0178) : une seule règle pour un document neuf, `caseParDefaut`.
@@ -744,6 +767,9 @@ async function poserLaFactureBrouillon(
       createdBy: ctx.utilisateurId,
     })
     .returning();
+  if (lignes.length > 0) {
+    await tx.insert(lignesFacture).values(lignesAPoser(ctx.entrepriseId, facture.id, lignes, sans));
+  }
 
   await tx
     .update(chantiers)
@@ -1009,27 +1035,29 @@ export async function reprendreLeDevisSurLaFacture(
     // pas du devis : les effacer ici ferait disparaître en silence le travail
     // qu'il a ajouté, au moment même où il croit ne remettre à jour que les
     // prix. Le supplément survit à toutes les reprises, par construction.
-    await tx
-      .delete(lignesFacture)
-      .where(and(eq(lignesFacture.factureId, f.id), eq(lignesFacture.supplement, false)));
-    if (lignes.length > 0) {
-      await tx.insert(lignesFacture).values(lignesRecopiees(ctx.entrepriseId, f.id, lignes));
-    }
     // **L'identité se rafraîchit aussi, et seulement parce que la facture est
     // encore un BROUILLON** (garde ci-dessus). Rien n'est parti chez le client :
     // reprendre le dernier devis sans reprendre l'IBAN du jour laisserait une
     // facture à moitié à jour — des prix de juin et des coordonnées de janvier.
+    // Le régime du jour avec : un devis repris en franchise se facture sans TVA.
     const [entrepriseCourante] = await tx
       .select(COLONNES_EMETTEUR)
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId))
       .limit(1);
+    const { instantane, sans } = auRegimeDuJour(instantaneDuDevis(d), entrepriseCourante?.regimeTva);
+    await tx
+      .delete(lignesFacture)
+      .where(and(eq(lignesFacture.factureId, f.id), eq(lignesFacture.supplement, false)));
+    if (lignes.length > 0) {
+      await tx.insert(lignesFacture).values(lignesAPoser(ctx.entrepriseId, f.id, lignesDuDevis(lignes), sans));
+    }
     await tx
       .update(factures)
       .set({
         // La sous-traitance vient du devis repris, avec ses taux : la facture
         // suit le devis, elle ne la décide pas (4 octobre 2026).
-        ...instantaneDuDevis(d),
+        ...instantane,
         ...identiteDeLEmetteur(entrepriseCourante),
         tauxAvantAutoliquidation: null,
         // Le délai du devis repris, compté depuis la date de la facture.
@@ -1139,10 +1167,19 @@ type Refus = { ok: false; raison: string };
 async function factureEncoreEnBrouillon(
   tx: DbOrTx,
   factureId: string
-): Promise<{ ok: true; devisId: string | null; autoliquidation: boolean } | Refus> {
+): Promise<{ ok: true; devisId: string | null; sansTva: boolean } | Refus> {
+  // **Le régime se lit avec elle, au jour du geste** (6 décembre 2026) : une
+  // ligne posée sur une facture en franchise ne porte aucune TVA, comme sous
+  // la sous-traitance (`sansTva`).
   const [f] = await tx
-    .select({ statut: factures.statut, devisId: factures.devisId, autoliquidation: factures.autoliquidation })
+    .select({
+      statut: factures.statut,
+      devisId: factures.devisId,
+      autoliquidation: factures.autoliquidation,
+      regimeTva: entreprises.regimeTva,
+    })
     .from(factures)
+    .innerJoin(entreprises, eq(entreprises.id, factures.entrepriseId))
     .where(eq(factures.id, factureId))
     .limit(1);
   // `withEntreprise` borne déjà à son entreprise : une facture d'à côté n'est
@@ -1151,7 +1188,7 @@ async function factureEncoreEnBrouillon(
   if (f.statut !== "brouillon") {
     return { ok: false, raison: "La facture est déjà arrêtée : elle ne se réécrit plus." };
   }
-  return { ok: true, devisId: f.devisId, autoliquidation: f.autoliquidation };
+  return { ok: true, devisId: f.devisId, sansTva: sansTva(f) };
 }
 
 /**
@@ -1191,7 +1228,7 @@ async function poserUneLigne(
   tx: DbOrTx,
   ctx: Ctx,
   factureId: string,
-  garde: { devisId: string | null; autoliquidation: boolean },
+  garde: { devisId: string | null; sansTva: boolean },
   taux: string | null | undefined,
   contenu: ContenuDeLigne
 ): Promise<{ ok: true; ligne: LigneSupplementaire } | Refus> {
@@ -1216,9 +1253,9 @@ async function poserUneLigne(
       entrepriseId: ctx.entrepriseId,
       factureId,
       ...contenu,
-      // Sous-traitance sans TVA : une ligne neuve naît sans TVA, quel que soit
-      // le taux de la catégorie où il l'ajoute (`src/lib/autoliquidation.ts`).
-      tauxTva: garde.autoliquidation ? TAUX_SANS_TVA : tauxLu,
+      // Une pièce sans TVA (sous-traitance ou franchise) : une ligne neuve naît
+      // sans TVA, quel que soit le taux de la catégorie où il l'ajoute (`sansTva`).
+      tauxTva: garde.sansTva ? TAUX_SANS_TVA : tauxLu,
       ordre: (dernier?.ordre ?? 0) + 1,
       // **Sur une facture directe, c'est une ligne ORDINAIRE** (migration
       // 0085). La marquer « supplément » ferait imprimer au client le titre
@@ -1379,8 +1416,8 @@ export async function majLigneDeFacture(
         // `undefined` : on ne touche pas au taux. `null` : on le RETIRE, et la
         // ligne retombe sur celui de la facture. Les confondre effacerait le
         // taux à chaque correction de libellé.
-        // Sous-traitance sans TVA : aucun taux ne s'y pose tant qu'elle l'est.
-        ...(champs.tauxTva !== undefined && !garde.autoliquidation ? { tauxTva: champs.tauxTva } : {}),
+        // Sans TVA (sous-traitance ou franchise) : aucun taux ne s'y pose.
+        ...(champs.tauxTva !== undefined && !garde.sansTva ? { tauxTva: champs.tauxTva } : {}),
       })
       .where(eq(lignesFacture.id, ligneId));
 
@@ -1623,33 +1660,6 @@ export async function majDateTravauxFacture(
 }
 
 /**
- * Met les taux de la pièce à zéro, et garde ceux d'avant pour les rendre.
- *
- * Seule une facture faite SANS devis bascule ici (4 octobre 2026) : celle qui
- * vient d'un devis en reprend la sous-traitance, taux compris.
- */
-async function poserLesTauxSansTva(tx: DbOrTx, factureId: string) {
-  const [f] = await tx
-    .select({ tauxTva: factures.tauxTva })
-    .from(factures)
-    .where(eq(factures.id, factureId))
-    .limit(1);
-  if (!f) return;
-  const lignes = await tx
-    .select({ id: lignesFacture.id, tauxTva: lignesFacture.tauxTva })
-    .from(lignesFacture)
-    .where(eq(lignesFacture.factureId, factureId));
-  const sans = tauxSousAutoliquidation({ tauxTva: f.tauxTva, lignes });
-  await tx
-    .update(factures)
-    .set({ tauxTva: sans.tauxTva, tauxAvantAutoliquidation: sans.avant })
-    .where(eq(factures.id, factureId));
-  if (lignes.length > 0) {
-    await tx.update(lignesFacture).set({ tauxTva: TAUX_SANS_TVA }).where(eq(lignesFacture.factureId, factureId));
-  }
-}
-
-/**
  * SOUS-TRAITANCE, SANS TVA — le bouton de la facture (`src/lib/autoliquidation.ts`).
  *
  * **Refusé en franchise** : un artisan en franchise ne facture déjà aucune TVA,
@@ -1675,8 +1685,6 @@ export async function majAutoliquidationFacture(
         clientCivilite: factures.clientCivilite,
         autoliquidation: factures.autoliquidation,
         clientNumeroTva: factures.clientNumeroTva,
-        tauxTva: factures.tauxTva,
-        avant: factures.tauxAvantAutoliquidation,
       })
       .from(factures)
       .where(eq(factures.id, factureId))
@@ -1720,23 +1728,8 @@ export async function majAutoliquidationFacture(
       return { ok: true, autoliquidation: true, clientNumeroTva: numero };
     }
 
-    const lignes = await tx
-      .select({ id: lignesFacture.id, tauxTva: lignesFacture.tauxTva })
-      .from(lignesFacture)
-      .where(eq(lignesFacture.factureId, factureId));
-    const [reglage] = await tx
-      .select({ taux: parametresChiffrage.tauxTvaDefaut })
-      .from(parametresChiffrage)
-      .where(eq(parametresChiffrage.entrepriseId, ctx.entrepriseId))
-      .limit(1);
-    const rendus = tauxRendus({ tauxTva: f.tauxTva, lignes }, f.avant, reglage?.taux ?? TAUX_TVA_PAR_DEFAUT);
-    await tx
-      .update(factures)
-      .set({ autoliquidation: false, tauxTva: rendus.tauxTva, tauxAvantAutoliquidation: null })
-      .where(eq(factures.id, factureId));
-    for (const l of rendus.lignes) {
-      await tx.update(lignesFacture).set({ tauxTva: l.tauxTva }).where(eq(lignesFacture.id, l.id));
-    }
+    await rendreLesTaux(tx, ctx.entrepriseId, factureId);
+    await tx.update(factures).set({ autoliquidation: false }).where(eq(factures.id, factureId));
     return { ok: true, autoliquidation: false, clientNumeroTva: f.clientNumeroTva };
   });
 }
@@ -1889,6 +1882,23 @@ export class FacturePasseLePlafondError extends Error {
   constructor(readonly arret: ArretDuPlafond) {
     super("Cette facture passe le plafond de la franchise.");
     this.name = "FacturePasseLePlafondError";
+  }
+}
+
+/**
+ * EN FRANCHISE, UNE FACTURE QUI PORTE ENCORE DE LA TVA NE PART PAS.
+ *
+ * Une TVA écrite sur une facture est due, même en franchise (BOFiP,
+ * BOI-TVA-DECLA-40-10-20, § 60). Toute porte qui pose un taux la met déjà à
+ * zéro (`sansTva`) ; celle-ci tient ce qui passerait quand même, un régime
+ * changé pendant qu'une ligne s'écrivait. **Elle se remet sans TVA, après le
+ * retour en arrière** (`emettreFacture`), et ne part pas : il relit le prix qui
+ * partira avant de l'envoyer, ses montants ne changent pas sous son doigt.
+ */
+export class FactureAvecTvaEnFranchiseError extends Error {
+  constructor() {
+    super("En franchise, une facture ne porte pas de TVA : elle vient d'être remise sans TVA. Relisez son total, puis envoyez-la.");
+    this.name = "FactureAvecTvaEnFranchiseError";
   }
 }
 
@@ -2345,6 +2355,11 @@ export async function emettreFacture(
     if (err instanceof FacturePasPriseParLaPlateformeError && err.famille === "coupee") {
       await marquerLaPlateformeCoupee(ctx, maintenant);
     }
+    if (err instanceof FactureAvecTvaEnFranchiseError) {
+      await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+        mettreSansTvaCeQuiNEstPasParti(tx, ctx.entrepriseId)
+      );
+    }
     throw err;
   }
 }
@@ -2401,6 +2416,12 @@ async function emettreDansLaBase(ctx: Ctx, factureId: string, maintenant: Date, 
     // périmé. La pièce porte ce qui est vrai le jour où elle part ; c'est la
     // règle que la reprise du devis applique déjà au brouillon.
     const emetteur = await emetteurDuJour(tx, ctx.entrepriseId);
+    if (
+      emetteur.entrepriseRegimeTva === "franchise" &&
+      (await facturesEncoreALaTva(tx, ctx.entrepriseId, [factureId])).length > 0
+    ) {
+      throw new FactureAvecTvaEnFranchiseError();
+    }
     // **LE PLAFOND DE LA FRANCHISE, ICI ET NULLE PART AILLEURS — sa planche du
     // 5 novembre 2026.** Comme le devis à jour juste au-dessus : c'est ici que
     // passe toute facture qui part, celle de l'écran comme celle d'un passage

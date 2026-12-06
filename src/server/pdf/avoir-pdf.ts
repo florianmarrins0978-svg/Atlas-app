@@ -92,18 +92,24 @@ export async function genererPdfAvoir(
       ["Facture", f.numeroCommercial],
       ["du", jourNumerique(f.dateEmission)],
     ],
-    // Ses mots sur la planche : « Total avoir TTC ».
-    libelleTotalTtc: "Total avoir TTC",
+    // Ses mots sur la planche : « Total avoir TTC ». En franchise, l'avoir
+    // rend un prix sans TVA, comme la facture qu'il rectifie : ni ligne ni
+    // colonne de TVA, et pas de « TTC » (sa A du 6 décembre 2026).
+    libelleTotalTtc: enFranchise ? "Total avoir" : "Total avoir TTC",
+    sansTva: enFranchise,
+    sansColonnesDeTva: enFranchise,
     titreNotes: "RECTIFICATION",
     notesEnGras: [
       `Rectifie la facture n° ${f.numeroCommercial} du ${jourNumerique(f.dateEmission)}, prestation de services.`,
       `Motif : ${data.motif}.`,
-      `Nouveau montant de la facture : ${enEuros(data.resteHt)} HT, ${enEuros(data.resteTva)} de TVA, ${enEuros(data.resteTtc)} TTC.`,
+      enFranchise
+        ? `Nouveau montant de la facture : ${enEuros(data.resteTtc)}.`
+        : `Nouveau montant de la facture : ${enEuros(data.resteHt)} HT, ${enEuros(data.resteTva)} de TVA, ${enEuros(data.resteTtc)} TTC.`,
     ],
     sousLeTotalHt: [],
     apresTotal: [
       { libelle: `Facture ${f.numeroCommercial}`, montant: new Decimal(f.totalTtc).toFixed(2), style: "doux" },
-      { libelle: "Nouveau montant TTC", montant: data.resteTtc, style: "grand" },
+      { libelle: enFranchise ? "Nouveau montant" : "Nouveau montant TTC", montant: data.resteTtc, style: "grand" },
     ],
     tampon: null,
     informations: [],

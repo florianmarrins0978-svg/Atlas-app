@@ -890,6 +890,15 @@ export type OptionsDocument = {
    * lirait comme une TVA à zéro, pas comme une TVA due par l'autre.
    */
   sansTva?: boolean;
+  /**
+   * Ni colonne « TVA % » ni « TOTAL TTC » : une pièce en franchise ne fait
+   * apparaître aucune TVA (BOFiP, BOI-TVA-DECLA-40-10-20, § 53), et un taux à
+   * zéro laisserait croire à un taux là où la loi veut sa phrase. Le prix hors
+   * taxe EST le prix à payer : « P.U. HT » et « TOTAL HT » restent, à la
+   * place des deux colonnes parties (sa A du 6 décembre 2026,
+   * `docs/franchise-tva-ce-que-dit-la-loi.md`).
+   */
+  sansColonnesDeTva?: boolean;
   /** « Acquittée le 21/09/2026 » — encadré d'or sous le net, quand tout est reçu. */
   tampon?: string | null;
   /** Des lignes d'information sous les notes, en petit : la main d'œuvre TTC. */
@@ -1289,15 +1298,23 @@ async function composerUneFois(
     bordEnTete = x - part(enTete);
     return x;
   };
-  const xTtc = placer(
-    DROITE,
-    false,
-    largeurDe(() => chiffrees.map((p) => formatMontant(p.ttc, data.devise)), ctx.sansGras),
-    largeurEnTete("TOTAL TTC")
-  );
-  const xTaux = placer(DROITE - 74, true, largeurDe(() => chiffrees.map((p) => tauxCourt(p.taux))), largeurEnTete("TVA %")); // centre de « TVA % »
+  // Sans les colonnes de TVA, le reste glisse de leur largeur vers la droite :
+  // « TOTAL HT » prend la place de « TOTAL TTC », au bord du papier.
+  const colonnesDeTva = !options.sansColonnesDeTva;
+  const decalage = colonnesDeTva ? 0 : 92;
+  const xTtc = colonnesDeTva
+    ? placer(
+        DROITE,
+        false,
+        largeurDe(() => chiffrees.map((p) => formatMontant(p.ttc, data.devise)), ctx.sansGras),
+        largeurEnTete("TOTAL TTC")
+      )
+    : DROITE;
+  const xTaux = colonnesDeTva
+    ? placer(DROITE - 74, true, largeurDe(() => chiffrees.map((p) => tauxCourt(p.taux))), largeurEnTete("TVA %")) // centre de « TVA % »
+    : DROITE;
   const xNet = placer(
-    DROITE - 92,
+    DROITE - 92 + decalage,
     false,
     Math.max(
       largeurDe(() => chiffrees.map((p) => formatMontant(p.net, data.devise))),
@@ -1306,22 +1323,22 @@ async function composerUneFois(
     largeurEnTete("TOTAL HT")
   );
   const xRem = remiseCourte
-    ? placer(DROITE - 150, true, largeurDe(() => [remiseCourte]), largeurEnTete("REM. %")) // centre de « Rem. % »
+    ? placer(DROITE - 150 + decalage, true, largeurDe(() => [remiseCourte]), largeurEnTete("REM. %")) // centre de « Rem. % »
     : 0;
   const xPrix = placer(
-    DROITE - 170 + placeDeLaRemise,
+    DROITE - 170 + placeDeLaRemise + decalage,
     false,
     largeurDe(() => chiffrees.map((p) => formatMontant(p.ligne.prixUnitaire, data.devise))),
     largeurEnTete("P.U. HT")
   );
   const xUnite = placer(
-    DROITE - 226 + placeDeLaRemise,
+    DROITE - 226 + placeDeLaRemise + decalage,
     true,
     largeurDe(() => papier.lignes.map((p) => uniteDeLaLigne(p.ligne.unite))),
     largeurEnTete("UNITÉ")
   ); // centre de « Unité »
   const xQte = placer(
-    DROITE - 254 + placeDeLaRemise,
+    DROITE - 254 + placeDeLaRemise + decalage,
     false,
     largeurDe(() => papier.lignes.map((p) => quantiteLisible(p.ligne.quantite))),
     largeurEnTete("QTÉ")
@@ -1352,8 +1369,10 @@ async function composerUneFois(
       ecrireEspaceADroite(ctx, "P.U. HT", xPrix, y, APPROCHE_ETIQUETTE, enTeteColonne);
       if (remiseCourte) ecrireEspaceCentre("REM. %", xRem, y, enTeteColonne);
       ecrireEspaceADroite(ctx, "TOTAL HT", xNet, y, APPROCHE_ETIQUETTE, enTeteColonne);
-      ecrireEspaceCentre("TVA %", xTaux, y, enTeteColonne);
-      ecrireEspaceADroite(ctx, "TOTAL TTC", xTtc, y, APPROCHE_ETIQUETTE, enTeteColonne);
+      if (colonnesDeTva) {
+        ecrireEspaceCentre("TVA %", xTaux, y, enTeteColonne);
+        ecrireEspaceADroite(ctx, "TOTAL TTC", xTtc, y, APPROCHE_ETIQUETTE, enTeteColonne);
+      }
     }
     y -= 9;
     trait(ctx, y, 1.2, ctx.teintes.encre);
@@ -1438,8 +1457,10 @@ async function composerUneFois(
           // Un travail ajouté sur la facture n'a pas reçu la remise du devis.
           if (remiseCourte && recoitLaRemise(ligne)) ecrireCentre(remiseCourte, xRem, y, { taille: 9 });
           ecrireADroite(ctx, formatMontant(p.net, data.devise), xNet, y, { taille: 9 });
-          ecrireCentre(tauxCourt(p.taux), xTaux, y, { taille: 9 });
-          ecrireADroite(ctx, formatMontant(p.ttc, data.devise), xTtc, y, { taille: 9, police: ctx.sansGras });
+          if (colonnesDeTva) {
+            ecrireCentre(tauxCourt(p.taux), xTaux, y, { taille: 9 });
+            ecrireADroite(ctx, formatMontant(p.ttc, data.devise), xTtc, y, { taille: 9, police: ctx.sansGras });
+          }
         }
       }
       y -= Math.max(lignesLibelle.length, 1) * 11 + 7;

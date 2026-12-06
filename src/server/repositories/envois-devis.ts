@@ -1,4 +1,5 @@
 import { nomAvecForme } from "@/lib/formes-juridiques";
+import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import type { CiviliteClient } from "../../lib/civilite";
 import { dansDelaiRetractation, jourIso } from "@/lib/jour";
 import { randomBytes, createHash } from "node:crypto";
@@ -475,6 +476,11 @@ export type EnvoiPourClient = {
     tauxTva: string;
     /** En sous-traitance, sans TVA (migration 0119) : ni ligne de TVA, ni 14 jours. */
     autoliquidation: boolean;
+    /**
+     * En franchise, la phrase qui tient lieu de TVA, au jour du devis
+     * (« TVA non applicable, art. 293 B du CGI ») ; `null` hors franchise.
+     */
+    franchise: string | null;
     entrepriseNom: string;
     clientNom: string | null;
     /** Recopiée sur le devis à son établissement (migration 0038). */
@@ -683,6 +689,10 @@ export async function lireParJeton(
         totalTtc: d.totalTtc,
         tauxTva: d.tauxTva,
         autoliquidation: d.autoliquidation,
+        franchise:
+          !d.autoliquidation && sousFranchise(d.entrepriseRegimeTva, d.tauxTva)
+            ? ligneDeTvaFranchise(d.dateEmission)
+            : null,
         // « … EI » pour un entrepreneur individuel (R526-27), comme sur le PDF.
         entrepriseNom: nomAvecForme(d.entrepriseNom, d.entrepriseFormeJuridique),
         clientNom: d.clientNom,

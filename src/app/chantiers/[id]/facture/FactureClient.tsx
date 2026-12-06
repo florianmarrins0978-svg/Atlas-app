@@ -172,7 +172,7 @@ export default function FactureClient({
   jetonDejaPrepare = null,
   jetonAcquittePrepare = null,
   regimeTva,
-  enFranchise,
+  franchise,
   reprise,
   avoirs,
   envoyeeLe,
@@ -198,7 +198,14 @@ export default function FactureClient({
    * reste de ce qu'il fait d'une facture envoyée, au-dessus du renvoi.
    */
   suite?: React.ReactNode;
-  enFranchise: boolean;
+  /**
+   * La phrase de la franchise quand la facture est sans TVA pour cette raison
+   * (« TVA non applicable, art. 293 B du CGI »), `null` sinon. Calculée au
+   * serveur : au régime du jour tant qu'elle se prépare, à celui qu'elle a
+   * figé une fois partie. Elle remplace la ligne de TVA, comme sur le papier,
+   * et retire l'interrupteur de sous-traitance : la facture est déjà sans TVA.
+   */
+  franchise: string | null;
   /** Ses avoirs (§413), lus parmi les règlements ; vide tant qu'elle n'est pas partie. */
   avoirs: readonly { id: string; numero: string; dateEmission: string; totalTtc: string }[];
   chantierId: string;
@@ -1039,7 +1046,7 @@ export default function FactureClient({
           une facture née d'un devis** (4 octobre 2026) : elle suit le devis,
           coché ou non. Reste celle faite sans devis, pour une entreprise. */}
       {!emise &&
-        !enFranchise &&
+        franchise === null &&
         initialFacture.devisId === null &&
         estUneEntreprise(initialFacture.clientNom, initialFacture.clientCivilite) && (
         <div
@@ -1134,6 +1141,8 @@ export default function FactureClient({
         )}
         {initialFacture.autoliquidation ? (
           <Ligne label="TVA, autoliquidation" valeur="0" />
+        ) : franchise !== null ? (
+          <Ligne label={franchise} valeur="0" repere="tva-franchise" />
         ) : (
           totaux.parTaux.map((categorie) => (
             <Ligne
@@ -1155,7 +1164,7 @@ export default function FactureClient({
             dessinait en gris ; sa demande d'août l'emporte. */}
         <div className="mt-2.5 pt-3.5 text-center" style={{ boxShadow: `inset 0 1px 0 ${colors.line}` }}>
           <p className="text-[13px] font-semibold uppercase tracking-[0.12em]" style={{ color: colors.ink }}>
-            {initialFacture.autoliquidation ? "Total à payer" : "Total TTC"}
+            {initialFacture.autoliquidation || franchise !== null ? "Total à payer" : "Total TTC"}
           </p>
           <p
             data-atlas="total-ttc-facture"
@@ -1596,9 +1605,11 @@ export default function FactureClient({
           <div className="py-1 pl-[13px]" style={{ borderLeft: `1px solid ${colors.or}` }}>
             <p className="text-[13px] leading-[1.4]" style={{ color: colors.ink }}>
               {clientPublic ? "En la téléchargeant" : "En l'envoyant"}, vous l&apos;arrêtez :{" "}
-              {regimeTva === "encaissements"
-                ? "elle ne se modifie plus, et entrera au relevé de TVA le jour où votre client vous paiera."
-                : "elle entre dans votre TVA et ne se modifie plus."}
+              {franchise !== null
+                ? "elle ne se modifie plus."
+                : regimeTva === "encaissements"
+                  ? "elle ne se modifie plus, et entrera au relevé de TVA le jour où votre client vous paiera."
+                  : "elle entre dans votre TVA et ne se modifie plus."}
             </p>
             <p className="mt-[3px] text-[12px]" style={{ color: colors.muted }}>
               Une correction passerait par un avoir.

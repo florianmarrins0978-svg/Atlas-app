@@ -10,6 +10,7 @@ import { essaiDuPrestataireEnCours } from "@/lib/essai-avec-carte";
 import { arreterLEssai } from "../paiement/stripe";
 import type { Ctx } from "./context";
 import { remettreLeModeleDans } from "./prestations-entretien";
+import { suivreLeRegime } from "./pieces-sans-tva";
 import { normaliserConditions, type ConditionsLues } from "@/lib/conditions-documents";
 import { TEXTE_ORIGINE_CONDITIONS_GENERALES } from "@/lib/conditions-generales";
 import {
@@ -462,11 +463,26 @@ export async function mettreAJourEntreprise(
     // rien à confirmer (« Votre SIRET » manque alors, à sa place).
     if (siretTape !== null) valeurs.siretAConfirmer = true;
     else if (data.siret !== undefined && valeurs.siret === null) valeurs.siretAConfirmer = false;
+    // **Le régime change : ce qui n'est pas parti le suit**, dans la même
+    // transaction (6 décembre 2026, `suivreLeRegime`). Sans cela, choisir la
+    // franchise laissait ses factures en préparation à 20 %, et une TVA écrite
+    // sur une facture est due, même en franchise.
+    const [regimeAvant] =
+      data.regimeTva !== undefined
+        ? await tx
+            .select({ regimeTva: entreprises.regimeTva })
+            .from(entreprises)
+            .where(eq(entreprises.id, ctx.entrepriseId))
+            .limit(1)
+        : [];
     const [e] = await tx
       .update(entreprises)
       .set(valeurs)
       .where(eq(entreprises.id, ctx.entrepriseId))
       .returning();
+    if (data.regimeTva !== undefined) {
+      await suivreLeRegime(tx, ctx.entrepriseId, regimeAvant?.regimeTva, data.regimeTva);
+    }
     // **Un essai par entreprise, reconnue à son SIREN** (migration 0195, sa
     // décision du 23 novembre 2026). Le SIRET tapé plus tard, dans Réglages ou
     // sur un devis, ferme le chemin de « Passer » à la création : si une AUTRE

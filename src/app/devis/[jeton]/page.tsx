@@ -181,7 +181,7 @@ export default async function PageDevisClient({ params }: { params: Promise<{ je
               dessous, au lieu de deux lignes de détail. */}
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-[17px] leading-tight" style={{ fontFamily: font.display }}>
-              {d.autoliquidation ? "Total à payer" : "Total TTC"}
+              {d.autoliquidation || d.franchise !== null ? "Total à payer" : "Total TTC"}
             </span>
             <span
               className="whitespace-nowrap text-[27px] leading-none tabular-nums"
@@ -191,8 +191,14 @@ export default async function PageDevisClient({ params }: { params: Promise<{ je
             </span>
           </div>
           {/* En sous-traitance, la TVA est due par l'entreprise qui le
-              sous-traite : pas de détail, la mention du papier suffit. */}
-          {!d.autoliquidation && (
+              sous-traite : pas de détail, la mention du papier suffit. En
+              franchise, la ligne dit pourquoi il n'y en a pas, à la place du
+              détail : « 0 € de TVA à 0 % » ferait croire à un taux. */}
+          {d.franchise !== null ? (
+            <p data-atlas="tva-franchise" className="mt-0.5 text-[13.5px] leading-snug" style={{ color: colors.inkSoft }}>
+              {d.franchise}
+            </p>
+          ) : !d.autoliquidation && (
             <p className="mt-0.5 text-[13.5px] leading-snug tabular-nums" style={{ color: colors.inkSoft }}>
               {euros(d.totalHt)} HT et {euros(d.totalTva)} de TVA à {Number(d.tauxTva)}&nbsp;%
             </p>

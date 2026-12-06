@@ -8,6 +8,8 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-06
 
+- **En franchise de TVA, plus aucune TVA ne part : la A codée** (`ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`, sur sa branche). Un compte en franchise faisait partir ses devis, factures et contrats à 20 %, la mention 293 B sous la TVA ; or une TVA écrite est due. Désormais tout naît à taux zéro, les brouillons suivent le régime quand il change, l'émission refuse une facture qui porterait encore une TVA, et la migration 0215 remet sans TVA ce qui était en préparation. À l'écran, « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; sur le papier, plus de colonnes « TVA % » ni « TOTAL TTC », plus de « TTC » nulle part. Les pièces parties ne bougent pas. Suites base et batterie : sur son « oui ».
+
 - **La franchise de TVA : la loi lue avant de coder la A** (`docs/franchise-tva-ce-que-dit-la-loi.md`). Sa demande : se renseigner avant de coder. Le BOFiP confirme qu'aucune TVA ne doit apparaître sur une pièce en franchise et qu'une TVA écrite est due ; la A tient, à une correction près sur le papier (plus de colonnes « TVA % » ni « TOTAL TTC »). La mention de 2027 (L. 233-3 du CIBS) que Cause porte déjà est confirmée sur Légifrance. Rien n'est codé.
 
 - **La ligne « Version » quitte Réglages dans l'application en ligne.** Sa demande, capture à l'appui : *« il n'y a pas ça dans les applis »*. Elle reste sur son espace d'essai, où elle sert à vérifier qu'un correctif est arrivé ; ailleurs le bloc n'est plus rendu, et la version n'est plus lue pour lui (`src/app/reglages/page.tsx`). La fiche du mode d'emploi le dit, et prouve désormais la condition : elle rougissait avant le changement (`test-mode-emploi.ts`).

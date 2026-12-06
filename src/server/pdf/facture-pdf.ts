@@ -95,7 +95,16 @@ export function mentionLegaleFacture(data: FacturePdfData): string {
   // d'avant 0039 (régime nul), `sousFranchise` répondrait « franchise », et la
   // pièce porterait deux mentions qui se contredisent.
   if (data.autoliquidation) return `${base} ${MENTION_AUTOLIQUIDATION}`;
-  return sousFranchise(data.regimeTva, data.tauxTva) ? `${base} ${mentionFranchise(data.dateEmission)}` : base;
+  return enFranchise(data) ? `${base} ${mentionFranchise(data.dateEmission)}` : base;
+}
+
+/**
+ * La facture est-elle en franchise ? L'autoliquidation passe avant le taux, pour
+ * la raison écrite juste au-dessus : la mention, les colonnes et le mot du
+ * total se lisent sur cette seule réponse.
+ */
+function enFranchise(data: FacturePdfData): boolean {
+  return !data.autoliquidation && sousFranchise(data.regimeTva, data.tauxTva);
 }
 
 export type OptionsFacturePdf = {
@@ -159,7 +168,9 @@ function informations(data: FacturePdfData): string[] {
     .times(new Decimal(1).minus(remise.dividedBy(100)))
     .times(new Decimal(1).plus(new Decimal(parTaux[0].taux).dividedBy(100)))
     .toDecimalPlaces(2);
-  return [`Pour information, montant de la main d’œuvre TTC : ${enEuros(ttc.toFixed(2))}.`];
+  // En franchise, aucune taxe n'est comprise : « TTC » le dirait.
+  const taxe = enFranchise(data) ? "" : " TTC";
+  return [`Pour information, montant de la main d’œuvre${taxe} : ${enEuros(ttc.toFixed(2))}.`];
 }
 
 export async function composerFacturePdf(
@@ -187,9 +198,11 @@ export async function composerFacturePdf(
     sousLeTotalHt: data.mainDoeuvreHt ? [{ libelle: LIBELLE_MAIN_DOEUVRE, montant: data.mainDoeuvreHt }] : [],
     apresTotal: lignesApresTotal(data),
     // Sous-traitance : la maquette du 3 octobre 2026, ni ligne de TVA ni
-    // « TTC » là où il n'y a pas de taxe.
-    sansTva: !!data.autoliquidation,
-    libelleTotalTtc: data.autoliquidation ? "Total à payer" : undefined,
+    // « TTC » là où il n'y a pas de taxe. En franchise, pas davantage, et ni
+    // « TVA % » ni « TOTAL TTC » dans les colonnes (sa A du 6 décembre 2026).
+    sansTva: !!data.autoliquidation || enFranchise(data),
+    sansColonnesDeTva: enFranchise(data),
+    libelleTotalTtc: data.autoliquidation || enFranchise(data) ? "Total à payer" : undefined,
     tampon: tamponAcquittee(data.totalTtc, data.reglements ?? []),
     informations: informations(data),
     mentionLegale: () => mentionLegaleFacture(data),
