@@ -1,5 +1,11 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/fiche-client-plus-jolie.html`. Sa demande : *« Propose-moi quelque chose de plus joli pour cette page-là. »* Trois onglets sur la vraie fiche figée : Aujourd'hui, A (mêmes cases et mêmes places, remises d'aplomb), B (A, et le devis sur un socle clair en bas). **Rien n'est codé ; il choisit A, B ou rien.** Ce que le code demandera s'il choisit : `FormulaireNouveauChantier.tsx` (espacements, adresse en zone de texte qui grandit, socle pour B), `DicterCoordonnees.tsx` (la phrase de la dictée sous le titre, plus dans la colonne du micro), `ChoixCivilite.tsx` (le rail, **qui change aussi « Ses coordonnées »**, `SesCoordonnees.tsx`, le même composant). Contrôle à refaire alors : que la fiche tienne sans défiler sur 430 × 932 avec une adresse de deux lignes.
+
+**Défaut trouvé en regardant sa capture, indépendant de son choix :** « Je rédige à la main » est collé à gauche, alors que `PrimaryButton` lui donne `width: 66%` et `alignSelf: center`. `align-self` ne fait rien dans un parent qui n'est pas flex (le `<div>` qui l'entoure, `FormulaireNouveauChantier.tsx`, `part="66%"`). Les deux propositions le centrent ; s'il n'en retient aucune, il reste à corriger (test rouge d'abord : la position du bouton sous le micro).
+
 ## ⏳ SA PANNE SUR L'IPHONE : À SURVEILLER, LA CAUSE N'EST PAS CONNUE (6 décembre 2026)
 
 **Vers 11 h le 6 décembre, il est entré par l'icône** (double vérification, puis l'accueil), sur la version 7975ecc : la page anglaise n'est pas revenue. Rien n'a été corrigé pour cela, la cause reste inconnue et non reproduite. Si elle revient, l'écran « Une erreur » écrit désormais sa cause : lui demander la capture du bloc « Détail ».

@@ -165,6 +165,15 @@ body {
 body:has(.atlas-sous-l-heure) {
   padding-top: 0;
 }
+/* **Et la page prend le fond de la porte** — 6 décembre 2026. Sous l'heure de
+ * l'appli installée, l'iPhone peint le fond de la page, pas l'écran posé dessus :
+ * la marge retirée ci-dessus ne suffisait pas, le bandeau crème restait (sa
+ * capture de 0 h 21). Trois pages d'essai ouvertes depuis leur icône l'ont
+ * tranché : seule celle au fond sombre n'en avait pas (`couleur-du-haut.ts`). */
+html:has(.atlas-sous-l-heure),
+html:has(.atlas-sous-l-heure) body {
+  background: var(--atlas-fond-de-la-porte);
+}
 .atlas-sous-l-heure {
   padding-top: env(safe-area-inset-top);
 }
