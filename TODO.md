@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI (6 décembre 2026)
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/les-verts-de-l-appli.html`. Sa question : plusieurs verts dans l'appli ? Oui, huit en Origine (`CHANGELOG.md`, 6 décembre). La planche montre le vrai micro de la note vocale dans chacun. **Rien n'est codé ; il dit lesquels garder.** S'il en retire, ce sont des jetons de `src/lib/chartes.ts` (Origine, et ce qu'ils deviennent dans les six autres chartes) : niveau à calculer, et chaque écran qui les emploie se regarde.
+
 ## ⏳ UNE PLANCHE À REGARDER : VOS PRIX, À L'ACCUEIL (6 décembre 2026)
 
 Son idée, après un premier devis dicté sur un compte sans prix : *« un petit message qui s'affiche en expliquant, et qui mène vers ce raccourci : remplissez vos prix pour pouvoir commencer à faire vos devis à la dictée »*. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/vos-prix-a-l-accueil.html, posée sur l'accueil figé d'un compte neuf (celui de la planche de l'inscription, 23 novembre ; pas refigé, un serveur demande son « oui »). Une carte « Vos prix » au-dessus de la visite guidée, dans la même grammaire ; « Remplir mes prix » ouvre Mes tarifs (`/reglages/tarifs`, qui mène aussi à ses grilles). Règle proposée : la carte se montre tant que l'entreprise n'a aucun prix (ni tarif, ni case de grille) ; « Plus tard » la cache jusqu'à la prochaine ouverture ; un prix posé l'éteint pour de bon. **Rien n'est codé.**
