@@ -4,6 +4,10 @@
 
 Plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne même sans prix du jour, un arbre par ligne (`ARCHITECTURE.md` §644, `docs/lot-compte-neuf-sans-prix-invente.md`). Niveau 3 (l'argent, 68 points d'entrée). Joués ici : types, style, `test-lignes-vendables` (rouge puis vert), les contrôles de forme. **Non joués, sur sa consigne** : les suites base (`test-proposition-prix`, `test-main-oeuvre-dictee-db`, `test-devis-grilles`, `test-dictee-devis-identite`) et la batterie. Rien ne part sur `main` avant son « oui » et une batterie verte.
 
+## À VÉRIFIER : « TVA (20 %) » SUR LE DEVIS D'UN COMPTE EN FRANCHISE (6 décembre 2026)
+
+Vu en regardant l'écran du devis d'un compte neuf créé en franchise de TVA (`creerSonCompte`, `tva: "franchise"`) : la ligne des totaux affiche « TVA ( 20 %) », à 0 € faute de prix. La mention 293 B s'imprime au pied du PDF (`src/server/repositories/devis.ts`), mais rien n'a été vérifié sur un devis chiffré : les totaux et le PDF ajoutent-ils 20 % à un artisan en franchise ? Hors du lot du compte neuf, non touché. Test rouge d'abord si c'est un défaut.
+
 ## VOS PRIX, À L'ACCUEIL : CODÉE LE 6 DÉCEMBRE 2026, ATTEND SA BATTERIE
 
 **Il l'a choisie le jour même** (*« tu peux coder la planche vos prix à l'accueil »*), règle comprise. Codée dans un lot à part, parti de `main` : `CarteVosPrix.tsx`, `aDejaUnPrix` (`src/server/repositories/prix-poses.ts`), le témoin « Plus tard » (`src/lib/carte-vos-prix.ts`). Niveau 3 (les prix). **Pas joués, faute de son « oui »** : `test-prix-poses-db.ts`, `test-carte-vos-prix-e2e.ts`, la batterie, et l'écran regardé (`npm run voir -- /` sur un compte neuf). `ARCHITECTURE.md` §645.
