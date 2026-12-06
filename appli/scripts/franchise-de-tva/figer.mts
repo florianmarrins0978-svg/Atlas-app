@@ -73,12 +73,12 @@ try {
     await page.fill('input[name="email"]', email);
     await page.fill('input[name="password"]', MOT_DE_PASSE);
     await page.click('button[type="submit"]');
-    await page.waitForURL((u) => !u.pathname.startsWith("/login"), { timeout: 180000 });
+    await page.waitForURL((u: URL) => !u.pathname.startsWith("/login"), { timeout: 180000 });
     const garder = async (nom: string) => writeFileSync(`${S}/${nom}.json`, JSON.stringify(await corps(page, contexte)));
     // L'écran se fige une fois posé : React a rempli les champs.
     const pose = async (selecteur: string) => {
       await page.waitForFunction(
-        (s) => { const n = document.querySelector(s); return !!n && Object.keys(n).some((k) => k.startsWith("__react")); },
+        (s: string) => { const n = document.querySelector(s); return !!n && Object.keys(n).some((k) => k.startsWith("__react")); },
         selecteur, { timeout: 180000 }
       );
       await page.waitForTimeout(1200);
