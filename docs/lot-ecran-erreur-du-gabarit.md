@@ -8,8 +8,8 @@
 |---|---|
 | **Ta panne** | **pas encore réparée** : elle ne se reproduit pas ici. Ce lot permet de la lire |
 | **Ce qui change pour toi** | à la place de la page anglaise, l'écran d'erreur de Cause, en français, avec un bloc « Détail » qui écrit ce qui a échoué |
-| **Ce que j'attends de toi** | ouvrir Cause depuis l'icône, et m'envoyer la capture de cet écran |
-| **Batterie** | voir plus bas |
+| **Ce que j'attends de toi** | ouvrir https://app.cause.fr, et m'envoyer la capture de cet écran |
+| **Batterie** | complète, au vert : 228 suites navigateur sur 228, la connexion derrière un proxy réussie |
 
 ## Ce que j'ai cherché avant de corriger
 
@@ -18,9 +18,13 @@
 | Ton parcours sur https://app.cause.fr, avec un vrai compte d'essai (edennature.contact+essai@gmail.com) : création, code reçu dans ta boîte, conditions, double vérification, accueil, déconnexion, reconnexion avec code | **aucune erreur**, dans Chrome à la taille d'un iPhone |
 | Le même parcours en vraie production sur ce poste | **aucune erreur** |
 | La boucle de redirections du premier soir | corrigée le 5 décembre, et bien servie par app.cause.fr |
+| Le même parcours avec le moteur de Safari (WebKit), en se présentant comme un iPhone, sur un second compte d'essai (edennature.contact+essai2@gmail.com, double vérification active) | **aucune erreur** |
+| Ton essai : Safari directement, puis une fenêtre de navigation privée | **la même page anglaise**, les deux fois |
 | Une panne posée exprès dans le cadre de l'appli | **exactement ta page anglaise**, mot pour mot, boutons « Reload » et « Back » compris |
 
-La dernière ligne dit d'où vient ta page : une erreur levée **dans ton téléphone**, dans une pièce qui entoure tous les écrans (le cadre, la barre du bas, l'assistant). Next.js affiche alors sa page de secours, qui ne dit rien de l'erreur. Comme elle ne se produit que chez toi, il fallait d'abord pouvoir la lire.
+L'avant-dernière ligne dit d'où vient ta page : une erreur levée **dans ton téléphone**, dans une pièce qui entoure tous les écrans (le cadre, la barre du bas, l'assistant). Next.js affiche alors sa page de secours, qui ne dit rien de l'erreur. Comme elle ne se produit que chez toi, il fallait d'abord pouvoir la lire.
+
+**Une erreur de ma part, corrigée ici.** Je t'ai écrit que la panne venait de l'état de ton compte, puisqu'un compte neuf passait. C'était faux : en navigation privée, aucun compte n'est connecté, et la page anglaise revient quand même. La panne touche donc Safari sur ton iPhone dès la page d'accueil, et ni l'icône ni ton compte n'y sont pour rien. Ce qui la distingue des essais faits ici reste à lire sur l'écran de ce lot (version d'iOS probable, sans certitude).
 
 ## Point par point
 
@@ -49,6 +53,5 @@ La dernière ligne dit d'où vient ta page : une erreur levée **dans ton télé
 
 | | Qui |
 |---|---|
-| La capture de l'écran « Une erreur » depuis ton icône | toi |
+| La capture de l'écran « Une erreur », dans Safari ou depuis l'icône | toi |
 | Corriger la vraie cause, test rouge d'abord | moi, dès la capture |
-| En attendant : ouvrir https://app.cause.fr dans Safari plutôt que par l'icône. Si ça marche là, la panne tient à ce que l'icône garde de son côté | toi, si tu veux essayer |

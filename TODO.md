@@ -2,7 +2,7 @@
 
 ## ⏳ SA PANNE SUR L'IPHONE : LIRE LA CAUSE SUR SA CAPTURE, PUIS LA CORRIGER (6 décembre 2026)
 
-Depuis l'icône de Cause sur son iPhone : la page anglaise « This page couldn't load », recharger n'y change rien. Non reproduit ici (Chrome, production locale et app.cause.fr). L'écran d'erreur de Cause écrit désormais la cause (bloc « Détail ») : dès sa capture, corriger à la racine avec un test rouge. Piste non vérifiée : un état propre à l'appli installée (cookies et stockage séparés de Safari). Ouvrir https://app.cause.fr dans Safari dirait si c'est le cas.
+Depuis l'icône de Cause sur son iPhone : la page anglaise « This page couldn't load », recharger n'y change rien. Non reproduit ici (Chrome, production locale, app.cause.fr, et le moteur WebKit de Safari en se présentant comme un iPhone). **Ni l'icône ni son compte** : la même page revient dans Safari et en navigation privée, donc sans aucun compte connecté, dès `/bienvenue`. Ce qui reste propre à son iPhone, probablement la version d'iOS (non vérifié). L'écran d'erreur de Cause écrit désormais la cause (bloc « Détail ») : dès sa capture, corriger à la racine avec un test rouge.
 
 ## ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
 

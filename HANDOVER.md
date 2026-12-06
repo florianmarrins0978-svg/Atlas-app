@@ -2,7 +2,7 @@
 
 ## L'ÉCRAN D'ERREUR DU GABARIT (6 décembre 2026) : SA PANNE N'EST PAS ENCORE RÉPARÉE
 
-`ARCHITECTURE.md` §642, `docs/lot-ecran-erreur-du-gabarit.md`. Sa panne (page anglaise, appli installée sur son iPhone) n'est PAS comprise : elle ne se reproduit pas ici. Ce lot la rend lisible. **La suite : sa capture de l'écran « Une erreur », bloc « Détail ».** Le nom et le message disent le composant ; corriger alors à la racine, test rouge d'abord. Un compte d'essai existe sur app.cause.fr : edennature.contact+essai@gmail.com, double vérification active (sa clé et son mot de passe ne sont PAS dans le dépôt). Pour reproduire une panne du gabarit dans un navigateur : la méthode de `test-ecran-erreur-global-e2e.ts`.
+`ARCHITECTURE.md` §642, `docs/lot-ecran-erreur-du-gabarit.md`. Sa panne (page anglaise sur son iPhone, depuis l'icône, dans Safari ET en navigation privée, donc sans compte connecté) n'est PAS comprise : elle ne se reproduit pas ici, même avec le moteur WebKit présenté en iPhone. Ce lot la rend lisible. **La suite : sa capture de l'écran « Une erreur », bloc « Détail ».** Le nom et le message disent le composant ; corriger alors à la racine, test rouge d'abord. Deux comptes d'essai existent sur app.cause.fr : edennature.contact+essai@gmail.com et +essai2, double vérification active (sa clé et son mot de passe ne sont PAS dans le dépôt). Pour reproduire une panne du gabarit dans un navigateur : la méthode de `test-ecran-erreur-global-e2e.ts`.
 
 ## LE SITE SUR CAUSE.FR (5 décembre 2026)
 
