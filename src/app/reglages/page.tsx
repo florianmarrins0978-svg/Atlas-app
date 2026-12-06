@@ -57,7 +57,11 @@ export default async function ReglagesPage() {
   // aller-retour.
   const [role, etatVersion, entreprise, liaison, plateforme, editeur, ideeFaite] = await Promise.all([
     getRole(ctx),
-    versionEtRetard(),
+    // **Hors espace d'essai, aucune version à l'écran** — sa demande du
+    // 6 décembre 2026 : *« il n'y a pas ça dans les applis »*. Elle sert à
+    // vérifier qu'un correctif est arrivé sur SON banc ; un artisan n'en fait
+    // rien, et l'application en ligne la donne déjà au journal de livraison.
+    estBancDEssai() ? versionEtRetard() : null,
     getEntreprise(ctx),
     liaisonDeLEntreprise(ctx),
     liaisonPlateforme(ctx),
@@ -68,7 +72,7 @@ export default async function ReglagesPage() {
   // refuserait tout autre compte, et une ligne qui n'est pas la sienne ne se
   // calcule pas.
   const nouvelles = editeur ? nouvellesEnMots(await nombreDIdeesNouvelles(ctx)) : null;
-  const version = etatVersion.ligne;
+  const version = etatVersion?.ligne ?? null;
 
   // **LA BASE PORTE-T-ELLE LE SCHÉMA QUE CE CODE ATTEND ? — sa panne du
   // 13 septembre 2026.** *« Plus rien ne fonctionne ! »* : « Planning » et
@@ -161,121 +165,123 @@ export default async function ReglagesPage() {
             jamais arrivé jusqu'à lui, dont l'espace suit `main`. Il a lu une
             date de la même heure — les deux avançaient en parallèle — et conclu
             qu'il avait tout. La date ne mentait pas ; elle ne suffisait pas. */}
-        <div className="mx-[26px] mt-[30px] border-t pt-[18px]" style={{ borderColor: colors.line }}>
-          <p className={`mb-[6px] ${libelleCaps}`} style={{ color: colors.inkSoft }}>
-            Version
-          </p>
-          <p className="text-[13px]" style={{ color: colors.inkSoft }}>
-            {version ?? "inconnue, cette installation n'annonce pas sa version."}
-          </p>
-
-          {/* **LE CAS QUI LUI A COÛTÉ UNE SOIRÉE, dit en toutes lettres.**
-
-              Le 21 août 2026 : *« Ça n'a pas marché, j'ai encore l'ancienne
-              version. Pourtant j'ai rechargé les mises à jour. »* Les deux
-              étaient vrais — le code neuf était bien arrivé sur le disque, et
-              le serveur exécutait bien celui de la veille. La ligne ci-dessus
-              lisait le disque : elle confirmait la mise à jour à l'instant
-              précis où elle aurait dû avertir que rien de neuf n'était servi.
-
-              En or, comme tout ce qui attend un geste de lui (`CLAUDE.md`) —
-              et il y a bien un geste à faire : rouvrir l'espace de travail. */}
-          {etatVersion.enRetard && (
-            <div className="mt-3 py-1 pl-[15px]" style={{ borderLeft: `1px solid ${colors.or}` }}>
-              <p className="text-[13px]" style={{ color: colors.ink }}>
-                Du code plus récent est déjà là, mais l&apos;application exécute encore la
-                version ci-dessus : elle a été construite avant.
-              </p>
-              <p className="mt-1 text-[12px]" style={{ color: colors.muted }}>
-                En attente : {etatVersion.enAttente}. Arrêtez puis rouvrez l&apos;espace de
-                travail. Il se reconstruira au démarrage.
-              </p>
-            </div>
-          )}
-
-          {/* **LA BASE, quand elle n'a pas suivi — sa panne du 13 septembre
-              2026.** Une base en retard ne rend pas l'application vieille : elle
-              en fait TOMBER des écrans, au hasard de la colonne qu'ils touchent.
-              Ce soir-là il a lu « Impossible de charger le planning » et un
-              numéro de six chiffres, et il a conclu — légitimement — que
-              l'application était cassée.
-
-              **Rien ne s'affiche quand tout concorde.** Une ligne « base à
-              jour » de plus sur cet écran serait du bruit les 364 autres jours
-              (`CLAUDE.md` §3, le moins de mots possible) ; elle n'apparaît que
-              lorsqu'il y a un geste à faire.
-
-              En or, comme tout ce qui attend un geste de lui — et le geste est
-              juste en dessous, le même bouton. Il n'efface aucune donnée
-              (`CLAUDE.md` §4 septies). */}
-          {base && !base.accordee && (
-            <div className="mt-3 py-1 pl-[15px]" style={{ borderLeft: `1px solid ${colors.or}` }}>
-              <p className="text-[13px]" style={{ color: colors.ink }}>
-                {base.manquantes.length > 0
-                  ? `La base a ${base.manquantes.length} version(s) de retard sur l'application : certains écrans ne s'afficheront pas.`
-                  : `La base est en avance sur l'application : certains écrans ne s'afficheront pas.`}
-              </p>
-              <p className="mt-1 text-[12px]" style={{ color: colors.muted }}>
-                Touchez « Chercher les dernières corrections » : rien ne sera effacé.
-              </p>
-            </div>
-          )}
-
-          {/* Dit en toutes lettres, parce que « main » tout seul ne veut rien
-              dire pour lui : le dernier mot est la branche suivie, et un travail
-              livré ailleurs n'arrivera JAMAIS ici, quelle que soit la date.
-
-              **Sur le banc d'essai SEULEMENT**, comme le bouton ci-dessous. Une
-              application déployée n'a pas de dépôt : sa version vient de la
-              chaîne de livraison et ne porte aucune branche
-              (`src/server/version-executee.ts`). Cette phrase y serait donc du
-              jargon, et un jargon FAUX — le pire des deux. */}
-          {estBancDEssai() && (
-            <p className="mt-1 text-[12px]" style={{ color: colors.muted, opacity: 0.85 }}>
-              Le dernier mot est la branche suivie. Un correctif livré sur une autre
-              branche n&apos;arrivera pas ici, même en cherchant les corrections.
+        {etatVersion && (
+          <div className="mx-[26px] mt-[30px] border-t pt-[18px]" style={{ borderColor: colors.line }}>
+            <p className={`mb-[6px] ${libelleCaps}`} style={{ color: colors.inkSoft }}>
+              Version
             </p>
-          )}
-
-          {/* **La version LENTE se dit, parce qu'elle explique ses propres
-              pannes.** Le 12 août 2026, le patron photographie « An unexpected
-              response was received from the server. » — et sa pile d'appel
-              commence par `.next/dev` : son banc servait la version lente, où
-              chaque écran se compile au premier appel pendant que le relais de
-              GitHub abandonne au bout d'une minute. Ce panneau était donc le
-              symptôme de cet état-là, que rien à l'écran n'annonçait.
-
-              **Et il promettait de trop — corrigé le 20 août 2026.** Sa phrase
-              se terminait par « la version rapide prend le relais dès que la
-              construction aboutit ». Ce soir-là, elle n'aboutissait pas et
-              n'allait jamais aboutir : son veilleur était tombé, et c'est lui
-              qui construit. Le panneau lui demandait d'attendre quelque chose
-              qui n'arriverait pas. Ce qu'il a le droit de promettre vit
-              désormais dans `src/lib/version-lente.ts`. */}
-          {estBancDEssai() && process.env.NODE_ENV !== "production" && (
-            <p className="mt-3 text-[12px] leading-snug" style={{ color: colors.alert }}>
-              Vous êtes sur la <b>version lente</b>, celle qui se construit encore.{" "}
-              {panneauVersionLente(etatVersionLente()).phrase}
+            <p className="text-[13px]" style={{ color: colors.inkSoft }}>
+              {version ?? "inconnue, cette installation n'annonce pas sa version."}
             </p>
-          )}
 
-          {/* Sur le banc d'essai seulement, et pour le PROPRIÉTAIRE seulement :
-              une application déployée ne va pas chercher son propre code, ce
-              serait une porte d'entrée, et tirer du code n'est pas un geste de
-              salarié.
+            {/* **LE CAS QUI LUI A COÛTÉ UNE SOIRÉE, dit en toutes lettres.**
 
-              **Ceci ne protège rien à soi seul, et c'est voulu :** la garde qui
-              compte est dans `mettreAJourApplicationAction`, qui refuse un
-              membre même appelée directement. Cacher le bouton évite seulement
-              de proposer à quelqu'un un geste qu'on lui refusera.
+                Le 21 août 2026 : *« Ça n'a pas marché, j'ai encore l'ancienne
+                version. Pourtant j'ai rechargé les mises à jour. »* Les deux
+                étaient vrais — le code neuf était bien arrivé sur le disque, et
+                le serveur exécutait bien celui de la veille. La ligne ci-dessus
+                lisait le disque : elle confirmait la mise à jour à l'instant
+                précis où elle aurait dû avertir que rien de neuf n'était servi.
 
-              `estBancDEssai()` plutôt que la variable en direct : c'est la
-              seule fonction qui décide de ce qu'est un banc, et l'action
-              emploie la même (`src/profil-banc.ts`). */}
-          {estBancDEssai() && role === "proprietaire" && (
-            <BoutonMiseAJour derniereIssue={await derniereIssueMiseAJour()} />
-          )}
-        </div>
+                En or, comme tout ce qui attend un geste de lui (`CLAUDE.md`) —
+                et il y a bien un geste à faire : rouvrir l'espace de travail. */}
+            {etatVersion.enRetard && (
+              <div className="mt-3 py-1 pl-[15px]" style={{ borderLeft: `1px solid ${colors.or}` }}>
+                <p className="text-[13px]" style={{ color: colors.ink }}>
+                  Du code plus récent est déjà là, mais l&apos;application exécute encore la
+                  version ci-dessus : elle a été construite avant.
+                </p>
+                <p className="mt-1 text-[12px]" style={{ color: colors.muted }}>
+                  En attente : {etatVersion.enAttente}. Arrêtez puis rouvrez l&apos;espace de
+                  travail. Il se reconstruira au démarrage.
+                </p>
+              </div>
+            )}
+
+            {/* **LA BASE, quand elle n'a pas suivi — sa panne du 13 septembre
+                2026.** Une base en retard ne rend pas l'application vieille : elle
+                en fait TOMBER des écrans, au hasard de la colonne qu'ils touchent.
+                Ce soir-là il a lu « Impossible de charger le planning » et un
+                numéro de six chiffres, et il a conclu — légitimement — que
+                l'application était cassée.
+
+                **Rien ne s'affiche quand tout concorde.** Une ligne « base à
+                jour » de plus sur cet écran serait du bruit les 364 autres jours
+                (`CLAUDE.md` §3, le moins de mots possible) ; elle n'apparaît que
+                lorsqu'il y a un geste à faire.
+
+                En or, comme tout ce qui attend un geste de lui — et le geste est
+                juste en dessous, le même bouton. Il n'efface aucune donnée
+                (`CLAUDE.md` §4 septies). */}
+            {base && !base.accordee && (
+              <div className="mt-3 py-1 pl-[15px]" style={{ borderLeft: `1px solid ${colors.or}` }}>
+                <p className="text-[13px]" style={{ color: colors.ink }}>
+                  {base.manquantes.length > 0
+                    ? `La base a ${base.manquantes.length} version(s) de retard sur l'application : certains écrans ne s'afficheront pas.`
+                    : `La base est en avance sur l'application : certains écrans ne s'afficheront pas.`}
+                </p>
+                <p className="mt-1 text-[12px]" style={{ color: colors.muted }}>
+                  Touchez « Chercher les dernières corrections » : rien ne sera effacé.
+                </p>
+              </div>
+            )}
+
+            {/* Dit en toutes lettres, parce que « main » tout seul ne veut rien
+                dire pour lui : le dernier mot est la branche suivie, et un travail
+                livré ailleurs n'arrivera JAMAIS ici, quelle que soit la date.
+
+                **Sur le banc d'essai SEULEMENT**, comme le bouton ci-dessous. Une
+                application déployée n'a pas de dépôt : sa version vient de la
+                chaîne de livraison et ne porte aucune branche
+                (`src/server/version-executee.ts`). Cette phrase y serait donc du
+                jargon, et un jargon FAUX — le pire des deux. */}
+            {estBancDEssai() && (
+              <p className="mt-1 text-[12px]" style={{ color: colors.muted, opacity: 0.85 }}>
+                Le dernier mot est la branche suivie. Un correctif livré sur une autre
+                branche n&apos;arrivera pas ici, même en cherchant les corrections.
+              </p>
+            )}
+
+            {/* **La version LENTE se dit, parce qu'elle explique ses propres
+                pannes.** Le 12 août 2026, le patron photographie « An unexpected
+                response was received from the server. » — et sa pile d'appel
+                commence par `.next/dev` : son banc servait la version lente, où
+                chaque écran se compile au premier appel pendant que le relais de
+                GitHub abandonne au bout d'une minute. Ce panneau était donc le
+                symptôme de cet état-là, que rien à l'écran n'annonçait.
+
+                **Et il promettait de trop — corrigé le 20 août 2026.** Sa phrase
+                se terminait par « la version rapide prend le relais dès que la
+                construction aboutit ». Ce soir-là, elle n'aboutissait pas et
+                n'allait jamais aboutir : son veilleur était tombé, et c'est lui
+                qui construit. Le panneau lui demandait d'attendre quelque chose
+                qui n'arriverait pas. Ce qu'il a le droit de promettre vit
+                désormais dans `src/lib/version-lente.ts`. */}
+            {estBancDEssai() && process.env.NODE_ENV !== "production" && (
+              <p className="mt-3 text-[12px] leading-snug" style={{ color: colors.alert }}>
+                Vous êtes sur la <b>version lente</b>, celle qui se construit encore.{" "}
+                {panneauVersionLente(etatVersionLente()).phrase}
+              </p>
+            )}
+
+            {/* Sur le banc d'essai seulement, et pour le PROPRIÉTAIRE seulement :
+                une application déployée ne va pas chercher son propre code, ce
+                serait une porte d'entrée, et tirer du code n'est pas un geste de
+                salarié.
+
+                **Ceci ne protège rien à soi seul, et c'est voulu :** la garde qui
+                compte est dans `mettreAJourApplicationAction`, qui refuse un
+                membre même appelée directement. Cacher le bouton évite seulement
+                de proposer à quelqu'un un geste qu'on lui refusera.
+
+                `estBancDEssai()` plutôt que la variable en direct : c'est la
+                seule fonction qui décide de ce qu'est un banc, et l'action
+                emploie la même (`src/profil-banc.ts`). */}
+            {estBancDEssai() && role === "proprietaire" && (
+              <BoutonMiseAJour derniereIssue={await derniereIssueMiseAJour()} />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

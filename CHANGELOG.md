@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-06
 
+- **La ligne « Version » quitte Réglages dans l'application en ligne.** Sa demande, capture à l'appui : *« il n'y a pas ça dans les applis »*. Elle reste sur son espace d'essai, où elle sert à vérifier qu'un correctif est arrivé ; ailleurs le bloc n'est plus rendu, et la version n'est plus lue pour lui (`reglages/page.tsx`). La fiche du mode d'emploi le dit, et prouve désormais la condition : elle rougissait avant le changement (`test-mode-emploi.ts`).
 - **« Facultatif. » sous la question de l'IBAN, à la création du compte.** Sa demande : que les gens sachent qu'ils peuvent la passer sans problème. La question n'était déjà pas obligatoire (« Passer » existait) ; seul le mot manquait. `src/lib/creation-compte.ts`, tenu par `scripts/test-creation-compte.ts` (vu rouge avant).
 
 - **L'icône de Cause s'ajoute enfin avec le C point sur l'écran d'accueil de l'iPhone.** La feuille d'ajout de Safari montrait une tuile grise avec la lettre C, alors que le lien était juste, l'icône servie en 200 et visible dans la feuille de partage. Ce qui manquait : un fichier d'icône à la racine du site. `public/apple-touch-icon.png`, plus `-precomposed`, `-180x180` et `-180x180-precomposed` ; le `<link>` du gabarit racine vise `/apple-touch-icon.png` ; `scripts/generer-icones.mjs` les écrit. Batterie complète au vert, et confirmé par lui sur son iPhone. `ARCHITECTURE.md` §643.
