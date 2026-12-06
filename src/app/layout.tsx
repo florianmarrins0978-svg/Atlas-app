@@ -220,9 +220,7 @@ export default async function RootLayout({
     // `--atlas-fond-de-la-porte` est posé pour tous : la porte se monte aussi
     // après une navigation interne, que ce gabarit ne rejoue pas, et
     // `globals.css` le donne à la page dès qu'elle est là.
-    <html
-      lang="fr"
-      translate="no"
+    <html lang="fr" translate="no"
       style={{ "--atlas-fond-de-la-porte": FOND_DE_LA_PORTE, ...(charteChoisie ? variablesEnStyle(charteChoisie) : {}) } as React.CSSProperties}
     >
       <body className="font-body antialiased">
