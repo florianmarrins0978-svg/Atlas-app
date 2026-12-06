@@ -8,6 +8,9 @@
 // Réglages dit « Pas de TVA », et le devis comme la facture ajoutent 20 %.
 //   A : la grammaire de la sous-traitance, qu'il a choisie le 3 octobre 2026
 //       (5B : ni ligne de TVA sur le papier, « Total à payer », la mention).
+//       Corrigée le 6 décembre, après lecture de la loi
+//       (`docs/franchise-tva-ce-que-dit-la-loi.md`) : le papier perd aussi les
+//       colonnes « TVA % » et « TOTAL TTC », le « HT » reste.
 //   B : un seul prix, sans « HT » ni colonne de TVA.
 // Le papier proposé sort d'un prototype jetable de la correction, joué hors du
 // dépôt sur la même base : ce sont les vrais PDF qu'elle produirait.
@@ -20,7 +23,7 @@ const image = (chemin) => `data:image/jpeg;base64,${readFileSync(chemin).toStrin
 
 const OPTIONS = [
   { cle: "aujourdhui", mot: "Aujourd'hui", dit: "Réglages dit « Pas de TVA », et Cause ajoute 20\u00a0%." },
-  { cle: "a", mot: "A", dit: "Comme la sous-traitance : la TVA se dit non applicable, le reste ne bouge pas." },
+  { cle: "a", mot: "A", dit: "La TVA se dit non applicable, et le papier n'a plus aucune colonne de TVA." },
   { cle: "b", mot: "B", dit: "Un seul prix : ni HT, ni ligne de TVA, la mention sous le total." },
 ];
 const ECRANS = [
