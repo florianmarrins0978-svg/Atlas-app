@@ -47,6 +47,7 @@ qui ne se résoudra pas en codant.
 17. [Laisser un client refuser les nouvelles conditions sans perdre ses données](#17-laisser-un-client-refuser-les-nouvelles-conditions-sans-perdre-ses-données)
 18. [Changer la mention de TVA des factures en franchise avant fin 2027](#18-changer-la-mention-de-tva-des-factures-en-franchise-avant-fin-2027)
 19. [Rendre les paiements inaltérables, puis signer l'attestation de caisse](#19-rendre-les-paiements-inaltérables-puis-signer-lattestation-de-caisse)
+20. [Donner à Claude un accès limité à Scaleway (prévu le 6 décembre 2026)](#20-donner-à-claude-un-accès-limité-à-scaleway-prévu-le-6-décembre-2026)
 
 ---
 
@@ -1364,4 +1365,37 @@ qu'avec des entreprises, celui dont tous les paiements passent par la banque.
 | ~~signer le volet 1 pour la version de décembre 2026~~ | vous | ~~fait le 30 novembre 2026 : votre « je signe », après relecture des quatre phrases~~. Une version neuve du texte demandera une signature neuve |
 
 Le détail et les sources : `docs/coins-du-ticket-et-fec.md`, section 6.
+
+---
+
+## 20. Donner à Claude un accès limité à Scaleway (prévu le 6 décembre 2026)
+
+**Qui :** vous pour créer les clés, Claude pour le reste.
+
+**Votre souhait, le 5 décembre 2026 :** que Claude puisse vérifier et régler
+lui-même les problèmes sur Scaleway. **Décidé ce soir-là : deux clés limitées,
+jamais votre clé principale.** Une clé qui peut tout supprimer serait donnée à
+toutes vos sessions à la fois, y compris celles qui lisent des textes venus de
+ChatGPT : une seule erreur pourrait effacer la base de vos clients, sans retour.
+
+| Clé | Ce qu'elle permet | Ce qu'elle ne peut pas faire |
+|---|---|---|
+| **Lecture** (droits « ReadOnly » sur le projet de Cause) | voir l'état, les journaux, les déploiements, les sauvegardes | rien modifier |
+| **Conteneurs** (droits d'écriture sur les conteneurs seulement) | redémarrer, redéployer, changer un réglage de l'appli | toucher à la base de données ou au stockage des fichiers |
+
+**Dans cet ordre :**
+
+1. **Vous** : console Scaleway, IAM, Applications. Créer l'application
+   « Lecture Claude », lui donner une règle en lecture seule sur le projet de
+   Cause, créer sa clé API.
+2. **Vous** : dire à Claude « c'est prêt ». Il ouvre un formulaire sécurisé ;
+   la clé ne se colle **jamais** dans la conversation.
+3. **Claude, en premier** : vérifier que la base Scaleway a ses **sauvegardes
+   automatiques** activées. C'est ce qui protège vos données, avant toute clé
+   d'écriture.
+4. **Ensuite seulement**, la clé « Conteneurs », de la même façon.
+
+Un problème de déploiement se corrige toujours d'abord dans le dépôt (le
+déploiement automatique a déjà sa clé et ses contrôles) : une modification faite
+à la main sur Scaleway ne laisse pas de trace pour la session suivante.
 

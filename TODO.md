@@ -1,5 +1,11 @@
 # Prochaines tâches
 
+## ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
+
+1. **L'accès limité à Scaleway** : `docs/A-FAIRE.md` §20. Il crée la clé de lecture, Claude ouvre `request_credential` (hôte `api.scaleway.com`), puis vérifie **d'abord** les sauvegardes automatiques de la base. La clé d'écriture, conteneurs seulement, vient après. Jamais de clé qui touche la base ou le stockage.
+2. **Son icône grise, NON RÉSOLUE** : il l'a refait depuis app.cause.fr/bienvenue (capture du 6 décembre, 0 h 26), la feuille d'ajout de Safari montre encore le C gris. Mon explication « l'iPhone garde l'icône du premier ajout » était FAUSSE. Vu de dehors, tout est juste : le lien est dans le `<head>`, l'icône et celles du manifeste partent en 200 sans connexion, PNG valide, WhatsApp l'affiche. Deux pages d'essai pour trancher, sur son téléphone : `appli/essai-icone-a.html` (le lien pointe vers app.cause.fr) et `appli/essai-icone-b.html` (une copie sur github.io). Lecture dans le commentaire des pages. Rien n'est corrigé tant qu'on ne sait pas.
+   **Résultat, sa capture du 6 décembre, 0 h 50 : Essai A ET Essai B sont gris.** Essai B est le cas d'école (une page statique, un `<link rel="apple-touch-icon">`, un PNG 180 opaque, alpha minimum 255, vérifié) : un iPhone ordinaire y montre l'icône. Le défaut est donc **sur son iPhone ou son Safari**, pas dans Cause. Ne rien changer au code de l'icône. Pistes, aucune vérifiée : onglet en navigation privée, Mode Isolement, bloqueur de contenu ou VPN/DNS filtrant, protection avancée contre l'empreinte réglée sur « toute la navigation ». Le test qui tranche : Essai B ajouté depuis l'iPhone de quelqu'un d'autre.
+
 ## ⏳ EN PRODUCTION, LE CODE DE CRÉATION DE COMPTE NE PART PAS (5 décembre 2026, 22 h 46)
 
 Sa capture : un premier inscrit sur https://app.cause.fr reçoit « Le code n’a pas pu partir. Appuyez sur « Renvoyer ». ». Ce texte ne sort que d'un envoi Brevo refusé ou injoignable (`src/server/repositories/verification-email.ts`, `src/server/courriel/brevo.ts`) : le code de l'appli fait ce qu'il doit, c'est la configuration de l'envoi qui manque. **Non diagnostiqué ici** : les journaux Scaleway et la console Brevo ne s'ouvrent que depuis son compte, et cet environnement ne joint pas app.cause.fr.
@@ -15,6 +21,11 @@ Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son co
 **Sa capture de 22 h 49** : chez Brevo, le blocage des adresses IP est **activé pour les clés API**, une seule adresse autorisée (172.166.156.168, Microsoft, autorisée automatiquement le 14 septembre : son ancien espace), et **4 adresses non autorisées**, bloquées. C'est la cause du point 1, à 90 %. Remède retenu : désactiver le blocage pour les clés API. Autoriser les 4 adresses ne tiendrait pas, car un conteneur Scaleway change d'adresse de sortie. La clé `cause-production` ne sait qu'envoyer des e-mails transactionnels, donc le risque laissé ouvert reste borné.
 
 **Fait par lui le 5 décembre 2026** : blocage désactivé pour les clés API. Reste ouvert, à décider par lui avant les premiers clients nombreux : une adresse de sortie fixe chez Scaleway (passerelle publique sur `cause-prive`), puis le blocage réactivé avec cette seule adresse. Sans elle, une clé `cause-production` qui fuirait enverrait des e-mails au nom de contact@cause.fr depuis n'importe où.
+
+## LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)
+
+Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. `test-double-verification-sans-boucle.ts` tient la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
+
 
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2
 
@@ -61,13 +72,24 @@ sur la branche `claude/modest-albattani-fw7sim`. Reste : la batterie (niveau 3,
 argent), **sur son « oui » seulement**, puis `main`. La suite navigateur
 `test-dossiers-comptables-e2e.ts` porte un cas neuf, jamais joué.
 
-## ⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)
+## ⏳ L'ICÔNE RESTE LE C POINT : IL FAUT QU'ELLE ARRIVE SUR SON IPHONE (5 décembre 2026)
+
+**Sa décision, devant la planche 9 :** *« Non, j'aime pas en fait. Il faut vraiment que ça soit le C point comme celui qui était censé être dans l'appli. »* Le C point est déjà installé dans le code depuis le 18 novembre (`public/icones/apple-touch-icon.png`, regardé ce jour). Les planches 8 et 9 sont **écartées** ; elles restent, elles racontent le chemin.
+
+**Le vrai travail : son iPhone affiche la tuile de secours (C blanc sur gris).** Il n'a pas reçu l'icône. Hypothèses, aucune vérifiée : l'appli a été ajoutée avant le 18 novembre, ou depuis une adresse qui demande une connexion (iOS va chercher l'icône sans cookies).
+
+- **Le geste sûr qu'on lui donne** : ajouter Cause une seconde fois à l'écran d'accueil depuis Safari, à la même adresse, et regarder la nouvelle icône. **Ne pas lui faire supprimer l'ancienne** avant de savoir : une appli d'écran d'accueil iOS a son propre stockage, et `src/app/chantiers/[id]/notes-gardees.ts` y garde des notes dans IndexedDB ; la supprimer peut perdre des notes non envoyées (`CLAUDE.md` §4 septies).
+- Si la nouvelle est encore grise : demander depuis quelle adresse il l'ajoute, et regarder ce que cette adresse rend pour `/icones/apple-touch-icon.png` sans connexion.
+- **Regardé le 5 décembre au soir, sur son accord (hôtes `app.cause.fr` et `cause.fr` ouverts à l'environnement) :** `app.cause.fr` est juste. La page `/bienvenue` déclare `apple-touch-icon`, le fichier répond 200 sans connexion et il est identique octet pour octet à `public/icones/apple-touch-icon.png` (le C point). L'adresse de son espace (`…-3000.app.github.dev`) rend 404 sur la même icône sans connexion. Hypothèse la plus probable : l'icône de son écran d'accueil a été ajoutée depuis l'adresse de son espace, ou avant le 18 novembre. Le remède est le geste ci-dessus, depuis `app.cause.fr`.
+- **Sa capture du même soir** : l'aperçu du lien app.cause.fr dans WhatsApp montre le C point, l'écran d'accueil non. Revu : aucune page ne remplace les icônes du gabarit racine, aucun script ne touche aux `<link>`, l'icône part en 200 sans connexion avec les en-têtes de Safari. Rien à corriger côté serveur. Une icône d'écran d'accueil iOS est prise UNE fois, à l'ajout, et jamais rafraîchie ; app.cause.fr ne sert que depuis le premier déploiement réussi du 5 décembre. Une icône ajoutée avant, ou d'ailleurs, reste grise pour toujours. Pas vérifiable ici (pas de Safari) : c'est son nouvel ajout qui le dira.
+
+## ~~⏳ UNE PLANCHE À REGARDER : AUSE SORT DU C (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
 
 **Sa réponse devant la planche du C en couleurs (ci-dessous) :** *« garde le C blanc sur fond noir, ouvre un petit peu plus le C, pas beaucoup plus mais un petit peu plus, et écrit AUSE collé à l'intérieur du C et qui traverse et qui sort par la bouche du C. »*
 
 **La planche :** `appli/icone-de-cause-9.html`. Le C d'Inter 400 blanc sur noir, ses bouts reculés (masque `OUVERTURES`), AUSE en Inter qui part contre la paroi intérieure et sort par l'ouverture. Réglages : ouverture (comme avant, un peu plus, encore un peu), taille de AUSE (petit, moyen, grand), épaisseur (fin, gras), couleur (blanc, or, gris). **Ce qu'il a à dire : un choix par réglage.** Le mot qui dépasse oblige à rendre le C plus petit que sur la planche 8.
 
-## ⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)
+## ~~⏳ UNE PLANCHE À REGARDER : LE C GRIS, EN COULEURS (5 décembre 2026)~~ écartée le 5 décembre, il garde le C point
 
 **Sa demande, avec une capture de son écran d'accueil (Cause y porte un C blanc sur gris) :** *« le C, gris, en vrai, je l'aime bien. Juste, garde-moi le C comme ça. Et le fond gris, tu me le mets différentes couleurs [...] je te laisse un peu te faire ton kiff. »*
 

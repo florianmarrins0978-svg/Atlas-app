@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { accueilDuRole, cheminAutorise } from "@/lib/acces-roles";
 import { estCheminPublic } from "@/lib/chemins-publics";
 import { accesDeLaPersonne } from "@/server/autorisation";
-import { getCurrentCtx } from "@/server/session-ctx";
+import { getCurrentCtxPourActiver } from "@/server/session-ctx";
 import { garderLAdresseVerifiee, garderLesDocumentsLegaux } from "@/server/garde-etapes-du-compte";
 import { CompteFermeError } from "@/server/db/with-entreprise";
 import { carteAPoser } from "@/server/repositories/abonnements";
@@ -80,7 +80,13 @@ export async function garderLaPage(): Promise<void> {
   let ctx;
   let acces;
   try {
-    ctx = await getCurrentCtx();
+    // **Sans exiger la double vérification — la panne du 5 décembre 2026.**
+    // Cette garde tourne AUSSI sur `/double-verification` et sur les deux
+    // étapes qui la précèdent : l'exiger ici renvoyait l'écran qui l'active à
+    // lui-même (« trop de redirections », au premier soir de la production).
+    // Elle reste exigée par `getCurrentCtx`, que chaque écran appelle pour lire
+    // ses données (`test-double-verification-sans-boucle.ts`).
+    ctx = await getCurrentCtxPourActiver();
     acces = await accesDeLaPersonne(ctx);
   } catch (err) {
     /**

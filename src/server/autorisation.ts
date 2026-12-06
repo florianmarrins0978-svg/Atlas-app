@@ -124,8 +124,11 @@ export async function peutOuvrir(ctx: Ctx, chemin: string): Promise<boolean> {
  */
 export async function roleDeLaSession(): Promise<Role | null> {
   try {
-    const { getCurrentCtx } = await import("./session-ctx");
-    return await getRole(await getCurrentCtx());
+    // Sans exiger la double vérification : le gabarit lit ce rôle sur
+    // `/double-verification` même, et l'exiger l'y renvoyait en boucle (panne
+    // du 5 décembre 2026). Un rôle dessine la barre d'onglets, il n'ouvre rien.
+    const { getCurrentCtxPourActiver } = await import("./session-ctx");
+    return await getRole(await getCurrentCtxPourActiver());
   } catch (err) {
     if (typeof (err as { digest?: unknown })?.digest === "string") throw err;
     return null;

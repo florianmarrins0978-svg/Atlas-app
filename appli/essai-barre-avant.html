@@ -5,19 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Barre avant">
+<meta name="apple-mobile-web-app-title" content="Essai 1">
 <meta name="theme-color" content="#f5f3ee">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Barre avant</title>
+<title>Essai 1</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #101210; color: #ecebe4; font: 17px -apple-system, system-ui, sans-serif; }
-  body { padding-top: env(safe-area-inset-top); box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  html, body { margin: 0; background: #f5f3ee; font: 17px -apple-system, system-ui, sans-serif; }
+  body { padding-top: env(safe-area-inset-top); }
+  .porte { min-height: 100dvh; padding-top: env(safe-area-inset-top); box-sizing: border-box; background: #101210; color: #ecebe4; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  body:has(.porte) { padding-top: 0; }
   h1 { font: 34px ui-serif, Georgia, serif; margin: 0 0 12px; }
   p { margin: 0 24px; opacity: .8; }
 </style>
 </head>
 <body>
-  <h1>Aujourd’hui</h1>
-  <p>Ajoutez cette page à l’écran d’accueil, ouvrez-la depuis son icône, et regardez le haut de l’écran.</p>
+  <div class="porte">
+    <h1>Essai 1</h1>
+    <p>Ouvrez cette page depuis son icône et regardez le haut de l’écran, sous l’heure.</p>
+  </div>
 </body>
 </html>
