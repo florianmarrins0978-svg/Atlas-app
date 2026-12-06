@@ -1,8 +1,22 @@
 # Prochaines tâches
 
-## ⏳ SA PANNE SUR L'IPHONE : LIRE LA CAUSE SUR SA CAPTURE, PUIS LA CORRIGER (6 décembre 2026)
+## ⏳ SA PANNE SUR L'IPHONE : À SURVEILLER, LA CAUSE N'EST PAS CONNUE (6 décembre 2026)
+
+**Vers 11 h le 6 décembre, il est entré par l'icône** (double vérification, puis l'accueil), sur la version 7975ecc : la page anglaise n'est pas revenue. Rien n'a été corrigé pour cela, la cause reste inconnue et non reproduite. Si elle revient, l'écran « Une erreur » écrit désormais sa cause : lui demander la capture du bloc « Détail ».
 
 Depuis l'icône de Cause sur son iPhone : la page anglaise « This page couldn't load », recharger n'y change rien. Non reproduit ici (Chrome, production locale, app.cause.fr, et le moteur WebKit de Safari en se présentant comme un iPhone). **Ni l'icône ni son compte** : la même page revient dans Safari et en navigation privée, donc sans aucun compte connecté, dès `/bienvenue`. Ce qui reste propre à son iPhone, probablement la version d'iOS (non vérifié). L'écran d'erreur de Cause écrit désormais la cause (bloc « Détail ») : dès sa capture, corriger à la racine avec un test rouge.
+
+## ⏳ LE BANDEAU « ESSAI GRATUIT » FLOUTÉ PAR L'IPHONE, SOUS L'HEURE (6 décembre 2026)
+
+Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants / S'abonner » est flou, comme le titre « Double vérification » juste avant. Aucun flou n'est écrit dans Cause (`RubanEssai.tsx` est un simple bandeau, aucun `backdrop-filter` dans `src/`) : c'est l'iPhone (iOS 26) qui floute une bande sous l'heure, plus haute que `env(safe-area-inset-top)`, et le ruban commence juste à cette marge (`globals.css`, `body`). La correction fait commencer l'écran sous cette bande, ce qui demande de la mesurer sur son iPhone (une page d'essai ouverte depuis l'icône). **Sa décision : « Si une autre session travaille dessus on attend. »** C'est la session de la bande sous l'heure (`claude/trusting-archimedes-r5nhwz`, « que l'iPhone peint sous l'heure ») qui la prend.
+
+## ⏳ LA DOUBLE VÉRIFICATION SUR SON IPHONE : LE BOUTON N'A RIEN OUVERT (6 décembre 2026, non vérifié)
+
+Il a écrit : *« il n'y a pas d'appli d'authentification qui s'ouvre »*, après « Ajouter à mon appli d'authentification » (`SectionDoubleVerification.tsx`, lien `otpauth://`). Il a d'abord tapé un code faux, puis la feuille d'iOS « Ajouter un code de validation » (appli Mots de passe) est apparue, et l'activation a abouti. On ne sait pas si c'est le bouton qui l'a ouverte. Deux points à vérifier sur son iPhone avant de toucher : le lien ouvre-t-il l'appli Mots de passe depuis l'appli installée ; et la phrase de l'étape cite Google Authenticator, alors que l'appli Mots de passe de l'iPhone suffit.
+
+## ⏳ LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR (6 décembre 2026)
+
+Constaté pendant la batterie du lot IBAN : à la 64ᵉ minute, `node scripts/verrou-batterie.mjs etat` répondait « Aucune batterie en cours : le dossier est libre », alors que le processus 26256 vivait et mesurait encore. Le dernier signe du verrou datait du lancement des suites navigateur (`dernierSigne`), et celles-ci durent plus que le plafond de silence de quarante-cinq minutes. La garde ne protège donc plus la fin de chaque batterie, contrairement à ce que dit `CLAUDE.md` §5 (« un verrou dont le processus vit tient désormais »). À corriger dans `scripts/verrou-batterie.mjs` (un processus vivant qui est bien celui de la batterie ne devrait pas céder au plafond), test rouge d'abord.
 
 ## ⏳ À FAIRE DEMAIN, 6 DÉCEMBRE 2026 (sa demande : « si je te demande qu'est-ce qu'il y a à faire demain, tu me diras qu'il y a ça »)
 

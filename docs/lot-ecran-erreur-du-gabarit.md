@@ -55,3 +55,13 @@ L'avant-dernière ligne dit d'où vient ta page : une erreur levée **dans ton t
 |---|---|
 | La capture de l'écran « Une erreur », dans Safari ou depuis l'icône | toi |
 | Corriger la vraie cause, test rouge d'abord | moi, dès la capture |
+
+## Depuis : tu es entré, et l'IBAN
+
+| | |
+|---|---|
+| **6 décembre, vers 11 h** | tu es entré par l'icône (double vérification, puis l'accueil) : la page anglaise n'est pas revenue. Rien n'a été corrigé pour cela et la cause reste inconnue ; si elle revient, l'écran « Une erreur » l'écrira |
+| **« Facultatif. » sous « Votre IBAN ? »** | en ligne, vu sur app.cause.fr. Batterie complète au vert (654 suites de la base, 228 suites navigateur). `src/lib/creation-compte.ts`, tenu par `scripts/test-creation-compte.ts`, vu rouge avant |
+| **Le bandeau « Essai gratuit » flou** | c'est l'iPhone qui floute la bande sous l'heure. Ta décision : la session qui travaille sur cette bande le prend. Noté dans `TODO.md` |
+| **Le bouton de la double vérification** | tu as écrit que rien ne s'ouvrait. Noté dans `TODO.md`, à vérifier sur ton iPhone avant de corriger |
+
