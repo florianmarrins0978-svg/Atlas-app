@@ -36,14 +36,14 @@
  * **Il ne peut pas bloquer pour toujours.** Une batterie tuée — c'est arrivé
  * trois fois aujourd'hui — laisserait sinon le dossier gelé jusqu'au
  * lendemain. Ce qui prouve sa vie est SON PROCESSUS : un verrou dont le
- * processus a disparu ne vaut plus rien. Le signe de vie, rafraîchi entre deux
- * étapes, n'est qu'un garde-fou de dernier recours contre un PID recyclé — d'où
- * son plafond très large.
+ * processus a disparu, ou dont le numéro a été repris par un autre, ne vaut
+ * plus rien.
  *
  * **Il ne tue rien.** Il refuse, il nomme ce qui tourne, et il rend la décision
  * à qui sait — comme `_batterie-solitaire.ts`.
  * ───────────────────────────────────────────────────────────────────────────
  */
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -73,11 +73,25 @@ export const CHEMIN_VERROU = path.join(RACINE, ".atlas-batterie-en-cours.json");
  *
  * **La correction est de changer la PREUVE, pas d'allonger le délai.** Ce qui
  * dit qu'une batterie tourne, c'est que son processus est vivant : `kill(pid, 0)`
- * le demande au système, et aucun timer n'a besoin de partir pour cela. Le
- * silence ne sert plus que de garde-fou contre un PID recyclé par le système
- * bien plus tard — d'où un plafond large, jamais un seuil serré.
+ * le demande au système, et aucun timer n'a besoin de partir pour cela.
+ *
+ * ─── ET C'EST LE MÊME PROCESSUS : SA NAISSANCE, PAS UN PLAFOND DE SILENCE ───
+ *
+ * **Payé le 6 décembre 2026, pendant la batterie du lot IBAN.** Un numéro de
+ * processus se recycle : une batterie morte sans rendre son verrou pouvait
+ * voir son numéro repris, et geler le dossier pour rien. La parade était un
+ * plafond de silence de quarante-cinq minutes, sur la foi d'une phrase
+ * (« une batterie ne dure jamais quarante-cinq minutes ») que la batterie a
+ * démentie : elle dure soixante-cinq minutes, et ses suites navigateur, une
+ * seule étape donc aucun signe, plus de quarante-cinq. À la 64ᵉ minute, le
+ * verrou disait le dossier libre, processus vivant. **Le défaut du 9 septembre,
+ * revenu par le plafond qui devait n'être qu'un dernier recours.**
+ *
+ * Même remède, même raison : changer la preuve. Le verrou garde l'instant où
+ * son processus est né (`naissance`) ; un numéro repris par un autre processus
+ * ne porte pas la même naissance. Plus de signe, plus de plafond : une
+ * batterie tient le dossier aussi longtemps qu'elle mesure.
  */
-export const SILENCE_MAX_MS = 45 * 60_000;
 
 /** Ce processus est-il encore là ? `kill(pid, 0)` ne tue rien, il interroge. */
 export function vivant(pid) {
@@ -91,14 +105,41 @@ export function vivant(pid) {
 }
 
 /**
+ * L'instant où ce processus est né, tel que le système le tient : deux
+ * processus qui portent le même numéro l'un après l'autre ne le partagent pas.
+ * `/proc` sous Linux (son espace, les conteneurs), `ps` ailleurs. `null` quand
+ * le système ne sait pas le dire : le verrou compare alors `null` à `null`, et
+ * seul le numéro tranche, comme avant.
+ */
+export function naissance(pid) {
+  if (existsSync("/proc/self/stat")) {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+      return stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19] ?? null;
+    } catch {
+      return null; // pas de /proc/<pid> : le processus n'existe plus
+    }
+  }
+  try {
+    const debut = execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+    return debut || null;
+  } catch {
+    return null; // `ps` répond en erreur pour un processus disparu
+  }
+}
+
+/**
  * Le verrou tel qu'il est SUR LE DISQUE — ou `null` s'il ne vaut plus rien.
  *
- * Un fichier illisible, un JSON abîmé, un processus mort, un silence trop long :
- * dans les quatre cas on rend `null`. **Le doute profite au travail**, jamais au
- * verrou : un dossier gelé par erreur coûte plus cher qu'une mesure perdue, et
- * la mesure, elle, sait déjà se déclarer nulle.
+ * Un fichier illisible, un JSON abîmé, un processus mort, un numéro repris par
+ * un autre processus : dans les quatre cas on rend `null`. **Le doute profite
+ * au travail**, jamais au verrou : un dossier gelé par erreur coûte plus cher
+ * qu'une mesure perdue, et la mesure, elle, sait déjà se déclarer nulle.
  */
-export function lireVerrou(maintenant = Date.now()) {
+export function lireVerrou() {
   if (!existsSync(CHEMIN_VERROU)) return null;
   let brut;
   try {
@@ -106,9 +147,9 @@ export function lireVerrou(maintenant = Date.now()) {
   } catch {
     return null;
   }
-  if (typeof brut?.pid !== "number" || typeof brut?.dernierSigne !== "number") return null;
+  if (typeof brut?.pid !== "number") return null;
   if (!vivant(brut.pid)) return null;
-  if (maintenant - brut.dernierSigne > SILENCE_MAX_MS) return null;
+  if (naissance(brut.pid) !== (brut.naissance ?? null)) return null;
   return brut;
 }
 
@@ -129,7 +170,7 @@ function ecrire(verrou) {
  *
  * Rend une fonction qui le rend — à appeler dans un `finally`. Les signaux
  * d'arrêt sont branchés dessus : une batterie interrompue au clavier rend son
- * verrou plutôt que de laisser le dossier gelé quatre-vingt-dix secondes.
+ * verrou plutôt que de laisser le dossier gelé.
  *
  * **`ATLAS_VERROU_BATTERIE` évite que les enfants se bloquent entre eux.** La
  * batterie lance `run-e2e-tests`, qui poserait un second verrou et se
@@ -139,7 +180,7 @@ function ecrire(verrou) {
 export function prendreLeVerrou(quoi) {
   // Un enfant de la batterie ne reprend pas le verrou de son père : il rend un
   // couple inerte, pour que l'appelant n'ait pas à savoir lequel il est.
-  if (process.env.ATLAS_VERROU_BATTERIE === "1") return { rendre: () => {}, signer: () => {} };
+  if (process.env.ATLAS_VERROU_BATTERIE === "1") return { rendre: () => {} };
 
   const existant = lireVerrou();
   if (existant && existant.pid !== process.pid) {
@@ -150,26 +191,8 @@ export function prendreLeVerrou(quoi) {
     );
   }
 
-  const debut = Date.now();
-  ecrire({ pid: process.pid, quoi, debut, dernierSigne: debut });
+  ecrire({ pid: process.pid, quoi, debut: Date.now(), naissance: naissance(process.pid) });
   process.env.ATLAS_VERROU_BATTERIE = "1";
-
-  /**
-   * Rafraîchir le signe de vie — appelé ENTRE les étapes, jamais par un timer.
-   *
-   * La batterie bloque sa boucle d'événements du début à la fin (`spawnSync`) :
-   * un `setInterval` n'y part jamais. C'est le défaut du 9 septembre 2026, et
-   * c'est pour cela que ce rafraîchissement est une fonction qu'on appelle,
-   * pas une minuterie qu'on espère.
-   */
-  const signer = () => {
-    try {
-      ecrire({ pid: process.pid, quoi, debut, dernierSigne: Date.now() });
-    } catch {
-      // Le disque peut refuser une seconde. Le verrou tient quand même : ce
-      // qui prouve sa vie est le processus, pas ce fichier.
-    }
-  };
 
   let rendu = false;
   const rendre = () => {
@@ -177,8 +200,8 @@ export function prendreLeVerrou(quoi) {
     rendu = true;
     try {
       const v = existsSync(CHEMIN_VERROU) ? JSON.parse(readFileSync(CHEMIN_VERROU, "utf8")) : null;
-      // On ne retire QUE le sien : une batterie qui a débordé son silence a pu
-      // être remplacée, et effacer le verrou du voisin rouvrirait sa mesure.
+      // On ne retire QUE le sien : `rendre --force` a pu le remplacer par
+      // celui d'une autre batterie, et l'effacer rouvrirait sa mesure.
       if (v?.pid === process.pid) unlinkSync(CHEMIN_VERROU);
     } catch {
       /* rien à rendre */
@@ -192,8 +215,7 @@ export function prendreLeVerrou(quoi) {
       process.exit(130);
     });
   }
-  // Deux gestes, nommés : rendre à la fin, signer entre deux étapes.
-  return { rendre, signer };
+  return { rendre };
 }
 
 // ─── En ligne de commande : dire, ou rendre ────────────────────────────────

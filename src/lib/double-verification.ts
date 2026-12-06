@@ -5,8 +5,9 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * **Sa décision du 30 septembre 2026, sur la planche
  * `appli/double-verification.html` :** l'appli d'authentification plutôt qu'un
- * code par e-mail, obligatoire pour le patron et la facturation (« la A »), et
- * « ne plus demander sur cet appareil » pendant trente jours (« oui »).
+ * code par e-mail (« la A »), et « ne plus demander sur cet appareil » pendant
+ * trente jours (« oui »). **Facultative depuis le 6 décembre 2026**, à sa
+ * demande : elle ne s'allume que dans Réglages, jamais d'office à l'entrée.
  *
  * **Pourquoi elle existe.** Jusque-là, un mot de passe volé suffisait : Face ID
  * était facultatif, et la porte du mot de passe restait ouverte à côté. Le code
@@ -191,18 +192,3 @@ export function normaliserCodeSecours(saisie: string): string | null {
   return propre;
 }
 
-/**
- * Qui DOIT l'activer avant d'entrer.
- *
- * **Le patron et la facturation** : ceux qui voient l'IBAN, l'export complet,
- * et qui encaissent. Facultative pour les autres.
- *
- * **En production réelle seulement.** Sur le banc d'essai et dans la batterie
- * (`ATLAS_PROFIL=banc`), personne n'est forcé : la batterie entre en patron
- * dans plus de cent suites, et le banc garde ses comptes tels qu'ils sont.
- * Chacun peut quand même l'activer, partout.
- */
-export function doubleVerificationObligatoire(role: string, productionReelle: boolean): boolean {
-  if (!productionReelle) return false;
-  return role === "proprietaire" || role === "facturation";
-}

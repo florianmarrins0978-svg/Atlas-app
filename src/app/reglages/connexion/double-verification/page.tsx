@@ -1,9 +1,6 @@
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font } from "@/lib/design-tokens";
-import { doubleVerificationObligatoire } from "@/lib/double-verification";
 import { getCurrentCtx } from "@/server/session-ctx";
-import { getRole } from "@/server/autorisation";
-import { horsProductionReelle } from "@/server/source-visiteur";
 import { etatDoubleVerification } from "@/server/repositories/double-verification";
 import SectionDoubleVerification from "../SectionDoubleVerification";
 import { garderLaPage } from "@/server/garde-page";
@@ -21,7 +18,6 @@ export default async function DoubleVerificationReglagesPage() {
   await garderLaPage();
   const ctx = await getCurrentCtx();
   const etat = await etatDoubleVerification(ctx.utilisateurId);
-  const obligatoire = doubleVerificationObligatoire((await getRole(ctx)) ?? "", !horsProductionReelle());
 
   return (
     <div
@@ -36,7 +32,7 @@ export default async function DoubleVerificationReglagesPage() {
         retour={{ href: "/reglages", libelle: "Retour aux réglages" }}
       />
       <div className="atlas-colonne-defile" style={{ overscrollBehavior: "contain" }}>
-        <SectionDoubleVerification etatInitial={etat} obligatoire={obligatoire} />
+        <SectionDoubleVerification etatInitial={etat} />
       </div>
     </div>
   );
