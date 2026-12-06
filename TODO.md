@@ -18,9 +18,9 @@ Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça 
 2. **« Élagage » avec un É majuscule n'est pas reconnu** quand l'IA ne donne pas la nature (`natureDuLibelle`, `src/lib/natures-prestation.ts` : « Élagage d'un chêne » rend `null`, « elagage d'un chêne » rend `elagage`). Le `\b` d'une expression régulière ne voit pas de frontière avant une lettre accentuée. Test rouge d'abord.
 3. **Le panneau sans prix propose « Compléter la durée et l'équipe » même quand il les a dictées** (`src/app/chantiers/[id]/DevisDepuisDictee.tsx`). Sur son compte neuf, ce qui manque est son prix du jour : le bouton utile mènerait à ses tarifs. Changement d'écran : maquette d'abord (`CLAUDE.md` §3 bis).
 
-## ⏳ UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI (6 décembre 2026)
+## ~~UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI~~ TRANCHÉ LE 6 DÉCEMBRE 2026 : ON GARDE TOUT
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/les-verts-de-l-appli.html`. Sa question : plusieurs verts dans l'appli ? Oui, huit en Origine (`CHANGELOG.md`, 6 décembre). La planche montre le vrai micro de la note vocale dans chacun. **Rien n'est codé ; il dit lesquels garder.** S'il en retire, ce sont des jetons de `src/lib/chartes.ts` (Origine, et ce qu'ils deviennent dans les six autres chartes) : niveau à calculer, et chaque écran qui les emploie se regarde.
+`appli/soignee/les-verts-de-l-appli.html`. Sa réponse : *« les boutons, on n'y touche pas en fait, on laisse comme c'est »*, et, à la question « quels boutons ? » : les verts. Les huit verts d'Origine restent tels quels ; ne pas rouvrir sans lui.
 
 ## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
 
