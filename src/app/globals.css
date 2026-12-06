@@ -151,8 +151,26 @@ html, body {
  *
  * Posé sur `body` plutôt que sur un écran précis, pour que la page publique du
  * client — qui ne passe pas par la même mise en page — en bénéficie aussi. */
+:root {
+  --atlas-haut: env(safe-area-inset-top);
+}
+/* **Installée sur iPhone, l'appli descend de 32 points de plus** — 6 décembre
+ * 2026. Depuis iOS 26, l'iPhone floute ce qui passe sous l'heure, et ce flou
+ * déborde la marge de sécurité : le ruban de l'essai y était illisible (sa
+ * capture). Trois pages ouvertes depuis leur icône l'ont tranché, 32 points
+ * (`appli/essai-flou-c.html`). Seul l'iPhone installé est visé : le navigateur
+ * n'a pas ce flou, et Android installé ne pose pas la page sous l'heure. Toute
+ * hauteur d'écran qui retranche la marge haute lit cette même variable
+ * (`scripts/test-haut-sous-le-flou.ts`). */
+@media (display-mode: standalone) {
+  @supports (-webkit-touch-callout: none) {
+    :root {
+      --atlas-haut: calc(env(safe-area-inset-top) + 32px);
+    }
+  }
+}
 body {
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--atlas-haut);
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
 }
@@ -409,14 +427,13 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
  * liste glisse dessous, et la perle peut se coller à mi-hauteur — impossible si
  * c'est la page entière qui défile.
  *
- * La hauteur retranche la barre ET la marge haute de sécurité : le `body` porte
- * déjà `padding-top: env(safe-area-inset-top)`, donc `100dvh` déborderait
- * d'autant. */
+ * La hauteur retranche la barre ET la marge haute : le `body` porte déjà
+ * `padding-top: var(--atlas-haut)`, donc `100dvh` déborderait d'autant. */
 .atlas-ecran {
   /* **Le bandeau du banc entre dans le calcul depuis le 31 août 2026.** Sans
    * lui, tout écran figé était 48 px trop haut sur son banc : il débordait, la
    * page se remettait à défiler, et la dernière rangée passait sous la barre. */
-  height: calc(100dvh - var(--atlas-bandeau) - var(--atlas-barre) - env(safe-area-inset-top));
+  height: calc(100dvh - var(--atlas-bandeau) - var(--atlas-barre) - var(--atlas-haut));
   display: flex;
   flex-direction: column;
   overflow: hidden;

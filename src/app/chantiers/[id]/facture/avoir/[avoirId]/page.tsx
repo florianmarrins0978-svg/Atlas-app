@@ -61,7 +61,7 @@ export default async function PageAvoirFait({ params }: { params: Promise<{ id: 
         // place le permet, et suit le texte sans rien recouvrir quand elle
         // manque. Sa hauteur change (une coordonnée à saisir l'allonge) ; une
         // barre fixe l'aurait posé sur « Voir l'avoir ».
-        minHeight: "calc(100dvh - var(--atlas-bandeau) - var(--atlas-barre) - env(safe-area-inset-top))",
+        minHeight: "calc(100dvh - var(--atlas-bandeau) - var(--atlas-barre) - var(--atlas-haut))",
       }}
     >
       <EnTeteEcran allure="soignee" titre="C'est fait" retour={{ href: `/chantiers/${id}/facture`, libelle: "Retour à la facture" }} />
