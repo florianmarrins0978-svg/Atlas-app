@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER : VOS PRIX, À L'ACCUEIL (6 décembre 2026)
+
+Son idée, après un premier devis dicté sur un compte sans prix : *« un petit message qui s'affiche en expliquant, et qui mène vers ce raccourci : remplissez vos prix pour pouvoir commencer à faire vos devis à la dictée »*. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/vos-prix-a-l-accueil.html, posée sur l'accueil figé d'un compte neuf (celui de la planche de l'inscription, 23 novembre ; pas refigé, un serveur demande son « oui »). Une carte « Vos prix » au-dessus de la visite guidée, dans la même grammaire ; « Remplir mes prix » ouvre Mes tarifs (`/reglages/tarifs`, qui mène aussi à ses grilles). Règle proposée : la carte se montre tant que l'entreprise n'a aucun prix (ni tarif, ni case de grille) ; « Plus tard » la cache jusqu'à la prochaine ouverture ; un prix posé l'éteint pour de bon. **Rien n'est codé.**
+
 ## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/fiche-client-plus-jolie.html`. Sa demande : *« Propose-moi quelque chose de plus joli pour cette page-là. »* Trois onglets sur la vraie fiche figée : Aujourd'hui, A (mêmes cases et mêmes places, remises d'aplomb), B (A, et le devis sur un socle clair en bas). **Rien n'est codé ; il choisit A, B ou rien.** Ce que le code demandera s'il choisit : `FormulaireNouveauChantier.tsx` (espacements, adresse en zone de texte qui grandit, socle pour B), `DicterCoordonnees.tsx` (la phrase de la dictée sous le titre, plus dans la colonne du micro), `ChoixCivilite.tsx` (le rail, **qui change aussi « Ses coordonnées »**, `SesCoordonnees.tsx`, le même composant). Contrôle à refaire alors : que la fiche tienne sans défiler sur 430 × 932 avec une adresse de deux lignes.
