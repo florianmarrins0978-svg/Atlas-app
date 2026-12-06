@@ -1,5 +1,9 @@
 # État du projet
 
+## L'ÉCRAN D'ERREUR DU GABARIT, EN FRANÇAIS ET QUI DIT LA CAUSE (6 décembre 2026)
+
+`src/app/global-error.tsx` remplace la page anglaise de Next.js quand le gabarit racine tombe, et écrit la cause en production. Sa panne sur l'iPhone n'est pas réparée : elle attend sa capture de ce nouvel écran. `ARCHITECTURE.md` §642, `docs/lot-ecran-erreur-du-gabarit.md`.
+
 ## LE SITE DE VENTE PRÊT POUR CAUSE.FR (5 décembre 2026) : SUR SA BRANCHE
 
 Le site (`appli/vente/cause-2-visite.html`) mène à la vraie appli, n'a plus rien de maquette, et se déploie dans son propre conteneur Scaleway (`cause-site`) par `.github/workflows/deployer-site.yml`. Éprouvé ici : `test-assembler-site` (vu rouge sur l'ancienne page), le site assemblé ouvert dans un navigateur avec sa politique de contenu, polices chargées, essai, téléphone, formulaire. Reste à lui : la partie H de `docs/scaleway-a-transmettre.md`. `ARCHITECTURE.md` §641.

@@ -39122,3 +39122,16 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 - **Un conteneur à part (`cause-site`, nginx sans privilèges, port 8080)** plutôt qu'un détour par l'appli : servir le site depuis `cause` aurait demandé un routage par domaine dans le middleware (plancher, niveau 3) pour des fichiers sans logique. Politique de contenu fermée à toute source extérieure (`docker/site/nginx.conf`).
 - **Le formulaire de contact ouvre la messagerie du visiteur** (`mailto:`), sans serveur. Une route publique de l'appli qui envoie des e-mails serait une porte à spam à garder ; écartée tant que le site n'a pas de visiteurs.
 - **L'essai ne simule plus rien** : la carte et le compte se font dans l'appli. La formule choisie sur le site ne passe pas encore à `/creer-un-compte` (le visiteur la rechoisit dans l'appli), point déjà ouvert dans `TODO.md`.
+
+## §642 : Le gabarit racine a son écran d'erreur, et c'est le seul qui écrit la cause en production
+
+**Sa capture du 6 décembre 2026** : sur son iPhone, depuis l'icône de Cause, « This page couldn't load. Reload to try again, or go back. ». C'est la page de Next.js (`next/dist/client/components/builtin/global-error.js`) pour une erreur du gabarit racine levée AU NAVIGATEUR (sans `digest`). L'appli n'avait pas de `global-error.tsx` : `src/app/error.tsx` vit dans le gabarit et ne voit pas ses pannes.
+
+**Pourquoi écrire la cause, et seulement là.** La panne ne se reproduisait nulle part ailleurs que sur son téléphone : parcours complet sans faute sur app.cause.fr et en vraie production locale. La première livraison devant un défaut muet est de le rendre bavard (`AGENTS.md`). En production, Next.js remplace déjà le message d'une erreur serveur par une phrase générique et une référence : ce qui s'affiche alors ne dit rien de la base. Les autres écrans d'erreur gardent leur règle (cause en développement seulement) : les y ouvrir est une décision à part, non prise.
+
+**Ce qui est partagé.** `EcranErreur` (titre et corps) sert `error.tsx` et `global-error.tsx` : deux dessins finiraient par dire la même panne autrement. `detailDeLErreur` (`src/lib/reprise-erreur.ts`) lit toute valeur levée, puisqu'un composant client peut lever autre chose qu'une `Error`, et écrit lui-même l'en-tête : Safari ne met pas le message dans `stack`, Chrome si.
+
+**`retry` et non `reset`** dans `global-error.tsx` : il redemande la page au serveur avant de redessiner.
+
+**Comment la suite navigateur provoque la panne** (`test-ecran-erreur-global-e2e.ts`) : aucun piège dans le code servi. Le navigateur réécrit à la volée le morceau qui porte la classe du cadre (`CadreApplication.tsx`) en une exception. Si cette classe change, la suite le dit au lieu de passer au vert sans rien casser.
+

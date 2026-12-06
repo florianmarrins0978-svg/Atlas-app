@@ -160,3 +160,76 @@ export function repriseApresErreur(
     bouton: "Recharger",
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// **CE QUI A ÉCHOUÉ, MIS EN MOTS — 6 décembre 2026.**
+//
+// Sa capture : la page anglaise de Next.js sur son iPhone, « This page couldn't
+// load », sans un mot de la cause, et une panne qui ne se reproduisait nulle
+// part ailleurs. Le parcours entier passait ici, dans Chrome, sur le vrai
+// serveur. Ce qui manquait n'était pas un correctif : c'était de pouvoir LIRE
+// l'erreur, là où elle a lieu, sur son téléphone.
+
+/** Assez pour situer la panne, peu pour qu'elle tienne sur un écran de téléphone. */
+const LIGNES_DE_PILE = 5;
+
+/**
+ * Le nom, le message et le haut de la pile d'une erreur, en texte.
+ *
+ * Ce qui est levé dans un composant client arrive TEL QUEL (documentation de
+ * Next.js, `error.js`) : une chaîne, un objet, rien. Chaque forme se lit, et
+ * aucune ne fait tomber l'écran qui l'affiche : il n'y a plus d'écran d'erreur
+ * derrière celui-ci.
+ *
+ * **Les deux piles ne s'écrivent pas pareil.** Chrome ouvre la sienne par
+ * « Nom: message » ; Safari, le navigateur du patron, n'y met que les appels.
+ * On écrit donc l'en-tête soi-même et l'on retire celui de Chrome, sans quoi
+ * le message paraîtrait deux fois.
+ *
+ * Ce qu'Atlas montre ainsi en production ne dit rien du serveur : Next.js y
+ * remplace déjà le message d'une erreur serveur par une phrase générique et
+ * une référence (`digest`). Seules les erreurs du navigateur gardent le leur.
+ */
+export function detailDeLErreur(erreur: unknown, profondeur = 0): string | null {
+  if (erreur === null || erreur === undefined) return null;
+  if (typeof erreur === "string") return erreur || null;
+  if (typeof erreur !== "object") return String(erreur);
+
+  const e = erreur as { name?: unknown; message?: unknown; stack?: unknown; cause?: unknown };
+  if (typeof e.message !== "string") return enTexte(erreur);
+
+  const tete = `${typeof e.name === "string" && e.name ? e.name : "Error"}: ${e.message}`;
+  const pile = typeof e.stack === "string" ? e.stack : "";
+  const appels = (pile.startsWith(tete) ? pile.slice(tete.length) : pile)
+    .split("\n")
+    .map(appelLisible)
+    .filter((ligne) => ligne !== "")
+    .slice(0, LIGNES_DE_PILE);
+
+  const lignes = [tete, ...appels];
+  // Bornée : une chaîne de causes peut boucler sur elle-même.
+  const origine = profondeur < 3 ? detailDeLErreur(e.cause, profondeur + 1) : null;
+  if (origine) lignes.push(`Origine : ${origine}`);
+  return lignes.join("\n");
+}
+
+/**
+ * Une ligne de pile, sans son retrait ni l'adresse du site devant le fichier.
+ * L'adresse est la même à chaque ligne : sur un téléphone, elle faisait passer
+ * chaque appel sur trois lignes, et le message sortait de l'écran. Le fichier
+ * et sa position suffisent à retrouver l'appel.
+ */
+function appelLisible(ligne: string): string {
+  return ligne.trim().replace(/https?:\/\/[^\s()]*\//g, "");
+}
+
+/** Un objet levé qui n'a rien d'une erreur : son contenu, jamais « [object Object] ». */
+function enTexte(valeur: object): string {
+  try {
+    return JSON.stringify(valeur) ?? String(valeur);
+  } catch {
+    // Un objet qui se cite lui-même ne se sérialise pas : son nom de type est
+    // alors tout ce qu'on peut en dire honnêtement.
+    return Object.prototype.toString.call(valeur);
+  }
+}
