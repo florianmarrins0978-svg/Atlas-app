@@ -39135,3 +39135,11 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 
 **Comment la suite navigateur provoque la panne** (`test-ecran-erreur-global-e2e.ts`) : aucun piège dans le code servi. Le navigateur réécrit à la volée le morceau qui porte la classe du cadre (`CadreApplication.tsx`) en une exception. Si cette classe change, la suite le dit au lieu de passer au vert sans rien casser.
 
+## §643 : L'icône d'iOS vit à la racine du site, sous ses noms d'usage
+
+**Constat du 6 décembre 2026, sur son iPhone.** Avec l'icône servie depuis `/icones/apple-touch-icon.png` et un `<link rel="apple-touch-icon">` juste, la feuille « Sur l'écran d'accueil » de Safari montrait une tuile grise avec la lettre C. La feuille de partage, elle, montrait le C point : Safari charge l'icône, mais la feuille d'ajout ne s'en servait pas. Cinq pages d'essai (`appli/essai-icone-a…e.html`), toutes sans fichier à la racine, sont restées grises ; lemonde.fr s'ajoutait avec son logo sur le même téléphone.
+
+**Décision.** L'icône est servie à la racine, sous `/apple-touch-icon.png`, `/apple-touch-icon-precomposed.png`, `/apple-touch-icon-180x180.png` et `/apple-touch-icon-180x180-precomposed.png` (mêmes octets, PNG 180 opaque), et le `<link>` du gabarit racine vise la première. Confirmé par lui le jour même : « Le nouveau fonctionne ».
+
+**Ce qu'on ne fait pas** : remettre l'icône dans un sous-dossier, ou retirer un des quatre noms. Lequel des quatre la feuille lit vraiment n'a pas été isolé ; les garder tous coûte quatre fichiers de 30 Ko. `scripts/generer-icones.mjs` les régénère ensemble.
+
