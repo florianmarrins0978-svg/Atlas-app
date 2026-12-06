@@ -1,8 +1,8 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI (6 décembre 2026)
+## ~~UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI~~ TRANCHÉ LE 6 DÉCEMBRE 2026 : ON GARDE TOUT
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/les-verts-de-l-appli.html`. Sa question : plusieurs verts dans l'appli ? Oui, huit en Origine (`CHANGELOG.md`, 6 décembre). La planche montre le vrai micro de la note vocale dans chacun. **Rien n'est codé ; il dit lesquels garder.** S'il en retire, ce sont des jetons de `src/lib/chartes.ts` (Origine, et ce qu'ils deviennent dans les six autres chartes) : niveau à calculer, et chaque écran qui les emploie se regarde.
+`appli/soignee/les-verts-de-l-appli.html`. Sa réponse : *« les boutons, on n'y touche pas en fait, on laisse comme c'est »*, et, à la question « quels boutons ? » : les verts. Les huit verts d'Origine restent tels quels ; ne pas rouvrir sans lui.
 
 ## ⏳ UNE PLANCHE À REGARDER : VOS PRIX, À L'ACCUEIL (6 décembre 2026)
 
