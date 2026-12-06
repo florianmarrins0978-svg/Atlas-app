@@ -1,6 +1,6 @@
 "use client";
 
-import { colors, smallCaps } from "@/lib/design-tokens";
+import { colors, smallCaps, voile } from "@/lib/design-tokens";
 import { PASTILLES_CIVILITE, type CiviliteClient, type CiviliteChoisie } from "@/lib/civilite";
 
 /**
@@ -89,7 +89,29 @@ export default function ChoixCivilite({
           Civilité (facultatif)
         </legend>
       )}
-      <div className="flex gap-2">
+      {/* **UN SEUL RAIL, AU TON DES CASES — sa planche « A », 6 décembre 2026**
+          (`appli/soignee/fiche-client-plus-jolie.html`, *« tu peux coder la
+          A »*). Quatre pastilles cernées côte à côte se lisaient comme quatre
+          boutons de plus sur un écran qui en porte déjà ; posées dans une même
+          gouttière, elles se lisent comme UN choix. Le rail prend le ton des
+          cases (`rustTint`), la pastille choisie se lève sur la plage
+          (`card`), avec l'ombre et le filet d'or.
+
+          **Le filet d'or reste, et c'est toujours la règle du 22 août** : un
+          fond seul se perd au soleil, sur un chantier ; le contour PRIS est or,
+          jamais vert, parce que c'est un choix fait et non un geste.
+
+          **Les colonnes se partagent la ligne, au contenu près** : « Entreprise »
+          garde sa largeur, les trois autres se répartissent le reste. Ce
+          composant sert aussi « Ses coordonnées » (`SesCoordonnees.tsx`) : un
+          même choix ne se dessine pas de deux façons (`CLAUDE.md` §3). */}
+      <div
+        className="grid gap-[2px] rounded-full p-[3px]"
+        style={{
+          gridTemplateColumns: `repeat(${Object.keys(PASTILLES_CIVILITE).length}, minmax(max-content, 1fr))`,
+          backgroundColor: colors.rustTint,
+        }}
+      >
         {(Object.keys(PASTILLES_CIVILITE) as CiviliteClient[]).map((cle) => {
           const actif = valeur === cle;
           return (
@@ -101,33 +123,13 @@ export default function ChoixCivilite({
               data-atlas={`civilite-${cle}`}
               // Un second appui rend le choix : voir l'en-tête.
               onClick={() => onChange(actif ? null : cle)}
-              // Les mesures de sa maquette, au pixel (`.civilite button` dans
-              // `appli/fiche-client-vocale.html`) : 16 px de texte, 13/30 de
-              // retrait, un liseré gris au repos.
-              // **7/28, et ce sont SES chiffres** : `.civilite button` dans
-              // `appli/note-vocale-choix.html`, la planche qu'il a validée le
-              // 30 août 2026. Ils remplacent 13/30, hérités de la planche du
-              // 22 août — le même écran, resserré par lui pour tenir dans une
-              // page.
-              // **Quatre pastilles depuis « Public »** (22 octobre 2026, sa
-              // planche `appli/facture-mairie-chorus.html`) : à 28 px de retrait
-              // elles débordaient d'un téléphone. Elles se partagent la ligne,
-              // 10 px de retrait au moins : la largeur d'écran ne dit rien ici,
-              // l'application garde celle d'un téléphone sur un ordinateur.
-              className="flex-auto rounded-full px-[10px] py-[7px] text-[16px] disabled:opacity-50"
+              // 38 px dans une gouttière de 3 px : le rail fait 44 px, très
+              // exactement la cible tactile minimale, et la hauteur des cases.
+              className="min-h-[38px] rounded-full px-[10px] text-[15px] transition-[background-color,box-shadow,color] duration-200 ease-out disabled:opacity-50"
               style={{
-                backgroundColor: actif ? colors.rustTint : colors.card,
-                color: colors.ink,
-                // **Le contour PRIS est OR, pas vert** — 22 août 2026. Sa
-                // maquette porte `border-color: var(--or)`, et il a demandé
-                // qu'elle soit codée trait pour trait. Le vert pin faisait de
-                // ces deux pastilles un geste ; ce n'en est pas un — c'est un
-                // choix déjà fait, et l'or est la voix de ce qui se lit
-                // (`design-tokens.ts`).
-                //
-                // Le contour reste indispensable : un fond teinté seul se perd
-                // au soleil, sur un chantier.
-                boxShadow: `inset 0 0 0 1px ${actif ? colors.or : colors.line}`,
+                backgroundColor: actif ? colors.card : "transparent",
+                color: actif ? colors.ink : colors.inkSoft,
+                boxShadow: actif ? `0 1px 3px ${voile(colors.ink, 0.12)}, inset 0 0 0 1px ${colors.or}` : "none",
               }}
             >
               {/* « Mr », sans point, comme il l'a écrit. Le point n'apparaît

@@ -7,7 +7,7 @@ import { colors, font, libelleCaps, smallCaps, surPlein } from "@/lib/design-tok
 import ChoixCanal from "@/components/atlas/ChoixCanal";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import ChampAdresse from "@/components/atlas/ChampAdresse";
-import DicterCoordonnees from "./DicterCoordonnees";
+import { BoutonDicter, PhraseDictee, useDicterCoordonnees } from "./DicterCoordonnees";
 import { champsARemplir, type CoordonneesDictees } from "@/lib/coordonnees-dictees";
 import {
   reprendreLesPhotosAction,
@@ -471,6 +471,7 @@ export default function FormulaireNouveauChantier({
     if (aRemplir.email !== undefined) setEmail(aRemplir.email);
     if (aRemplir.adresse !== undefined) setAdresseChantier(aRemplir.adresse);
   }
+  const dictee = useDicterCoordonnees(appliquerDictee);
 
   /**
    * Crée le chantier, puis mène là où le patron a dit vouloir aller.
@@ -911,7 +912,7 @@ export default function FormulaireNouveauChantier({
             que le rond les désalignerait. Douze pixels — il a demandé
             « légèrement », et c'est ce qu'il faut pour dégager la courbe du
             coin. `test-micro-fiche-client-degage-e2e` les tient. */}
-        <div className="flex items-center justify-between gap-3 px-6 pt-3">
+        <div className="flex items-center justify-between gap-3 px-6 pt-[14px]">
           {/* **Le retour est SUR la ligne du titre, et c'est un chevron nu** —
               22 août 2026, sa maquette codée trait pour trait (`.entete` dans
               `appli/fiche-client-vocale.html`). Il occupait auparavant une
@@ -1006,8 +1007,13 @@ export default function FormulaireNouveauChantier({
               l'e-mail, l'adresse — les mêmes cases, sur le même écran, qu'on
               aille au devis ou à la facture. Il n'avait aucune raison de
               tomber avec les deux autres. */}
-          <DicterCoordonnees onCoordonnees={appliquerDictee} />
+          <BoutonDicter dictee={dictee} />
         </div>
+        {/* **Ce que la dictée dit, sous le titre et sur une ligne — planche
+            « A », 6 décembre 2026.** Dans la colonne du micro, la phrase se
+            brisait en deux, écartait le titre et faisait tout descendre ; ici
+            elle se lit d'une traite, et le titre reste où il est. */}
+        <PhraseDictee dictee={dictee} />
 
         <form
           // **Le talon du bas n'est pas décoratif** (21 août 2026, vu à la
@@ -1015,7 +1021,8 @@ export default function FormulaireNouveauChantier({
           // lui elle coupait l'anneau en deux — le geste principal de l'écran,
           // à moitié sous une barre. Ni les types ni les suites ne voient cela.
           //
-          // **2 px entre les blocs, et non 4 — 14 septembre 2026.** Sur un
+          // **2 px entre les blocs, et non 4 — 14 septembre 2026** (jusqu'au
+          // 6 décembre : voir plus bas). Sur un
           // petit iPhone (4,7 pouces) cet écran débordait de 17 px : le bas se
           // dérobait sous la barre. Les deux pixels rendus ici, plus vingt pris
           // à la réserve du micro (`globals.css`, `.atlas-dictee`), le font
@@ -1028,7 +1035,16 @@ export default function FormulaireNouveauChantier({
           // petits sinon c'est illisible, donc ils défileront. »* La règle
           // « une seule page » vaut donc sur SON téléphone ; en dessous, l'écran
           // défile, et c'est un choix, pas un défaut.
-          className={`flex flex-col gap-[2px] px-6 pt-1.5 pb-2`}
+          //
+          // **UN SEUL RYTHME, 12 px — sa planche « A », 6 décembre 2026**
+          // (`appli/soignee/fiche-client-plus-jolie.html`, *« tu peux coder la
+          // A »*). Les blocs se touchaient à 2 px et chacun rattrapait l'écart à
+          // sa façon : l'œil ne savait plus ce qui allait ensemble. Douze
+          // partout, et seuls les ÉCARTS QUI SÉPARENT se creusent : 16 sous la
+          // civilité, 18 avant l'envoi et avant la voix. Les cinq pixels sous
+          // chaque intitulé le collent à sa case. L'écran s'allonge, et sa règle
+          // du 14 septembre (ci-dessus) le permet : en dessous, il défile.
+          className="flex flex-col gap-3 px-6 pt-[14px] pb-4"
           onSubmit={(e) => {
             e.preventDefault();
             // « Entrée » fait ce que fait le bouton, et il n'y en a qu'un —
@@ -1084,13 +1100,13 @@ export default function FormulaireNouveauChantier({
               intitulés, eux, sont partis : sa planche les met en `aria-label`. */}
           <div
             aria-hidden="true"
-            className={`flex items-end gap-[9px] ${libelleCaps}`}
+            className={`mt-1 flex items-end gap-[9px] ${libelleCaps}`}
             style={{ color: colors.muted }}
           >
             <span className="min-w-0 flex-1 leading-[1.35]">Nom du client</span>
             <span className="w-[152px] flex-shrink-0 text-right leading-[1.35]">Téléphone</span>
           </div>
-          <div className="-mt-[3px] flex gap-[9px]">
+          <div className="-mt-1.5 flex gap-[9px]">
             {/* **`flex-1 min-w-0`, et c'est ce qui empêchait l'écran de se
                 balader de droite à gauche.** Le nom était `flex-shrink-0` sans
                 `flex-1` : il gardait la largeur NATURELLE d'un `<input>` — 273 px
@@ -1155,14 +1171,14 @@ export default function FormulaireNouveauChantier({
             <div>
               <div className="flex gap-3">
                 <div className="min-w-0 flex-1">
-                  <div className={`mb-1 ${libelleCaps}`} style={{ color: colors.muted }}>
+                  <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
                     SIRET
                   </div>
                   <Field label="SIRET" placeholder="812 345 678 00021" value={siret} onChange={setSiret} sansLibelle />
                 </div>
                 {cases.numeroTva && (
                   <div className="min-w-0 flex-1">
-                    <div className={`mb-1 ${libelleCaps}`} style={{ color: colors.muted }}>
+                    <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
                       N° TVA
                     </div>
                     <Field
@@ -1176,7 +1192,7 @@ export default function FormulaireNouveauChantier({
                 )}
                 {cases.codeService && (
                   <div className="min-w-0 flex-1">
-                    <div className={`mb-1 ${libelleCaps}`} style={{ color: colors.muted }}>
+                    <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
                       Code service
                     </div>
                     <Field
@@ -1219,7 +1235,7 @@ export default function FormulaireNouveauChantier({
               le mesure.
               ═══════════════════════════════════════════════════════════════ */}
           <div>
-            <div className={`mb-1 ${libelleCaps}`} style={{ color: colors.muted }}>
+            <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
               E-mail
             </div>
             <Field
@@ -1246,7 +1262,7 @@ export default function FormulaireNouveauChantier({
                 **« Adresse » et non plus « Chantier »** : son choix du
                 28 octobre 2026, devant `appli/soignee/creer-un-devis.html`
                 (« change juste chantier par adresse »). */}
-            <div className="mb-1 flex items-baseline justify-between gap-2.5">
+            <div className="mb-[5px] flex items-baseline justify-between gap-2.5">
               <span className={`whitespace-nowrap ${libelleCaps}`} style={{ color: colors.muted }}>
                 Adresse
               </span>
@@ -1268,6 +1284,7 @@ export default function FormulaireNouveauChantier({
               value={adresseChantier}
               onChange={setAdresseChantier}
               sansLibelle
+              surPlusieursLignes
             />
           </div>
 
@@ -1277,7 +1294,7 @@ export default function FormulaireNouveauChantier({
               une exception suffit à défaire la règle. */}
           {adresseClientVisible && (
             <div>
-              <div className={`mb-1 ${libelleCaps}`} style={{ color: colors.muted }}>
+              <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
                 Client
               </div>
               <ChampAdresse
@@ -1286,6 +1303,7 @@ export default function FormulaireNouveauChantier({
                 value={adresseClient}
                 onChange={setAdresseClient}
                 sansLibelle
+                surPlusieursLignes
               />
             </div>
           )}
@@ -1361,7 +1379,7 @@ export default function FormulaireNouveauChantier({
           <fieldset
             aria-label="Comment lui envoyer son devis ?"
             data-atlas="envoi-canal"
-            className="mt-2.5 flex min-h-[34px] items-center justify-between gap-3 pt-2"
+            className="mt-1.5 flex min-h-[34px] items-center justify-between gap-3 pt-2"
             style={{ borderTop: `1px solid ${colors.lineSoft}` }}
           >
             <span className={libelleCaps} style={{ color: colors.muted }}>
@@ -1429,8 +1447,8 @@ export default function FormulaireNouveauChantier({
               aucun n'aboutit à quoi que ce soit ici — le pire des ornements,
               celui qui a l'air de faire quelque chose. */}
           {pourLeDevis && (
-          <div aria-label="Photos du chantier" role="group">
-            <div className={`mb-1 ${libelleCaps}`} style={{ color: colors.muted }}>
+          <div aria-label="Photos du chantier" role="group" className="-mt-1">
+            <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
               Photos
             </div>
             <Pellicule
@@ -1458,7 +1476,7 @@ export default function FormulaireNouveauChantier({
               bruit (`CLAUDE.md` §3). */}
           {pourLeDevis && (depuisClient?.anciennesPhotos.length ?? 0) > 0 && (
             <div role="group" aria-label="Les photos de la dernière fois">
-              <div className={`mb-1 ${libelleCaps}`} style={{ color: colors.muted }}>
+              <div className={`mb-[5px] ${libelleCaps}`} style={{ color: colors.muted }}>
                 La dernière fois
               </div>
               <div className="flex flex-wrap gap-[9px]">
@@ -1514,7 +1532,7 @@ export default function FormulaireNouveauChantier({
               l'anneau entier de la fiche au bout de quelques jours, sans que
               rien ne le dise. */}
           {pourLeDevis && (
-          <div>
+          <div className="mt-1.5">
             {/* **CE QUE LE MICRO PRODUIT, DIT AU-DESSUS — « la A », sa réponse
                 du 3 octobre 2026** (`appli/dicter-le-devis-dire-ce-que-ca-fait.html`).
                 Sa remarque : *« on comprend pas que la note vocale permet de
@@ -1530,7 +1548,7 @@ export default function FormulaireNouveauChantier({
                 qui prête à confusion, avec son second micro en tête qui, lui,
                 remplit les coordonnées (`DicterCoordonnees`). */}
             <p
-              className={`mb-2 mt-2 text-center ${libelleCaps}`}
+              className={`mb-2 text-center ${libelleCaps}`}
               style={{ color: colors.muted }}
               data-atlas="devis-a-la-voix"
             >
@@ -1582,7 +1600,7 @@ export default function FormulaireNouveauChantier({
             </div>
           )}
 
-          <div className="flex flex-col gap-3">
+          <div className="mt-0.5 flex flex-col gap-3">
             {!pourLeDevis ? (
               /* **« Faire la facture » — le geste de sa planche, et il est
                  PRINCIPAL.** Sur la fiche d'un devis, le bouton est secondaire

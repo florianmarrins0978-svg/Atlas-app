@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { colors, font, smallCaps } from "@/lib/design-tokens";
 import { styleValeurReglage } from "./reglages/LigneReglage";
 import { memeAdresse, meriteUneRecherche, type SuggestionAdresse } from "@/lib/suggestions-adresse";
@@ -33,6 +33,7 @@ export default function ChampAdresse({
   onChoisir,
   apparence = "carte",
   sansLibelle = false,
+  surPlusieursLignes = false,
 }: {
   label: string;
   placeholder: string;
@@ -73,6 +74,21 @@ export default function ChampAdresse({
    * réseau tombe et n'enferme jamais la saisie (`CLAUDE.md` §3).
    */
   apparence?: "carte" | "ligne";
+  /**
+   * **L'adresse se lit en entier : la case grandit avec ce qu'elle porte.**
+   * Sa planche « A » du 6 décembre 2026 (`appli/soignee/fiche-client-plus-jolie.html`,
+   * *« tu peux coder la A »*) : une adresse de chantier réelle, numéro, rue
+   * et ville, se coupait au bord de la case et l'on ne relisait plus la
+   * ville. Une seule ligne tant qu'elle suffit, donc la même hauteur qu'avant.
+   *
+   * **La fiche client seulement** : ailleurs, la case vit dans une ligne de
+   * réglage ou sur une carte, dont la hauteur ne doit pas bouger.
+   *
+   * Une adresse reste UNE ligne de texte, que la case replie seulement :
+   * « Entrée » n'y ouvre pas de ligne, comme dans une case simple, et un
+   * retour collé devient une espace.
+   */
+  surPlusieursLignes?: boolean;
 }) {
   // Les suggestions portent la saisie à laquelle elles répondent. Sans cela,
   // celles d'« 20 rue de la p » resteraient affichées pendant qu'on tape la
@@ -139,6 +155,22 @@ export default function ChampAdresse({
     return () => clearTimeout(minuteur);
   }, [value]);
 
+  // La hauteur suit le texte, à la frappe comme à l'arrivée d'une valeur
+  // dictée ou reprise, et au changement de largeur (le téléphone qu'on tourne).
+  // Avant la peinture : sinon la case s'affiche un instant tronquée, puis saute.
+  const zone = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = zone.current;
+    if (!el) return;
+    const ajuster = () => {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    ajuster();
+    window.addEventListener("resize", ajuster);
+    return () => window.removeEventListener("resize", ajuster);
+  }, [value]);
+
   function retenir(suggestion: SuggestionAdresse) {
     choisi.current = suggestion.libelle;
     onChange(suggestion.libelle);
@@ -162,6 +194,42 @@ export default function ChampAdresse({
   // En ligne, c'est la `LigneReglage` autour qui écrit le libellé.
   const libelleDessine = !sansLibelle && !enLigne;
 
+  function saisir(texte: string) {
+    choisi.current = null;
+    onChange(texte);
+  }
+
+  // Ce que la case simple et la case qui se replie partagent : une seule
+  // écriture, sans quoi l'une finirait par proposer ce que l'autre tait.
+  const communs = {
+    id: identifiant,
+    placeholder,
+    value,
+    onFocus: () => setOuverte(true),
+    // `off` seul ne suffit pas sur iOS : c'est `autoCorrect` qui y
+    // remplace « Bd » par « Bd. » pendant la frappe, et la suggestion ne
+    // correspond alors plus à ce qui est cherché.
+    autoComplete: "off",
+    autoCorrect: "off",
+    autoCapitalize: "off",
+    spellCheck: false,
+    role: "combobox",
+    "aria-label": libelleDessine ? undefined : label,
+    "aria-expanded": listeVisible,
+    "aria-autocomplete": "list" as const,
+    "aria-controls": `${identifiant}-liste`,
+    // **La case vient de `.atlas-case`** (`globals.css`), pas d'un style
+    // écrit ici : elle était en double avec `Field`, et deux écritures de
+    // la même case divergent au premier ajustement (`CLAUDE.md` §3).
+    // C'est aussi ce qui lui donne son état au doigt posé, qu'un style en
+    // ligne ne sait pas exprimer.
+    className: enLigne ? "block w-full border-0 bg-transparent p-0 outline-none" : "atlas-case",
+    // 18 px en ligne, 16 en carte (posé par `.atlas-case`) — jamais
+    // moins : en dessous de 16, iOS agrandit la page à la mise au point
+    // et l'écran saute.
+    style: enLigne ? styleValeurReglage : { fontFamily: font.body },
+  };
+
   return (
     <div className={libelleDessine ? "relative flex flex-col gap-1.5" : "relative"}>
       <label className={libelleDessine ? "flex flex-col gap-1.5" : "block"} htmlFor={identifiant}>
@@ -170,43 +238,23 @@ export default function ChampAdresse({
             {label}
           </span>
         )}
-        <input
-          id={identifiant}
-          type="text"
-          placeholder={placeholder}
-          value={value}
-          onChange={(e) => {
-            choisi.current = null;
-            onChange(e.target.value);
-          }}
-          onFocus={() => setOuverte(true)}
-          // `off` seul ne suffit pas sur iOS : c'est `autoCorrect` qui y
-          // remplace « Bd » par « Bd. » pendant la frappe, et la suggestion ne
-          // correspond alors plus à ce qui est cherché.
-          autoComplete="off"
-          autoCorrect="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          role="combobox"
-          aria-label={libelleDessine ? undefined : label}
-          aria-expanded={listeVisible}
-          aria-autocomplete="list"
-          aria-controls={`${identifiant}-liste`}
-          // **La case vient de `.atlas-case`** (`globals.css`), pas d'un style
-          // écrit ici : elle était en double avec `Field`, et deux écritures de
-          // la même case divergent au premier ajustement (`CLAUDE.md` §3).
-          // C'est aussi ce qui lui donne son état au doigt posé, qu'un style en
-          // ligne ne sait pas exprimer.
-          className={
-            enLigne
-              ? "block w-full border-0 bg-transparent p-0 outline-none"
-              : "atlas-case"
-          }
-          // 18 px en ligne, 16 en carte (posé par `.atlas-case`) — jamais
-          // moins : en dessous de 16, iOS agrandit la page à la mise au point
-          // et l'écran saute.
-          style={enLigne ? styleValeurReglage : { fontFamily: font.body }}
-        />
+        {surPlusieursLignes && !enLigne ? (
+          <textarea
+            {...communs}
+            ref={zone}
+            rows={1}
+            onChange={(e) => saisir(e.target.value.replace(/\s*[\r\n]+\s*/g, " "))}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.preventDefault();
+            }}
+            // `resize-none` et `overflow-hidden` : c'est la frappe qui donne la
+            // hauteur, jamais une poignée ni une barre de défilement. Interligne
+            // de 1,35 : sur une ligne, la case garde ses 44 px.
+            className="atlas-case block resize-none overflow-hidden leading-[1.35]"
+          />
+        ) : (
+          <input {...communs} type="text" onChange={(e) => saisir(e.target.value)} />
+        )}
       </label>
 
       {listeVisible && (
