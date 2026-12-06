@@ -9,6 +9,10 @@
 - **`lignesVendables` regroupe par travail, plus par nature** : un arbre par ligne, les accessoires sur le principal ;
 - **non joués** : les suites base et la batterie (son « oui » attendu). Le cas entier est dans `test-main-oeuvre-dictee-db.ts`, « compte neuf, une journée à trois hommes ».
 
+## LA CARTE « VOS PRIX » DE L'ACCUEIL (6 décembre 2026) : CODÉE, ATTEND SA BATTERIE
+
+Son idée et son oui du jour (`appli/soignee/vos-prix-a-l-accueil.html`). Lot à part, parti de `main`, niveau 3 (les prix). La règle et ses raisons : `ARCHITECTURE.md` §645. **Rien n'a été joué en base ni au navigateur** : `test-prix-poses-db.ts`, `test-carte-vos-prix-e2e.ts`, la batterie et l'écran regardé attendent son « oui ». Sur un compte neuf, `npm run voir -- /` doit montrer « Vos prix » au-dessus de la visite guidée, serrée à 12 px.
+
 ## L'ÉCRAN D'ERREUR DU GABARIT (6 décembre 2026) : SA PANNE N'EST PAS COMPRISE
 
 **Vers 11 h le même jour, il est entré par l'icône, sans la page anglaise. Rien n'a été corrigé pour cela : à surveiller (`TODO.md`).**

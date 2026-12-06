@@ -39157,3 +39157,24 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 **Racine 3, l'entassement.** `lignesVendables` regroupait par NATURE : trois élagages, une ligne, et `libelleAvecDetail` empilait leurs trois détails au pied, après le dernier arbre (*« il a tout mélangé »* : la cohabitation du chêne se lisait sous le pin). L'extraction, elle, les avait rangés chacun à son arbre. Le regroupement se fait désormais par TRAVAIL (nature + libellé normalisé, `memeTravail`) ; seuls les accessoires (broyage, évacuation) rejoignent le travail principal, qui est le premier abattage, sinon le premier travail. Le billonnage reste absorbé.
 
 **Ce qu'on ne fait pas.** Rendre les paramètres de chiffrage réglables pour garder le calcul : ce sont des coûts, pas des prix de vente, et le patron raisonne en prix de vente (sa grille, ses tarifs). **Encore servi** par l'outil de l'assistant `calculer-chiffrage` (`src/server/ai/tools/`), sur les mêmes valeurs par défaut : inscrit dans `TODO.md`.
+
+## §645 : La carte « Vos prix » se déduit des prix posés, et « Plus tard » est un témoin de session
+
+**Son idée du 6 décembre 2026**, après un premier devis dicté sur un compte neuf sans aucun prix : un message à l'arrivée qui mène à ses prix. Planche `appli/soignee/vos-prix-a-l-accueil.html`, choisie le jour même avec sa règle.
+
+**Décision.**
+
+| | |
+|---|---|
+| **qui la voit** | le patron (`role === "proprietaire"`) : Mes tarifs lui est réservé, un salarié n'aurait rien à y faire |
+| **quand** | tant que l'entreprise n'a aucun tarif vivant ni aucune case de grille (`aDejaUnPrix`, `src/server/repositories/prix-poses.ts`) |
+| **« Remplir mes prix »** | ouvre `/reglages/tarifs` et n'éteint rien : c'est le premier prix posé qui l'éteint |
+| **« Plus tard »** | un témoin de session (`atlas-vos-prix-plus-tard`, sans date d'expiration), écrit par le navigateur et lu par `src/app/page.tsx` |
+
+**Pourquoi rien en base.** « Éteinte pour de bon » se déduit des prix, et « Plus tard » ne vaut que jusqu'à la prochaine ouverture : une colonne aurait dupliqué la première règle et mal tenu la seconde. Le témoin est lu par le serveur, et non par le navigateur au chargement : la carte peinte puis retirée ferait sauter « Créer un devis ». Il ne protège rien et n'ouvre rien, d'où son écriture côté navigateur, sans action serveur ni rechargement de l'accueil.
+
+**L'entreprise est nommée dans la requête, en plus de la RLS.** Le serveur des suites navigateur traverse la RLS : sans le filtre, un compte neuf y verrait les tarifs du jeu de démonstration et la carte ne s'y montrerait jamais. La réponse doit être la même sous tous les rôles.
+
+**Ce qui reste incertain.** « La prochaine ouverture » est la fin de session du navigateur. Une appli installée sur un téléphone peut garder ses témoins de session plusieurs jours (Chrome qui restaure ses onglets) : la carte peut alors rester cachée plus longtemps qu'une ouverture. Si cela le gêne, le remède est une durée (par exemple jusqu'au lendemain), et c'est sa décision.
+
+**Ce qu'on ne fait pas** : la montrer à un salarié ; l'éteindre au clic sur « Remplir mes prix » ; compter le prix d'une autre entreprise.
