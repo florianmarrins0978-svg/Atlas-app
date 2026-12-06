@@ -153,8 +153,17 @@ async function main() {
           detail: "Taille de cohabitation avec la maison, réduction de la hauteur.",
         },
         { ...base, libelle: "Taille d'un charme", nature: "elagage", espece: "charme", detail: "Taille en tête de chat." },
-        { ...base, libelle: "Élagage d'un pin", nature: "elagage", espece: "pin", detail: "Suppression du bois mort." },
-        { ...base, libelle: "Échenillage d'un pin", detail: "Retrait des nids de chenilles processionnaires." },
+        // **Un seul travail sur le pin** (6 décembre 2026) : *« l'élagage du pin
+        // et l'échenillage, c'était la même chose »*. Ce que le modèle doit
+        // rendre depuis la règle de l'invite (`extraction-service.ts`), éprouvée
+        // avec sa clé par `npm run verifier:chaine-dictee`.
+        {
+          ...base,
+          libelle: "Élagage d'un pin",
+          nature: "elagage",
+          espece: "pin",
+          detail: "Suppression du bois mort et des nids de chenilles.",
+        },
       ],
       materiel: [{ ...base, libelle: "Camion" }, { ...base, libelle: "Broyeur" }],
       dureePrevue: "1 jour",
@@ -175,8 +184,8 @@ async function main() {
         ["Élagage d'un chêne", false],
         ["Taille d'un charme", false],
         ["Élagage d'un pin", false],
-        ["Échenillage d'un pin", false],
-        ["Camion", false],
+        // **Le camion ne va jamais sur le devis** : sa règle du 5 août 2026,
+        // redite le 6 décembre devant ce devis. Le broyeur garde sa ligne.
         ["Broyeur", false],
       ]
     );
@@ -208,11 +217,15 @@ async function main() {
       3,
       `le chêne, le charme et le pin sont entassés : ${JSON.stringify(ecrites.map((l) => l.libelle))}`
     );
+    assert.ok(
+      !ecrites.some((l) => /camion/i.test(l.libelle)),
+      `le camion est sur le devis : ${JSON.stringify(ecrites.map((l) => l.libelle))}`
+    );
     // Chaque détail sous SON arbre, et aucun sous un autre.
     for (const attendu of [
       "Élagage d'un chêne\nTaille de cohabitation avec la maison, réduction de la hauteur.",
       "Taille d'un charme\nTaille en tête de chat.",
-      "Élagage d'un pin\nSuppression du bois mort.",
+      "Élagage d'un pin\nSuppression du bois mort et des nids de chenilles.",
     ]) {
       assert.ok(
         ecrites.some((l) => l.libelle === attendu),

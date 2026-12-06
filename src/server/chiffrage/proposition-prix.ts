@@ -3,6 +3,7 @@ import type { Ctx } from "../repositories/context";
 import { getChantier } from "../repositories/chantiers";
 import { listerPrestationsDuDevis } from "../repositories/prestations";
 import { listerMateriel } from "../repositories/materiel";
+import { sansLeCamion } from "../../lib/camion-hors-du-devis";
 import { listerTarifs } from "../repositories/tarifs";
 import { getBrouillon } from "../repositories/brouillons-informations";
 import { parseNombreFrancais } from "./parse";
@@ -178,13 +179,27 @@ export async function preparerPropositionPrix(ctx: Ctx, chantierId: string): Pro
   return completerParSesAchats(ctx, chantierId, vente);
 }
 
+/**
+ * Le matériel dicté qui peut prendre une ligne : tout, sauf le camion
+ * (`src/lib/camion-hors-du-devis.ts`, sa règle redite le 6 décembre 2026).
+ *
+ * **Lu ici, pour les trois chemins à la fois** : la ligne « à chiffrer »
+ * (`completerParSesAchats`), l'engin qui part avec son conducteur
+ * (`travauxDeLaMainOeuvre`) et l'explication. Filtré sur un seul, un camion
+ * « avec chauffeur » retirerait un homme à la main d'œuvre pour une ligne qui
+ * n'existe pas.
+ */
+async function materielDuDevis(ctx: Ctx, chantierId: string) {
+  return sansLeCamion(await listerMateriel(ctx, chantierId));
+}
+
 async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<PropositionPrix | null> {
   const chantier = await getChantier(ctx, chantierId);
   if (!chantier) return null;
 
   const [prestations, materiel, brouillon] = await Promise.all([
     listerPrestationsDuDevis(ctx, chantierId),
-    listerMateriel(ctx, chantierId),
+    materielDuDevis(ctx, chantierId),
     getBrouillon(ctx, chantierId),
   ]);
 
@@ -622,7 +637,7 @@ export async function questionMainOeuvre(
   if (!chantier) return rien;
   const [prestations, materiel, tarifs, precisions] = await Promise.all([
     listerPrestationsDuDevis(ctx, chantierId),
-    listerMateriel(ctx, chantierId),
+    materielDuDevis(ctx, chantierId),
     listerTarifs(ctx),
     listerPrecisions(ctx, chantierId),
   ]);
@@ -1587,7 +1602,7 @@ const MATERIEL_NON_CHIFFRE = "Le matériel n'est pas chiffré : à ajouter en li
  * (`prixDUneLigneDictee`, `src/lib/prix-achat.ts`).
  */
 async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: PropositionPrix): Promise<PropositionPrix> {
-  const [achats, materiel] = await Promise.all([prixAchatCandidats(ctx), listerMateriel(ctx, chantierId)]);
+  const [achats, materiel] = await Promise.all([prixAchatCandidats(ctx), materielDuDevis(ctx, chantierId)]);
   if (achats.length === 0 && materiel.length === 0) return vente;
   const [marges, tarifs, prestations, chantier] = await Promise.all([
     lireMarges(ctx),

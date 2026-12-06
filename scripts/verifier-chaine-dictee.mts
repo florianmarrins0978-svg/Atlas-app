@@ -126,8 +126,69 @@ export const ATTENDU: { quoi: string; verifier: (r: Lu) => string | null }[] = [
   },
 ];
 
+/**
+ * **Sa dictée du 6 décembre 2026, sur un compte neuf**, reconstituée de ses
+ * messages : la transcription elle-même est restée sur son espace. Le modèle
+ * avait fait deux lignes du pin, *« l'élagage du pin et l'échenillage,
+ * c'était la même chose »*, et ajouté « processionnaires », qu'il n'avait pas
+ * dit.
+ */
+const SA_DICTEE_DU_6_DECEMBRE =
+  "Démontage d'un cerisier de 50 cm de diamètre, évacuation du bois. Taille d'un chêne, " +
+  "taille de cohabitation avec la maison et réduction de la hauteur. Taille d'un charme en " +
+  "tête de chat. Taille d'un pin, bois mort et suppression des nids de chenilles. Une " +
+  "journée à 3 bonhommes, avec le camion et le broyeur.";
+
+const ARBRES = [
+  { nom: "le chêne", motif: /ch[êe]ne/i },
+  { nom: "le charme", motif: /\bcharmes?\b/i },
+  { nom: "le pin", motif: /\bpins?\b/i },
+];
+
+export const ATTENDU_DU_6_DECEMBRE: { quoi: string; verifier: (r: Lu) => string | null }[] = [
+  {
+    quoi: "le pin : un seul travail, le bois mort et les chenilles dans son détail",
+    verifier: (r) => {
+      const pins = r.brutes.filter((b) => /\bpins?\b/i.test(`${b.libelle} ${b.espece ?? ""}`));
+      if (pins.length !== 1) return `${pins.length} prestation(s) sur le pin : ${pins.map((b) => `« ${b.libelle} »`).join(", ")}`;
+      const detail = pins[0].detail ?? "";
+      if (!/bois mort/i.test(detail) || !/chenille/i.test(detail)) return `détail : ${detail || "aucun"}`;
+      return null;
+    },
+  },
+  {
+    quoi: "rien d'ajouté : pas de « processionnaires »",
+    verifier: (r) => {
+      const ajoute = r.brutes.find((b) => /processionnaire/i.test(`${b.libelle} ${b.detail ?? ""}`));
+      return ajoute ? `« ${ajoute.libelle} » : ${ajoute.detail ?? ""}` : null;
+    },
+  },
+  {
+    quoi: "un arbre par ligne : le chêne, le charme et le pin",
+    verifier: (r) => {
+      for (const a of ARBRES) {
+        const n = r.lignes.filter((l) => a.motif.test(l.libelle)).length;
+        if (n !== 1) return `${a.nom} est sur ${n} ligne(s)`;
+      }
+      const melangee = r.lignes.find((l) => ARBRES.filter((a) => a.motif.test(l.libelle)).length > 1);
+      return melangee ? `une ligne en porte deux : « ${melangee.libelle.replace(/\n/g, " / ")} »` : null;
+    },
+  },
+  {
+    quoi: "le camion n'est pas un travail",
+    verifier: (r) => {
+      const camion = r.brutes.find((b) => /camion/i.test(b.libelle));
+      return camion ? `« ${camion.libelle} » est une prestation` : null;
+    },
+  },
+  {
+    quoi: "une journée à trois hommes : l'équipe et la durée",
+    verifier: (r) => (!r.tailleEquipe ? "la taille d'équipe est vide" : !r.dureePrevue ? "la durée est vide" : null),
+  },
+];
+
 export type Lu = {
-  brutes: { libelle: string; nature?: string | null }[];
+  brutes: { libelle: string; nature?: string | null; espece?: string | null; detail?: string | null }[];
   prestations: {
     libelle: string;
     nature: string | null;
@@ -183,11 +244,30 @@ async function main() {
     process.exit(1);
   }
 
+  let echecs = 0;
+  for (const { titre, dictee, attendu } of [
+    { titre: "Sa dictée de référence, du 27 août 2026", dictee: SA_DICTEE, attendu: ATTENDU },
+    { titre: "Sa dictée du 6 décembre 2026, sur un compte neuf", dictee: SA_DICTEE_DU_6_DECEMBRE, attendu: ATTENDU_DU_6_DECEMBRE },
+  ]) {
+    console.log(`\n=== ${titre} ===`);
+    echecs += await jouer(dictee, attendu);
+  }
+  console.log(
+    "Ce qui reste à regarder DANS l'application, et que ce contrôle ne peut pas voir :\n" +
+      "  · les montants — ils viennent de VOS prix de grille ;\n" +
+      "  · la ligne « à chiffrer » sur la tonte, et le refus d'envoyer le devis ;\n" +
+      "  · Whisper — il faut un vrai fichier son.\n"
+  );
+  if (echecs > 0) process.exitCode = 1;
+}
+
+/** Une dictée, de ce qui est prononcé jusqu'au verdict : le nombre de points perdus. */
+async function jouer(dictee: string, attendu: typeof ATTENDU): Promise<number> {
   console.log("\n--- 1. Ce qui est prononcé -------------------------------------\n");
-  console.log(SA_DICTEE);
+  console.log(dictee);
 
   console.log("\n--- 2. Ce que le modèle en fait --------------------------------\n");
-  const resultat = await extraire(SA_DICTEE);
+  const resultat = await extraire(dictee);
   if (!resultat.succes) {
     console.error(`❌ L'extraction a échoué : ${resultat.erreur.message}`);
     process.exit(1);
@@ -237,7 +317,7 @@ async function main() {
   const lu = lireLaChaine(resultat.proposition);
 
   let echecs = 0;
-  for (const { quoi, verifier } of ATTENDU) {
+  for (const { quoi, verifier } of attendu) {
     const probleme = verifier(lu);
     if (probleme) {
       echecs++;
@@ -250,13 +330,7 @@ async function main() {
   console.log(
     `\n${echecs === 0 ? "✅ La dictée traverse la chaîne sans rien perdre." : `❌ ${echecs} point(s) perdu(s) en route.`}\n`
   );
-  console.log(
-    "Ce qui reste à regarder DANS l'application, et que ce contrôle ne peut pas voir :\n" +
-      "  · les montants — ils viennent de VOS prix de grille ;\n" +
-      "  · la ligne « à chiffrer » sur la tonte, et le refus d'envoyer le devis ;\n" +
-      "  · Whisper — il faut un vrai fichier son.\n"
-  );
-  if (echecs > 0) process.exitCode = 1;
+  return echecs;
 }
 
 // **Ne joue rien à l'import.** La suite qui éprouve les fonctions ci-dessus
