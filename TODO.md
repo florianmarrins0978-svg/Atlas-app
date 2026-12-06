@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI (6 décembre 2026)
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/les-verts-de-l-appli.html`. Sa question : plusieurs verts dans l'appli ? Oui, huit en Origine (`CHANGELOG.md`, 6 décembre). La planche montre le vrai micro de la note vocale dans chacun. **Rien n'est codé ; il dit lesquels garder.** S'il en retire, ce sont des jetons de `src/lib/chartes.ts` (Origine, et ce qu'ils deviennent dans les six autres chartes) : niveau à calculer, et chaque écran qui les emploie se regarde.
+
 ## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/fiche-client-plus-jolie.html`. Sa demande : *« Propose-moi quelque chose de plus joli pour cette page-là. »* Trois onglets sur la vraie fiche figée : Aujourd'hui, A (mêmes cases et mêmes places, remises d'aplomb), B (A, et le devis sur un socle clair en bas). **Rien n'est codé ; il choisit A, B ou rien.** Ce que le code demandera s'il choisit : `FormulaireNouveauChantier.tsx` (espacements, adresse en zone de texte qui grandit, socle pour B), `DicterCoordonnees.tsx` (la phrase de la dictée sous le titre, plus dans la colonne du micro), `ChoixCivilite.tsx` (le rail, **qui change aussi « Ses coordonnées »**, `SesCoordonnees.tsx`, le même composant). Contrôle à refaire alors : que la fiche tienne sans défiler sur 430 × 932 avec une adresse de deux lignes.
