@@ -28,8 +28,29 @@ Ce n'était pas la dictée. Les trois défauts venaient du code, et deux d'entre
 |---|---|---|
 | Plus de prix calculé depuis les coûts par défaut | fait : sans tarif ni grille, aucun prix ; le devis s'écrit « à chiffrer » | `src/server/chiffrage/proposition-prix.ts` |
 | La main d'œuvre dictée sans prix du jour | fait : une ligne « Main d'œuvre », 3 jours/homme, à chiffrer, avec ses trois hommes (la feuille Main d'œuvre se rouvre dessus) | `src/server/chiffrage/proposition-prix.ts`, `src/server/services/devis-depuis-dictee.ts` |
-| Un arbre par ligne, chacun avec SON détail | fait : chaque travail a sa ligne et son détail dessous (« Élagage d'un chêne / Taille de cohabitation… », « Taille d'un charme / Taille en tête de chat », « Élagage d'un pin / Suppression du bois mort ») ; broyage et évacuation rejoignent le premier abattage ; un même travail dicté deux fois reste une ligne | `src/lib/lignes-vendables.ts` |
+| Un arbre par ligne, chacun avec SON détail | fait : chaque travail a sa ligne et son détail dessous (« Élagage d'un chêne / Taille de cohabitation… », « Taille d'un charme / Taille en tête de chat », « Taille d'un pin / Suppression du bois mort et des nids de chenilles ») ; broyage et évacuation rejoignent le premier abattage ; un même travail dicté deux fois reste une ligne | `src/lib/lignes-vendables.ts` |
 | Le message du devis sans prix | corrigé : il disait « la dictée ne dit ni la durée ni l'équipe », faux dans ton cas. Il dit désormais « Aucun de vos prix ne correspond, ni celui du jour par homme. » | `src/server/services/devis-depuis-dictee.ts` |
+
+## Ta seconde lecture : le pin et le camion
+
+Ce que tu as vu sur le devis rejoué : *« l'élagage du pin et l'échenillage, c'était la même chose »* et *« on avait dit que le camion ne devait jamais apparaître sur le devis »*.
+
+| Point | Verdict | Le fichier |
+|---|---|---|
+| Le camion sur le devis | **corrigé** : le camion dicté ne prend plus de ligne. Le broyeur garde la sienne (tu l'as laissé, et ta règle du 21 octobre le chiffre) | `src/lib/camion-hors-du-devis.ts`, `src/server/chiffrage/proposition-prix.ts` |
+| Le pin sur deux lignes | **corrigé dans la consigne de l'IA** : ce qu'on enlève d'un arbre pendant qu'on le taille (bois mort, nids de chenilles, lierre, gui) va sous sa taille, sur la même ligne. Et elle recopie tes mots : plus de « processionnaires » que tu n'avais pas dit | `src/server/ai/services/extraction-service.ts` |
+
+**Pourquoi le camion revenait.** Ta règle du 5 août le sortait du devis. Le 19 octobre, tout le matériel dicté a pris sa ligne « à chiffrer » (*« les 3 sacs de ciment »*) : le camion est passé avec, et personne ne l'a vu, parce que rien n'éprouvait ta règle du 5 août.
+
+**Ce que j'ai décidé.** Un matériel qui nomme le camion ET un autre engin (« un camion à broyeur ») garde sa ligne : caché à tort, c'est un broyeur que tu ne ferais pas payer ; montré à tort, tu le vois et tu le retires.
+
+**Une erreur de ma part, corrigée ici.** Je t'ai montré ce devis rejoué avec le pin sur deux lignes et le camion dessus, sans te les signaler. C'est toi qui les as vus.
+
+**Ce qui ne se prouve pas ici.** Le pin dépend de ce que l'IA répond, et ce poste n'a pas de clé. Ta dictée est entrée dans le contrôle qui l'appelle pour de bon : sur ton espace, `npm run verifier:chaine-dictee`. Ici, j'ai prouvé que ce contrôle refuse ta capture et accepte la ligne unique.
+
+| Qui tranche | |
+|---|---|
+| **toi** | si tu poses un prix « Camion » dans tes tarifs, il ne se compte plus nulle part. Tu disais le 5 août *« ça change le prix »* : faut-il l'ajouter à la main d'œuvre, ou le laisser hors du devis ? |
 
 ## Ce que j'ai trouvé en route, et corrigé dans le même lot
 

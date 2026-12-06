@@ -2,7 +2,7 @@
 
 ## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : CODÉ, BATTERIE À JOUER
 
-Sur un compte sans tarif, une dictée sans prix ne pose plus aucun montant ; la main d'œuvre dictée a sa ligne, à chiffrer ; chaque arbre a sa ligne. Sur `claude/upbeat-hawking-tapl49`, niveau 3 : suites base et batterie attendent son « oui ». `ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`.
+Sur un compte sans tarif, une dictée sans prix ne pose plus aucun montant ; la main d'œuvre dictée a sa ligne, à chiffrer ; chaque arbre a sa ligne. Le camion dicté ne prend plus de ligne ; l'élagage d'un arbre et ce qu'on lui enlève tiennent sur une ligne (§647). Sur `claude/upbeat-hawking-tapl49`, niveau 3 : suites base et batterie attendent son « oui ». `ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`.
 
 ## LA CARTE « VOS PRIX » SUR L'ACCUEIL D'UN COMPTE SANS PRIX (6 décembre 2026) : CODÉE, PAS ENCORE SUR `main`
 

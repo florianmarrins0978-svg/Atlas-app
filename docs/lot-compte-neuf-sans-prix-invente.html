@@ -129,13 +129,45 @@
 </tr>
 <tr>
 <td>Un arbre par ligne, chacun avec SON détail</td>
-<td>fait : chaque travail a sa ligne et son détail dessous (« Élagage d'un chêne / Taille de cohabitation… », « Taille d'un charme / Taille en tête de chat », « Élagage d'un pin / Suppression du bois mort ») ; broyage et évacuation rejoignent le premier abattage ; un même travail dicté deux fois reste une ligne</td>
+<td>fait : chaque travail a sa ligne et son détail dessous (« Élagage d'un chêne / Taille de cohabitation… », « Taille d'un charme / Taille en tête de chat », « Taille d'un pin / Suppression du bois mort et des nids de chenilles ») ; broyage et évacuation rejoignent le premier abattage ; un même travail dicté deux fois reste une ligne</td>
 <td><code>src/lib/lignes-vendables.ts</code></td>
 </tr>
 <tr>
 <td>Le message du devis sans prix</td>
 <td>corrigé : il disait « la dictée ne dit ni la durée ni l'équipe », faux dans ton cas. Il dit désormais « Aucun de vos prix ne correspond, ni celui du jour par homme. »</td>
 <td><code>src/server/services/devis-depuis-dictee.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ta-seconde-lecture--le-pin-et-le-camion">Ta seconde lecture : le pin et le camion</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ce que tu as vu sur le devis rejoué : <em>« l'élagage du pin et l'échenillage, c'était la même chose »</em> et <em>« on avait dit que le camion ne devait jamais apparaître sur le devis »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Le fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Le camion sur le devis</td>
+<td><strong>corrigé</strong> : le camion dicté ne prend plus de ligne. Le broyeur garde la sienne (tu l'as laissé, et ta règle du 21 octobre le chiffre)</td>
+<td><code>src/lib/camion-hors-du-devis.ts</code>, <code>src/server/chiffrage/proposition-prix.ts</code></td>
+</tr>
+<tr>
+<td>Le pin sur deux lignes</td>
+<td><strong>corrigé dans la consigne de l'IA</strong> : ce qu'on enlève d'un arbre pendant qu'on le taille (bois mort, nids de chenilles, lierre, gui) va sous sa taille, sur la même ligne. Et elle recopie tes mots : plus de « processionnaires » que tu n'avais pas dit</td>
+<td><code>src/server/ai/services/extraction-service.ts</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Pourquoi le camion revenait.</strong> Ta règle du 5 août le sortait du devis. Le 19 octobre, tout le matériel dicté a pris sa ligne « à chiffrer » (<em>« les 3 sacs de ciment »</em>) : le camion est passé avec, et personne ne l'a vu, parce que rien n'éprouvait ta règle du 5 août.</p>
+<p><strong>Ce que j'ai décidé.</strong> Un matériel qui nomme le camion ET un autre engin (« un camion à broyeur ») garde sa ligne : caché à tort, c'est un broyeur que tu ne ferais pas payer ; montré à tort, tu le vois et tu le retires.</p>
+<p><strong>Une erreur de ma part, corrigée ici.</strong> Je t'ai montré ce devis rejoué avec le pin sur deux lignes et le camion dessus, sans te les signaler. C'est toi qui les as vus.</p>
+<p><strong>Ce qui ne se prouve pas ici.</strong> Le pin dépend de ce que l'IA répond, et ce poste n'a pas de clé. Ta dictée est entrée dans le contrôle qui l'appelle pour de bon : sur ton espace, <code>npm run verifier:chaine-dictee</code>. Ici, j'ai prouvé que ce contrôle refuse ta capture et accepte la ligne unique.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Qui tranche</th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>toi</strong></td>
+<td>si tu poses un prix « Camion » dans tes tarifs, il ne se compte plus nulle part. Tu disais le 5 août <em>« ça change le prix »</em> : faut-il l'ajouter à la main d'œuvre, ou le laisser hors du devis ?</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-que-jai-trouvé-en-route-et-corrigé-dans-le-même-lot">Ce que j'ai trouvé en route, et corrigé dans le même lot</h2>

@@ -8,6 +8,8 @@
 - **`mainOeuvreDictee` rend `tarif: null`** quand il a dicté jours et hommes sans prix du jour : tout appelant doit traiter ce cas (pas de carte de répartition, une ligne Main d'œuvre à chiffrer) ;
 - **`lignesVendables` regroupe par travail, plus par nature** : un arbre par ligne, les accessoires sur le principal ;
 - **non joués** : les suites base et la batterie (son « oui » attendu). Le cas entier est dans `test-main-oeuvre-dictee-db.ts`, « compte neuf, une journée à trois hommes ».
+- **le camion ne prend jamais de ligne** (`ARCHITECTURE.md` §647) : `materielDuDevis` le retire du matériel dicté pour les trois chemins du chiffrage à la fois. Ne pas le filtrer sur un seul : un camion « avec chauffeur » retirerait un homme à la main d'œuvre. Le broyeur garde sa ligne ;
+- **l'invite d'extraction a une seconde exception** (ce qu'on enlève d'un arbre pendant sa taille est son détail). Toute retouche de cette règle se rejoue sur son espace : `npm run verifier:chaine-dictee`.
 
 ## LA CARTE « VOS PRIX » DE L'ACCUEIL (6 décembre 2026) : CODÉE, ATTEND SA BATTERIE
 

@@ -4,6 +4,13 @@
 
 Plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne même sans prix du jour, un arbre par ligne (`ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`). Niveau 3 (l'argent, 68 points d'entrée). Joués ici : types, style, `test-lignes-vendables` (rouge puis vert), les contrôles de forme. **Non joués, sur sa consigne** : les suites base (`test-proposition-prix`, `test-main-oeuvre-dictee-db`, `test-devis-grilles`, `test-dictee-devis-identite`) et la batterie. Rien ne part sur `main` avant son « oui » et une batterie verte.
 
+
+## ⏳ LE CAMION HORS DU DEVIS, LE PIN SUR UNE LIGNE (6 décembre 2026) : MÊME BRANCHE, MÊME BATTERIE
+
+Sa lecture du devis rejoué : le camion ne va jamais sur le devis (sa règle du 5 août), l'élagage du pin et son échenillage sont un seul travail (`ARCHITECTURE.md` §647). Codés sur `claude/upbeat-hawking-tapl49`, dans la batterie unique qu'il a autorisée pour les trois lots du jour.
+
+- **À jouer sur son espace, avec sa clé** : `npm run verifier:chaine-dictee`. Sa dictée du 6 décembre y est (reconstituée de ses messages) ; c'est le seul contrôle qui dit si le modèle tient la seconde exception de l'invite. Rien ici ne peut le prouver.
+- **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
 ## À VÉRIFIER : « TVA (20 %) » SUR LE DEVIS D'UN COMPTE EN FRANCHISE (6 décembre 2026)
 
 Vu en regardant l'écran du devis d'un compte neuf créé en franchise de TVA (`creerSonCompte`, `tva: "franchise"`) : la ligne des totaux affiche « TVA ( 20 %) », à 0 € faute de prix. La mention 293 B s'imprime au pied du PDF (`src/server/repositories/devis.ts`), mais rien n'a été vérifié sur un devis chiffré : les totaux et le PDF ajoutent-ils 20 % à un artisan en franchise ? Hors du lot du compte neuf, non touché. Test rouge d'abord si c'est un défaut.
