@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER : VOS PRIX, À L'ACCUEIL (6 décembre 2026)
+
+Son idée, après un premier devis dicté sur un compte sans prix : *« un petit message qui s'affiche en expliquant, et qui mène vers ce raccourci : remplissez vos prix pour pouvoir commencer à faire vos devis à la dictée »*. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/vos-prix-a-l-accueil.html, posée sur l'accueil figé d'un compte neuf (celui de la planche de l'inscription, 23 novembre ; pas refigé, un serveur demande son « oui »). Une carte « Vos prix » au-dessus de la visite guidée, dans la même grammaire ; « Remplir mes prix » ouvre Mes tarifs (`/reglages/tarifs`, qui mène aussi à ses grilles). Règle proposée : la carte se montre tant que l'entreprise n'a aucun prix (ni tarif, ni case de grille) ; « Plus tard » la cache jusqu'à la prochaine ouverture ; un prix posé l'éteint pour de bon. **Rien n'est codé.**
+
+## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/fiche-client-plus-jolie.html`. Sa demande : *« Propose-moi quelque chose de plus joli pour cette page-là. »* Trois onglets sur la vraie fiche figée : Aujourd'hui, A (mêmes cases et mêmes places, remises d'aplomb), B (A, et le devis sur un socle clair en bas). **Rien n'est codé ; il choisit A, B ou rien.** Ce que le code demandera s'il choisit : `FormulaireNouveauChantier.tsx` (espacements, adresse en zone de texte qui grandit, socle pour B), `DicterCoordonnees.tsx` (la phrase de la dictée sous le titre, plus dans la colonne du micro), `ChoixCivilite.tsx` (le rail, **qui change aussi « Ses coordonnées »**, `SesCoordonnees.tsx`, le même composant). Contrôle à refaire alors : que la fiche tienne sans défiler sur 430 × 932 avec une adresse de deux lignes.
+
+**Défaut trouvé en regardant sa capture, indépendant de son choix :** « Je rédige à la main » est collé à gauche, alors que `PrimaryButton` lui donne `width: 66%` et `alignSelf: center`. `align-self` ne fait rien dans un parent qui n'est pas flex (le `<div>` qui l'entoure, `FormulaireNouveauChantier.tsx`, `part="66%"`). Les deux propositions le centrent ; s'il n'en retient aucune, il reste à corriger (test rouge d'abord : la position du bouton sous le micro).
+
 ## ⏳ SA PANNE SUR L'IPHONE : À SURVEILLER, LA CAUSE N'EST PAS CONNUE (6 décembre 2026)
 
 **Vers 11 h le 6 décembre, il est entré par l'icône** (double vérification, puis l'accueil), sur la version 7975ecc : la page anglaise n'est pas revenue. Rien n'a été corrigé pour cela, la cause reste inconnue et non reproduite. Si elle revient, l'écran « Une erreur » écrit désormais sa cause : lui demander la capture du bloc « Détail ».
@@ -14,7 +24,9 @@ Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants 
 
 Il a écrit : *« il n'y a pas d'appli d'authentification qui s'ouvre »*, après « Ajouter à mon appli d'authentification » (`SectionDoubleVerification.tsx`, lien `otpauth://`). Il a d'abord tapé un code faux, puis la feuille d'iOS « Ajouter un code de validation » (appli Mots de passe) est apparue, et l'activation a abouti. On ne sait pas si c'est le bouton qui l'a ouverte. Deux points à vérifier sur son iPhone avant de toucher : le lien ouvre-t-il l'appli Mots de passe depuis l'appli installée ; et la phrase de l'étape cite Google Authenticator, alors que l'appli Mots de passe de l'iPhone suffit.
 
-## ⏳ LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR (6 décembre 2026)
+## ~~LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR~~ CORRIGÉ LE 6 DÉCEMBRE 2026
+
+**Corrigé à la racine** (sa demande : « Corrige le défaut ») : le plafond de silence est retiré, le verrou garde la naissance de son processus contre un numéro recyclé (`verrou-batterie.mjs`, `naissance`), et la batterie ne signe plus rien. `test-verrou-batterie.ts` : une batterie d'une heure sans un signe tient le dossier (vu rouge avant), un numéro repris par un autre processus ne tient rien, et le verrou posé par `prendreLeVerrou` porte bien sa naissance.
 
 Constaté pendant la batterie du lot IBAN : à la 64ᵉ minute, `node scripts/verrou-batterie.mjs etat` répondait « Aucune batterie en cours : le dossier est libre », alors que le processus 26256 vivait et mesurait encore. Le dernier signe du verrou datait du lancement des suites navigateur (`dernierSigne`), et celles-ci durent plus que le plafond de silence de quarante-cinq minutes. La garde ne protège donc plus la fin de chaque batterie, contrairement à ce que dit `CLAUDE.md` §5 (« un verrou dont le processus vit tient désormais »). À corriger dans `scripts/verrou-batterie.mjs` (un processus vivant qui est bien celui de la batterie ne devrait pas céder au plafond), test rouge d'abord.
 

@@ -227,11 +227,6 @@ rmSync(DIST_VERIFICATION, { recursive: true, force: true });
 
 async function jouerLaBatterie(): Promise<never> {
 for (const etape of ETAPES) {
-  // **Le verrou se signe ICI, entre deux étapes** — jamais par une minuterie.
-  // Ce fil est bloqué par `spawnSync` du début à la fin : un `setInterval` n'y
-  // partirait pas une seule fois, et c'est exactement ce qui a laissé une
-  // session voisine écrire pendant la mesure du 9 septembre 2026.
-  verrou.signer();
   console.log(`\n\x1b[1m→ ${etape.nom}\x1b[0m`);
   const env = { ...process.env, ...(etape.env ?? {}) };
   for (const cle of etape.envSupprime ?? []) delete env[cle];
