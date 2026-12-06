@@ -311,6 +311,8 @@ export const QUESTIONS: readonly Question[] = [
     id: "paye",
     chapitre: "Être payé",
     question: "Votre IBAN ?",
+    // Sa demande du 6 décembre 2026 : qu'on sache qu'elle se passe sans souci.
+    aide: "Facultatif.",
     champs: [
       { cle: "iban", libelle: "IBAN", placeholder: "FR76 …", type: "text", autocomplete: "off", reste: "l’IBAN" },
       {

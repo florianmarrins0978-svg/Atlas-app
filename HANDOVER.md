@@ -1,5 +1,11 @@
 # Reprendre le travail
 
+## L'ÉCRAN D'ERREUR DU GABARIT (6 décembre 2026) : SA PANNE N'EST PAS COMPRISE
+
+**Vers 11 h le même jour, il est entré par l'icône, sans la page anglaise. Rien n'a été corrigé pour cela : à surveiller (`TODO.md`).**
+
+`ARCHITECTURE.md` §642, `docs/lot-ecran-erreur-du-gabarit.md`. Sa panne (page anglaise sur son iPhone, depuis l'icône, dans Safari ET en navigation privée, donc sans compte connecté) n'est PAS comprise : elle ne se reproduit pas ici, même avec le moteur WebKit présenté en iPhone. Ce lot la rend lisible. **La suite : sa capture de l'écran « Une erreur », bloc « Détail ».** Le nom et le message disent le composant ; corriger alors à la racine, test rouge d'abord. Deux comptes d'essai existent sur app.cause.fr : edennature.contact+essai@gmail.com et +essai2, double vérification active (sa clé et son mot de passe ne sont PAS dans le dépôt). Pour reproduire une panne du gabarit dans un navigateur : la méthode de `test-ecran-erreur-global-e2e.ts`.
+
 ## LE SITE SUR CAUSE.FR (5 décembre 2026)
 
 **Les pièges :** la source du site reste `appli/vente/cause-2-visite.html` ; `scripts/assembler-site.mjs` en tire le site à la racine (les pages de `vente/` y montent, la visite guidée les rejoint) et refuse un lien vers un fichier absent. Une page neuve du site s'ajoute à `PAGES` de l'assembleur ET aux `paths` de `deployer-site.yml`, sinon elle ne part pas. Les films se nomment dans le script (`"images/nov-film-" + nom`) : d'où le dossier `images` recopié entier. La politique de contenu de `docker/site/nginx.conf` refuse toute source extérieure : une police ou un script pris ailleurs n'y chargera pas. Pour regarder le site assemblé : `node scripts/assembler-site.mjs <dossier>`, puis un serveur de fichiers.

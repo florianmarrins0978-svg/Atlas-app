@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { colors, smallCaps } from "@/lib/design-tokens";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
-import { peutRechargerSeul, repriseApresErreur, type Reprise } from "@/lib/reprise-erreur";
+import { detailDeLErreur, peutRechargerSeul, repriseApresErreur, type Reprise } from "@/lib/reprise-erreur";
 
 // Le corps commun des neuf écrans d'erreur : la carte, la cause en développement,
 // la référence, et le bouton qui **sort vraiment de la panne**.
@@ -20,8 +20,10 @@ import { peutRechargerSeul, repriseApresErreur, type Reprise } from "@/lib/repri
 //    le serveur a écrit. Le raisonnement était déjà posé dans `src/app/error.tsx`
 //    — il ne s'appliquait qu'à un dixième de l'application.
 //
-// En production, la cause reste tue : un message d'erreur serveur peut
-// divulguer la structure de la base.
+// En production, la cause reste tue, sauf sur l'écran du gabarit racine
+// (`montrerLaCause`, voir `src/app/global-error.tsx`) : c'est la seule panne
+// que rien d'autre ne laisse lire, et Next.js y a déjà remplacé le message
+// d'une erreur serveur par une phrase générique.
 
 const EN_DEVELOPPEMENT = process.env.NODE_ENV !== "production";
 
@@ -60,18 +62,29 @@ function noterRechargement() {
   }
 }
 
+/** L'identifiant que Next.js pose sur une erreur serveur, pour la retrouver dans ses journaux. */
+function referenceDe(erreur: unknown): string | null {
+  if (erreur === null || typeof erreur !== "object") return null;
+  const digest = (erreur as { digest?: unknown }).digest;
+  return typeof digest === "string" && digest ? digest : null;
+}
+
 export default function CorpsErreur({
   erreur,
   reset,
   phrase,
   aire = 24,
+  montrerLaCause = false,
 }: {
-  erreur: Error & { digest?: string };
+  /** Ce qui a été levé. Un composant client peut lever autre chose qu'une `Error`. */
+  erreur: unknown;
   reset: () => void;
   /** Ce que CET écran dit de sa panne, quand la cause lui appartient vraiment. */
   phrase: string;
   /** Marge haute et basse de la carte, en pixels. L'écran racine respire un peu plus. */
   aire?: number;
+  /** Écrire la cause même en production. Réservé à l'écran du gabarit racine. */
+  montrerLaCause?: boolean;
 }) {
   // **La décision est prise une fois, au rendu, et ne bouge plus.**
   //
@@ -97,6 +110,9 @@ export default function CorpsErreur({
     window.location.reload();
   }, [reprise]);
 
+  const detail = EN_DEVELOPPEMENT || montrerLaCause ? detailDeLErreur(erreur) : null;
+  const reference = referenceDe(erreur);
+
   const agir = () => {
     if (reprise.rechargement) {
       noterRechargement();
@@ -117,26 +133,26 @@ export default function CorpsErreur({
         </p>
       </div>
 
-      {EN_DEVELOPPEMENT && erreur?.message ? (
+      {detail ? (
         <div
           className="mt-4 overflow-x-auto rounded-[4px] px-5 py-4 text-left"
           style={{ backgroundColor: colors.card }}
         >
           <p className={smallCaps} style={{ color: colors.rust, marginBottom: 8 }}>
-            Cause
+            Détail
           </p>
           <pre
             className="whitespace-pre-wrap break-words text-[12px] leading-snug"
             style={{ color: colors.ink, fontFamily: "ui-monospace, monospace" }}
           >
-            {erreur.message}
+            {detail}
           </pre>
         </div>
       ) : null}
 
-      {erreur?.digest ? (
+      {reference ? (
         <p className="mt-3 text-center text-[11px]" style={{ color: colors.muted }}>
-          Référence : {erreur.digest}
+          Référence : {reference}
         </p>
       ) : null}
 

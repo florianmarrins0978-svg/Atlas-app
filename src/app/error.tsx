@@ -1,7 +1,6 @@
 "use client";
 
-import { colors, font, smallCaps } from "@/lib/design-tokens";
-import CorpsErreur from "@/components/atlas/CorpsErreur";
+import EcranErreur from "@/components/atlas/EcranErreur";
 
 // Écran d'erreur de TOUTE l'application, pas seulement des chantiers.
 //
@@ -14,41 +13,9 @@ import CorpsErreur from "@/components/atlas/CorpsErreur";
 // Le corps — la carte, la cause en développement, la référence et le bouton —
 // vit dans `CorpsErreur`, partagé par les neuf écrans d'erreur. C'est lui qui
 // sait qu'un morceau de code manquant ne se répare pas avec « Réessayer » :
-// voir `src/lib/reprise-erreur.ts`.
+// voir `src/lib/reprise-erreur.ts`. Le dessin de l'écran est partagé avec
+// `global-error.tsx`, qui prend le relais quand c'est le gabarit qui tombe.
 
-export default function Erreur({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
-  return (
-    <div
-      style={{
-        backgroundColor: colors.cream,
-        color: colors.ink,
-        fontFamily: font.body,
-        minHeight: "100%",
-      }}
-    >
-      <div className="px-6 pt-9">
-        <p className={smallCaps} style={{ color: colors.rust, marginBottom: 8 }}>
-          Cause
-        </p>
-        <h1 className="text-[36px] leading-none" style={{ fontFamily: font.display }}>
-          Une erreur
-        </h1>
-      </div>
-
-      <div className="mt-8 px-6">
-        <CorpsErreur
-          erreur={error}
-          reset={reset}
-          phrase="Cette page n'a pas pu s'afficher."
-          aire={32}
-        />
-      </div>
-    </div>
-  );
+export default function Erreur({ error, reset }: { error: unknown; reset: () => void }) {
+  return <EcranErreur error={error} reset={reset} />;
 }
