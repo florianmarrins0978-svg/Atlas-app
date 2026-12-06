@@ -27,9 +27,10 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 // qu'une durée et une équipe sont connues — pas une reconstitution à partir de
 // ce que le travail coûte. 2 jours × 2 hommes × 280 € = 1 120 €, déjà rond.
 //
-// Le calcul depuis les paramètres reste le repli quand aucun tarif au jour
-// n'existe ; il est éprouvé par `scripts/test-proposition-prix.ts`, sur une
-// entreprise qui n'en a pas.
+// Depuis le 6 décembre 2026, le calcul depuis les paramètres n'est plus un
+// repli : sans tarif au jour, la main d'œuvre dictée sort « à chiffrer », sans
+// prix. `scripts/test-proposition-prix.ts` l'éprouve sur une entreprise qui
+// n'en a pas.
 const PRIX_ATTENDU = "1120.00";
 
 async function main() {

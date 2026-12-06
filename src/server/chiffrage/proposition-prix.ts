@@ -5,7 +5,6 @@ import { listerPrestationsDuDevis } from "../repositories/prestations";
 import { listerMateriel } from "../repositories/materiel";
 import { listerTarifs } from "../repositories/tarifs";
 import { getBrouillon } from "../repositories/brouillons-informations";
-import { chiffrerChantier } from "./service";
 import { parseNombreFrancais } from "./parse";
 import type { SourcePrix } from "../orchestrateur/proposition-builder";
 import type { LigneExplication } from "./types";
@@ -65,7 +64,11 @@ import { prixDUneLigneDictee, quantiteDictee, type TarifDeVente } from "../../li
 //
 // **Et « dictee »** (21 octobre 2026) : le prix est celui qu'il a prononcé dans
 // sa note. Ni tarif, ni calcul : sa parole, et c'est ce que l'écran doit dire.
-export type OriginePrix = SourcePrix | "achat" | "dictee";
+//
+// **Et plus jamais « chiffrage »** (6 décembre 2026, `ARCHITECTURE.md` §644) :
+// le calcul depuis les paramètres ne vit plus que dans l'orchestrateur de
+// l'assistant. Le type le dit, pour qu'aucun écran ne garde un cas mort.
+export type OriginePrix = Exclude<SourcePrix, "chiffrage"> | "achat" | "dictee";
 
 /** Une ligne telle qu'elle sera écrite au détail — et lue par le client. */
 export type LigneProposee = {
@@ -162,11 +165,13 @@ export type PropositionPrix = {
 // réellement enregistrées et confirmées. Ne décide jamais à la place du patron :
 // elle expose une origine, un montant éventuel et de quoi le comprendre.
 //
-// Arbre de décision — identique à celui de l'orchestrateur :
+// Arbre de décision :
+//   des jours et des hommes dictés  -> sa main d'œuvre, à son tarif ou à chiffrer
 //   1 tarif correspondant           -> "tarif"
 //   plusieurs tarifs correspondants -> "tarifs_ambigus" (aucun choix arbitraire)
-//   aucun tarif + calcul possible   -> "chiffrage"
-//   aucun tarif + calcul impossible -> "aucun"
+//   aucun tarif                     -> ses grilles ("tarif"), sinon "aucun"
+// L'orchestrateur garde son « chiffrage » depuis les paramètres ; ce chemin-ci
+// ne l'emploie plus (6 décembre 2026, voir plus bas).
 export async function preparerPropositionPrix(ctx: Ctx, chantierId: string): Promise<PropositionPrix | null> {
   const vente = await propositionDeVente(ctx, chantierId);
   if (!vente || vente.origine === "tarifs_ambigus") return vente;
@@ -428,104 +433,55 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
     };
   }
 
-  // --- Aucun tarif : calcul depuis les paramètres de l'entreprise ----------
-  const chiffrage = await chiffrerChantier(ctx, chantierId);
-  const standard = chiffrage?.variantes.standard;
-
-  // Sans durée ET équipe, le moteur ne produit aucun coût de main-d'œuvre :
-  // il n'y a alors pas de prix défendable, et on le dit plutôt que de proposer
-  // un montant qui ne reposerait que sur le forfait de déplacement.
-  const calculPossible =
-    !!standard &&
-    parseNombreFrancais(chantier.dureePrevue) !== null &&
-    parseNombreFrancais(chantier.tailleEquipe) !== null;
-
-  if (!calculPossible) {
-    // **Sans total, ses grilles chiffrent quand même ce qu'elles connaissent**
-    // (21 octobre 2026). « Taille de haie, 20 ml » sortait à chiffrer à côté
-    // de sa case à 15 € le mètre : la grille n'était lue que pour répartir un
-    // total. Sa règle du soir : sans jours ni hommes dictés, ce sont ses
-    // grilles qui l'emportent.
-    const decoupe = await decouperEnLignes(ctx, chantierId, prestations, textesDictee, "0", true);
-    if (decoupe.lignes.some((l) => l.montant !== null)) {
-      return {
-        origine: "tarif",
-        prixPropose: decoupe.total,
-        libelle: decoupe.libelle,
-        lignes: decoupe.lignes,
-        tarifId: null,
-        tarifsCandidats: [],
-        explication: {
-          origine: "Ces prix viennent de votre grille et de vos tarifs. Ils n'ont pas été calculés.",
-          elementsPrisEnCompte,
-          calcul: decoupe.calcul,
-          donneesManquantes: [...donneesManquantes, ...decoupe.donneesManquantes],
-          ambiguites,
-        },
-      };
-    }
+  // --- Aucun tarif : ses grilles, ou rien ------------------------------------
+  //
+  // **Plus aucun prix tiré des « paramètres de chiffrage »** (sa capture du
+  // 6 décembre 2026, sur un compte neuf : *« l'application a quand même posé un
+  // prix, alors que je n'ai pas dicté de prix »*). Ce chemin multipliait les
+  // jours et les hommes dictés par des coûts que personne n'avait réglés, ceux
+  // que la table pose d'elle-même à la création d'un compte (200 € le jour
+  // d'un ouvrier, 280 € un chef d'équipe COMPTÉ EN PLUS, 35 € de déplacement,
+  // 20 % de marge) : 1 jour à 3 hommes donnait 1 098 €, arrondis à 1 100 €, posés
+  // sur le cerisier. Aucun écran ne permet de les régler : c'était un prix
+  // inventé, ce que `docs/AGENT.md` §3 interdit, et le même défaut que les 858 €
+  // du 7 août. Les jours et les hommes dictés ont désormais leur ligne, à leur
+  // tarif ou à chiffrer (`mainOeuvreDictee`) ; ici n'arrive plus que ce qui n'en
+  // dicte pas.
+  //
+  // **Ses grilles chiffrent ce qu'elles connaissent** (21 octobre 2026).
+  // « Taille de haie, 20 ml » sortait à chiffrer à côté de sa case à 15 € le
+  // mètre : la grille n'était lue que pour répartir un total. Sa règle du soir :
+  // sans jours ni hommes dictés, ce sont ses grilles qui l'emportent.
+  const decoupe = await decouperEnLignes(ctx, chantierId, prestations, textesDictee, "0", true);
+  if (decoupe.lignes.some((l) => l.montant !== null)) {
     return {
-      origine: "aucun",
-      prixPropose: null,
-      libelle: null,
-      lignes: [],
+      origine: "tarif",
+      prixPropose: decoupe.total,
+      libelle: decoupe.libelle,
+      lignes: decoupe.lignes,
       tarifId: null,
       tarifsCandidats: [],
       explication: {
-        origine:
-          "Aucun prix ne peut être proposé : aucun tarif ne correspond, et les données nécessaires au calcul manquent.",
+        origine: "Ces prix viennent de votre grille et de vos tarifs. Ils n'ont pas été calculés.",
         elementsPrisEnCompte,
-        calcul: [],
-        donneesManquantes: [
-          ...donneesManquantes,
-          "Le calcul depuis les paramètres de l'entreprise exige une durée et une taille d'équipe.",
-        ],
+        calcul: decoupe.calcul,
+        donneesManquantes: [...donneesManquantes, ...decoupe.donneesManquantes],
         ambiguites,
       },
     };
   }
-
-  // **L'arrondi à la dizaine, enfin appliqué là où le prix se décide.**
-  //
-  // La règle existait, écrite avec la phrase du patron (« en HT on fait des
-  // prix ronds : 350, 400, 420, 560 »), et elle n'était appelée nulle part dans
-  // le chiffrage — seulement pour les rappels de prix. D'où le 858,00 € qu'il a
-  // lu le 7 août 2026 : un montant de machine sur un document d'artisan.
-  const arrondiCalcule = arrondirALaDizaine(standard.prixConseille) ?? standard.prixConseille;
-
-  // **Le libellé nomme ce qui a été dicté, et chaque chose vendable a sa ligne.**
-  //
-  // « Prestation (prix calculé) » était juste et inutilisable : c'est la ligne
-  // que le CLIENT lit sur son devis, et elle ne lui disait rien du travail. La
-  // version suivante nommait bien les travaux — mais tous sur une seule ligne,
-  // séparés par des points-virgules, et c'est le défaut que le patron a signalé
-  // trois fois.
-  const decoupe = await decouperEnLignes(ctx, chantierId, prestations, textesDictee, arrondiCalcule);
-
   return {
-    origine: "chiffrage",
-    prixPropose: decoupe.total,
-    libelle: decoupe.libelle || "Prestation (prix calculé)",
-    lignes: decoupe.lignes,
+    origine: "aucun",
+    prixPropose: null,
+    libelle: null,
+    lignes: [],
     tarifId: null,
     tarifsCandidats: [],
     explication: {
-      origine:
-        "Aucun tarif enregistré ne correspond : ce montant a été calculé à partir de vos paramètres de chiffrage. Il reste à vérifier.",
+      origine: "Aucun prix ne peut être proposé : aucun de vos prix ne correspond à ces travaux.",
       elementsPrisEnCompte,
-      calcul: [
-        ...standard.explications,
-        ...(arrondiCalcule !== standard.prixConseille
-          ? [
-              {
-                libelle: "Arrondi",
-                detail: `${standard.prixConseille} € arrondi à ${arrondiCalcule} €, « en HT on fait des prix ronds ».`,
-              },
-            ]
-          : []),
-        ...decoupe.calcul,
-      ],
-      donneesManquantes: [...donneesManquantes, ...decoupe.donneesManquantes, ...standard.avertissements],
+      calcul: [],
+      donneesManquantes,
       ambiguites,
     },
   };
@@ -541,10 +497,18 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
  * d'œuvre : il faut lui demander comment il veut la répartir. S'il ne parle
  * pas de jours et d'hommes, ce sont les prix des grilles qui l'emportent. »*
  *
- * Il faut donc les deux, ET un tarif au jour par homme pour les chiffrer.
+ * Il faut donc les deux.
+ *
+ * **Et son tarif au jour par homme n'est plus une condition** (sa capture du
+ * 6 décembre 2026, sur un compte neuf : *« je lui ai dit que c'était une
+ * journée à 3 bonhommes ; il ne m'a pas affiché la main d'œuvre »*). Sans lui,
+ * les jours et les hommes dictés disparaissaient du devis, et le calcul sur des
+ * coûts que personne n'avait réglés prenait leur place. Sans tarif, la main
+ * d'œuvre a sa ligne, ses jours d'homme écrits, à chiffrer.
  */
 type MainOeuvreDictee = {
-  tarif: { id: string; intitule: string; prix: string };
+  /** `null` : son prix du jour par homme n'est pas réglé. */
+  tarif: { id: string; intitule: string; prix: string } | null;
   jours: number;
   hommes: number;
 };
@@ -563,7 +527,7 @@ function mainOeuvreDictee(
   const tarif = tarifJourHomme(
     tarifs.map((t) => ({ id: t.id, intitule: t.intitule, prix: t.prix, unite: t.unite })),
   );
-  if (!tarif || jours === null || jours <= 0 || hommes === null || hommes <= 0) return null;
+  if (jours === null || jours <= 0 || hommes === null || hommes <= 0) return null;
   return { tarif, jours, hommes };
 }
 
@@ -588,7 +552,7 @@ async function travauxDeLaMainOeuvre(
   prestations: readonly PrestationAGrouper[],
   materiel: readonly string[],
   tarifs: readonly TarifDeVente[],
-  tarifMOId: string,
+  tarifMOId: string | null,
   textesDictee: string[],
 ): Promise<TravauxDeLaMainOeuvre> {
   const vente = {
@@ -664,6 +628,10 @@ export async function questionMainOeuvre(
   ]);
   const mo = mainOeuvreDictee(chantier, tarifs);
   if (!mo || prestations.length === 0) return rien;
+  // Sans son prix du jour, il n'y a aucun total à répartir : la main d'œuvre
+  // part sur sa ligne, à chiffrer (`propositionAvecMainOeuvre`).
+  if (mo.tarif === null) return { dictee: true, question: null };
+  const tarifMO = mo.tarif;
   if (precisions.some((p) => p.sujet === SUJET_MAIN_OEUVRE)) return { dictee: true, question: null };
   const derniers = await dernieresReponses(ctx, SUJET_MAIN_OEUVRE, FOIS_POUR_RETENIR);
   const { engins, couverts } = await travauxDeLaMainOeuvre(
@@ -677,7 +645,7 @@ export async function questionMainOeuvre(
       prix: t.prix,
       unite: t.unite,
     })),
-    mo.tarif.id,
+    tarifMO.id,
     [],
   );
   // Retenu de ses trois derniers devis : la question ne se pose plus.
@@ -689,7 +657,7 @@ export async function questionMainOeuvre(
   // Le total que la carte annonce est celui du devis : le conducteur de chaque
   // engin, déjà payé avec lui, n'y figure pas.
   const hommesFactures = Math.max(0, mo.hommes - engins.length);
-  const total = new Decimal(mo.tarif.prix).times(journeesFacturees(mo.jours, mo.hommes, engins.length * mo.jours)).toFixed(2);
+  const total = new Decimal(tarifMO.prix).times(journeesFacturees(mo.jours, mo.hommes, engins.length * mo.jours)).toFixed(2);
   const parts = partsDeDepart(
     total,
     couverts.map((c) => ({ cle: c.vendable.libelle, grille: c.grille.prix, principal: c.vendable.principal })),
@@ -706,9 +674,9 @@ export async function questionMainOeuvre(
         total,
         detail:
           `${hommesFactures} homme${hommesFactures > 1 ? "s" : ""} pendant ${mo.jours} jour${mo.jours > 1 ? "s" : ""}, ` +
-          `${new Decimal(mo.tarif.prix).toNumber().toLocaleString("fr-FR")} € le jour par homme` +
+          `${new Decimal(tarifMO.prix).toNumber().toLocaleString("fr-FR")} € le jour par homme` +
           (engins.length > 0 ? `, et ${engins.map((e) => e.libelle).join(", ")}` : ""),
-        prixJourHomme: new Decimal(mo.tarif.prix).toFixed(2),
+        prixJourHomme: new Decimal(tarifMO.prix).toFixed(2),
         travaux: couverts.map((c) => ({
           cle: c.vendable.libelle,
           libelle: membresDuLibelle(c.vendable.libelle)[0] ?? c.vendable.libelle,
@@ -784,7 +752,7 @@ async function propositionAvecMainOeuvre(
     d.prestations,
     d.materiel,
     d.tarifs,
-    mo.tarif.id,
+    mo.tarif?.id ?? null,
     d.textesDictee,
   );
   if (t.absorbes.length > 0) {
@@ -796,18 +764,22 @@ async function propositionAvecMainOeuvre(
 
   // Son choix sur ce chantier ; sinon celui de ses trois derniers devis ; sinon réparti.
   const precisions = await listerPrecisions(ctx, chantierId);
-  const choix =
+  const sonChoix =
     lireChoix(precisions.find((p) => p.sujet === SUJET_MAIN_OEUVRE)?.valeur) ??
     choixParDefaut(
       modeRetenu(
         (await dernieresReponses(ctx, SUJET_MAIN_OEUVRE, FOIS_POUR_RETENIR)).map((v) => lireChoix(v)?.mode ?? null),
       ) ?? "reparti",
     );
+  // **Sans son prix du jour ni partenaire, il n'y a rien à répartir** : réparti,
+  // la main d'œuvre ne s'écrirait nulle part et les jours dictés se perdraient.
+  // Elle a donc sa ligne, à chiffrer, et chaque travail garde son prix.
+  const choix = mo.tarif === null && !sonChoix.partenaire ? choixParDefaut("ligne") : sonChoix;
 
   // Chaque engin avec son homme emmène l'un des hommes dictés, tous les jours.
   const journeesDeConducteur = t.engins.length * mo.jours;
   const journees = journeesFacturees(mo.jours, mo.hommes, journeesDeConducteur);
-  const totalMO = new Decimal(mo.tarif.prix).times(journees);
+  const totalMO = mo.tarif === null ? null : new Decimal(mo.tarif.prix).times(journees);
 
   // **Un partenaire pris sur la question** (son « B » du 4 novembre 2026,
   // `appli/soignee/main-oeuvre-dictee-partenaires.html`) : son prix, marge
@@ -818,15 +790,19 @@ async function propositionAvecMainOeuvre(
   // plausible : la main d'œuvre arrive à chiffrer, et la phrase le dit.
   const partenaire = choix.partenaire ? await partenaireDuChoix(ctx, choix.partenaire, mo.jours) : null;
   if (partenaire === null) {
-    calcul.push({
-      libelle: "Main d'œuvre",
-      detail:
-        `${mo.jours} jour(s) × ${mo.hommes} homme(s)` +
-        (journeesDeConducteur > 0
-          ? `, moins ${journeesDeConducteur} journée(s) de conducteur déjà payée(s) avec l'engin,`
-          : "") +
-        ` × ${mo.tarif.prix} € = ${totalMO.toFixed(2)} € (votre tarif « ${mo.tarif.intitule} »).`,
-    });
+    if (mo.tarif === null || totalMO === null) {
+      donneesManquantes.push("Votre prix du jour par homme n'est pas réglé : la main d'œuvre est à chiffrer.");
+    } else {
+      calcul.push({
+        libelle: "Main d'œuvre",
+        detail:
+          `${mo.jours} jour(s) × ${mo.hommes} homme(s)` +
+          (journeesDeConducteur > 0
+            ? `, moins ${journeesDeConducteur} journée(s) de conducteur déjà payée(s) avec l'engin,`
+            : "") +
+          ` × ${mo.tarif.prix} € = ${totalMO.toFixed(2)} € (votre tarif « ${mo.tarif.intitule} »).`,
+      });
+    }
   } else if ("introuvable" in partenaire) {
     donneesManquantes.push("Le prix de partenaire choisi n'existe plus : la main d'œuvre est à chiffrer.");
   } else {
@@ -915,7 +891,13 @@ async function propositionAvecMainOeuvre(
   // Sans journée à facturer (tout est conducteur), rien à répartir : jamais un
   // zéro, qui se lirait « gratuit ». Un partenaire sans marge non plus.
   const montantMO =
-    partenaire === null ? (journees > 0 ? totalMO.toFixed(2) : null) : "introuvable" in partenaire ? null : partenaire.montant;
+    partenaire === null
+      ? journees > 0 && totalMO !== null
+        ? totalMO.toFixed(2)
+        : null
+      : "introuvable" in partenaire
+        ? null
+        : partenaire.montant;
   if (choix.mode === "ligne" || dedans.length === 0) {
     // **Sa demande du 9 novembre 2026, sur son devis de Luc**
     // (`appli/soignee/devis-main-d-oeuvre-et-prix.html`) : *« une ligne main
@@ -934,7 +916,8 @@ async function propositionAvecMainOeuvre(
         montant: montantMO,
         quantite: sienne?.quantite ?? String(journees),
         unite: sienne?.unite ?? "jour/homme",
-        prixUnitaire: sienne ? (sienne.prixUnitaire ?? "0") : partenaire === null ? new Decimal(mo.tarif.prix).toFixed(2) : "0",
+        prixUnitaire:
+          sienne ? (sienne.prixUnitaire ?? "0") : partenaire === null && mo.tarif !== null ? new Decimal(mo.tarif.prix).toFixed(2) : "0",
         prestationIds: [],
         mainDoeuvre: true,
         // Les hommes qu'elle facture : un engin avec son homme en emmène un,
@@ -981,7 +964,7 @@ async function propositionAvecMainOeuvre(
           : {
               ...auForfait(x.vendable, part, x.grille),
               partMainDoeuvre: part,
-              ...(partenaire === null && part !== null
+              ...(partenaire === null && part !== null && mo.tarif !== null
                 ? { joursMainDoeuvre: new Decimal(part).div(mo.tarif.prix).toDecimalPlaces(6).toFixed(6) }
                 : {}),
             },
@@ -993,18 +976,22 @@ async function propositionAvecMainOeuvre(
   const lignes = placees.sort((a, b) => a.rang - b.rang).map((x) => x.ligne);
   const chiffrees = lignes.filter((l) => l.montant !== null);
   return {
-    origine: "tarif",
+    // Rien de chiffré, aucun prix ne vient de ses tarifs : le dire « tarif »
+    // annoncerait un prix qui n'existe pas.
+    origine: chiffrees.length > 0 ? "tarif" : "aucun",
     // Le total s'écrit comme celui du découpage (« 1100 ») : l'écran Prix et
     // le rapport le relisent tel quel.
     prixPropose: chiffrees.length > 0 ? chiffrees.reduce((s, l) => s.plus(l.montant!), new Decimal(0)).toFixed() : null,
     libelle: lignes.map((l) => l.libelle).join("\n"),
     lignes,
-    tarifId: partenaire === null ? mo.tarif.id : null,
+    tarifId: partenaire === null ? (mo.tarif?.id ?? null) : null,
     tarifsCandidats: [],
     explication: {
       origine:
         partenaire === null
-          ? "La main d'œuvre vient de VOTRE tarif, appliqué aux jours et aux hommes que vous avez dictés."
+          ? mo.tarif === null
+            ? "La main d'œuvre est à chiffrer : votre prix du jour par homme n'est pas réglé."
+            : "La main d'œuvre vient de VOTRE tarif, appliqué aux jours et aux hommes que vous avez dictés."
           : "introuvable" in partenaire
             ? "La main d'œuvre est à chiffrer : le prix de partenaire choisi n'existe plus."
             : "La main d'œuvre vient du prix de votre partenaire, avec votre marge.",
@@ -1686,8 +1673,12 @@ async function completerParSesAchats(ctx: Ctx, chantierId: string, vente: Propos
     lignes,
     explication: {
       ...vente.explication,
+      // Seulement quand un achat a VRAIMENT chiffré quelque chose : sur son
+      // compte neuf (6 décembre 2026), un camion dicté sans aucun prix faisait
+      // annoncer « ces montants viennent de vos prix d'achat » au-dessus d'un
+      // devis où aucune ligne n'avait de montant.
       origine:
-        vente.prixPropose === null
+        vente.prixPropose === null && total !== null
           ? "Aucun de vos prix de vente ne répond : ces montants viennent de vos prix d'achat, multipliés par votre marge. Ils restent à vérifier."
           : vente.explication.origine,
       calcul: [...vente.explication.calcul, ...calcul],

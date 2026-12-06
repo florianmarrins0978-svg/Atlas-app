@@ -140,6 +140,11 @@ export type Decoupage = {
 /** La clé des lignes que le produit ne sait pas nommer. Elle ne réunit jamais rien. */
 export const CLE_AUTRE = "autre";
 
+/** Le même travail, quelle que soit la casse ou l'espace en trop : « Élagage d'un chêne ». */
+function memeTravail(libelle: string): string {
+  return libelle.normalize("NFC").trim().replace(/\s+/g, " ").toLowerCase();
+}
+
 function normaliser(entree: string | PrestationAGrouper): PrestationAGrouper | null {
   const brut = typeof entree === "string" ? { libelle: entree } : entree;
   const libelle = brut.libelle?.trim() ?? "";
@@ -177,21 +182,23 @@ export function lignesVendables(entrees: readonly (string | PrestationAGrouper)[
   const ilYAUnAbattage = propres.some((p) => p.nature === "abattage");
   const absorbes: string[] = [];
 
+  /** `cle` est la NATURE de la ligne ; ce qui la réunit à une autre est `reunirSous`. */
   type Groupe = { cle: string; ordre: number; membres: PrestationAGrouper[] };
   const groupes: Groupe[] = [];
   const parCle = new Map<string, Groupe>();
 
-  function poser(cleGroupe: string, ordre: number, p: PrestationAGrouper, reunir: boolean): Groupe {
-    if (reunir) {
-      const deja = parCle.get(cleGroupe);
+  /** `reunirSous` à `null` : la prestation fait sa ligne, et personne ne la rejoint. */
+  function poser(cle: string, reunirSous: string | null, ordre: number, p: PrestationAGrouper): Groupe {
+    if (reunirSous !== null) {
+      const deja = parCle.get(reunirSous);
       if (deja) {
         deja.membres.push(p);
         return deja;
       }
     }
-    const neuf: Groupe = { cle: cleGroupe, ordre, membres: [p] };
+    const neuf: Groupe = { cle, ordre, membres: [p] };
     groupes.push(neuf);
-    if (reunir) parCle.set(cleGroupe, neuf);
+    if (reunirSous !== null) parCle.set(reunirSous, neuf);
     return neuf;
   }
 
@@ -216,10 +223,18 @@ export function lignesVendables(entrees: readonly (string | PrestationAGrouper)[
     // même avec un autre inconnu. Deux travaux qu'on ne comprend pas ne sont
     // pas pour autant le même travail.
     if (!n) {
-      poser(CLE_AUTRE, 100, p, false);
+      poser(CLE_AUTRE, null, 100, p);
       continue;
     }
-    poser(n.cle, n.ordreDevis, p, true);
+    // **Un travail par ligne, même quand deux travaux ont la même nature** (sa
+    // capture du 6 décembre 2026 : *« la taille du chêne, la taille du charme,
+    // il n'a rien séparé »*). La clé était la seule nature : l'élagage du
+    // chêne, la taille du charme et l'élagage du pin partageaient donc une
+    // ligne, que le client ne pouvait pas refuser arbre par arbre. Seul le MÊME
+    // travail, au même nom, reste réuni : deux lignes au même libellé ne se
+    // distinguent plus nulle part (le détail refuse la seconde comme un
+    // doublon, la main d'œuvre répartie les range sous la même clé).
+    poser(n.cle, `${n.cle}|${memeTravail(p.libelle)}`, n.ordreDevis, p);
   }
 
   // --- Qui absorbe le solde, et qui accueille les accessoires ---------------
@@ -230,7 +245,7 @@ export function lignesVendables(entrees: readonly (string | PrestationAGrouper)[
   // broyage et son évacuation faire deux lignes séparées, que le client
   // pourrait refuser une à une. C'est le devis du 7 août, celui qui est sorti
   // vide.
-  let principal: Groupe | null = parCle.get("abattage") ?? groupes[0] ?? null;
+  let principal: Groupe | null = groupes.find((g) => g.cle === "abattage") ?? groupes[0] ?? null;
 
   // --- Passe 2 : les accessoires rejoignent la ligne principale -------------
   for (const p of enAttente) {
@@ -242,7 +257,9 @@ export function lignesVendables(entrees: readonly (string | PrestationAGrouper)[
     // Un accessoire SEUL redevient le chantier : broyer du bois déjà à terre
     // est un vrai travail, et le faire disparaître effacerait la seule
     // prestation dictée.
-    const sien = poser(n.cle, n.ordreDevis, p, true);
+    // Les accessoires seuls, eux, se réunissent par nature : deux évacuations
+    // sans travail à suivre sont la même évacuation.
+    const sien = poser(n.cle, n.cle, n.ordreDevis, p);
     principal ??= sien;
   }
 

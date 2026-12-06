@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : CODÉ SUR `claude/upbeat-hawking-tapl49`, BATTERIE À JOUER
+
+Plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne même sans prix du jour, un arbre par ligne (`ARCHITECTURE.md` §644, `docs/lot-compte-neuf-sans-prix-invente.md`). Niveau 3 (l'argent, 68 points d'entrée). Joués ici : types, style, `test-lignes-vendables` (rouge puis vert), les contrôles de forme. **Non joués, sur sa consigne** : les suites base (`test-proposition-prix`, `test-main-oeuvre-dictee-db`, `test-devis-grilles`, `test-dictee-devis-identite`) et la batterie. Rien ne part sur `main` avant son « oui » et une batterie verte.
+
+## ⏳ CE QUE LE LOT DU COMPTE NEUF A TROUVÉ ET N'A PAS TOUCHÉ (6 décembre 2026)
+
+1. **L'assistant calcule encore un prix depuis les paramètres par défaut.** L'outil `calculer-chiffrage` (`src/server/ai/tools/calculer-chiffrage.ts`, `chiffrerChantier`) multiplie toujours les coûts que la table pose à la création d'un compte, chef d'équipe compris, et l'orchestrateur en propose une ligne « Prestation (prix calculé) » (`src/server/orchestrateur/proposition-builder.ts`, `sourcePrix = "chiffrage"`). Même défaut que §644, sur un autre chemin, à ceci près que la ligne attend son geste. L'outil doit refuser de conclure tant que ses coûts ne sont pas réglés, ou disparaître. À trancher avec lui (c'est une fonction de l'assistant).
+2. **« Élagage » avec un É majuscule n'est pas reconnu** quand l'IA ne donne pas la nature (`natureDuLibelle`, `src/lib/natures-prestation.ts` : « Élagage d'un chêne » rend `null`, « elagage d'un chêne » rend `elagage`). Le `\b` d'une expression régulière ne voit pas de frontière avant une lettre accentuée. Test rouge d'abord.
+3. **Le panneau sans prix propose « Compléter la durée et l'équipe » même quand il les a dictées** (`src/app/chantiers/[id]/DevisDepuisDictee.tsx`). Sur son compte neuf, ce qui manque est son prix du jour : le bouton utile mènerait à ses tarifs. Changement d'écran : maquette d'abord (`CLAUDE.md` §3 bis).
+
 ## ⏳ SA PANNE SUR L'IPHONE : À SURVEILLER, LA CAUSE N'EST PAS CONNUE (6 décembre 2026)
 
 **Vers 11 h le 6 décembre, il est entré par l'icône** (double vérification, puis l'accueil), sur la version 7975ecc : la page anglaise n'est pas revenue. Rien n'a été corrigé pour cela, la cause reste inconnue et non reproduite. Si elle revient, l'écran « Une erreur » écrit désormais sa cause : lui demander la capture du bloc « Détail ».

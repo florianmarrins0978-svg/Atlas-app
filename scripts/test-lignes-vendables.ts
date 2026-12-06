@@ -322,6 +322,62 @@ cas("un élagage sans abattage garde son broyage et son évacuation", () => {
   assert.equal(lignes[0].principal, true);
 });
 
+console.log("\n=== Un arbre par ligne, même quand deux travaux portent le même nom ===");
+
+// **Sa capture du 6 décembre 2026**, sur un compte neuf : *« toutes les lignes
+// sont entassées. La taille du chêne, la taille du charme, il n'a rien
+// séparé »*. Le modèle rendait bien trois prestations ; c'est ce découpage qui
+// les réunissait, parce qu'elles avaient la même NATURE (élagage). Or le
+// client peut faire tailler le chêne et garder son pin : ce sont trois choses
+// qu'il accepte ou refuse seules, donc trois lignes (règle 3 ci-dessus).
+
+cas("sa dictée du 6 décembre : le cerisier, le chêne, le charme et le pin font quatre lignes", () => {
+  const { lignes } = lignesVendables([
+    { libelle: "Démontage d'un cerisier", nature: "abattage" },
+    { libelle: "Évacuation du bois", nature: "evacuation" },
+    { libelle: "Élagage d'un chêne", nature: "elagage" },
+    { libelle: "Taille d'un charme", nature: "elagage" },
+    { libelle: "Élagage d'un pin", nature: "elagage" },
+  ]);
+  assert.deepEqual(
+    lignes.map((l) => l.membres),
+    [
+      ["Démontage d'un cerisier", "Évacuation du bois"],
+      ["Élagage d'un chêne"],
+      ["Taille d'un charme"],
+      ["Élagage d'un pin"],
+    ],
+    lignes.map((l) => l.libelle).join(" | "),
+  );
+  // Chacune garde sa nature : c'est elle qui ouvre SA case de grille.
+  assert.deepEqual(lignes.map((l) => l.cle), ["abattage", "elagage", "elagage", "elagage"]);
+  assert.deepEqual(lignes.map((l) => l.principal), [true, false, false, false]);
+});
+
+cas("deux démontages de deux arbres font deux lignes, et c'est le premier qui porte l'évacuation", () => {
+  const { lignes } = lignesVendables([
+    "Démontage d'un érable",
+    "Démontage d'un frêne",
+    "Évacuation des déchets",
+  ]);
+  assert.deepEqual(lignes.map((l) => l.membres), [
+    ["Démontage d'un érable", "Évacuation des déchets"],
+    ["Démontage d'un frêne"],
+  ]);
+});
+
+cas("le même travail dicté deux fois sous le même nom reste une seule ligne", () => {
+  // Deux lignes au même libellé ne se distinguent plus nulle part : le détail
+  // refuse la seconde comme un doublon (`ligneDejaAuDetail`), et la répartition
+  // de la main d'œuvre les range sous la même clé. Elles restent donc réunies,
+  // comme avant ce lot.
+  const { lignes } = lignesVendables([
+    { libelle: "Élagage d'un chêne", nature: "elagage" },
+    { libelle: "élagage d'un chêne ", nature: "elagage" },
+  ]);
+  assert.equal(lignes.length, 1, lignes.map((l) => l.libelle).join(" | "));
+});
+
 console.log("\n=== La répartition : charger les lignes détachables ===");
 
 // Son explication, mot pour mot : *« s'il met le prix de deux hommes-jour plus

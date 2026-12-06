@@ -39143,3 +39143,17 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 
 **Ce qu'on ne fait pas** : remettre l'icône dans un sous-dossier, ou retirer un des quatre noms. Lequel des quatre la feuille lit vraiment n'a pas été isolé ; les garder tous coûte quatre fichiers de 30 Ko. `scripts/generer-icones.mjs` les régénère ensemble.
 
+
+## §644 : Aucun prix ne se calcule depuis des coûts qu'il n'a pas réglés, et chaque arbre a sa ligne
+
+**Constat du 6 décembre 2026, sur un compte neuf.** Dictée sans prix (« une journée à 3 bonhommes »), aucun tarif : le devis portait 1 100 € sur le cerisier, aucune ligne de main d'œuvre, et « Élagage d'un chêne / Taille d'un charme / Élagage d'un pin » sur une seule ligne.
+
+**Racine 1, le prix.** Sans tarif ni grille qui réponde, `propositionDeVente` tombait sur `chiffrerChantier` : coûts des `parametres_chiffrage` (valeurs que la table pose à la création d'un compte, et qu'aucun écran ne règle), un chef d'équipe ajouté dès que l'équipe dépasse un homme, déplacement, marge. C'est un prix inventé (`docs/AGENT.md` §3). Le 7 août, le même défaut (858 €) avait été corrigé en lisant d'abord un tarif au jour ; le repli était resté pour les comptes qui n'en ont pas, c'est-à-dire tous les comptes neufs.
+
+**Décision.** Ce repli n'existe plus. Sans prix qui réponde : ses grilles chiffrent ce qu'elles connaissent (`origine: "tarif"`), sinon `origine: "aucun"`, et le devis s'écrit « à chiffrer » (`devis-depuis-dictee.ts`, 3 bis).
+
+**Racine 2, la main d'œuvre.** `mainOeuvreDictee` exigeait un tarif au jour par homme ; sans lui, les jours et les hommes dictés n'existaient plus que dans le calcul inventé. Il ne l'exige plus : `tarif` devient `null`, la main d'œuvre prend sa ligne (mode « ligne » forcé, rien à répartir), montant `null`, `hommesMainDoeuvre` posé. Aucune carte « comment répartir » sans prix du jour : il n'y a rien à répartir. Le rapport dit « Aucun de vos prix ne correspond, ni celui du jour par homme. ».
+
+**Racine 3, l'entassement.** `lignesVendables` regroupait par NATURE : trois élagages, une ligne. Le regroupement se fait désormais par TRAVAIL (nature + libellé normalisé, `memeTravail`) ; seuls les accessoires (broyage, évacuation) rejoignent le travail principal, qui est le premier abattage, sinon le premier travail. Le billonnage reste absorbé.
+
+**Ce qu'on ne fait pas.** Rendre les paramètres de chiffrage réglables pour garder le calcul : ce sont des coûts, pas des prix de vente, et le patron raisonne en prix de vente (sa grille, ses tarifs). **Encore servi** par l'outil de l'assistant `calculer-chiffrage` (`src/server/ai/tools/`), sur les mêmes valeurs par défaut : inscrit dans `TODO.md`.

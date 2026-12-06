@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §644, `docs/lot-compte-neuf-sans-prix-invente.md`. Avant d'y toucher :
+
+- **aucun prix ne sort des `parametres_chiffrage`** dans la chaîne de la dictée : sans tarif ni grille, `origine: "aucun"` et le devis s'écrit « à chiffrer ». Ne pas rétablir un repli « calculé » : c'est ce qu'il a vu comme un prix inventé, deux fois (7 août, 6 décembre) ;
+- **`mainOeuvreDictee` rend `tarif: null`** quand il a dicté jours et hommes sans prix du jour : tout appelant doit traiter ce cas (pas de carte de répartition, une ligne Main d'œuvre à chiffrer) ;
+- **`lignesVendables` regroupe par travail, plus par nature** : un arbre par ligne, les accessoires sur le principal ;
+- **non joués** : les suites base et la batterie (son « oui » attendu). Le cas entier est dans `test-main-oeuvre-dictee-db.ts`, « compte neuf, une journée à trois hommes ».
+
 ## L'ÉCRAN D'ERREUR DU GABARIT (6 décembre 2026) : SA PANNE N'EST PAS COMPRISE
 
 **Vers 11 h le même jour, il est entré par l'icône, sans la page anglaise. Rien n'a été corrigé pour cela : à surveiller (`TODO.md`).**

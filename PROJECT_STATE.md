@@ -1,5 +1,9 @@
 # État du projet
 
+## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : CODÉ, BATTERIE À JOUER
+
+Sur un compte sans tarif, une dictée sans prix ne pose plus aucun montant ; la main d'œuvre dictée a sa ligne, à chiffrer ; chaque arbre a sa ligne. Sur `claude/upbeat-hawking-tapl49`, niveau 3 : suites base et batterie attendent son « oui ». `ARCHITECTURE.md` §644, `docs/lot-compte-neuf-sans-prix-invente.md`.
+
 ## L'ÉCRAN D'ERREUR DU GABARIT, EN FRANÇAIS ET QUI DIT LA CAUSE (6 décembre 2026)
 
 `src/app/global-error.tsx` remplace la page anglaise de Next.js quand le gabarit racine tombe, et écrit la cause en production. Sa panne sur l'iPhone n'est pas réparée : elle attend sa capture de ce nouvel écran. `ARCHITECTURE.md` §642, `docs/lot-ecran-erreur-du-gabarit.md`.
