@@ -127,24 +127,24 @@ async function main() {
   // --- 2. Ce qui finit la ligne ouverte n'est pas sous la barre basse -----
   //
   // Un tarif se règle en bas de la liste aussi souvent qu'en haut. La barre de
-  // navigation est posée par-dessus la page : « Fermer » derrière elle serait
+  // navigation est posée par-dessus la page : « Valider » derrière elle serait
   // là, et intouchable. La ligne se montre en douceur, d'où l'attente.
   await page.waitForTimeout(1_000);
   const place = await page.evaluate(() => {
-    const fermer = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Fermer")!;
+    const valider = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === "Valider")!;
     const barre = document.querySelector('nav[aria-label="Navigation principale"]')!.getBoundingClientRect();
-    return { bas: Math.round(fermer.getBoundingClientRect().bottom), barre: Math.round(barre.top) };
+    return { bas: Math.round(valider.getBoundingClientRect().bottom), barre: Math.round(barre.top) };
   });
   assert.ok(
     place.bas <= place.barre,
-    `« Fermer » (jusqu'à ${place.bas}) passe sous la barre de navigation (à ${place.barre}) : il est là, et intouchable`
+    `« Valider » (jusqu'à ${place.bas}) passe sous la barre de navigation (à ${place.barre}) : il est là, et intouchable`
   );
   console.log("  ✓ la ligne ouverte se montre d'elle-même, sans passer sous la barre basse");
 
   // --- 3. Choisir arrive en base, et la ligne repliée l'écrit « par m² » --
   await ecritureFinie(page, () => groupe.getByRole("button", { name: "m²", exact: true }).click());
   assert.equal(await groupe.getByRole("button", { name: "m²", pressed: true }).count(), 1);
-  await page.getByRole("button", { name: "Fermer" }).click();
+  await page.getByRole("button", { name: "Valider" }).click();
   assert.equal(await uniteLue(page, MARQUE), "m²", "la ligne repliée n'écrit pas « par m² »");
   assert.equal(
     await uniteEnBase(page, MARQUE, "m²"),

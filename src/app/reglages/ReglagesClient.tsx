@@ -87,7 +87,7 @@ export default function ReglagesClient({
         {/* **`overflow-clip`, pas `overflow-hidden`** : les deux arrondissent les
             coins, mais `hidden` fait de la plage une zone de défilement à part
             entière. Le navigateur la faisait alors défiler d'abord, et la marge
-            qui garde « Fermer » au-dessus de la barre basse se perdait : la ligne
+            qui garde « Valider » au-dessus de la barre basse se perdait : la ligne
             ouverte s'arrêtait sous la barre, intouchable (13 octobre 2026). */}
         <div className="overflow-clip rounded-[6px] px-[18px]" style={{ backgroundColor: colors.card }}>
           {tarifsVisibles.length === 0 ? (
@@ -202,7 +202,7 @@ function LigneRepliee({ tarif, onOuvrir }: { tarif: Tarif; onOuvrir: () => void 
   );
 }
 
-/** Le tarif ouvert sur place : nom, prix, unité, puis Retirer et Fermer. */
+/** Le tarif ouvert sur place : nom, prix, unité, puis Retirer et Valider. */
 function LigneOuverte({
   tarif,
   libelle,
@@ -246,7 +246,7 @@ function LigneOuverte({
       ref={cadre}
       className="pb-0.5 pt-4"
       // La barre de navigation est posée PAR-DESSUS la page : amener la ligne
-      // « au bord de l'écran » cacherait Retirer et Fermer. Ces pixels-là sont
+      // « au bord de l'écran » cacherait Retirer et Valider. Ces pixels-là sont
       // sa hauteur, marge comprise.
       style={{ scrollMarginBottom: 96 }}
     >
@@ -315,15 +315,15 @@ function LigneOuverte({
         >
           Retirer
         </button>
-        {/* Fermer ne fait que replier : chaque champ s'est déjà enregistré en
-            le quittant. */}
+        {/* Valider ne fait que replier : chaque champ s'est déjà enregistré en
+            le quittant, et toucher le bouton quitte le champ. */}
         <button
           type="button"
           onClick={onFermer}
           className="min-h-[52px] text-[16px] font-semibold"
           style={{ color: colors.rust }}
         >
-          Fermer
+          Valider
         </button>
       </div>
     </div>
