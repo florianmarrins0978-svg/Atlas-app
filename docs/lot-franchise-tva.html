@@ -154,6 +154,7 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li><strong>Le dépôt disait que la franchise retirait la TVA</strong> (<code>appli/soignee/franchise-plafond.html</code>, un commentaire de l'écran de la facture). C'était faux jusqu'à ce lot : seule la mention s'imprimait, sous une TVA à 20 %. Corrigé.</li>
+<li><strong>Mon propre code avait un défaut, trouvé par la suite base</strong> : un devis en préparation passé en franchise gardait « 20 % » écrit sur l'en-tête, avec des totaux à zéro. Le taux décidé n'était écrit qu'à la création, pas en refaisant le brouillon. Corrigé dans <code>getOuCreerDevisBrouillon</code> (<code>devis.ts</code>).</li>
 <li><strong><code>docs/QUESTIONS.md</code> écrit encore « Atlas le fait déjà »</strong> pour la franchise. C'était faux ; le document est à lui, la correction attend son accord.</li>
 </ul>
 <h2 id="les-épreuves">Les épreuves</h2>
@@ -179,8 +180,16 @@
 <td>conforme à la A</td>
 </tr>
 <tr>
-<td><code>scripts/test-franchise-sans-tva-db.ts</code>, <code>scripts/test-migration-0215-base-habitee.ts</code></td>
-<td><strong>pas joués</strong> : ils vident la base d'essai, sur son « oui »</td>
+<td><code>scripts/test-franchise-sans-tva-db.ts</code></td>
+<td><strong>rouge sur l'ancien code (9 cas sur 11)</strong> ; sur le nouveau, 2 rouges (le devis en préparation, voir plus haut), puis 11 sur 11 après correction</td>
+</tr>
+<tr>
+<td><code>scripts/test-migration-0215-base-habitee.ts</code></td>
+<td>10 sur 10</td>
+</tr>
+<tr>
+<td>Les suites base voisines (sous-traitance, contrats, plafond, TVA par taux, mairie, documents en règle, rôles, facture d'exemple, numéro de TVA, achats)</td>
+<td>11 vertes</td>
 </tr>
 <tr>
 <td>Les écrans regardés dans l'appli, à 390 px</td>

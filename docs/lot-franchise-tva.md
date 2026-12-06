@@ -41,6 +41,7 @@ d'essai et la batterie attendent son « oui ».
 ## Ce qui a été dit et qui était faux
 
 - **Le dépôt disait que la franchise retirait la TVA** (`appli/soignee/franchise-plafond.html`, un commentaire de l'écran de la facture). C'était faux jusqu'à ce lot : seule la mention s'imprimait, sous une TVA à 20 %. Corrigé.
+- **Mon propre code avait un défaut, trouvé par la suite base** : un devis en préparation passé en franchise gardait « 20 % » écrit sur l'en-tête, avec des totaux à zéro. Le taux décidé n'était écrit qu'à la création, pas en refaisant le brouillon. Corrigé dans `getOuCreerDevisBrouillon` (`devis.ts`).
 - **`docs/QUESTIONS.md` écrit encore « Atlas le fait déjà »** pour la franchise. C'était faux ; le document est à lui, la correction attend son accord.
 
 ## Les épreuves
@@ -51,7 +52,9 @@ d'essai et la batterie attendent son « oui ».
 | Les 29 suites du papier existantes, sans base | 29 vertes |
 | Types, lint, tirets, couches, code mort, pansements, mention de la franchise | verts |
 | Le papier regardé en image (devis, facture, facture 2027, avoir, contrat, facture assujettie) | conforme à la A |
-| `scripts/test-franchise-sans-tva-db.ts`, `scripts/test-migration-0215-base-habitee.ts` | **pas joués** : ils vident la base d'essai, sur son « oui » |
+| `scripts/test-franchise-sans-tva-db.ts` | **rouge sur l'ancien code (9 cas sur 11)** ; sur le nouveau, 2 rouges (le devis en préparation, voir plus haut), puis 11 sur 11 après correction |
+| `scripts/test-migration-0215-base-habitee.ts` | 10 sur 10 |
+| Les suites base voisines (sous-traitance, contrats, plafond, TVA par taux, mairie, documents en règle, rôles, facture d'exemple, numéro de TVA, achats) | 11 vertes |
 | Les écrans regardés dans l'appli, à 390 px | **pas faits** : il faut le serveur, sur son « oui » |
 | La batterie (niveau 3, l'argent) | **pas jouée** : sur son « oui » |
 

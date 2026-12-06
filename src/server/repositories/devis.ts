@@ -383,6 +383,10 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
         .update(devis)
         .set({
           ...snapshotEnTete,
+          // Le taux décidé plus haut s'écrit aussi en régénérant, pas seulement
+          // à la création : sans lui, un brouillon passé en franchise gardait
+          // 20 % sur des totaux calculés à zéro.
+          tauxTva: taux,
           ...totaux,
           mainDoeuvreHt: mainDoeuvreDesLignes(lignesPrixActuelles),
         })
