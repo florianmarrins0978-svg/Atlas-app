@@ -26,10 +26,19 @@ const DOSSIER = "public/icones";
  * couleur. La même image de 512 sert donc aux deux usages du manifeste.
  */
 const CIBLES = [
-  { nom: "icone-192.png", taille: 192 },
-  { nom: "icone-512.png", taille: 512 },
-  // iOS ignore le manifeste et lit ce fichier-ci, à cette taille exacte.
-  { nom: "apple-touch-icon.png", taille: 180 },
+  { nom: `${DOSSIER}/icone-192.png`, taille: 192 },
+  { nom: `${DOSSIER}/icone-512.png`, taille: 512 },
+  // **L'icône d'iOS vit à la RACINE du site, sous ses noms d'usage**
+  // (6 décembre 2026). Rangée dans `icones/` et seulement annoncée par le
+  // `<link>`, elle laissait son iPhone sur la tuile grise de secours, Cause
+  // comme une page d'essai réduite à ce seul lien (appli/essai-icone-b.html) :
+  // la feuille « Sur l'écran d'accueil » d'iOS cherche aussi ces adresses (avec
+  // et sans la taille dans le nom), qui rendaient 404. Le Monde s'ajoute avec son
+  // logo sur le même iPhone (ce qu'il sert à sa racine n'a pas pu être lu). Le `<link>` du gabarit racine vise la première.
+  { nom: "public/apple-touch-icon.png", taille: 180 },
+  { nom: "public/apple-touch-icon-precomposed.png", taille: 180 },
+  { nom: "public/apple-touch-icon-180x180.png", taille: 180 },
+  { nom: "public/apple-touch-icon-180x180-precomposed.png", taille: 180 },
 ];
 
 const svg = await readFile(SOURCE);
@@ -38,8 +47,8 @@ await mkdir(DOSSIER, { recursive: true });
 const rendre = (taille) => sharp(svg, { density: 384 }).resize(taille, taille).png();
 
 for (const { nom, taille } of CIBLES) {
-  await rendre(taille).toFile(`${DOSSIER}/${nom}`);
-  console.log(`✅ ${DOSSIER}/${nom} — ${taille}×${taille}`);
+  await rendre(taille).toFile(nom);
+  console.log(`✅ ${nom} — ${taille}×${taille}`);
 }
 
 /**
