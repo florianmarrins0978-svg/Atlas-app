@@ -28,14 +28,17 @@ const DOSSIER = "public/icones";
 const CIBLES = [
   { nom: `${DOSSIER}/icone-192.png`, taille: 192 },
   { nom: `${DOSSIER}/icone-512.png`, taille: 512 },
-  // **L'icône d'iOS vit à la RACINE du site, sous ses deux noms d'usage**
+  // **L'icône d'iOS vit à la RACINE du site, sous ses noms d'usage**
   // (6 décembre 2026). Rangée dans `icones/` et seulement annoncée par le
   // `<link>`, elle laissait son iPhone sur la tuile grise de secours, Cause
   // comme une page d'essai réduite à ce seul lien (appli/essai-icone-b.html) :
-  // la feuille « Sur l'écran d'accueil » d'iOS cherche aussi ces deux adresses,
-  // qui rendaient 404. Le `<link>` du gabarit racine vise la première.
+  // la feuille « Sur l'écran d'accueil » d'iOS cherche aussi ces adresses (avec
+  // et sans la taille dans le nom), qui rendaient 404. Le Monde, qui les sert,
+  // a son icône sur le même iPhone. Le `<link>` du gabarit racine vise la première.
   { nom: "public/apple-touch-icon.png", taille: 180 },
   { nom: "public/apple-touch-icon-precomposed.png", taille: 180 },
+  { nom: "public/apple-touch-icon-180x180.png", taille: 180 },
+  { nom: "public/apple-touch-icon-180x180-precomposed.png", taille: 180 },
 ];
 
 const svg = await readFile(SOURCE);
