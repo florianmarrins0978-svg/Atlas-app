@@ -13,7 +13,6 @@ import {
   base32Encode,
   codeSecoursDepuis,
   codeTotp,
-  doubleVerificationObligatoire,
   ecrireCodeSecours,
   normaliserCodeSecours,
   pasDeTemps,
@@ -123,24 +122,6 @@ essai("il se relit comme on le tape", () => {
   assert.equal(normaliserCodeSecours(ecrit), c);
   assert.equal(normaliserCodeSecours(ecrit.toLowerCase().replace("-", " ")), c);
   assert.equal(normaliserCodeSecours("ABCD-EFG"), null);
-});
-
-console.log("");
-console.log("=== Qui est obligé ===\n");
-
-// Sa réponse du 30 septembre 2026, la A de la planche : obligatoire pour ceux
-// qui voient l'IBAN et l'export, facultative pour les autres.
-essai("le patron et la facturation, en production réelle", () => {
-  assert.equal(doubleVerificationObligatoire("proprietaire", true), true);
-  assert.equal(doubleVerificationObligatoire("facturation", true), true);
-  assert.equal(doubleVerificationObligatoire("commercial", true), false);
-  assert.equal(doubleVerificationObligatoire("salarie", true), false);
-});
-
-// Sur le banc d'essai et dans la batterie, personne n'est forcé : la batterie
-// entre en patron dans cent cinquante suites, et son banc garde ses comptes.
-essai("hors production réelle, personne n'est forcé", () => {
-  assert.equal(doubleVerificationObligatoire("proprietaire", false), false);
 });
 
 console.log("");

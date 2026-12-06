@@ -4,6 +4,10 @@
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/les-verts-de-l-appli.html`. Sa question : plusieurs verts dans l'appli ? Oui, huit en Origine (`CHANGELOG.md`, 6 décembre). La planche montre le vrai micro de la note vocale dans chacun. **Rien n'est codé ; il dit lesquels garder.** S'il en retire, ce sont des jetons de `src/lib/chartes.ts` (Origine, et ce qu'ils deviennent dans les six autres chartes) : niveau à calculer, et chaque écran qui les emploie se regarde.
 
+## ⏳ UNE PLANCHE À REGARDER : VOS PRIX, À L'ACCUEIL (6 décembre 2026)
+
+Son idée, après un premier devis dicté sur un compte sans prix : *« un petit message qui s'affiche en expliquant, et qui mène vers ce raccourci : remplissez vos prix pour pouvoir commencer à faire vos devis à la dictée »*. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/vos-prix-a-l-accueil.html, posée sur l'accueil figé d'un compte neuf (celui de la planche de l'inscription, 23 novembre ; pas refigé, un serveur demande son « oui »). Une carte « Vos prix » au-dessus de la visite guidée, dans la même grammaire ; « Remplir mes prix » ouvre Mes tarifs (`/reglages/tarifs`, qui mène aussi à ses grilles). Règle proposée : la carte se montre tant que l'entreprise n'a aucun prix (ni tarif, ni case de grille) ; « Plus tard » la cache jusqu'à la prochaine ouverture ; un prix posé l'éteint pour de bon. **Rien n'est codé.**
+
 ## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/fiche-client-plus-jolie.html`. Sa demande : *« Propose-moi quelque chose de plus joli pour cette page-là. »* Trois onglets sur la vraie fiche figée : Aujourd'hui, A (mêmes cases et mêmes places, remises d'aplomb), B (A, et le devis sur un socle clair en bas). **Rien n'est codé ; il choisit A, B ou rien.** Ce que le code demandera s'il choisit : `FormulaireNouveauChantier.tsx` (espacements, adresse en zone de texte qui grandit, socle pour B), `DicterCoordonnees.tsx` (la phrase de la dictée sous le titre, plus dans la colonne du micro), `ChoixCivilite.tsx` (le rail, **qui change aussi « Ses coordonnées »**, `SesCoordonnees.tsx`, le même composant). Contrôle à refaire alors : que la fiche tienne sans défiler sur 430 × 932 avec une adresse de deux lignes.
@@ -24,7 +28,9 @@ Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants 
 
 Il a écrit : *« il n'y a pas d'appli d'authentification qui s'ouvre »*, après « Ajouter à mon appli d'authentification » (`SectionDoubleVerification.tsx`, lien `otpauth://`). Il a d'abord tapé un code faux, puis la feuille d'iOS « Ajouter un code de validation » (appli Mots de passe) est apparue, et l'activation a abouti. On ne sait pas si c'est le bouton qui l'a ouverte. Deux points à vérifier sur son iPhone avant de toucher : le lien ouvre-t-il l'appli Mots de passe depuis l'appli installée ; et la phrase de l'étape cite Google Authenticator, alors que l'appli Mots de passe de l'iPhone suffit.
 
-## ⏳ LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR (6 décembre 2026)
+## ~~LE VERROU DE LA BATTERIE SE ROUVRE PENDANT LES SUITES NAVIGATEUR~~ CORRIGÉ LE 6 DÉCEMBRE 2026
+
+**Corrigé à la racine** (sa demande : « Corrige le défaut ») : le plafond de silence est retiré, le verrou garde la naissance de son processus contre un numéro recyclé (`verrou-batterie.mjs`, `naissance`), et la batterie ne signe plus rien. `test-verrou-batterie.ts` : une batterie d'une heure sans un signe tient le dossier (vu rouge avant), un numéro repris par un autre processus ne tient rien, et le verrou posé par `prendreLeVerrou` porte bien sa naissance.
 
 Constaté pendant la batterie du lot IBAN : à la 64ᵉ minute, `node scripts/verrou-batterie.mjs etat` répondait « Aucune batterie en cours : le dossier est libre », alors que le processus 26256 vivait et mesurait encore. Le dernier signe du verrou datait du lancement des suites navigateur (`dernierSigne`), et celles-ci durent plus que le plafond de silence de quarante-cinq minutes. La garde ne protège donc plus la fin de chaque batterie, contrairement à ce que dit `CLAUDE.md` §5 (« un verrou dont le processus vit tient désormais »). À corriger dans `scripts/verrou-batterie.mjs` (un processus vivant qui est bien celui de la batterie ne devrait pas céder au plafond), test rouge d'abord.
 
@@ -49,9 +55,9 @@ Ensuite, l'inscrit appuie sur « Renvoyer » : son compte attend toujours son co
 
 **Fait par lui le 5 décembre 2026** : blocage désactivé pour les clés API. Reste ouvert, à décider par lui avant les premiers clients nombreux : une adresse de sortie fixe chez Scaleway (passerelle publique sur `cause-prive`), puis le blocage réactivé avec cette seule adresse. Sans elle, une clé `cause-production` qui fuirait enverrait des e-mails au nom de contact@cause.fr depuis n'importe où.
 
-## LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)
+## ~~LA DOUBLE VÉRIFICATION OBLIGATOIRE N'EST JOUÉE PAR AUCUNE SUITE NAVIGATEUR (5 décembre 2026)~~ SANS OBJET le 6 décembre 2026 : l'obligation est retirée à sa demande (`ARCHITECTURE.md` §644)
 
-Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. `test-double-verification-sans-boucle.ts` tient la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
+Elle n'agit qu'en production réelle, et la batterie sert le profil banc : la boucle de redirections du premier soir de app.cause.fr est passée sous toutes les suites. le contrôle de la boucle (retiré le 6 décembre) tenait la forme du code ; il manque une suite navigateur qui serve SANS le profil banc et parcoure connexion, conditions, double vérification, accueil.
 
 
 ## ⏳ LA MISE EN LIGNE AUTOMATIQUE SUR SCALEWAY (4 décembre 2026) : SUR `main` ; L'AMORÇAGE DE LA BASE ATTEND SON « OUI » POUR LE NIVEAU 2

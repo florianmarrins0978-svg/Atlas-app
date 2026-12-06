@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## LA DOUBLE VÉRIFICATION EST FACULTATIVE (6 décembre 2026)
+
+Sa demande : elle ne s'allume que dans Réglages, Double vérification ; plus aucun compte n'est renvoyé vers un écran d'activation forcée. Ne pas la remettre obligatoire sans lui : `ARCHITECTURE.md` §644. L'écran `/double-verification` et `getCurrentCtxPourActiver` n'existent plus.
+
 ## L'ÉCRAN D'ERREUR DU GABARIT (6 décembre 2026) : SA PANNE N'EST PAS COMPRISE
 
 **Vers 11 h le même jour, il est entré par l'icône, sans la page anglaise. Rien n'a été corrigé pour cela : à surveiller (`TODO.md`).**
@@ -806,9 +810,8 @@ connexion :
   `atlas-connexion-en-attente`, puis le fournisseur `second-facteur`. Ne pas
   inventer de session « à moitié entrée » ;
 - **Face ID n'y passe jamais** ; Google et Apple, si ;
-- **l'obligation** (patron, facturation) vit dans `getCurrentCtx` et ne mord
-  qu'en production réelle. `/double-verification` passe par
-  `getCurrentCtxPourActiver`, sinon il se renverrait à lui-même.
+- **plus d'obligation depuis le 6 décembre 2026** (sa demande, `ARCHITECTURE.md`
+  §644) : elle s'allume dans Réglages, pour qui le veut.
 
 
 ## LA FACTURE SUIT LE DEVIS : 7 octobre 2026, SUR `main` LE 8
