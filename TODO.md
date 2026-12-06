@@ -1,8 +1,28 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À REGARDER : VOS PRIX, À L'ACCUEIL (6 décembre 2026)
+## ~~LE COMPTE NEUF SANS PRIX INVENTÉ, LA CARTE « VOS PRIX », LE CAMION HORS DU DEVIS~~ LIVRÉS LE 6 DÉCEMBRE 2026, BATTERIE VERTE
 
-Son idée, après un premier devis dicté sur un compte sans prix : *« un petit message qui s'affiche en expliquant, et qui mène vers ce raccourci : remplissez vos prix pour pouvoir commencer à faire vos devis à la dictée »*. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/vos-prix-a-l-accueil.html, posée sur l'accueil figé d'un compte neuf (celui de la planche de l'inscription, 23 novembre ; pas refigé, un serveur demande son « oui »). Une carte « Vos prix » au-dessus de la visite guidée, dans la même grammaire ; « Remplir mes prix » ouvre Mes tarifs (`/reglages/tarifs`, qui mène aussi à ses grilles). Règle proposée : la carte se montre tant que l'entreprise n'a aucun prix (ni tarif, ni case de grille) ; « Plus tard » la cache jusqu'à la prochaine ouverture ; un prix posé l'éteint pour de bon. **Rien n'est codé.**
+Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accord (*« une seule batterie pour l'ensemble »*) : plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne, un arbre par ligne (§645) ; la carte « Vos prix » de l'accueil (§646) ; le camion hors du devis, le pin sur une ligne (§647). **Batterie complète au vert le 6 décembre 2026** : 656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy. Ce qui reste :
+
+- **À jouer sur son espace, avec sa clé** : `npm run verifier:chaine-dictee`. Sa dictée du 6 décembre y est (reconstituée de ses messages) ; c'est le seul contrôle qui dit si le modèle tient la seconde exception de l'invite (le pin et ce qu'on lui enlève). Rien ici ne peut le prouver.
+- **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
+- **À trancher par lui** : « Plus tard » cache la carte « Vos prix » jusqu'à la fermeture du navigateur ; une appli installée sur un téléphone peut s'en souvenir plusieurs jours. S'il veut, elle revient le lendemain.
+
+## ⏳ LA FRANCHISE DE TVA : UN COMPTE EN FRANCHISE FACTURE 20 % (6 décembre 2026) : UNE PLANCHE À CHOISIR
+
+Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça doit être des prix hors taxe qui partent, c'est ça ? »*. Confirmé à la lecture du code : choisir la franchise (à l'inscription ou dans Réglages) ne change aucun taux. Devis, factures et contrats partent à 20 %, les écrans écrivent « TVA (20 %) » et un total TTC, le PDF ajoute la TVA PUIS la mention 293 B, le contrat n'a aucune mention, Factur-X déclare une TVA non nulle, Ma TVA collectée et le FEC la comptent. Or une TVA écrite sur une facture est due (art. 283-3 du CGI). Le modèle existe : l'autoliquidation de la sous-traitance (`src/lib/autoliquidation.ts`, `TAUX_SANS_TVA`, « Total à payer »). **Sa consigne : planches d'abord, sur les vrais écrans, après avoir regardé ce que fait l'appli** ; rien dans `src/` avant son choix ; la batterie (niveau 3, l'argent) sur son « oui ». Des phrases du dépôt disent le contraire et seront corrigées avec le lot : `docs/QUESTIONS.md` (« Atlas le fait déjà », sur son accord), l'en-tête d'`appli/franchise-plafond.html`, les commentaires de `devis.ts` et `factures.ts` sur la mention, et celui de `src/app/chantiers/[id]/facture/page.tsx` (« En franchise, la facture est déjà sans TVA »).
+
+**Regardé sur les vrais écrans le 6 décembre** (un compte créé en franchise, un devis de 1 200 €, une facture de 600 €) : le devis écrit « TVA (20 %) 240 € » et « Total TTC 1 440 € », la facture « TVA 20 % » et « Total TTC 720 € », et la facture dit qu'elle « entrera au relevé de TVA ». Le papier imprime la TVA PUIS « TVA non applicable, art. 293 B du CGI ». **La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/franchise-de-tva.html (`appli/scripts/franchise-de-tva/`). A : la grammaire de la sous-traitance (son 5B du 3 octobre), « TVA non applicable 0,00 € » et « Total à payer » à l'écran, le papier de la sous-traitance. B : un seul prix, ni « HT » ni ligne ou colonne de TVA, la mention sous le total. Le papier proposé sort d'un prototype jetable de la correction (`sansTva` pour la franchise dans `devis-pdf.ts` et `facture-pdf.ts`, et pour B les colonnes de `document-commun.ts`), joué hors du dépôt. **Rien n'est codé** ; son choix, puis le lot (niveau 3) et sa batterie sur son « oui ».
+
+## ⏳ CE QUE LE LOT DU COMPTE NEUF A TROUVÉ ET N'A PAS TOUCHÉ (6 décembre 2026)
+
+1. **L'assistant calcule encore un prix depuis les paramètres par défaut.** L'outil `calculer-chiffrage` (`src/server/ai/tools/calculer-chiffrage.ts`, `chiffrerChantier`) multiplie toujours les coûts que la table pose à la création d'un compte, chef d'équipe compris, et l'orchestrateur en propose une ligne « Prestation (prix calculé) » (`src/server/orchestrateur/proposition-builder.ts`, `sourcePrix = "chiffrage"`). Même défaut que §645, sur un autre chemin, à ceci près que la ligne attend son geste. L'outil doit refuser de conclure tant que ses coûts ne sont pas réglés, ou disparaître. À trancher avec lui (c'est une fonction de l'assistant).
+2. **« Élagage » avec un É majuscule n'est pas reconnu** quand l'IA ne donne pas la nature (`natureDuLibelle`, `src/lib/natures-prestation.ts` : « Élagage d'un chêne » rend `null`, « elagage d'un chêne » rend `elagage`). Le `\b` d'une expression régulière ne voit pas de frontière avant une lettre accentuée. Test rouge d'abord.
+3. **Le panneau sans prix propose « Compléter la durée et l'équipe » même quand il les a dictées** (`src/app/chantiers/[id]/DevisDepuisDictee.tsx`). Sur son compte neuf, ce qui manque est son prix du jour : le bouton utile mènerait à ses tarifs. Changement d'écran : maquette d'abord (`CLAUDE.md` §3 bis).
+
+## ~~UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI~~ TRANCHÉ LE 6 DÉCEMBRE 2026 : ON GARDE TOUT
+
+`appli/soignee/les-verts-de-l-appli.html`. Sa réponse : *« les boutons, on n'y touche pas en fait, on laisse comme c'est »*, et, à la question « quels boutons ? » : les verts. Les huit verts d'Origine restent tels quels ; ne pas rouvrir sans lui.
 
 ## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
 
@@ -19,6 +39,10 @@ Depuis l'icône de Cause sur son iPhone : la page anglaise « This page couldn't
 ## ⏳ LE BANDEAU « ESSAI GRATUIT » FLOUTÉ PAR L'IPHONE, SOUS L'HEURE (6 décembre 2026)
 
 Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants / S'abonner » est flou, comme le titre « Double vérification » juste avant. Aucun flou n'est écrit dans Cause (`RubanEssai.tsx` est un simple bandeau, aucun `backdrop-filter` dans `src/`) : c'est l'iPhone (iOS 26) qui floute une bande sous l'heure, plus haute que `env(safe-area-inset-top)`, et le ruban commence juste à cette marge (`globals.css`, `body`). La correction fait commencer l'écran sous cette bande, ce qui demande de la mesurer sur son iPhone (une page d'essai ouverte depuis l'icône). **Sa décision : « Si une autre session travaille dessus on attend. »** C'est la session de la bande sous l'heure (`claude/trusting-archimedes-r5nhwz`, « que l'iPhone peint sous l'heure ») qui la prend.
+
+## ⏳ « CE CODE N'EST PAS LE BON » APRÈS UNE ACTIVATION RECOMMENCÉE (6 décembre 2026, non corrigé)
+
+`commencerActivation` (`src/server/repositories/double-verification.ts`) tire une clé neuve (`randomBytes(20)`) à chaque appel. Recommencer l'activation (retour, rechargement, second appui) remplace la clé en attente : le code de l'appli d'authentification, inscrite avec la première, est alors refusé. Cause probable de son « Ce code n'est pas le bon » du 6 décembre, non reproduite. Correction proposée, pas encore validée par lui : garder la clé en attente tant que l'activation n'est pas confirmée (test rouge d'abord : deux `commencerActivation` de suite rendent la même clé). Niveau 3 (authentification).
 
 ## ⏳ LA DOUBLE VÉRIFICATION SUR SON IPHONE : LE BOUTON N'A RIEN OUVERT (6 décembre 2026, non vérifié)
 

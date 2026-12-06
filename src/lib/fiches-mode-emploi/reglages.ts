@@ -108,8 +108,9 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     intitule: "Voir quelle version de Cause tourne",
     motsCles: ["version", "numero", "mise", "jour", "correctif", "corrections", "derniere"],
     geste: "Descendez tout en bas de « Réglages » : la ligne « Version » donne la date et le numéro servis.",
+    reserve: "Cette ligne n'existe que sur un espace d'essai : l'application en ligne ne la montre pas.",
     source: "src/app/reglages/page.tsx",
-    preuves: ["Version", "versionEtRetard"],
+    preuves: ["Version", "estBancDEssai() ? versionEtRetard() : null"],
     lieu: true,
   },
   {

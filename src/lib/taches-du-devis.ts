@@ -1,5 +1,6 @@
 import { quantiteLisible } from "./lignes-du-papier";
 import { uniteDeLaLigne } from "./unite-de-ligne";
+import { CAMION, ENGINS, lettresSimples } from "./camion-hors-du-devis";
 
 /**
  * Ce qu'il y a à faire sur un chantier, lu sur les lignes de son devis, sans un
@@ -31,7 +32,7 @@ export function sansLigneVide<T extends { libelle: string }>(lignes: readonly T[
 
 /**
  * Les premiers mots d'une ligne qui se paie et ne se fait pas, sur un libellé
- * déjà ramené à des lettres simples (`premiersMots`).
+ * déjà ramené à des lettres simples (`lettresSimples`).
  *
  * **Sa demande du 6 novembre 2026 :** *« il faut qu'il n'y ait que les
  * travaux ; le camion d'évacuation ne doit pas non plus apparaître »*, puis sa
@@ -46,40 +47,9 @@ export function sansLigneVide<T extends { libelle: string }>(lignes: readonly T[
  */
 const SE_PAIE_SANS_SE_FAIRE = new RegExp(
   "^(?:forfait (?:de |d )?)?(?:" +
-    [
-      "main d ?oeuvre",
-      "camion\\w*",
-      "bennes?",
-      "broyeurs?",
-      "rogneuses?",
-      "fendeuses?",
-      "nacelles?",
-      "(?:mini ?)?pelles?",
-      "pelleteuses?",
-      "tractopelles?",
-      "(?:mini ?)?chargeuses?",
-      "tracteurs?",
-      "remorques?",
-      "grues?",
-      "engins?",
-      "deplacements?",
-      "frais",
-      "locations?",
-    ].join("|") +
+    ["main d ?oeuvre", CAMION, "bennes?", ...ENGINS, "engins?", "deplacements?", "frais", "locations?"].join("|") +
     ")\\b"
 );
-
-/** Le libellé en lettres simples : sans accent, sans apostrophe, sans trait d'union. */
-function premiersMots(libelle: string): string {
-  return libelle
-    .toLowerCase()
-    .replace(/œ/g, "oe")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[’'`\-]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
 
 /**
  * **Ce qui se paie ne se coche pas.** La main d'œuvre d'abord — sa capture du
@@ -93,7 +63,7 @@ function premiersMots(libelle: string): string {
  * déjà parti ne se réécrit pas : c'est donc à la lecture que la règle tient.
  */
 export function seFaitSurLeChantier(ligne: { libelle: string; mainDoeuvre: boolean }): boolean {
-  return !ligne.mainDoeuvre && !SE_PAIE_SANS_SE_FAIRE.test(premiersMots(ligne.libelle));
+  return !ligne.mainDoeuvre && !SE_PAIE_SANS_SE_FAIRE.test(lettresSimples(ligne.libelle));
 }
 
 /** Les travaux d'un devis, une case par ligne qui se fait, quantité comprise. */

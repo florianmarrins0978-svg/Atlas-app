@@ -9,11 +9,11 @@ import { enEuros } from "@/lib/euros";
 
 
 // Libellé court de l'origine. Aucune formulation ne doit laisser croire que
-// l'application décide du prix : elle retrouve un tarif, ou calcule à partir de
-// paramètres saisis par l'entreprise.
+// l'application décide du prix : elle retrouve un tarif, une grille, un prix
+// d'achat ou le prix qu'il a dicté (plus aucun calcul depuis des paramètres,
+// `ARCHITECTURE.md` §645).
 const LIBELLE_ORIGINE: Record<OriginePrix, string> = {
   tarif: "Tarif de l'entreprise",
-  chiffrage: "Calculé depuis vos paramètres",
   tarifs_ambigus: "Plusieurs tarifs possibles",
   aucun: "Aucun prix proposable",
   achat: "Vos prix d’achat, avec votre marge",
@@ -102,7 +102,6 @@ export default function PropositionPrixSection({
 
   const peutAppliquer =
     origine === "tarif" ||
-    origine === "chiffrage" ||
     origine === "achat" ||
     origine === "dictee" ||
     (origine === "tarifs_ambigus" && tarifChoisi !== null);

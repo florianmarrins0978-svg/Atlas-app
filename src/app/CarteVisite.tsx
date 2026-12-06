@@ -19,7 +19,7 @@ import { carteVisiteVueAction } from "./actions";
  * vient, donc ici, à Chantiers. Ouverte sur le site, elle ramène au site.
  * Une page d'un autre site ne saurait pas revenir dans l'appli installée.
  */
-export default function CarteVisite() {
+export default function CarteVisite({ apresLesPrix = false }: { apresLesPrix?: boolean }) {
   const [partie, setPartie] = useState(false);
   if (partie) return null;
 
@@ -39,7 +39,9 @@ export default function CarteVisite() {
     <section
       data-atlas="carte-visite"
       aria-labelledby="carte-visite-titre"
-      className="mx-[26px] mt-7 rounded-[6px] px-[18px] pb-[14px] pt-[18px]"
+      // Sous la carte « Vos prix », les deux se serrent comme sur sa planche du
+      // 6 décembre 2026 ; seule, elle garde sa place sous l'en-tête.
+      className={`mx-[26px] ${apresLesPrix ? "mt-3" : "mt-7"} rounded-[6px] px-[18px] pb-[14px] pt-[18px]`}
       style={{ backgroundColor: colors.card, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
     >
       <h2 id="carte-visite-titre" className="text-[22px] leading-[1.2]" style={{ fontFamily: font.display, fontWeight: 400 }}>

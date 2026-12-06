@@ -105,6 +105,12 @@ async function main() {
   // disparaît au premier geste. La porte se mesure à sa place de tous les
   // jours, celle qu'il a réglée au tiers.
   await pool.query(`UPDATE users SET visite_guidee_vue_le = now() WHERE id = $1`, [compte.utilisateurId]);
+  // Et la carte « Vos prix » (6 décembre 2026), qui se pose au même endroit
+  // tant qu'aucun prix n'est posé : un tarif l'éteint, comme chez lui.
+  await pool.query(
+    `INSERT INTO tarifs (entreprise_id, intitule, prix, unite) VALUES ($1, 'Main d''œuvre', 220, 'jour/homme')`,
+    [compte.entrepriseId]
+  );
 
   const aAccepter = await documentsAAccepter(compte.utilisateurId);
   if (aAccepter.length > 0) {

@@ -1,5 +1,13 @@
 # État du projet
 
+## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : LIVRÉ
+
+Sur un compte sans tarif, une dictée sans prix ne pose plus aucun montant ; la main d'œuvre dictée a sa ligne, à chiffrer ; chaque arbre a sa ligne. Le camion dicté ne prend plus de ligne ; l'élagage d'un arbre et ce qu'on lui enlève tiennent sur une ligne (§647). Niveau 3, batterie verte le 6 décembre 2026 (656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy). `ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`.
+
+## LA CARTE « VOS PRIX » SUR L'ACCUEIL D'UN COMPTE SANS PRIX (6 décembre 2026) : LIVRÉE
+
+Choisie par lui sur sa planche. Au patron seul, tant qu'aucun prix n'est posé ; « Plus tard » jusqu'à la prochaine ouverture ; un prix l'éteint. Ses deux suites jouées dans la batterie commune, au vert (`ARCHITECTURE.md` §646).
+
 ## L'ÉCRAN D'ERREUR DU GABARIT, EN FRANÇAIS ET QUI DIT LA CAUSE (6 décembre 2026)
 
 `src/app/global-error.tsx` remplace la page anglaise de Next.js quand le gabarit racine tombe, et écrit la cause en production. Sa panne sur l'iPhone n'est pas réparée : elle attend sa capture de ce nouvel écran. `ARCHITECTURE.md` §642, `docs/lot-ecran-erreur-du-gabarit.md`.

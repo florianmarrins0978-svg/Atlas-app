@@ -27,21 +27,13 @@ async function test(nom: string, fn: () => Promise<void>) {
   }
 }
 
-// Paramètres de chiffrage par défaut (schema.ts) : ouvrier 200 €/j, chef
-// 280 €/j, déplacement 35 €, marge 20 %.
-// 2 jours × 2 ouvriers = 800 ; chef 2 × 280 = 560 ; main-d'œuvre 1360 ;
-// + déplacement 35 = 1395 ; + 20 % = 1674,00 €.
-//
-// **Puis arrondi à 1 670 €, depuis le 7 août 2026.** Ce contrôle exigeait
-// « le montant du moteur, au centime » — il encodait donc l'absence d'arrondi,
-// et c'est ce qui a laissé passer les 858,00 € que le patron a lus sur son
-// devis : « on a dit d'arrondir à la dizaine, toujours pourquoi 858 ??? ».
-// La règle existait depuis le 5 août (`src/lib/arrondi-prix.ts`, avec sa phrase
-// « en HT on fait des prix ronds ») et n'était appelée nulle part dans le
-// chiffrage. Un contrôle qui verrouille un défaut est pire qu'un contrôle
-// absent : il empêche de le corriger.
-const PRIX_MOTEUR_BRUT = "1674.00";
-const PRIX_CHIFFRAGE_ATTENDU = "1670";
+// **Ce contrôle exigeait autrefois un prix tiré des « paramètres de
+// chiffrage »** : 2 jours × 2 ouvriers, un chef d'équipe en plus, 35 € de
+// déplacement et 20 % de marge, soit 1 670 €. Ces coûts, la table les pose
+// d'elle-même à la création d'un compte, et aucun écran ne les règle : sur son
+// compte neuf, le 6 décembre 2026, ils ont posé 1 100 € sur un cerisier qu'il
+// n'avait pas chiffré. Le contrôle verrouillait donc un prix inventé
+// (`docs/AGENT.md` §3). Il exige désormais l'inverse.
 
 async function main() {
   await nettoyerBase();
@@ -79,10 +71,10 @@ async function main() {
     assert.match(manquantes, /Taille d'équipe non renseignée/);
   });
 
-  // === 2. Calcul depuis les paramètres de chiffrage ========================
+  // === 2. Des jours et des hommes dictés, sans son prix du jour ===========
 
-  await test("Aucun tarif mais durée et équipe connues : calcul depuis les paramètres, valeur exacte", async () => {
-    const chantier = await chantiersRepo.creerChantier(A, { nom: "Chantier calcul" });
+  await test("Aucun tarif mais durée et équipe dictées : aucun prix inventé, la main d'œuvre à chiffrer sur sa ligne", async () => {
+    const chantier = await chantiersRepo.creerChantier(A, { nom: "Chantier sans prix du jour" });
     await prestationsRepo.ajouterPrestation(A, chantier.id, "Démolition cloison");
     await chantiersRepo.mettreAJourDureeEquipe(A, chantier.id, {
       dureePrevue: "2 jours",
@@ -90,25 +82,20 @@ async function main() {
     });
 
     const p = await preparerPropositionPrix(A, chantier.id);
-    assert.equal(p!.origine, "chiffrage");
-    assert.equal(
-      p!.prixPropose,
-      PRIX_CHIFFRAGE_ATTENDU,
-      `Le montant doit être celui du moteur ARRONDI à la dizaine (${PRIX_MOTEUR_BRUT} € → ${PRIX_CHIFFRAGE_ATTENDU} €). Un prix au centime signale une machine, pas un artisan.`
-    );
+    assert.equal(p!.origine, "aucun");
+    assert.equal(p!.prixPropose, null, "Aucun de ses prix ne répond : aucun montant ne doit sortir de coûts qu'il n'a pas réglés");
+    assert.ok(p!.lignes.every((l) => l.montant === null), JSON.stringify(p!.lignes));
     assert.ok(
-      p!.explication.calcul.some((c) => /Arrondi/.test(c.libelle)),
-      "L'arrondi doit être dit dans le détail : un montant qui change sans explication se lit comme une erreur."
+      !p!.explication.calcul.some((c) => /Marge|Déplacement/.test(c.libelle)),
+      "Aucune marge ni aucun déplacement par défaut ne doit entrer dans le détail"
     );
-    assert.match(p!.explication.origine, /calculé à partir de vos paramètres/i);
-    assert.ok(
-      p!.explication.calcul.some((c) => /Main-d'œuvre/.test(c.libelle)),
-      "Le détail doit exposer le poste main-d'œuvre"
-    );
-    assert.ok(
-      p!.explication.calcul.some((c) => /Marge/.test(c.libelle)),
-      "Le détail doit exposer la marge appliquée"
-    );
+    const mo = p!.lignes.filter((l) => l.mainDoeuvre);
+    assert.equal(mo.length, 1, "Les jours et les hommes dictés doivent avoir leur ligne, même sans prix");
+    assert.equal(mo[0].quantite, "4", "2 jours × 2 hommes");
+    assert.equal(mo[0].unite, "jour/homme");
+    assert.equal(mo[0].hommesMainDoeuvre, 2);
+    assert.ok(p!.lignes.some((l) => l.libelle === "Démolition cloison" && !l.mainDoeuvre));
+    assert.match(p!.explication.donneesManquantes.join(" | "), /prix du jour par homme n'est pas réglé/);
   });
 
   // === 3. Tarif exact ======================================================
@@ -117,10 +104,6 @@ async function main() {
 
   await test("Un seul tarif correspondant : le prix vient du tarif, pas d'un calcul", async () => {
     await prestationsRepo.ajouterPrestation(A, chantierTarif.id, "Élagage du sapin");
-    await chantiersRepo.mettreAJourDureeEquipe(A, chantierTarif.id, {
-      dureePrevue: "2 jours",
-      tailleEquipe: "2 hommes",
-    });
     await tarifsRepo.creerTarif(A, { intitule: "Élagage", prix: "450.00" });
 
     const p = await preparerPropositionPrix(A, chantierTarif.id);
@@ -130,11 +113,6 @@ async function main() {
     // 2026) : avant, le devis prenait le nom du tarif et jetait les autres travaux.
     assert.equal(p!.libelle, "Élagage du sapin");
     assert.match(p!.explication.origine, /vos tarifs/i);
-    assert.notEqual(
-      p!.prixPropose,
-      PRIX_CHIFFRAGE_ATTENDU,
-      "Un tarif existant doit primer sur le calcul, même si le calcul est possible"
-    );
   });
 
   await test("Quantité absente : le tarif est repris tel quel, jamais multiplié par une quantité supposée", async () => {
@@ -179,6 +157,27 @@ async function main() {
 
     const p = await preparerPropositionPrix(A, chantier.id);
     assert.equal(p!.prixPropose, "50.00", "Une proposition non confirmée ne doit rien influencer");
+  });
+
+  await test("Un tarif nommé et des jours dictés sans prix du jour : le travail à son tarif, la main d'œuvre à chiffrer", async () => {
+    const chantier = await chantiersRepo.creerChantier(A, { nom: "Chantier tarif et équipe" });
+    await prestationsRepo.ajouterPrestation(A, chantier.id, "Élagage du sapin");
+    await chantiersRepo.mettreAJourDureeEquipe(A, chantier.id, {
+      dureePrevue: "2 jours",
+      tailleEquipe: "2 hommes",
+    });
+
+    const p = await preparerPropositionPrix(A, chantier.id);
+    assert.equal(p!.origine, "tarif");
+    assert.equal(Number(p!.prixPropose), 450, "Seul le travail a un prix : la main d'œuvre ne s'invente pas");
+    const sapin = p!.lignes.find((l) => l.libelle === "Élagage du sapin");
+    assert.equal(Number(sapin?.montant), 450);
+    // Avant le 6 décembre 2026, les jours dictés disparaissaient ici sans un mot.
+    const mo = p!.lignes.filter((l) => l.mainDoeuvre);
+    assert.equal(mo.length, 1, `la main d'œuvre dictée manque : ${JSON.stringify(p!.lignes)}`);
+    assert.equal(mo[0].montant, null);
+    assert.equal(mo[0].quantite, "4");
+    assert.match(p!.explication.origine, /prix du jour par homme n'est pas réglé/);
   });
 
   // === 4. Tarifs ambigus ===================================================
@@ -248,9 +247,11 @@ async function main() {
     });
 
     const p = await preparerPropositionPrix(B, chantierB.id);
-    assert.equal(p!.origine, "chiffrage", "B n'a aucun tarif : le calcul doit prendre le relais");
-    assert.notEqual(p!.prixPropose, "450.00", "Le tarif de A ne doit jamais fuiter vers B");
-    assert.equal(p!.prixPropose, PRIX_CHIFFRAGE_ATTENDU);
+    // B n'a aucun prix : rien ne se chiffre, et surtout pas au tarif de A.
+    assert.equal(p!.origine, "aucun");
+    assert.equal(p!.prixPropose, null, "Le tarif de A ne doit jamais fuiter vers B");
+    assert.ok(p!.lignes.every((l) => l.montant === null), JSON.stringify(p!.lignes));
+    assert.equal(p!.tarifId, null);
   });
 
   await test("Isolation : B ne voit pas les lignes de prix de A", async () => {
