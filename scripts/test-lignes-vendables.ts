@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { lignesVendables, repartir } from "../src/lib/lignes-vendables";
+import { libelleAvecDetail } from "../src/lib/detail-de-la-ligne";
 
 // **Le défaut le plus répété de ce projet, enfin tenu par un contrôle.**
 //
@@ -352,6 +353,28 @@ cas("sa dictée du 6 décembre : le cerisier, le chêne, le charme et le pin fon
   // Chacune garde sa nature : c'est elle qui ouvre SA case de grille.
   assert.deepEqual(lignes.map((l) => l.cle), ["abattage", "elagage", "elagage", "elagage"]);
   assert.deepEqual(lignes.map((l) => l.principal), [true, false, false, false]);
+});
+
+cas("sa dictée du 6 décembre : chaque détail s'écrit sous SON arbre, jamais sous le pin", () => {
+  // *« il a tout mélangé »* : le modèle avait bien rangé chaque détail à son
+  // arbre, mais la ligne unique les empilait tous au pied, après « Élagage
+  // d'un pin ». Le client lisait la cohabitation avec la maison et la tête de
+  // chat comme des gestes sur le pin. Le détail s'écrit par ligne, avec les
+  // seuls détails de ce que la ligne vend (`appliquer-proposition.ts`, et le
+  // chemin sans prix de `devis-depuis-dictee.ts`).
+  const dictees = [
+    { libelle: "Élagage d'un chêne", nature: "elagage", detail: "Taille de cohabitation avec la maison, réduction de la hauteur." },
+    { libelle: "Taille d'un charme", nature: "elagage", detail: "Taille en tête de chat." },
+    { libelle: "Élagage d'un pin", nature: "elagage", detail: "Suppression du bois mort." },
+  ];
+  const ecrites = lignesVendables(dictees).lignes.map((l) =>
+    libelleAvecDetail(l.libelle, l.membres.map((m) => dictees.find((d) => d.libelle === m)?.detail)),
+  );
+  assert.deepEqual(ecrites, [
+    "Élagage d'un chêne\nTaille de cohabitation avec la maison, réduction de la hauteur.",
+    "Taille d'un charme\nTaille en tête de chat.",
+    "Élagage d'un pin\nSuppression du bois mort.",
+  ]);
 });
 
 cas("deux démontages de deux arbres font deux lignes, et c'est le premier qui porte l'évacuation", () => {

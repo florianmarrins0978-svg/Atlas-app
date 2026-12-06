@@ -131,7 +131,10 @@ async function main() {
   // cerisier : sa journée à trois hommes multipliée par des coûts que personne
   // n'avait réglés, un chef d'équipe compté en plus), *« il ne m'a pas affiché
   // la main d'œuvre »* (elle était fondue dans ces 1 100 €), et *« la taille du
-  // chêne, la taille du charme, il n'a rien séparé »*.
+  // chêne, la taille du charme, il n'a rien séparé »*. Les trois arbres
+  // partageaient une ligne, et leurs trois détails s'empilaient au pied, sous
+  // le pin : *« il a tout mélangé »*. Les détails sont ceux de sa capture,
+  // chacun à son arbre.
   await test("compte neuf, une journée à trois hommes : aucun prix inventé, la main d'œuvre sur sa ligne, un arbre par ligne", async () => {
     const { entreprise: e, utilisateurId } = await entreprisesRepo.creerEntreprise(
       { nom: "MO compte neuf" },
@@ -142,15 +145,15 @@ async function main() {
       prestations: [
         { ...base, libelle: "Démontage d'un cerisier", nature: "abattage", espece: "cerisier", description: "50 cm" },
         { ...base, libelle: "Évacuation du bois", nature: "evacuation" },
-        { ...base, libelle: "Élagage d'un chêne", nature: "elagage", espece: "chêne" },
-        { ...base, libelle: "Taille d'un charme", nature: "elagage", espece: "charme" },
         {
           ...base,
-          libelle: "Élagage d'un pin",
+          libelle: "Élagage d'un chêne",
           nature: "elagage",
-          espece: "pin",
+          espece: "chêne",
           detail: "Taille de cohabitation avec la maison, réduction de la hauteur.",
         },
+        { ...base, libelle: "Taille d'un charme", nature: "elagage", espece: "charme", detail: "Taille en tête de chat." },
+        { ...base, libelle: "Élagage d'un pin", nature: "elagage", espece: "pin", detail: "Suppression du bois mort." },
         { ...base, libelle: "Échenillage d'un pin", detail: "Retrait des nids de chenilles processionnaires." },
       ],
       materiel: [{ ...base, libelle: "Camion" }, { ...base, libelle: "Broyeur" }],
@@ -205,11 +208,17 @@ async function main() {
       3,
       `le chêne, le charme et le pin sont entassés : ${JSON.stringify(ecrites.map((l) => l.libelle))}`
     );
-    // Sans prix, ce qu'il a dicté de la façon de faire reste sous le nom.
-    assert.ok(
-      ecrites.some((l) => l.libelle === "Élagage d'un pin\nTaille de cohabitation avec la maison, réduction de la hauteur."),
-      `le détail du pin s'est perdu : ${JSON.stringify(ecrites.map((l) => l.libelle))}`
-    );
+    // Chaque détail sous SON arbre, et aucun sous un autre.
+    for (const attendu of [
+      "Élagage d'un chêne\nTaille de cohabitation avec la maison, réduction de la hauteur.",
+      "Taille d'un charme\nTaille en tête de chat.",
+      "Élagage d'un pin\nSuppression du bois mort.",
+    ]) {
+      assert.ok(
+        ecrites.some((l) => l.libelle === attendu),
+        `attendu « ${attendu.replace("\n", " / ")} » : ${JSON.stringify(ecrites.map((l) => l.libelle))}`
+      );
+    }
   });
 
   await test("sans jours ni hommes, sa grille l'emporte : 20 ml × 15 €, et la mini pelle seule à 400 €", async () => {

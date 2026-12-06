@@ -105,8 +105,8 @@
 <td>même raison : chez toi, le tarif existe</td>
 </tr>
 <tr>
-<td>lignes entassées</td>
-<td>le découpage réunissait sur une ligne <strong>tous les travaux d'une même sorte</strong> : trois élagages, une ligne</td>
+<td>lignes entassées, détails mélangés</td>
+<td>le découpage réunissait sur une ligne <strong>tous les travaux d'une même sorte</strong> : trois élagages, une ligne. Leurs trois détails s'empilaient au pied de cette ligne, après « Élagage d'un pin » : la cohabitation (le chêne) et la tête de chat (le charme) se lisaient comme des gestes sur le pin. L'IA, elle, les avait bien rangés chacun à son arbre</td>
 <td>la règle du 8 août (accessoires sur le travail principal) avait été écrite par sorte de travail, et rien ne l'éprouvait avec deux arbres de la même sorte</td>
 </tr>
 </tbody></table></div>
@@ -128,8 +128,8 @@
 <td><code>src/server/chiffrage/proposition-prix.ts</code>, <code>src/server/services/devis-depuis-dictee.ts</code></td>
 </tr>
 <tr>
-<td>Un arbre par ligne</td>
-<td>fait : chaque travail a sa ligne ; broyage et évacuation rejoignent le premier abattage ; un même travail dicté deux fois reste une ligne</td>
+<td>Un arbre par ligne, chacun avec SON détail</td>
+<td>fait : chaque travail a sa ligne et son détail dessous (« Élagage d'un chêne / Taille de cohabitation… », « Taille d'un charme / Taille en tête de chat », « Élagage d'un pin / Suppression du bois mort ») ; broyage et évacuation rejoignent le premier abattage ; un même travail dicté deux fois reste une ligne</td>
 <td><code>src/lib/lignes-vendables.ts</code></td>
 </tr>
 <tr>
@@ -145,8 +145,8 @@
 <th></th>
 </tr></thead><tbody>
 <tr>
-<td><strong>Le détail sous le pin</strong></td>
-<td>« Taille de cohabitation avec la maison » ne restait sous le nom que si un prix existait. Sans le prix inventé, il aurait disparu de ton devis. Il reste désormais, prix ou pas</td>
+<td><strong>Le détail sous chaque arbre</strong></td>
+<td>il ne restait sous le nom que si un prix existait. Sans le prix inventé, il aurait disparu de ton devis. Il reste désormais, prix ou pas</td>
 </tr>
 <tr>
 <td><strong>Une phrase fausse</strong></td>
@@ -157,6 +157,7 @@
 <td>l'étiquette de l'écran Prix ne pouvait plus paraître : retirée du code. Rien ne change à l'écran (pas regardé ici : un serveur demande ton « oui »)</td>
 </tr>
 </tbody></table></div>
+<p><strong>Une erreur de ma part, corrigée ici.</strong> Ma première version de ce document, et le test de ton cas, mettaient « Taille de cohabitation avec la maison » sous le pin : j'avais lu ta capture comme elle s'affichait, c'est-à-dire de travers. Ce détail est celui du chêne ; le test porte désormais les trois détails, chacun à son arbre.</p>
 <h2 id="ce-que-jai-trouvé-et-pas-touché">Ce que j'ai trouvé, et pas touché</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -184,7 +185,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong>Vus rouges puis verts</strong></td>
-<td><code>test-lignes-vendables.ts</code> : ta dictée donne quatre lignes (cerisier avec l'évacuation, chêne, charme, pin), deux démontages donnent deux lignes</td>
+<td><code>test-lignes-vendables.ts</code> : ta dictée donne quatre lignes (cerisier avec l'évacuation, chêne, charme, pin), deux démontages donnent deux lignes, et chaque détail reste sous son arbre. Sur l'ancien code, ce dernier cas rend mot pour mot la ligne de ta capture</td>
 </tr>
 <tr>
 <td><strong>Réécrit</strong></td>
