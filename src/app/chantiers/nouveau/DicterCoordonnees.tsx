@@ -55,13 +55,23 @@ import { dicterCoordonneesAction } from "./actions";
  *
  * `scripts/test-attente-dictee-e2e.ts` mesure le souffle et exige la phrase.
  */
-export default function DicterCoordonnees({
-  onCoordonnees,
-}: {
-  onCoordonnees: (c: CoordonneesDictees) => void;
-}) {
+/**
+ * **LE BOUTON ET SA PHRASE VIVENT À DEUX ENDROITS — sa planche « A »,
+ * 6 décembre 2026** (`appli/soignee/fiche-client-plus-jolie.html`). Le micro
+ * reste à droite du titre ; la phrase passe SOUS le titre, sur une ligne.
+ * Posée dans la colonne du micro, elle se brisait en deux sur 190 px et
+ * faisait descendre le titre, qui ne restait plus au milieu.
+ *
+ * D'où un crochet et deux pièces plutôt qu'un composant : l'état est un seul
+ * (une dictée), l'écran le montre à deux places. Deux composants qui
+ * tiendraient chacun le leur finiraient par se contredire.
+ */
+export type DicteeDesCoordonnees = ReturnType<typeof useDicterCoordonnees>;
+
+export function useDicterCoordonnees(onCoordonnees: (c: CoordonneesDictees) => void) {
   const [etat, setEtat] = useState<"repos" | "enregistre" | "traite">("repos");
-  const [message, setMessage] = useState<string | null>(null);
+  /** `reprise` : des cases viennent d'être remplies, la phrase porte la coche. */
+  const [message, setMessage] = useState<{ texte: string; reprise: boolean } | null>(null);
   const [attente, setAttente] = useState<EtapeAttente>("normale");
   const recorder = useRef<MediaRecorder | null>(null);
   const morceaux = useRef<Blob[]>([]);
@@ -132,7 +142,7 @@ export default function DicterCoordonnees({
       recorder.current = mr;
       setEtat("enregistre");
     } catch {
-      setMessage("Le micro n'est pas accessible. Vérifiez l'autorisation dans votre navigateur.");
+      setMessage({ texte: "Le micro n'est pas accessible. Vérifiez l'autorisation dans votre navigateur.", reprise: false });
       setEtat("repos");
     }
   }
@@ -154,25 +164,30 @@ export default function DicterCoordonnees({
       const r = await dicterCoordonneesAction(fd);
       if (!actuelle()) return;
       if (!r.ok) {
-        setMessage(
-          r.raison === "credits"
-            ? r.message
-            : r.raison === "vide"
-            ? "Rien n'a été entendu. Réessayez en parlant un peu plus près du téléphone."
-            : "La dictée n'a pas pu être transcrite. Vous pouvez saisir les informations à la main."
-        );
+        setMessage({
+          texte:
+            r.raison === "credits"
+              ? r.message
+              : r.raison === "vide"
+              ? "Rien n'a été entendu. Réessayez en parlant un peu plus près du téléphone."
+              : "La dictée n'a pas pu être transcrite. Vous pouvez saisir les informations à la main.",
+          reprise: false,
+        });
         return;
       }
       onCoordonnees(r.coordonnees);
       const remplis = Object.values(r.coordonnees).filter(Boolean).length;
       setMessage(
         remplis === 0
-          ? "Aucune coordonnée reconnue dans ce que vous avez dit. Rien n'a été rempli."
-          : `${remplis} information${remplis > 1 ? "s" : ""} reprise${remplis > 1 ? "s" : ""}. Relisez avant de créer.`
+          ? { texte: "Aucune coordonnée reconnue dans ce que vous avez dit. Rien n'a été rempli.", reprise: false }
+          : {
+              texte: `${remplis} information${remplis > 1 ? "s" : ""} reprise${remplis > 1 ? "s" : ""}. Relisez avant de créer.`,
+              reprise: true,
+            }
       );
     } catch {
       if (actuelle()) {
-        setMessage("La dictée n'a pas abouti. Vous pouvez saisir les informations à la main.");
+        setMessage({ texte: "La dictée n'a pas abouti. Vous pouvez saisir les informations à la main.", reprise: false });
       }
     } finally {
       // Remettre l'écran au repos alors qu'une NOUVELLE dictée enregistre
@@ -194,73 +209,108 @@ export default function DicterCoordonnees({
   const rendu = etat === "traite" && attente === "abandonnee";
   const travaille = etat === "traite" && !rendu;
 
-  return (
-    <div className="flex flex-col items-end">
-      <button
-        type="button"
-        onClick={enCours ? arreter : demarrer}
-        disabled={travaille}
-        aria-label={
-          enCours
-            ? "Arrêter la dictée"
-            : travaille
-              ? "Cause reprend ce que vous avez dit"
-              : "Dicter les informations du client"
-        }
-        className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full"
-        style={{
-          // **PLUS D'APLAT AU REPOS — planche « A — Épurée », 2 septembre
-          // 2026.** Deux micros vivaient sur cet écran, celui-ci pour les
-          // coordonnées et l'anneau pour le chantier, et rien ne les
-          // distinguait qu'une taille. Depuis que l'anneau est une tasse, le
-          // rond beige d'ici lui répondait comme un second objet plein. Il ne
-          // garde qu'un filet : sa fonction n'a pas changé, son rang si.
-          //
-          // **Il redevient plein pendant qu'il écoute**, et c'est la même
-          // règle qu'ailleurs : ce qui est EN TRAIN de se faire porte l'aplat.
-          backgroundColor: enCours ? colors.alert : "transparent",
-          boxShadow: enCours ? undefined : `inset 0 0 0 1px ${colors.line}`,
-          color: enCours ? surPlein : colors.rust,
-          // **Pas de demi-effacement pendant le traitement.** Il y en avait un,
-          // et c'était la moitié du défaut signalé le 13 août : un bouton à
-          // moitié effacé, c'est le vocabulaire d'un bouton ÉTEINT, pas d'un
-          // bouton qui travaille. L'écran disait « rien ne se passe » deux fois
-          // — par les points immobiles, et par là. Il ne se presse toujours pas
-          // (`disabled`), mais il n'a plus l'air mort.
-        }}
-      >
-        {travaille ? (
-          <PointsQuiSoufflent />
-        ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
-            <rect x="9" y="3" width="6" height="11" rx="3" />
-            <path d="M5 11a7 7 0 0 0 14 0" strokeLinecap="round" />
-            <path d="M12 18v3" strokeLinecap="round" />
-          </svg>
-        )}
-      </button>
-      {/*
-        **La phrase du traitement est la moitié du correctif, et peut-être la
-        plus utile.** L'écran parlait quand il écoutait et quand il avait fini,
-        et il se taisait exactement pendant le seul moment où l'on se demande
-        s'il est en panne. Aucune animation ne dit ce que des mots disent.
+  const phrase = enCours
+    ? "J'écoute. Touchez pour arrêter."
+    : etat === "traite"
+      ? phraseAttente(attente)
+      : (message?.texte ?? null);
 
-        `role="status"` : le changement est annoncé à qui n'a pas les yeux sur
-        l'écran. Les points, eux, sont décoratifs et se taisent.
-      */}
-      {(enCours || etat === "traite" || message) && (
-        <p
-          role="status"
-          className="mt-2 max-w-[190px] text-right text-[12px] leading-snug"
-          style={{ color: colors.muted }}
-        >
-          {enCours
-            ? "J'écoute. Touchez pour arrêter."
-            : etat === "traite"
-              ? phraseAttente(attente)
-              : message}
-        </p>
+  return {
+    enCours,
+    travaille,
+    basculer: enCours ? arreter : demarrer,
+    phrase,
+    /** La coche ne vaut que pour des cases réellement remplies, à l'instant. */
+    reprise: !enCours && etat !== "traite" && (message?.reprise ?? false),
+  };
+}
+
+/** Le micro discret, à droite du titre. */
+export function BoutonDicter({ dictee }: { dictee: DicteeDesCoordonnees }) {
+  const { enCours, travaille } = dictee;
+  return (
+    <button
+      type="button"
+      onClick={dictee.basculer}
+      disabled={travaille}
+      aria-label={
+        enCours
+          ? "Arrêter la dictée"
+          : travaille
+            ? "Cause reprend ce que vous avez dit"
+            : "Dicter les informations du client"
+      }
+      className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full"
+      style={{
+        // **PLUS D'APLAT AU REPOS — planche « A — Épurée », 2 septembre
+        // 2026.** Deux micros vivaient sur cet écran, celui-ci pour les
+        // coordonnées et l'anneau pour le chantier, et rien ne les
+        // distinguait qu'une taille. Depuis que l'anneau est une tasse, le
+        // rond beige d'ici lui répondait comme un second objet plein. Il ne
+        // garde qu'un filet : sa fonction n'a pas changé, son rang si.
+        //
+        // **Il redevient plein pendant qu'il écoute**, et c'est la même
+        // règle qu'ailleurs : ce qui est EN TRAIN de se faire porte l'aplat.
+        backgroundColor: enCours ? colors.alert : "transparent",
+        boxShadow: enCours ? undefined : `inset 0 0 0 1px ${colors.line}`,
+        color: enCours ? surPlein : colors.rust,
+        // **Pas de demi-effacement pendant le traitement.** Il y en avait un,
+        // et c'était la moitié du défaut signalé le 13 août : un bouton à
+        // moitié effacé, c'est le vocabulaire d'un bouton ÉTEINT, pas d'un
+        // bouton qui travaille. L'écran disait « rien ne se passe » deux fois
+        // (par les points immobiles, et par là). Il ne se presse toujours pas
+        // (`disabled`), mais il n'a plus l'air mort.
+      }}
+    >
+      {travaille ? (
+        <PointsQuiSoufflent />
+      ) : (
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <rect x="9" y="3" width="6" height="11" rx="3" />
+          <path d="M5 11a7 7 0 0 0 14 0" strokeLinecap="round" />
+          <path d="M12 18v3" strokeLinecap="round" />
+        </svg>
       )}
-    </div>
+    </button>
+  );
+}
+
+/**
+ * **La phrase du traitement est la moitié du correctif, et peut-être la plus
+ * utile.** L'écran parlait quand il écoutait et quand il avait fini, et il se
+ * taisait exactement pendant le seul moment où l'on se demande s'il est en
+ * panne. Aucune animation ne dit ce que des mots disent.
+ *
+ * `role="status"` : le changement est annoncé à qui n'a pas les yeux sur
+ * l'écran. Les points, eux, sont décoratifs et se taisent.
+ *
+ * **Sous le titre, au milieu, sur une ligne** (sa planche « A ») ; la coche
+ * d'or dit, sans un mot de plus, que des cases viennent d'être remplies.
+ */
+export function PhraseDictee({ dictee }: { dictee: DicteeDesCoordonnees }) {
+  if (!dictee.phrase) return null;
+  return (
+    <p
+      role="status"
+      className="mt-1 flex items-center justify-center gap-[7px] px-6 text-center text-[13px] leading-[1.35]"
+      style={{ color: colors.inkSoft }}
+    >
+      {dictee.reprise && (
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          aria-hidden="true"
+          className="flex-none"
+          style={{ color: colors.or }}
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      )}
+      {dictee.phrase}
+    </p>
   );
 }

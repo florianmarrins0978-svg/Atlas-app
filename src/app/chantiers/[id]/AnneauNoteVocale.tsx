@@ -697,8 +697,11 @@ export default function AnneauNoteVocale({
             SOUS une invitation à appuyer : l'écran demandait de recommencer ce
             qu'il était en train de faire. Une seconde dictée par-dessus la
             première, c'est la note qui écrase celle qui travaille. */}
+        {/* **12,5 px, plus 11 — planche « A », 6 décembre 2026.** À 11 px,
+            l'indice ne se lisait qu'en approchant le téléphone, et c'est la
+            seule phrase de l'écran qui dit ce que fait le micro. */}
         {!magnetophone.enregistre && !preparationEnCours && (
-          <p className="atlas-indice mt-1 text-[11px]" style={{ color: colors.muted }}>
+          <p className="atlas-indice mt-1.5 text-[12.5px]" style={{ color: colors.muted }}>
             Appuyez et décrivez le chantier
           </p>
         )}

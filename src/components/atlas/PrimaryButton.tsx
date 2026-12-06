@@ -150,7 +150,15 @@ export default function PrimaryButton({
     fontFamily: font.display,
     // La part ne s'applique qu'en pleine largeur : ailleurs la capsule tient à
     // son texte, et lui imposer une fraction la couperait.
-    ...(pleineLargeur && part ? { width: part, alignSelf: "center" } : null),
+    //
+    // **Des marges automatiques, plus `alignSelf` — 6 décembre 2026.** Ce
+    // dernier ne centre que dans une colonne flex : il supposait le parent.
+    // « Je rédige à la main » est enveloppé d'un bloc qui garde sa place
+    // pendant la dictée, et il se collait donc à gauche depuis le
+    // 1er novembre (vu sur la planche `appli/soignee/fiche-client-plus-jolie.html`).
+    // Les marges centrent dans un bloc comme dans une colonne : la capsule se
+    // centre seule, quel que soit ce qui l'entoure. `test-fiche-client-d-aplomb-e2e`.
+    ...(pleineLargeur && part ? { width: part, marginInline: "auto" } : null),
   };
 
   // **Le bouton se centre lui-même.** À largeur libre, laissé au fil du texte,
