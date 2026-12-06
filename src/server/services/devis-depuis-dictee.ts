@@ -22,6 +22,7 @@ import { debutsDUnLibelleEnrichi, questionsAvantChiffrage, type QuestionChiffrag
 import { lireGrilles } from "../repositories/grilles-reglables";
 import { lignesVendables } from "../../lib/lignes-vendables";
 import { quantiteCommerciale } from "../../lib/quantite-commerciale";
+import { libelleAvecDetail } from "../../lib/detail-de-la-ligne";
 import type { LectureDictee, PropositionExtraction } from "../ai/schemas/extraction";
 import { logger } from "../logger";
 
@@ -384,7 +385,12 @@ async function chiffrerEtPreparer(
     const noms = proposition.tarifsCandidats.map((t) => `« ${t.intitule} » (${t.prix} €)`).join(", ");
     prixImpossible = `Plusieurs de vos tarifs correspondent : ${noms}.`;
   } else if (proposition.prixPropose === null || !proposition.libelle) {
-    prixImpossible = "Aucun tarif ne correspond, et la dictée ne dit ni la durée ni l'équipe.";
+    // **La phrase dit ce qui est vrai** : depuis le 6 décembre 2026, des jours
+    // et des hommes dictés arrivent ici aussi, sur une ligne de main d'œuvre à
+    // chiffrer. « La dictée ne dit ni la durée ni l'équipe » serait alors faux.
+    prixImpossible = proposition.lignes.some((l) => l.mainDoeuvre)
+      ? "Aucun de vos prix ne correspond, ni celui du jour par homme."
+      : "Aucun tarif ne correspond, et la dictée ne dit ni la durée ni l'équipe.";
   } else {
     const application = await appliquerPropositionPrix(ctx, chantierId);
     if (application.succes) {
@@ -438,12 +444,22 @@ async function chiffrerEtPreparer(
     // aurait dû les réunir à la main — l'inverse exact de sa règle.
     const prestations = await listerPrestationsDuDevis(ctx, chantierId);
     const aEcrire = lignesVendables(prestations).lignes;
+    // **Ce qu'il a dicté de la façon de faire descend sous le nom, prix ou
+    // pas** (`src/lib/detail-de-la-ligne.ts`, la règle de la ligne chiffrée).
+    // Sur son compte neuf, le 6 décembre 2026, « Taille de cohabitation avec la
+    // maison » sous son pin ne passait que parce qu'un prix inventé envoyait le
+    // devis par l'autre chemin.
+    const detailDe = new Map(prestations.map((p) => [p.id, p.detail]));
     for (const vendable of aEcrire) {
       // La quantité PHYSIQUE survit même sans prix : une haie de 800 ml qu'on
       // ne sait pas chiffrer reste une haie de 800 ml, et c'est ce qu'il
       // regardera pour poser son montant.
       const q = quantiteCommerciale(vendable.prestations);
-      const ligne = await ajouterLignePrix(ctx, chantierId, vendable.libelle, "0", {
+      const libelle = libelleAvecDetail(
+        vendable.libelle,
+        vendable.prestations.map((p) => (p.id ? detailDe.get(p.id) : null))
+      );
+      const ligne = await ajouterLignePrix(ctx, chantierId, libelle, "0", {
         quantite: q.quantite,
         unite: q.unite,
         prixUnitaire: "0",
@@ -468,12 +484,19 @@ async function chiffrerEtPreparer(
     // prix, et à côté il me marque à chiffrer comme il fait avec les autres »*.
     // Ses lignes viennent de la proposition (`completerParSesAchats`) : elles
     // ne vendent aucune prestation, et leur quantité dictée y est déjà.
+    //
+    // **Et la main d'œuvre dictée sans prix du jour** (6 décembre 2026) : elle
+    // ne vend aucune prestation non plus. Elle garde ce qui fait d'elle de la
+    // main d'œuvre, sans quoi « dont main d'œuvre HT » ne la compterait pas une
+    // fois son prix posé, et la feuille ne se rouvrirait pas sur ses hommes.
     for (const m of proposition?.lignes.filter((l) => l.prestationIds.length === 0 && l.montant === null) ?? []) {
       await ajouterLignePrix(ctx, chantierId, m.libelle, "0", {
         quantite: m.quantite,
         unite: m.unite,
         prixUnitaire: "0",
         aChiffrer: true,
+        mainDoeuvre: m.mainDoeuvre,
+        hommesMainDoeuvre: m.hommesMainDoeuvre,
       });
     }
     // **Ce qui vient d'être écrit ne s'annonce plus en une phrase.** Elle disait

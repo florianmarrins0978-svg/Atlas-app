@@ -44,6 +44,9 @@ import VeilleDesNouvelles from "@/components/atlas/VeilleDesNouvelles";
 import type { BrinChantier } from "./ListeChantiers";
 import { garderLaPage } from "@/server/garde-page";
 import { carteVisiteAMontrer } from "@/server/repositories/visite-guidee";
+import { aDejaUnPrix } from "@/server/repositories/prix-poses";
+import { TEMOIN_VOS_PRIX_PLUS_TARD } from "@/lib/carte-vos-prix";
+import { cookies } from "next/headers";
 
 // Données réelles, propres à l'entreprise courante : jamais de pré-rendu statique.
 export const dynamic = "force-dynamic";
@@ -86,7 +89,8 @@ export default async function ChantiersPage() {
   // siens lui-même ; ces trois-là se lisent ici, sur la même règle.
   const role = await getRole(ctx);
   const recoit = (domaine: DomaineDesRappels) => role !== null && recoitLesRappels(role, domaine);
-  const [chantiers, contrats, notifications, caducs, rappels, receptions, abonnement, fermeture, retoursManques, vehicules, virements, liaison, attestations, retours, carteVisite] = await Promise.all([
+  const prixRemisAPlusTard = (await cookies()).has(TEMOIN_VOS_PRIX_PLUS_TARD);
+  const [chantiers, contrats, notifications, caducs, rappels, receptions, abonnement, fermeture, retoursManques, vehicules, virements, liaison, attestations, retours, carteVisite, carteVosPrix] = await Promise.all([
     listerChantiersPourAffichage(ctx),
     // Qui ne rédige pas de contrat n'en voit pas : il ne pourrait ni les
     // reprendre, ni les retirer.
@@ -121,6 +125,12 @@ export default async function ChantiersPage() {
     // La carte de la visite guidée, une fois par personne (sa décision du
     // 23 novembre 2026, migration 0194).
     carteVisiteAMontrer(ctx.utilisateurId),
+    // « Vos prix », tant qu'aucun prix n'est posé (son oui du 6 décembre
+    // 2026). Au patron seul : Mes tarifs lui est réservé. Remise à plus tard,
+    // elle ne coûte pas la lecture.
+    role === "proprietaire" && !prixRemisAPlusTard
+      ? aDejaUnPrix(ctx).then((oui) => !oui)
+      : false,
   ]);
 
   // **La banque se lit APRÈS l'affichage** : l'accueil ne doit pas attendre
@@ -246,6 +256,7 @@ export default async function ChantiersPage() {
       ruban={acces ? <RubanEssai etat={acces} /> : null}
       lectureSeule={phraseLectureSeule(acces)}
       carteVisite={carteVisite}
+      carteVosPrix={carteVosPrix}
       bandeaux={
         <>
           {/* **L'accueil se relit tout seul** : une réponse de client arrive

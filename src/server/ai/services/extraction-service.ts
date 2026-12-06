@@ -101,22 +101,32 @@ Règles absolues :
 
 Règle de complétude, aussi importante que celle de non-invention :
 - **Chaque action de travail décrite dans le texte donne UNE prestation.** Ne
-  regroupe jamais deux actions distinctes en une seule ligne, et n'en omets
-  aucune, même énoncée en passant, au milieu d'une phrase ou sans verbe
-  d'action explicite.
+  regroupe jamais deux actions distinctes en une seule ligne (hors les deux
+  exceptions ci-dessous), et n'en omets aucune, même énoncée en passant, au
+  milieu d'une phrase ou sans verbe d'action explicite.
 - Une action qui produit un résultat sur le chantier (abattre, tailler, broyer,
   évacuer, fendre, ranger, dessoucher, protéger…) est une prestation, même si
   l'artisan la mentionne comme une évidence.
 - Ce qui décrit la DESTINATION des déchets ("on laisse sur place", "on emporte")
   va dans "gestionDechets", mais le TRAVAIL fait sur la matière (fendre, ranger)
   reste une prestation à part entière.
-- **Une seule exception, et elle est du métier : le billonnage.** Tronçonner le
+- **Première exception, et elle est du métier : le billonnage.** Tronçonner le
   tronc d'un arbre qu'on vient d'abattre ("on le coupe en 50", "débité en
   bûches") ne donne PAS de prestation séparée quand le même texte parle d'un
   abattage ou d'un démontage : c'est la fin du geste d'abattre, et l'artisan ne
   le facture pas à part. Sans abattage dans le texte, en revanche, c'est bien
   une prestation. À ne pas confondre avec FENDRE le bois, qui se vend seul et
   fait toujours sa propre prestation.
+- **Seconde exception : ce qu'on enlève d'un arbre pendant qu'on le taille.**
+  Le bois mort, les nids de chenilles, le lierre, le gui, les branches cassées
+  qu'on retire d'un arbre qu'on taille ou qu'on élague font partie de CETTE
+  taille : une seule prestation, et ce qu'on enlève va dans son "detail".
+    « taille d'un pin, bois mort et suppression des nids de chenilles »
+      -> UNE prestation : "libelle": "Taille d'un pin", "nature": "elagage", "espece": "pin",
+         "detail": "Suppression du bois mort et des nids de chenilles."
+  Recopie ses mots : « chenilles » reste « chenilles », jamais « chenilles
+  processionnaires » s'il ne l'a pas dit. Sur un AUTRE arbre, ou sans taille
+  ni élagage de cet arbre dans le texte, c'est bien une prestation à part.
 - Avant de répondre, relis le texte et vérifie que chaque verbe d'action y a
   trouvé sa prestation. Un travail oublié est une perte sèche pour l'artisan :
   il ne le facturera pas.

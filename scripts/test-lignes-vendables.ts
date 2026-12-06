@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { lignesVendables, repartir } from "../src/lib/lignes-vendables";
+import { libelleAvecDetail } from "../src/lib/detail-de-la-ligne";
 
 // **Le défaut le plus répété de ce projet, enfin tenu par un contrôle.**
 //
@@ -320,6 +321,84 @@ cas("un élagage sans abattage garde son broyage et son évacuation", () => {
   assert.equal(lignes.length, 1, `${lignes.length} ligne(s) : ${lignes.map((l) => l.libelle).join(" | ")}`);
   assert.equal(lignes[0].cle, "elagage");
   assert.equal(lignes[0].principal, true);
+});
+
+console.log("\n=== Un arbre par ligne, même quand deux travaux portent le même nom ===");
+
+// **Sa capture du 6 décembre 2026**, sur un compte neuf : *« toutes les lignes
+// sont entassées. La taille du chêne, la taille du charme, il n'a rien
+// séparé »*. Le modèle rendait bien trois prestations ; c'est ce découpage qui
+// les réunissait, parce qu'elles avaient la même NATURE (élagage). Or le
+// client peut faire tailler le chêne et garder son pin : ce sont trois choses
+// qu'il accepte ou refuse seules, donc trois lignes (règle 3 ci-dessus).
+
+cas("sa dictée du 6 décembre : le cerisier, le chêne, le charme et le pin font quatre lignes", () => {
+  const { lignes } = lignesVendables([
+    { libelle: "Démontage d'un cerisier", nature: "abattage" },
+    { libelle: "Évacuation du bois", nature: "evacuation" },
+    { libelle: "Élagage d'un chêne", nature: "elagage" },
+    { libelle: "Taille d'un charme", nature: "elagage" },
+    { libelle: "Élagage d'un pin", nature: "elagage" },
+  ]);
+  assert.deepEqual(
+    lignes.map((l) => l.membres),
+    [
+      ["Démontage d'un cerisier", "Évacuation du bois"],
+      ["Élagage d'un chêne"],
+      ["Taille d'un charme"],
+      ["Élagage d'un pin"],
+    ],
+    lignes.map((l) => l.libelle).join(" | "),
+  );
+  // Chacune garde sa nature : c'est elle qui ouvre SA case de grille.
+  assert.deepEqual(lignes.map((l) => l.cle), ["abattage", "elagage", "elagage", "elagage"]);
+  assert.deepEqual(lignes.map((l) => l.principal), [true, false, false, false]);
+});
+
+cas("sa dictée du 6 décembre : chaque détail s'écrit sous SON arbre, jamais sous le pin", () => {
+  // *« il a tout mélangé »* : le modèle avait bien rangé chaque détail à son
+  // arbre, mais la ligne unique les empilait tous au pied, après « Élagage
+  // d'un pin ». Le client lisait la cohabitation avec la maison et la tête de
+  // chat comme des gestes sur le pin. Le détail s'écrit par ligne, avec les
+  // seuls détails de ce que la ligne vend (`appliquer-proposition.ts`, et le
+  // chemin sans prix de `devis-depuis-dictee.ts`).
+  const dictees = [
+    { libelle: "Élagage d'un chêne", nature: "elagage", detail: "Taille de cohabitation avec la maison, réduction de la hauteur." },
+    { libelle: "Taille d'un charme", nature: "elagage", detail: "Taille en tête de chat." },
+    { libelle: "Élagage d'un pin", nature: "elagage", detail: "Suppression du bois mort." },
+  ];
+  const ecrites = lignesVendables(dictees).lignes.map((l) =>
+    libelleAvecDetail(l.libelle, l.membres.map((m) => dictees.find((d) => d.libelle === m)?.detail)),
+  );
+  assert.deepEqual(ecrites, [
+    "Élagage d'un chêne\nTaille de cohabitation avec la maison, réduction de la hauteur.",
+    "Taille d'un charme\nTaille en tête de chat.",
+    "Élagage d'un pin\nSuppression du bois mort.",
+  ]);
+});
+
+cas("deux démontages de deux arbres font deux lignes, et c'est le premier qui porte l'évacuation", () => {
+  const { lignes } = lignesVendables([
+    "Démontage d'un érable",
+    "Démontage d'un frêne",
+    "Évacuation des déchets",
+  ]);
+  assert.deepEqual(lignes.map((l) => l.membres), [
+    ["Démontage d'un érable", "Évacuation des déchets"],
+    ["Démontage d'un frêne"],
+  ]);
+});
+
+cas("le même travail dicté deux fois sous le même nom reste une seule ligne", () => {
+  // Deux lignes au même libellé ne se distinguent plus nulle part : le détail
+  // refuse la seconde comme un doublon (`ligneDejaAuDetail`), et la répartition
+  // de la main d'œuvre les range sous la même clé. Elles restent donc réunies,
+  // comme avant ce lot.
+  const { lignes } = lignesVendables([
+    { libelle: "Élagage d'un chêne", nature: "elagage" },
+    { libelle: "élagage d'un chêne ", nature: "elagage" },
+  ]);
+  assert.equal(lignes.length, 1, lignes.map((l) => l.libelle).join(" | "));
 });
 
 console.log("\n=== La répartition : charger les lignes détachables ===");

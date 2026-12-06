@@ -56,6 +56,13 @@ if (!compte.ok) {
     // qu'elle est là : on mesure sa place de tous les jours, sans elle.
     const v = await client.query(`UPDATE users SET visite_guidee_vue_le = now() WHERE id = $1`, [compte.utilisateurId]);
     if (v.rowCount === 0) console.warn("⚠ la carte de la visite n'a pas été retirée : elle va fausser la mesure.");
+    // La carte « Vos prix » (6 décembre 2026) aussi, tant qu'aucun prix n'est
+    // posé : un tarif l'éteint, comme chez lui.
+    const t = await client.query(
+      `INSERT INTO tarifs (entreprise_id, intitule, prix, unite) VALUES ($1, 'Main d''œuvre', 220, 'jour/homme')`,
+      [compte.entrepriseId]
+    );
+    if (t.rowCount === 0) console.warn("⚠ la carte « Vos prix » n'a pas été retirée : elle va fausser la mesure.");
     await client.query("COMMIT");
   } finally {
     client.release();

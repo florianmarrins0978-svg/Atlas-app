@@ -14,7 +14,7 @@ import { ecrireChoix, SUJET_MAIN_OEUVRE, type ChoixMainOeuvre } from "../src/lib
 import { appliquerPropositionPrix } from "../src/server/chiffrage/appliquer-proposition";
 import { getOuCreerDevisBrouillon } from "../src/server/repositories/devis";
 import { listerLignesPrix } from "../src/server/repositories/lignes-prix";
-import { questionsRestantes } from "../src/server/services/devis-depuis-dictee";
+import { enregistrerPrecisionsEtReprendre, questionsRestantes } from "../src/server/services/devis-depuis-dictee";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { ajouterPrixAchat, creerSociete, reglerMarge, reglerMargeSociete } from "../src/server/repositories/fournisseurs-partenaires";
 import { nettoyerBase } from "./_test-db";
@@ -123,6 +123,115 @@ async function main() {
     assert.ok(l.some(([n, m]) => n === "Mini-pelle" && m === 1000), `la mini pelle, deux jours avec son homme : ${JSON.stringify(l)}`);
     assert.ok(l.some(([n, m]) => n === "Broyeur" && m === 250));
     assert.equal(total, 1600 + 1000 + 250, JSON.stringify(l));
+  });
+
+  // **Sa capture du 6 décembre 2026, sur un compte neuf** : aucun tarif, aucune
+  // grille. Trois défauts sur un seul devis : *« l'application a quand même
+  // posé un prix, alors que je n'ai pas dicté de prix »* (1 100 € sur le
+  // cerisier : sa journée à trois hommes multipliée par des coûts que personne
+  // n'avait réglés, un chef d'équipe compté en plus), *« il ne m'a pas affiché
+  // la main d'œuvre »* (elle était fondue dans ces 1 100 €), et *« la taille du
+  // chêne, la taille du charme, il n'a rien séparé »*. Les trois arbres
+  // partageaient une ligne, et leurs trois détails s'empilaient au pied, sous
+  // le pin : *« il a tout mélangé »*. Les détails sont ceux de sa capture,
+  // chacun à son arbre.
+  await test("compte neuf, une journée à trois hommes : aucun prix inventé, la main d'œuvre sur sa ligne, un arbre par ligne", async () => {
+    const { entreprise: e, utilisateurId } = await entreprisesRepo.creerEntreprise(
+      { nom: "MO compte neuf" },
+      { email: `mo-neuf-${Date.now()}@t.test` }
+    );
+    const A = { entrepriseId: e.id, utilisateurId };
+    const c = await chantierDicte(A, {
+      prestations: [
+        { ...base, libelle: "Démontage d'un cerisier", nature: "abattage", espece: "cerisier", description: "50 cm" },
+        { ...base, libelle: "Évacuation du bois", nature: "evacuation" },
+        {
+          ...base,
+          libelle: "Élagage d'un chêne",
+          nature: "elagage",
+          espece: "chêne",
+          detail: "Taille de cohabitation avec la maison, réduction de la hauteur.",
+        },
+        { ...base, libelle: "Taille d'un charme", nature: "elagage", espece: "charme", detail: "Taille en tête de chat." },
+        // **Un seul travail sur le pin** (6 décembre 2026) : *« l'élagage du pin
+        // et l'échenillage, c'était la même chose »*. Ce que le modèle doit
+        // rendre depuis la règle de l'invite (`extraction-service.ts`), éprouvée
+        // avec sa clé par `npm run verifier:chaine-dictee`.
+        {
+          ...base,
+          libelle: "Élagage d'un pin",
+          nature: "elagage",
+          espece: "pin",
+          detail: "Suppression du bois mort et des nids de chenilles.",
+        },
+      ],
+      materiel: [{ ...base, libelle: "Camion" }, { ...base, libelle: "Broyeur" }],
+      dureePrevue: "1 jour",
+      tailleEquipe: "3 hommes",
+    });
+
+    // Sans son prix du jour, il n'y a rien à répartir : aucune carte.
+    assert.equal((await questionMainOeuvre(A, c.id)).question, null);
+
+    const p = (await preparerPropositionPrix(A, c.id))!;
+    assert.equal(p.prixPropose, null, `un prix est sorti de nulle part : ${JSON.stringify(p.lignes)}`);
+    assert.ok(p.lignes.every((l) => l.montant === null), JSON.stringify(p.lignes));
+    assert.deepEqual(
+      p.lignes.map((l) => [l.libelle.split("\n")[0], l.mainDoeuvre === true]),
+      [
+        ["Main d’œuvre", true],
+        ["Démontage d'un cerisier", false],
+        ["Élagage d'un chêne", false],
+        ["Taille d'un charme", false],
+        ["Élagage d'un pin", false],
+        // **Le camion ne va jamais sur le devis** : sa règle du 5 août 2026,
+        // redite le 6 décembre devant ce devis. Le broyeur garde sa ligne.
+        ["Broyeur", false],
+      ]
+    );
+    const ligneMO = p.lignes[0];
+    assert.equal(ligneMO.quantite, "3", "une journée à trois hommes, ce sont trois jours/homme");
+    assert.equal(ligneMO.unite, "jour/homme");
+    assert.equal(ligneMO.hommesMainDoeuvre, 3);
+    assert.match(p.explication.donneesManquantes.join(" | "), /prix du jour par homme n'est pas réglé/);
+    assert.doesNotMatch(p.explication.origine, /prix d'achat/, "aucun achat n'a rien chiffré");
+
+    // Le chemin de sa dictée jusqu'au devis : rien de chiffré, donc les lignes
+    // s'écrivent « à chiffrer », et la main d'œuvre reste de la main d'œuvre.
+    const r = await enregistrerPrecisionsEtReprendre(A, c.id, []);
+    assert.equal(r.statut, "prepare");
+    if (r.statut !== "prepare") return;
+    assert.equal(r.rapport.prixImpossible, "Aucun de vos prix ne correspond, ni celui du jour par homme.");
+    const ecrites = await listerLignesPrix(A, c.id);
+    assert.ok(
+      ecrites.every((l) => l.aChiffrer && Number(l.montant) === 0),
+      `une ligne porte un prix : ${JSON.stringify(ecrites.map((l) => [l.libelle, l.montant]))}`
+    );
+    const mo = ecrites.filter((l) => l.mainDoeuvre);
+    assert.equal(mo.length, 1, `la main d'œuvre dictée manque au devis : ${JSON.stringify(ecrites.map((l) => l.libelle))}`);
+    assert.equal(Number(mo[0].quantite), 3);
+    assert.equal(mo[0].unite, "jour/homme");
+    assert.equal(mo[0].hommesMainDoeuvre, 3, "la feuille Main d'œuvre doit se rouvrir sur ses trois hommes");
+    assert.equal(
+      ecrites.filter((l) => /chêne|charme|Élagage d'un pin/.test(l.libelle)).length,
+      3,
+      `le chêne, le charme et le pin sont entassés : ${JSON.stringify(ecrites.map((l) => l.libelle))}`
+    );
+    assert.ok(
+      !ecrites.some((l) => /camion/i.test(l.libelle)),
+      `le camion est sur le devis : ${JSON.stringify(ecrites.map((l) => l.libelle))}`
+    );
+    // Chaque détail sous SON arbre, et aucun sous un autre.
+    for (const attendu of [
+      "Élagage d'un chêne\nTaille de cohabitation avec la maison, réduction de la hauteur.",
+      "Taille d'un charme\nTaille en tête de chat.",
+      "Élagage d'un pin\nSuppression du bois mort et des nids de chenilles.",
+    ]) {
+      assert.ok(
+        ecrites.some((l) => l.libelle === attendu),
+        `attendu « ${attendu.replace("\n", " / ")} » : ${JSON.stringify(ecrites.map((l) => l.libelle))}`
+      );
+    }
   });
 
   await test("sans jours ni hommes, sa grille l'emporte : 20 ml × 15 €, et la mini pelle seule à 400 €", async () => {

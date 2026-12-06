@@ -39157,3 +39157,52 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 **Le prix, dit à lui :** un patron qui ne l'allume pas entre avec son seul mot de passe, donc un mot de passe volé ouvre son IBAN et ses clients. C'est le choix qu'il a fait en connaissance.
 
 Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancien code, quatre échecs), qui remplace le contrôle de la boucle du 5 décembre : la boucle qu'il gardait ne peut plus exister.
+
+## §645 : Aucun prix ne se calcule depuis des coûts qu'il n'a pas réglés, et chaque arbre a sa ligne
+
+**Constat du 6 décembre 2026, sur un compte neuf.** Dictée sans prix (« une journée à 3 bonhommes »), aucun tarif : le devis portait 1 100 € sur le cerisier, aucune ligne de main d'œuvre, et « Élagage d'un chêne / Taille d'un charme / Élagage d'un pin » sur une seule ligne.
+
+**Racine 1, le prix.** Sans tarif ni grille qui réponde, `propositionDeVente` tombait sur `chiffrerChantier` : coûts des `parametres_chiffrage` (valeurs que la table pose à la création d'un compte, et qu'aucun écran ne règle), un chef d'équipe ajouté dès que l'équipe dépasse un homme, déplacement, marge. C'est un prix inventé (`docs/AGENT.md` §3). Le 7 août, le même défaut (858 €) avait été corrigé en lisant d'abord un tarif au jour ; le repli était resté pour les comptes qui n'en ont pas, c'est-à-dire tous les comptes neufs.
+
+**Décision.** Ce repli n'existe plus. Sans prix qui réponde : ses grilles chiffrent ce qu'elles connaissent (`origine: "tarif"`), sinon `origine: "aucun"`, et le devis s'écrit « à chiffrer » (`devis-depuis-dictee.ts`, 3 bis).
+
+**Racine 2, la main d'œuvre.** `mainOeuvreDictee` exigeait un tarif au jour par homme ; sans lui, les jours et les hommes dictés n'existaient plus que dans le calcul inventé. Il ne l'exige plus : `tarif` devient `null`, la main d'œuvre prend sa ligne (mode « ligne » forcé, rien à répartir), montant `null`, `hommesMainDoeuvre` posé. Aucune carte « comment répartir » sans prix du jour : il n'y a rien à répartir. Le rapport dit « Aucun de vos prix ne correspond, ni celui du jour par homme. ».
+
+**Racine 3, l'entassement.** `lignesVendables` regroupait par NATURE : trois élagages, une ligne, et `libelleAvecDetail` empilait leurs trois détails au pied, après le dernier arbre (*« il a tout mélangé »* : la cohabitation du chêne se lisait sous le pin). L'extraction, elle, les avait rangés chacun à son arbre. Le regroupement se fait désormais par TRAVAIL (nature + libellé normalisé, `memeTravail`) ; seuls les accessoires (broyage, évacuation) rejoignent le travail principal, qui est le premier abattage, sinon le premier travail. Le billonnage reste absorbé.
+
+**Ce qu'on ne fait pas.** Rendre les paramètres de chiffrage réglables pour garder le calcul : ce sont des coûts, pas des prix de vente, et le patron raisonne en prix de vente (sa grille, ses tarifs). **Encore servi** par l'outil de l'assistant `calculer-chiffrage` (`src/server/ai/tools/`), sur les mêmes valeurs par défaut : inscrit dans `TODO.md`.
+
+## §646 : La carte « Vos prix » se déduit des prix posés, et « Plus tard » est un témoin de session
+
+**Son idée du 6 décembre 2026**, après un premier devis dicté sur un compte neuf sans aucun prix : un message à l'arrivée qui mène à ses prix. Planche `appli/soignee/vos-prix-a-l-accueil.html`, choisie le jour même avec sa règle.
+
+**Décision.**
+
+| | |
+|---|---|
+| **qui la voit** | le patron (`role === "proprietaire"`) : Mes tarifs lui est réservé, un salarié n'aurait rien à y faire |
+| **quand** | tant que l'entreprise n'a aucun tarif vivant ni aucune case de grille (`aDejaUnPrix`, `src/server/repositories/prix-poses.ts`) |
+| **« Remplir mes prix »** | ouvre `/reglages/tarifs` et n'éteint rien : c'est le premier prix posé qui l'éteint |
+| **« Plus tard »** | un témoin de session (`atlas-vos-prix-plus-tard`, sans date d'expiration), écrit par le navigateur et lu par `src/app/page.tsx` |
+
+**Pourquoi rien en base.** « Éteinte pour de bon » se déduit des prix, et « Plus tard » ne vaut que jusqu'à la prochaine ouverture : une colonne aurait dupliqué la première règle et mal tenu la seconde. Le témoin est lu par le serveur, et non par le navigateur au chargement : la carte peinte puis retirée ferait sauter « Créer un devis ». Il ne protège rien et n'ouvre rien, d'où son écriture côté navigateur, sans action serveur ni rechargement de l'accueil.
+
+**L'entreprise est nommée dans la requête, en plus de la RLS.** Le serveur des suites navigateur traverse la RLS : sans le filtre, un compte neuf y verrait les tarifs du jeu de démonstration et la carte ne s'y montrerait jamais. La réponse doit être la même sous tous les rôles.
+
+**Ce qui reste incertain.** « La prochaine ouverture » est la fin de session du navigateur. Une appli installée sur un téléphone peut garder ses témoins de session plusieurs jours (Chrome qui restaure ses onglets) : la carte peut alors rester cachée plus longtemps qu'une ouverture. Si cela le gêne, le remède est une durée (par exemple jusqu'au lendemain), et c'est sa décision.
+
+**Ce qu'on ne fait pas** : la montrer à un salarié ; l'éteindre au clic sur « Remplir mes prix » ; compter le prix d'une autre entreprise.
+
+## §647 : Le camion ne va jamais sur le devis, et ce qu'on enlève d'un arbre pendant sa taille est son détail
+
+**Sa lecture du 6 décembre 2026**, devant son devis dicté sur un compte neuf, rejoué avec les corrections du §645 : *« l'élagage du pin et l'échenillage, c'était la même chose ; je comprends pas pourquoi ça a été mis sur deux lignes différentes. Par contre, on avait dit que le camion ne devait jamais apparaître sur le devis. »*
+
+**Le camion.** Sa règle datait du 5 août 2026 (`docs/EXEMPLE-DICTEE.md` §4 : camion, broyeur, fendeuse ne figurent pas sur le devis). Deux décisions l'avaient recouverte sans la nommer : le 19 octobre, tout le matériel dicté prend sa ligne « à chiffrer » (*« les 3 sacs de ciment »*) ; le 21 octobre, l'engin se chiffre (*« 400 plus 500 par jour »*). Le camion passait donc avec le reste. Seul le camion est retiré : il a lu le broyeur sur le même devis sans le retirer, et sa règle du 21 octobre le chiffre.
+
+**Où.** `materielDuDevis` (`proposition-prix.ts`) lit le matériel une fois pour les trois chemins : la ligne à chiffrer (`completerParSesAchats`), l'engin qui part avec son conducteur (`travauxDeLaMainOeuvre`) et l'explication. Filtré sur un seul, un camion « avec chauffeur » retirerait un homme à la main d'œuvre pour une ligne absente. La règle est pure (`src/lib/camion-hors-du-devis.ts`) : le mot se cherche partout dans le libellé (la lecture mot à mot rend « on aura besoin d'un camion »), et un libellé qui nomme aussi un autre engin (« un camion à broyeur ») garde sa ligne, car un engin caché à tort ne se facture pas. Ses mots (`CAMION`, `ENGINS`, `lettresSimples`) sont ceux de la fiche travaux (`taches-du-devis.ts`), qui les importe au lieu de les recopier. Le matériel dicté, lui, reste au chantier et au rapport de la dictée : seule la ligne du devis disparaît.
+
+**Le pin.** L'invite d'extraction disait « chaque action de travail donne UNE prestation » : « taille d'un pin, bois mort et suppression des nids de chenilles » donnait « Élagage d'un pin » et « Échenillage d'un pin », et le modèle ajoutait « processionnaires », qu'il n'avait pas dit. Une seconde exception, à côté du billonnage : ce qu'on enlève d'un arbre pendant qu'on le taille (bois mort, nids de chenilles, lierre, gui, branches cassées) est le détail de CETTE taille. Le même geste sur un autre arbre, ou sans taille de cet arbre, reste une prestation.
+
+**Ce qui l'éprouve, et ce qui ne le peut pas ici.** `scripts/test-camion-hors-du-devis.ts` (vu rouge, module absent), son cas entier dans `test-main-oeuvre-dictee-db.ts`. La réponse du modèle ne s'éprouve qu'avec une clé : sa dictée entre dans `npm run verifier:chaine-dictee`, et `test-chaine-dictee-attendue.ts` prouve que ce contrôle refuse sa capture (pin en deux, « processionnaires ») et accepte la ligne unique.
+
+**Ce qui reste à trancher par lui.** « Ça change le prix » (5 août) : un tarif « Camion » posé dans ses prix ne se compte nulle part. L'ajouter à la main d'œuvre ou au travail serait inventer une répartition.

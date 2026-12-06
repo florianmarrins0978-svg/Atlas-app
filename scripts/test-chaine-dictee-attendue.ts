@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ATTENDU, lireLaChaine } from "./verifier-chaine-dictee.mjs";
+import { ATTENDU, ATTENDU_DU_6_DECEMBRE, lireLaChaine } from "./verifier-chaine-dictee.mjs";
 import { PropositionExtractionSchema, type PropositionExtraction } from "../src/server/ai/schemas/extraction";
 
 // **Le contrôle du contrôle.**
@@ -105,6 +105,67 @@ cas("une tonte qui repart avec l'abattage est vue", () => {
   const p = reponseJuste();
   p.prestations[4].nature = null;
   assert.ok(verdict(p).some((q) => /tonte/.test(q)));
+});
+
+console.log("\n=== Sa dictée du 6 décembre : un seul travail sur le pin ===\n");
+
+/** Ce que le modèle DOIT rendre depuis la seconde exception de l'invite. */
+function reponseDu6Decembre(pin: object[]): PropositionExtraction {
+  return PropositionExtractionSchema.parse({
+    prestations: [
+      { libelle: "Démontage d'un cerisier", description: "50 cm de diamètre", nature: "abattage", espece: "cerisier" },
+      { libelle: "Évacuation du bois", nature: "evacuation" },
+      {
+        libelle: "Taille d'un chêne",
+        nature: "elagage",
+        espece: "chêne",
+        detail: "Taille de cohabitation avec la maison, réduction de la hauteur.",
+      },
+      { libelle: "Taille d'un charme", nature: "elagage", espece: "charme", detail: "Taille en tête de chat." },
+      ...pin,
+    ],
+    materiel: [{ libelle: "Camion" }, { libelle: "Broyeur" }],
+    dureePrevue: "1 journée",
+    tailleEquipe: "3 hommes",
+  });
+}
+
+function verdictDu6Decembre(p: PropositionExtraction): string[] {
+  const lu = lireLaChaine(p);
+  return ATTENDU_DU_6_DECEMBRE.map(({ quoi, verifier }) => (verifier(lu) ? quoi : null)).filter((x): x is string => x !== null);
+}
+
+cas("un seul travail sur le pin, ses deux gestes dans le détail : tout passe", () => {
+  const perdus = verdictDu6Decembre(
+    reponseDu6Decembre([
+      { libelle: "Taille d'un pin", nature: "elagage", espece: "pin", detail: "Suppression du bois mort et des nids de chenilles." },
+    ])
+  );
+  assert.deepEqual(perdus, [], `perdus : ${perdus.join(" · ")}`);
+});
+
+cas("sa capture du 6 décembre est REFUSÉE : le pin en deux, et « processionnaires » ajouté", () => {
+  const perdus = verdictDu6Decembre(
+    reponseDu6Decembre([
+      { libelle: "Élagage d'un pin", nature: "elagage", espece: "pin", detail: "Suppression du bois mort." },
+      { libelle: "Échenillage d'un pin", detail: "Retrait des nids de chenilles processionnaires." },
+    ])
+  );
+  assert.ok(perdus.some((q) => /le pin : un seul travail/.test(q)), "le pin en deux lignes est passé");
+  assert.ok(perdus.some((q) => /processionnaires/.test(q)), "un mot qu'il n'a pas dit est passé");
+});
+
+cas("le détail perdu du pin est vu", () => {
+  const perdus = verdictDu6Decembre(reponseDu6Decembre([{ libelle: "Taille d'un pin", nature: "elagage", espece: "pin" }]));
+  assert.ok(perdus.some((q) => /le pin/.test(q)));
+});
+
+cas("le camion pris pour un travail est vu", () => {
+  const p = reponseDu6Decembre([
+    { libelle: "Taille d'un pin", nature: "elagage", espece: "pin", detail: "Suppression du bois mort et des nids de chenilles." },
+  ]);
+  p.prestations.push(PropositionExtractionSchema.parse({ prestations: [{ libelle: "Camion" }] }).prestations[0]);
+  assert.ok(verdictDu6Decembre(p).some((q) => /camion/.test(q)));
 });
 
 console.log(`\n${reussites} réussite(s), ${echecs} échec(s).`);

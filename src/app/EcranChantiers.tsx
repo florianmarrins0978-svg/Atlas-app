@@ -10,6 +10,7 @@ import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
 import FormulaireNouveauChantier, { type FermetureDeLaFeuille } from "./chantiers/nouveau/FormulaireNouveauChantier";
 import CarteVisite from "./CarteVisite";
+import CarteVosPrix from "./CarteVosPrix";
 import { supprimerChantierAction } from "./planning/actions";
 import { retirerChantierDeLaListeAction, retirerContratDeLaListeAction } from "./actions";
 import ListeChantiers, { type BrinChantier } from "./ListeChantiers";
@@ -72,6 +73,7 @@ export default function EcranChantiers({
   ruban = null,
   lectureSeule = null,
   carteVisite = false,
+  carteVosPrix = false,
 }: {
   chantiers: BrinChantier[];
   /** Notifications et annonces, rendues par le serveur et posées sous le titre. */
@@ -87,9 +89,15 @@ export default function EcranChantiers({
   lectureSeule?: string | null;
   /** La carte de la visite guidée se propose (une fois par personne, 0194). */
   carteVisite?: boolean;
+  /** La carte « Vos prix » se propose : patron, aucun prix, pas remise à plus tard. */
+  carteVosPrix?: boolean;
 }) {
   const router = useRouter();
   const [ouvert, setOuvert] = useState(false);
+  // « Plus tard » la cache tout de suite ; le serveur, lui, lit le témoin.
+  // Déduite et non recopiée : un prix posé ailleurs l'éteint à la relecture.
+  const [prixRemis, setPrixRemis] = useState(false);
+  const vosPrix = carteVosPrix && !prixRemis;
 
   // ── Le geste du bouton ─────────────────────────────────────────────────
   //
@@ -477,7 +485,11 @@ export default function EcranChantiers({
             qu'elle est là, « Créer un devis » descend d'autant, et revient au
             tiers dès qu'elle part (`test-accueil-vide-porte-e2e.ts` mesure la
             porte sans elle). */}
-        {carteVisite && <CarteVisite />}
+        {/* **« Vos prix », au-dessus de la visite** : sa planche du
+            6 décembre 2026 (`appli/soignee/vos-prix-a-l-accueil.html`). Elle
+            descend la porte comme la visite, tant qu'elle est là. */}
+        {vosPrix && <CarteVosPrix plusTard={() => setPrixRemis(true)} />}
+        {carteVisite && <CarteVisite apresLesPrix={vosPrix} />}
         {vide && <div aria-hidden className="flex-[2]" />}
         <div className="flex flex-col items-center px-[26px] pb-0.5 pt-[12px]">
           <Link

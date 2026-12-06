@@ -1,12 +1,26 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI (6 décembre 2026)
+## ~~LE COMPTE NEUF SANS PRIX INVENTÉ, LA CARTE « VOS PRIX », LE CAMION HORS DU DEVIS~~ LIVRÉS LE 6 DÉCEMBRE 2026, BATTERIE VERTE
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/les-verts-de-l-appli.html`. Sa question : plusieurs verts dans l'appli ? Oui, huit en Origine (`CHANGELOG.md`, 6 décembre). La planche montre le vrai micro de la note vocale dans chacun. **Rien n'est codé ; il dit lesquels garder.** S'il en retire, ce sont des jetons de `src/lib/chartes.ts` (Origine, et ce qu'ils deviennent dans les six autres chartes) : niveau à calculer, et chaque écran qui les emploie se regarde.
+Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accord (*« une seule batterie pour l'ensemble »*) : plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne, un arbre par ligne (§645) ; la carte « Vos prix » de l'accueil (§646) ; le camion hors du devis, le pin sur une ligne (§647). **Batterie complète au vert le 6 décembre 2026** : 656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy. Ce qui reste :
 
-## ⏳ UNE PLANCHE À REGARDER : VOS PRIX, À L'ACCUEIL (6 décembre 2026)
+- **À jouer sur son espace, avec sa clé** : `npm run verifier:chaine-dictee`. Sa dictée du 6 décembre y est (reconstituée de ses messages) ; c'est le seul contrôle qui dit si le modèle tient la seconde exception de l'invite (le pin et ce qu'on lui enlève). Rien ici ne peut le prouver.
+- **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
+- **À trancher par lui** : « Plus tard » cache la carte « Vos prix » jusqu'à la fermeture du navigateur ; une appli installée sur un téléphone peut s'en souvenir plusieurs jours. S'il veut, elle revient le lendemain.
 
-Son idée, après un premier devis dicté sur un compte sans prix : *« un petit message qui s'affiche en expliquant, et qui mène vers ce raccourci : remplissez vos prix pour pouvoir commencer à faire vos devis à la dictée »*. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/vos-prix-a-l-accueil.html, posée sur l'accueil figé d'un compte neuf (celui de la planche de l'inscription, 23 novembre ; pas refigé, un serveur demande son « oui »). Une carte « Vos prix » au-dessus de la visite guidée, dans la même grammaire ; « Remplir mes prix » ouvre Mes tarifs (`/reglages/tarifs`, qui mène aussi à ses grilles). Règle proposée : la carte se montre tant que l'entreprise n'a aucun prix (ni tarif, ni case de grille) ; « Plus tard » la cache jusqu'à la prochaine ouverture ; un prix posé l'éteint pour de bon. **Rien n'est codé.**
+## ⏳ LA FRANCHISE DE TVA : UN COMPTE EN FRANCHISE FACTURE 20 % (6 décembre 2026) : REGARDER L'APPLI, PUIS LES PLANCHES
+
+Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça doit être des prix hors taxe qui partent, c'est ça ? »*. Confirmé à la lecture du code : choisir la franchise (à l'inscription ou dans Réglages) ne change aucun taux. Devis, factures et contrats partent à 20 %, les écrans écrivent « TVA (20 %) » et un total TTC, le PDF ajoute la TVA PUIS la mention 293 B, le contrat n'a aucune mention, Factur-X déclare une TVA non nulle, Ma TVA collectée et le FEC la comptent. Or une TVA écrite sur une facture est due (art. 283-3 du CGI). Le modèle existe : l'autoliquidation de la sous-traitance (`src/lib/autoliquidation.ts`, `TAUX_SANS_TVA`, « Total à payer »). **Sa consigne : planches d'abord, sur les vrais écrans, après avoir regardé ce que fait l'appli** ; rien dans `src/` avant son choix ; la batterie (niveau 3, l'argent) sur son « oui ». Des phrases du dépôt disent le contraire et seront corrigées avec le lot : `docs/QUESTIONS.md` (« Atlas le fait déjà », sur son accord), l'en-tête d'`appli/franchise-plafond.html`, les commentaires de `devis.ts` et `factures.ts` sur la mention.
+
+## ⏳ CE QUE LE LOT DU COMPTE NEUF A TROUVÉ ET N'A PAS TOUCHÉ (6 décembre 2026)
+
+1. **L'assistant calcule encore un prix depuis les paramètres par défaut.** L'outil `calculer-chiffrage` (`src/server/ai/tools/calculer-chiffrage.ts`, `chiffrerChantier`) multiplie toujours les coûts que la table pose à la création d'un compte, chef d'équipe compris, et l'orchestrateur en propose une ligne « Prestation (prix calculé) » (`src/server/orchestrateur/proposition-builder.ts`, `sourcePrix = "chiffrage"`). Même défaut que §645, sur un autre chemin, à ceci près que la ligne attend son geste. L'outil doit refuser de conclure tant que ses coûts ne sont pas réglés, ou disparaître. À trancher avec lui (c'est une fonction de l'assistant).
+2. **« Élagage » avec un É majuscule n'est pas reconnu** quand l'IA ne donne pas la nature (`natureDuLibelle`, `src/lib/natures-prestation.ts` : « Élagage d'un chêne » rend `null`, « elagage d'un chêne » rend `elagage`). Le `\b` d'une expression régulière ne voit pas de frontière avant une lettre accentuée. Test rouge d'abord.
+3. **Le panneau sans prix propose « Compléter la durée et l'équipe » même quand il les a dictées** (`src/app/chantiers/[id]/DevisDepuisDictee.tsx`). Sur son compte neuf, ce qui manque est son prix du jour : le bouton utile mènerait à ses tarifs. Changement d'écran : maquette d'abord (`CLAUDE.md` §3 bis).
+
+## ~~UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI~~ TRANCHÉ LE 6 DÉCEMBRE 2026 : ON GARDE TOUT
+
+`appli/soignee/les-verts-de-l-appli.html`. Sa réponse : *« les boutons, on n'y touche pas en fait, on laisse comme c'est »*, et, à la question « quels boutons ? » : les verts. Les huit verts d'Origine restent tels quels ; ne pas rouvrir sans lui.
 
 ## ⏳ UNE PLANCHE À REGARDER : LA FICHE CLIENT, PLUS JOLIE (6 décembre 2026)
 
