@@ -39206,3 +39206,11 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **Ce qui l'éprouve, et ce qui ne le peut pas ici.** `scripts/test-camion-hors-du-devis.ts` (vu rouge, module absent), son cas entier dans `test-main-oeuvre-dictee-db.ts`. La réponse du modèle ne s'éprouve qu'avec une clé : sa dictée entre dans `npm run verifier:chaine-dictee`, et `test-chaine-dictee-attendue.ts` prouve que ce contrôle refuse sa capture (pin en deux, « processionnaires ») et accepte la ligne unique.
 
 **Ce qui reste à trancher par lui.** « Ça change le prix » (5 août) : un tarif « Camion » posé dans ses prix ne se compte nulle part. L'ajouter à la main d'œuvre ou au travail serait inventer une répartition.
+
+## §648 : Une activation de double vérification commencée garde sa clé quinze minutes
+
+**Sa panne du 6 décembre 2026, rejouée sur l'écran.** Il allume la double vérification, ajoute la clé à son appli d'authentification, revient dans Cause : la page s'est rechargée et l'interrupteur est éteint. Il rallume, et `commencerActivation` tirait une clé neuve, qui remplaçait en base celle que son appli venait de recevoir. Le code de son appli était refusé (« Ce code n'est pas le bon. »).
+
+**La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
+
+**Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).

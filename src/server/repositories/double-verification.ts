@@ -6,6 +6,7 @@ import { getEnv } from "@/server/env";
 import { chiffrer, dechiffrer } from "@/server/agenda/secret-au-repos";
 import { empreinteDuCode, empreinteDuJeton } from "@/server/empreinte-du-code";
 import {
+  DUREE_ACTIVATION_EN_ATTENTE_MS,
   DUREE_APPAREIL_RETENU_MS,
   DUREE_CONNEXION_EN_ATTENTE_MS,
   ESSAIS_MAX_CODE,
@@ -144,21 +145,35 @@ function secretLisible(secretChiffre: string): Buffer | null {
 export type DebutActivation = { ok: true; secretBase32: string; uri: string } | { ok: false; refus: "deja-active" };
 
 /**
- * Étape 1 : un secret neuf, en attente de son premier code juste.
+ * Étape 1 : un secret en attente de son premier code juste.
  *
- * Refait à chaque ouverture tant que l'activation n'est pas confirmée : un
- * secret affiché puis abandonné ne doit pas pouvoir être confirmé plus tard
- * par quelqu'un qui l'aurait photographié.
+ * **Rallumer garde le secret en attente**, tant qu'il a moins de
+ * `DUREE_ACTIVATION_EN_ATTENTE_MS`. Sa panne du 6 décembre 2026 : il ajoute
+ * la clé à son appli, revient dans Cause, la page s'est rechargée, il rallume,
+ * et un secret neuf remplaçait celui que son appli venait de recevoir : son
+ * code était refusé. **Au delà de ce délai, un secret neuf** : une clé affichée
+ * puis abandonnée ne doit pas pouvoir être confirmée longtemps après par
+ * quelqu'un qui l'aurait photographiée. Le délai court depuis la première
+ * clé, rallumer ne le prolonge pas.
  */
 export async function commencerActivation(utilisateurId: string, email: string): Promise<DebutActivation> {
-  const secretBase32 = base32Encode(randomBytes(20));
   return enTantQue(utilisateurId, async (tx) => {
     const [deja] = await tx
-      .select({ activeLe: doubleVerification.activeLe })
+      .select({
+        activeLe: doubleVerification.activeLe,
+        secretChiffre: doubleVerification.secretChiffre,
+        creeLe: doubleVerification.creeLe,
+      })
       .from(doubleVerification)
       .where(eq(doubleVerification.utilisateurId, utilisateurId))
       .limit(1);
     if (deja?.activeLe) return { ok: false, refus: "deja-active" } as const;
+    const enAttente =
+      deja && Date.now() - deja.creeLe.getTime() < DUREE_ACTIVATION_EN_ATTENTE_MS
+        ? dechiffrer(deja.secretChiffre, "double-verification")
+        : null;
+    if (enAttente) return { ok: true, secretBase32: enAttente, uri: uriOtpauth(enAttente, email) } as const;
+    const secretBase32 = base32Encode(randomBytes(20));
     const secretChiffre = chiffrer(secretBase32, "double-verification");
     await tx
       .insert(doubleVerification)
