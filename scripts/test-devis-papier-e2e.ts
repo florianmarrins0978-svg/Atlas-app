@@ -60,7 +60,7 @@ async function main() {
   await page.fill('input[placeholder="Bernard"]', nomClient);
   await page.fill('input[placeholder="06 12 34 56 78"]', "0660060265");
   await page.fill('input[placeholder="bernard@exemple.fr"]', "client@exemple.net");
-  await page.fill('input[placeholder="12 rue des Lilas, Nantes"]', ADRESSE);
+  await page.fill('[placeholder="12 rue des Lilas, Nantes"]', ADRESSE);
   const idChantier = await creerPuisFiche(page);
   await page.waitForURL(/\/chantiers\/[0-9a-f-]{36}/, { timeout: 15000 });
   const chantierId = idChantier;

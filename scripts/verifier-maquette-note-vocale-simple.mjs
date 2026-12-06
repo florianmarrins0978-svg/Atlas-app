@@ -351,7 +351,7 @@ await page.locator("#v1 [data-jeter]").click();
 await page.waitForTimeout(120);
 
 console.log("\n  ── La largeur du bouton ──");
-const caseAdresse = page.locator('input[placeholder="12 rue des Lilas, Nantes"]');
+const caseAdresse = page.locator('[placeholder="12 rue des Lilas, Nantes"]');
 const bBouton = await bouton.boundingBox();
 const bCase = await caseAdresse.boundingBox();
 dire(

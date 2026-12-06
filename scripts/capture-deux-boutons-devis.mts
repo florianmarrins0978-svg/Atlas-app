@@ -38,7 +38,7 @@ await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
 await page.fill('input[placeholder="Bernard"]', "Bernard");
 await page.fill('input[placeholder="06 12 34 56 78"]', "06 12 34 56 78");
 await page.fill('input[placeholder="bernard@exemple.fr"]', "bernard@exemple.fr");
-await page.fill('input[placeholder="12 rue des Lilas, Nantes"]', "12 rue des Lilas, Nantes");
+await page.fill('[placeholder="12 rue des Lilas, Nantes"]', "12 rue des Lilas, Nantes");
 // La liste de suggestions d'adresse recouvre les boutons tant qu'elle est
 // ouverte : la photographier ainsi montrerait un écran que personne ne voit au
 // moment de choisir.

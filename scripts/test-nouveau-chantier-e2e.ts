@@ -98,7 +98,7 @@ async function main() {
   // un réglage »*. Viser le texte, c'était réclamer ce qu'il vient de faire
   // changer ; `data-atlas="canal-sms"` survit au remaniement, et c'est la
   // PLACE sous l'adresse que ce contrôle défend (`CLAUDE.md` §5 bis).
-  const boiteAdresse = await page.locator('input[placeholder="12 rue des Lilas, Nantes"]').boundingBox();
+  const boiteAdresse = await page.locator('[placeholder="12 rue des Lilas, Nantes"]').boundingBox();
   const boiteCanal = await page.locator('[data-atlas="canal-sms"]').boundingBox();
   assert.ok(boiteAdresse && boiteCanal, "l'adresse et le choix de l'envoi doivent être visibles");
   assert.ok(

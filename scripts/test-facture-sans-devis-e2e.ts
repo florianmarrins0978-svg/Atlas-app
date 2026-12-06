@@ -219,7 +219,7 @@ async function main() {
     // trois-là n'entraient PAS dans sa fiche, et il les rechoisissait à chaque
     // passage sans jamais savoir pourquoi (`completerLaFiche`).
     await page.click('[data-atlas="civilite-mr"]');
-    await page.fill('input[placeholder="12 rue des Lilas, Nantes"]', ADRESSE_CHANTIER);
+    await page.fill('[placeholder="12 rue des Lilas, Nantes"]', ADRESSE_CHANTIER);
     await page.click('[data-atlas="action-facture-directe"]');
     await page.waitForURL(/\/chantiers\/[^/]+\/facture$/, { timeout: 20000 });
     await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: 20000 });

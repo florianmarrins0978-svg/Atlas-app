@@ -100,7 +100,7 @@ const boutonPresent = () =>
 // ── 1. LA LARGEUR — sa proposition 4 ──────────────────────────────────────
 console.log("  ── Son choix 4 : la largeur ──");
 const bouton = page.locator("#ecrire");
-const caseAdresse = page.locator('input[placeholder="12 rue des Lilas, Nantes"]');
+const caseAdresse = page.locator('[placeholder="12 rue des Lilas, Nantes"]');
 const bB = await bouton.boundingBox();
 const bC = await caseAdresse.boundingBox();
 dire(

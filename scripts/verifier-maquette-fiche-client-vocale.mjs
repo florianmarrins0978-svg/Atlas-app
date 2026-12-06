@@ -137,7 +137,7 @@ for (const i of [0, 1]) {
   dire(dehors <= 1, `l'intitulé « ${(await titres.nth(i).innerText()).trim()} » n'est pas coupé`);
 }
 
-const yAdresse = (await page.locator('input[placeholder="12 rue des Lilas, Nantes"]').boundingBox())?.y ?? 0;
+const yAdresse = (await page.locator('[placeholder="12 rue des Lilas, Nantes"]').boundingBox())?.y ?? 0;
 const yCanal = (await page.locator("#bloc-canal").boundingBox())?.y ?? 0;
 dire(yAdresse > 0 && yCanal > 0, "l'adresse et la question de l'envoi sont dessinées");
 dire(yCanal > yAdresse, "« Comment lui envoyer son devis ? » est SOUS l'adresse, comme il l'a demandé");

@@ -103,7 +103,7 @@ await page.screenshot({ path: `${dossier}/2-ecran-du-chantier.png` });
 // Rempli, puis enregistré : c'est ce qu'il verra en revenant.
 await page.locator('input[placeholder="Bernard"]').fill("Martins");
 await page.locator('input[placeholder="06 12 34 56 78"]').fill("0679984514");
-await page.locator('input[placeholder="12 rue des Lilas, Nantes"]').fill("10 rue des Lilas, Nantes");
+await page.locator('[placeholder="12 rue des Lilas, Nantes"]').fill("10 rue des Lilas, Nantes");
 await page.waitForTimeout(300);
 await page.screenshot({ path: `${dossier}/3-rempli.png` });
 

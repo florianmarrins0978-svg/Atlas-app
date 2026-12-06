@@ -247,7 +247,7 @@ async function main() {
   await cas("ce qu'il saisit tient, et le NOM DU CHANTIER suit", async () => {
     await page.locator('input[placeholder="Bernard"]').fill(CLIENT);
     await page.locator('input[placeholder="06 12 34 56 78"]').fill("0679984514");
-    await page.locator('input[placeholder="12 rue des Lilas, Nantes"]').fill("10 rue des Lilas, Nantes");
+    await page.locator('[placeholder="12 rue des Lilas, Nantes"]').fill("10 rue des Lilas, Nantes");
     await page.getByRole("button", { name: /à la main/ }).click();
     // **On arrive AU DEVIS, ce qu'il a tapé enregistré** — 17 septembre 2026.
     // Le bouton dit où il mène, et c'est le même chemin qu'une fiche neuve ;

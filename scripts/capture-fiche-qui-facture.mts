@@ -57,7 +57,7 @@ await page.fill('input[placeholder="Bernard"]', "Frederic");
 await page.fill('input[placeholder="06 12 34 56 78"]', "06 79 98 45 14");
 await page.fill('input[placeholder="bernard@exemple.fr"]', "flo-speed@hotmail.fr");
 await page.fill(
-  'input[placeholder="12 rue des Lilas, Nantes"]',
+  '[placeholder="12 rue des Lilas, Nantes"]',
   "Rue Denfert Rochereau 78200 Mantes-la-Jolie"
 );
 await page.waitForTimeout(1200);

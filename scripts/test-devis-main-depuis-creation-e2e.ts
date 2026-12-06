@@ -70,7 +70,7 @@ async function main() {
   await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
   await page.fill('input[placeholder="Bernard"]', client);
   await page.fill('input[placeholder="06 12 34 56 78"]', "0699887766");
-  await page.fill('input[placeholder="12 rue des Lilas, Nantes"]', adresse);
+  await page.fill('[placeholder="12 rue des Lilas, Nantes"]', adresse);
 
   const leBouton = page.locator('[data-atlas="action-ecrire"]');
 
