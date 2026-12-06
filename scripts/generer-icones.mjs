@@ -33,8 +33,8 @@ const CIBLES = [
   // `<link>`, elle laissait son iPhone sur la tuile grise de secours, Cause
   // comme une page d'essai réduite à ce seul lien (appli/essai-icone-b.html) :
   // la feuille « Sur l'écran d'accueil » d'iOS cherche aussi ces adresses (avec
-  // et sans la taille dans le nom), qui rendaient 404. Le Monde, qui les sert,
-  // a son icône sur le même iPhone. Le `<link>` du gabarit racine vise la première.
+  // et sans la taille dans le nom), qui rendaient 404. Le Monde s'ajoute avec son
+  // logo sur le même iPhone (ce qu'il sert à sa racine n'a pas pu être lu). Le `<link>` du gabarit racine vise la première.
   { nom: "public/apple-touch-icon.png", taille: 180 },
   { nom: "public/apple-touch-icon-precomposed.png", taille: 180 },
   { nom: "public/apple-touch-icon-180x180.png", taille: 180 },
