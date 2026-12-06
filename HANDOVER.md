@@ -1,19 +1,19 @@
 # Reprendre le travail
 
-## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : LIVRÉ, BATTERIE VERTE
 
 `ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`. Avant d'y toucher :
 
 - **aucun prix ne sort des `parametres_chiffrage`** dans la chaîne de la dictée : sans tarif ni grille, `origine: "aucun"` et le devis s'écrit « à chiffrer ». Ne pas rétablir un repli « calculé » : c'est ce qu'il a vu comme un prix inventé, deux fois (7 août, 6 décembre) ;
 - **`mainOeuvreDictee` rend `tarif: null`** quand il a dicté jours et hommes sans prix du jour : tout appelant doit traiter ce cas (pas de carte de répartition, une ligne Main d'œuvre à chiffrer) ;
 - **`lignesVendables` regroupe par travail, plus par nature** : un arbre par ligne, les accessoires sur le principal ;
-- **non joués** : les suites base et la batterie (son « oui » attendu). Le cas entier est dans `test-main-oeuvre-dictee-db.ts`, « compte neuf, une journée à trois hommes ».
+- **batterie verte le 6 décembre 2026 (656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy)**. Le cas entier est dans `test-main-oeuvre-dictee-db.ts`, « compte neuf, une journée à trois hommes » ;
 - **le camion ne prend jamais de ligne** (`ARCHITECTURE.md` §647) : `materielDuDevis` le retire du matériel dicté pour les trois chemins du chiffrage à la fois. Ne pas le filtrer sur un seul : un camion « avec chauffeur » retirerait un homme à la main d'œuvre. Le broyeur garde sa ligne ;
 - **l'invite d'extraction a une seconde exception** (ce qu'on enlève d'un arbre pendant sa taille est son détail). Toute retouche de cette règle se rejoue sur son espace : `npm run verifier:chaine-dictee`.
 
-## LA CARTE « VOS PRIX » DE L'ACCUEIL (6 décembre 2026) : CODÉE, ATTEND SA BATTERIE
+## LA CARTE « VOS PRIX » DE L'ACCUEIL (6 décembre 2026) : LIVRÉE, BATTERIE VERTE
 
-Son idée et son oui du jour (`appli/soignee/vos-prix-a-l-accueil.html`). Lot à part, parti de `main`, niveau 3 (les prix). La règle et ses raisons : `ARCHITECTURE.md` §646. **Rien n'a été joué en base ni au navigateur** : `test-prix-poses-db.ts`, `test-carte-vos-prix-e2e.ts`, la batterie et l'écran regardé attendent son « oui ». Sur un compte neuf, `npm run voir -- /` doit montrer « Vos prix » au-dessus de la visite guidée, serrée à 12 px.
+Son idée et son oui du jour (`appli/soignee/vos-prix-a-l-accueil.html`). Lot à part, parti de `main`, niveau 3 (les prix). La règle et ses raisons : `ARCHITECTURE.md` §646. Réunie au lot du compte neuf pour une seule batterie, sur son accord : batterie verte le 6 décembre 2026 (656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy), dont `test-prix-poses-db.ts` et `test-carte-vos-prix-e2e.ts`. Sur un compte neuf, `npm run voir -- /` doit montrer « Vos prix » au-dessus de la visite guidée, serrée à 12 px.
 
 ## LA DOUBLE VÉRIFICATION EST FACULTATIVE (6 décembre 2026)
 

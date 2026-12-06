@@ -1,25 +1,16 @@
 # Prochaines tâches
 
-## ⏳ LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : CODÉ SUR `claude/upbeat-hawking-tapl49`, BATTERIE À JOUER
+## ~~LE COMPTE NEUF SANS PRIX INVENTÉ, LA CARTE « VOS PRIX », LE CAMION HORS DU DEVIS~~ LIVRÉS LE 6 DÉCEMBRE 2026, BATTERIE VERTE
 
-Plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne même sans prix du jour, un arbre par ligne (`ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`). Niveau 3 (l'argent, 68 points d'entrée). Joués ici : types, style, `test-lignes-vendables` (rouge puis vert), les contrôles de forme. **Non joués, sur sa consigne** : les suites base (`test-proposition-prix`, `test-main-oeuvre-dictee-db`, `test-devis-grilles`, `test-dictee-devis-identite`) et la batterie. Rien ne part sur `main` avant son « oui » et une batterie verte.
+Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accord (*« une seule batterie pour l'ensemble »*) : plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne, un arbre par ligne (§645) ; la carte « Vos prix » de l'accueil (§646) ; le camion hors du devis, le pin sur une ligne (§647). **Batterie complète au vert le 6 décembre 2026** : 656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy. Ce qui reste :
 
-
-## ⏳ LE CAMION HORS DU DEVIS, LE PIN SUR UNE LIGNE (6 décembre 2026) : MÊME BRANCHE, MÊME BATTERIE
-
-Sa lecture du devis rejoué : le camion ne va jamais sur le devis (sa règle du 5 août), l'élagage du pin et son échenillage sont un seul travail (`ARCHITECTURE.md` §647). Codés sur `claude/upbeat-hawking-tapl49`, dans la batterie unique qu'il a autorisée pour les trois lots du jour.
-
-- **À jouer sur son espace, avec sa clé** : `npm run verifier:chaine-dictee`. Sa dictée du 6 décembre y est (reconstituée de ses messages) ; c'est le seul contrôle qui dit si le modèle tient la seconde exception de l'invite. Rien ici ne peut le prouver.
+- **À jouer sur son espace, avec sa clé** : `npm run verifier:chaine-dictee`. Sa dictée du 6 décembre y est (reconstituée de ses messages) ; c'est le seul contrôle qui dit si le modèle tient la seconde exception de l'invite (le pin et ce qu'on lui enlève). Rien ici ne peut le prouver.
 - **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
-## À VÉRIFIER : « TVA (20 %) » SUR LE DEVIS D'UN COMPTE EN FRANCHISE (6 décembre 2026)
+- **À trancher par lui** : « Plus tard » cache la carte « Vos prix » jusqu'à la fermeture du navigateur ; une appli installée sur un téléphone peut s'en souvenir plusieurs jours. S'il veut, elle revient le lendemain.
 
-Vu en regardant l'écran du devis d'un compte neuf créé en franchise de TVA (`creerSonCompte`, `tva: "franchise"`) : la ligne des totaux affiche « TVA ( 20 %) », à 0 € faute de prix. La mention 293 B s'imprime au pied du PDF (`src/server/repositories/devis.ts`), mais rien n'a été vérifié sur un devis chiffré : les totaux et le PDF ajoutent-ils 20 % à un artisan en franchise ? Hors du lot du compte neuf, non touché. Test rouge d'abord si c'est un défaut.
+## ⏳ LA FRANCHISE DE TVA : UN COMPTE EN FRANCHISE FACTURE 20 % (6 décembre 2026) : REGARDER L'APPLI, PUIS LES PLANCHES
 
-## VOS PRIX, À L'ACCUEIL : CODÉE LE 6 DÉCEMBRE 2026, ATTEND SA BATTERIE
-
-**Il l'a choisie le jour même** (*« tu peux coder la planche vos prix à l'accueil »*), règle comprise. Codée dans un lot à part, parti de `main` : `CarteVosPrix.tsx`, `aDejaUnPrix` (`src/server/repositories/prix-poses.ts`), le témoin « Plus tard » (`src/lib/carte-vos-prix.ts`). Niveau 3 (les prix). **Pas joués, faute de son « oui »** : `test-prix-poses-db.ts`, `test-carte-vos-prix-e2e.ts`, la batterie, et l'écran regardé (`npm run voir -- /` sur un compte neuf). `ARCHITECTURE.md` §646.
-
-Son idée, après un premier devis dicté sur un compte sans prix : *« un petit message qui s'affiche en expliquant, et qui mène vers ce raccourci : remplissez vos prix pour pouvoir commencer à faire vos devis à la dictée »*. Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/vos-prix-a-l-accueil.html, posée sur l'accueil figé d'un compte neuf (celui de la planche de l'inscription, 23 novembre ; pas refigé, un serveur demande son « oui »). Une carte « Vos prix » au-dessus de la visite guidée, dans la même grammaire ; « Remplir mes prix » ouvre Mes tarifs (`/reglages/tarifs`, qui mène aussi à ses grilles). Règle proposée : la carte se montre tant que l'entreprise n'a aucun prix (ni tarif, ni case de grille) ; « Plus tard » la cache jusqu'à la prochaine ouverture ; un prix posé l'éteint pour de bon.
+Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça doit être des prix hors taxe qui partent, c'est ça ? »*. Confirmé à la lecture du code : choisir la franchise (à l'inscription ou dans Réglages) ne change aucun taux. Devis, factures et contrats partent à 20 %, les écrans écrivent « TVA (20 %) » et un total TTC, le PDF ajoute la TVA PUIS la mention 293 B, le contrat n'a aucune mention, Factur-X déclare une TVA non nulle, Ma TVA collectée et le FEC la comptent. Or une TVA écrite sur une facture est due (art. 283-3 du CGI). Le modèle existe : l'autoliquidation de la sous-traitance (`src/lib/autoliquidation.ts`, `TAUX_SANS_TVA`, « Total à payer »). **Sa consigne : planches d'abord, sur les vrais écrans, après avoir regardé ce que fait l'appli** ; rien dans `src/` avant son choix ; la batterie (niveau 3, l'argent) sur son « oui ». Des phrases du dépôt disent le contraire et seront corrigées avec le lot : `docs/QUESTIONS.md` (« Atlas le fait déjà », sur son accord), l'en-tête d'`appli/franchise-plafond.html`, les commentaires de `devis.ts` et `factures.ts` sur la mention.
 
 ## ⏳ CE QUE LE LOT DU COMPTE NEUF A TROUVÉ ET N'A PAS TOUCHÉ (6 décembre 2026)
 

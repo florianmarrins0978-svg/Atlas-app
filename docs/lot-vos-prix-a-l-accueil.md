@@ -7,9 +7,9 @@
 | | |
 |---|---|
 | **La carte** | codée, mots et places de la planche |
-| **Ce que j'attends de toi** | ton « oui » pour jouer ses tests et la batterie (niveau 3 : elle lit tes prix) |
-| **Batterie** | **pas jouée**, sur ta consigne. Rien n'est sur `main` |
-| **L'écran** | **pas regardé ici** : il faut un serveur, donc ton « oui » |
+| **Ce que j'attends de toi** | rien ; seulement si « Plus tard » te gêne (voir plus bas) |
+| **Batterie** | **verte**, 6 décembre 2026 : 656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy réussie, jouée une seule fois avec le lot du devis sur un compte neuf. Livrée sur `main` |
+| **L'écran** | joué par sa suite navigateur : la carte au-dessus de la visite, à 12 px, « Remplir mes prix », « Plus tard », le tarif qui l'éteint |
 
 ## Point par point
 
@@ -42,9 +42,8 @@
 | | `test-carte-vos-prix-e2e.ts` : un compte neuf la voit au-dessus de la visite ; « Remplir mes prix » ouvre Mes tarifs sans l'éteindre ; « Plus tard » tient au rechargement et revient à une nouvelle ouverture ; un tarif posé l'éteint |
 | **Adaptés** | les deux mesures de la place de « Créer un devis » posent un tarif, pour mesurer l'accueil de tous les jours, sans la carte |
 | **Joués ici, au vert** | types, style, mémoire du dépôt, et les contrôles de forme (tirets, flèches, pansements, couches, code mort, nom Cause, chartes) |
-| **Pas joués** | les deux suites ci-dessus et la batterie : elles vident la base, et attendent ton « oui » |
+| **Joués dans la batterie** | les deux suites ci-dessus, au vert |
 
 ## Ce qui reste
 
-1. Ton « oui » pour jouer ses tests, regarder l'écran, et la batterie. Verte, la carte part sur `main`.
-2. Le lot du devis dicté sur un compte neuf attend aussi sa batterie. Les deux portent sur le même sujet, ton compte neuf et ses prix : je propose **une seule batterie pour les deux**. Un rouge se corrige et se rejoue seul ; un lot qui résiste sort de la batterie au lieu de retenir l'autre.
+1. Ta décision sur « Plus tard », seulement si la carte reste cachée trop longtemps sur ton téléphone.

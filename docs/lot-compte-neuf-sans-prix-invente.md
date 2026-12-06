@@ -9,8 +9,8 @@
 | **Le prix de 1 100 €** | **corrigé** : plus aucun prix ne se calcule depuis des coûts que tu n'as pas réglés |
 | **La main d'œuvre absente** | **corrigée** : ta journée à trois a sa ligne, « à chiffrer » tant que ton prix du jour par homme n'est pas réglé |
 | **Les lignes entassées** | **corrigées** : un arbre par ligne ; broyage et évacuation restent sur le travail principal |
-| **Ce que j'attends de toi** | ton « oui » pour jouer la batterie (niveau 3 : l'argent) ; ensuite, ton prix du jour par homme dans tes tarifs |
-| **Batterie** | **pas jouée**, sur ta consigne. Rien n'est sur `main` |
+| **Ce que j'attends de toi** | ton prix du jour par homme dans tes tarifs ; et `npm run verifier:chaine-dictee` sur ton espace |
+| **Batterie** | **verte**, 6 décembre 2026 : 656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy réussie. Livré sur `main` |
 
 ## Pourquoi ça revenait
 
@@ -78,9 +78,10 @@ Ce que tu as vu sur le devis rejoué : *« l'élagage du pin et l'échenillage, 
 | **Réécrit** | `test-proposition-prix.ts` exigeait le prix inventé (1 670 €) : il exige désormais l'inverse, et la ligne de main d'œuvre |
 | **Ajouté** | `test-main-oeuvre-dictee-db.ts`, « compte neuf, une journée à trois hommes » : ta dictée entière, jusqu'au devis écrit |
 | **Joués ici, au vert** | types, style, `test-lignes-vendables`, les contrôles de forme (tirets, flèches, pansements, couches, code mort, nom Cause) |
-| **Pas joués** | les suites base (dont les deux ci-dessus) et la batterie : elles vident la base, et attendent ton « oui » |
+| **La batterie** | **verte**, 6 décembre 2026 : 656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy réussie. Les suites ci-dessus y sont toutes, avec `test-camion-hors-du-devis` et `test-chaine-dictee-attendue` |
+| **Pas vérifiable ici** | que l'IA elle-même tienne le pin sur une ligne : il faut une clé, donc ton espace |
 
 ## Ce qui reste
 
-1. Ton « oui » pour la batterie complète. Verte, le lot part sur `main`.
+1. `npm run verifier:chaine-dictee` sur ton espace : c'est le seul contrôle qui dit si l'IA respecte la règle du pin.
 2. Ton prix du jour par homme, dans **Réglages, Tarifs** : dès qu'il existe, ta journée à trois se chiffre toute seule.
