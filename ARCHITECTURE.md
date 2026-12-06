@@ -39157,3 +39157,11 @@ Le 5 décembre 2026, Paris était fermé aux bases gérées (stock bas, ticket #
 **Le prix, dit à lui :** un patron qui ne l'allume pas entre avec son seul mot de passe, donc un mot de passe volé ouvre son IBAN et ses clients. C'est le choix qu'il a fait en connaissance.
 
 Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancien code, quatre échecs), qui remplace le contrôle de la boucle du 5 décembre : la boucle qu'il gardait ne peut plus exister.
+
+## §645 : Une activation de double vérification commencée garde sa clé quinze minutes
+
+**Sa panne du 6 décembre 2026, rejouée sur l'écran.** Il allume la double vérification, ajoute la clé à son appli d'authentification, revient dans Cause : la page s'est rechargée et l'interrupteur est éteint. Il rallume, et `commencerActivation` tirait une clé neuve, qui remplaçait en base celle que son appli venait de recevoir. Le code de son appli était refusé (« Ce code n'est pas le bon. »).
+
+**La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
+
+**Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).

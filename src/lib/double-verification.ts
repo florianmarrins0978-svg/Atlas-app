@@ -40,6 +40,13 @@ export const ESSAIS_MAX_CODE = 5;
 /** Le temps de sortir son téléphone et d'ouvrir l'appli. */
 export const DUREE_CONNEXION_EN_ATTENTE_MS = 5 * 60 * 1000;
 
+/**
+ * Une activation commencée garde sa clé ce temps-là : celui d'aller l'ajouter
+ * dans l'appli d'authentification et d'en revenir, page rechargée ou non. Au
+ * delà, une clé affichée puis abandonnée ne resert plus.
+ */
+export const DUREE_ACTIVATION_EN_ATTENTE_MS = 15 * 60 * 1000;
+
 /** « Ne plus demander sur cet appareil » : sa réponse « oui », trente jours. */
 export const DUREE_APPAREIL_RETENU_MS = 30 * 24 * 60 * 60 * 1000;
 

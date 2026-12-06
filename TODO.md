@@ -24,9 +24,9 @@ Depuis l'icône de Cause sur son iPhone : la page anglaise « This page couldn't
 
 Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants / S'abonner » est flou, comme le titre « Double vérification » juste avant. Aucun flou n'est écrit dans Cause (`RubanEssai.tsx` est un simple bandeau, aucun `backdrop-filter` dans `src/`) : c'est l'iPhone (iOS 26) qui floute une bande sous l'heure, plus haute que `env(safe-area-inset-top)`, et le ruban commence juste à cette marge (`globals.css`, `body`). La correction fait commencer l'écran sous cette bande, ce qui demande de la mesurer sur son iPhone (une page d'essai ouverte depuis l'icône). **Sa décision : « Si une autre session travaille dessus on attend. »** C'est la session de la bande sous l'heure (`claude/trusting-archimedes-r5nhwz`, « que l'iPhone peint sous l'heure ») qui la prend.
 
-## ⏳ « CE CODE N'EST PAS LE BON » APRÈS UNE ACTIVATION RECOMMENCÉE (6 décembre 2026, non corrigé)
+## ~~« CE CODE N'EST PAS LE BON » APRÈS UNE ACTIVATION RECOMMENCÉE~~ (corrigé le 6 décembre 2026)
 
-`commencerActivation` (`src/server/repositories/double-verification.ts`) tire une clé neuve (`randomBytes(20)`) à chaque appel. Recommencer l'activation (retour, rechargement, second appui) remplace la clé en attente : le code de l'appli d'authentification, inscrite avec la première, est alors refusé. Cause probable de son « Ce code n'est pas le bon » du 6 décembre, non reproduite. Correction proposée, pas encore validée par lui : garder la clé en attente tant que l'activation n'est pas confirmée (test rouge d'abord : deux `commencerActivation` de suite rendent la même clé). Niveau 3 (authentification).
+Reproduit sur l'écran, puis corrigé : rallumer garde la clé en attente quinze minutes. `ARCHITECTURE.md` §645.
 
 ## ⏳ LA DOUBLE VÉRIFICATION SUR SON IPHONE : LE BOUTON N'A RIEN OUVERT (6 décembre 2026, non vérifié)
 

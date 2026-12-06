@@ -23,7 +23,13 @@ import {
 } from "../src/server/repositories/double-verification";
 import { fermerToutesLesSessions } from "../src/server/repositories/compte";
 import { chiffrer, dechiffrer } from "../src/server/agenda/secret-au-repos";
-import { ESSAIS_MAX_CODE, base32Decode, codeTotp, pasDeTemps } from "../src/lib/double-verification";
+import {
+  DUREE_ACTIVATION_EN_ATTENTE_MS,
+  ESSAIS_MAX_CODE,
+  base32Decode,
+  codeTotp,
+  pasDeTemps,
+} from "../src/lib/double-verification";
 import { nettoyerBase } from "./_test-db";
 
 let passed = 0;
@@ -94,6 +100,38 @@ async function main() {
     await commencerActivation(id, "faux@exemple.fr");
     assert.deepStrictEqual(await confirmerActivation(id, "000000"), { ok: false, refus: "code-faux" });
     assert.strictEqual((await etatDoubleVerification(id)).active, false);
+  });
+
+  // Sa panne du 6 décembre 2026, rejouée sur l'écran : il ajoute la clé à son
+  // appli, revient dans Cause, la page s'est rechargée, il rallume, et le code
+  // de son appli est refusé. Rallumer tirait une clé neuve, que son appli
+  // n'avait jamais vue.
+  await test("rallumer l'activation garde la clé que l'appli a déjà", async () => {
+    const id = await creerCompte("rallume@exemple.fr");
+    const premier = await commencerActivation(id, "rallume@exemple.fr");
+    const second = await commencerActivation(id, "rallume@exemple.fr");
+    assert.ok(premier.ok && second.ok);
+    assert.strictEqual(second.secretBase32, premier.secretBase32, "rallumer a changé la clé");
+    const fin = await confirmerActivation(id, codeDuTelephone(premier.secretBase32));
+    assert.ok(fin.ok, "le code de la clé ajoutée à l'appli est refusé");
+  });
+
+  // Une clé affichée puis abandonnée ne doit pas resservir indéfiniment : passé
+  // le délai, rallumer en donne une neuve.
+  await test("une activation abandonnée depuis longtemps repart d'une clé neuve", async () => {
+    const id = await creerCompte("abandon@exemple.fr");
+    const premier = await commencerActivation(id, "abandon@exemple.fr");
+    assert.ok(premier.ok);
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`SELECT set_config('app.utilisateur_id', ${id}, true)`);
+      await tx
+        .update(doubleVerification)
+        .set({ creeLe: new Date(Date.now() - DUREE_ACTIVATION_EN_ATTENTE_MS - 60_000) })
+        .where(eq(doubleVerification.utilisateurId, id));
+    });
+    const second = await commencerActivation(id, "abandon@exemple.fr");
+    assert.ok(second.ok);
+    assert.notStrictEqual(second.secretBase32, premier.secretBase32);
   });
 
   await test("le bon code active, et donne dix codes de secours", async () => {
