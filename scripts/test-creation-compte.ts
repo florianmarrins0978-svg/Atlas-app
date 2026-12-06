@@ -110,6 +110,14 @@ test("trois paires sur un écran, comme les paquets de Mon entreprise", () => {
   }
 });
 
+test("l'IBAN se dit facultatif, sous sa question, et se passe", () => {
+  // **Sa demande du 6 décembre 2026** : « marqué en dessous facultatif, pour
+  // que les gens sachent qu'ils peuvent la passer sans problème ».
+  const iban = q("paye");
+  assert.equal(iban.aide, "Facultatif.");
+  assert.ok(!iban.requis, "l'IBAN ne doit pas devenir obligatoire");
+});
+
 test("une question conditionnelle suit CELLE QUI LA COMMANDE", () => {
   for (const [conditionnelle, commande] of [
     ["capitalRcs", "forme"],
