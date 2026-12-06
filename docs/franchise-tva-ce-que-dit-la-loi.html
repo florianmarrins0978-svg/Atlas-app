@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La franchise de TVA : ce que disent les textes, avant de coder la A</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-franchise-de-tva--ce-que-disent-les-textes-avant-de-coder-la-a">La franchise de TVA : ce que disent les textes, avant de coder la A</h1>
+<p><strong>6 décembre 2026.</strong> Sa demande : <em>« avant de la coder, j'aimerais que tu ailles te renseigner sur Internet… pour qu'on soit sûr qu'on ne fait pas de bêtises et que c'est comme ça qu'on doit faire quand on est en franchise »</em>.</p>
+<p>Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/franchise-de-tva.html</p>
+<h2 id="le-verdict-en-une-ligne">Le verdict, en une ligne</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>La A est juste, à une correction près : sur le papier, les colonnes « TVA % » (à 0) et « TOTAL TTC » s'en vont.</strong> L'écran reste celui de la A.</p>
+<h2 id="point-par-point">Point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Question</th>
+<th>Ce que disent les textes</th>
+<th>Source</th>
+<th>Confiance</th>
+</tr></thead><tbody>
+<tr>
+<td>Une facture en franchise peut-elle montrer une TVA ?</td>
+<td><strong>Non.</strong> « les bénéficiaires de la franchise ne peuvent faire apparaître la TVA sur les factures, ou sur tout autre document en tenant lieu »</td>
+<td>BOFiP, BOI-TVA-DECLA-40-10-20, § 53, version du 1er juillet 2026</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Et si elle en montre une ?</td>
+<td>Elle est <strong>due</strong> : « l'indication de la TVA sur une facture par un assujetti bénéficiaire de la franchise lui confère la qualité de redevable de la taxe du seul fait de sa facturation », et le client ne la déduit pas</td>
+<td>même page, § 60</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>Donc, aujourd'hui</td>
+<td>Un compte en franchise qui envoie une facture à 20 % <strong>doit ces 20 % aux impôts</strong>. Le défaut est sérieux, pas cosmétique</td>
+<td></td>
+<td>haute</td>
+</tr>
+<tr>
+<td>La phrase obligatoire jusqu'au 31 décembre 2026</td>
+<td>« TVA non applicable, art. 293 B du CGI »</td>
+<td>impots.gouv.fr, « En tant que micro-entrepreneur, puis-je être redevable de la TVA ? » (modifiée le 18 novembre 2026) ; BOFiP § 50</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>À partir du 1er janvier 2027</td>
+<td>« TVA non applicable, article L. 233-3 du CIBS ». L'article existe sur Légifrance, « à venir, version du 1er janvier 2027 », créé par l'ordonnance n° 2026-671 du 27 juillet 2026. <strong>Cause le fait déjà</strong> (<code>mentionFranchise</code>, <code>src/lib/franchise-tva.ts</code>)</td>
+<td>Légifrance, LEGIARTI000054524584</td>
+<td>haute</td>
+</tr>
+<tr>
+<td>« HT » sur les prix ?</td>
+<td><strong>Permis.</strong> Les textes officiels n'en disent rien ; le prix hors taxe EST le prix à payer, et les guides concordent (prix unitaire HT, total HT, la mention). La facture doit d'ailleurs porter un prix unitaire hors taxe</td>
+<td>guides (Abby, Indy, Legalstart) ; aucun texte officiel lu ne l'interdit</td>
+<td>moyenne</td>
+</tr>
+<tr>
+<td>Une colonne « TVA % » à 0 ?</td>
+<td><strong>À retirer.</strong> Elle fait apparaître une TVA (§ 53), et « TVA 0 % » n'est pas la franchise : un taux de 0 n'existe pas pour ses travaux. Elle laisse croire à un taux, là où la loi veut la phrase</td>
+<td>BOFiP § 53 ; guides</td>
+<td>moyenne à haute</td>
+</tr>
+<tr>
+<td>Une colonne « TOTAL TTC » ?</td>
+<td><strong>À retirer.</strong> « Toutes taxes comprises » dit qu'une taxe est comprise, et il n'y en a aucune</td>
+<td>même raisonnement</td>
+<td>moyenne à haute</td>
+</tr>
+<tr>
+<td>La facture électronique (Factur-X)</td>
+<td>Cause code déjà la franchise en catégorie « E » avec la phrase pour motif (<code>categorieDe</code>, <code>src/lib/facture-x.ts</code>). Elle redeviendra cohérente avec le papier dès que le taux sera juste. Le code <code>VATEX-FR-FRANCHISE</code> n'est attesté que par un prestataire (Indy), pas lu dans la norme officielle : à vérifier avant l'obligation d'émettre des micro-entreprises (1er septembre 2027)</td>
+<td>ma-facture-electronique.org (Indy)</td>
+<td>basse pour le code</td>
+</tr>
+<tr>
+<td>Les plafonds</td>
+<td>37 500 € l'année d'avant, 41 250 € l'année en cours, pour les services ; inchangés. Cause les a déjà (<code>src/lib/franchise-plafond.ts</code>)</td>
+<td>impots.gouv.fr, page modifiée le 14 octobre 2026</td>
+<td>haute</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-trouvé-de-faux-ailleurs-et-quil-ne-faut-pas-recopier">Ce qui a été trouvé de faux AILLEURS, et qu'il ne faut pas recopier</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>impots.gouv.fr se contredit lui-même</strong> sur le numéro de l'article de 2027 :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Page</th>
+<th>Ce qu'elle écrit</th>
+</tr></thead><tbody>
+<tr>
+<td>« Je suis micro-entrepreneur… ai-je des obligations déclaratives en matière de TVA ? »</td>
+<td>L. <strong>223</strong>-3</td>
+</tr>
+<tr>
+<td>« En tant que micro-entrepreneur, puis-je être redevable de la TVA ? » (la plus récente)</td>
+<td>L. <strong>233</strong>-3</td>
+</tr>
+</tbody></table></div>
+<p>L. 223-3 vient de l'ordonnance de décembre 2025, prévue pour le 1er septembre</p>
+<ol>
+<li>L'ordonnance du 27 juillet 2026 a reporté le passage au 1er janvier 2027</li>
+</ol>
+<p>et <strong>renuméroté</strong> : la franchise vit désormais à L. 233-3 (Légifrance, version du 1er janvier 2027). <strong>Une session future qui lirait la première page ne doit pas « corriger » Cause vers L. 223-3.</strong></p>
+<p>La date jusqu'à laquelle l'ancienne phrase (293 B) reste tolérée après 2026 diverge selon les sources (31 décembre 2027 pour le commentaire de <code>franchise-tva.ts</code>, 30 juin 2028 selon un éditeur de logiciel, tous deux citant le BOFiP BOI-RES-TVA-000253). Sans effet ici : Cause change de phrase au jour de la pièce.</p>
+<h2 id="ce-qui-na-pas-pu-être-lu-ici">Ce qui n'a PAS pu être lu ici</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Texte</th>
+<th>Pourquoi</th>
+<th>Ce que ça change</th>
+</tr></thead><tbody>
+<tr>
+<td>L'arrêté du 24 janvier 2017 (devis de dépannage, réparation, entretien chez un particulier)</td>
+<td>Légifrance sert la page sans son texte à cet outil</td>
+<td>rien pour la A : le client lit « Total à payer », la somme qu'il paiera. À relire si un jour le devis doit écrire « HT » et « TTC » côte à côte</td>
+</tr>
+<tr>
+<td>Les fiches « mentions d'une facture » et « devis » de service-public et economie.gouv.fr</td>
+<td>refusées par le réseau de ce poste</td>
+<td>rien de connu : les textes fiscaux, eux, ont été lus</td>
+</tr>
+<tr>
+<td>BOI-RES-TVA-000253</td>
+<td>page introuvable à cet outil</td>
+<td>la tolérance de l'ancienne phrase, voir plus haut</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-devient-la-a">Ce que devient la A</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>La A de la planche</th>
+<th>La A à coder</th>
+</tr></thead><tbody>
+<tr>
+<td>Écran du devis et de la facture</td>
+<td>« TVA non applicable 0,00 € », « Total à payer »</td>
+<td><strong>inchangé</strong></td>
+</tr>
+<tr>
+<td>Papier, colonnes</td>
+<td>Qté, Unité, P.U. HT, Total HT, <strong>TVA %</strong>, <strong>Total TTC</strong></td>
+<td>Qté, Unité, P.U. HT, Total HT</td>
+</tr>
+<tr>
+<td>Papier, totaux</td>
+<td>Total HT, Total à payer, Net à payer</td>
+<td>inchangé</td>
+</tr>
+<tr>
+<td>Papier, mention</td>
+<td>« TVA non applicable, art. 293 B du CGI. » (L. 233-3 dès 2027)</td>
+<td>inchangé</td>
+</tr>
+</tbody></table></div>
+<p>La B garde la même conformité ; ce qui les sépare n'est plus que le mot « HT » et la ligne « Total HT ». Les deux sont légales.</p>
+<h2 id="ce-qui-reste-à-trancher-et-par-qui">Ce qui reste à trancher, et par qui</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Coder la A ainsi corrigée (niveau 3, l'argent)</td>
+<td>lui : un « oui »</td>
+</tr>
+<tr>
+<td>La batterie du lot</td>
+<td>lui : un « oui », le moment venu</td>
+</tr>
+<tr>
+<td>Ajouter la question « HT ou TTC en franchise ? » à <code>docs/QUESTIONS.md</code></td>
+<td>lui</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
