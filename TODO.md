@@ -6165,6 +6165,30 @@ dans le téléphone (`appli/PRINCIPES.md`, « local-first »). Avant toute
 soumission à l'App Store, la coque doit ouvrir l'adresse hébergée de
 l'application, sans quoi les deux appareils ne partageraient rien.
 
+**Et rien ne se paie dans la coque iPhone : lu dans les textes d'Apple le
+7 décembre 2026, à sa question** (*« si l'abonnement se prend dans l'appli,
+Apple me prend 30 % ? »*). Une appli de l'App Store qui vend l'abonnement par
+Stripe est refusée (règle 3.1.1). Par achat intégré, Apple prend 15 % (petite
+entreprise, moins d'un million de dollars par an ; 26 % sinon en Europe depuis
+le 1er octobre 2026). **Son idée d'un bouton « Modifier mon abonnement » qui
+mène au site** est permise en France depuis le 1er octobre 2026, mais Apple
+prend alors 10 % de ce qui est payé dans les 7 jours qui suivent le toucher,
+exige une déclaration mensuelle de toutes les transactions, la fenêtre d'Apple
+avant la sortie, et **un paiement DANS l'appli sur le même écran que le lien** ;
+le choix engage 12 mois. Déconseillée : 5 points de moins que l'achat intégré, pour
+bâtir les deux. **Ce qui ne coûte rien** : la coque ne vend rien, ne montre
+aucun prix, ne dit pas où payer (même sans lien, c'est une « offre hors de
+l'appli » au sens d'Apple) ; l'abonnement se prend et se change sur
+`app.cause.fr` dans le navigateur, et on peut l'écrire par e-mail (permis,
+règle 3.1.3). C'est le modèle d'Obat, Batappli, Tiime, Henrri et Extrabat :
+leurs fiches App Store ne portent ni achat intégré ni achat externe. Donc,
+dans la coque : masquer `/reglages/abonnement`, les crédits IA payants et la
+carte demandée à l'inscription. L'appli ajoutée depuis Safari (aujourd'hui)
+n'est pas concernée : Apple n'y prend rien. Sources :
+`developer.apple.com/app-store/review/guidelines/` (3.1.1, 3.1.1(a), 3.1.3),
+`developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/`,
+communiqué d'Apple du 18 août 2026.
+
 ## 🔜 `test-poser-une-date-e2e` ROUGE LE 30 SEPTEMBRE 2026, SUR `main` AUSSI
 
 « aucun jour d'accueil ouvrable au calendrier » : rouge de la même façon sur
