@@ -50,7 +50,7 @@ export async function chargerJoursTravailles(
     court: nom.split(" ")[0],
     precedent: moisVoisin(mois, -1),
     suivant: mois < ceMois ? moisVoisin(mois, 1) : null,
-    resume: resumeDuMois(mois, lu.ouvres, lu.feries, mois === ceMois),
+    resume: resumeDuMois(mois, lu.ouvres, lu.feries, lu.au),
     peutCorriger: !!role && peutFacturer(role),
     // Les zones se règlent dans Équipe, qui est au patron seul.
     peutRegler: proprietaire,

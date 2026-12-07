@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LES JOURS TRAVAILLÉS DU MOIS EN COURS (7 décembre 2026) : SUR `claude/relaxed-mayer-04tfi8`, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §650. Avant d'y toucher :
+
+- **la coupure vit dans `compteDuMois` (`jusqua`)**, une seule fois, avant le calcul : ne pas filtrer à part les absences, les fériés ou les zones, ils divergeraient ;
+- **le jour vient de `moisDesSalaries`** (troisième paramètre, aujourd'hui par défaut) et ressort en `au` : l'écran (`charger.ts`) et le PDF le lisent, plus aucun `mois === ceMois` à côté ;
+- **les jours d'avant l'inscription comptent**, délibérément (envoyer novembre en arrivant début décembre) ;
+- **ce qui l'éprouve** : `scripts/test-jours-travailles.ts`, « SA CAPTURE DU 7 DÉCEMBRE », vue rouge (22 au lieu de 5). `test-jours-travailles-repo` mesure novembre, un mois fini : il ne voit pas la coupure.
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`. Sur `main`. Avant d'y toucher :

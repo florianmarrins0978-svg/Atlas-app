@@ -20,6 +20,7 @@ import { encoreEnCoursDepuis } from "./occupation-chantiers";
 import { libelleSalarie, salariesAffiches, MAX_SALARIES } from "@/lib/equipes";
 import { creneauxPoses, type Creneau, type JourIso } from "@/lib/disponibilites";
 import { estEnAlsaceMoselle } from "@/lib/jours-feries";
+import { jourIso } from "@/lib/jour";
 import { avecCivilite } from "@/lib/civilite";
 import {
   bornesDuMois,
@@ -62,8 +63,14 @@ export type MoisDesSalaries = {
   mois: MoisIso;
   entreprise: { nom: string; adresse: string | null; siret: string | null };
   alsaceMoselle: boolean;
+  /** Les jours ouvrés du mois entier, fériés retirés. */
   ouvres: number;
   feries: { jour: JourIso; nom: string }[];
+  /**
+   * Le mois en cours : aujourd'hui, dernier jour compté, et les jours ouvrés
+   * passés. `null` : le mois est fini, il se compte en entier.
+   */
+  au: { jour: JourIso; ouvres: number } | null;
   /** `null` : jamais réglé (l'écran invite alors à le faire, une fois). */
   reglage: ReglageZones | null;
   salaries: SalarieDuMois[];
@@ -73,8 +80,10 @@ export type MoisDesSalaries = {
  * Tout ce que demandent l'écran Jours travaillés et le PDF du comptable, pour
  * un mois.
  */
-export async function moisDesSalaries(ctx: Ctx, mois: MoisIso): Promise<MoisDesSalaries> {
+export async function moisDesSalaries(ctx: Ctx, mois: MoisIso, aujourdHui: JourIso = jourIso(new Date())): Promise<MoisDesSalaries> {
   const { debut, fin } = bornesDuMois(mois);
+  // Le dernier jour du mois, c'est encore le mois en cours ; le lendemain, il est fini.
+  const jusqua = aujourdHui < fin ? aujourdHui : null;
   const [entreprise, equipesNommees, absences, lu] = await Promise.all([
     getEntreprise(ctx),
     listerEquipes(ctx),
@@ -173,7 +182,7 @@ export async function moisDesSalaries(ctx: Ctx, mois: MoisIso): Promise<MoisDesS
     const siennes = absences.filter((a) => a.rang === s.rang);
     // Un férié où le planning le met sur un chantier compte travaillé.
     const auPlanning = partsAuPlanning(s.rang, feries.map((f) => f.jour), chantiersPoses, lu.coches, siennes);
-    const compte = compteDuMois(mois, siennes, alsaceMoselle, auPlanning);
+    const compte = compteDuMois(mois, siennes, alsaceMoselle, auPlanning, jusqua);
     const c = lu.corrections.find((x) => x.rang === s.rang);
     const saisi = c?.jours != null ? joursSaisisLus(Number(c.jours)) : null;
     const valeur = saisi ?? compte.calcul;
@@ -200,6 +209,7 @@ export async function moisDesSalaries(ctx: Ctx, mois: MoisIso): Promise<MoisDesS
     alsaceMoselle,
     ouvres: ouvres.length,
     feries,
+    au: jusqua === null ? null : { jour: jusqua, ouvres: ouvres.filter((j) => j <= jusqua).length },
     reglage,
     salaries,
   };

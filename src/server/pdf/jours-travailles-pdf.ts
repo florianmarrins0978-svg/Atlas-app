@@ -87,7 +87,7 @@ function capitale(t: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
-export async function pdfDesJoursTravailles(lu: MoisDesSalaries, enCours: boolean, prepareLe: string): Promise<Uint8Array> {
+export async function pdfDesJoursTravailles(lu: MoisDesSalaries, prepareLe: string): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const p = await polices(doc);
   const pages: PDFPage[] = [];
@@ -132,9 +132,9 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, enCours: boolea
   );
   const droite = avecZones
     ? [`${MODELES[reglage.convention as "paysage" | "batiment"].nom}, depuis le siège`, "à vol d’oiseau"]
-    : [resumeDuMois(lu.mois, lu.ouvres, lu.feries, false).replace(/\.$/, "")];
+    : [resumeDuMois(lu.mois, lu.ouvres, lu.feries, lu.au).replace(/\.$/, "")];
   const y1 = colonne(MARGE, "Entreprise", entreprise.flatMap((l) => enLignes(l, p.sans, 10.5, UTILE / 2 - 12)));
-  const y2 = colonne(MARGE + UTILE / 2, avecZones ? "Zones" : "Le mois", droite);
+  const y2 = colonne(MARGE + UTILE / 2, avecZones ? "Zones" : "Le mois", droite.flatMap((l) => enLignes(l, p.sans, 10.5, UTILE / 2 - 12)));
   y = Math.min(y1, y2) - 30;
 
   // ─── Le tableau ─────────────────────────────────────────────────────────
@@ -268,7 +268,10 @@ export async function pdfDesJoursTravailles(lu: MoisDesSalaries, enCours: boolea
     ? "Un jour compte dans la zone du chantier le plus loin de la journée. Une demi-journée d’absence compte pour une demie."
     : "Une demi-journée d’absence compte pour une demie.";
   const sous = [
-    enCours ? `Préparé le ${prepareLe} : le mois n’est pas fini, les jours qui restent sont comptés travaillés.` : `Préparé le ${prepareLe}.`,
+    // Le mois en cours s'arrête à aujourd'hui (sa capture du 7 décembre 2026,
+    // `src/lib/jours-travailles.ts`) : avec des zones, « Le mois » ne paraît
+    // pas en tête, et c'est cette ligne qui le dit au comptable.
+    lu.au ? `Préparé le ${prepareLe} : le mois n’est pas fini, les jours à venir ne sont pas comptés.` : `Préparé le ${prepareLe}.`,
     avecZones ? "Cause compte les jours, les montants restent ceux de votre barème." : null,
   ].filter((x): x is string => !!x);
   const lTete = enLignes(tete, p.sans, 10.5, UTILE - 26);

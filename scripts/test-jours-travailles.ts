@@ -149,8 +149,53 @@ essai("ce qui se lit : l'absence avec sa nature, la correction avec son motif, o
   assert.equal(phraseDeLaCorrection(c, 19, "samedi")?.texte, "Samedi travaillé, 1 jour de plus");
   assert.deepEqual(phraseDeLaCorrection(c, 15, null), { texte: "3 jours de moins que le calcul, sans motif", sansMotif: true });
   assert.equal(phraseDeLaCorrection(c, null, null), null);
-  assert.equal(resumeDuMois("2026-11", 20, [{ jour: "2026-11-11" }], true), "Mois en cours, 20 jours ouvrés, le 11 est férié.");
-  assert.equal(resumeDuMois("2026-10", 22, [], false), "22 jours ouvrés.");
+  assert.equal(resumeDuMois("2026-11", 20, [{ jour: "2026-11-11" }], null), "20 jours ouvrés, le 11 est férié.");
+  assert.equal(resumeDuMois("2026-10", 22, [], null), "22 jours ouvrés.");
+});
+
+// ─── LE MOIS EN COURS NE COMPTE QUE LES JOURS PASSÉS ────────────────────────
+//
+// **Sa capture du 7 décembre 2026, à 19 h** : Jean et Pierre, ajoutés quelques
+// jours plus tôt, jamais mis au planning, affichaient déjà « 22 jours » :
+// tout décembre, du 8 au 31 compris, comptés travaillés. *« Si j'envoie ça à
+// mon comptable, c'est pas bon. »* Un jour à venir n'a été travaillé par
+// personne : le compte s'arrête à aujourd'hui.
+
+essai("SA CAPTURE DU 7 DÉCEMBRE : le lundi 7, décembre compte cinq jours, pas vingt-deux", () => {
+  const c = compteDuMois("2026-12", [], false, new Map(), "2026-12-07");
+  assert.equal(c.calcul, 5, "du mardi 1er au lundi 7 : 1, 2, 3, 4 et 7");
+  assert.equal(c.ouvres, 5);
+  assert.deepEqual(c.joursDeTravail, ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07"], "les zones ne comptent pas non plus les jours à venir");
+});
+
+essai("un mois fini se compte en entier, comme avant", () => {
+  assert.equal(compteDuMois("2026-12", []).calcul, 22);
+  assert.equal(compteDuMois("2026-12", [], false, new Map(), null).calcul, 22);
+});
+
+essai("un congé à venir ne retire rien et ne se lit pas encore ; un congé déjà pris, si", () => {
+  const c = compteDuMois("2026-12", [absence("2026-12-21", "2026-12-24", { nature: "conge" }), absence("2026-12-03", "2026-12-03", { nature: "maladie" })], false, new Map(), "2026-12-07");
+  assert.equal(c.calcul, 4);
+  assert.deepEqual(c.absences.map(phraseDeLAbsence), ["Maladie le 3 décembre"]);
+});
+
+essai("un congé commencé ne compte que ses jours passés", () => {
+  const c = compteDuMois("2026-12", [absence("2026-12-04", "2026-12-09", { nature: "conge" })], false, new Map(), "2026-12-07");
+  assert.equal(c.calcul, 3, "le 4 et le 7 retirés, le 8 et le 9 pas encore");
+  assert.equal(c.absences[0].jours, 2);
+});
+
+essai("un férié à venir posé au planning ne s'ajoute pas encore", () => {
+  const c = compteDuMois("2026-12", [], false, new Map([["2026-12-25", 1]]), "2026-12-07");
+  assert.equal(c.calcul, 5);
+  assert.deepEqual(c.feriesTravailles, []);
+});
+
+essai("ce qui se lit du mois en cours : le jour, les jours passés sur ceux du mois", () => {
+  assert.equal(resumeDuMois("2026-12", 22, [{ jour: "2026-12-25" }], { jour: "2026-12-07", ouvres: 5 }), "Au 7 décembre, 5 jours ouvrés sur 22, le 25 est férié.");
+  assert.equal(resumeDuMois("2026-12", 22, [{ jour: "2026-12-25" }], { jour: "2026-12-01", ouvres: 1 }), "Au 1ᵉʳ décembre, 1 jour ouvré sur 22, le 25 est férié.");
+  assert.equal(resumeDuMois("2026-11", 20, [{ jour: "2026-11-11" }], { jour: "2026-11-01", ouvres: 0 }), "Au 1ᵉʳ novembre, 0 jour ouvré sur 20, le 11 est férié.");
+  assert.equal(resumeDuMois("2026-12", 22, [{ jour: "2026-12-25" }], null), "22 jours ouvrés, le 25 est férié.");
 });
 
 console.log("=== Les zones de déplacement ===");

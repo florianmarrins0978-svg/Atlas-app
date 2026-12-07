@@ -1,5 +1,9 @@
 # État du projet
 
+## LES JOURS TRAVAILLÉS DU MOIS EN COURS S'ARRÊTENT À AUJOURD'HUI (7 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+Le 7 décembre, décembre comptait 22 jours par salarié, dont dix-sept à venir. Seuls les jours passés comptent désormais, écran et PDF disent le jour du compte. Niveau 3 ; batterie avec son oui. `ARCHITECTURE.md` §650.
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
 En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Suites rouges sur l'ancien code puis vertes, écrans regardés à 390 px, batterie complète verte (`docs/lot-franchise-tva.md`).

@@ -39244,3 +39244,18 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
+
+## §650 : Les jours travaillés du mois en cours s'arrêtent à aujourd'hui
+
+*7 décembre 2026, sa capture de Réglages, Équipe : Jean et Pierre à 22 jours le lundi 7, jamais mis au planning.* Révise une ligne de la planche A (§557) : *« le mois en cours se compte jusqu'au 30 : les jours qui restent sont comptés travaillés, et le PDF le dit »*. L'écran, lui, ne le disait pas, et 22 se lisait comme acquis.
+
+| Décision | Pourquoi |
+|---|---|
+| **`compteDuMois` prend `jusqua`** (aujourd'hui pour le mois en cours, `null` pour un mois fini) et filtre les jours ouvrés ET les fériés avant tout calcul | une seule coupure tient le compte, les absences lues, les fériés travaillés et les jours de travail des zones : un congé à venir ne retire rien et ne se lit pas encore, un férié à venir posé au planning ne s'ajoute pas, une zone ne compte pas un jour qui n'a pas eu lieu |
+| **aujourd'hui compte** ; le dernier jour du mois, le mois est encore « en cours » mais complet | celui qui envoie le 31 au soir doit avoir ses 22 jours ; le lendemain, le mois est fini (`aujourdHui < fin`) |
+| **le jour vient du dépôt** (`moisDesSalaries(ctx, mois, aujourdHui = jourIso(new Date()))`), au fuseau du patron | la règle reste pure ; la route du PDF passe le même instant que sa date « Préparé le » ; `corrigerLeMois` relit le même compte que l'écran |
+| **`resumeDuMois` dit le jour** : « Au 7 décembre, 5 jours ouvrés sur 22, le 25 est férié. », sur l'écran comme sur le PDF | « 22 jours ouvrés » à côté de « 5 jours » se serait lu dix-sept jours d'absence. Une seule rédaction pour les deux, `enCours` a disparu des appels ; « Mois en cours » ne s'écrit plus, le jour le dit |
+| **le pied du PDF** : « le mois n'est pas fini, les jours à venir ne sont pas comptés » | avec des zones, « Le mois » ne paraît pas en tête : c'est cette ligne qui le dit au comptable. La colonne « Le mois » se coupe désormais comme « Entreprise » : la phrase plus longue sortait de la marge |
+| **les jours d'avant son inscription comptent toujours** | présence présumée, absences notées (son choix du 5 novembre) : un artisan qui arrive le 3 décembre doit pouvoir envoyer novembre en notant ses absences après coup. Couper à la date d'ajout du salarié l'en empêcherait, et un salarié présent depuis des années paraîtrait embauché le jour de l'inscription |
+
+**Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre) ; un salarié embauché ou parti en cours de mois n'a toujours pas de dates (`TODO.md`). Éprouvé par `scripts/test-jours-travailles.ts`, vu rouge sur l'ancien calcul (22 au lieu de 5).

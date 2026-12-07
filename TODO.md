@@ -1,5 +1,11 @@
 # Prochaines tâches
 
+## ⏳ JOURS TRAVAILLÉS : LE MOIS EN COURS S'ARRÊTE À AUJOURD'HUI, CODÉ, BATTERIE À JOUER AVEC SON OUI (7 décembre 2026)
+
+Sa capture : Jean et Pierre à 22 jours le lundi 7 décembre, jamais mis au planning. Corrigé sur `claude/relaxed-mayer-04tfi8` : seuls les jours passés comptent, l'écran et le PDF disent « Au 7 décembre, 5 jours ouvrés sur 22 » (`ARCHITECTURE.md` §650). `test-jours-travailles` rouge puis vert, types et lint verts, PDF rendu et regardé. **Niveau 3** (`/reglages/equipe/zones`, qu'aucune suite navigateur n'ouvre) : la batterie, **avec son oui**, puis `main`. **Écran pas regardé ICI** : le serveur demande aussi son oui.
+
+**Restent à lui** : un jour sans chantier au planning compte travaillé (au dépôt, son choix du 5 novembre) ; s'il veut que seul le planning compte, c'est un autre calcul, à dessiner. Et la date d'entrée ou de sortie d'un salarié, toujours inconnue (plus bas, « hors du compte, à dire »).
+
 ## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
 
 Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les

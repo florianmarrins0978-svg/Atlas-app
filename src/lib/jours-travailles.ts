@@ -17,6 +17,15 @@
 //     6 novembre 2026 : un férié peut se travailler, et il se compte alors).
 // Une absence notée « week-ends compris » ne retire que ses jours ouvrés.
 //
+// **LE MOIS EN COURS S'ARRÊTE À AUJOURD'HUI** (sa capture du 7 décembre 2026).
+// La planche A du 5 novembre comptait les jours restants travaillés, et le PDF
+// seul le disait : Jean et Pierre, jamais mis au planning, affichaient 22 jours
+// le 7 décembre, dont dix-sept à venir. *« Si j'envoie ça à mon comptable, c'est
+// pas bon. »* Un jour à venir n'est travaillé par personne ; le compte, ses
+// absences, ses fériés travaillés et ses zones s'arrêtent donc au même jour.
+// Les jours d'avant son inscription, eux, comptent : il doit pouvoir envoyer
+// novembre en arrivant le 3 décembre, en notant les absences après coup.
+//
 // **La correction ne défait pas le calcul** : les deux restent, et l'écran les
 // montre ensemble. Une absence notée APRÈS une correction change le calcul,
 // pas le chiffre saisi : il voit l'écart et décide.
@@ -110,7 +119,7 @@ export type AbsenceDuMois = {
 };
 
 export type CompteDuMois = {
-  /** Les jours ouvrés du mois, fériés retirés. */
+  /** Les jours ouvrés comptés, fériés retirés : le mois entier, ou jusqu'à aujourd'hui. */
   ouvres: number;
   /** Le compte que l'appli fait seule. */
   calcul: number;
@@ -138,9 +147,14 @@ export function compteDuMois(
   absences: readonly AbsenceEquipe[],
   alsaceMoselle = false,
   /** Ce que le planning lui donne à faire, par jour (`partsAuPlanning`) : seuls les fériés sont lus. */
-  auPlanning: ReadonlyMap<JourIso, number> = new Map()
+  auPlanning: ReadonlyMap<JourIso, number> = new Map(),
+  /** Le mois en cours : aujourd'hui, dernier jour compté. `null` : le mois est fini. */
+  jusqua: JourIso | null = null
 ): CompteDuMois {
-  const { ouvres, feries } = joursOuvresDuMois(mois, alsaceMoselle);
+  const passe = (jour: JourIso) => jusqua === null || jour <= jusqua;
+  const duMois = joursOuvresDuMois(mois, alsaceMoselle);
+  const ouvres = duMois.ouvres.filter(passe);
+  const feries = duMois.feries.filter((f) => passe(f.jour));
   const { debut, fin } = bornesDuMois(mois);
   let retire = 0;
   let sansNature = 0;
@@ -290,14 +304,27 @@ export function phraseDeLaCorrection(
   return { texte: `${enJours(Math.abs(ecart))} de ${ecart < 0 ? "moins" : "plus"} que le calcul, sans motif`, sansMotif: true };
 }
 
-/** « Mois en cours, 20 jours ouvrés, le 11 est férié. » */
-export function resumeDuMois(mois: MoisIso, ouvres: number, feries: readonly { jour: JourIso }[], enCours: boolean): string {
+/**
+ * « 22 jours ouvrés, le 25 est férié. » ; le mois en cours, « Au 7 décembre,
+ * 5 jours ouvrés sur 22, le 25 est férié. » : sans le jour, « 22 jours ouvrés »
+ * à côté de « 5 jours » se lirait dix-sept jours d'absence.
+ */
+export function resumeDuMois(
+  mois: MoisIso,
+  ouvres: number,
+  feries: readonly { jour: JourIso }[],
+  /** Le mois en cours : le jour du compte, et ses jours ouvrés passés. `null` : le mois est fini. */
+  au: { jour: JourIso; ouvres: number } | null
+): string {
+  const quantieme = (j: number) => (j === 1 ? "1ᵉʳ" : String(j));
   const jours = feries.map((f) => Number(f.jour.slice(8, 10)));
   const ferie =
     jours.length === 0
       ? ""
       : jours.length === 1
-        ? `, le ${jours[0] === 1 ? "1ᵉʳ" : jours[0]} est férié`
-        : `, ${jours.slice(0, -1).map((j) => (j === 1 ? "1ᵉʳ" : j)).join(", ")} et ${jours[jours.length - 1]} fériés`;
-  return `${enCours ? "Mois en cours, " : ""}${ouvres} jours ouvrés${ferie}.`;
+        ? `, le ${quantieme(jours[0])} est férié`
+        : `, ${jours.slice(0, -1).map(quantieme).join(", ")} et ${jours[jours.length - 1]} fériés`;
+  if (!au) return `${ouvres} jours ouvrés${ferie}.`;
+  const passes = `${nombreDeJours(au.ouvres)} ${au.ouvres < 2 ? "jour ouvré" : "jours ouvrés"}`;
+  return `Au ${quantieme(Number(au.jour.slice(8, 10)))} ${MOIS_LONGS[Number(mois.slice(5, 7)) - 1]}, ${passes} sur ${ouvres}${ferie}.`;
 }
