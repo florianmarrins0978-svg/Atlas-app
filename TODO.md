@@ -1,5 +1,13 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
+
+Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour salarié absent, je veux une planche d'abord ! »*. Elle répond à une imprécision de ma part : « Salarié absent ? » avec des salariés ouvre une feuille où chacun a sa piste Présent, Matin, Après-midi, Journée (sa planche du 27 octobre, `PisteAbsence.tsx`) ; les cases dorées n'avaient été posées que sur « Absent ? » d'un artisan seul.
+
+**La planche**, sur la vraie feuille figée (base de démo, trois salariés inventés, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/salarie-absent-cases.html (`appli/scripts/salarie-absent-cases/` : `figer.mjs`, puis `npx tsx composer.mjs`). « Aujourd'hui » rejoue la vraie piste. **A** : les deux cases dorées de la pose sous chaque nom ; rien de coché, il est là ; les deux, la journée ; « Pourquoi ? » et ses six motifs paraissent dès qu'une case est cochée, comme aujourd'hui. **B** (recommandée) : les mêmes, et à droite du nom ce qui est retenu, « Présent » ou « Absent le matin » : la piste disait « Présent », les cases seules ne le disent plus. **Rien n'est codé.**
+
+**Pour le code** : dans `PasLaCeJour.tsx`, `PisteAbsence` laisse place à `CasesDuMoment` (repère `quand-absent`, déjà employé par l'artisan seul) ; `PisteAbsence.tsx` part alors (code mort). Les suites lisent `piste-quand` et `data-quand="present"` (`test-pas-la-ce-jour-e2e.ts`) : à adapter avec elles.
+
 ## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
 
 Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les
