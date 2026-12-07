@@ -123,38 +123,76 @@ export function salariesAffiches<T extends SalarieNommable>(
   return Array.from({ length: borne }, (_, i) => parRang.get(i + 1) ?? { rang: i + 1, nom: null });
 }
 
+/** Ce qui décide du remplissage : combien de chantiers par jour, et combien de gens. */
+export type Effectif = {
+  /** `entreprises.nombre_equipes` : combien de chantiers tiennent dans une demi-journée. */
+  capacite: number;
+  /** `entreprises.nombre_salaries` : combien de gens on coche sur les chantiers. */
+  personnes: number;
+};
+
+/** Ce qu'une demi-journée porte, compté par l'appelant. */
+export type DemiACompter = {
+  chantiers: number;
+  /** Les gens cochés, chantier par chantier, un chantier sans personne en comptant un. */
+  gensSurLesChantiers: number;
+  /** Les salariés absents ce jour-là. */
+  absents: number;
+};
+
+const entier = (n: number) => Math.max(0, Math.trunc(n) || 0);
+
 /**
- * Combien d'équipes ce chantier mobilise, d'après les salariés qu'on y a cochés.
+ * La capacité, jamais moins d'un : `nombre_equipes` vaut au moins 1 en base,
+ * mais une entreprise absente rendrait 0, et la charge deviendrait l'infini.
+ * Le planning divise par elle ; `placesPrises` la compare. Une seule lecture.
+ */
+export function capaciteDe(effectif: Effectif): number {
+  return Math.max(1, entier(effectif.capacite));
+}
+
+/**
+ * Combien de places de chantier une demi-journée a prises, sur `capacite`.
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * **C'EST LA SEULE PIÈCE OÙ LES DEUX NOMBRES SE RENCONTRENT**, et elle existe
- * pour tenir sa consigne : *« les équipes doivent toujours servir à définir le
- * niveau de remplissage du planning — 2 équipes = 2 chantiers par jour, comme
- * avant, ça ne bouge pas »*.
+ * **C'EST LA SEULE PIÈCE OÙ LES DEUX NOMBRES SE RENCONTRENT**, et la règle est
+ * la sienne, validée le 7 décembre 2026 sur quatre cas (`TODO.md`) : complet
+ * quand les chantiers atteignent la capacité ; ou quand tout le monde est pris,
+ * mais seulement s'il y a au moins autant de personnes que de chantiers par
+ * jour.
  *
- * Avant la coupure, l'écran cochait des ÉQUIPES : leur nombre était la charge,
- * et il ne pouvait pas dépasser la capacité puisqu'il n'existait pas plus de
- * cases que d'équipes. Maintenant qu'on coche des GENS, les deux se décollent —
- * trois gars sur une entreprise à deux chantiers par jour, c'est possible.
+ * **Ce qu'elle remplace, et pourquoi.** Chaque personne cochée valait une place
+ * de chantier, plafonnée à la capacité, sans que la fonction sache combien de
+ * gens l'entreprise compte. Juste quand gens et capacité coïncident (son
+ * entreprise : Julien et Antoine, 2 chantiers par jour), faux dès qu'ils
+ * diffèrent : son collègue, 3 personnes à 2 chantiers, voyait « complet » avec
+ * deux d'entre elles sur un seul chantier, alors qu'il restait la troisième.
  *
- * **Le plafond n'est donc pas un ajustement, c'est ce qui évite la régression :**
- * sans lui, un chantier à trois gars fermerait à lui seul une journée qui en
- * accepte deux, et le planning refuserait au client des jours réellement libres.
+ * **Autant de gens que de chantiers ou plus** : une personne mène un chantier
+ * au plus. Il reste donc le moins des deux, chantiers possibles et personnes
+ * libres, et un absent est une personne prise. À gens égal à la capacité, le
+ * résultat est celui d'avant, au chiffre près.
  *
- * **Et à effectif égal, le résultat est identique à celui d'avant** — ce qui est
- * exactement le cas de son entreprise, dont le compteur de salariés a été repris
- * du nombre d'équipes (migration 0067). Sa correction du 22 août 2026 tient donc
- * toujours : Julien ET Antoine chez Mr Eric ferment bien la demi-journée.
+ * **Moins de gens que de chantiers** : une personne en fait plusieurs, *« même
+ * seul, il peut peut-être faire 2 chantiers dans la même journée »*. Seuls les
+ * chantiers comptent ; un absent retire une place, comme avant.
  *
- * **Zéro coché vaut UN, et non zéro.** Un chantier posé occupe du monde, même
- * quand personne n'y est encore nommé ; le compter zéro afficherait libre une
- * journée déjà prise.
+ * **Au-delà, ce sont les chantiers qui débordent, jamais les gens** : des gars
+ * cochés sur deux chantiers à la fois ne font pas passer un jour « au-delà ».
+ *
+ * **Zéro coché vaut un** se compte chez l'appelant, chantier par chantier : un
+ * chantier posé occupe du monde même quand personne n'y est encore nommé.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-export function equipesMobilisees(salariesCoches: number, nombreEquipes: number): number {
-  const capacite = Math.max(1, Math.trunc(nombreEquipes) || 1);
-  const coches = Math.max(0, Math.trunc(salariesCoches) || 0);
-  return Math.min(capacite, Math.max(1, coches));
+export function placesPrises(demi: DemiACompter, effectif: Effectif): number {
+  const capacite = capaciteDe(effectif);
+  const personnes = entier(effectif.personnes);
+  const chantiers = entier(demi.chantiers);
+  if (chantiers >= capacite) return chantiers;
+  const absents = entier(demi.absents);
+  if (personnes < capacite) return Math.min(capacite, chantiers + absents);
+  const libres = Math.max(0, personnes - entier(demi.gensSurLesChantiers) - absents);
+  return Math.max(chantiers, capacite - libres);
 }
 
 /**

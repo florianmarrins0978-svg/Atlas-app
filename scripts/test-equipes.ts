@@ -21,7 +21,7 @@ import { MOT_ETAT } from "../src/lib/planning-jour";
 import {
   libelleSalarie,
   salariesAffiches,
-  equipesMobilisees,
+  placesPrises,
   phraseDuCompteur,
   phraseDesSalaries,
   MAX_SALARIES,
@@ -124,37 +124,75 @@ essai("aucun salarié transmis : on n'écrit rien plutôt que d'inventer", () =>
   assert.equal(libelleSalarie({ rang: 1, nom: null }, Number.NaN), null);
 });
 
-console.log("\n=== La charge d'une demi-journée : sa règle qui NE BOUGE PAS ===");
+console.log("\n=== Combien de places une demi-journée a prises ===");
 
-essai("à effectif égal, la charge est celle d'avant la coupure", () => {
-  // C'est la propriété qui garantit qu'il ne verra aucune différence : son
-  // compteur de salariés a été repris du nombre d'équipes (migration 0067).
-  // Avant, cocher deux équipes mobilisait deux équipes.
-  assert.equal(equipesMobilisees(2, 2), 2);
-  assert.equal(equipesMobilisees(1, 2), 1);
-  // Sa correction du 22 août 2026 — Julien ET Antoine chez Mr Eric ferment
-  // bien la demi-journée.
-  assert.equal(equipesMobilisees(2, 2) / 2, 1);
+// **Sa règle du 7 décembre 2026**, validée sur ses quatre cas : complet quand
+// les chantiers atteignent la capacité ; ou quand tout le monde est pris, mais
+// seulement s'il y a au moins autant de personnes que de chantiers par jour.
+// Moins de personnes que de chantiers, c'est qu'une personne en fait plusieurs :
+// *« si on a coché 2 chantiers, ça veut dire qu'il estime que même seul, il
+// peut peut-être faire 2 chantiers dans la même journée »*.
+const demi = (chantiers: number, gensSurLesChantiers: number, absents = 0) => ({
+  chantiers,
+  gensSurLesChantiers,
+  absents,
 });
 
-essai("plus de gars que d'équipes ne ferme pas une journée ouverte", () => {
-  // Sans le plafond, trois gars sur un chantier rempliraient à eux seuls une
-  // journée qui en accepte deux — et le planning refuserait au client des jours
-  // réellement libres.
-  assert.equal(equipesMobilisees(3, 2), 2);
-  assert.equal(equipesMobilisees(9, 2), 2);
-  assert.equal(equipesMobilisees(20, 1), 1);
+essai("seul à 2 chantiers par jour, un chantier laisse le jour incomplet", () => {
+  assert.equal(placesPrises(demi(1, 1), { capacite: 2, personnes: 0 }), 1);
+  assert.equal(placesPrises(demi(1, 1), { capacite: 2, personnes: 1 }), 1);
 });
 
-essai("un chantier sans personne coché occupe quand même sa place", () => {
-  // Le compter zéro afficherait libre une journée déjà prise.
-  assert.equal(equipesMobilisees(0, 2), 1);
-  assert.equal(equipesMobilisees(-4, 3), 1);
+essai("seul à 2 chantiers par jour, le second chantier le ferme", () => {
+  assert.equal(placesPrises(demi(2, 2), { capacite: 2, personnes: 1 }), 2);
+});
+
+essai("Julien ET Antoine chez Mr Eric ferment la demi-journée (22 août 2026)", () => {
+  assert.equal(placesPrises(demi(1, 2), { capacite: 2, personnes: 2 }), 2);
+  assert.equal(placesPrises(demi(1, 1), { capacite: 2, personnes: 2 }), 1);
+});
+
+essai("son collègue : 3 personnes à 2 chantiers, 2 cochées sur un chantier, incomplet", () => {
+  // Sa remontée du 7 décembre 2026 : « complet » alors qu'il restait quelqu'un.
+  assert.equal(placesPrises(demi(1, 2), { capacite: 2, personnes: 3 }), 1);
+  // Les trois sur le même chantier : plus personne à envoyer.
+  assert.equal(placesPrises(demi(1, 3), { capacite: 2, personnes: 3 }), 2);
+});
+
+essai("ce qui reste, c'est le moins des deux : chantiers ou personnes libres", () => {
+  // 6 personnes à 3 chantiers, 5 sur le même : il en reste une, donc un chantier.
+  assert.equal(placesPrises(demi(1, 5), { capacite: 3, personnes: 6 }), 2);
+  assert.equal(placesPrises(demi(1, 4), { capacite: 3, personnes: 6 }), 1);
+});
+
+essai("un absent est une personne prise", () => {
+  // Son entreprise : Julien absent, Antoine chez un client, plus personne.
+  assert.equal(placesPrises(demi(1, 1, 1), { capacite: 2, personnes: 2 }), 2);
+  assert.equal(placesPrises(demi(0, 0, 1), { capacite: 2, personnes: 2 }), 1);
+  // 3 personnes à 2 chantiers, un absent, un sur un chantier : il reste le
+  // troisième, donc un second chantier.
+  assert.equal(placesPrises(demi(1, 1, 1), { capacite: 2, personnes: 3 }), 1);
+  // 4 personnes à 2 chantiers, un absent et rien de posé : encore deux chantiers.
+  assert.equal(placesPrises(demi(0, 0, 1), { capacite: 2, personnes: 4 }), 0);
+});
+
+essai("moins de personnes que de chantiers : un absent prend une place, comme avant", () => {
+  assert.equal(placesPrises(demi(0, 0, 1), { capacite: 2, personnes: 1 }), 1);
+  assert.equal(placesPrises(demi(1, 1, 1), { capacite: 2, personnes: 1 }), 2);
+});
+
+essai("au-delà, ce sont les chantiers qui débordent, jamais les gens", () => {
+  assert.equal(placesPrises(demi(3, 3), { capacite: 2, personnes: 2 }), 3);
+  // Les mêmes gars cochés deux fois ne font pas passer au-delà.
+  assert.equal(placesPrises(demi(2, 5), { capacite: 2, personnes: 2 }), 2);
+  assert.equal(placesPrises(demi(1, 9, 4), { capacite: 2, personnes: 2 }), 2);
+  assert.equal(placesPrises(demi(1, 0, 5), { capacite: 2, personnes: 1 }), 2);
 });
 
 essai("une capacité aberrante ne rend jamais zéro ni l'infini", () => {
-  assert.equal(equipesMobilisees(2, 0), 1);
-  assert.equal(equipesMobilisees(2, Number.NaN), 1);
+  assert.equal(placesPrises(demi(1, 1), { capacite: 0, personnes: 0 }), 1);
+  assert.equal(placesPrises(demi(1, 1), { capacite: Number.NaN, personnes: Number.NaN }), 1);
+  assert.equal(placesPrises(demi(0, 0), { capacite: 2, personnes: 2 }), 0);
 });
 
 console.log("\n=== Les deux phrases, et ce qu'elles ne disent pas ===");

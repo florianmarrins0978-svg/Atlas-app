@@ -1,5 +1,12 @@
 # Reprendre le travail
 
+## LA RÈGLE DU « COMPLET » (7 décembre 2026) : CODÉE, BATTERIE EN ATTENTE DE SON « OUI »
+
+- **une seule pièce décide du remplissage** : `placesPrises` (`src/lib/equipes.ts`), avec `Effectif` (`capacite` = `nombre_equipes`, `personnes` = `nombre_salaries`). `equipesMobilisees` et `fusionnerAbsences` n'existent plus ; ne pas les recréer ;
+- **`compterOccupation(planifies, effectif, absents)` et `occupationDemi(pris, effectif, absents, gensDe)`** : les deux paramètres sont obligatoires, à dessein ; les absents se comptent par `absentsParCreneau` et entrent AVANT la règle ;
+- **la case patron** ajoutera un à `personnes` quand elle est allumée : c'est tout ce qu'elle change au calcul ;
+- **`contrainteSurHorizon`** (`preparation-envoi.ts`) ne lit toujours ni absences ni agenda : écart d'avant ce lot, dans `TODO.md`.
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`. Sur `main`. Avant d'y toucher :

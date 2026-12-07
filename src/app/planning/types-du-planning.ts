@@ -237,8 +237,8 @@ export type GestesCarte = {
  * ─────────────────────────────────────────────────────────────────────────────
  * **CE QUE CE COMPOSANT NE FAIT PAS, ET C'EST L'ESSENTIEL.** Il ne décide RIEN
  * de la disponibilité. Fermer un jour écrit une absence d'un jour — la même
- * ligne que l'écran des Réglages —, et c'est `fusionnerAbsences` qui, comme
- * depuis le 14 août, retire la place. Les trois chemins la voient déjà :
+ * ligne que l'écran des Réglages —, et c'est `placesPrises` qui dit ce
+ * qu'elle retire (`absentsParCreneau`). Les trois chemins la voient déjà :
  * l'écran d'envoi, l'envoi, et la revérification quand le client répond.
  *
  * **Une seconde façon de fermer un jour aurait divergé de la première**

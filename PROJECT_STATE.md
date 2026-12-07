@@ -1,5 +1,9 @@
 # État du projet
 
+## LA RÈGLE DU « COMPLET » ET LA FAUTE DE L'ÉCRAN D'ENVOI (7 décembre 2026) : CODÉES, LA BATTERIE ATTEND SON « OUI »
+
+Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers (`placesPrises`, `ARCHITECTURE.md` §650) ; un absent est une personne prise. « 2 jours n'y tiennent pas » s'accorde. Sur `claude/friendly-thompson-ym49j5`, niveau 3. Reste : la case patron (sa planche choisie), dans son propre lot.
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
 En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Suites rouges sur l'ancien code puis vertes, écrans regardés à 390 px, batterie complète verte (`docs/lot-franchise-tva.md`).

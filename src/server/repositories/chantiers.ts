@@ -27,7 +27,7 @@ import {
   type Moment,
 } from "@/lib/disponibilites";
 import { absencesEquipe, equipes } from "../db/schema";
-import { fusionnerAbsences } from "../../lib/absences-equipe";
+import { absentsParCreneau } from "../../lib/absences-equipe";
 import { absenteCeCreneau, cocheRefusee } from "../../lib/equipe-absente";
 import {
   basculerCeJour,
@@ -844,7 +844,7 @@ export async function planifierDansLaTransaction(
     );
 
   const [entreprise] = await tx
-    .select({ nombreEquipes: entreprises.nombreEquipes })
+    .select({ nombreEquipes: entreprises.nombreEquipes, nombreSalaries: entreprises.nombreSalaries })
     .from(entreprises)
     .where(eq(entreprises.id, ctx.entrepriseId))
     .limit(1);
@@ -901,21 +901,18 @@ export async function planifierDansLaTransaction(
   const equipesPosees = await equipesParChantier(tx, ctx.entrepriseId);
   // **Où chacun est POSÉ** — un chantier morcelé n'occupe plus son bloc.
   const creneauxPoses = await creneauxParChantier(tx, ctx.entrepriseId);
-  const occupation = fusionnerAbsences(
-    compterOccupation(
-      autres
-        .filter((a) => a.id !== chantierId && a.jour !== null)
-        .map((a) => ({
-          jour: a.jour as string,
-          moment: a.moment === "matin" || a.moment === "apres_midi" ? a.moment : null,
-          dureeDemiJournees: a.duree,
-          ...(equipesPosees.get(a.id) ?? {}),
-          creneaux: creneauxPoses.get(a.id) ?? null,
-        })),
-      nombreEquipes
-    ),
-    absences,
-    nombreEquipes
+  const occupation = compterOccupation(
+    autres
+      .filter((a) => a.id !== chantierId && a.jour !== null)
+      .map((a) => ({
+        jour: a.jour as string,
+        moment: a.moment === "matin" || a.moment === "apres_midi" ? a.moment : null,
+        dureeDemiJournees: a.duree,
+        ...(equipesPosees.get(a.id) ?? {}),
+        creneaux: creneauxPoses.get(a.id) ?? null,
+      })),
+    { capacite: nombreEquipes, personnes: entreprise?.nombreSalaries ?? 0 },
+    absentsParCreneau(absences)
   );
   const automatique = departPossible(datePlanifiee, duree, occupation, nombreEquipes) ?? "matin";
 

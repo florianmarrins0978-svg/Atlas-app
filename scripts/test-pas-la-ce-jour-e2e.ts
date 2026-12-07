@@ -8,8 +8,8 @@ import { pool } from "../src/server/db/client";
 //
 // **Ce que ce lot NE fait pas, et qu'il ne faut pas croire.** Il ne décide rien
 // de la disponibilité : fermer un jour écrit une absence d'un jour, la même
-// ligne que l'écran des Réglages, et c'est `fusionnerAbsences` qui retire la
-// place depuis le 14 août. Que l'absence enlève bien le jour aux clients est
+// ligne que l'écran des Réglages, et c'est `placesPrises` qui dit ce qu'elle
+// retire (7 décembre 2026). Que l'absence enlève bien le jour aux clients est
 // tenu ailleurs (`test-absence-equipe-e2e.ts`) — ici on éprouve LE GESTE.
 //
 // **Éprouver le geste du patron, pas la fonction qu'on vient d'écrire**

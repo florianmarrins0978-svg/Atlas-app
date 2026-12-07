@@ -48,7 +48,7 @@ son choix du 6 septembre.
 | dire oui, non, ou ce qui ne va pas | lui |
 | coder le choix (`EcranChantiers.tsx`, `ListeChantiers.tsx`, `Notifications.tsx`, `AtlasBottomNav.tsx`, `globals.css`) ; `globals.css` est un plancher : niveau 3, sa batterie sur son « oui » | une session |
 
-## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)
+## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN : RÈGLE CODÉE, BATTERIE EN ATTENTE ; LA CASE PATRON RESTE À CODER (7 décembre 2026)
 
 Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (il s'est mis en salarié, faute de case pour lui). **Un seul chantier avec 2 personnes cochées s'affiche « complet »**, avec 1 personne « incomplet ».
 
@@ -70,16 +70,24 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 **Son autre question du même message, déjà faite** : proposer au client un jour complet. Codé le 23 août 2026 (`verifierJourPropose`, `src/server/repositories/preparation-envoi.ts`) et **regardé à l'écran le 7 décembre** : dans « Choisir la date », toucher un jour complet affiche « Ce jour est complet… Vous pouvez le proposer quand même. » et le retient. Seules les six dates proposées d'office sautent les jours complets (sa règle du 22 août). Vu au passage : « 2 jours n'y tient pas » (accord du verbe, ligne 624), entrée à part plus bas.
 
-**À trancher par lui** : la règle ci-dessus. **Au codage** : où ranger le réglage (une colonne de `entreprises`, éteinte par défaut pour les comptes existants), comment le patron se coche (`equipes_du_chantier` relie une ligne d'`equipes` : le patron n'en a pas), et la ligne « Vous, n° 0 » des entreprises déclarées (`VosSalaries.tsx`), qui est déjà à cette place : les deux doivent n'en faire qu'une.
+**Ses réponses du même soir** : *« La planche me va. Les cas me vont aussi. »* **La règle est codée** sur `claude/friendly-thompson-ym49j5` (`placesPrises`, `ARCHITECTURE.md` §650), regardée à l'écran, niveau 3 : la batterie attend son « oui ». **Elle part sans la case patron, contrairement à ce qui est écrit plus haut** : avec la condition « autant de gens que de chantiers », un patron seul avec un salarié à 2 chantiers par jour reste incomplet ; sans la case, rien n'est pire qu'avant, et le cas du collègue est réparé.
+
+**La case patron, son propre lot** (planche choisie). **Au codage** : où ranger le réglage (une colonne de `entreprises`, éteinte par défaut pour les comptes existants), comment le patron se coche (`equipes_du_chantier` relie une ligne d'`equipes` : le patron n'en a pas), et la ligne « Vous, n° 0 » des entreprises déclarées (`VosSalaries.tsx`), qui est déjà à cette place : les deux doivent n'en faire qu'une.
 
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
 
 Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
 
-## ⏳ « 2 JOURS N'Y TIENT PAS » À L'ÉCRAN D'ENVOI (vu le 7 décembre 2026)
+## ~~« 2 JOURS N'Y TIENT PAS » À L'ÉCRAN D'ENVOI~~ CORRIGÉ LE 7 DÉCEMBRE 2026, AVEC LA RÈGLE DU COMPLET
 
 **Vu à l'écran, pas touché (hors du lot)** : un jour complet touché dans « Choisir la date » affiche « Ce jour est complet, 2 jours n'y tient pas. » (`src/server/repositories/preparation-envoi.ts`, ligne 624 : le verbe reste au singulier quelle que soit `libelleDuree`). Un lot à part, test rouge d'abord (`scripts/test-preparation-envoi.ts`).
 
+
+Sur sa demande (*« je veux bien que tu corriges la faute sur l'écran »*) : `phraseJourComplet` (`src/lib/disponibilites.ts`), vue rouge puis verte ; regardée à l'écran, « 2 jours n'y tiennent pas ». Même branche et même batterie que la règle.
+
+## ⏳ LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI NE VOIT NI LES ABSENCES NI L'AGENDA (trouvé le 7 décembre 2026)
+
+`verifierJourPropose` relit l'occupation sur dix-huit mois par `contrainteSurHorizon` (`src/server/repositories/preparation-envoi.ts`) : seuls les chantiers y entrent, jamais les absences ni l'agenda extérieur, alors que le calendrier de la même feuille les compte. Un jour fermé par une absence peut donc se dire libre au toucher. Écart d'avant le lot de la règle du complet, qui passe une carte d'absents vide à cet endroit et le dit. Un lot à part, test rouge d'abord.
 ## ⏳ LE TAUX D'ACOMPTE COUPÉ À L'ÉCRAN DU DEVIS : « 30.0( % » (vu le 7 décembre 2026)
 
 **Vu sur sa capture, pas touché (hors du lot) :** « Acompte 30.0( % » : le champ du taux (`LigneAcompte.tsx`, `w-9`) coupe la valeur de la base, « 30.00 », écrite avec un point. Un lot à part, test rouge d'abord.

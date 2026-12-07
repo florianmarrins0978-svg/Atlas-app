@@ -16691,6 +16691,11 @@ exactement le cas de son entreprise, dont le compteur de salariés a été repri
 du nombre d'équipes par la migration. Sa correction du 22 août 2026 tient donc
 toujours : Julien ET Antoine chez Mr Eric ferment bien la demi-journée.
 
+**Révisé le 7 décembre 2026 (§650)** : `equipesMobilisees` a disparu. Elle ne
+recevait pas le nombre de gens, et faisait passer « complet » une journée où il
+restait quelqu'un dès que gens et capacité différaient. `placesPrises` la
+remplace ; à gens égal à la capacité, le résultat est le même.
+
 **La même fonction sert à l'écran et au serveur.** `compterOccupation` la
 traverse désormais, et **son paramètre `nombreEquipes` est OBLIGATOIRE à
 dessein** : avec une valeur par défaut, un appelant oublié aurait continué de
@@ -39244,3 +39249,27 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
+
+## §650 : Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers
+
+**Sa remontée du 7 décembre 2026**, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (lui, mis en salarié faute de case patron). Un chantier avec 2 personnes cochées passait « complet », alors qu'il restait la troisième. La racine : `equipesMobilisees(cochés, capacité)` faisait de chaque personne cochée une place de chantier, sans recevoir le nombre de gens. Juste seulement quand gens et capacité coïncident, ce qui est son entreprise (Julien et Antoine, 2 chantiers par jour).
+
+**La règle, la sienne, validée sur quatre cas le même soir** (*« Les cas me vont aussi »*) : complet quand les chantiers atteignent la capacité ; ou quand tout le monde est pris, mais seulement s'il y a au moins autant de gens que de chantiers par jour. Moins de gens que de chantiers, c'est qu'une personne en fait plusieurs : *« si on a coché 2 chantiers, ça veut dire qu'il estime que même seul, il peut peut-être faire 2 chantiers dans la même journée »*. Au-delà : plus de chantiers que la capacité, jamais par les gens.
+
+| Cas | Avant | Après |
+|---|---|---|
+| Seul (0 ou 1 personne), 2 chantiers par jour, 1 chantier | incomplet | incomplet |
+| Julien et Antoine chez Mr Eric (2 pour 2) | complet | complet |
+| 3 personnes pour 2 chantiers, 2 sur un chantier | complet | **incomplet** |
+| 2 pour 2, les deux sur deux chantiers chacun | au-delà | **complet** |
+| 4 pour 2, un absent, rien de posé | incomplet | **libre** |
+
+**Une seule pièce décide : `placesPrises` (`src/lib/equipes.ts`).** Ce qui reste, c'est le moins des deux, chantiers possibles et personnes libres ; elle rend la capacité moins ce reste. Elle prend `Effectif` (`capacite`, `personnes`), et ce que la demi-journée porte (`chantiers`, `gensSurLesChantiers`, `absents`). Le planning (`occupationDemi`, `src/lib/planning-jour.ts`) et les trois chemins du serveur (`compterOccupation`, `src/lib/disponibilites.ts`) l'appellent, et les deux paramètres sont **obligatoires** : un appelant oublié compterait autrement, en silence (`CLAUDE.md` §3).
+
+**Un absent est une personne prise, plus une place de chantier.** `fusionnerAbsences` ajoutait une place par absent APRÈS le compte, ce qui ne vaut que pour gens égal à capacité. Elle est remplacée par `absentsParCreneau` (un compte de gens, sans plafond), et l'absent entre dans `placesPrises` avant qu'elle décide. Avec moins de gens que de chantiers, un absent retire une place, comme avant.
+
+**Ce qui n'a pas changé** : la relecture sur dix-huit mois de `verifierJourPropose` (`contrainteSurHorizon`) ne lit ni les absences ni l'agenda extérieur, comme avant ce lot ; l'écart est dans `TODO.md`. Et `personnes` vaut `entreprises.nombre_salaries` : la case patron (sa planche du même soir, `appli/soignee/case-patron.html`) l'augmentera d'un, dans son propre lot.
+
+**Tenu par** `scripts/test-equipes.ts` (ses quatre cas, vus rouges avant), `test-creneaux.ts`, `test-planning-jour.ts`, `test-absences-equipe.ts`. Regardé à l'écran le 7 décembre : le 9 décembre, Karim et Lucas sur un chantier, complet à 2 salariés, incomplet à 3, au planning comme à l'écran d'envoi.
+
+**Et la phrase d'un jour complet touché à l'écran d'envoi** (`phraseJourComplet`, à côté de `libelleDuree`) accorde son verbe à la durée : il avait vu « 2 jours n'y tient pas ». Le nombre se lit sur le libellé, pas sur un seuil recopié.

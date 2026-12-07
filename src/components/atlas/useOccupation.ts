@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { fusionnerAbsences, type AbsenceEquipe } from "@/lib/absences-equipe";
-import { equipesMobilisees, libelleSalarie, salariesAffiches } from "@/lib/equipes";
+import { absentsParCreneau, type AbsenceEquipe } from "@/lib/absences-equipe";
+import { libelleSalarie, salariesAffiches } from "@/lib/equipes";
 import { equipesDuJour } from "@/lib/equipes-par-jour";
 import { occupationDemi, type Demi } from "@/lib/planning-jour";
 import {
@@ -28,18 +28,18 @@ import type { ChantierPlanning } from "@/app/planning/types-du-planning";
  *   · une carte construite UNE fois plutôt qu'un parcours de la liste à chaque
  *     case : le calendrier interroge quarante-deux jours, la fiche du jour deux
  *     demi-journées, la liste sept jours ;
- *   · les absences comptent comme des chantiers — une équipe partie retire de
- *     la place, et l'ignorer ferait proposer au client un jour où personne ne
- *     peut venir ;
+ *   · les absents comptent comme des personnes prises : les ignorer ferait
+ *     proposer au client un jour où personne ne peut venir ;
  *   · les GENS COCHÉS sur la demi-journée comptent, et non le seul nombre
  *     de chantiers : sans cela, un mardi où ses deux gars sont chez le même
  *     client s'annonçait « incomplet » (22 août 2026).
  *
  * **Depuis le 26 août 2026, ce qu'on coche est un SALARIÉ et non une équipe**
- * (planche 97, réponse A). La charge passe donc par `equipesMobilisees`, qui
- * plafonne le compte à la capacité : trois gars sur un même chantier ne
- * ferment pas une journée qui accepte deux chantiers. À effectif égal — le cas
- * de son entreprise — le résultat est identique à celui d'avant.
+ * (planche 97, réponse A). La charge passe donc par `placesPrises`, avec le
+ * nombre de gens : complet quand les chantiers atteignent la capacité, ou quand
+ * tout le monde est pris s'il y a au moins autant de gens que de chantiers
+ * (sa règle du 7 décembre 2026). À effectif égal, le cas de son entreprise, le
+ * résultat est identique à celui d'avant.
  * ───────────────────────────────────────────────────────────────────────────
  */
 export function useOccupation({
@@ -81,12 +81,12 @@ export function useOccupation({
     return m;
   }, [chantiers]);
 
-  // `fusionnerAbsences` sur une carte VIDE rend exactement le nombre d'équipes
-  // absentes par créneau, plafonné. La réemployer évite d'écrire une seconde
-  // fois la règle des bornes incluses (`src/lib/absences-equipe.ts`).
+  // Combien de salariés manquent, par créneau : la règle des bornes incluses
+  // vit dans `src/lib/absences-equipe.ts`, et ce qu'ils retirent dans
+  // `placesPrises`.
   const absentesParCreneau = useMemo(
-    () => fusionnerAbsences(new Map(), absences, nombreEquipes),
-    [absences, nombreEquipes]
+    () => absentsParCreneau(absences),
+    [absences]
   );
 
   const occupationDe = useCallback(
@@ -97,14 +97,14 @@ export function useOccupation({
       const cle = cleCreneau({ jour, moment: demi });
       return occupationDemi(
         parCreneau.get(cle) ?? [],
-        nombreEquipes,
+        { capacite: nombreEquipes, personnes: nombreSalaries },
         absentesParCreneau.get(cle) ?? 0,
         // **Ceux de CE jour** — la coche peut ne valoir qu'à partir du 4e jour
         // (migration 0093), et la règle vit dans `equipes-par-jour.ts`.
-        (c) => equipesMobilisees(equipesDuJour(c.equipes, jour)[demi].length, nombreEquipes)
+        (c) => equipesDuJour(c.equipes, jour)[demi].length
       );
     },
-    [parCreneau, absentesParCreneau, nombreEquipes]
+    [parCreneau, absentesParCreneau, nombreEquipes, nombreSalaries]
   );
 
   const lignesEquipes = useMemo(
