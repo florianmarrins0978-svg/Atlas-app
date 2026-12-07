@@ -24,6 +24,7 @@ import { laCaseExiste } from "@/lib/services-a-la-personne";
 import { jourIso } from "@/lib/jour";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { garderLaPage } from "@/server/garde-page";
+import ZoomDuDocument from "@/components/atlas/ZoomDuDocument";
 import { releverLesDemandes, situationUrssafDeLaFacture } from "@/server/repositories/avance-immediate";
 import { ETAPES_FINALES } from "@/lib/urssaf/branchement";
 
@@ -145,6 +146,10 @@ export default async function FacturePage({
           }
         />
 
+        {/* La facture s'agrandit à deux doigts, l'en-tête non (sa demande du
+            7 décembre 2026). Pas de double toucher : ses boutons et ses dates
+            se touchent. */}
+        <ZoomDuDocument>
         <FactureClient
           // **Une facture = un montage.** Après « Créer la facture », l'écran
           // se relit (`router.refresh()`) mais React garde l'instance — et
@@ -265,6 +270,7 @@ export default async function FacturePage({
               : null
           }
         />
+        </ZoomDuDocument>
       </div>
     </div>
   );

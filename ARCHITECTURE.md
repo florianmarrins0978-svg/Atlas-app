@@ -39244,3 +39244,26 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
+
+## §650 : Le zoom à deux doigts agrandit le document seul, par `zoom` et non par le navigateur
+
+**Sa capture du 7 décembre 2026** sur « Voir un exemple » : *« je peux pas zoomer »*. Puis, sa planche vue (`appli/soignee/zoom-sur-la-facture.html`) : *« partout où il y a des factures ou des devis ou des PDF […] quand on rédige une facture ou un devis, qu'on puisse zoomer »*.
+
+**Pourquoi pas le zoom du navigateur.** `maximumScale: 1` (`src/app/layout.tsx`, depuis l'état initial du dépôt) l'interdit partout. Le rendre ferait grandir l'en-tête et la barre du bas avec la page, et réveillerait le zoom de Safari à la mise au point d'un champ. On le garde ; un composant agrandit le document seul : `src/components/atlas/ZoomDuDocument.tsx`, ses règles pures dans `src/lib/zoom-du-document.ts`.
+
+**Trois écrans le portent** : la visionneuse (`VisionneusePdf.tsx`, donc tous les PDF : devis, factures, avoirs, fiches, contrats, l'exemple des Réglages, ce que la fiche client ouvre), la feuille du devis (`DevisCompletClient.tsx`, l'`<article>`), l'écran de la facture (`src/app/chantiers/[id]/facture/page.tsx`, autour de `FactureClient`).
+
+**Les choix, et ce qu'ils évitent :**
+
+| | |
+|---|---|
+| `zoom` CSS, pas `transform` | le texte se redessine net et la page défile de toute la place prise ; une transformation agrandit une image floue et fausse la place des éléments `fixed` |
+| défilement natif | un doigt glisse la page agrandie, de côté dans le cadre, en hauteur dans la page, avec l'élan du téléphone ; seul le pincement est lu, aux événements tactiles (un défilement qui démarre annule les pointeurs) |
+| mesures prises sur le CADRE | la boîte d'un élément agrandi ne se lit pas pareil selon les navigateurs ; le cadre ne grandit pas |
+| cadre transparent à taille normale | ni `zoom`, ni largeur fixe, ni défilement de côté : la barre collante de l'envoi du devis colle comme avant. Agrandie, elle suit la feuille |
+| une feuille qui naît dans le document ramène la page entière | la remise, la TVA, la main d'œuvre du devis naissent dans l'`<article>` : agrandi, il les agrandirait. Un `MutationObserver` voit l'élément `fixed` arriver |
+| double toucher seulement dans la visionneuse, et pas sur un devis à mettre en page | ailleurs, deux appuis rapides sur « Ajouter une ligne » ajoutent deux lignes ; sur la mise en page, toucher une ligne la choisit |
+| la toile de PDF se repeint à la taille posée, plafonnée à 8 millions de points | sinon le texte agrandi est flou ; au-delà, un iPhone refuse la toile et la page devient blanche (`definitionDeLaToile`) |
+
+**Ce qui l'éprouve** : `scripts/test-zoom-du-document.ts` (les règles, vu rouge sur des règles cassées exprès) et `scripts/test-zoom-du-document-e2e.ts` (le pincement joué à deux points de contact sur la facture d'exemple, la feuille du devis et l'écran de la facture ; l'en-tête et la barre gardent leur taille, la page ne déborde pas de côté, « Page entière » ramène).
+

@@ -1,5 +1,9 @@
 # État du projet
 
+## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : CODÉ, BATTERIE À JOUER
+
+Sa planche choisie, étendue à sa demande : la visionneuse (tous les PDF), la feuille du devis et l'écran de la facture s'agrandissent à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille (`ARCHITECTURE.md` §650). Pas encore sur `main` : niveau 3, la batterie attend son accord.
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
 En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Suites rouges sur l'ancien code puis vertes, écrans regardés à 390 px, batterie complète verte (`docs/lot-franchise-tva.md`).

@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : CODÉ, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §650. Avant d'y toucher :
+
+- **le zoom du navigateur reste interdit** (`maximumScale: 1`) ; `ZoomDuDocument` agrandit le document seul, par `zoom` CSS. Ne pas passer à `transform` : texte flou, éléments `fixed` mal placés ;
+- **à taille normale, le cadre ne fait rien** : la barre collante de l'envoi du devis en dépend ;
+- **une feuille née dans le document ramène la page entière** (le `MutationObserver` voit un élément `fixed` arriver) ;
+- **la toile de PDF se repeint** à la taille posée (`repeindreALaLoupe`), plafonnée par `definitionDeLaToile` ;
+- **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (pas encore joué).
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`. Sur `main`. Avant d'y toucher :
