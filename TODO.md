@@ -68,9 +68,9 @@ Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accor
 - **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
 - **À trancher par lui** : « Plus tard » cache la carte « Vos prix » jusqu'à la fermeture du navigateur ; une appli installée sur un téléphone peut s'en souvenir plusieurs jours. S'il veut, elle revient le lendemain.
 
-## ⏳ LES FICHIERS TÉLÉCHARGÉS DISENT CAUSE : CODÉ LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+## ~~LES FICHIERS TÉLÉCHARGÉS DISENT CAUSE~~ SUR `main` LE 7 DÉCEMBRE 2026
 
-Sa capture de « Mes données » : la sauvegarde s'appelait « atlas-cause-2026-12-06.zip ». Elle devient « cause-2026-12-06.zip » (`src/lib/nom-sauvegarde.ts`, la marque une fois), et les codes de secours « cause-codes-de-secours.txt ». `scripts/test-nom-cause.ts` lit désormais les noms de fichiers téléchargés (vu rouge sur les deux). Sur `claude/upbeat-hawking-tapl49`. **Niveau 3** : aucune suite navigateur n'ouvre la double vérification. Sur son « oui » : la batterie, l'écran « Mes données » regardé (`npm run voir -- /reglages/donnees`), puis `main`.
+Sa capture de « Mes données » : la sauvegarde s'appelait « atlas-cause-2026-12-06.zip ». Elle devient « cause-2026-12-06.zip » (`src/lib/nom-sauvegarde.ts`, la marque une fois), et les codes de secours « cause-codes-de-secours.txt ». `scripts/test-nom-cause.ts` lit désormais les noms de fichiers téléchargés (vu rouge sur les deux). Sur `main` le 7 décembre 2026, emmené par une autre session à travers le garde-fou de `main` (niveau 3 : aucune suite navigateur n'ouvre la double vérification).
 
 ## ~~LA FRANCHISE DE TVA : LA A~~ LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
