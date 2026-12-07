@@ -24,7 +24,7 @@ import { ditCeQuIlOccupe } from "./outils-du-planning";
 import {
   Choisir,
   LieuDuChantier,
-  MotAChoisir,
+  PrenomACocher,
   PasEncoreSigne,
   Pastille,
   PastilleEquipe,
@@ -839,7 +839,7 @@ export function CarteDuJour({
                           // proposition C) se lit aux jours écrits à côté du
                           // prénom, comme avant.
                           return (
-                            <MotAChoisir
+                            <PrenomACocher
                               key={e.rang}
                               data-choix={e.rang}
                               retenu={cochee}
@@ -855,7 +855,7 @@ export function CarteDuJour({
                                   {jours}
                                 </span>
                               )}
-                            </MotAChoisir>
+                            </PrenomACocher>
                           );
                         })}
                         {/* **« Valider », plein, à droite — sa planche A du

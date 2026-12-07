@@ -1,6 +1,8 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
+## ~~UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées~~ TRANCHÉ LE 7 DÉCEMBRE 2026 : ON NE CHANGE RIEN
+
+**Sa réponse, devant la planche** : *« je change rien pour absent. On laisse comme c'est déjà dans l'appli »*. Ni la feuille des salariés, ni « Absent ? » d'un artisan seul (le lot du planning qui les touchait a été défait sur ce point). La planche reste, pour le chemin.
 
 Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour salarié absent, je veux une planche d'abord ! »*. Elle répond à une imprécision de ma part : « Salarié absent ? » avec des salariés ouvre une feuille où chacun a sa piste Présent, Matin, Après-midi, Journée (sa planche du 27 octobre, `PisteAbsence.tsx`) ; les cases dorées n'avaient été posées que sur « Absent ? » d'un artisan seul.
 
@@ -83,11 +85,10 @@ minuscule.
 | « Ajouter » | s'ouvre dans la carte sur deux onglets, « Un client » d'office et « Autre chose » ; ce qui attend un jour (sans date, demi-journée rendue, devis envoyé, devis expiré) est une seule liste sous la recherche ; « Annuler » à côté de « Poser » referme tout (`AjoutAuJour.tsx`, `AjoutDunClient.tsx`) |
 | la durée | deux cases dorées, aucune cochée d'office, les deux font la journée (`CasesDuMoment.tsx`, règle pure `quandDesMoities`) ; « Poser » sans durée dit ce qui manque |
 | les salariés | « Valider » en bouton plein à la place de « Fermer » (il replie seulement : chaque prénom est déjà enregistré), les prénoms en « + Jean », la coche d'or quand il est pris (`CarteDuJour.tsx`, `MotAChoisir`) |
-| « Absent ? », seul | les mêmes cases dorées (`PasLaCeJour.tsx`) |
 
 **Ce qui reste, dans cet ordre, et chaque pas attend son « oui »** : (1) lancer l'appli ici et regarder le planning (`npm run voir -- /planning`, la carte d'un jour, « Ajouter », les deux onglets, un client inconnu, « Autre chose », la liste des salariés) ; (2) la batterie, `npm run verifier:avant-livraison` (le lot est de niveau 3) ; (3) `main`. Les suites navigateur sont adaptées (`voie-chantier` et `voie-expire` n'existent plus, « Annuler » referme tout, la journée se fait en deux cases) mais **n'ont pas été jouées**.
 
-**Ce que ce lot ne touche pas** : avec des salariés, la feuille « Salarié absent ? » garde sa piste glissante (Présent, Matin, Après-midi, Journée ; sa planche du 27 octobre, `PisteAbsence`). Les cases dorées ne vont que sur « Absent ? » quand il travaille seul. Sa planche à lui est demandée et posée le même soir (l'entrée « salarié absent, en cases dorées », en tête) : rien ne se code avant son choix.
+**Ce que ce lot ne touche pas, sa décision** : l'absence. Après sa planche (l'entrée « salarié absent, en cases dorées », en tête) : *« je change rien pour absent, on laisse comme c'est déjà dans l'appli »*. La feuille des salariés garde sa piste, « Absent ? » d'un artisan seul ses trois mots (`BasculeDuMoment`).
 
 ## ⏳ LE CONTRÔLE DE LA BARRE DE RECHERCHE ROUGIT SUR `main` DEPUIS LES PLANCHES FIGÉES DU 7 DÉCEMBRE 2026
 

@@ -177,7 +177,7 @@ export function AjoutDeTemps({
         </button>
       </div>
 
-      <CasesDuMoment retenu={quand} onChoisir={setQuand} repere="quand-poser" titre="Durée du chantier" />
+      <CasesDuMoment retenu={quand} onChoisir={setQuand} titre="Durée du chantier" />
       <p className="mt-3.5 text-[13.5px]" style={{ color: colors.inkSoft }}>
         Sans fiche client : pas de devis ni de facture dans Cause.
       </p>
@@ -433,7 +433,7 @@ export function AjoutDunClient({
         </>
       ) : null}
 
-      <CasesDuMoment retenu={quand} onChoisir={setQuand} repere="quand-poser" titre="Durée du chantier" />
+      <CasesDuMoment retenu={quand} onChoisir={setQuand} titre="Durée du chantier" />
 
       <PiedDAjout
         repere="poser-le-client"

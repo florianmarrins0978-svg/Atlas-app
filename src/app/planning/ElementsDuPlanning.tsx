@@ -411,8 +411,11 @@ export function Choisir({ children, mots }: { children: React.ReactNode; mots?: 
  * ci-dessous sont les seuls qu'un geste prenne sur cette fiche :
  *
  * - `MotEnOr` — un mot qu'on touche ;
- * - `MotAChoisir` — un prénom qu'on coche : « + Jean » en or, puis, pris, en
- *   noir derrière une coche d'or (sa planche A du 7 décembre 2026).
+ * - `MotAChoisir` — un mot parmi d'autres, dont un seul est retenu : le retenu
+ *   passe en noir, souligné d'or ; les autres restent en or ;
+ * - `PrenomACocher` — un prénom qu'on coche : « + Jean » en or, puis, pris, en
+ *   noir derrière une coche d'or (sa planche A du 7 décembre 2026). Un dessin
+ *   à part : plusieurs prénoms se cochent, un seul moment se retient.
  *
  * **44 px de haut, toujours** : l'encre rétrécit, la cible non. Un mot nu
  * n'offre rien au pouce.
@@ -442,6 +445,51 @@ export function MotEnOr({
 }
 
 export function MotAChoisir({
+  children,
+  onClick,
+  retenu,
+  absente,
+  ...reste
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  retenu: boolean;
+  /**
+   * **Cette personne n'est pas là** — son signalement du 7 septembre 2026 :
+   * *« il doit être grisé et on ne doit pas pouvoir le sélectionner »*. Grise
+   * toujours, n'interdit que la coche : un nom déjà retenu reste touchable
+   * pour être retiré (voir `Petit`, où la règle est écrite en entier).
+   */
+  absente?: boolean;
+} & Record<string, unknown>) {
+  const inerte = absente && !retenu;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      {...reste}
+      disabled={inerte}
+      aria-disabled={inerte ? true : undefined}
+      aria-pressed={retenu}
+      data-absente={absente ? "1" : undefined}
+      className={`inline-flex min-h-[44px] flex-shrink-0 items-center border-0 bg-transparent px-0 text-[14px] ${
+        inerte ? "cursor-not-allowed" : "cursor-pointer"
+      }`}
+      style={{
+        color: absente ? colors.muted : retenu ? colors.ink : colors.or,
+        textDecoration: retenu ? "underline" : "none",
+        textDecorationColor: colors.or,
+        textDecorationThickness: 1.5,
+        textUnderlineOffset: 6,
+        WebkitTapHighlightColor: "transparent",
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function PrenomACocher({
   children,
   onClick,
   retenu,

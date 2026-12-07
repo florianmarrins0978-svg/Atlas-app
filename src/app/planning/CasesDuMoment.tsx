@@ -5,13 +5,6 @@ import { DEMIS, MOT_DEMI, moitiesDe, quandDesMoities } from "@/lib/planning-jour
 import type { MomentEntier } from "./types-du-planning";
 import { Rubrique } from "./ElementsDuPlanning";
 
-/** Le moment, dit dans une phrase : « absent le matin », « la journée ». */
-export const DIT_DU_MOMENT: Record<MomentEntier, string> = {
-  matin: "matin",
-  apres_midi: "après-midi",
-  journee: "journée",
-};
-
 /** La durée lue à droite du titre : les mots de la carte du jour. */
 const DUREE_LUE: Record<MomentEntier, string> = {
   matin: "Une demi-journée",
@@ -20,7 +13,7 @@ const DUREE_LUE: Record<MomentEntier, string> = {
 };
 
 /**
- * LES DEUX CASES DU MOMENT — écrites une fois, la pose et l'absence les prennent.
+ * LES DEUX CASES DU MOMENT — pour poser un client ou autre chose sur un jour.
  *
  * **Sa planche B du 7 décembre 2026** (`appli/soignee/duree-et-salaries.html`) :
  * ses utilisateurs touchaient « Matin » puis « Après-midi » pour faire la
@@ -35,23 +28,19 @@ const DUREE_LUE: Record<MomentEntier, string> = {
  * « oui » du même soir). Le mot pris passe en encre : l'or seul se lit mal
  * sur la crème (2,8 pour 1).
  *
- * Le contrat des suites : le repère du geste, `data-quand` et `aria-pressed`.
+ * **L'absence ne les prend pas** : sa décision du même soir, *« je change rien
+ * pour absent »*. Elle garde `BasculeDuMoment` et la piste des salariés.
+ *
+ * Le contrat des suites : `quand-poser`, `data-quand` et `aria-pressed`.
  */
 export function CasesDuMoment({
   retenu,
   onChoisir,
-  repere,
   titre,
 }: {
   retenu: MomentEntier | null;
   /** `null` : plus aucune case cochée. */
   onChoisir: (moment: MomentEntier | null) => void;
-  /**
-   * **Le repère des suites, et il change avec le GESTE** : la pose et
-   * l'absence peuvent être ouvertes dans la même carte, et une suite viserait
-   * les cases de l'autre.
-   */
-  repere: "quand-poser" | "quand-absent";
   /** « Durée du chantier », et la durée lue à droite ; sans titre, les cases seules. */
   titre?: string;
 }) {
@@ -78,7 +67,7 @@ export function CasesDuMoment({
             <button
               key={d}
               type="button"
-              data-atlas={repere}
+              data-atlas="quand-poser"
               data-quand={d}
               aria-pressed={coche}
               onClick={() => onChoisir(quandDesMoities({ ...moities, [d]: !coche }))}

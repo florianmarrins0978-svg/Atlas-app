@@ -344,7 +344,7 @@ async function main() {
     await page.waitForTimeout(1200);
     assert.equal(await feuille.count(), 0, "seul, une feuille s'ouvre pour un appui qui n'a personne à désigner");
     assert.equal(await posee.count(), 1, "seul, l'appui n'a pas fermé le jour");
-    assert.equal(await page.locator('[data-atlas="quand-absent"]').count(), 2, "seul, les deux cases du moment n'apparaissent pas sous la ligne");
+    assert.equal(await page.locator('[data-atlas="quand-absent"]').count(), 3, "seul, le choix du moment n'apparaît pas sous la ligne");
     await page.locator('[data-atlas="retirer-absence"]').first().click();
     await page.waitForTimeout(1200);
     await ouvrirLeJour(dansCinqJours);

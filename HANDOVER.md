@@ -5,7 +5,8 @@
 `ARCHITECTURE.md` §650, `TODO.md`. Ses choix sur trois planches. Avant d'y toucher :
 
 - **le moment se lit par `quandDesMoities`** (`src/lib/planning-jour.ts`) : deux cases, les deux font `journee`. Ne pas remettre de case cochée d'office (l'après-midi seul deviendrait une journée) ;
-- **`CasesDuMoment.tsx` sert la pose ET l'absence**, chacune avec son repère (`quand-poser`, `quand-absent`). La feuille des salariés absents garde `PisteAbsence` : ne pas la changer sans sa planche ;
+- **`CasesDuMoment.tsx` ne sert que la pose** (`quand-poser`). L'absence n'a pas bougé, sa décision après sa planche : la feuille des salariés garde `PisteAbsence`, « Absent ? » d'un artisan seul garde `BasculeDuMoment` (`quand-absent`). Ne pas les « harmoniser » ;
+- **deux dessins de mots en or** : `MotAChoisir` (un moment retenu parmi trois, souligné) et `PrenomACocher` (des prénoms qu'on coche, « + Jean »). Ne pas les fondre ;
 - **une seule liste d'attente** sous la recherche d'« Un client » (`en-attente`, lignes `data-qui`, `data-qui-morceau`, `data-qui-lien`, `data-qui-expire`). Les voies `voie-chantier` et `voie-expire` n'existent plus ;
 - **« Annuler » referme tout**, et « Ajouter » ne devient plus « Fermer » ;
 - **« Valider » (salariés) ne fait que replier** : les prénoms sont enregistrés à chaque toucher (`basculerEquipe`) ;

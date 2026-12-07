@@ -2,7 +2,7 @@
 
 ## « AJOUTER » DANS LA CARTE, LA DURÉE EN CASES DORÉES, « VALIDER » POUR LES SALARIÉS (7 décembre 2026) : CODÉ, PAS ENCORE SUR `main`
 
-Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés ; « Absent ? » d'un artisan seul prend les mêmes cases. Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §650).
+Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §650).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

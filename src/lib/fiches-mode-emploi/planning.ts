@@ -16,6 +16,7 @@ const RELANCES = "src/app/planning/RelancesDuDevis.tsx";
 const ELEMENTS = "src/app/planning/ElementsDuPlanning.tsx";
 const ABSENCE = "src/app/planning/PasLaCeJour.tsx";
 const MOMENT = "src/app/planning/CasesDuMoment.tsx";
+const BASCULE = "src/app/planning/BasculeDuMoment.tsx";
 const PISTE = "src/app/planning/PisteAbsence.tsx";
 const FS = "src/app/planning/FicheDeSecurite.tsx";
 const FORM = "src/app/planning/fiche-de-securite/[chantierId]/FormulaireFicheDeSecurite.tsx";
@@ -263,12 +264,11 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "Ouvrez le jour et appuyez sur « Salarié absent ? ». Sous son nom, glissez le curseur, ou touchez " +
       "« Matin », « Après-midi » ou « Journée ».",
     reserve:
-      "Seul, sans salarié, le bouton s'appelle « Absent ? » et pose la journée d'un appui : décochez le matin ou l'après-midi pour n'en garder qu'une moitié. " +
-      "Pour plusieurs jours d'affilée : Réglages, Équipe.",
+      "Seul, sans salarié, le bouton s'appelle « Absent ? » et pose la journée d'un appui. Pour plusieurs jours d'affilée : Réglages, Équipe.",
     source: ABSENCE,
     // L'écran écrit une espace insécable avant le point d'interrogation.
     preuves: ['"Salarié absent ?"', '"Absent ?"', 'data-atlas="feuille-absent"'],
-    ailleurs: [{ source: PISTE, preuves: ['mot: "Journée"', 'mot: "Présent"'] }, { source: ABSENCE, preuves: ['repere="quand-absent"'] }, { source: MOMENT, preuves: ["quandDesMoities({ ...moities, [d]: !coche })"] }],
+    ailleurs: [{ source: PISTE, preuves: ['mot: "Journée"', 'mot: "Présent"'] }, { source: BASCULE, preuves: ['mot: "Journée"'] }],
   },
   {
     id: "planning-absence-retirer",
