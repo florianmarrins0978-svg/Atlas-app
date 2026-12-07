@@ -1,8 +1,13 @@
 # État du projet
 
+## GLISSER UNE LIGNE DU DEVIS, LA B (7 décembre 2026) : CODÉE, BATTERIE À SON « OUI »
+
+Rester appuyé soulève la ligne, glisser la place, jusque dans l'autre TVA dont elle prend le taux ; relâcher sans glisser ouvre « Déplacer cette ligne » comme avant. Sur la branche de session, pas sur `main`. `ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`.
+
 ## UNE SEULE TVA À 10 % GARDE CE QU'IL Y AJOUTE (7 décembre 2026) : CODÉ, BATTERIE À JOUER
 
 Sur un devis dont la seule catégorie est à 10 %, la main d'œuvre et la ligne ajoutée restent à 10 %, la catégorie se nomme et les totaux disent 10 %. Suite navigateur vue rouge puis verte, jouée seule contre la base de démonstration ; écran regardé à 390 px. Niveau 3 (devis) : la batterie attend son « oui ». `ARCHITECTURE.md` §651.
+
 ## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE (7 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
 « Acompte 30.0( % » et trois autres cases du même défaut : la relecture et la largeur vivent dans `ChampChiffre`, et `test-chiffre-dans-la-case.ts` relève toute case chiffrée de largeur fixe (`ARCHITECTURE.md` §650). Niveau 3 : batterie sur son « oui », puis `main`.

@@ -26,6 +26,17 @@
 // il avait répondu « la barre du bas on n'y touche pas ». Sa demande du
 // 7 décembre rouvre le sujet ; celle-ci est posée sur le vrai écran.
 //
+// Sa réponse du 7 décembre au soir : *« j'aime bien la B, mais mets-les un peu
+// plus gras pour voir ce que ça donne, et la A aussi »* (« plus grave » dans sa
+// dictée). D'où l'interrupteur « En gras », allumé à l'ouverture, sur la B :
+//   A en gras : 600 au repos, 700 pour l'onglet courant (13 px : 62 px pour
+//               « Chantiers », 4,4 px de marge à 360) ;
+//   B en gras : 700 partout, la serif n'ayant pas de demi-gras (Iowan, Georgia
+//               et Noto Serif ont un vrai gras, pas de 500 ni de 600 : demander
+//               600 donnerait le gras). Mesuré à 14 px : 57,9 (Times) à 59,8
+//               (Caladea) ; DejaVu Serif Bold, la plus large, demande 75,3 et
+//               déborde même à 390. Sur un Android de 360 px, à vérifier.
+//
 // Aucune couleur ne change : le gris des onglets au repos reste `muted`, l'encre
 // et l'or aussi. Les couleurs de Nuit sont recopiées de
 // `variablesCharte(charte("nuit"))` le 7 décembre 2026. Usage :
@@ -54,6 +65,10 @@ const CSS_PLANCHE = `
 .bb-legende { margin: 0; padding: 12px 22px 14px; font-size: 14px; line-height: 1.4; color: var(--atlas-inkSoft, #4a4a44);
   background: var(--atlas-cream, #f5f3ee); border-bottom: 1px solid var(--atlas-line, rgba(28,28,26,0.12)); }
 .bb-legende b { font-weight: 600; color: var(--atlas-ink, #1c1c1a); }
+.bb-g { display: none; }
+html.bb-gras .bb-g { display: inline; }
+html.bb-gras .bb-n { display: none; }
+.planche-etapes button[data-gras][aria-pressed="true"],
 .planche-etapes button[data-nuit][aria-pressed="true"] { background: var(--atlas-ink, #1c1c1a); color: var(--atlas-cream, #f5f3ee); }
 .planche-tete h1 { text-wrap: balance; }
 `;
@@ -64,14 +79,17 @@ const CSS_PLANCHE = `
 const ALLURES = {
   a: {
     legende: "La lettre de vos boutons, celle de « Vos clients ». <b>13 px</b> au lieu de 8,5.",
+    legendeGras: "La lettre de vos boutons, en plus gras. <b>13 px</b> au lieu de 8,5.",
+    style: { fontFamily: "var(--font-body)", fontSize: "13px", letterSpacing: "0", textTransform: "none", lineHeight: "1.25" },
     // Au repos en 500, l'onglet courant en 600 comme « Vos clients » : à 360 px
-    // les cinq mots se lisaient comme une phrase quand ils étaient tous gras.
-    style: { fontFamily: "var(--font-body)", fontSize: "13px", fontWeight: "500", letterSpacing: "0", textTransform: "none", lineHeight: "1.25" },
-    graisseCourante: "600",
+    // les cinq mots se lisaient comme une phrase quand ils étaient tous en 600.
+    graisses: { repos: "500", courant: "600", reposGras: "600", courantGras: "700" },
   },
   b: {
     legende: "La lettre de vos titres, celle de « Vos chantiers ». <b>14 px</b> au lieu de 8,5.",
-    style: { fontFamily: "var(--font-display)", fontSize: "14px", fontWeight: "400", letterSpacing: "-0.01em", textTransform: "none", lineHeight: "1.25" },
+    legendeGras: "La lettre de vos titres, en gras. <b>14 px</b> au lieu de 8,5.",
+    style: { fontFamily: "var(--font-display)", fontSize: "14px", letterSpacing: "-0.01em", textTransform: "none", lineHeight: "1.25" },
+    graisses: { repos: "400", courant: "400", reposGras: "700", courantGras: "700" },
   },
   aujourdhui: {
     legende: "Votre barre telle qu’elle est : <b>8,5 px</b> en capitales, le plus petit texte de l’appli.",
@@ -84,19 +102,30 @@ const retouches = (etat, allures) => {
     const bloc = etat(nom);
     const legende = document.createElement("p");
     legende.className = "bb-legende";
-    legende.innerHTML = allure.legende;
+    legende.innerHTML = allure.legendeGras
+      ? `<span class="bb-n">${allure.legende}</span><span class="bb-g">${allure.legendeGras}</span>`
+      : allure.legende;
     bloc.prepend(legende);
     if (allure.style) {
       bloc.querySelectorAll(".atlas-nav-onglet").forEach((a) => Object.assign(a.style, allure.style));
     }
-    if (allure.graisseCourante) {
-      bloc.dataset.bbRepos = allure.style.fontWeight;
-      bloc.dataset.bbCourant = allure.graisseCourante;
-      const courant = bloc.querySelector('.atlas-nav-onglet[aria-current="page"]');
-      if (courant) courant.style.fontWeight = allure.graisseCourante;
+    if (allure.graisses) {
+      const g = allure.graisses;
+      Object.assign(bloc.dataset, { bbRepos: g.repos, bbCourant: g.courant, bbReposGras: g.reposGras, bbCourantGras: g.courantGras });
+      // La planche s'ouvre en gras, c'est ce qu'il a demandé à voir.
+      bloc.querySelectorAll(".atlas-nav-onglet").forEach((a) => {
+        a.style.fontWeight = a.getAttribute("aria-current") === "page" ? g.courantGras : g.reposGras;
+      });
     }
   }
   const etapes = document.querySelector(".planche-etapes");
+  document.documentElement.classList.add("bb-gras");
+  const gras = document.createElement("button");
+  gras.type = "button";
+  gras.setAttribute("data-gras", "");
+  gras.setAttribute("aria-pressed", "true");
+  gras.textContent = "En gras";
+  etapes.append(gras);
   const nuit = document.createElement("button");
   nuit.type = "button";
   nuit.setAttribute("data-nuit", "");
@@ -125,6 +154,16 @@ const SCRIPT = `
     const barre = document.querySelector("[data-planche]:not([hidden]) .atlas-nav-basse");
     if (barre) racine.style.setProperty("--atlas-barre", Math.round(barre.getBoundingClientRect().height) + "px");
   };
+  const graisses = () => {
+    const gras = racine.classList.contains("bb-gras");
+    document.querySelectorAll("[data-bb-repos]").forEach((bloc) => {
+      const d = bloc.dataset;
+      bloc.querySelectorAll(".atlas-nav-onglet").forEach((a) => {
+        const courant = a.getAttribute("aria-current") === "page";
+        a.style.fontWeight = gras ? (courant ? d.bbCourantGras : d.bbReposGras) : (courant ? d.bbCourant : d.bbRepos);
+      });
+    });
+  };
   const allumer = (rang) => {
     document.querySelectorAll(".atlas-nav-onglets").forEach((rangee) => {
       rangee.style.setProperty("--atlas-onglet-rang", rang);
@@ -133,16 +172,27 @@ const SCRIPT = `
         if (oui) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
         a.style.color = oui ? "var(--atlas-onglet-encre, var(--atlas-ink, #1c1c1a))" : "var(--atlas-muted, #8a8578)";
         a.style.transform = oui ? "translateY(-2px)" : "none";
-        const bloc = rangee.closest("[data-planche]");
-        if (bloc && bloc.dataset.bbCourant) a.style.fontWeight = oui ? bloc.dataset.bbCourant : bloc.dataset.bbRepos;
         // Le geste en cours lit encore « ouvre … » ; l'onglet devenu courant
         // dit « Vous y êtes. » au geste suivant seulement.
         a.dataset.dit = "Dans l'appli : ouvre " + a.textContent.trim() + ".";
         if (oui) setTimeout(() => { a.dataset.dit = "Vous y êtes."; }, 0);
       });
     });
+    graisses();
   };
   document.addEventListener("click", (ev) => {
+    const bouton = ev.target.closest("[data-gras]");
+    if (bouton) {
+      const oui = bouton.getAttribute("aria-pressed") !== "true";
+      bouton.setAttribute("aria-pressed", String(oui));
+      racine.classList.toggle("bb-gras", oui);
+      graisses();
+      // Sur « Aujourd'hui » rien ne change : le message commun de la planche le
+      // dit (une seule minuterie, sinon la sienne éteindrait celle-ci).
+      if (document.querySelector('[data-planche="aujourdhui"]:not([hidden])')) bouton.dataset.dit = "En gras vaut pour A et B.";
+      else ev.stopPropagation();
+      return;
+    }
     const nuit = ev.target.closest("[data-nuit]");
     if (nuit) {
       ev.stopPropagation();
@@ -167,8 +217,8 @@ const SCRIPT = `
 const taille = await composer({
   css: accueil.css + CSS_PLANCHE,
   etats: [
-    { nom: "a", corps },
     { nom: "b", corps },
+    { nom: "a", corps },
     { nom: "aujourdhui", corps },
   ],
   etapes: [
@@ -179,7 +229,7 @@ const taille = await composer({
   titre: "Les mots de la barre du bas",
   surtitre: "",
   retouches,
-  donnees: Object.fromEntries(Object.entries(ALLURES).map(([k, v]) => [k, { legende: v.legende, style: v.style, graisseCourante: v.graisseCourante }])),
+  donnees: Object.fromEntries(Object.entries(ALLURES).map(([k, v]) => [k, { legende: v.legende, legendeGras: v.legendeGras, style: v.style, graisses: v.graisses }])),
   scriptEnPlus: SCRIPT,
   sortie: SORTIE,
 });

@@ -35,6 +35,16 @@ sur la RACINE, comme `layout.tsx` : `--ink` se résout sur `:root`, et une
 charte posée plus bas laissait « Créer un devis » noir sur noir, un défaut de
 la planche, pas de l'appli.
 
+**Aujourd'hui et À encaisser, sur E et F seulement.** Sa question du soir,
+*« est-ce qu'on peut pas rajouter autre chose ? »*, puis son « oui » au
+conseil : les chantiers du jour et le total des factures non payées. Ils se
+glissent juste avant « En cours » (rien ne bouge au-dessus) et en prennent le
+dessin : le titre de section, puis la ligne d'un chantier (nom en serif,
+adresse, « Ce matin » en or). Le montant prend la place du compte, et la ligne
+entière mène à Non payées (`/termines/non-payees`). Les titres forcent la
+police du corps : un `h2` de l'appli prend la serif. Données de démonstration,
+le jeu figé n'ayant ni planning ni facture.
+
 Le chevron des variantes est dessiné (SVG), et non le caractère « › » : à
 porter dans `EcranChantiers.tsx`, il quitterait la liste d'exceptions de
 `scripts/test-aucune-fleche.ts`.

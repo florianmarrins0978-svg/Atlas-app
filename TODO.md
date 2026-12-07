@@ -4,28 +4,23 @@
 
 Sa remarque : la main d'œuvre ne se posait pas sous sa ligne de TVA à 10 %. Reproduit, corrigé à la racine (`tauxANommer`, `ARCHITECTURE.md` §651), suite navigateur vue rouge puis verte, jouée seule. Reste : la batterie (niveau 3, devis), sur son « oui », puis `main`.
 
-## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
+## ⏳ BATTERIE À JOUER, AVEC SON « OUI » (7 décembre 2026) : glisser une ligne du devis
 
-Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les
-déplacer… je reste appuyé sur la ligne du milieu et hop, je peux la slider en
-bas ou en haut »*.
+Sa demande : *« je reste appuyé sur la ligne du milieu et hop, je peux la
+slider en bas ou en haut »*. Il a choisi la B de la planche
+(https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html)
+et a dit *« Code la B pas de batterie »*.
 
-**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html
-(`appli/scripts/devis-glisser-une-ligne/`, figée sur le vrai devis de la
-démonstration, trois lignes à 20 % et une à 10 %). Rester appuyé 500 ms
-soulève la ligne, glisser la place, relâcher la pose. **A** : elle reste dans
-sa TVA. **B** : elle peut passer dans l'autre TVA, les sous-totaux et la TVA
-suivent. Dans les deux, relâcher sans glisser ouvre « Déplacer cette ligne »
-comme aujourd'hui, et un glissé rapide fait défiler la page. **Rien n'est
-codé.**
+**CODÉE LE 7 DÉCEMBRE 2026**, sur la branche de session, pas sur `main` :
+`useGlisserLesLignes` (le geste), `poserLaLigneGlissee` (la règle, écran et
+serveur), `glisserLigneAction`. `ARCHITECTURE.md` §652. Jouées seules contre un
+serveur local : `test-glisser-une-ligne-e2e.ts` (7 cas, souris et doigt),
+`test-tva-multiple-e2e.ts` (l'appui long d'avant) et les suites des lignes du
+devis. **Reste la batterie (niveau 3, le devis), à son « oui » ;** puis `main`.
 
-**Pour le code, une fois son choix donné** : l'appui long existe déjà
-(`useAppuiLong`, 500 ms, 10 px, actif quand plusieurs TVA se nomment) et
-ouvre la feuille ; il doit aussi soulever, et marcher avec une seule TVA.
-`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) existe et
-rien ne l'appelle. B change le taux d'une ligne en la posant : c'est
-`deplacerVers` d'aujourd'hui, au bout du glissé. Niveau 3 (devis) : un lot à
-part, et sa batterie avec son « oui ».
+`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) n'est
+appelée par aucun écran ; deux suites s'en servent (`test-prix-repo.ts`,
+`test-sauts-de-page-db.ts`). Laissée telle quelle : hors du lot.
 
 ## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
 
@@ -41,6 +36,15 @@ lettre de ce qu'on touche, droite, 13 px, 500 au repos et 600 pour l'onglet
 courant, sans capitales. **B** : la lettre des titres (`--font-display`),
 14 px. « Aujourd'hui » : 8,5 px en capitales à 0,14 em. « En Nuit » pour les
 deux. **Rien n'est codé.**
+
+**Sa réponse du soir** : *« j'aime bien la B, mais mets-les un peu plus gras
+pour voir ce que ça donne, et la A aussi »* (« plus grave » dans sa dictée).
+D'où l'interrupteur « En gras », allumé à l'ouverture, sur la B : **A en gras**
+600 au repos et 700 pour l'onglet courant ; **B en gras** 700 partout (la serif
+n'a pas de demi-gras). La question est donc maintenant : B, en gras ou non. B en
+gras mesure 57,9 px (Times) à 59,8 (Caladea) pour « Chantiers » à 14 px, mais
+75,3 avec DejaVu Serif Bold, la plus large mesurée, qui déborde même à 390 :
+à vérifier sur un Android avant de coder.
 
 **Ce qu'il faut savoir avant de coder son choix** : (1) le 28 octobre il avait
 répondu « la barre du bas on n'y touche pas » devant `fondations.html` ; sa
@@ -102,12 +106,18 @@ D toute la largeur entre deux filets ; et, sur sa seconde demande du soir
 (*« une case où il n'y a pas le mot vos chantiers en gros en haut »*), E et F
 sans le titre, la porte montée sur la ligne de l'assistant (E en pastille, F en
 grand). « Voir en Nuit » les montre en sombre.
+**Sur son « oui » au conseil du soir**, E et F portent aussi, juste avant
+« En cours », les chantiers du jour (nom, adresse, « Ce matin » ou « Cet
+après-midi » en or ; un appui ouvre le Planning) et une ligne « À encaisser »
+(le total des factures non payées ; un appui ouvre Non payées). Données de
+démonstration : le jeu figé n'a ni planning ni facture.
 Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 
 | reste | qui |
 |---|---|
 | choisir A, B, C, D, E ou F | lui |
-| ce qu'on ajoute à l'accueil, s'il le veut : le prévu du jour, l'argent à encaisser (proposés le 7 décembre au soir) | lui |
+| garder « Aujourd'hui » et « À encaisser » (posés sur E et F le 7 décembre au soir), l'un, l'autre ou aucun | lui |
+| s'ils sont gardés : les lire dans `page.tsx` (le planning du jour, le total des non payées) ; « À encaisser » touche l'argent, donc niveau 3 | une session |
 | coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
 ## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)
