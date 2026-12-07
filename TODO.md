@@ -1,5 +1,13 @@
 # Prochaines tâches
 
+## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
+
+**Avec elle, sur la même branche** (deux corrections du même devis, une seule batterie) : la feuille de chantier qui montrait deux traits sous sa dernière ligne (`document-commun.ts`, `test-pdf-un-seul-trait-avant-le-pied`).
+
+Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Corrigé sur la branche de session (`PiedDuDevis.tsx`, `signatureDuDevis`, `CHANGELOG.md` du 7 décembre). **Reste, dans l'ordre :** son « oui » pour la batterie (niveau 3, devis), `npm run verifier:avant-livraison` (dont `test-devis-signe-db` H, jamais joué), regarder l'écran d'un devis signé (`npm run voir -- /chantiers/<id>/devis-complet`), puis `main`.
+
+**Vu sur sa capture, pas touché (hors du lot) :** « Acompte 30.0( % » : le champ du taux (`LigneAcompte.tsx`, `w-9`) coupe la valeur de la base, « 30.00 », écrite avec un point. Un lot à part, test rouge d'abord.
+
 ## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
 
 Sur la branche `claude/trusting-archimedes-r5nhwz` (commit « Descendre le haut de l'appli installée sous le flou de l'heure »). Son choix sur trois pages d'essai : l'essai C, 32 points (`appli/essai-flou-c.html`). Touche `src/app/globals.css`, donc niveau 3 : **il a refusé la batterie le 6 décembre** (*« Pas de batterie »*). Rien ne part sur `main` sans elle et sans son « oui ». Une fois en ligne : retirer les trois pages `appli/essai-flou-*.html` et leurs liens d'`appli/essais.html`.

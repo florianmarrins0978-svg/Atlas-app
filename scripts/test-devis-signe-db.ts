@@ -14,10 +14,13 @@
  *      celui de l'envoi qui ne change pas ;
  *   F. l'écran du patron ouvre le même exemplaire signé ;
  *   G. l'accord défait garde la signature dans sa preuve, et le lien revient
- *      au devis de l'envoi.
+ *      au devis de l'envoi ;
+ *   H. l'écran du devis lit le trait et le jour du même accord, dans sa seule
+ *      entreprise, et plus rien une fois l'accord défait (sa capture du
+ *      7 décembre 2026 : un cadre vide sur un devis signé).
  *
  * **Sait échouer** : sans la règle de `enregistrerReponse`, A et B tombent ;
- * sans `cleDuDevisSigne`, E et F.
+ * sans `cleDuDevisSigne`, E et F ; sans `signatureDuDevis`, H.
  *
  *   npx tsx scripts/test-devis-signe-db.ts   (sur atlas_test)
  */
@@ -37,9 +40,11 @@ import {
   deposerLeDevisSigne,
   enregistrerReponse,
   pdfDevisParJeton,
+  signatureDuDevis,
 } from "../src/server/repositories/envois-devis";
 import { defaireLAcceptation } from "../src/server/repositories/acceptation-defaite";
 import { versJourIso, ajouterJours } from "../src/lib/disponibilites";
+import { jourIso } from "../src/lib/jour";
 import { nettoyerBase } from "./_test-db";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
 
@@ -208,6 +213,23 @@ async function main() {
     assert.equal(trace?.signaturePng, SIGNATURE_ESSAI.png, "La preuve de l'accord défait a perdu la signature.");
     const lien = await pdfDevisParJeton(c.jeton, MARDI);
     assert.ok(lien && !lien.nom.includes("signe"), `Le lien sert encore l'exemplaire signé : ${lien?.nom}`);
+  });
+
+  await test("H. l'écran du devis lit la signature du même accord, et seulement chez lui", async () => {
+    const ctx = await contexte(`ecran-${Date.now()}@t.test`);
+    const c = await devisParti(ctx, "Gazon");
+    assert.equal(await signatureDuDevis(ctx, c.devisId), null, "Un devis sans accord montre une signature.");
+    assert.equal((await accepter(c.jeton, SIGNATURE_ESSAI)).succes, true);
+    const { responduAt } = await lireEnvoi(ctx, c.envoiId);
+    assert.ok(responduAt, "L'accord n'a pas de jour.");
+    const lue = await signatureDuDevis(ctx, c.devisId);
+    assert.ok(lue, "Le devis signé n'a pas de signature à l'écran.");
+    assert.equal(lue.png, SIGNATURE_ESSAI.png, "L'écran ne montre pas le trait du client.");
+    assert.equal(lue.jour, jourIso(responduAt), "L'écran ne montre pas le jour de l'accord.");
+    const autre = await contexte(`voisin-ecran-${Date.now()}@t.test`);
+    assert.equal(await signatureDuDevis(autre, c.devisId), null, "Une autre entreprise lit la signature.");
+    await defaireLAcceptation(ctx, c.chantierId, "attente");
+    assert.equal(await signatureDuDevis(ctx, c.devisId), null, "L'accord défait montre encore la signature.");
   });
 
   console.log(`\n${reussis} réussi(s), ${echoues} échoué(s)`);

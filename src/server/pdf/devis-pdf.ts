@@ -16,6 +16,7 @@ import {
   type ServicesALaPersonneDocument,
 } from "./document-commun";
 import { jourNumerique } from "../../lib/jour";
+import { mentionDAccord, phraseDeLaSignatureEnLigne } from "@/lib/devis-signe-en-ligne";
 import {
   lireConditions,
   lignesConditionsDevis,
@@ -278,9 +279,7 @@ function mentionDuDevis(d: DevisPdfData, signature: SignatureDuClient | null): s
   const base =
     `Devis établi par ${d.entrepriseNom}` +
     (validite ? `, valable ${validite}. ` : ". ") +
-    (signature
-      ? `Accepté et signé en ligne par le client le ${jourNumerique(signature.jour)}.`
-      : "Bon pour accord précédé de la mention manuscrite, daté et signé par le client.");
+    mentionDAccord(signature?.jour ?? null);
   // L'autoliquidation passe avant le taux : à 0 % sur un devis d'avant 0118,
   // `sousFranchise` répondrait « franchise » (la même garde que la facture).
   if (d.autoliquidation) return `${base} ${MENTION_AUTOLIQUIDATION}`;
@@ -400,7 +399,7 @@ export async function composerDevisPdf(
         : mentionDuDevis({ ...data, entrepriseNom: d.entrepriseNom }, signature),
     cadreSignature: !sansPrix,
     signature: signature
-      ? { png: signature.png, phrase: `Signé en ligne par ${signature.nom}, le ${jourNumerique(signature.jour)}.` }
+      ? { png: signature.png, phrase: phraseDeLaSignatureEnLigne(signature.nom, signature.jour) }
       : null,
   });
 }

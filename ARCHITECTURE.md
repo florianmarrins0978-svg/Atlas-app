@@ -37574,9 +37574,10 @@ de haie de photinia, élagage d'un frêne, plantation d'un olivier »), puis ver
 | **Fiche d'entretien : jamais obligatoire**, signée seulement sur place, à l'envoi (`figerPassage(ctx, id, signature)`) | sa demande : « s'il n'est pas là, ils ne lui font pas signer ». Un tap est refusé et dit. La signature entre dans l'empreinte ; sans signature, l'empreinte se calcule comme avant |
 | **Sans signature, rien** : ni cadre vide, ni « Non signé », sur l'écran comme sur le PDF | la règle du 16 août reste vraie |
 | **Ni l'heure, ni « Bon pour accord » sur le retour d'intervention** ; le jour seul partout | sa demande du 18 : « pas besoin de mettre l'heure de la signature ». L'heure reste en base (`responduAt`, `signee_le`) |
+| **L'écran du devis porte aussi la signature** (7 décembre 2026) : `PiedDuDevis` pose le trait dans son cadre, garde la légende, ajoute « Signé en ligne par … » et change la mention, avec les phrases du PDF (`src/lib/devis-signe-en-ligne.ts`) ; `signatureDuDevis` lit le même accord que `cleSigneeDuDevis` (`dernierAccordSigne`), et le nom vient du devis parti, comme sur l'exemplaire signé | sa capture du 7 décembre : l'écran dessinait un cadre vide quoi qu'il arrive et réclamait encore la mention manuscrite. Il a cru la signature perdue, alors que « Aperçu du PDF » la portait. Les phrases écrites deux fois avaient déjà divergé |
 | Moteur PDF : `legendeCadre` et `signature` dans `composerDocument`, la place posée dans `trace.signatures` | une image ne laisse pas de texte : sans sa place, aucun contrôle ne saurait dire qu'elle est DANS le cadre |
 
-Migrations 0182 et 0183, expand seul. Suites : `test-devis-signe-pdf`, `test-fiche-signee-pdf` (pures), `test-devis-signe-db`, `test-fiche-signee-db`. Les suites qui acceptaient un devis signent désormais par `scripts/_signature-essai.ts` (base) et `scripts/_signer-au-doigt.ts` (navigateur, le vrai geste).
+Migrations 0182 et 0183, expand seul. Suites : `test-devis-signe-pdf`, `test-devis-signe-a-l-ecran`, `test-fiche-signee-pdf` (pures), `test-devis-signe-db`, `test-fiche-signee-db`. Les suites qui acceptaient un devis signent désormais par `scripts/_signature-essai.ts` (base) et `scripts/_signer-au-doigt.ts` (navigateur, le vrai geste).
 
 ## §585 : Les dépendances s'installent depuis zéro, et un contrôle le vérifie
 

@@ -13,6 +13,7 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { basculerSautDePageAction } from "@/app/documents/pdf/actions";
 import SautDuDevis from "./SautDuDevis";
+import PiedDuDevis, { type SignatureDuDevis } from "./PiedDuDevis";
 import { colors, font, voile } from "@/lib/design-tokens";
 import {
   Cellule,
@@ -234,6 +235,8 @@ type Props = {
    * L'écran y annonçait pourtant « parti chez votre client ».
    */
   lienParti?: boolean;
+  /** Le client a signé sur son lien : son trait se pose dans le cadre du pied. */
+  signature: SignatureDuDevis | null;
   /**
    * La clef de son logo dans le stockage, ou `null`.
    *
@@ -2367,18 +2370,7 @@ export default function DevisCompletClient(props: Props) {
       </section>
 
       {/* --- Le pied du document ------------------------------------------- */}
-      <footer className="mt-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <p className="max-w-[46ch] text-[12px] leading-relaxed" style={{ color: colors.muted }}>
-          Devis établi par {emetteur.nom || "votre entreprise"}, valable {props.validite}. Bon pour accord précédé de la
-          mention manuscrite, daté et signé par le client.
-        </p>
-        <div className="sm:w-[300px]">
-          <div className="h-24 rounded" style={{ border: `1px dashed ${colors.line}` }} aria-hidden="true" />
-          <p className="mt-1.5 text-center text-[12px]" style={{ color: colors.muted }}>
-            Bon pour accord, signature du client
-          </p>
-        </div>
-      </footer>
+      <PiedDuDevis emetteurNom={emetteur.nom} validite={props.validite} signature={props.signature} />
 
       {/* L'aperçu reste DANS le document : ce n'est pas une action, c'est une
           vérification. On le lit une fois, à la fin, comme le reste du papier.

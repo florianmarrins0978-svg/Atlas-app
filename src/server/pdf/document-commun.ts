@@ -1761,7 +1761,15 @@ async function composerUneFois(
   // (`sautQuiManque`) : rien ne se dessine jamais par-dessus le numéro.
   const ecritSurLaPage = ctx.trace.textes.filter((t) => t.page === ctx.numeroPage).map((t) => t.y);
   const derniereLigne = ecritSurLaPage.length ? Math.min(...ecritSurLaPage) : y;
-  const yPied = derniereLigne - ECART_SOUS_LE_CONTENU - 22;
+  // **Un filet déjà tiré sous la dernière ligne EST le trait du pied** : sa
+  // capture du 7 décembre 2026, sur la feuille de chantier, *« on voit 2
+  // traits »*. Sans totaux, rien ne sépare la dernière ligne du tableau du
+  // pied, et le filet de la ligne tombait à quatre points de celui du pied. Le
+  // pied se pose alors sous ce filet, à la distance de son propre trait.
+  const filetSousLeContenu = ctx.trace.traits
+    .filter((t) => t.page === ctx.numeroPage && t.y < derniereLigne && t.de === MARGE && t.a === DROITE)
+    .reduce<number | null>((bas, t) => (bas === null || t.y < bas ? t.y : bas), null);
+  const yPied = (filetSousLeContenu ?? derniereLigne - ECART_SOUS_LE_CONTENU) - 22;
   const signature = options.cadreSignature ? (options.signature ?? null) : null;
   // La légende tient une ligne sous le cadre, la phrase de la signature une de
   // plus : le pied qui déborde se juge sur ce qui s'écrit vraiment.
@@ -1770,7 +1778,7 @@ async function composerUneFois(
     Math.min(yPied - (lignesDuPied.length - 1) * 10, options.cadreSignature ? basDuCadre : Number.POSITIVE_INFINITY) - 3;
   const piedDeborde = basDuPied < BAS_DU_PIED;
   ctx.trace.pied = { page: ctx.numeroPage, haut: yPied + (options.cadreSignature ? 26 : 22), bas: basDuPied };
-  trait(ctx, yPied + 22, 0.7, ctx.teintes.traitClair);
+  if (filetSousLeContenu === null) trait(ctx, yPied + 22, 0.7, ctx.teintes.traitClair);
   lignesDuPied.forEach((l, i) =>
     ecrire(ctx, l, MARGE, yPied - i * 10, { taille: 7.8, couleur: ctx.teintes.legal })
   );
