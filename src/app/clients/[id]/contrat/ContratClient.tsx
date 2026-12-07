@@ -11,6 +11,7 @@ import EtatEcrit from "@/components/atlas/reglages/EtatEcrit";
 import { MOIS_ABREGES } from "@/lib/jour";
 import { MOIS_LONGS } from "@/lib/mois";
 import { enEuros } from "@/lib/euros";
+import { TAUX_SANS_TVA } from "@/lib/autoliquidation";
 import { memeLibelle, parFamilles } from "@/lib/prestations-entretien";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import { canalPourJoindre, composerMessageContrat, lienTransmission, type CanalClient } from "@/lib/message-client";
@@ -76,6 +77,12 @@ type Props = {
   ficheModifiable: boolean;
   contrat: ContratRecu | null;
   aujourdhui: string;
+  /**
+   * En franchise, la phrase qui tient lieu de TVA (`ligneDeTvaFranchise`),
+   * `null` sinon. Le contrat qui se prépare naît et reste sans TVA
+   * (`contrats-entretien.ts`) : l'écran le montre avant même qu'il existe.
+   */
+  franchise: string | null;
 };
 
 /** « Janv. », « Févr. »… : sa planche du 31 octobre 2026. Douze initiales
@@ -129,6 +136,7 @@ function Editeur({
   depart,
   idDepart,
   aujourdhui,
+  franchise,
 }: Props & { depart: ContratRecu | null; idDepart: string | null }) {
   const router = useRouter();
   const origine = useAdressePourLeClient(origineServeur);
@@ -179,7 +187,7 @@ function Editeur({
   };
   const relu = relireContrat(saisi);
   const prestationsRelues = relu.ok ? relu.contrat.prestations : [];
-  const taux = depart?.tauxTva ?? TAUX_AFFICHE_PAR_DEFAUT;
+  const taux = franchise !== null ? TAUX_SANS_TVA : (depart?.tauxTva ?? TAUX_AFFICHE_PAR_DEFAUT);
   const totaux = totauxDuContrat(prestationsRelues, periode, taux);
   const manque = relu.ok ? ceQuiManque(prestationsRelues, periode) : relu.refus;
 
@@ -691,15 +699,21 @@ function Editeur({
       <section className="mt-6 rounded-md p-[18px]" style={{ backgroundColor: colors.card }}>
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-[18px] leading-tight" style={{ fontFamily: font.display }}>
-            Total TTC
+            {franchise !== null ? "Total à payer" : "Total TTC"}
           </span>
           <span className="whitespace-nowrap text-[30px] leading-none tabular-nums" style={{ fontFamily: font.display, letterSpacing: "-0.01em" }}>
             {enEuros(totaux.totalTtc)}
           </span>
         </div>
         <p className="m-0 mt-1.5 text-[14.5px] leading-[1.45] tabular-nums" style={{ color: colors.inkSoft }}>
-          {totaux.passages} passage{totaux.passages > 1 ? "s" : ""}. {enEuros(totaux.totalHt)} HT et {enEuros(totaux.totalTva)} de TVA
-          à {Number(taux).toLocaleString("fr-FR")}&nbsp;%.
+          {totaux.passages} passage{totaux.passages > 1 ? "s" : ""}.{" "}
+          {franchise !== null ? (
+            <span data-atlas="tva-franchise">{franchise}.</span>
+          ) : (
+            <>
+              {enEuros(totaux.totalHt)} HT et {enEuros(totaux.totalTva)} de TVA à {Number(taux).toLocaleString("fr-FR")}&nbsp;%.
+            </>
+          )}
         </p>
         <button
           type="button"
@@ -792,7 +806,7 @@ function ContratParti({ contrat, repartir }: Props & { contrat: ContratRecu; rep
       <section className="mt-3 rounded-md p-[18px]" style={{ backgroundColor: colors.card }}>
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-[18px] leading-tight" style={{ fontFamily: font.display }}>
-            Total TTC
+            {Number(contrat.tauxTva) === 0 ? "Total à payer" : "Total TTC"}
           </span>
           <span className="whitespace-nowrap text-[30px] leading-none tabular-nums" style={{ fontFamily: font.display, letterSpacing: "-0.01em" }}>
             {enEuros(totaux.totalTtc)}

@@ -22,6 +22,7 @@ import { PARAM_PROVENANCE, retourDepuisLePlanning } from "@/lib/retour-au-planni
 import { avecCivilite } from "@/lib/civilite";
 import { laCaseExiste } from "@/lib/services-a-la-personne";
 import { jourIso } from "@/lib/jour";
+import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { garderLaPage } from "@/server/garde-page";
 import { releverLesDemandes, situationUrssafDeLaFacture } from "@/server/repositories/avance-immediate";
 import { ETAPES_FINALES } from "@/lib/urssaf/branchement";
@@ -154,9 +155,20 @@ export default async function FacturePage({
           key={existante?.facture.id ?? "sans-facture"}
           chantierId={id}
           regimeTva={regimeTva}
-          // En franchise, la facture est déjà sans TVA : la sous-traitance n'a
-          // rien à y changer, et son interrupteur ne s'offre pas.
-          enFranchise={entreprise?.regimeTva === "franchise"}
+          // En franchise, la facture est sans TVA (`suivreLeRegime`) : sa ligne
+          // de TVA devient la phrase, et l'interrupteur de sous-traitance ne
+          // s'offre pas. Partie, elle garde le régime qu'elle a figé ; en
+          // préparation, elle suit celui du jour, comme sa base.
+          franchise={
+            existante?.facture.statut === "emise"
+              ? !existante.facture.autoliquidation &&
+                sousFranchise(existante.facture.entrepriseRegimeTva, existante.facture.tauxTva)
+                ? ligneDeTvaFranchise(existante.facture.dateEmission)
+                : null
+              : entreprise?.regimeTva === "franchise"
+                ? ligneDeTvaFranchise(jourIso(new Date()))
+                : null
+          }
           reprise={reprise}
           origine={origine}
           entrepriseNom={entreprise?.nom ?? ""}

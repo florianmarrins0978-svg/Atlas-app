@@ -1,5 +1,6 @@
 import { manquesDuDevis, type Manque } from "@/lib/mentions-manquantes";
 import { TAUX_SANS_TVA, tauxRendus, tauxSousAutoliquidation } from "@/lib/autoliquidation";
+import { lignesDeLaPiece, sansTva } from "@/lib/franchise-tva";
 import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
 import { caseParDefaut, laCaseExiste } from "@/lib/services-a-la-personne";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
@@ -258,8 +259,16 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
     //
     // **Dans l'ordre de l'écran** (`ORDRE_DES_LIGNES_PRIX`) : le rang `i` posé
     // plus bas est celui que le client lira.
-    const lignesPrixActuelles = lignesDuDocument(
-      await tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId)).orderBy(...ORDRE_DES_LIGNES_PRIX)
+    //
+    // **En sous-traitance ou en franchise, le document est à zéro** (migration
+    // 0119, puis le 6 décembre 2026 pour la franchise, `sansTva`) : ses lignes
+    // n'y portent pas leur catégorie, ni ses totaux (`lignesDeLaPiece`).
+    const sans = sansTva({ autoliquidation: chantier.autoliquidation, regimeTva: entreprise.regimeTva });
+    const lignesPrixActuelles = lignesDeLaPiece(
+      lignesDuDocument(
+        await tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId)).orderBy(...ORDRE_DES_LIGNES_PRIX)
+      ),
+      sans
     );
 
     const [dernier] = await tx
@@ -339,16 +348,23 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
     // sur son devis (10 % en rénovation, 20 % en neuf). Recalculer au taux par
     // défaut effacerait sa correction à la première ligne ajoutée.
     //
-    // **En sous-traitance, le document est à zéro** (migration 0119), y compris
-    // pour une nouvelle version après un envoi : sans cela, elle repartait à
-    // 20 % sur des lignes qui suivent le taux du devis.
+    // **En sous-traitance ou en franchise, le document est à zéro** (plus haut),
+    // y compris pour une nouvelle version après un envoi : sans cela, elle
+    // repartait à 20 % sur des lignes qui suivent le taux du devis.
+    //
+    // **Une version faite en franchise ne lègue pas son zéro** : l'entreprise
+    // sortie de la franchise, la suivante reprend le taux du devis neuf.
     //
     // **Une version corrigée garde ce que la précédente portait** (check-up du
     // 7 octobre 2026) : le taux, la remise, et plus bas le titre, la main
     // d'œuvre et les notes. Elle repartait à 20 % sans remise, et la facture
     // reprise de cette version facturait le plein tarif d'un devis accordé à
     // −10 %. Corriger une ligne ne renégocie pas le reste, comme l'échéancier.
-    const taux = chantier.autoliquidation ? TAUX_SANS_TVA : dernier ? dernier.tauxTva : TAUX_TVA_DEFAUT;
+    const taux = sans
+      ? TAUX_SANS_TVA
+      : dernier && dernier.entrepriseRegimeTva !== "franchise"
+        ? dernier.tauxTva
+        : TAUX_TVA_DEFAUT;
     // **La réduction survit à la régénération et à la nouvelle version.** Elle a
     // été accordée au client ; la perdre en silence lui ferait renvoyer un
     // document plus cher que celui qu'il avait promis.
@@ -367,6 +383,10 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
         .update(devis)
         .set({
           ...snapshotEnTete,
+          // Le taux décidé plus haut s'écrit aussi en régénérant, pas seulement
+          // à la création : sans lui, un brouillon passé en franchise gardait
+          // 20 % sur des totaux calculés à zéro.
+          tauxTva: taux,
           ...totaux,
           mainDoeuvreHt: mainDoeuvreDesLignes(lignesPrixActuelles),
         })
@@ -1154,14 +1174,16 @@ export async function mettreAJourEnTeteDevis(
       // vivait ici en `Math.min(100, Math.max(0, …))` ; depuis que l'écran des
       // catégories valide lui aussi des taux, deux validations séparées
       // auraient fini par accepter deux choses différentes (`CLAUDE.md` §3).
-      // En sous-traitance, le taux du document reste à zéro (migration 0119).
+      // En sous-traitance ou en franchise, le taux du document reste à zéro
+      // (migration 0119, `sansTva`).
       const [c] = await tx
-        .select({ autoliquidation: chantiers.autoliquidation })
+        .select({ autoliquidation: chantiers.autoliquidation, regimeTva: entreprises.regimeTva })
         .from(chantiers)
+        .innerJoin(entreprises, eq(entreprises.id, chantiers.entrepriseId))
         .where(eq(chantiers.id, cible.chantierId))
         .limit(1);
       const taux = tauxTvaValide(data.tauxTva);
-      if (taux !== null && !c?.autoliquidation) valeurs.tauxTva = taux;
+      if (taux !== null && c && !sansTva(c)) valeurs.tauxTva = taux;
     }
     if (data.conditionsPaiement !== undefined) valeurs.conditionsPaiement = data.conditionsPaiement;
     // **Le prix accordé au client passe par la MÊME borne que l'écran**

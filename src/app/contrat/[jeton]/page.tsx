@@ -8,6 +8,8 @@ import ReponseContrat from "./ReponseContrat";
 import { EcranDeRetour, TeteDeLettre } from "@/components/atlas/LettreDuClient";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import { garderLaPage } from "@/server/garde-page";
+import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
+import { jourIso } from "@/lib/jour";
 
 // LA PAGE DU CONTRAT, telle que le CLIENT la reçoit par son lien.
 //
@@ -41,6 +43,9 @@ export default async function PageContratClient({ params }: { params: Promise<{ 
   const { contrat } = lu;
   const totaux = totauxDuContrat(contrat.prestations, contrat.periode, contrat.tauxTva);
   const mensuel = mensualites(totaux.totalTtc, contrat.periode.dureeMois);
+  // Un contrat n'a ni sous-traitance ni régime figé : sans TVA, c'est la
+  // franchise (`sousFranchise`), et la phrase remplace le détail de la TVA.
+  const franchise = sousFranchise(null, contrat.tauxTva) ? ligneDeTvaFranchise(jourIso(new Date())) : null;
 
   /* Par la porte des documents, jamais un lien posé à la main : sur iPhone un
      lien direct PEINT le PDF au lieu de le ranger (`test-tous-les-pdf`). En
@@ -131,7 +136,7 @@ export default async function PageContratClient({ params }: { params: Promise<{ 
           <section className="mt-4 rounded-md p-[18px]" style={{ backgroundColor: colors.card }}>
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[17px] leading-tight" style={{ fontFamily: font.display }}>
-                Total TTC
+                {franchise !== null ? "Total à payer" : "Total TTC"}
               </span>
               <span className="whitespace-nowrap text-[27px] leading-none tabular-nums" style={{ fontFamily: font.display, letterSpacing: "-0.01em" }}>
                 {enEuros(totaux.totalTtc)}
@@ -139,8 +144,15 @@ export default async function PageContratClient({ params }: { params: Promise<{ 
             </div>
             <p className="mt-0.5 text-[13.5px] leading-snug tabular-nums" style={{ color: colors.inkSoft }}>
               {nombrePrestations} prestation{nombrePrestations > 1 ? "s" : ""}, {nombrePassages} passage
-              {nombrePassages > 1 ? "s" : ""}. {enEuros(totaux.totalHt)} HT et {enEuros(totaux.totalTva)} de TVA à{" "}
-              {Number(contrat.tauxTva).toLocaleString("fr-FR")}&nbsp;%.
+              {nombrePassages > 1 ? "s" : ""}.{" "}
+              {franchise !== null ? (
+                <span data-atlas="tva-franchise">{franchise}.</span>
+              ) : (
+                <>
+                  {enEuros(totaux.totalHt)} HT et {enEuros(totaux.totalTva)} de TVA à{" "}
+                  {Number(contrat.tauxTva).toLocaleString("fr-FR")}&nbsp;%.
+                </>
+              )}
             </p>
             {telecharger(false)}
           </section>
@@ -149,7 +161,7 @@ export default async function PageContratClient({ params }: { params: Promise<{ 
               engage autre chose que le total, sur une plage dorée. */}
           <p className="mt-4 rounded-md px-4 py-[13px] text-[14.5px] leading-[1.45]" style={{ backgroundColor: voile(colors.or, 0.13), color: colors.ink }}>
             {contrat.facturation === "mois"
-              ? `Vous réglez ${enEuros(mensuel.montant)} TTC par mois, le 1er de chaque mois.`
+              ? `Vous réglez ${enEuros(mensuel.montant)}${franchise !== null ? "" : " TTC"} par mois, le 1er de chaque mois.`
               : "Chaque passage est facturé une fois fait. Un passage qui n'a pas lieu n'est pas facturé."}{" "}
             Les passages sont fixés d&apos;un mois à l&apos;autre selon la météo.
           </p>

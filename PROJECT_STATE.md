@@ -1,5 +1,9 @@
 # État du projet
 
+## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
+
+En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Suites rouges sur l'ancien code puis vertes, écrans regardés à 390 px, batterie complète verte (`docs/lot-franchise-tva.md`).
+
 ## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : LIVRÉ
 
 Sur un compte sans tarif, une dictée sans prix ne pose plus aucun montant ; la main d'œuvre dictée a sa ligne, à chiffrer ; chaque arbre a sa ligne. Le camion dicté ne prend plus de ligne ; l'élagage d'un arbre et ce qu'on lui enlève tiennent sur une ligne (§647). Niveau 3, batterie verte le 6 décembre 2026 (656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy). `ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`.

@@ -46,6 +46,7 @@ import {
   tauxTvaValide,
   totauxAvecReduction,
 } from "@/lib/reduction-devis";
+import { lignesDeLaPiece } from "@/lib/franchise-tva";
 import { FeuilleDeLaRemise, LigneRemise } from "@/components/atlas/Remise";
 import FeuilleDuTaux from "@/components/atlas/FeuilleDuTaux";
 import FeuilleDeLaTva from "@/components/atlas/FeuilleDeLaTva";
@@ -201,6 +202,12 @@ type Props = {
    */
   sousTraitance: boolean;
   sousTraitancePossible: boolean;
+  /**
+   * En franchise, la ligne de TVA de ce devis (`ligneDeTvaFranchise`, au jour
+   * du devis) ; `null` sinon. Sa planche A du 6 décembre 2026 : la phrase de
+   * la loi à 0,00 €, et « Total à payer ».
+   */
+  franchise: string | null;
   /**
    * La case « Services à la personne » (migration 0178), et si elle paraît :
    * une entreprise déclarée et un client particulier (`laCaseExiste`).
@@ -754,8 +761,15 @@ export default function DevisCompletClient(props: Props) {
   const refusDePrix = lignesEnAttenteDePrix(lignesAJuger);
   const sansPrix = lignesAJuger.filter(ligneAttendSonPrix);
 
+  // **Sans TVA (sous-traitance ou franchise), les lignes suivent le zéro du
+  // devis**, comme sur le document (`lignesDeLaPiece`) : la catégorie qu'une
+  // ligne garde sur la feuille des prix ne compte ici aucune TVA.
+  const sansTvaDuDevis = props.sousTraitance || props.franchise !== null;
   const totaux = totauxAvecReduction(
-    lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l).toFixed(2), tauxTva: l.tauxTva })),
+    lignesDeLaPiece(
+      lignesVisibles.map((l) => ({ montant: montantDeLaLigne(l).toFixed(2), tauxTva: l.tauxTva })),
+      sansTvaDuDevis
+    ),
     String(nombre(tauxTva)),
     remiseVisible ? reduction : null
   );
@@ -787,7 +801,7 @@ export default function DevisCompletClient(props: Props) {
   // dépôt refusant de retirer la catégorie où tout retombe. Vu à la capture,
   // pas au test (`CLAUDE.md` §5).
   const tauxDuDevis = tauxTvaValide(tauxTva) ?? "20.00";
-  const categories = lignesParCategorie(lignes, tauxDuDevis);
+  const categories = lignesParCategorie(lignesDeLaPiece(lignes, sansTvaDuDevis), tauxDuDevis);
   // **Une seule catégorie ne se DESSINE pas.** Son écran d'aujourd'hui ne
   // change pas d'un pixel tant qu'il n'a pas appuyé sur « Ajouter une TVA » —
   // un titre « TVA 20 % » au-dessus d'un tableau qui n'a qu'un taux serait du
@@ -1930,8 +1944,8 @@ export default function DevisCompletClient(props: Props) {
 
         {/* **« Ajouter une TVA » — le geste qu'il a décrit.** Discret et sous
             le tableau, même vocabulaire que « + Ajouter une ligne ». */}
-        {/* En sous-traitance, il n'y a aucune TVA à ajouter. */}
-        {!fige && !props.sousTraitance && (
+        {/* En sous-traitance ou en franchise, il n'y a aucune TVA à ajouter. */}
+        {!fige && !sansTvaDuDevis && (
           <div className="mt-2.5">
             <PastilleAjout or plus libelle="Ajouter une TVA" onClick={() => setFeuille("tva")} />
           </div>
@@ -2073,6 +2087,11 @@ export default function DevisCompletClient(props: Props) {
               <span className="text-[15px]">TVA, autoliquidation</span>
               <span className="text-[15px]">{enEuros(0)}</span>
             </div>
+          ) : props.franchise !== null ? (
+            <div data-atlas="tva-franchise" className="flex items-center justify-between gap-3 py-1.5">
+              <span className="text-[15px]">{props.franchise}</span>
+              <span className="shrink-0 text-[15px]">{enEuros(0)}</span>
+            </div>
           ) : plusieursTva ? (
             totaux.parTaux.map((categorie) => (
               <div key={categorie.taux} className="flex items-center justify-between py-1.5">
@@ -2102,7 +2121,7 @@ export default function DevisCompletClient(props: Props) {
             </div>
           )}
           <div className="mt-1 flex items-center justify-between pt-2.5" style={{ borderTop: `2px solid ${colors.ink}` }}>
-            <span className="text-[17px] font-semibold">{props.sousTraitance ? "Total à payer" : "Total TTC"}</span>
+            <span className="text-[17px] font-semibold">{sansTvaDuDevis ? "Total à payer" : "Total TTC"}</span>
             <span className="text-[20px] font-semibold" style={{ fontFamily: font.display }}>
               {enEuros(totalHt + totalTva)}
             </span>

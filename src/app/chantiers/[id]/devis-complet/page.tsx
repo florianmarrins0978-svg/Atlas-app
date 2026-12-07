@@ -25,6 +25,7 @@ import { aideNoteDevisAMontrer } from "@/server/repositories/aide-note-devis";
 import { PARAM_PROVENANCE, PARAM_RELANCE, jourDeRelecture, lienRetourDeRelecture } from "@/lib/retour-au-planning";
 import { retourDuDevis } from "@/lib/retour-du-devis";
 import { estUneEntreprise } from "@/lib/civilite";
+import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { laCaseExiste } from "@/lib/services-a-la-personne";
 import { urssafDuDevis } from "@/server/repositories/avance-immediate";
 import PreparationDictee from "./PreparationDictee";
@@ -180,6 +181,13 @@ export default async function DevisCompletPage({
         // Une seule fois par compte, sa décision du 4 novembre 2026 (0163).
         aideNoteAMontrer={await aideNoteDevisAMontrer(ctx.utilisateurId)}
         sousTraitance={chantier.autoliquidation}
+        // Le régime FIGÉ sur le devis décide, comme sur son papier : un devis
+        // parti à 20 % avant la franchise se relit à 20 %.
+        franchise={
+          sousFranchise(devisRow.entrepriseRegimeTva, devisRow.tauxTva)
+            ? ligneDeTvaFranchise(devisRow.dateEmission)
+            : null
+        }
         // Pour un client Entreprise, hors franchise : son choix B, décoché
         // d'office. La règle de « Entreprise » est celle de `civilite.ts`.
         sousTraitancePossible={

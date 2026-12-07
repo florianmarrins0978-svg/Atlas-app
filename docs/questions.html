@@ -106,6 +106,7 @@
 <li><a href="#32-si-je-supprime-un-client-où-reste-sa-facture-">Si je supprime un client, où reste sa facture ?</a></li>
 <li><a href="#33-si-un-artisan-supprime-son-compte-atlas-peut-il-garder-ses-factures-">Si un artisan supprime son compte, Atlas peut-il garder ses factures ?</a></li>
 <li><a href="#34-que-se-passe-t-il-quand-je-rattache-un-diagnostic-à-un-chantier-">Que se passe-t-il quand je rattache un diagnostic à un chantier ?</a></li>
+<li><a href="#35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-">Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?</a></li>
 </ol>
 <hr>
 <h2 id="1-le-compte-développeur-apple--qui-paie-et-combien-de-temps-">1. Le compte développeur Apple : qui paie, et combien de temps ?</h2>
@@ -1621,13 +1622,14 @@
 </tr></thead><tbody>
 <tr>
 <td>Vous êtes en franchise (auto-entrepreneur sous le seuil)</td>
-<td>« TVA non applicable, art. 293 B du CGI ». <strong>Atlas le fait déjà</strong></td>
+<td>« TVA non applicable, art. 293 B du CGI » (dès 2027 : « art. L. 233-3 du CIBS »). Ni TVA ni « TTC » sur la pièce, le total s'appelle « Total à payer ». <strong>L'appli le fait depuis le 7 décembre 2026</strong></td>
 </tr>
 <tr>
 <td>Vous êtes <strong>sous-traitant</strong> d'une autre entreprise du bâtiment, sur un chantier lié à un bâtiment ou un terrain</td>
-<td>la facture est en HT, avec la mention « Autoliquidation ». C'est l'entreprise principale qui déclare la TVA (art. 283-2 nonies du CGI). <strong>Atlas ne sait pas le faire</strong></td>
+<td>la facture est en HT, avec la mention « Autoliquidation ». C'est l'entreprise principale qui déclare la TVA (art. 283-2 nonies du CGI). <strong>L'appli le fait depuis le 3 octobre 2026</strong> : le bouton « Sous-traitance, sans TVA » de la facture</td>
 </tr>
 </tbody></table></div>
+<p><em>Corrigé le 7 décembre 2026. Ce tableau disait « Atlas le fait déjà » pour la franchise : c'était faux. L'appli imprimait la phrase sous une TVA à 20 %, et une TVA écrite sur une facture est due, même en franchise (BOFiP BOI-TVA-DECLA-40-10-20 § 60). Il disait aussi que la sous-traitance ne se faisait pas : elle se faisait depuis le 3 octobre.</em></p>
 <p>Le taux de 10 % sur les travaux ne vaut que pour les logements : jamais pour une mairie.</p>
 <p><strong>Une société peut-elle facturer sans TVA, ou seulement un auto-entrepreneur ?</strong> <em>Sa question du même jour, « faut être sûr à 100 % ».</em> Les deux cas ne concernent pas les mêmes :</p>
 <div class="tablewrap"><table><thead><tr>
@@ -1648,7 +1650,7 @@
 </tbody></table></div>
 <p>Deux conséquences :</p>
 <ul>
-<li>un auto-entrepreneur <strong>en franchise</strong> n'autoliquide jamais : sa facture porte seulement « TVA non applicable, article 293 B du CGI ». Dans Atlas, l'interrupteur « Je suis son sous-traitant » ne doit donc pas s'afficher pour un compte en franchise ;</li>
+<li>un auto-entrepreneur <strong>en franchise</strong> n'autoliquide jamais : sa facture porte seulement « TVA non applicable, article 293 B du CGI ». Dans l'appli, le bouton « Sous-traitance, sans TVA » ne s'affiche donc pas pour un compte en franchise ;</li>
 <li>si vous travaillez <strong>directement</strong> pour une entreprise ou une mairie (vous n'êtes le sous-traitant de personne), la TVA est normale.</li>
 </ul>
 <p><strong>Comment ça a été vérifié, et ce qui ne l'a pas été.</strong> Les sites officiels (impots.gouv.fr, BOFiP, Légifrance, service-public) sont bloqués depuis l'environnement de travail de l'assistant : la réponse repose sur leurs extraits via un moteur de recherche (fiche service-public F31983) et sur des cabinets comptables concordants. Règle de base : confiance très élevée.</p>
@@ -1792,6 +1794,50 @@
 </ul>
 <h3 id="ce-qui-pourrait-changer">Ce qui pourrait changer</h3>
 <p>Montrer le diagnostic sur la fiche du chantier, ou une liste des diagnostics passés. Rien n'est décidé : une planche sur le vrai écran d'abord, si vous le voulez.</p>
+<hr>
+<h2 id="35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-">35. Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>Votre question du 7 décembre 2026 : « si les gens prennent l'abonnement dans l'application, Apple me prend 30 %, c'est bien ça ? Et si on met un bouton "Modifier mon abonnement" qui renvoie vers notre site ? »</em> Les textes d'Apple ont été lus ce jour-là, en vigueur en France depuis le 1er octobre 2026.</p>
+<h3 id="la-réponse-courte">La réponse courte</h3>
+<p>Aujourd'hui, <strong>Apple ne prend rien</strong> : Cause s'installe depuis Safari, sans passer par l'App Store. Le jour où Cause sera sur l'App Store, la solution qui ne coûte rien est que <strong>l'appli iPhone ne vende rien du tout</strong> : l'abonnement se prend et se change sur le site. Le bouton vers le site coûte 10 %, et il est déconseillé.</p>
+<h3 id="ce-quapple-prend-selon-la-façon-de-payer">Ce qu'Apple prend, selon la façon de payer</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Comment l'artisan paie</th>
+<th>Ce qu'Apple prend</th>
+</tr></thead><tbody>
+<tr>
+<td>il installe Cause depuis Safari (aujourd'hui)</td>
+<td><strong>0 %</strong> : Apple n'y est pour rien</td>
+</tr>
+<tr>
+<td>dans l'appli de l'App Store, par le paiement d'Apple</td>
+<td><strong>15 %</strong> pour vous (moins d'un million de dollars par an), 26 % au-delà. Les 30 % sont l'ancien tarif</td>
+</tr>
+<tr>
+<td>par Stripe, dans l'appli de l'App Store</td>
+<td><strong>refusé</strong> : Apple ne publie pas l'appli (règle 3.1.1)</td>
+</tr>
+<tr>
+<td>un bouton « Modifier mon abonnement » qui ouvre le site</td>
+<td><strong>10 %</strong> de ce qui est payé dans les 7 jours qui suivent le toucher</td>
+</tr>
+</tbody></table></div>
+<h3 id="pourquoi-le-bouton-vers-le-site-est-déconseillé">Pourquoi le bouton vers le site est déconseillé</h3>
+<p>Il est permis en France, mais Apple y met trois conditions :</p>
+<ul>
+<li>proposer <strong>aussi</strong> un paiement dans l'appli, sur le même écran que le bouton ;</li>
+<li>déclarer à Apple chaque mois toutes les transactions ;</li>
+<li>garder ce choix pendant 12 mois.</li>
+</ul>
+<p>Pour 5 points de moins que le paiement d'Apple, il faudrait donc construire les deux systèmes et tenir une déclaration mensuelle.</p>
+<h3 id="ce-qui-ne-coûte-rien">Ce qui ne coûte rien</h3>
+<p>L'appli iPhone ne vend rien, ne montre aucun prix et ne dit pas où payer. Même une phrase sans lien, du genre « rendez-vous sur cause.fr », compte pour Apple comme une offre de paiement. L'artisan prend et modifie son abonnement sur app.cause.fr dans son navigateur, et on peut le lui écrire <strong>par e-mail</strong> : ça, Apple l'autorise (règle 3.1.3).</p>
+<p>C'est ce que font vos concurrents. Leurs fiches App Store ont été lues le 7 décembre 2026 : <strong>Obat, Batappli, Tiime, Henrri et Extrabat</strong> n'ont ni achat dans l'appli, ni lien vers un achat extérieur.</p>
+<h3 id="ce-que-cela-demandera-le-jour-de-lapp-store">Ce que cela demandera le jour de l'App Store</h3>
+<p>Cacher, dans l'appli iPhone seulement : l'écran Abonnement, les crédits IA payants et la carte bancaire demandée à l'inscription. C'est noté dans <code>TODO.md</code>, au paragraphe de la coque iPhone.</p>
+<h3 id="ce-qui-reste-incertain">Ce qui reste incertain</h3>
+<p>Aucune règle d'Apple ne décrit ce cas mot pour mot. Les concurrents directs ont été acceptés ainsi, donc la confiance est bonne (environ 85 %), sans être une garantie : Apple décide à la soumission, et s'il refuse, il dit quelle règle bloque.</p>
+<p><strong>Sources :</strong> les règles de l'App Store (developer.apple.com/app-store/review/guidelines, règles 3.1.1 et 3.1.3), la page d'Apple sur les paiements en Europe (developer.apple.com/support/payment-options-on-the-app-store-in-the-eu) et l'annonce d'Apple du 18 août 2026.</p>
 </main>
 </body>
 </html>

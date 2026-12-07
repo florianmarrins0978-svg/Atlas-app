@@ -1,4 +1,5 @@
 import { jourIso } from "@/lib/jour";
+import { ligneDeTvaFranchise } from "@/lib/franchise-tva";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
@@ -75,6 +76,9 @@ export default async function ContratPage({ params }: { params: Promise<{ id: st
               : null
           }
           aujourdhui={jourIso(new Date())}
+          // Un contrat en préparation suit le régime du jour, comme sa base
+          // (`suivreLeRegime`) ; un contrat parti se lit à son taux.
+          franchise={entreprise?.regimeTva === "franchise" ? ligneDeTvaFranchise(jourIso(new Date())) : null}
         />
       </div>
     </div>

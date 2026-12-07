@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`. Sur `main`. Avant d'y toucher :
+
+- **une seule question dit « sans TVA »** : `sansTva` (`src/lib/franchise-tva.ts`), vraie en sous-traitance ou en franchise. Ne pas tester `regimeTva === "franchise"` à côté pour décider d'un taux ;
+- **la mécanique vit dans `src/server/repositories/pieces-sans-tva.ts`** (`poserLesTauxSansTva`, `rendreLesTaux`, `suivreLeRegime`) : `entreprises.ts` et `factures.ts` l'appellent. La remettre dans `factures.ts` crée un cycle avec `entreprises.ts` ;
+- **sortir de la franchise ne se rejoue pas** : `suivreLeRegime` ne rend les taux qu'au vrai changement (`avant === "franchise"`) ;
+- **`taux_avant_autoliquidation` sert aux deux raisons** d'être sans TVA ; elles ne se croisent jamais (la sous-traitance se refuse en franchise) ;
+- **le papier** : `sansColonnesDeTva` retire « TVA % » et « TOTAL TTC » ; `sansTva` seul (la sous-traitance) les garde. Ne pas fondre les deux : la loi ne demande pas la même chose ;
+- **ce qui l'éprouve** : `test-papier-franchise.ts` (sans base), `test-franchise-sans-tva-db.ts` et `test-migration-0215-base-habitee.ts`, tous vus rouges sur l'ancien code puis verts. Un devis en préparation doit réécrire son taux en se refaisant (`getOuCreerDevisBrouillon`) : c'est le défaut que la suite base a trouvé.
+
 ## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : LIVRÉ, BATTERIE VERTE
 
 `ARCHITECTURE.md` §645, `docs/lot-compte-neuf-sans-prix-invente.md`. Avant d'y toucher :

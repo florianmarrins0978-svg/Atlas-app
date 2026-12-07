@@ -2,6 +2,9 @@ import { notFound, redirect } from "next/navigation";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getChantier } from "@/server/repositories/chantiers";
 import { getFacturePourChantier } from "@/server/repositories/factures";
+import { getEntreprise } from "@/server/repositories/entreprises";
+import { ligneDeTvaFranchise } from "@/lib/franchise-tva";
+import { jourIso } from "@/lib/jour";
 import { getPromesseDuDevis } from "@/server/repositories/devis";
 import { reglementsRecus } from "@/server/repositories/paiements-facture";
 import { donneesDeLaMainOeuvre } from "@/server/chiffrage/main-oeuvre-choisie";
@@ -53,10 +56,11 @@ export default async function TravauxSupplementairesPage({
   // Depuis le 4 novembre 2026, la feuille « Main d'œuvre » du devis : sa
   // dictée, son prix du jour par homme, ses partenaires (la même lecture).
   // Les trois partent ensemble : elles ne dépendent pas l'une de l'autre.
-  const [promesseDuDevis, reglements, mainOeuvre] = await Promise.all([
+  const [promesseDuDevis, reglements, mainOeuvre, entreprise] = await Promise.all([
     getPromesseDuDevis(ctx, existante.facture.devisId),
     reglementsRecus(ctx, existante.facture.id),
     donneesDeLaMainOeuvre(ctx, chantier),
+    getEntreprise(ctx),
   ]);
 
   return (
@@ -77,6 +81,13 @@ export default async function TravauxSupplementairesPage({
       // fait, il n'en tire aucune conclusion de son côté.
       devisId={existante.facture.devisId}
       tauxTvaFacture={existante.facture.tauxTva}
+      // En préparation, elle suit le régime du jour, comme sa base
+      // (`suivreLeRegime`) et comme l'écran de la facture.
+      franchise={
+        entreprise?.regimeTva === "franchise" && !existante.facture.autoliquidation
+          ? ligneDeTvaFranchise(jourIso(new Date()))
+          : null
+      }
       reductionPourcent={existante.facture.reductionPourcent}
       mainDoeuvreHt={existante.facture.mainDoeuvreHt}
       mainOeuvre={mainOeuvre}

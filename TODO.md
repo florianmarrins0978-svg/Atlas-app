@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
+
+Sur la branche `claude/trusting-archimedes-r5nhwz` (commit « Descendre le haut de l'appli installée sous le flou de l'heure »). Son choix sur trois pages d'essai : l'essai C, 32 points (`appli/essai-flou-c.html`). Touche `src/app/globals.css`, donc niveau 3 : **il a refusé la batterie le 6 décembre** (*« Pas de batterie »*). Rien ne part sur `main` sans elle et sans son « oui ». Une fois en ligne : retirer les trois pages `appli/essai-flou-*.html` et leurs liens d'`appli/essais.html`.
+
 ## ~~LE COMPTE NEUF SANS PRIX INVENTÉ, LA CARTE « VOS PRIX », LE CAMION HORS DU DEVIS~~ LIVRÉS LE 6 DÉCEMBRE 2026, BATTERIE VERTE
 
 Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accord (*« une seule batterie pour l'ensemble »*) : plus de prix tiré des paramètres de chiffrage, la main d'œuvre dictée sur sa ligne, un arbre par ligne (§645) ; la carte « Vos prix » de l'accueil (§646) ; le camion hors du devis, le pin sur une ligne (§647). **Batterie complète au vert le 6 décembre 2026** : 656/656 suites base, 229/229 suites navigateur, connexion derrière un proxy. Ce qui reste :
@@ -8,13 +12,21 @@ Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accor
 - **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
 - **À trancher par lui** : « Plus tard » cache la carte « Vos prix » jusqu'à la fermeture du navigateur ; une appli installée sur un téléphone peut s'en souvenir plusieurs jours. S'il veut, elle revient le lendemain.
 
-## ⏳ LA FRANCHISE DE TVA : UN COMPTE EN FRANCHISE FACTURE 20 % (6 décembre 2026) : LA A, À CODER SUR SON « OUI »
+## ~~LA FRANCHISE DE TVA : LA A~~ LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
-Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça doit être des prix hors taxe qui partent, c'est ça ? »*. Confirmé à la lecture du code : choisir la franchise (à l'inscription ou dans Réglages) ne change aucun taux. Devis, factures et contrats partent à 20 %, les écrans écrivent « TVA (20 %) » et un total TTC, le PDF ajoute la TVA PUIS la mention 293 B, le contrat n'a aucune mention, Factur-X déclare une TVA non nulle, Ma TVA collectée et le FEC la comptent. Or une TVA écrite sur une facture est due (art. 283-3 du CGI). Le modèle existe : l'autoliquidation de la sous-traitance (`src/lib/autoliquidation.ts`, `TAUX_SANS_TVA`, « Total à payer »). **Sa consigne : planches d'abord, sur les vrais écrans, après avoir regardé ce que fait l'appli** ; rien dans `src/` avant son choix ; la batterie (niveau 3, l'argent) sur son « oui ». Des phrases du dépôt disent le contraire et seront corrigées avec le lot : `docs/QUESTIONS.md` (« Atlas le fait déjà », sur son accord), l'en-tête d'`appli/franchise-plafond.html`, les commentaires de `devis.ts` et `factures.ts` sur la mention, et celui de `src/app/chantiers/[id]/facture/page.tsx` (« En franchise, la facture est déjà sans TVA »).
+Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça doit être des prix hors taxe qui partent, c'est ça ? »*. Choisir la franchise ne changeait aucun taux : devis, factures et contrats partaient à 20 %, avec la mention 293 B imprimée dessous. Or une TVA écrite est due (BOFiP BOI-TVA-DECLA-40-10-20 § 60 ; `docs/franchise-tva-ce-que-dit-la-loi.md`). Il a choisi la A de la planche (https://florianmarrins0978-svg.github.io/Atlas-app/soignee/franchise-de-tva.html), corrigée par la recherche : ni « TVA % » ni « TOTAL TTC » sur le papier.
 
-**Regardé sur les vrais écrans le 6 décembre** (un compte créé en franchise, un devis de 1 200 €, une facture de 600 €) : le devis écrit « TVA (20 %) 240 € » et « Total TTC 1 440 € », la facture « TVA 20 % » et « Total TTC 720 € », et la facture dit qu'elle « entrera au relevé de TVA ». Le papier imprime la TVA PUIS « TVA non applicable, art. 293 B du CGI ». **La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/franchise-de-tva.html (`appli/scripts/franchise-de-tva/`). A : la grammaire de la sous-traitance (son 5B du 3 octobre), « TVA non applicable 0,00 € » et « Total à payer » à l'écran, le papier de la sous-traitance. B : un seul prix, ni « HT » ni ligne ou colonne de TVA, la mention sous le total. Le papier proposé sort d'un prototype jetable de la correction (`sansTva` pour la franchise dans `devis-pdf.ts` et `facture-pdf.ts`, et pour B les colonnes de `document-commun.ts`), joué hors du dépôt. **Rien n'est codé** ; son choix, puis le lot (niveau 3) et sa batterie sur son « oui ».
+**Sur `main` le 7 décembre 2026**, sur son « tu es autonome » de la veille (`ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`) : taux zéro à la source, les brouillons qui suivent le régime, la garde à l'émission, la migration 0215, les écrans (devis, facture, travaux en plus, contrat, pages du client) et le papier (devis, facture, avoir, contrat). **Batterie complète** : 229/229 suites navigateur, connexion derrière un proxy, 658/659 suites base ; la seule rouge (`test-fermeture-compte-db.ts`) tenait à l'heure, voir l'entrée suivante, et les 659 suites base rejouées sont vertes. Ce qui reste :
 
-**Il a choisi la A, sous condition de vérifier la loi d'abord** (6 décembre). Renseigné le jour même : `docs/franchise-tva-ce-que-dit-la-loi.md`. La A est juste, **à une correction près : sur le papier, les colonnes « TVA % » (à 0) et « TOTAL TTC » s'en vont** (BOFiP BOI-TVA-DECLA-40-10-20 § 53 : aucune TVA ne doit apparaître ; § 60 : une TVA écrite est due). L'écran de la A ne change pas, « HT » reste permis. La mention de 2027 est bien L. 233-3 (Légifrance, ordonnance n° 2026-671) ; une page d'impots.gouv.fr écrit encore L. 223-3, qui est l'ancien numéro : ne pas « corriger » Cause vers lui. **À coder sur son « oui »** : niveau 3, test rouge d'abord, batterie sur son « oui ».
+- **Terminés, « prévu TTC »** : le prévu d'un passage ou d'un devis parti avant la franchise compte encore sa TVA. Affichage seulement ; la facture, elle, part sans TVA.
+- **Une facture en sous-traitance d'avant la franchise** reste en sous-traitance (son interrupteur ne s'offre plus en franchise) et partirait avec la mention de l'autoliquidation. Cas rare ; à trancher si un compte le rencontre.
+- **Un contrat signé à 20 % avant la franchise** : ses passages se facturent sans TVA, donc au prix HT du contrat. Le prix qu'il a annoncé à son client change ; à lui de dire si le contrat doit être repris.
+- **Les factures déjà parties à 20 % en franchise** restent telles quelles (une pièce partie ne se réécrit pas). La TVA écrite y est due ; la corriger passe par un avoir, et c'est à son comptable de le dire, compte par compte.
+- ~~**`docs/QUESTIONS.md` dit encore « Atlas le fait déjà »**~~ corrigé le 7 décembre 2026 sur son « 2 corrige » (question 31).
+
+## ⏳ `test-fermeture-compte-db.ts` ROUGIT ENTRE MINUIT ET UNE HEURE, HEURE DE PARIS (trouvé le 7 décembre 2026)
+
+Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `versJourIso` (le jour en UTC) et la facture par `emettreFacture`, qui compte le jour à Paris (`jourIso`). Entre minuit et une heure à Paris (deux heures l'été), les deux tombent sur deux jours, et le règlement est refusé : « daté d'avant la facture » (ligne 487, l'archive de douze ans). Prouvé sur les fonctions pures, à 23 h 55 et 0 h 55 UTC ; c'est ce qui a fait rougir la batterie de la franchise, lancée à 0 h 49. **À corriger dans la suite seule** : dater ses jours par `jourIso`, comme le produit (même famille que les suites du calendrier, plus bas). Test rouge d'abord : la suite jouée sous une horloge posée à 23 h 55 UTC.
 
 ## ⏳ CE QUE LE LOT DU COMPTE NEUF A TROUVÉ ET N'A PAS TOUCHÉ (6 décembre 2026)
 
@@ -44,7 +56,7 @@ Sa capture de l'accueil, appli installée : « Essai gratuit, 15 jours restants 
 
 ## ~~« CE CODE N'EST PAS LE BON » APRÈS UNE ACTIVATION RECOMMENCÉE~~ (corrigé le 6 décembre 2026)
 
-Reproduit sur l'écran, puis corrigé : rallumer garde la clé en attente quinze minutes. `ARCHITECTURE.md` §648.
+Reproduit sur l'écran, puis corrigé : rallumer garde la clé en attente quinze minutes. `ARCHITECTURE.md` §649.
 
 ## ⏳ LA DOUBLE VÉRIFICATION SUR SON IPHONE : LE BOUTON N'A RIEN OUVERT (6 décembre 2026, non vérifié)
 
@@ -6152,6 +6164,30 @@ iPhone telle qu'elle est configurée** : `appli/capacitor.config.json` n'a pas d
 dans le téléphone (`appli/PRINCIPES.md`, « local-first »). Avant toute
 soumission à l'App Store, la coque doit ouvrir l'adresse hébergée de
 l'application, sans quoi les deux appareils ne partageraient rien.
+
+**Et rien ne se paie dans la coque iPhone : lu dans les textes d'Apple le
+7 décembre 2026, à sa question** (*« si l'abonnement se prend dans l'appli,
+Apple me prend 30 % ? »*). Une appli de l'App Store qui vend l'abonnement par
+Stripe est refusée (règle 3.1.1). Par achat intégré, Apple prend 15 % (petite
+entreprise, moins d'un million de dollars par an ; 26 % sinon en Europe depuis
+le 1er octobre 2026). **Son idée d'un bouton « Modifier mon abonnement » qui
+mène au site** est permise en France depuis le 1er octobre 2026, mais Apple
+prend alors 10 % de ce qui est payé dans les 7 jours qui suivent le toucher,
+exige une déclaration mensuelle de toutes les transactions, la fenêtre d'Apple
+avant la sortie, et **un paiement DANS l'appli sur le même écran que le lien** ;
+le choix engage 12 mois. Déconseillée : 5 points de moins que l'achat intégré, pour
+bâtir les deux. **Ce qui ne coûte rien** : la coque ne vend rien, ne montre
+aucun prix, ne dit pas où payer (même sans lien, c'est une « offre hors de
+l'appli » au sens d'Apple) ; l'abonnement se prend et se change sur
+`app.cause.fr` dans le navigateur, et on peut l'écrire par e-mail (permis,
+règle 3.1.3). C'est le modèle d'Obat, Batappli, Tiime, Henrri et Extrabat :
+leurs fiches App Store ne portent ni achat intégré ni achat externe. Donc,
+dans la coque : masquer `/reglages/abonnement`, les crédits IA payants et la
+carte demandée à l'inscription. L'appli ajoutée depuis Safari (aujourd'hui)
+n'est pas concernée : Apple n'y prend rien. Sources :
+`developer.apple.com/app-store/review/guidelines/` (3.1.1, 3.1.1(a), 3.1.3),
+`developer.apple.com/support/payment-options-on-the-app-store-in-the-eu/`,
+communiqué d'Apple du 18 août 2026.
 
 ## 🔜 `test-poser-une-date-e2e` ROUGE LE 30 SEPTEMBRE 2026, SUR `main` AUSSI
 

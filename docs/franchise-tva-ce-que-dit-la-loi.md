@@ -58,7 +58,7 @@ BOI-RES-TVA-000253). Sans effet ici : Cause change de phrase au jour de la pièc
 
 | | La A de la planche | La A à coder |
 |---|---|---|
-| Écran du devis et de la facture | « TVA non applicable 0,00 € », « Total à payer » | **inchangé** |
+| Écran du devis et de la facture | « TVA non applicable 0,00 € », « Total à payer » | « TVA non applicable, art. 293 B du CGI 0,00 € » (sa remarque : *« sur la facture il n'y a pas l'article »*), « Total à payer » |
 | Papier, colonnes | Qté, Unité, P.U. HT, Total HT, **TVA %**, **Total TTC** | Qté, Unité, P.U. HT, Total HT |
 | Papier, totaux | Total HT, Total à payer, Net à payer | inchangé |
 | Papier, mention | « TVA non applicable, art. 293 B du CGI. » (L. 233-3 dès 2027) | inchangé |

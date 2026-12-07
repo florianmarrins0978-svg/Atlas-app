@@ -39207,7 +39207,36 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 
 **Ce qui reste à trancher par lui.** « Ça change le prix » (5 août) : un tarif « Camion » posé dans ses prix ne se compte nulle part. L'ajouter à la main d'œuvre ou au travail serait inventer une répartition.
 
-## §648 : Une activation de double vérification commencée garde sa clé quinze minutes
+## §648 : En franchise, une pièce est sans TVA à la source, comme une sous-traitance
+
+**Sa question du 6 décembre 2026** : *« si on est en franchise de TVA, normalement ça doit être des prix hors taxe qui partent, c'est ça ? »*. Choisir la franchise ne changeait aucun taux : devis, factures et contrats partaient à 20 %, la mention 293 B imprimée sous une TVA. Or une TVA écrite sur une facture est due, même en franchise (BOFiP, BOI-TVA-DECLA-40-10-20, § 53 et § 60 ; `docs/franchise-tva-ce-que-dit-la-loi.md`). Il a choisi la A de la planche `appli/soignee/franchise-de-tva.html`, corrigée par la recherche.
+
+**Décision : la franchise reprend la mécanique de la sous-traitance.** Sans TVA veut dire taux zéro EN BASE, et une seule question le dit : `sansTva` (`src/lib/franchise-tva.ts`), vraie en autoliquidation ou en franchise.
+
+| | ce qui se passe |
+|---|---|
+| une pièce qui naît | devis, facture, contrat : au taux zéro (`TAUX_SANS_TVA`) ; les lignes n'ont pas de taux à elles (`lignesDeLaPiece`) |
+| une ligne de prix | garde le taux de sa catégorie : il revient quand l'entreprise sort de la franchise |
+| un devis en préparation | se refait au régime du jour à chaque ouverture (`getOuCreerDevisBrouillon`) ; rien à faire suivre |
+| une facture en préparation | suit le régime quand il change (`suivreLeRegime`, `src/server/repositories/pieces-sans-tva.ts`) ; ses taux d'avant sont gardés dans `taux_avant_autoliquidation`, dont le nom date de la sous-traitance |
+| un contrat en préparation | à zéro en franchise, au taux réglé en sortant |
+| une pièce partie | garde ce qu'elle portait |
+| l'émission | refuse une facture en franchise qui porte encore une TVA (`FactureAvecTvaEnFranchiseError`), la remet sans TVA, et le dit ; le refus revient en valeur à l'écran |
+| les pièces d'avant | la migration 0215, une fois, entreprise par entreprise sous leur contexte (FORCE RLS, §358) |
+
+**Pourquoi entrer et sortir ne sont pas symétriques.** Entrer se rejoue sans dommage : une facture déjà à zéro n'est pas touchée, et garde ses taux d'avant. Sortir ne se joue qu'au vrai changement : rejoué sur une entreprise assujettie, il ramènerait au taux réglé une facture qu'il a mise à 10 %.
+
+**Pourquoi un module à part.** Le régime se change dans `entreprises.ts`, que `factures.ts` importe déjà ; la mécanique vit dans `pieces-sans-tva.ts`, que les deux appellent, et aucun lien ne remonte (§4 sexies).
+
+**L'écran et le papier.** À l'écran, la ligne de TVA devient la phrase (`ligneDeTvaFranchise`, au jour de la pièce, « art. L. 233-3 du CIBS » dès 2027) et le total « Total à payer » : devis, facture, travaux en plus, contrat, et les pages du client. « Ajouter une TVA » ne s'offre plus. Sur le papier (`sansColonnesDeTva`, `document-commun.ts`), ni « TVA % » ni « TOTAL TTC » : « P.U. HT » et « TOTAL HT » restent, glissés à leur place ; ni ligne de TVA sous le total, ni « TTC » nulle part (mensualités du contrat, main d'œuvre, avoir). La sous-traitance garde son papier : la loi ne lui demande pas la même chose.
+
+**Ce que la pièce partie ne change pas.** Une facture partie à 20 % en franchise reste telle quelle : la TVA écrite est due, et seul un avoir la corrige. C'est au comptable de le dire.
+
+**Ce qui l'éprouve.** `scripts/test-papier-franchise.ts` (sans base, vu rouge sur l'ancien code : 3 cas), `scripts/test-franchise-sans-tva-db.ts` (la naissance, la bascule dans les deux sens, la garde de l'émission, l'entreprise assujettie inchangée), `scripts/test-migration-0215-base-habitee.ts` (des lignes posées sous leur contexte, comme chez lui). La suite base a trouvé le piège de ce lot : un devis en préparation se refait à chaque ouverture, et le taux décidé doit s'écrire aussi en le refaisant (`getOuCreerDevisBrouillon`), pas seulement à sa création ; sinon l'en-tête garde « 20 % » sur des totaux à zéro.
+
+**Ce qu'on ne fait pas** : récrire une pièce partie ; écrire « TVA 0 % » (un taux qui n'existe pas pour ses travaux) ; garder deux règles, une par raison d'être sans TVA.
+
+## §649 : Une activation de double vérification commencée garde sa clé quinze minutes
 
 **Sa panne du 6 décembre 2026, rejouée sur l'écran.** Il allume la double vérification, ajoute la clé à son appli d'authentification, revient dans Cause : la page s'est rechargée et l'interrupteur est éteint. Il rallume, et `commencerActivation` tirait une clé neuve, qui remplaçait en base celle que son appli venait de recevoir. Le code de son appli était refusé (« Ce code n'est pas le bon. »).
 

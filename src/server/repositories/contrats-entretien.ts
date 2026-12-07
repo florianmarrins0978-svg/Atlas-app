@@ -6,7 +6,10 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { db } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { chantiers, clients, contratsEntretien, entreprises, factures, parametresChiffrage } from "../db/schema";
+import { chantiers, clients, contratsEntretien, entreprises, factures } from "../db/schema";
+import { TAUX_SANS_TVA } from "../../lib/autoliquidation";
+import { sansTva } from "../../lib/franchise-tva";
+import { tauxRegle } from "./pieces-sans-tva";
 import type { Ctx } from "./context";
 import { COLONNES_EMETTEUR, emettreFacture, FacturePasseLePlafondError, identiteDeLEmetteur, terminerChantier } from "./factures";
 import { creerEnvoiFacture, dernierEnvoiFacture } from "./envois-factures";
@@ -33,9 +36,6 @@ import {
  * attendus se RENDENT en valeur, ils ne lèvent pas : le message d'une
  * exception d'action serveur n'arrive jamais jusqu'au patron (`AGENTS.md`).
  */
-
-/** Le taux des réglages quand l'entreprise n'en a pas posé, le même que la facture. */
-const TAUX_TVA_PAR_DEFAUT = "20.00";
 
 export type StatutContrat = "brouillon" | "envoye" | "accepte" | "refuse";
 
@@ -204,10 +204,13 @@ export async function enregistrerContrat(
       return { ok: true as const, contrat: versContrat(l) };
     }
 
-    const [reglage] = await tx
-      .select({ taux: parametresChiffrage.tauxTvaDefaut })
-      .from(parametresChiffrage)
-      .where(eq(parametresChiffrage.entrepriseId, ctx.entrepriseId))
+    // **En franchise, un contrat naît sans TVA** (6 décembre 2026, `sansTva`) ;
+    // le régime qui change le fait suivre tant qu'il n'est pas parti
+    // (`suivreLeRegime`).
+    const [e] = await tx
+      .select({ regimeTva: entreprises.regimeTva })
+      .from(entreprises)
+      .where(eq(entreprises.id, ctx.entrepriseId))
       .limit(1);
     const [l] = await tx
       .insert(contratsEntretien)
@@ -215,7 +218,9 @@ export async function enregistrerContrat(
         ...champs,
         entrepriseId: ctx.entrepriseId,
         clientId: params.clientId,
-        tauxTva: reglage?.taux ?? TAUX_TVA_PAR_DEFAUT,
+        tauxTva: sansTva({ autoliquidation: false, regimeTva: e?.regimeTva })
+          ? TAUX_SANS_TVA
+          : await tauxRegle(tx, ctx.entrepriseId),
         createdBy: ctx.utilisateurId,
       })
       .returning();
