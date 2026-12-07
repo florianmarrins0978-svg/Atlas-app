@@ -28,6 +28,26 @@ relève de `appli/soignee/fondations.html` ; l'or des états sur le crème tient
 | choisir A, B ou C (ou un mélange) | lui |
 | coder le choix (`EcranChantiers.tsx`, `ListeChantiers.tsx`, `Notifications.tsx`, `globals.css` « Le bouton Créer un devis ») ; `globals.css` est un plancher : niveau 3, sa batterie sur son « oui » | une session |
 
+## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)
+
+Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (il s'est mis en salarié, faute de case pour lui). **Un seul chantier avec 2 personnes cochées s'affiche « complet »**, avec 1 personne « incomplet ».
+
+**Reproduit sur les fonctions pures** (capacité 2, un chantier) : 1 coché donne `dispo`, 2 cochés `plein`, 3 cochés `plein`. Aucun serveur ouvert : écran pas regardé ici.
+
+**La racine** : `equipesMobilisees(salariesCoches, nombreEquipes)` (`src/lib/equipes.ts`) convertit une personne en une place de chantier, plafonnée à la capacité. Elle ne reçoit même pas `nombreSalaries` : elle ne peut pas savoir qu'il reste quelqu'un. La règle n'est juste que si personnes = capacité, ce qui est son cas (Julien et Antoine, 2 chantiers par jour, migration 0067). Le nom du contrôle `test-creneaux.ts` « PLUS de gars que d'équipes ne ferme pas une journée » est faux : 3 gars sur capacité 2 rendent 2, donc `plein` ; le plafond n'empêche que « au-delà » (`ARCHITECTURE.md` §192 dit la même chose à tort). Les absences ont la même conversion (`fusionnerAbsences` : un absent vaut une place de chantier).
+
+**La règle proposée, qui garde ses deux arbitrages** (*« 2 équipes = 2 chantiers par jour »*, et Julien ET Antoine chez Mr Eric = complet) : une demi-journée est complète quand le nombre de CHANTIERS atteint la capacité, OU quand toutes les PERSONNES sont prises (cochées, absentes, un chantier sans personne cochée en compte une). Au-delà : plus de chantiers que la capacité. Une seule fonction, servie au planning et à l'écran d'envoi (`compterOccupation`, `occupationDemi`, `departPossible`). Niveau 3 (dates proposées au client).
+
+**La case patron** : la liste à cocher ne porte que les salariés (`salariesAffiches`, plancher zéro : un artisan seul ne se coche pas, `ARCHITECTURE.md` §192). Un patron qui travaille avec ses gars ne peut pas se cocher ; s'il se met en salarié, il compte dans « Pour mon comptable » (« Décembre, 3 salariés », `src/app/termines/comptable/page.tsx`) et dans les jours travaillés. Changement d'écran : planche d'abord (`CLAUDE.md` §3 bis).
+
+**Son second cas, le même soir** : 2 chantiers par jour, UNE personne, cochée matin et après-midi. Aujourd'hui : `dispo` les deux demi-journées (reproduit). Il attend « complet » ; la règle proposée le rend, puisque tout le monde est pris.
+
+**Sa réponse : « Ouais, c'est bien »** (la règle). **Elle ne se code pas sans la case patron** : « tout le monde est pris » suppose de savoir si le patron va sur les chantiers. Sans la case, un patron qui travaille avec un seul salarié verrait « complet » dès que ce salarié est coché, alors qu'il reste libre pour le second chantier (aujourd'hui : « incomplet », juste par hasard). Les deux partent donc dans le même lot ; les comptes existants gardent « le patron ne compte pas » tant qu'il ne coche pas la case, ce qui laisse intact son cas de Julien et Antoine.
+
+**La planche, sur son « oui » du même soir** : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/case-patron.html`, posée sur le vrai planning et le vrai écran Équipe (`appli/scripts/case-patron/`). Dans Équipe, en tête de la liste des salariés : une ligne « Vous, Sur les chantiers » et son interrupteur (le rond de « Vous » d'Accès, l'interrupteur de « Demander une preuve »). Allumée : « Vous » en tête des noms à cocher sur le planning, et Karim et Lucas seuls laissent le matin incomplet. Éteinte : Vous quitte la liste, Karim et Lucas ferment le matin, comme aujourd'hui. La ligne n'existe pas à zéro salarié. Rien dans `src/`.
+
+**À trancher par lui** : la planche. **Au codage** : où ranger le réglage (une colonne de `entreprises`, éteinte par défaut pour les comptes existants), comment le patron se coche (`equipes_du_chantier` relie une ligne d'`equipes` : le patron n'en a pas), et la ligne « Vous, n° 0 » des entreprises déclarées (`VosSalaries.tsx`), qui est déjà à cette place : les deux doivent n'en faire qu'une.
+
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
 
 Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
