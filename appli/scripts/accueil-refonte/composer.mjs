@@ -43,9 +43,12 @@ const jetons = JSON.parse(
 );
 
 // ── Les données : celles de l'écran figé, au mot près ──────────────────────
-// Seule la phrase des devis en attente est raccourcie, en « 134 jours sans devis » (« Chantier ouvert depuis
-// 134 jours, et aucun devis n'est parti. ») : sa règle du 25 août, le moins de
-// mots possible. Le chiffre reste celui que l'appli calcule.
+// Seule l'explication des devis en attente part (« Chantier ouvert depuis
+// 134 jours, et aucun devis n'est parti. ») : leur titre, « Devis en attente
+// depuis 134 jours », le dit déjà, et sa règle du 25 août veut le moins de mots
+// possible. Une première version l'avait réécrite en « 134 jours sans devis »,
+// et c'était FAUX : le devis existe (brouillon, à vérifier, vérifié), il n'est
+// simplement pas parti. La relecture l'a vu, pas moi.
 const REPONSE = {
   nom: "Reprise de toiture",
   etat: "Correction demandée",
@@ -56,12 +59,14 @@ const SANS_DEVIS = [
   { nom: "Rénovation salle de bain", jours: 136 },
   { nom: "Terrasse bois", jours: 138 },
 ];
-// La place de l'aimant se DÉDUIT du statut, elle ne se choisit pas : la phase
-// (0 Devis, 1 Envoyé, 2 Planifié, 3 Facturé) et, dans la phase Devis, le pas
-// atteint (brouillon, à vérifier, vérifié). Une correction demandée suppose un
-// devis parti : elle est dans « Envoyé ».
+// La place de l'aimant se DÉDUIT du statut, elle ne se choisit pas : il se
+// pose au milieu de la colonne de sa phase, sous son titre (0 Devis, 1 Envoyé,
+// 2 Planifié, 3 Facturé), et la ligne d'état dit le pas (brouillon, à vérifier,
+// vérifié). Une correction demandée suppose un devis parti : « Envoyé ».
+// Une première version glissait l'aimant DANS la colonne selon le pas : il se
+// lisait comme un curseur, et « Vérifié » touchait la colonne d'à côté.
 const PHASES = ["Devis", "Envoyé", "Planifié", "Facturé"];
-const PLACE = { brouillon: [0, 0.2], a_verifier: [0, 0.5], verifie: [0, 0.8], devis_a_corriger: [1, 0.5] };
+const PHASE = { brouillon: 0, a_verifier: 0, verifie: 0, devis_a_corriger: 1 };
 const EN_COURS = [
   { nom: "Pose de clôture", jour: "26", mois: "juil.", adresse: "2 route de Vertou, Vertou", etat: "Brouillon, sans photo", statut: "brouillon" },
   { nom: "Rénovation salle de bain", jour: "24", mois: "juil.", adresse: "12 rue des Lilas, Nantes", etat: "À vérifier, 6 photos", statut: "a_verifier" },
@@ -96,12 +101,13 @@ const ONGLETS = [
 // ── L'écran proposé ─────────────────────────────────────────────────────────
 function proposition({ nom, deplie, charte }) {
   const ligneSansDevis = (c) => `
-        <div class="nv-item nv-item-ligne" data-item>
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">${c.nom}</h3>
-            <p class="nv-item-meta">${c.jours} jours sans devis</p>
+        <div class="nv-item" data-item>
+          <h3 class="nv-item-nom">${c.nom}</h3>
+          <p class="nv-item-etat">Devis en attente depuis ${c.jours} jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de ${c.nom} s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de ${c.nom} s'ouvre.">Faire le devis</button>
         </div>`;
   const visibles = deplie ? SANS_DEVIS : SANS_DEVIS.slice(0, 1);
   const caches = SANS_DEVIS.length - visibles.length;
@@ -110,9 +116,12 @@ function proposition({ nom, deplie, charte }) {
     : `<button type="button" class="nv-autres" data-va="${nom}-deplie">${caches} autres${svg("bas")}</button>`;
 
   const reglette = (c) => {
-    const [phase, pas] = PLACE[c.statut];
-    const pos = ((phase + pas) / PHASES.length) * 100;
-    return `<div class="nv-reglette" style="--pos:${pos.toFixed(2)}%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>`;
+    const phase = PHASE[c.statut];
+    const pos = ((phase + 0.5) / PHASES.length) * 100;
+    // Le trait plein ne couvre que les phases FRANCHIES : il s'arrête au bord
+    // de la colonne, jamais sous l'aimant.
+    const fait = phase ? `<b class="nv-fait" style="--fait:${(phase / PHASES.length) * 100}%"></b>` : "";
+    return `<div class="nv-reglette" style="--pos:${pos}%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i>${fait}<b class="nv-aimant"></b></div>`;
   };
 
   return `
@@ -205,23 +214,21 @@ const STYLE = `
 .nv-item { padding: 14px 16px 16px; border-top: 1px solid var(--atlas-lineSoft); }
 .nv-item:first-child { border-top: 0; }
 .nv-item[hidden] { display: none; }
-.nv-item-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; }
-.nv-item-texte { min-width: 0; }
 .nv-tel .nv-item-nom { margin: 0; font-family: var(--font-body); font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: 0; color: var(--atlas-ink); }
 .nv-item-etat { margin: 2px 0 0; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--atlas-or); }
-.nv-item-meta { margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: var(--atlas-inkSoft); font-variant-numeric: tabular-nums; }
-.nv-citation { margin: 8px 0 14px; font-size: 15px; line-height: 1.45; color: var(--atlas-inkSoft); }
+.nv-item-etat + .nv-gestes { margin-top: 12px; }
+.nv-citation { margin: 8px 0 14px; font-size: 16px; line-height: 1.45; color: var(--atlas-inkSoft); }
 .nv-gestes { display: flex; flex-wrap: wrap; gap: 8px; }
-.nv-bouton { min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.nv-bouton { min-height: 44px; padding: 0 16px; border-radius: 10px; font-size: 16px; font-weight: 600; white-space: nowrap; }
 .nv-bouton-plein { background: var(--atlas-rust); }
 .nv-tel .nv-bouton-plein { color: var(--atlas-cream); }
 .nv-bouton-trait { border: 1px solid var(--atlas-line); background: transparent; }
 .nv-autres { width: 100%; min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
-  border-top: 1px solid var(--atlas-lineSoft); font-size: 15px; font-weight: 600; text-align: left; }
+  border-top: 1px solid var(--atlas-lineSoft); font-size: 16px; font-weight: 600; text-align: left; }
 .nv-autres svg { width: 18px; height: 18px; stroke-width: 2; color: var(--atlas-muted); }
 
-.nv-tetes { display: grid; grid-template-columns: repeat(4, 1fr); padding: 11px 16px 9px; border-bottom: 1px solid var(--atlas-lineSoft); }
-.nv-tetes span { font-size: 12px; line-height: 1.2; font-weight: 500; text-align: center; color: var(--atlas-inkSoft); }
+.nv-tetes { display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 16px; border-bottom: 1px solid var(--atlas-line); background: var(--atlas-rustTint); }
+.nv-tetes span { font-size: 14px; line-height: 1.2; font-weight: 600; text-align: center; color: var(--atlas-inkSoft); }
 .nv-chantier { display: block; width: 100%; padding: 14px 16px 15px; text-align: left; border-top: 1px solid var(--atlas-lineSoft); }
 .nv-tetes + .nv-chantier { border-top: 0; }
 .nv-chantier > span { display: block; }
@@ -235,9 +242,9 @@ const STYLE = `
 .nv-reglette { position: relative; height: 14px; margin: 11px 0 7px; }
 .nv-reglette::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; border-radius: 1px; background: var(--atlas-line); }
 .nv-reglette i { position: absolute; top: 3px; width: 1px; height: 8px; background: var(--atlas-line); }
-.nv-fait { position: absolute; left: 0; top: 6px; height: 2px; width: var(--pos); border-radius: 1px; background: var(--atlas-inkSoft); }
+.nv-fait { position: absolute; left: 0; top: 6px; height: 2px; width: var(--fait); border-radius: 1px; background: var(--atlas-inkSoft); }
 .nv-aimant { position: absolute; top: 1px; left: var(--pos); width: 18px; height: 12px; margin-left: -9px; border-radius: 3px;
-  background: var(--atlas-or); box-shadow: 0 0 0 2px var(--atlas-card); }
+  background: var(--atlas-or); box-shadow: 0 0 0 2px var(--atlas-card), 0 1px 2px 2px color-mix(in srgb, var(--atlas-ink) 22%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .nv-fait { animation: nv-fait 240ms cubic-bezier(0.25, 1, 0.5, 1) both; }
   .nv-aimant { animation: nv-aimant 240ms cubic-bezier(0.25, 1, 0.5, 1) both; }
@@ -247,11 +254,14 @@ const STYLE = `
 
 .nv-onglets { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid var(--atlas-line); background: var(--atlas-card); }
-.nv-onglet { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+.nv-onglet { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   font-size: 11px; line-height: 1.1; font-weight: 500; }
-.nv-tel .nv-onglet { color: var(--atlas-muted); }
+.nv-tel .nv-onglet { color: var(--atlas-inkSoft); }
 .nv-tel .nv-onglet[aria-current="page"] { color: var(--atlas-ink); font-weight: 600; }
-.nv-onglet svg { width: 24px; height: 24px; stroke-width: 1.7; }
+/* L'onglet courant se reconnaît à sa pastille, pas à une nuance de gris :
+   l'encre douce des autres doit rester lisible (4,5 de contraste). */
+.nv-onglet svg { box-sizing: content-box; width: 24px; height: 24px; padding: 3px 16px; border-radius: 999px; stroke-width: 1.7; }
+.nv-onglet[aria-current="page"] svg { background: var(--atlas-rustTint); }
 `;
 
 // « J'ai vu » fait vraiment partir la demande (`CLAUDE.md` §3 bis, 2 quater),

@@ -1822,23 +1822,21 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
 .nv-item { padding: 14px 16px 16px; border-top: 1px solid var(--atlas-lineSoft); }
 .nv-item:first-child { border-top: 0; }
 .nv-item[hidden] { display: none; }
-.nv-item-ligne { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; }
-.nv-item-texte { min-width: 0; }
 .nv-tel .nv-item-nom { margin: 0; font-family: var(--font-body); font-size: 16px; line-height: 1.3; font-weight: 600; letter-spacing: 0; color: var(--atlas-ink); }
 .nv-item-etat { margin: 2px 0 0; font-size: 14px; line-height: 1.35; font-weight: 600; color: var(--atlas-or); }
-.nv-item-meta { margin: 2px 0 0; font-size: 14px; line-height: 1.35; color: var(--atlas-inkSoft); font-variant-numeric: tabular-nums; }
-.nv-citation { margin: 8px 0 14px; font-size: 15px; line-height: 1.45; color: var(--atlas-inkSoft); }
+.nv-item-etat + .nv-gestes { margin-top: 12px; }
+.nv-citation { margin: 8px 0 14px; font-size: 16px; line-height: 1.45; color: var(--atlas-inkSoft); }
 .nv-gestes { display: flex; flex-wrap: wrap; gap: 8px; }
-.nv-bouton { min-height: 40px; padding: 0 14px; border-radius: 10px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.nv-bouton { min-height: 44px; padding: 0 16px; border-radius: 10px; font-size: 16px; font-weight: 600; white-space: nowrap; }
 .nv-bouton-plein { background: var(--atlas-rust); }
 .nv-tel .nv-bouton-plein { color: var(--atlas-cream); }
 .nv-bouton-trait { border: 1px solid var(--atlas-line); background: transparent; }
 .nv-autres { width: 100%; min-height: 48px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
-  border-top: 1px solid var(--atlas-lineSoft); font-size: 15px; font-weight: 600; text-align: left; }
+  border-top: 1px solid var(--atlas-lineSoft); font-size: 16px; font-weight: 600; text-align: left; }
 .nv-autres svg { width: 18px; height: 18px; stroke-width: 2; color: var(--atlas-muted); }
 
-.nv-tetes { display: grid; grid-template-columns: repeat(4, 1fr); padding: 11px 16px 9px; border-bottom: 1px solid var(--atlas-lineSoft); }
-.nv-tetes span { font-size: 12px; line-height: 1.2; font-weight: 500; text-align: center; color: var(--atlas-inkSoft); }
+.nv-tetes { display: grid; grid-template-columns: repeat(4, 1fr); padding: 10px 16px; border-bottom: 1px solid var(--atlas-line); background: var(--atlas-rustTint); }
+.nv-tetes span { font-size: 14px; line-height: 1.2; font-weight: 600; text-align: center; color: var(--atlas-inkSoft); }
 .nv-chantier { display: block; width: 100%; padding: 14px 16px 15px; text-align: left; border-top: 1px solid var(--atlas-lineSoft); }
 .nv-tetes + .nv-chantier { border-top: 0; }
 .nv-chantier > span { display: block; }
@@ -1852,9 +1850,9 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
 .nv-reglette { position: relative; height: 14px; margin: 11px 0 7px; }
 .nv-reglette::before { content: ""; position: absolute; left: 0; right: 0; top: 6px; height: 2px; border-radius: 1px; background: var(--atlas-line); }
 .nv-reglette i { position: absolute; top: 3px; width: 1px; height: 8px; background: var(--atlas-line); }
-.nv-fait { position: absolute; left: 0; top: 6px; height: 2px; width: var(--pos); border-radius: 1px; background: var(--atlas-inkSoft); }
+.nv-fait { position: absolute; left: 0; top: 6px; height: 2px; width: var(--fait); border-radius: 1px; background: var(--atlas-inkSoft); }
 .nv-aimant { position: absolute; top: 1px; left: var(--pos); width: 18px; height: 12px; margin-left: -9px; border-radius: 3px;
-  background: var(--atlas-or); box-shadow: 0 0 0 2px var(--atlas-card); }
+  background: var(--atlas-or); box-shadow: 0 0 0 2px var(--atlas-card), 0 1px 2px 2px color-mix(in srgb, var(--atlas-ink) 22%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
   .nv-fait { animation: nv-fait 240ms cubic-bezier(0.25, 1, 0.5, 1) both; }
   .nv-aimant { animation: nv-aimant 240ms cubic-bezier(0.25, 1, 0.5, 1) both; }
@@ -1864,11 +1862,14 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
 
 .nv-onglets { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 5px 4px calc(5px + env(safe-area-inset-bottom)); border-top: 1px solid var(--atlas-line); background: var(--atlas-card); }
-.nv-onglet { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+.nv-onglet { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   font-size: 11px; line-height: 1.1; font-weight: 500; }
-.nv-tel .nv-onglet { color: var(--atlas-muted); }
+.nv-tel .nv-onglet { color: var(--atlas-inkSoft); }
 .nv-tel .nv-onglet[aria-current="page"] { color: var(--atlas-ink); font-weight: 600; }
-.nv-onglet svg { width: 24px; height: 24px; stroke-width: 1.7; }
+/* L'onglet courant se reconnaît à sa pastille, pas à une nuance de gris :
+   l'encre douce des autres doit rester lisible (4,5 de contraste). */
+.nv-onglet svg { box-sizing: content-box; width: 24px; height: 24px; padding: 3px 16px; border-radius: 999px; stroke-width: 1.7; }
+.nv-onglet[aria-current="page"] svg { background: var(--atlas-rustTint); }
 </style><style>
 .planche-tete { padding: 18px 22px 14px; border-bottom: 1px solid var(--atlas-line, rgba(28,28,26,0.12)); background: var(--atlas-cream, #f5f3ee); }
 .planche-tete p { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; color: var(--atlas-or, #B98B47); }
@@ -1911,12 +1912,13 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
             <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : la demande quitte « À faire ».">J'ai vu</button>
           </div>
         </div>
-        <div class="nv-item nv-item-ligne" data-item="">
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">Pose de clôture</h3>
-            <p class="nv-item-meta">134 jours sans devis</p>
+        <div class="nv-item" data-item="">
+          <h3 class="nv-item-nom">Pose de clôture</h3>
+          <p class="nv-item-etat">Devis en attente depuis 134 jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Pose de clôture s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Pose de clôture s'ouvre.">Faire le devis</button>
         </div>
         <button type="button" class="nv-autres" data-va="proposition-deplie">2 autres<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
       </div>
@@ -1930,25 +1932,25 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Pose de clôture.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Pose de clôture</span><span class="nv-date">26 juil.</span></span>
           <span class="nv-adresse">2 route de Vertou, Vertou</span>
-          <div class="nv-reglette" style="--pos:5.00%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">Brouillon, sans photo</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Rénovation salle de bain.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Rénovation salle de bain</span><span class="nv-date">24 juil.</span></span>
           <span class="nv-adresse">12 rue des Lilas, Nantes</span>
-          <div class="nv-reglette" style="--pos:12.50%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">À vérifier, 6 photos</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Terrasse bois.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Terrasse bois</span><span class="nv-date">22 juil.</span></span>
           <span class="nv-adresse">5 allée des Tilleuls, Nantes</span>
-          <div class="nv-reglette" style="--pos:20.00%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">Vérifié, 3 photos</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Reprise de toiture.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Reprise de toiture</span><span class="nv-date">18 juil.</span></span>
           <span class="nv-adresse">8 impasse du Moulin, Rezé</span>
-          <div class="nv-reglette" style="--pos:37.50%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:37.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait" style="--fait:25%"></b><b class="nv-aimant"></b></div>
           <span class="nv-etat">Correction demandée, 9 photos</span>
         </button>
       </div>
@@ -1982,26 +1984,29 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
             <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : la demande quitte « À faire ».">J'ai vu</button>
           </div>
         </div>
-        <div class="nv-item nv-item-ligne" data-item="">
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">Pose de clôture</h3>
-            <p class="nv-item-meta">134 jours sans devis</p>
+        <div class="nv-item" data-item="">
+          <h3 class="nv-item-nom">Pose de clôture</h3>
+          <p class="nv-item-etat">Devis en attente depuis 134 jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Pose de clôture s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Pose de clôture s'ouvre.">Faire le devis</button>
         </div>
-        <div class="nv-item nv-item-ligne" data-item="">
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">Rénovation salle de bain</h3>
-            <p class="nv-item-meta">136 jours sans devis</p>
+        <div class="nv-item" data-item="">
+          <h3 class="nv-item-nom">Rénovation salle de bain</h3>
+          <p class="nv-item-etat">Devis en attente depuis 136 jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Rénovation salle de bain s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Rénovation salle de bain s'ouvre.">Faire le devis</button>
         </div>
-        <div class="nv-item nv-item-ligne" data-item="">
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">Terrasse bois</h3>
-            <p class="nv-item-meta">138 jours sans devis</p>
+        <div class="nv-item" data-item="">
+          <h3 class="nv-item-nom">Terrasse bois</h3>
+          <p class="nv-item-etat">Devis en attente depuis 138 jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Terrasse bois s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Terrasse bois s'ouvre.">Faire le devis</button>
         </div>
         <button type="button" class="nv-autres" data-va="proposition">Replier<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
       </div>
@@ -2015,25 +2020,25 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Pose de clôture.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Pose de clôture</span><span class="nv-date">26 juil.</span></span>
           <span class="nv-adresse">2 route de Vertou, Vertou</span>
-          <div class="nv-reglette" style="--pos:5.00%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">Brouillon, sans photo</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Rénovation salle de bain.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Rénovation salle de bain</span><span class="nv-date">24 juil.</span></span>
           <span class="nv-adresse">12 rue des Lilas, Nantes</span>
-          <div class="nv-reglette" style="--pos:12.50%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">À vérifier, 6 photos</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Terrasse bois.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Terrasse bois</span><span class="nv-date">22 juil.</span></span>
           <span class="nv-adresse">5 allée des Tilleuls, Nantes</span>
-          <div class="nv-reglette" style="--pos:20.00%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">Vérifié, 3 photos</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Reprise de toiture.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Reprise de toiture</span><span class="nv-date">18 juil.</span></span>
           <span class="nv-adresse">8 impasse du Moulin, Rezé</span>
-          <div class="nv-reglette" style="--pos:37.50%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:37.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait" style="--fait:25%"></b><b class="nv-aimant"></b></div>
           <span class="nv-etat">Correction demandée, 9 photos</span>
         </button>
       </div>
@@ -2067,12 +2072,13 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
             <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : la demande quitte « À faire ».">J'ai vu</button>
           </div>
         </div>
-        <div class="nv-item nv-item-ligne" data-item="">
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">Pose de clôture</h3>
-            <p class="nv-item-meta">134 jours sans devis</p>
+        <div class="nv-item" data-item="">
+          <h3 class="nv-item-nom">Pose de clôture</h3>
+          <p class="nv-item-etat">Devis en attente depuis 134 jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Pose de clôture s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Pose de clôture s'ouvre.">Faire le devis</button>
         </div>
         <button type="button" class="nv-autres" data-va="nuit-deplie">2 autres<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
       </div>
@@ -2086,25 +2092,25 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Pose de clôture.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Pose de clôture</span><span class="nv-date">26 juil.</span></span>
           <span class="nv-adresse">2 route de Vertou, Vertou</span>
-          <div class="nv-reglette" style="--pos:5.00%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">Brouillon, sans photo</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Rénovation salle de bain.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Rénovation salle de bain</span><span class="nv-date">24 juil.</span></span>
           <span class="nv-adresse">12 rue des Lilas, Nantes</span>
-          <div class="nv-reglette" style="--pos:12.50%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">À vérifier, 6 photos</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Terrasse bois.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Terrasse bois</span><span class="nv-date">22 juil.</span></span>
           <span class="nv-adresse">5 allée des Tilleuls, Nantes</span>
-          <div class="nv-reglette" style="--pos:20.00%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">Vérifié, 3 photos</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Reprise de toiture.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Reprise de toiture</span><span class="nv-date">18 juil.</span></span>
           <span class="nv-adresse">8 impasse du Moulin, Rezé</span>
-          <div class="nv-reglette" style="--pos:37.50%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:37.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait" style="--fait:25%"></b><b class="nv-aimant"></b></div>
           <span class="nv-etat">Correction demandée, 9 photos</span>
         </button>
       </div>
@@ -2138,26 +2144,29 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
             <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : la demande quitte « À faire ».">J'ai vu</button>
           </div>
         </div>
-        <div class="nv-item nv-item-ligne" data-item="">
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">Pose de clôture</h3>
-            <p class="nv-item-meta">134 jours sans devis</p>
+        <div class="nv-item" data-item="">
+          <h3 class="nv-item-nom">Pose de clôture</h3>
+          <p class="nv-item-etat">Devis en attente depuis 134 jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Pose de clôture s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Pose de clôture s'ouvre.">Faire le devis</button>
         </div>
-        <div class="nv-item nv-item-ligne" data-item="">
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">Rénovation salle de bain</h3>
-            <p class="nv-item-meta">136 jours sans devis</p>
+        <div class="nv-item" data-item="">
+          <h3 class="nv-item-nom">Rénovation salle de bain</h3>
+          <p class="nv-item-etat">Devis en attente depuis 136 jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Rénovation salle de bain s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Rénovation salle de bain s'ouvre.">Faire le devis</button>
         </div>
-        <div class="nv-item nv-item-ligne" data-item="">
-          <div class="nv-item-texte">
-            <h3 class="nv-item-nom">Terrasse bois</h3>
-            <p class="nv-item-meta">138 jours sans devis</p>
+        <div class="nv-item" data-item="">
+          <h3 class="nv-item-nom">Terrasse bois</h3>
+          <p class="nv-item-etat">Devis en attente depuis 138 jours</p>
+          <div class="nv-gestes">
+            <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Terrasse bois s'ouvre.">Faire le devis</button>
+            <button type="button" class="nv-bouton nv-bouton-trait" data-vu="" data-dit="Dans l'appli : le devis quitte « À faire ».">J'ai vu</button>
           </div>
-          <button type="button" class="nv-bouton nv-bouton-trait" data-dit="Dans l'appli : le devis de Terrasse bois s'ouvre.">Faire le devis</button>
         </div>
         <button type="button" class="nv-autres" data-va="nuit">Replier<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"></path></svg></button>
       </div>
@@ -2171,25 +2180,25 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu { padding-bottom: 0px; }
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Pose de clôture.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Pose de clôture</span><span class="nv-date">26 juil.</span></span>
           <span class="nv-adresse">2 route de Vertou, Vertou</span>
-          <div class="nv-reglette" style="--pos:5.00%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">Brouillon, sans photo</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Rénovation salle de bain.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Rénovation salle de bain</span><span class="nv-date">24 juil.</span></span>
           <span class="nv-adresse">12 rue des Lilas, Nantes</span>
-          <div class="nv-reglette" style="--pos:12.50%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">À vérifier, 6 photos</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Terrasse bois.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Terrasse bois</span><span class="nv-date">22 juil.</span></span>
           <span class="nv-adresse">5 allée des Tilleuls, Nantes</span>
-          <div class="nv-reglette" style="--pos:20.00%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:12.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-aimant"></b></div>
           <span class="nv-etat">Vérifié, 3 photos</span>
         </button>
         <button type="button" class="nv-chantier" data-dit="Dans l'appli : ouvre le chantier Reprise de toiture.">
           <span class="nv-chantier-haut"><span class="nv-chantier-nom">Reprise de toiture</span><span class="nv-date">18 juil.</span></span>
           <span class="nv-adresse">8 impasse du Moulin, Rezé</span>
-          <div class="nv-reglette" style="--pos:37.50%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait"></b><b class="nv-aimant"></b></div>
+          <div class="nv-reglette" style="--pos:37.5%" aria-hidden="true"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b class="nv-fait" style="--fait:25%"></b><b class="nv-aimant"></b></div>
           <span class="nv-etat">Correction demandée, 9 photos</span>
         </button>
       </div>

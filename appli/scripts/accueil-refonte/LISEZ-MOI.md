@@ -29,13 +29,18 @@ leurs pages n'ont été lues qu'à travers les résultats de recherche.
 ## Les choix, et pourquoi
 
 - **La réglette** : Devis, Envoyé, Planifié, Facturé, les mots de
-  `statutLabel` (`src/lib/chantier-etat.ts`). L'aimant se place d'après le
-  statut, jamais à la main ; une correction demandée suppose un devis parti, il
-  est donc dans « Envoyé ».
+  `statutLabel` (`src/lib/chantier-etat.ts`). L'aimant se pose au milieu de la
+  colonne de sa phase, d'après le statut, jamais à la main ; la ligne d'état dit
+  le pas (brouillon, à vérifier, vérifié). Une correction demandée suppose un
+  devis parti : « Envoyé ».
 - **L'or de la ligne d'état reste**, à 2,9 de contraste : sa décision du
   6 septembre 2026 (`ListeChantiers.tsx`). Le reste du texte secondaire passe à
   l'encre douce.
 - **La barre du bas** prend des icônes et des libellés de 11 px (8,5 aujourd'hui).
   Elle est commune à tous les écrans : la retenir, c'est la changer partout.
+- **Les devis en attente gardent « J'ai vu »** et leur titre de l'appli, « Devis
+  en attente depuis 134 jours ». Une première version écrivait « 134 jours sans
+  devis » : faux, le devis existe, il n'est pas parti. La relecture indépendante
+  l'a vu, avec cinq autres défauts, tous corrigés.
 - **Les titres quittent la serif** pour la police du système, celle de la charte
   Brume moderne (`chartes.ts`).
