@@ -22,7 +22,8 @@ import { ADRESSE } from "./_adresse";
  * qu'elle a bien pris avant de mesurer : une marge restée à zéro rendrait un
  * vert qui ne prouve rien (`CLAUDE.md` §5).
  *
- * **Sait échouer** : jouée sur le cadre d'avant ce lot, la page glisse de
+ * **Sait échouer, et le prouve à chaque passage** : elle remet le cadre d'avant
+ * dans la page, et doit alors la voir dépasser de
  * 91 pixels.
  */
 
@@ -90,6 +91,24 @@ async function main() {
   assert.ok(
     Math.abs(apres.y - avant.y) < 0.5,
     `« Vos chantiers » a bougé de ${Math.round(avant.y - apres.y)} px vers le haut`
+  );
+
+  // ── 3. La mesure sait échouer : l'ancien cadre, remis dans la page ────────
+  // Joué dans la même page plutôt que sur une autre construction : c'est la
+  // même mesure, sur le même écran, et elle doit voir les 91 pixels.
+  const debordAncien = await page.evaluate(() => {
+    const cadre = document.querySelector<HTMLElement>(".atlas-cadre");
+    if (!cadre) return null;
+    const actuel = cadre.style.minHeight;
+    cadre.style.minHeight = "calc(100dvh - var(--atlas-bandeau))";
+    const debord = document.scrollingElement!.scrollHeight - window.innerHeight;
+    cadre.style.minHeight = actuel;
+    return debord;
+  });
+  assert.ok(debordAncien !== null, "Le cadre de l'application est introuvable : la mesure ne sait pas échouer");
+  assert.ok(
+    Math.abs(debordAncien - MARGE_DE_SON_IPHONE) <= 1,
+    `Avec l'ancien cadre, la page devait dépasser de ${MARGE_DE_SON_IPHONE} px ; elle dépasse de ${debordAncien} : la mesure ne voit pas le défaut`
   );
 
   await browser.close();
