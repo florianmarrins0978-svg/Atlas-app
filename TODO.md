@@ -16,7 +16,9 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 **Sa réponse : « Ouais, c'est bien »** (la règle). **Elle ne se code pas sans la case patron** : « tout le monde est pris » suppose de savoir si le patron va sur les chantiers. Sans la case, un patron qui travaille avec un seul salarié verrait « complet » dès que ce salarié est coché, alors qu'il reste libre pour le second chantier (aujourd'hui : « incomplet », juste par hasard). Les deux partent donc dans le même lot ; les comptes existants gardent « le patron ne compte pas » tant qu'il ne coche pas la case, ce qui laisse intact son cas de Julien et Antoine.
 
-**Reste** : la planche de la case patron, posée sur le vrai écran (`CLAUDE.md` §3 bis, 2 quinquies), qui demande un serveur, donc son « oui ». Rien dans `src/`.
+**La planche, sur son « oui » du même soir** : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/case-patron.html`, posée sur le vrai planning et le vrai écran Équipe (`appli/scripts/case-patron/`). Dans Équipe, en tête de la liste des salariés : une ligne « Vous, Sur les chantiers » et son interrupteur (le rond de « Vous » d'Accès, l'interrupteur de « Demander une preuve »). Allumée : « Vous » en tête des noms à cocher sur le planning, et Karim et Lucas seuls laissent le matin incomplet. Éteinte : Vous quitte la liste, Karim et Lucas ferment le matin, comme aujourd'hui. La ligne n'existe pas à zéro salarié. Rien dans `src/`.
+
+**À trancher par lui** : la planche. **Au codage** : où ranger le réglage (une colonne de `entreprises`, éteinte par défaut pour les comptes existants), comment le patron se coche (`equipes_du_chantier` relie une ligne d'`equipes` : le patron n'en a pas), et la ligne « Vous, n° 0 » des entreprises déclarées (`VosSalaries.tsx`), qui est déjà à cette place : les deux doivent n'en faire qu'une.
 
 ## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
 
