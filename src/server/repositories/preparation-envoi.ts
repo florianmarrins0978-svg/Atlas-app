@@ -19,7 +19,7 @@ import {
   fenetreProposition,
   fenetrePatron,
   HORIZON_OCCUPATION_PATRON_JOURS,
-  libelleDuree,
+  phraseJourComplet,
   type FenetreProposition,
   versJourIso,
   ajouterJours,
@@ -621,7 +621,7 @@ export async function verifierJourPropose(
     jour,
     retenable: true,
     raison: joindre(
-      `Ce jour est complet, ${libelleDuree(preparation.dureeDemiJournees).toLowerCase()} n'y tient pas. Vous pouvez le proposer quand même.`,
+      phraseJourComplet(preparation.dureeDemiJournees),
       remarqueProche
     ),
     alternative: jourLibreLePlusProche(jour, horizon, libre),

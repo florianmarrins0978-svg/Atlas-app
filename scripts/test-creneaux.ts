@@ -7,6 +7,7 @@ import {
   dureeDuChantier,
   dureeEnDemiJournees,
   libelleDuree,
+  phraseJourComplet,
   cleCreneau,
   fenetreProposition,
   DUREE_PAR_DEFAUT_DEMI_JOURNEES,
@@ -245,6 +246,17 @@ cas("les durées se disent en français", () => {
   // demi », deux fautes dans trois mots.
   assert.equal(libelleDuree(3), "une journée et demie");
   assert.equal(libelleDuree(5), "2 jours et demi");
+});
+
+cas("un jour complet se dit avec le verbe accordé à la durée", () => {
+  // **Vu à l'écran d'envoi le 7 décembre 2026** : « Ce jour est complet, 2 jours
+  // n'y tient pas. » Il a demandé qu'on corrige la faute.
+  const suite = "Vous pouvez le proposer quand même.";
+  assert.equal(phraseJourComplet(4), `Ce jour est complet, 2 jours n'y tiennent pas. ${suite}`);
+  assert.equal(phraseJourComplet(5), `Ce jour est complet, 2 jours et demi n'y tiennent pas. ${suite}`);
+  assert.equal(phraseJourComplet(2), `Ce jour est complet, une journée n'y tient pas. ${suite}`);
+  assert.equal(phraseJourComplet(3), `Ce jour est complet, une journée et demie n'y tient pas. ${suite}`);
+  assert.equal(phraseJourComplet(1), `Ce jour est complet, une demi-journée n'y tient pas. ${suite}`);
 });
 
 console.log("\n=== Ce qu'on coche est un SALARIÉ, et la capacité reste celle des équipes ===");

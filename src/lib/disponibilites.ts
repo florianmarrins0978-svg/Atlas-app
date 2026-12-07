@@ -710,6 +710,20 @@ export function libelleDuree(demiJournees: number): string {
 }
 
 /**
+ * Ce que l'écran d'envoi dit d'un jour complet qu'il touche quand même.
+ *
+ * **Vu à l'écran le 7 décembre 2026** : « 2 jours n'y tient pas ». La phrase
+ * collait un verbe au singulier derrière `libelleDuree`, juste tant que la
+ * durée tient en une journée. Le nombre se lit sur le libellé lui-même : un
+ * seuil recopié ici divergerait le jour où ses mots changent.
+ */
+export function phraseJourComplet(demiJournees: number): string {
+  const duree = libelleDuree(demiJournees);
+  const verbe = /^\d+ jours/.test(duree) ? "tiennent" : "tient";
+  return `Ce jour est complet, ${duree} n'y ${verbe} pas. Vous pouvez le proposer quand même.`;
+}
+
+/**
  * La durée **en abrégé**, dans les mots de la liste où il la choisit.
  *
  * **Deux registres, et c'est délibéré.** `libelleDuree` écrit de la prose —

@@ -341,6 +341,15 @@ async function main() {
     );
     // Prévenir sans montrer la sortie, c'est le laisser chercher à l'aveugle.
     assert.ok(v.alternative, "aucun jour libre proposé à côté");
+
+    // **Le verbe suit la durée** : l'écran disait « 2 jours n'y tient pas »
+    // (vu le 7 décembre 2026).
+    const deuxJours = await verifierJourPropose(ctx, chantier.id, dans(2), 4, LUNDI);
+    assert.match(
+      deuxJours.raison ?? "",
+      /2 jours n'y tiennent pas/,
+      `le verbe ne s'accorde pas : « ${deuxJours.raison} »`
+    );
   });
 
   await test("et ce qu'il a proposé, son client peut le prendre", async () => {
