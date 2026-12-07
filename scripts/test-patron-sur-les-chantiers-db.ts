@@ -139,10 +139,20 @@ async function main() {
 
   await essai("SON COLLÈGUE : le patron libre laisse le jour ouvert, coché il le ferme", async () => {
     // Deux chantiers par jour, deux salariés. Karim et Lucas sur le même
-    // chantier : sans le patron, tout le monde est pris.
+    // chantier, la journée entière : sans le patron, tout le monde est pris.
+    //
+    // **Les deux demi-journées, et pas le matin seul.** Un jour se barre au
+    // client quand un chantier d'une journée ne peut plus y COMMENCER
+    // (`src/lib/jours-barres.ts`) : le matin plein et l'après-midi à moitié
+    // libre, il commence l'après-midi, et le jour reste offert. La première
+    // version ne cochait que le matin ; jouée pour la première fois dans la
+    // batterie du 7 décembre 2026, elle a rougi sur un produit juste.
     const { ctx, chantier } = await monter(false);
-    await basculerEquipeDuChantier(ctx, chantier.id, "matin", KARIM);
-    await basculerEquipeDuChantier(ctx, chantier.id, "matin", LUCAS);
+    const toutLeJour = async (rang: number) => {
+      for (const demi of ["matin", "apres_midi"] as const) await basculerEquipeDuChantier(ctx, chantier.id, demi, rang);
+    };
+    await toutLeJour(KARIM);
+    await toutLeJour(LUCAS);
     assert.equal(await lundiFerme(ctx), true, "à deux, Karim et Lucas pris ne ferment plus le jour");
 
     // Lui aussi part sur les chantiers : il reste quelqu'un.
@@ -150,7 +160,7 @@ async function main() {
     assert.equal(await lundiFerme(ctx), false, "le patron libre n'est pas compté");
 
     // Il se coche avec eux : plus personne.
-    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+    await toutLeJour(RANG_DU_PATRON);
     assert.equal(await lundiFerme(ctx), true, "sa coche ne compte pas parmi les gens pris");
   });
 

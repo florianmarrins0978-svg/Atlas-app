@@ -558,7 +558,11 @@ async function main() {
 
   await test("TOUTES ses équipes sur une JOURNÉE ferment le jour au client", async () => {
     const ctx = await contexte(`journee-${Date.now()}@t.test`);
-    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 2 });
+    // **Deux salariés déclarés, et il le faut** (7 décembre 2026) : depuis
+    // `placesPrises`, une entreprise réglée à zéro salarié ne coche personne,
+    // et seuls ses chantiers comptent. Sans eux, ce contrôle posait deux
+    // coches que l'écran ne sait pas faire, et rougissait sur un produit juste.
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 2, nombreSalaries: 2 });
 
     const eric = await chantiersRepo.creerChantier(ctx, { nom: "Mr. Eric" });
     await chantiersRepo.mettreAJourDureeEquipe(ctx, eric.id, { dureePrevue: "1 journée" });
@@ -592,7 +596,9 @@ async function main() {
     // « toutes les équipes ⇒ jour fermé » : l'après-midi reste libre, donc le
     // jour reste proposable.
     const ctx = await contexte(`demi-${Date.now()}@t.test`);
-    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 2 });
+    // Deux salariés, comme sa moitié d'au-dessus : sans eux, les coches ne
+    // compteraient pas et ce contrôle serait vert quoi qu'il arrive.
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 2, nombreSalaries: 2 });
 
     const eric = await chantiersRepo.creerChantier(ctx, { nom: "Mr. Eric" });
     await chantiersRepo.mettreAJourDureeEquipe(ctx, eric.id, { dureePrevue: "une demi-journée" });
