@@ -6,7 +6,7 @@
 // client posé sur le mardi 15 décembre (pour que la carte du jour porte un
 // chantier, comme sur sa capture), puis « Ajouter », « Un client », un nom
 // inconnu et sa fiche. Usage, le serveur tournant sur la base de démo :
-//   ATLAS_ADRESSE=http://localhost:3001 node appli/scripts/duree-du-chantier/figer.mjs <dossier>
+//   ATLAS_ADRESSE=http://localhost:3001 node appli/scripts/duree-et-salaries/figer.mjs <dossier>
 // Données inventées : M. Garnier, Mme Lefort, leur numéro, leur adresse.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { ouvrir, feuilles, corps, BASE } from "../../../scripts/planche-figee/figer.mjs";
@@ -37,6 +37,16 @@ if (!dejaLa) {
   await page.locator('[data-atlas="poser-le-client"]').click();
   await page.getByText("M. Garnier").first().waitFor({ timeout: 20000 });
   await page.waitForTimeout(1200);
+}
+
+// Sa capture a la fiche d'intervention de M. Garnier refermée : l'appli se
+// souvient de la dernière ouverte, on la referme comme lui.
+const ficheOuverte = await page.evaluate(() =>
+  /rotate\(180deg\)/.test(document.querySelector('[data-atlas="chevron-fiche"]')?.getAttribute("style") ?? "")
+);
+if (ficheOuverte) {
+  await page.locator('[data-atlas="chevron-fiche"]').first().click();
+  await page.waitForTimeout(700);
 }
 
 // L'écran de sa capture : un second client, inconnu, et sa fiche remplie.
