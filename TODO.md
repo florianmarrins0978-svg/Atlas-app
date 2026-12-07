@@ -1,5 +1,28 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
+
+Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les
+déplacer… je reste appuyé sur la ligne du milieu et hop, je peux la slider en
+bas ou en haut »*.
+
+**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html
+(`appli/scripts/devis-glisser-une-ligne/`, figée sur le vrai devis de la
+démonstration, trois lignes à 20 % et une à 10 %). Rester appuyé 500 ms
+soulève la ligne, glisser la place, relâcher la pose. **A** : elle reste dans
+sa TVA. **B** : elle peut passer dans l'autre TVA, les sous-totaux et la TVA
+suivent. Dans les deux, relâcher sans glisser ouvre « Déplacer cette ligne »
+comme aujourd'hui, et un glissé rapide fait défiler la page. **Rien n'est
+codé.**
+
+**Pour le code, une fois son choix donné** : l'appui long existe déjà
+(`useAppuiLong`, 500 ms, 10 px, actif quand plusieurs TVA se nomment) et
+ouvre la feuille ; il doit aussi soulever, et marcher avec une seule TVA.
+`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) existe et
+rien ne l'appelle. B change le taux d'une ligne en la posant : c'est
+`deplacerVers` d'aujourd'hui, au bout du glissé. Niveau 3 (devis) : un lot à
+part, et sa batterie avec son « oui ».
+
 ## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
 
 Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
@@ -47,9 +70,11 @@ Sa demande : *« fais-moi aussi quelque chose de mieux à partir du moment où j
 
 **Ce sur quoi la planche revient, et c'est délibéré** : les trois voies en mots d'or (sa planche du 18 septembre) deviennent des onglets ; « Fermer » sous les voies (sa réponse C du 17 septembre) devient « Annuler », en bas, à côté de « Poser ». **Pour le code** : `AjoutAuJour.tsx` (les voies) et `AjoutDunClient.tsx` (les deux formulaires) ; les repères des suites sont gardés (`voie-client`, `voie-temps`, `voie-chantier`, `nom-du-client`, `client-trouve`, `fiche-a-creer`, `quoi-cest`, `annuler-ajout`, `poser-le-client`). **Pas montré sur la planche, à placer au code** : les demi-journées rendues (« ½ »), les devis envoyés (`CommentIlSigne`) et les devis expirés deviennent des lignes de la même liste « En attente d'un jour », avec leur mot en dessous du nom ; la base de démo n'en porte pas.
 
-## ⏳ LA DURÉE ET LES SALARIÉS AU PLANNING : B POUR LA DURÉE, A POUR LES SALARIÉS ; RESTE LA COULEUR DE LA DURÉE (7 décembre 2026)
+## ⏳ LA DURÉE ET LES SALARIÉS AU PLANNING : B POUR LA DURÉE, EN CASES DORÉES ; A POUR LES SALARIÉS (7 décembre 2026)
 
 **Ses choix, le 7 décembre au soir** : *« Je garde la B pour la durée et la A [pour les salariés] ; par contre pour la durée je veux pas les boutons noirs, propose autre chose qui va avec le style de l'appli »*. Donc : **durée B** (deux moitiés, les deux font la journée) et **salariés A** (« Valider » en bouton plein), toutes deux **retenues**. Ce qui reste ouvert : la peinture de la B, sur une seconde planche, https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-sans-noir.html (`appli/scripts/duree-sans-noir/composer.mjs`) : **Cases** (recommandée : deux cases taillées comme les champs du dessus, une coche carrée), **En or** (la même piste, l'or pâle à la place de l'encre), **Mots** (« + Matin », la grammaire des salariés qu'il a gardée). Et la question (2) ci-dessous, pas encore répondue. **Rien n'est codé** tant que la couleur n'est pas choisie.
+
+**Puis les Cases, le même soir** : *« Les cases, mets-les avec entouré en doré. Et à partir du moment où on clique dessus, le doré il devient plus gras et le petit carré à l'intérieur il se coche comme c'est déjà le cas »*. **Cases retenues.** Leur dernière peinture attend son regard : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-cases-dorees.html (le même composeur, `--dorees`) : au repos, un filet d'or de 1,5 px ; touchée, 2,5 px, avec le voile d'or et la coche carrée d'avant ; le petit carré au repos garde son filet gris, il ne l'a pas demandé en or. **Pour le code** : un filet d'or au repos se lit à 2,8 contre la crème, sous les 3 de la règle des contours (WCAG 1.4.11) ; le mot « Matin » en encre douce porte la lecture, l'or n'est que le cadre.
 
 
 **La planche**, sur le vrai planning figé (base de démo neuve, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-et-salaries.html (`appli/scripts/duree-et-salaries/` : `figer.mjs` pour le formulaire, `figer-salaries.mjs` pour les salariés, `composer.mjs`). Deux rangées d'étapes, une par sujet, chacune avec « Aujourd'hui ». **Rien n'est codé.**
@@ -62,38 +87,33 @@ Sa demande : *« fais-moi aussi quelque chose de mieux à partir du moment où j
 
 **Pour le code** : la liste vit dans `CarteDuJour.tsx` (le bloc `Choisir` qui finit par « Fermer », `data-fini`), avec `MotAChoisir` et `PastilleEquipe` d'`ElementsDuPlanning.tsx`. `Choisir` sert aussi à quatre autres écrans du planning : ne changer que celui de la carte du jour. Ce que la planche ne montre pas et qui doit survivre : un salarié absent toute la demi-journée reste grisé et intouchable, et les jours de présence s'écrivent à côté du prénom (`cocheRefuseeDe`, `joursDeLaPastilleDe`). Le libellé de la ligne refermée suit `ditQuiPart` (« Jean », « Jean et Pierre », « Jean +2 »), inchangé. Les suites lisent `data-atlas="equipe"`, `data-choix`, `aria-pressed` et `data-fini` : B retire `data-fini` (plus de bouton), à adapter avec elles. « Salarié absent ? » (`PasLaCeJour.tsx`) n'emploie pas cette liste : il ne bouge pas.
 
-## ⏳ À REGARDER PAR LUI (7 décembre 2026) : Vos chantiers, refait en entier
+## ⏳ À REGARDER PAR LUI (7 décembre 2026) : la porte de vos clients
 
-Sa demande : *« une planche pour la première page chantier ; j'aimerais
-qu'elle fasse plus professionnelle, là j'ai l'impression qu'elle fait un peu
-enfantin »*. « La première page chantier », dans ses mots, c'est l'accueil
-« Vos chantiers » (déjà dit ainsi le 25 octobre et le 9 novembre).
+Sa demande, au bout de deux planches de l'accueil : *« garde-moi la page comme
+aujourd'hui et modifie-moi juste la porte d'entrée pour nos clients.
+Propose-moi plusieurs styles pour vos clients en gardant le style de
+l'application, donc en doré. »*
 
-**La première planche est refusée** (`appli/soignee/accueil-professionnel.html`,
-trois habillages A, B, C du même écran) : *« tu m'as juste modifié vos
-chantiers. Moi je veux que tu me refasses l'entièreté de la page en plus
-professionnel […] Va vérifier sur internet ce qui se fait de mieux »*. Elle
-reste publiée pour le chemin, sans le mot « nouveau ».
+**Le chemin, pour ne pas le refaire** : `appli/soignee/accueil-professionnel.html`
+(trois habillages du même écran) refusée, *« tu m'as juste modifié vos
+chantiers »* ; `appli/soignee/accueil-refonte.html` (toute la page redessinée)
+non retenue, *« garde-moi la page comme aujourd'hui »*. **L'accueil reste tel
+qu'il est.**
 
-**La planche qui attend** : `appli/soignee/accueil-refonte.html`. Toute la page
-redessinée sur les données figées de la démonstration : « Créer un devis » et
-« Clients » sous le titre ; le tableau « À faire » (la réponse du client, les
-devis en attente, chacun avec son bouton) ; le tableau « En cours », chaque
-chantier sur sa réglette Devis, Envoyé, Planifié, Facturé ; une barre du bas à
-icônes et libellés de 11 px. Onglets « En Nuit » et « Aujourd'hui ». La
-recherche, les sources et les choix sont dans
-`appli/scripts/accueil-refonte/LISEZ-MOI.md`.
-
-**Ce que la retenir engage** : la barre du bas est commune à tous les écrans
-(`AtlasBottomNav.tsx`) ; les titres passent de la serif à la police du système
-(celle de Brume moderne) ; l'affiche centrée et ses onze grains d'or (11 août)
-partent, la bulle verte de l'assistant aussi. L'or de la ligne d'état reste,
-son choix du 6 septembre.
+**La planche qui attend** : `appli/soignee/porte-vos-clients.html`, sur le vrai
+accueil figé. Seul « Vos clients » change, à sa place, en or : A pastille au
+trait, B pastille pleine (la carte ambre), C rond d'or avec le client dedans,
+D toute la largeur entre deux filets ; et, sur sa seconde demande du soir
+(*« une case où il n'y a pas le mot vos chantiers en gros en haut »*), E et F
+sans le titre, la porte montée sur la ligne de l'assistant (E en pastille, F en
+grand). « Voir en Nuit » les montre en sombre.
+Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 
 | reste | qui |
 |---|---|
-| dire oui, non, ou ce qui ne va pas | lui |
-| coder le choix (`EcranChantiers.tsx`, `ListeChantiers.tsx`, `Notifications.tsx`, `AtlasBottomNav.tsx`, `globals.css`) ; `globals.css` est un plancher : niveau 3, sa batterie sur son « oui » | une session |
+| choisir A, B, C, D, E ou F | lui |
+| ce qu'on ajoute à l'accueil, s'il le veut : le prévu du jour, l'argent à encaisser (proposés le 7 décembre au soir) | lui |
+| coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
 ## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)
 
