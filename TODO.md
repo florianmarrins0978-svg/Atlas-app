@@ -46,6 +46,14 @@ Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `
 2. **« Élagage » avec un É majuscule n'est pas reconnu** quand l'IA ne donne pas la nature (`natureDuLibelle`, `src/lib/natures-prestation.ts` : « Élagage d'un chêne » rend `null`, « elagage d'un chêne » rend `elagage`). Le `\b` d'une expression régulière ne voit pas de frontière avant une lettre accentuée. Test rouge d'abord.
 3. **Le panneau sans prix propose « Compléter la durée et l'équipe » même quand il les a dictées** (`src/app/chantiers/[id]/DevisDepuisDictee.tsx`). Sur son compte neuf, ce qui manque est son prix du jour : le bouton utile mènerait à ses tarifs. Changement d'écran : maquette d'abord (`CLAUDE.md` §3 bis).
 
+## ⏳ UNE PLANCHE À REGARDER : ZOOMER SUR LA FACTURE (7 décembre 2026)
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html`. Sa capture de « Voir un exemple » : *« Dans voir un exemple je peux pas zoomer »*, puis *« Fais-moi une planche d'abord »*. **Rien n'est codé.**
+
+- **La cause** : `VIEWPORT` de `src/app/layout.tsx` porte `maximumScale: 1`, donc aucun pincement nulle part. On ne le retire pas : tout l'écran grandirait, en-tête et barre du bas compris.
+- **Ce que la planche propose** : dans la visionneuse (`src/app/documents/pdf/VisionneusePdf.tsx`), deux doigts agrandissent la page seule, de 1 à 4 fois, en gardant sous les doigts le point touché ; un doigt fait défiler la page agrandie dans les deux sens ; deux touches rapides agrandissent à 2,5 fois ou reviennent ; « Page entière » apparaît dès que la page est agrandie ; Ctrl et la molette sur l'ordinateur.
+- **À tenir en codant** : la toile se repeint à la taille agrandie, sinon le texte devient flou (la planche triche avec une image de 2 736 points) ; la visionneuse sert onze écrans (devis, factures, avoirs, fiches de sécurité, contrats…), le geste vaut pour tous ; sur l'aperçu d'un devis brouillon, les lignes à toucher pour couper la page doivent rester touchables, et deux touches rapides ne doivent pas choisir une ligne.
+
 ## ~~UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI~~ TRANCHÉ LE 6 DÉCEMBRE 2026 : ON GARDE TOUT
 
 `appli/soignee/les-verts-de-l-appli.html`. Sa réponse : *« les boutons, on n'y touche pas en fait, on laisse comme c'est »*, et, à la question « quels boutons ? » : les verts. Les huit verts d'Origine restent tels quels ; ne pas rouvrir sans lui.
