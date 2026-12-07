@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { auth } from "../auth";
@@ -33,7 +34,16 @@ export class AucuneEntrepriseError extends Error {
 // Limite MVP assumée : un utilisateur n'a qu'une seule entreprise active pour
 // l'instant (première adhésion trouvée) — le changement d'entreprise pour un
 // utilisateur multi-sociétés n'est pas encore un besoin du produit.
-export async function getCurrentCtx(): Promise<Ctx> {
+//
+// **Une fois par REQUÊTE, et jamais d'une requête à l'autre** (`cache()` de
+// React, 7 décembre 2026). Un écran la demande deux fois au moins (la garde,
+// puis la page), et chaque fois relisait la coupure, la sortie et l'adhésion :
+// six allers vers la base, l'un après l'autre, sur CHAQUE changement d'écran.
+// La mémoire de `cache()` meurt avec le rendu : la requête suivante relit tout,
+// et c'est ce qui garde « Me déconnecter partout » immédiat. Une action
+// serveur n'en a pas (React ne mémorise que pendant un rendu) : elle relit à
+// chaque appel, comme avant ; le rendu qui la suit repart d'une mémoire vide.
+export const getCurrentCtx = cache(async function getCurrentCtx(): Promise<Ctx> {
   // Dérogation strictement réservée aux tests automatisés : impossible à
   // activer en production (double garde — NODE_ENV et présence explicite de
   // la variable), utilisée uniquement pour exercer les Server Actions depuis
@@ -137,7 +147,7 @@ export async function getCurrentCtx(): Promise<Ctx> {
     // s'accroche, pour qu'une autre session du même utilisateur n'en profite pas.
     sessionId,
   };
-}
+});
 
 async function resoudreAdhesion(utilisateurId: string): Promise<{ entrepriseId: string }> {
   return db.transaction(async (tx) => {

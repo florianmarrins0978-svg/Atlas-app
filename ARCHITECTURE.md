@@ -39293,3 +39293,53 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 
 **Tenu par** `scripts/test-lancement-sans-cookie.ts` (la règle, et le script de la page joué dans un bac à sable ; vu rouge sur deux versions cassées) et `scripts/test-mot-de-passe-au-relancement-e2e.ts` (connecté, la première page servie sans cookie : il doit arriver sur ses chantiers ; sans session, la porte en deux demandes au plus). Le même geste sur un serveur d'essai : sans la parade, la porte ; avec, l'accueil.
 
+
+## §652 : Les lectures d'un écran se font dans une seule transaction, et la session se lit une fois par requête
+
+**Sa phrase du 7 décembre 2026** : *« quand je clique pour passer de page en page, il y a presque une demi-seconde à chaque fois »*. Mesuré (`scripts/mesurer-changement-d-ecran.mts`, base servie à travers `scripts/relais-latence-base.mjs`) : un écran attend la base en file, un aller après l'autre. Paysage en fait 38 avant de partir, Terminés 117. Deux causes, toutes deux dans ce qui précède la page elle-même :
+
+| | avant | maintenant |
+|---|---|---|
+| une lecture par `withEntreprise` | cinq allers : ouvrir, poser le contexte, relire l'adhésion, lire, fermer | dans `lireLEcran`, un aller ; la cérémonie une fois pour l'écran |
+| `getCurrentCtx` | relue par la garde, puis par la page : six allers de plus à chaque écran | `cache()` de React : une fois par rendu |
+
+**`lireLEcran(ctx, fn)`** (`src/server/db/with-entreprise.ts`) ouvre une transaction en lecture seule (`begin read only`) par le même chemin que `withEntreprise`, donc avec la même vérification d'adhésion, de compte fermé et de lecture seule. Tout `withEntreprise` appelé dans `fn` pour la même personne et la même entreprise, sans option, y lit directement (`AsyncLocalStorage`). Les dépôts ne changent pas.
+
+**Ce qui garde le comportement d'avant, et ce qui le tient** (`scripts/test-lecture-d-ecran-db.ts`, 20 cas ; vu rouge sur sept versions cassées, une par garantie : deux d'entre elles passaient la première version de la suite, qui a reçu les deux cas qui manquaient) :
+
+| | |
+|---|---|
+| une autre entreprise, même de la même personne | sa propre transaction, son propre contexte |
+| une autre personne | sa propre transaction, donc son adhésion vérifiée (et refusée si elle n'en est pas) |
+| une option (`pourSortirDeLEssai`, `pourRouvrirLeCompte`, et toute option future) | sa propre transaction |
+| une écriture | refusée par Postgres (lecture seule), rejouée dans sa propre transaction, qui décide comme avant, `LectureSeuleError` comprise |
+| une erreur de la base | abîme la transaction partagée : la lecture fautive et celles d'après sont rejouées chacune dans la sienne. L'erreur qui doit remonter remonte telle quelle |
+| une erreur **avalée** par la lecture | un témoin posé sur chaque requête de la transaction partagée la voit avant la lecture (`surveillerLesErreurs`) ; la lecture est rejouée. L'état « E » de Postgres seul ne suffisait pas : il arrive dans le message suivant, parfois après que la lecture a rendu la main, et une écriture avalée s'est perdue sur une des deux exécutions de la version cassée |
+| une lecture oubliée par l'écran | la transaction attend qu'elle finisse avant de se fermer. Sinon elle écrirait sur une connexion rendue au pool, dans la transaction d'un autre |
+| une lecture partie après la fin | sa propre transaction |
+| l'ouverture refusée (pas membre, compte fermé) | `fn` est jouée sans transaction partagée : chaque lecture rend son propre refus, que la garde distingue comme avant |
+| un réglage posé par une lecture (`set_config`) | vivrait jusqu'à la fin de l'écran. `app.utilisateur_id`, qui ouvre les tables d'une personne, n'est posé que dans un `db.transaction` que sa fonction ouvre elle-même, jamais dans un fichier qui appelle `withEntreprise` : le cas 20 le relit dans `src/` |
+
+**Ce qui n'y entre pas** : un appel extérieur (l'Urssaf dans Terminés, `releverLesDemandes`) et une écriture volontaire. Ils tiendraient la connexion pendant l'attente, ou seraient rejoués.
+
+**Ce qui dépend de drizzle** : la connexion sous la transaction se lit par `tx._.session.client`, qui n'est pas exposé. Si une montée de version la cache, `lireLEcran` ne partage plus rien et l'écrit au journal, et `test-lecture-d-ecran-db` rougit (« dans un écran, deux lectures successives lisent dans la même »).
+
+**`getCurrentCtx` mise en `cache()`** (`src/server/session-ctx.ts`) : la mémoire de React ne vit que pendant un rendu (`resolveRequest()` du serveur de React ; hors rendu, une `Map` neuve à chaque appel). Une action serveur relit donc à chaque appel ; le rendu qui suit une action repart d'une mémoire vide ; la requête suivante relit tout. « Me déconnecter partout » reste immédiat.
+
+**Où c'est employé** : la garde (`garderLaPage`, l'accès et la carte dans la même transaction) et Terminés (tout ce qui suit la relève de l'Urssaf). Les autres écrans gardent leurs lectures telles quelles ; ils gagnent la session lue une fois et la garde regroupée.
+
+**Mesuré le 7 décembre 2026**, version bâtie, base de démonstration, à travers le relais (environ deux millisecondes par aller ; quatre tours, toucher jusqu'à l'écran) :
+
+| écran | allers avant | allers après | toucher avant | toucher après |
+|---|---|---|---|---|
+| Terminés | 117 à 121 | 55 à 59 | 375 à 420 ms | 225 à 247 ms |
+| Réglages | 60 à 72 | 44 | 248 à 272 ms | 149 à 191 ms |
+| Planning | 99 à 100 | 89 à 90 | 235 à 297 ms | 191 à 254 ms |
+| Paysage | 38 à 42 | 28 à 32 | 154 à 169 ms | 133 à 173 ms |
+| Chantiers | 130 | 120 | 207 à 264 ms | 185 à 237 ms |
+
+**Chantiers n'est pas regroupé, et c'est mesuré** : ses dix-neuf lectures partent ensemble (`Promise.all`) sur plusieurs connexions. Dans une seule transaction, elles passent l'une après l'autre sur une seule : 52 allers au lieu de 120, mais 197 à 276 ms au lieu de 185 à 237. Le parallèle gagne ici. Un écran qui lit en file (`await` après `await`, comme Terminés) gagne ; un écran qui lit en parallèle, non, sauf en charge sur la base (deux connexions rouvertes après une pause au lieu de dix), ce qui ne se mesure pas d'ici.
+
+**Ce que ces chiffres ne disent pas** : le vrai trajet jusqu'à la base d'en ligne, le processeur d'en ligne (0,5 vCPU) et le réseau du téléphone. Le gain en ligne se lit sur son téléphone, pas ici.
+
+**Écarté** : garder l'adhésion en mémoire pour toute la requête. Une action qui change l'abonnement puis relit verrait l'ancien, et la lecture seule d'un essai terminé tiendrait à un cache. Regrouper en une transaction garde la vérification à sa place, une fois par écran.

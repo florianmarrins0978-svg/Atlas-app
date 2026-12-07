@@ -25,6 +25,8 @@ import { cheminAutorise } from "@/lib/acces-roles";
 import { etatDeLAnnee } from "@/lib/mon-annee";
 import { getRole } from "@/server/autorisation";
 import { porteMonAnnee } from "@/server/repositories/mon-annee";
+import { lireLEcran } from "@/server/db/with-entreprise";
+import type { Ctx } from "@/server/repositories/context";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +75,14 @@ export default async function TerminesPage({ searchParams }: { searchParams: Pro
   // l'écran ne la compte. Au plus une fois par quelques minutes, et rien pour
   // une entreprise non déclarée ; une Urssaf muette laisse tout tel quel.
   await releverLesDemandes(ctx);
+  // **Le reste se lit dans UNE transaction** (7 décembre 2026, sa demi-seconde
+  // à chaque écran) : une douzaine de lectures qui en ouvraient chacune une
+  // (`lireLEcran`). La relève de l'Urssaf reste dehors : elle appelle
+  // l'extérieur et écrit, et tiendrait la connexion ouverte pendant ce temps.
+  return lireLEcran(ctx, () => lireLesTermines(ctx, chantierDemande));
+}
+
+async function lireLesTermines(ctx: Ctx, chantierDemande: string | undefined) {
   const chantiers = await listerChantiersTermines(ctx);
   const lignes = preparer(chantiers);
   // **Le mois du jour se décide ICI, sur le serveur.** Calculé dans le

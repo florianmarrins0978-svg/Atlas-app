@@ -1,4 +1,6 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { and, eq, sql } from "drizzle-orm";
+import type { PgTransactionConfig } from "drizzle-orm/pg-core";
 import { db, type DbOrTx } from "./client";
 import { abonnements, entreprises, membresEntreprise } from "./schema";
 import { enLectureSeule } from "@/lib/abonnements";
@@ -115,6 +117,228 @@ export async function withEntreprise<T>(
   fn: (tx: DbOrTx) => Promise<T>,
   options: OptionsEntreprise = {}
 ): Promise<T> {
+  const lecture = lectureEnCours.getStore();
+  if (lecture && laLecturePeutServir(lecture, utilisateurId, entrepriseId, options)) {
+    const reponse = await dansLaLecture(lecture, fn);
+    if (reponse.servie) return reponse.valeur;
+  }
+  return transactionDeLEntreprise(utilisateurId, entrepriseId, fn, options);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UNE SEULE TRANSACTION POUR LES LECTURES D'UN ÉCRAN — 7 décembre 2026.
+//
+// Sa phrase : *« quand je clique pour passer de page en page, il y a presque
+// une demi-seconde à chaque fois »*. Mesuré (`scripts/mesurer-changement-d-
+// ecran.mts`) : un écran attend la base en file, un aller après l'autre, et
+// chaque lecture paie ici cinq allers (ouvrir, poser le contexte, relire
+// l'adhésion, lire, fermer) pour UN seul utile. Terminés en fait 117.
+//
+// `lireLEcran` ouvre UNE transaction en lecture seule, vérifie l'adhésion UNE
+// fois, et chaque `withEntreprise` appelé dedans pour la même personne et la
+// même entreprise y lit directement : un aller au lieu de cinq. Rien ne change
+// dans les dépôts, et rien ne change de ce qu'ils rendent :
+//
+// - **la vérification n'est pas sautée**, elle est faite une fois pour
+//   l'écran, au même endroit, par le même code (`transactionDeLEntreprise`) ;
+// - **une autre entreprise, une autre personne, une option** (`pourSortirDe
+//   LEssai`, `pourRouvrirLeCompte`) : sa propre transaction, comme avant ;
+// - **une écriture** est refusée par Postgres (lecture seule), puis rejouée
+//   dans sa propre transaction, qui décide comme avant (y compris la lecture
+//   seule d'un essai terminé). Rien ne s'écrit dans la transaction partagée ;
+// - **une erreur de la base** abîme la transaction entière (Postgres refuse
+//   alors toute requête suivante) : la lecture fautive et toutes celles
+//   d'après sont rejouées chacune dans la sienne, et rendent ce qu'elles
+//   rendaient. L'erreur qui doit remonter remonte, telle qu'elle remontait ;
+// - **une erreur avalée** par une lecture (un `catch` qui rend une valeur par
+//   défaut) se voit quand même : chaque requête de la transaction partagée
+//   porte un témoin posé avant celui de la lecture (`surveillerLesErreurs`),
+//   et cette lecture est rejouée aussi. Une écriture tentée puis avalée
+//   s'écrit donc, comme avant ;
+// - **la transaction ne se referme qu'une fois rendue la dernière lecture**
+//   commencée dedans, même oubliée par l'écran (`enCours`). Sans cela, une
+//   lecture en retard écrirait sur une connexion rendue au pool, donc dans la
+//   transaction d'un autre, sous le contexte d'une autre entreprise.
+//
+// Ce qui n'y entre pas : un appel extérieur (URSSAF, banque) et une écriture
+// volontaire. Ils tiendraient la connexion ouverte pour rien, ou seraient
+// rejoués : on les laisse hors de `lireLEcran`.
+//
+// **Ce qui ne passe pas d'une lecture à l'autre** : un réglage posé par une
+// lecture (`set_config`) vivrait jusqu'à la fin de la transaction partagée.
+// Aucun dépôt appelé par `withEntreprise` ne pose `app.utilisateur_id` : ceux
+// qui le font ouvrent leur propre `db.transaction` (vérifié le 7 décembre 2026,
+// `scripts/test-lecture-d-ecran-db.ts` le tient).
+// ═══════════════════════════════════════════════════════════════════════════
+
+type LectureDEcran = {
+  utilisateurId: string;
+  entrepriseId: string;
+  tx: DbOrTx;
+  /** Une erreur de la base l'a abîmée : plus rien n'y lit, et ce qui y finit se rejoue. */
+  brisee: boolean;
+  /** Ce que Postgres dit de la transaction, en plus de ce qu'on a vu passer. */
+  enEchec: () => boolean;
+  /** L'écran a fini : ce qui arrive maintenant ouvre sa propre transaction. */
+  fermee: boolean;
+  enCours: Set<Promise<unknown>>;
+};
+
+const lectureEnCours = new AsyncLocalStorage<LectureDEcran>();
+
+/**
+ * Lit tout un écran dans une seule transaction en lecture seule. `fn` appelle
+ * les dépôts comme d'habitude ; ceux qui passent par `withEntreprise` pour ce
+ * même contexte y lisent sans rouvrir de transaction.
+ */
+export async function lireLEcran<T>(
+  ctx: { utilisateurId: string; entrepriseId: string },
+  fn: () => Promise<T>
+): Promise<T> {
+  // Déjà dans une lecture : on n'en ouvre pas une seconde, qui tiendrait une
+  // connexion de plus pendant que la première attend.
+  if (lectureEnCours.getStore()) return fn();
+  const ouverture = { faite: false };
+  try {
+    return await transactionDeLEntreprise(
+      ctx.utilisateurId,
+      ctx.entrepriseId,
+      async (tx) => {
+        ouverture.faite = true;
+        const connexion = connexionDe(tx);
+        if (!connexion) {
+          // Sans la connexion, une erreur avalée passerait inaperçue : on ne
+          // partage rien. `test-lecture-d-ecran-db` rougit si une montée de
+          // version de drizzle en est la cause.
+          logger.error("Lecture d'écran impossible à surveiller : chaque lecture ouvre sa transaction", {
+            entrepriseId: ctx.entrepriseId,
+          });
+          return fn();
+        }
+        const lecture: LectureDEcran = {
+          utilisateurId: ctx.utilisateurId,
+          entrepriseId: ctx.entrepriseId,
+          tx,
+          brisee: false,
+          enEchec: () => lecture.brisee || connexion.getTransactionStatus() === "E",
+          fermee: false,
+          enCours: new Set(),
+        };
+        const rendre = surveillerLesErreurs(connexion, () => {
+          lecture.brisee = true;
+        });
+        try {
+          return await lectureEnCours.run(lecture, fn);
+        } finally {
+          lecture.fermee = true;
+          while (lecture.enCours.size > 0) await Promise.allSettled([...lecture.enCours]);
+          rendre();
+        }
+      },
+      {},
+      { accessMode: "read only" }
+    );
+  } catch (e) {
+    if (ouverture.faite) throw e;
+    // L'ouverture a échoué (accès refusé, compte fermé, base muette) : chaque
+    // lecture repasse par sa propre porte, et rend l'erreur qu'elle rendait.
+    // Les écrans qui distinguent ces refus les reçoivent donc à l'identique.
+    return fn();
+  }
+}
+
+function laLecturePeutServir(
+  lecture: LectureDEcran,
+  utilisateurId: string,
+  entrepriseId: string,
+  options: OptionsEntreprise
+): boolean {
+  return (
+    !lecture.fermee &&
+    !lecture.brisee &&
+    lecture.utilisateurId === utilisateurId &&
+    lecture.entrepriseId === entrepriseId &&
+    // Toute option, présente ou à venir, est un geste qui écrit : il garde sa
+    // propre transaction plutôt que d'y être relu un jour par erreur.
+    !Object.values(options).some(Boolean) &&
+    !lecture.enEchec()
+  );
+}
+
+async function dansLaLecture<T>(
+  lecture: LectureDEcran,
+  fn: (tx: DbOrTx) => Promise<T>
+): Promise<{ servie: true; valeur: T } | { servie: false }> {
+  const essai = (async (): Promise<{ servie: true; valeur: T } | { servie: false }> => {
+    try {
+      const valeur = await fn(lecture.tx);
+      if (!lecture.enEchec()) return { servie: true, valeur };
+    } catch (e) {
+      if (!vientDeLaBase(e) && !lecture.enEchec()) throw e;
+    }
+    lecture.brisee = true;
+    return { servie: false };
+  })();
+  lecture.enCours.add(essai);
+  try {
+    return await essai;
+  } finally {
+    lecture.enCours.delete(essai);
+  }
+}
+
+/** Une erreur rendue par Postgres ou par la connexion porte un code. */
+function vientDeLaBase(e: unknown): boolean {
+  const codes = [(e as { code?: unknown })?.code, (e as { cause?: { code?: unknown } })?.cause?.code];
+  return codes.some((c) => typeof c === "string" && c.length > 0);
+}
+
+type Connexion = {
+  query: (...args: unknown[]) => unknown;
+  getTransactionStatus: () => unknown;
+};
+
+/**
+ * La connexion de `pg` sous la transaction : drizzle ne la montre pas, d'où le
+ * chemin par sa session. Rend `null` si elle n'est plus lisible.
+ */
+function connexionDe(tx: DbOrTx): Connexion | null {
+  const client = (tx as unknown as { _?: { session?: { client?: Partial<Connexion> } } })._?.session?.client;
+  if (!client || typeof client.query !== "function" || typeof client.getTransactionStatus !== "function") return null;
+  return client as Connexion;
+}
+
+/**
+ * **Toute erreur de la base, vue AVANT que la lecture puisse l'avaler.**
+ *
+ * L'état que Postgres annonce (« E », transaction abîmée) arrive dans le
+ * message qui suit l'erreur, et une lecture qui l'attrape peut rendre la main
+ * avant qu'il soit lu : une écriture tentée puis avalée se serait perdue. On
+ * pose donc un témoin sur chaque requête de la transaction partagée, attaché
+ * avant celui de la lecture, et rendu à la connexion avant qu'elle retourne au
+ * pool.
+ */
+function surveillerLesErreurs(connexion: Connexion, surErreur: () => void): () => void {
+  const avaitLaSienne = Object.prototype.hasOwnProperty.call(connexion, "query");
+  const query = connexion.query;
+  connexion.query = function (this: unknown, ...args: unknown[]) {
+    const reponse = query.apply(this, args);
+    if (reponse instanceof Promise) reponse.then(undefined, surErreur);
+    return reponse;
+  };
+  return () => {
+    if (avaitLaSienne) connexion.query = query;
+    else delete (connexion as Partial<Connexion>).query;
+  };
+}
+
+async function transactionDeLEntreprise<T>(
+  utilisateurId: string,
+  entrepriseId: string,
+  fn: (tx: DbOrTx) => Promise<T>,
+  options: OptionsEntreprise,
+  config?: PgTransactionConfig
+): Promise<T> {
   return db.transaction(async (tx) => {
     // Contexte RLS — SET LOCAL n'accepte pas de paramètre lié côté protocole
     // Postgres ; set_config(), lui, est un appel de fonction normal, paramétrable.
@@ -185,5 +409,5 @@ export async function withEntreprise<T>(
       logger.warn("Écriture refusée : lecture seule (essai terminé, abonnement résilié, impayé après mise en demeure, ou compte fermé)", { entrepriseId, ferme });
       throw new LectureSeuleError(entrepriseId);
     }
-  });
+  }, config);
 }

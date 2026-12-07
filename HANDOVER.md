@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §652, `docs/lot-ecrans-plus-rapides.md`. Niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+
+- **`lireLEcran(ctx, fn)` ne change aucun dépôt** : `withEntreprise` regarde s'il est appelé dans un écran ouvert pour la même personne et la même entreprise, sans option, et y lit ; sinon il ouvre sa transaction comme avant ;
+- **n'y mettre que des lectures** : un appel extérieur tiendrait la connexion, une écriture serait refusée puis rejouée (juste, mais deux fois plus long). Dans Terminés, la relève de l'Urssaf reste dehors ;
+- **un écran qui lit en parallèle n'y gagne pas** : Chantiers essayé, plus lent (mesuré). Le regroupement sert les écrans qui lisent en file ;
+- **la connexion se lit par `tx._.session.client`** (drizzle ne l'expose pas) : une montée de drizzle qui la cache éteint le partage et fait rougir `test-lecture-d-ecran-db` ;
+- **`getCurrentCtx` est en `cache()`** : une fois par rendu, jamais d'une requête à l'autre, et pas dans une action serveur (React ne mémorise que pendant un rendu) ;
+- **remesurer** : `scripts/mesurer-changement-d-ecran.mts`, servi à travers `scripts/relais-latence-base.mjs`.
+
 ## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
 
 `ARCHITECTURE.md` §650 et §651. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
