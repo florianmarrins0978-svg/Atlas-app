@@ -775,18 +775,41 @@ export async function cleDuDevisSigne(
 }
 
 /**
- * L'exemplaire signé d'un devis, pour l'écran du patron et le dossier du
- * client : celui du dernier accord signé, s'il y en a un. Sous
- * `withEntreprise` : la RLS ne laisse voir que ses envois.
+ * Le dernier accord signé en ligne d'un devis : celui dont l'exemplaire signé
+ * fait foi. Une seule lecture pour le PDF et pour l'écran, sans quoi l'un
+ * montrerait une signature que l'autre n'a pas.
  */
-export async function cleSigneeDuDevis(tx: DbOrTx, devisId: string): Promise<string | null> {
+async function dernierAccordSigne(tx: DbOrTx, devisId: string) {
   const [envoi] = await tx
     .select()
     .from(envoisDevis)
     .where(and(eq(envoisDevis.devisId, devisId), eq(envoisDevis.reponse, "acceptee"), isNotNull(envoisDevis.signaturePng)))
     .orderBy(desc(envoisDevis.responduAt))
     .limit(1);
+  return envoi ?? null;
+}
+
+/**
+ * L'exemplaire signé d'un devis, pour l'écran du patron et le dossier du
+ * client : celui du dernier accord signé, s'il y en a un. Sous
+ * `withEntreprise` : la RLS ne laisse voir que ses envois.
+ */
+export async function cleSigneeDuDevis(tx: DbOrTx, devisId: string): Promise<string | null> {
+  const envoi = await dernierAccordSigne(tx, devisId);
   return envoi ? cleDuDevisSigne(tx, envoi) : null;
+}
+
+/**
+ * Le trait du client et le jour de son accord, pour le cadre de l'écran du
+ * devis (sa capture du 7 décembre 2026) : le même accord que l'exemplaire
+ * signé que « Aperçu du PDF » ouvre. `null` sans accord signé en ligne.
+ */
+export async function signatureDuDevis(ctx: Ctx, devisId: string): Promise<{ png: string; jour: string } | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const envoi = await dernierAccordSigne(tx, devisId);
+    if (!envoi?.signaturePng || !envoi.responduAt) return null;
+    return { png: envoi.signaturePng, jour: jourIso(envoi.responduAt) };
+  });
 }
 
 /**

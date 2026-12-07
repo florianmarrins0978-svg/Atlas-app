@@ -17,14 +17,14 @@ import { getOuCreerDevisBrouillon, chargerDevisPourEcran, getAcomptesDevis } fro
 import { getBrouillon } from "@/server/repositories/brouillons-informations";
 import { getNoteVocale } from "@/server/repositories/notes-vocales";
 import { devisAPreparer } from "@/lib/devis-a-preparer";
-import { unLienExistePourLeDevis } from "@/server/repositories/envois-devis";
+import { signatureDuDevis, unLienExistePourLeDevis } from "@/server/repositories/envois-devis";
 import { leconsComparables } from "@/server/repositories/lecons-prix";
 import { rappelDePrix } from "@/lib/lecons-prix";
 import DevisCompletClient from "./DevisCompletClient";
 import { aideNoteDevisAMontrer } from "@/server/repositories/aide-note-devis";
 import { PARAM_PROVENANCE, PARAM_RELANCE, jourDeRelecture, lienRetourDeRelecture } from "@/lib/retour-au-planning";
 import { retourDuDevis } from "@/lib/retour-du-devis";
-import { estUneEntreprise } from "@/lib/civilite";
+import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { laCaseExiste } from "@/lib/services-a-la-personne";
 import { urssafDuDevis } from "@/server/repositories/avance-immediate";
@@ -107,6 +107,13 @@ export default async function DevisCompletPage({
   // et il existe entre les deux un état où le document est immuable et où le
   // client n'a rien reçu (`unLienExistePourLeDevis`).
   const lienParti = devisRow.statut === "envoye" ? await unLienExistePourLeDevis(ctx, devisRow.id) : false;
+  // **Signé par son client, le cadre porte sa signature** (sa capture du
+  // 7 décembre 2026) : le même accord, et le même nom, que l'exemplaire signé
+  // (`composerLeDevisSigne`), lu dans le devis tel qu'il est parti.
+  const accordSigne = devisRow.statut === "envoye" ? await signatureDuDevis(ctx, devisRow.id) : null;
+  const signature = accordSigne
+    ? { ...accordSigne, nom: avecCivilite(devisRow.clientNom, devisRow.clientCivilite) }
+    : null;
 
   // **Ses prix d'achat, sous la ligne qu'il tape** (sa planche du 20 novembre
   // 2026, `appli/le-prix-d-une-piece.html`). À qui rédige le devis, et à lui
@@ -210,6 +217,7 @@ export default async function DevisCompletPage({
         validite={VALIDITE}
         statut={devisRow.statut as "brouillon" | "envoye"}
         lienParti={lienParti}
+        signature={signature}
         // **Son logo, sur l'écran où il regarde son devis** (18 août 2026).
         // Il l'avait posé dans « Devis & factures », vu dans l'aperçu de ce
         // réglage, puis constaté qu'il n'apparaissait pas ici : *« j'ai rajouté

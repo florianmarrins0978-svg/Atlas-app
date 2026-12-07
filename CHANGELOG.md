@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-07
+
+- **Le devis signé par le client montre sa signature à l'écran** (sa capture du 7 décembre : *« quand je fais ouvrir le devis validé, pourquoi je vois pas sa signature ? »*). Le PDF signé existait depuis le 18 novembre et « Aperçu du PDF » l'ouvrait ; l'écran du devis, lui, dessinait un cadre vide quoi qu'il arrive et réclamait encore la mention manuscrite. Le pied sort dans `PiedDuDevis.tsx` : signé en ligne, le trait se pose dans le cadre (même place, même taille), la légende reste, « Signé en ligne par Mme X, le JJ/MM/AAAA. » s'ajoute dessous, et la mention devient « Accepté et signé en ligne par le client le … ». Les deux phrases vivent dans `src/lib/devis-signe-en-ligne.ts`, que le PDF emploie aussi ; `signatureDuDevis` lit le même accord que l'exemplaire signé (`dernierAccordSigne`). `ARCHITECTURE.md` §584. Ce que ça évite : un patron qui croit la signature perdue sur un devis signé. `test-devis-signe-a-l-ecran` vu rouge (A, B, C) sur le pied d'avant, puis vert ; `test-devis-signe-pdf` vert ; `test-devis-signe-db` H ajouté, **pas joué ici** (il vide la base : son accord). Niveau 3 (devis) : batterie et écran regardé en attente de son « oui ».
+
 ## 2026-12-06
 
 - **En franchise de TVA, plus aucune TVA ne part : la A codée** (`ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`). Un compte en franchise faisait partir ses devis, factures et contrats à 20 %, la mention 293 B sous la TVA ; or une TVA écrite est due. Désormais tout naît à taux zéro, les brouillons suivent le régime quand il change, l'émission refuse une facture qui porterait encore une TVA, et la migration 0215 remet sans TVA ce qui était en préparation. À l'écran, « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; sur le papier, plus de colonnes « TVA % » ni « TOTAL TTC », plus de « TTC » nulle part. Les pièces parties ne bougent pas. La suite base a trouvé un défaut de ce lot (un devis en préparation passé en franchise gardait « 20 % » écrit sur son en-tête), corrigé. Batterie complète verte ; sur `main` le 7 décembre 2026.
