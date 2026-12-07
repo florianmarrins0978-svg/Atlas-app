@@ -7,8 +7,8 @@
 | | |
 |---|---|
 | **Le geste** | codé sur le vrai devis, comme la B de la planche |
-| **Ce que j'attends de toi** | ton « oui » pour la batterie ; sans elle, rien ne part sur `main` |
-| **Batterie** | **pas jouée**, comme tu l'as demandé. Le devis est un niveau 3 : elle est obligatoire avant `main` |
+| **Ce que j'attends de toi** | rien |
+| **Batterie** | jouée sur ton « oui », verte pour ce lot. **Sur `main`** |
 | **L'écran** | joué à la souris et au doigt sur l'écran de ton iPhone, captures regardées pendant le glissé |
 
 ## Point par point
@@ -43,7 +43,6 @@
 
 | | Qui tranche |
 |---|---|
-| La batterie, avant `main` | toi : un « oui » |
 | La carte soulevée touche le bord droit de l'écran, comme sur la planche (la croix de la ligne y prend sa place) | toi, si ça te gêne |
 | `reordonnerLignesPrix` n'est appelée par aucun écran (deux suites s'en servent) | hors du lot, laissée telle quelle |
 
@@ -55,5 +54,18 @@
 | `test-glisser-une-ligne-e2e.ts` | 7 cas, souris et doigt (iPhone émulé), base, rechargement, éclat sans défilement : vert ; vu rouge sans chacune des trois corrections |
 | `test-tva-multiple-e2e.ts` | l'appui long d'avant, 8 cas : vert |
 | Suites des lignes du devis, jouées seules contre un serveur local | 7 vertes sur 8 : devis complet, ligne ouverte, saisie qui ne retire pas, supprimer, prix accordé, détail sous la ligne, texte coupé |
-| `test-mise-en-page-apercu-e2e.ts` | **pas vérifiable ici** : l'aperçu PDF refuse de se composer, la base de démonstration désigne une attestation décennale dont le fichier n'existe pas dans ce conteneur. Le lot ne touche pas à l'aperçu ; la batterie la rejouera |
+| `test-mise-en-page-apercu-e2e.ts` vert dans la batterie (jouée seule avant, l'aperçu refusait de se composer : un fichier de démonstration manquait dans ce conteneur, pas un défaut du lot) |
 | Garde-fous | tirets, flèches, pansements, code mort, couches, mode d'emploi, nom Cause, chartes : verts |
+
+## La batterie (7 décembre 2026, une seule pour les trois lots du jour)
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, construction, mémoire du dépôt | verts |
+| Suites base de données | 664 sur 665 |
+| Suites navigateur | 233 sur 233 |
+| Connexion derrière un proxy | verte |
+
+**Le seul rouge ne vient pas de ce lot** : `test-une-seule-recherche.ts` refuse quatre planches d'une autre session, déjà sur `main` (`ajouter-au-jour.html` et les trois `duree-*.html`, qui dessinent leur propre barre de recherche). Rejoué sur `main` seul, il y est rouge de la même façon. Le garde-fou de `main` a ouvert la fusion.
+
+**Sur `main` le 7 décembre 2026** (commit `a6249fd7f`), avec les deux autres lots du jour.

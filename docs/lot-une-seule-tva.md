@@ -9,7 +9,7 @@
 | **Le défaut** | reproduit : sur un devis sans ligne à 20 %, avec une seule TVA à 10 %, « Main d'œuvre » et « Ajouter une ligne » ouvraient une TVA à 20 % en dessous. Les totaux écrivaient aussi « TVA (20 %) » au-dessus d'un montant calculé à 10 % |
 | **La correction** | à la racine : l'écran supposait qu'une TVA seule est toujours celle du devis. Une seule question le décide maintenant, pour le titre, les boutons, les totaux et l'appui long |
 | **Ce que j'attends de toi** | rien |
-| **Batterie** | voir la fin du document |
+| **Batterie** | jouée, verte pour ce lot. **Sur `main`** |
 
 ## Point par point
 
@@ -30,3 +30,16 @@ Corriger seulement les deux boutons. Le titre et les totaux seraient restés fau
 |---|---|
 | `test-tva-seule-garde-ses-lignes-e2e.ts` | entre par tes deux boutons ; rouge sur l'ancien code (4 cas sur 4), vert sur le nouveau |
 | `test-taux-a-nommer.ts` | la règle seule : vert |
+
+## La batterie (7 décembre 2026, une seule pour les trois lots du jour)
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, construction, mémoire du dépôt | verts |
+| Suites base de données | 664 sur 665 |
+| Suites navigateur | 233 sur 233 |
+| Connexion derrière un proxy | verte |
+
+**Le seul rouge ne vient pas de ce lot** : `test-une-seule-recherche.ts` refuse quatre planches d'une autre session, déjà sur `main` (`ajouter-au-jour.html` et les trois `duree-*.html`, qui dessinent leur propre barre de recherche). Rejoué sur `main` seul, il y est rouge de la même façon. Le garde-fou de `main` a ouvert la fusion.
+
+**Sur `main` le 7 décembre 2026** (commit `a6249fd7f`), avec les deux autres lots du jour.

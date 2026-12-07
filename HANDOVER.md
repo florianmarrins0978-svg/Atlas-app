@@ -1,8 +1,8 @@
 # Reprendre le travail
 
-## GLISSER UNE LIGNE DU DEVIS (7 décembre 2026) : CODÉE, PAS SUR `main`
+## GLISSER UNE LIGNE DU DEVIS : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
-`ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`. Niveau 3 (le devis) : la batterie attend son « oui ». Avant d'y toucher :
+`ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`. Avant d'y toucher :
 
 - **une seule règle** : `poserLaLigneGlissee` (`src/lib/glisser-une-ligne.ts`) sert l'écran et `glisserLigneDuDevis`. Ne pas recalculer l'ordre ailleurs ;
 - **elle écrit l'ordre entier** : n'écrire que la ligne déplacée peut inverser les TVA au rechargement ;
@@ -10,14 +10,15 @@
 - **les repères que le geste lit** : `data-glisser-tva`, `data-glisser-tete`, `data-glisser-pied`. Un bloc sans eux ne reçoit pas de ligne ;
 - **ce qui l'éprouve** : `test-glisser-une-ligne.ts` (sans base) et `test-glisser-une-ligne-e2e.ts`, dont les distances se mesurent sur les lignes. Toutes deux vues rouges sur une version fautive.
 
-## UNE SEULE TVA À 10 % (7 décembre 2026) : CODÉ, BATTERIE À JOUER
+## UNE SEULE TVA À 10 % : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §651. Avant d'y toucher :
 
 - **« les taux se nomment » se demande à `tauxANommer`**, jamais à `categories.length > 1` : une catégorie seule peut ne pas être celle du devis ;
 - **titre, boutons, totaux, appui long** de l'écran du devis lisent tous `tauxNommes` : ne pas en rebrancher un sur le compte des catégories ;
 - **ce qui l'éprouve** : `test-tva-seule-garde-ses-lignes-e2e.ts` (l'état de départ posé en base, le geste par les boutons) et `test-taux-a-nommer.ts`.
-## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE (7 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §650. Avant d'y toucher :
 

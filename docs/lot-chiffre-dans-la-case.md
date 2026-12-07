@@ -10,7 +10,7 @@
 | **Trois autres cases du même défaut** | réparées : la remise des travaux supplémentaires, la main d'œuvre ajoutée, le prix d'un tarif |
 | **Pourquoi ça revenait** | la règle qui écrit « 30 » au lieu de « 30.00 » était recopiée écran par écran ; une case neuve l'oubliait. Elle vit maintenant dans la case elle-même |
 | **Ce que j'attends de toi** | rien |
-| **Batterie** | voir la fin du document |
+| **Batterie** | jouée, verte pour ce lot. **Sur `main`** |
 
 ## Point par point
 
@@ -39,3 +39,22 @@ Les montants écrits avec leurs centimes (« 1250,00 ») se lisent bien et tienn
 | | |
 |---|---|
 | `test-chiffre-dans-la-case.ts` | vert ; vu rouge sur le code d'avant (B à E tombaient) |
+
+## La batterie (7 décembre 2026, une seule pour les trois lots du jour)
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, construction, mémoire du dépôt | verts |
+| Suites base de données | 664 sur 665 |
+| Suites navigateur | 233 sur 233 |
+| Connexion derrière un proxy | verte |
+
+**Le seul rouge ne vient pas de ce lot** : `test-une-seule-recherche.ts` refuse quatre planches d'une autre session, déjà sur `main` (`ajouter-au-jour.html` et les trois `duree-*.html`, qui dessinent leur propre barre de recherche). Rejoué sur `main` seul, il y est rouge de la même façon. Le garde-fou de `main` a ouvert la fusion.
+
+**Sur `main` le 7 décembre 2026** (commit `a6249fd7f`), avec les deux autres lots du jour.
+
+## Ce qui reste ouvert
+
+| | Qui tranche |
+|---|---|
+| Les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés ici : le serveur qui les ouvre m'a été refusé dans ce conteneur. Leurs parcours ont été joués dans un vrai navigateur, et la largeur de chaque case est mesurée par la suite. **À regarder sur ton espace**, l'acompte d'un devis d'abord | toi |

@@ -8,11 +8,15 @@ Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour sa
 
 **Pour le code** : dans `PasLaCeJour.tsx`, `PisteAbsence` laisse place à `CasesDuMoment` (repère `quand-absent`, déjà employé par l'artisan seul) ; `PisteAbsence.tsx` part alors (code mort). Les suites lisent `piste-quand` et `data-quand="present"` (`test-pas-la-ce-jour-e2e.ts`) : à adapter avec elles.
 
-## ⏳ UNE SEULE TVA À 10 % : CODÉ LE 7 DÉCEMBRE 2026, BATTERIE À JOUER
+## ⏳ UN ROUGE SUR `main` (vu le 7 décembre 2026) : quatre planches et la barre de recherche
 
-Sa remarque : la main d'œuvre ne se posait pas sous sa ligne de TVA à 10 %. Reproduit, corrigé à la racine (`tauxANommer`, `ARCHITECTURE.md` §651), suite navigateur vue rouge puis verte, jouée seule. Reste : la batterie (niveau 3, devis), sur son « oui », puis `main`.
+`test-une-seule-recherche.ts` rougit sur `main` (commit `00a9bac25`, vérifié par `verifier-rouge-prealable.ts`) : `appli/soignee/ajouter-au-jour.html`, `duree-cases-dorees.html`, `duree-et-salaries.html` et `duree-sans-noir.html` portent un `<input inputmode="search" placeholder="Nom du client">` figé du vrai planning, que le contrôle des planches lit comme une barre dessinée à la main. Posées le 7 décembre par une autre session. **Pas touché** (hors du lot de la session qui l'a vu). À trancher en lisant le vrai écran d'abord : si ce champ est une recherche, l'appli et le kit doivent le dire de la même façon ; sinon, c'est le contrôle des planches qui le lit mal. Test rouge d'abord, il l'est déjà.
 
-## ⏳ BATTERIE À JOUER, AVEC SON « OUI » (7 décembre 2026) : glisser une ligne du devis
+## ~~UNE SEULE TVA À 10 %~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sa remarque : la main d'œuvre ne se posait pas sous sa ligne de TVA à 10 %. Reproduit, corrigé à la racine (`tauxANommer`, `ARCHITECTURE.md` §651). Batterie commune aux trois lots du jour (`docs/lot-une-seule-tva.md`).
+
+## ~~GLISSER UNE LIGNE DU DEVIS~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 Sa demande : *« je reste appuyé sur la ligne du milieu et hop, je peux la
 slider en bas ou en haut »*. Il a choisi la B de la planche
@@ -24,7 +28,7 @@ et a dit *« Code la B pas de batterie »*.
 serveur), `glisserLigneAction`. `ARCHITECTURE.md` §652. Jouées seules contre un
 serveur local : `test-glisser-une-ligne-e2e.ts` (7 cas, souris et doigt),
 `test-tva-multiple-e2e.ts` (l'appui long d'avant) et les suites des lignes du
-devis. **Reste la batterie (niveau 3, le devis), à son « oui » ;** puis `main`.
+devis. **Batterie jouée sur son « oui » le 7 décembre, sur `main`** (`docs/lot-glisser-une-ligne.md`).
 
 `reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) n'est
 appelée par aucun écran ; deux suites s'en servent (`test-prix-repo.ts`,
@@ -164,9 +168,9 @@ Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » v
 
 **Vu à l'écran, pas touché (hors du lot)** : un jour complet touché dans « Choisir la date » affiche « Ce jour est complet, 2 jours n'y tient pas. » (`src/server/repositories/preparation-envoi.ts`, ligne 624 : le verbe reste au singulier quelle que soit `libelleDuree`). Un lot à part, test rouge d'abord (`scripts/test-preparation-envoi.ts`).
 
-## ⏳ LES CHIFFRES COUPÉS DANS LEUR CASE : CODÉ LE 7 DÉCEMBRE 2026, BATTERIE À JOUER
+## ⏳ LES CHIFFRES COUPÉS DANS LEUR CASE : SUR `main` LE 7 DÉCEMBRE 2026, LES ÉCRANS À REGARDER
 
-« Acompte 30.0( % », et trois autres cases du même défaut (`ARCHITECTURE.md` §650). Sur la branche `claude/affectionate-thompson-mf51wb`. Niveau 3 (devis, argent) : la batterie attend son « oui », rien ne part sur `main` sans elle. Les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés ici : à regarder après la batterie.
+« Acompte 30.0( % », et trois autres cases du même défaut (`ARCHITECTURE.md` §650). **Livré** : batterie commune aux trois lots du jour, verte pour lui (`docs/lot-chiffre-dans-la-case.md`). **Reste** : les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés, le serveur de développement ayant été refusé dans le conteneur de la session. Leurs parcours sont joués au navigateur par la batterie ; l'image, non. `npm run voir` sur un devis avec acompte d'abord.
 
 ## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
 

@@ -71,11 +71,11 @@
 </tr>
 <tr>
 <td><strong>Ce que j'attends de toi</strong></td>
-<td>ton « oui » pour la batterie ; sans elle, rien ne part sur <code>main</code></td>
+<td>rien</td>
 </tr>
 <tr>
 <td><strong>Batterie</strong></td>
-<td><strong>pas jouée</strong>, comme tu l'as demandé. Le devis est un niveau 3 : elle est obligatoire avant <code>main</code></td>
+<td>jouée sur ton « oui », verte pour ce lot. <strong>Sur <code>main</code></strong></td>
 </tr>
 <tr>
 <td><strong>L'écran</strong></td>
@@ -162,10 +162,6 @@
 <th>Qui tranche</th>
 </tr></thead><tbody>
 <tr>
-<td>La batterie, avant <code>main</code></td>
-<td>toi : un « oui »</td>
-</tr>
-<tr>
 <td>La carte soulevée touche le bord droit de l'écran, comme sur la planche (la croix de la ligne y prend sa place)</td>
 <td>toi, si ça te gêne</td>
 </tr>
@@ -197,14 +193,38 @@
 <td>7 vertes sur 8 : devis complet, ligne ouverte, saisie qui ne retire pas, supprimer, prix accordé, détail sous la ligne, texte coupé</td>
 </tr>
 <tr>
-<td><code>test-mise-en-page-apercu-e2e.ts</code></td>
-<td><strong>pas vérifiable ici</strong> : l'aperçu PDF refuse de se composer, la base de démonstration désigne une attestation décennale dont le fichier n'existe pas dans ce conteneur. Le lot ne touche pas à l'aperçu ; la batterie la rejouera</td>
+<td><code>test-mise-en-page-apercu-e2e.ts</code> vert dans la batterie (jouée seule avant, l'aperçu refusait de se composer : un fichier de démonstration manquait dans ce conteneur, pas un défaut du lot)</td>
 </tr>
 <tr>
 <td>Garde-fous</td>
 <td>tirets, flèches, pansements, code mort, couches, mode d'emploi, nom Cause, chartes : verts</td>
 </tr>
 </tbody></table></div>
+<h2 id="la-batterie-7-décembre-2026-une-seule-pour-les-trois-lots-du-jour">La batterie (7 décembre 2026, une seule pour les trois lots du jour)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, construction, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Suites base de données</td>
+<td>664 sur 665</td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td>233 sur 233</td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le seul rouge ne vient pas de ce lot</strong> : <code>test-une-seule-recherche.ts</code> refuse quatre planches d'une autre session, déjà sur <code>main</code> (<code>ajouter-au-jour.html</code> et les trois <code>duree-*.html</code>, qui dessinent leur propre barre de recherche). Rejoué sur <code>main</code> seul, il y est rouge de la même façon. Le garde-fou de <code>main</code> a ouvert la fusion.</p>
+<p><strong>Sur <code>main</code> le 7 décembre 2026</strong> (commit <code>a6249fd7f</code>), avec les deux autres lots du jour.</p>
 </main>
 </body>
 </html>
