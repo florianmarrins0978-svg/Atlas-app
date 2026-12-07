@@ -27151,7 +27151,7 @@ rouvrirait).
 
 | | |
 |---|---|
-| l'écran | `PasLaCeJour` dans `src/app/planning/PasLaCeJour.tsx`, `BasculeDuMoment` dans `src/app/planning/BasculeDuMoment.tsx` |
+| l'écran | `PasLaCeJour` dans `src/app/planning/PasLaCeJour.tsx` ; l'interrupteur `BasculeDuMoment` a été retiré le 7 décembre 2026 pour les cases de `src/app/planning/CasesDuMoment.tsx` (§650) |
 | la planche | `appli/absence-l-ordre.html`, validée le 10 septembre |
 | le contrôle | `scripts/test-pas-la-ce-jour-e2e.ts` — l'interrupteur, son effacement, et « Annuler » derrière le + |
 
@@ -39244,3 +39244,19 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
+
+## §650 : « Ajouter » s'ouvre dans la carte, et le moment se dit en deux cases
+
+**Ses choix du 7 décembre 2026**, sur trois planches figées du vrai planning (`appli/soignee/ajouter-au-jour.html`, `duree-et-salaries.html`, `duree-cases-dorees.html`) : *« je choisis les cases dorées, et dans la carte »*.
+
+**Le moment : deux cases, une règle pure.** Ses utilisateurs touchaient « Matin » puis « Après-midi » pour faire la journée, et les trois mots exclusifs d'avant (`BasculeDuMoment`, retiré) ne gardaient que le second : un chantier posé sur une demi-journée quand l'artisan croyait avoir pris la journée. Deux cases, et les deux font la journée. La traduction vit dans `src/lib/planning-jour.ts` (`quandDesMoities`, `moitiesDe`), éprouvée sans écran (`scripts/test-planning-jour.ts`, vu rouge d'abord) ; `QuandPoser` ne bouge pas, rien en base ni dans les actions. `CasesDuMoment.tsx` est écrit une fois, la pose et l'absence le prennent, chacune avec son repère (`quand-poser`, `quand-absent`) : les deux peuvent être ouvertes dans la même carte.
+
+**Aucune case cochée d'office**, et c'est délibéré : avec « Matin » déjà coché, toucher « Après-midi » pour l'après-midi seul donnerait une journée, l'erreur inverse. « Poser » reste pâle et, touché trop tôt, dit ce qui manque.
+
+**Leur peinture** : un filet d'or de 1,5 px au repos, 2,5 px et un voile d'or une fois prise, la coche carrée en or. Le mot pris passe en encre : l'or seul se lit à 2,8 contre la crème. Les cases ont le rayon des champs du dessus (9 px), exception raisonnée de `test-boutons-arrondis.ts`.
+
+**« Ajouter » : deux onglets et une seule liste.** Les trois voies en mots d'or (« Client en attente », « Un client », « Autre chose », planche du 18 septembre) deviennent deux onglets, « Un client » ouvert d'office. Ce qui attend un jour (chantier sans date, demi-journée rendue, devis envoyé, devis expiré) est **une seule liste** sous la recherche, chacun avec son mot dessous et son geste à droite (« Poser », « Prendre », « Relancer ») : pour lui c'est la même chose, du travail qui attend un jour (sa panne du 11 septembre). La liste disparaît dès qu'un nom se tape, et n'existe pas quand rien n'attend. « Annuler », à côté de « Poser », referme tout ; « Ajouter » ne se change plus en « Fermer » (sa réponse C du 17 septembre est remplacée par ce choix). Les repères `voie-chantier`, `voie-expire` et les états `ajout-voies`, `ajout-qui`, `ajout-expire` disparaissent ; les suites lisent `en-attente` et les `data-qui*` des lignes.
+
+**Les salariés : « Valider » ne fait pas plus que « Fermer ».** Chaque prénom touché est déjà enregistré (`basculerEquipe`) ; « Valider », en bouton plein, replie la liste comme le faisait « Fermer ». Le mot ne promet rien qui n'ait eu lieu. Les prénoms s'écrivent « + Jean » en or, et la coche d'or remplace le « + » quand il est pris (`MotAChoisir`), seulement dans la carte du jour : `Choisir` sert ailleurs et n'a pas bougé.
+
+**Ce qui ne bouge pas.** La feuille « Salarié absent ? » garde sa piste (`PisteAbsence`, planche du 27 octobre) : seul « Absent ? » d'un artisan seul prend les cases. Le libellé de la ligne repliée suit toujours `ditQuiPart`.

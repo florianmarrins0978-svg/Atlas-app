@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { jourIso } from "@/lib/jour";
-import { colors, font, voile } from "@/lib/design-tokens";
+import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { enCapitale } from "@/lib/chantier-etat";
 import type { Creneau, JourIso } from "@/lib/disponibilites";
 import type { ChantierPourAbsence } from "@/lib/equipe-absente";
@@ -25,7 +25,6 @@ import {
   Choisir,
   LieuDuChantier,
   MotAChoisir,
-  MotEnOr,
   PasEncoreSigne,
   Pastille,
   PastilleEquipe,
@@ -834,10 +833,11 @@ export function CarteDuJour({
                           // grisait Julien l'après-midi d'un matin d'absence.
                           const absente = cocheRefuseeDe(e.rang, c, demi);
                           // **Des mots, plus des pastilles — sa planche du
-                          // 18 septembre 2026.** Le prénom retenu passe en
-                          // noir, souligné d'or ; les autres restent en or. La
-                          // coche partielle (sa proposition C) se lit aux jours
-                          // écrits à côté du prénom, comme avant.
+                          // 18 septembre 2026.** « + Jean » en or, et, pris,
+                          // en noir derrière une coche (sa planche A du
+                          // 7 décembre 2026). La coche partielle (sa
+                          // proposition C) se lit aux jours écrits à côté du
+                          // prénom, comme avant.
                           return (
                             <MotAChoisir
                               key={e.rang}
@@ -858,13 +858,28 @@ export function CarteDuJour({
                             </MotAChoisir>
                           );
                         })}
-                        {/* « Fermer », en gris, à droite : une sortie, pas un
-                            geste. Il garde le repère `data-fini` des suites. */}
-                        <span className="ml-auto">
-                          <MotEnOr doux data-fini="1" onClick={() => setOuvert(null)}>
-                            Fermer
-                          </MotEnOr>
-                        </span>
+                        {/* **« Valider », plein, à droite — sa planche A du
+                            7 décembre 2026.** *« Le fermer à droite, déjà il
+                            n'est pas assez visible […] il faudrait marquer
+                            valider plutôt que fermer. »* Chaque prénom touché
+                            est DÉJÀ enregistré (`basculerEquipe`) : « Valider »
+                            replie la liste, comme « Fermer », et ne promet
+                            rien qui n'ait déjà eu lieu. Il garde le repère
+                            `data-fini` des suites. */}
+                        <button
+                          type="button"
+                          data-fini="1"
+                          onClick={() => setOuvert(null)}
+                          className="ml-auto flex min-h-[44px] flex-none cursor-pointer items-center border-0 bg-transparent p-0"
+                          style={{ WebkitTapHighlightColor: "transparent" }}
+                        >
+                          <span
+                            className="flex min-h-[38px] items-center rounded-full px-5 text-[14.5px] font-semibold"
+                            style={{ backgroundColor: colors.plein, color: surPlein }}
+                          >
+                            Valider
+                          </span>
+                        </button>
                       </Choisir>
                     ) : (
                       <PastilleEquipe

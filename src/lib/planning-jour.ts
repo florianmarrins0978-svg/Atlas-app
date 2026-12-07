@@ -31,6 +31,35 @@ export const DEMIS: readonly Demi[] = ["matin", "apres_midi"];
  */
 export type QuandPoser = Demi | "journee";
 
+/** Les deux cases de la durée, telles qu'il les coche. */
+export type MoitiesCochees = Record<Demi, boolean>;
+
+/**
+ * LA DURÉE EN DEUX MOITIÉS — sa planche B du 7 décembre 2026.
+ *
+ * Ses utilisateurs touchaient « Matin » puis « Après-midi » pour faire la
+ * journée, et trois mots exclusifs gardaient le second seul. Deux cases, et
+ * les deux font la journée : c'est leur geste, devenu la règle. Aucune case ne
+ * vaut `null` : rien à poser, et « Poser » attend.
+ *
+ * **Écrite pour tout ce qui a deux moitiés**, la pose et l'absence : leurs mots
+ * sont les mêmes (`MomentDuJour` dans `absences-equipe.ts`).
+ */
+export function quandDesMoities(m: MoitiesCochees): QuandPoser | null {
+  if (m.matin && m.apres_midi) return "journee";
+  if (m.matin) return "matin";
+  if (m.apres_midi) return "apres_midi";
+  return null;
+}
+
+/** L'inverse : un moment déjà posé, relu en deux cases. */
+export function moitiesDe(quand: QuandPoser | null): MoitiesCochees {
+  return {
+    matin: quand === "matin" || quand === "journee",
+    apres_midi: quand === "apres_midi" || quand === "journee",
+  };
+}
+
 /** Ce qui s'écrit dans la colonne de gauche d'une ligne de la fiche du jour. */
 export const MOT_DEMI: Record<Demi, string> = {
   matin: "Matin",

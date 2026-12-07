@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## « AJOUTER » DANS LA CARTE, LES CASES DORÉES, « VALIDER » (7 décembre 2026) : CODÉ SUR LA BRANCHE DE SESSION, NI REGARDÉ NI ÉPROUVÉ EN NAVIGATEUR
+
+`ARCHITECTURE.md` §650, `TODO.md`. Ses choix sur trois planches. Avant d'y toucher :
+
+- **le moment se lit par `quandDesMoities`** (`src/lib/planning-jour.ts`) : deux cases, les deux font `journee`. Ne pas remettre de case cochée d'office (l'après-midi seul deviendrait une journée) ;
+- **`CasesDuMoment.tsx` sert la pose ET l'absence**, chacune avec son repère (`quand-poser`, `quand-absent`). La feuille des salariés absents garde `PisteAbsence` : ne pas la changer sans sa planche ;
+- **une seule liste d'attente** sous la recherche d'« Un client » (`en-attente`, lignes `data-qui`, `data-qui-morceau`, `data-qui-lien`, `data-qui-expire`). Les voies `voie-chantier` et `voie-expire` n'existent plus ;
+- **« Annuler » referme tout**, et « Ajouter » ne devient plus « Fermer » ;
+- **« Valider » (salariés) ne fait que replier** : les prénoms sont enregistrés à chaque toucher (`basculerEquipe`) ;
+- **joué ici** : types, lint, et les contrôles sans navigateur (planning-jour vu rouge puis vert, code mort, couches, tirets, flèches, chartes, pansement, nom, boutons arrondis, mode d'emploi). **Pas joué** : les suites navigateur adaptées (`test-bloquer-sans-devis-e2e` surtout), et les écrans n'ont pas été regardés. Niveau 3 : batterie avec son « oui ».
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`. Sur `main`. Avant d'y toucher :

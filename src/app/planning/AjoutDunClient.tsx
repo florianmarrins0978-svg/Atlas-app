@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { colors } from "@/lib/design-tokens";
+import { colors, surPlein } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
 // **Les types se prennent par `import type`, jamais dans l'import des actions.**
@@ -12,8 +12,8 @@ import type { ClientProposé } from "./actions";
 import type { QuandPoser } from "@/lib/planning-jour";
 import { chercherDesClientsAction, poserUnClientAction, poserDuTempsAction } from "./actions";
 import type { ChantierPlanning } from "./types-du-planning";
-import { Choisir, Petit } from "./ElementsDuPlanning";
-import { BasculeDuMoment } from "./BasculeDuMoment";
+import { Rubrique } from "./ElementsDuPlanning";
+import { CasesDuMoment } from "./CasesDuMoment";
 import { refusDuTravail } from "@/lib/taches-du-devis";
 
 /**
@@ -60,10 +60,10 @@ export function AjoutDeTemps({
   const [telephone, setTelephone] = useState("");
   const [travaux, setTravaux] = useState<string[]>([]);
   const [travail, setTravail] = useState("");
-  const [quand, setQuand] = useState<QuandPoser>("matin");
+  const [quand, setQuand] = useState<QuandPoser | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
-  const pret = quoi.trim().length >= 2 && !enCours;
+  const manque = quoi.trim().length < 2 ? "Il manque ce que c’est." : quand === null ? MANQUE_LA_DUREE : null;
 
   /**
    * **La règle de la fiche d'intervention, avant même de poser** (`refusDuTravail`) :
@@ -82,11 +82,10 @@ export function AjoutDeTemps({
   }
 
   return (
-    <div className="mt-3.5 pt-3">
+    <div className="pt-1">
       {/* **Sa demande du 8 novembre 2026** (`appli/soignee/planning-sans-fiche.html`) :
           un client facturé ailleurs, Unipros par exemple, se note ici EN ENTIER,
-          nom, adresse, téléphone et travaux à faire, sans fiche client. Seul ce
-          qui s'ouvre après « Autre chose » change : les deux voies restent. */}
+          nom, adresse, téléphone et travaux à faire, sans fiche client. */}
       <input
         data-atlas="quoi-cest"
         autoFocus
@@ -117,9 +116,7 @@ export function AjoutDeTemps({
         style={STYLE_CHAMP}
       />
 
-      <p className="mt-3.5 text-[12px] font-semibold uppercase tracking-[0.06em]" style={{ color: colors.inkSoft }}>
-        Travaux à faire
-      </p>
+      <Rubrique className="mt-4">Travaux à faire</Rubrique>
       {travaux.length > 0 && (
         <ul className="mt-1">
           {travaux.map((t, i) => (
@@ -148,7 +145,7 @@ export function AjoutDeTemps({
           ))}
         </ul>
       )}
-      <div className="flex items-center gap-2">
+      <div className="flex items-end gap-2">
         <input
           data-atlas="temps-travail"
           value={travail}
@@ -164,33 +161,39 @@ export function AjoutDeTemps({
           className={`${CHAMP} min-w-0 flex-1`}
           style={STYLE_CHAMP}
         />
-        <div className="mt-2 flex-none">
-          <Petit data-atlas="temps-ajouter-travail" onClick={ajouterLeTravail}>
-            Ajouter
-          </Petit>
-        </div>
+        {/* Le « + » dessiné, à la taille du champ : « Ajouter » écrit à côté
+            de « Ajouter un travail » disait deux fois la même chose. */}
+        <button
+          type="button"
+          data-atlas="temps-ajouter-travail"
+          aria-label="Ajouter le travail"
+          onClick={ajouterLeTravail}
+          className="flex h-12 w-12 flex-none cursor-pointer items-center justify-center rounded-[9px] border-0"
+          style={{ background: colors.card, boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.or }}
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
       </div>
 
-      <BasculeDuMoment retenu={quand} onChoisir={setQuand} repere="quand-poser" />
-      <p className="mt-2.5 text-[13px]" style={{ color: colors.inkSoft }}>
+      <CasesDuMoment retenu={quand} onChoisir={setQuand} repere="quand-poser" titre="Durée du chantier" />
+      <p className="mt-3.5 text-[13.5px]" style={{ color: colors.inkSoft }}>
         Sans fiche client : pas de devis ni de facture dans Cause.
       </p>
-      {refus && (
-        <p data-atlas="refus-du-geste" className="mt-2 text-[13px]" style={{ color: colors.bordeaux }}>
-          {refus}
-        </p>
-      )}
-      <div className="mt-2.5 flex items-center justify-between gap-2">
-        <Petit data-atlas="annuler-ajout" onClick={onAnnuler}>
-          Annuler
-        </Petit>
-      </div>
-      <div className="mt-2 flex justify-end">
-        <Petit
-          data-atlas="poser-le-temps"
-          retenue={pret}
-          onClick={() => {
-            if (!pret) return;
+      <PiedDAjout
+        repere="poser-le-temps"
+        pret={manque === null}
+        enCours={enCours}
+        refus={refus}
+        onAnnuler={onAnnuler}
+        onPoser={() => {
+            if (enCours) return;
+            if (manque !== null || quand === null) {
+              setRefus(manque);
+              return;
+            }
+            setRefus(null);
             setEnCours(true);
             // **Un travail tapé sans « Ajouter » n'est pas perdu** : il part
             // avec les autres, comme si le doigt avait touché le bouton.
@@ -209,11 +212,8 @@ export function AjoutDeTemps({
                 setEnCours(false);
                 setRefus("Rien n'est parti. Rechargez la page.");
               });
-          }}
-        >
-          {enCours ? "…" : "Poser"}
-        </Petit>
-      </div>
+        }}
+      />
     </div>
   );
 }
@@ -230,10 +230,11 @@ export function AjoutDeTemps({
  * comme quand on ajoute un client par la voie normale »*.
  *
  * **Trois états, et un seul écran** : on tape un nom ; s'il est connu on le
- * touche, sinon les trois cases de sa fiche s'ouvrent. Puis matin, après-midi
- * ou la journée — et c'est posé.
+ * touche, sinon les trois cases de sa fiche s'ouvrent. Puis le matin,
+ * l'après-midi, ou les deux, et c'est posé. Tant que rien n'est tapé, ce qui
+ * attend un jour se lit dessous (`enAttente`, sa planche du 7 décembre 2026).
  *
- * **« Journée » existe ICI et nulle part ailleurs**, et ce n'est pas une
+ * **La durée se choisit ICI et nulle part ailleurs**, et ce n'est pas une
  * exception oubliée : partout ailleurs le moment réécrivait ce que le devis
  * avait vendu (le défaut du 9 septembre). Ici, le chantier naît de ce geste :
  * le choix EST sa durée, il ne recouvre rien.
@@ -242,10 +243,13 @@ export function AjoutDunClient({
   jour,
   onAnnuler,
   onPose,
+  enAttente,
 }: {
   jour: JourIso;
   onAnnuler: () => void;
   onPose: (chantier: ChantierPlanning) => void;
+  /** Ce qui attend un jour, lu sous la recherche tant que rien n'est tapé. */
+  enAttente: React.ReactNode;
 }) {
   const [saisie, setSaisie] = useState("");
   /**
@@ -263,9 +267,11 @@ export function AjoutDunClient({
   });
   const [retenu, setRetenu] = useState<ClientProposé | null>(null);
   const [fiche, setFiche] = useState({ telephone: "", email: "", adresse: "" });
-  const [quand, setQuand] = useState<QuandPoser>("matin");
+  const [quand, setQuand] = useState<QuandPoser | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
+  /** « Changer » rouvre la recherche, et le doigt y est déjà. */
+  const [rechercheRouverte, setRechercheRouverte] = useState(false);
 
   /**
    * **La recherche part au SERVEUR, et elle attend qu'il s'arrête d'écrire.**
@@ -310,10 +316,15 @@ export function AjoutDunClient({
   // attente, la phrase clignoterait à chaque lettre — et un client connu se
   // verrait annoncer comme inconnu le temps d'un aller-retour.
   const inconnu = retenu === null && !cherche && trouves.length === 0 && mot.length >= 2;
-  const pret = (retenu !== null || mot.length >= 2) && !enCours;
+  const manque = retenu === null && mot.length < 2 ? "Il manque le nom du client." : quand === null ? MANQUE_LA_DUREE : null;
 
   function poser() {
-    if (!pret) return;
+    if (enCours) return;
+    if (manque !== null || quand === null) {
+      setRefus(manque);
+      return;
+    }
+    setRefus(null);
     setEnCours(true);
     poserUnClientAction(jour, quand, {
       nom: retenu?.nom ?? saisie,
@@ -343,63 +354,78 @@ export function AjoutDunClient({
 
 
   return (
-    <div className="mt-3.5 pt-3">
-      <ChampRecherche
-        dataAtlas="nom-du-client"
-        autoFocus
-        valeur={saisie}
-        onChange={(v) => {
-          setSaisie(v);
-          setRetenu(null);
-        }}
-        placeholder="Nom du client"
-        ariaLabel="Nom du client"
-        className="mt-2"
-      />
-
+    <div className="pt-1">
       {retenu ? (
-        <p data-atlas="client-retenu" className="mt-2 text-[13px]" style={{ color: colors.inkSoft }}>
-          {retenu.nom}
-          <span className="block" style={{ color: colors.muted }}>
-            {retenu.telephone || "sans numéro"}, {retenu.adresse || "sans adresse"}
-          </span>
-        </p>
+        <LigneAChoisir
+          data-atlas="client-retenu"
+          nom={retenu.nom}
+          sous={retenu.telephone || retenu.adresse || null}
+          coche
+          mot="Changer"
+          onClick={() => {
+            setRetenu(null);
+            setSaisie("");
+            setRechercheRouverte(true);
+          }}
+        />
+      ) : (
+        <ChampRecherche
+          dataAtlas="nom-du-client"
+          // **Pas de clavier d'office** : il cacherait ce qui attend un jour,
+          // la liste qu'on vient lire en ouvrant « Ajouter ».
+          autoFocus={rechercheRouverte}
+          valeur={saisie}
+          onChange={(v) => {
+            setSaisie(v);
+            setRetenu(null);
+          }}
+          placeholder="Nom du client"
+          ariaLabel="Nom du client"
+          className="mt-1.5"
+        />
+      )}
+
+      {retenu ? null : mot.length === 0 ? (
+        enAttente
       ) : trouves.length > 0 ? (
-        <Choisir>
+        <div className="mt-1">
           {trouves.map((c) => (
-            <Petit
+            <LigneAChoisir
               key={c.id}
               data-atlas="client-trouve"
+              nom={c.nom}
+              sous={c.telephone || c.adresse || null}
+              mot="Choisir"
               onClick={() => {
                 setRetenu(c);
                 setSaisie(c.nom);
               }}
-            >
-              {c.nom}
-            </Petit>
+            />
           ))}
-        </Choisir>
+        </div>
       ) : inconnu ? (
         /* **Inconnu : on ne refuse pas, on ouvre sa fiche.** Sa demande du
-           10 septembre — le numéro et l'adresse s'écrivent ici, une fois, et
+           10 septembre : le numéro et l'adresse s'écrivent ici, une fois, et
            la fiche existe ensuite comme les autres. */
         <>
-          <p data-atlas="fiche-a-creer" className="mt-2 text-[13px]" style={{ color: colors.inkSoft }}>
-            Inconnu, sa fiche sera créée
+          <p data-atlas="fiche-a-creer" className="mb-0.5 mt-3 text-[13.5px]" style={{ color: colors.inkSoft }}>
+            Nouveau client, sa fiche sera créée.
           </p>
           {(
             [
-              ["telephone", "Téléphone"],
-              ["email", "E-mail"],
-              ["adresse", "Adresse du chantier"],
+              ["telephone", "Téléphone", "tel"],
+              ["email", "E-mail", "email"],
+              ["adresse", "Adresse du chantier", "text"],
             ] as const
-          ).map(([champName, mot]) => (
+          ).map(([champ, libelle, type]) => (
             <input
-              key={champName}
-              data-atlas={`fiche-${champName}`}
-              value={fiche[champName]}
-              onChange={(e) => setFiche((f) => ({ ...f, [champName]: e.target.value }))}
-              placeholder={mot}
+              key={champ}
+              data-atlas={`fiche-${champ}`}
+              type={type}
+              value={fiche[champ]}
+              onChange={(e) => setFiche((f) => ({ ...f, [champ]: e.target.value }))}
+              placeholder={libelle}
+              aria-label={libelle}
               className={CHAMP}
               style={STYLE_CHAMP}
             />
@@ -407,27 +433,156 @@ export function AjoutDunClient({
         </>
       ) : null}
 
-      {/* **Le même interrupteur que « qui n'est pas là »**, à un repère près :
-          la question est la même — matin, après-midi, ou la journée. */}
-      <BasculeDuMoment retenu={quand} onChoisir={setQuand} repere="quand-poser" />
+      <CasesDuMoment retenu={quand} onChoisir={setQuand} repere="quand-poser" titre="Durée du chantier" />
 
+      <PiedDAjout
+        repere="poser-le-client"
+        pret={manque === null}
+        enCours={enCours}
+        refus={refus}
+        onAnnuler={onAnnuler}
+        onPoser={poser}
+      />
+    </div>
+  );
+}
+
+/** Ce que « Poser » répond quand aucune case n'est cochée. */
+const MANQUE_LA_DUREE = "Il manque la durée : le matin, l’après-midi, ou les deux.";
+
+/**
+ * UNE LIGNE QU'ON TOUCHE — un client trouvé, retenu, ou ce qui attend un jour.
+ *
+ * Le nom, ce qu'on lit dessous, et à droite ce que le toucher fait, en or
+ * (sa planche du 7 décembre 2026). Toute la ligne s'appuie : 58 px de haut.
+ * Retenu, le client porte la coche d'or et la ligne remplace la recherche :
+ * son nom ne s'écrit pas deux fois.
+ */
+export function LigneAChoisir({
+  nom,
+  sous,
+  mot,
+  coche,
+  onClick,
+  ...reste
+}: {
+  nom: string;
+  sous: string | null;
+  mot: string;
+  coche?: boolean;
+  onClick: () => void;
+} & Record<string, unknown>) {
+  const dedans = (
+    <>
+      {coche && (
+        <span
+          aria-hidden="true"
+          className="flex h-6 w-6 flex-none items-center justify-center rounded-full"
+          style={{ backgroundColor: colors.or, color: surPlein }}
+        >
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8.6l3.2 3.2L13 4.9" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </span>
+      )}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-[16px]" style={{ color: colors.ink }}>
+          {nom}
+        </span>
+        {sous && (
+          <span className="mt-0.5 truncate text-[13.5px]" style={{ color: colors.inkSoft }}>
+            {sous}
+          </span>
+        )}
+      </span>
+    </>
+  );
+  const ligne = "flex min-h-[58px] w-full items-center gap-3 border-0 bg-transparent py-2 text-left";
+  const filet = { boxShadow: `inset 0 -1px 0 ${colors.line}`, WebkitTapHighlightColor: "transparent" };
+  const motEnOr = "flex-none text-[15px] font-semibold";
+  // **Retenu, seul « Changer » s'appuie** : toucher le nom ne doit pas le défaire.
+  if (coche) {
+    return (
+      <div {...reste} className={ligne} style={filet}>
+        {dedans}
+        <button
+          type="button"
+          onClick={onClick}
+          className={`${motEnOr} min-h-[44px] cursor-pointer border-0 bg-transparent px-0`}
+          style={{ color: colors.or }}
+        >
+          {mot}
+        </button>
+      </div>
+    );
+  }
+  return (
+    <button type="button" onClick={onClick} {...reste} className={`${ligne} cursor-pointer`} style={filet}>
+      {dedans}
+      <span className={motEnOr} style={{ color: colors.or }}>
+        {mot}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * LE BAS DU GESTE — « Annuler » à gauche, « Poser » à droite, sous un filet.
+ *
+ * **Sa demande du 7 décembre 2026** : Annuler et Poser mieux placés, *« plus
+ * professionnel »*. Ils étaient deux capsules sur deux lignes. « Poser » reste
+ * pâle tant qu'il manque quelque chose, et se remplit quand tout y est ;
+ * touché trop tôt, il dit ce qui manque plutôt que de ne rien faire.
+ */
+function PiedDAjout({
+  repere,
+  pret,
+  enCours,
+  refus,
+  onAnnuler,
+  onPoser,
+}: {
+  repere: "poser-le-client" | "poser-le-temps";
+  pret: boolean;
+  enCours: boolean;
+  refus: string | null;
+  onAnnuler: () => void;
+  onPoser: () => void;
+}) {
+  const plein = pret && !enCours;
+  return (
+    <>
       {refus && (
-        <p data-atlas="refus-du-geste" className="mt-2 text-[13px]" style={{ color: colors.bordeaux }}>
+        <p data-atlas="refus-du-geste" role="alert" className="mt-3 text-[13.5px]" style={{ color: colors.bordeaux }}>
           {refus}
         </p>
       )}
-
-      <div className="mt-2.5 flex items-center justify-between gap-2">
-        <Petit data-atlas="annuler-ajout" onClick={onAnnuler}>
+      <div className="mt-5 flex items-center justify-between gap-3 pt-3.5" style={{ boxShadow: `inset 0 1px 0 ${colors.line}` }}>
+        <button
+          type="button"
+          data-atlas="annuler-ajout"
+          onClick={onAnnuler}
+          className="min-h-[44px] cursor-pointer border-0 bg-transparent px-1 text-[15px]"
+          style={{ color: colors.inkSoft, WebkitTapHighlightColor: "transparent" }}
+        >
           Annuler
-        </Petit>
-      </div>
-
-      <div className="mt-2 flex justify-end">
-        <Petit data-atlas="poser-le-client" onClick={poser} retenue={pret}>
+        </button>
+        <button
+          type="button"
+          data-atlas={repere}
+          aria-disabled={!plein}
+          onClick={onPoser}
+          className="min-h-[44px] min-w-[124px] cursor-pointer rounded-full px-[26px] text-[15px] font-semibold transition-[background-color,color,border-color] duration-200 ease-out motion-reduce:transition-none"
+          style={{
+            border: `1px solid ${plein ? colors.plein : colors.line}`,
+            background: plein ? colors.plein : colors.card,
+            color: plein ? surPlein : colors.muted,
+            WebkitTapHighlightColor: "transparent",
+          }}
+        >
           {enCours ? "…" : "Poser"}
-        </Petit>
+        </button>
       </div>
-    </div>
+    </>
   );
 }

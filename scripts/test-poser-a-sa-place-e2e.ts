@@ -135,10 +135,10 @@ async function main() {
   const jour = await jourLibre();
   console.log(`  · jour visé : ${jour}`);
 
-  await cas("« Client en attente » propose le client dont le devis est parti", async () => {
+  // La liste d'attente vit sous la recherche de « Un client » (7 décembre 2026).
+  await cas("la liste d'attente propose le client dont le devis est parti", async () => {
     const carte = await ouvrirLeJour(jour);
     await carte.locator('[data-atlas="ajouter"]').click();
-    await carte.locator('[data-atlas="voie-chantier"]').click();
     const nom = carte.locator(`[data-qui-lien="${roux.chantierId}"]`);
     assert.equal(await nom.count(), 1, "le client n'est pas proposé");
     assert.match(await nom.innerText(), /devis envoyé/);
@@ -190,7 +190,6 @@ async function main() {
   await cas("« Signé sur papier » le pose accepté, et son lien est fermé", async () => {
     const carte = await ouvrirLeJour(jourB);
     await carte.locator('[data-atlas="ajouter"]').click();
-    await carte.locator('[data-atlas="voie-chantier"]').click();
     await carte.locator(`[data-qui-lien="${fauvel.chantierId}"]`).click();
     await carte.locator('[data-atlas="signe-sur-papier"]').click();
     await page.waitForTimeout(800);

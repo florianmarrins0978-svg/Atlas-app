@@ -15,7 +15,7 @@ const AJOUT_CLIENT = "src/app/planning/AjoutDunClient.tsx";
 const RELANCES = "src/app/planning/RelancesDuDevis.tsx";
 const ELEMENTS = "src/app/planning/ElementsDuPlanning.tsx";
 const ABSENCE = "src/app/planning/PasLaCeJour.tsx";
-const MOMENT = "src/app/planning/BasculeDuMoment.tsx";
+const MOMENT = "src/app/planning/CasesDuMoment.tsx";
 const PISTE = "src/app/planning/PisteAbsence.tsx";
 const FS = "src/app/planning/FicheDeSecurite.tsx";
 const FORM = "src/app/planning/fiche-de-securite/[chantierId]/FormulaireFicheDeSecurite.tsx";
@@ -126,14 +126,17 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     intitule: "Poser directement un client sur un jour, sans devis",
     motsCles: ["ajouter", "client", "nouveau", "poser", "rendez", "sans", "devis", "direct", "creer", "noter"],
     geste:
-      "Ouvrez le jour, appuyez sur « Ajouter » puis « Un client ». Tapez son nom et touchez-le s'il est proposé, " +
-      "choisissez « Matin », « Après-midi » ou « Journée », puis « Poser ».",
+      "Ouvrez le jour et appuyez sur « Ajouter » : « Un client » est ouvert. Tapez son nom et touchez « Choisir » s'il est proposé, " +
+      "cochez « Matin », « Après-midi », ou les deux pour la journée, puis « Poser ».",
     reserve:
       "Un nom inconnu crée sa fiche : Cause demande alors téléphone, e-mail et adresse du chantier. " +
-      "« Annuler » ramène aux trois choix.",
+      "« Annuler » referme sans rien poser.",
     source: AJOUT_CLIENT,
-    preuves: ['placeholder="Nom du client"', "Inconnu, sa fiche sera créée", 'data-atlas="poser-le-client"', '"Poser"'],
-    ailleurs: [{ source: AJOUT, preuves: ['data-atlas="voie-client"', "Un client"] }],
+    preuves: ['placeholder="Nom du client"', "Nouveau client, sa fiche sera créée.", 'repere="poser-le-client"', '"Poser"', '"Choisir"'],
+    ailleurs: [
+      { source: AJOUT, preuves: ['data-atlas="voie-client"', "Un client"] },
+      { source: MOMENT, preuves: ["quandDesMoities({ ...moities, [d]: !coche })"] },
+    ],
   },
   {
     id: "planning-ajouter-autre-chose",
@@ -142,11 +145,11 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     intitule: "Bloquer du temps pour autre chose qu'un chantier : banque, livraison, formation",
     motsCles: ["bloquer", "temps", "banque", "livraison", "formation", "rendez", "perso", "indisponible", "occupe", "autre"],
     geste:
-      "Ouvrez le jour, appuyez sur « Ajouter » puis « Autre chose ». Écrivez ce que c'est, " +
-      "choisissez le moment, puis « Poser ».",
+      "Ouvrez le jour, appuyez sur « Ajouter » puis sur l'onglet « Autre chose ». Écrivez ce que c'est, " +
+      "cochez le matin, l'après-midi, ou les deux, puis « Poser ».",
     source: AJOUT,
     preuves: ['data-atlas="voie-temps"', "Autre chose"],
-    ailleurs: [{ source: AJOUT_CLIENT, preuves: ['placeholder="Un nom, un rendez-vous, une livraison"', 'data-atlas="poser-le-temps"'] }],
+    ailleurs: [{ source: AJOUT_CLIENT, preuves: ['placeholder="Un nom, un rendez-vous, une livraison"', 'repere="poser-le-temps"'] }],
   },
   {
     id: "planning-poser-depuis-le-bas",
@@ -216,10 +219,10 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     geste:
       "Ouvrez la barre du bas, touchez la ligne « ½ journée à poser », puis ouvrez un jour et appuyez sur « Poser ici » " +
       "en face du matin ou de l'après-midi libre.",
-    reserve: "Le même morceau se prend aussi par « Ajouter », puis « Client en attente ».",
+    reserve: "Le même morceau se prend aussi par « Ajouter », sous « En attente d’un jour », avec « Prendre ».",
     source: TIROIR,
     preuves: ["½ journée à poser", "demi-journées à poser", "touchez une demi-journée"],
-    ailleurs: [{ source: CARTE, preuves: ["Poser ici"] }, { source: AJOUT, preuves: ["{m.chantier.nom}, ½"] }],
+    ailleurs: [{ source: CARTE, preuves: ["Poser ici"] }, { source: AJOUT, preuves: ["½ journée à poser", '"Prendre"'] }],
   },
   {
     id: "planning-attente-client",
@@ -243,12 +246,12 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     motsCles: ["salarie", "salaries", "equipe", "affecter", "qui", "gars", "ouvrier", "cocher", "envoyer", "affilier", "attribuer"],
     geste:
       "Ouvrez le jour, touchez « + Salarié » ou les noms en face du matin ou de l'après-midi, " +
-      "touchez les noms à cocher ou décocher, puis « Fermer ».",
+      "touchez les noms à cocher ou décocher, puis « Valider ».",
     reserve:
       "Il faut des salariés déclarés dans Réglages, Équipe. Un salarié absent ce jour-là est grisé.",
     source: ELEMENTS,
     preuves: ['data-atlas="equipe"', "Salarié"],
-    ailleurs: [{ source: CARTE, preuves: ["Fermer", "basculerEquipe(c.id, jour, demi, e.rang)"] }],
+    ailleurs: [{ source: CARTE, preuves: ["Valider", "basculerEquipe(c.id, jour, demi, e.rang)"] }],
   },
   {
     id: "planning-absence",
@@ -260,11 +263,12 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "Ouvrez le jour et appuyez sur « Salarié absent ? ». Sous son nom, glissez le curseur, ou touchez " +
       "« Matin », « Après-midi » ou « Journée ».",
     reserve:
-      "Seul, sans salarié, le bouton s'appelle « Absent ? » et pose la journée d'un appui. Pour plusieurs jours d'affilée : Réglages, Équipe.",
+      "Seul, sans salarié, le bouton s'appelle « Absent ? » et pose la journée d'un appui : décochez le matin ou l'après-midi pour n'en garder qu'une moitié. " +
+      "Pour plusieurs jours d'affilée : Réglages, Équipe.",
     source: ABSENCE,
     // L'écran écrit une espace insécable avant le point d'interrogation.
     preuves: ['"Salarié absent ?"', '"Absent ?"', 'data-atlas="feuille-absent"'],
-    ailleurs: [{ source: PISTE, preuves: ['mot: "Journée"', 'mot: "Présent"'] }, { source: MOMENT, preuves: ['mot: "Journée"'] }],
+    ailleurs: [{ source: PISTE, preuves: ['mot: "Journée"', 'mot: "Présent"'] }, { source: ABSENCE, preuves: ['repere="quand-absent"'] }, { source: MOMENT, preuves: ["quandDesMoities({ ...moities, [d]: !coche })"] }],
   },
   {
     id: "planning-absence-retirer",
@@ -529,14 +533,14 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     // **Le second temps a disparu le 9 septembre 2026** — *« si Claudette c'est
     // un chantier 1 journée, deux, ou une demi, ça doit se mettre tout seul »*.
     // La durée vient du devis ; la pose ne redemande plus rien.
-    // **« Ajouter un chantier » n'existe plus** (sa planche du 18 septembre
-    // 2026) : « Ajouter » ouvre trois voies, et la preuve ne tenait plus que
-    // par un commentaire qui citait l'ancien nom.
+    // **« Ajouter » s'ouvre sur ce qui attend un jour** (sa planche du
+    // 7 décembre 2026) : plus de porte « Client en attente », la liste est
+    // sous la recherche.
     geste:
-      "Touchez le jour, puis « Ajouter » et « Client en attente », et touchez le nom : " +
-      "sa durée fait le reste.",
+      "Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez le nom. " +
+      "Sa durée fait le reste.",
     source: AJOUT,
-    preuves: ['data-atlas="ajouter"', "Client en attente"],
+    preuves: ['data-atlas="ajouter"', "En attente d’un jour"],
   },
   {
     id: "planning-poser-a-sa-place",
@@ -547,13 +551,13 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     // **Son choix B du 7 octobre 2026.** Poser ne vaut jamais accord : il dit
     // à chaque fois comment le client signera (`pose-a-sa-place.ts`).
     geste:
-      "Touchez le jour, puis « Ajouter » et « Client en attente », et touchez son nom marqué « devis envoyé ». " +
+      "Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez son nom marqué « devis envoyé ». " +
       "Choisissez « Signe sur son lien » ou « Signé sur papier ».",
     reserve:
       "Sur son lien, il ne choisit plus rien : il lit le jour posé et appuie sur « J'accepte ce devis ». " +
       "Tant qu'il ne l'a pas fait, le planning écrit « Pas encore signé ». « Signé sur papier » ferme son lien : gardez le papier signé.",
     source: AJOUT,
-    preuves: ["Client en attente", "devis envoyé"],
+    preuves: ["En attente d’un jour", "devis envoyé"],
     ailleurs: [
       { source: RELANCES, preuves: ["Signe sur son lien", "Signé sur papier"] },
       { source: ELEMENTS, preuves: ["Pas encore signé"] },

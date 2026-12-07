@@ -365,6 +365,19 @@ export function RetourAEnvoyer() {
   );
 }
 
+/**
+ * Le titre d'une partie d'un geste : « Durée du chantier », « Travaux à faire »,
+ * « En attente d'un jour ». Écrit une fois, sinon trois petites capitales
+ * finissent à trois tailles.
+ */
+export function Rubrique({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <p className={`text-[12px] font-semibold uppercase tracking-[0.06em] ${className}`} style={{ color: colors.inkSoft }}>
+      {children}
+    </p>
+  );
+}
+
 /** La rangée de boutons qui remplace ce qu'on vient de toucher. */
 export function Choisir({ children, mots }: { children: React.ReactNode; mots?: boolean }) {
   return (
@@ -398,8 +411,8 @@ export function Choisir({ children, mots }: { children: React.ReactNode; mots?: 
  * ci-dessous sont les seuls qu'un geste prenne sur cette fiche :
  *
  * - `MotEnOr` — un mot qu'on touche ;
- * - `MotAChoisir` — un mot parmi d'autres, dont un seul est retenu : le retenu
- *   passe en noir, souligné d'or ; les autres restent en or.
+ * - `MotAChoisir` — un prénom qu'on coche : « + Jean » en or, puis, pris, en
+ *   noir derrière une coche d'or (sa planche A du 7 décembre 2026).
  *
  * **44 px de haut, toujours** : l'encre rétrécit, la cible non. Un mot nu
  * n'offre rien au pouce.
@@ -447,6 +460,10 @@ export function MotAChoisir({
   absente?: boolean;
 } & Record<string, unknown>) {
   const inerte = absente && !retenu;
+  // **« + Jean », puis la coche — sa planche A du 7 décembre 2026**
+  // (`appli/soignee/duree-et-salaries.html`) : *« ils ont envie de cliquer
+  // pour ajouter des salariés »*. Le « + » dit qu'un prénom s'ajoute, la coche
+  // qu'il est pris ; le souligné d'avant ne disait ni l'un ni l'autre.
   return (
     <button
       type="button"
@@ -456,18 +473,23 @@ export function MotAChoisir({
       aria-disabled={inerte ? true : undefined}
       aria-pressed={retenu}
       data-absente={absente ? "1" : undefined}
-      className={`inline-flex min-h-[44px] flex-shrink-0 items-center border-0 bg-transparent px-0 text-[14px] ${
+      className={`inline-flex min-h-[44px] flex-shrink-0 items-center gap-1.5 border-0 bg-transparent px-0 text-[15px] font-semibold ${
         inerte ? "cursor-not-allowed" : "cursor-pointer"
       }`}
       style={{
         color: absente ? colors.muted : retenu ? colors.ink : colors.or,
-        textDecoration: retenu ? "underline" : "none",
-        textDecorationColor: colors.or,
-        textDecorationThickness: 1.5,
-        textUnderlineOffset: 6,
         WebkitTapHighlightColor: "transparent",
       }}
     >
+      {retenu ? (
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" className="flex-none" style={{ color: absente ? colors.muted : colors.or }}>
+          <path d="M3 8.6l3.2 3.2L13 4.9" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        <span aria-hidden="true" className="text-[17px] leading-none">
+          +
+        </span>
+      )}
       {children}
     </button>
   );

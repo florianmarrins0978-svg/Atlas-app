@@ -88,9 +88,11 @@ export type ChantierPlanning = {
  * composant, écrit une fois. Sans elle, deux listes s'ouvrent ensemble et l'on
  * coche dans l'une en croyant agir sur l'autre.
  *
- * **Les trois temps de « Ajouter » — 10 septembre 2026.** Sa planche
- * `appli/bloquer-sans-devis.html` : le geste propose d'abord DEUX voies, puis
- * l'une ou l'autre. « Annuler » ramène aux deux voies, à chaque étape.
+ * **« Ajouter » s'ouvre sur ses deux onglets — 7 décembre 2026.** Sa planche
+ * `appli/soignee/ajouter-au-jour.html`, « dans la carte » : « Un client »
+ * (`ajout-client`) d'office, « Autre chose » (`ajout-temps`) à côté. Les
+ * voies d'avant (`ajout-voies`, `ajout-qui`, `ajout-expire`) ont disparu : ce
+ * qui attend un jour se lit sous la recherche. « Annuler » referme tout.
  */
 export type OuvertDansLaCarte =
   | { quoi: "equipe"; cle: string; chantierId: string; demi: Demi }
@@ -120,15 +122,12 @@ export type OuvertDansLaCarte =
   // demandait « Matin, Après-midi ou Journée » après avoir touché le nom du
   // chantier. La durée étant déjà en base, la question n'ajoutait rien et
   // écrasait ce que le devis avait fixé (voir `poser`).
-  | { quoi: "ajout-voies"; cle: string }
-  | { quoi: "ajout-qui"; cle: string }
   | { quoi: "ajout-client"; cle: string }
   // **Le client qui n'arrive pas à choisir ses dates** — son choix B du
   // 7 octobre 2026 : on le pose, puis l'on dit comment il signe.
   | { quoi: "ajout-signature"; cle: string; chantierId: string }
-  // **Un devis expiré qui revient** — sa demande du 7 octobre 2026 : sa porte
-  // à part, puis le choix (relire, renvoyer, poser), puis comment il signe.
-  | { quoi: "ajout-expire"; cle: string }
+  // **Un devis expiré qui revient** — sa demande du 7 octobre 2026 : le choix
+  // (relire, renvoyer, poser), puis comment il signe.
   | { quoi: "ajout-relance"; cle: string; chantierId: string; etape: "choix" | "signe" }
   // **La banque, une livraison, une formation** — sa réponse du 10 septembre
   // 2026 à la question que sa propre correction avait ouverte.

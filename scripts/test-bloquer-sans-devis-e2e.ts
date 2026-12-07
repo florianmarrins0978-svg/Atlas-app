@@ -21,7 +21,7 @@ import { ADRESSE } from "./_adresse";
 //
 // **ON ENTRE PAR SA PORTE** (`CLAUDE.md` §5 quater). Les règles du geste sont
 // tenues sans navigateur (`test-poser-un-client-db.ts`) ; ici on éprouve qu'il
-// est ATTEIGNABLE : le +, les deux voies, « Annuler » à chaque étape, la fiche
+// est ATTEIGNABLE : le +, les deux onglets, « Annuler » qui referme, la fiche
 // qui s'ouvre sur un inconnu, et ce que la base porte après l'appui.
 //
 // Usage : npm run test:e2e -- --seulement bloquer-sans-devis
@@ -117,47 +117,46 @@ async function main() {
   const jourB = await jourLibre(jour);
   console.log(`  · second jour : ${jourB}`);
 
-  // **On referme par où l'on est entré** — sa réponse C du 17 septembre 2026
-  // (*« le C, pas d'Annuler »*) : plus de pastille « Annuler » sous les voies,
-  // c'est « Ajouter » devenu « Fermer », au même endroit, qui referme.
-  await cas("« Ajouter » propose ses voies, et le même mot devenu « Fermer » les referme", async () => {
+  // **« Ajouter » ouvre dans la carte, sur deux onglets** — son choix du
+  // 7 décembre 2026 (`appli/soignee/ajouter-au-jour.html`, « dans la carte ») :
+  // « Un client » et « Autre chose » toujours visibles, la liste d'attente sous
+  // la recherche, et « Annuler » à côté de « Poser » qui referme tout.
+  await cas("« Ajouter » ouvre deux onglets, et « Annuler » referme tout", async () => {
     const carte = await ouvrirLeJour(jour);
     await carte.locator('[data-atlas="ajouter"]').click();
     await page.waitForTimeout(300);
-    assert.ok(
-      (await carte.locator('[data-atlas="voie-client"]').count()) >= 1,
-      "« Un client » manque : la seconde voie n'existe pas"
-    );
     assert.equal(
-      await carte.locator('[data-atlas="annuler-ajout"]').count(),
-      0,
-      "une pastille « Annuler » traîne sous les voies : il l'a fait retirer le 17 septembre"
+      await carte.locator('[data-atlas="voie-client"][aria-selected="true"]').count(),
+      1,
+      "« Ajouter » ne s'ouvre pas sur l'onglet « Un client »"
     );
-    await carte.locator('[data-atlas="ajouter"]').first().click();
+    assert.equal(await carte.locator('[data-atlas="voie-temps"]').count(), 1, "l'onglet « Autre chose » manque");
+    assert.equal(await carte.locator('[data-atlas="nom-du-client"]').count(), 1, "le champ du nom manque");
+    await carte.locator('[data-atlas="annuler-ajout"]').click();
     await page.waitForTimeout(300);
     assert.equal(
       await carte.locator('[data-atlas="voie-client"]').count(),
       0,
-      "« Fermer » ne referme pas le geste"
+      "« Annuler » ne referme pas le geste"
     );
     assert.ok((await carte.locator('[data-atlas="ajouter"]').count()) >= 1, "« Ajouter » n'est pas revenu");
   });
 
-  await cas("« Annuler » RAMÈNE AUX DEUX VOIES depuis le client — sa demande", async () => {
-    // *« À côté de Bernard il faut une touche annuler si on veut retourner sur
-    // les deux propositions »* — et la même chose depuis « Un client ».
+  await cas("les onglets passent d'une voie à l'autre, sans rien refermer", async () => {
+    // Sa demande du 10 septembre (*« une touche annuler si on veut retourner
+    // sur les deux propositions »*) : les deux propositions restent à l'écran.
     const carte = await ouvrirLeJour(jour);
     await carte.locator('[data-atlas="ajouter"]').click();
     await page.waitForTimeout(300);
+    await carte.locator('[data-atlas="voie-temps"]').click();
+    await page.waitForTimeout(300);
+    assert.equal(await carte.locator('[data-atlas="quoi-cest"]').count(), 1, "« Autre chose » ne montre pas son champ");
+    assert.equal(await carte.locator('[data-atlas="nom-du-client"]').count(), 0, "le champ du client reste sous « Autre chose »");
     await carte.locator('[data-atlas="voie-client"]').click();
     await page.waitForTimeout(300);
-    assert.equal(await carte.locator('[data-atlas="nom-du-client"]').count(), 1, "le champ du nom manque");
-    await carte.locator('[data-atlas="annuler-ajout"]').first().click();
+    assert.equal(await carte.locator('[data-atlas="nom-du-client"]').count(), 1, "« Un client » ne revient pas");
+    await carte.locator('[data-atlas="annuler-ajout"]').click();
     await page.waitForTimeout(300);
-    assert.ok(
-      (await carte.locator('[data-atlas="voie-client"]').count()) >= 1,
-      "« Annuler » a refermé le geste au lieu de revenir aux deux voies"
-    );
   });
 
   await cas("un client INCONNU : sa fiche s'ouvre, et le geste la crée", async () => {
@@ -273,6 +272,16 @@ async function main() {
       0,
       "l'écran propose de créer une fiche à quelqu'un qu'il vient de reconnaître"
     );
+    // **Aucune case n'est cochée d'office** (sa planche B du 7 décembre) :
+    // sans moment choisi, « Poser » refuse et dit ce qui manque.
+    await carte.locator('[data-atlas="poser-le-client"]').click();
+    await page.waitForTimeout(300);
+    assert.match(
+      await carte.locator('[data-atlas="ajout-ouvert"] [data-atlas="refus-du-geste"]').innerText(),
+      /Il manque la durée/,
+      "« Poser » sans moment choisi ne dit pas ce qui manque"
+    );
+    await carte.locator('[data-atlas="quand-poser"][data-quand="matin"]').click();
     await carte.locator('[data-atlas="poser-le-client"]').click();
 
     const compte = async () =>
@@ -304,7 +313,9 @@ async function main() {
     await carteJ.locator('[data-atlas="voie-temps"]').click();
     await page.waitForTimeout(300);
     await carteJ.locator('[data-atlas="quoi-cest"]').fill(JOURNEE);
-    await carteJ.locator('[data-atlas="quand-poser"][data-quand="journee"]').click();
+    // **La journée, ce sont les deux cases** (sa planche B du 7 décembre).
+    await carteJ.locator('[data-atlas="quand-poser"][data-quand="matin"]').click();
+    await carteJ.locator('[data-atlas="quand-poser"][data-quand="apres_midi"]').click();
     await carteJ.locator('[data-atlas="poser-le-temps"]').click();
 
     const sien = async () =>
@@ -326,12 +337,11 @@ async function main() {
     const carte = await ouvrirLeJour(jourB);
     await carte.locator('[data-atlas="ajouter"]').click();
     await page.waitForTimeout(400);
+    // **La liste d'attente vit sous la recherche** (son choix du 7 décembre).
     assert.ok(
-      (await carte.locator('[data-atlas="voie-chantier"]').count()) >= 1,
-      "la voie des chantiers en attente a disparu alors qu'une demi-journée attend"
+      (await carte.locator('[data-atlas="en-attente"]').count()) >= 1,
+      "la liste d'attente a disparu alors qu'une demi-journée attend"
     );
-    await carte.locator('[data-atlas="voie-chantier"]').click();
-    await page.waitForTimeout(400);
     const enMain = carte.locator(`[data-qui-morceau="${lui}"]`);
     assert.equal(await enMain.count(), 1, "la demi-journée rendue n'est pas dans la liste");
     await enMain.click();
@@ -355,7 +365,7 @@ async function main() {
     await page.waitForTimeout(300);
     assert.ok(
       (await carte.locator('[data-atlas="voie-temps"]').count()) >= 1,
-      "la troisième voie manque : ce qui n'est pas un client n'a nulle part où aller"
+      "l'onglet « Autre chose » manque : ce qui n'est pas un client n'a nulle part où aller"
     );
     await carte.locator('[data-atlas="voie-temps"]').click();
     await page.waitForTimeout(300);

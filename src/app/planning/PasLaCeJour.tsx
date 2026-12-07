@@ -8,7 +8,7 @@ import type { JourIso } from "@/lib/disponibilites";
 import { momentDuJour, phraseDeLaPeriode, type MomentDuJour } from "@/lib/absences-equipe";
 import { jourLisible } from "@/lib/jour";
 import type { AbsenceDuPlanning } from "./types-du-planning";
-import { BasculeDuMoment, LES_TROIS_MOMENTS } from "./BasculeDuMoment";
+import { CasesDuMoment, DIT_DU_MOMENT } from "./CasesDuMoment";
 import { PisteAbsence } from "./PisteAbsence";
 import ChoixDeLaNature from "@/components/atlas/ChoixDeLaNature";
 import type { NatureAbsence } from "@/lib/nature-absence";
@@ -187,7 +187,7 @@ export function PasLaCeJour({
             </span>
             {!(seul && aChoisir) && (
               <span className={texteSituation} style={{ color: colors.muted, flex: "none" }}>
-                {LES_TROIS_MOMENTS.find((m) => m.cle === moment)?.dit}
+                {DIT_DU_MOMENT[moment]}
               </span>
             )}
             <button
@@ -208,9 +208,15 @@ export function PasLaCeJour({
       })}
 
       {/* Seul, le moment se restreint juste dessous, et s'efface une fois choisi
-          (son choix D2 du 8 septembre, dans la forme du 10). */}
+          (son choix D2 du 8 septembre, dans la forme du 10). **En deux cases
+          dorées depuis le 7 décembre 2026** (*« je choisis les cases
+          dorées »*), comme la pose : la journée posée d'un appui les montre
+          toutes deux cochées, et en décocher une garde l'autre moitié. Les
+          décocher toutes deux le rend présent. La piste des salariés, dans la
+          feuille, ne bouge pas : c'est sa planche du 27 octobre. */}
       {seul && aChoisir && absents.includes(1) && (
-        <BasculeDuMoment
+        <CasesDuMoment
+          repere="quand-absent"
           retenu={momentCeJour(absences, 1, jour)}
           onChoisir={(m) => {
             if (m !== momentCeJour(absences, 1, jour)) poser(jour, 1, m);
