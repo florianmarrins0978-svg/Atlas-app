@@ -96,7 +96,7 @@ Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `
 
 ## ⏳ UNE PLANCHE À REGARDER : ZOOMER SUR LA FACTURE (7 décembre 2026)
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html`. Sa capture de « Voir un exemple » : *« Dans voir un exemple je peux pas zoomer »*, puis *« Fais-moi une planche d'abord »*. **Rien n'est codé.**
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html`. Sa capture de « Voir un exemple » : *« Dans voir un exemple je peux pas zoomer »*, puis *« Fais-moi une planche d'abord »*, et *« sur le PDF aussi, pareil, il faut pouvoir zoomer »* : le zoom vaut pour tout PDF ouvert dans l'appli, pas pour l'exemple seul. **Rien n'est codé.**
 
 - **La cause** : `VIEWPORT` de `src/app/layout.tsx` porte `maximumScale: 1`, donc aucun pincement nulle part. On ne le retire pas : tout l'écran grandirait, en-tête et barre du bas compris.
 - **Ce que la planche propose** : dans la visionneuse (`src/app/documents/pdf/VisionneusePdf.tsx`), deux doigts agrandissent la page seule, de 1 à 4 fois, en gardant sous les doigts le point touché ; un doigt fait défiler la page agrandie dans les deux sens ; deux touches rapides agrandissent à 2,5 fois ou reviennent ; « Page entière » apparaît dès que la page est agrandie ; Ctrl et la molette sur l'ordinateur.
