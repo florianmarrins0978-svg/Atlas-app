@@ -289,14 +289,33 @@ essai("le patron a le rang 0, qu'aucun salarié ne porte", () => {
 
 essai("sur une demi-journée, le patron s'écrit « Vous », les salariés gardent leur nom", () => {
   const salaries = [{ rang: 1, nom: "Karim" }, { rang: 2, nom: null }];
-  assert.equal(nomDeLaCoche(RANG_DU_PATRON, salaries, 2, true), "Vous");
-  assert.equal(nomDeLaCoche(1, salaries, 2, true), "Karim");
-  assert.equal(nomDeLaCoche(2, salaries, 2, true), "Salarié 2");
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, salaries, 2, { nom: null, vuParLuiMeme: true }), "Vous");
+  assert.equal(nomDeLaCoche(1, salaries, 2, { nom: null, vuParLuiMeme: true }), "Karim");
+  assert.equal(nomDeLaCoche(2, salaries, 2, { nom: null, vuParLuiMeme: true }), "Salarié 2");
 });
 
 essai("un salarié qui lit le planning ne se voit pas appeler « Vous » à la place du patron", () => {
-  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, false), "Le patron");
-  assert.equal(nomDeLaCoche(1, [{ rang: 1, nom: "Karim" }], 2, false), "Karim");
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: null, vuParLuiMeme: false }), "Le patron");
+  assert.equal(nomDeLaCoche(1, [{ rang: 1, nom: "Karim" }], 2, { nom: null, vuParLuiMeme: false }), "Karim");
+});
+
+// **Sa demande du 7 décembre 2026** : *« si l'utilisateur a envie de mettre son
+// prénom plutôt que vous, c'est possible ? Il faut que ça le soit. »* Le nom
+// tapé sur la ligne « Vous » remplace « Vous » pour lui ET « Le patron » pour
+// ses salariés : c'est le même homme, qu'on le lise d'un côté ou de l'autre.
+essai("le prénom qu'il a tapé remplace « Vous », et « Le patron » chez ses salariés", () => {
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "Florian", vuParLuiMeme: true }), "Florian");
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "Florian", vuParLuiMeme: false }), "Florian");
+});
+
+essai("un nom fait d'espaces vaut un nom effacé : « Vous » revient", () => {
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "   ", vuParLuiMeme: true }), "Vous");
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "  Flo ", vuParLuiMeme: true }), "Flo");
+});
+
+essai("son nom ne déborde jamais sur un salarié", () => {
+  const salaries = [{ rang: 1, nom: null }];
+  assert.equal(nomDeLaCoche(1, salaries, 2, { nom: "Florian", vuParLuiMeme: true }), "Salarié 1");
 });
 
 essai("« Vous » se coche en premier, et seulement quand il part sur les chantiers", () => {

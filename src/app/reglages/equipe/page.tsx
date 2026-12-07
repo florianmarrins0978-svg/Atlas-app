@@ -170,6 +170,7 @@ export default async function EquipePage({
           numeros={numeros}
           initialPatronSurLesChantiers={entreprise?.patronSurLesChantiers ?? false}
           initialeDuPatron={initialeDuPatron}
+          initialNomDuPatron={entreprise?.nomDuPatronAuPlanning ?? ""}
         />
 
         {/* Sous « Combien de salariés ? », avant Absences : là où il l'a

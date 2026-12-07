@@ -39307,3 +39307,13 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **Compatibilité** : la migration ne relit ni n'écrit aucune ligne (ADD COLUMN à défaut constant, DROP NOT NULL), et l'ancien code tourne sur ce schéma. Une seule limite : un retour à l'ancien code après que le patron s'est coché ferait compter sa coche comme une personne à l'occupation, sans l'afficher.
 
 **Tenu par** `scripts/test-equipes.ts` et `scripts/test-heures-d-intervention.ts` (vus rouges avant), `scripts/test-patron-sur-les-chantiers-db.ts` (la coche, le refus éteint, son collègue, l'interrupteur, le report). Regardé à l'écran le 7 décembre sur la base de démonstration : la ligne des Réglages, la liste « Vous, Karim, Lucas », le 9 décembre incomplet avec Karim et Lucas, complet avec lui, et ses coches parties à l'extinction.
+
+**Son nom à la place de « Vous » (migration 0217, même jour).** *« Si l'utilisateur a envie de mettre son prénom plutôt que vous, c'est possible ? Il faut que ça le soit. »* La ligne « Vous » des Réglages devient un champ, au même geste que les lignes des salariés (placeholder « Vous », enregistré à la sortie du champ par `nommerLePatron`). Le nom tapé vit dans `entreprises.nom_du_patron_au_planning`, NULL par défaut. `nomDeLaCoche` reçoit un `PatronAuPlanning` (`{ nom, vuParLuiMeme }`, posé une fois par `contextePlanning`) : le nom choisi d'abord, pour lui comme pour ses salariés, puis « Vous » ou « Le patron ».
+
+| Écarté | Pourquoi |
+|---|---|
+| réutiliser `users.prenom` | il signe ses attestations (n° 0, `patronDans`) : un surnom tapé pour le planning changerait un papier remis aux impôts |
+| une ligne d'`equipes` au rang 0 | la raison de 0216 tient toujours : cette table compte des salariés |
+| un champ aussi sur la ligne « Vous, n° 0 » sans salariés | sans salarié, rien ne s'y coche et le nom ne s'écrirait nulle part (le piège que `VosSalaries` refuse déjà) |
+
+Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique celui des lignes de dessous, le mot reste à sa place (`CLAUDE.md` §3), et seul le mot change. **Tenu par** `scripts/test-equipes.ts` (vu rouge avant) et le dernier cas de `scripts/test-patron-sur-les-chantiers-db.ts` (lu par lui, lu par un salarié, le signataire des attestations intact, le champ vidé).

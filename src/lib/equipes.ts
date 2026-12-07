@@ -131,21 +131,40 @@ export function salariesAffiches<T extends SalarieNommable>(
 export const RANG_DU_PATRON = 0;
 
 /**
+ * Ce qu'il faut savoir du patron pour écrire sa coche : le nom qu'il s'est
+ * donné sur la ligne « Vous » (migration 0217), et qui lit.
+ */
+export type PatronAuPlanning = {
+  /** Le nom tapé sur sa ligne, ou `null` : jamais nommé, ou effacé. */
+  nom: string | null;
+  /** Le patron lit-il son propre planning, ou l'un de ses salariés ? */
+  vuParLuiMeme: boolean;
+};
+
+/** Le patron qui lit, sans nom choisi : sa coche se lit « Vous ». */
+export const PATRON_SANS_NOM: PatronAuPlanning = { nom: null, vuParLuiMeme: true };
+
+/**
  * Le nom d'une coche sur une demi-journée : le patron, puis le nom du salarié,
  * son rang en repli. Le planning et l'écran d'envoi l'écrivent sous la même
  * pastille : une seule lecture.
  *
- * **« Vous » pour le patron qui lit, « Le patron » pour les autres** : un
- * salarié qui ouvre le planning lirait sinon « Vous » sur un chantier où il
+ * **Le nom qu'il s'est donné d'abord** (sa demande du 7 décembre 2026 : *« si
+ * l'utilisateur a envie de mettre son prénom plutôt que vous, c'est possible ?
+ * Il faut que ça le soit »*), et pour tout le monde : c'est le même homme, que
+ * ce soit lui ou un salarié qui lise.
+ *
+ * **Sans nom, « Vous » pour le patron qui lit, « Le patron » pour les autres** :
+ * un salarié qui ouvre le planning lirait sinon « Vous » sur un chantier où il
  * n'est pas.
  */
 export function nomDeLaCoche(
   rang: number,
   salaries: readonly SalarieNommable[],
   nombreSalaries: number,
-  vuParLePatron: boolean
+  patron: PatronAuPlanning
 ): string {
-  if (rang === RANG_DU_PATRON) return vuParLePatron ? "Vous" : "Le patron";
+  if (rang === RANG_DU_PATRON) return patron.nom?.trim() || (patron.vuParLuiMeme ? "Vous" : "Le patron");
   return libelleSalarie(salaries.find((e) => e.rang === rang) ?? null, nombreSalaries) ?? `Salarié ${rang}`;
 }
 

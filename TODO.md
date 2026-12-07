@@ -147,11 +147,14 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 ~~**La case patron, son propre lot** (planche choisie). **Au codage** : où ranger le réglage, comment le patron se coche, et la ligne « Vous, n° 0 » des entreprises déclarées, qui doit n'en faire qu'une avec elle.~~ **CODÉE LE 7 DÉCEMBRE 2026** sur la même branche (`ARCHITECTURE.md` §651, migration 0216) : `entreprises.patron_sur_les_chantiers`, éteint par défaut ; sa coche est une ligne d'`equipes_du_chantier` sans salarié, rang 0 à l'écran ; la ligne des Réglages est celle du n° 0 ; éteindre retire ses coches ; coché, il tape ses heures du retour du jour (n° 0). Regardée à l'écran sur la base de démonstration. `scripts/test-patron-sur-les-chantiers-db.ts` écrite, pas jouée : une suite base vide la base, elle attend la batterie.
 
+**Son nom à la place de « Vous », le même soir** : *« si l'utilisateur a envie de mettre son prénom plutôt que vous, c'est possible ? Il faut que ça le soit. »* **Codé** sur la même branche (migration 0217, `ARCHITECTURE.md` §651) : la ligne « Vous » des Réglages est un champ comme celles des salariés, et ce qu'il y tape remplace « Vous » sur le planning, chez lui et chez ses salariés. Le prénom du compte, qui signe les attestations, n'est pas touché. **Pas regardé à l'écran** : un serveur de développement attend son « oui », comme la batterie.
+
 **Ce qui reste, et qui attend** :
 
 | reste | qui |
 |---|---|
-| la batterie des trois lots (la faute, la règle, la case), niveau 3 | lui, son « oui » |
+| la batterie des quatre lots (la faute, la règle, la case, son nom), niveau 3 | lui, son « oui » |
+| le champ « Vous » regardé à l'écran, puis le planning avec le nom tapé | une session, avec le même « oui » |
 | la fiche de sécurité et la fiche du chantier ne comptent que les salariés : un patron coché n'y apparaît pas (leur jointure sur `equipes` l'écarte) ; à trancher s'il le remarque | lui |
 | un salarié qui lit le planning voit « Le patron » à la place de « Vous » : tenu par `test-equipes.ts`, pas regardé à l'écran (la démonstration n'a pas de compte salarié) | une session, à l'occasion |
 

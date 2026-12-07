@@ -18,11 +18,14 @@ import {
   basculerEquipeDuChantier,
   listerChantiersPourPlanning,
 } from "../src/server/repositories/chantiers";
-import { poserPatronSurLesChantiers } from "../src/server/repositories/equipes";
+import { nommerLePatron, poserPatronSurLesChantiers } from "../src/server/repositories/equipes";
+import { donnerUnAcces, listerAcces, patronDans } from "../src/server/repositories/membres-entreprise";
+import { contextePlanning } from "../src/server/contexte-planning";
+import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import { preparerEnvoi } from "../src/server/repositories/preparation-envoi";
-import { RANG_DU_PATRON } from "../src/lib/equipes";
+import { RANG_DU_PATRON, nomDeLaCoche } from "../src/lib/equipes";
 import { equipesDuJour } from "../src/lib/equipes-par-jour";
 
 let echecs = 0;
@@ -49,7 +52,7 @@ async function monter(patron: boolean) {
   await nettoyerBase();
   const { entreprise, utilisateurId } = await creerEntreprise(
     { nom: "Essai patron" },
-    { email: `pc-${Math.random().toString(36).slice(2)}@essai.local`, nom: "Patron" }
+    { email: `pc-${Math.random().toString(36).slice(2)}@essai.local`, nom: "Thomas Leroy" }
   );
   const ctx = { utilisateurId, entrepriseId: entreprise.id };
   await mettreEnRegle(ctx);
@@ -167,6 +170,42 @@ async function main() {
     const lu = (await listerChantiersPourPlanning(ctx)).find((x) => x.id === chantier.id);
     assert.ok(lu, "le chantier a disparu du planning");
     assert.deepEqual(equipesDuJour(lu.equipes, lundiSuivant).matin, [RANG_DU_PATRON], "la coche est restée en arrière");
+  });
+
+  await essai("SON PRÉNOM À LA PLACE DE « VOUS », lu par lui comme par ses salariés", async () => {
+    // Sa demande du 7 décembre 2026 : *« si l'utilisateur a envie de mettre
+    // son prénom plutôt que vous, c'est possible ? Il faut que ça le soit. »*
+    const { ctx } = await monter(true);
+    await donnerUnAcces(ctx, {
+      nom: "Karim Benali",
+      email: `karim-${Math.random().toString(36).slice(2)}@essai.local`,
+      motDePasse: "trois-mots-courts",
+      confirmation: "trois-mots-courts",
+      role: "salarie",
+    });
+    const karim = (await listerAcces(ctx)).find((l) => l.nom === "Karim Benali");
+    assert.ok(karim, "l'accès du salarié n'a pas été créé");
+    const ctxKarim = { utilisateurId: karim.utilisateurId, entrepriseId: ctx.entrepriseId };
+    const nomLu = async (c: Ctx) => {
+      const { patronAuPlanning, equipesNommees, nombreSalaries } = await contextePlanning(c, AVANT);
+      return nomDeLaCoche(RANG_DU_PATRON, equipesNommees, nombreSalaries, patronAuPlanning);
+    };
+
+    // Jamais nommé : l'écran d'avant, mot pour mot.
+    assert.equal(await nomLu(ctx), "Vous");
+    assert.equal(await nomLu(ctxKarim), "Le patron");
+
+    assert.equal(await nommerLePatron(ctx, "  Florian "), "Florian");
+    assert.equal(await nomLu(ctx), "Florian");
+    assert.equal(await nomLu(ctxKarim), "Florian");
+
+    // Le nom de son compte signe ses attestations : le surnom n'y entre pas.
+    const signataire = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => patronDans(tx, ctx.entrepriseId));
+    assert.equal(signataire?.nom, "Thomas Leroy", "le nom du planning a changé le signataire des attestations");
+
+    // Le champ vidé rend « Vous ».
+    assert.equal(await nommerLePatron(ctx, "   "), null);
+    assert.equal(await nomLu(ctx), "Vous");
   });
 
   await pool.end();

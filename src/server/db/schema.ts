@@ -341,6 +341,10 @@ export const entreprises = pgTable("entreprises", {
   // se coche « Vous » sur une demi-journée et compte parmi les gens du
   // planning. Éteint par défaut : un compte existant garde son planning.
   patronSurLesChantiers: boolean("patron_sur_les_chantiers").notNull().default(false),
+  // Le nom qu'il s'est donné sur la ligne « Vous » (migration 0217), écrit à
+  // la place de « Vous » sur le planning. NULL : « Vous ». Jamais le prénom du
+  // compte, qui signe ses attestations.
+  nomDuPatronAuPlanning: text("nom_du_patron_au_planning"),
   /**
    * Les zones de déplacement (migration 0167), lues par `reglageLu`
    * (`src/lib/zones-deplacement.ts`). NULL : jamais réglé, et Jours travaillés

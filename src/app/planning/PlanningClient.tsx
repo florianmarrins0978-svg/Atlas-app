@@ -33,7 +33,14 @@ import {
   occupationDemi,
   type Demi,
 } from "@/lib/planning-jour";
-import { effectifDe, lignesACocher, nomDeLaCoche, patronSeCoche, salariesAffiches } from "@/lib/equipes";
+import {
+  effectifDe,
+  lignesACocher,
+  nomDeLaCoche,
+  patronSeCoche,
+  salariesAffiches,
+  type PatronAuPlanning,
+} from "@/lib/equipes";
 import type { DonneesDatesDuMois } from "./DatesDuMois";
 import { datesDuMois as grouperLesDatesDuMois, type EnvoiDesDates } from "@/lib/dates-du-mois";
 import PortesDuChantier from "./PortesDuChantier";
@@ -132,7 +139,7 @@ export default function PlanningClient({
   nombreEquipes = 1,
   nombreSalaries = 0,
   patronSurLesChantiers = false,
-  vuParLePatron = true,
+  patronAuPlanning,
   equipesNommees = [],
   bandeauAgenda = null,
   absences = [],
@@ -159,8 +166,8 @@ export default function PlanningClient({
   nombreSalaries?: number;
   /** Le patron part-il lui-même sur les chantiers (migration 0216) ? */
   patronSurLesChantiers?: boolean;
-  /** Le lecteur est-il le patron : sa coche se lit « Vous », sinon « Le patron ». */
-  vuParLePatron?: boolean;
+  /** Le nom de sa coche : celui qu'il s'est donné, sinon « Vous » ou « Le patron ». */
+  patronAuPlanning: PatronAuPlanning;
   equipesNommees?: { rang: number; nom: string | null; photo?: string | null }[];
   /**
    * Ce que le haut de l'écran dit de l'agenda, décidé par
@@ -708,8 +715,8 @@ export default function PlanningClient({
    * troisième sans avoir touché le deuxième (`src/lib/equipes.ts`).
    */
   const nomEquipe = useCallback(
-    (rang: number) => nomDeLaCoche(rang, lignesEquipes, nombreSalaries, vuParLePatron),
-    [lignesEquipes, nombreSalaries, vuParLePatron]
+    (rang: number) => nomDeLaCoche(rang, lignesEquipes, nombreSalaries, patronAuPlanning),
+    [lignesEquipes, nombreSalaries, patronAuPlanning]
   );
 
   /**

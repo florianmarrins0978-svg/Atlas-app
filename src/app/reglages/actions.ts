@@ -12,7 +12,7 @@ import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
 import { reglerExigibilite } from "@/server/repositories/paiements-facture";
 import type { Exigibilite } from "@/lib/exigibilite-tva";
-import { nommerEquipe, poserPatronSurLesChantiers, poserPhotoSalarie } from "@/server/repositories/equipes";
+import { nommerEquipe, nommerLePatron, poserPatronSurLesChantiers, poserPhotoSalarie } from "@/server/repositories/equipes";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { logger } from "@/server/logger";
@@ -384,6 +384,20 @@ export async function poserPatronSurLesChantiersAction(oui: boolean) {
   revaliderLesJoursDEquipe();
   revalidatePath("/planning");
   return { patronSurLesChantiers: pose };
+}
+
+/**
+ * Le nom qu'il se donne sur la ligne « Vous » (migration 0217) : sa demande du
+ * 7 décembre 2026, *« si l'utilisateur a envie de mettre son prénom plutôt que
+ * vous »*. Le patron seul, comme le nom d'un salarié.
+ */
+export async function nommerLePatronAction(nom: string) {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "changer votre nom sur le planning");
+  const pose = await nommerLePatron(ctx, typeof nom === "string" ? nom : null);
+  revaliderLesJoursDEquipe();
+  revalidatePath("/planning");
+  return { nom: pose };
 }
 
 /**

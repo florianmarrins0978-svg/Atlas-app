@@ -9,6 +9,7 @@ import TeteRonde from "@/components/atlas/TeteRonde";
 import {
   mettreAJourNombreSalariesAction,
   nommerEquipeAction,
+  nommerLePatronAction,
   poserPatronSurLesChantiersAction,
   poserPhotoSalarieAction,
   retirerPhotoSalarieAction,
@@ -54,6 +55,7 @@ export default function VosSalaries({
   numeros,
   initialPatronSurLesChantiers,
   initialeDuPatron,
+  initialNomDuPatron,
 }: {
   initialNombreSalaries: number;
   /** Ce que la base porte, par rang. Un rang absent est un cas ordinaire. */
@@ -69,10 +71,14 @@ export default function VosSalaries({
   initialPatronSurLesChantiers: boolean;
   /** L'initiale de son nom, dans le rond : celle que la ligne Accès montre. */
   initialeDuPatron: string;
+  /** Le nom qu'il s'est donné sur le planning (migration 0217), vide : « Vous ». */
+  initialNomDuPatron: string;
 }) {
   const [nombre, setNombre] = useState(initialNombreSalaries);
   const [patron, setPatron] = useState(initialPatronSurLesChantiers);
   const [patronEnCours, setPatronEnCours] = useState(false);
+  const [nomDuPatron, setNomDuPatron] = useState(initialNomDuPatron);
+  const [patronALaMain, setPatronALaMain] = useState(false);
   // Les noms vivent ici par RANG, pas par identifiant : l'écran montre des
   // lignes qui n'existent pas encore en base, et exiger un identifiant
   // obligerait à créer vingt lignes vides d'avance.
@@ -160,14 +166,38 @@ export default function VosSalaries({
             className="relative mt-3 flex min-h-[64px] items-center gap-3.5 py-3"
             data-atlas="patron-sur-les-chantiers"
           >
-            <TeteRonde repli={initialeDuPatron} photo={null} taille={44} />
+            {/* **« Vous » se renomme, comme un salarié** (sa demande du
+                7 décembre 2026 : *« si l'utilisateur a envie de mettre son
+                prénom plutôt que vous, c'est possible ? Il faut que ça le
+                soit »*). Le champ prend la place du mot, et « Vous » reste
+                écrit en gris tant qu'il n'a rien tapé : c'est ce que le
+                planning écrira. Le rond s'entoure d'or pendant la saisie,
+                comme sur les lignes du dessous. */}
+            <span
+              className="flex-none rounded-full"
+              style={{ boxShadow: patronALaMain ? `0 0 0 2px ${colors.or}` : "none", transition: "box-shadow .26s" }}
+            >
+              <TeteRonde repli={initialeDuPatron} photo={null} taille={44} />
+            </span>
             <span className="min-w-0 flex-1">
-              <span
-                className="block text-[18px] leading-[1.25]"
-                style={{ fontFamily: font.display, color: colors.ink }}
-              >
-                Vous
-              </span>
+              <input
+                type="text"
+                value={nomDuPatron}
+                placeholder="Vous"
+                aria-label="Votre nom sur le planning"
+                data-atlas="nom-du-patron"
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="next"
+                onChange={(e) => setNomDuPatron(e.target.value)}
+                onFocus={() => setPatronALaMain(true)}
+                onBlur={(e) => {
+                  setPatronALaMain(false);
+                  void nommerLePatronAction(e.target.value);
+                }}
+                className="block w-full border-0 bg-transparent p-0 outline-none"
+                style={{ fontFamily: font.display, fontSize: 18, lineHeight: 1.25, color: colors.ink }}
+              />
               <span className="mt-0.5 block text-[14px] leading-[1.4]" style={{ color: colors.inkSoft }}>
                 Sur les chantiers
               </span>

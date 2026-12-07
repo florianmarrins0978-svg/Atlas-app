@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { absentsParCreneau, type AbsenceEquipe } from "@/lib/absences-equipe";
-import { effectifDe, nomDeLaCoche, salariesAffiches } from "@/lib/equipes";
+import { effectifDe, nomDeLaCoche, salariesAffiches, type PatronAuPlanning } from "@/lib/equipes";
 import { equipesDuJour } from "@/lib/equipes-par-jour";
 import { occupationDemi, type Demi } from "@/lib/planning-jour";
 import {
@@ -47,7 +47,7 @@ export function useOccupation({
   nombreEquipes,
   nombreSalaries,
   patronSurLesChantiers,
-  vuParLePatron,
+  patronAuPlanning,
   absences,
   equipesNommees,
 }: {
@@ -59,8 +59,8 @@ export function useOccupation({
   nombreSalaries: number;
   /** Le patron se coche-t-il aussi (migration 0216) : il compte alors parmi les gens. */
   patronSurLesChantiers: boolean;
-  /** Le lecteur est-il le patron : sa coche se lit « Vous », sinon « Le patron ». */
-  vuParLePatron: boolean;
+  /** Le nom de sa coche : celui qu'il s'est donné, sinon « Vous » ou « Le patron ». */
+  patronAuPlanning: PatronAuPlanning;
   absences: readonly AbsenceEquipe[];
   equipesNommees: readonly { rang: number; nom: string | null }[];
 }) {
@@ -126,8 +126,8 @@ export function useOccupation({
    * troisième sans avoir touché le deuxième (`src/lib/equipes.ts`).
    */
   const nomEquipe = useCallback(
-    (rang: number) => nomDeLaCoche(rang, lignesEquipes, nombreSalaries, vuParLePatron),
-    [lignesEquipes, nombreSalaries, vuParLePatron]
+    (rang: number) => nomDeLaCoche(rang, lignesEquipes, nombreSalaries, patronAuPlanning),
+    [lignesEquipes, nombreSalaries, patronAuPlanning]
   );
 
   return { occupationDe, nomEquipe, lignesEquipes };

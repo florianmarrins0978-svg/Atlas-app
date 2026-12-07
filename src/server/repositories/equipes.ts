@@ -193,3 +193,25 @@ export async function poserPatronSurLesChantiers(ctx: Ctx, oui: boolean): Promis
     return pose?.patronSurLesChantiers ?? false;
   });
 }
+
+/**
+ * Le nom qu'il se donne sur la ligne « Vous » (migration 0217) : son prénom,
+ * un surnom, ce qu'il veut lire sur ses demi-journées à la place de « Vous ».
+ *
+ * **Même règle que le nom d'un salarié** (`nommerEquipe`) : rogné, et un champ
+ * vidé rend `null`, donc « Vous » revient. Le prénom du compte n'est pas
+ * touché : il signe ses attestations.
+ *
+ * Rend ce que la base porte après coup, jamais ce qu'on a demandé.
+ */
+export async function nommerLePatron(ctx: Ctx, nom: string | null): Promise<string | null> {
+  const propre = nom?.trim() ? nom.trim() : null;
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [pose] = await tx
+      .update(entreprises)
+      .set({ nomDuPatronAuPlanning: propre, updatedAt: new Date() })
+      .where(eq(entreprises.id, ctx.entrepriseId))
+      .returning({ nom: entreprises.nomDuPatronAuPlanning });
+    return pose?.nom ?? null;
+  });
+}
