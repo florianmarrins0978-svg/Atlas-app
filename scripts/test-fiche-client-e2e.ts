@@ -968,7 +968,7 @@ async function main() {
     // déjà de justesse sur 360 px (`scripts/test-barre-basse-e2e.ts`). On
     // vérifie donc que la barre porte exactement les onglets décidés, et que
     // « Clients » n'en est pas.
-    const DECIDES = ["CHANTIERS", "PLANNING", "TERMINÉS", "PAYSAGE", "RÉGLAGES"];
+    const DECIDES = ["CHANTIERS", "PLANNING", "TERMINÉS", "OUTILS", "RÉGLAGES"];
     await page.goto(`${BASE}/clients`, { waitUntil: "networkidle" });
     const onglets = (await page.locator("nav a").allInnerTexts()).map((t) => t.trim().toUpperCase());
     assert.deepEqual(

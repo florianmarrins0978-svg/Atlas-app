@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » (7 décembre 2026) : CODÉE, ATTEND SA BATTERIE
+
+`ARCHITECTURE.md` §650, `TODO.md` en tête. Branche `claude/great-lovelace-6w0op8`, niveau 3 (gabarit racine). Avant d'y toucher :
+
+- **l'adresse reste `/paysage`**, seul le libellé dit « Outils » : `test-barre-basse-e2e.ts` lit l'onglet « Outils » et le titre de l'écran ;
+- **la marge à 360 px est de 4,4 px** (« Chantiers » courant, 700, Inter) : grossir d'un pixel ou ajouter un onglet la fait tomber sous le seuil de 4 du contrôle ;
+- **une barre figée se reprend par `appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs`**, pas à la main ; les planches déjà montrées gardent l'ancienne barre, délibérément ;
+- **restent sur son « oui »** : la batterie, puis les images de l'accueil du site tournées sur l'appli (liste dans `TODO.md`).
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`. Sur `main`. Avant d'y toucher :

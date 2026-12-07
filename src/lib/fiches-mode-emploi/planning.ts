@@ -510,10 +510,10 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
   {
     id: "fiche-securite-retrouver",
     ecran: "Fiches de sécurité",
-    ou: "« Paysage » dans la barre du bas, puis « Fiches de sécurité »",
+    ou: "« Outils » dans la barre du bas, puis « Fiches de sécurité »",
     intitule: "Retrouver les fiches de sécurité signées",
     motsCles: ["securite", "fiche", "fiches", "signees", "sont", "retrouver", "trouver", "range", "anciennes"],
-    geste: "Touchez « Paysage » dans la barre du bas, puis « Fiches de sécurité ».",
+    geste: "Touchez « Outils » dans la barre du bas, puis « Fiches de sécurité ».",
     reserve: "Elles y sont gardées deux ans.",
     source: "src/app/paysage/page.tsx",
     preuves: ['href: "/paysage/fiches-securite"', 'nom: "Fiches de sécurité"'],

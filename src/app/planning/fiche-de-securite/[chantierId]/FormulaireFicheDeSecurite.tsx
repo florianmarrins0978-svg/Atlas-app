@@ -497,7 +497,7 @@ export default function FormulaireFicheDeSecurite({
             {contenu.prevention === "non" && <span className="mt-2.5 block">Rien à envoyer. Un particulier n’a pas à la recevoir.</span>}
           </Destinataire>
           <Destinataire titre="La garder" obligation={finalisee ? "Fait par Cause" : "Après toutes les signatures"} ton={finalisee ? "vert" : "neutre"}>
-            Elle doit rester sur le chantier pendant les travaux : votre téléphone suffit. {finalisee ? `Cause la garde deux ans, jusqu’au ${dateLongue(gardeeJusquAu(signeeLe))}, rangée dans Paysage.` : "Cause la garde deux ans, dès qu’elle est enregistrée."}
+            Elle doit rester sur le chantier pendant les travaux : votre téléphone suffit. {finalisee ? `Cause la garde deux ans, jusqu’au ${dateLongue(gardeeJusquAu(signeeLe))}, rangée dans Outils.` : "Cause la garde deux ans, dès qu’elle est enregistrée."}
             {finalisee && paysageOuvert && <> <Link href="/paysage/fiches-securite" className="font-bold no-underline" style={{ color: colors.ink }}>Voir où</Link></>}
           </Destinataire>
         </Bloc>

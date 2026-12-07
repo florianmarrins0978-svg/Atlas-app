@@ -21,7 +21,7 @@ function Ecran() {
   return (
     <CadreApplication role="proprietaire">
       <div>
-        <EnTeteEcran retour={{ href: "/paysage", libelle: "Retour à Paysage" }} surtitre="Paysage" titre="Plan d’arrosage" />
+        <EnTeteEcran retour={{ href: "/paysage", libelle: "Retour à Outils" }} surtitre="Outils" titre="Plan d’arrosage" />
         <ArrosageClient iaPrete motifIA={null} />
       </div>
     </CadreApplication>

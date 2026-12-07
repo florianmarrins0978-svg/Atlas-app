@@ -23,46 +23,42 @@ rien ne l'appelle. B change le taux d'une ligne en la posant : c'est
 `deplacerVers` d'aujourd'hui, au bout du glissé. Niveau 3 (devis) : un lot à
 part, et sa batterie avec son « oui ».
 
-## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
+## ⏳ ATTEND SA BATTERIE (7 décembre 2026) : la barre du bas en lettre A gras, l'onglet « Outils »
 
 Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
-de l'application ; fais-moi une planche pour changer la typographie du menu du
-bas en respectant le style de l'appli »*.
+de l'application »*. La planche
+(`appli/soignee/barre-du-bas-les-mots.html`, `appli/scripts/barre-du-bas-les-mots/composer.mjs`)
+lui a montré A (la lettre des boutons) et B (celle des titres), puis les deux
+en gras. **Sa réponse** : *« code la A en gras, et à la place de Paysage écris
+Outils ; vérifie partout où il faut changer ça, sur le site, la visite
+guidée »*.
 
-**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/barre-du-bas-les-mots.html
-(`appli/scripts/barre-du-bas-les-mots/composer.mjs`, qui porte le diagnostic et
-les mesures). Le vrai écran « Vos chantiers », figé par `accueil-refonte.html`
-sous « Aujourd'hui » : seuls les cinq mots changent. **A** (recommandée) : la
-lettre de ce qu'on touche, droite, 13 px, 500 au repos et 600 pour l'onglet
-courant, sans capitales. **B** : la lettre des titres (`--font-display`),
-14 px. « Aujourd'hui » : 8,5 px en capitales à 0,14 em. « En Nuit » pour les
-deux. **Rien n'est codé.**
+**Codé le 7 décembre 2026**, branche `claude/great-lovelace-6w0op8` :
+`AtlasBottomNav.tsx` (13 px, 600 au repos, 700 pour l'onglet courant, ni
+capitales ni écart ; le libellé « Outils », l'adresse reste `/paysage`),
+`globals.css` (l'ordinateur ne pose plus 12 px : même lettre partout),
+l'écran `/paysage` (titre « Outils », « Paysage » au-dessus), ses sous-écrans
+(« Outils », « Retour à Outils »), la phrase de la fiche de sécurité, les
+fiches d'aide de l'assistant, les suites qui lisent l'onglet, la phrase du
+site, la visite guidée (barres figées reprises par
+`appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs`), les
+démonstrations et les films de la page Outils du site.
 
-**Sa réponse du soir** : *« j'aime bien la B, mais mets-les un peu plus gras
-pour voir ce que ça donne, et la A aussi »* (« plus grave » dans sa dictée).
-D'où l'interrupteur « En gras », allumé à l'ouverture, sur la B : **A en gras**
-600 au repos et 700 pour l'onglet courant ; **B en gras** 700 partout (la serif
-n'a pas de demi-gras). La question est donc maintenant : B, en gras ou non. B en
-gras mesure 57,9 px (Times) à 59,8 (Caladea) pour « Chantiers » à 14 px, mais
-75,3 avec DejaVu Serif Bold, la plus large mesurée, qui déborde même à 390 :
-à vérifier sur un Android avant de coder.
+**Ce qui reste, et tout demande son « oui »** :
 
-**Ce qu'il faut savoir avant de coder son choix** : (1) le 28 octobre il avait
-répondu « la barre du bas on n'y touche pas » devant `fondations.html` ; sa
-demande du 7 décembre rouvre le sujet, et la ligne « `AtlasBottomNav` ne bouge
-pas » plus bas est à barrer quand il aura choisi ; (2) `libelleCaps` (11 px,
-0,28 em) ne tient pas à cinq onglets sur 360 px (91 px pour 66,4) ; (3) B en
-serif mesure de 52 px (Times) à 68,1 px (DejaVu Serif, la plus large mesurée)
-selon la serif de l'appareil : à 360 px, la plus large déborde de 1,7 px, donc
-un Android de 360 px est à vérifier, et `test-barre-basse-e2e.ts` à jouer ; (4) le libellé
-grandit, la barre passe de 48 à 51 px (A) ou 53 px (B), qu'elle publie
-elle-même (`--atlas-barre`) ; (5) l'ordinateur prend la même lettre (sa règle du
-3 octobre), `globals.css` y pose 12 px ; (6) le gris au repos (`muted`, 3,3 de
-contraste sur le crème) ne change pas, ce n'est pas la question posée.
-**Pour le code** : `AtlasBottomNav.tsx` (classes et style en ligne de
-l'onglet), le bloc ordinateur de `globals.css` (`.atlas-nav-onglet`), et le
-commentaire d'en-tête du composant, qui dit pourquoi il n'y a ni icône ni
-minuscule.
+1. la batterie (niveau 3 : la barre est dans le gabarit racine) avant `main` ;
+2. les images et films de l'accueil du site tournés sur l'appli
+   (`nov-creer-un-devis.jpg`, `nov-film-micro*`, `nov-tva-avant.jpg`,
+   `nov-tva-apres.jpg`, `visite-apercu.jpg`) montrent encore « PAYSAGE » en
+   capitales : il faut l'appli et la base de démonstration pour les refaire.
+
+**Ce qui n'a pas bougé, délibérément** : « les outils de paysage » (le nom de
+l'option payante, dans les conditions publiées et la facturation), le barème
+« Paysage » des zones de déplacement (la convention MSA), les planches déjà
+montrées (elles racontent le chemin), et `docs/QUESTIONS.md`, qui est le
+sien. **À 360 px**, « Chantiers » courant prend 62 px pour une part de 66,4
+avec Inter (SF est proche, Roboto plus étroite) ; une lettre aussi large que
+DejaVu Sans déborderait, aucun téléphone ne la sert.
 
 ## ⏳ AJOUTER AU JOUR : UNE PLANCHE À CHOISIR (7 décembre 2026)
 
@@ -4559,7 +4555,7 @@ par le lot des Réglages, qui touche l'en-tête.
 
 **~~DÉFAUT : retirer un salarié d'UN jour du planning efface TOUTE son absence~~ REPRODUIT ET CORRIGÉ LE 27 OCTOBRE 2026 sur `lot/salarie-absent-c`** (`test-absence-d-un-jour-repo.ts`, rouge sur l'ancien geste, vert sur `absenceDuJour`). Ce qui était écrit : `PasLaCeJour` (« Julien, annuler », la croix, et `poserLeMoment` qui retire puis repose) appelle `rouvrirLeJour(id)` → `retirerAbsenceAction` → `retirerAbsenceEquipe`, qui retire la ligne entière (`premier_jour` à `dernier_jour`). Une semaine notée dans Réglages, Équipe disparaît d'un appui sur un seul jour, sans le dire, et ses dates redeviennent proposables au client. À reproduire d'abord (test rouge), puis corriger à la racine : le geste d'un jour découpe la période. Niveau 3 (écriture en base). Corrigé par C si elle est retenue ; à corriger quand même avec A ou B.
 
-**« CE QUI CHANGE PARTOUT » (`appli/soignee/fondations.html`), SES RÉPONSES DU 28 OCTOBRE 2026 :** *« la barre du bas on n'y touche pas ; Ma TVA à déclarer tu le mets en doré, le même qu'avant, et le reste tu prends ta proposition ; le vert des boutons on garde l'ancien »*. Donc : `AtlasBottomNav` ne bouge pas ; le vert reste #7d9a6d ; les libellés de rubrique (`libelleCaps`, 52 fichiers avec `texteSituation`) gardent l'or ; les lignes de second rang (`texteSituation`) passent de 13 px gris à 14,5 px encre douce ; un seul bouton plein par écran ; cibles du pouce (ligne 60, bouton 56, rond 48). **Pas codé.** Le libellé, sa précision du même soir : *« seulement l'or, avec la taille proposée »*, donc 13 px à 0,12 em en capitales, dans l'or d'aujourd'hui.
+**« CE QUI CHANGE PARTOUT » (`appli/soignee/fondations.html`), SES RÉPONSES DU 28 OCTOBRE 2026 :** *« la barre du bas on n'y touche pas ; Ma TVA à déclarer tu le mets en doré, le même qu'avant, et le reste tu prends ta proposition ; le vert des boutons on garde l'ancien »*. Donc : ~~`AtlasBottomNav` ne bouge pas~~ (rouvert par lui le 7 décembre 2026 : la lettre A en gras, l'onglet « Outils », voir en tête) ; le vert reste #7d9a6d ; les libellés de rubrique (`libelleCaps`, 52 fichiers avec `texteSituation`) gardent l'or ; les lignes de second rang (`texteSituation`) passent de 13 px gris à 14,5 px encre douce ; un seul bouton plein par écran ; cibles du pouce (ligne 60, bouton 56, rond 48). **Pas codé.** Le libellé, sa précision du même soir : *« seulement l'or, avec la taille proposée »*, donc 13 px à 0,12 em en capitales, dans l'or d'aujourd'hui.
 
 **DÉFAUT VU SUR SA CAPTURE DU 28 OCTOBRE 2026, PAS ENCORE CHERCHÉ :** sur la fiche de M. Bernard, « Dernière prestation » affiche « Haie de laurier (20 ml) (20 ml) » : la quantité écrite deux fois. Vient de `fiche.derniere.comprend` (`src/server/repositories/fiche-client.ts`, `src/app/clients/[id]/page.tsx`) ; la cause n'est pas établie (l'intitulé porte-t-il déjà sa quantité, à laquelle la fiche ajoute la sienne ?). Reproduire avec un test rouge avant de corriger.
 

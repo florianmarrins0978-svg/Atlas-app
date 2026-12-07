@@ -10617,6 +10617,8 @@ c'est précisément ce que l'accès sans chantier fait gagner et risque de coût
 
 ## 125 bis. « Paysage » plutôt qu'« Outils » — il revient sur son choix, et il a raison
 
+**Revu par lui le 7 décembre 2026 : l'onglet redevient « Outils »**, voir §650.
+
 **Le 17 août au soir, après avoir vu l'onglet posé :** *« As-tu créé la fiche
 outils ? Je préférerais qu'elle s'appelle Paysage finalement. »*
 
@@ -39244,3 +39246,15 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
+
+## §650 : La barre du bas prend la lettre des boutons, et l'onglet redevient « Outils »
+
+**Sa remarque du 7 décembre 2026** : *« le bandeau du menu du bas ne correspond pas à la typographie de l'application »*. Il avait raison : 8,5 px en capitales espacées de 0,14 em était le plus petit texte de l'appli, et aucune autre ligne ne parlait ainsi. La planche `appli/soignee/barre-du-bas-les-mots.html` a posé deux voix qui existent déjà ; il a pris **A en gras**, avec un renommage : *« à la place de Paysage écris Outils »*.
+
+**Ce qui est codé** : l'onglet à 13 px, interligne 1,25, 600 au repos et 700 pour l'onglet courant (`AtlasBottomNav.tsx`), sans capitales ni écart. Sur ordinateur, `globals.css` posait 12 px : retiré, la lettre est la même que sur le téléphone (sa règle du 3 octobre, §447). Le trait d'or, son glissement et la pastille de Brume ne bougent pas.
+
+**Pourquoi pas la voix des libellés** (`libelleCaps`, 11 px à 0,28 em, la plus « Cause » des voix) : à cinq onglets sur 360 px, elle demande 91 px pour une part de 66,4. **Pourquoi la marge reste juste** : « Chantiers » courant prend 62,0 px avec Inter, que SF suit de près ; Roboto est plus étroite. DejaVu Sans, la lettre par défaut de certains Linux, en prendrait 70,5 : aucun téléphone ne la sert, et sur ordinateur la barre est une colonne. `test-barre-basse-e2e.ts` garde son seuil de 4 px : c'est lui qui dit si le gras tient.
+
+**Le nom** : « Outils », puis « Paysage » le 17 août au soir (§125 bis), puis de nouveau « Outils ». **L'adresse reste `/paysage`** : personne ne la lit, des liens gardés l'emploient, et la changer demanderait une redirection pour rien. Le métier reste écrit au-dessus du titre de l'écran (« Paysage », puis « Outils »). **Ce qui garde le mot « paysage », délibérément** : l'option payante « les outils de paysage » (conditions publiées, facturation), le barème « Paysage » des zones de déplacement (la convention MSA), et le mot-clé « paysage » des fiches d'aide, pour qu'une ancienne habitude trouve encore.
+
+**Les écrans figés ne se refigent pas pour un libellé** : la visite guidée porte le DOM que l'appli a peint, et refiger demande l'appli et une base neuve. `appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs` réécrit chaque onglet comme le composant l'écrit désormais (classe, style en ligne, graisse selon `aria-current`), et rien d'autre. Les démonstrations du site se recompilent depuis `src/` (`appli/scripts/demo-outils/construire.ts`), et leurs films se retournent sans serveur (`appli/scripts/film-outils.cjs`). Les images de l'accueil du site, tournées sur l'appli, attendent l'appli et sa base.
