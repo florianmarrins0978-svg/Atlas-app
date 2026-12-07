@@ -1,5 +1,28 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
+
+Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les
+déplacer… je reste appuyé sur la ligne du milieu et hop, je peux la slider en
+bas ou en haut »*.
+
+**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html
+(`appli/scripts/devis-glisser-une-ligne/`, figée sur le vrai devis de la
+démonstration, trois lignes à 20 % et une à 10 %). Rester appuyé 500 ms
+soulève la ligne, glisser la place, relâcher la pose. **A** : elle reste dans
+sa TVA. **B** : elle peut passer dans l'autre TVA, les sous-totaux et la TVA
+suivent. Dans les deux, relâcher sans glisser ouvre « Déplacer cette ligne »
+comme aujourd'hui, et un glissé rapide fait défiler la page. **Rien n'est
+codé.**
+
+**Pour le code, une fois son choix donné** : l'appui long existe déjà
+(`useAppuiLong`, 500 ms, 10 px, actif quand plusieurs TVA se nomment) et
+ouvre la feuille ; il doit aussi soulever, et marcher avec une seule TVA.
+`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) existe et
+rien ne l'appelle. B change le taux d'une ligne en la posant : c'est
+`deplacerVers` d'aujourd'hui, au bout du glissé. Niveau 3 (devis) : un lot à
+part, et sa batterie avec son « oui ».
+
 ## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
 
 Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
@@ -14,6 +37,15 @@ lettre de ce qu'on touche, droite, 13 px, 500 au repos et 600 pour l'onglet
 courant, sans capitales. **B** : la lettre des titres (`--font-display`),
 14 px. « Aujourd'hui » : 8,5 px en capitales à 0,14 em. « En Nuit » pour les
 deux. **Rien n'est codé.**
+
+**Sa réponse du soir** : *« j'aime bien la B, mais mets-les un peu plus gras
+pour voir ce que ça donne, et la A aussi »* (« plus grave » dans sa dictée).
+D'où l'interrupteur « En gras », allumé à l'ouverture, sur la B : **A en gras**
+600 au repos et 700 pour l'onglet courant ; **B en gras** 700 partout (la serif
+n'a pas de demi-gras). La question est donc maintenant : B, en gras ou non. B en
+gras mesure 57,9 px (Times) à 59,8 (Caladea) pour « Chantiers » à 14 px, mais
+75,3 avec DejaVu Serif Bold, la plus large mesurée, qui déborde même à 390 :
+à vérifier sur un Android avant de coder.
 
 **Ce qu'il faut savoir avant de coder son choix** : (1) le 28 octobre il avait
 répondu « la barre du bas on n'y touche pas » devant `fondations.html` ; sa
