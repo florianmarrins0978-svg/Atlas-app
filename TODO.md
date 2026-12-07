@@ -1,8 +1,8 @@
 # Prochaines tâches
 
-## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
+## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : EN LIGNE LE 7 DÉCEMBRE 2026, À CONFIRMER SUR SON IPHONE
 
-Sur la branche `claude/trusting-archimedes-r5nhwz` (commit « Descendre le haut de l'appli installée sous le flou de l'heure »). Son choix sur trois pages d'essai : l'essai C, 32 points (`appli/essai-flou-c.html`). Touche `src/app/globals.css`, donc niveau 3 : **il a refusé la batterie le 6 décembre** (*« Pas de batterie »*). Rien ne part sur `main` sans elle et sans son « oui ». Une fois en ligne : retirer les trois pages `appli/essai-flou-*.html` et leurs liens d'`appli/essais.html`.
+Son choix sur trois pages d'essai : l'essai C, 32 points (`appli/essai-flou-c.html`). Sur `main` le 7 décembre (commit ec3ccb993), batterie entière jouée avec son « oui » : un seul rouge, `test-fermeture-compte-db.ts`, vert des deux côtés au rejeu sur `main` (ce lot n'en est pas la cause). **Pas vérifiable ICI** : Chromium ne rend pas le flou d'iOS 26. Il ferme et rouvre Cause, sans toucher à l'icône. Le flou parti : retirer les trois pages `appli/essai-flou-*.html`, les trois `essai-barre-*.html`, et leurs liens d'`appli/essais.html`. Le flou encore là : les pages servent à rechoisir l'écart.
 
 ## ~~LE COMPTE NEUF SANS PRIX INVENTÉ, LA CARTE « VOS PRIX », LE CAMION HORS DU DEVIS~~ LIVRÉS LE 6 DÉCEMBRE 2026, BATTERIE VERTE
 
