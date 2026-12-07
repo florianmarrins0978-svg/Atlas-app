@@ -19,36 +19,54 @@
 // Aucune couleur écrite en clair : l'or, l'encre, la carte et le filet sont
 // les jetons de la charte (`CLAUDE.md` §3), et l'or ne porte jamais seul un
 // mot qu'on doit lire : le moment pris passe en encre. Usage :
-//   node appli/scripts/duree-sans-noir/composer.mjs <dossier de figer.mjs> <sortie.html>
+//   node appli/scripts/duree-sans-noir/composer.mjs <dossier de figer.mjs> <sortie.html> [--dorees]
+// `--dorees` rend la planche suivante (7 décembre 2026) : il a pris les cases,
+// et les veut entourées d'or, l'or plus épais une fois touchées.
 import { readFileSync } from "node:fs";
 import { composer } from "../../../scripts/planche-figee/composer.mjs";
 import { enHauteurStable } from "../_hauteur-stable.mjs";
 
-const [S, SORTIE] = process.argv.slice(2);
+const [S, SORTIE, MODE] = process.argv.slice(2);
 const formulaire = JSON.parse(readFileSync(`${S}/formulaire.json`, "utf8"));
-const VARIANTES = ["cases", "or", "mots"];
+const DOREES = MODE === "--dorees";
+const PLAN = DOREES
+  ? {
+      titre: "La durée, cases dorées",
+      etapes: [
+        { va: "aujourdhui", mot: "Aujourd’hui" },
+        { va: "cases", mot: "Avant" },
+        { va: "dorees", mot: "Dorées" },
+      ],
+      dits: {
+        aujourdhui: "Votre écran tel qu’il est.",
+        cases: "Les cases de la planche d’avant.",
+        dorees: "Entourées d’or, l’or plus épais une fois touchées.",
+      },
+    }
+  : {
+      titre: "La durée, sans noir",
+      etapes: [
+        { va: "aujourdhui", mot: "Aujourd’hui" },
+        { va: "cases", mot: "Cases" },
+        { va: "or", mot: "En or" },
+        { va: "mots", mot: "Mots" },
+      ],
+      dits: {
+        aujourdhui: "Votre écran tel qu’il est.",
+        cases: "Deux cases, comme les champs du dessus.",
+        or: "La même piste, en or.",
+        mots: "Comme les prénoms des salariés.",
+      },
+    };
+const VARIANTES = PLAN.etapes.map((e) => e.va).filter((v) => v !== "aujourdhui");
 const etats = ["aujourdhui", ...VARIANTES].map((nom) => ({
   nom,
   corps: { ...formulaire, html: enHauteurStable(formulaire.html) },
 }));
 
-const ETAPES = [
-  { va: "aujourdhui", mot: "Aujourd’hui" },
-  { va: "cases", mot: "Cases" },
-  { va: "or", mot: "En or" },
-  { va: "mots", mot: "Mots" },
-];
-
-// Jouée dans la page : elle ne voit rien de ce fichier, d'où ses listes à elle.
-const retouches = (etat) => {
-  const VARIANTES = ["cases", "or", "mots"];
-  const ETAPES = [{ va: "aujourdhui" }, { va: "cases" }, { va: "or" }, { va: "mots" }];
-  const DITS = {
-    aujourdhui: "Votre écran tel qu’il est.",
-    cases: "Deux cases, comme les champs du dessus.",
-    or: "La même piste, en or.",
-    mots: "Comme les prénoms des salariés.",
-  };
+// Jouée dans la page : elle ne voit rien de ce fichier, d'où son plan en second argument.
+const retouches = (etat, { etapes: ETAPES, dits: DITS }) => {
+  const VARIANTES = ETAPES.map((e) => e.va).filter((v) => v !== "aujourdhui");
   document.querySelectorAll(".planche-etapes button").forEach((b) => (b.dataset.dit = DITS[b.dataset.va]));
 
   for (const nom of ["aujourdhui", ...VARIANTES]) {
@@ -73,7 +91,7 @@ const retouches = (etat) => {
   const COCHE = `<svg class="dn-coche" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 4.9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const moitie = (quand, mot, variante) =>
     `<button type="button" aria-pressed="false" data-dn="${quand}" data-atlas="quand-poser" data-quand="${quand}">` +
-    (variante === "cases" ? `<span class="dn-case" aria-hidden="true">${COCHE}</span>` : "") +
+    (variante === "cases" || variante === "dorees" ? `<span class="dn-case" aria-hidden="true">${COCHE}</span>` : "") +
     (variante === "mots" ? `<span class="dn-signe" aria-hidden="true"><span class="dn-plus">+</span>${COCHE}</span>` : "") +
     `<span>${mot}</span></button>`;
   for (const variante of VARIANTES) {
@@ -85,7 +103,7 @@ const retouches = (etat) => {
       "beforebegin",
       `<div class="dn-duree"><div class="dn-tete"><span class="dn-titre">Durée du chantier</span>` +
         `<span class="dn-valeur dn-vide" aria-live="polite">À choisir</span></div>` +
-        `<div class="dn-choix dn-${variante}" role="group" aria-label="Durée du chantier">` +
+        `<div class="dn-choix dn-${variante === "dorees" ? "cases dn-dorees" : variante}" role="group" aria-label="Durée du chantier">` +
         moitie("matin", "Matin", variante) +
         moitie("apres_midi", "Après-midi", variante) +
         `</div></div>` +
@@ -204,6 +222,10 @@ const css =
 .dn-cases button[aria-pressed="true"] .dn-case{background:var(--atlas-or,#B98B47);box-shadow:none;color:var(--atlas-card,#faf9f5)}
 .dn-cases button:focus-visible{border-radius:9px}
 
+/* DORÉES : les mêmes cases, le filet passe à l'or ; touchée, l'or s'épaissit. */
+.dn-dorees button{box-shadow:inset 0 0 0 1.5px var(--atlas-or,#B98B47)}
+.dn-dorees button[aria-pressed="true"]{box-shadow:inset 0 0 0 2.5px var(--atlas-or,#B98B47)}
+
 /* EN OR : la piste de la B, l'or pâle à la place de l'encre. */
 .dn-or{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:11px;background:var(--atlas-rustTint,#ece9e1)}
 .dn-or button{min-height:42px;border:0;border-radius:8px;background:none;font-size:15px;color:var(--atlas-inkSoft,#4a4a44);
@@ -238,10 +260,11 @@ const css =
 const taille = await composer({
   css,
   etats,
-  etapes: ETAPES,
-  titre: "La durée, sans noir",
+  etapes: PLAN.etapes,
+  titre: PLAN.titre,
   surtitre: "Planche, le vrai écran",
   retouches,
+  donnees: { etapes: PLAN.etapes, dits: PLAN.dits },
   scriptEnPlus: SCRIPT,
   sortie: SORTIE,
 });
