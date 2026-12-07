@@ -10,8 +10,7 @@ La loi : `docs/franchise-tva-ce-que-dit-la-loi.md`
 ## En une ligne
 
 **En franchise, plus aucune TVA ne part** : ni à l'écran, ni sur le papier, ni
-dans les totaux. C'est codé sur la branche ; les suites qui vident la base
-d'essai et la batterie attendent son « oui ».
+dans les totaux. **Sur `main` le 7 décembre 2026**, batterie verte.
 
 ## Ce qui change, point par point
 
@@ -55,15 +54,16 @@ d'essai et la batterie attendent son « oui ».
 | `scripts/test-franchise-sans-tva-db.ts` | **rouge sur l'ancien code (9 cas sur 11)** ; sur le nouveau, 2 rouges (le devis en préparation, voir plus haut), puis 11 sur 11 après correction |
 | `scripts/test-migration-0215-base-habitee.ts` | 10 sur 10 |
 | Les suites base voisines (sous-traitance, contrats, plafond, TVA par taux, mairie, documents en règle, rôles, facture d'exemple, numéro de TVA, achats) | 11 vertes |
-| Les écrans regardés dans l'appli, à 390 px | **pas faits** : il faut le serveur, sur son « oui » |
-| La batterie (niveau 3, l'argent) | **pas jouée** : sur son « oui » |
+| Les écrans regardés dans l'appli, à 390 px (facture, devis, travaux en plus, contrat, page du devis du client) | conformes à la A ; la phrase de la loi passe sur deux lignes à cette largeur |
+| La batterie (niveau 3, l'argent), lancée à 0 h 49 | 229/229 suites navigateur, connexion derrière un proxy, **658/659 suites base** |
+| La seule rouge : `test-fermeture-compte-db.ts` | **un défaut d'horloge de la suite, pas de ce lot** : elle date le règlement en UTC et la facture à Paris ; entre minuit et une heure, deux jours différents. Prouvé sur les fonctions pures (refusé à 23 h 55 UTC, accepté à 0 h 55). Rejouée ensuite : verte |
+| Les 659 suites base rejouées (`verifier-ce-qui-a-bouge.ts`) | **659/659** |
 
 ## Ce qui reste ouvert, et qui tranche
 
 | | Qui |
 |---|---|
-| Jouer les suites base (rouges d'abord sur l'ancien code), regarder les écrans | lui : un « oui » |
-| La batterie, puis `main` | lui : un « oui » |
+| Corriger l'horloge de `test-fermeture-compte-db.ts` (dans la suite seule, `TODO.md`) | une session, lot à part |
 | **Les factures déjà parties à 20 % en franchise** : la TVA écrite y est due ; seul un avoir la corrige | son comptable, compte par compte |
 | **Un contrat signé à 20 % avant la franchise** : ses passages partent désormais au prix HT, moins cher que ce qui a été annoncé | lui : reprendre le contrat, ou non |
 | Terminés, « prévu TTC » d'un passage ou d'un devis d'avant la franchise : compte encore la TVA (affichage seulement) | à coder plus tard |

@@ -39232,6 +39232,6 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 
 **Ce que la pièce partie ne change pas.** Une facture partie à 20 % en franchise reste telle quelle : la TVA écrite est due, et seul un avoir la corrige. C'est au comptable de le dire.
 
-**Ce qui l'éprouve.** `scripts/test-papier-franchise.ts` (sans base, vu rouge sur l'ancien code : 3 cas), `scripts/test-franchise-sans-tva-db.ts` (la naissance, la bascule dans les deux sens, la garde de l'émission, l'entreprise assujettie inchangée), `scripts/test-migration-0215-base-habitee.ts` (des lignes posées sous leur contexte, comme chez lui).
+**Ce qui l'éprouve.** `scripts/test-papier-franchise.ts` (sans base, vu rouge sur l'ancien code : 3 cas), `scripts/test-franchise-sans-tva-db.ts` (la naissance, la bascule dans les deux sens, la garde de l'émission, l'entreprise assujettie inchangée), `scripts/test-migration-0215-base-habitee.ts` (des lignes posées sous leur contexte, comme chez lui). La suite base a trouvé le piège de ce lot : un devis en préparation se refait à chaque ouverture, et le taux décidé doit s'écrire aussi en le refaisant (`getOuCreerDevisBrouillon`), pas seulement à sa création ; sinon l'en-tête garde « 20 % » sur des totaux à zéro.
 
 **Ce qu'on ne fait pas** : récrire une pièce partie ; écrire « TVA 0 % » (un taux qui n'existe pas pour ses travaux) ; garder deux règles, une par raison d'être sans TVA.

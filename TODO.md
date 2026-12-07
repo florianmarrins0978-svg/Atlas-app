@@ -12,18 +12,21 @@ Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accor
 - **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
 - **À trancher par lui** : « Plus tard » cache la carte « Vos prix » jusqu'à la fermeture du navigateur ; une appli installée sur un téléphone peut s'en souvenir plusieurs jours. S'il veut, elle revient le lendemain.
 
-## ⏳ LA FRANCHISE DE TVA : LA A CODÉE LE 6 DÉCEMBRE 2026, SES SUITES ET SA BATTERIE ATTENDENT SON « OUI »
+## ~~LA FRANCHISE DE TVA : LA A~~ LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça doit être des prix hors taxe qui partent, c'est ça ? »*. Choisir la franchise ne changeait aucun taux : devis, factures et contrats partaient à 20 %, avec la mention 293 B imprimée dessous. Or une TVA écrite est due (BOFiP BOI-TVA-DECLA-40-10-20 § 60 ; `docs/franchise-tva-ce-que-dit-la-loi.md`). Il a choisi la A de la planche (https://florianmarrins0978-svg.github.io/Atlas-app/soignee/franchise-de-tva.html), corrigée par la recherche : ni « TVA % » ni « TOTAL TTC » sur le papier.
 
-**Codée sur sa branche, pas encore sur `main`** (`ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`) : taux zéro à la source, les brouillons qui suivent le régime, la garde à l'émission, la migration 0215, les écrans (devis, facture, travaux en plus, contrat, pages du client) et le papier (devis, facture, avoir, contrat).
+**Sur `main` le 7 décembre 2026**, sur son « tu es autonome » de la veille (`ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`) : taux zéro à la source, les brouillons qui suivent le régime, la garde à l'émission, la migration 0215, les écrans (devis, facture, travaux en plus, contrat, pages du client) et le papier (devis, facture, avoir, contrat). **Batterie complète** : 229/229 suites navigateur, connexion derrière un proxy, 658/659 suites base ; la seule rouge (`test-fermeture-compte-db.ts`) tenait à l'heure, voir l'entrée suivante, et les 659 suites base rejouées sont vertes. Ce qui reste :
 
-- **Sur son « oui »** : `scripts/test-franchise-sans-tva-db.ts` et `scripts/test-migration-0215-base-habitee.ts` (rouges d'abord sur l'ancien code, dans un dossier à part), puis les suites voisines, puis les écrans regardés (`npm run voir`), puis la batterie (niveau 3, l'argent). `scripts/test-papier-franchise.ts` est déjà vu rouge (3 cas) puis vert, sans base.
 - **Terminés, « prévu TTC »** : le prévu d'un passage ou d'un devis parti avant la franchise compte encore sa TVA. Affichage seulement ; la facture, elle, part sans TVA.
 - **Une facture en sous-traitance d'avant la franchise** reste en sous-traitance (son interrupteur ne s'offre plus en franchise) et partirait avec la mention de l'autoliquidation. Cas rare ; à trancher si un compte le rencontre.
 - **Un contrat signé à 20 % avant la franchise** : ses passages se facturent sans TVA, donc au prix HT du contrat. Le prix qu'il a annoncé à son client change ; à lui de dire si le contrat doit être repris.
 - **Les factures déjà parties à 20 % en franchise** restent telles quelles (une pièce partie ne se réécrit pas). La TVA écrite y est due ; la corriger passe par un avoir, et c'est à son comptable de le dire, compte par compte.
 - **`docs/QUESTIONS.md` dit encore « Atlas le fait déjà »** sur la franchise : à corriger, sur son accord (le document est à lui).
+
+## ⏳ `test-fermeture-compte-db.ts` ROUGIT ENTRE MINUIT ET UNE HEURE, HEURE DE PARIS (trouvé le 7 décembre 2026)
+
+Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `versJourIso` (le jour en UTC) et la facture par `emettreFacture`, qui compte le jour à Paris (`jourIso`). Entre minuit et une heure à Paris (deux heures l'été), les deux tombent sur deux jours, et le règlement est refusé : « daté d'avant la facture » (ligne 487, l'archive de douze ans). Prouvé sur les fonctions pures, à 23 h 55 et 0 h 55 UTC ; c'est ce qui a fait rougir la batterie de la franchise, lancée à 0 h 49. **À corriger dans la suite seule** : dater ses jours par `jourIso`, comme le produit (même famille que les suites du calendrier, plus bas). Test rouge d'abord : la suite jouée sous une horloge posée à 23 h 55 UTC.
 
 ## ⏳ CE QUE LE LOT DU COMPTE NEUF A TROUVÉ ET N'A PAS TOUCHÉ (6 décembre 2026)
 

@@ -1,8 +1,8 @@
 # État du projet
 
-## LA FRANCHISE DE TVA SANS TVA (6 décembre 2026) : CODÉE SUR SA BRANCHE
+## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
-En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Le papier est éprouvé sans base (rouge puis vert) ; les suites base, les écrans et la batterie attendent son « oui ».
+En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Suites rouges sur l'ancien code puis vertes, écrans regardés à 390 px, batterie complète verte (`docs/lot-franchise-tva.md`).
 
 ## LE COMPTE NEUF SANS PRIX INVENTÉ (6 décembre 2026) : LIVRÉ
 

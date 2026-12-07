@@ -62,7 +62,7 @@
 <p>Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/franchise-de-tva.html La loi : <code>docs/franchise-tva-ce-que-dit-la-loi.md</code></p>
 <h2 id="en-une-ligne">En une ligne</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>En franchise, plus aucune TVA ne part</strong> : ni à l'écran, ni sur le papier, ni dans les totaux. C'est codé sur la branche ; les suites qui vident la base d'essai et la batterie attendent son « oui ».</p>
+<p><strong>En franchise, plus aucune TVA ne part</strong> : ni à l'écran, ni sur le papier, ni dans les totaux. <strong>Sur <code>main</code> le 7 décembre 2026</strong>, batterie verte.</p>
 <h2 id="ce-qui-change-point-par-point">Ce qui change, point par point</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -192,12 +192,20 @@
 <td>11 vertes</td>
 </tr>
 <tr>
-<td>Les écrans regardés dans l'appli, à 390 px</td>
-<td><strong>pas faits</strong> : il faut le serveur, sur son « oui »</td>
+<td>Les écrans regardés dans l'appli, à 390 px (facture, devis, travaux en plus, contrat, page du devis du client)</td>
+<td>conformes à la A ; la phrase de la loi passe sur deux lignes à cette largeur</td>
 </tr>
 <tr>
-<td>La batterie (niveau 3, l'argent)</td>
-<td><strong>pas jouée</strong> : sur son « oui »</td>
+<td>La batterie (niveau 3, l'argent), lancée à 0 h 49</td>
+<td>229/229 suites navigateur, connexion derrière un proxy, <strong>658/659 suites base</strong></td>
+</tr>
+<tr>
+<td>La seule rouge : <code>test-fermeture-compte-db.ts</code></td>
+<td><strong>un défaut d'horloge de la suite, pas de ce lot</strong> : elle date le règlement en UTC et la facture à Paris ; entre minuit et une heure, deux jours différents. Prouvé sur les fonctions pures (refusé à 23 h 55 UTC, accepté à 0 h 55). Rejouée ensuite : verte</td>
+</tr>
+<tr>
+<td>Les 659 suites base rejouées (<code>verifier-ce-qui-a-bouge.ts</code>)</td>
+<td><strong>659/659</strong></td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert-et-qui-tranche">Ce qui reste ouvert, et qui tranche</h2>
@@ -207,12 +215,8 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>Jouer les suites base (rouges d'abord sur l'ancien code), regarder les écrans</td>
-<td>lui : un « oui »</td>
-</tr>
-<tr>
-<td>La batterie, puis <code>main</code></td>
-<td>lui : un « oui »</td>
+<td>Corriger l'horloge de <code>test-fermeture-compte-db.ts</code> (dans la suite seule, <code>TODO.md</code>)</td>
+<td>une session, lot à part</td>
 </tr>
 <tr>
 <td><strong>Les factures déjà parties à 20 % en franchise</strong> : la TVA écrite y est due ; seul un avoir la corrige</td>
