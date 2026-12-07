@@ -392,7 +392,14 @@ export default function VisionneusePdf({
       {/* Deux doigts agrandissent les pages, et elles seules (sa planche du
           7 décembre 2026). Deux touches rapides aussi, sauf sur un devis à
           mettre en page : là, toucher une ligne la choisit. */}
-      <ZoomDuDocument className="-mx-6 px-6" doubleToucher={!modifiable} onPose={aLaLoupe}>
+      {/* Une ligne choisie fait monter sa barre au bas de l'écran, à la place
+          de « Page entière » : le bouton lui laisse la place. */}
+      <ZoomDuDocument
+        className="-mx-6 px-6"
+        doubleToucher={!modifiable}
+        onPose={aLaLoupe}
+        laisserLaPlace={modifiable && !!choisi}
+      >
         <div ref={pages} className="flex flex-col gap-3" style={{ filter: `drop-shadow(0 1px 3px ${colors.line})` }} />
       </ZoomDuDocument>
 

@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { devices, type CDPSession, type Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
-import { ADRESSE, ACCUEIL_EXACT } from "./_adresse";
+import { ADRESSE } from "./_adresse";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { adresseDeLaVisionneuse } from "../src/lib/visionneuse-pdf";
 
 // **Le zoom à deux doigts, là où il l'a demandé** — sa capture du 7 décembre
-// 2026 sur « Voir un exemple » (*« je peux pas zoomer »*), puis : *« partout
-// où il y a des factures ou des devis ou des PDF […] quand on rédige une
-// facture ou un devis, qu'on puisse zoomer »*.
+// 2026 sur « Voir un exemple » (*« je peux pas zoomer »*), puis sa précision :
+// *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. Tous les PDF passent
+// par la même visionneuse ; l'écran où il rédige ne s'agrandit pas.
 //
 // Le geste est joué comme ses doigts le jouent : deux points de contact
 // envoyés au navigateur (`Input.dispatchTouchEvent`), sur un iPhone émulé.
@@ -50,10 +50,8 @@ async function pincer(page: Page, cdp: CDPSession, x: number, y: number, de: num
 async function mesures(page: Page) {
   return page.evaluate(() => {
     const doc = document.querySelector('[data-atlas="document-zoome"]');
-    // Le titre de l'ÉCRAN, hors du document : la feuille du devis porte le sien.
-    const titre =
-      [...document.querySelectorAll("h1")].find((h) => !h.closest('[data-atlas="document-zoome"]')) ??
-      document.querySelector('[data-atlas="retour-du-devis"]');
+    // Le titre de l'ÉCRAN, hors du document.
+    const titre = [...document.querySelectorAll("h1")].find((h) => !h.closest('[data-atlas="document-zoome"]'));
     const barre = document.querySelector(".atlas-nav-basse");
     return {
       document: doc ? doc.getBoundingClientRect().width : 0,
@@ -75,6 +73,7 @@ async function milieuDuDocument(page: Page) {
 async function eprouverLeGeste(page: Page, cdp: CDPSession, ecran: string) {
   const avant = await mesures(page);
   if (avant.document === 0) throw new Error(`${ecran} : aucun document à agrandir (rien à mesurer)`);
+  if (avant.titre === 0) throw new Error(`${ecran} : aucun titre d'écran à mesurer, sa taille ne prouverait rien`);
   const { x, y } = await milieuDuDocument(page);
   await pincer(page, cdp, x, y, 60, 150);
   const apres = await mesures(page);
@@ -140,8 +139,10 @@ async function main() {
     await page.waitForTimeout(600);
   });
 
-  // ─── 2. Le devis qu'on rédige, puis sa facture ────────────────────────────
-  // Son propre chantier, jamais l'état laissé par une autre suite.
+  // ─── 2. L'aperçu d'un devis qu'on rédige, par « Aperçu du PDF » ───────────
+  // Son propre chantier, jamais l'état laissé par une autre suite. L'aperçu
+  // d'un brouillon est celui où l'on touche une ligne pour couper la page :
+  // deux doigts ne doivent pas en choisir une.
   await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
   await page.getByLabel(/Nom du client/i).fill(`Zoom ${Date.now()}`);
   await page.fill('input[placeholder="06 12 34 56 78"]', "07 11 22 33 44");
@@ -153,32 +154,26 @@ async function main() {
   await page.getByLabel("Prix unitaire 1").fill("850");
   await page.getByLabel("Description 1").click();
   await page.waitForTimeout(1200);
-  await page.waitForSelector('[data-atlas="document-zoome"] article', { timeout: 30000 });
-  await cas("la feuille du devis grandit à deux doigts, le retour non", () => eprouverLeGeste(page, cdp, "Le devis"));
 
-  await cas("une feuille qui monte du devis agrandi ramène la page entière", async () => {
-    const avant = (await mesures(page)).document;
-    const { x, y } = await milieuDuDocument(page);
-    await pincer(page, cdp, x, y, 60, 150);
-    assert.ok((await mesures(page)).document > avant * 2, "le devis n'a pas grandi");
-    // La remise s'ouvre dans une feuille née DANS la feuille du devis.
-    await page.locator('[data-atlas="document-zoome"] button', { hasText: "Remise" }).first().click();
-    await page.waitForTimeout(500);
-    const apres = await mesures(page);
-    assert.ok(Math.abs(apres.document - avant) < 1, `la feuille de la remise s'est ouverte sur un devis agrandi (${apres.document} au lieu de ${avant})`);
+  await cas("l'écran où il rédige le devis ne s'agrandit pas", async () => {
+    assert.equal(await page.locator('[data-atlas="zoom-du-document"]').count(), 0, "le devis en rédaction porte le zoom");
   });
 
-  // Le devis doit être parti avant de facturer.
-  await page.goto(`${BASE}/chantiers/${chantier}/devis-complet`, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "Choisir la date" }).click();
-  await page.waitForSelector('[data-atlas="invite-dates"]', { timeout: 30000 });
-  await page.getByRole("button", { name: "Envoyer le devis" }).click();
-  await page.waitForURL(ACCUEIL_EXACT, { timeout: 30000 });
-  await page.goto(`${BASE}/chantiers/${chantier}/facture`, { waitUntil: "networkidle" });
-  const creer = page.getByRole("button", { name: /Créer la facture/i });
-  if (await creer.count()) await creer.click();
-  await page.waitForSelector('[data-atlas="envoyer-la-facture"]', { timeout: 60000 });
-  await cas("l'écran de la facture grandit à deux doigts, son titre non", () => eprouverLeGeste(page, cdp, "La facture du chantier"));
+  await page.click('[data-atlas="apercu-pdf"]');
+  await page.waitForSelector('[data-atlas="ligne-a-couper"]', { timeout: 60000 });
+  await cas("l'aperçu du devis grandit à deux doigts, sans choisir de ligne", async () => {
+    await eprouverLeGeste(page, cdp, "L'aperçu du devis");
+    assert.equal(await page.locator('[data-atlas="action-saut-de-page"]').count(), 0, "le pincement a choisi une ligne");
+  });
+
+  await cas("une ligne choisie sur l'aperçu agrandi : sa barre prend la place de « Page entière »", async () => {
+    const { x, y } = await milieuDuDocument(page);
+    await pincer(page, cdp, x, y, 60, 150);
+    assert.ok((await mesures(page)).pageEntiere, "le devis n'a pas grandi");
+    await page.locator('[data-atlas="ligne-a-couper"]').first().click();
+    await page.waitForSelector('[data-atlas="action-saut-de-page"]', { timeout: 10000 });
+    assert.ok(!(await mesures(page)).pageEntiere, "« Page entière » couvre la barre de la ligne choisie");
+  });
 
   await navigateur.close();
   console.log(`\n${reussis} réussis, ${echecs} en échec.`);

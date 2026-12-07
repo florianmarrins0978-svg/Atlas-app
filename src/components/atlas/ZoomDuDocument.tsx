@@ -28,8 +28,11 @@ import {
  * qui démarre annule les pointeurs, et le second doigt serait perdu.
  *
  * **À taille normale, le cadre est transparent** : ni `zoom`, ni largeur fixe,
- * ni défilement de côté. Une barre collante du document (l'envoi du devis)
- * colle donc comme avant ; agrandie, elle suit la feuille.
+ * ni défilement de côté. Les pages se mesurent et se peignent comme sans lui.
+ *
+ * **Seulement sur l'aperçu d'un PDF** (`VisionneusePdf.tsx`) : sa précision du
+ * 7 décembre 2026, *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. Les
+ * écrans où il rédige un devis ou une facture ne s'agrandissent pas.
  */
 /**
  * À taille normale, le document prend la largeur du cadre, comme s'il n'y
@@ -43,6 +46,7 @@ export default function ZoomDuDocument({
   className,
   doubleToucher = false,
   onPose,
+  laisserLaPlace = false,
 }: {
   children: ReactNode;
   /** Les classes du cadre : des marges négatives le mènent jusqu'aux bords de l'écran. */
@@ -51,6 +55,8 @@ export default function ZoomDuDocument({
   doubleToucher?: boolean;
   /** La taille où le document s'est posé, une fois le geste fini. */
   onPose?: (z: number) => void;
+  /** Une barre d'action occupe le bas de l'écran : « Page entière » s'efface devant elle. */
+  laisserLaPlace?: boolean;
 }) {
   const cadre = useRef<HTMLDivElement>(null);
   const doc = useRef<HTMLDivElement>(null);
@@ -192,24 +198,6 @@ export default function ZoomDuDocument({
       surPose.current?.(z.current);
     };
 
-    // **Une feuille qui monte se lit à sa taille.** Elle naît dans le document
-    // (la remise, la TVA du devis) : agrandi, il l'agrandirait avec lui. Elle
-    // ramène donc la page entière avant de paraître.
-    const veille = new MutationObserver((changements) => {
-      if (z.current === 1) return;
-      const feuille = changements.some((ch) =>
-        [...ch.addedNodes].some((n) => n instanceof HTMLElement && getComputedStyle(n).position === "fixed")
-      );
-      if (!feuille) return;
-      cancelAnimationFrame(anim.current);
-      const r = c.getBoundingClientRect();
-      const x = r.left + r.width / 2;
-      const y = Math.max(r.top, 0) + 1;
-      poser(1, ancre(x, y), x, y);
-      surPose.current?.(1);
-    });
-    veille.observe(d, { childList: true, subtree: true });
-
     const tourne = () => {
       if (z.current === 1) return;
       d.style.width = "";
@@ -229,7 +217,6 @@ export default function ZoomDuDocument({
     window.addEventListener("resize", tourne);
     return () => {
       cancelAnimationFrame(anim.current);
-      veille.disconnect();
       c.removeEventListener("touchstart", debut);
       c.removeEventListener("touchmove", bouge);
       c.removeEventListener("touchend", fin);
@@ -256,7 +243,7 @@ export default function ZoomDuDocument({
           {children}
         </div>
       </div>
-      {agrandi && (
+      {agrandi && !laisserLaPlace && (
         <div
           className="atlas-colonne-fixe pointer-events-none z-30 flex justify-end px-4"
           style={{ bottom: "calc(var(--atlas-barre) + 16px)" }}

@@ -84,7 +84,6 @@ import BoutonAssistant from "@/components/atlas/BoutonAssistant";
 import FlecheRetour from "@/components/atlas/FlecheRetour";
 import { coordonneesDepuisLeDevis } from "@/lib/retour-du-devis";
 import BottomSheet from "@/components/atlas/BottomSheet";
-import ZoomDuDocument from "@/components/atlas/ZoomDuDocument";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
 import { useAppuiLong } from "@/components/atlas/useAppuiLong";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
@@ -1305,12 +1304,6 @@ export default function DevisCompletClient(props: Props) {
         </div>
       )}
 
-      {/* **La feuille s'agrandit à deux doigts, et elle seule** (sa demande du
-          7 décembre 2026 : *« quand on rédige une facture ou un devis, qu'on
-          puisse zoomer »*). Le retour, l'assistant et le micro gardent leur
-          taille. Pas de double toucher ici : deux appuis rapides sur « Ajouter
-          une ligne » ajoutent deux lignes, ils n'agrandissent rien. */}
-      <ZoomDuDocument className="-mx-3 px-3 sm:-mx-6 sm:px-6">
       <article
       className="mx-auto w-full max-w-[820px] rounded-[10px] px-5 py-7 sm:px-12 sm:py-12"
       /* **L'ombre et le voile de saisie SUIVENT la charte** (`CLAUDE.md` §3).
@@ -2525,7 +2518,6 @@ export default function DevisCompletClient(props: Props) {
         </div>
       )}
       </article>
-      </ZoomDuDocument>
 
       {/* **La feuille des dates, montée ici.** Elle vivait sur l'écran
           récapitulatif ; c'est le même composant, ouvert plus tôt. Après

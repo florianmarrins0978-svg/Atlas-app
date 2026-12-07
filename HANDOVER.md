@@ -5,8 +5,9 @@
 `ARCHITECTURE.md` §650. Avant d'y toucher :
 
 - **le zoom du navigateur reste interdit** (`maximumScale: 1`) ; `ZoomDuDocument` agrandit le document seul, par `zoom` CSS. Ne pas passer à `transform` : texte flou, éléments `fixed` mal placés ;
-- **à taille normale, le cadre ne fait rien** : la barre collante de l'envoi du devis en dépend ;
-- **une feuille née dans le document ramène la page entière** (le `MutationObserver` voit un élément `fixed` arriver) ;
+- **seulement dans la visionneuse** : sa précision du 7 décembre, *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. Ne pas le poser sur les écrans où il rédige ;
+- **à taille normale, le cadre ne fait rien** : les pages se mesurent comme sans lui ;
+- **« Page entière » s'efface devant la barre d'une ligne choisie** (`laisserLaPlace`) : sur l'aperçu d'un brouillon, les deux vivent au bas de l'écran ;
 - **la toile de PDF se repeint** à la taille posée (`repeindreALaLoupe`), plafonnée par `definitionDeLaToile` ;
 - **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (pas encore joué).
 

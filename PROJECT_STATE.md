@@ -2,7 +2,7 @@
 
 ## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : CODÉ, BATTERIE À JOUER
 
-Sa planche choisie, étendue à sa demande : la visionneuse (tous les PDF), la feuille du devis et l'écran de la facture s'agrandissent à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille (`ARCHITECTURE.md` §650). Pas encore sur `main` : niveau 3, la batterie attend son accord.
+Sa planche choisie : la visionneuse, donc tous les PDF (« Aperçu du PDF » compris), s'agrandit à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas, à sa demande (`ARCHITECTURE.md` §650). Pas encore sur `main` : son contrôle attend son accord.
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
