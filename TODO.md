@@ -21,6 +21,14 @@ Sa phrase, au détour de la page figée : *« je la ferme et je la rouvre et il 
 
 **Vu en passant, pas touché** : la fiche de son espace (GitHub, n° 47) n'a pas été réécrite depuis le 4 décembre 2026 à 22 h 16 UTC. Probablement parce qu'il se sert d'app.cause.fr depuis le 5 décembre et plus de son espace ; à confirmer avant de chercher une panne du veilleur.
 
+## ⏳ L'APPLI EST LENTE : 5 À 10 S À L'OUVERTURE, UNE DEMI-SECONDE À CHAQUE ÉCRAN (trouvé le 7 décembre 2026)
+
+Sa phrase : *« quand je clique pour passer de page en page, il y a presque une demi-seconde à chaque fois. Et quand je l'ouvre, [...] 5 à près de 10 secondes pour me mettre la page de connexion »*.
+
+**L'ouverture.** Le conteneur `cause` tourne avec **min 0 instance** (`docs/scaleway-a-transmettre.md`) : Scaleway l'arrête après **15 minutes sans visite** (sa documentation, non réglable), et la visite suivante attend son démarrage (image de 400 Mo, `next start` sur **500 mvCPU**). Mesuré le 7 décembre 2026, de ce conteneur, `/bienvenue` : 1 298 ms côté serveur à la première visite après dix à vingt minutes de silence, puis 69 et 42 ms (`x-envoy-upstream-service-time`). Pas sûr que la première ait été un démarrage complet : il a pu ouvrir Cause entre-temps. **Le remède** : min 1 instance, à décider par lui, environ 13 € par mois au tarif à la consommation (0,5 vCPU et 1 Go en continu, moins la gratuité mensuelle ; à vérifier dans l'estimateur de Scaleway, une instance réservée a peut-être son propre tarif). Le geste : console Scaleway, Containers, `cause`, Settings, Scaling, minimum 1.
+
+**Chaque écran.** Les liens sont bons (`<Link>`, préchargés, `loading.tsx` à la racine). Côté serveur, avant même l'écran, la garde enchaîne une dizaine de lectures de la base, l'une après l'autre (`garderLaPage` : adresse vérifiée, compte, documents, `getCurrentCtx`, accès, carte), et `getCurrentCtx` n'est pas mis en mémoire pour la requête (`cache()`) : l'écran le refait. Le pool de `pg` ferme ses connexions après dix secondes sans requête (sa valeur par défaut) : un écran lu plus de dix secondes rouvre une connexion. **Rien de cela n'est mesuré** : les pages connectées ne se mesurent pas en ligne sans son compte. **Prochain geste** : mesurer ici, serveur et base de démonstration, ce que coûte chaque étape d'un changement d'écran (il faut son « oui », `CLAUDE.md` §5), puis corriger la plus chère, à la racine.
+
 ## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
 
 **Avec elle, sur la même branche** (deux corrections du même devis, une seule batterie) : la feuille de chantier qui montrait deux traits sous sa dernière ligne (`document-commun.ts`, `test-pdf-un-seul-trait-avant-le-pied`).
