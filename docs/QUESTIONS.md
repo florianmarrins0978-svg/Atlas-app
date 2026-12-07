@@ -2056,8 +2056,14 @@ votre facture, la TVA figure bien, et vous la reversez.
 
 | Le cas | Ce qui s'écrit à la place |
 |---|---|
-| Vous êtes en franchise (auto-entrepreneur sous le seuil) | « TVA non applicable, art. 293 B du CGI ». **Atlas le fait déjà** |
-| Vous êtes **sous-traitant** d'une autre entreprise du bâtiment, sur un chantier lié à un bâtiment ou un terrain | la facture est en HT, avec la mention « Autoliquidation ». C'est l'entreprise principale qui déclare la TVA (art. 283-2 nonies du CGI). **Atlas ne sait pas le faire** |
+| Vous êtes en franchise (auto-entrepreneur sous le seuil) | « TVA non applicable, art. 293 B du CGI » (dès 2027 : « art. L. 233-3 du CIBS »). Ni TVA ni « TTC » sur la pièce, le total s'appelle « Total à payer ». **L'appli le fait depuis le 7 décembre 2026** |
+| Vous êtes **sous-traitant** d'une autre entreprise du bâtiment, sur un chantier lié à un bâtiment ou un terrain | la facture est en HT, avec la mention « Autoliquidation ». C'est l'entreprise principale qui déclare la TVA (art. 283-2 nonies du CGI). **L'appli le fait depuis le 3 octobre 2026** : le bouton « Sous-traitance, sans TVA » de la facture |
+
+*Corrigé le 7 décembre 2026. Ce tableau disait « Atlas le fait déjà » pour la
+franchise : c'était faux. L'appli imprimait la phrase sous une TVA à 20 %, et
+une TVA écrite sur une facture est due, même en franchise (BOFiP
+BOI-TVA-DECLA-40-10-20 § 60). Il disait aussi que la sous-traitance ne se
+faisait pas : elle se faisait depuis le 3 octobre.*
 
 Le taux de 10 % sur les travaux ne vaut que pour les logements : jamais pour
 une mairie.
@@ -2075,8 +2081,8 @@ Deux conséquences :
 
 - un auto-entrepreneur **en franchise** n'autoliquide jamais : sa facture
   porte seulement « TVA non applicable, article 293 B du CGI ». Dans
-  Atlas, l'interrupteur « Je suis son sous-traitant » ne doit donc pas
-  s'afficher pour un compte en franchise ;
+  l'appli, le bouton « Sous-traitance, sans TVA » ne s'affiche donc pas
+  pour un compte en franchise ;
 - si vous travaillez **directement** pour une entreprise ou une mairie (vous
   n'êtes le sous-traitant de personne), la TVA est normale.
 

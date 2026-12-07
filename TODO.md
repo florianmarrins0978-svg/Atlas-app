@@ -22,7 +22,7 @@ Sa question du 6 décembre : *« si on est en franchise de TVA, normalement ça 
 - **Une facture en sous-traitance d'avant la franchise** reste en sous-traitance (son interrupteur ne s'offre plus en franchise) et partirait avec la mention de l'autoliquidation. Cas rare ; à trancher si un compte le rencontre.
 - **Un contrat signé à 20 % avant la franchise** : ses passages se facturent sans TVA, donc au prix HT du contrat. Le prix qu'il a annoncé à son client change ; à lui de dire si le contrat doit être repris.
 - **Les factures déjà parties à 20 % en franchise** restent telles quelles (une pièce partie ne se réécrit pas). La TVA écrite y est due ; la corriger passe par un avoir, et c'est à son comptable de le dire, compte par compte.
-- **`docs/QUESTIONS.md` dit encore « Atlas le fait déjà »** sur la franchise : à corriger, sur son accord (le document est à lui).
+- ~~**`docs/QUESTIONS.md` dit encore « Atlas le fait déjà »**~~ corrigé le 7 décembre 2026 sur son « 2 corrige » (question 31).
 
 ## ⏳ `test-fermeture-compte-db.ts` ROUGIT ENTRE MINUIT ET UNE HEURE, HEURE DE PARIS (trouvé le 7 décembre 2026)
 

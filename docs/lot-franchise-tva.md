@@ -41,7 +41,7 @@ dans les totaux. **Sur `main` le 7 décembre 2026**, batterie verte.
 
 - **Le dépôt disait que la franchise retirait la TVA** (`appli/soignee/franchise-plafond.html`, un commentaire de l'écran de la facture). C'était faux jusqu'à ce lot : seule la mention s'imprimait, sous une TVA à 20 %. Corrigé.
 - **Mon propre code avait un défaut, trouvé par la suite base** : un devis en préparation passé en franchise gardait « 20 % » écrit sur l'en-tête, avec des totaux à zéro. Le taux décidé n'était écrit qu'à la création, pas en refaisant le brouillon. Corrigé dans `getOuCreerDevisBrouillon` (`devis.ts`).
-- **`docs/QUESTIONS.md` écrit encore « Atlas le fait déjà »** pour la franchise. C'était faux ; le document est à lui, la correction attend son accord.
+- **`docs/QUESTIONS.md` écrivait « Atlas le fait déjà »** pour la franchise. C'était faux ; corrigé le 7 décembre sur son accord (question 31), avec la sous-traitance qu'il disait impossible alors qu'elle se fait depuis le 3 octobre.
 
 ## Les épreuves
 
@@ -68,4 +68,4 @@ dans les totaux. **Sur `main` le 7 décembre 2026**, batterie verte.
 | **Un contrat signé à 20 % avant la franchise** : ses passages partent désormais au prix HT, moins cher que ce qui a été annoncé | lui : reprendre le contrat, ou non |
 | Terminés, « prévu TTC » d'un passage ou d'un devis d'avant la franchise : compte encore la TVA (affichage seulement) | à coder plus tard |
 | Une facture en sous-traitance d'avant la franchise garde la mention de la sous-traitance | cas rare, à trancher s'il arrive |
-| Corriger « Atlas le fait déjà » dans `docs/QUESTIONS.md`, et y ajouter « HT ou TTC en franchise ? » | lui |
+| Ajouter « HT ou TTC en franchise ? » à `docs/QUESTIONS.md` | lui : un « oui » |
