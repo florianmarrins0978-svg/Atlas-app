@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ UNE SEULE TVA À 10 % : CODÉ LE 7 DÉCEMBRE 2026, BATTERIE À JOUER
+
+Sa remarque : la main d'œuvre ne se posait pas sous sa ligne de TVA à 10 %. Reproduit, corrigé à la racine (`tauxANommer`, `ARCHITECTURE.md` §651), suite navigateur vue rouge puis verte, jouée seule. Reste : la batterie (niveau 3, devis), sur son « oui », puis `main`.
+
 ## ⏳ LA DURÉE DU CHANTIER AU PLANNING : UNE PLANCHE À CHOISIR (7 décembre 2026)
 
 Sa demande, capture du formulaire « Poser » à l'appui : *« les utilisateurs ont du mal à comprendre que matin, après-midi et journée, c'est 3 durées séparées à cliquer. Souvent, ils ont envie de cliquer sur matin, puis après-midi pour que ça fasse la journée »*, « Durée du chantier » au-dessus, Annuler et Poser mieux placés, *« plus professionnel »*. **La planche**, sur le vrai formulaire figé (base de démo neuve, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-du-chantier.html (`appli/scripts/duree-du-chantier/`). Commun à A et B : « Durée du chantier » au-dessus, la durée lue à droite (« Une demi-journée », « Une journée », les mots de la carte du jour), une piste où le choix se remplit d'encre, Annuler et Poser sur une même ligne sous un filet. **A** : un seul choix parmi trois, Matin d'office comme aujourd'hui. **B** (recommandée) : deux moitiés, Matin et Après-midi ; les deux font la journée, c'est le geste que ses utilisateurs font déjà. B n'a **aucun choix d'office** : avec Matin allumé, toucher Après-midi pour l'après-midi seul donnerait une journée, l'erreur inverse ; Poser attend donc un choix. **Rien n'est codé.**
@@ -57,10 +61,6 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
 
 Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
-
-## ⏳ LA MAIN D'ŒUVRE QUI NE SE POSE PAS SOUS SES LIGNES DE LA NOUVELLE TVA (signalé le 7 décembre 2026)
-
-Son geste : « Ajouter une TVA » (10 %), il écrit dans la ligne qu'elle ouvre, puis « Main d'œuvre » ; la ligne ne se pose pas juste sous ses lignes de cette TVA. **Pas reproduit** : le code relu ne montre pas où elle part (l'écran l'ajoute au bout de la catégorie choisie, la base lui donne `ordre = nombre de lignes`, qui peut retomber sur un rang déjà pris après un retrait ; hypothèse, non vérifiée). À reproduire sur l'écran avant toute correction, test rouge d'abord. Lot à part.
 
 ## ⏳ DÉPLACER UNE LIGNE DU DEVIS EN LA FAISANT GLISSER (demandé le 7 décembre 2026)
 

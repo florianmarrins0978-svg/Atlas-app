@@ -695,7 +695,7 @@ export default function TravauxSupplementairesClient({
           // comprise.** Sans cela, les lignes restées au taux de la facture
           // seraient les seules sans étiquette : on lirait « 250 » sous deux
           // bandeaux nommés sans savoir à quel taux cette ligne-là appartient.
-          // C'est la règle du devis, mot pour mot (`plusieursTva`).
+          // C'est la règle du devis, mot pour mot (`tauxANommer`).
           const nomme = explicite || categories.length > 1;
           return (
             <div key={categorie.taux} className={rang > 0 ? "mt-5" : ""}>

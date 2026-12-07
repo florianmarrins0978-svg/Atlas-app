@@ -41,6 +41,7 @@ import {
   LIBELLE_REDUCTION,
   lignesParCategorie,
   pourcentValide,
+  tauxANommer,
   tauxDeLaLigne,
   tauxLisible,
   tauxTvaPropose,
@@ -806,11 +807,12 @@ export default function DevisCompletClient(props: Props) {
   // pas au test (`CLAUDE.md` §5).
   const tauxDuDevis = tauxTvaValide(tauxTva) ?? "20.00";
   const categories = lignesParCategorie(lignesDeLaPiece(lignes, sansTvaDuDevis), tauxDuDevis);
-  // **Une seule catégorie ne se DESSINE pas.** Son écran d'aujourd'hui ne
-  // change pas d'un pixel tant qu'il n'a pas appuyé sur « Ajouter une TVA » —
-  // un titre « TVA 20 % » au-dessus d'un tableau qui n'a qu'un taux serait du
-  // bruit sur tous ses devis (`CLAUDE.md` §3, le moins de mots possible).
-  const plusieursTva = categories.length > 1;
+  // **Une seule catégorie AU TAUX DU DEVIS ne se DESSINE pas.** Son écran
+  // d'aujourd'hui ne change pas d'un pixel tant qu'il n'a pas appuyé sur
+  // « Ajouter une TVA » : un titre « TVA 20 % » au-dessus d'un tableau qui n'a
+  // qu'un taux serait du bruit sur tous ses devis (`CLAUDE.md` §3, le moins de
+  // mots possible). Seule à 10 %, elle se nomme : `tauxANommer` dit pourquoi.
+  const tauxNommes = tauxANommer(categories, tauxDuDevis);
   /**
    * Le taux proposé quand il ouvre une catégorie de plus.
    *
@@ -1620,11 +1622,12 @@ export default function DevisCompletClient(props: Props) {
         {categories.map((categorie) => (
         <div key={categorie.taux} {...arrivee(`tva:${categorie.taux}`)}>
 
-        {/* **Le titre de la catégorie — seulement s'il y en a plusieurs.**
+        {/* **Le titre de la catégorie, dès que les taux se nomment** (deux
+            catégories, ou une seule qui n'est pas au taux du devis).
             Sa demande du 1er septembre 2026 : le taux se pose par catégorie, pas
             par ligne. Le champ est nu comme le reste de la feuille : c'est un
             document, pas un formulaire. */}
-        {plusieursTva && (
+        {tauxNommes && (
           <div
             className="mt-5 flex items-center justify-between gap-3 rounded-md px-3 py-1.5"
             style={{ backgroundColor: colors.rustTint }}
@@ -1702,7 +1705,7 @@ export default function DevisCompletClient(props: Props) {
               // s'ouvrirait sur un seul choix — celui où la ligne est déjà —
               // ferait croire à un geste cassé. Et un devis parti ne se retouche
               // plus, comme le reste de cet écran.
-              actif: plusieursTva && !fige,
+              actif: tauxNommes && !fige,
               onEtat: (enCours) => setLigneSaisie(enCours ? l.id : null),
             })}
           >
@@ -1913,14 +1916,14 @@ export default function DevisCompletClient(props: Props) {
             au taux de la catégorie où il a appuyé, 10 % comme 20 %. */}
         {!fige && (
           <div className="mt-4 flex flex-wrap gap-2">
-            <PastilleAjout plus libelle="Ajouter une ligne" onClick={() => void ajouter(plusieursTva ? categorie.taux : null)} />
+            <PastilleAjout plus libelle="Ajouter une ligne" onClick={() => void ajouter(tauxNommes ? categorie.taux : null)} />
             <PastilleAjout
               or
               icone="equipe"
               libelle="Main d’œuvre"
               repere="poser-main-doeuvre"
               onClick={() => {
-                setTauxDeLaMainOeuvre(plusieursTva ? categorie.taux : null);
+                setTauxDeLaMainOeuvre(tauxNommes ? categorie.taux : null);
                 setFeuille("mo");
               }}
             />
@@ -1930,7 +1933,7 @@ export default function DevisCompletClient(props: Props) {
         {/* **Le sous-total permet au client de refaire le calcul de SA TVA.**
             Sans lui, la ligne « TVA (10 %) » des totaux ne se vérifie qu'en
             additionnant soi-même les montants de la catégorie. */}
-        {plusieursTva && (
+        {tauxNommes && (
           <div className="mt-2 flex justify-end gap-4 text-[13px]" style={{ color: colors.muted }}>
             <span>Sous-total HT</span>
             <span style={{ color: colors.ink }}>
@@ -2095,7 +2098,7 @@ export default function DevisCompletClient(props: Props) {
               <span className="text-[15px]">{props.franchise}</span>
               <span className="shrink-0 text-[15px]">{enEuros(0)}</span>
             </div>
-          ) : plusieursTva ? (
+          ) : tauxNommes ? (
             totaux.parTaux.map((categorie) => (
               <div key={categorie.taux} className="flex items-center justify-between py-1.5">
                 <span className="text-[15px]">TVA ({tauxLisible(categorie.taux)} %)</span>

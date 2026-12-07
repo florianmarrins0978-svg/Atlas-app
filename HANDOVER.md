@@ -1,5 +1,12 @@
 # Reprendre le travail
 
+## UNE SEULE TVA À 10 % (7 décembre 2026) : CODÉ, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §651. Avant d'y toucher :
+
+- **« les taux se nomment » se demande à `tauxANommer`**, jamais à `categories.length > 1` : une catégorie seule peut ne pas être celle du devis ;
+- **titre, boutons, totaux, appui long** de l'écran du devis lisent tous `tauxNommes` : ne pas en rebrancher un sur le compte des catégories ;
+- **ce qui l'éprouve** : `test-tva-seule-garde-ses-lignes-e2e.ts` (l'état de départ posé en base, le geste par les boutons) et `test-taux-a-nommer.ts`.
 ## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE (7 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
 `ARCHITECTURE.md` §650. Avant d'y toucher :
