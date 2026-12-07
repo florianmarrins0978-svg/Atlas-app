@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-07
+
+- **Les fichiers qu'il télécharge disent Cause** (sa capture de « Mes données » : *« là aussi, il y a marqué Atlas encore »*). La sauvegarde s'appelait « atlas-cause-2026-12-06.zip », les codes de secours « atlas-codes-de-secours.txt ». Ils deviennent « cause-2026-12-06.zip » (la marque une fois, même pour une entreprise qui porte déjà le nom de l'appli ; « cause-eden-nature-… » pour une autre) et « cause-codes-de-secours.txt ». `scripts/test-nom-cause.ts` ne lisait que le mot en capitale : il lit désormais un nom de fichier téléchargé qui commence par `atlas-` (vu rouge sur les deux). Sur sa branche ; niveau 3, la batterie attend son « oui ».
+
 ## 2026-12-06
 
 - **En franchise de TVA, plus aucune TVA ne part : la A codée** (`ARCHITECTURE.md` §648, `docs/lot-franchise-tva.md`). Un compte en franchise faisait partir ses devis, factures et contrats à 20 %, la mention 293 B sous la TVA ; or une TVA écrite est due. Désormais tout naît à taux zéro, les brouillons suivent le régime quand il change, l'émission refuse une facture qui porterait encore une TVA, et la migration 0215 remet sans TVA ce qui était en préparation. À l'écran, « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; sur le papier, plus de colonnes « TVA % » ni « TOTAL TTC », plus de « TTC » nulle part. Les pièces parties ne bougent pas. La suite base a trouvé un défaut de ce lot (un devis en préparation passé en franchise gardait « 20 % » écrit sur son en-tête), corrigé. Batterie complète verte ; sur `main` le 7 décembre 2026.

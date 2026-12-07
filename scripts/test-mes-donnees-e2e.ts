@@ -58,7 +58,7 @@ async function main() {
     const nomSurLeLien = await page.getAttribute('a[href="/api/mes-donnees"]', "download");
     assert.match(
       nomSurLeLien ?? "",
-      /^atlas-.+-\d{4}-\d{2}-\d{2}\.zip$/,
+      /^cause-(?:.+-)?\d{4}-\d{2}-\d{2}\.zip$/,
       `Le lien annonce « ${nomSurLeLien ?? "(rien)"} » : sur iPhone, la sauvegarde arrivera sous le nom de la page, sans extension, et ne s'ouvrira pas.`
     );
 
@@ -89,7 +89,7 @@ async function main() {
     const nomPropose = telechargement.suggestedFilename();
     assert.match(
       nomPropose,
-      /^atlas-.+-\d{4}-\d{2}-\d{2}\.zip$/,
+      /^cause-(?:.+-)?\d{4}-\d{2}-\d{2}\.zip$/,
       `Le fichier arrive sous un nom que le patron ne reconnaîtra pas : « ${nomPropose} ».`
     );
 

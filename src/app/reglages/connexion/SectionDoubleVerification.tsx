@@ -108,7 +108,7 @@ export default function SectionDoubleVerification({
     const texte = `Cause, codes de secours\nChacun ouvre une fois.\n\n${codes.join("\n")}\n`;
     const lien = document.createElement("a");
     lien.href = URL.createObjectURL(new Blob([texte], { type: "text/plain" }));
-    lien.download = "atlas-codes-de-secours.txt";
+    lien.download = "cause-codes-de-secours.txt";
     lien.click();
     URL.revokeObjectURL(lien.href);
   }
