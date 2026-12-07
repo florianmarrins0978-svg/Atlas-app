@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Docoon : la réponse, et la fiche pour l'appel</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="docoon--la-réponse-et-la-fiche-pour-lappel">Docoon : la réponse, et la fiche pour l'appel</h1>
+<p><em>7 décembre 2026. Docoon (plateforme agréée) répond à son message et propose un appel de 30 minutes. Super PDP reste le choix du 23 novembre (<code>docs/facture-electronique-plateforme-comprise.md</code>) ; Docoon sert à comparer.</em></p>
+<h2 id="sommaire">Sommaire</h2>
+<ol>
+<li><a href="#ce-quil-faut-savoir-avant-tout">Ce qu'il faut savoir avant tout</a></li>
+<li><a href="#la-réponse-à-envoyer">La réponse à envoyer</a></li>
+<li><a href="#la-fiche-pour-lappel">La fiche pour l'appel</a></li>
+<li><a href="#les-questions-à-lui-poser">Les questions à LUI poser</a></li>
+<li><a href="#ce-quon-ne-promet-pas-pendant-lappel">Ce qu'on ne promet pas pendant l'appel</a></li>
+<li><a href="#après-lappel">Après l'appel</a></li>
+</ol>
+<h2 id="ce-quil-faut-savoir-avant-tout">Ce qu'il faut savoir avant tout</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Cet appel n'est pas un examen technique.</strong> Il l'écrit lui-même : comprendre ton fonctionnement, tes volumes, et te présenter ses prix. Ce sont des questions de patron. Les questions de code se posent ensuite par écrit, et on y répond ensemble.</p>
+<p><strong>Une phrase de ton premier message est trop forte</strong>, et il la reprend : « avancé sur l'intégration de l'API AFNOR ». Ce qui est vrai :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>état réel</th>
+</tr></thead><tbody>
+<tr>
+<td>les factures Factur-X EN 16931</td>
+<td><strong>faites</strong>, Cause les fabrique (<code>src/server/pdf/facture-x-pdf.ts</code>)</td>
+</tr>
+<tr>
+<td>l'envoi par la norme AFNOR (déposer, suivre l'état)</td>
+<td><strong>écrit</strong>, mais <strong>jamais branché sur une vraie plateforme</strong> : aucun accès d'essai n'a encore servi (<code>src/server/plateformes/api-commune.ts</code>)</td>
+</tr>
+<tr>
+<td>Super PDP</td>
+<td>choisi, contrat lu, <strong>pas encore codé</strong></td>
+</tr>
+</tbody></table></div>
+<p>Pendant l'appel, dis « le code d'envoi est écrit, il n'a pas encore été éprouvé sur une plateforme réelle ». C'est exact et ça ne te dessert pas : c'est précisément pour ça qu'on demande une sandbox.</p>
+<h2 id="la-réponse-à-envoyer">La réponse à envoyer</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<blockquote><strong>Objet : Re: Intégration de votre Plateforme Agréée dans Cause</strong>  Bonjour,  Merci pour votre retour.  Je suis volontiers disponible pour un premier échange de 30 minutes. Je vous propose :  - [jour] [date] à [heure] - [jour] [date] à [heure] - [jour] [date] à [heure]  Pour que l'échange soit utile, pourriez-vous m'envoyer avant l'appel votre grille tarifaire éditeur et le lien vers votre documentation API ? Et si vous avez des questions techniques précises sur Cause, n'hésitez pas à me les adresser par écrit : je vous répondrai en détail.  Bonne journée,  Florian Martins Cause 06 79 98 45 14</blockquote>
+<p><strong>Pourquoi demander les prix et les questions avant :</strong> tu arrives en sachant ce qu'il va proposer, et les questions techniques passent par écrit, où on peut y répondre ensemble sans que tu improvises.</p>
+<h2 id="la-fiche-pour-lappel">La fiche pour l'appel</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Les questions qu'il annonce, et ce que tu réponds.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>il demande</th>
+<th>tu réponds</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>c'est quoi Cause ?</strong></td>
+<td>un logiciel de gestion pour artisans, sur téléphone et ordinateur : devis, chantiers, planning, factures. Vendu par abonnement</td>
+</tr>
+<tr>
+<td><strong>qui l'a fait ?</strong></td>
+<td>« je suis artisan paysagiste, j'ai conçu Cause et je le développe ; pour le détail technique, je vous répondrai par écrit »</td>
+</tr>
+<tr>
+<td><strong>votre architecture ?</strong></td>
+<td>une application web hébergée en France chez Scaleway. Chaque artisan a son compte, ses données sont isolées des autres. Cause fabrique lui-même la facture au format Factur-X EN 16931, avec son numéro et son PDF</td>
+</tr>
+<tr>
+<td><strong>votre fonctionnement cible ?</strong></td>
+<td>l'artisan fait sa facture dans Cause comme aujourd'hui. Cause l'envoie à la plateforme agréée pour lui. L'artisan ne crée rien ailleurs, il donne juste son accord une fois. <strong>Cause paie la plateforme et l'inclut dans son abonnement</strong></td>
+</tr>
+<tr>
+<td><strong>qui a la relation avec l'artisan ?</strong></td>
+<td>Cause. Marque grise au départ (le nom de la plateforme peut apparaître à l'inscription), marque blanche plus tard si c'est possible</td>
+</tr>
+<tr>
+<td><strong>combien d'artisans ?</strong></td>
+<td>aujourd'hui une version bêta, éprouvée sur ma propre entreprise. Objectif : <strong>à remplir par toi</strong>, ex. « quelques dizaines la première année, quelques centaines ensuite »</td>
+</tr>
+<tr>
+<td><strong>combien de factures ?</strong></td>
+<td>un artisan fait environ 20 à 50 factures par mois. 100 artisans, c'est 2 000 à 5 000 par mois</td>
+</tr>
+<tr>
+<td><strong>factures aux particuliers ?</strong></td>
+<td>oui, beaucoup : les artisans travaillent surtout pour des particuliers. Elles doivent alimenter l'e-reporting</td>
+</tr>
+<tr>
+<td><strong>réception des factures fournisseurs ?</strong></td>
+<td>oui, on veut que l'artisan les reçoive sur ce même compte, et plus tard les lire dans Cause</td>
+</tr>
+<tr>
+<td><strong>une question de code précise</strong></td>
+<td>« je préfère vous répondre par écrit pour être exact, vous pouvez me l'envoyer par mail ? »</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-questions-à-lui-poser">Les questions à LUI poser</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ce sont celles qui permettent de comparer avec Super PDP. Note ses réponses.</p>
+<ol>
+<li><strong>Prix</strong> : combien par facture émise, par facture reçue ? Un minimum par mois ou par an ? Des frais par artisan à l'inscription (vérification d'identité) ? <em>Super PDP : 0,01 € HT par facture, 2 € HT par artisan, aucun engagement.</em></li>
+<li><strong>Engagement</strong> : durée du contrat, préavis, que se passe-t-il si on part ?</li>
+<li><strong>Sandbox</strong> : gratuite ? ouverte tout de suite ?</li>
+<li><strong>La norme</strong> : votre API suit-elle la norme AFNOR XP Z12-013 « Flow » version 1.3.0 ? (Cause est écrit pour elle.)</li>
+<li><strong>Accord de l'artisan</strong> : comment l'artisan donne-t-il son accord à Cause ? Un bouton qui ouvre Docoon (OAuth), ou autre chose ?</li>
+<li><strong>Particuliers</strong> : une facture à un particulier déposée par l'API remplit-elle l'e-reporting de l'artisan ?</li>
+<li><strong>Marque blanche</strong> : à partir de quand, à quel prix ? Accompagnez-vous un éditeur qui voudrait plus tard faire agréer son logiciel sur votre plateforme ?</li>
+</ol>
+<h2 id="ce-quon-ne-promet-pas-pendant-lappel">Ce qu'on ne promet pas pendant l'appel</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Rien ne se signe à l'appel.</strong> Tu dis : « je compare, je reviens vers vous ».</li>
+<li><strong>Pas de chiffre de volume ferme</strong>, une fourchette.</li>
+<li><strong>Pas de date de mise en service.</strong> Elle dépend de la sandbox, et des essais.</li>
+</ul>
+<h2 id="après-lappel">Après l'appel</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li>Envoie-moi ses réponses (une photo de tes notes suffit, ou son mail).</li>
+<li>Je les mets face à Super PDP dans un tableau, et je te dis laquelle prendre et pourquoi.</li>
+<li>S'il envoie des questions techniques par écrit, colle-les ici : je rédige les réponses, exactes, à partir du code.</li>
+</ol>
+</main>
+</body>
+</html>
