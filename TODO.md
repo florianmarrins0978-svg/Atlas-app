@@ -1,5 +1,33 @@
 # Prochaines tâches
 
+## ⏳ À REGARDER PAR LUI (7 décembre 2026) : Vos chantiers, plus professionnel
+
+Sa demande : *« une planche pour la première page chantier ; j'aimerais
+qu'elle fasse plus professionnelle, là j'ai l'impression qu'elle fait un peu
+enfantin »*. « La première page chantier », dans ses mots, c'est l'accueil
+« Vos chantiers » (déjà dit ainsi le 25 octobre et le 9 novembre).
+
+**La planche** : `appli/soignee/accueil-professionnel.html`, sur le vrai écran
+figé (base de démonstration, serveur monté dans le conteneur sur son « oui »).
+A (même allure, à la bonne taille), B (lettres droites, allure de logiciel de
+gestion), C (serif tenue, carte du client en noir), « Aujourd'hui » pour
+comparer. Le diagnostic et ce qui ne bouge pas sont en tête de
+`appli/scripts/accueil-professionnel/composer.mjs`.
+
+**Ce sur quoi la planche revient, et c'est délibéré** : les onze grains d'or de
+« Créer un devis » (11 août) et la bulle verte de l'assistant partent dans
+les trois ; le titre passe de 40 px (sa demande du 2 septembre) à 34, 30 ou
+36 px. Les 44 px au-dessus du titre restent.
+
+**Hors de la planche** : la barre du bas (8,5 px), commune à tous les écrans,
+relève de `appli/soignee/fondations.html` ; l'or des états sur le crème tient
+2,8 de contraste, son choix du 6 septembre, gardé.
+
+| reste | qui |
+|---|---|
+| choisir A, B ou C (ou un mélange) | lui |
+| coder le choix (`EcranChantiers.tsx`, `ListeChantiers.tsx`, `Notifications.tsx`, `globals.css` « Le bouton Créer un devis ») ; `globals.css` est un plancher : niveau 3, sa batterie sur son « oui » | une session |
+
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
 
 Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
