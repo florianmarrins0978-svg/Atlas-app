@@ -3,6 +3,7 @@
 import { colors } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import type { LigneAcompte as LigneCalculee } from "@/lib/acomptes-devis";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 import CroixRetirer from "@/components/atlas/CroixRetirer";
 
 /**
@@ -10,9 +11,9 @@ import CroixRetirer from "@/components/atlas/CroixRetirer";
  *
  * La même pièce que la remise (`Remise.tsx`) :
  * l'or, la croix qui la retire (`CroixRetirer`, la planche du devis du
- * 1er novembre 2026 ; avant, un « − » cerclé de 26 px), le champ de 36 px
- * collé au libellé, le montant à droite. Seuls les MOTS changent — et le
- * montant s'écrit en positif : un acompte n'est pas une remise, c'est une part
+ * 1er novembre 2026 ; avant, un « − » cerclé de 26 px), le champ d'au moins
+ * 36 px (`ChampChiffre`) collé au libellé, le montant à droite. Seuls les
+ * MOTS changent — et le montant s'écrit en positif : un acompte n'est pas une remise, c'est une part
  * du total qui tombe ce jour-là.
  *
  * **Le champ porte le taux CUMULÉ** (sa décision du 12 septembre 2026) :
@@ -53,15 +54,14 @@ export default function LigneAcompte({
         {/* Le champ et son « % » restent ensemble : « à mi-parcours » fait
             passer à la ligne, et un « % » orphelin se lit mal. */}
         <span className="whitespace-nowrap">
-          <input
-            value={tauxSaisi}
+          <ChampChiffre
+            valeur={tauxSaisi}
             readOnly={fige}
-            inputMode="decimal"
             aria-label={`Acompte ${ligne.moment}, taux cumulé en pourcentage`}
             data-atlas="taux-acompte"
-            onChange={(e) => onChange(e.target.value)}
-            onBlur={(e) => onFini(e.currentTarget.value)}
-            className="w-9 border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ)]"
+            onChange={onChange}
+            onFini={onFini}
+            className="border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ)]"
             style={{ color: colors.or, fontSize: "16px" }}
           />
           {" %"}

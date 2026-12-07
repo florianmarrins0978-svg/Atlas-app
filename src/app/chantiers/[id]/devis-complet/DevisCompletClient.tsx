@@ -26,10 +26,10 @@ import {
   montantDeLaLigne,
   nombre,
   normaliser,
-  sansZerosInutiles,
 } from "./ChampsDuDevis";
 import { adressesDuDocument } from "@/lib/adresses";
 import { enEuros } from "@/lib/euros";
+import { chiffreLisible } from "@/lib/chiffre-saisi";
 import { jourNumerique } from "@/lib/jour";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
@@ -66,6 +66,7 @@ import DicterDansLeDevis from "./DicterDansLeDevis";
 import RepriseDuDevis from "./RepriseDuDevis";
 import { memeValeur } from "@/lib/hausse-du-devis";
 import LigneAcompte from "./LigneAcompte";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 import CroixRetirer from "@/components/atlas/CroixRetirer";
 import { arrivee, useArrivee } from "@/components/atlas/useArrivee";
 import LigneMainDoeuvre from "./LigneMainDoeuvre";
@@ -421,10 +422,10 @@ export default function DevisCompletClient(props: Props) {
   const [lignes, setLignes] = useState<Ligne[]>(() => {
     const ecrites = props.lignesInitiales.map((l) => ({
       ...l,
-      quantite: sansZerosInutiles(l.quantite),
+      quantite: chiffreLisible(l.quantite),
       // Un prix jamais posé n'arrive PAS dans le champ : la règle est celle
       // du montant « à chiffrer », et elle n'est écrite qu'une fois.
-      prixUnitaire: prixAEcrire(sansZerosInutiles(l.prixUnitaire)),
+      prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
     }));
     // **La feuille s'ouvre avec sa première ligne** — sa demande du
     // 20 septembre 2026. Elle n'est PAS en base : `src/lib/ligne-ouverte-devis.ts`
@@ -481,10 +482,10 @@ export default function DevisCompletClient(props: Props) {
     }
     return ecritureDeLaLigneOuverte.current;
   }
-  const [tauxTva, setTauxTva] = useState(sansZerosInutiles(props.tauxTva));
+  const [tauxTva, setTauxTva] = useState(chiffreLisible(props.tauxTva));
   // Le prix accordé au client — son geste commercial, arrangement B du 16 août.
   const [reduction, setReduction] = useState(
-    props.reductionPourcent === null ? "" : sansZerosInutiles(props.reductionPourcent)
+    props.reductionPourcent === null ? "" : chiffreLisible(props.reductionPourcent)
   );
   /**
    * La ligne de remise est-elle à l'écran ?
@@ -721,7 +722,7 @@ export default function DevisCompletClient(props: Props) {
     }))
   );
   const ligneMainDoeuvre =
-    dontMainDoeuvre === null ? null : <LigneMainDoeuvre montant={sansZerosInutiles(dontMainDoeuvre)} fige />;
+    dontMainDoeuvre === null ? null : <LigneMainDoeuvre montant={chiffreLisible(dontMainDoeuvre)} fige />;
 
   /**
    * ═══════════════════════════════════════════════════════════════════════════
@@ -973,7 +974,7 @@ export default function DevisCompletClient(props: Props) {
     setLignes((cur) =>
       cur.map((x) =>
         x.id === l.id
-          ? { ...x, prixUnitaire: prixAEcrire(sansZerosInutiles(vente)), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: achatRetenuEnMots(c) }
+          ? { ...x, prixUnitaire: prixAEcrire(chiffreLisible(vente)), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: achatRetenuEnMots(c) }
           : x
       )
     );
@@ -986,7 +987,7 @@ export default function DevisCompletClient(props: Props) {
     prixDesAchats.current.set(l.id, r.ligne.prixUnitaire);
     // Écrit comme à l'ouverture de l'écran : « 11,57 », jamais « 11.57 ».
     setLignes((cur) =>
-      cur.map((x) => (x.id === l.id ? { ...x, ...r.ligne, prixUnitaire: prixAEcrire(sansZerosInutiles(r.ligne.prixUnitaire)) } : x))
+      cur.map((x) => (x.id === l.id ? { ...x, ...r.ligne, prixUnitaire: prixAEcrire(chiffreLisible(r.ligne.prixUnitaire)) } : x))
     );
   }
 
@@ -1230,15 +1231,15 @@ export default function DevisCompletClient(props: Props) {
     setLignes(
       apres.lignes.map((l) => ({
         ...l,
-        quantite: sansZerosInutiles(l.quantite),
-        prixUnitaire: prixAEcrire(sansZerosInutiles(l.prixUnitaire)),
+        quantite: chiffreLisible(l.quantite),
+        prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
       }))
     );
     // **Le prix accordé se recale lui aussi**, et il ne s'en déduit pas : il ne
     // tombe sur aucune ligne. Sans ces deux lignes, « retire-moi les cinq pour
     // cent » était compris, coché, enregistré — et l'écran continuait de les
     // afficher, jusqu'à les réécrire en base au premier passage dans la case.
-    setReduction(apres.reductionPourcent === null ? "" : sansZerosInutiles(apres.reductionPourcent));
+    setReduction(apres.reductionPourcent === null ? "" : chiffreLisible(apres.reductionPourcent));
     setRemiseOuverte(apres.reductionPourcent !== null);
   }
 
@@ -1406,7 +1407,7 @@ export default function DevisCompletClient(props: Props) {
                 // La part suit le prix : sans elle, « dont main d'œuvre HT »
                 // garderait l'ancienne main d'œuvre jusqu'au rechargement.
                 return m
-                  ? { ...l, prixUnitaire: prixAEcrire(sansZerosInutiles(m.prixUnitaire)), montant: m.montant, partMainDoeuvre: m.partMainDoeuvre }
+                  ? { ...l, prixUnitaire: prixAEcrire(chiffreLisible(m.prixUnitaire)), montant: m.montant, partMainDoeuvre: m.partMainDoeuvre }
                   : l;
               })
             )
@@ -1633,13 +1634,12 @@ export default function DevisCompletClient(props: Props) {
               style={{ color: colors.rust }}
             >
               TVA
-              <input
-                defaultValue={tauxLisible(categorie.taux)}
+              <ChampChiffre
+                valeur={categorie.taux}
                 readOnly={fige}
-                inputMode="decimal"
                 aria-label={`Taux de TVA de la catégorie ${tauxLisible(categorie.taux)} %`}
-                onBlur={(e) => void changerTaux(categorie.taux, e.target.value)}
-                className="w-9 border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ-teinte)]"
+                onFini={(saisi) => void changerTaux(categorie.taux, saisi)}
+                className="border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ-teinte)]"
                 style={{ color: colors.ink, fontSize: "16px" }}
               />
               %
@@ -2106,16 +2106,15 @@ export default function DevisCompletClient(props: Props) {
             <div className="flex items-center justify-between py-1.5">
               <span className="flex items-center gap-1 text-[15px]">
                 TVA (
-                <input
-                  value={tauxTva}
+                <ChampChiffre
+                  valeur={tauxTva}
                   readOnly={fige}
-                  inputMode="decimal"
                   aria-label="Taux de TVA"
-                  onChange={(e) => setTauxTva(e.target.value)}
-                  onBlur={() => majEnTeteDevisAction(props.devisId, { tauxTva })}
+                  onChange={setTauxTva}
+                  onFini={(saisi) => majEnTeteDevisAction(props.devisId, { tauxTva: saisi })}
                   // Collé au « ( » : aligné à droite dans une boîte fixe, le taux
                   // laissait un blanc et se lisait « TVA (    20 %) ».
-                  className="w-9 border-0 bg-transparent p-0 text-left outline-none focus:bg-[var(--voile-champ)]"
+                  className="border-0 bg-transparent p-0 text-left outline-none focus:bg-[var(--voile-champ)]"
                   style={{ color: colors.ink, fontSize: "16px" }}
                 />
                 %)

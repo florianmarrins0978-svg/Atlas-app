@@ -1,5 +1,9 @@
 # État du projet
 
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE (7 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+« Acompte 30.0( % » et trois autres cases du même défaut : la relecture et la largeur vivent dans `ChampChiffre`, et `test-chiffre-dans-la-case.ts` relève toute case chiffrée de largeur fixe (`ARCHITECTURE.md` §650). Niveau 3 : batterie sur son « oui », puis `main`.
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
 En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Suites rouges sur l'ancien code puis vertes, écrans regardés à 390 px, batterie complète verte (`docs/lot-franchise-tva.md`).

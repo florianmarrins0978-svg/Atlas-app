@@ -39244,3 +39244,17 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
+
+## §650 : Un chiffre de la base, dans une case, passe par `ChampChiffre`
+
+**Sa capture du 7 décembre 2026 :** « Acompte 30.0( % ». La base rend « 30.00 » ; la case de l'acompte le montrait tel quel, dans 36 px qui coupaient le dernier zéro. *« C'est des trucs qu'on avait déjà corrigés. Je comprends pas comment ces problèmes réapparaissent. »*
+
+**Pourquoi ils réapparaissaient.** La relecture (« 30.00 » → « 30 ») était écrite trois fois (`sansZerosInutiles` du devis, `sansZeros` des règlements, `tauxLisible` en appel) et chaque écran devait s'en souvenir à chaque entrée de données : l'état initial, puis le retour de chaque action. Le devis le faisait pour la TVA et la remise, pas pour l'acompte posé après ; les travaux supplémentaires l'oubliaient pour la remise ; quatre retours d'action de la main d'œuvre l'oubliaient pour la quantité et le prix. Et les cases avaient une largeur fixe, choisie pour « 30 », jamais pour « 33,33 ».
+
+**La règle vit désormais dans la case.** `src/components/atlas/ChampChiffre.tsx` montre `chiffreLisible` (`src/lib/chiffre-saisi.ts`, le chemin inverse de `chiffreCanonique`) quoi que l'appelant lui donne, et ce que le doigt tape pendant la frappe. Avec `largeurMinimum`, elle garde sa place d'avant et grandit au-delà (`max(min, n ch)`) ; avec `null`, la mise en page décide. Montée par l'acompte, la remise, les trois cases de TVA, la main d'œuvre, sa répartition, le montant d'un règlement, la quantité et le prix d'une ligne, le prix d'un tarif. `sansZerosInutiles` et `sansZeros` sont retirés.
+
+**Le prix d'un tarif** devient un champ de texte (le champ numérique montrait « 45.00 ») : sa virgule se lit donc dans le dépôt (`tarifs.ts`, `prixLu`), comme pour les lignes d'un devis, et un prix illisible y est refusé.
+
+**Ce qui la tient** : `scripts/test-chiffre-dans-la-case.ts`, dans `npm test`. Il rend les cases et lit leur valeur, et il relève TOUTE case chiffrée de l'appli qui a une largeur fixe : chacune doit être déclarée avec le plus long chiffre qu'elle porte, que la suite mesure (0,6 em par chiffre, prudent). Une case neuve non déclarée rougit : on la passe par `ChampChiffre`, ou l'on dit ce qu'elle porte. Vu rouge sur le code d'avant : huit cases nommées, et B à E tombent.
+
+**Ce qui n'est pas touché, et pourquoi** : les montants d'argent écrits avec leurs centimes (« 1250,00 » à la TVA en attente, « 45,00 » au contrat) se lisent et tiennent dans leur case ; les relectures de `src/lib` (`tauxLisible`, `tauxCourt`, `quantiteLisible`) arrondissent à deux décimales pour le papier et ne servent aucune case.

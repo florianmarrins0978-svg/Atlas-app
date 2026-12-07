@@ -2,6 +2,7 @@
 
 import { colors } from "@/lib/design-tokens";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 
 /**
  * ─── « DONT MAIN D'ŒUVRE HT », SOUS LE TOTAL HT ─────────────────────────────
@@ -57,16 +58,16 @@ export default function LigneMainDoeuvre({
         {LIBELLE_MAIN_DOEUVRE}
       </span>
       <span className="flex items-center gap-1 whitespace-nowrap text-[14px] tabular-nums">
-        <input
-          value={montant}
+        <ChampChiffre
+          valeur={montant}
           readOnly={fige}
-          inputMode="decimal"
           autoFocus={!fige && montant === ""}
           aria-label="Main d’œuvre HT, en euros"
           data-atlas="montant-main-doeuvre"
-          onChange={(e) => onChange?.(e.target.value)}
-          onBlur={(e) => onFini?.(e.currentTarget.value)}
-          className="w-20 border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ)]"
+          onChange={onChange}
+          onFini={onFini}
+          largeurMinimum="5rem"
+          className="border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ)]"
           style={{ color: colors.ink, fontSize: "16px" }}
         />
         €
