@@ -1,5 +1,37 @@
 # Prochaines tâches
 
+## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
+
+Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
+de l'application ; fais-moi une planche pour changer la typographie du menu du
+bas en respectant le style de l'appli »*.
+
+**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/barre-du-bas-les-mots.html
+(`appli/scripts/barre-du-bas-les-mots/composer.mjs`, qui porte le diagnostic et
+les mesures). Le vrai écran « Vos chantiers », figé par `accueil-refonte.html`
+sous « Aujourd'hui » : seuls les cinq mots changent. **A** (recommandée) : la
+lettre de ce qu'on touche, droite, 13 px, 500 au repos et 600 pour l'onglet
+courant, sans capitales. **B** : la lettre des titres (`--font-display`),
+14 px. « Aujourd'hui » : 8,5 px en capitales à 0,14 em. « En Nuit » pour les
+deux. **Rien n'est codé.**
+
+**Ce qu'il faut savoir avant de coder son choix** : (1) le 28 octobre il avait
+répondu « la barre du bas on n'y touche pas » devant `fondations.html` ; sa
+demande du 7 décembre rouvre le sujet, et la ligne « `AtlasBottomNav` ne bouge
+pas » plus bas est à barrer quand il aura choisi ; (2) `libelleCaps` (11 px,
+0,28 em) ne tient pas à cinq onglets sur 360 px (91 px pour 66,4) ; (3) B en
+serif mesure de 52 px (Times) à 68,1 px (DejaVu Serif, la plus large mesurée)
+selon la serif de l'appareil : à 360 px, la plus large déborde de 1,7 px, donc
+un Android de 360 px est à vérifier, et `test-barre-basse-e2e.ts` à jouer ; (4) le libellé
+grandit, la barre passe de 48 à 51 px (A) ou 53 px (B), qu'elle publie
+elle-même (`--atlas-barre`) ; (5) l'ordinateur prend la même lettre (sa règle du
+3 octobre), `globals.css` y pose 12 px ; (6) le gris au repos (`muted`, 3,3 de
+contraste sur le crème) ne change pas, ce n'est pas la question posée.
+**Pour le code** : `AtlasBottomNav.tsx` (classes et style en ligne de
+l'onglet), le bloc ordinateur de `globals.css` (`.atlas-nav-onglet`), et le
+commentaire d'en-tête du composant, qui dit pourquoi il n'y a ni icône ni
+minuscule.
+
 ## ⏳ AJOUTER AU JOUR : UNE PLANCHE À CHOISIR (7 décembre 2026)
 
 Sa demande : *« fais-moi aussi quelque chose de mieux à partir du moment où je clique sur ajouter pour choisir un client ou autre chose »*. **La planche**, sur le vrai planning figé (base de démo, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/ajouter-au-jour.html (`appli/scripts/ajouter-au-jour/` : `figer.mjs` fige les sept vrais écrans du geste, `composer.mjs` porte le diagnostic en tête). « Aujourd'hui » rejoue le vrai geste. Commun aux deux : deux onglets « Un client » et « Autre chose » (le trait d'or de la barre du bas), on arrive directement sur « Un client » ; « Client en attente » devient une liste sous la recherche (le client, son chantier, « Poser ») ; un nom tapé donne les clients connus en lignes, ou « Nouveau client » et sa fiche ; la durée B en cases ; Annuler et Poser sur une ligne. **Dans la carte** : tout s'ouvre à la place d'« Ajouter ». **En feuille** (recommandée) : la feuille de `BottomSheet.tsx` monte du bas, Annuler et Poser restent en bas, toujours visibles. **Rien n'est codé.**
@@ -23,38 +55,29 @@ Sa demande : *« fais-moi aussi quelque chose de mieux à partir du moment où j
 
 **Pour le code** : la liste vit dans `CarteDuJour.tsx` (le bloc `Choisir` qui finit par « Fermer », `data-fini`), avec `MotAChoisir` et `PastilleEquipe` d'`ElementsDuPlanning.tsx`. `Choisir` sert aussi à quatre autres écrans du planning : ne changer que celui de la carte du jour. Ce que la planche ne montre pas et qui doit survivre : un salarié absent toute la demi-journée reste grisé et intouchable, et les jours de présence s'écrivent à côté du prénom (`cocheRefuseeDe`, `joursDeLaPastilleDe`). Le libellé de la ligne refermée suit `ditQuiPart` (« Jean », « Jean et Pierre », « Jean +2 »), inchangé. Les suites lisent `data-atlas="equipe"`, `data-choix`, `aria-pressed` et `data-fini` : B retire `data-fini` (plus de bouton), à adapter avec elles. « Salarié absent ? » (`PasLaCeJour.tsx`) n'emploie pas cette liste : il ne bouge pas.
 
-## ⏳ À REGARDER PAR LUI (7 décembre 2026) : Vos chantiers, refait en entier
+## ⏳ À REGARDER PAR LUI (7 décembre 2026) : la porte de vos clients
 
-Sa demande : *« une planche pour la première page chantier ; j'aimerais
-qu'elle fasse plus professionnelle, là j'ai l'impression qu'elle fait un peu
-enfantin »*. « La première page chantier », dans ses mots, c'est l'accueil
-« Vos chantiers » (déjà dit ainsi le 25 octobre et le 9 novembre).
+Sa demande, au bout de deux planches de l'accueil : *« garde-moi la page comme
+aujourd'hui et modifie-moi juste la porte d'entrée pour nos clients.
+Propose-moi plusieurs styles pour vos clients en gardant le style de
+l'application, donc en doré. »*
 
-**La première planche est refusée** (`appli/soignee/accueil-professionnel.html`,
-trois habillages A, B, C du même écran) : *« tu m'as juste modifié vos
-chantiers. Moi je veux que tu me refasses l'entièreté de la page en plus
-professionnel […] Va vérifier sur internet ce qui se fait de mieux »*. Elle
-reste publiée pour le chemin, sans le mot « nouveau ».
+**Le chemin, pour ne pas le refaire** : `appli/soignee/accueil-professionnel.html`
+(trois habillages du même écran) refusée, *« tu m'as juste modifié vos
+chantiers »* ; `appli/soignee/accueil-refonte.html` (toute la page redessinée)
+non retenue, *« garde-moi la page comme aujourd'hui »*. **L'accueil reste tel
+qu'il est.**
 
-**La planche qui attend** : `appli/soignee/accueil-refonte.html`. Toute la page
-redessinée sur les données figées de la démonstration : « Créer un devis » et
-« Clients » sous le titre ; le tableau « À faire » (la réponse du client, les
-devis en attente, chacun avec son bouton) ; le tableau « En cours », chaque
-chantier sur sa réglette Devis, Envoyé, Planifié, Facturé ; une barre du bas à
-icônes et libellés de 11 px. Onglets « En Nuit » et « Aujourd'hui ». La
-recherche, les sources et les choix sont dans
-`appli/scripts/accueil-refonte/LISEZ-MOI.md`.
-
-**Ce que la retenir engage** : la barre du bas est commune à tous les écrans
-(`AtlasBottomNav.tsx`) ; les titres passent de la serif à la police du système
-(celle de Brume moderne) ; l'affiche centrée et ses onze grains d'or (11 août)
-partent, la bulle verte de l'assistant aussi. L'or de la ligne d'état reste,
-son choix du 6 septembre.
+**La planche qui attend** : `appli/soignee/porte-vos-clients.html`, sur le vrai
+accueil figé. Seul « Vos clients » change, à sa place, en or : A pastille au
+trait, B pastille pleine (la carte ambre), C rond d'or avec le client dedans,
+D toute la largeur entre deux filets. « Voir en Nuit » les montre en sombre.
+Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 
 | reste | qui |
 |---|---|
-| dire oui, non, ou ce qui ne va pas | lui |
-| coder le choix (`EcranChantiers.tsx`, `ListeChantiers.tsx`, `Notifications.tsx`, `AtlasBottomNav.tsx`, `globals.css`) ; `globals.css` est un plancher : niveau 3, sa batterie sur son « oui » | une session |
+| choisir A, B, C ou D | lui |
+| coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
 ## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)
 
