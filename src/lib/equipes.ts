@@ -169,6 +169,19 @@ export function nomDeLaCoche(
 }
 
 /**
+ * Son nom sur un papier : la fiche de sécurité, la fiche du chantier (sa
+ * réponse du 7 décembre 2026, *« oui je veux y figurer »*).
+ *
+ * **Jamais « Vous »** : un papier n'a pas de lecteur, il se lit sur le chantier
+ * ou chez le client. Le nom qu'il s'est donné sur la ligne « Vous » d'abord,
+ * comme au planning ; sinon celui de son compte, plutôt que « Le patron » sur
+ * un document qui doit dire qui était là. La coche le lit par la même règle.
+ */
+export function nomDuPatronSurUnPapier(choisi: string | null, duCompte: string | null): string {
+  return nomDeLaCoche(RANG_DU_PATRON, [], 0, { nom: choisi?.trim() || duCompte, vuParLuiMeme: false });
+}
+
+/**
  * Ce qui se coche sur une demi-journée : « Vous » d'abord quand il part sur
  * les chantiers (`patronSeCoche`), puis les salariés. **La liste des absents
  * n'en passe pas par ici** : un congé se note par salarié, le patron n'en a pas.

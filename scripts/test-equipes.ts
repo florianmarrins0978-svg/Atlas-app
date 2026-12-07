@@ -26,6 +26,7 @@ import {
   patronSeCoche,
   RANG_DU_PATRON,
   nomDeLaCoche,
+  nomDuPatronSurUnPapier,
   lignesACocher,
   phraseDuCompteur,
   phraseDesSalaries,
@@ -311,6 +312,18 @@ essai("le prénom qu'il a tapé remplace « Vous », et « Le patron » chez ses
 essai("un nom fait d'espaces vaut un nom effacé : « Vous » revient", () => {
   assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "   ", vuParLuiMeme: true }), "Vous");
   assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "  Flo ", vuParLuiMeme: true }), "Flo");
+});
+
+// **Sur un papier, jamais « Vous »** (sa réponse du 7 décembre 2026 : *« oui
+// je veux y figurer »*, sur la fiche de sécurité et la fiche du chantier). Un
+// papier n'a pas de lecteur : le nom qu'il s'est donné, sinon celui de son
+// compte, et « Le patron » seulement quand il n'y a ni l'un ni l'autre.
+essai("sur un papier : le nom qu'il s'est donné, sinon celui de son compte", () => {
+  assert.equal(nomDuPatronSurUnPapier("Florian", "Florian Martins"), "Florian");
+  assert.equal(nomDuPatronSurUnPapier(null, "Florian Martins"), "Florian Martins");
+  assert.equal(nomDuPatronSurUnPapier("  ", " Florian Martins "), "Florian Martins");
+  assert.equal(nomDuPatronSurUnPapier(null, null), "Le patron");
+  assert.equal(nomDuPatronSurUnPapier(null, "  "), "Le patron");
 });
 
 essai("son nom ne déborde jamais sur un salarié", () => {

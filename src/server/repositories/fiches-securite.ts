@@ -16,6 +16,9 @@ import {
 } from "../db/schema";
 import type { Ctx } from "./context";
 import { ligneSansTexte } from "@/lib/taches-du-devis";
+import { RANG_DU_PATRON, nomDuPatronSurUnPapier, patronSeCoche } from "@/lib/equipes";
+import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
+import { patronDans } from "./membres-entreprise";
 import {
   appliquerLaMemoire,
   contenuVide,
@@ -121,13 +124,24 @@ export async function contexteDuChantier(ctx: Ctx, chantierId: string): Promise<
           .where(eq(lignesDevis.devisId, dernierDevis.id))
           .orderBy(asc(lignesDevis.ordre))
       : [];
+    // **Le patron coché y est aussi** (sa réponse du 7 décembre 2026, *« oui
+    // je veux y figurer »*) : sa coche n'a pas de salarié (`equipe_id` NULL,
+    // migration 0216), donc une jointure externe et le rang 0 en tête. Le
+    // nombre de travailleurs proposé sur une fiche neuve se compte sur cette
+    // liste : sans lui, trois hommes sur le chantier en annonçaient deux.
     const siennes = await tx
-      .select({ nom: equipes.nom, rang: equipes.rang })
+      .select({ nom: equipes.nom, rang: RANG_DE_LA_COCHE })
       .from(equipesDuChantier)
-      .innerJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
+      .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
       .where(eq(equipesDuChantier.chantierId, chantierId));
     const [entreprise] = await tx
-      .select({ nom: entreprises.nom, telephone: entreprises.telephone })
+      .select({
+        nom: entreprises.nom,
+        telephone: entreprises.telephone,
+        nombreSalaries: entreprises.nombreSalaries,
+        patronSurLesChantiers: entreprises.patronSurLesChantiers,
+        nomDuPatronAuPlanning: entreprises.nomDuPatronAuPlanning,
+      })
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId))
       .limit(1);
@@ -136,7 +150,13 @@ export async function contexteDuChantier(ctx: Ctx, chantierId: string): Promise<
       .from(users)
       .where(eq(users.id, ctx.utilisateurId))
       .limit(1);
-    const nomsDEquipes = [...new Set(siennes.map((e) => e.nom?.trim() || `Équipe ${e.rang}`))];
+    const patronCoche = entreprise !== undefined && patronSeCoche(entreprise) && siennes.some((e) => e.rang === RANG_DU_PATRON);
+    const nomsDEquipes = [
+      ...(patronCoche
+        ? [nomDuPatronSurUnPapier(entreprise.nomDuPatronAuPlanning, (await patronDans(tx, ctx.entrepriseId))?.nom ?? null)]
+        : []),
+      ...new Set(siennes.filter((e) => e.rang !== RANG_DU_PATRON).map((e) => e.nom?.trim() || `Équipe ${e.rang}`)),
+    ];
     return {
       chantierNom: c.nom,
       adresse: c.adresse,

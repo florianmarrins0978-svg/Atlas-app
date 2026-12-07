@@ -18,7 +18,9 @@ import {
   basculerEquipeDuChantier,
   listerChantiersPourPlanning,
 } from "../src/server/repositories/chantiers";
-import { nommerLePatron, poserPatronSurLesChantiers } from "../src/server/repositories/equipes";
+import { nommerEquipe, nommerLePatron, poserPatronSurLesChantiers } from "../src/server/repositories/equipes";
+import { contexteDuChantier } from "../src/server/repositories/fiches-securite";
+import { chargerFicheChantierPourPdf } from "../src/server/repositories/fiche-chantier-pdf";
 import { donnerUnAcces, listerAcces, patronDans } from "../src/server/repositories/membres-entreprise";
 import { contextePlanning } from "../src/server/contexte-planning";
 import { withEntreprise } from "../src/server/db/with-entreprise";
@@ -206,6 +208,29 @@ async function main() {
     // Le champ vidé rend « Vous ».
     assert.equal(await nommerLePatron(ctx, "   "), null);
     assert.equal(await nomLu(ctx), "Vous");
+  });
+
+  await essai("SUR LES DEUX FICHES : coché, il y figure en tête, sous son nom", async () => {
+    // Sa réponse du 7 décembre 2026 : *« oui je veux y figurer »*. Avant, leur
+    // jointure interne sur `equipes` l'écartait : la fiche de sécurité
+    // annonçait un travailleur de moins que d'hommes sur le chantier.
+    const { ctx, chantier } = await monter(true);
+    await nommerEquipe(ctx, KARIM, "Karim");
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", KARIM);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+
+    // Jamais nommé sur le planning : le nom de son compte, jamais « Vous ».
+    assert.deepEqual((await contexteDuChantier(ctx, chantier.id))?.equipes, ["Thomas Leroy", "Karim"]);
+    assert.equal((await chargerFicheChantierPourPdf(ctx, chantier.id))?.equipe, "Thomas Leroy et Karim");
+
+    await nommerLePatron(ctx, "Florian");
+    assert.deepEqual((await contexteDuChantier(ctx, chantier.id))?.equipes, ["Florian", "Karim"]);
+    assert.equal((await chargerFicheChantierPourPdf(ctx, chantier.id))?.equipe, "Florian et Karim");
+
+    // Décoché : il en sort.
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+    assert.deepEqual((await contexteDuChantier(ctx, chantier.id))?.equipes, ["Karim"]);
+    assert.equal((await chargerFicheChantierPourPdf(ctx, chantier.id))?.equipe, "Karim");
   });
 
   await pool.end();

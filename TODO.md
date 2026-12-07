@@ -153,9 +153,9 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 | reste | qui |
 |---|---|
-| la batterie des quatre lots (la faute, la règle, la case, son nom), niveau 3 | lui, son « oui » |
+| la batterie des quatre lots (la faute, la règle, la case avec son nom et les fiches), niveau 3 | lui, son « oui » |
 | le champ « Vous » regardé à l'écran, puis le planning avec le nom tapé | une session, avec le même « oui » |
-| la fiche de sécurité et la fiche du chantier ne comptent que les salariés : un patron coché n'y apparaît pas (leur jointure sur `equipes` l'écarte) ; à trancher s'il le remarque | lui |
+| ~~la fiche de sécurité et la fiche du chantier ne comptent que les salariés~~ **sa réponse : « oui je veux y figurer »**, codé le même soir (§651) : coché, il y est en tête, sous le nom qu'il s'est donné, sinon celui de son compte | fait, attend la batterie |
 | un salarié qui lit le planning voit « Le patron » à la place de « Vous » : tenu par `test-equipes.ts`, pas regardé à l'écran (la démonstration n'a pas de compte salarié) | une session, à l'occasion |
 
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026

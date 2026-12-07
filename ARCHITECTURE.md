@@ -39296,7 +39296,8 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 | l'occupation | oui, une personne | `equipesParChantier` |
 | le report d'un chantier qui bouge | oui | `reporterLesEquipes` le traite comme un salarié |
 | les heures du retour du jour | oui, n° 0 en tête, s'il est coché ce jour-là | `intervenantsDuJour` |
-| jours travaillés, absences, fiche de sécurité, fiche du chantier | non | leur jointure interne sur `equipes` l'écarte, à dessein |
+| la fiche de sécurité, la fiche du chantier | oui, en tête, sous `nomDuPatronSurUnPapier` (ajouté le même soir, *« oui je veux y figurer »*) | `RANG_DE_LA_COCHE` et un `leftJoin`, comme le planning |
+| jours travaillés, absences | non | leur jointure interne sur `equipes` l'écarte, à dessein : ils comptent des salariés |
 
 **Le piège évité** : `idEquipeDeRang` borne le rang à 1. Le rang 0 se traite avant lui dans `basculerEquipeDuChantier`, sans quoi « Vous » cocherait le premier salarié.
 
@@ -39317,3 +39318,5 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 | un champ aussi sur la ligne « Vous, n° 0 » sans salariés | sans salarié, rien ne s'y coche et le nom ne s'écrirait nulle part (le piège que `VosSalaries` refuse déjà) |
 
 Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique celui des lignes de dessous, le mot reste à sa place (`CLAUDE.md` §3), et seul le mot change. **Tenu par** `scripts/test-equipes.ts` (vu rouge avant) et le dernier cas de `scripts/test-patron-sur-les-chantiers-db.ts` (lu par lui, lu par un salarié, le signataire des attestations intact, le champ vidé).
+
+**Sur les deux fiches, le même soir** (*« oui je veux y figurer »*). Coché, il figure en tête de la fiche de sécurité (son nombre de travailleurs proposé se compte sur cette liste, et annonçait un homme de moins) et de la fiche du chantier. **Jamais « Vous » sur un papier**, qui n'a pas de lecteur : `nomDuPatronSurUnPapier` donne le nom qu'il s'est donné, sinon celui de son compte (`patronDans`), et « Le patron » seulement sans l'un ni l'autre. Il passe par `nomDeLaCoche` : une seule règle pour sa coche. Il n'y figure que si `patronSeCoche`, comme au planning. **Tenu par** `scripts/test-equipes.ts` (vu rouge avant) et un cas de `scripts/test-patron-sur-les-chantiers-db.ts`.
