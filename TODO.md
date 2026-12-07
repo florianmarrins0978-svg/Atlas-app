@@ -1,5 +1,19 @@
 # Prochaines tâches
 
+## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)
+
+Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (il s'est mis en salarié, faute de case pour lui). **Un seul chantier avec 2 personnes cochées s'affiche « complet »**, avec 1 personne « incomplet ».
+
+**Reproduit sur les fonctions pures** (capacité 2, un chantier) : 1 coché donne `dispo`, 2 cochés `plein`, 3 cochés `plein`. Aucun serveur ouvert : écran pas regardé ici.
+
+**La racine** : `equipesMobilisees(salariesCoches, nombreEquipes)` (`src/lib/equipes.ts`) convertit une personne en une place de chantier, plafonnée à la capacité. Elle ne reçoit même pas `nombreSalaries` : elle ne peut pas savoir qu'il reste quelqu'un. La règle n'est juste que si personnes = capacité, ce qui est son cas (Julien et Antoine, 2 chantiers par jour, migration 0067). Le nom du contrôle `test-creneaux.ts` « PLUS de gars que d'équipes ne ferme pas une journée » est faux : 3 gars sur capacité 2 rendent 2, donc `plein` ; le plafond n'empêche que « au-delà » (`ARCHITECTURE.md` §192 dit la même chose à tort). Les absences ont la même conversion (`fusionnerAbsences` : un absent vaut une place de chantier).
+
+**La règle proposée, qui garde ses deux arbitrages** (*« 2 équipes = 2 chantiers par jour »*, et Julien ET Antoine chez Mr Eric = complet) : une demi-journée est complète quand le nombre de CHANTIERS atteint la capacité, OU quand toutes les PERSONNES sont prises (cochées, absentes, un chantier sans personne cochée en compte une). Au-delà : plus de chantiers que la capacité. Une seule fonction, servie au planning et à l'écran d'envoi (`compterOccupation`, `occupationDemi`, `departPossible`). Niveau 3 (dates proposées au client).
+
+**La case patron** : la liste à cocher ne porte que les salariés (`salariesAffiches`, plancher zéro : un artisan seul ne se coche pas, `ARCHITECTURE.md` §192). Un patron qui travaille avec ses gars ne peut pas se cocher ; s'il se met en salarié, il compte dans « Pour mon comptable » (« Décembre, 3 salariés », `src/app/termines/comptable/page.tsx`) et dans les jours travaillés. Changement d'écran : planche d'abord (`CLAUDE.md` §3 bis).
+
+**À trancher par lui** : la règle ci-dessus, et la planche de la case patron. Rien dans `src/`.
+
 ## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
 
 **Avec elle, sur la même branche** (deux corrections du même devis, une seule batterie) : la feuille de chantier qui montrait deux traits sous sa dernière ligne (`document-commun.ts`, `test-pdf-un-seul-trait-avant-le-pied`).
