@@ -1,5 +1,37 @@
 # Prochaines tâches
 
+## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
+
+Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
+de l'application ; fais-moi une planche pour changer la typographie du menu du
+bas en respectant le style de l'appli »*.
+
+**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/barre-du-bas-les-mots.html
+(`appli/scripts/barre-du-bas-les-mots/composer.mjs`, qui porte le diagnostic et
+les mesures). Le vrai écran « Vos chantiers », figé par `accueil-refonte.html`
+sous « Aujourd'hui » : seuls les cinq mots changent. **A** (recommandée) : la
+lettre de ce qu'on touche, droite, 13 px, 500 au repos et 600 pour l'onglet
+courant, sans capitales. **B** : la lettre des titres (`--font-display`),
+14 px. « Aujourd'hui » : 8,5 px en capitales à 0,14 em. « En Nuit » pour les
+deux. **Rien n'est codé.**
+
+**Ce qu'il faut savoir avant de coder son choix** : (1) le 28 octobre il avait
+répondu « la barre du bas on n'y touche pas » devant `fondations.html` ; sa
+demande du 7 décembre rouvre le sujet, et la ligne « `AtlasBottomNav` ne bouge
+pas » plus bas est à barrer quand il aura choisi ; (2) `libelleCaps` (11 px,
+0,28 em) ne tient pas à cinq onglets sur 360 px (91 px pour 66,4) ; (3) B en
+serif mesure de 52 px (Times) à 68,1 px (DejaVu Serif, la plus large mesurée)
+selon la serif de l'appareil : à 360 px, la plus large déborde de 1,7 px, donc
+un Android de 360 px est à vérifier, et `test-barre-basse-e2e.ts` à jouer ; (4) le libellé
+grandit, la barre passe de 48 à 51 px (A) ou 53 px (B), qu'elle publie
+elle-même (`--atlas-barre`) ; (5) l'ordinateur prend la même lettre (sa règle du
+3 octobre), `globals.css` y pose 12 px ; (6) le gris au repos (`muted`, 3,3 de
+contraste sur le crème) ne change pas, ce n'est pas la question posée.
+**Pour le code** : `AtlasBottomNav.tsx` (classes et style en ligne de
+l'onglet), le bloc ordinateur de `globals.css` (`.atlas-nav-onglet`), et le
+commentaire d'en-tête du composant, qui dit pourquoi il n'y a ni icône ni
+minuscule.
+
 ## ⏳ LA DURÉE ET LES SALARIÉS AU PLANNING : B POUR LA DURÉE, A POUR LES SALARIÉS ; RESTE LA COULEUR DE LA DURÉE (7 décembre 2026)
 
 **Ses choix, le 7 décembre au soir** : *« Je garde la B pour la durée et la A [pour les salariés] ; par contre pour la durée je veux pas les boutons noirs, propose autre chose qui va avec le style de l'appli »*. Donc : **durée B** (deux moitiés, les deux font la journée) et **salariés A** (« Valider » en bouton plein), toutes deux **retenues**. Ce qui reste ouvert : la peinture de la B, sur une seconde planche, https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-sans-noir.html (`appli/scripts/duree-sans-noir/composer.mjs`) : **Cases** (recommandée : deux cases taillées comme les champs du dessus, une coche carrée), **En or** (la même piste, l'or pâle à la place de l'encre), **Mots** (« + Matin », la grammaire des salariés qu'il a gardée). Et la question (2) ci-dessous, pas encore répondue. **Rien n'est codé** tant que la couleur n'est pas choisie.
