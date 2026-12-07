@@ -1,5 +1,28 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
+
+Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les
+déplacer… je reste appuyé sur la ligne du milieu et hop, je peux la slider en
+bas ou en haut »*.
+
+**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html
+(`appli/scripts/devis-glisser-une-ligne/`, figée sur le vrai devis de la
+démonstration, trois lignes à 20 % et une à 10 %). Rester appuyé 500 ms
+soulève la ligne, glisser la place, relâcher la pose. **A** : elle reste dans
+sa TVA. **B** : elle peut passer dans l'autre TVA, les sous-totaux et la TVA
+suivent. Dans les deux, relâcher sans glisser ouvre « Déplacer cette ligne »
+comme aujourd'hui, et un glissé rapide fait défiler la page. **Rien n'est
+codé.**
+
+**Pour le code, une fois son choix donné** : l'appui long existe déjà
+(`useAppuiLong`, 500 ms, 10 px, actif quand plusieurs TVA se nomment) et
+ouvre la feuille ; il doit aussi soulever, et marcher avec une seule TVA.
+`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) existe et
+rien ne l'appelle. B change le taux d'une ligne en la posant : c'est
+`deplacerVers` d'aujourd'hui, au bout du glissé. Niveau 3 (devis) : un lot à
+part, et sa batterie avec son « oui ».
+
 ## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
 
 Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
