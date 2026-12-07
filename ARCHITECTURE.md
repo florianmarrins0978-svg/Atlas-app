@@ -39269,3 +39269,27 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **Tenu par** `scripts/test-retour-de-veille.ts` (la règle) et `scripts/test-page-figee-au-retour-e2e.ts` (son geste : l'accueil, six minutes, la relecture retenue, « Planning »). La même séquence, sur la mini appli : sans la garde, toujours sur l'accueil douze secondes après le toucher ; avec, le planning.
 
 **Ce qui reste ouvert** : que l'iPhone guérisse avec un chargement entier, alors qu'il ne guérissait pas d'une requête. Pas vérifiable ici : seul son téléphone le dira. Si la page se fige encore, la cause est plus bas que la page, et c'est là qu'il faudra chercher.
+
+## §651 : À l'ouverture de l'icône sans session, la page se redemande une fois
+
+**Sa phrase du 7 décembre 2026**, iPhone sous iOS 27.2.1, Cause en icône d'écran d'accueil : *« je la ferme et je réouvre et il faut que je rentre mon mdp à nouveau »*.
+
+**Ce que le code ne fait pas** (vérifié) : effacer la connexion. Le cookie d'Auth.js part pour trente jours (`@auth/core`), le rappel `jwt` ne rend jamais `null`, et seule `deconnexionAction` ferme une session (`fermerLaSession`). Rien ne s'exécute à la fermeture de l'appli.
+
+**Ce que l'iPhone fait, d'après un signalement d'octobre 2026 sur iOS 27** (imbue-ai/default-workspace-template, fiche 826) : à l'ouverture à froid d'une appli d'écran d'accueil, il **retient** un cookie `SameSite=Lax`, `HttpOnly`, `Secure`, persistant de trente jours (le profil exact du nôtre) ; la première requête part sans lui, les suivantes le portent. Chez nous, cette première requête mène à la porte (`/bienvenue`), qui ne regarde pas la session : connecté, il retape son mot de passe. **Non vérifié sur son téléphone** : le signalement porte sur des icônes faites depuis Orion, et dit les icônes de Safari épargnées sans historique, sans avoir éprouvé Safari avec historique.
+
+**La parade, dans le middleware** : une page demandée sans session, en `Sec-Fetch-Site: none` (une icône, une adresse tapée), `Sec-Fetch-Mode: navigate`, `GET`, reçoit une page vide qui se redemande une fois (`location.replace`). La seconde demande part de la page (`same-origin`) et porte le cookie : il est chez lui. Sinon, la porte, comme avant.
+
+| | |
+|---|---|
+| jamais de boucle | la relance arrive en `same-origin`, et le serveur répond alors la porte ; si un navigateur l'annonçait encore `none`, la page voit sa propre marque (`sessionStorage`, dix secondes) et va à la porte (`suiteDeLaRelance`) |
+| une seule règle | le script de la page porte `suiteDeLaRelance` par son propre texte (`toString`) : la fonction éprouvée est celle qui part, pas une copie |
+| ce qui n'est pas touché | une requête avec session, une requête de données (`cors`), un robot sans ces en-têtes (pour lui, `noscript` mène à la porte) |
+| ce que cela coûte | un aller de plus à l'ouverture d'une page sans session |
+
+**Écarté.** `SameSite=None` sur le cookie de session : il ôterait la protection contre les requêtes croisées que `Lax` donne aux `GET`. Faire que la porte renvoie un connecté chez lui : la porte est demandée dans la même ouverture que la page (un renvoi garde `none`), le cookie y manquerait aussi, et il lui faudrait toucher « Se connecter » pour entrer.
+
+**Ce que la parade apprend dans les deux cas.** S'il ne retape plus son mot de passe, la piste était la bonne. S'il le retape encore, le cookie est vraiment effacé par le téléphone, et la recherche repart de là (`TODO.md`).
+
+**Tenu par** `scripts/test-lancement-sans-cookie.ts` (la règle, et le script de la page joué dans un bac à sable ; vu rouge sur deux versions cassées) et `scripts/test-mot-de-passe-au-relancement-e2e.ts` (connecté, la première page servie sans cookie : il doit arriver sur ses chantiers ; sans session, la porte en deux demandes au plus). Le même geste sur un serveur d'essai : sans la parade, la porte ; avec, l'accueil.
+

@@ -15,9 +15,9 @@ Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes apr�
 
 **Non couvert, et dit** : une action serveur restée sans réponse (un bouton qui enregistre) n'est pas une navigation, la garde ne la voit pas ; le lien suivant, si.
 
-## ⏳ APRÈS AVOIR FERMÉ L'APPLI D'ÉCRAN D'ACCUEIL, IL RETAPE SON MOT DE PASSE (trouvé le 7 décembre 2026)
+## ⏳ APRÈS AVOIR FERMÉ L'APPLI D'ÉCRAN D'ACCUEIL, IL RETAPE SON MOT DE PASSE : PARADE CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
-Sa phrase, au détour de la page figée : *« je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*. **Cause pas trouvée.** Le cookie de session d'Auth.js porte une date d'expiration (trente jours, `@auth/core/lib/init.js`), donc devrait survivre à la fermeture ; `sessionTropAncienne` vaut trente jours aussi. Piste publique, non vérifiée : WebKit 272325, une régression d'iOS 17 qui remet à zéro les cookies d'une appli d'écran d'accueil. **À lui demander** : sa version d'iOS, et si cela arrive aussi sans page figée. **En attendant, pour lui** : Face ID existe (Réglages, Connexion), l'entrée se fait d'un regard au lieu du mot de passe.
+Sa phrase, au détour de la page figée : *« je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*. iOS 27.2.1 (sa capture du 7 décembre). **Rien dans Cause n'efface la connexion** (vérifié). **Piste suivie** : iOS 27 retient le cookie de session à l'ouverture de l'icône, puis le rend (`ARCHITECTURE.md` §651). **Parade** : à l'ouverture sans session, la page se redemande une fois (`src/middleware.ts`, `src/lib/lancement-sans-cookie.ts`), sur `claude/practical-hopper-08qrlm`, avec la page figée (même sujet : son retour sur l'iPhone). **À lui demander une fois en ligne** : retape-t-il encore son mot de passe ? Si oui, le cookie est vraiment effacé, et la piste WebKit 272325 (navigateur par défaut autre que Safari) revient : lui demander alors son navigateur par défaut et celui qui a posé l'icône. **En attendant** : Face ID (Réglages, Connexion).
 
 **Vu en passant, pas touché** : la fiche de son espace (GitHub, n° 47) n'a pas été réécrite depuis le 4 décembre 2026 à 22 h 16 UTC. Probablement parce qu'il se sert d'app.cause.fr depuis le 5 décembre et plus de son espace ; à confirmer avant de chercher une panne du veilleur.
 

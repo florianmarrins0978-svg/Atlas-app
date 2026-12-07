@@ -1,13 +1,13 @@
 # Reprendre le travail
 
-## LA PAGE FIGÉE AU RETOUR (7 décembre 2026) : CODÉE SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
 
-`ARCHITECTURE.md` §650. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
+`ARCHITECTURE.md` §650 et §651. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
 
 - **la garde regarde le GESTE** (`onRouterTransitionStart` dans `src/instrumentation-client.ts`), pas une requête : ce qui retient un lien change d'un écran à l'autre. Ne pas la remplacer par une enveloppe de `fetch`, qui toucherait l'envoi des photos ;
 - **elle ne vaut qu'après une longue absence** (une minute, puis deux minutes de fenêtre, huit secondes de patience : `src/lib/retour-de-veille.ts`). L'étendre à toute heure rechargerait des pages lentes de chantier ;
 - **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §650. Une page figée sans absence n'est pas ce cas-là ;
-- **le second défaut, pas touché** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Le cookie de session porte une date (trente jours, `@auth/core`) ; la cause n'est pas trouvée (`TODO.md`).
+- **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§651) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
