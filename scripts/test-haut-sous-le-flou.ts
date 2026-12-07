@@ -61,6 +61,46 @@ verifier(
   fautifs.join(", ")
 );
 
+// **Une hauteur prise SOUS le bandeau du banc est prise dans le corps, donc
+// sous sa marge haute — 7 décembre 2026.** Sa remarque : *« la première page
+// chantier se déplace, le bandeau du haut peut remonter dans le flou »*. Le
+// cadre de l'application retranchait le bandeau du banc de `100dvh`, et pas la
+// marge haute que le corps porte au-dessus de lui : chaque écran qui tient dans
+// l'écran dépassait de cette marge, et la page glissait d'autant sous le doigt.
+// Zéro dans un navigateur, 91 points sur son iPhone installé, d'où un défaut que
+// lui seul voyait.
+// Le calcul se lit entier, parenthèses comprises : une expression régulière
+// s'arrête à la parenthèse du premier `var(…)`, et prend alors pour fautif un
+// calcul qui retranche bien la marge un peu plus loin.
+function hauteursSousLeBandeau(texte: string): string[] {
+  const source = sansCommentaires(texte);
+  const calculs: string[] = [];
+  for (let debut = source.indexOf("calc(100dvh"); debut !== -1; debut = source.indexOf("calc(100dvh", debut + 1)) {
+    let profondeur = 0;
+    let fin = debut;
+    for (; fin < source.length; fin++) {
+      if (source[fin] === "(") profondeur++;
+      if (source[fin] === ")" && --profondeur === 0) break;
+    }
+    calculs.push(source.slice(debut, fin + 1));
+  }
+  return calculs.filter((c) => c.includes("--atlas-bandeau"));
+}
+const sansLaMarge = fichiers("src").flatMap((f) =>
+  hauteursSousLeBandeau(readFileSync(f, "utf8"))
+    .filter((c) => !c.includes("--atlas-haut"))
+    .map((c) => `${f} : ${c}`)
+);
+verifier(
+  "toute hauteur d'écran prise sous le bandeau retranche aussi la marge haute",
+  sansLaMarge.length === 0,
+  sansLaMarge.join("\n    ")
+);
+verifier(
+  "le contrôle sait échouer : le cadre d'avant est repéré",
+  hauteursSousLeBandeau(`style={{ minHeight: "calc(100dvh - var(--atlas-bandeau))" }}`).length === 1
+);
+
 // Le contrôle sait échouer : l'ancienne règle du corps est refusée.
 verifier(
   "le contrôle sait échouer : l'ancien corps n'est pas pris pour le nouveau",
