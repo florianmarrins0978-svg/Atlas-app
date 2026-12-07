@@ -10,6 +10,13 @@
 // Les graisses passent aussi en style en ligne : la feuille figée avec l'écran
 // date d'avant ce lot, et n'a peut-être pas `leading-[1.25]` ni `font-bold`.
 //
+// La HAUTEUR de la barre se reprend avec elle. L'appli la publie dans
+// `--atlas-barre`, sur `<html>`, et le contenu s'en écarte d'autant ; l'écran
+// figé garde la valeur du jour où il a été figé (48 px). Sans elle, la barre
+// neuve (51,25 px mesurés, arrondis à 51 comme le fait `AtlasBottomNav`)
+// mordait de trois pixels sur la fin du contenu : c'est le film des dossiers
+// qui l'a montré, sa dernière image ne tenait plus entre le texte et la barre.
+//
 //   node appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs appli/visite-guidee.html
 import { readFileSync, writeFileSync } from "node:fs";
 
@@ -20,6 +27,8 @@ if (!fichiers.length) {
 }
 
 const ANCIENNE_CLASSE = "text-[8.5px] font-medium uppercase";
+const ANCIENNE_HAUTEUR = /(<html\b[^>]*--atlas-barre:\s*)48px/;
+const HAUTEUR = "51px";
 
 function poserLaBarre(html) {
   let compte = 0;
@@ -35,7 +44,8 @@ function poserLaBarre(html) {
       .replace(/style="/, `style="font-size:13px;line-height:1.25;font-weight:${poids};`)
       .replace(/>Paysage<\/a>$/, ">Outils</a>");
   });
-  return { neuf, compte };
+  const barreNeuve = /atlas-nav-onglet[^"]*text-\[13px\]/.test(neuf);
+  return { neuf: barreNeuve ? neuf.replace(ANCIENNE_HAUTEUR, `$1${HAUTEUR}`) : neuf, compte };
 }
 
 for (const fichier of fichiers) {
