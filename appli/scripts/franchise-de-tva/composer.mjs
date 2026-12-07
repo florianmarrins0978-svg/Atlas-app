@@ -63,6 +63,9 @@ await composer({
       return t.content.firstElementChild;
     };
     const MENTION = "TVA non applicable, art. 293 B du CGI.";
+    // À l'écran, la phrase entière sur la ligne de la TVA ; la référence ne se
+    // coupe pas (« art. 293 B du CGI » d'un seul tenant).
+    const SUR_LA_LIGNE = "TVA non applicable, art.\u00a0293\u00a0B\u00a0du\u00a0CGI";
     const parTexte = (racine, selecteur, texte) =>
       [...racine.querySelectorAll(selecteur)].find((e) => e.textContent.replace(/\s+/g, " ").trim() === texte);
     // Ce qui change se lit d'un coup d'œil : un fond d'ambre sous ce que Cause
@@ -109,7 +112,9 @@ await composer({
       montantTotal.textContent = "1 200,00 €";
       marquer(ligneTotal, NEUF);
       if (cle === "a") {
-        ligneTva.replaceChildren(html('<span class="text-[15px]">TVA non applicable</span>'), html('<span class="text-[15px]">0,00 €</span>'));
+        // La phrase entière, article compris : sa remarque du 6 décembre, « sur la
+        // facture il n'y a pas l'article ».
+        ligneTva.replaceChildren(html(`<span class="text-[15px]">${SUR_LA_LIGNE}</span>`), html('<span class="text-[15px]">0,00 €</span>'));
         marquer(ligneTva, NEUF);
       } else {
         ligneHt.remove();
@@ -148,7 +153,7 @@ await composer({
       envoi.replaceChildren("En l'envoyant, vous l'arrêtez : elle ne se modifie plus.");
       marquer(envoi, NEUF);
       if (cle === "a") {
-        ligneTva.firstElementChild.textContent = "TVA non applicable";
+        ligneTva.firstElementChild.textContent = SUR_LA_LIGNE;
         ligneTva.lastElementChild.textContent = "0,00 €";
         marquer(ligneTva, NEUF);
       } else {
