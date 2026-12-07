@@ -21,6 +21,14 @@ node scripts/planche-figee/parcourir.mjs "$PWD/appli/soignee/porte-vos-clients.h
 | B | pastille pleine | la carte ambre des réponses du client (`carteAmbreFond`, `carteAmbreTexte`) |
 | C | rond d'or plein, le client dedans, puis le mot | `--atlas-or`, le dessin en `--atlas-card` comme l'assistant sur son vert |
 | D | toute la largeur, entre deux filets dorés | `--atlas-or` voilé à 45 % |
+| E | **sans le titre « Vos chantiers »** : la pastille de A monte sur la ligne de l'assistant | `--atlas-or` |
+| F | **sans le titre** : la porte en grand, rond d'or et mot, jusqu'à l'assistant | `--atlas-or` |
+
+E et F répondent à sa seconde demande du même soir : *« une case où il n'y a
+pas le mot vos chantiers en gros en haut, et du coup agence-moi la page avec
+vos clients différemment »*. Là, « Créer un devis » monte (le titre part) :
+c'est voulu. Les classes de l'écran figé se changent (`items-start` en
+`items-center`, la marge de l'assistant retirée), elles ne s'écrasent pas.
 
 « Voir en Nuit » pose les couleurs de Nuit (lues par `../accueil-refonte/jetons.ts`)
 sur la RACINE, comme `layout.tsx` : `--ink` se résout sur `:root`, et une

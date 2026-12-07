@@ -69,12 +69,16 @@ qu'il est.**
 **La planche qui attend** : `appli/soignee/porte-vos-clients.html`, sur le vrai
 accueil figé. Seul « Vos clients » change, à sa place, en or : A pastille au
 trait, B pastille pleine (la carte ambre), C rond d'or avec le client dedans,
-D toute la largeur entre deux filets. « Voir en Nuit » les montre en sombre.
+D toute la largeur entre deux filets ; et, sur sa seconde demande du soir
+(*« une case où il n'y a pas le mot vos chantiers en gros en haut »*), E et F
+sans le titre, la porte montée sur la ligne de l'assistant (E en pastille, F en
+grand). « Voir en Nuit » les montre en sombre.
 Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 
 | reste | qui |
 |---|---|
-| choisir A, B, C ou D | lui |
+| choisir A, B, C, D, E ou F | lui |
+| ce qu'on ajoute à l'accueil, s'il le veut : le prévu du jour, l'argent à encaisser (proposés le 7 décembre au soir) | lui |
 | coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
 ## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)

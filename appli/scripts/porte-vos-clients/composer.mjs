@@ -73,6 +73,24 @@ const STYLE = `
 .pv-d .pv-mot { display: inline-flex; align-items: center; gap: 10px; }
 .pv-d .pv-icone { width: 20px; height: 20px; }
 .pv-d .pv-chevron { width: 18px; height: 18px; }
+
+/* E et F : sans le titre « Vos chantiers ». Sa demande du 7 décembre, au
+   soir : « une case où il n'y a pas le mot vos chantiers en gros en haut, et
+   du coup agence-moi la page avec vos clients différemment ». La porte monte
+   sur la ligne de l'assistant ; l'onglet « Chantiers » du bas dit déjà où
+   l'on est. */
+.pv-rang { padding-top: 14px; }
+.pv-e, .pv-f { margin: 0; }
+
+/* E : la pastille au trait de A, à gauche de l'assistant. */
+.pv-e .pv-pastille { height: 40px; padding: 0 14px 0 12px; border: 1.5px solid var(--atlas-or, #B98B47); font-size: 16px; }
+
+/* F : la porte en grand, toute la ligne jusqu'à l'assistant. */
+.pv-f { flex: 1; min-width: 0; height: 52px; padding: 0 14px 0 8px; gap: 12px; border-radius: 16px; font-size: 17px;
+  border: 1.5px solid var(--atlas-or, #B98B47); }
+.pv-f .pv-rond { width: 36px; height: 36px; }
+.pv-f .pv-icone { width: 19px; height: 19px; }
+.pv-f .pv-chevron { width: 18px; height: 18px; margin-left: auto; }
 `;
 
 const ICONE_CLIENT =
@@ -84,6 +102,8 @@ const PORTES = {
   b: `<span class="pv-pastille">${ICONE_CLIENT}Vos clients${CHEVRON}</span>`,
   c: `<span class="pv-rond">${ICONE_CLIENT}</span>Vos clients${CHEVRON}`,
   d: `<span class="pv-mot">${ICONE_CLIENT}Vos clients</span>${CHEVRON}`,
+  e: `<span class="pv-pastille">${ICONE_CLIENT}Vos clients${CHEVRON}</span>`,
+  f: `<span class="pv-rond">${ICONE_CLIENT}</span>Vos clients${CHEVRON}`,
 };
 
 const LEGENDES = {
@@ -92,6 +112,8 @@ const LEGENDES = {
   b: "B : une pastille dorée, pleine.",
   c: "C : un rond d'or, le client dedans.",
   d: "D : toute la largeur, entre deux filets dorés.",
+  e: "E : sans le titre. Vos clients et l'assistant sur la même ligne.",
+  f: "F : sans le titre. Vos clients en grand, jusqu'à l'assistant.",
 };
 
 function retouches(etat, d) {
@@ -130,6 +152,18 @@ function retouches(etat, d) {
     porte.removeAttribute("style");
     porte.className = `pv-porte pv-${variante}`;
     porte.innerHTML = d.portes[variante];
+
+    if (variante === "e" || variante === "f") {
+      const titre = tel.querySelector("h1");
+      const rang = titre.parentElement;
+      titre.remove();
+      // Les classes de l'écran se changent, elles ne s'écrasent pas : la ligne
+      // se centre, et l'assistant perd la marge qui l'alignait sur le titre.
+      rang.classList.replace("items-start", "items-center");
+      rang.querySelector(":scope > .mt-3\\.5")?.classList.remove("mt-3.5");
+      rang.classList.add("pv-rang");
+      rang.prepend(porte);
+    }
   }
 
   const b = document.createElement("button");
