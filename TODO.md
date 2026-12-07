@@ -58,6 +58,14 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
 
+## ⏳ LA MAIN D'ŒUVRE QUI NE SE POSE PAS SOUS SES LIGNES DE LA NOUVELLE TVA (signalé le 7 décembre 2026)
+
+Son geste : « Ajouter une TVA » (10 %), il écrit dans la ligne qu'elle ouvre, puis « Main d'œuvre » ; la ligne ne se pose pas juste sous ses lignes de cette TVA. **Pas reproduit** : le code relu ne montre pas où elle part (l'écran l'ajoute au bout de la catégorie choisie, la base lui donne `ordre = nombre de lignes`, qui peut retomber sur un rang déjà pris après un retrait ; hypothèse, non vérifiée). À reproduire sur l'écran avant toute correction, test rouge d'abord. Lot à part.
+
+## ⏳ DÉPLACER UNE LIGNE DU DEVIS EN LA FAISANT GLISSER (demandé le 7 décembre 2026)
+
+*« Si on reste appuyé sur les lignes du devis, qu'on puisse les déplacer… je reste appuyé sur la ligne du milieu et hop, je peux la slider en bas ou en haut. »* **L'appui long est déjà pris** : il ouvre « Déplacer cette ligne » vers une autre TVA (1er septembre 2026). Piste à dessiner : l'appui long soulève la ligne, glisser la déplace, relâcher sans glisser ouvre la feuille d'aujourd'hui. `reordonnerLignesPrix` existe dans `lignes-prix.ts` et rien ne l'appelle. **Planche d'abord, posée sur le vrai écran du devis** (`CLAUDE.md` §3 bis, 2 quinquies), puis son choix.
+
 ## ⏳ LES CHIFFRES COUPÉS DANS LEUR CASE : CODÉ LE 7 DÉCEMBRE 2026, BATTERIE À JOUER
 
 « Acompte 30.0( % », et trois autres cases du même défaut (`ARCHITECTURE.md` §650). Sur la branche `claude/affectionate-thompson-mf51wb`. Niveau 3 (devis, argent) : la batterie attend son « oui », rien ne part sur `main` sans elle. Les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés ici : à regarder après la batterie.
