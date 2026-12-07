@@ -1,5 +1,26 @@
 # Prochaines tâches
 
+## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : MÉCANISME REPRODUIT, RIEN DE CORRIGÉ (7 décembre 2026)
+
+Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte, je peux plus rien faire, comme si elle avait freeze »*.
+
+**Prouvé ici**, sur une mini appli à part (Next 16.4.6, React 19.2.9, Chromium, une requête retenue par Playwright sans jamais y répondre) : **une seule requête de Next restée sans réponse gèle tous les liens de la page**, tant qu'elle n'est pas finie. Le lien part bien chercher sa page ; l'écran, lui, ne change pas. React rend toutes les transitions ensemble (`getHighestPriorityLanes`, le masque des transitions), et celle qui attend retient les autres.
+
+| la requête retenue | état local | action serveur | lien | une fois la requête coupée |
+|---|---|---|---|---|
+| `router.refresh()` | répond | répond | **mort** | Next recharge la page (son repli « MPA ») |
+| une action serveur dans `startTransition` | répond | **morte** | **mort** | le lien repart |
+
+Next ne borne pas ses requêtes (`router-reducer/fetch-server-response.js` : aucun délai, le `signal` ne sert qu'au rechargement à chaud). Sans réponse, l'attente dure pour toujours.
+
+**Ce que fait l'appli au retour** : `VeilleDesNouvelles` (accueil, dossiers comptables) appelle `router.refresh()` à l'instant même du retour (`visibilitychange`, `focus`), le moment où la connexion du téléphone est la moins sûre.
+
+**Pas prouvé** : que sa requête à lui reste sans réponse. Hypothèse, confiance moyenne : passé cinq minutes de veille, la connexion que le téléphone croit ouverte est morte, et la première requête au retour part dans le vide. Aucun poste de l'agent ne reproduit un téléphone. Ce qui la ferait tomber : un rechargement qui ne répare pas, ou un gel sur un écran qui ne lance aucune requête au retour.
+
+**Attendu de lui** : l'écran, le téléphone et le navigateur (icône sur l'écran d'accueil ou non), si recharger répare, si ça repart seul au bout d'un moment.
+
+**Vu en passant, pas touché** : la fiche de son espace (GitHub, n° 47) n'a pas été réécrite depuis le 4 décembre 2026 à 22 h 16 UTC, alors qu'il a envoyé des captures de l'appli les 6 et 7 décembre.
+
 ## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
 
 **Avec elle, sur la même branche** (deux corrections du même devis, une seule batterie) : la feuille de chantier qui montrait deux traits sous sa dernière ligne (`document-commun.ts`, `test-pdf-un-seul-trait-avant-le-pied`).
