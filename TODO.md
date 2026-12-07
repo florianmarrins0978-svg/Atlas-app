@@ -12,38 +12,29 @@
 
 **Pour le code** : la liste vit dans `CarteDuJour.tsx` (le bloc `Choisir` qui finit par « Fermer », `data-fini`), avec `MotAChoisir` et `PastilleEquipe` d'`ElementsDuPlanning.tsx`. `Choisir` sert aussi à quatre autres écrans du planning : ne changer que celui de la carte du jour. Ce que la planche ne montre pas et qui doit survivre : un salarié absent toute la demi-journée reste grisé et intouchable, et les jours de présence s'écrivent à côté du prénom (`cocheRefuseeDe`, `joursDeLaPastilleDe`). Le libellé de la ligne refermée suit `ditQuiPart` (« Jean », « Jean et Pierre », « Jean +2 »), inchangé. Les suites lisent `data-atlas="equipe"`, `data-choix`, `aria-pressed` et `data-fini` : B retire `data-fini` (plus de bouton), à adapter avec elles. « Salarié absent ? » (`PasLaCeJour.tsx`) n'emploie pas cette liste : il ne bouge pas.
 
-## ⏳ À REGARDER PAR LUI (7 décembre 2026) : Vos chantiers, refait en entier
+## ⏳ À REGARDER PAR LUI (7 décembre 2026) : la porte de vos clients
 
-Sa demande : *« une planche pour la première page chantier ; j'aimerais
-qu'elle fasse plus professionnelle, là j'ai l'impression qu'elle fait un peu
-enfantin »*. « La première page chantier », dans ses mots, c'est l'accueil
-« Vos chantiers » (déjà dit ainsi le 25 octobre et le 9 novembre).
+Sa demande, au bout de deux planches de l'accueil : *« garde-moi la page comme
+aujourd'hui et modifie-moi juste la porte d'entrée pour nos clients.
+Propose-moi plusieurs styles pour vos clients en gardant le style de
+l'application, donc en doré. »*
 
-**La première planche est refusée** (`appli/soignee/accueil-professionnel.html`,
-trois habillages A, B, C du même écran) : *« tu m'as juste modifié vos
-chantiers. Moi je veux que tu me refasses l'entièreté de la page en plus
-professionnel […] Va vérifier sur internet ce qui se fait de mieux »*. Elle
-reste publiée pour le chemin, sans le mot « nouveau ».
+**Le chemin, pour ne pas le refaire** : `appli/soignee/accueil-professionnel.html`
+(trois habillages du même écran) refusée, *« tu m'as juste modifié vos
+chantiers »* ; `appli/soignee/accueil-refonte.html` (toute la page redessinée)
+non retenue, *« garde-moi la page comme aujourd'hui »*. **L'accueil reste tel
+qu'il est.**
 
-**La planche qui attend** : `appli/soignee/accueil-refonte.html`. Toute la page
-redessinée sur les données figées de la démonstration : « Créer un devis » et
-« Clients » sous le titre ; le tableau « À faire » (la réponse du client, les
-devis en attente, chacun avec son bouton) ; le tableau « En cours », chaque
-chantier sur sa réglette Devis, Envoyé, Planifié, Facturé ; une barre du bas à
-icônes et libellés de 11 px. Onglets « En Nuit » et « Aujourd'hui ». La
-recherche, les sources et les choix sont dans
-`appli/scripts/accueil-refonte/LISEZ-MOI.md`.
-
-**Ce que la retenir engage** : la barre du bas est commune à tous les écrans
-(`AtlasBottomNav.tsx`) ; les titres passent de la serif à la police du système
-(celle de Brume moderne) ; l'affiche centrée et ses onze grains d'or (11 août)
-partent, la bulle verte de l'assistant aussi. L'or de la ligne d'état reste,
-son choix du 6 septembre.
+**La planche qui attend** : `appli/soignee/porte-vos-clients.html`, sur le vrai
+accueil figé. Seul « Vos clients » change, à sa place, en or : A pastille au
+trait, B pastille pleine (la carte ambre), C rond d'or avec le client dedans,
+D toute la largeur entre deux filets. « Voir en Nuit » les montre en sombre.
+Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 
 | reste | qui |
 |---|---|
-| dire oui, non, ou ce qui ne va pas | lui |
-| coder le choix (`EcranChantiers.tsx`, `ListeChantiers.tsx`, `Notifications.tsx`, `AtlasBottomNav.tsx`, `globals.css`) ; `globals.css` est un plancher : niveau 3, sa batterie sur son « oui » | une session |
+| choisir A, B, C ou D | lui |
+| coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
 ## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)
 
