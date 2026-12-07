@@ -1,6 +1,47 @@
 # Prochaines tâches
 
-## ⏳ LA DURÉE ET LES SALARIÉS AU PLANNING : UNE PLANCHE, DEUX CHOIX (7 décembre 2026)
+## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
+
+Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
+de l'application ; fais-moi une planche pour changer la typographie du menu du
+bas en respectant le style de l'appli »*.
+
+**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/barre-du-bas-les-mots.html
+(`appli/scripts/barre-du-bas-les-mots/composer.mjs`, qui porte le diagnostic et
+les mesures). Le vrai écran « Vos chantiers », figé par `accueil-refonte.html`
+sous « Aujourd'hui » : seuls les cinq mots changent. **A** (recommandée) : la
+lettre de ce qu'on touche, droite, 13 px, 500 au repos et 600 pour l'onglet
+courant, sans capitales. **B** : la lettre des titres (`--font-display`),
+14 px. « Aujourd'hui » : 8,5 px en capitales à 0,14 em. « En Nuit » pour les
+deux. **Rien n'est codé.**
+
+**Ce qu'il faut savoir avant de coder son choix** : (1) le 28 octobre il avait
+répondu « la barre du bas on n'y touche pas » devant `fondations.html` ; sa
+demande du 7 décembre rouvre le sujet, et la ligne « `AtlasBottomNav` ne bouge
+pas » plus bas est à barrer quand il aura choisi ; (2) `libelleCaps` (11 px,
+0,28 em) ne tient pas à cinq onglets sur 360 px (91 px pour 66,4) ; (3) B en
+serif mesure de 52 px (Times) à 68,1 px (DejaVu Serif, la plus large mesurée)
+selon la serif de l'appareil : à 360 px, la plus large déborde de 1,7 px, donc
+un Android de 360 px est à vérifier, et `test-barre-basse-e2e.ts` à jouer ; (4) le libellé
+grandit, la barre passe de 48 à 51 px (A) ou 53 px (B), qu'elle publie
+elle-même (`--atlas-barre`) ; (5) l'ordinateur prend la même lettre (sa règle du
+3 octobre), `globals.css` y pose 12 px ; (6) le gris au repos (`muted`, 3,3 de
+contraste sur le crème) ne change pas, ce n'est pas la question posée.
+**Pour le code** : `AtlasBottomNav.tsx` (classes et style en ligne de
+l'onglet), le bloc ordinateur de `globals.css` (`.atlas-nav-onglet`), et le
+commentaire d'en-tête du composant, qui dit pourquoi il n'y a ni icône ni
+minuscule.
+
+## ⏳ AJOUTER AU JOUR : UNE PLANCHE À CHOISIR (7 décembre 2026)
+
+Sa demande : *« fais-moi aussi quelque chose de mieux à partir du moment où je clique sur ajouter pour choisir un client ou autre chose »*. **La planche**, sur le vrai planning figé (base de démo, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/ajouter-au-jour.html (`appli/scripts/ajouter-au-jour/` : `figer.mjs` fige les sept vrais écrans du geste, `composer.mjs` porte le diagnostic en tête). « Aujourd'hui » rejoue le vrai geste. Commun aux deux : deux onglets « Un client » et « Autre chose » (le trait d'or de la barre du bas), on arrive directement sur « Un client » ; « Client en attente » devient une liste sous la recherche (le client, son chantier, « Poser ») ; un nom tapé donne les clients connus en lignes, ou « Nouveau client » et sa fiche ; la durée B en cases ; Annuler et Poser sur une ligne. **Dans la carte** : tout s'ouvre à la place d'« Ajouter ». **En feuille** (recommandée) : la feuille de `BottomSheet.tsx` monte du bas, Annuler et Poser restent en bas, toujours visibles. **Rien n'est codé.**
+
+**Ce sur quoi la planche revient, et c'est délibéré** : les trois voies en mots d'or (sa planche du 18 septembre) deviennent des onglets ; « Fermer » sous les voies (sa réponse C du 17 septembre) devient « Annuler », en bas, à côté de « Poser ». **Pour le code** : `AjoutAuJour.tsx` (les voies) et `AjoutDunClient.tsx` (les deux formulaires) ; les repères des suites sont gardés (`voie-client`, `voie-temps`, `voie-chantier`, `nom-du-client`, `client-trouve`, `fiche-a-creer`, `quoi-cest`, `annuler-ajout`, `poser-le-client`). **Pas montré sur la planche, à placer au code** : les demi-journées rendues (« ½ »), les devis envoyés (`CommentIlSigne`) et les devis expirés deviennent des lignes de la même liste « En attente d'un jour », avec leur mot en dessous du nom ; la base de démo n'en porte pas.
+
+## ⏳ LA DURÉE ET LES SALARIÉS AU PLANNING : B POUR LA DURÉE, A POUR LES SALARIÉS ; RESTE LA COULEUR DE LA DURÉE (7 décembre 2026)
+
+**Ses choix, le 7 décembre au soir** : *« Je garde la B pour la durée et la A [pour les salariés] ; par contre pour la durée je veux pas les boutons noirs, propose autre chose qui va avec le style de l'appli »*. Donc : **durée B** (deux moitiés, les deux font la journée) et **salariés A** (« Valider » en bouton plein), toutes deux **retenues**. Ce qui reste ouvert : la peinture de la B, sur une seconde planche, https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-sans-noir.html (`appli/scripts/duree-sans-noir/composer.mjs`) : **Cases** (recommandée : deux cases taillées comme les champs du dessus, une coche carrée), **En or** (la même piste, l'or pâle à la place de l'encre), **Mots** (« + Matin », la grammaire des salariés qu'il a gardée). Et la question (2) ci-dessous, pas encore répondue. **Rien n'est codé** tant que la couleur n'est pas choisie.
+
 
 **La planche**, sur le vrai planning figé (base de démo neuve, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-et-salaries.html (`appli/scripts/duree-et-salaries/` : `figer.mjs` pour le formulaire, `figer-salaries.mjs` pour les salariés, `composer.mjs`). Deux rangées d'étapes, une par sujet, chacune avec « Aujourd'hui ». **Rien n'est codé.**
 
@@ -48,17 +89,25 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 **La case patron** : la liste à cocher ne porte que les salariés (`salariesAffiches`, plancher zéro : un artisan seul ne se coche pas, `ARCHITECTURE.md` §192). Un patron qui travaille avec ses gars ne peut pas se cocher ; s'il se met en salarié, il compte dans « Pour mon comptable » (« Décembre, 3 salariés », `src/app/termines/comptable/page.tsx`) et dans les jours travaillés. Changement d'écran : planche d'abord (`CLAUDE.md` §3 bis).
 
-**Son second cas, le même soir** : 2 chantiers par jour, UNE personne, cochée matin et après-midi. Aujourd'hui : `dispo` les deux demi-journées (reproduit). Il attend « complet » ; la règle proposée le rend, puisque tout le monde est pris.
+~~**Son second cas, le même soir** : 2 chantiers par jour, UNE personne, cochée matin et après-midi. Aujourd'hui : `dispo` les deux demi-journées (reproduit). Il attend « complet » ; la règle proposée le rend, puisque tout le monde est pris.~~ **Retiré par lui le soir même**, voir « Sa correction » plus bas.
 
 **Sa réponse : « Ouais, c'est bien »** (la règle). **Elle ne se code pas sans la case patron** : « tout le monde est pris » suppose de savoir si le patron va sur les chantiers. Sans la case, un patron qui travaille avec un seul salarié verrait « complet » dès que ce salarié est coché, alors qu'il reste libre pour le second chantier (aujourd'hui : « incomplet », juste par hasard). Les deux partent donc dans le même lot ; les comptes existants gardent « le patron ne compte pas » tant qu'il ne coche pas la case, ce qui laisse intact son cas de Julien et Antoine.
 
-**La planche, sur son « oui » du même soir** : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/case-patron.html`, posée sur le vrai planning et le vrai écran Équipe (`appli/scripts/case-patron/`). Dans Équipe, en tête de la liste des salariés : une ligne « Vous, Sur les chantiers » et son interrupteur (le rond de « Vous » d'Accès, l'interrupteur de « Demander une preuve »). Allumée : « Vous » en tête des noms à cocher sur le planning, et Karim et Lucas seuls laissent le matin incomplet. Éteinte : Vous quitte la liste, Karim et Lucas ferment le matin, comme aujourd'hui. La ligne n'existe pas à zéro salarié. Rien dans `src/`.
+**La planche, sur son « oui » du même soir** : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/case-patron.html`, posée sur le vrai planning et le vrai écran Équipe (`appli/scripts/case-patron/`). Dans Équipe, en tête de la liste des salariés : une ligne « Vous, Sur les chantiers » et son interrupteur (le rond de « Vous » d'Accès, l'interrupteur de « Demander une preuve »). Allumée : « Vous » en tête des noms à cocher sur le planning, et Karim et Lucas seuls laissent le matin incomplet. Éteinte : Vous quitte la liste, Karim et Lucas ferment le matin, comme aujourd'hui. La ligne n'existe pas à zéro salarié. Rien dans `src/`. **Sa réponse : « Ouais, c'est bien ».**
 
-**À trancher par lui** : la planche. **Au codage** : où ranger le réglage (une colonne de `entreprises`, éteinte par défaut pour les comptes existants), comment le patron se coche (`equipes_du_chantier` relie une ligne d'`equipes` : le patron n'en a pas), et la ligne « Vous, n° 0 » des entreprises déclarées (`VosSalaries.tsx`), qui est déjà à cette place : les deux doivent n'en faire qu'une.
+**Sa correction, avec ce « oui »** : *« si on a coché 2 chantiers, ça veut dire qu'il estime que même seul, il peut peut-être faire 2 chantiers dans la même journée »*. Seul à 2 chantiers par jour, un chantier laisse donc le jour incomplet, et c'est le second qui le ferme. Si SEULS les chantiers comptaient, sa règle du 22 août tomberait : Julien ET Antoine chez Mr Eric (2 chantiers par jour, 2 personnes) repasseraient incomplet, et ce jour repartirait chez ses clients (`occupationDemi`, `src/lib/planning-jour.ts`). **La règle qui tient ses trois cas, proposée le 7 décembre au soir, attend son « oui »** : complet quand les chantiers atteignent la capacité ; OU quand tout le monde est pris, mais seulement s'il y a au moins autant de personnes que de chantiers par jour (chaque personne vaut alors un chantier ; moins de personnes que de chantiers, c'est qu'une personne en fait plusieurs). Seul à 2 chantiers : incomplet. Julien et Antoine : complet. Le collègue, 3 personnes à 2 chantiers, 2 cochées : incomplet. La planche reste juste telle quelle (3 personnes pour 2 chantiers).
+
+**Son autre question du même message, déjà faite** : proposer au client un jour complet. Codé le 23 août 2026 (`verifierJourPropose`, `src/server/repositories/preparation-envoi.ts`) et **regardé à l'écran le 7 décembre** : dans « Choisir la date », toucher un jour complet affiche « Ce jour est complet… Vous pouvez le proposer quand même. » et le retient. Seules les six dates proposées d'office sautent les jours complets (sa règle du 22 août). Vu au passage : « 2 jours n'y tient pas » (accord du verbe, ligne 624), entrée à part plus bas.
+
+**À trancher par lui** : la règle ci-dessus. **Au codage** : où ranger le réglage (une colonne de `entreprises`, éteinte par défaut pour les comptes existants), comment le patron se coche (`equipes_du_chantier` relie une ligne d'`equipes` : le patron n'en a pas), et la ligne « Vous, n° 0 » des entreprises déclarées (`VosSalaries.tsx`), qui est déjà à cette place : les deux doivent n'en faire qu'une.
 
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
 
 Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
+
+## ⏳ « 2 JOURS N'Y TIENT PAS » À L'ÉCRAN D'ENVOI (vu le 7 décembre 2026)
+
+**Vu à l'écran, pas touché (hors du lot)** : un jour complet touché dans « Choisir la date » affiche « Ce jour est complet, 2 jours n'y tient pas. » (`src/server/repositories/preparation-envoi.ts`, ligne 624 : le verbe reste au singulier quelle que soit `libelleDuree`). Un lot à part, test rouge d'abord (`scripts/test-preparation-envoi.ts`).
 
 ## ⏳ LE TAUX D'ACOMPTE COUPÉ À L'ÉCRAN DU DEVIS : « 30.0( % » (vu le 7 décembre 2026)
 
