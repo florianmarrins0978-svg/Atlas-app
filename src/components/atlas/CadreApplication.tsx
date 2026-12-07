@@ -109,7 +109,14 @@ export default function CadreApplication({
         // encore avec sa barre de progression. Le bandeau publie désormais sa
         // hauteur (`--atlas-bandeau`, remise à zéro quand il s'efface) : une
         // seule source, et elle suit ce qui est vraiment à l'écran.
-        style={{ minHeight: "calc(100dvh - var(--atlas-bandeau))" }}
+        //
+        // **La marge haute du corps se retranche aussi — 7 décembre 2026.** Le
+        // cadre vit DANS le corps, qui porte `--atlas-haut` au-dessus de lui :
+        // sans elle, chaque écran qui tient dans l'écran le dépassait de cette
+        // marge, et la page entière glissait sous le doigt. Zéro dans un
+        // navigateur, 91 points sur son iPhone installé : l'en-tête des
+        // chantiers remontait dans le flou de l'heure (sa remarque du jour).
+        style={{ minHeight: "calc(100dvh - var(--atlas-bandeau) - var(--atlas-haut))" }}
       >
         {/* `atlas-contenu` réserve la hauteur de la barre, indicateur d'accueil
             compris (voir globals.css) : sans navigation, cette marge laisserait
