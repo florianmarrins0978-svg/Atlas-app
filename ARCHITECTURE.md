@@ -39320,3 +39320,26 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique celui des lignes de dessous, le mot reste à sa place (`CLAUDE.md` §3), et seul le mot change. **Tenu par** `scripts/test-equipes.ts` (vu rouge avant) et le dernier cas de `scripts/test-patron-sur-les-chantiers-db.ts` (lu par lui, lu par un salarié, le signataire des attestations intact, le champ vidé).
 
 **Sur les deux fiches, le même soir** (*« oui je veux y figurer »*). Coché, il figure en tête de la fiche de sécurité (son nombre de travailleurs proposé se compte sur cette liste, et annonçait un homme de moins) et de la fiche du chantier. **Jamais « Vous » sur un papier**, qui n'a pas de lecteur : `nomDuPatronSurUnPapier` donne le nom qu'il s'est donné, sinon celui de son compte (`patronDans`), et « Le patron » seulement sans l'un ni l'autre. Il passe par `nomDeLaCoche` : une seule règle pour sa coche. Il n'y figure que si `patronSeCoche`, comme au planning. **Tenu par** `scripts/test-equipes.ts` (vu rouge avant) et un cas de `scripts/test-patron-sur-les-chantiers-db.ts`.
+
+## §652 : Le zoom à deux doigts agrandit le document seul, par `zoom` et non par le navigateur
+
+**Sa capture du 7 décembre 2026** sur « Voir un exemple » : *« je peux pas zoomer »*. Puis, sa planche vue (`appli/soignee/zoom-sur-la-facture.html`) : *« partout où il y a des factures ou des devis ou des PDF […] quand on rédige une facture ou un devis, qu'on puisse zoomer »*, précisé dans le message suivant : *« dans l'aperçu, hein, seulement. Ou sur le PDF »*.
+
+**Pourquoi pas le zoom du navigateur.** `maximumScale: 1` (`src/app/layout.tsx`, depuis l'état initial du dépôt) l'interdit partout. Le rendre ferait grandir l'en-tête et la barre du bas avec la page, et réveillerait le zoom de Safari à la mise au point d'un champ. On le garde ; un composant agrandit le document seul : `src/components/atlas/ZoomDuDocument.tsx`, ses règles pures dans `src/lib/zoom-du-document.ts`.
+
+**Un seul écran le porte : la visionneuse** (`VisionneusePdf.tsx`), donc tous les PDF : devis (« Aperçu du PDF » compris), factures, avoirs, fiches, contrats, l'exemple des Réglages, ce que la fiche client ouvre. Les écrans où il rédige un devis ou une facture ne s'agrandissent pas : le lot les a portés une heure, et sa précision les a retirés avant toute livraison.
+
+**Les choix, et ce qu'ils évitent :**
+
+| | |
+|---|---|
+| `zoom` CSS, pas `transform` | le texte se redessine net et la page défile de toute la place prise ; une transformation agrandit une image floue et fausse la place des éléments `fixed` |
+| défilement natif | un doigt glisse la page agrandie, de côté dans le cadre, en hauteur dans la page, avec l'élan du téléphone ; seul le pincement est lu, aux événements tactiles (un défilement qui démarre annule les pointeurs) |
+| mesures prises sur le CADRE | la boîte d'un élément agrandi ne se lit pas pareil selon les navigateurs ; le cadre ne grandit pas |
+| cadre transparent à taille normale | ni `zoom`, ni largeur fixe, ni défilement de côté : les pages se mesurent et se peignent comme sans lui |
+| pas de double toucher sur un devis à mettre en page | toucher une ligne la choisit ; deux touches rapides la choisiraient en agrandissant |
+| « Page entière » s'efface devant la barre d'une ligne choisie (`laisserLaPlace`) | les deux vivent au bas de l'écran ; le bouton, au-dessus, couvrait « Nouvelle page » |
+| la toile de PDF se repeint à la taille posée, plafonnée à 8 millions de points | sinon le texte agrandi est flou ; au-delà, un iPhone refuse la toile et la page devient blanche (`definitionDeLaToile`) |
+
+**Ce qui l'éprouve** : `scripts/test-zoom-du-document.ts` (les règles, vu rouge sur des règles cassées exprès) et `scripts/test-zoom-du-document-e2e.ts` (le pincement joué à deux points de contact sur la facture d'exemple et sur l'aperçu d'un devis ouvert par « Aperçu du PDF » ; l'en-tête et la barre gardent leur taille, la page ne déborde pas de côté, « Page entière » ramène, deux doigts ne choisissent pas de ligne, et l'écran où il rédige ne porte pas le zoom).
+
