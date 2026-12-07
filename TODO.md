@@ -1,10 +1,10 @@
 # Prochaines tâches
 
-## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
+## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
 
-**Avec elle, sur la même branche** (deux corrections du même devis, une seule batterie) : la feuille de chantier qui montrait deux traits sous sa dernière ligne (`document-commun.ts`, `test-pdf-un-seul-trait-avant-le-pied`).
+Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
 
-Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Corrigé sur la branche de session (`PiedDuDevis.tsx`, `signatureDuDevis`, `CHANGELOG.md` du 7 décembre). **Reste, dans l'ordre :** son « oui » pour la batterie (niveau 3, devis), `npm run verifier:avant-livraison` (dont `test-devis-signe-db` H, jamais joué), regarder l'écran d'un devis signé (`npm run voir -- /chantiers/<id>/devis-complet`), puis `main`.
+## ⏳ LE TAUX D'ACOMPTE COUPÉ À L'ÉCRAN DU DEVIS : « 30.0( % » (vu le 7 décembre 2026)
 
 **Vu sur sa capture, pas touché (hors du lot) :** « Acompte 30.0( % » : le champ du taux (`LigneAcompte.tsx`, `w-9`) coupe la valeur de la base, « 30.00 », écrite avec un point. Un lot à part, test rouge d'abord.
 
