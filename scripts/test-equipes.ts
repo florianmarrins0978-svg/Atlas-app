@@ -22,6 +22,11 @@ import {
   libelleSalarie,
   salariesAffiches,
   placesPrises,
+  effectifDe,
+  patronSeCoche,
+  RANG_DU_PATRON,
+  nomDeLaCoche,
+  lignesACocher,
   phraseDuCompteur,
   phraseDesSalaries,
   MAX_SALARIES,
@@ -242,6 +247,65 @@ essai("le mot du planning est celui de la légende, et il n'existe qu'une fois",
   for (const mot of ["\"incomplet\"", "\"complet\"", "\"au-delà\""]) {
     assert.ok(!legende.includes(mot), `MoisCharge.tsx écrit ${mot} en clair au lieu de lire MOT_ETAT`);
   }
+});
+
+console.log("\n=== Le patron sur les chantiers (migration 0216) ===");
+
+// **Sa demande du 7 décembre 2026**, planche `case-patron.html` choisie : son
+// collègue, qui part lui-même sur les chantiers, avait dû s'ajouter comme
+// salarié. Allumé, « Vous » se coche et compte parmi les gens.
+const entreprise = (nombreEquipes: number, nombreSalaries: number, patronSurLesChantiers: boolean) => ({
+  nombreEquipes,
+  nombreSalaries,
+  patronSurLesChantiers,
+});
+
+essai("allumé, le patron compte parmi les gens", () => {
+  assert.deepEqual(effectifDe(entreprise(2, 2, true)), { capacite: 2, personnes: 3 });
+});
+
+essai("éteint, rien ne change pour un compte existant", () => {
+  assert.deepEqual(effectifDe(entreprise(2, 2, false)), { capacite: 2, personnes: 2 });
+});
+
+essai("sans salarié, il n'y a rien à cocher : le réglage ne compte pas", () => {
+  // La planche : « À zéro, la ligne Vous part avec eux : seul, il n'y a rien à cocher. »
+  assert.equal(patronSeCoche(entreprise(2, 0, true)), false);
+  assert.deepEqual(effectifDe(entreprise(2, 0, true)), { capacite: 2, personnes: 0 });
+  assert.equal(patronSeCoche(entreprise(2, 1, true)), true);
+  assert.equal(patronSeCoche(entreprise(2, 1, false)), false);
+});
+
+essai("son collègue avec sa case : lui et un gars sur un chantier laissent la place du troisième", () => {
+  const effectif = effectifDe(entreprise(2, 2, true));
+  assert.equal(placesPrises(demi(1, 2), effectif), 1);
+  assert.equal(placesPrises(demi(1, 3), effectif), 2);
+});
+
+essai("le patron a le rang 0, qu'aucun salarié ne porte", () => {
+  assert.equal(RANG_DU_PATRON, 0);
+  assert.equal(libelleSalarie({ rang: RANG_DU_PATRON, nom: null }, 3), null);
+});
+
+essai("sur une demi-journée, le patron s'écrit « Vous », les salariés gardent leur nom", () => {
+  const salaries = [{ rang: 1, nom: "Karim" }, { rang: 2, nom: null }];
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, salaries, 2, true), "Vous");
+  assert.equal(nomDeLaCoche(1, salaries, 2, true), "Karim");
+  assert.equal(nomDeLaCoche(2, salaries, 2, true), "Salarié 2");
+});
+
+essai("un salarié qui lit le planning ne se voit pas appeler « Vous » à la place du patron", () => {
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, false), "Le patron");
+  assert.equal(nomDeLaCoche(1, [{ rang: 1, nom: "Karim" }], 2, false), "Karim");
+});
+
+essai("« Vous » se coche en premier, et seulement quand il part sur les chantiers", () => {
+  const salaries = [{ rang: 1, nom: "Karim" }, { rang: 2, nom: "Lucas" }];
+  assert.deepEqual(
+    lignesACocher(salaries, true).map((l) => l.rang),
+    [RANG_DU_PATRON, 1, 2]
+  );
+  assert.deepEqual(lignesACocher(salaries, false).map((l) => l.rang), [1, 2]);
 });
 
 essai("la phrase des salariés ne parle jamais d'équipes", () => {

@@ -1,8 +1,8 @@
 # État du projet
 
-## LA RÈGLE DU « COMPLET » ET LA FAUTE DE L'ÉCRAN D'ENVOI (7 décembre 2026) : CODÉES, LA BATTERIE ATTEND SON « OUI »
+## LA RÈGLE DU « COMPLET », LA CASE PATRON ET LA FAUTE DE L'ÉCRAN D'ENVOI (7 décembre 2026) : CODÉES, LA BATTERIE ATTEND SON « OUI »
 
-Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers (`placesPrises`, `ARCHITECTURE.md` §650) ; un absent est une personne prise. « 2 jours n'y tiennent pas » s'accorde. Sur `claude/friendly-thompson-ym49j5`, niveau 3. Reste : la case patron (sa planche choisie), dans son propre lot.
+Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers (`placesPrises`, `ARCHITECTURE.md` §650) ; un absent est une personne prise. Le patron peut se cocher « Vous » sur les chantiers, s'il l'allume dans Équipe (§651, migration 0216). « 2 jours n'y tiennent pas » s'accorde. Sur `claude/friendly-thompson-ym49j5`, niveau 3, une seule batterie pour les trois.
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

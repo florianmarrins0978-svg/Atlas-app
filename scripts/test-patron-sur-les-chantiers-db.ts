@@ -1,0 +1,181 @@
+// LE PATRON SUR LES CHANTIERS — en base, par les portes que l'écran emprunte.
+//
+// **Sa demande du 7 décembre 2026** (planche `appli/soignee/case-patron.html`,
+// « La planche me va ») : son collègue, qui part lui-même sur ses chantiers,
+// n'avait aucune case pour se cocher et s'était ajouté comme salarié. La règle
+// pure est éprouvée dans `test-equipes.ts` ; ici on vérifie que la base la
+// SUIT : la coche sans salarié (migration 0216), le refus quand le réglage est
+// éteint, l'occupation qui le compte, et l'interrupteur qui retire ses coches.
+
+import assert from "node:assert/strict";
+import { pool } from "../src/server/db/client";
+import { nettoyerBase } from "./_test-db";
+import { mettreEnRegle } from "./_entreprise-en-regle";
+import { creerEntreprise, mettreAJourEntreprise } from "../src/server/repositories/entreprises";
+import {
+  creerChantier,
+  planifierChantier,
+  basculerEquipeDuChantier,
+  listerChantiersPourPlanning,
+} from "../src/server/repositories/chantiers";
+import { poserPatronSurLesChantiers } from "../src/server/repositories/equipes";
+import * as clientsRepo from "../src/server/repositories/clients";
+import * as devisRepo from "../src/server/repositories/devis";
+import { preparerEnvoi } from "../src/server/repositories/preparation-envoi";
+import { RANG_DU_PATRON } from "../src/lib/equipes";
+import { equipesDuJour } from "../src/lib/equipes-par-jour";
+
+let echecs = 0;
+async function essai(nom: string, fn: () => Promise<void>) {
+  try {
+    await fn();
+    console.log(`  ✓ ${nom}`);
+  } catch (e) {
+    echecs++;
+    console.log(`  ✗ ${nom}`);
+    console.log(`    ${(e as Error).message}`);
+  }
+}
+
+/** Un lundi loin devant : le planning ne relit pas les jours trop anciens. */
+const LUNDI = "2027-03-15";
+const AVANT = new Date("2027-03-01T09:00:00Z");
+const KARIM = 1;
+const LUCAS = 2;
+
+type Ctx = { utilisateurId: string; entrepriseId: string };
+
+async function monter(patron: boolean) {
+  await nettoyerBase();
+  const { entreprise, utilisateurId } = await creerEntreprise(
+    { nom: "Essai patron" },
+    { email: `pc-${Math.random().toString(36).slice(2)}@essai.local`, nom: "Patron" }
+  );
+  const ctx = { utilisateurId, entrepriseId: entreprise.id };
+  await mettreEnRegle(ctx);
+  await mettreAJourEntreprise(ctx, { nombreEquipes: 2, nombreSalaries: 2 });
+  if (patron) assert.equal(await poserPatronSurLesChantiers(ctx, true), true, "le réglage ne s'est pas posé");
+  const c = await creerChantier(ctx, { nom: "Reprise de toiture" });
+  await planifierChantier(ctx, c.id, LUNDI, { demi: "matin" });
+  return { ctx, chantier: c };
+}
+
+/** Ce que la base porte vraiment, lu par le rôle de l'application et sous SA RLS. */
+async function lignes(ctx: Ctx, chantierId: string) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query(`SELECT set_config('app.entreprise_id', $1, true)`, [ctx.entrepriseId]);
+    const r = await client.query(
+      `SELECT d.demi, d.equipe_id, e.rang FROM equipes_du_chantier d
+         LEFT JOIN equipes e ON e.id = d.equipe_id
+        WHERE d.chantier_id = $1 ORDER BY e.rang NULLS FIRST`,
+      [chantierId]
+    );
+    const salaries = await client.query(`SELECT rang FROM equipes WHERE entreprise_id = $1 ORDER BY rang`, [ctx.entrepriseId]);
+    await client.query("COMMIT");
+    return { coches: r.rows as { demi: string; equipe_id: string | null; rang: number | null }[], rangs: salaries.rows.map((x) => x.rang as number) };
+  } finally {
+    client.release();
+  }
+}
+
+async function matinLu(ctx: Ctx, chantierId: string) {
+  const lu = (await listerChantiersPourPlanning(ctx)).find((x) => x.id === chantierId);
+  assert.ok(lu, "le chantier a disparu du planning");
+  return equipesDuJour(lu.equipes, LUNDI).matin;
+}
+
+/** Le jour est-il fermé à un chantier d'une journée, sur l'écran d'envoi ? */
+async function lundiFerme(ctx: Ctx) {
+  const client = await clientsRepo.creerClient(ctx, { nom: "M. Faucher", email: "f@ex.test" });
+  await clientsRepo.mettreAJourClient(ctx, client.id, { canalCommunication: "email" });
+  const aEnvoyer = await creerChantier(ctx, { nom: "Haie", clientId: client.id });
+  await devisRepo.getOuCreerDevisBrouillon(ctx, aEnvoyer.id);
+  const p = await preparerEnvoi(ctx, aEnvoyer.id, AVANT);
+  return p.joursOccupes.includes(LUNDI);
+}
+
+async function main() {
+  console.log("=== Le patron sur les chantiers ===\n");
+
+  await essai("ÉTEINT, « Vous » ne se coche pas, et surtout pas à la place du premier salarié", async () => {
+    // `idEquipeDeRang` borne le rang à 1 : sans le refus placé avant lui, le
+    // rang 0 cocherait Karim.
+    const { ctx, chantier } = await monter(false);
+    const etat = await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+    assert.ok(etat, "le chantier n'a pas été reconnu");
+    const { coches } = await lignes(ctx, chantier.id);
+    assert.deepEqual(coches, [], "une coche a été posée alors que le réglage est éteint");
+  });
+
+  await essai("ALLUMÉ, sa coche ne vise aucun salarié et le planning la relit au rang 0", async () => {
+    const { ctx, chantier } = await monter(true);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", KARIM);
+    const { coches, rangs } = await lignes(ctx, chantier.id);
+    assert.deepEqual(
+      coches.map((c) => [c.demi, c.equipe_id === null, c.rang]),
+      [
+        ["matin", true, null],
+        ["matin", false, KARIM],
+      ]
+    );
+    assert.ok(!rangs.includes(RANG_DU_PATRON), "une ligne de salarié a été créée pour le patron");
+    assert.deepEqual(await matinLu(ctx, chantier.id), [RANG_DU_PATRON, KARIM]);
+  });
+
+  await essai("un second appui le décoche", async () => {
+    const { ctx, chantier } = await monter(true);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+    assert.deepEqual((await lignes(ctx, chantier.id)).coches, []);
+  });
+
+  await essai("SON COLLÈGUE : le patron libre laisse le jour ouvert, coché il le ferme", async () => {
+    // Deux chantiers par jour, deux salariés. Karim et Lucas sur le même
+    // chantier : sans le patron, tout le monde est pris.
+    const { ctx, chantier } = await monter(false);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", KARIM);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", LUCAS);
+    assert.equal(await lundiFerme(ctx), true, "à deux, Karim et Lucas pris ne ferment plus le jour");
+
+    // Lui aussi part sur les chantiers : il reste quelqu'un.
+    await poserPatronSurLesChantiers(ctx, true);
+    assert.equal(await lundiFerme(ctx), false, "le patron libre n'est pas compté");
+
+    // Il se coche avec eux : plus personne.
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+    assert.equal(await lundiFerme(ctx), true, "sa coche ne compte pas parmi les gens pris");
+  });
+
+  await essai("ÉTEINDRE retire ses coches, et seulement les siennes", async () => {
+    const { ctx, chantier } = await monter(true);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", KARIM);
+    assert.equal(await poserPatronSurLesChantiers(ctx, false), false);
+    const { coches } = await lignes(ctx, chantier.id);
+    assert.deepEqual(coches.map((c) => c.rang), [KARIM]);
+    assert.deepEqual(await matinLu(ctx, chantier.id), [KARIM]);
+  });
+
+  await essai("SA COCHE DATÉE SUIT LE CHANTIER QUI BOUGE, comme celle d'un salarié", async () => {
+    const { ctx, chantier } = await monter(true);
+    await basculerEquipeDuChantier(ctx, chantier.id, "matin", RANG_DU_PATRON, LUNDI);
+    const lundiSuivant = "2027-03-22";
+    await planifierChantier(ctx, chantier.id, lundiSuivant, { demi: "matin" });
+    const lu = (await listerChantiersPourPlanning(ctx)).find((x) => x.id === chantier.id);
+    assert.ok(lu, "le chantier a disparu du planning");
+    assert.deepEqual(equipesDuJour(lu.equipes, lundiSuivant).matin, [RANG_DU_PATRON], "la coche est restée en arrière");
+  });
+
+  await pool.end();
+  console.log(`\n${echecs === 0 ? "✅" : "❌"} Le patron sur les chantiers — ${echecs} échec(s).`);
+  process.exit(echecs === 0 ? 0 : 1);
+}
+
+main().catch(async (e) => {
+  console.error(e);
+  await pool.end();
+  process.exit(1);
+});

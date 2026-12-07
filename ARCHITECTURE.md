@@ -39268,8 +39268,42 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 
 **Un absent est une personne prise, plus une place de chantier.** `fusionnerAbsences` ajoutait une place par absent APRÈS le compte, ce qui ne vaut que pour gens égal à capacité. Elle est remplacée par `absentsParCreneau` (un compte de gens, sans plafond), et l'absent entre dans `placesPrises` avant qu'elle décide. Avec moins de gens que de chantiers, un absent retire une place, comme avant.
 
-**Ce qui n'a pas changé** : la relecture sur dix-huit mois de `verifierJourPropose` (`contrainteSurHorizon`) ne lit ni les absences ni l'agenda extérieur, comme avant ce lot ; l'écart est dans `TODO.md`. Et `personnes` vaut `entreprises.nombre_salaries` : la case patron (sa planche du même soir, `appli/soignee/case-patron.html`) l'augmentera d'un, dans son propre lot.
+**Ce qui n'a pas changé** : la relecture sur dix-huit mois de `verifierJourPropose` (`contrainteSurHorizon`) ne lit ni les absences ni l'agenda extérieur, comme avant ce lot ; l'écart est dans `TODO.md`. Et `personnes` vaut `entreprises.nombre_salaries`, plus le patron quand il se coche (§651).
 
 **Tenu par** `scripts/test-equipes.ts` (ses quatre cas, vus rouges avant), `test-creneaux.ts`, `test-planning-jour.ts`, `test-absences-equipe.ts`. Regardé à l'écran le 7 décembre : le 9 décembre, Karim et Lucas sur un chantier, complet à 2 salariés, incomplet à 3, au planning comme à l'écran d'envoi.
 
 **Et la phrase d'un jour complet touché à l'écran d'envoi** (`phraseJourComplet`, à côté de `libelleDuree`) accorde son verbe à la durée : il avait vu « 2 jours n'y tient pas ». Le nombre se lit sur le libellé, pas sur un seuil recopié.
+
+## §651 : Le patron se coche « Vous » sur les chantiers, sans ligne de salarié
+
+**Sa demande du 7 décembre 2026**, planche `appli/soignee/case-patron.html` choisie (*« La planche me va »*). Son collègue, qui part lui-même sur ses chantiers, n'avait aucune case pour se cocher : il s'était ajouté comme salarié, et l'effectif faussait le planning (§650).
+
+**Le réglage.** `entreprises.patron_sur_les_chantiers` (migration 0216), éteint par défaut : un compte existant garde son planning à la ligne près. Il s'allume dans Réglages, Équipe, sur la ligne « Vous, sur les chantiers » en tête des noms. La ligne n'existe que s'il y a des salariés (*« seul, il n'y a rien à cocher »*), et elle EST la ligne « Vous, n° 0 » d'une entreprise déclarée : une seule ligne pour lui.
+
+**Une seule règle, trois fonctions pures** (`src/lib/equipes.ts`) :
+
+| | |
+|---|---|
+| `patronSeCoche` | allumé ET des salariés : le planning le propose, le serveur accepte sa coche |
+| `effectifDe` | l'effectif de chaque chemin d'occupation : salariés, plus un quand il se coche |
+| `nomDeLaCoche`, `lignesACocher` | « Vous » en tête de la liste ; « Le patron » pour un autre lecteur que lui |
+
+**Sa coche : une ligne d'`equipes_du_chantier` sans salarié** (`equipe_id` NULL), et le rang `RANG_DU_PATRON` (0) à l'écran. Une ligne d'`equipes` au rang 0 l'aurait fait compter partout où l'on compte des salariés (jours travaillés, absences, organigramme, numéros) ; NULL ne peut rien vouloir dire d'autre, puisqu'un salarié effacé efface ses coches. L'unicité NULLS NOT DISTINCT de 0093 vaut pour lui comme pour eux.
+
+| Lecture | Le patron y est-il ? | Comment |
+|---|---|---|
+| le planning, la bascule | oui, rang 0 | `RANG_DE_LA_COCHE` et un `leftJoin` sur `equipes` (`occupation-chantiers.ts`) |
+| l'occupation | oui, une personne | `equipesParChantier` |
+| le report d'un chantier qui bouge | oui | `reporterLesEquipes` le traite comme un salarié |
+| les heures du retour du jour | oui, n° 0 en tête, s'il est coché ce jour-là | `intervenantsDuJour` |
+| jours travaillés, absences, fiche de sécurité, fiche du chantier | non | leur jointure interne sur `equipes` l'écarte, à dessein |
+
+**Le piège évité** : `idEquipeDeRang` borne le rang à 1. Le rang 0 se traite avant lui dans `basculerEquipeDuChantier`, sans quoi « Vous » cocherait le premier salarié.
+
+**Éteindre retire ses coches** (`poserPatronSurLesChantiers`, même transaction), comme la planche le fait au même geste. Les garder aurait obligé chaque lecture à relire le réglage pour les écarter ; quatre lectures finissent par diverger (`CLAUDE.md` §3). Passer à zéro salarié ne les efface pas : `patronSeCoche` les rend sans effet, et elles reviennent avec les salariés.
+
+**Le retour du jour change de règle quand il se coche.** Le 9 octobre 2026, *« le patron n'est pas sur le chantier »* l'écartait des heures dès qu'il avait des salariés. Sa case dit le contraire, ce jour-là : coché, il tape ses heures pour l'attestation, avec son n° 0.
+
+**Compatibilité** : la migration ne relit ni n'écrit aucune ligne (ADD COLUMN à défaut constant, DROP NOT NULL), et l'ancien code tourne sur ce schéma. Une seule limite : un retour à l'ancien code après que le patron s'est coché ferait compter sa coche comme une personne à l'occupation, sans l'afficher.
+
+**Tenu par** `scripts/test-equipes.ts` et `scripts/test-heures-d-intervention.ts` (vus rouges avant), `scripts/test-patron-sur-les-chantiers-db.ts` (la coche, le refus éteint, son collègue, l'interrupteur, le report). Regardé à l'écran le 7 décembre sur la base de démonstration : la ligne des Réglages, la liste « Vous, Karim, Lucas », le 9 décembre incomplet avec Karim et Lucas, complet avec lui, et ses coches parties à l'extinction.

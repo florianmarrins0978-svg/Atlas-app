@@ -33,6 +33,7 @@ import type { Ctx } from "./context";
 import { absencesSurLaFenetre } from "./absences-equipe";
 import { patronDans } from "./membres-entreprise";
 import { numerosDesIntervenants } from "./services-a-la-personne";
+import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
 import { creneauxPoses, type Creneau, type JourIso } from "@/lib/disponibilites";
 import { jourIso } from "@/lib/jour";
 import type { Coche } from "@/lib/zones-deplacement";
@@ -133,10 +134,12 @@ async function situationDuJour(tx: DbOrTx, entrepriseId: string, chantierId: str
           creneaux: morceauxLus,
         });
 
+  // Le patron coché « Vous » revient au rang 0 (migration 0216) : il tape alors
+  // ses heures avec ses gars (`intervenantsDuJour`).
   const coches = await tx
-    .select({ jour: equipesDuChantier.jour, demi: equipesDuChantier.demi, rang: equipes.rang })
+    .select({ jour: equipesDuChantier.jour, demi: equipesDuChantier.demi, rang: RANG_DE_LA_COCHE })
     .from(equipesDuChantier)
-    .innerJoin(equipes, eq(equipes.id, equipesDuChantier.equipeId))
+    .leftJoin(equipes, eq(equipes.id, equipesDuChantier.equipeId))
     .where(eq(equipesDuChantier.chantierId, chantierId));
   const salaries = await tx
     .select({ rang: equipes.rang, nom: equipes.nom, numero: equipes.numeroIntervenant })

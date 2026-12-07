@@ -2,7 +2,7 @@
 
 import { useCallback, useMemo } from "react";
 import { absentsParCreneau, type AbsenceEquipe } from "@/lib/absences-equipe";
-import { libelleSalarie, salariesAffiches } from "@/lib/equipes";
+import { effectifDe, nomDeLaCoche, salariesAffiches } from "@/lib/equipes";
 import { equipesDuJour } from "@/lib/equipes-par-jour";
 import { occupationDemi, type Demi } from "@/lib/planning-jour";
 import {
@@ -46,6 +46,8 @@ export function useOccupation({
   chantiers,
   nombreEquipes,
   nombreSalaries,
+  patronSurLesChantiers,
+  vuParLePatron,
   absences,
   equipesNommees,
 }: {
@@ -55,6 +57,10 @@ export function useOccupation({
   nombreEquipes: number;
   /** Combien de GENS : ce qui décide des noms cochables sur une demi-journée. */
   nombreSalaries: number;
+  /** Le patron se coche-t-il aussi (migration 0216) : il compte alors parmi les gens. */
+  patronSurLesChantiers: boolean;
+  /** Le lecteur est-il le patron : sa coche se lit « Vous », sinon « Le patron ». */
+  vuParLePatron: boolean;
   absences: readonly AbsenceEquipe[];
   equipesNommees: readonly { rang: number; nom: string | null }[];
 }) {
@@ -97,14 +103,14 @@ export function useOccupation({
       const cle = cleCreneau({ jour, moment: demi });
       return occupationDemi(
         parCreneau.get(cle) ?? [],
-        { capacite: nombreEquipes, personnes: nombreSalaries },
+        effectifDe({ nombreEquipes, nombreSalaries, patronSurLesChantiers }),
         absentesParCreneau.get(cle) ?? 0,
         // **Ceux de CE jour** — la coche peut ne valoir qu'à partir du 4e jour
         // (migration 0093), et la règle vit dans `equipes-par-jour.ts`.
         (c) => equipesDuJour(c.equipes, jour)[demi].length
       );
     },
-    [parCreneau, absentesParCreneau, nombreEquipes, nombreSalaries]
+    [parCreneau, absentesParCreneau, nombreEquipes, nombreSalaries, patronSurLesChantiers]
   );
 
   const lignesEquipes = useMemo(
@@ -120,10 +126,8 @@ export function useOccupation({
    * troisième sans avoir touché le deuxième (`src/lib/equipes.ts`).
    */
   const nomEquipe = useCallback(
-    (rang: number) =>
-      libelleSalarie(lignesEquipes.find((e) => e.rang === rang) ?? null, nombreSalaries) ??
-      `Salarié ${rang}`,
-    [lignesEquipes, nombreSalaries]
+    (rang: number) => nomDeLaCoche(rang, lignesEquipes, nombreSalaries, vuParLePatron),
+    [lignesEquipes, nombreSalaries, vuParLePatron]
   );
 
   return { occupationDe, nomEquipe, lignesEquipes };

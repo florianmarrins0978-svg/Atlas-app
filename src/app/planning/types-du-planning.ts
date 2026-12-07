@@ -205,6 +205,8 @@ export type GestesCarte = {
   nomEquipe: (rang: number) => string;
   tetesDe: (rangs: readonly number[]) => { rang: number; photo: string }[];
   lignesEquipes: { rang: number; nom?: string | null }[];
+  /** Ce qui se coche sur une demi-journée : « Vous » d'abord s'il part sur les chantiers. */
+  lignesACocher: { rang: number; nom?: string | null }[];
   occupationDe: (jour: JourIso, demi: Demi) => { pris: readonly ChantierPlanning[]; charge: number };
   chantiersDuJour: (jour: JourIso) => ChantierPlanning[];
   basculerEquipe: (chantierId: string, jour: JourIso, demi: Demi, rang: number) => void;

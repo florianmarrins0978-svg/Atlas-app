@@ -48,7 +48,7 @@ son choix du 6 septembre.
 | dire oui, non, ou ce qui ne va pas | lui |
 | coder le choix (`EcranChantiers.tsx`, `ListeChantiers.tsx`, `Notifications.tsx`, `AtlasBottomNav.tsx`, `globals.css`) ; `globals.css` est un plancher : niveau 3, sa batterie sur son « oui » | une session |
 
-## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN : RÈGLE CODÉE, BATTERIE EN ATTENTE ; LA CASE PATRON RESTE À CODER (7 décembre 2026)
+## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN : RÈGLE ET CASE PATRON CODÉES, BATTERIE EN ATTENTE (7 décembre 2026)
 
 Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (il s'est mis en salarié, faute de case pour lui). **Un seul chantier avec 2 personnes cochées s'affiche « complet »**, avec 1 personne « incomplet ».
 
@@ -72,7 +72,15 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 **Ses réponses du même soir** : *« La planche me va. Les cas me vont aussi. »* **La règle est codée** sur `claude/friendly-thompson-ym49j5` (`placesPrises`, `ARCHITECTURE.md` §650), regardée à l'écran, niveau 3 : la batterie attend son « oui ». **Elle part sans la case patron, contrairement à ce qui est écrit plus haut** : avec la condition « autant de gens que de chantiers », un patron seul avec un salarié à 2 chantiers par jour reste incomplet ; sans la case, rien n'est pire qu'avant, et le cas du collègue est réparé.
 
-**La case patron, son propre lot** (planche choisie). **Au codage** : où ranger le réglage (une colonne de `entreprises`, éteinte par défaut pour les comptes existants), comment le patron se coche (`equipes_du_chantier` relie une ligne d'`equipes` : le patron n'en a pas), et la ligne « Vous, n° 0 » des entreprises déclarées (`VosSalaries.tsx`), qui est déjà à cette place : les deux doivent n'en faire qu'une.
+~~**La case patron, son propre lot** (planche choisie). **Au codage** : où ranger le réglage, comment le patron se coche, et la ligne « Vous, n° 0 » des entreprises déclarées, qui doit n'en faire qu'une avec elle.~~ **CODÉE LE 7 DÉCEMBRE 2026** sur la même branche (`ARCHITECTURE.md` §651, migration 0216) : `entreprises.patron_sur_les_chantiers`, éteint par défaut ; sa coche est une ligne d'`equipes_du_chantier` sans salarié, rang 0 à l'écran ; la ligne des Réglages est celle du n° 0 ; éteindre retire ses coches ; coché, il tape ses heures du retour du jour (n° 0). Regardée à l'écran sur la base de démonstration. `scripts/test-patron-sur-les-chantiers-db.ts` écrite, pas jouée : une suite base vide la base, elle attend la batterie.
+
+**Ce qui reste, et qui attend** :
+
+| reste | qui |
+|---|---|
+| la batterie des trois lots (la faute, la règle, la case), niveau 3 | lui, son « oui » |
+| la fiche de sécurité et la fiche du chantier ne comptent que les salariés : un patron coché n'y apparaît pas (leur jointure sur `equipes` l'écarte) ; à trancher s'il le remarque | lui |
+| un salarié qui lit le planning voit « Le patron » à la place de « Vous » : tenu par `test-equipes.ts`, pas regardé à l'écran (la démonstration n'a pas de compte salarié) | une session, à l'occasion |
 
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
 

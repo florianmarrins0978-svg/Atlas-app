@@ -64,6 +64,8 @@ export default async function PlanningPage({
       initialChantiers={contexte.chantiers}
       nombreEquipes={contexte.nombreEquipes}
       nombreSalaries={contexte.nombreSalaries}
+      patronSurLesChantiers={contexte.patronSurLesChantiers}
+      vuParLePatron={contexte.vuParLePatron}
       alsaceMoselle={contexte.alsaceMoselle}
       equipesNommees={contexte.equipesNommees}
       absences={contexte.absences}

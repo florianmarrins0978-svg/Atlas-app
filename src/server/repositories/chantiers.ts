@@ -2,7 +2,7 @@ import { and, eq, gte, isNull, isNotNull, or, sql, desc } from "drizzle-orm";
 import { seulement } from "@/lib/champs-permis";
 import { withEntreprise } from "../db/with-entreprise";
 import { NOTE_MAX } from "../../lib/note-chantier";
-import { creneauxParChantier, equipesParChantier } from "./occupation-chantiers";
+import { creneauxParChantier, equipesParChantier, RANG_DE_LA_COCHE } from "./occupation-chantiers";
 // **Le seul écrivain de « où le chantier est posé »**, partagé avec
 // `envois-devis.ts` depuis le 10 septembre 2026 : deux rédactions de cette
 // écriture ont déjà divergé une fois (`ARCHITECTURE.md` §322).
@@ -28,6 +28,7 @@ import {
 } from "@/lib/disponibilites";
 import { absencesEquipe, equipes } from "../db/schema";
 import { absentsParCreneau } from "../../lib/absences-equipe";
+import { effectifDe, patronSeCoche, RANG_DU_PATRON } from "../../lib/equipes";
 import { absenteCeCreneau, cocheRefusee } from "../../lib/equipe-absente";
 import {
   basculerCeJour,
@@ -452,8 +453,27 @@ export async function basculerEquipeDuChantier(
       .limit(1);
     if (!le) return null;
 
-    const equipeId = await idEquipeDeRang(tx, ctx.entrepriseId, rangEquipe);
-    if (!equipeId) return null;
+    // ─── LE PATRON, RANG 0 (migration 0216) ─────────────────────────────
+    // Sa coche ne vise aucun salarié : `equipeId` reste NULL. **Le rang 0 se
+    // traite AVANT `idEquipeDeRang`**, qui borne à 1 : sans cela, « Vous »
+    // cocherait le premier salarié. Il ne se coche que si le réglage le
+    // permet (`patronSeCoche`, la règle des réglages et du planning) ; sinon
+    // l'état revient inchangé, comme pour un absent plus bas.
+    const patron = rangEquipe === RANG_DU_PATRON;
+    if (patron) {
+      const [reglage] = await tx
+        .select({
+          nombreSalaries: entreprises.nombreSalaries,
+          patronSurLesChantiers: entreprises.patronSurLesChantiers,
+        })
+        .from(entreprises)
+        .where(eq(entreprises.id, ctx.entrepriseId))
+        .limit(1);
+      if (!reglage || !patronSeCoche(reglage)) {
+        return lireEquipesDuChantier(tx, ctx.entrepriseId, chantierId);
+      }
+    }
+    const equipeId = patron ? null : await idEquipeDeRang(tx, ctx.entrepriseId, rangEquipe);
 
     const siennes = await tx
       .select({ id: equipesDuChantier.id, jour: equipesDuChantier.jour })
@@ -463,7 +483,7 @@ export async function basculerEquipeDuChantier(
           eq(equipesDuChantier.entrepriseId, ctx.entrepriseId),
           eq(equipesDuChantier.chantierId, chantierId),
           eq(equipesDuChantier.demi, demi),
-          eq(equipesDuChantier.equipeId, equipeId)
+          equipeId === null ? isNull(equipesDuChantier.equipeId) : eq(equipesDuChantier.equipeId, equipeId)
         )
       );
 
@@ -473,10 +493,11 @@ export async function basculerEquipeDuChantier(
         { jour: le.datePlanifiee, moment: le.creneauDebut, dureeDemiJournees: le.dureeDemiJournees },
         await lireLesCreneaux(tx, chantierId)
       );
-      const lignes: LigneEquipe<string>[] = siennes.map((l) => ({ jour: l.jour, demi, equipe: equipeId }));
+      const lignes: LigneEquipe<string | null>[] = siennes.map((l) => ({ jour: l.jour, demi, equipe: equipeId }));
       const bascule = basculerCeJour(lignes, creneaux, jour, demi, equipeId);
 
-      if (!bascule.cochee) {
+      // Le patron n'a pas d'absence à lui : elles se notent par salarié.
+      if (!bascule.cochee && equipeId !== null) {
         // **Personne n'est envoyé là où il n'est pas** — même règle que plus
         // bas, ramenée aux jours qu'on ajoute : on refuse seulement s'il n'est
         // là AUCUN d'eux (sa proposition C, §293).
@@ -514,7 +535,7 @@ export async function basculerEquipeDuChantier(
     // **Décocher reste toujours possible**, et ce n'est pas une tolérance :
     // c'est la seule façon de réparer une coche antérieure au congé, qui est
     // exactement l'état qu'il a photographié.
-    if (!deja) {
+    if (!deja && equipeId !== null) {
       const absences = await absencesDeLEquipe(tx, ctx.entrepriseId, equipeId);
       if (cocheRefusee(rangEquipe, le, absences, false, demi)) {
         // **On rend l'état INCHANGÉ, jamais `null` et jamais une exception.**
@@ -553,9 +574,9 @@ async function lireEquipesDuChantier(
   chantierId: string
 ): Promise<EquipesDuChantier> {
   const lignes = await tx
-    .select({ jour: equipesDuChantier.jour, demi: equipesDuChantier.demi, rang: equipes.rang })
+    .select({ jour: equipesDuChantier.jour, demi: equipesDuChantier.demi, rang: RANG_DE_LA_COCHE })
     .from(equipesDuChantier)
-    .innerJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
+    .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
     .where(
       and(
         eq(equipesDuChantier.entrepriseId, entrepriseId),
@@ -844,7 +865,11 @@ export async function planifierDansLaTransaction(
     );
 
   const [entreprise] = await tx
-    .select({ nombreEquipes: entreprises.nombreEquipes, nombreSalaries: entreprises.nombreSalaries })
+    .select({
+      nombreEquipes: entreprises.nombreEquipes,
+      nombreSalaries: entreprises.nombreSalaries,
+      patronSurLesChantiers: entreprises.patronSurLesChantiers,
+    })
     .from(entreprises)
     .where(eq(entreprises.id, ctx.entrepriseId))
     .limit(1);
@@ -911,7 +936,11 @@ export async function planifierDansLaTransaction(
         ...(equipesPosees.get(a.id) ?? {}),
         creneaux: creneauxPoses.get(a.id) ?? null,
       })),
-    { capacite: nombreEquipes, personnes: entreprise?.nombreSalaries ?? 0 },
+    effectifDe({
+      nombreEquipes,
+      nombreSalaries: entreprise?.nombreSalaries ?? 0,
+      patronSurLesChantiers: entreprise?.patronSurLesChantiers ?? false,
+    }),
     absentsParCreneau(absences)
   );
   const automatique = departPossible(datePlanifiee, duree, occupation, nombreEquipes) ?? "matin";
@@ -1153,10 +1182,10 @@ export async function listerChantiersPourPlanning(ctx: Ctx) {
         chantierId: equipesDuChantier.chantierId,
         jour: equipesDuChantier.jour,
         demi: equipesDuChantier.demi,
-        rang: equipes.rang,
+        rang: RANG_DE_LA_COCHE,
       })
       .from(equipesDuChantier)
-      .innerJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
+      .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
       .where(eq(equipesDuChantier.entrepriseId, ctx.entrepriseId));
 
     const parChantier = new Map<string, { jour: string | null; demi: string; rang: number }[]>();

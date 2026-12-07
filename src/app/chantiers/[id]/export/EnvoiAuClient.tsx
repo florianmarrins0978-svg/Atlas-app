@@ -264,6 +264,8 @@ function Contenu({
     chantiers: preparation?.planning.chantiers ?? [],
     nombreEquipes,
     nombreSalaries,
+    patronSurLesChantiers: preparation?.planning.patronSurLesChantiers ?? false,
+    vuParLePatron: preparation?.planning.vuParLePatron ?? true,
     absences: preparation?.planning.absences ?? [],
     equipesNommees: preparation?.planning.equipesNommees ?? [],
   });

@@ -101,6 +101,11 @@ export async function contextePlanning(ctx: Ctx, maintenant: Date) {
     // sans les deux, et la table ne porte que des noms (`ARCHITECTURE.md` §51).
     nombreEquipes: entreprise?.nombreEquipes ?? 1,
     nombreSalaries: entreprise?.nombreSalaries ?? 0,
+    // Le patron se coche-t-il aussi (migration 0216) : il compte alors parmi
+    // les gens, et « Vous » s'ajoute aux noms d'une demi-journée.
+    patronSurLesChantiers: entreprise?.patronSurLesChantiers ?? false,
+    // Qui lit : le patron se lit « Vous », les autres lisent « Le patron ».
+    vuParLePatron: !acces || acces.role === "proprietaire",
     equipesNommees: equipesNommees.map((e) => ({ rang: e.rang, nom: e.nom, photo: e.photo })),
     absences,
     // **Les couleurs de l'entreprise ET l'apparence de la personne** (sa

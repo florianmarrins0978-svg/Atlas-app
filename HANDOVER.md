@@ -1,10 +1,13 @@
 # Reprendre le travail
 
-## LA RÈGLE DU « COMPLET » (7 décembre 2026) : CODÉE, BATTERIE EN ATTENTE DE SON « OUI »
+## LA RÈGLE DU « COMPLET » ET LA CASE PATRON (7 décembre 2026) : CODÉES, BATTERIE EN ATTENTE DE SON « OUI »
 
-- **une seule pièce décide du remplissage** : `placesPrises` (`src/lib/equipes.ts`), avec `Effectif` (`capacite` = `nombre_equipes`, `personnes` = `nombre_salaries`). `equipesMobilisees` et `fusionnerAbsences` n'existent plus ; ne pas les recréer ;
+- **une seule pièce décide du remplissage** : `placesPrises` (`src/lib/equipes.ts`), avec `Effectif`. **Il se construit par `effectifDe`**, jamais à la main : `capacite` = `nombre_equipes`, `personnes` = `nombre_salaries` plus un quand le patron se coche (`patronSeCoche`). `equipesMobilisees` et `fusionnerAbsences` n'existent plus ; ne pas les recréer ;
+- **la coche du patron** (§651, migration 0216) : une ligne d'`equipes_du_chantier` avec `equipe_id` NULL, rang `RANG_DU_PATRON` (0) à l'écran. Pour la LIRE, `RANG_DE_LA_COCHE` et un `leftJoin` sur `equipes` (`occupation-chantiers.ts`) ; une jointure interne l'écarte, ce qui est voulu pour les jours travaillés, les absences et les fiches. Dans `basculerEquipeDuChantier`, le rang 0 se traite AVANT `idEquipeDeRang`, qui borne à 1 ;
+- **éteindre le réglage retire ses coches** (`poserPatronSurLesChantiers`) : aucune lecture n'a donc à relire le réglage ;
+- **son nom à l'écran** : `nomDeLaCoche` (« Vous » pour lui, « Le patron » pour un autre lecteur, `vuParLePatron` de `contextePlanning`) ;
+- **pour regarder l'écran en développement, `localhost`, jamais `127.0.0.1`** : Next 16 bloque alors les ressources de développement (`allowedDevOrigins`), la page ne s'hydrate pas, et aucun geste ne répond, sans erreur dans la console ;
 - **`compterOccupation(planifies, effectif, absents)` et `occupationDemi(pris, effectif, absents, gensDe)`** : les deux paramètres sont obligatoires, à dessein ; les absents se comptent par `absentsParCreneau` et entrent AVANT la règle ;
-- **la case patron** ajoutera un à `personnes` quand elle est allumée : c'est tout ce qu'elle change au calcul ;
 - **`contrainteSurHorizon`** (`preparation-envoi.ts`) ne lit toujours ni absences ni agenda : écart d'avant ce lot, dans `TODO.md`.
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE

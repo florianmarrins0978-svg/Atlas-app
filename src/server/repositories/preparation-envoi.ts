@@ -5,7 +5,7 @@ import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { fusionnerOccupationExterne } from "../../lib/agenda-externe";
 import { absentsParCreneau } from "../../lib/absences-equipe";
-import type { Effectif } from "../../lib/equipes";
+import { effectifDe, type Effectif } from "../../lib/equipes";
 import { periodesOccupeesExterieures } from "./agendas-externes";
 import { reconfirmerLeSiret } from "./entreprises";
 import {
@@ -79,8 +79,10 @@ export type PreparationEnvoi = {
   horizon: { debut: JourIso; fin: JourIso };
   /** Nombre d'équipes de l'entreprise — combien de chantiers tiennent le même jour. */
   nombreEquipes: number;
-  /** Combien de gens on coche sur les chantiers : `placesPrises` en a besoin. */
+  /** Combien de salariés on coche sur les chantiers : `placesPrises` en a besoin. */
   nombreSalaries: number;
+  /** Le patron se coche-t-il aussi (migration 0216) : `effectifDe` le compte. */
+  patronSurLesChantiers: boolean;
   /**
    * Durée que ce chantier va réserver, en demi-journées. Elle commande les
    * jours proposables : une demi-journée tient là où une journée entière ne
@@ -255,6 +257,7 @@ export async function preparerEnvoi(
       .select({
         nombreEquipes: entreprises.nombreEquipes,
         nombreSalaries: entreprises.nombreSalaries,
+        patronSurLesChantiers: entreprises.patronSurLesChantiers,
         // Ce que le devis portera en partant : il se recompose depuis
         // l'entreprise au moment de l'envoi (`getOuCreerDevisBrouillon`).
         nom: entreprises.nom,
@@ -320,7 +323,11 @@ export async function preparerEnvoi(
     const occupation = fusionnerOccupationExterne(
       compterOccupation(
         planifies,
-        { capacite: nombreEquipes, personnes: entreprise?.nombreSalaries ?? 0 },
+        effectifDe({
+          nombreEquipes,
+          nombreSalaries: entreprise?.nombreSalaries ?? 0,
+          patronSurLesChantiers: entreprise?.patronSurLesChantiers ?? false,
+        }),
         absentsParCreneau(absences)
       ),
       periodesExterieures,
@@ -390,6 +397,7 @@ export async function preparerEnvoi(
       destinataire,
       nombreEquipes,
       nombreSalaries: entreprise?.nombreSalaries ?? 0,
+      patronSurLesChantiers: entreprise?.patronSurLesChantiers ?? false,
       horizon: fenetrePatron(maintenant),
       joursLibres: premiersJoursLibres(
         maintenant,
@@ -561,10 +569,7 @@ export async function verifierJourPropose(
   // L'occupation est relue sur l'horizon entier : celle de `preparerEnvoi` ne
   // porte que sur trois mois, et un jour à six mois y serait vu libre à tort —
   // faute de savoir ce qui s'y trouve, pas parce qu'il l'est.
-  const contrainte = await contrainteSurHorizon(ctx, chantierId, horizon, {
-    capacite: preparation.nombreEquipes,
-    personnes: preparation.nombreSalaries,
-  });
+  const contrainte = await contrainteSurHorizon(ctx, chantierId, horizon, effectifDe(preparation));
 
   // ═══════════════════════════════════════════════════════════════════════
   // **UN JOUR TRÈS PROCHE SE PRÉVIENT, IL NE SE REFUSE PLUS.**

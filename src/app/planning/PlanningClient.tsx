@@ -33,7 +33,7 @@ import {
   occupationDemi,
   type Demi,
 } from "@/lib/planning-jour";
-import { libelleSalarie, salariesAffiches } from "@/lib/equipes";
+import { effectifDe, lignesACocher, nomDeLaCoche, patronSeCoche, salariesAffiches } from "@/lib/equipes";
 import type { DonneesDatesDuMois } from "./DatesDuMois";
 import { datesDuMois as grouperLesDatesDuMois, type EnvoiDesDates } from "@/lib/dates-du-mois";
 import PortesDuChantier from "./PortesDuChantier";
@@ -131,6 +131,8 @@ export default function PlanningClient({
   initialChantiers,
   nombreEquipes = 1,
   nombreSalaries = 0,
+  patronSurLesChantiers = false,
+  vuParLePatron = true,
   equipesNommees = [],
   bandeauAgenda = null,
   absences = [],
@@ -155,6 +157,10 @@ export default function PlanningClient({
    * n'a pas.
    */
   nombreSalaries?: number;
+  /** Le patron part-il lui-même sur les chantiers (migration 0216) ? */
+  patronSurLesChantiers?: boolean;
+  /** Le lecteur est-il le patron : sa coche se lit « Vous », sinon « Le patron ». */
+  vuParLePatron?: boolean;
   equipesNommees?: { rang: number; nom: string | null; photo?: string | null }[];
   /**
    * Ce que le haut de l'écran dit de l'agenda, décidé par
@@ -666,7 +672,7 @@ export default function PlanningClient({
       const cle = cleCreneau({ jour, moment: demi });
       return occupationDemi(
         parCreneau.get(cle) ?? [],
-        { capacite: nombreEquipes, personnes: nombreSalaries },
+        effectifDe({ nombreEquipes, nombreSalaries, patronSurLesChantiers }),
         absentesParCreneau.get(cle) ?? 0,
         // **Ce que l'écran sait déjà, et qu'il ne disait pas à la charge.** Les
         // gens cochés sur la demi-journée sont sous les yeux du patron ; les
@@ -682,12 +688,16 @@ export default function PlanningClient({
         (c) => equipesDuJour(c.equipes, jour)[demi].length
       );
     },
-    [parCreneau, absentesParCreneau, nombreEquipes, nombreSalaries]
+    [parCreneau, absentesParCreneau, nombreEquipes, nombreSalaries, patronSurLesChantiers]
   );
 
   const lignesEquipes = useMemo(
     () => salariesAffiches(equipesNommees, nombreSalaries),
     [equipesNommees, nombreSalaries]
+  );
+  const lignesCochables = useMemo(
+    () => lignesACocher(lignesEquipes, patronSeCoche({ nombreSalaries, patronSurLesChantiers })),
+    [lignesEquipes, nombreSalaries, patronSurLesChantiers]
   );
 
   /**
@@ -698,10 +708,8 @@ export default function PlanningClient({
    * troisième sans avoir touché le deuxième (`src/lib/equipes.ts`).
    */
   const nomEquipe = useCallback(
-    (rang: number) =>
-      libelleSalarie(lignesEquipes.find((e) => e.rang === rang) ?? null, nombreSalaries) ??
-      `Salarié ${rang}`,
-    [lignesEquipes, nombreSalaries]
+    (rang: number) => nomDeLaCoche(rang, lignesEquipes, nombreSalaries, vuParLePatron),
+    [lignesEquipes, nombreSalaries, vuParLePatron]
   );
 
   /**
@@ -1482,6 +1490,7 @@ export default function PlanningClient({
     nomEquipe,
     tetesDe,
     lignesEquipes,
+    lignesACocher: lignesCochables,
     occupationDe,
     chantiersDuJour,
     basculerEquipe,

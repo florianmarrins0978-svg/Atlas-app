@@ -9,7 +9,7 @@
  * | | |
  * |---|---|
  * | **quand** | LE JOUR de l'intervention, au retour : un chiffre tapé le soir même est juste, retrouvé huit mois plus tard il ne l'est pas (9 octobre 2026) |
- * | **qui** | les salariés cochés sur la demi-journée ; le patron seulement s'il n'a aucun salarié (*« le patron n'est pas sur le chantier »*) |
+ * | **qui** | les salariés cochés sur la demi-journée ; le patron s'il n'a aucun salarié (*« le patron n'est pas sur le chantier »*), ou s'il s'y est coché lui-même (sa case du 7 décembre 2026, migration 0216) |
  * | **combien** | de 0 à 24 h, et les minutes une par une, de 00 à 59 (*« il faut pouvoir mettre n'importe quel nombre d'heures »*, 8 novembre 2026) |
  *
  * **Une seule règle pour l'écran et le serveur** (`CLAUDE.md` §3) : la liste
@@ -25,7 +25,7 @@
 import type { AbsenceEquipe } from "./absences-equipe";
 import { avecCivilite, type CiviliteChoisie } from "./civilite";
 import type { Creneau, JourIso } from "./disponibilites";
-import { libelleSalarie, MAX_SALARIES } from "./equipes";
+import { libelleSalarie, MAX_SALARIES, RANG_DU_PATRON } from "./equipes";
 import { caseParDefaut, caseRetenue, NUMERO_DU_PATRON } from "./services-a-la-personne";
 import { partsAuPlanning, type Coche } from "./zones-deplacement";
 
@@ -127,7 +127,9 @@ export type IntervenantDuJour = { numero: number; nom: string | null; libelle: s
  * - **aucun salarié** : le patron, n° 0, seul intervenant possible ;
  * - **des salariés** : ceux que le planning met sur le chantier ce jour-là
  *   (`partsAuPlanning`), dans l'ordre des rangs. Le patron n'y est pas, sa
- *   règle du 9 octobre 2026. Un salarié sans numéro (entreprise en lecture
+ *   règle du 9 octobre 2026, **sauf s'il s'y est coché « Vous »** (sa case du
+ *   7 décembre 2026) : il passe alors en tête, n° 0, lu par la même règle que
+ *   ses gars. Un salarié sans numéro (entreprise en lecture
  *   seule, ligne jamais numérotée) n'a pas de ligne : une heure sans numéro ne
  *   servirait à aucune attestation.
  */
@@ -143,13 +145,14 @@ export function intervenantsDuJour(p: {
 }): IntervenantDuJour[] {
   if (!p.chantier.creneaux.some((c) => c.jour === p.jour)) return [];
   const nombre = Number.isFinite(p.nombreSalaries) ? Math.min(MAX_SALARIES, Math.max(0, Math.trunc(p.nombreSalaries))) : 0;
-  if (nombre === 0) {
-    const nom = p.patron?.trim() || null;
-    return [{ numero: NUMERO_DU_PATRON, nom, libelle: nom ?? "Vous" }];
-  }
+  const nomDuPatron = p.patron?.trim() || null;
+  const patron: IntervenantDuJour = { numero: NUMERO_DU_PATRON, nom: nomDuPatron, libelle: nomDuPatron ?? "Vous" };
+  if (nombre === 0) return [patron];
   const pose = { id: p.chantier.id, nom: p.chantier.nom, adresse: null, position: null, creneaux: p.chantier.creneaux };
   const parRang = new Map(p.salaries.map((s) => [s.rang, s]));
   const intervenants: IntervenantDuJour[] = [];
+  // Ses coches n'ont pas d'absence : elles se notent par salarié.
+  if (partsAuPlanning(RANG_DU_PATRON, [p.jour], [pose], p.coches, []).has(p.jour)) intervenants.push(patron);
   for (let rang = 1; rang <= nombre; rang++) {
     const siennes = p.absences.filter((a) => a.rang === rang);
     if (!partsAuPlanning(rang, [p.jour], [pose], p.coches, siennes).has(p.jour)) continue;

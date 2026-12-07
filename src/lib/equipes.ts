@@ -123,13 +123,83 @@ export function salariesAffiches<T extends SalarieNommable>(
   return Array.from({ length: borne }, (_, i) => parRang.get(i + 1) ?? { rang: i + 1, nom: null });
 }
 
+/**
+ * Le rang du patron sur une demi-journée (migration 0216). Les salariés vont
+ * de 1 à `MAX_SALARIES` ; 0 n'en désigne aucun, et `libelleSalarie` n'en tire
+ * jamais un nom : « Vous » s'écrit là où il se coche.
+ */
+export const RANG_DU_PATRON = 0;
+
+/**
+ * Le nom d'une coche sur une demi-journée : le patron, puis le nom du salarié,
+ * son rang en repli. Le planning et l'écran d'envoi l'écrivent sous la même
+ * pastille : une seule lecture.
+ *
+ * **« Vous » pour le patron qui lit, « Le patron » pour les autres** : un
+ * salarié qui ouvre le planning lirait sinon « Vous » sur un chantier où il
+ * n'est pas.
+ */
+export function nomDeLaCoche(
+  rang: number,
+  salaries: readonly SalarieNommable[],
+  nombreSalaries: number,
+  vuParLePatron: boolean
+): string {
+  if (rang === RANG_DU_PATRON) return vuParLePatron ? "Vous" : "Le patron";
+  return libelleSalarie(salaries.find((e) => e.rang === rang) ?? null, nombreSalaries) ?? `Salarié ${rang}`;
+}
+
+/**
+ * Ce qui se coche sur une demi-journée : « Vous » d'abord quand il part sur
+ * les chantiers (`patronSeCoche`), puis les salariés. **La liste des absents
+ * n'en passe pas par ici** : un congé se note par salarié, le patron n'en a pas.
+ */
+export function lignesACocher<T extends SalarieNommable>(
+  salaries: readonly T[],
+  patron: boolean
+): (T | SalarieNommable)[] {
+  return patron ? [{ rang: RANG_DU_PATRON, nom: null }, ...salaries] : [...salaries];
+}
+
 /** Ce qui décide du remplissage : combien de chantiers par jour, et combien de gens. */
 export type Effectif = {
   /** `entreprises.nombre_equipes` : combien de chantiers tiennent dans une demi-journée. */
   capacite: number;
-  /** `entreprises.nombre_salaries` : combien de gens on coche sur les chantiers. */
+  /** Combien de gens on coche sur les chantiers : `effectifDe` le compte. */
   personnes: number;
 };
+
+/** Ce que l'entreprise a réglé, tel que la base le porte. */
+export type ReglageDeLEquipe = {
+  nombreEquipes: number;
+  nombreSalaries: number;
+  patronSurLesChantiers: boolean;
+};
+
+/**
+ * « Vous » se coche-t-il sur une demi-journée ?
+ *
+ * **Seulement s'il part sur les chantiers ET qu'il a des salariés** : la
+ * planche choisie le 7 décembre 2026 fait partir la ligne avec eux, *« seul,
+ * il n'y a rien à cocher »*. Les réglages, le planning et le serveur qui
+ * accepte la coche lisent tous cette fonction (`CLAUDE.md` §3).
+ */
+export function patronSeCoche(reglage: Omit<ReglageDeLEquipe, "nombreEquipes">): boolean {
+  return reglage.patronSurLesChantiers && entier(reglage.nombreSalaries) > 0;
+}
+
+/**
+ * L'effectif du planning : la capacité, et les gens, patron compris quand il
+ * se coche. **Chaque chemin d'occupation le construit ici** (le planning,
+ * l'écran d'envoi, la réponse du client) : un chemin qui oublierait le patron
+ * fermerait un jour que les autres laissent ouvert.
+ */
+export function effectifDe(reglage: ReglageDeLEquipe): Effectif {
+  return {
+    capacite: reglage.nombreEquipes,
+    personnes: entier(reglage.nombreSalaries) + (patronSeCoche(reglage) ? 1 : 0),
+  };
+}
 
 /** Ce qu'une demi-journée porte, compté par l'appelant. */
 export type DemiACompter = {

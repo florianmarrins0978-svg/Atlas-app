@@ -109,6 +109,9 @@ export default async function EquipePage({
   const jours = (entreprise?.nombreSalaries ?? 0) > 0 ? await chargerJoursTravailles(ctx, (await searchParams).mois) : null;
 
   const agendaRelie = (google.relie && google.actif) || (apple.relie && apple.actif);
+  // Le rond de « Vous » porte l'initiale que la ligne Accès lui montre déjà.
+  const moi = acces.find((p) => p.utilisateurId === ctx.utilisateurId);
+  const initialeDuPatron = (moi?.nom ?? moi?.email ?? "").trim().charAt(0).toUpperCase();
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -165,6 +168,8 @@ export default async function EquipePage({
           initialNombreSalaries={entreprise?.nombreSalaries ?? 0}
           initialNoms={equipes.map((e) => ({ rang: e.rang, nom: e.nom, photo: e.photo }))}
           numeros={numeros}
+          initialPatronSurLesChantiers={entreprise?.patronSurLesChantiers ?? false}
+          initialeDuPatron={initialeDuPatron}
         />
 
         {/* Sous « Combien de salariés ? », avant Absences : là où il l'a

@@ -7,6 +7,7 @@ import { and, asc, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-or
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
 import { fusionnerOccupationExterne, type PeriodeOccupee } from "../../lib/agenda-externe";
+import { effectifDe } from "../../lib/equipes";
 import { absentsParCreneau } from "../../lib/absences-equipe";
 import {
   periodesOccupeesPourEntreprise,
@@ -163,7 +164,11 @@ export async function contrainteDuPlanning(
     }));
 
   const [entreprise] = await tx
-    .select({ nombreEquipes: entreprises.nombreEquipes, nombreSalaries: entreprises.nombreSalaries })
+    .select({
+      nombreEquipes: entreprises.nombreEquipes,
+      nombreSalaries: entreprises.nombreSalaries,
+      patronSurLesChantiers: entreprises.patronSurLesChantiers,
+    })
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId))
     .limit(1);
@@ -219,7 +224,11 @@ export async function contrainteDuPlanning(
     occupation: fusionnerOccupationExterne(
       compterOccupation(
         planifies,
-        { capacite: nombreEquipes, personnes: entreprise?.nombreSalaries ?? 0 },
+        effectifDe({
+          nombreEquipes,
+          nombreSalaries: entreprise?.nombreSalaries ?? 0,
+          patronSurLesChantiers: entreprise?.patronSurLesChantiers ?? false,
+        }),
         absentsParCreneau(absences)
       ),
       periodesExterieures,
