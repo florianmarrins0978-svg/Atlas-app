@@ -553,7 +553,10 @@ retransmet — un document périmé le ferait travailler sur une version disparu
   préfixe `atlas-` des rendez-vous) : les renommer casse sans rien montrer
   (`ARCHITECTURE.md` §581). `scripts/test-nom-cause.ts` refuse le vieux nom
   dans un texte de `src/` ; seules les conditions générales publiées y
-  échappent, jusqu'à leur version nouvelle.
+  échappent, jusqu'à leur version nouvelle. **Un nom de fichier qu'il
+  télécharge n'est pas un nom interne** (7 décembre 2026, sa capture
+  « atlas-cause-2026-12-06.zip ») : il commence par `cause-`, et le contrôle
+  le lit aussi.
 - **Pas de flèches décoratives au bout des libellés.** Sa consigne du 25 août
   2026 : *« arrête de mettre des flèches, c'est moche »*. Le « → » (et le « › »)
   ajouté à la fin d'un bouton ou d'un lien — « Régler à la main → », « Créer le

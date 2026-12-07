@@ -16,6 +16,13 @@
    mot entier en capitale ne touche pas ; et les conditions générales déjà
    publiées, qui ne changeront que par une version nouvelle acceptée par
    chacun. Une exception se nomme plus bas, avec sa raison.
+
+   **Un nom de fichier qu'il télécharge n'est pas un nom interne** (sa capture
+   du 7 décembre 2026, « Mes données » : *« là aussi, il y a marqué Atlas
+   encore »*). « atlas-cause-2026-12-06.zip » est en minuscules, et le mot
+   entier en capitale ne le voyait pas ; il le lit pourtant, à l'écran et dans
+   ses fichiers. Un fichier rangé sur le serveur (`/tmp/atlas-…`) reste
+   interne : il commence par un chemin.
    ======================================================================= */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -23,11 +30,15 @@ import path from "node:path";
 // La même lecture sans commentaires que les contrôles des flèches et des
 // tirets : deux copies auraient divergé (`CLAUDE.md` §3).
 import { sansCommentaires } from "./_sans-commentaires";
+import { nomFichierSauvegarde } from "../src/lib/nom-sauvegarde";
 
 const RACINE = path.join(__dirname, "..", "src");
 // Avec une majuscule ou tout en capitales, jamais en minuscules : `atlas-`,
 // `data-atlas` et les noms internes gardent atlas (`ARCHITECTURE.md` §581).
 const VIEUX_NOM = /\b(?:Atlas|ATLAS)\b/;
+// Un nom de fichier qui arrive chez lui : `atlas-` au début du nom, jusqu'à une
+// extension qu'il ouvre. Précédé d'un `/`, c'est un chemin du serveur.
+const FICHIER_AU_VIEUX_NOM = /(?<![\/\w])atlas-[^"'`\s]*\.(?:zip|txt|pdf|csv|xlsx?|ics)\b/;
 
 const AUTORISES: { fichier: string; motif?: RegExp; pourquoi: string }[] = [
   {
@@ -47,7 +58,9 @@ const AUTORISES: { fichier: string; motif?: RegExp; pourquoi: string }[] = [
 
 /** Les lignes d'un fichier où le vieux nom se lit hors commentaire. */
 function lignesAuVieuxNom(source: string): number[] {
-  return sansCommentaires(source).flatMap((ligne, i) => (VIEUX_NOM.test(ligne) ? [i + 1] : []));
+  return sansCommentaires(source).flatMap((ligne, i) =>
+    VIEUX_NOM.test(ligne) || FICHIER_AU_VIEUX_NOM.test(ligne) ? [i + 1] : []
+  );
 }
 
 function fichiers(dossier: string): string[] {
@@ -69,7 +82,10 @@ assert.deepEqual(lignesAuVieuxNom(`<p>\n  Atlas prépare le devis…\n</p>`), [2
 assert.deepEqual(lignesAuVieuxNom(`<span>\n  ATLAS\n</span>`), [2], "le vieux nom en capitales n'est pas vu");
 assert.deepEqual(lignesAuVieuxNom(`// Atlas range ici\nconst x = 2;`), [], "un commentaire est pris pour un libellé");
 assert.deepEqual(lignesAuVieuxNom(`const r = "atlas-" + id; estEvenementAtlas(r);`), [], "un nom interne est pris pour un libellé");
-console.log("✅ Le contrôle sait échouer : un libellé au vieux nom est vu, un commentaire et un nom interne ne le sont pas");
+assert.deepEqual(lignesAuVieuxNom("return `atlas-${nom}-${jour}.zip`;"), [1], "le nom de sa sauvegarde n'est pas vu");
+assert.deepEqual(lignesAuVieuxNom(`lien.download = "atlas-codes-de-secours.txt";`), [1], "un fichier téléchargé au vieux nom n'est pas vu");
+assert.deepEqual(lignesAuVieuxNom(`const F = "/tmp/atlas-mise-a-jour.txt";`), [], "un fichier du serveur est pris pour un fichier à lui");
+console.log("✅ Le contrôle sait échouer : un libellé ou un fichier téléchargé au vieux nom est vu, un commentaire, un nom interne et un fichier du serveur ne le sont pas");
 
 const coupables: string[] = [];
 let lignesLues = 0;
@@ -97,3 +113,12 @@ assert.equal(
 );
 
 console.log(`✅ ${lignesLues.toLocaleString("fr")} lignes lues, aucun texte de l'appli ne dit plus Atlas (${AUTORISES.length} exceptions nommées)`);
+
+/* **Le nom de sa sauvegarde dit Cause, une fois.** Sa capture du 7 décembre
+   2026 portait « atlas-cause-2026-12-06.zip » ; son entreprise s'appelle
+   Cause, et « cause-cause-… » se lirait comme une faute. */
+const JOUR_ESSAI = new Date("2026-12-06T12:00:00Z");
+assert.equal(nomFichierSauvegarde("Cause", JOUR_ESSAI), "cause-2026-12-06.zip", "sa sauvegarde ne dit pas Cause une fois");
+assert.equal(nomFichierSauvegarde("Eden Nature", JOUR_ESSAI), "cause-eden-nature-2026-12-06.zip", "la sauvegarde d'un autre artisan ne dit pas Cause");
+assert.equal(nomFichierSauvegarde("Cause Paysage", JOUR_ESSAI), "cause-paysage-2026-12-06.zip", "le nom de l'appli se répète");
+console.log("✅ La sauvegarde s'appelle « cause-… », et la marque ne se répète pas");

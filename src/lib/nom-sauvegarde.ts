@@ -16,7 +16,12 @@
  */
 export function nomFichierSauvegarde(nomEntreprise: string, quand: Date): string {
   const jour = quand.toISOString().slice(0, 10);
-  return `atlas-${partieDeNom(nomEntreprise)}-${jour}.zip`;
+  // **La marque une fois** (sa capture du 7 décembre 2026 : « atlas-cause-… »,
+  // *« c'est Cause, la marque »*). Une entreprise qui porte déjà le nom de
+  // l'appli, la sienne d'abord, recevrait sinon « cause-cause-… ».
+  const nom = partieDeNom(nomEntreprise);
+  const debut = nom === "cause" || nom.startsWith("cause-") ? nom : `cause-${nom}`;
+  return `${debut}-${jour}.zip`;
 }
 
 /**
