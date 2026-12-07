@@ -15,6 +15,15 @@ courant, sans capitales. **B** : la lettre des titres (`--font-display`),
 14 px. « Aujourd'hui » : 8,5 px en capitales à 0,14 em. « En Nuit » pour les
 deux. **Rien n'est codé.**
 
+**Sa réponse du soir** : *« j'aime bien la B, mais mets-les un peu plus gras
+pour voir ce que ça donne, et la A aussi »* (« plus grave » dans sa dictée).
+D'où l'interrupteur « En gras », allumé à l'ouverture, sur la B : **A en gras**
+600 au repos et 700 pour l'onglet courant ; **B en gras** 700 partout (la serif
+n'a pas de demi-gras). La question est donc maintenant : B, en gras ou non. B en
+gras mesure 57,9 px (Times) à 59,8 (Caladea) pour « Chantiers » à 14 px, mais
+75,3 avec DejaVu Serif Bold, la plus large mesurée, qui déborde même à 390 :
+à vérifier sur un Android avant de coder.
+
 **Ce qu'il faut savoir avant de coder son choix** : (1) le 28 octobre il avait
 répondu « la barre du bas on n'y touche pas » devant `fondations.html` ; sa
 demande du 7 décembre rouvre le sujet, et la ligne « `AtlasBottomNav` ne bouge
