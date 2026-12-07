@@ -57,6 +57,7 @@ relues à chaque session) :
 32. [Si je supprime un client, où reste sa facture ?](#32-si-je-supprime-un-client-où-reste-sa-facture-)
 33. [Si un artisan supprime son compte, Atlas peut-il garder ses factures ?](#33-si-un-artisan-supprime-son-compte-atlas-peut-il-garder-ses-factures-)
 34. [Que se passe-t-il quand je rattache un diagnostic à un chantier ?](#34-que-se-passe-t-il-quand-je-rattache-un-diagnostic-à-un-chantier-)
+35. [Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?](#35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-)
 
 ---
 
@@ -2277,3 +2278,70 @@ Montrer le diagnostic sur la fiche du chantier, ou une liste des diagnostics
 passés. Rien n'est décidé : une planche sur le vrai écran d'abord, si vous le
 voulez.
 
+---
+
+## 35. Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?
+
+*Votre question du 7 décembre 2026 : « si les gens prennent l'abonnement dans
+l'application, Apple me prend 30 %, c'est bien ça ? Et si on met un bouton
+"Modifier mon abonnement" qui renvoie vers notre site ? »* Les textes d'Apple
+ont été lus ce jour-là, en vigueur en France depuis le 1er octobre 2026.
+
+### La réponse courte
+
+Aujourd'hui, **Apple ne prend rien** : Cause s'installe depuis Safari, sans
+passer par l'App Store. Le jour où Cause sera sur l'App Store, la solution qui
+ne coûte rien est que **l'appli iPhone ne vende rien du tout** : l'abonnement
+se prend et se change sur le site. Le bouton vers le site coûte 10 %, et il est
+déconseillé.
+
+### Ce qu'Apple prend, selon la façon de payer
+
+| Comment l'artisan paie | Ce qu'Apple prend |
+|---|---|
+| il installe Cause depuis Safari (aujourd'hui) | **0 %** : Apple n'y est pour rien |
+| dans l'appli de l'App Store, par le paiement d'Apple | **15 %** pour vous (moins d'un million de dollars par an), 26 % au-delà. Les 30 % sont l'ancien tarif |
+| par Stripe, dans l'appli de l'App Store | **refusé** : Apple ne publie pas l'appli (règle 3.1.1) |
+| un bouton « Modifier mon abonnement » qui ouvre le site | **10 %** de ce qui est payé dans les 7 jours qui suivent le toucher |
+
+### Pourquoi le bouton vers le site est déconseillé
+
+Il est permis en France, mais Apple y met trois conditions :
+
+- proposer **aussi** un paiement dans l'appli, sur le même écran que le bouton ;
+- déclarer à Apple chaque mois toutes les transactions ;
+- garder ce choix pendant 12 mois.
+
+Pour 5 points de moins que le paiement d'Apple, il faudrait donc construire les
+deux systèmes et tenir une déclaration mensuelle.
+
+### Ce qui ne coûte rien
+
+L'appli iPhone ne vend rien, ne montre aucun prix et ne dit pas où payer. Même
+une phrase sans lien, du genre « rendez-vous sur cause.fr », compte pour Apple
+comme une offre de paiement. L'artisan prend et modifie son abonnement sur
+app.cause.fr dans son navigateur, et on peut le lui écrire **par e-mail** : ça,
+Apple l'autorise (règle 3.1.3).
+
+C'est ce que font vos concurrents. Leurs fiches App Store ont été lues le
+7 décembre 2026 : **Obat, Batappli, Tiime, Henrri et Extrabat** n'ont ni achat
+dans l'appli, ni lien vers un achat extérieur.
+
+### Ce que cela demandera le jour de l'App Store
+
+Cacher, dans l'appli iPhone seulement : l'écran Abonnement, les crédits IA
+payants et la carte bancaire demandée à l'inscription. C'est noté dans
+`TODO.md`, au paragraphe de la coque iPhone.
+
+### Ce qui reste incertain
+
+Aucune règle d'Apple ne décrit ce cas mot pour mot. Les concurrents directs ont
+été acceptés ainsi, donc la confiance est bonne (environ 85 %), sans être une
+garantie : Apple décide à la soumission, et s'il refuse, il dit quelle règle
+bloque.
+
+**Sources :** les règles de l'App Store
+(developer.apple.com/app-store/review/guidelines, règles 3.1.1 et 3.1.3), la
+page d'Apple sur les paiements en Europe
+(developer.apple.com/support/payment-options-on-the-app-store-in-the-eu) et
+l'annonce d'Apple du 18 août 2026.
