@@ -39343,3 +39343,40 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **Ce que ces chiffres ne disent pas** : le vrai trajet jusqu'à la base d'en ligne, le processeur d'en ligne (0,5 vCPU) et le réseau du téléphone. Le gain en ligne se lit sur son téléphone, pas ici.
 
 **Écarté** : garder l'adhésion en mémoire pour toute la requête. Une action qui change l'abonnement puis relit verrait l'ancien, et la lecture seule d'un essai terminé tiendrait à un cache. Regrouper en une transaction garde la vérification à sa place, une fois par écran.
+
+## §653 : Ce que l'application sait de la personne se lit en une requête, et une connexion à la base se garde cinq minutes
+
+**Sa demande du 7 décembre 2026**, après §652 : *« fait l'amélioration pour toute l'appli »*. Relevé requête par requête (une base qui journalise tout, un écran ouvert après l'autre) : avant que l'écran lise quoi que ce soit, chaque changement d'écran posait cinq questions sur la personne, l'une après l'autre, chacune dans sa transaction. Et après dix secondes de lecture, le serveur rouvrait ses connexions à la base.
+
+| | avant | maintenant |
+|---|---|---|
+| la personne : code e-mail en attente, compte existant, conditions acceptées, coupure des jetons, première adhésion, charte | une quinzaine d'allers en file, la charte relue jusqu'à trois fois | `lirePersonne` (`src/server/repositories/personne.ts`) : une transaction, quatre allers, une fois par rendu (`cache()`) |
+| les conditions en vigueur, lues par la garde | tout le texte des conditions, à chaque écran | `versionsEnVigueur` : l'identifiant, le type, la version, sans le texte |
+| `auth()` | lue par chaque garde et par `getCurrentCtx`, quatre fois | `sessionDeLaRequete` (`src/server/session-de-la-requete.ts`) : une fois par rendu |
+| la session fermée | après l'adhésion | en même temps que la personne (`Promise.all`) : sa clé est l'identifiant de session, elle reste lue à part |
+| une connexion restée dix secondes sans servir | refermée (réglage par défaut de `pg`), puis rouverte au toucher suivant : jusqu'à dix sur l'accueil, chacune avec sa preuve du mot de passe (SCRAM) et ses catalogues | gardée cinq minutes (`idleTimeoutMillis`, `keepAlive`), le plafond `max` inchangé ; `allowExitOnIdle` pour qu'un script ne reste pas suspendu cinq minutes (`src/server/db/client.ts`) |
+| Planning : les dates du mois des contrats | lues après tout le reste, parce qu'elles attendaient le rôle | le rôle d'abord (déjà lu par la garde, donc gratuit), puis tout part ensemble |
+
+**Une seule implémentation de chaque réponse** (`CLAUDE.md` §3) : `verificationEnAttente`, `utilisateurExiste`, `coupureDesJetons`, `charteDeLaPersonne`, les acceptations de `documentsAAccepter` et l'adhésion de `getCurrentCtx` lisent toutes `lirePersonne`. Ce qui reste à accepter se décide dans une fonction pure, `resteAAccepter` (`src/server/repositories/documents-legaux.ts`), la même pour la garde (les versions) et pour l'écran des conditions (les textes).
+
+**Le cloisonnement est celui d'avant** : `app.utilisateur_id` est posé dans la transaction de `lirePersonne`, et nulle part ailleurs (migrations 0012, 0014, 0091). `users` n'a pas de cloison : il est borné par l'identifiant de la session, jamais par une valeur venue de l'écran.
+
+**Drizzle n'écrit pas la table d'une colonne dans les champs d'une sélection à une seule table.** Dans une sous-requête, `"utilisateur_id" = "id"` se lit alors dans la table de la sous-requête : l'adhésion comparée à son propre `id`, donc jamais trouvée. `qualifiee()` écrit la table. `test-personne-db` a rougi sur huit cas sur neuf avant elle.
+
+**Ce qui change, et qui est voulu** : la personne se lit une fois par rendu. Si la base ne répond pas à ce moment-là, la garde et `getCurrentCtx` voient la même panne (avant, `getCurrentCtx` retentait sa propre lecture quelques millisecondes plus tard). Les gardes laissent passer comme avant ; `getCurrentCtx` lève comme avant quand sa lecture échoue. Une action serveur, une route ou une suite n'ont pas de mémoire de rendu : elles relisent à chaque appel.
+
+**Ce qui le tient** : `scripts/test-personne-db.ts`, 9 cas sous le rôle de l'application (la RLS s'applique) : les champs de la base, la première adhésion quand il y en a deux, rien d'une voisine, un compte sans adhésion, une personne disparue, les fonctions d'avant identiques, la garde et l'écran des conditions d'accord, quatre allers, aucune connexion rendue avec `app.utilisateur_id`. Vu rouge sur deux versions cassées : la dernière adhésion au lieu de la première (1 cas), la personne non posée (4 cas).
+
+**Mesuré le 7 décembre 2026**, version bâtie, base de démonstration, à travers le relais (environ deux millisecondes par aller ; quatre tours, dont deux après douze secondes de pause). « Avant » est la version de §652 :
+
+| écran | allers avant | allers après | toucher avant | toucher après |
+|---|---|---|---|---|
+| Planning | 89 | 77 | 203 à 238 ms | 140 à 161 ms |
+| Terminés | 55 | 44 | 218 à 275 ms | 180 à 213 ms |
+| Réglages | 44 | 33 | 163 à 198 ms | 150 à 169 ms |
+| Paysage | 28 | 17 | 121 à 187 ms | 91 à 104 ms |
+| Chantiers | 120 | 109 | 166 à 236 ms | 137 à 183 ms |
+
+Connexions rouvertes après une pause de douze secondes : de 2 à 10 selon l'écran, avant ; aucune, après.
+
+**Écarté** : partager le verdict d'adhésion de `withEntreprise` pour toute la requête (un aller de moins par transaction ; §652 l'a déjà écarté, et l'en-tête de `withEntreprise` promet une vérification à chaque appel) ; regrouper Chantiers (mesuré plus lent, §652) ; mêler la session fermée à la personne (une autre clé) ; toucher à `poserLesPassagesArrives`, qui écrit à chaque ouverture du Planning (une écriture voulue, hors de ce lot).

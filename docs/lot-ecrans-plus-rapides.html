@@ -61,7 +61,7 @@
 <p><strong>7 décembre 2026.</strong> Sa phrase : <em>« quand je clique pour passer de page en page, il y a presque une demi-seconde à chaque fois »</em>. Puis : <em>« code la correction et surtout teste-la avant de me proposer de lancer la batterie »</em>.</p>
 <h2 id="en-une-ligne">En une ligne</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Codé et éprouvé ici, pas en ligne.</strong> Terminés passe de 117 allers vers la base à 55, et d'environ 390 à 235 ms ; tous les écrans gagnent l'entrée. La batterie et les suites navigateur attendent son « oui ».</p>
+<p><strong>Codé et éprouvé ici, pas en ligne.</strong> Deux passages. Le premier : Terminés de 117 allers vers la base à 55. Le second, <em>« pour toute l'appli »</em> : onze allers de moins sur chaque écran, et plus aucune connexion à la base rouverte après une pause. Du début à la fin, au toucher : Terminés d'environ 400 à 200 ms, Planning de 265 à 150, Paysage de 160 à 100. La batterie et les suites navigateur attendent son « oui ».</p>
 <h2 id="ce-qui-change-point-par-point">Ce qui change, point par point</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -217,6 +217,130 @@
 <td>affichés ; Terminés vide parce que la démonstration n'a aucun chantier terminé (même réponse dans et hors de la transaction)</td>
 </tr>
 </tbody></table></div>
+<h2 id="second-passage--toute-lappli">Second passage : toute l'appli</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Sa demande : <em>« fait l'amélioration pour toute l'appli »</em>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Avant chaque écran, cinq questions sur la personne, en file (code e-mail, compte, conditions acceptées, coupure des jetons, adhésion, charte)</td>
+<td><strong>corrigé</strong> : une seule lecture, quatre allers au lieu d'une quinzaine</td>
+<td><code>src/server/repositories/personne.ts</code> (<code>lirePersonne</code>)</td>
+</tr>
+<tr>
+<td>La garde relisait tout le texte des conditions à chaque écran</td>
+<td><strong>corrigé</strong> : les versions seules ; la même règle décide pour la garde et pour l'écran</td>
+<td><code>src/server/repositories/documents-legaux.ts</code> (<code>resteAAccepter</code>)</td>
+</tr>
+<tr>
+<td>La session relue quatre fois</td>
+<td><strong>une fois</strong></td>
+<td><code>src/server/session-de-la-requete.ts</code></td>
+</tr>
+<tr>
+<td>Après dix secondes sans toucher, le serveur rouvrait ses connexions à la base (jusqu'à dix)</td>
+<td><strong>corrigé</strong> : gardées cinq minutes</td>
+<td><code>src/server/db/client.ts</code></td>
+</tr>
+<tr>
+<td>Planning : les dates du mois attendaient le reste</td>
+<td><strong>parties avec le reste</strong></td>
+<td><code>src/app/planning/page.tsx</code></td>
+</tr>
+<tr>
+<td>Chantiers</td>
+<td><strong>laissé</strong> : ses lectures en parallèle restent plus rapides (mesuré au premier passage)</td>
+<td></td>
+</tr>
+<tr>
+<td>Garder l'accès à l'entreprise en mémoire pour tout l'écran</td>
+<td><strong>refusé</strong> : un aller de moins, contre une vérification de moins à chaque lecture. Pas ce prix-là pour la sécurité</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p><strong>Mesuré</strong>, même méthode, quatre tours dont deux après douze secondes de pause. « Avant » est la version du premier passage.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Allers avant</th>
+<th>Allers après</th>
+<th>Avant</th>
+<th>Après</th>
+</tr></thead><tbody>
+<tr>
+<td>Planning</td>
+<td>89</td>
+<td>77</td>
+<td>203 à 238 ms</td>
+<td>140 à 161 ms</td>
+</tr>
+<tr>
+<td>Terminés</td>
+<td>55</td>
+<td>44</td>
+<td>218 à 275 ms</td>
+<td>180 à 213 ms</td>
+</tr>
+<tr>
+<td>Réglages</td>
+<td>44</td>
+<td>33</td>
+<td>163 à 198 ms</td>
+<td>150 à 169 ms</td>
+</tr>
+<tr>
+<td>Paysage</td>
+<td>28</td>
+<td>17</td>
+<td>121 à 187 ms</td>
+<td>91 à 104 ms</td>
+</tr>
+<tr>
+<td>Chantiers</td>
+<td>120</td>
+<td>109</td>
+<td>166 à 236 ms</td>
+<td>137 à 183 ms</td>
+</tr>
+</tbody></table></div>
+<p>Connexions rouvertes après une pause : de 2 à 10, avant ; aucune, après. En ligne, chacune coûte aussi la preuve du mot de passe sur un demi-processeur : le gain y est sans doute plus grand qu'ici, sans que je puisse le chiffrer (confiance moyenne ; sa réponse au téléphone le dira).</p>
+<p><strong>Éprouvé ici :</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-personne-db</code>, 9 cas sous le rôle de l'application</td>
+<td>vert ; rouge sur 2 versions cassées sur 2 (la mauvaise adhésion, la personne non posée)</td>
+</tr>
+<tr>
+<td>23 suites voisines : e-mail, compte, conditions, authentification, isolation, essai en lecture seule, compte fermé, rôles, impayé, planning, couches, pansements, code mort, routes gardées, tirets</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>Types, lint, construction de production</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Écrans regardés sur la version bâtie : Planning, Chantiers, Réglages, Terminés, Paysage</td>
+<td>affichés</td>
+</tr>
+<tr>
+<td>Un code e-mail en attente</td>
+<td>l'écran renvoie vers la vérification</td>
+</tr>
+<tr>
+<td>Des conditions non acceptées</td>
+<td>l'écran renvoie vers les conditions, puis laisse passer une fois acceptées</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui a été faux en route, et corrigé avant livraison :</strong></p>
+<ul>
+<li>Ma lecture unique comparait l'adhésion à son propre identifiant : l'outil qui écrit les requêtes omettait le nom de la table. Huit cas sur neuf rouges ; corrigé, et la raison est écrite dans le code.</li>
+<li>Une suite du dépôt (<code>test-double-verification-facultative</code>) cherchait l'ancienne forme de la lecture de session, changée au premier passage. Le premier passage avait donc laissé un rouge que je n'avais pas vu. Adaptée : elle vérifie toujours la même règle.</li>
+</ul>
 <h2 id="ce-qui-reste-et-qui-le-tranche">Ce qui reste, et qui le tranche</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -232,12 +356,12 @@
 <td>refusées ici sans son accord ; elles sont dans la batterie</td>
 </tr>
 <tr>
-<td>Planning (89 allers)</td>
-<td>un lot suivant, s'il le veut</td>
+<td>Les suites navigateur du second passage (<code>test-creer-son-compte-e2e</code>, <code>test-garde-des-pages-e2e</code>, <code>test-chartes-e2e</code>, <code>test-planning-e2e</code>, <code>test-double-verification-e2e</code>…)</td>
+<td>dans la batterie, donc <strong>son « oui »</strong></td>
 </tr>
 <tr>
-<td>Les deux étapes du compte en tête de chaque écran (dix allers)</td>
-<td>un lot suivant, s'il le veut</td>
+<td>Chantiers (109 allers, en parallèle)</td>
+<td>rien à gagner de plus sans changer l'écran lui-même</td>
 </tr>
 <tr>
 <td>L'ouverture de 5 à 10 secondes</td>

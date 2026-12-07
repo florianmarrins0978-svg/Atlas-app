@@ -1,5 +1,9 @@
 # État du projet
 
+## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ, PAS EN LIGNE
+
+Sa demande : *« fait l'amélioration pour toute l'appli »*. `lirePersonne` pose en une transaction les cinq questions qui précédaient chaque écran, et le pool garde ses connexions cinq minutes au lieu de dix secondes (`ARCHITECTURE.md` §653). À travers le relais : onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms, aucune connexion rouverte après une pause. `test-personne-db` vert, vu rouge sur deux versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
+
 ## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ, PAS EN LIGNE
 
 Sa demi-seconde à chaque écran. `lireLEcran` et `getCurrentCtx` en `cache()` (`ARCHITECTURE.md` §652) : Terminés de 117 allers à 55 et d'environ 390 à 235 ms à travers le relais ; tous les écrans gagnent la garde. `test-lecture-d-ecran-db` vert, vu rouge sur sept versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».

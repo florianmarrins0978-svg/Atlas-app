@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
-import { auth } from "../../auth";
+import { sessionDeLaRequete } from "../session-de-la-requete";
 import { db } from "../db/client";
 import { users } from "../db/schema";
 import { normaliserCharte, type NomCharte } from "../../lib/chartes";
+import { lirePersonne } from "./personne";
 
 /**
  * La charte de couleurs de la personne connectée.
@@ -18,7 +19,7 @@ import { normaliserCharte, type NomCharte } from "../../lib/chartes";
  * doit jamais empêcher un écran de s'afficher.
  */
 export async function lireCharte(): Promise<NomCharte | null> {
-  const session = await auth();
+  const session = await sessionDeLaRequete();
   const utilisateurId = session?.user?.id;
   if (!utilisateurId) return null;
   return charteDeLaPersonne(utilisateurId);
@@ -35,12 +36,9 @@ export async function lireCharte(): Promise<NomCharte | null> {
  * fonction qui connaît déjà la personne ne va pas la redemander au navigateur.
  */
 export async function charteDeLaPersonne(utilisateurId: string): Promise<NomCharte | null> {
-  const [ligne] = await db
-    .select({ charte: users.charte })
-    .from(users)
-    .where(eq(users.id, utilisateurId))
-    .limit(1);
-  return normaliserCharte(ligne?.charte);
+  // Avec le reste de la personne, une fois par écran : le gabarit et le
+  // planning la relisaient chacun de leur côté (`lirePersonne`).
+  return normaliserCharte((await lirePersonne(utilisateurId)).charte);
 }
 
 /** Écrit le choix. Un nom inconnu efface le réglage plutôt que de s'inscrire. */

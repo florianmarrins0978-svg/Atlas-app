@@ -8,6 +8,7 @@ import type { Ctx } from "./context";
 import { motDePasseEstCeluiDe, poserNouveauCondensat } from "../secret-authentification";
 import { effacerPreuves } from "../preuve-recente";
 import { retirerToutesLesCles } from "./cles-appareil";
+import { lirePersonne } from "./personne";
 
 /**
  * Le compte de la personne — son nom, son e-mail, son mot de passe.
@@ -214,16 +215,11 @@ export async function fermerToutesLesSessions(utilisateurId: string, coupure: Da
 /**
  * L'instant avant lequel les jetons de cette personne sont refusés.
  *
- * Lu à chaque requête par `getCurrentCtx` — d'où la sélection d'une seule
- * colonne, et l'absence de tout le reste.
+ * Lu à chaque requête par `getCurrentCtx`, avec le reste de la personne
+ * (`lirePersonne`) : une seule lecture par écran.
  */
 export async function coupureDesJetons(utilisateurId: string): Promise<Date | null> {
-  const [ligne] = await db
-    .select({ depuis: users.jetonsValidesDepuis })
-    .from(users)
-    .where(eq(users.id, utilisateurId))
-    .limit(1);
-  return ligne?.depuis ?? null;
+  return (await lirePersonne(utilisateurId)).jetonsValidesDepuis;
 }
 
 /**

@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §653, `docs/lot-ecrans-plus-rapides.md`. Même branche que §652, niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+
+- **une question sur la personne connectée se pose à `lirePersonne`** (`src/server/repositories/personne.ts`), jamais par une lecture à côté : code e-mail, compte, conditions acceptées, coupure des jetons, première adhésion, charte. Une colonne neuve s'y ajoute, et `test-personne-db` la compare à la base ;
+- **une colonne dans une sous-requête s'écrit avec `qualifiee()`** : drizzle omet la table, et la comparaison se fait alors dans la mauvaise ;
+- **`app.utilisateur_id` n'est posé que dans des transactions que leur fonction ouvre elle-même** (`lirePersonne`, et les écritures d'avant) : `test-lecture-d-ecran-db` cas 20 le relit ;
+- **le pool garde ses connexions cinq minutes** : un script qui oublie `pool.end()` rend quand même la main (`allowExitOnIdle`). Ne pas remettre le réglage par défaut sans remesurer l'accueil après une pause ;
+- **remesurer** : `scripts/mesurer-changement-d-ecran.mts` (colonne « connexions » : celles rouvertes pendant l'écran), servi à travers `scripts/relais-latence-base.mjs`.
+
 ## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
 
 `ARCHITECTURE.md` §652, `docs/lot-ecrans-plus-rapides.md`. Niveau 3 : la batterie attend son « oui ». Avant d'y toucher :

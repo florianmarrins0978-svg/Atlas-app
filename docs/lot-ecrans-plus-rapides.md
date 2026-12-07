@@ -6,9 +6,12 @@ correction et surtout teste-la avant de me proposer de lancer la batterie »*.
 
 ## En une ligne
 
-**Codé et éprouvé ici, pas en ligne.** Terminés passe de 117 allers vers la
-base à 55, et d'environ 390 à 235 ms ; tous les écrans gagnent l'entrée. La
-batterie et les suites navigateur attendent son « oui ».
+**Codé et éprouvé ici, pas en ligne.** Deux passages. Le premier : Terminés
+de 117 allers vers la base à 55. Le second, *« pour toute l'appli »* : onze
+allers de moins sur chaque écran, et plus aucune connexion à la base rouverte
+après une pause. Du début à la fin, au toucher : Terminés d'environ 400 à
+200 ms, Planning de 265 à 150, Paysage de 160 à 100. La batterie et les suites
+navigateur attendent son « oui ».
 
 ## Ce qui change, point par point
 
@@ -82,12 +85,63 @@ réel se lit sur son téléphone.
 | Construction de production | verte |
 | Écrans regardés (Terminés, Chantiers, Réglages) | affichés ; Terminés vide parce que la démonstration n'a aucun chantier terminé (même réponse dans et hors de la transaction) |
 
+## Second passage : toute l'appli
+
+Sa demande : *« fait l'amélioration pour toute l'appli »*.
+
+| Point | Verdict | Où |
+|---|---|---|
+| Avant chaque écran, cinq questions sur la personne, en file (code e-mail, compte, conditions acceptées, coupure des jetons, adhésion, charte) | **corrigé** : une seule lecture, quatre allers au lieu d'une quinzaine | `src/server/repositories/personne.ts` (`lirePersonne`) |
+| La garde relisait tout le texte des conditions à chaque écran | **corrigé** : les versions seules ; la même règle décide pour la garde et pour l'écran | `src/server/repositories/documents-legaux.ts` (`resteAAccepter`) |
+| La session relue quatre fois | **une fois** | `src/server/session-de-la-requete.ts` |
+| Après dix secondes sans toucher, le serveur rouvrait ses connexions à la base (jusqu'à dix) | **corrigé** : gardées cinq minutes | `src/server/db/client.ts` |
+| Planning : les dates du mois attendaient le reste | **parties avec le reste** | `src/app/planning/page.tsx` |
+| Chantiers | **laissé** : ses lectures en parallèle restent plus rapides (mesuré au premier passage) | |
+| Garder l'accès à l'entreprise en mémoire pour tout l'écran | **refusé** : un aller de moins, contre une vérification de moins à chaque lecture. Pas ce prix-là pour la sécurité | |
+
+**Mesuré**, même méthode, quatre tours dont deux après douze secondes de
+pause. « Avant » est la version du premier passage.
+
+| Écran | Allers avant | Allers après | Avant | Après |
+|---|---|---|---|---|
+| Planning | 89 | 77 | 203 à 238 ms | 140 à 161 ms |
+| Terminés | 55 | 44 | 218 à 275 ms | 180 à 213 ms |
+| Réglages | 44 | 33 | 163 à 198 ms | 150 à 169 ms |
+| Paysage | 28 | 17 | 121 à 187 ms | 91 à 104 ms |
+| Chantiers | 120 | 109 | 166 à 236 ms | 137 à 183 ms |
+
+Connexions rouvertes après une pause : de 2 à 10, avant ; aucune, après. En
+ligne, chacune coûte aussi la preuve du mot de passe sur un demi-processeur :
+le gain y est sans doute plus grand qu'ici, sans que je puisse le chiffrer
+(confiance moyenne ; sa réponse au téléphone le dira).
+
+**Éprouvé ici :**
+
+| Contrôle | Résultat |
+|---|---|
+| `test-personne-db`, 9 cas sous le rôle de l'application | vert ; rouge sur 2 versions cassées sur 2 (la mauvaise adhésion, la personne non posée) |
+| 23 suites voisines : e-mail, compte, conditions, authentification, isolation, essai en lecture seule, compte fermé, rôles, impayé, planning, couches, pansements, code mort, routes gardées, tirets | vertes |
+| Types, lint, construction de production | verts |
+| Écrans regardés sur la version bâtie : Planning, Chantiers, Réglages, Terminés, Paysage | affichés |
+| Un code e-mail en attente | l'écran renvoie vers la vérification |
+| Des conditions non acceptées | l'écran renvoie vers les conditions, puis laisse passer une fois acceptées |
+
+**Ce qui a été faux en route, et corrigé avant livraison :**
+
+- Ma lecture unique comparait l'adhésion à son propre identifiant : l'outil
+  qui écrit les requêtes omettait le nom de la table. Huit cas sur neuf
+  rouges ; corrigé, et la raison est écrite dans le code.
+- Une suite du dépôt (`test-double-verification-facultative`) cherchait
+  l'ancienne forme de la lecture de session, changée au premier passage. Le
+  premier passage avait donc laissé un rouge que je n'avais pas vu. Adaptée :
+  elle vérifie toujours la même règle.
+
 ## Ce qui reste, et qui le tranche
 
 | | |
 |---|---|
 | **La batterie** (`npm run verifier:avant-livraison`, niveau 3 : `src/server/db/` et la sécurité) | **son « oui »** |
 | Les suites navigateur de la garde et de Terminés (`test-acces-salarie-e2e`, `test-onglets-termines-e2e`, `test-essai-e2e`, `test-garder-ses-factures-e2e`, `test-coupure-sessions-e2e`…) | refusées ici sans son accord ; elles sont dans la batterie |
-| Planning (89 allers) | un lot suivant, s'il le veut |
-| Les deux étapes du compte en tête de chaque écran (dix allers) | un lot suivant, s'il le veut |
+| Les suites navigateur du second passage (`test-creer-son-compte-e2e`, `test-garde-des-pages-e2e`, `test-chartes-e2e`, `test-planning-e2e`, `test-double-verification-e2e`…) | dans la batterie, donc **son « oui »** |
+| Chantiers (109 allers, en parallèle) | rien à gagner de plus sans changer l'écran lui-même |
 | L'ouverture de 5 à 10 secondes | le serveur qui s'endort : sa réponse du 7 décembre, « Non, pas maintenant » |

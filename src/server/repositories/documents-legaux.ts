@@ -1,8 +1,9 @@
 import { desc, eq, sql } from "drizzle-orm";
 import { db } from "../db/client";
-import { acceptationsDocuments, documentsLegaux, users } from "../db/schema";
+import { acceptationsDocuments, documentsLegaux } from "../db/schema";
 import { VERSIONS_DOCUMENTS } from "../documents-legaux/versions";
 import { exigeeMaintenant } from "@/lib/acceptation-documents";
+import { lirePersonne, type Personne } from "./personne";
 
 // Accès aux documents légaux et à la preuve de leur acceptation
 // (voir docs/RGPD.md §8).
@@ -56,8 +57,36 @@ export async function documentsEnVigueur(): Promise<DocumentAAccepter[]> {
     })
     .from(documentsLegaux)
     .orderBy(desc(documentsLegaux.publieAt));
+  return laPlusRecenteDeChaqueType(tous);
+}
 
-  const parType = new Map<string, DocumentAAccepter>();
+/** Ce qu'il faut d'un document pour savoir s'il reste à accepter. */
+export type VersionEnVigueur = Pick<DocumentAAccepter, "id" | "type" | "version" | "acceptationRequise">;
+
+/**
+ * **La même question que `documentsEnVigueur`, sans le texte — 7 décembre
+ * 2026.** La garde la pose avant CHAQUE écran, et ne regarde que l'identifiant,
+ * le type et la version. Elle lisait pourtant le texte entier de chaque version
+ * publiée (cent vingt mille signes pour les seules conditions générales), à
+ * chaque toucher. Le choix de la version, lui, reste unique :
+ * `laPlusRecenteDeChaqueType`.
+ */
+export async function versionsEnVigueur(): Promise<VersionEnVigueur[]> {
+  const tous = await db
+    .select({
+      id: documentsLegaux.id,
+      type: documentsLegaux.type,
+      version: documentsLegaux.version,
+      acceptationRequise: documentsLegaux.acceptationRequise,
+    })
+    .from(documentsLegaux)
+    .orderBy(desc(documentsLegaux.publieAt));
+  return laPlusRecenteDeChaqueType(tous);
+}
+
+/** `tous` arrive du plus récent au plus ancien. */
+function laPlusRecenteDeChaqueType<D extends { type: string }>(tous: D[]): D[] {
+  const parType = new Map<string, D>();
   for (const d of tous) {
     if (!parType.has(d.type)) parType.set(d.type, d);
   }
@@ -74,7 +103,7 @@ export async function documentsEnVigueur(): Promise<DocumentAAccepter[]> {
   // version existe : c'est la capture de l'écran qui l'a montré
   // (`CLAUDE.md` §5, et c'est la sixième fois dans ce dépôt).
   const ordre = [...new Set(VERSIONS_DOCUMENTS.map((v) => v.type))];
-  return ordre.map((t) => parType.get(t)).filter((d): d is DocumentAAccepter => d !== undefined);
+  return ordre.map((t) => parType.get(t)).filter((d): d is D => d !== undefined);
 }
 
 /**
@@ -85,25 +114,27 @@ export async function documentsEnVigueur(): Promise<DocumentAAccepter[]> {
  */
 export async function documentsAAccepter(utilisateurId: string): Promise<DocumentAAccepter[]> {
   const enVigueur = await documentsEnVigueur();
-  const requis = enVigueur.filter((d) => d.acceptationRequise);
-  if (requis.length === 0) return [];
+  if (!enVigueur.some((d) => d.acceptationRequise)) return [];
+  return resteAAccepter(enVigueur, await lirePersonne(utilisateurId), new Date());
+}
 
-  // Toutes ses acceptations, avec leur type : il faut savoir s'il a déjà
-  // accepté une version PRÉCÉDENTE du même document (le préavis de l'article
-  // 15 ne vaut que pour lui).
-  const dejaAcceptes = await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT set_config('app.utilisateur_id', ${utilisateurId}, true)`);
-    return tx
-      .select({ documentId: acceptationsDocuments.documentId, type: documentsLegaux.type })
-      .from(acceptationsDocuments)
-      .innerJoin(documentsLegaux, eq(documentsLegaux.id, acceptationsDocuments.documentId))
-      .where(eq(acceptationsDocuments.utilisateurId, utilisateurId));
-  });
-
-  const acceptes = new Set(dejaAcceptes.map((a) => a.documentId));
-  const typesDejaAcceptes = new Set<string>(dejaAcceptes.map((a) => a.type));
-  const maintenant = new Date();
-  return requis.filter((d) => {
+/**
+ * **La règle, une seule fois**, pour l'écran des conditions comme pour la
+ * garde qui y renvoie (`garderLesDocumentsLegaux`, avec les seules versions).
+ *
+ * Ses acceptations portent leur type : il faut savoir s'il a déjà accepté une
+ * version PRÉCÉDENTE du même document (le préavis de l'article 15 ne vaut que
+ * pour lui). Elles se lisent avec le reste de la personne (`lirePersonne`).
+ */
+export function resteAAccepter<D extends VersionEnVigueur>(
+  enVigueur: D[],
+  personne: Pick<Personne, "acceptations">,
+  maintenant: Date
+): D[] {
+  const acceptes = new Set(personne.acceptations.map((a) => a.documentId));
+  const typesDejaAcceptes = new Set<string>(personne.acceptations.map((a) => a.type));
+  return enVigueur.filter((d) => {
+    if (!d.acceptationRequise) return false;
     if (acceptes.has(d.id)) return false;
     const declaree = VERSIONS_DOCUMENTS.find((v) => v.type === d.type && v.version === d.version);
     const enVigueurLe = declaree?.enVigueurLe ? new Date(`${declaree.enVigueurLe}T00:00:00Z`) : null;
@@ -182,10 +213,5 @@ export async function acceptationsDe(utilisateurId: string) {
  * ne demande qu'une existence, jamais un contenu.
  */
 export async function utilisateurExiste(utilisateurId: string): Promise<boolean> {
-  const [ligne] = await db
-    .select({ id: users.id })
-    .from(users)
-    .where(eq(users.id, utilisateurId))
-    .limit(1);
-  return Boolean(ligne);
+  return (await lirePersonne(utilisateurId)).existe;
 }

@@ -1,11 +1,9 @@
 import { cache } from "react";
-import { eq, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
-import { auth } from "../auth";
-import { db } from "./db/client";
-import { membresEntreprise, users } from "./db/schema";
+import { sessionDeLaRequete } from "./session-de-la-requete";
 import type { Ctx } from "./repositories/context";
-import { coupureDesJetons, sessionFermee } from "./repositories/compte";
+import { sessionFermee } from "./repositories/compte";
+import { lirePersonne, type Personne } from "./repositories/personne";
 import { instantDAuthentification, sessionCoupee, sessionTropAncienne } from "../lib/identite-session";
 import { enrichirContexteRequete } from "./request-context";
 
@@ -54,7 +52,8 @@ export const getCurrentCtx = cache(async function getCurrentCtx(): Promise<Ctx> 
   if (process.env.NODE_ENV !== "production" && process.env.AUTH_TEST_UTILISATEUR_ID) {
     return {
       utilisateurId: process.env.AUTH_TEST_UTILISATEUR_ID,
-      entrepriseId: (await resoudreAdhesion(process.env.AUTH_TEST_UTILISATEUR_ID)).entrepriseId,
+      entrepriseId: adhesionDe(process.env.AUTH_TEST_UTILISATEUR_ID, await lirePersonne(process.env.AUTH_TEST_UTILISATEUR_ID))
+        .entrepriseId,
       /**
        * **De quoi éprouver la ré-authentification récente, et rien de plus.**
        *
@@ -71,7 +70,7 @@ export const getCurrentCtx = cache(async function getCurrentCtx(): Promise<Ctx> 
     };
   }
 
-  const session = await auth();
+  const session = await sessionDeLaRequete();
   const utilisateurId = session?.user?.id;
   if (!utilisateurId) {
     throw new NonAuthentifieError();
@@ -93,8 +92,12 @@ export const getCurrentCtx = cache(async function getCurrentCtx(): Promise<Ctx> 
    * déconnecté tout le monde au déploiement — un geste que personne n'a demandé.
    */
   const sessionId = session.user.sessionId;
-  const [coupure, fermee] = await Promise.all([
-    coupureDesJetons(utilisateurId),
+  // **La personne en une lecture** (la coupure, l'adhésion, et ce que les deux
+  // gardes du compte ont déjà lu pour cet écran : `lirePersonne`). La session
+  // fermée part en même temps, sur sa propre connexion : elle dépend de
+  // l'identifiant de session, que la personne ne connaît pas.
+  const [personne, fermee] = await Promise.all([
+    lirePersonne(utilisateurId),
     /**
      * **ET LA SESSION FERMÉE PAR « SE DÉCONNECTER » — 23 octobre 2026.**
      *
@@ -130,7 +133,11 @@ export const getCurrentCtx = cache(async function getCurrentCtx(): Promise<Ctx> 
    * de lui-même quand les anciens jetons expirent.
    */
   const instantSession = instantDAuthentification(session.user);
-  if (fermee || sessionCoupee(instantSession, coupure) || sessionTropAncienne(session.user.authentifieLe, new Date())) {
+  if (
+    fermee ||
+    sessionCoupee(instantSession, personne.jetonsValidesDepuis) ||
+    sessionTropAncienne(session.user.authentifieLe, new Date())
+  ) {
     // La même sortie que pour un compte disparu : la route efface les cookies
     // puis renvoie à la connexion. Lever ici afficherait un écran d'erreur, en
     // laissant le cookie mort dans le navigateur — c'est le piège du 10 août
@@ -138,7 +145,7 @@ export const getCurrentCtx = cache(async function getCurrentCtx(): Promise<Ctx> 
     redirect("/api/session-perimee");
   }
 
-  const { entrepriseId } = await resoudreAdhesion(utilisateurId);
+  const { entrepriseId } = adhesionDe(utilisateurId, personne);
 
   return {
     entrepriseId,
@@ -149,46 +156,37 @@ export const getCurrentCtx = cache(async function getCurrentCtx(): Promise<Ctx> 
   };
 });
 
-async function resoudreAdhesion(utilisateurId: string): Promise<{ entrepriseId: string }> {
-  return db.transaction(async (tx) => {
-    // Fixe app.utilisateur_id (jamais app.entreprise_id, encore inconnu à ce
-    // stade) — condition d'application de la politique RLS dédiée au
-    // bootstrap (voir migration 0012_rls_lecture_propre_membre.sql).
-    await tx.execute(sql`SELECT set_config('app.utilisateur_id', ${utilisateurId}, true)`);
-
-    const [membre] = await tx
-      .select({ entrepriseId: membresEntreprise.entrepriseId })
-      .from(membresEntreprise)
-      .where(eq(membresEntreprise.utilisateurId, utilisateurId))
-      .orderBy(membresEntreprise.createdAt)
-      .limit(1);
-
-    if (!membre) {
-      // **Deux situations que rien ne distinguait, et qui n'appellent pas du
-      // tout le même remède.**
-      //
-      // Le compte n'existe PLUS : la session est périmée. Le 10 août 2026, le
-      // jeu de démonstration a été refait, l'ancien compte supprimé, et le
-      // navigateur du patron portait toujours ce fantôme. L'erreur remontait en
-      // 500 sur chaque écran, sans jamais dire quoi faire. On l'envoie donc là
-      // où le cookie sera effacé, puis à l'écran de connexion.
-      //
-      // Le compte existe mais n'a aucune adhésion : ce n'est PAS une session
-      // périmée, et l'effacer serait pire que le défaut. Le compte se
-      // reconnecterait, n'aurait toujours pas d'entreprise, et repartirait vers
-      // l'effacement — une boucle dont on ne sort jamais. C'est une anomalie de
-      // données, qui doit se voir comme telle : `AucuneEntrepriseError`, ce que
-      // `test-auth-autorisation` exige depuis toujours. Le premier correctif
-      // avait remplacé les deux cas par le premier, et cassait ce contrôle.
-      const [existe] = await tx.select({ id: users.id }).from(users).where(eq(users.id, utilisateurId)).limit(1);
-      if (!existe) {
-        // `redirect()` lève une exception que Next.js reconnaît : elle traverse
-        // ce qui l'appelle sans rien laisser à moitié fait.
-        redirect("/api/session-perimee");
-      }
-      throw new AucuneEntrepriseError(utilisateurId);
+/**
+ * L'entreprise de la personne, lue avec le reste de la personne
+ * (`lirePersonne`) : sa première adhésion, sous `app.utilisateur_id` (jamais
+ * `app.entreprise_id`, encore inconnu à ce stade), la politique de la migration
+ * 0012 (`0012_rls_lecture_propre_membre.sql`).
+ */
+function adhesionDe(utilisateurId: string, personne: Personne): { entrepriseId: string } {
+  if (!personne.entrepriseId) {
+    // **Deux situations que rien ne distinguait, et qui n'appellent pas du
+    // tout le même remède.**
+    //
+    // Le compte n'existe PLUS : la session est périmée. Le 10 août 2026, le
+    // jeu de démonstration a été refait, l'ancien compte supprimé, et le
+    // navigateur du patron portait toujours ce fantôme. L'erreur remontait en
+    // 500 sur chaque écran, sans jamais dire quoi faire. On l'envoie donc là
+    // où le cookie sera effacé, puis à l'écran de connexion.
+    //
+    // Le compte existe mais n'a aucune adhésion : ce n'est PAS une session
+    // périmée, et l'effacer serait pire que le défaut. Le compte se
+    // reconnecterait, n'aurait toujours pas d'entreprise, et repartirait vers
+    // l'effacement — une boucle dont on ne sort jamais. C'est une anomalie de
+    // données, qui doit se voir comme telle : `AucuneEntrepriseError`, ce que
+    // `test-auth-autorisation` exige depuis toujours. Le premier correctif
+    // avait remplacé les deux cas par le premier, et cassait ce contrôle.
+    if (!personne.existe) {
+      // `redirect()` lève une exception que Next.js reconnaît : elle traverse
+      // ce qui l'appelle sans rien laisser à moitié fait.
+      redirect("/api/session-perimee");
     }
-    enrichirContexteRequete({ utilisateurId, entrepriseId: membre.entrepriseId });
-    return { entrepriseId: membre.entrepriseId };
-  });
+    throw new AucuneEntrepriseError(utilisateurId);
+  }
+  enrichirContexteRequete({ utilisateurId, entrepriseId: personne.entrepriseId });
+  return { entrepriseId: personne.entrepriseId };
 }
