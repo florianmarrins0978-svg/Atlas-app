@@ -75,12 +75,18 @@ D toute la largeur entre deux filets ; et, sur sa seconde demande du soir
 (*« une case où il n'y a pas le mot vos chantiers en gros en haut »*), E et F
 sans le titre, la porte montée sur la ligne de l'assistant (E en pastille, F en
 grand). « Voir en Nuit » les montre en sombre.
+**Sur son « oui » au conseil du soir**, E et F portent aussi, juste avant
+« En cours », les chantiers du jour (nom, adresse, « Ce matin » ou « Cet
+après-midi » en or ; un appui ouvre le Planning) et une ligne « À encaisser »
+(le total des factures non payées ; un appui ouvre Non payées). Données de
+démonstration : le jeu figé n'a ni planning ni facture.
 Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 
 | reste | qui |
 |---|---|
 | choisir A, B, C, D, E ou F | lui |
-| ce qu'on ajoute à l'accueil, s'il le veut : le prévu du jour, l'argent à encaisser (proposés le 7 décembre au soir) | lui |
+| garder « Aujourd'hui » et « À encaisser » (posés sur E et F le 7 décembre au soir), l'un, l'autre ou aucun | lui |
+| s'ils sont gardés : les lire dans `page.tsx` (le planning du jour, le total des non payées) ; « À encaisser » touche l'argent, donc niveau 3 | une session |
 | coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
 ## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN, ET PAS DE CASE PATRON (7 décembre 2026)

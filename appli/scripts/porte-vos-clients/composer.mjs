@@ -91,6 +91,26 @@ const STYLE = `
 .pv-f .pv-rond { width: 36px; height: 36px; }
 .pv-f .pv-icone { width: 19px; height: 19px; }
 .pv-f .pv-chevron { width: 18px; height: 18px; margin-left: auto; }
+
+/* « Aujourd'hui » et « À encaisser », sur E et F seulement. Sa question du
+   7 décembre au soir, « est-ce qu'on peut pas rajouter autre chose ? », puis
+   son « oui » au conseil. Ils se glissent juste avant « En cours », sans rien
+   déplacer au-dessus, et prennent le dessin de l'écran : le titre de section
+   de « En cours », la ligne d'un chantier (nom en serif, adresse, ligne d'or). */
+.pv-section { margin-top: 6px; }
+.pv-compteur { display: flex; align-items: baseline; gap: 10px; margin: 0; padding: 14px 26px 0; font-family: var(--font-body); font-size: 13px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.12em; color: var(--atlas-inkSoft, #4a4a44); }
+.pv-compte { font-size: 16px; font-weight: 700; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; color: var(--atlas-ink, #1c1c1a); }
+.pv-jour-ligne { display: block; padding: 12px 26px 4px; text-decoration: none; color: var(--atlas-ink, #1c1c1a); }
+.pv-jour-ligne + .pv-jour-ligne { padding-top: 14px; }
+.pv-jour-titre { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-family: var(--font-display); font-size: 20px; line-height: 1.2; }
+.pv-jour-adresse { display: block; margin-top: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 15px; color: var(--atlas-inkSoft, #4a4a44); }
+.pv-jour-moment { display: block; margin-top: 6px; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--atlas-or, #B98B47); }
+/* « À encaisser » tient sur la ligne de titre : le montant prend la place du
+   compte de « En cours », et toute la ligne mène aux factures non payées. */
+a.pv-compteur { min-height: 44px; margin-top: 16px; padding-top: 0; align-items: center; text-decoration: none; }
+a.pv-compteur .pv-chevron { width: 18px; height: 18px; margin-left: auto; fill: none; stroke: var(--atlas-or, #B98B47); stroke-width: 2.4;
+  stroke-linecap: round; stroke-linejoin: round; }
 `;
 
 const ICONE_CLIENT =
@@ -106,14 +126,26 @@ const PORTES = {
   f: `<span class="pv-rond">${ICONE_CLIENT}</span>Vos clients${CHEVRON}`,
 };
 
+// Données de démonstration : le jeu de l'écran figé n'a ni planning ni facture.
+// Deux chantiers prévus aujourd'hui (ils ne sont plus dans la liste, un
+// chantier planifié vit au planning) et un total de factures non payées.
+const JOUR = `
+<section class="pv-section" aria-label="Aujourd'hui">
+  <h2 class="pv-compteur"><span>Aujourd'hui</span><span class="pv-compte">2</span></h2>
+  <a class="pv-jour-ligne" href="/planning"><span class="pv-jour-titre">Taille de haies</span><span class="pv-jour-adresse">14 rue de la Loire, Nantes</span><span class="pv-jour-moment">Ce matin</span></a>
+  <a class="pv-jour-ligne" href="/planning"><span class="pv-jour-titre">Entretien du jardin</span><span class="pv-jour-adresse">3 chemin des Vignes, Rezé</span><span class="pv-jour-moment">Cet après-midi</span></a>
+</section>
+<a class="pv-compteur pv-section" href="/termines/non-payees"><span>À encaisser</span><span class="pv-compte">4\u202f860\u00a0€</span><svg class="pv-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+`;
+
 const LEGENDES = {
   aujourdhui: "Aujourd'hui : le mot en or et son chevron.",
   a: "A : une pastille au trait doré.",
   b: "B : une pastille dorée, pleine.",
   c: "C : un rond d'or, le client dedans.",
   d: "D : toute la largeur, entre deux filets dorés.",
-  e: "E : sans le titre. Vos clients et l'assistant sur la même ligne.",
-  f: "F : sans le titre. Vos clients en grand, jusqu'à l'assistant.",
+  e: "E : sans le titre. Vos clients et l'assistant sur la même ligne. Plus bas, aujourd'hui et ce qui reste à encaisser.",
+  f: "F : sans le titre. Vos clients en grand, jusqu'à l'assistant. Plus bas, aujourd'hui et ce qui reste à encaisser.",
 };
 
 function retouches(etat, d) {
@@ -163,6 +195,13 @@ function retouches(etat, d) {
       rang.querySelector(":scope > .mt-3\\.5")?.classList.remove("mt-3.5");
       rang.classList.add("pv-rang");
       rang.prepend(porte);
+
+      // Juste avant « En cours » : rien de ce qui est au-dessus ne bouge.
+      const compteur = tel.querySelector('[data-atlas="compteur"]');
+      if (!compteur) throw new Error("Le titre « En cours » est introuvable : l'écran a changé, refiger.");
+      compteur.insertAdjacentHTML("beforebegin", d.jour);
+      for (const a of tel.querySelectorAll(".pv-jour-ligne")) dit(a, "Dans l'appli : ouvre le Planning, sur aujourd'hui.");
+      dit(tel.querySelector('a.pv-compteur'), "Dans l'appli : ouvre les factures non payées.");
     }
   }
 
@@ -205,7 +244,7 @@ const nbCaracteres = await composer({
   surtitre: "",
   etapes: Object.keys(LEGENDES).map((va) => ({ va, mot: va === "aujourdhui" ? "Aujourd'hui" : va.toUpperCase() })),
   etats: Object.keys(LEGENDES).map((nom) => ({ nom, corps: corps(nom) })),
-  donnees: { repos: fige.repos.html, portes: PORTES, legendes: LEGENDES },
+  donnees: { repos: fige.repos.html, portes: PORTES, legendes: LEGENDES, jour: JOUR },
   retouches,
   scriptEnPlus: NUIT,
   sortie,
