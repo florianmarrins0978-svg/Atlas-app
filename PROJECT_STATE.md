@@ -1,5 +1,9 @@
 # État du projet
 
+## GLISSER UNE LIGNE DU DEVIS, LA B (7 décembre 2026) : CODÉE, BATTERIE À SON « OUI »
+
+Rester appuyé soulève la ligne, glisser la place, jusque dans l'autre TVA dont elle prend le taux ; relâcher sans glisser ouvre « Déplacer cette ligne » comme avant. Sur la branche de session, pas sur `main`. `ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`.
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
 En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Suites rouges sur l'ancien code puis vertes, écrans regardés à 390 px, batterie complète verte (`docs/lot-franchise-tva.md`).

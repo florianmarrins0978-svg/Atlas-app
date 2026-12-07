@@ -39244,3 +39244,27 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
+
+## §652 : Glisser une ligne du devis, une seule règle pour l'écran et la base
+
+Sa demande du 7 décembre 2026 : *« je reste appuyé sur la ligne du milieu et hop, je peux la slider en bas ou en haut »*. Il a choisi la B de la planche (`appli/devis-glisser-une-ligne.html`) : la ligne peut passer dans l'autre TVA et en prend le taux. Le geste vit dans `src/components/atlas/useGlisserLesLignes.ts`, la règle dans `src/lib/glisser-une-ligne.ts`.
+
+**Une seule règle, `poserLaLigneGlissee`.** L'écran l'emploie pour dessiner, le serveur (`glisserLigneDuDevis`) relit ses lignes et la rejoue. Le serveur ne reçoit que la ligne, la TVA visée et la voisine du dessous, et il calcule lui-même « sans TVA » (autoliquidation, franchise) : l'écran ne lui dit pas comment ranger.
+
+**Ce qui s'écrit, c'est l'ordre ENTIER, catégorie par catégorie.** Les catégories se rangent par leur première ligne (`lignesParCategorie`) : déplacer seulement la ligne aurait pu faire passer la TVA à 10 % au-dessus de celle à 20 % au rechargement.
+
+**Le taux ne change que si la TVA change.** Revenue au taux du devis, la ligne porte « pas de taux », comme la feuille « Déplacer cette ligne » ; restée dans sa TVA, elle garde ce qu'elle portait (« 20.00 » reste « 20.00 »). Sans TVA, toutes les lignes forment une seule catégorie, comme à l'écran : elles changent de place, jamais de taux.
+
+**Passée dans l'autre TVA, la ligne est un autre nœud.** Chaque TVA est un bloc, et React recrée une ligne qui change de bloc au lieu de la déplacer. Le geste la rattache par son identifiant après chaque rendu (`rattacher`) ; sans cela, il faisait suivre au doigt l'ancienne ligne, détachée, et la vraie restait posée. `test-glisser-une-ligne-e2e.ts` l'a vu rouge. Une liste plate unique n'était pas possible : les bandes « TVA » et les boutons de chaque catégorie s'intercalent.
+
+**Pendant le glissé, une TVA vidée garde sa bande** (`categoriesPendantLeGlisse`). La retirer sous le doigt faisait remonter tout ce qui est dessous, et la ligne se posait ailleurs que là où il la regardait.
+
+**Le doigt passe par `touch*`, écouté hors du mode passif.** Seul un `touchmove` non passif peut empêcher la page de défiler une fois la ligne soulevée ; un doigt qui part avant 500 ms ou au-delà de 10 px fait défiler comme avant. Les champs de saisie sont épargnés : l'appui long y reste celui du téléphone (sélectionner, coller).
+
+**La place suit le doigt, la carte reste dans le tableau.** La carte s'arrête sous la bande de la première TVA et au-dessus des boutons de la dernière ; la place, calculée sur le doigt, peut aller jusqu'au bout. C'est ce que la planche a appris : bornée elle aussi, la ligne ne passait plus la première.
+
+**Relâchée sans glisser, elle ouvre « Déplacer cette ligne »** quand le devis a plusieurs TVA, comme depuis le 1er septembre ; avec une seule TVA, rien. `useAppuiLong` est retiré : le geste neuf le contient.
+
+**Passée dans l'autre TVA, elle s'éclaire un instant, sans que la page bouge** (`useArrivee({ amener: false })`). L'éclat existant ramenait l'élément au milieu de l'écran ; ici il est déjà sous le doigt. Avec « moins d'animations » sur le téléphone, la ligne suit le doigt sans grossir, les voisines prennent leur place d'un coup.
+
+Tenu par `scripts/test-glisser-une-ligne.ts` (la règle, 12 cas) et `scripts/test-glisser-une-ligne-e2e.ts` (le geste à la souris et au doigt sur l'iPhone, la base, le rechargement, l'éclat sans défilement). Les distances de cette suite se mesurent sur les lignes : une ligne de devis dépasse 200 px sur son téléphone, et glisser « à l'œil » posait la ligne devant sa voisine.

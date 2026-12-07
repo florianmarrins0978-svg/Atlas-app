@@ -1,27 +1,22 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
+## ⏳ BATTERIE À JOUER, AVEC SON « OUI » (7 décembre 2026) : glisser une ligne du devis
 
-Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les
-déplacer… je reste appuyé sur la ligne du milieu et hop, je peux la slider en
-bas ou en haut »*.
+Sa demande : *« je reste appuyé sur la ligne du milieu et hop, je peux la
+slider en bas ou en haut »*. Il a choisi la B de la planche
+(https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html)
+et a dit *« Code la B pas de batterie »*.
 
-**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html
-(`appli/scripts/devis-glisser-une-ligne/`, figée sur le vrai devis de la
-démonstration, trois lignes à 20 % et une à 10 %). Rester appuyé 500 ms
-soulève la ligne, glisser la place, relâcher la pose. **A** : elle reste dans
-sa TVA. **B** : elle peut passer dans l'autre TVA, les sous-totaux et la TVA
-suivent. Dans les deux, relâcher sans glisser ouvre « Déplacer cette ligne »
-comme aujourd'hui, et un glissé rapide fait défiler la page. **Rien n'est
-codé.**
+**CODÉE LE 7 DÉCEMBRE 2026**, sur la branche de session, pas sur `main` :
+`useGlisserLesLignes` (le geste), `poserLaLigneGlissee` (la règle, écran et
+serveur), `glisserLigneAction`. `ARCHITECTURE.md` §652. Jouées seules contre un
+serveur local : `test-glisser-une-ligne-e2e.ts` (7 cas, souris et doigt),
+`test-tva-multiple-e2e.ts` (l'appui long d'avant) et les suites des lignes du
+devis. **Reste la batterie (niveau 3, le devis), à son « oui » ;** puis `main`.
 
-**Pour le code, une fois son choix donné** : l'appui long existe déjà
-(`useAppuiLong`, 500 ms, 10 px, actif quand plusieurs TVA se nomment) et
-ouvre la feuille ; il doit aussi soulever, et marcher avec une seule TVA.
-`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) existe et
-rien ne l'appelle. B change le taux d'une ligne en la posant : c'est
-`deplacerVers` d'aujourd'hui, au bout du glissé. Niveau 3 (devis) : un lot à
-part, et sa batterie avec son « oui ».
+`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) n'est
+appelée par aucun écran ; deux suites s'en servent (`test-prix-repo.ts`,
+`test-sauts-de-page-db.ts`). Laissée telle quelle : hors du lot.
 
 ## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
 

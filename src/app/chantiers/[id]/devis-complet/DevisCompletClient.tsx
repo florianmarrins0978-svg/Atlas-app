@@ -9,7 +9,7 @@ import {
   ligneOuverteAEcrire,
   ligneOuverteAPoser,
 } from "@/lib/ligne-ouverte-devis";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { basculerSautDePageAction } from "@/app/documents/pdf/actions";
 import SautDuDevis from "./SautDuDevis";
@@ -85,7 +85,8 @@ import FlecheRetour from "@/components/atlas/FlecheRetour";
 import { coordonneesDepuisLeDevis } from "@/lib/retour-du-devis";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
-import { useAppuiLong } from "@/components/atlas/useAppuiLong";
+import { useGlisserLesLignes } from "@/components/atlas/useGlisserLesLignes";
+import { categoriesPendantLeGlisse, poserLaLigneGlissee, type PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import EnvoiAuClient from "../export/EnvoiAuClient";
 import { ouvrirLaMessagerie } from "@/lib/ouvrir-messagerie";
@@ -107,6 +108,7 @@ import {
   changerTauxCategorieAction,
   retirerCategorieTvaAction,
   deplacerLigneVersTvaAction,
+  glisserLigneAction,
   ajouterAcompteAction,
   changerTauxAcompteAction,
   retirerAcompteAction,
@@ -398,8 +400,8 @@ export default function DevisCompletClient(props: Props) {
    *
    * **Deux états et non un** : `saisie` s'allume dès que le doigt se pose et
    * s'éteint au relâchement — c'est le retour du geste, sans lui on ne sait pas
-   * que l'appui a été compris. `aDeplacer` ne s'allume qu'au bout des 500 ms,
-   * et c'est elle qui ouvre la feuille.
+   * que l'appui a été compris. `aDeplacer` ne s'allume que si la ligne
+   * soulevée est relâchée sans avoir bougé, et c'est elle qui ouvre la feuille.
    */
   const [ligneSaisie, setLigneSaisie] = useState<string | null>(null);
   // La ligne dont il a rouvert la liste de ses prix d'achat, en touchant le
@@ -413,7 +415,9 @@ export default function DevisCompletClient(props: Props) {
     new Map<string, string>(props.lignesInitiales.filter((l) => l.achatRetenu).map((l) => [l.id, l.prixUnitaire]))
   );
   const [aDeplacer, setADeplacer] = useState<Ligne | null>(null);
-  const appuiLong = useAppuiLong();
+  /** La ligne qu'il glisse, où elle va se poser, et si elle est encore en l'air. */
+  const [glisse, setGlisse] = useState<{ id: string; place: PlaceDansLeDevis; enLAir: boolean } | null>(null);
+  const tableauDesLignes = useRef<HTMLDivElement>(null);
 
   const [emetteur, setEmetteur] = useState(props.emetteur);
   const [client, setClient] = useState(props.client);
@@ -624,6 +628,7 @@ export default function DevisCompletClient(props: Props) {
    * repère de ce qu'il crée, posé plus bas par `arrivee`.
    */
   const annoncer = useArrivee();
+  const eclairerSurPlace = useArrivee({ amener: false });
 
   async function ajouterUnAcompte(taux?: string) {
     setRefusAcompte(null);
@@ -820,6 +825,27 @@ export default function DevisCompletClient(props: Props) {
    * geste ouvre deux catégories différentes selon la porte empruntée.
    */
   const tauxNeuf = tauxTvaPropose(categories.map((c) => c.taux));
+
+  /**
+   * GLISSER UNE LIGNE — sa demande du 7 décembre 2026, la B de sa planche
+   * (`appli/devis-glisser-une-ligne.html`) : rester appuyé soulève la ligne,
+   * glisser la place, jusque dans l'autre TVA. Pendant le glissé, l'écran la
+   * dessine à sa place visée ; rien ne s'écrit avant qu'il la lâche.
+   */
+  const categoriesAffichees = glisse ? categoriesPendantLeGlisse(categories, glisse.id, glisse.place) : categories;
+  const recalerLeGlisse = useGlisserLesLignes(tableauDesLignes, {
+    // Un devis parti ne se retouche plus, comme le reste de cet écran.
+    actif: !fige,
+    onSaisie: setLigneSaisie,
+    onSoulever: (id, place) => setGlisse({ id, place, enLAir: true }),
+    onPlacer: (place) => setGlisse((g) => (g ? { ...g, place } : g)),
+    onRelacher: () => setGlisse((g) => (g ? { ...g, enLAir: false } : g)),
+    onPoser: (id, place, bouge) => void poserLaLigne(id, place, bouge),
+    onAnnuler: () => setGlisse(null),
+  });
+  useLayoutEffect(() => {
+    recalerLeGlisse();
+  }, [glisse, recalerLeGlisse]);
 
   function majLigneLocale(id: string, champ: keyof Ligne, valeur: string) {
     setLignes((cur) => cur.map((l) => (l.id === id ? { ...l, [champ]: valeur } : l)));
@@ -1200,6 +1226,42 @@ export default function DevisCompletClient(props: Props) {
     // Une ligne déplacée porte le taux de sa catégorie : elle doit exister en
     // base pour le porter, fût-elle encore vide.
     await aLaSuite(async () => deplacerLigneVersTvaAction(await idEnBase(ligne), propre, tauxDuDevis));
+  }
+
+  /**
+   * La ligne lâchée reste où il l'a posée, à la TVA où il l'a posée.
+   *
+   * **Lâchée sans avoir bougé, c'est l'appui long d'avant** : la feuille
+   * « Déplacer cette ligne » s'ouvre, s'il y a une autre TVA où l'envoyer. Avec
+   * une seule, une feuille sur un seul choix ferait croire à un geste cassé.
+   *
+   * Le serveur ne reçoit que la ligne, la TVA et sa voisine du dessous : il
+   * relit ses lignes et rejoue la même règle (`poserLaLigneGlissee`).
+   */
+  async function poserLaLigne(id: string, place: PlaceDansLeDevis, bouge: boolean) {
+    setGlisse(null);
+    const ligne = lignes.find((l) => l.id === id);
+    if (!ligne) return;
+    if (!bouge) {
+      if (plusieursTva) setADeplacer(ligne);
+      return;
+    }
+    const pose = poserLaLigneGlissee(lignes, id, place, tauxDuDevis, sansTvaDuDevis);
+    if (!pose.change) return;
+    setLignes(pose.lignes);
+    // Passée dans l'autre TVA, elle s'éclaire un instant, comme sur la planche :
+    // son prix a changé de taux, et rien d'autre ne le dit à l'endroit où il regarde.
+    if (pose.tauxChange) eclairerSurPlace(`ligne:${id}`);
+    const voisine = place.avant === null ? undefined : lignes.find((l) => l.id === place.avant);
+    await aLaSuite(async () =>
+      glisserLigneAction(
+        props.chantierId,
+        await idEnBase(ligne),
+        place.taux,
+        voisine ? await idEnBase(voisine) : null,
+        tauxDuDevis
+      )
+    );
   }
 
   /**
@@ -1616,8 +1678,9 @@ export default function DevisCompletClient(props: Props) {
           </p>
         )}
 
-        {categories.map((categorie) => (
-        <div key={categorie.taux} {...arrivee(`tva:${categorie.taux}`)}>
+        <div ref={tableauDesLignes}>
+        {categoriesAffichees.map((categorie) => (
+        <div key={categorie.taux} data-glisser-tva={categorie.taux} {...arrivee(`tva:${categorie.taux}`)}>
 
         {/* **Le titre de la catégorie — seulement s'il y en a plusieurs.**
             Sa demande du 1er septembre 2026 : le taux se pose par catégorie, pas
@@ -1625,6 +1688,7 @@ export default function DevisCompletClient(props: Props) {
             document, pas un formulaire. */}
         {plusieursTva && (
           <div
+            data-glisser-tete
             className="mt-5 flex items-center justify-between gap-3 rounded-md px-3 py-1.5"
             style={{ backgroundColor: colors.rustTint }}
           >
@@ -1662,6 +1726,8 @@ export default function DevisCompletClient(props: Props) {
         {categorie.lignes.map((l) => {
           const i = lignes.indexOf(l);
           const nomDeLaLigne = l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`;
+          const enMain = glisse?.id === l.id;
+          const tenue = enMain || ligneSaisie === l.id;
           return (
           // **Plus de glissement sur le devis** : sa demande du 16 octobre 2026,
           // « il faut totalement retirer le slide pour supprimer une ligne pour
@@ -1673,14 +1739,44 @@ export default function DevisCompletClient(props: Props) {
           // **`-mr-5 pr-5` rend à la ligne la marge de la feuille** (`px-5`,
           // la plus étroite) : l'enveloppe masque ce qui dépasse pour se
           // refermer, et la croix déborde de 20 px vers le bord.
+          // **La place et la carte** (`useGlisserLesLignes`) : la place reste dans
+          // le tableau, teintée, pour qu'on voie où la ligne va se poser ; la
+          // carte se soulève au-dessus et suit le doigt.
           <div
             key={l.id}
+            data-glisser-ligne={l.id}
+            style={enMain ? { backgroundColor: colors.rustTint, borderRadius: 14 } : undefined}
+          >
+          <div
             className="atlas-ligne -mr-5 pr-5"
+            data-glisser-carte
             data-retiree={retraits.estRetire(l.id) ? "oui" : "non"}
             // Une ligne de devis porte un libellé sur plusieurs lignes, une
             // quantité, un prix : elle monte bien au-delà de 170 px, et
             // l'enveloppe la tronquerait au repos.
-            style={{ maxHeight: 420 }}
+            style={{
+              maxHeight: enMain ? "none" : 420,
+              // Tenue sous le doigt, rien ne se sélectionne : le téléphone
+              // ouvrirait sa loupe au lieu de laisser la ligne glisser.
+              ...(tenue ? { WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } : {}),
+              // En l'air, elle déborde de 12 px de chaque côté : le texte reste à
+              // sa place, la ligne ne colle pas au bord de son ombre.
+              ...(enMain
+                ? {
+                    overflow: "visible",
+                    zIndex: 30,
+                    marginLeft: -12,
+                    paddingLeft: 12,
+                    marginRight: -32,
+                    paddingRight: 32,
+                    borderRadius: 14,
+                    backgroundColor: colors.card,
+                    boxShadow: glisse.enLAir
+                      ? `0 22px 44px -14px ${voile(colors.ink, 0.38)}, 0 2px 8px ${voile(colors.ink, 0.08)}`
+                      : "none",
+                  }
+                : {}),
+            }}
           >
           {sautDevant(`ligne:${l.id}`)}
           <div className="atlas-chute">
@@ -1697,14 +1793,6 @@ export default function DevisCompletClient(props: Props) {
               transition: "background-color .18s, transform .18s",
             }}
             {...arrivee(`ligne:${l.id}`)}
-            {...appuiLong.pour(() => setADeplacer(l), {
-              // **Rien à proposer tant qu'il n'a qu'une TVA** : une feuille qui
-              // s'ouvrirait sur un seul choix — celui où la ligne est déjà —
-              // ferait croire à un geste cassé. Et un devis parti ne se retouche
-              // plus, comme le reste de cet écran.
-              actif: plusieursTva && !fige,
-              onEtat: (enCours) => setLigneSaisie(enCours ? l.id : null),
-            })}
           >
             {/* La ligne principale réunit plusieurs travaux, un par ligne
                 (« abattage / broyage / évacuation »). Compter les retours à la
@@ -1904,6 +1992,7 @@ export default function DevisCompletClient(props: Props) {
           </div>
           </div>
           </div>
+          </div>
           );
         })}
 
@@ -1912,7 +2001,7 @@ export default function DevisCompletClient(props: Props) {
             (`appli/devis-main-d-oeuvre-par-tva.html`) : la main d'œuvre naît
             au taux de la catégorie où il a appuyé, 10 % comme 20 %. */}
         {!fige && (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div data-glisser-pied className="mt-4 flex flex-wrap gap-2">
             <PastilleAjout plus libelle="Ajouter une ligne" onClick={() => void ajouter(plusieursTva ? categorie.taux : null)} />
             <PastilleAjout
               or
@@ -1944,6 +2033,7 @@ export default function DevisCompletClient(props: Props) {
         )}
         </div>
         ))}
+        </div>
 
         {/* **« Ajouter une TVA » — le geste qu'il a décrit.** Discret et sous
             le tableau, même vocabulaire que « + Ajouter une ligne ». */}
