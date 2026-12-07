@@ -39258,6 +39258,7 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **Ce qui la tient** : `scripts/test-chiffre-dans-la-case.ts`, dans `npm test`. Il rend les cases et lit leur valeur, et il relève TOUTE case chiffrée de l'appli qui a une largeur fixe : chacune doit être déclarée avec le plus long chiffre qu'elle porte, que la suite mesure (0,6 em par chiffre, prudent). Une case neuve non déclarée rougit : on la passe par `ChampChiffre`, ou l'on dit ce qu'elle porte. Vu rouge sur le code d'avant : huit cases nommées, et B à E tombent.
 
 **Ce qui n'est pas touché, et pourquoi** : les montants d'argent écrits avec leurs centimes (« 1250,00 » à la TVA en attente, « 45,00 » au contrat) se lisent et tiennent dans leur case ; les relectures de `src/lib` (`tauxLisible`, `tauxCourt`, `quantiteLisible`) arrondissent à deux décimales pour le papier et ne servent aucune case.
+
 ## §651 : Une seule catégorie de TVA qui n'est pas au taux du devis se nomme comme deux
 
 **Sa remarque du 7 décembre 2026, reproduite à l'écran.** Sur un devis sans ligne au taux du devis, « Ajouter une TVA » ouvre une catégorie à 10 % ; il y écrit, puis « Main d'œuvre ». La main d'œuvre partait sous une TVA à 20 % qui s'ouvrait d'elle-même, et « Ajouter une ligne » faisait de même. Le même état écrivait « TVA (20 %) » au-dessus d'un montant calculé à 10 %.
