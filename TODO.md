@@ -1,6 +1,9 @@
 # Prochaines tâches
 
-## ⏳ LA DURÉE ET LES SALARIÉS AU PLANNING : UNE PLANCHE, DEUX CHOIX (7 décembre 2026)
+## ⏳ LA DURÉE ET LES SALARIÉS AU PLANNING : B POUR LA DURÉE, A POUR LES SALARIÉS ; RESTE LA COULEUR DE LA DURÉE (7 décembre 2026)
+
+**Ses choix, le 7 décembre au soir** : *« Je garde la B pour la durée et la A [pour les salariés] ; par contre pour la durée je veux pas les boutons noirs, propose autre chose qui va avec le style de l'appli »*. Donc : **durée B** (deux moitiés, les deux font la journée) et **salariés A** (« Valider » en bouton plein), toutes deux **retenues**. Ce qui reste ouvert : la peinture de la B, sur une seconde planche, https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-sans-noir.html (`appli/scripts/duree-sans-noir/composer.mjs`) : **Cases** (recommandée : deux cases taillées comme les champs du dessus, une coche carrée), **En or** (la même piste, l'or pâle à la place de l'encre), **Mots** (« + Matin », la grammaire des salariés qu'il a gardée). Et la question (2) ci-dessous, pas encore répondue. **Rien n'est codé** tant que la couleur n'est pas choisie.
+
 
 **La planche**, sur le vrai planning figé (base de démo neuve, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-et-salaries.html (`appli/scripts/duree-et-salaries/` : `figer.mjs` pour le formulaire, `figer-salaries.mjs` pour les salariés, `composer.mjs`). Deux rangées d'étapes, une par sujet, chacune avec « Aujourd'hui ». **Rien n'est codé.**
 
