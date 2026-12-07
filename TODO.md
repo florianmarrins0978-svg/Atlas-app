@@ -87,7 +87,7 @@ minuscule.
 
 **Ce qui reste, dans cet ordre, et chaque pas attend son « oui »** : (1) lancer l'appli ici et regarder le planning (`npm run voir -- /planning`, la carte d'un jour, « Ajouter », les deux onglets, un client inconnu, « Autre chose », la liste des salariés) ; (2) la batterie, `npm run verifier:avant-livraison` (le lot est de niveau 3) ; (3) `main`. Les suites navigateur sont adaptées (`voie-chantier` et `voie-expire` n'existent plus, « Annuler » referme tout, la journée se fait en deux cases) mais **n'ont pas été jouées**.
 
-**Point ouvert, à lui proposer** : avec des salariés, la feuille « Salarié absent ? » garde sa piste glissante (Présent, Matin, Après-midi, Journée ; sa planche du 27 octobre, `PisteAbsence`). Les cases dorées ne vont que sur « Absent ? » quand il travaille seul. Ma question du soir ne le disait pas : s'il les veut aussi dans la feuille des salariés, une planche d'abord.
+**Ce que ce lot ne touche pas** : avec des salariés, la feuille « Salarié absent ? » garde sa piste glissante (Présent, Matin, Après-midi, Journée ; sa planche du 27 octobre, `PisteAbsence`). Les cases dorées ne vont que sur « Absent ? » quand il travaille seul. Sa planche à lui est demandée et posée le même soir (l'entrée « salarié absent, en cases dorées », en tête) : rien ne se code avant son choix.
 
 ## ⏳ LE CONTRÔLE DE LA BARRE DE RECHERCHE ROUGIT SUR `main` DEPUIS LES PLANCHES FIGÉES DU 7 DÉCEMBRE 2026
 
