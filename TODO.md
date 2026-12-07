@@ -1,25 +1,25 @@
 # Prochaines tâches
 
-## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : MÉCANISME REPRODUIT, RIEN DE CORRIGÉ (7 décembre 2026)
+## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
-Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte, je peux plus rien faire, comme si elle avait freeze »*.
+Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte, je peux plus rien faire, comme si elle avait freeze »*. Ses réponses le même soir : iPhone, Cause en icône sur l'écran d'accueil, n'importe quel écran, et *« on peut pas recharger la page sur une appli donc je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*.
 
-**Prouvé ici**, sur une mini appli à part (Next 16.4.6, React 19.2.9, Chromium, une requête retenue par Playwright sans jamais y répondre) : **une seule requête de Next restée sans réponse gèle tous les liens de la page**, tant qu'elle n'est pas finie. Le lien part bien chercher sa page ; l'écran, lui, ne change pas. React rend toutes les transitions ensemble (`getHighestPriorityLanes`, le masque des transitions), et celle qui attend retient les autres.
+**Codé sur `claude/practical-hopper-08qrlm`** (`ARCHITECTURE.md` §650) : après une absence d'au moins une minute, un lien resté sur sa page au bout de huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `src/lib/retour-de-veille.ts`). Prouvé sur une mini appli Next 16.4.6 à part : une requête de Next sans réponse gèle tous les liens (rouge sans la garde à douze secondes, vert avec).
 
 | la requête retenue | état local | action serveur | lien | une fois la requête coupée |
 |---|---|---|---|---|
 | `router.refresh()` | répond | répond | **mort** | Next recharge la page (son repli « MPA ») |
 | une action serveur dans `startTransition` | répond | **morte** | **mort** | le lien repart |
 
-Next ne borne pas ses requêtes (`router-reducer/fetch-server-response.js` : aucun délai, le `signal` ne sert qu'au rechargement à chaud). Sans réponse, l'attente dure pour toujours.
+**Reste, dans l'ordre :** son « oui » pour la batterie (niveau 3, plancher), `npm run verifier:avant-livraison` (dont `test-page-figee-au-retour-e2e`, jamais joué sur la vraie appli), puis `main`, puis **lui demander si la page se fige encore**. Pas vérifiable ici : qu'un iPhone guérisse par un chargement entier alors qu'il ne guérissait pas d'une requête. Si elle se fige encore, la cause est plus bas que la page (le réseau du téléphone après la veille) : chercher là, pas dans la garde.
 
-**Ce que fait l'appli au retour** : `VeilleDesNouvelles` (accueil, dossiers comptables) appelle `router.refresh()` à l'instant même du retour (`visibilitychange`, `focus`), le moment où la connexion du téléphone est la moins sûre.
+**Non couvert, et dit** : une action serveur restée sans réponse (un bouton qui enregistre) n'est pas une navigation, la garde ne la voit pas ; le lien suivant, si.
 
-**Pas prouvé** : que sa requête à lui reste sans réponse. Hypothèse, confiance moyenne : passé cinq minutes de veille, la connexion que le téléphone croit ouverte est morte, et la première requête au retour part dans le vide. Aucun poste de l'agent ne reproduit un téléphone. Ce qui la ferait tomber : un rechargement qui ne répare pas, ou un gel sur un écran qui ne lance aucune requête au retour.
+## ⏳ APRÈS AVOIR FERMÉ L'APPLI D'ÉCRAN D'ACCUEIL, IL RETAPE SON MOT DE PASSE (trouvé le 7 décembre 2026)
 
-**Attendu de lui** : l'écran, le téléphone et le navigateur (icône sur l'écran d'accueil ou non), si recharger répare, si ça repart seul au bout d'un moment.
+Sa phrase, au détour de la page figée : *« je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*. **Cause pas trouvée.** Le cookie de session d'Auth.js porte une date d'expiration (trente jours, `@auth/core/lib/init.js`), donc devrait survivre à la fermeture ; `sessionTropAncienne` vaut trente jours aussi. Piste publique, non vérifiée : WebKit 272325, une régression d'iOS 17 qui remet à zéro les cookies d'une appli d'écran d'accueil. **À lui demander** : sa version d'iOS, et si cela arrive aussi sans page figée. **En attendant, pour lui** : Face ID existe (Réglages, Connexion), l'entrée se fait d'un regard au lieu du mot de passe.
 
-**Vu en passant, pas touché** : la fiche de son espace (GitHub, n° 47) n'a pas été réécrite depuis le 4 décembre 2026 à 22 h 16 UTC, alors qu'il a envoyé des captures de l'appli les 6 et 7 décembre.
+**Vu en passant, pas touché** : la fiche de son espace (GitHub, n° 47) n'a pas été réécrite depuis le 4 décembre 2026 à 22 h 16 UTC. Probablement parce qu'il se sert d'app.cause.fr depuis le 5 décembre et plus de son espace ; à confirmer avant de chercher une panne du veilleur.
 
 ## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
 

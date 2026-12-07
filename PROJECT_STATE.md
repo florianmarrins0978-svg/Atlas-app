@@ -1,5 +1,9 @@
 # État du projet
 
+## LA PAGE FIGÉE AU RETOUR (7 décembre 2026) : CODÉE, PAS EN LIGNE
+
+Après une absence d'au moins une minute, un lien resté sans effet huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `ARCHITECTURE.md` §650). Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ». Qu'un iPhone en guérisse ne se vérifie que sur le sien. Le mot de passe retapé après fermeture de l'appli : pas trouvé (`TODO.md`).
+
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
 En franchise, devis, factures et contrats naissent sans TVA, les brouillons suivent le régime, l'émission refuse une TVA restée, la migration 0215 corrige ce qui était en préparation. Écrans : « TVA non applicable, art. 293 B du CGI » et « Total à payer » ; papier sans colonnes « TVA % » ni « TOTAL TTC ». Suites rouges sur l'ancien code puis vertes, écrans regardés à 390 px, batterie complète verte (`docs/lot-franchise-tva.md`).

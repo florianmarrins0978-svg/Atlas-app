@@ -112,6 +112,7 @@ export const RAYON_MAXIMAL_DU_NIVEAU_2 = 10;
 const PLANCHER = [
   [/^drizzle\//, "une migration : son impact vit dans les données, pas dans les imports"],
   [/^src\/middleware\.ts$/, "le middleware s'exécute devant chaque écran"],
+  [/^src\/instrumentation-client\.ts$/, "le navigateur l'exécute avant chaque écran, sans que personne l'importe"],
   [/^src\/app\/layout\.tsx$/, "le gabarit racine porte tous les écrans"],
   [/^src\/app\/globals\.css$/, "la feuille de style globale touche tous les écrans"],
   [/^(package(-lock)?\.json|next\.config\.[cm]?[jt]s|tsconfig.*\.json|drizzle\.config\.[cm]?[jt]s)$/, "la configuration du projet"],

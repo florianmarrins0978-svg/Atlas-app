@@ -39244,3 +39244,28 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 **La correction est dans `commencerActivation`, pas dans l'écran** : rallumer rend la clé en attente tant qu'elle a moins de `DUREE_ACTIVATION_EN_ATTENTE_MS` (quinze minutes, `src/lib/double-verification.ts`). Garder l'étape dans l'écran n'aurait pas suffi : la page rechargée perd tout ce qu'elle tenait.
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
+
+## §650 : Après une longue absence, un lien resté sans effet est rouvert par le navigateur
+
+**Sa phrase du 7 décembre 2026** : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte »*. iPhone, Cause en icône sur l'écran d'accueil, n'importe quel écran. Une appli d'écran d'accueil n'a pas de bouton pour recharger : il la ferme, la rouvre, et retape son mot de passe.
+
+**Ce qui est prouvé, et où.** Sur une mini appli Next 16.4.6 à part (Chromium, une requête retenue sans jamais de réponse) : une seule requête de Next restée sans réponse (la relecture `router.refresh()`, la page demandée, une action serveur) empêche tout lien de changer l'écran tant qu'elle n'est pas finie. Le lien part chercher sa page ; React rend toutes les transitions ensemble (`getHighestPriorityLanes`) et celle qui attend retient les autres. Next ne borne pas ses requêtes (`router-reducer/fetch-server-response.js`). Mesuré aussi : app.cause.fr répond en 1,1 s de plus après sept minutes sans visite, pas davantage ; le serveur n'est donc pas ce qui fige.
+
+**Ce qui est rapporté, pas prouvé ici** : sur iPhone, une requête partie à l'instant où la page redevient visible échoue au bout de 20 à 40 s, ou ne répond jamais, et l'annuler ne la débloque pas (forum des développeurs Apple, fil 771127 ; WebKit 211018). D'où la règle : on ne mise ni sur l'annulation ni sur un délai avant d'envoyer.
+
+**La décision : borner l'attente du GESTE, pas celle d'une requête.** `src/instrumentation-client.ts` (convention du cadre, exécutée avant chaque écran) reçoit chaque navigation par `onRouterTransitionStart`. Dans les deux minutes qui suivent une absence d'au moins une minute, un lien qui n'a pas quitté sa page au bout de huit secondes est rouvert par `location.assign` : un chargement de page entier, qui ne passe ni par la file de Next ni par les transitions de React. La règle est pure, dans `src/lib/retour-de-veille.ts` (`aSurveiller`, `adresseARouvrir`).
+
+| écarté | pourquoi |
+|---|---|
+| surveiller les requêtes en enveloppant `fetch` | ce qui retient un lien change d'un écran à l'autre (relecture, préchargement, page demandée) ; il aurait fallu les reconnaître toutes, et toucher à l'envoi des photos, longues par nature |
+| attendre une seconde avant la relecture de l'accueil | un délai qui attend que l'autre bout soit prêt (`CLAUDE.md` §4 quater) ; et il ne couvrait que l'accueil |
+| recharger à chaque retour | perdrait ce qu'il était en train d'écrire, et ne servait que si la page était figée |
+| la garde à toute heure | une page lente sur un chantier resterait une page lente ; la recharger en entier coûterait plus qu'elle ne rend |
+
+**Aboutir, c'est avoir quitté la page de départ**, pas être arrivé à la cible : une page qui renvoie ailleurs a répondu. Un retour en arrière (`traverse`) n'est pas surveillé : le navigateur a déjà changé l'adresse. Une action serveur restée sans réponse n'est pas rattrapée ici (elle n'est pas une navigation) ; le lien suivant l'est.
+
+**Le plancher.** `src/instrumentation-client.ts` n'est importé par personne : le graphe lui donnait un rayon de 1, donc le niveau 2. Il entre au plancher de `_niveau-de-risque.mjs` (niveau 3), et `test-garde-fusion-main.ts` le tient (vu rouge sans). `test-pas-de-code-mort.ts` le compte parmi les entrées du cadre.
+
+**Tenu par** `scripts/test-retour-de-veille.ts` (la règle) et `scripts/test-page-figee-au-retour-e2e.ts` (son geste : l'accueil, six minutes, la relecture retenue, « Planning »). La même séquence, sur la mini appli : sans la garde, toujours sur l'accueil douze secondes après le toucher ; avec, le planning.
+
+**Ce qui reste ouvert** : que l'iPhone guérisse avec un chargement entier, alors qu'il ne guérissait pas d'une requête. Pas vérifiable ici : seul son téléphone le dira. Si la page se fige encore, la cause est plus bas que la page, et c'est là qu'il faudra chercher.
