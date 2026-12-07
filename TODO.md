@@ -12,7 +12,11 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 **La case patron** : la liste à cocher ne porte que les salariés (`salariesAffiches`, plancher zéro : un artisan seul ne se coche pas, `ARCHITECTURE.md` §192). Un patron qui travaille avec ses gars ne peut pas se cocher ; s'il se met en salarié, il compte dans « Pour mon comptable » (« Décembre, 3 salariés », `src/app/termines/comptable/page.tsx`) et dans les jours travaillés. Changement d'écran : planche d'abord (`CLAUDE.md` §3 bis).
 
-**À trancher par lui** : la règle ci-dessus, et la planche de la case patron. Rien dans `src/`.
+**Son second cas, le même soir** : 2 chantiers par jour, UNE personne, cochée matin et après-midi. Aujourd'hui : `dispo` les deux demi-journées (reproduit). Il attend « complet » ; la règle proposée le rend, puisque tout le monde est pris.
+
+**Sa réponse : « Ouais, c'est bien »** (la règle). **Elle ne se code pas sans la case patron** : « tout le monde est pris » suppose de savoir si le patron va sur les chantiers. Sans la case, un patron qui travaille avec un seul salarié verrait « complet » dès que ce salarié est coché, alors qu'il reste libre pour le second chantier (aujourd'hui : « incomplet », juste par hasard). Les deux partent donc dans le même lot ; les comptes existants gardent « le patron ne compte pas » tant qu'il ne coche pas la case, ce qui laisse intact son cas de Julien et Antoine.
+
+**Reste** : la planche de la case patron, posée sur le vrai écran (`CLAUDE.md` §3 bis, 2 quinquies), qui demande un serveur, donc son « oui ». Rien dans `src/`.
 
 ## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
 
