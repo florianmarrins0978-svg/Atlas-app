@@ -63,8 +63,8 @@ const PILOTE = `
     guide.click();
   };
   const REPONSES = ${JSON.stringify({
-    oui: `${lu.client} confirme le ${donnees.poseLong}.`,
-    attendre: `${lu.client} préfère attendre la fin de son délai. Le chantier revient dans « Sans date ».`,
+    oui: "Sa réponse arrive en haut de l'accueil, comme un devis signé.",
+    attendre: "Sa réponse arrive en haut de l'accueil, comme un devis signé.",
     rien: `${lu.client} n'a pas encore répondu. Répondez à sa place.`,
   })};
   document.addEventListener("submit", (ev) => ev.preventDefault(), true);
@@ -81,7 +81,7 @@ const PILOTE = `
     // La case se coche pour de vrai ; rien d'autre ne doit répondre au geste.
     if (t.closest("[data-case-accord]")) { ev.stopImmediatePropagation(); return; }
     // Le fond de la feuille la referme, son panneau ne fait rien.
-    if (t.matches("[data-fond-feuille]")) { ev.preventDefault(); ev.stopImmediatePropagation(); aller("poser"); return; }
+    if (t.matches("[data-fond-feuille]")) { ev.preventDefault(); ev.stopImmediatePropagation(); aller(t.dataset.retour || "poser"); return; }
     if (t.closest("[data-panneau]") && !t.closest("button, a, label")) { ev.stopImmediatePropagation(); return; }
 
     const confirmer = t.closest("[data-confirmer]");
@@ -101,8 +101,8 @@ const PILOTE = `
     if (onglet) {
       ev.preventDefault(); ev.stopImmediatePropagation();
       const r = racine.dataset.reponse;
-      if (r === "oui") aller("reponse-oui", REPONSES.oui);
-      else if (r === "attendre") aller("reponse-attendre", REPONSES.attendre);
+      if (r === "oui") aller("accueil-oui", REPONSES.oui);
+      else if (r === "attendre") aller("accueil-attendre", REPONSES.attendre);
       else aller("client", REPONSES.rien);
       return;
     }
@@ -168,6 +168,9 @@ function retouches(etat, d) {
       if (!b.dataset.va && !b.dataset.dit && !b.dataset.long && !b.hidden) b.setAttribute("data-dit", "Comme aujourd'hui.");
     });
   const QUESTION_PLUS_TARD = `Avant le ${d.finCourt}, la même question. Après, il se pose sans rien demander.`;
+  // Le même geste dans la feuille de pose et dans celle de l'attente : elle le
+  // lui a dit de vive voix, il pose sans message. Cause en garde le moment.
+  const boutonDejaDemande = `<button type="button" data-atlas="deja-demande" data-va="pose-sans-demande" data-long="Il se pose tout de suite, sans message. Cause note le jour et l'heure de votre geste : c'est la trace de sa demande." class="mt-2.5 h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold" style="color: var(--atlas-ink, #1c1c1a); box-shadow: inset 0 0 0 1.5px var(--atlas-line, rgba(28,28,26,0.12))">Elle me l'a déjà demandé</button>`;
 
   const lePlanning = (p) => {
     barreDuBas(p);
@@ -202,6 +205,7 @@ function retouches(etat, d) {
     <h2 class="mb-2 text-[26px] leading-[1.15]" style="font-family: var(--font-display); color: var(--atlas-ink, #1c1c1a)">Commencer le ${d.poseCourt} ?</h2>
     <p class="mb-6 text-[15px] leading-[1.5]" style="color: var(--atlas-inkSoft, #4a4a44)">${d.client} peut se rétracter jusqu'au ${d.finLong}. Pour commencer avant, elle doit vous le demander.</p>
     <button type="button" data-atlas="demander-accord" data-va="attente" class="atlas-plein h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold" style="background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5)">Lui demander son accord</button>
+    ${boutonDejaDemande}
     <button type="button" data-va="poser" data-dit="Après le ${d.finLong}, il se pose sans rien demander." class="mt-4 block w-full cursor-pointer text-center text-[13px]" style="color: var(--atlas-muted, #8a8578)">Choisir un autre jour</button>
   </div>
 </div>`)
@@ -210,21 +214,51 @@ function retouches(etat, d) {
   // Le message part de son téléphone, comme l'envoi du devis : la planche le lit.
   feuille.querySelector('[data-atlas="demander-accord"]').setAttribute("data-long", d.sms);
 
+  // ── POSÉ SANS MESSAGE : elle le lui a demandé au téléphone ────────────
+  // Sa demande du 8 décembre : « suffit qu'il l'ait eu au téléphone juste
+  // avant, il doit pouvoir quand même l'ajouter au planning ».
+  const direct = etat("pose-sans-demande");
+  direct.querySelector('[data-atlas="pose-a-defaire"]')?.setAttribute("data-dit", "Comme aujourd'hui : il revient dans « Sans date ».");
+  direct.querySelector('[data-atlas="bloc-chantier"] [data-atlas="deplacer"]')?.setAttribute("data-long", "Sa demande est notée : il se déplace sans rien redemander.");
+  direct.querySelectorAll("[data-jour]").forEach((j) => dire(j, "Comme aujourd'hui : le jour s'ouvre."));
+  lePlanning(direct);
+
   // ── ATTENTE : posé, en attendant son accord ───────────────────────────
+  // La ligne s'ouvre : elle a pu répondre au téléphone après le message, et
+  // l'attente ne doit pas rester affichée faute d'un geste pour la lever.
   const ligneAttente = (p) => {
     const bloc = p.querySelector('[data-atlas="bloc-chantier"]');
     bloc.querySelector('[data-atlas="nom-du-jour"]').after(
-      fabriquer(`<button type="button" data-atlas="attend-accord" data-long="Sans son accord, pas de travaux avant le ${d.finLong}." class="mt-1.5 block cursor-pointer border-0 bg-transparent p-0 text-left text-[14.5px] font-semibold" style="color: var(--atlas-carteAmbreTexte, #806031); font-family: var(--font-body)">Attend l'accord de ${d.client}</button>`)
+      fabriquer(`<button type="button" data-atlas="attend-accord" data-va="attente-feuille" class="mt-1.5 block cursor-pointer border-0 bg-transparent p-0 text-left text-[14.5px] font-semibold" style="color: var(--atlas-carteAmbreTexte, #806031); font-family: var(--font-body)">Attend l'accord de ${d.client}</button>`)
     );
     return bloc;
   };
-  const attente = etat("attente");
-  const bloc = ligneAttente(attente);
-  bloc.querySelector('[data-atlas="deplacer"]').setAttribute("data-long", `Avant le ${d.finCourt}, la même feuille s'ouvre. Après, il se déplace sans rien demander.`);
-  bloc.querySelector('[data-atlas="retirer"]').setAttribute("data-long", "Il revient dans « Sans date », et sa page ne pose plus la question.");
-  attente.querySelector('[data-atlas="defaire-la-pose"]')?.setAttribute("data-long", "Il revient dans « Sans date », et sa page ne pose plus la question.");
-  attente.querySelectorAll("[data-jour]").forEach((j) => dire(j, "Comme aujourd'hui : le jour s'ouvre."));
-  lePlanning(attente);
+  const lAttente = (p) => {
+    const bloc = ligneAttente(p);
+    bloc.querySelector('[data-atlas="deplacer"]').setAttribute("data-long", `Avant le ${d.finCourt}, la même feuille s'ouvre. Après, il se déplace sans rien demander.`);
+    bloc.querySelector('[data-atlas="retirer"]').setAttribute("data-long", "Il revient dans « Sans date », et sa page ne pose plus la question.");
+    p.querySelector('[data-atlas="defaire-la-pose"]')?.setAttribute("data-long", "Il revient dans « Sans date », et sa page ne pose plus la question.");
+    p.querySelectorAll("[data-jour]").forEach((j) => dire(j, "Comme aujourd'hui : le jour s'ouvre."));
+    lePlanning(p);
+  };
+  lAttente(etat("attente"));
+  const attenteFeuille = etat("attente-feuille");
+  lAttente(attenteFeuille);
+  attenteFeuille.appendChild(
+    fabriquer(`
+<div data-fond-feuille data-retour="attente" class="fixed inset-0 z-40 flex items-end" style="background-color: rgba(0,0,0,0.35)">
+  <div data-panneau data-atlas="feuille-attente" class="atlas-feuille overflow-y-auto rounded-t-[26px] px-6 pb-9 pt-3" style="background-color: var(--atlas-cream, #f5f3ee); max-height: 88svh">
+    <button type="button" aria-label="Refermer" data-va="attente" class="mx-auto mb-3 flex h-7 w-full items-center justify-center">
+      <span class="h-1 w-10 rounded-full" style="background-color: var(--atlas-line, rgba(28,28,26,0.12))"></span>
+    </button>
+    <h2 class="mb-2 text-[26px] leading-[1.15]" style="font-family: var(--font-display); color: var(--atlas-ink, #1c1c1a)">Attend l'accord de ${d.client}</h2>
+    <p class="mb-5 text-[15px] leading-[1.5]" style="color: var(--atlas-inkSoft, #4a4a44)">Sans son accord, pas de travaux avant le ${d.finLong}.</p>
+    ${boutonDejaDemande.replace("mt-2.5 ", "")}
+    <button type="button" data-atlas="renvoyer-accord" data-va="attente" class="mt-4 block w-full cursor-pointer text-center text-[13px]" style="color: var(--atlas-muted, #8a8578)">Renvoyer le message</button>
+  </div>
+</div>`)
+  );
+  attenteFeuille.querySelector('[data-atlas="renvoyer-accord"]').setAttribute("data-long", d.sms);
 
   // ── CHEZ LE CLIENT : la question, sur sa page de devis ────────────────
   const carte = (contenu) =>
@@ -248,8 +282,8 @@ function retouches(etat, d) {
   </label>
   <p data-faut-cocher hidden role="alert" class="mx-0.5 mt-1 text-[14px] font-semibold" style="color: var(--atlas-alerte, #9C3B2E)">Cochez la case pour confirmer.</p>
   <div class="mt-2 flex flex-col gap-1.5">
-    <button type="button" data-confirmer data-va="client-oui" data-dit="Touchez « Réponse » : c'est ce que voit votre planning." class="atlas-plein min-h-12 rounded-full text-[19px]" style="background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5); font-family: var(--font-display)">Je confirme cette date</button>
-    <button type="button" data-attendre data-va="client-attendre" data-dit="Touchez « Réponse » : c'est ce que voit votre planning." class="min-h-[50px] rounded-full px-3 py-1 text-[14.5px] font-medium leading-tight" style="color: var(--atlas-inkSoft, #4a4a44); box-shadow: inset 0 0 0 1.5px var(--atlas-line, rgba(28,28,26,0.12))">Je préfère attendre</button>
+    <button type="button" data-confirmer data-va="client-oui" data-dit="Touchez « Réponse » : ce qui vous arrive." class="atlas-plein min-h-12 rounded-full text-[19px]" style="background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5); font-family: var(--font-display)">Je confirme cette date</button>
+    <button type="button" data-attendre data-va="client-attendre" data-dit="Touchez « Réponse » : ce qui vous arrive." class="min-h-[50px] rounded-full px-3 py-1 text-[14.5px] font-medium leading-tight" style="color: var(--atlas-inkSoft, #4a4a44); box-shadow: inset 0 0 0 1.5px var(--atlas-line, rgba(28,28,26,0.12))">Je préfère attendre</button>
   </div>`
   );
   leClient(
@@ -279,7 +313,56 @@ function retouches(etat, d) {
   });
   lePlanning(attendre);
 
-  for (const nom of ["poser", "feuille", "attente", "reponse-oui", "reponse-attendre", "client", "client-oui", "client-attendre"]) commeAujourdhui(etat(nom));
+  // ── LA NOTIFICATION : sa réponse arrive en haut de l'accueil ──────────
+  // La vraie carte « Devis accepté » de l'accueil figé ; seuls ses mots, son
+  // ton et son lien changent. Rien ne part sur son téléphone : Cause n'envoie
+  // aujourd'hui aucune notification hors de l'appli, pas même pour un devis signé.
+  const TONS = {
+    vert: { fond: "var(--atlas-carteVertFond, #e1e8da)", texte: "var(--atlas-carteVertTexte, #506f44)" },
+    ambre: { fond: "var(--atlas-carteAmbreFond, #ede3d2)", texte: "var(--atlas-carteAmbreTexte, #806031)" },
+  };
+  const notifier = (nom, { ton, titre, phrase, va, dit }) => {
+    const a = etat(nom);
+    const carteReponse = a.querySelector(`[data-atlas="carte-reponse"][data-chantier="${d.chantier}"]`);
+    const c = TONS[ton];
+    carteReponse.setAttribute("data-atlas-ton", ton);
+    carteReponse.style.backgroundColor = c.fond;
+    const [tete, , corpsCarte] = carteReponse.querySelectorAll(":scope > p");
+    tete.style.color = c.texte;
+    tete.querySelector("span").style.backgroundColor = c.texte;
+    tete.lastChild.textContent = titre;
+    corpsCarte.textContent = phrase;
+    const lien = carteReponse.querySelector("a");
+    lien.textContent = "Voir au planning";
+    lien.style.color = c.texte;
+    aller(lien, va, dit);
+    dire(carteReponse.querySelector('[data-atlas="j-ai-vu"]'), "Comme aujourd'hui : la carte s'en va.");
+    barreDuBas(a);
+    return a;
+  };
+  notifier("accueil-oui", {
+    ton: "vert",
+    titre: "Date confirmée",
+    phrase: `${d.client} demande à commencer le ${d.poseLong}.`,
+    va: "reponse-oui",
+    dit: `Le ${d.poseCourt} au planning, sans la ligne d'attente.`,
+  });
+  const accueilAttendre = notifier("accueil-attendre", {
+    ton: "ambre",
+    titre: "Préfère attendre",
+    phrase: `${d.client} attend la fin de son délai, le ${d.finLong}. Le chantier revient dans « Sans date ».`,
+    va: "reponse-attendre",
+    dit: `Pose de clôture attend dans « Sans date », après le ${d.finCourt}.`,
+  });
+  // Un devis signé sans date se disait « Devis envoyé, sans réponse » dans la
+  // liste : c'est un défaut du lot « devis sans date », corrigé avec lui.
+  const ligneListe = texte(accueilAttendre, "Devis envoyé, sans réponse");
+  if (ligneListe) {
+    ligneListe.nextElementSibling?.remove();
+    ligneListe.textContent = "Devis accepté, sans date";
+  }
+
+  for (const nom of ["poser", "feuille", "attente", "attente-feuille", "pose-sans-demande", "reponse-oui", "reponse-attendre", "client", "client-oui", "client-attendre", "accueil-oui", "accueil-attendre"]) commeAujourdhui(etat(nom));
 
   // Les liens et les formulaires de l'appli ne mènent nulle part ici.
   document.querySelectorAll("a[href]").forEach((a) => a.removeAttribute("href"));
@@ -301,10 +384,14 @@ const taille = await composer({
   etats: [
     { nom: "poser", corps: etats.planningPoser },
     { nom: "feuille", etape: "poser", corps: etats.planningPoser },
+    { nom: "pose-sans-demande", etape: "poser", corps: etats.planningPose },
     { nom: "attente", corps: etats.planningPose },
+    { nom: "attente-feuille", etape: "attente", corps: etats.planningPose },
     { nom: "client", corps: etats.clientApres },
     { nom: "client-oui", etape: "client", corps: etats.clientApres },
     { nom: "client-attendre", etape: "client", corps: etats.clientApres },
+    { nom: "accueil-oui", etape: "reponse-oui", corps: etats.accueilPose },
+    { nom: "accueil-attendre", etape: "reponse-oui", corps: etats.accueil },
     { nom: "reponse-oui", corps: etats.planningPose },
     { nom: "reponse-attendre", etape: "reponse-oui", corps: etats.planningSansJour },
   ],

@@ -6,13 +6,18 @@
 
 | | Ce que la planche montre |
 |---|---|
-| poser dans le délai | une feuille : « Commencer le jeudi 10 ? », « Lui demander son accord » (le SMS part de son téléphone, comme l'envoi du devis) ou « Choisir un autre jour » |
-| en attendant | posé, « Attend l'accord de Mme Aubry » sous le chantier ; sans accord, pas de travaux avant la fin du délai |
+| poser dans le délai | une feuille : « Commencer le jeudi 10 ? », « Lui demander son accord » (le SMS part de son téléphone, comme l'envoi du devis), « Elle me l'a déjà demandé » ou « Choisir un autre jour » |
+| elle me l'a déjà demandé | sa demande du 8 décembre (*« suffit qu'il l'ait eu au téléphone juste avant, il doit pouvoir quand même l'ajouter au planning »*) : posé sans message, sans ligne d'attente ; Cause garde le jour et l'heure du geste. Le mot suit la civilité du client (« Il », « Elle »), lue dans la donnée ; sans civilité, « Mon client me l'a déjà demandé » |
+| en attendant | posé, « Attend l'accord de Mme Aubry » sous le chantier ; la ligne s'ouvre : « Elle me l'a déjà demandé » (elle a répondu au téléphone) ou « Renvoyer le message » |
 | chez le client | sur sa page de devis accepté, « Votre intervention » : la case de rétractation qui existe déjà, mot pour mot, puis « Je confirme cette date » ou « Je préfère attendre » |
-| sa réponse | oui, la ligne s'efface ; attendre, le chantier revient dans « Sans date », « après le 22 décembre » |
+| sa réponse | sa demande du 8 décembre (*« il faut que je reçoive une notification »*) : la carte de réponse de l'accueil, comme un devis signé, « Date confirmée » (vert) ou « Préfère attendre » (ambre), « Voir au planning » ; oui, la ligne d'attente s'efface ; attendre, le chantier revient dans « Sans date », « après le 22 décembre » |
 | hors délai, ou client professionnel | rien ne change |
 
-**Décidé sans lui, et dit avec la planche** : le chantier se pose tout de suite, marqué en attente ; un refus le ramène dans « Sans date » ; pas de « poser quand même » ; la même feuille pour Déplacer.
+**Décidé sans lui, et dit avec la planche** : le chantier se pose tout de suite, marqué en attente ; un refus le ramène dans « Sans date » ; la même feuille pour Déplacer ; une fois sa demande notée, Déplacer ne redemande rien.
+
+**Ce que la notification n'est PAS** : rien ne part sur son téléphone. Cause n'a aucune notification hors de l'appli (ni service worker, ni envoi au patron), pas même pour un devis signé : la carte de l'accueil est la seule. Une notification sur l'écran du téléphone serait un lot à part, pour toutes les réponses de client ; question posée le 8 décembre.
+
+**Le droit, corrigé le 8 décembre** : un devis signé par le lien de Cause est en général un contrat à distance ; la demande du client s'y recueille « par tout moyen » (L221-25), un appel compris. Seul le contrat hors établissement (signé chez le client) exige le papier ou un support durable. L'accord au téléphone est donc valable ; ce qui lui manque, c'est la preuve, et la page du client la donne. Confiance moyenne sur la qualification d'un devis signé quelques jours après une visite chez le client.
 
 **Ce que son choix ouvrira** (niveau 3 : la page publique du client et l'accord du devis) : la demande et sa réponse horodatées en base (une migration, sous RLS), la règle pure `dansDelaiRetractation` (`src/lib/jour.ts`) lue par la feuille ET par l'action qui pose, une suite base sous `atlas_app` pour la page du client. **Avant d'écrire**, lire la branche `claude/nifty-clarke-fq1w8z` (« Ajouter dans la carte ») : elle change le geste Poser, et la feuille doit s'ouvrir sur chaque chemin qui pose ou déplace un chantier.
 
