@@ -92,28 +92,35 @@ Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fe
 
 **Ce que son « oui » ouvrira** (niveau 3 : migration et devis) : une colonne expand sur `entreprises` pour la place du logo et le fond (vide : le devis d'aujourd'hui, au point près) ; UNE fonction pure dans `src/lib/` pour la règle de l'en-tête, que `document-commun.ts` et l'écran appellent tous deux ; le fond posé après `poserPapier`, sur chaque page (`drawImage` avec `opacity`) ; le logo des services à la personne, qui se pose aujourd'hui à droite du sien (sa place quand le sien bouge est à trancher au codage) ; vérifier si l'allure se fige avec le devis envoyé, et y ranger la place du logo de la même façon.
 
-## ⏳ LA MISE EN FORME D'UNE LIGNE, COMME WORD : TRANCHÉ LE 8 DÉCEMBRE 2026, A ; À CODER EN DEUX LOTS
+## ⏳ LA MISE EN FORME D'UNE LIGNE, COMME WORD : CODÉE LE 8 DÉCEMBRE 2026, BATTERIE SUR SON « OUI »
 
-**Son choix, le 8 décembre 2026 :** *« je vais choisir la A »*, sur `https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html` (sa version déroulante : vingt polices, tailles de 8 à 28, nuancier et spectre). Les deux outils de B (les unités, « Corriger ») ne sont pas dans A : à lui redemander une seule fois, pas à coder d'office.
+**Son choix, le 8 décembre 2026 :** *« je vais choisir la A »*, puis *« Parfait, code ça, pas besoin d'autres boutons ! Pas de batterie »*, sur `https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html`. Les deux outils de B (les unités, « Corriger ») ne sont pas codés, sur sa réponse : ne pas les reproposer.
 
-**Ce que le code doit tenir, relevé le 8 décembre** (cartographie complète : la description vit dans QUATRE tables, recopiée à chaque étape) :
+Codé en un seul lot sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §663, migration 0220, renumérotée depuis 0218 et 0219 que deux branches voisines prennent). Niveau 3 (devis, migration, argent). **Ce qui reste, dans cet ordre, sur son « oui »** :
 
 | | |
 |---|---|
-| où elle vit | `lignes_prix.libelle` (ce que l'écran édite), recopiée dans `lignes_devis` à chaque version (`devis.ts`, `getOuCreerDevisBrouillon`), puis `lignes_facture` (`factures.ts`, `lignesDuDevis`), puis le jsonb des avoirs (`src/lib/avoir.ts`) |
-| la forme | une colonne `mise_en_forme` jsonb, **nullable**, à côté de `libelle` qui reste le texte simple. Tout ce qui lit du texte (Factur-X, l'IA, la recherche, les leçons de prix, le planning) continue de lire `libelle`. Une mise en forme dont le texte ne redonne plus `libelle` (l'IA ou la dictée l'ont réécrit) ne s'applique pas : c'est le texte qui gagne |
-| la base | ajout de colonnes seulement (expand) : aucune ligne existante à convertir, donc ni FORCE RLS ni les déclencheurs d'immuabilité des devis envoyés et factures émises ne sont touchés |
-| le PDF | `pdf-lib` écrit un seul style par appel (`document-commun.ts`, `ecrire`) et coupe les lignes d'une seule police (`enLignes`) : il faut des morceaux de styles mêlés sur une même ligne, le soulignement, le barré, le surligné, les puces et numéros. Modèle déjà dans le dépôt : `dossier-comptable-pdf.ts`, `Bout` et `poserLignes` |
-| les polices | vingt familles en 400 et 700 (quatorze de plus que l'allure), et l'italique qu'aucune n'a aujourd'hui : quatre fichiers TTF par famille sur le serveur ; le PDF n'embarque que celles qu'un devis emploie |
-| la facture | `FactureClient.tsx` et les travaux supplémentaires montrent le libellé : ils montrent la forme |
+| la batterie | `npm run verifier:avant-livraison`, la même que la ligne longue et la description sans limite (ci-dessous) ; les suites navigateur du devis lisent désormais la description par `innerText` (`test-devis-a-la-main`, `test-devis-complet`, `test-devis-depuis-dictee`, `test-ligne-ouverte-devis`, `test-detail-sous-la-ligne`) : **jamais jouées**, un rouge d'adaptation y est possible (le texte de la case et celui du « Ex : … » entrent maintenant dans le texte de la page) |
+| la migration | sur une base habitée : trois colonnes NULL, rien de lu ni de réécrit, donc rien à prouver sous FORCE RLS ; la jouer sur son espace suffit à voir qu'elle passe |
+| les écrans | `npm run voir` sur le devis (bandeau ouvert, liste de polices, couleurs, arc-en-ciel), la facture et les travaux en plus d'une ligne mise en forme ; et le PDF du devis |
+| son iPhone | le bandeau au-dessus du clavier, la sélection, annuler : **pas vérifiable ici**, Safari n'est pas dans ce conteneur |
+| Nuit et Sylve | Vert pin et Bordeaux sont des couleurs écrites : sur les deux chartes sombres, elles peuvent manquer de contraste. Noir, lui, ôte la couleur et suit la charte. À regarder, et à lui montrer s'il y a lieu |
 
-**Lot 1** : le modèle pur (`src/lib/`, validation commune à l'écran et au serveur), la migration, l'enregistrement, les recopies devis, facture, avoir. **Lot 2** : le bandeau dans l'écran du devis, le PDF, les polices. Chacun est de niveau 3 (devis, migration) : batterie sur son « oui ».
+**Ce que le code tient, relevé le 8 décembre** (la description vit dans QUATRE tables, recopiée à chaque étape) :
+
+| | |
+|---|---|
+| où elle vit | `lignes_prix.libelle` (ce que l'écran édite), recopiée dans `lignes_devis` à chaque version (`devis.ts`, `getOuCreerDevisBrouillon`), puis `lignes_facture` (`factures.ts`, `lignesDuDevis`), puis le jsonb des avoirs (`src/lib/avoir.ts`) ; la forme suit, dans `mise_en_forme` |
+| la forme | jsonb **nullable**, à côté de `libelle` qui reste le texte simple. Tout ce qui lit du texte (Factur-X, l'IA, la recherche, les leçons de prix, le planning) continue de lire `libelle`. Une forme dont le texte ne redonne plus `libelle` ne s'applique pas : c'est le texte qui gagne |
+| le PDF | `description-en-lignes.ts` pose des morceaux de styles mêlés, le soulignement, le barré, le surligné, les puces et numéros ; il n'embarque que les polices qu'un devis emploie |
+| les polices | quatorze familles neuves en 400 et 700, OFL 1.1 (`src/server/pdf/polices/AUTEURS.md`), servies à l'écran par `/api/polices` ; l'italique est penché par le navigateur et par le PDF, sans fichier à part |
+| la facture | `FactureClient.tsx` et les travaux supplémentaires la montrent (`TexteMisEnForme.tsx`) ; l'avoir la reçoit et la perd s'il réécrit le texte |
 
 ### La planche, telle qu'elle était posée
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html`. Sa demande, après la planche « Gras et surligné » (`devis-gras-et-surligne.html`, qui reste et raconte le chemin) : *« la même capacité que dans Word : souligner, changer la typographie, la taille de la police, un bandeau avec pas mal de petites modifications, et si tu penses à d'autres trucs, propose »*. Un bandeau posé sur le clavier. **A**, tout Word : police et taille en listes qui défilent (sa réponse du même soir), vingt polices libres dont neuf remplacent une police de Word (`appli/polices/`, celles de Word ne peuvent pas venir), tailles de 8 à 28 points (9, la taille d'une ligne sur le PDF), gras, italique, souligné, barré, couleur (les siennes, un nuancier de soixante et le spectre), surligné, puces, numéros, effacer. **B**, ce que je conseille : gras, souligné, surligné, Petit, Normal, Grand, puces, les unités (m², m³, ø, °, ×, ½) que le clavier du téléphone n'a pas, et « Corriger » (l'IA ne touche qu'à l'orthographe, Annuler remet le texte). **Rien n'est codé.**
 
-**Ce que son choix ouvrira, et qui n'est pas tranché par la planche** : la description d'une ligne est aujourd'hui du texte simple (`lignes_prix.libelle`) ; garder une mise en forme demande une forme écrite en base (une migration, en deux temps), le rendu sur le PDF (une seule police et une seule taille par ligne aujourd'hui, `document-commun.ts`, l'écriture du libellé), la page publique du devis et la facture, et que la dictée et la rédaction par l'IA la laissent intacte. **Ce que A coûte en plus** : l'italique demande des fichiers de police que `src/server/pdf/polices/` n'a pas (400 et 700 seulement) ; les vingt polices demandent leurs fichiers TTF sur le serveur du PDF (quatorze de plus que l'allure), et le PDF n'embarque que celles qu'un devis emploie ; une police par mot mélange les familles sur un même devis, alors qu'elle se choisit déjà une fois dans l'allure (`src/lib/allure-documents.ts`).
+**Ce que son choix ouvrait, écrit avant le code** : la description d'une ligne était alors du texte simple (`lignes_prix.libelle`) ; garder une mise en forme demande une forme écrite en base (une migration, en deux temps), le rendu sur le PDF (une seule police et une seule taille par ligne aujourd'hui, `document-commun.ts`, l'écriture du libellé), la page publique du devis et la facture, et que la dictée et la rédaction par l'IA la laissent intacte. **Ce que A coûte en plus** : l'italique demande des fichiers de police que `src/server/pdf/polices/` n'a pas (400 et 700 seulement) ; les vingt polices demandent leurs fichiers TTF sur le serveur du PDF (quatorze de plus que l'allure), et le PDF n'embarque que celles qu'un devis emploie ; une police par mot mélange les familles sur un même devis, alors qu'elle se choisit déjà une fois dans l'allure (`src/lib/allure-documents.ts`).
 
 ## ⏳ UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : BATTERIE À JOUER SUR SON « OUI »
 

@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+
+Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous. `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :
+
+- **`libelle` reste le texte simple, toujours** ; la forme ne s'applique que si son texte le redonne (`formeDuLibelle`). Ne jamais écrire du HTML dans `mise_en_forme`, ni la lire sans `lireMiseEnForme` ;
+- **`undefined` veut dire « pas touché »** côté dépôt : une case qui n'est pas la description n'envoie pas `miseEnForme`, sinon elle l'efface ;
+- **toute action qui rend des lignes à l'écran du devis rend aussi `miseEnForme`** : l'écran se recale sur elle (`appliquerRetouchesAction`) ;
+- **le bandeau ne fait rien par `innerHTML`** et ne pose aucune minuterie : la sortie de la case se lit au `pointerdown` et au `relatedTarget` ;
+- **Noir est l'encre** : il ôte la couleur ; Vert pin et Bordeaux restent à regarder sur Nuit et Sylve ;
+- **les suites navigateur du devis lisent la case par `innerText`** et n'ont jamais tourné depuis : un rouge d'adaptation y est possible, la correction est dans la suite, pas dans le produit.
+
 ## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
 
 Sur `claude/gallant-johnson-beqkt5`. `.atlas-ligne` est une grille d'une rangée (`1fr`, `0fr` retirée), `.atlas-chute` en `min-height: 0` ; `LigneRetirable` n'a plus de `hauteurMax`, le devis plus de `maxHeight: 420`, et son saut de page vit dans `.atlas-chute` (un second enfant de l'enveloppe ne se refermerait pas). Ce qui reste : la batterie (niveau 3, son « oui »), puis regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil. `ARCHITECTURE.md` §661.

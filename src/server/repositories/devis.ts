@@ -398,6 +398,8 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
             entrepriseId: ctx.entrepriseId,
             devisId: d.id,
             libelle: l.libelle,
+            // Sa forme suit son texte, recopiée comme lui (migration 0220).
+            miseEnForme: l.miseEnForme,
             quantite: l.quantite,
             prixUnitaire: l.prixUnitaire,
             montant: l.montant,
@@ -473,6 +475,7 @@ export async function getOuCreerDevisBrouillon(ctx: Ctx, chantierId: string) {
           entrepriseId: ctx.entrepriseId,
           devisId: d.id,
           libelle: l.libelle,
+          miseEnForme: l.miseEnForme,
           quantite: l.quantite,
           prixUnitaire: l.prixUnitaire,
           montant: l.montant,
@@ -763,6 +766,7 @@ function donneesPdfDuDevis(
     lignes: lignes.map((l) => ({
       id: l.lignePrixId ?? l.id,
       libelle: l.libelle,
+      miseEnForme: l.miseEnForme,
       quantite: l.quantite,
       prixUnitaire: l.prixUnitaire,
       montant: l.montant,

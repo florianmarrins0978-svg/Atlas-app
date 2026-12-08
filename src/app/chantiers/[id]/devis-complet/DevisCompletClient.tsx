@@ -27,6 +27,7 @@ import {
   nombre,
   normaliser,
 } from "./ChampsDuDevis";
+import { DescriptionMiseEnForme } from "./DescriptionMiseEnForme";
 import { adressesDuDocument } from "@/lib/adresses";
 import { enEuros } from "@/lib/euros";
 import { chiffreLisible } from "@/lib/chiffre-saisi";
@@ -151,6 +152,8 @@ import { preload } from "react-dom";
 type Ligne = {
   id: string;
   libelle: string;
+  /** Sa mise en forme (migration 0220) : elle n'habille le libellé que s'il le redonne (`formeDuLibelle`). */
+  miseEnForme?: unknown;
   quantite: string;
   prixUnitaire: string;
   montant: string;
@@ -914,7 +917,7 @@ export default function DevisCompletClient(props: Props) {
    */
   async function persisterLigne(
     l: Ligne,
-    frais?: Partial<Pick<Ligne, "libelle" | "quantite" | "prixUnitaire" | "unite">>
+    frais?: Partial<Pick<Ligne, "libelle" | "miseEnForme" | "quantite" | "prixUnitaire" | "unite">>
   ) {
     const ligne = { ...l, ...frais };
     // **La ligne ouverte d'avance ne s'écrit qu'une fois qu'elle porte quelque
@@ -952,6 +955,10 @@ export default function DevisCompletClient(props: Props) {
         // Ce qui est hors de la rangée, vide compris, le dépôt le rend sans
         // unité (`uniteAdmise`) : la règle ne se redit pas ici.
         unite: ligne.unite ?? null,
+        // La forme ne part qu'avec la description qu'on quitte : les autres
+        // champs renvoient le libellé seul, et le dépôt garde la forme
+        // (`reecrireLigne`).
+        ...(frais && "miseEnForme" in frais ? { miseEnForme: frais.miseEnForme } : {}),
       })
     );
   }
@@ -1800,19 +1807,22 @@ export default function DevisCompletClient(props: Props) {
             {/* La ligne principale réunit plusieurs travaux, un par ligne
                 (« abattage / broyage / évacuation »). Compter les retours à la
                 ligne ne suffisait pas : un seul travail au libellé long en
-                occupe deux à l'écran. Voir `ZoneQuiGrandit`. */}
+                occupe deux à l'écran. La case grandit avec son texte, et
+                elle se met en forme comme dans Word (`DescriptionMiseEnForme`). */}
             <div className="relative pr-[42px]">
-              <ZoneQuiGrandit
-                valeur={l.libelle}
+              <DescriptionMiseEnForme
+                libelle={l.libelle}
+                miseEnForme={l.miseEnForme}
                 fige={fige}
                 aria={`Description ${i + 1}`}
                 placeholder="Ex : Élagage d'un tilleul, taille architecturée"
-                retourEnEspace
-                onChange={(v) => majLigneLocale(l.id, "libelle", v)}
-                onFini={(fraiche) => {
-                  void persisterLigne(l, { libelle: fraiche });
+                onChange={(libelle, miseEnForme) =>
+                  setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, libelle, miseEnForme } : x)))
+                }
+                onFini={(libelle, miseEnForme) => {
+                  void persisterLigne(l, { libelle, miseEnForme });
                 }}
-                className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
+                className="block w-full border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
                 style={{ color: colors.ink, fontSize: "16px", lineHeight: 1.45 }}
               />
               <ReponsesSousLeTravail reponses={l.reponses ?? []} />

@@ -1,5 +1,9 @@
 # État du projet
 
+## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+
+Sa variante A, sans les outils de B : sur le devis, la description se met en forme depuis un bandeau posé au-dessus du clavier (police, taille, gras, italique, souligné, barré, couleur et arc-en-ciel, surligné, puces, numéros, effacer, annuler, rétablir). La forme vit à côté du texte (`mise_en_forme`, migration 0220) et suit la ligne jusqu'au PDF, à la facture et aux travaux en plus (`ARCHITECTURE.md` §663). Sur `claude/gallant-johnson-beqkt5`, avec les deux lots ci-dessous : une batterie pour les trois, sur son « oui ». Écrans et iPhone pas regardés.
+
 ## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
 
 L'enveloppe `.atlas-ligne` se referme par sa rangée de grille au lieu d'un `max-height` écrit en dur ; ses plafonds sont retirés partout (`ARCHITECTURE.md` §661). Sur `claude/gallant-johnson-beqkt5`. Niveau 3 : la batterie attend son « oui », puis `main`. Écrans à regarder : le devis avec une description longue, le retrait d'une ligne (devis, planning, tarifs, accueil).

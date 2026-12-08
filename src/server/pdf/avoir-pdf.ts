@@ -73,6 +73,7 @@ export async function genererPdfAvoir(
     totalTtc: negatif(data.totalTtc),
     lignes: data.lignes.map((l) => ({
       libelle: l.libelle,
+      miseEnForme: l.miseEnForme,
       quantite: l.quantite,
       unite: l.unite,
       prixUnitaire: negatif(l.prixUnitaire),

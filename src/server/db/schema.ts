@@ -1413,6 +1413,12 @@ export const lignesPrix = pgTable(
     entrepriseId: uuid("entreprise_id").notNull(),
     chantierId: uuid("chantier_id").notNull(),
     libelle: text("libelle").notNull().default(""),
+    /**
+     * La mise en forme de la description (migration 0220) : des morceaux de
+     * texte et leurs drapeaux, jamais du HTML. Ne s'applique que si son texte
+     * redonne `libelle` (`formeDuLibelle`, `src/lib/mise-en-forme.ts`).
+     */
+    miseEnForme: jsonb("mise_en_forme"),
     quantite: numeric("quantite", { precision: 10, scale: 2 }).notNull().default("1"),
     prixUnitaire: numeric("prix_unitaire", { precision: 10, scale: 2 }).notNull().default("0"),
     unite: text("unite"),
@@ -1791,6 +1797,12 @@ export const lignesDevis = pgTable(
     entrepriseId: uuid("entreprise_id").notNull(),
     devisId: uuid("devis_id").notNull(),
     libelle: text("libelle").notNull(),
+    /**
+     * La mise en forme de la description (migration 0220) : des morceaux de
+     * texte et leurs drapeaux, jamais du HTML. Ne s'applique que si son texte
+     * redonne `libelle` (`formeDuLibelle`, `src/lib/mise-en-forme.ts`).
+     */
+    miseEnForme: jsonb("mise_en_forme"),
     quantite: numeric("quantite", { precision: 10, scale: 2 }).notNull().default("1"),
     prixUnitaire: numeric("prix_unitaire", { precision: 10, scale: 2 }).notNull(),
     montant: numeric("montant", { precision: 10, scale: 2 }).notNull(),
@@ -3023,6 +3035,12 @@ export const lignesFacture = pgTable(
     entrepriseId: uuid("entreprise_id").notNull(),
     factureId: uuid("facture_id").notNull(),
     libelle: text("libelle").notNull(),
+    /**
+     * La mise en forme de la description (migration 0220) : des morceaux de
+     * texte et leurs drapeaux, jamais du HTML. Ne s'applique que si son texte
+     * redonne `libelle` (`formeDuLibelle`, `src/lib/mise-en-forme.ts`).
+     */
+    miseEnForme: jsonb("mise_en_forme"),
     quantite: numeric("quantite", { precision: 10, scale: 2 }).notNull().default("1"),
     prixUnitaire: numeric("prix_unitaire", { precision: 10, scale: 2 }).notNull(),
     montant: numeric("montant", { precision: 10, scale: 2 }).notNull(),
