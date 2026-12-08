@@ -1,5 +1,13 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : pas compté comme main d’œuvre
+
+Sa question : *« pourquoi il lit pas ma main d'œuvre ? »*. Son tarif « Mains d’œuvre, 400 €, par Homme » porte l’unité libre « Homme » ; seul « jour/homme » désigne la main d’œuvre (`auJourParHomme`, `src/lib/tarif-main-oeuvre.ts`), donc sa ligne « Main d’œuvre » du devis reste à chiffrer, sans un mot à l’écran. Son remède immédiat : passer l’unité en jour/homme.
+
+**La planche**, sur le vrai écran Mes tarifs figé (ses trois tarifs recopiés dans la base de démo, sur son « oui » du 8 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/main-oeuvre-pas-comptee.html (`appli/scripts/main-oeuvre-pas-comptee/` : `figer.mjs`, puis `npx tsx composer.mjs`). Sous le tarif replié, et au-dessus de l’unité quand il est ouvert : « Pas compté comme main d’œuvre. » et « Passer en jour/homme ». **Rien n’est codé.**
+
+**Pour le code** : la règle de « parle de main d’œuvre » est à écrire dans `src/lib/` (le nom contient « main d’œuvre », au singulier ou au pluriel, apostrophe droite ou courbe), et l’avis s’affiche seulement si `auJourParHomme(unite)` est faux. Traduire « Homme » en jour/homme d’office a été écarté : l’unité ne dit pas la durée, et un prix faux partirait sur un devis sans rien dire.
+
 ## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
 
 Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour salarié absent, je veux une planche d'abord ! »*. Elle répond à une imprécision de ma part : « Salarié absent ? » avec des salariés ouvre une feuille où chacun a sa piste Présent, Matin, Après-midi, Journée (sa planche du 27 octobre, `PisteAbsence.tsx`) ; les cases dorées n'avaient été posées que sur « Absent ? » d'un artisan seul.

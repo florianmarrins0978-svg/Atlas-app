@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-08
+
+- **Planche « Pas compté comme main d’œuvre »** (`appli/soignee/main-oeuvre-pas-comptee.html`), posée sur le vrai écran Mes tarifs figé. Sa question : sa ligne « Main d’œuvre » restait « à chiffrer ». Cause : son tarif portait l’unité libre « Homme », or seul « jour/homme » désigne la main d’œuvre (`src/lib/tarif-main-oeuvre.ts`, règle inchangée depuis août), et l’écran ne le disait pas. La planche ajoute un avis et le geste « Passer en jour/homme ». Rien n’est codé.
+
 ## 2026-12-07
 
 - **Une batterie pour les trois lots du jour** (glisser une ligne, une seule TVA à 10 %, le chiffre dans sa case), sur son « oui » : types, lint, construction, mémoire, connexion derrière un proxy verts ; suites navigateur 233 sur 233 ; suites base 664 sur 665. Le rouge, `test-une-seule-recherche.ts`, vient de quatre planches d'une autre session déjà sur `main` (`ajouter-au-jour.html`, `duree-*.html`, qui dessinent leur propre barre de recherche) : rejoué sur `main` seul, il y est rouge de la même façon (`verifier-rouge-prealable.ts`). **Il reste à corriger, par la session de ces planches ou une autre** (`TODO.md`).
