@@ -5,6 +5,19 @@
 // on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la
 // photo »*.
 //
+// **Puis, le même soir :** *« je veux mettre un logo en haut, mais en fond de
+// page, je veux mettre autre chose, un autre logo. Il faut pouvoir le faire. »*
+// Le fond prend donc sa propre image (« Changer », la vraie prise de son
+// téléphone, ici sans rien envoyer), ou reprend le logo (« Mon logo »).
+// Il garde son propre rapport : une image en hauteur n'est pas écrasée.
+//
+// **Et il TOURNE** (sa demande du même soir : *« si je maintiens la photo,
+// le zoom avec mes deux doigts, et que je les fais pivoter, que ça fasse
+// tourner le logo »*). Le pincement grandit et tourne d'un même geste ; il
+// s'aimante à l'endroit, et au quart de tour, à cinq degrés près. Ce que
+// l'en-tête pousse, ce qui se borne et ce qui s'aimante, c'est la boîte
+// droite qu'occupe l'image tournée (`boite`).
+//
 // Deux écrans :
 //   - « L'allure de mes devis », l'écran VRAI, figé sur l'appli le 7 décembre
 //     pour la visite guidée (`appli/visite-guidee.html`, `r-documents-allure`) :
@@ -108,6 +121,12 @@ const STYLE = `
   background: var(--atlas-card, #faf9f5); box-shadow: inset 0 0 0 2px var(--atlas-or, #B98B47), 0 1px 3px color-mix(in srgb, #1c1c1a 25%, transparent); }
 .ls-guide { position: absolute; pointer-events: none; background: var(--atlas-or, #B98B47); opacity: 0; transition: opacity 120ms ease; }
 .ls-guide.vu { opacity: 0.9; }
+/* L'angle, au-dessus du logo, le temps qu'il tourne : « 0° » dit qu'il est
+   droit. */
+.ls-angle { position: absolute; z-index: 2; transform: translate(-50%, -100%); padding: 3px 9px; border-radius: 999px; pointer-events: none;
+  font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: var(--atlas-ink, #1c1c1a); color: var(--atlas-card, #faf9f5); }
+.ls-angle[hidden] { display: none; }
 .ls-guide-v { top: 0; bottom: 0; width: 1px; }
 .ls-guide-h { left: 0; right: 0; height: 1px; }
 .ls-aide { margin: 12px 22px 0; min-height: 20px; font-size: 14px; line-height: 1.45; color: var(--atlas-inkSoft, #4a4a44); transition: opacity 260ms ease; }
@@ -132,7 +151,10 @@ const STYLE = `
 .ls-curseur::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 999px;
   background: var(--atlas-card, #faf9f5); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 10%, transparent), 0 1px 3px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 25%, transparent); }
 .ls-curseur:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; border-radius: 6px; }
-.ls-rang-curseur { padding: 2px 0 8px; }
+/* Un mot au-dessus du curseur (sa demande du 8 décembre au soir : « qu'on
+   comprenne à quoi ça sert »). */
+.ls-rang-curseur { flex-direction: column; align-items: stretch; gap: 0; padding: 12px 0 6px; }
+.ls-rang-curseur > span { font-size: 16px; }
 .ls-remettre:focus-visible, [data-ls-bascule]:focus-visible, [data-va="placer"]:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .ls-remettre { display: block; width: calc(100% - 44px); margin: 18px 22px 0; min-height: 52px; border: 0; border-radius: 999px; background: none;
   font: inherit; font-size: 16px; font-weight: 600; color: var(--atlas-ink, #1c1c1a); cursor: pointer;
@@ -142,6 +164,10 @@ const STYLE = `
 .ls-feuille-fond { position: absolute; z-index: -1; pointer-events: none; max-width: none; }
 .ls-feuille-logo { display: block; width: auto; margin-bottom: 6px; object-fit: contain; }
 .ls-feuille-logo[hidden], .ls-feuille-fond[hidden], .ls-prise[hidden] { display: none; }
+/* L'image du fond : la case et les boutons de « Mon logo », tels que l'appli
+   les peint, pour qu'il la reconnaisse. */
+.ls-image-fond[hidden] { display: none; }
+.ls-rang-image { padding: 12px 0; }
 @media (prefers-reduced-motion: reduce) { .ls-aide, .ls-guide, .ls-cadre { transition: none; } }
 `;
 
@@ -151,11 +177,24 @@ const interrupteur = (quoi, libelle, actif) =>
   `class="relative h-[32px] w-[52px] flex-none rounded-full" style="background-color:${actif ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)"};transition:background-color .22s cubic-bezier(.22,.61,.36,1);-webkit-tap-highlight-color:transparent">` +
   `<span aria-hidden="true" class="absolute left-[3px] top-[3px] h-[26px] w-[26px] rounded-full" style="background-color:var(--atlas-card, #faf9f5);box-shadow:0 1px 2px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 20%, transparent);transform:${actif ? "translateX(20px)" : "none"};transition:transform .24s cubic-bezier(.34,1.4,.5,1)"></span></button>`;
 
+// L'image du fond : la case de « Mon logo » (`logo-case`), « Changer », et
+// « Mon logo » quand le fond porte autre chose que le logo (« Prendre mon
+// logo » ne tenait pas sur la ligne de la case, à 390 px).
+const OR = "var(--atlas-or, #B98B47)";
+const imageDuFond = (classe) =>
+  `<div class="ls-image-fond ${classe}" data-ls="image-fond" hidden><div class="flex flex-wrap items-center gap-3">` +
+  `<span class="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[10px]" style="background-color:var(--atlas-cream, #f5f3ee);box-shadow:inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))">` +
+  `<img data-ls-image-fond alt="L'image du fond" class="h-full w-full object-contain"></span>` +
+  `<span class="flex flex-wrap items-center gap-1">` +
+  `<button type="button" data-ls="changer-fond" aria-label="Changer l'image du fond" class="min-h-[44px] rounded-full px-4 text-[15px] font-semibold" style="color:${OR};box-shadow:inset 0 0 0 1.5px color-mix(in srgb, ${OR} 70%, transparent)">Changer</button>` +
+  `<button type="button" data-ls="fond-logo" aria-label="Reprendre mon logo pour le fond" class="min-h-[44px] rounded-full px-3 font-semibold" style="font-size:16px;color:var(--atlas-ink, #1c1c1a)" hidden>Mon logo</button>` +
+  `</span></div></div>`;
+
 // Jouée dans la page au moment de composer : elle ne voit rien de ce fichier.
-const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => {
+const retouches = async (etat, { page, geometrie: G, style, interrupteurs, imageFond }) => {
   document.head.insertAdjacentHTML("beforeend", `<style>${style}</style>`);
   document.querySelectorAll(".planche-etapes button").forEach((b) => {
-    b.dataset.dit = b.dataset.va === "allure" ? "Mon logo : En fond de page, et Placer sur la page." : "Glissez le logo, tirez son coin pour l'agrandir.";
+    b.dataset.dit = b.dataset.va === "allure" ? "Mon logo : En fond de page, et Placer sur la page." : "Glissez le logo, tirez son coin pour l'agrandir, tournez-le à deux doigts.";
   });
 
   // ── Les morceaux de la vraie page, coupés aux places de la trace ──────────
@@ -214,11 +253,12 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => 
   rangee.insertAdjacentHTML(
     "afterend",
     `<div class="ls-rang" style="margin-top:12px;box-shadow:inset 0 1px 0 var(--atlas-lineSoft, rgba(28,28,26,0.07))"><span>En fond de page</span>${interrupteurs.fond}</div>` +
+      imageFond.allure +
       '<button type="button" data-va="placer" class="mt-1.5 w-full rounded-full font-semibold" style="min-height:48px;font-size:15px;color:var(--atlas-or, #B98B47);box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--atlas-or, #B98B47) 70%, transparent)">Placer sur la page</button>'
   );
   // L'aperçu collé montre ce que le devis portera : le logo à sa place, et le fond.
   const feuille = a.querySelector('[data-atlas="allure-feuille"]');
-  feuille.insertAdjacentHTML("afterbegin", '<img data-ls-logo data-ls="feuille-fond" class="ls-feuille-fond" alt="" hidden><img data-ls-logo data-ls="feuille-logo" class="ls-feuille-logo" alt="">');
+  feuille.insertAdjacentHTML("afterbegin", '<img data-ls-image-fond data-ls="feuille-fond" class="ls-feuille-fond" alt="" hidden><img data-ls-logo data-ls="feuille-logo" class="ls-feuille-logo" alt="">');
 
   // ── 2. « Placer mon logo » : l'écran neuf, dans le même cadre ─────────────
   const p = etat("placer");
@@ -231,7 +271,7 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => 
   const enregistre = [...contenu.querySelectorAll("p")].find((x) => x.textContent.includes("Enregistré au fur et à mesure"));
   contenu.innerHTML =
     `<div class="ls-page" data-ls="page" aria-label="La première page de votre devis">` +
-    `<div class="ls-prise" data-ls="prise-fond" tabindex="0" role="button" aria-label="Le logo en fond de page" hidden><img data-ls-logo alt=""></div>` +
+    `<div class="ls-prise" data-ls="prise-fond" tabindex="0" role="button" aria-label="Le fond de page" hidden><img data-ls-image-fond alt=""></div>` +
     `<img class="ls-morceau" data-ls="gauche" alt="" src="${gauche.url}">` +
     `<img class="ls-morceau" data-ls="droite" alt="" src="${droite.url}">` +
     `<div class="ls-corps" data-ls="corps"><img class="ls-morceau" alt="" src="${corps.url}"></div>` +
@@ -240,15 +280,18 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => 
     `<div class="ls-guide ls-guide-v" data-ls="guide-centre"></div><div class="ls-guide ls-guide-h" data-ls="guide-milieu"></div>` +
     `<div class="ls-guide ls-guide-v" data-ls="guide-gauche"></div><div class="ls-guide ls-guide-v" data-ls="guide-droite"></div>` +
     `<div class="ls-cadre" data-ls="cadre"></div><span class="ls-poignee" data-ls="poignee" aria-hidden="true"></span>` +
+    `<span class="ls-angle" data-ls="angle" aria-live="polite" hidden></span>` +
     `</div>` +
-    `<p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir.</p>` +
+    `<p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir. Tournez-le à deux doigts.</p>` +
     `<div class="ls-rangs">` +
     `<div class="ls-rang"><span>En tête de page</span>${interrupteurs.tete}</div>` +
     `<div class="ls-rang"><span>En fond de page</span>${interrupteurs.fond}</div>` +
-    `<div class="ls-rang ls-rang-curseur" data-ls="intensites" hidden>` +
-    `<input type="range" class="ls-curseur" data-ls="curseur" min="0" max="100" step="1" aria-label="Intensité du fond"></div></div>` +
+    imageFond.placer +
+    `<div class="ls-rang ls-rang-curseur" data-ls="intensites" hidden><span id="ls-visibilite">Visibilité</span>` +
+    `<input type="range" class="ls-curseur" data-ls="curseur" min="0" max="100" step="1" aria-labelledby="ls-visibilite"></div></div>` +
     `<button type="button" class="ls-remettre" data-ls="remettre" hidden>Remettre le logo comme aujourd'hui</button>` +
-    (enregistre ? enregistre.outerHTML : "");
+    (enregistre ? enregistre.outerHTML : "") +
+    `<input type="file" accept="image/png,image/jpeg" data-ls="fichier-fond" hidden>`;
   p.querySelector('[data-ls="page"]').dataset.geometrie = JSON.stringify(geometrie);
 };
 
@@ -273,28 +316,49 @@ const scriptEnPlus = (logo) => `
   const borne = (v, a, b) => Math.min(Math.max(v, a), b);
 
   // Le fond, à sa première pose : au milieu de la largeur, derrière le tableau.
-  const fondDuJour = () => { const w = 360, h = w / RAPPORT; return { x: (L - w) / 2, t: 440 - h / 2, w, h }; };
-  const neuf = () => ({ tete: { on: true, ...G.tete }, fond: { on: false, ...fondDuJour(), intensite: OPACITE_DU_JOUR }, choisi: "tete" });
+  // Il porte le logo, ou l'image qu'il a prise pour lui (\`autre\`), avec son rapport.
+  const fondDuJour = () => { const w = 360, h = w / RAPPORT; return { x: (L - w) / 2, t: 440 - h / 2, w, h, a: 0, src: LOGO, rapport: RAPPORT, autre: false }; };
+  const neuf = () => ({ tete: { on: true, ...G.tete, a: 0 }, fond: { on: false, ...fondDuJour(), intensite: OPACITE_DU_JOUR }, choisi: "tete" });
+  const rapportDe = (quoi, r) => (quoi === "tete" ? RAPPORT : r.rapport);
   let etat = neuf();
   const estDuJour = () => {
     const n = neuf();
-    return etat.tete.on && !etat.fond.on && ["x", "t", "w"].every((c) => Math.abs(etat.tete[c] - n.tete[c]) < 0.05);
+    return etat.tete.on && !etat.fond.on && ["x", "t", "w", "a"].every((c) => Math.abs(etat.tete[c] - n.tete[c]) < 0.05);
   };
 
-  // Les bornes. Le rapport du logo ne change jamais.
+  // L'image tourne autour de son centre ; (x, t, w, h) restent ceux de
+  // l'image droite. La boîte droite qu'elle occupe une fois tournée est ce qui
+  // touche l'en-tête, se borne et s'aimante.
+  const RAD = Math.PI / 180;
+  const centreDe = (r) => ({ x: r.x + r.w / 2, y: r.t + r.h / 2 });
+  const tourner = (dx, dy, a) => ({ x: dx * Math.cos(a * RAD) - dy * Math.sin(a * RAD), y: dx * Math.sin(a * RAD) + dy * Math.cos(a * RAD) });
+  const boite = (r) => {
+    const c = Math.abs(Math.cos(r.a * RAD)), s = Math.abs(Math.sin(r.a * RAD));
+    const w = r.w * c + r.h * s, h = r.w * s + r.h * c, m = centreDe(r);
+    return { x: m.x - w / 2, t: m.y - h / 2, w, h };
+  };
+  // À l'endroit et au quart de tour, il s'aimante : cinq degrés suffisent au doigt.
+  const aimanterAngle = (d) => {
+    d = ((((d + 180) % 360) + 360) % 360) - 180;
+    for (const c of [-180, -90, 0, 90, 180]) if (Math.abs(d - c) < 5) return c === -180 ? 180 : c;
+    return d;
+  };
+
+  // Les bornes. Le rapport d'une image ne change jamais.
   // **Sa demande du 8 décembre : « je veux que le logo soit vraiment sur les
   // bords, il faut me laisser le zoomer encore plus ».** L'en-tête va jusqu'au
   // bord du papier, et jusqu'à toute sa largeur ; il reste en haut de la page.
   // Le fond grandit jusqu'à trois fois la page et peut en déborder : le papier
   // le coupe. Il en garde toujours un morceau, pour qu'on puisse le reprendre.
   const bornerTete = (r) => {
-    const w = borne(r.w, 16 * RAPPORT, L), h = w / RAPPORT;
-    return { ...r, w, h, x: borne(r.x, 0, L - w), t: borne(r.t, 0, 240) };
+    let w = borne(r.w, 16 * RAPPORT, L), h = w / RAPPORT, b = boite({ ...r, w, h });
+    if (b.w > L) { w *= L / b.w; h = w / RAPPORT; b = boite({ ...r, w, h }); }
+    return { ...r, w, h, x: r.x + borne(b.x, 0, L - b.w) - b.x, t: r.t + borne(b.t, 0, 240) - b.t };
   };
   const GARDE = 60;
   const bornerFond = (r) => {
-    const w = borne(r.w, 60, 3 * L), h = w / RAPPORT;
-    return { ...r, w, h, x: borne(r.x, GARDE - w, L - GARDE), t: borne(r.t, GARDE - h, H - GARDE) };
+    const w = borne(r.w, 60, 3 * L), h = w / r.rapport, b = boite({ ...r, w, h });
+    return { ...r, w, h, x: r.x + borne(b.x, GARDE - b.w, L - GARDE) - b.x, t: r.t + borne(b.t, GARDE - b.h, H - GARDE) - b.t };
   };
 
   // ── LA RÈGLE DE L'EN-TÊTE ────────────────────────────────────────────────
@@ -304,7 +368,7 @@ const scriptEnPlus = (logo) => `
   const ECART = 10;
   const touche = (r, b) => r.x < b.x1 + ECART && r.x + r.w > b.x0 - ECART && r.t < b.t1 + ECART && r.t + r.h > b.t0 - ECART;
   const enTete = () => {
-    const r = etat.tete.on ? etat.tete : null;
+    const r = etat.tete.on ? boite(etat.tete) : null;
     const pousse = (b) => (r && touche(r, b) ? r.t + r.h + ECART - MARGE : 0);
     const dG = pousse(G.blocG), dD = pousse(G.blocD);
     let bas = Math.max(G.finG + dG, G.finD + dD);
@@ -313,8 +377,13 @@ const scriptEnPlus = (logo) => `
   };
 
   const poser = (el, x, t, w, h, k) => { el.style.left = x * k + "px"; el.style.top = t * k + "px"; if (w != null) el.style.width = w * k + "px"; if (h != null) el.style.height = h * k + "px"; };
-  // Le coin bas droit du logo, ramené sur la page s'il en sort (dix pixels du bord).
-  const coinVisible = (r, k) => ({ x: Math.min(r.x + r.w, L - 10 / k), y: Math.min(r.t + r.h, H - 10 / k) });
+  // Le coin bas droit du logo, tourné avec lui, ramené sur la page s'il en
+  // sort (dix pixels du bord).
+  const coinVisible = (r, k) => {
+    const m = centreDe(r), d = tourner(r.w / 2, r.h / 2, r.a);
+    return { x: borne(m.x + d.x, 10 / k, L - 10 / k), y: borne(m.y + d.y, 10 / k, H - 10 / k) };
+  };
+  const pivoter = (el, a) => (el.style.transform = a ? "rotate(" + a + "deg)" : "");
   let guides = {};
   const dessinerPage = () => {
     const k = page.clientWidth / L;
@@ -334,11 +403,21 @@ const scriptEnPlus = (logo) => `
       const r = etat[quoi], prise = q("prise-" + quoi);
       prise.hidden = !r.on;
       poser(prise, r.x, r.t, r.w, r.h, k);
+      pivoter(prise, r.a);
       if (quoi === "fond") prise.style.opacity = r.intensite;
     }
     const cadre = q("cadre"), poignee = q("poignee"), r = etat[etat.choisi];
     cadre.hidden = poignee.hidden = !r.on;
     poser(cadre, r.x, r.t, r.w, r.h, k);
+    pivoter(cadre, r.a);
+    // L'angle se montre le temps qu'il tourne, au-dessus de la boîte.
+    const angle = q("angle");
+    angle.hidden = !(geste && geste.pince && r.on);
+    if (!angle.hidden) {
+      const b = boite(r);
+      angle.textContent = Math.round(r.a) + "°";
+      poser(angle, borne(b.x + b.w / 2, 24 / k, L - 24 / k), Math.max(b.t - 6 / k, 30 / k), null, null, k);
+    }
     // La poignée reste sur la page : un fond qui déborde a son coin dehors.
     const coin = coinVisible(r, k);
     poser(poignee, coin.x, coin.y, null, null, k);
@@ -361,12 +440,14 @@ const scriptEnPlus = (logo) => `
       const libre = f.clientWidth - 32 - h * RAPPORT;
       const part = L - t.w > 0.5 ? borne(t.x / (L - t.w), 0, 1) : 0.5;
       logo.style.marginLeft = Math.max(0, libre * part) + "px";
+      pivoter(logo, t.a);
       const r = etat.fond;
       fond.hidden = !r.on;
       fond.style.width = (r.w / L) * 100 + "%";
       fond.style.left = (r.x / L) * 100 + "%";
       fond.style.top = (r.t / H) * 100 + "%";
       fond.style.opacity = r.intensite;
+      pivoter(fond, r.a);
     });
   };
 
@@ -385,6 +466,9 @@ const scriptEnPlus = (logo) => `
       c.setAttribute("aria-valuetext", Math.round(etat.fond.intensite * 100) + " %");
     });
     document.querySelectorAll('[data-ls="remettre"]').forEach((b) => (b.hidden = estDuJour()));
+    document.querySelectorAll('[data-ls="image-fond"]').forEach((b) => (b.hidden = !etat.fond.on));
+    document.querySelectorAll('[data-ls="fond-logo"]').forEach((b) => (b.hidden = !etat.fond.autre));
+    document.querySelectorAll("img[data-ls-image-fond]").forEach((i) => { if (i.getAttribute("src") !== etat.fond.src) i.src = etat.fond.src; });
   };
 
   const tout = () => { dessinerPage(); dessinerFeuilles(); dessinerReglages(); };
@@ -396,21 +480,24 @@ const scriptEnPlus = (logo) => `
   let geste = null;
   const aide = document.querySelector('[data-ls="aide"]');
   const premierGeste = () => aide && aide.classList.add("parti");
+  // Ce qui s'aimante, c'est la boîte qu'occupe le logo : tourné, c'est elle qui
+  // touche la marge ou le bord.
   const aimanter = (quoi, r, k) => {
     guides = {};
-    const seuil = 8 / k;
-    if (Math.abs(r.x + r.w / 2 - L / 2) < seuil) { r.x = L / 2 - r.w / 2; guides.centre = true; }
+    const seuil = 8 / k, b = boite(r);
+    let dx = 0, dt = 0;
+    if (Math.abs(b.x + b.w / 2 - L / 2) < seuil) { dx = L / 2 - b.w / 2 - b.x; guides.centre = true; }
     if (quoi === "tete") {
       // Des deux côtés de la marge : il va maintenant jusqu'au bord du papier.
-      if (Math.abs(r.x - MARGE) < seuil) { r.x = MARGE; guides.gauche = true; }
-      if (Math.abs(DROITE - (r.x + r.w)) < seuil) { r.x = DROITE - r.w; guides.droite = true; }
-    } else if (Math.abs(r.t + r.h / 2 - H / 2) < seuil) { r.t = H / 2 - r.h / 2; guides.milieu = true; }
+      if (Math.abs(b.x - MARGE) < seuil) { dx = MARGE - b.x; guides.gauche = true; }
+      if (Math.abs(DROITE - (b.x + b.w)) < seuil) { dx = DROITE - b.w - b.x; guides.droite = true; }
+    } else if (Math.abs(b.t + b.h / 2 - H / 2) < seuil) { dt = H / 2 - b.h / 2 - b.t; guides.milieu = true; }
     // Le bord du papier attire aussi : c'est lui qu'il vise quand il le veut « vraiment sur les bords ».
-    if (Math.abs(r.x) < seuil) r.x = 0;
-    if (Math.abs(r.x + r.w - L) < seuil) r.x = L - r.w;
-    if (Math.abs(r.t) < seuil) r.t = 0;
-    if (quoi === "fond" && Math.abs(r.t + r.h - H) < seuil) r.t = H - r.h;
-    return r;
+    if (Math.abs(b.x) < seuil) dx = -b.x;
+    if (Math.abs(b.x + b.w - L) < seuil) dx = L - b.w - b.x;
+    if (Math.abs(b.t) < seuil) dt = -b.t;
+    if (quoi === "fond" && Math.abs(b.t + b.h - H) < seuil) dt = H - b.h - b.t;
+    return { ...r, x: r.x + dx, t: r.t + dt };
   };
   const borner = (quoi, r) => (quoi === "tete" ? bornerTete(r) : bornerFond(r));
   const centre = (r) => Math.abs(r.x + r.w / 2 - L / 2) < 0.5;
@@ -418,10 +505,22 @@ const scriptEnPlus = (logo) => `
     // Un logo centré le reste quand il grandit ; sinon il grandit depuis son coin.
     // La taille se borne AVANT de placer : placé d'après la taille voulue, un
     // logo centré arrivé à son plafond se décentrait (vu en jouant la planche).
+    // Tourné, il grandit depuis son coin opposé, tourné avec lui ; droit,
+    // ce coin est celui d'en haut à gauche, comme avant.
     const w = borner(quoi, { ...r0, w: voulue }).w;
-    const r = { ...r0, w, h: w / RAPPORT };
-    if (centre(r0)) r.x = L / 2 - w / 2;
-    if (geste && geste.pince) { r.x = r0.x + r0.w / 2 - w / 2; r.t = r0.t + r0.h / 2 - r.h / 2; }
+    const r = { ...r0, w, h: w / rapportDe(quoi, r0) };
+    const m0 = centreDe(r0);
+    let m;
+    if (geste && geste.pince) m = m0;
+    else if (centre(r0)) {
+      const haut = boite(r0).t;
+      m = { x: L / 2, y: haut + boite(r).h / 2 };
+    } else {
+      const d0 = tourner(-r0.w / 2, -r0.h / 2, r0.a), d = tourner(r.w / 2, r.h / 2, r0.a);
+      m = { x: m0.x + d0.x + d.x, y: m0.y + d0.y + d.y };
+    }
+    r.x = m.x - w / 2;
+    r.t = m.y - r.h / 2;
     return borner(quoi, r);
   };
 
@@ -432,7 +531,12 @@ const scriptEnPlus = (logo) => `
   const sousLeDoigt = (ev) => {
     const k = page.clientWidth / L, p = page.getBoundingClientRect();
     const x = (ev.clientX - p.left) / k, y = (ev.clientY - p.top) / k;
-    const dans = (r, m) => r.on && x >= r.x - m && x <= r.x + r.w + m && y >= r.t - m && y <= r.t + r.h + m;
+    // Dans l'image tournée : le doigt ramené dans son repère.
+    const dans = (r, m) => {
+      if (!r.on) return false;
+      const c = centreDe(r), l = tourner(x - c.x, y - c.y, -r.a);
+      return Math.abs(l.x) <= r.w / 2 + m && Math.abs(l.y) <= r.h / 2 + m;
+    };
     const choisi = etat[etat.choisi];
     // Le coin : la poignée est à cheval sur l'angle. Dehors, 24 pixels autour ;
     // dedans, un tiers du petit côté au plus, pour qu'il reste de quoi glisser.
@@ -450,7 +554,7 @@ const scriptEnPlus = (logo) => `
     const quoi = etat.choisi;
     if (doigts.size === 2 && etat[quoi].on) {
       const [a, b] = [...doigts.values()];
-      geste = { quoi, pince: true, ecart: Math.hypot(a.x - b.x, a.y - b.y), r0: { ...etat[quoi] } };
+      geste = { quoi, pince: true, ecart: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(b.y - a.y, b.x - a.x), r0: { ...etat[quoi] } };
     } else if (prise) {
       geste = { quoi, coin: !!prise.coin, x: ev.clientX, y: ev.clientY, r0: { ...etat[quoi] } };
     } else return;
@@ -467,11 +571,14 @@ const scriptEnPlus = (logo) => `
     const { quoi, r0 } = geste;
     if (geste.pince && doigts.size >= 2) {
       const [a, b] = [...doigts.values()];
-      etat[quoi] = grandir(quoi, r0, (r0.w * Math.hypot(a.x - b.x, a.y - b.y)) / geste.ecart);
+      // Les deux doigts qui pivotent font tourner le logo d'autant.
+      const tour = (Math.atan2(b.y - a.y, b.x - a.x) - geste.angle) / RAD;
+      etat[quoi] = grandir(quoi, { ...r0, a: aimanterAngle(r0.a + tour) }, (r0.w * Math.hypot(a.x - b.x, a.y - b.y)) / geste.ecart);
       guides = {};
     } else if (geste.coin) {
-      const dx = (ev.clientX - geste.x) / k, dy = (ev.clientY - geste.y) / k;
-      etat[quoi] = grandir(quoi, r0, r0.w + (dx + dy * RAPPORT) / (centre(r0) ? 1 : 2));
+      // Le doigt lu dans le repère du logo tourné.
+      const d = tourner((ev.clientX - geste.x) / k, (ev.clientY - geste.y) / k, -r0.a);
+      etat[quoi] = grandir(quoi, r0, r0.w + (d.x + d.y * rapportDe(quoi, r0)) / (centre(r0) ? 1 : 2));
       guides = {};
     } else if (!geste.pince) {
       const r = borner(quoi, { ...r0, x: r0.x + (ev.clientX - geste.x) / k, t: r0.t + (ev.clientY - geste.y) / k });
@@ -486,7 +593,8 @@ const scriptEnPlus = (logo) => `
   page.addEventListener("pointerup", lacher);
   page.addEventListener("pointercancel", lacher);
 
-  // Au clavier : les flèches déplacent, plus et moins font grandir.
+  // Au clavier : les flèches déplacent, plus et moins font grandir, les
+  // crochets font tourner de cinq degrés.
   page.addEventListener("keydown", (ev) => {
     const prise = ev.target.closest(".ls-prise");
     if (!prise) return;
@@ -496,6 +604,7 @@ const scriptEnPlus = (logo) => `
     if (fleches[ev.key]) { r.x += fleches[ev.key][0]; r.t += fleches[ev.key][1]; etat[quoi] = borner(quoi, r); }
     else if (ev.key === "+" || ev.key === "=") etat[quoi] = grandir(quoi, r, r.w * 1.06);
     else if (ev.key === "-") etat[quoi] = grandir(quoi, r, r.w / 1.06);
+    else if (ev.key === "[" || ev.key === "]") etat[quoi] = borner(quoi, { ...r, a: aimanterAngle(r.a + (ev.key === "]" ? 5 : -5)) });
     else return;
     ev.preventDefault();
     etat.choisi = quoi;
@@ -503,13 +612,39 @@ const scriptEnPlus = (logo) => `
     tout();
   });
 
+  // Une autre image pour le fond : même largeur, même centre, son propre
+  // rapport. Elle est prise sur son téléphone et reste dans la page : rien ne
+  // part nulle part.
+  const fichier = document.querySelector('[data-ls="fichier-fond"]');
+  const prendreLImage = (src, autre) => {
+    const im = new Image();
+    im.onload = () => {
+      const r = etat.fond, rapport = im.naturalWidth / im.naturalHeight;
+      const cx = r.x + r.w / 2, cy = r.t + r.h / 2, w = r.w, h = w / rapport;
+      etat.fond = bornerFond({ ...r, src, rapport, autre, w, h, x: cx - w / 2, t: cy - h / 2 });
+      etat.choisi = "fond";
+      tout();
+    };
+    im.onerror = () => { if (aide) { aide.textContent = "Cette image ne s'ouvre pas. Essayez un PNG ou un JPEG."; aide.classList.remove("parti"); } };
+    im.src = src;
+  };
+  fichier.addEventListener("change", () => {
+    const f = fichier.files && fichier.files[0];
+    fichier.value = "";
+    if (f) prendreLImage(URL.createObjectURL(f), true);
+  });
+
   // Les réglages : pris ici, avant le script de la planche.
   document.addEventListener("click", (ev) => {
     const bascule = ev.target.closest("[data-ls-bascule]");
     const remettre = ev.target.closest('[data-ls="remettre"]');
-    if (!bascule && !remettre) return;
+    const changer = ev.target.closest('[data-ls="changer-fond"]');
+    const fondLogo = ev.target.closest('[data-ls="fond-logo"]');
+    if (!bascule && !remettre && !changer && !fondLogo) return;
     ev.stopPropagation();
     ev.preventDefault();
+    if (changer) { fichier.click(); return; }
+    if (fondLogo) { prendreLImage(LOGO, false); return; }
     if (bascule) {
       const quoi = bascule.dataset.lsBascule;
       etat[quoi].on = !etat[quoi].on;
@@ -546,7 +681,9 @@ const taille = await composer({
     page: enDonnees(`${D}/sans-logo.png`),
     geometrie: GEOMETRIE,
     style: STYLE,
-    interrupteurs: { tete: interrupteur("tete", "Le logo en tête de page", true), fond: interrupteur("fond", "Le logo en fond de page", false) },
+    interrupteurs: { tete: interrupteur("tete", "Le logo en tête de page", true), fond: interrupteur("fond", "Le fond de page", false) },
+    // Du texte, pas une fonction : les données passent dans la page.
+    imageFond: { allure: imageDuFond("pb-3"), placer: imageDuFond("ls-rang ls-rang-image") },
   },
   scriptEnPlus: scriptEnPlus(enDonnees(`${D}/logo.png`)),
   sortie: SORTIE,

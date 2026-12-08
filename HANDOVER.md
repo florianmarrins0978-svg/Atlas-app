@@ -4,6 +4,10 @@
 
 Sur `claude/gallant-johnson-beqkt5`. `.atlas-ligne` est une grille d'une rangée (`1fr`, `0fr` retirée), `.atlas-chute` en `min-height: 0` ; `LigneRetirable` n'a plus de `hauteurMax`, le devis plus de `maxHeight: 420`, et son saut de page vit dans `.atlas-chute` (un second enfant de l'enveloppe ne se refermerait pas). Ce qui reste : la batterie (niveau 3, son « oui »), puis regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil. `ARCHITECTURE.md` §661.
 
+## LE DOSSIER DE CLÔTURE (8 décembre 2026) : PLANCHE À CHOISIR
+
+Tout est dans `docs/comptable-pre-macher-le-bilan.md` : la plaquette page par page, les cases 2033 relues sur les formulaires 2025, ce qui reste au comptable, et les quatre décisions qu'il doit prendre. **La plaquette qu'il a envoyée appartient à une autre entreprise : ni son nom, ni ses chiffres n'entrent jamais dans le dépôt, qui est public.** Un acompte, dans Cause, est un paiement sur devis : à la clôture, c'est une avance du client (case 164), jamais un produit constaté d'avance.
+
 ## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».

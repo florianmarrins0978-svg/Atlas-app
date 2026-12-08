@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le dossier de clôture</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/*
+  LE DOSSIER DE CLÔTURE, sa demande du 8 décembre 2026, devant la plaquette
+  qu'un expert-comptable a remise à son patron : « est-ce qu'il est possible
+  de lui prémâcher le travail ? Il y a des pages qu'on ne pourra pas faire,
+  mais il y en a peut-être certaines qu'on peut déjà lui faire ».
+
+  CE QUE LA PLANCHE PROPOSE, et l'analyse qui la fonde est dans
+  docs/comptable-pre-macher-le-bilan.md : les pages du bilan sortent toutes
+  seules du logiciel du cabinet ; ce qui lui coûte, ce sont les travaux de
+  fin d'exercice. Cause en connaît une bonne part : ce que les clients doivent
+  au jour de la clôture, les travaux faits et pas encore facturés, ce qui a été
+  facturé d'avance, les acomptes reçus sur un devis, le matériel acheté, les
+  échéances du prêt, les ventes par taux de TVA. Six questions prennent ce que lui seul sait.
+
+  Chaque page dit la case du bilan qu'elle sert (formulaires 2033, régime
+  simplifié), comme la plaquette range ses chiffres.
+
+  UN NOUVEL ÉCRAN, dessiné avec le kit : il n'existe pas encore dans l'appli.
+  Sa porte serait une carte de Pour mon comptable, qui existe : celle-là se
+  posera sur le vrai écran quand il l'aura choisie (CLAUDE.md §3 bis).
+
+  Données inventées. Aucun chiffre de la plaquette reçue n'est repris : elle
+  appartient à une autre entreprise. Le document part en papier, couleurs
+  d'Origine quelle que soit la charte, comme comptable-trois-fichiers.html.
+*/
+/* Les notes passent SOUS la scène, à toutes les largeurs : à côté, l'écran et
+   le PDF ne laissaient aux notes qu'un mot par ligne. body.pl l'emporte sur les
+   colonnes que le kit pose à partir de 900 px, sans forcer. */
+body.pl .pl-scene { grid-template-columns: minmax(0, 1fr); }
+body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
+.scene { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; max-width: 1080px; margin: 0 auto; width: 100%; }
+.vues { justify-content: center; }
+.vue-reponses .cadre { margin: 0 auto; }
+.scene[data-vue="reponses"] .vue-pdf, .scene[data-vue="pdf"] .vue-reponses { display: none; }
+@media (min-width: 1000px) {
+  .scene { grid-template-columns: 410px minmax(0, 1fr); align-items: start; }
+  .scene .vues { display: none; }
+  .scene[data-vue] .vue-pdf, .scene[data-vue] .vue-reponses { display: block; }
+  .vue-reponses { padding-top: 54px; }
+}
+
+/* ─── L'écran de l'appli : seulement les variables du kit ─────────────────── */
+.question + .question { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--atlas-line); }
+.question-titre { margin: 0; font: 400 19px/1.25 var(--serif); }
+.question .second { margin: 4px 0 10px; }
+.question .champ { margin-top: 12px; }
+.question .detail { margin-top: 10px; }
+.question .radio { padding: 10px 0; min-height: 52px; }
+.avance + .avance { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--atlas-lineSoft); }
+.avance-nom { margin: 0; font-size: 15px; font-weight: 600; }
+.avance-nom small { display: block; margin-top: 2px; font-weight: 400; color: var(--atlas-inkSoft); }
+/* Oui et Non : la réponse choisie prend une couleur pleine, et sa coche.
+   Sa remarque du 8 décembre : « ça reste blanc sur crème, c'est pas bon, il
+   faut mettre une couleur, par exemple vert et rouge ». Les jetons de montant
+   (entrée, sortie) tiennent au moins 4,5 contre 1 avec la crème, dans les
+   huit chartes, sombres comprises. La coche dit la réponse sans la couleur. */
+.oui-non button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.oui-non button .ico { display: none; width: 18px; height: 18px; }
+.oui-non button[aria-pressed="true"] .ico { display: inline-block; }
+.oui-non button[aria-pressed="true"][data-r="oui"] { background: var(--atlas-montantEntree); color: var(--atlas-cream); box-shadow: none; }
+.oui-non button[aria-pressed="true"][data-r="non"] { background: var(--atlas-montantSortie); color: var(--atlas-cream); box-shadow: none; }
+
+/* Le tableau du prêt : photographié, ou importé (un PDF, une image). */
+.joints { margin: 4px 0 10px; }
+.joints:empty { display: none; }
+.joint { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.joint + .joint { border-top: 1px solid var(--atlas-lineSoft); }
+.joint > .ico { width: 22px; height: 22px; flex: none; color: var(--atlas-or); }
+.joint-nom { flex: 1; min-width: 0; }
+.joint-nom b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.joint-nom small { display: block; font-size: 13.5px; color: var(--atlas-inkSoft); }
+.joindre { display: flex; flex-wrap: wrap; gap: 10px; }
+.joindre .bouton { flex: 1 1 140px; }
+.ligne .montant-ligne { font: 400 17px/1.2 var(--serif); font-variant-numeric: tabular-nums lining-nums; color: var(--atlas-ink); }
+.pret { margin: 0 0 4px; }
+
+/* ─── Le PDF : 595 × 842 points, comme comptable-trois-fichiers.html ─────── */
+.outils-pdf { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; }
+.bouton-doux { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; font: 600 15px/1 var(--sans);
+               color: #2f3b2f; background: #faf9f5; box-shadow: inset 0 0 0 1px rgba(28,28,26,0.12); cursor: pointer; }
+.bouton-doux .ico { width: 18px; height: 18px; }
+.bouton-doux[aria-pressed="true"] { background: #2f3b2f; color: #faf9f5; box-shadow: none; }
+.bouton-doux:focus-visible { outline: 2px solid #8b6835; outline-offset: 2px; }
+.dit { min-height: 20px; margin: 0 0 8px; text-align: center; font-size: 14px; font-weight: 600; color: #2f4a26; }
+.bureau { height: min(78vh, 1000px); overflow: auto; overscroll-behavior: contain; padding: 14px; border-radius: 14px; background: #d9d5cc; }
+.bureau .a4 + .a4 { margin-top: 14px; }
+@media (max-width: 480px) {
+  .vue-pdf { padding: 0 var(--gouttiere); }
+  .bureau { height: 72svh; padding: 10px; margin: 0 calc(-1 * var(--gouttiere)); border-radius: 0; }
+}
+.a4 { position: relative; width: 595px; height: 842px; overflow: hidden; background: #fff; color: #1c1c1a; margin: 0 auto;
+      font: 400 9.5px/1.4 var(--sans); box-shadow: 0 6px 18px -6px rgba(28,28,26,0.4); zoom: var(--echelle, 1); }
+.bureau.grand .a4 { zoom: 1; }
+.a4.vient { animation: vient 1.2s ease-out; }
+@keyframes vient { from { box-shadow: 0 0 0 4px #b98b47; } to { box-shadow: 0 6px 18px -6px rgba(28,28,26,0.4); } }
+@media (prefers-reduced-motion: reduce) { .a4.vient { animation: none; } }
+.a4-dedans { position: absolute; inset: 40px 42px 46px; display: flex; flex-direction: column; }
+.a4-pied { position: absolute; left: 42px; right: 42px; bottom: 22px; display: flex; justify-content: space-between; font-size: 7.5px; color: #1c1c1a; }
+.chiffres { font-variant-numeric: tabular-nums lining-nums; }
+.a4-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid #1c1c1a; }
+.a4-tete h2 { margin: 0; font: 400 21px/1.1 var(--serif); }
+.a4-tete .bilan { display: flex; gap: 12px; font-size: 9.5px; white-space: nowrap; }
+.a4-tete .bilan b { font-weight: 600; }
+.pour { margin: 6px 0 0; font-size: 9px; font-weight: 700; color: #8b6835; }
+.etiq { font-size: 7.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #1c1c1a; }
+.mot { margin: 8px 0 0; font-size: 9px; color: #1c1c1a; }
+.mot b { font-weight: 700; }
+.couv-titre { margin: 8px 0 0; font: 400 30px/1.05 var(--serif); }
+.couv-periode { margin: 6px 0 0; font: 400 15px/1.3 var(--serif); }
+.couv-qui { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 14px; margin-top: 14px; padding-top: 10px; border-top: 1px solid #e4e0d6; }
+.couv-qui p { margin: 3px 0 0; font-size: 9.5px; line-height: 1.45; }
+.titre-table { margin: 16px 0 6px; font: 400 12.5px/1.3 var(--serif); }
+.tdoc { width: 100%; border-collapse: collapse; font-size: 9px; }
+.tdoc th { padding: 0 6px 4px 0; text-align: left; border-bottom: 1px solid #1c1c1a; white-space: nowrap; }
+.tdoc td { padding: 4px 6px 4px 0; border-bottom: 1px solid #efece5; vertical-align: top; }
+.tdoc .d { text-align: right; white-space: nowrap; }
+.tdoc .num { color: #8b6835; font-weight: 700; white-space: nowrap; }
+.tdoc tr.total td { border-bottom: 0; border-top: 1px solid #1c1c1a; font-weight: 700; }
+.tdoc small { display: block; margin-top: 1px; font-size: 8px; }
+.tdoc .perdu { color: #b3392b; font-weight: 700; }
+.sommaire td:first-child { width: 28px; font-weight: 700; }
+.sommaire td:last-child { color: #8b6835; font-weight: 600; }
+.etoile { margin: 6px 0 0; font-size: 8px; }
+.reponse { margin-top: 14px; padding-top: 8px; border-top: 1px solid #e4e0d6; }
+.reponse h3 { margin: 0; font: 400 12.5px/1.3 var(--serif); }
+.reponse p { margin: 4px 0 0; font-size: 9.5px; }
+.reponse .attend { color: #b3392b; font-weight: 700; }
+/* Les photos se partagent ce qui reste de la page, sans jamais passer sous son pied. */
+.photo-jointe { display: block; flex: 1 1 0; min-height: 0; width: 100%; margin-top: 12px; object-fit: contain; background: #ece9e1; }
+.pdf-joint { margin-top: 12px; padding: 10px 12px; background: #ece9e1; font-size: 10px; }
+.pdf-joint b { font-weight: 700; }
+
+/* ─── Imprimer le PDF : seules les pages partent, à la taille A4 ──────────── */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body.pl { margin: 0; padding: 0; background: #fff; }
+  body.pl > :not(main), body.pl .pl-notes, body.pl .vues, body.pl .vue-reponses, body.pl .outils-pdf, body.pl .dit { display: none; }
+  body.pl .pl-scene, body.pl .scene, body.pl .scene[data-vue] .vue-pdf { display: block; padding: 0; margin: 0; max-width: none; }
+  body.pl .bureau { height: auto; overflow: visible; padding: 0; background: #fff; border-radius: 0; }
+  body.pl .bureau .a4 { zoom: 1.333; box-shadow: none; margin: 0; break-after: page; animation: none; }
+  body.pl .bureau .a4:last-child { break-after: auto; }
+}
+</style>
+</head>
+<body class="pl">
+
+<header class="pl-tete">
+  <a class="pl-sommaire" href="termines-comptable.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Pour mon comptable</a>
+  <h1 class="pl-titre">Le dossier de clôture</h1>
+  <p class="pl-verdict">À la fin de l'exercice, Cause prépare <b>ce que votre comptable vous demande chaque année</b> : ce que vos clients vous doivent, les travaux pas encore facturés, le matériel acheté, votre prêt. Six questions pour le reste. <b>Le bilan reste à lui</b> ; chaque page lui dit sur quelle case elle va.</p>
+</header>
+
+<main class="pl-scene">
+  <div class="scene" id="scene" data-vue="reponses">
+    <div class="pl-etats vues" role="group" aria-label="Ce que vous regardez">
+      <button type="button" data-vue-choix="reponses" aria-pressed="true">Vos réponses</button>
+      <button type="button" data-vue-choix="pdf" aria-pressed="false">Le PDF</button>
+    </div>
+
+    <div class="vue-reponses">
+      <div class="cadre">
+        <div class="ecran avec-action" id="ecran-cloture">
+          <div class="defile" id="defile">
+            <div class="tete-ronds">
+              <a class="rond-creux" href="termines-comptable.html" aria-label="Retour à Pour mon comptable"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></a>
+              <button class="rond" type="button" aria-label="Ouvrir l'assistant" data-assistant><svg class="ico" aria-hidden="true"><use href="#i-assistant"/></svg></button>
+            </div>
+            <header class="tete" style="margin-top:0"><h1 class="tete-titre moyen">Clôture de l'exercice</h1></header>
+            <p class="tete-situation">Au 31 mars 2026. <span id="compte-reponses">Aucune réponse sur 6.</span></p>
+
+            <p class="rubrique">Préparé par Cause</p>
+            <div class="plage plage-serree">
+              <ul class="liste" id="prepare"></ul>
+            </div>
+
+            <p class="rubrique">Vos réponses</p>
+            <div class="plage">
+              <div class="question">
+                <p class="question-titre">Du stock au 31 mars ?</p>
+                <p class="second">Plants, terre, matériaux achetés et pas encore posés.</p>
+                <div class="choix oui-non" role="group" aria-label="Du stock au 31 mars">
+                  <button type="button" data-q="stock" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="stock" data-r="oui" aria-pressed="false" data-montre="stock-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
+                </div>
+                <label class="champ" id="stock-detail" hidden><span class="champ-libelle">Au prix d'achat, hors taxe</span><input class="champ-saisie chiffre" id="stock-montant" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+              </div>
+
+              <div class="question">
+                <p class="question-titre">Du matériel vendu, donné ou jeté ?</p>
+                <p class="second">Pendant l'exercice.</p>
+                <div class="choix oui-non" role="group" aria-label="Du matériel vendu, donné ou jeté">
+                  <button type="button" data-q="cession" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="cession" data-r="oui" aria-pressed="false" data-montre="cession-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
+                </div>
+                <div class="detail" id="cession-detail" hidden>
+                  <label class="champ"><span class="champ-libelle">Quoi</span><input class="champ-saisie" id="cession-quoi" autocomplete="off" placeholder="Ancienne tondeuse"></label>
+                  <label class="champ"><span class="champ-libelle">Vendu combien</span><input class="champ-saisie chiffre" id="cession-prix" inputmode="decimal" autocomplete="off" placeholder="0,00 si donné ou jeté"></label>
+                </div>
+              </div>
+
+              <div class="question">
+                <p class="question-titre">Une facture de fournisseur pas encore reçue ?</p>
+                <p class="second">Pour un achat ou un travail reçu avant le 31 mars.</p>
+                <div class="choix oui-non" role="group" aria-label="Une facture de fournisseur pas encore reçue">
+                  <button type="button" data-q="fnp" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="fnp" data-r="oui" aria-pressed="false" data-montre="fnp-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
+                </div>
+                <div class="detail" id="fnp-detail" hidden>
+                  <label class="champ"><span class="champ-libelle">Fournisseur</span><input class="champ-saisie" id="fnp-qui" autocomplete="off" placeholder="Pépinières du Lac"></label>
+                  <label class="champ"><span class="champ-libelle">Montant, TVA comprise</span><input class="champ-saisie chiffre" id="fnp-montant" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+                </div>
+              </div>
+
+              <div class="question">
+                <p class="question-titre">Un client qui ne paiera pas ?</p>
+                <p class="second">Parmi ceux qui vous doivent encore.</p>
+                <div class="choix oui-non" role="group" aria-label="Un client qui ne paiera pas">
+                  <button type="button" data-q="perdu" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="perdu" data-r="oui" aria-pressed="false" data-montre="perdu-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
+                </div>
+                <div class="detail" id="perdu-detail" hidden></div>
+              </div>
+
+              <div class="question" id="q-pret">
+                <p class="question-titre">Le tableau de votre prêt</p>
+                <p class="second pret" id="pret-resume"></p>
+                <div class="joints" id="pret-joints"></div>
+                <div class="joindre">
+                  <button class="bouton bouton-creux bouton-petit" type="button" data-choisir="pret-photo"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg>Photographier</button>
+                  <button class="bouton bouton-creux bouton-petit" type="button" data-choisir="pret-fichier"><svg class="ico" aria-hidden="true"><use href="#i-importer"/></svg>Importer un fichier</button>
+                </div>
+                <input type="file" id="pret-photo" accept="image/*" capture="environment" hidden>
+                <input type="file" id="pret-fichier" accept="application/pdf,image/*" multiple hidden>
+              </div>
+
+              <div class="question">
+                <p class="question-titre">Payé d'avance ?</p>
+                <p class="second">Une assurance, un loyer qui couvre après le 31 mars.</p>
+                <div class="choix oui-non" role="group" aria-label="Payé d'avance">
+                  <button type="button" data-q="avance" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="avance" data-r="oui" aria-pressed="false" data-montre="avance-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
+                </div>
+                <div class="detail" id="avance-detail" hidden></div>
+              </div>
+            </div>
+          </div>
+          <div class="action-bas"><button class="bouton bouton-plein" type="button" id="voir-dossier">Voir le dossier</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vue-pdf">
+      <div class="outils-pdf">
+        <button class="bouton-doux" type="button" id="grand" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg>Lire en grand</button>
+        <button class="bouton-doux" type="button" id="imprimer"><svg class="ico" aria-hidden="true"><use href="#i-imprimer"/></svg>Imprimer le PDF</button>
+      </div>
+      <p class="dit" id="dit" aria-live="polite"></p>
+      <div class="bureau" id="bureau"></div>
+    </div>
+  </div>
+
+  <section class="pl-notes" id="notes">
+    <h2>Comment ça marche</h2>
+    <ul>
+      <li>À la fin de l'exercice, une carte s'ouvre dans Pour mon comptable : Clôture de l'exercice.</li>
+      <li>Cause y range ce qu'il sait déjà, tiré de vos factures, de vos paiements, du planning et de la banque. Touchez une ligne : sa page s'ouvre.</li>
+      <li>Six questions pour ce que vous seul savez. Chaque réponse s'écrit dans le PDF : répondez, puis regardez la page.</li>
+      <li>Le dossier de clôture part par le même lien que vos autres dossiers.</li>
+    </ul>
+    <h2>Ce que fait votre comptable</h2>
+    <ul>
+      <li>Chaque page porte la case du bilan qu'elle remplit. Il recopie, il ne cherche plus.</li>
+      <li>La paie, les amortissements, l'impôt et le bilan restent à lui : ils sortent de son logiciel.</li>
+    </ul>
+    <h2>Ce qui ne bouge pas</h2>
+    <ul class="garde">
+      <li>Rien ne part sans votre geste. Les trois fichiers de chaque dossier (PDF, Excel, FEC) restent comme aujourd'hui.</li>
+      <li>Données inventées.</li>
+    </ul>
+    <h2>Ajouté sans que vous l'ayez demandé</h2>
+    <ul>
+      <li>Un exercice qui ne finit pas le 31 décembre : le dossier suit la fin d'exercice réglée dans Identité. Aujourd'hui, l'année de Pour mon comptable commence toujours au 1er janvier.</li>
+      <li>Vos ventes rangées par taux de TVA, et la TVA de l'exercice rapprochée de ce qui attend encore le paiement.</li>
+      <li>Les acomptes reçus sur un devis pas encore facturé : votre comptable les met à part, et leur TVA est déjà due.</li>
+    </ul>
+    <h2>À trancher</h2>
+    <ul class="a-trancher">
+      <li>Ces huit pages et ces six questions vous vont-elles ?</li>
+      <li>Un chantier à cheval sur la clôture, un contrat d'entretien, une assurance : Cause propose une part au prorata (des jours, des passages, des mois), ou donne seulement les faits ?</li>
+      <li>Vos ventes : un numéro de compte par taux de TVA, comme beaucoup de cabinets, ou un seul ?</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="pl-pied">
+  <a href="termines-comptable.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Pour mon comptable</a>
+</footer>
+
+<script src="kit.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ─── Les données, inventées, et une seule fois : l'écran et le PDF en sortent ─── */
+  var CLOTURE = "2026-03-31";
+  var ENT = { nom: "Atelier Démo", forme: "SARL", adresse: "10 rue des Artisans, Nantes", siret: "123 456 789 00012" };
+  var EXERCICE = { du: "2025-04-01", au: "2026-03-31" };
+
+  var VENTES = [
+    { taux: "À 20 %", ht: 9648000, tva: 1929600 },
+    { taux: "À 10 %", ht: 3125000, tva: 312500 },
+    { taux: "Sans TVA, autoliquidation", ht: 480000, tva: 0 },
+    { taux: "Avoirs à 20 %", ht: -65000, tva: -13000 }
+  ];
+  var TVA_ATTENTE_OUVERTURE = 118000;
+  var TVA_DEDUCTIBLE = 984260;
+
+  var CREANCES = [
+    { id: "f118", client: "M. Bernard", facture: "F 2025-118", emise: "2025-10-14", ttc: 72000, tva: 12000, paye: 0 },
+    { id: "f019", client: "Mairie de Saint-Clair", facture: "F 2026-019", emise: "2026-02-09", ttc: 345600, tva: 57600, paye: 0 },
+    { id: "f024", client: "Copropriété Les Tilleuls", facture: "F 2026-024", emise: "2026-02-27", ttc: 460800, tva: 76800, paye: 200000 },
+    { id: "f027", client: "Bâtir Ouest, SAS", facture: "F 2026-027", emise: "2026-03-05", ttc: 160000, tva: 0, paye: 0 },
+    { id: "f031", client: "Mme Laurent", facture: "F 2026-031", emise: "2026-03-12", ttc: 198000, tva: 18000, paye: 0 }
+  ];
+
+  var A_FACTURER = [
+    { client: "M. et Mme Roux", quoi: "Création d'un massif", jours: ["2026-03-24", "2026-03-25", "2026-03-26"], prevus: 3, devisHt: 235000, taux: 10, facture: { numero: "F 2026-036", le: "2026-04-03" } },
+    { client: "Résidence Les Acacias", quoi: "Passage d'entretien de mars", jours: ["2026-03-26"], prevus: 1, devisHt: 42000, taux: 20, facture: { numero: "F 2026-035", le: "2026-04-01" } },
+    { client: "Mme Faure", quoi: "Clôture et haie", jours: ["2026-03-27", "2026-03-30", "2026-03-31"], prevus: 5, devisHt: 420000, taux: 20, facture: null }
+  ];
+
+  var D_AVANCE = [
+    { client: "Résidence Les Charmilles", quoi: "Contrat d'entretien 2026", facture: "F 2026-005", le: "2026-01-15", ht: 360000, fait: "4 passages sur 12", apres: [8, 12] },
+    { client: "Syndic Horizon", quoi: "Taille des haies, 2 passages", facture: "F 2026-028", le: "2026-03-06", ht: 96000, fait: "Passages prévus en juin et octobre 2026", apres: [2, 2] }
+  ];
+
+  /* Un acompte, dans Cause, est un paiement reçu sur un DEVIS : la facture ne
+     naît qu'à la fin du chantier, et le déduit. Au jour de la clôture, il
+     n'est donc pas une vente ; c'est une avance du client, et sa TVA est déjà
+     due (TVA sur les encaissements). */
+  var ACOMPTES = [
+    { client: "M. Petit", quoi: "Terrasse en bois", devis: "D 2026-041", recu: "2026-03-10", ttc: 180000, taux: 20, fait: "Travaux prévus du 13 au 17 avril 2026" }
+  ];
+
+  var MATERIEL = [
+    { le: "2025-05-12", fournisseur: "Motoculture Ouest", quoi: "Débroussailleuse thermique", piece: "A 096", compte: "2154", ht: 69000, tva: 13800 },
+    { le: "2025-09-03", fournisseur: "Espace Pro Jardin", quoi: "Tondeuse autoportée", piece: "A 171", compte: "2154", ht: 499000, tva: 99800 },
+    { le: "2026-01-20", fournisseur: "Remorques du Centre", quoi: "Remorque 750 kg", piece: "A 018", compte: "2182", ht: 145000, tva: 29000 }
+  ];
+
+  var PRET = { banque: "Crédit Agricole", libelle: "PRLV ECHEANCE PRET 0045871", echeance: 41236 };
+  var ECHEANCES = [];
+  (function () {
+    for (var i = 0; i < 12; i++) {
+      var mois = 4 + i, annee = 2025;
+      if (mois > 12) { mois -= 12; annee = 2026; }
+      ECHEANCES.push({ le: annee + "-" + (mois < 10 ? "0" : "") + mois + "-05", montant: PRET.echeance });
+    }
+  })();
+
+  var AVANCES = [
+    { id: "assurance", quoi: "Assurance multirisque, MMA", le: "2026-01-09", montant: 114000,
+      periodes: [{ cle: "t1", nom: "Janvier à mars 2026", mois: 3, apres: 0 }, { cle: "s1", nom: "Janvier à juin 2026", mois: 6, apres: 3 }, { cle: "an", nom: "Janvier à décembre 2026", mois: 12, apres: 9 }] },
+    { id: "loyer", quoi: "Loyer du dépôt, SCI des Prés", le: "2026-03-27", montant: 65000,
+      periodes: [{ cle: "mars", nom: "Mars 2026", mois: 1, apres: 0 }, { cle: "avril", nom: "Avril 2026", mois: 1, apres: 1 }] }
+  ];
+
+  var A_CLASSER = [
+    { le: "2026-02-13", libelle: "VIR M DUPONT", montant: 35000, entree: true },
+    { le: "2026-03-19", libelle: "PRLV SEPA SUMUP", montant: 2990, entree: false }
+  ];
+
+  /* ─── Les règles de lecture : une seule fois ─────────────────────────────── */
+  var FMT = new Intl.NumberFormat("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function eur(c) { return FMT.format(c / 100) + " €"; }
+  var MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  function date(iso) {
+    var p = iso.split("-"), j = Number(p[2]);
+    return (j === 1 ? "1er" : String(j)) + " " + MOIS[Number(p[1]) - 1] + " " + p[0];
+  }
+  function jourEtMois(iso) { var p = iso.split("-"), j = Number(p[2]); return (j === 1 ? "1er" : String(j)) + " " + MOIS[Number(p[1]) - 1]; }
+  function ecartEnJours(du, au) {
+    var a = du.split("-").map(Number), b = au.split("-").map(Number);
+    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 864e5);
+  }
+  function somme(liste, f) { return liste.reduce(function (s, x) { return s + f(x); }, 0); }
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]; }); }
+  /* « 1 250,50 » ou « 1250.5 » : un montant tapé, en centimes ; rien de lisible, null. */
+  function lireMontant(v) {
+    var t = String(v || "").replace(/[\s  €]/g, "").replace(",", ".");
+    if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+    return Math.round(Number(t) * 100);
+  }
+  function listeDeJours(isos) {
+    var j = isos.map(function (d) { return String(Number(d.slice(8, 10))).replace(/^1$/, "1er"); });
+    var mois = MOIS[Number(isos[isos.length - 1].slice(5, 7)) - 1];
+    if (j.length === 1) return j[0] + " " + mois;
+    return j.slice(0, -1).join(", ") + " et " + j[j.length - 1] + " " + mois;
+  }
+
+  function resteDe(c) { return c.ttc - c.paye; }
+  function tvaEnAttente(c) { return c.ttc === 0 ? 0 : Math.round(c.tva * resteDe(c) / c.ttc); }
+  function htAFacturer(t) { return Math.round(t.devisHt * t.jours.length / t.prevus); }
+  function tvaAFacturer(t) { return Math.round(htAFacturer(t) * t.taux / 100); }
+  function partApres(a) { return Math.round(a.ht * a.apres[0] / a.apres[1]); }
+  function tvaDeLAcompte(a) { return Math.round(a.ttc * a.taux / (100 + a.taux)); }
+
+  var TOTAL_HT = somme(VENTES, function (v) { return v.ht; });
+  var TVA_FACTUREE = somme(VENTES, function (v) { return v.tva; });
+  var RESTE_DU = somme(CREANCES, resteDe);
+  var TVA_ATTENTE_CLOTURE = somme(CREANCES, tvaEnAttente);
+  var ACOMPTES_TTC = somme(ACOMPTES, function (a) { return a.ttc; });
+  var TVA_ACOMPTES = somme(ACOMPTES, tvaDeLAcompte);
+  var TVA_DUE = TVA_FACTUREE + TVA_ATTENTE_OUVERTURE - TVA_ATTENTE_CLOTURE + TVA_ACOMPTES;
+  var FAE_HT = somme(A_FACTURER, htAFacturer);
+  var FAE_TVA = somme(A_FACTURER, tvaAFacturer);
+  var PCA = somme(D_AVANCE, partApres);
+  var MAT_HT = somme(MATERIEL, function (m) { return m.ht; });
+  var MAT_TVA = somme(MATERIEL, function (m) { return m.tva; });
+  var PRET_TOTAL = somme(ECHEANCES, function (e) { return e.montant; });
+
+  /* ─── Ce que le patron a répondu : relu sur l'écran, jamais retenu à part ─── */
+  var ecran = document.getElementById("ecran-cloture");
+  /* Ce qu'il a joint, gardé dans le téléphone : rien ne part tant qu'il n'envoie pas. */
+  var joints = [];
+
+  function reponse(q) {
+    var b = ecran.querySelector('[data-q="' + q + '"][aria-pressed="true"]');
+    return b ? b.getAttribute("data-r") : null;
+  }
+  function etat() {
+    var perdus = CREANCES.filter(function (c) {
+      var s = ecran.querySelector('[data-perdu="' + c.id + '"]');
+      return s && s.getAttribute("aria-checked") === "true";
+    });
+    var avances = AVANCES.map(function (a) {
+      var b = ecran.querySelector('[data-avance="' + a.id + '"] [aria-pressed="true"]');
+      var p = b ? a.periodes.filter(function (x) { return x.cle === b.getAttribute("data-choix"); })[0] : null;
+      return { a: a, periode: p || null };
+    });
+    return {
+      stock: reponse("stock"), stockMontant: lireMontant(document.getElementById("stock-montant").value),
+      cession: reponse("cession"), cessionQuoi: document.getElementById("cession-quoi").value.trim(), cessionPrix: lireMontant(document.getElementById("cession-prix").value),
+      fnp: reponse("fnp"), fnpQui: document.getElementById("fnp-qui").value.trim(), fnpMontant: lireMontant(document.getElementById("fnp-montant").value),
+      perdu: reponse("perdu"), perdus: perdus,
+      avance: reponse("avance"), avances: avances,
+      pret: joints.length > 0
+    };
+  }
+  function nombreDeReponses(s) {
+    return [s.stock, s.cession, s.fnp, s.perdu, s.avance].filter(Boolean).length + (s.pret ? 1 : 0);
+  }
+
+  /* ─── L'écran : ce que Cause a préparé, et le détail des questions ──────── */
+  var PREPARE = [
+    { page: 2, nom: "Vos ventes de l'exercice", sous: "Par taux de TVA", montant: TOTAL_HT, ht: true },
+    { page: 3, nom: "Ce que vos clients vous doivent", sous: CREANCES.length + " factures", montant: RESTE_DU },
+    { page: 4, nom: "Travaux pas encore facturés", sous: A_FACTURER.length + " chantiers", montant: FAE_HT, ht: true },
+    { page: 5, nom: "Facturé d'avance", sous: "Part après le " + jourEtMois(CLOTURE), montant: PCA, ht: true },
+    { page: 5, nom: "Acomptes reçus", sous: ACOMPTES.length + (ACOMPTES.length > 1 ? " devis pas encore facturés" : " devis pas encore facturé"), montant: ACOMPTES_TTC },
+    { page: 6, nom: "Le matériel acheté", sous: MATERIEL.length + " achats", montant: MAT_HT, ht: true },
+    { page: 7, nom: "Votre prêt", sous: ECHEANCES.length + " échéances", montant: PRET_TOTAL }
+  ];
+  document.getElementById("prepare").innerHTML = PREPARE.map(function (p) {
+    return '<li><button class="ligne" type="button" data-page="' + p.page + '"><span class="ligne-corps"><span class="ligne-nom">' + esc(p.nom) +
+      '</span><span class="ligne-situation">' + esc(p.sous) + (p.ht ? ", hors taxe" : "") + '</span></span><span class="ligne-fin"><span class="montant-ligne">' + eur(p.montant) +
+      '</span><svg class="ico" aria-hidden="true"><use href="#i-suivant"/></svg></span></button></li>';
+  }).join("");
+
+  document.getElementById("perdu-detail").innerHTML = CREANCES.map(function (c) {
+    return '<div class="ligne-bascule"><span class="ligne-corps"><b>' + esc(c.client) + "</b><small>" + c.facture + ", " + eur(resteDe(c)) + ", depuis " + ecartEnJours(c.emise, CLOTURE) +
+      ' jours</small></span><button class="bascule" type="button" role="switch" aria-checked="false" data-perdu="' + c.id + '" aria-label="' + esc(c.client) + ' ne paiera pas"></button></div>';
+  }).join("");
+
+  document.getElementById("avance-detail").innerHTML = AVANCES.map(function (a) {
+    return '<div class="avance"><p class="avance-nom">' + esc(a.quoi) + "<small>" + eur(a.montant) + ", payé le " + date(a.le) + ". Il couvre :</small></p>" +
+      '<div data-un-seul data-avance="' + a.id + '">' + a.periodes.map(function (p) {
+        return '<button class="radio" type="button" data-choix="' + p.cle + '" aria-pressed="false"><span class="coche-ronde"></span><span><b>' + esc(p.nom) + "</b></span></button>";
+      }).join("") + "</div></div>";
+  }).join("");
+
+  document.getElementById("pret-resume").textContent = PRET.banque + ", " + ECHEANCES.length + " échéances de " + eur(PRET.echeance) + ". Votre comptable y lit les intérêts.";
+  function taille(octets) {
+    return octets < 1048576 ? Math.max(1, Math.round(octets / 1024)) + "\u00a0Ko" : (octets / 1048576).toFixed(1).replace(".", ",") + "\u00a0Mo";
+  }
+  function estPdf(j) { return j.type === "application/pdf" || /\.pdf$/i.test(j.nom); }
+  function peindrePret() {
+    document.getElementById("pret-joints").innerHTML = joints.map(function (j, i) {
+      return '<div class="joint"><svg class="ico" aria-hidden="true"><use href="#i-' + (estPdf(j) ? "document" : "photo") + '"/></svg><span class="joint-nom"><b>' + esc(j.nom) +
+        "</b><small>" + (estPdf(j) ? "PDF" : "Photo") + ", " + taille(j.taille) + '</small></span><button class="bouton-texte alerte" type="button" data-retirer="' + i + '" aria-label="Retirer ' + esc(j.nom) + '">Retirer</button></div>';
+    }).join("");
+  }
+  function joindre(fichiers) {
+    Array.prototype.forEach.call(fichiers, function (f) {
+      joints.push({ nom: f.name || "Photo", type: f.type, taille: f.size, url: URL.createObjectURL(f) });
+    });
+    peindrePret(); rendrePdf();
+  }
+  ["pret-photo", "pret-fichier"].forEach(function (id) {
+    var champ = document.getElementById(id);
+    champ.addEventListener("change", function () { if (champ.files.length) joindre(champ.files); champ.value = ""; });
+  });
+
+  /* ─── Le PDF ─────────────────────────────────────────────────────────────── */
+  function page(n, total, dedans) {
+    return '<section class="a4" id="page-' + n + '" aria-label="Page ' + n + '"><div class="a4-dedans">' + dedans + '</div><div class="a4-pied"><span>' +
+      ENT.nom + ", exercice clos le " + date(EXERCICE.au) + "</span><span>Page " + n + " sur " + total + "</span></div></section>";
+  }
+  function tete(titre, bilan) { return '<div class="a4-tete"><h2>' + titre + '</h2><div class="bilan chiffres">' + bilan + "</div></div>"; }
+  function pour(t) { return '<p class="pour">Pour votre bilan : ' + t + "</p>"; }
+  function attend(t) { return '<span class="attend">' + t + "</span>"; }
+
+  function pageCouverture(total) {
+    var sommaire = [
+      [2, "Vos ventes et la TVA de l'exercice", "2033-B case 218, 2033-D cases 374 et 378"],
+      [3, "Ce que vos clients vous doivent au 31 mars", "2033-A case 068"],
+      [4, "Travaux faits, pas encore facturés", "2033-A case 068"],
+      [5, "Facturé ou payé d'avance", "2033-A cases 174 et 164"],
+      [6, "Le matériel acheté dans l'exercice", "2033-C cases 442 et 462"],
+      [7, "Votre prêt", "2033-A case 156"],
+      [8, "Vos réponses, et ce qui reste à classer", "2033-A cases 050, 092 et 166"]
+    ];
+    if (total > 8) sommaire.push([9, "Le tableau du prêt, joint", "2033-B case 294"]);
+    return '<span class="etiq">Pour votre comptable</span><h2 class="couv-titre">Dossier de clôture</h2><p class="couv-periode">Exercice du ' + date(EXERCICE.du) + " au " + date(EXERCICE.au) + "</p>" +
+      '<div class="couv-qui"><div><span class="etiq">Entreprise</span><p><b>' + ENT.nom + ", " + ENT.forme + "</b><br>" + ENT.adresse + "<br>SIRET " + ENT.siret + "</p></div>" +
+      '<div><span class="etiq">TVA</span><p>Sur les encaissements<br>Régime réel simplifié</p></div>' +
+      '<div><span class="etiq">Préparé le</span><p>20 avril 2026<br>par Cause</p></div></div>' +
+      '<p class="titre-table">Sommaire</p><table class="tdoc sommaire"><thead><tr><th>Page</th><th>Ce que Cause a préparé</th><th>Pour votre bilan</th></tr></thead><tbody>' +
+      sommaire.map(function (s) { return "<tr><td>" + s[0] + "</td><td>" + s[1] + "</td><td>" + s[2] + "</td></tr>"; }).join("") + "</tbody></table>" +
+      '<p class="mot">Les montants viennent des factures, des paiements, du planning et de la banque tenus dans Cause. Les écritures de l\'exercice sont dans le FEC de chaque dossier arrêté.</p>' +
+      '<p class="mot"><b>Restent à votre cabinet</b> : la paie, les amortissements, l\'impôt et le bilan.</p>';
+  }
+
+  function pageVentes() {
+    return tete("Vos ventes de l'exercice", "<span>HT <b>" + eur(TOTAL_HT) + "</b></span>") +
+      pour("production vendue, 2033-B case 218.") +
+      '<table class="tdoc chiffres" style="margin-top:10px"><thead><tr><th>Taux</th><th class="d">Hors taxe</th><th class="d">TVA</th><th class="d">Compte</th></tr></thead><tbody>' +
+      VENTES.map(function (v) { return "<tr><td>" + v.taux + '</td><td class="d">' + eur(v.ht) + '</td><td class="d">' + eur(v.tva) + '</td><td class="d num">706</td></tr>'; }).join("") +
+      '<tr class="total"><td>Chiffre d\'affaires</td><td class="d">' + eur(TOTAL_HT) + '</td><td class="d">' + eur(TVA_FACTUREE) + "</td><td></td></tr></tbody></table>" +
+      '<p class="titre-table">La TVA de l\'exercice</p>' +
+      '<table class="tdoc chiffres"><tbody>' +
+      "<tr><td>TVA de vos factures et avoirs</td><td class=\"d\">" + eur(TVA_FACTUREE) + "</td><td></td></tr>" +
+      "<tr><td>Plus, en attente du paiement au " + date(EXERCICE.du) + "</td><td class=\"d\">" + eur(TVA_ATTENTE_OUVERTURE) + "</td><td></td></tr>" +
+      "<tr><td>Moins, en attente du paiement au " + date(EXERCICE.au) + " (page 3)</td><td class=\"d\">" + eur(-TVA_ATTENTE_CLOTURE) + "</td><td></td></tr>" +
+      "<tr><td>Plus, sur les acomptes reçus avant la facture (page 5)</td><td class=\"d\">" + eur(TVA_ACOMPTES) + "</td><td></td></tr>" +
+      '<tr class="total"><td>TVA devenue due sur l\'exercice</td><td class="d">' + eur(TVA_DUE) + '</td><td class="d num">2033-D case 374</td></tr>' +
+      "<tr><td>TVA déductible sur vos achats et frais</td><td class=\"d\">" + eur(TVA_DEDUCTIBLE) + '</td><td class="d num">2033-D case 378</td></tr>' +
+      "<tr><td>TVA sur le matériel (page 6)</td><td class=\"d\">" + eur(MAT_TVA) + "</td><td></td></tr>" +
+      "</tbody></table>" +
+      '<p class="mot">Vos travaux sont soumis à la TVA sur les encaissements : celle d\'une facture devient due quand le client paie. Ce total se compare à vos déclarations de l\'exercice.</p>';
+  }
+
+  function pageCreances(s) {
+    var perdus = {};
+    s.perdus.forEach(function (c) { perdus[c.id] = true; });
+    var lignes = CREANCES.map(function (c) {
+      return "<tr><td>" + esc(c.client) + (s.perdu === "oui" && perdus[c.id] ? '<small class="perdu">Ne paiera pas, d\'après vous.</small>' : "") + '</td><td class="num">' + c.facture + "</td><td>" + date(c.emise) +
+        '</td><td class="d">' + eur(c.ttc) + '</td><td class="d">' + eur(c.paye) + '</td><td class="d">' + eur(resteDe(c)) + '</td><td class="d">' + ecartEnJours(c.emise, CLOTURE) + " jours</td></tr>";
+    }).join("");
+    var question;
+    if (s.perdu === null) question = attend("Pas encore répondu : un client qui ne paiera pas ?");
+    else if (s.perdu === "non" || !s.perdus.length) question = "Aucun client qui ne paiera pas, d'après vous.";
+    else {
+      var ttc = somme(s.perdus, resteDe), tva = somme(s.perdus, tvaEnAttente);
+      question = "<b>Vous pensez ne pas être payé de " + eur(ttc) + "</b>, dont " + eur(tva) + " de TVA pas encore due.";
+    }
+    return tete("Ce que vos clients vous doivent", "<span>" + CREANCES.length + " factures</span><span>Reste dû <b>" + eur(RESTE_DU) + "</b></span>") +
+      pour("clients et comptes rattachés, 2033-A case 068. Au " + date(CLOTURE) + ".") +
+      '<table class="tdoc chiffres" style="margin-top:10px"><thead><tr><th>Client</th><th>Facture</th><th>Émise le</th><th class="d">TTC</th><th class="d">Payé</th><th class="d">Reste dû</th><th class="d">Depuis</th></tr></thead><tbody>' +
+      lignes + '<tr class="total"><td colspan="5">Total</td><td class="d">' + eur(RESTE_DU) + "</td><td></td></tr></tbody></table>" +
+      '<p class="mot">Dont TVA pas encore due, en attente du paiement : <b>' + eur(TVA_ATTENTE_CLOTURE) + "</b>, compte 44574.</p>" +
+      '<p class="mot">' + question + "</p>";
+  }
+
+  function pageAFacturer() {
+    return tete("Travaux faits, pas encore facturés", "<span>HT <b>" + eur(FAE_HT) + "</b></span>") +
+      pour("factures à établir, dans les clients, 2033-A case 068. Au " + date(CLOTURE) + ".") +
+      '<table class="tdoc chiffres" style="margin-top:10px"><thead><tr><th>Client et chantier</th><th>Jours faits</th><th class="d">Devis HT</th><th>Facture</th><th class="d">HT à établir</th><th class="d">TVA</th></tr></thead><tbody>' +
+      A_FACTURER.map(function (t) {
+        var partiel = t.jours.length < t.prevus;
+        return "<tr><td>" + esc(t.client) + "<small>" + esc(t.quoi) + "</small></td><td>" + listeDeJours(t.jours) + (partiel ? "<small>" + t.jours.length + " jours sur " + t.prevus + "</small>" : "") +
+          '</td><td class="d">' + eur(t.devisHt) + "</td><td>" + (t.facture ? '<span class="num">' + t.facture.numero + "</span><small>du " + date(t.facture.le) + "</small>" : "Pas encore facturée") +
+          '</td><td class="d">' + eur(htAFacturer(t)) + (partiel ? " *" : "") + '</td><td class="d">' + eur(tvaAFacturer(t)) + "<small>à " + t.taux + " %</small></td></tr>";
+      }).join("") +
+      '<tr class="total"><td colspan="4">Total</td><td class="d">' + eur(FAE_HT) + '</td><td class="d">' + eur(FAE_TVA) + "</td></tr></tbody></table>" +
+      '<p class="etoile">* Au prorata des jours faits au ' + date(CLOTURE) + ", d'après le planning.</p>";
+  }
+
+  function pageDAvance() {
+    return tete("Facturé ou payé d'avance", "<span>Part après le " + jourEtMois(CLOTURE) + " <b>" + eur(PCA) + "</b></span>") +
+      pour("produits constatés d'avance, 2033-A case 174. Au " + date(CLOTURE) + ".") +
+      '<table class="tdoc chiffres" style="margin-top:10px"><thead><tr><th>Client</th><th>Facture</th><th class="d">HT facturé</th><th>Au ' + jourEtMois(CLOTURE) + '</th><th class="d">Part après</th></tr></thead><tbody>' +
+      D_AVANCE.map(function (a) {
+        var partiel = a.apres[0] < a.apres[1];
+        return "<tr><td>" + esc(a.client) + "<small>" + esc(a.quoi) + '</small></td><td><span class="num">' + a.facture + "</span><small>du " + date(a.le) + '</small></td><td class="d">' + eur(a.ht) +
+          "</td><td>" + esc(a.fait) + '</td><td class="d">' + eur(partApres(a)) + (partiel ? " *" : "") + "</td></tr>";
+      }).join("") +
+      '<tr class="total"><td colspan="4">Total</td><td class="d">' + eur(PCA) + "</td></tr></tbody></table>" +
+      '<p class="etoile">* Au prorata des passages du contrat, d\'après le planning.</p>' +
+      '<p class="titre-table">Acomptes reçus, chantier pas encore facturé</p>' + pour("avances et acomptes reçus, 2033-A case 164.") +
+      '<table class="tdoc chiffres" style="margin-top:6px"><thead><tr><th>Client</th><th>Devis</th><th>Reçu le</th><th>Au ' + jourEtMois(CLOTURE) + '</th><th class="d">TTC</th><th class="d">TVA</th></tr></thead><tbody>' +
+      ACOMPTES.map(function (a) {
+        return "<tr><td>" + esc(a.client) + "<small>" + esc(a.quoi) + '</small></td><td class="num">' + a.devis + "</td><td>" + date(a.recu) + "</td><td>" + esc(a.fait) +
+          '</td><td class="d">' + eur(a.ttc) + '</td><td class="d">' + eur(tvaDeLAcompte(a)) + "<small>à " + a.taux + " %</small></td></tr>";
+      }).join("") +
+      '<tr class="total"><td colspan="4">Total</td><td class="d">' + eur(ACOMPTES_TTC) + '</td><td class="d">' + eur(TVA_ACOMPTES) + "</td></tr></tbody></table>" +
+      '<p class="mot">La facture de fin de chantier le déduira. Sa TVA est déjà due : elle est comptée page 2.</p>';
+  }
+
+  function pageMateriel(s) {
+    var cession;
+    if (s.cession === null) cession = attend("Pas encore répondu.");
+    else if (s.cession === "non") cession = "Aucun, d'après vous.";
+    else cession = (s.cessionQuoi ? esc(s.cessionQuoi) : attend("Quoi : à dire.")) + ". " +
+      (s.cessionPrix === null ? attend("Prix de vente à dire.") : s.cessionPrix === 0 ? "Donné ou jeté, sans prix." : "Vendu " + eur(s.cessionPrix) + ".");
+    return tete("Le matériel acheté dans l'exercice", "<span>" + MATERIEL.length + " achats</span><span>HT <b>" + eur(MAT_HT) + "</b></span>") +
+      pour("immobilisations, 2033-C cases 442 et 462.") +
+      '<table class="tdoc chiffres" style="margin-top:10px"><thead><tr><th>Date</th><th>Fournisseur et matériel</th><th>Pièce</th><th>Compte</th><th class="d">HT</th><th class="d">TVA</th></tr></thead><tbody>' +
+      MATERIEL.map(function (m) {
+        return "<tr><td>" + date(m.le) + "</td><td>" + esc(m.fournisseur) + "<small>" + esc(m.quoi) + '</small></td><td class="num">' + m.piece + '</td><td class="num">' + m.compte +
+          '</td><td class="d">' + eur(m.ht) + '</td><td class="d">' + eur(m.tva) + "</td></tr>";
+      }).join("") +
+      '<tr class="total"><td colspan="4">Total</td><td class="d">' + eur(MAT_HT) + '</td><td class="d">' + eur(MAT_TVA) + "</td></tr></tbody></table>" +
+      '<p class="mot">Les pièces sont dans les dossiers arrêtés, sous le même numéro. La TVA du matériel va au 44562.</p>' +
+      '<div class="reponse"><h3>Matériel vendu, donné ou jeté</h3><p>' + cession + "</p></div>";
+  }
+
+  function pagePret(s) {
+    return tete("Votre prêt", "<span>" + ECHEANCES.length + " échéances</span><span><b>" + eur(PRET_TOTAL) + "</b></span>") +
+      pour("emprunts, 2033-A case 156 ; intérêts, 2033-B case 294.") +
+      '<table class="tdoc chiffres" style="margin-top:10px"><thead><tr><th>Date</th><th>Libellé de la banque</th><th class="d">Montant</th></tr></thead><tbody>' +
+      ECHEANCES.map(function (e) { return "<tr><td>" + date(e.le) + "</td><td>" + PRET.libelle + '</td><td class="d">' + eur(e.montant) + "</td></tr>"; }).join("") +
+      '<tr class="total"><td colspan="2">Total payé dans l\'exercice</td><td class="d">' + eur(PRET_TOTAL) + "</td></tr></tbody></table>" +
+      '<p class="mot">Chaque échéance mêle capital et intérêts : le tableau du prêt les sépare. ' +
+      (s.pret ? "<b>Il est joint, page 9.</b>" : attend("Le tableau n'est pas encore joint.")) + "</p>";
+  }
+
+  function pageReponses(s) {
+    var stock = s.stock === null ? attend("Pas encore répondu.") : s.stock === "non" ? "Aucun stock, d'après vous." :
+      s.stockMontant === null ? attend("Un stock, montant à dire.") : "Stock de <b>" + eur(s.stockMontant) + "</b> hors taxe, au prix d'achat.";
+    var fnp = s.fnp === null ? attend("Pas encore répondu.") : s.fnp === "non" ? "Aucune, d'après vous." :
+      (s.fnpQui ? esc(s.fnpQui) : attend("Fournisseur à dire.")) + ", " + (s.fnpMontant === null ? attend("montant à dire.") : "<b>" + eur(s.fnpMontant) + "</b> TVA comprise.");
+    var avance;
+    if (s.avance === null) avance = "<p>" + attend("Pas encore répondu.") + "</p>";
+    else if (s.avance === "non") avance = "<p>Rien de payé d'avance, d'après vous.</p>";
+    else {
+      var total = 0;
+      avance = '<table class="tdoc chiffres" style="margin-top:6px"><thead><tr><th>Payé</th><th>Il couvre</th><th class="d">Montant</th><th class="d">Part après le ' + jourEtMois(CLOTURE) + "</th></tr></thead><tbody>" +
+        s.avances.map(function (x) {
+          var part = x.periode ? Math.round(x.a.montant * x.periode.apres / x.periode.mois) : null;
+          if (part !== null) total += part;
+          return "<tr><td>" + esc(x.a.quoi) + "<small>le " + date(x.a.le) + "</small></td><td>" + (x.periode ? esc(x.periode.nom) : attend("À dire")) + '</td><td class="d">' + eur(x.a.montant) +
+            '</td><td class="d">' + (part === null ? "" : eur(part) + (x.periode.mois > 1 && part > 0 ? "<small>" + x.periode.apres + " mois sur " + x.periode.mois + "</small>" : "")) + "</td></tr>";
+        }).join("") + '<tr class="total"><td colspan="3">Total</td><td class="d">' + eur(total) + "</td></tr></tbody></table>";
+    }
+    return tete("Vos réponses", "<span><b>" + nombreDeReponses(s) + "</b> sur 6</span>") +
+      '<div class="reponse"><h3>Stock au ' + date(CLOTURE) + "</h3><p>" + stock + "</p>" + pour("stocks, 2033-A case 050.") + "</div>" +
+      '<div class="reponse"><h3>Factures de fournisseurs pas encore reçues</h3><p>' + fnp + "</p>" + pour("charges à payer, 2033-A case 166.") + "</div>" +
+      '<div class="reponse"><h3>Payé d\'avance</h3>' + avance + pour("charges constatées d'avance, 2033-A case 092.") + "</div>" +
+      '<div class="reponse"><h3>Encore à classer dans vos dossiers</h3>' +
+      '<table class="tdoc chiffres" style="margin-top:6px"><tbody>' + A_CLASSER.map(function (l) {
+        return "<tr><td>" + date(l.le) + "</td><td>" + l.libelle + '</td><td class="d">' + eur(l.entree ? l.montant : -l.montant) + "</td></tr>";
+      }).join("") + "</tbody></table>" + pour("compte d'attente 471, à vider avant le bilan.") + "</div>";
+  }
+
+  /* Les photos, deux par page ; un PDF importé se dit sur la première, et part
+     tel quel à la suite du dossier. */
+  function pagesDuTableau() {
+    var photos = joints.filter(function (j) { return !estPdf(j); });
+    var pdfs = joints.filter(estPdf);
+    var pages = [];
+    for (var i = 0; i < Math.max(1, Math.ceil(photos.length / 2)); i++) pages.push(photos.slice(i * 2, i * 2 + 2));
+    return pages.map(function (lot, n) {
+      return tete("Le tableau du prêt", "<span>" + joints.length + (joints.length > 1 ? " fichiers joints" : " fichier joint") + "</span>") +
+        (n === 0 ? pour("intérêts de l'exercice, 2033-B case 294.") + pdfs.map(function (j) {
+          return '<p class="pdf-joint"><b>' + esc(j.nom) + "</b>, PDF de " + taille(j.taille) + ", joint à la suite de ce dossier.</p>";
+        }).join("") : "") +
+        lot.map(function (j) { return '<img class="photo-jointe" src="' + j.url + '" alt="' + esc(j.nom) + '">'; }).join("");
+    });
+  }
+
+  var bureau = document.getElementById("bureau");
+  function rendrePdf() {
+    var s = etat();
+    var tableau = s.pret ? pagesDuTableau() : [];
+    var total = 8 + tableau.length;
+    var pages = [pageCouverture(total), pageVentes(), pageCreances(s), pageAFacturer(), pageDAvance(), pageMateriel(s), pagePret(s), pageReponses(s)].concat(tableau);
+    var haut = bureau.scrollTop;
+    bureau.innerHTML = pages.map(function (p, i) { return page(i + 1, total, p); }).join("");
+    bureau.scrollTop = haut;
+    echelle();
+    var n = nombreDeReponses(s);
+    document.getElementById("compte-reponses").textContent = n === 0 ? "Aucune réponse sur 6." : n + (n > 1 ? " réponses" : " réponse") + " sur 6.";
+  }
+  function echelle() {
+    if (bureau.classList.contains("grand")) return;
+    var e = Math.min(1, (bureau.clientWidth - 28) / 595);
+    bureau.style.setProperty("--echelle", String(Math.max(0.3, e)));
+  }
+
+  /* ─── Les gestes ─────────────────────────────────────────────────────────── */
+  var scene = document.getElementById("scene");
+  var dit = document.getElementById("dit");
+  function montrer(vue) {
+    scene.setAttribute("data-vue", vue);
+    scene.querySelectorAll("[data-vue-choix]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-vue-choix") === vue)); });
+    if (vue === "pdf") echelle();
+  }
+  function allerA(n, quoi) {
+    montrer("pdf");
+    var p = document.getElementById("page-" + n);
+    if (!p) return;
+    bureau.scrollTop += p.getBoundingClientRect().top - bureau.getBoundingClientRect().top - 10;
+    if (window.matchMedia("(max-width: 999px)").matches) scene.scrollIntoView({ block: "start" });
+    p.classList.remove("vient"); void p.offsetWidth; p.classList.add("vient");
+    dit.textContent = quoi ? quoi + " : page " + n + "." : "";
+  }
+
+  scene.querySelectorAll("[data-vue-choix]").forEach(function (b) {
+    b.addEventListener("click", function () { montrer(b.getAttribute("data-vue-choix")); });
+  });
+
+  /* Les choix, les bascules et les coches sont posés par le kit au même clic :
+     la page se relit juste après, sur ce que l'écran montre. */
+  ecran.addEventListener("click", function (e) {
+    var ligne = e.target.closest("[data-page]");
+    if (ligne) { allerA(Number(ligne.getAttribute("data-page")), ligne.querySelector(".ligne-nom").textContent); return; }
+    var choisir = e.target.closest("[data-choisir]");
+    if (choisir) { document.getElementById(choisir.getAttribute("data-choisir")).click(); return; }
+    var retirer = e.target.closest("[data-retirer]");
+    if (retirer) {
+      var j = joints.splice(Number(retirer.getAttribute("data-retirer")), 1)[0];
+      URL.revokeObjectURL(j.url);
+      peindrePret(); rendrePdf();
+      ecran.querySelector('[data-choisir="pret-fichier"]').focus();
+      return;
+    }
+    if (e.target.closest("[data-assistant]")) { Kit.note(ecran, "L'assistant répondrait ici : « c'est quoi, une facture à établir ? »"); return; }
+    if (e.target.closest("[data-q], .bascule, [data-choix]")) setTimeout(rendrePdf, 0);
+  });
+  ecran.addEventListener("input", rendrePdf);
+  document.getElementById("voir-dossier").addEventListener("click", function () { allerA(1, "Le dossier de clôture"); });
+  document.getElementById("grand").addEventListener("click", function () {
+    var grand = bureau.classList.toggle("grand");
+    this.setAttribute("aria-pressed", String(grand));
+    if (!grand) echelle();
+    dit.textContent = grand ? "En taille réelle : faites glisser la page." : "";
+  });
+  document.getElementById("imprimer").addEventListener("click", function () { window.print(); });
+  window.addEventListener("resize", echelle);
+
+  peindrePret();
+  rendrePdf();
+})();
+</script>
+</body>
+</html>
