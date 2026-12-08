@@ -14,7 +14,9 @@ import {
 } from "../db/schema";
 import type { Ctx } from "./context";
 import type { FicheChantierPdfData } from "../pdf/fiche-chantier-pdf";
-import { libelleSalarie } from "../../lib/equipes";
+import { RANG_DU_PATRON, libelleSalarie, nomDuPatronSurUnPapier, patronSeCoche } from "../../lib/equipes";
+import { RANG_DE_LA_COCHE } from "./occupation-chantiers";
+import { patronDans } from "./membres-entreprise";
 import { ditQuiPart } from "../../lib/planning-jour";
 
 /**
@@ -62,12 +64,21 @@ export async function chargerFicheChantierPourPdf(
     // selon la demi-journée : la fiche, elle, couvre le chantier entier — y
     // écrire la seule équipe du matin ferait croire que l'après-midi n'a
     // personne. `ditQuiPart` compte au-delà de deux noms, comme le planning.
-    const sesEquipes = await tx
-      .selectDistinct({ rang: equipes.rang, nom: equipes.nom })
-      .from(equipesDuChantier)
-      .innerJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
-      .where(eq(equipesDuChantier.chantierId, chantierId))
-      .orderBy(asc(equipes.rang));
+    //
+    // **Le patron coché y est, en tête** (sa réponse du 7 décembre 2026, *« oui
+    // je veux y figurer »*) : sa coche n'a pas de salarié (`equipe_id` NULL,
+    // migration 0216), d'où la jointure externe et le rang 0, qui trie avant
+    // tout le monde comme au planning.
+    const sesEquipes = (
+      await tx
+        .selectDistinct({ rang: RANG_DE_LA_COCHE, nom: equipes.nom })
+        .from(equipesDuChantier)
+        .leftJoin(equipes, eq(equipesDuChantier.equipeId, equipes.id))
+        .where(eq(equipesDuChantier.chantierId, chantierId))
+    ).sort((a, b) => a.rang - b.rang);
+    const nomDuCompte = sesEquipes.some((e) => e.rang === RANG_DU_PATRON)
+      ? ((await patronDans(tx, ctx.entrepriseId))?.nom ?? null)
+      : null;
 
     const [sesPrestations, sonMateriel, sesPhotos, saNote, sonDevis] = await Promise.all([
       tx
@@ -127,8 +138,15 @@ export async function chargerFicheChantierPourPdf(
       // n'y a personne à distinguer, et écrire un nom d'organisation ferait
       // exactement ce que le patron a interdit le 10 août (`src/lib/equipes.ts`).
       equipe: ((): string | null => {
+        const patronCoche = entreprise !== undefined && patronSeCoche(entreprise);
         const nommees = sesEquipes
-          .map((e) => libelleSalarie(e, entreprise?.nombreSalaries ?? 0))
+          .map((e) =>
+            e.rang === RANG_DU_PATRON
+              ? patronCoche
+                ? nomDuPatronSurUnPapier(entreprise.nomDuPatronAuPlanning, nomDuCompte)
+                : null
+              : libelleSalarie(e, entreprise?.nombreSalaries ?? 0)
+          )
           .filter((n): n is string => Boolean(n));
         return nommees.length === 0 ? null : ditQuiPart(nommees);
       })(),

@@ -29,17 +29,18 @@ import { cleCreneau, MOMENTS, type Creneau, type JourIso, type Moment } from "@/
  * du client. Beaucoup de surface pour un défaut qui ne se verrait qu'en
  * production, chez un client qui a retenu un jour impossible.
  *
- * **Une absence s'exprime bien plus simplement : comme une occupation.** Une
- * équipe qui n'est pas là occupe exactement la place qu'un chantier lui aurait
- * prise. La capacité restante se calcule alors toute seule, avec la même
- * comparaison qu'avant — `occupation < nombreEquipes` — et **les trois chemins
- * en héritent sans qu'aucun ne le sache**, puisqu'ils partagent déjà une seule
- * carte d'occupation (`envois-devis.ts`, `chargerContrainte`).
+ * **Une absence entre dans la carte d'occupation**, que les trois chemins
+ * partagent déjà (`envois-devis.ts`, `chargerContrainte`) : ils en héritent
+ * sans qu'aucun ne le sache, avec la même comparaison qu'avant,
+ * `occupation < nombreEquipes`.
  *
- * C'est la même mécanique que l'agenda extérieur, à une différence près qui
- * compte : l'agenda pose `Math.max(…, nombreEquipes)` — il bloque TOUT LE
- * MONDE, faute de savoir qui part. Une absence, elle, sait de quelle équipe il
- * s'agit : elle **ajoute une unité**, et une seule.
+ * **Depuis le 7 décembre 2026, elle y entre comme une PERSONNE prise**, et
+ * `placesPrises` (`src/lib/equipes.ts`) dit ce qu'elle retire. Elle valait
+ * jusque-là une place de chantier, ce qui n'est juste que si l'entreprise
+ * compte autant de gens que de chantiers par jour.
+ *
+ * L'agenda extérieur, lui, pose `Math.max(…, nombreEquipes)` : il bloque TOUT
+ * LE MONDE, faute de savoir qui part. Une absence sait de qui il s'agit.
  */
 
 /** Une équipe qui n'est pas là, telle que la base la porte. */
@@ -133,38 +134,28 @@ export function creneauxOccupesParAbsence(absence: AbsenceEquipe): Creneau[] {
 }
 
 /**
- * L'occupation, une fois les équipes absentes retirées de la capacité.
+ * Combien de salariés sont absents, demi-journée par demi-journée.
  *
- * **On AJOUTE une unité par équipe absente, on n'écrase pas.** Deux équipes
- * parties la même semaine retirent deux unités, et un chantier déjà posé ce
- * jour-là garde la sienne : additionner est la seule opération qui dise la
- * vérité sur la place restante.
+ * **Un compte de GENS, sans plafond, et rien d'autre.** Jusqu'au 7 décembre
+ * 2026, `fusionnerAbsences` ajoutait une place de chantier par absent, APRÈS
+ * le compte des chantiers, bornée au nombre d'équipes. Un absent n'est pas un
+ * chantier : c'est une personne qui manque, et seule `placesPrises`
+ * (`src/lib/equipes.ts`) sait ce que cela retire. Avec 4 personnes pour
+ * 2 chantiers par jour, un absent ne retire rien ; avec 2 pour 2, il retire
+ * une place. Additionner avant de savoir, c'était trancher à sa place.
  *
- * **Le total est borné au nombre d'équipes.** Sans cela, trois absences dans
- * une entreprise qui en compte deux laisseraient une occupation de trois —
- * inoffensive pour la comparaison, mais fausse pour tout écran qui voudrait un
- * jour lire cette carte pour dire « il reste combien de place ». Une donnée
- * juste vaut mieux qu'une donnée qui se trouve avoir le bon effet.
- *
- * La carte reçue n'est jamais modifiée : elle sert ailleurs, et une carte mutée
- * à distance est un défaut qu'on ne retrouve qu'au troisième écran.
+ * Deux absences le même jour comptent deux personnes : l'une n'efface pas
+ * l'autre.
  */
-export function fusionnerAbsences(
-  occupation: ReadonlyMap<string, number>,
-  absences: readonly AbsenceEquipe[],
-  nombreEquipes: number
-): Map<string, number> {
-  const fusionnee = new Map(occupation);
-  const equipes = Math.max(1, Math.trunc(nombreEquipes));
-
+export function absentsParCreneau(absences: readonly AbsenceEquipe[]): Map<string, number> {
+  const absents = new Map<string, number>();
   for (const absence of absences) {
     for (const creneau of creneauxOccupesParAbsence(absence)) {
       const cle = cleCreneau(creneau);
-      fusionnee.set(cle, Math.min(equipes, (fusionnee.get(cle) ?? 0) + 1));
+      absents.set(cle, (absents.get(cle) ?? 0) + 1);
     }
   }
-
-  return fusionnee;
+  return absents;
 }
 
 /**

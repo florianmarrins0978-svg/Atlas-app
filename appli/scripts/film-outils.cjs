@@ -692,11 +692,13 @@ const RECITS = {
         await p.toucher(FEUILLE + ' [data-ranger]');
         // La planche vient de remonter en haut de la fiche ; l'appli, elle, la
         // laisserait où elle était, en bas, là où se lit « Rangée dans… ».
-        // Le cadre tient entre deux bornes, à cinq pixels de chacune : en
+        // Le cadre tient entre deux bornes, à égale distance de chacune : en
         // haut, la dernière ligne du paragraphe sur l'oïdium ; en bas, les
         // libellés de la barre, que les coins arrondis du téléphone du site
         // rognaient (« hantiers », « Réglage ») quand le cadre descendait
-        // jusqu'au bord de l'écran.
+        // jusqu'au bord de l'écran. Son centre se mesure sur ces deux bornes :
+        // un décalage écrit en dur (307 px) valait pour la barre d'avant, et
+        // la lettre de 13 px du 7 décembre 2026 l'a rendu faux d'un pixel.
         const BARRE = '[data-planche="range"] nav.atlas-nav-basse';
         const hors = await p.page.evaluate((sel) => {
           window.scrollTo(0, document.documentElement.scrollHeight - window.innerHeight);
@@ -713,8 +715,10 @@ const RECITS = {
           };
           return { paragraphe: Math.max(...lignes(encadre.previousElementSibling).map((r) => r.bottom)), libelles: Math.min(...lignes(etat.querySelector(sel)).map((r) => r.top)) };
         }, 'nav.atlas-nav-basse');
-        await p.cadrer({ sel: BARRE, z: ZOOM, dy: -307 }, 0);
-        const milieu = (await p.page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2; }, BARRE)) - 307, demi = ECRAN.h / ZOOM / 2;
+        const centreBarre = await p.page.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.top + r.height / 2; }, BARRE);
+        const ecart = (hors.paragraphe + hors.libelles) / 2 - centreBarre;
+        await p.cadrer({ sel: BARRE, z: ZOOM, dy: ecart }, 0);
+        const milieu = centreBarre + ecart, demi = ECRAN.h / ZOOM / 2;
         if (hors.paragraphe > milieu - demi - 3 || hors.libelles < milieu + demi + 3) throw new Error('outils-dossiers : la fin du film montrerait un mot de trop (paragraphe jusqu\'à ' + hors.paragraphe.toFixed(1) + ', libellés dès ' + hors.libelles.toFixed(1) + ', cadre de ' + (milieu - demi).toFixed(1) + ' à ' + (milieu + demi).toFixed(1) + ')');
         await p.pendant(3.2);
       });

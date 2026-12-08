@@ -57,8 +57,8 @@ export default async function ArrosagePage({ searchParams }: { searchParams: Pro
           Un `titre=""` laissait un `h1` vide et quatre cents pixels de vide
           avant « Plan d'arrosage » — vu à la capture, pas au test. */}
       <EnTeteEcran
-        retour={{ href: "/paysage", libelle: "Retour à Paysage" }}
-        surtitre="Paysage"
+        retour={{ href: "/paysage", libelle: "Retour à Outils" }}
+        surtitre="Outils"
         titre="Plan d’arrosage"
       />
       <ArrosageClient

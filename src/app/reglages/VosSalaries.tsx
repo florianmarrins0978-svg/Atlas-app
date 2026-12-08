@@ -4,10 +4,13 @@ import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { MAX_SALARIES, phraseDesSalaries, salariesAffiches } from "@/lib/equipes";
 import FichePhoto from "@/components/atlas/FichePhoto";
+import Interrupteur from "@/components/atlas/Interrupteur";
 import TeteRonde from "@/components/atlas/TeteRonde";
 import {
   mettreAJourNombreSalariesAction,
   nommerEquipeAction,
+  nommerLePatronAction,
+  poserPatronSurLesChantiersAction,
   poserPhotoSalarieAction,
   retirerPhotoSalarieAction,
 } from "./actions";
@@ -50,6 +53,9 @@ export default function VosSalaries({
   initialNombreSalaries,
   initialNoms,
   numeros,
+  initialPatronSurLesChantiers,
+  initialeDuPatron,
+  initialNomDuPatron,
 }: {
   initialNombreSalaries: number;
   /** Ce que la base porte, par rang. Un rang absent est un cas ordinaire. */
@@ -61,8 +67,18 @@ export default function VosSalaries({
    * prochaine ouverture de l'écran.
    */
   numeros?: Record<number, number> | null;
+  /** « Vous, sur les chantiers » (migration 0216) : il se coche alors avec eux. */
+  initialPatronSurLesChantiers: boolean;
+  /** L'initiale de son nom, dans le rond : celle que la ligne Accès montre. */
+  initialeDuPatron: string;
+  /** Le nom qu'il s'est donné sur le planning (migration 0217), vide : « Vous ». */
+  initialNomDuPatron: string;
 }) {
   const [nombre, setNombre] = useState(initialNombreSalaries);
+  const [patron, setPatron] = useState(initialPatronSurLesChantiers);
+  const [patronEnCours, setPatronEnCours] = useState(false);
+  const [nomDuPatron, setNomDuPatron] = useState(initialNomDuPatron);
+  const [patronALaMain, setPatronALaMain] = useState(false);
   // Les noms vivent ici par RANG, pas par identifiant : l'écran montre des
   // lignes qui n'existent pas encore en base, et exiger un identifiant
   // obligerait à créer vingt lignes vides d'avance.
@@ -90,6 +106,17 @@ export default function VosSalaries({
     nombre
   );
   const sansNom = lignes.filter((e) => !(noms[e.rang] ?? "").trim()).length;
+
+  async function basculerPatron(oui: boolean) {
+    setPatron(oui);
+    setPatronEnCours(true);
+    try {
+      const r = await poserPatronSurLesChantiersAction(oui);
+      setPatron(r.patronSurLesChantiers);
+    } finally {
+      setPatronEnCours(false);
+    }
+  }
 
   return (
     <section className="mx-[22px]" data-atlas="vos-salaries">
@@ -127,7 +154,64 @@ export default function VosSalaries({
         {/* **Le patron porte le n° 0** (sa planche du 9 octobre 2026), qu'il
             ait des salariés ou qu'il travaille seul : il est alors le seul
             intervenant de ses attestations. */}
-        {numeros ? (
+        {/* **« Vous, sur les chantiers » — sa planche du 7 décembre 2026**
+            (`appli/soignee/case-patron.html`). Son collègue, qui part
+            lui-même sur ses chantiers, n'avait aucune case pour se cocher.
+            **En tête des noms, et seulement s'il y a des salariés** : seul, il
+            n'y a rien à cocher, et la ligne part avec eux. **Elle est la
+            ligne « Vous, n° 0 » d'une entreprise déclarée** : une seule ligne
+            pour lui, jamais deux. */}
+        {nombre > 0 ? (
+          <div
+            className="relative mt-3 flex min-h-[64px] items-center gap-3.5 py-3"
+            data-atlas="patron-sur-les-chantiers"
+          >
+            {/* **« Vous » se renomme, comme un salarié** (sa demande du
+                7 décembre 2026 : *« si l'utilisateur a envie de mettre son
+                prénom plutôt que vous, c'est possible ? Il faut que ça le
+                soit »*). Le champ prend la place du mot, et « Vous » reste
+                écrit en gris tant qu'il n'a rien tapé : c'est ce que le
+                planning écrira. Le rond s'entoure d'or pendant la saisie,
+                comme sur les lignes du dessous. */}
+            <span
+              className="flex-none rounded-full"
+              style={{ boxShadow: patronALaMain ? `0 0 0 2px ${colors.or}` : "none", transition: "box-shadow .26s" }}
+            >
+              <TeteRonde repli={initialeDuPatron} photo={null} taille={44} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <input
+                type="text"
+                value={nomDuPatron}
+                placeholder="Vous"
+                aria-label="Votre nom sur le planning"
+                data-atlas="nom-du-patron"
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="next"
+                onChange={(e) => setNomDuPatron(e.target.value)}
+                onFocus={() => setPatronALaMain(true)}
+                onBlur={(e) => {
+                  setPatronALaMain(false);
+                  void nommerLePatronAction(e.target.value);
+                }}
+                className="block w-full border-0 bg-transparent p-0 outline-none"
+                style={{ fontFamily: font.display, fontSize: 18, lineHeight: 1.25, color: colors.ink }}
+              />
+              <span className="mt-0.5 block text-[14px] leading-[1.4]" style={{ color: colors.inkSoft }}>
+                Sur les chantiers
+              </span>
+            </span>
+            {numeros ? <NumeroIntervenant numero={NUMERO_DU_PATRON} /> : null}
+            <Interrupteur
+              actif={patron}
+              libelle="Vous allez sur les chantiers"
+              repere="patron-sur-les-chantiers"
+              enCours={patronEnCours}
+              onChange={(oui) => void basculerPatron(oui)}
+            />
+          </div>
+        ) : numeros ? (
           <div className="mt-3 flex min-h-[56px] items-center gap-3.5" data-atlas="intervenant-patron">
             <span className="min-w-0 flex-1 text-[18px] leading-[1.3]" style={{ fontFamily: font.display, color: colors.ink }}>
               Vous
@@ -137,13 +221,12 @@ export default function VosSalaries({
         ) : null}
 
         {nombre > 0 ? (
-          <div className="mt-3">
-            {lignes.map((e, i) => (
+          <div>
+            {lignes.map((e) => (
               <LigneNom
                 key={e.rang}
                 rang={e.rang}
                 numero={numeros?.[e.rang] ?? null}
-                premiere={i === 0 && !numeros}
                 valeur={noms[e.rang] ?? ""}
                 photo={photos[e.rang] ?? null}
                 onOuvrirFiche={() => setFiche(e.rang)}
@@ -210,7 +293,6 @@ export default function VosSalaries({
 function LigneNom({
   rang,
   numero,
-  premiere,
   valeur,
   photo,
   onOuvrirFiche,
@@ -220,7 +302,6 @@ function LigneNom({
   rang: number;
   /** Son numéro d'intervenant, ou `null` : pas déclarée, ou pas encore tiré. */
   numero: number | null;
-  premiere: boolean;
   valeur: string;
   photo: string | null;
   onOuvrirFiche: () => void;
@@ -234,10 +315,9 @@ function LigneNom({
   return (
     <div className="relative flex min-h-[64px] items-center gap-3.5">
       {/* Le filet part du nom, pas du rond (planche du 26 octobre 2026) : les
-          ronds se lisent comme une colonne de numéros. */}
-      {!premiere && (
-        <span aria-hidden className="absolute left-[58px] right-0 top-0 h-px" style={{ backgroundColor: colors.line }} />
-      )}
+          ronds se lisent comme une colonne de numéros. **Chaque ligne a le
+          sien** depuis que « Vous » les précède toujours (migration 0216). */}
+      <span aria-hidden className="absolute left-[58px] right-0 top-0 h-px" style={{ backgroundColor: colors.line }} />
       {/* **Le rond du rang ouvre la fiche** (sa réponse B du 27 septembre
           2026). Il reste à la place du numéro : sans photo, il montre le même
           chiffre en or qu'avant. 44 px, la taille d'un doigt. **Le champ en

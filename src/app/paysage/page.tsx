@@ -10,7 +10,7 @@ import DessinOutilPaysage, { type OutilDessine } from "@/components/atlas/Dessin
 import { garderLaPage } from "@/server/garde-page";
 
 /**
- * « Paysage » — les outils de calcul du métier, derrière le cinquième onglet.
+ * « Outils » — les outils de calcul du métier, derrière le cinquième onglet.
  *
  * **Sa décision du 17 août 2026.** Sa question : *« L'idée, c'est de créer des
  * outils comme celui-là pour les paysagistes ; après je ferai la même chose
@@ -20,14 +20,11 @@ import { garderLaPage } from "@/server/garde-page";
  * été écarté (les Réglages, l'attache au chantier), sont dans
  * `ARCHITECTURE.md` §125.
  *
- * **« PAYSAGE », ET NON « OUTILS » — son dernier mot, le 17 août au soir.** Il
- * avait d'abord retenu « Outils », et j'avais écarté « Paysage » au motif que
- * le paysage est son métier ENTIER, donc ne distinguerait rien. **Il est revenu
- * dessus, et c'est son produit.** Son choix se défend mieux que mon objection :
- * l'onglet porte le nom du MÉTIER qu'il sert, pas la nature de ce qu'il
- * contient. Le jour où un menuisier s'en servira, il y aura un onglet
- * « Menuiserie » à côté — et ça se lira mieux que deux listes d'« outils »
- * qu'il faudrait départager en entrant.
+ * **LE NOM A CHANGÉ DEUX FOIS, ET C'EST LUI QUI TRANCHE.** « Outils » d'abord,
+ * puis « Paysage » le 17 août au soir (le nom du métier servi), puis de nouveau
+ * **« Outils » le 7 décembre 2026**, sur sa demande, avec la lettre de la barre.
+ * Le métier reste écrit au-dessus du titre ; l'adresse reste `/paysage`, que
+ * personne ne lit et que des liens gardés emploient.
  *
  * **Il reste que l'onglet porte une LISTE** : l'arrosage aujourd'hui, la
  * terrasse bois ensuite. C'est pourquoi le titre de l'écran n'est pas
@@ -47,7 +44,7 @@ import { garderLaPage } from "@/server/garde-page";
  * d'Atlas, et le disait. Ce commentaire décrivait donc un monde disparu : il est
  * corrigé dans le même commit que le code, comme le dépôt l'exige.
  */
-export const metadata = { title: "Paysage, Cause" };
+export const metadata = { title: "Outils, Cause" };
 
 /*
  * LA PLANCHE `appli/paysage-les-outils.html`, version « Corrigé », retenue le
@@ -126,7 +123,7 @@ export default async function PaysagePage() {
       }}
     >
       <div className="pb-10" data-atlas="ecran-paysage">
-        <EnTeteEcran surtitre="Outils du métier" titre="Paysage" />
+        <EnTeteEcran surtitre="Paysage" titre="Outils" />
 
         <nav
           aria-label="Outils"

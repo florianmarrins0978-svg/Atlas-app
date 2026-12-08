@@ -103,7 +103,7 @@ async function main() {
     // celle qu'emploie tout ce fichier.
     const f = fenetreProposition(MAINTENANT);
     const UNE_JOURNEE = 2;
-    const pris = compterOccupation([{ jour: dans(10), moment: "matin", dureeDemiJournees: UNE_JOURNEE }], 1);
+    const pris = compterOccupation([{ jour: dans(10), moment: "matin", dureeDemiJournees: UNE_JOURNEE }], { capacite: 1, personnes: 1 }, new Map());
     assert.strictEqual(jourRetenable(dans(10), UNE_JOURNEE, pris, 1, f), false);
     assert.strictEqual(jourRetenable(dans(11), UNE_JOURNEE, pris, 1, f), true);
   });

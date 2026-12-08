@@ -129,7 +129,7 @@ async function main() {
   // créer une, et les avoirs ne rendaient rien du tout.
   const OU_EST: [string, RegExp][] = [
     ["où sont mes factures ?", /Touchez « Terminés » dans la barre du bas, puis la ligne du chantier/],
-    ["où est la fiche de sécurité ?", /« Paysage » dans la barre du bas, puis « Fiches de sécurité »/],
+    ["où est la fiche de sécurité ?", /« Outils » dans la barre du bas, puis « Fiches de sécurité »/],
     ["où est la fiche d'intervention ?", /sa fiche d'intervention se déplie/],
     ["comment je fais un avoir ?", /puis « Je fais un avoir »/],
     // **Sa capture du 28 septembre 2026**, mot pour mot : « ce n'est pas une
