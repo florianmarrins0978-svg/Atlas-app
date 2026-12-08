@@ -17,7 +17,7 @@ Une demi-journée est complète par ses chantiers, ou quand tout le monde est pr
 Sa planche choisie : la visionneuse, donc tous les PDF (« Aperçu du PDF » compris), s'agrandit à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas, à sa demande (`ARCHITECTURE.md` §655). Batterie commune avec la case patron, verte (`docs/lot-case-patron.md`) ; aperçu pincé regardé le 8 décembre.
 ## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
-Le 7 décembre, décembre comptait 22 jours par salarié, dont dix-sept à venir et les jours d'avant l'inscription. Le compte couvre désormais ce que Cause a vu, et l'écran comme le PDF disent la période. Niveau 3 ; batterie avec son oui. `ARCHITECTURE.md` §654.
+Le 7 décembre, décembre comptait 22 jours par salarié, dont dix-sept à venir et les jours d'avant l'inscription. Le compte couvre désormais ce que Cause a vu, et l'écran comme le PDF disent la période. Niveau 3 ; batterie avec son oui. `ARCHITECTURE.md` §660.
 
 ## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
@@ -32,20 +32,20 @@ Sur un devis dont la seule catégorie est à 10 %, la main d'œuvre et la ligne 
 « Acompte 30.0( % » et trois autres cases du même défaut : la relecture et la largeur vivent dans `ChampChiffre`, et `test-chiffre-dans-la-case.ts` relève toute case chiffrée de largeur fixe (`ARCHITECTURE.md` §650). Sur `main` ; les écrans touchés restent à regarder (`TODO.md`).
 ## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ, PAS EN LIGNE
 
-Sa demande : *« fait l'amélioration pour toute l'appli »*. `lirePersonne` pose en une transaction les cinq questions qui précédaient chaque écran, et le pool garde ses connexions cinq minutes au lieu de dix secondes (`ARCHITECTURE.md` §653). À travers le relais : onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms, aucune connexion rouverte après une pause. `test-personne-db` vert, vu rouge sur deux versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
+Sa demande : *« fait l'amélioration pour toute l'appli »*. `lirePersonne` pose en une transaction les cinq questions qui précédaient chaque écran, et le pool garde ses connexions cinq minutes au lieu de dix secondes (`ARCHITECTURE.md` §664). À travers le relais : onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms, aucune connexion rouverte après une pause. `test-personne-db` vert, vu rouge sur deux versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
 
 ## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ, PAS EN LIGNE
 
-Sa demi-seconde à chaque écran. `lireLEcran` et `getCurrentCtx` en `cache()` (`ARCHITECTURE.md` §652) : Terminés de 117 allers à 55 et d'environ 390 à 235 ms à travers le relais ; tous les écrans gagnent la garde. `test-lecture-d-ecran-db` vert, vu rouge sur sept versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
+Sa demi-seconde à chaque écran. `lireLEcran` et `getCurrentCtx` en `cache()` (`ARCHITECTURE.md` §663) : Terminés de 117 allers à 55 et d'environ 390 à 235 ms à travers le relais ; tous les écrans gagnent la garde. `test-lecture-d-ecran-db` vert, vu rouge sur sept versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
 
 ## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS, PAS EN LIGNE
 
-Après une absence d'au moins une minute, un lien resté sans effet huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `ARCHITECTURE.md` §650). Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ». Qu'un iPhone en guérisse ne se vérifie que sur le sien. Le mot de passe retapé après fermeture de l'appli : pas trouvé (`TODO.md`).
+Après une absence d'au moins une minute, un lien resté sans effet huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `ARCHITECTURE.md` §661). Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ». Qu'un iPhone en guérisse ne se vérifie que sur le sien. Le mot de passe retapé après fermeture de l'appli : pas trouvé (`TODO.md`).
 
-À l'ouverture de l'icône sans session, la page se redemande une fois : iOS 27 retiendrait le cookie au premier aller, et il retapait son mot de passe (`src/middleware.ts`, `ARCHITECTURE.md` §651). Même branche, même batterie.
+À l'ouverture de l'icône sans session, la page se redemande une fois : iOS 27 retiendrait le cookie au premier aller, et il retapait son mot de passe (`src/middleware.ts`, `ARCHITECTURE.md` §662). Même branche, même batterie.
 ## « AJOUTER » DANS LA CARTE, LA DURÉE EN CASES DORÉES, « VALIDER » POUR LES SALARIÉS (7 décembre 2026) : CODÉ, PAS ENCORE SUR `main`
 
-Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §650).
+Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §665).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

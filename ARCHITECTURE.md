@@ -39433,7 +39433,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 **La règle vit dans `libelleAvecDetail`**, que les trois chemins de création d'une ligne appellent (`appliquer-proposition.ts` deux fois, `devis-depuis-dictee.ts`) : un détail qui commence par une ligne du nom, mot entier, et la prolonge, remplace cette ligne à sa place. Aucune correction dans la consigne du modèle : n'importe quelle réponse doit s'assembler proprement.
 
 **Ce qu'elle ne touche pas** : les relectures par le texte (`prestationsDuLibelle`, `prixAttribuable`) ne servent qu'aux lignes sans lien vers leurs prestations ; une ligne dictée porte ce lien (migration 0069).
-## §654 : Les jours travaillés ne comptent que ce que Cause a vu, de l'inscription à aujourd'hui
+## §660 : Les jours travaillés ne comptent que ce que Cause a vu, de l'inscription à aujourd'hui
 
 *7 décembre 2026, sa capture de Réglages, Équipe : Jean et Pierre à 22 jours le lundi 7, jamais mis au planning ; puis sa réponse du 8 : « quelqu'un qui s'inscrit en décembre ne va pas envoyer novembre via l'application, il l'a déjà envoyé via une autre plateforme ».* Révise une ligne de la planche A (§557) : *« le mois en cours se compte jusqu'au 30 : les jours qui restent sont comptés travaillés, et le PDF le dit »*. L'écran, lui, ne le disait pas, et 22 se lisait comme acquis.
 
@@ -39449,7 +39449,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le pied du PDF** : « le mois n'est pas fini, les jours à venir ne sont pas comptés », et `phraseDeLInscription` quand le mois est coupé au début | avec des zones, « Le mois » ne paraît pas en tête : c'est le pied qui le dit au comptable. La colonne « Le mois » se coupe désormais comme « Entreprise » : la phrase plus longue sortait de la marge |
 
 **Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre). Éprouvé par `scripts/test-jours-travailles.ts` (vu rouge : 22 au lieu de 5, puis 22 au lieu de 4) et `scripts/test-jours-travailles-repo.ts` (ses entreprises vieillies avant novembre, plus une inscrite le 18 novembre : neuf jours).
-## §650 : Après une longue absence, un lien resté sans effet est rouvert par le navigateur
+## §661 : Après une longue absence, un lien resté sans effet est rouvert par le navigateur
 
 **Sa phrase du 7 décembre 2026** : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte »*. iPhone, Cause en icône sur l'écran d'accueil, n'importe quel écran. Une appli d'écran d'accueil n'a pas de bouton pour recharger : il la ferme, la rouvre, et retape son mot de passe.
 
@@ -39474,7 +39474,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 **Ce qui reste ouvert** : que l'iPhone guérisse avec un chargement entier, alors qu'il ne guérissait pas d'une requête. Pas vérifiable ici : seul son téléphone le dira. Si la page se fige encore, la cause est plus bas que la page, et c'est là qu'il faudra chercher.
 
-## §651 : À l'ouverture de l'icône sans session, la page se redemande une fois
+## §662 : À l'ouverture de l'icône sans session, la page se redemande une fois
 
 **Sa phrase du 7 décembre 2026**, iPhone sous iOS 27.2.1, Cause en icône d'écran d'accueil : *« je la ferme et je réouvre et il faut que je rentre mon mdp à nouveau »*.
 
@@ -39498,7 +39498,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 **Tenu par** `scripts/test-lancement-sans-cookie.ts` (la règle, et le script de la page joué dans un bac à sable ; vu rouge sur deux versions cassées) et `scripts/test-mot-de-passe-au-relancement-e2e.ts` (connecté, la première page servie sans cookie : il doit arriver sur ses chantiers ; sans session, la porte en deux demandes au plus). Le même geste sur un serveur d'essai : sans la parade, la porte ; avec, l'accueil.
 
 
-## §652 : Les lectures d'un écran se font dans une seule transaction, et la session se lit une fois par requête
+## §663 : Les lectures d'un écran se font dans une seule transaction, et la session se lit une fois par requête
 
 **Sa phrase du 7 décembre 2026** : *« quand je clique pour passer de page en page, il y a presque une demi-seconde à chaque fois »*. Mesuré (`scripts/mesurer-changement-d-ecran.mts`, base servie à travers `scripts/relais-latence-base.mjs`) : un écran attend la base en file, un aller après l'autre. Paysage en fait 38 avant de partir, Terminés 117. Deux causes, toutes deux dans ce qui précède la page elle-même :
 
@@ -39548,9 +39548,9 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 **Écarté** : garder l'adhésion en mémoire pour toute la requête. Une action qui change l'abonnement puis relit verrait l'ancien, et la lecture seule d'un essai terminé tiendrait à un cache. Regrouper en une transaction garde la vérification à sa place, une fois par écran.
 
-## §653 : Ce que l'application sait de la personne se lit en une requête, et une connexion à la base se garde cinq minutes
+## §664 : Ce que l'application sait de la personne se lit en une requête, et une connexion à la base se garde cinq minutes
 
-**Sa demande du 7 décembre 2026**, après §652 : *« fait l'amélioration pour toute l'appli »*. Relevé requête par requête (une base qui journalise tout, un écran ouvert après l'autre) : avant que l'écran lise quoi que ce soit, chaque changement d'écran posait cinq questions sur la personne, l'une après l'autre, chacune dans sa transaction. Et après dix secondes de lecture, le serveur rouvrait ses connexions à la base.
+**Sa demande du 7 décembre 2026**, après §663 : *« fait l'amélioration pour toute l'appli »*. Relevé requête par requête (une base qui journalise tout, un écran ouvert après l'autre) : avant que l'écran lise quoi que ce soit, chaque changement d'écran posait cinq questions sur la personne, l'une après l'autre, chacune dans sa transaction. Et après dix secondes de lecture, le serveur rouvrait ses connexions à la base.
 
 | | avant | maintenant |
 |---|---|---|
@@ -39571,7 +39571,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 **Ce qui le tient** : `scripts/test-personne-db.ts`, 9 cas sous le rôle de l'application (la RLS s'applique) : les champs de la base, la première adhésion quand il y en a deux, rien d'une voisine, un compte sans adhésion, une personne disparue, les fonctions d'avant identiques, la garde et l'écran des conditions d'accord, quatre allers, aucune connexion rendue avec `app.utilisateur_id`. Vu rouge sur deux versions cassées : la dernière adhésion au lieu de la première (1 cas), la personne non posée (4 cas).
 
-**Mesuré le 7 décembre 2026**, version bâtie, base de démonstration, à travers le relais (environ deux millisecondes par aller ; quatre tours, dont deux après douze secondes de pause). « Avant » est la version de §652 :
+**Mesuré le 7 décembre 2026**, version bâtie, base de démonstration, à travers le relais (environ deux millisecondes par aller ; quatre tours, dont deux après douze secondes de pause). « Avant » est la version de §663 :
 
 | écran | allers avant | allers après | toucher avant | toucher après |
 |---|---|---|---|---|
@@ -39583,8 +39583,8 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 Connexions rouvertes après une pause de douze secondes : de 2 à 10 selon l'écran, avant ; aucune, après.
 
-**Écarté** : partager le verdict d'adhésion de `withEntreprise` pour toute la requête (un aller de moins par transaction ; §652 l'a déjà écarté, et l'en-tête de `withEntreprise` promet une vérification à chaque appel) ; regrouper Chantiers (mesuré plus lent, §652) ; mêler la session fermée à la personne (une autre clé) ; toucher à `poserLesPassagesArrives`, qui écrit à chaque ouverture du Planning (une écriture voulue, hors de ce lot).
-## §650 : « Ajouter » s'ouvre dans la carte, et le moment se dit en deux cases
+**Écarté** : partager le verdict d'adhésion de `withEntreprise` pour toute la requête (un aller de moins par transaction ; §663 l'a déjà écarté, et l'en-tête de `withEntreprise` promet une vérification à chaque appel) ; regrouper Chantiers (mesuré plus lent, §663) ; mêler la session fermée à la personne (une autre clé) ; toucher à `poserLesPassagesArrives`, qui écrit à chaque ouverture du Planning (une écriture voulue, hors de ce lot).
+## §665 : « Ajouter » s'ouvre dans la carte, et le moment se dit en deux cases
 
 **Ses choix du 7 décembre 2026**, sur trois planches figées du vrai planning (`appli/soignee/ajouter-au-jour.html`, `duree-et-salaries.html`, `duree-cases-dorees.html`) : *« je choisis les cases dorées, et dans la carte »*.
 
