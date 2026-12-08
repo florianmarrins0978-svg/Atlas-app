@@ -373,7 +373,40 @@ async function main() {
   // aucun trou — la durée est en base — et écrasaient ce que le devis avait
   // fixé. Ce qui est éprouvé ici, c'est donc les DEUX moitiés de sa phrase :
   // qu'un appui suffise, et que la durée du chantier survive au geste.
+  // **SANS DURÉE, L'APPUI NE POSE RIEN — sa réponse du 8 décembre 2026.** Le
+  // tiroir pose jour par jour, par la règle de la carte : une durée inconnue ne
+  // coche aucune moitié, et poser une journée par défaut inventerait ce qu'il a
+  // vendu. Le chantier est confié à la carte du jour, ses cases vides, et le
+  // tiroir se referme : ouvert, il recouvrirait ces cases et leur « Poser ».
+  // Le décor naît sans durée (`creerPuisFiche`) : c'est ce cas-là, d'abord.
+  await essai("sans durée, l'appui le confie à la carte du jour, cases vides, sans rien poser", async () => {
+    assert.equal((await enBase()).duree_demi_journees, null, "le décor a une durée : ce cas ne mesure rien");
+    await ouvrirLeTiroir();
+    const ligne = page.locator(`[data-atlas="sans-date"]:has-text("${nom}")`).first();
+    await ligne.locator("[data-poser]").click();
+    const carte = page.locator(`[data-atlas="carte-jour"][data-jour="${JOUR}"]`);
+    const retenu = carte.locator('[data-atlas="client-retenu"]');
+    await retenu.waitFor({ timeout: 10_000 });
+    assert.ok((await retenu.innerText()).includes(nom), "la carte du jour ne retient pas ce chantier");
+    assert.equal(
+      await carte.locator('[data-atlas="quand-poser"][aria-pressed="true"]').count(),
+      0,
+      "sans durée, une moitié s'est cochée d'office"
+    );
+    assert.equal(
+      await page.locator('[data-atlas="poignee-tiroir"]').getAttribute("aria-expanded"),
+      "false",
+      "le tiroir reste ouvert par-dessus les cases qu'il vient d'ouvrir"
+    );
+    assert.equal((await enBase()).jour, null, "l'appui a posé un chantier sans durée");
+  });
+
+  // **Le cas qui pose d'un appui : une durée en base**, celle du devis.
+  await pool.query(`UPDATE chantiers SET duree_demi_journees = 2 WHERE id = $1`, [chantierId]);
+
   await essai("un appui pose le chantier, sans demander quand", async () => {
+    await allerAuPlanning();
+    await toucherLeJour(JOUR);
     await ouvrirLeTiroir();
     const ligne = page.locator(`[data-atlas="sans-date"]:has-text("${nom}")`).first();
     const boutons = ligne.locator("[data-poser]");

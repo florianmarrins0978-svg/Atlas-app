@@ -14,7 +14,7 @@
 - **« inconnue » n'est pas « par défaut »** : `dureeConnue` rend `null`, `dureeDuChantier` garde la journée par défaut pour les chemins qui posent un bloc. Les cases cochées d'office lisent la première ;
 - **la durée ne rétrécit jamais** quand on pose moins : c'est l'écart avec les créneaux qui fait le reste. Elle ne s'écrit que quand elle était inconnue ;
 - **« Poser » n'a plus d'`aria-disabled`** : Playwright refuse de l'appuyer sinon, et une suite qui veut un refus le lit dans le texte ;
-- **le tiroir pose jour par jour aussi** (`poser(chantier, jour, cle)`, `PlanningClient.tsx`) ; sans durée connue, il ouvre la carte du jour sur le chantier (`ouvert.retenu`). Une durée inconnue ne vaut jamais la journée par défaut dans ces gestes ;
+- **le tiroir pose jour par jour aussi** (`poser(chantier, jour, cle)`, `PlanningClient.tsx`) ; sans durée connue, il ouvre la carte du jour sur le chantier (`ouvert.retenu`) et se referme (`IssueDeLaPose`), sans quoi il recouvrirait ses cases. Une durée inconnue ne vaut jamais la journée par défaut dans ces gestes ;
 - **rien n'est joué au navigateur** : `test-planning-e2e`, `test-poser-une-date-e2e`, `test-bloquer-sans-devis-e2e`, `test-deplacer-sur-le-calendrier-e2e` sont adaptées et non jouées ; `test-salarie-planning-lecture-seule-db` (base) nomme `poserLesMoitiesAction`, non jouée. Il a dit *« pas de batterie »* : rien sans un nouveau « oui ».
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : PLANCHES À CHOISIR

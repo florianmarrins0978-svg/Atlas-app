@@ -12,7 +12,7 @@ import { datesDuMois as grouperLesDatesDuMois, type EnvoiDesDates } from "@/lib/
 import LigneRetirable from "@/components/atlas/LigneRetirable";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
-import type { ChantierPlanning } from "./types-du-planning";
+import type { ChantierPlanning, IssueDeLaPose } from "./types-du-planning";
 import { ditCeQuIlOccupe, jourEnLettres } from "./outils-du-planning";
 import { ChevronDesPortes, MotEnOr } from "./ElementsDuPlanning";
 
@@ -181,7 +181,7 @@ export function TiroirDuBas({
   devisExpires: ChantierPlanning[];
   jourTouche: JourIso | null;
   /** Pose les moitiés de CE jour que sa durée coche ; sans durée connue, ouvre la carte du jour sur lui. */
-  poser: (chantier: ChantierPlanning, jour: JourIso) => void;
+  poser: (chantier: ChantierPlanning, jour: JourIso) => IssueDeLaPose;
   /** Le dernier client posé d'ici, tant qu'il est encore sur ce jour — voir `dernierPose`. */
   poseADefaire: { chantier: ChantierPlanning; jour: JourIso } | null;
   defairePose: (chantierId: string) => void;
@@ -690,7 +690,12 @@ export function TiroirDuBas({
                         type="button"
                         data-poser="1"
                         aria-label={`Poser ${c.nom} sur ${jourLisibleCourt(jourTouche)}`}
-                        onClick={() => poser(c, jourTouche)}
+                        onClick={() => {
+                          // **Confié à la carte, il se referme** : ouvert, il
+                          // recouvrirait les cases et le « Poser » qu'il vient
+                          // d'ouvrir. Posé d'office, il reste : « Défaire » y vit.
+                          if (poser(c, jourTouche) === "a-choisir") setOuvert(false);
+                        }}
                         className="flex min-h-[50px] min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 border-0 bg-transparent px-0 py-[11px] text-left"
                         style={{ color: colors.ink, WebkitTapHighlightColor: "transparent" }}
                       >

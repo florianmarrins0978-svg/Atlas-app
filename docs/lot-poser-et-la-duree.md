@@ -57,9 +57,9 @@ corrigé à la racine, pas de code mort. »*
 |---|---|
 | le nom touché dans le tiroir | pose les moitiés de CE jour, cochées par sa durée, par la même règle que la carte |
 | le devis expiré posé sans le renvoyer | idem |
-| une durée inconnue | rien ne se pose : la carte du jour s'ouvre sur lui, ses cases à cocher ; le tiroir écrit « sans durée » |
+| une durée inconnue | rien ne se pose : la carte du jour s'ouvre sur lui, ses cases à cocher, et le tiroir se referme (ouvert, il recouvrait ces cases et leur « Poser ») ; le tiroir écrit « sans durée » |
 | retiré | `planifierChantierAction`, qui ne servait plus qu'à poser le bloc entier |
-| éprouvé | `test-planning-jour.ts` vu rouge puis vert ; `test-planning-action.ts` (base) écrit pour un jour puis un autre, **pas joué** ; suites navigateur inchangées, **pas jouées** |
+| éprouvé | `test-planning-jour.ts` vu rouge puis vert ; `test-planning-action.ts` (base) écrit pour un jour puis un autre, **pas joué** ; `test-planning-e2e` éprouve d'abord le cas sans durée (le décor naît sans), puis la pose d'un appui une fois sa durée en base, **pas jouée** |
 
 ## Ce qui reste, et qui le tranche
 

@@ -65,6 +65,7 @@ import type {
   AbsenceDuPlanning,
   ChantierPlanning,
   FeuilleEtRetour,
+  IssueDeLaPose,
   OuvertDansLaCarte,
 } from "./types-du-planning";
 import { creneauxDe, ditCeQuIlOccupe } from "./outils-du-planning";
@@ -1308,7 +1309,7 @@ export default function PlanningClient({
    * On repeint avec ce que la base rend (`poserDesMoities`), et un refus se
    * dit au lieu de se taire.
    */
-  function poser(chantier: ChantierPlanning, jour: JourIso, cle: string) {
+  function poser(chantier: ChantierPlanning, jour: JourIso, cle: string): IssueDeLaPose {
     const moities = moitiesDOfficeDe(
       chantier,
       jour,
@@ -1316,7 +1317,7 @@ export default function PlanningClient({
     );
     if (moities.length === 0) {
       setOuvert({ quoi: "ajout-client", cle, retenu: chantier.id });
-      return;
+      return "a-choisir";
     }
     setOuvert(null);
     setRefus(null);
@@ -1329,6 +1330,7 @@ export default function PlanningClient({
       setDebutFenetre(jour);
       setDernierPose({ id: chantier.id, jour });
     });
+    return "posee";
   }
 
   /**

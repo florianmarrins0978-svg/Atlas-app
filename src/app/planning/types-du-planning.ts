@@ -136,6 +136,17 @@ export type OuvertDansLaCarte =
   // 2026 à la question que sa propre correction avait ouverte.
   | { quoi: "ajout-temps"; cle: string };
 
+/**
+ * Ce qu'un appui sur un chantier qui attend a fait : posé d'office, ou confié
+ * à la carte du jour pour que ses cases se cochent.
+ *
+ * **Le tiroir en a besoin, et lui seul** : ouvert, il passe devant le bas de
+ * la carte du jour (`_tiroir-planning-e2e.ts`). Confier le chantier à une
+ * carte qu'il recouvre, c'était ouvrir des cases et un « Poser » sous sa main,
+ * et lui laisser croire que l'appui n'avait rien fait.
+ */
+export type IssueDeLaPose = "posee" | "a-choisir";
+
 export type GestesCarte = {
   /** Le retour d'aujourd'hui est-il encore attendu sur ce chantier ? */
   retourAEnvoyer: (chantierId: string, jour: JourIso) => boolean;
@@ -238,9 +249,10 @@ export type GestesCarte = {
   /**
    * Poser d'un seul geste un chantier qui attend : ses moitiés de CE jour,
    * cochées d'office par sa durée (`moitiesDOffice`). Sans durée connue, rien
-   * ne se pose : la carte `cle` s'ouvre sur lui.
+   * ne se pose : la carte `cle` s'ouvre sur lui, et l'issue le dit à qui a
+   * appuyé.
    */
-  poser: (chantier: ChantierPlanning, jour: JourIso, cle: string) => void;
+  poser: (chantier: ChantierPlanning, jour: JourIso, cle: string) => IssueDeLaPose;
   taches: Record<string, FeuilleEtRetour>;
   travauxChanges: (chantierId: string, liste: string[]) => void;
 };
