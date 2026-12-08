@@ -39449,3 +39449,13 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le pied du PDF** : « le mois n'est pas fini, les jours à venir ne sont pas comptés », et `phraseDeLInscription` quand le mois est coupé au début | avec des zones, « Le mois » ne paraît pas en tête : c'est le pied qui le dit au comptable. La colonne « Le mois » se coupe désormais comme « Entreprise » : la phrase plus longue sortait de la marge |
 
 **Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre). Éprouvé par `scripts/test-jours-travailles.ts` (vu rouge : 22 au lieu de 5, puis 22 au lieu de 4) et `scripts/test-jours-travailles-repo.ts` (ses entreprises vieillies avant novembre, plus une inscrite le 18 novembre : neuf jours).
+
+## §661 : Le modèle dit quel travail un accessoire sert, et le lien se garde en base
+
+**8 décembre 2026.** Le rattachement par les mots (§657) laissait retomber sur la première ligne une évacuation qui ne nommait pas son travail. Le modèle, lui, comprend la phrase : l'information existait à la lecture et se perdait à l'écriture.
+
+**Trois étages, chacun à sa place** : l'extraction rend `accompagne`, le libellé du travail tel qu'il l'a écrit ; `liensDAccompagnement` (`src/lib/accessoire-et-son-travail.ts`, pure) le change en identifiant, seulement s'il désigne UN travail non accessoire de la même dictée ; `confirmerBrouillon` le pose (`prestations.accompagne_id`, migration 0218), sans jamais remplacer un lien déjà là ni toucher une prestation qu'il a corrigée. `lignesVendables` lit la colonne d'abord, comme pour la nature ; les mots ne servent plus qu'à la lecture sans modèle et aux prestations d'avant.
+
+**La migration est un EXPAND seul** : colonne vide, renvoi composite `(accompagne_id, entreprise_id)` vers `prestations(id, entreprise_id)` avec `ON DELETE SET NULL ("accompagne_id")` (le piège de 0056), et une contrainte qui refuse le lien vers soi. Toutes les lignes existantes valent NULL : rien à prouver sur une base habitée, rien sous FORCE RLS.
+
+**Écarté** : un rang dans la dictée plutôt que le libellé (un modèle se trompe plus souvent d'un rang que d'un nom qu'il vient d'écrire), et une fusion approximative des noms (une ressemblance rangerait au hasard).

@@ -55,6 +55,8 @@ export type PrestationExistante = {
   detail?: string | null;
   /** L'artisan a posé ces valeurs lui-même (migration 0070). */
   corrigeParHumain?: boolean | null;
+  /** Le travail que cet accessoire sert (migration 0218). */
+  accompagneId?: string | null;
 };
 
 /**
