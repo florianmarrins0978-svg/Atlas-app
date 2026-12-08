@@ -120,6 +120,13 @@ if (reponse !== "acceptee sans date") throw new Error(`Le devis devait être sig
 
 // ── LE PATRON pose le chantier sur un jour proche ───────────────────────
 const o = await entrer();
+// L'accueil tel qu'il l'ouvre après la signature : la carte de réponse est la
+// vraie, la planche n'en change que les mots pour les deux réponses à l'accord.
+await o.page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+await o.page.waitForSelector(`[data-atlas="carte-reponse"][data-chantier="${CH}"]`, { timeout: 90000 });
+await o.page.waitForTimeout(2000);
+etats.accueil = await corps(o.page, o.contexte);
+await voir(o.page, "accueil");
 await o.page.goto(`${BASE}/planning`, { waitUntil: "domcontentloaded" });
 await o.page.waitForSelector('[data-atlas="grille-mois"]', { timeout: 90000 });
 await o.page.waitForTimeout(2500);
@@ -142,6 +149,13 @@ if (await bloc.count()) {
   await bloc.scrollIntoViewIfNeeded();
   await voir(o.page, "planning-bloc");
 }
+// L'accueil une fois le chantier posé : sa ligne dans la liste est celle d'un
+// chantier daté, ce que montre la réponse « oui ».
+await o.page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+await o.page.waitForSelector(`[data-atlas="carte-reponse"][data-chantier="${CH}"]`, { timeout: 90000 });
+await o.page.waitForTimeout(2000);
+etats.accueilPose = await corps(o.page, o.contexte);
+await voir(o.page, "accueil-pose");
 garder();
 await o.nav.close();
 const client = sql(`select nom from clients where id=(select client_id from chantiers where id='${CH}')`);
