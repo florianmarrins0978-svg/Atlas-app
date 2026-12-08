@@ -18,7 +18,7 @@ Sa règle : aucune limite de taille au libellé. Il n'y en avait pas ; le PDF (d
 
 ## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Sur `main`, batterie verte ; à juger en dictant.
+`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Sur `main`, batterie verte ; à juger en dictant. Suite (le lien dit par le modèle, migration 0218) codée, pas sur `main`.
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026
 

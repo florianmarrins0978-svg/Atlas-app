@@ -25,6 +25,8 @@ Tout est dans `docs/comptable-pre-macher-le-bilan.md` : la plaquette page par pa
 
 ## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main`, BATTERIE VERTE
 
+**Suite codée, pas sur `main`** : le modèle nomme le travail qu'un accessoire sert, le lien se garde (`prestations.accompagne_id`, migration 0218, §664). Branche `claude/funny-archimedes-npxr6r`, niveau 3, batterie à autoriser ; `test-accessoire-lie-db.ts` jamais joué.
+
 La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».
 
 Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sinon la ligne principale (`lignesVendables`, `ARCHITECTURE.md` §657). Sur `main` le 8 décembre, dans une vague de quatre lots à batterie verte. Suites base de `test-devis-grilles` et `test-dictee-devis-identite` non jouées ici (elles vident la base, donc sous la même autorisation).

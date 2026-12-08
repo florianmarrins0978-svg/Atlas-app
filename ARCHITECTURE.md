@@ -39510,3 +39510,13 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le PDF, la facture et les travaux en plus lisent la forme** (`description-en-lignes.ts`, `TexteMisEnForme.tsx`) ; l'avoir la reçoit avec ses lignes et la perd dès qu'il réécrit le texte | le client lit ce que l'artisan a écrit, sur l'écran comme sur le papier |
 
 Éprouvé ici par `scripts/test-mise-en-forme.ts` (la relecture, le texte qui gagne, le spectre aller et retour, Noir et la valeur de passage refusée en base) et `scripts/test-mise-en-forme-pdf.ts`. **Pas éprouvé ici, sur sa consigne « pas de batterie »** : la migration sur une base, les écrans, les suites navigateur adaptées (`innerText` au lieu de `inputValue`), et Safari sur iPhone.
+
+## §664 : Le modèle dit quel travail un accessoire sert, et le lien se garde en base
+
+**8 décembre 2026.** Le rattachement par les mots (§657) laissait retomber sur la première ligne une évacuation qui ne nommait pas son travail. Le modèle, lui, comprend la phrase : l'information existait à la lecture et se perdait à l'écriture.
+
+**Trois étages, chacun à sa place** : l'extraction rend `accompagne`, le libellé du travail tel qu'il l'a écrit ; `liensDAccompagnement` (`src/lib/accessoire-et-son-travail.ts`, pure) le change en identifiant, seulement s'il désigne UN travail non accessoire de la même dictée ; `confirmerBrouillon` le pose (`prestations.accompagne_id`, migration 0218), sans jamais remplacer un lien déjà là ni toucher une prestation qu'il a corrigée. `lignesVendables` lit la colonne d'abord, comme pour la nature ; les mots ne servent plus qu'à la lecture sans modèle et aux prestations d'avant.
+
+**La migration est un EXPAND seul** : colonne vide, renvoi composite `(accompagne_id, entreprise_id)` vers `prestations(id, entreprise_id)` avec `ON DELETE SET NULL ("accompagne_id")` (le piège de 0056), et une contrainte qui refuse le lien vers soi. Toutes les lignes existantes valent NULL : rien à prouver sur une base habitée, rien sous FORCE RLS.
+
+**Écarté** : un rang dans la dictée plutôt que le libellé (un modèle se trompe plus souvent d'un rang que d'un nom qu'il vient d'écrire), et une fusion approximative des noms (une ressemblance rangerait au hasard).

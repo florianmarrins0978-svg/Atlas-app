@@ -1263,6 +1263,12 @@ export const prestations = pgTable(
      */
     detail: text("detail"),
     /**
+     * Le travail que cet accessoire (évacuation, broyage) sert, tel que le
+     * modèle l'a lu dans la dictée (migration 0218). Le renvoi, avec
+     * l'entreprise et `ON DELETE SET NULL`, est écrit dans la migration.
+     */
+    accompagneId: uuid("accompagne_id"),
+    /**
      * L'artisan a posé lui-même ces valeurs (migration 0070).
      *
      * **Le dépôt n'avait aucune provenance**, et il en fallait une : sans elle,

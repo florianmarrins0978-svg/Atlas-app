@@ -52,6 +52,15 @@ Demander au modèle d'IA de dire à quel travail se rattache l'évacuation : une
 | pansement, couches, code mort, tirets, libellé client, prestation structurée | verts |
 | batterie complète (niveau 3) | **pas jouée, sur sa consigne** |
 
+## 4. Le lien dit par l'IA (suite, codée le 8 décembre, pas sur `main`)
+
+| Point | Verdict | Fichier |
+|---|---|---|
+| D'où ça part | L'IA comprenait à quel travail l'évacuation servait ; rien ne gardait ce lien. Le code le retrouvait par les mots. | |
+| La correction | L'IA écrit le nom du travail servi ; la confirmation en fait un lien en base ; le devis le suit d'abord. | `accessoire-et-son-travail.ts`, `brouillon-service.ts`, `lignes-vendables.ts` |
+| La base | Une colonne vide ajoutée (migration 0218). Rien de réécrit, rien d'effaçable. Le travail supprimé, l'évacuation perd son lien, sans erreur. | `drizzle/0218_l_accessoire_et_son_travail.sql` |
+| Ce qui n'est pas prouvé | La suite en base n'a pas tourné (elle vide la base) ; le vrai modèle n'a pas été entendu (pas de clé ici). | `test-accessoire-lie-db.ts` |
+
 ## Ce qui reste ouvert
 
 - « Apport de terreau » sous « Création d'un massif » : rangé là comme la façon de faire du massif. Défendable ; à dire s'il le veut en ligne séparée.
