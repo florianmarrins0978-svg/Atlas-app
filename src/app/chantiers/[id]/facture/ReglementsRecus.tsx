@@ -21,6 +21,8 @@ import {
 } from "@/lib/acomptes-facture";
 import type { CorrectionReglement, ReglementEnregistre } from "@/server/repositories/paiements-facture";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
+import { chiffreLisible } from "@/lib/chiffre-saisi";
 import {
   basculerAcquitteeAction,
   majReglementRecuAction,
@@ -286,18 +288,17 @@ export default function ReglementsRecus({
               enEuros(g.montant)
             ) : (
               <>
-                <input
-                  key={g.montant}
-                  defaultValue={sansZeros(g.montant)}
-                  inputMode="decimal"
+                <ChampChiffre
+                  valeur={g.montant}
                   aria-label="Montant reçu"
                   data-atlas="montant-reglement"
                   onFocus={(e) => e.currentTarget.select()}
-                  onBlur={(e) => {
-                    const v = e.currentTarget.value.trim();
-                    if (v !== "" && v !== sansZeros(g.montant)) corriger(g, { montant: v });
+                  onFini={(tape) => {
+                    const v = tape.trim();
+                    if (v !== "" && v !== chiffreLisible(g.montant)) corriger(g, { montant: v });
                   }}
-                  className="w-[58px] border-0 bg-transparent p-0 text-right text-[15px] outline-none focus:bg-[var(--voile-champ)]"
+                  largeurMinimum="58px"
+                  className="border-0 bg-transparent p-0 text-right text-[15px] outline-none focus:bg-[var(--voile-champ)]"
                   style={{ color: colors.ink }}
                 />{" "}
                 €
@@ -452,10 +453,3 @@ export default function ReglementsRecus({
 }
 
 const styleEntete = { fontSize: 9.5, letterSpacing: "0.2em", textTransform: "uppercase" as const, fontWeight: 500 };
-
-/** « 522.23 » → « 522,23 », « 500.00 » → « 500 » : la valeur comme il l'aurait tapée. */
-function sansZeros(montant: string): string {
-  const n = Number(montant);
-  if (!Number.isFinite(n)) return montant;
-  return String(n).replace(".", ",");
-}

@@ -1,25 +1,52 @@
 # Reprendre le travail
 
-## LA RÈGLE DU « COMPLET », LA CASE PATRON ET SON NOM (7 décembre 2026) : CODÉES, BATTERIE EN ATTENTE DE SON « OUI »
+## LA RÈGLE DU « COMPLET », LA CASE PATRON ET SON NOM (7 décembre 2026) : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE
 
 - **une seule pièce décide du remplissage** : `placesPrises` (`src/lib/equipes.ts`), avec `Effectif`. **Il se construit par `effectifDe`**, jamais à la main : `capacite` = `nombre_equipes`, `personnes` = `nombre_salaries` plus un quand le patron se coche (`patronSeCoche`). `equipesMobilisees` et `fusionnerAbsences` n'existent plus ; ne pas les recréer ;
-- **la coche du patron** (§651, migration 0216) : une ligne d'`equipes_du_chantier` avec `equipe_id` NULL, rang `RANG_DU_PATRON` (0) à l'écran. Pour la LIRE, `RANG_DE_LA_COCHE` et un `leftJoin` sur `equipes` (`occupation-chantiers.ts`) ; une jointure interne l'écarte, ce qui est voulu pour les jours travaillés et les absences. Les deux fiches (sécurité, chantier) le lisent, sous `nomDuPatronSurUnPapier`, jamais « Vous ». Dans `basculerEquipeDuChantier`, le rang 0 se traite AVANT `idEquipeDeRang`, qui borne à 1 ;
+- **la coche du patron** (§654, migration 0216) : une ligne d'`equipes_du_chantier` avec `equipe_id` NULL, rang `RANG_DU_PATRON` (0) à l'écran. Pour la LIRE, `RANG_DE_LA_COCHE` et un `leftJoin` sur `equipes` (`occupation-chantiers.ts`) ; une jointure interne l'écarte, ce qui est voulu pour les jours travaillés et les absences. Les deux fiches (sécurité, chantier) le lisent, sous `nomDuPatronSurUnPapier`, jamais « Vous ». Dans `basculerEquipeDuChantier`, le rang 0 se traite AVANT `idEquipeDeRang`, qui borne à 1 ;
 - **éteindre le réglage retire ses coches** (`poserPatronSurLesChantiers`) : aucune lecture n'a donc à relire le réglage ;
 - **son nom à l'écran** : `nomDeLaCoche` avec un `PatronAuPlanning` posé par `contextePlanning` : le nom qu'il s'est donné sur la ligne « Vous » des Réglages (`entreprises.nom_du_patron_au_planning`, migration 0217) d'abord, puis « Vous » pour lui et « Le patron » pour un autre lecteur. **Jamais `users.prenom`** : il signe les attestations (`patronDans`). Le champ « Vous » n'a pas encore été regardé à l'écran ;
 - **pour regarder l'écran en développement, `localhost`, jamais `127.0.0.1`** : Next 16 bloque alors les ressources de développement (`allowedDevOrigins`), la page ne s'hydrate pas, et aucun geste ne répond, sans erreur dans la console ;
 - **`compterOccupation(planifies, effectif, absents)` et `occupationDemi(pris, effectif, absents, gensDe)`** : les deux paramètres sont obligatoires, à dessein ; les absents se comptent par `absentsParCreneau` et entrent AVANT la règle ;
 - **`contrainteSurHorizon`** (`preparation-envoi.ts`) ne lit toujours ni absences ni agenda : écart d'avant ce lot, dans `TODO.md`.
 
-## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : CODÉ, BATTERIE À JOUER
+## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : BATTERIE VERTE, ÉCRAN REGARDÉ LE 8 DÉCEMBRE
 
-`ARCHITECTURE.md` §652. Avant d'y toucher :
+`ARCHITECTURE.md` §655. Avant d'y toucher :
 
 - **le zoom du navigateur reste interdit** (`maximumScale: 1`) ; `ZoomDuDocument` agrandit le document seul, par `zoom` CSS. Ne pas passer à `transform` : texte flou, éléments `fixed` mal placés ;
 - **seulement dans la visionneuse** : sa précision du 7 décembre, *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. Ne pas le poser sur les écrans où il rédige ;
 - **à taille normale, le cadre ne fait rien** : les pages se mesurent comme sans lui ;
 - **« Page entière » s'efface devant la barre d'une ligne choisie** (`laisserLaPlace`) : sur l'aperçu d'un brouillon, les deux vivent au bas de l'écran ;
 - **la toile de PDF se repeint** à la taille posée (`repeindreALaLoupe`), plafonnée par `definitionDeLaToile` ;
-- **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (pas encore joué).
+- **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (6/6 dans la batterie du 7 décembre).
+
+## GLISSER UNE LIGNE DU DEVIS : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`. Avant d'y toucher :
+
+- **une seule règle** : `poserLaLigneGlissee` (`src/lib/glisser-une-ligne.ts`) sert l'écran et `glisserLigneDuDevis`. Ne pas recalculer l'ordre ailleurs ;
+- **elle écrit l'ordre entier** : n'écrire que la ligne déplacée peut inverser les TVA au rechargement ;
+- **une ligne qui change de TVA est recréée par React** : le geste la retrouve par `data-glisser-ligne` (`rattacher`). Garder ce repère sur la place, et `data-glisser-carte` sur `.atlas-ligne` ;
+- **les repères que le geste lit** : `data-glisser-tva`, `data-glisser-tete`, `data-glisser-pied`. Un bloc sans eux ne reçoit pas de ligne ;
+- **ce qui l'éprouve** : `test-glisser-une-ligne.ts` (sans base) et `test-glisser-une-ligne-e2e.ts`, dont les distances se mesurent sur les lignes. Toutes deux vues rouges sur une version fautive.
+
+## UNE SEULE TVA À 10 % : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §651. Avant d'y toucher :
+
+- **« les taux se nomment » se demande à `tauxANommer`**, jamais à `categories.length > 1` : une catégorie seule peut ne pas être celle du devis ;
+- **titre, boutons, totaux, appui long** de l'écran du devis lisent tous `tauxNommes` : ne pas en rebrancher un sur le compte des catégories ;
+- **ce qui l'éprouve** : `test-tva-seule-garde-ses-lignes-e2e.ts` (l'état de départ posé en base, le geste par les boutons) et `test-taux-a-nommer.ts`.
+
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §650. Avant d'y toucher :
+
+- **une case qui porte un chiffre de la base est un `ChampChiffre`** (`src/components/atlas/ChampChiffre.tsx`) : elle relit « 30.00 » en « 30 » elle-même. Ne pas relire à l'entrée des données (état initial, retour d'action) : c'est ce qui s'oubliait ;
+- **`largeurMinimum`** garde la place d'avant et grandit au-delà ; `null` laisse la mise en page décider (colonne du tableau, champ pleine largeur) ;
+- **une case chiffrée de largeur fixe** se déclare dans `scripts/test-chiffre-dans-la-case.ts` (`CASES_FIXES`) avec le plus long chiffre qu'elle porte ; la suite mesure s'il y tient ;
+- **le prix d'un tarif est un champ de texte** : `tarifs.ts` lit sa virgule (`prixLu`) et refuse un prix illisible.
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

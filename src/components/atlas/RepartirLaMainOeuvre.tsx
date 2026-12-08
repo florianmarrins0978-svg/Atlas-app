@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { colors, font, pastelsMainOeuvre, voile } from "@/lib/design-tokens";
+import ChampChiffre from "./ChampChiffre";
 import {
   ecrireChoix,
   ecrireUnMontant,
@@ -428,16 +429,16 @@ export default function RepartirLaMainOeuvre({
                       className="inline-flex min-h-11 flex-none items-center gap-1 rounded-[10px] px-2.5"
                       style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 2px ${colors.or}` }}
                     >
-                      <input
+                      <ChampChiffre
                         type="text"
                         inputMode="numeric"
                         pattern="[0-9]*"
                         enterKeyHint="done"
                         autoFocus
                         aria-label={`Montant de ${t.libelle}, en euros`}
-                        value={saisie.texte}
+                        valeur={saisie.texte}
                         onFocus={(e) => e.currentTarget.select()}
-                        onChange={(e) => setSaisie({ cle: t.cle, texte: e.target.value })}
+                        onChange={(texte) => setSaisie({ cle: t.cle, texte })}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             e.preventDefault();
@@ -448,8 +449,10 @@ export default function RepartirLaMainOeuvre({
                             finirLaSaisie(false);
                           }
                         }}
-                        onBlur={() => finirLaSaisie(true)}
-                        className="w-[4.6ch] border-0 bg-transparent text-right text-[17px] tabular-nums outline-none"
+                        onFini={() => finirLaSaisie(true)}
+                        // « 12 500 » tient : la case grandit au-delà de ses 4,6 ch.
+                        largeurMinimum="4.6ch"
+                        className="border-0 bg-transparent text-right text-[17px] tabular-nums outline-none"
                         style={{ fontWeight: 650, color: colors.ink, caretColor: colors.or }}
                       />
                       <span className="text-[17px]" style={{ fontWeight: 650, color: colors.inkSoft }}>

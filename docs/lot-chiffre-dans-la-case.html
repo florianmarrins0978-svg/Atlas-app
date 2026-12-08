@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Un chiffre ne se coupe plus dans sa case : verdict du lot</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="un-chiffre-ne-se-coupe-plus-dans-sa-case--verdict-du-lot">Un chiffre ne se coupe plus dans sa case : verdict du lot</h1>
+<p>7 décembre 2026. Ta capture : « Acompte 30.0( % ». Et ta remarque : <em>« c'est des trucs qu'on avait déjà corrigés. Je comprends pas comment ces problèmes réapparaissent. »</em></p>
+<h2 id="en-bref">En bref</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>L'acompte</strong></td>
+<td>réparé : « 30 % », et la case grandit pour « 33,33 »</td>
+</tr>
+<tr>
+<td><strong>Trois autres cases du même défaut</strong></td>
+<td>réparées : la remise des travaux supplémentaires, la main d'œuvre ajoutée, le prix d'un tarif</td>
+</tr>
+<tr>
+<td><strong>Pourquoi ça revenait</strong></td>
+<td>la règle qui écrit « 30 » au lieu de « 30.00 » était recopiée écran par écran ; une case neuve l'oubliait. Elle vit maintenant dans la case elle-même</td>
+</tr>
+<tr>
+<td><strong>Ce que j'attends de toi</strong></td>
+<td>rien</td>
+</tr>
+<tr>
+<td><strong>Batterie</strong></td>
+<td>jouée, verte pour ce lot. <strong>Sur <code>main</code></strong></td>
+</tr>
+</tbody></table></div>
+<h2 id="point-par-point">Point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Le fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>Acompte « 30.0( % »</td>
+<td>fait : la case relit le chiffre et garde sa place, puis grandit au-delà</td>
+<td><code>src/components/atlas/ChampChiffre.tsx</code>, <code>LigneAcompte.tsx</code></td>
+</tr>
+<tr>
+<td>Remise des travaux supplémentaires</td>
+<td>fait</td>
+<td><code>TravauxSupplementairesClient.tsx</code>, <code>Remise.tsx</code></td>
+</tr>
+<tr>
+<td>Quantité et prix de la main d'œuvre ajoutée</td>
+<td>fait</td>
+<td><code>LigneMainDoeuvre.tsx</code>, <code>RepartirLaMainOeuvre.tsx</code></td>
+</tr>
+<tr>
+<td>Prix d'un tarif (« 45.00 »)</td>
+<td>fait : la case devient un champ de texte, la virgule se lit au serveur</td>
+<td><code>ReglagesClient.tsx</code>, <code>src/server/repositories/tarifs.ts</code></td>
+</tr>
+<tr>
+<td>Montant d'un règlement, cases de TVA</td>
+<td>passées par la même case</td>
+<td><code>ReglementsRecus.tsx</code>, <code>ChampsDuDevis.tsx</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-jai-décidé-et-pourquoi">Ce que j'ai décidé, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Une seule case pour tous les chiffres de la base</strong></td>
+<td>c'est ce qui empêche le défaut de revenir : deux copies de la règle sont retirées</td>
+</tr>
+<tr>
+<td><strong>Un garde-fou qui relève toutes les cases</strong></td>
+<td><code>test-chiffre-dans-la-case.ts</code> mesure chaque case chiffrée de largeur fixe contre le plus long chiffre qu'elle porte. Une case neuve oubliée rougit la batterie. Vu rouge sur le code d'avant</td>
+</tr>
+<tr>
+<td><strong>Une règle écrite</strong></td>
+<td><code>CLAUDE.md</code> §3 et <code>ARCHITECTURE.md</code> §650</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-nest-pas-touché">Ce qui n'est pas touché</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Les montants écrits avec leurs centimes (« 1250,00 ») se lisent bien et tiennent dans leur case : je les ai laissés.</p>
+<h2 id="les-tests">Les tests</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-chiffre-dans-la-case.ts</code></td>
+<td>vert ; vu rouge sur le code d'avant (B à E tombaient)</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-batterie-7-décembre-2026-une-seule-pour-les-trois-lots-du-jour">La batterie (7 décembre 2026, une seule pour les trois lots du jour)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, construction, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Suites base de données</td>
+<td>664 sur 665</td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td>233 sur 233</td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le seul rouge ne vient pas de ce lot</strong> : <code>test-une-seule-recherche.ts</code> refuse quatre planches d'une autre session, déjà sur <code>main</code> (<code>ajouter-au-jour.html</code> et les trois <code>duree-*.html</code>, qui dessinent leur propre barre de recherche). Rejoué sur <code>main</code> seul, il y est rouge de la même façon. Le garde-fou de <code>main</code> a ouvert la fusion.</p>
+<p><strong>Sur <code>main</code> le 7 décembre 2026</strong> (commit <code>a6249fd7f</code>), avec les deux autres lots du jour.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>Les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés ici : le serveur qui les ouvre m'a été refusé dans ce conteneur. Leurs parcours ont été joués dans un vrai navigateur, et la largeur de chaque case est mesurée par la suite. <strong>À regarder sur ton espace</strong>, l'acompte d'un devis d'abord</td>
+<td>toi</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

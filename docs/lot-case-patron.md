@@ -4,16 +4,15 @@ Lot du 7 décembre 2026, joué dans la même batterie que le zoom à deux doigts
 (session « 1. Amélioration de la page »), sur sa demande : *« fusionne avec la
 session qui s'appelle 1 point et joue une seule batterie pour vous deux »*.
 
-Branche : `claude/friendly-thompson-ym49j5`. **Pas encore sur `main`** : les
-écrans n'ont pas été regardés (voir « Ce qui reste »).
+Branche : `claude/friendly-thompson-ym49j5`. Écrans regardés le 8 décembre, avant `main`.
 
 ## Ce qui a été fait, point par point
 
 | Sa demande | Verdict | Où |
 |---|---|---|
 | « 2 jours n'y tient pas » à l'écran d'envoi | corrigé : « 2 jours n'y tiennent pas » | `phraseJourComplet`, `src/lib/jours-barres.ts` |
-| « complet » alors qu'il reste quelqu'un (son collègue, 3 personnes pour 2 chantiers par jour) | règle codée, ses quatre cas tenus | `placesPrises`, `src/lib/equipes.ts` ; `ARCHITECTURE.md` §650 |
-| une case pour le patron qui part sur les chantiers | codée : « Vous, sur les chantiers » dans Équipe, éteinte par défaut | migration 0216 ; `ARCHITECTURE.md` §651 |
+| « complet » alors qu'il reste quelqu'un (son collègue, 3 personnes pour 2 chantiers par jour) | règle codée, ses quatre cas tenus | `placesPrises`, `src/lib/equipes.ts` ; `ARCHITECTURE.md` §653 |
+| une case pour le patron qui part sur les chantiers | codée : « Vous, sur les chantiers » dans Équipe, éteinte par défaut | migration 0216 ; `ARCHITECTURE.md` §654 |
 | *« mettre son prénom plutôt que vous »* | codé : la ligne « Vous » est un champ ; vidé, il redevient « Vous » | migration 0217 ; `nommerLePatron` |
 | *« oui je veux y figurer »* (fiches de sécurité et du chantier) | codé : coché, il y est en tête, sous son nom | `fiches-securite.ts`, `fiche-chantier-pdf.ts` |
 
@@ -58,11 +57,25 @@ base vide la base, elle attendait ton « oui »). C'est la batterie qui a montr�
 que deux contrôles du chemin des dates proposées au client posaient des
 situations impossibles. Le produit était juste ; ces contrôles, non.
 
+## Les écrans, regardés le 8 décembre 2026
+
+Sur ton « oui », dans le conteneur, base de démonstration réglée à 2 salariés
+(Karim, Lucas) et un chantier posé le 9 décembre :
+
+| Écran | Ce qui s'y voit |
+|---|---|
+| Réglages, Équipe | « Vous » écrit en gris sur la ligne du patron ; l'interrupteur allumé, « Florian » tapé, il reste après rechargement |
+| Planning | la liste à cocher du matin donne « Florian, Karim, Lucas » ; coché, la carte dit « Florian et Karim », et le matin reste incomplet, à juste titre : il reste Lucas |
+| Aperçu PDF (la facture d'exemple) | deux doigts l'agrandissent, le texte reste net, « Page entière » apparaît ; le titre de l'écran défile avec la page |
+
+Vu au passage, pas touché : un avertissement du mode développement sur le
+soulignement d'une pastille du planning (`ElementsDuPlanning.tsx`, que ce lot
+ne touche pas). Il ne s'affiche pas chez lui.
+
 ## Ce qui reste
 
 | Reste | Qui |
 |---|---|
-| regarder l'écran Équipe (le champ « Vous »), le planning avec un prénom tapé, et l'aperçu PDF pincé. Il faut amorcer la base de démonstration et ouvrir un serveur dans le conteneur : refusé sans ton « oui » | **toi**, un « oui » ; puis la session |
-| pousser sur `main` : seulement après ce regard, et après avoir rejoué ce que `main` a apporté depuis | la session, sans te redemander (batterie verte) |
 | `test-une-seule-recherche` rouge sur `main` (planches d'une autre session) | la session qui a posé ces planches |
 | `test-fermeture-compte-db` rouge entre minuit et une heure | déjà dans `TODO.md` |
+| un salarié qui lit le planning voit « Le patron » : tenu par `test-equipes.ts`, pas regardé (la démonstration n'a pas de compte salarié) | une session, à l'occasion |

@@ -4,6 +4,7 @@ import { colors } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { LIBELLE_REDUCTION, type LigneRemisable } from "@/lib/reduction-devis";
 import { apercuDeLaRemise, lireUneRemise } from "@/lib/feuilles-du-taux";
+import ChampChiffre from "./ChampChiffre";
 import CroixRetirer from "./CroixRetirer";
 import FeuilleDuTaux from "./FeuilleDuTaux";
 
@@ -29,8 +30,8 @@ import FeuilleDuTaux from "./FeuilleDuTaux";
  *
  * Ce qui vient du devis, sans un pixel de changement : l'or, la croix qui la
  * retire (`CroixRetirer`, la planche du devis du 1er novembre 2026 ; avant, un
- * « − » doré de 26 px), le champ de 36 px collé au libellé, le « % » qui le
- * suit, et le montant écrit en négatif à droite.
+ * « − » doré de 26 px), le champ d'au moins 36 px collé au libellé, le « % »
+ * qui le suit, et le montant écrit en négatif à droite.
  */
 
 /**
@@ -101,19 +102,17 @@ export function LigneRemise({
           />
         )}
         {LIBELLE_REDUCTION} de
-        <input
-          value={pourcent}
+        <ChampChiffre
+          valeur={pourcent}
           readOnly={fige}
-          inputMode="decimal"
           aria-label="Remise, en pourcentage"
           data-atlas="taux-prix-accorde"
-          onChange={(e) => onChange(e.target.value)}
+          onChange={onChange}
           // **Ce que le champ porte À CET INSTANT**, et non ce que l'appelant
-          // croit qu'il porte : voir `onFini` ci-dessus. Passé nu, `onBlur`
-          // donnerait son ÉVÉNEMENT comme pourcentage — d'où l'enveloppe.
-          // Figé, le champ ne s'écrit pas : le quitter n'enregistre rien.
-          onBlur={fige ? undefined : (e) => onFini(e.currentTarget.value)}
-          className="w-9 border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ)]"
+          // croit qu'il porte : voir `onFini` ci-dessus ; `ChampChiffre` le
+          // donne. Figé, le champ ne s'écrit pas : le quitter n'enregistre rien.
+          onFini={fige ? undefined : onFini}
+          className="border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ)]"
           style={{ color: colors.or, fontSize: "16px" }}
         />
         %

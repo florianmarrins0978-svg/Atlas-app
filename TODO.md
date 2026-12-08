@@ -1,27 +1,38 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
 
-Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les
-déplacer… je reste appuyé sur la ligne du milieu et hop, je peux la slider en
-bas ou en haut »*.
+Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour salarié absent, je veux une planche d'abord ! »*. Elle répond à une imprécision de ma part : « Salarié absent ? » avec des salariés ouvre une feuille où chacun a sa piste Présent, Matin, Après-midi, Journée (sa planche du 27 octobre, `PisteAbsence.tsx`) ; les cases dorées n'avaient été posées que sur « Absent ? » d'un artisan seul.
 
-**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html
-(`appli/scripts/devis-glisser-une-ligne/`, figée sur le vrai devis de la
-démonstration, trois lignes à 20 % et une à 10 %). Rester appuyé 500 ms
-soulève la ligne, glisser la place, relâcher la pose. **A** : elle reste dans
-sa TVA. **B** : elle peut passer dans l'autre TVA, les sous-totaux et la TVA
-suivent. Dans les deux, relâcher sans glisser ouvre « Déplacer cette ligne »
-comme aujourd'hui, et un glissé rapide fait défiler la page. **Rien n'est
-codé.**
+**La planche**, sur la vraie feuille figée (base de démo, trois salariés inventés, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/salarie-absent-cases.html (`appli/scripts/salarie-absent-cases/` : `figer.mjs`, puis `npx tsx composer.mjs`). « Aujourd'hui » rejoue la vraie piste. **A** : les deux cases dorées de la pose sous chaque nom ; rien de coché, il est là ; les deux, la journée ; « Pourquoi ? » et ses six motifs paraissent dès qu'une case est cochée, comme aujourd'hui. **B** (recommandée) : les mêmes, et à droite du nom ce qui est retenu, « Présent » ou « Absent le matin » : la piste disait « Présent », les cases seules ne le disent plus. **Rien n'est codé.**
 
-**Pour le code, une fois son choix donné** : l'appui long existe déjà
-(`useAppuiLong`, 500 ms, 10 px, actif quand plusieurs TVA se nomment) et
-ouvre la feuille ; il doit aussi soulever, et marcher avec une seule TVA.
-`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) existe et
-rien ne l'appelle. B change le taux d'une ligne en la posant : c'est
-`deplacerVers` d'aujourd'hui, au bout du glissé. Niveau 3 (devis) : un lot à
-part, et sa batterie avec son « oui ».
+**Pour le code** : dans `PasLaCeJour.tsx`, `PisteAbsence` laisse place à `CasesDuMoment` (repère `quand-absent`, déjà employé par l'artisan seul) ; `PisteAbsence.tsx` part alors (code mort). Les suites lisent `piste-quand` et `data-quand="present"` (`test-pas-la-ce-jour-e2e.ts`) : à adapter avec elles.
+
+## ⏳ UN ROUGE SUR `main` (vu le 7 décembre 2026) : quatre planches et la barre de recherche
+
+`test-une-seule-recherche.ts` rougit sur `main` (commit `00a9bac25`, vérifié par `verifier-rouge-prealable.ts`) : `appli/soignee/ajouter-au-jour.html`, `duree-cases-dorees.html`, `duree-et-salaries.html` et `duree-sans-noir.html` portent un `<input inputmode="search" placeholder="Nom du client">` figé du vrai planning, que le contrôle des planches lit comme une barre dessinée à la main. Posées le 7 décembre par une autre session. **Pas touché** (hors du lot de la session qui l'a vu). À trancher en lisant le vrai écran d'abord : si ce champ est une recherche, l'appli et le kit doivent le dire de la même façon ; sinon, c'est le contrôle des planches qui le lit mal. Test rouge d'abord, il l'est déjà.
+
+## ~~UNE SEULE TVA À 10 %~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sa remarque : la main d'œuvre ne se posait pas sous sa ligne de TVA à 10 %. Reproduit, corrigé à la racine (`tauxANommer`, `ARCHITECTURE.md` §651). Batterie commune aux trois lots du jour (`docs/lot-une-seule-tva.md`).
+
+## ~~GLISSER UNE LIGNE DU DEVIS~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sa demande : *« je reste appuyé sur la ligne du milieu et hop, je peux la
+slider en bas ou en haut »*. Il a choisi la B de la planche
+(https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html)
+et a dit *« Code la B pas de batterie »*.
+
+**CODÉE LE 7 DÉCEMBRE 2026**, sur la branche de session, pas sur `main` :
+`useGlisserLesLignes` (le geste), `poserLaLigneGlissee` (la règle, écran et
+serveur), `glisserLigneAction`. `ARCHITECTURE.md` §652. Jouées seules contre un
+serveur local : `test-glisser-une-ligne-e2e.ts` (7 cas, souris et doigt),
+`test-tva-multiple-e2e.ts` (l'appui long d'avant) et les suites des lignes du
+devis. **Batterie jouée sur son « oui » le 7 décembre, sur `main`** (`docs/lot-glisser-une-ligne.md`).
+
+`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) n'est
+appelée par aucun écran ; deux suites s'en servent (`test-prix-repo.ts`,
+`test-sauts-de-page-db.ts`). Laissée telle quelle : hors du lot.
 
 ## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
 
@@ -125,7 +136,7 @@ Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 | s'ils sont gardés : les lire dans `page.tsx` (le planning du jour, le total des non payées) ; « À encaisser » touche l'argent, donc niveau 3 | une session |
 | coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
-## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN : RÈGLE ET CASE PATRON CODÉES, BATTERIE VERTE, ÉCRANS À REGARDER (7 décembre 2026)
+## ~~« COMPLET » ALORS QU'IL RESTE QUELQU'UN~~ RÈGLE ET CASE PATRON : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE 2026
 
 Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (il s'est mis en salarié, faute de case pour lui). **Un seul chantier avec 2 personnes cochées s'affiche « complet »**, avec 1 personne « incomplet ».
 
@@ -147,19 +158,19 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 **Son autre question du même message, déjà faite** : proposer au client un jour complet. Codé le 23 août 2026 (`verifierJourPropose`, `src/server/repositories/preparation-envoi.ts`) et **regardé à l'écran le 7 décembre** : dans « Choisir la date », toucher un jour complet affiche « Ce jour est complet… Vous pouvez le proposer quand même. » et le retient. Seules les six dates proposées d'office sautent les jours complets (sa règle du 22 août). Vu au passage : « 2 jours n'y tient pas » (accord du verbe, ligne 624), entrée à part plus bas.
 
-**Ses réponses du même soir** : *« La planche me va. Les cas me vont aussi. »* **La règle est codée** sur `claude/friendly-thompson-ym49j5` (`placesPrises`, `ARCHITECTURE.md` §650), regardée à l'écran, niveau 3 : la batterie attend son « oui ». **Elle part sans la case patron, contrairement à ce qui est écrit plus haut** : avec la condition « autant de gens que de chantiers », un patron seul avec un salarié à 2 chantiers par jour reste incomplet ; sans la case, rien n'est pire qu'avant, et le cas du collègue est réparé.
+**Ses réponses du même soir** : *« La planche me va. Les cas me vont aussi. »* **La règle est codée** sur `claude/friendly-thompson-ym49j5` (`placesPrises`, `ARCHITECTURE.md` §653), regardée à l'écran, niveau 3 : la batterie attend son « oui ». **Elle part sans la case patron, contrairement à ce qui est écrit plus haut** : avec la condition « autant de gens que de chantiers », un patron seul avec un salarié à 2 chantiers par jour reste incomplet ; sans la case, rien n'est pire qu'avant, et le cas du collègue est réparé.
 
-~~**La case patron, son propre lot** (planche choisie). **Au codage** : où ranger le réglage, comment le patron se coche, et la ligne « Vous, n° 0 » des entreprises déclarées, qui doit n'en faire qu'une avec elle.~~ **CODÉE LE 7 DÉCEMBRE 2026** sur la même branche (`ARCHITECTURE.md` §651, migration 0216) : `entreprises.patron_sur_les_chantiers`, éteint par défaut ; sa coche est une ligne d'`equipes_du_chantier` sans salarié, rang 0 à l'écran ; la ligne des Réglages est celle du n° 0 ; éteindre retire ses coches ; coché, il tape ses heures du retour du jour (n° 0). Regardée à l'écran sur la base de démonstration. `scripts/test-patron-sur-les-chantiers-db.ts` écrite, pas jouée : une suite base vide la base, elle attend la batterie.
+~~**La case patron, son propre lot** (planche choisie). **Au codage** : où ranger le réglage, comment le patron se coche, et la ligne « Vous, n° 0 » des entreprises déclarées, qui doit n'en faire qu'une avec elle.~~ **CODÉE LE 7 DÉCEMBRE 2026** sur la même branche (`ARCHITECTURE.md` §654, migration 0216) : `entreprises.patron_sur_les_chantiers`, éteint par défaut ; sa coche est une ligne d'`equipes_du_chantier` sans salarié, rang 0 à l'écran ; la ligne des Réglages est celle du n° 0 ; éteindre retire ses coches ; coché, il tape ses heures du retour du jour (n° 0). Regardée à l'écran sur la base de démonstration. `scripts/test-patron-sur-les-chantiers-db.ts` écrite, pas jouée : une suite base vide la base, elle attend la batterie.
 
-**Son nom à la place de « Vous », le même soir** : *« si l'utilisateur a envie de mettre son prénom plutôt que vous, c'est possible ? Il faut que ça le soit. »* **Codé** sur la même branche (migration 0217, `ARCHITECTURE.md` §651) : la ligne « Vous » des Réglages est un champ comme celles des salariés, et ce qu'il y tape remplace « Vous » sur le planning, chez lui et chez ses salariés. Le prénom du compte, qui signe les attestations, n'est pas touché. **Pas regardé à l'écran** : un serveur de développement attend son « oui », comme la batterie.
+**Son nom à la place de « Vous », le même soir** : *« si l'utilisateur a envie de mettre son prénom plutôt que vous, c'est possible ? Il faut que ça le soit. »* **Codé** sur la même branche (migration 0217, `ARCHITECTURE.md` §654) : la ligne « Vous » des Réglages est un champ comme celles des salariés, et ce qu'il y tape remplace « Vous » sur le planning, chez lui et chez ses salariés. Le prénom du compte, qui signe les attestations, n'est pas touché. **Pas regardé à l'écran** : un serveur de développement attend son « oui », comme la batterie.
 
 **Ce qui reste, et qui attend** :
 
 | reste | qui |
 |---|---|
 | ~~la batterie des quatre lots (la faute, la règle, la case avec son nom et les fiches), niveau 3~~ **jouée le 7 décembre au soir, avec le zoom** : navigateur 232/232, connexion verte, base 663/664 après trois contrôles corrigés (`docs/lot-case-patron.md`) ; le seul rouge, `test-une-seule-recherche`, l'est aussi sur `main` | fait |
-| le champ « Vous » regardé à l'écran, puis le planning avec le nom tapé, puis l'aperçu PDF pincé : il faut amorcer la base de démonstration et ouvrir un serveur, refusé sans son « oui » le 8 décembre. Rien ne part sur `main` avant | lui, son « oui » ; puis une session |
-| ~~la fiche de sécurité et la fiche du chantier ne comptent que les salariés~~ **sa réponse : « oui je veux y figurer »**, codé le même soir (§651) : coché, il y est en tête, sous le nom qu'il s'est donné, sinon celui de son compte | fait, batterie verte |
+| ~~le champ « Vous » regardé à l'écran, puis le planning avec le nom tapé, puis l'aperçu PDF pincé~~ **regardés le 8 décembre sur son « oui »** (`docs/lot-case-patron.md`) | fait |
+| ~~la fiche de sécurité et la fiche du chantier ne comptent que les salariés~~ **sa réponse : « oui je veux y figurer »**, codé le même soir (§654) : coché, il y est en tête, sous le nom qu'il s'est donné, sinon celui de son compte | fait, batterie verte |
 | un salarié qui lit le planning voit « Le patron » à la place de « Vous » : tenu par `test-equipes.ts`, pas regardé à l'écran (la démonstration n'a pas de compte salarié) | une session, à l'occasion |
 
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
@@ -176,9 +187,9 @@ Sur sa demande (*« je veux bien que tu corriges la faute sur l'écran »*) : `p
 ## ⏳ LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI NE VOIT NI LES ABSENCES NI L'AGENDA (trouvé le 7 décembre 2026)
 
 `verifierJourPropose` relit l'occupation sur dix-huit mois par `contrainteSurHorizon` (`src/server/repositories/preparation-envoi.ts`) : seuls les chantiers y entrent, jamais les absences ni l'agenda extérieur, alors que le calendrier de la même feuille les compte. Un jour fermé par une absence peut donc se dire libre au toucher. Écart d'avant le lot de la règle du complet, qui passe une carte d'absents vide à cet endroit et le dit. Un lot à part, test rouge d'abord.
-## ⏳ LE TAUX D'ACOMPTE COUPÉ À L'ÉCRAN DU DEVIS : « 30.0( % » (vu le 7 décembre 2026)
+## ⏳ LES CHIFFRES COUPÉS DANS LEUR CASE : SUR `main` LE 7 DÉCEMBRE 2026, LES ÉCRANS À REGARDER
 
-**Vu sur sa capture, pas touché (hors du lot) :** « Acompte 30.0( % » : le champ du taux (`LigneAcompte.tsx`, `w-9`) coupe la valeur de la base, « 30.00 », écrite avec un point. Un lot à part, test rouge d'abord.
+« Acompte 30.0( % », et trois autres cases du même défaut (`ARCHITECTURE.md` §650). **Livré** : batterie commune aux trois lots du jour, verte pour lui (`docs/lot-chiffre-dans-la-case.md`). **Reste** : les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés, le serveur de développement ayant été refusé dans le conteneur de la session. Leurs parcours sont joués au navigateur par la batterie ; l'image, non. `npm run voir` sur un devis avec acompte d'abord.
 
 ## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
 
@@ -220,7 +231,7 @@ Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `
 
 ## ~~UNE PLANCHE À REGARDER : ZOOMER SUR LA FACTURE~~ CHOISIE ET CODÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html`. Sa capture de « Voir un exemple » : *« Dans voir un exemple je peux pas zoomer »*, puis *« Fais-moi une planche d'abord »*, et *« sur le PDF aussi, pareil, il faut pouvoir zoomer »*, puis *« Très bien. Du coup, partout où il y a des factures ou des devis ou des PDF, je veux bien que tu me mettes le zoom […] quand on rédige une facture ou un devis »*, précisé aussitôt : *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. **Codé** (`ARCHITECTURE.md` §652) : la visionneuse seule, donc tous les PDF ; les écrans où il rédige ne s'agrandissent pas. **Batterie jouée le 7 décembre au soir**, commune avec la case patron (`docs/lot-case-patron.md`) : `test-zoom-du-document-e2e` 6/6 dès son premier passage. **Reste** : regarder l'aperçu pincé (attend son « oui » pour un serveur, comme la case patron), puis sur un vrai téléphone.
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html`. Sa capture de « Voir un exemple » : *« Dans voir un exemple je peux pas zoomer »*, puis *« Fais-moi une planche d'abord »*, et *« sur le PDF aussi, pareil, il faut pouvoir zoomer »*, puis *« Très bien. Du coup, partout où il y a des factures ou des devis ou des PDF, je veux bien que tu me mettes le zoom […] quand on rédige une facture ou un devis »*, précisé aussitôt : *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. **Codé** (`ARCHITECTURE.md` §655) : la visionneuse seule, donc tous les PDF ; les écrans où il rédige ne s'agrandissent pas. **Batterie jouée le 7 décembre au soir**, commune avec la case patron (`docs/lot-case-patron.md`) : `test-zoom-du-document-e2e` 6/6 dès son premier passage. **Regardé** le 8 décembre dans le conteneur, la facture d'exemple pincée. **Reste** : sur un vrai téléphone.
 
 - **La cause** : `VIEWPORT` de `src/app/layout.tsx` porte `maximumScale: 1`, donc aucun pincement nulle part. On ne le retire pas : tout l'écran grandirait, en-tête et barre du bas compris.
 - **Ce que la planche propose** : dans la visionneuse (`src/app/documents/pdf/VisionneusePdf.tsx`), deux doigts agrandissent la page seule, de 1 à 4 fois, en gardant sous les doigts le point touché ; un doigt fait défiler la page agrandie dans les deux sens ; deux touches rapides agrandissent à 2,5 fois ou reviennent ; « Page entière » apparaît dès que la page est agrandie ; Ctrl et la molette sur l'ordinateur.

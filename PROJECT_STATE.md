@@ -1,12 +1,24 @@
 # État du projet
 
-## LA RÈGLE DU « COMPLET », LA CASE PATRON ET LA FAUTE DE L'ÉCRAN D'ENVOI (7 décembre 2026) : CODÉES, LA BATTERIE ATTEND SON « OUI »
+## LA RÈGLE DU « COMPLET », LA CASE PATRON ET LA FAUTE DE L'ÉCRAN D'ENVOI (7 décembre 2026) : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE
 
-Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers (`placesPrises`, `ARCHITECTURE.md` §650) ; un absent est une personne prise. Le patron peut se cocher « Vous » sur les chantiers, s'il l'allume dans Équipe (§651, migration 0216), et y écrire son prénom à la place de « Vous » (migration 0217). « 2 jours n'y tiennent pas » s'accorde. Sur `claude/friendly-thompson-ym49j5`, niveau 3, une seule batterie pour les quatre.
+Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers (`placesPrises`, `ARCHITECTURE.md` §653) ; un absent est une personne prise. Le patron peut se cocher « Vous » sur les chantiers, s'il l'allume dans Équipe (§654, migration 0216), et y écrire son prénom à la place de « Vous » (migration 0217). « 2 jours n'y tiennent pas » s'accorde. Batterie commune avec le zoom, verte (`docs/lot-case-patron.md`) ; écrans regardés le 8 décembre.
 
-## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : CODÉ, BATTERIE À JOUER
+## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : BATTERIE VERTE, ÉCRAN REGARDÉ LE 8 DÉCEMBRE
 
-Sa planche choisie : la visionneuse, donc tous les PDF (« Aperçu du PDF » compris), s'agrandit à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas, à sa demande (`ARCHITECTURE.md` §652). Pas encore sur `main` : son contrôle attend son accord.
+Sa planche choisie : la visionneuse, donc tous les PDF (« Aperçu du PDF » compris), s'agrandit à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas, à sa demande (`ARCHITECTURE.md` §655). Batterie commune avec la case patron, verte (`docs/lot-case-patron.md`) ; aperçu pincé regardé le 8 décembre.
+
+## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Rester appuyé soulève la ligne, glisser la place, jusque dans l'autre TVA dont elle prend le taux ; relâcher sans glisser ouvre « Déplacer cette ligne » comme avant. Sur `main`. `ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`.
+
+## UNE SEULE TVA À 10 % GARDE CE QU'IL Y AJOUTE : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sur un devis dont la seule catégorie est à 10 %, la main d'œuvre et la ligne ajoutée restent à 10 %, la catégorie se nomme et les totaux disent 10 %. Suite navigateur vue rouge puis verte, jouée seule contre la base de démonstration ; écran regardé à 390 px. Sur `main`. `ARCHITECTURE.md` §651, `docs/lot-une-seule-tva.md`.
+
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+« Acompte 30.0( % » et trois autres cases du même défaut : la relecture et la largeur vivent dans `ChampChiffre`, et `test-chiffre-dans-la-case.ts` relève toute case chiffrée de largeur fixe (`ARCHITECTURE.md` §650). Sur `main` ; les écrans touchés restent à regarder (`TODO.md`).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

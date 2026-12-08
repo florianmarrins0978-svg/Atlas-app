@@ -16691,7 +16691,7 @@ exactement le cas de son entreprise, dont le compteur de salariés a été repri
 du nombre d'équipes par la migration. Sa correction du 22 août 2026 tient donc
 toujours : Julien ET Antoine chez Mr Eric ferment bien la demi-journée.
 
-**Révisé le 7 décembre 2026 (§650)** : `equipesMobilisees` a disparu. Elle ne
+**Révisé le 7 décembre 2026 (§653)** : `equipesMobilisees` a disparu. Elle ne
 recevait pas le nombre de gens, et faisait passer « complet » une journée où il
 restait quelqu'un dès que gens et capacité différaient. `placesPrises` la
 remplace ; à gens égal à la capacité, le résultat est le même.
@@ -39250,7 +39250,55 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
 
-## §650 : Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers
+## §650 : Un chiffre de la base, dans une case, passe par `ChampChiffre`
+
+**Sa capture du 7 décembre 2026 :** « Acompte 30.0( % ». La base rend « 30.00 » ; la case de l'acompte le montrait tel quel, dans 36 px qui coupaient le dernier zéro. *« C'est des trucs qu'on avait déjà corrigés. Je comprends pas comment ces problèmes réapparaissent. »*
+
+**Pourquoi ils réapparaissaient.** La relecture (« 30.00 » → « 30 ») était écrite trois fois (`sansZerosInutiles` du devis, `sansZeros` des règlements, `tauxLisible` en appel) et chaque écran devait s'en souvenir à chaque entrée de données : l'état initial, puis le retour de chaque action. Le devis le faisait pour la TVA et la remise, pas pour l'acompte posé après ; les travaux supplémentaires l'oubliaient pour la remise ; quatre retours d'action de la main d'œuvre l'oubliaient pour la quantité et le prix. Et les cases avaient une largeur fixe, choisie pour « 30 », jamais pour « 33,33 ».
+
+**La règle vit désormais dans la case.** `src/components/atlas/ChampChiffre.tsx` montre `chiffreLisible` (`src/lib/chiffre-saisi.ts`, le chemin inverse de `chiffreCanonique`) quoi que l'appelant lui donne, et ce que le doigt tape pendant la frappe. Avec `largeurMinimum`, elle garde sa place d'avant et grandit au-delà (`max(min, n ch)`) ; avec `null`, la mise en page décide. Montée par l'acompte, la remise, les trois cases de TVA, la main d'œuvre, sa répartition, le montant d'un règlement, la quantité et le prix d'une ligne, le prix d'un tarif. `sansZerosInutiles` et `sansZeros` sont retirés.
+
+**Le prix d'un tarif** devient un champ de texte (le champ numérique montrait « 45.00 ») : sa virgule se lit donc dans le dépôt (`tarifs.ts`, `prixLu`), comme pour les lignes d'un devis, et un prix illisible y est refusé.
+
+**Ce qui la tient** : `scripts/test-chiffre-dans-la-case.ts`, dans `npm test`. Il rend les cases et lit leur valeur, et il relève TOUTE case chiffrée de l'appli qui a une largeur fixe : chacune doit être déclarée avec le plus long chiffre qu'elle porte, que la suite mesure (0,6 em par chiffre, prudent). Une case neuve non déclarée rougit : on la passe par `ChampChiffre`, ou l'on dit ce qu'elle porte. Vu rouge sur le code d'avant : huit cases nommées, et B à E tombent.
+
+**Ce qui n'est pas touché, et pourquoi** : les montants d'argent écrits avec leurs centimes (« 1250,00 » à la TVA en attente, « 45,00 » au contrat) se lisent et tiennent dans leur case ; les relectures de `src/lib` (`tauxLisible`, `tauxCourt`, `quantiteLisible`) arrondissent à deux décimales pour le papier et ne servent aucune case.
+
+## §651 : Une seule catégorie de TVA qui n'est pas au taux du devis se nomme comme deux
+
+**Sa remarque du 7 décembre 2026, reproduite à l'écran.** Sur un devis sans ligne au taux du devis, « Ajouter une TVA » ouvre une catégorie à 10 % ; il y écrit, puis « Main d'œuvre ». La main d'œuvre partait sous une TVA à 20 % qui s'ouvrait d'elle-même, et « Ajouter une ligne » faisait de même. Le même état écrivait « TVA (20 %) » au-dessus d'un montant calculé à 10 %.
+
+**La racine** : `plusieursTva = categories.length > 1` servait à dire « les taux se nomment », et supposait qu'une catégorie seule est celle du devis. Titre tu, boutons qui envoyaient « pas de taux » (donc le taux du devis), champ du taux du devis dans les totaux : trois effets d'une seule supposition. `tauxANommer` (`src/lib/reduction-devis.ts`) la remplace : deux catégories, ou une seule qui n'est pas au taux du document. L'écran des travaux supplémentaires tenait déjà ce cas (`explicite || categories.length > 1`).
+
+**Ce qu'on n'a pas fait** : corriger les deux boutons seuls, en leur faisant envoyer le taux quand la catégorie seule n'est pas au taux du devis. Le titre et les totaux seraient restés faux, et la même question aurait eu deux réponses dans le même écran. Le papier n'a jamais eu le défaut : il écrit le taux de chaque ligne (`parTaux`).
+
+Tenu par `scripts/test-tva-seule-garde-ses-lignes-e2e.ts` (vu rouge, 4 cas sur 4) et `scripts/test-taux-a-nommer.ts`.
+
+## §652 : Glisser une ligne du devis, une seule règle pour l'écran et la base
+
+Sa demande du 7 décembre 2026 : *« je reste appuyé sur la ligne du milieu et hop, je peux la slider en bas ou en haut »*. Il a choisi la B de la planche (`appli/devis-glisser-une-ligne.html`) : la ligne peut passer dans l'autre TVA et en prend le taux. Le geste vit dans `src/components/atlas/useGlisserLesLignes.ts`, la règle dans `src/lib/glisser-une-ligne.ts`.
+
+**Une seule règle, `poserLaLigneGlissee`.** L'écran l'emploie pour dessiner, le serveur (`glisserLigneDuDevis`) relit ses lignes et la rejoue. Le serveur ne reçoit que la ligne, la TVA visée et la voisine du dessous, et il calcule lui-même « sans TVA » (autoliquidation, franchise) : l'écran ne lui dit pas comment ranger.
+
+**Ce qui s'écrit, c'est l'ordre ENTIER, catégorie par catégorie.** Les catégories se rangent par leur première ligne (`lignesParCategorie`) : déplacer seulement la ligne aurait pu faire passer la TVA à 10 % au-dessus de celle à 20 % au rechargement.
+
+**Le taux ne change que si la TVA change.** Revenue au taux du devis, la ligne porte « pas de taux », comme la feuille « Déplacer cette ligne » ; restée dans sa TVA, elle garde ce qu'elle portait (« 20.00 » reste « 20.00 »). Sans TVA, toutes les lignes forment une seule catégorie, comme à l'écran : elles changent de place, jamais de taux.
+
+**Passée dans l'autre TVA, la ligne est un autre nœud.** Chaque TVA est un bloc, et React recrée une ligne qui change de bloc au lieu de la déplacer. Le geste la rattache par son identifiant après chaque rendu (`rattacher`) ; sans cela, il faisait suivre au doigt l'ancienne ligne, détachée, et la vraie restait posée. `test-glisser-une-ligne-e2e.ts` l'a vu rouge. Une liste plate unique n'était pas possible : les bandes « TVA » et les boutons de chaque catégorie s'intercalent.
+
+**Pendant le glissé, une TVA vidée garde sa bande** (`categoriesPendantLeGlisse`). La retirer sous le doigt faisait remonter tout ce qui est dessous, et la ligne se posait ailleurs que là où il la regardait.
+
+**Le doigt passe par `touch*`, écouté hors du mode passif.** Seul un `touchmove` non passif peut empêcher la page de défiler une fois la ligne soulevée ; un doigt qui part avant 500 ms ou au-delà de 10 px fait défiler comme avant. Les champs de saisie sont épargnés : l'appui long y reste celui du téléphone (sélectionner, coller).
+
+**La place suit le doigt, la carte reste dans le tableau.** La carte s'arrête sous la bande de la première TVA et au-dessus des boutons de la dernière ; la place, calculée sur le doigt, peut aller jusqu'au bout. C'est ce que la planche a appris : bornée elle aussi, la ligne ne passait plus la première.
+
+**Relâchée sans glisser, elle ouvre « Déplacer cette ligne »** quand le devis a plusieurs TVA, comme depuis le 1er septembre ; avec une seule TVA, rien. `useAppuiLong` est retiré : le geste neuf le contient.
+
+**Passée dans l'autre TVA, elle s'éclaire un instant, sans que la page bouge** (`useArrivee({ amener: false })`). L'éclat existant ramenait l'élément au milieu de l'écran ; ici il est déjà sous le doigt. Avec « moins d'animations » sur le téléphone, la ligne suit le doigt sans grossir, les voisines prennent leur place d'un coup.
+
+Tenu par `scripts/test-glisser-une-ligne.ts` (la règle, 12 cas) et `scripts/test-glisser-une-ligne-e2e.ts` (le geste à la souris et au doigt sur l'iPhone, la base, le rechargement, l'éclat sans défilement). Les distances de cette suite se mesurent sur les lignes : une ligne de devis dépasse 200 px sur son téléphone, et glisser « à l'œil » posait la ligne devant sa voisine.
+
+## §653 : Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers
 
 **Sa remontée du 7 décembre 2026**, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (lui, mis en salarié faute de case patron). Un chantier avec 2 personnes cochées passait « complet », alors qu'il restait la troisième. La racine : `equipesMobilisees(cochés, capacité)` faisait de chaque personne cochée une place de chantier, sans recevoir le nombre de gens. Juste seulement quand gens et capacité coïncident, ce qui est son entreprise (Julien et Antoine, 2 chantiers par jour).
 
@@ -39268,15 +39316,15 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 
 **Un absent est une personne prise, plus une place de chantier.** `fusionnerAbsences` ajoutait une place par absent APRÈS le compte, ce qui ne vaut que pour gens égal à capacité. Elle est remplacée par `absentsParCreneau` (un compte de gens, sans plafond), et l'absent entre dans `placesPrises` avant qu'elle décide. Avec moins de gens que de chantiers, un absent retire une place, comme avant.
 
-**Ce qui n'a pas changé** : la relecture sur dix-huit mois de `verifierJourPropose` (`contrainteSurHorizon`) ne lit ni les absences ni l'agenda extérieur, comme avant ce lot ; l'écart est dans `TODO.md`. Et `personnes` vaut `entreprises.nombre_salaries`, plus le patron quand il se coche (§651).
+**Ce qui n'a pas changé** : la relecture sur dix-huit mois de `verifierJourPropose` (`contrainteSurHorizon`) ne lit ni les absences ni l'agenda extérieur, comme avant ce lot ; l'écart est dans `TODO.md`. Et `personnes` vaut `entreprises.nombre_salaries`, plus le patron quand il se coche (§654).
 
 **Tenu par** `scripts/test-equipes.ts` (ses quatre cas, vus rouges avant), `test-creneaux.ts`, `test-planning-jour.ts`, `test-absences-equipe.ts`. Regardé à l'écran le 7 décembre : le 9 décembre, Karim et Lucas sur un chantier, complet à 2 salariés, incomplet à 3, au planning comme à l'écran d'envoi.
 
 **Et la phrase d'un jour complet touché à l'écran d'envoi** (`phraseJourComplet`, à côté de `libelleDuree`) accorde son verbe à la durée : il avait vu « 2 jours n'y tient pas ». Le nombre se lit sur le libellé, pas sur un seuil recopié.
 
-## §651 : Le patron se coche « Vous » sur les chantiers, sans ligne de salarié
+## §654 : Le patron se coche « Vous » sur les chantiers, sans ligne de salarié
 
-**Sa demande du 7 décembre 2026**, planche `appli/soignee/case-patron.html` choisie (*« La planche me va »*). Son collègue, qui part lui-même sur ses chantiers, n'avait aucune case pour se cocher : il s'était ajouté comme salarié, et l'effectif faussait le planning (§650).
+**Sa demande du 7 décembre 2026**, planche `appli/soignee/case-patron.html` choisie (*« La planche me va »*). Son collègue, qui part lui-même sur ses chantiers, n'avait aucune case pour se cocher : il s'était ajouté comme salarié, et l'effectif faussait le planning (§653).
 
 **Le réglage.** `entreprises.patron_sur_les_chantiers` (migration 0216), éteint par défaut : un compte existant garde son planning à la ligne près. Il s'allume dans Réglages, Équipe, sur la ligne « Vous, sur les chantiers » en tête des noms. La ligne n'existe que s'il y a des salariés (*« seul, il n'y a rien à cocher »*), et elle EST la ligne « Vous, n° 0 » d'une entreprise déclarée : une seule ligne pour lui.
 
@@ -39321,7 +39369,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 **Sur les deux fiches, le même soir** (*« oui je veux y figurer »*). Coché, il figure en tête de la fiche de sécurité (son nombre de travailleurs proposé se compte sur cette liste, et annonçait un homme de moins) et de la fiche du chantier. **Jamais « Vous » sur un papier**, qui n'a pas de lecteur : `nomDuPatronSurUnPapier` donne le nom qu'il s'est donné, sinon celui de son compte (`patronDans`), et « Le patron » seulement sans l'un ni l'autre. Il passe par `nomDeLaCoche` : une seule règle pour sa coche. Il n'y figure que si `patronSeCoche`, comme au planning. **Tenu par** `scripts/test-equipes.ts` (vu rouge avant) et un cas de `scripts/test-patron-sur-les-chantiers-db.ts`.
 
-## §652 : Le zoom à deux doigts agrandit le document seul, par `zoom` et non par le navigateur
+## §655 : Le zoom à deux doigts agrandit le document seul, par `zoom` et non par le navigateur
 
 **Sa capture du 7 décembre 2026** sur « Voir un exemple » : *« je peux pas zoomer »*. Puis, sa planche vue (`appli/soignee/zoom-sur-la-facture.html`) : *« partout où il y a des factures ou des devis ou des PDF […] quand on rédige une facture ou un devis, qu'on puisse zoomer »*, précisé dans le message suivant : *« dans l'aperçu, hein, seulement. Ou sur le PDF »*.
 

@@ -27,7 +27,6 @@ import {
   Cellule,
   ChiffreSaisi,
   Colonne,
-  sansZerosInutiles,
   ZoneQuiGrandit,
 } from "../../devis-complet/ChampsDuDevis";
 import ChampUnite from "../../devis-complet/ChampUnite";
@@ -39,6 +38,7 @@ import {
 } from "../actions";
 import { FeuilleDeLaRemise, LigneRemise } from "@/components/atlas/Remise";
 import FeuilleDeLaTva from "@/components/atlas/FeuilleDeLaTva";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 import FeuilleMainDoeuvre from "@/components/atlas/FeuilleMainDoeuvre";
 import type { ChoixDeMainOeuvre, DonneesMainOeuvre } from "@/lib/feuille-main-oeuvre";
 import { useEcrituresALaSuite } from "@/components/atlas/useEcrituresALaSuite";
@@ -47,6 +47,7 @@ import { detailDeLaLigne } from "@/lib/detail-de-ligne";
 // Le formateur du dépôt, au lieu de la copie qui vivait ici : deux façons
 // d'écrire un euro finissent par s'écrire différemment (`CLAUDE.md` §3).
 import { enEuros } from "@/lib/euros";
+import { chiffreLisible } from "@/lib/chiffre-saisi";
 import { ligneSeCorrige } from "@/lib/lignes-corrigeables";
 import LigneMainDoeuvre from "../../devis-complet/LigneMainDoeuvre";
 import ReglementsRecus from "../ReglementsRecus";
@@ -204,8 +205,8 @@ export default function TravauxSupplementairesClient({
       ligneSeCorrige({ devisId }, l)
         ? {
             ...l,
-            quantite: sansZerosInutiles(l.quantite),
-            prixUnitaire: prixAEcrire(sansZerosInutiles(l.prixUnitaire)),
+            quantite: chiffreLisible(l.quantite),
+            prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
           }
         : l
     );
@@ -357,7 +358,7 @@ export default function TravauxSupplementairesClient({
    * vide : plus aucun geste ne nomme une main d'œuvre sans la poser, le devis
    * non plus depuis sa A du 13 octobre 2026.
    */
-  const [mainDoeuvre, setMainDoeuvre] = useState(sansZerosInutiles(mainDoeuvreHt ?? ""));
+  const [mainDoeuvre, setMainDoeuvre] = useState(chiffreLisible(mainDoeuvreHt ?? ""));
   const [mainDoeuvreOuverte, setMainDoeuvreOuverte] = useState(mainDoeuvreHt !== null);
 
   function enregistrerMainDoeuvre(valeurBrute: string) {
@@ -374,7 +375,7 @@ export default function TravauxSupplementairesClient({
         setMainDoeuvre("");
         setMainDoeuvreOuverte(false);
       } else {
-        setMainDoeuvre(sansZerosInutiles(montant));
+        setMainDoeuvre(chiffreLisible(montant));
       }
     });
   }
@@ -507,16 +508,16 @@ export default function TravauxSupplementairesClient({
           libelle: posee.libelle,
           // Les cases de la ligne, comme au chargement : pas de zéro dans le
           // prix d'une main d'œuvre arrivée à chiffrer.
-          quantite: sansZerosInutiles(posee.quantite),
+          quantite: chiffreLisible(posee.quantite),
           unite: posee.unite,
-          prixUnitaire: prixAEcrire(sansZerosInutiles(posee.prixUnitaire)),
+          prixUnitaire: prixAEcrire(chiffreLisible(posee.prixUnitaire)),
           montant: posee.montant,
           tauxTva: posee.tauxTva,
           supplement: posee.supplement,
         },
       ]);
       if (r.mainDoeuvreHt !== null) {
-        setMainDoeuvre(sansZerosInutiles(r.mainDoeuvreHt));
+        setMainDoeuvre(chiffreLisible(r.mainDoeuvreHt));
         setMainDoeuvreOuverte(true);
       }
     });
@@ -694,7 +695,7 @@ export default function TravauxSupplementairesClient({
           // comprise.** Sans cela, les lignes restées au taux de la facture
           // seraient les seules sans étiquette : on lirait « 250 » sous deux
           // bandeaux nommés sans savoir à quel taux cette ligne-là appartient.
-          // C'est la règle du devis, mot pour mot (`plusieursTva`).
+          // C'est la règle du devis, mot pour mot (`tauxANommer`).
           const nomme = explicite || categories.length > 1;
           return (
             <div key={categorie.taux} className={rang > 0 ? "mt-5" : ""}>
@@ -713,12 +714,11 @@ export default function TravauxSupplementairesClient({
                         style={{ color: colors.inkSoft }}
                       >
                         TVA
-                        <input
-                          defaultValue={tauxLisible(categorie.taux)}
-                          inputMode="decimal"
+                        <ChampChiffre
+                          valeur={categorie.taux}
                           aria-label={`Taux de TVA à ${tauxLisible(categorie.taux)} %`}
-                          onBlur={(e) => changerLeTaux(categorie.taux, e.target.value)}
-                          className="w-9 border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ-teinte)]"
+                          onFini={(saisi) => changerLeTaux(categorie.taux, saisi)}
+                          className="border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ-teinte)]"
                           style={{ color: colors.ink, fontSize: "16px" }}
                         />
                         %
