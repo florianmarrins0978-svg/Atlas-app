@@ -41,8 +41,11 @@
 // taille suit) et tourne ; il pousse l'en-tête comme lui. Sa boîte épouse ce
 // qui est écrit. La déformation reste écartée (réponse du même soir).
 // L'ARC, lui, est entré à sa demande (*« pouvoir arquer le texte si j'ai
-// envie »*) : un curseur parti du milieu, droit au repos, arc-en-ciel d'un côté
-// et sourire de l'autre. Le texte est donc dessiné en SVG, ligne par ligne, et
+// envie »*), puis AU DOIGT (*« on le fait sans pouvoir voir ce qui se passe »*,
+// le curseur était sous les outils et la page hors de l'écran) : « Arquer »,
+// sous la page, puis le doigt glissé vers le haut bombe le texte en
+// arc-en-ciel, vers le bas le creuse en sourire, le pourcentage affiché le
+// temps du geste. Le texte est donc dessiné en SVG, ligne par ligne, et
 // le souligné et le SURLIGNÉ (l'or de « Mise en forme ») suivent son chemin. Le
 // champ où il s'écrit porte le même style : sur la page, à sa vraie taille, il
 // fait sept pixels, et c'est le champ qu'il regarde quand il touche un outil.
@@ -212,8 +215,6 @@ const REGLAGES_TEXTE =
   `<div class="ls-flottant" data-ls-liste="taille" role="group" aria-label="Taille" hidden>${taillesEnLigne}</div>` +
   `<div class="ls-flottant ls-palette" data-ls-liste="couleur" role="group" aria-label="Couleur du texte" hidden>${couleurs}</div>` +
   `</div>` +
-  `<div class="ls-rang-arc"><span aria-hidden="true">Arc</span>` +
-  `<input type="range" class="ls-curseur ls-curseur-centre" data-ls="arc" min="-100" max="100" step="1" value="0" aria-label="Arc du texte"></div>` +
   `</div>`;
 
 const STYLE = `
@@ -245,6 +246,7 @@ const STYLE = `
   font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
   background: var(--atlas-ink, #1c1c1a); color: var(--atlas-card, #faf9f5); }
 .ls-angle[hidden] { display: none; }
+.ls-angle.dessous { transform: translate(-50%, 0); }
 /* Le choix « Le logo », « Le fond » : le rail de \`ChoixCivilite\` (un seul
    rail au ton des cases, la pastille prise levée, cernée d'or). */
 .ls-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 2px 16px 10px; padding: 3px; border-radius: 999px;
@@ -257,8 +259,18 @@ const STYLE = `
 .ls-choix button:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .ls-guide-v { top: 0; bottom: 0; width: 1px; }
 .ls-guide-h { left: 0; right: 0; height: 1px; }
-.ls-aide { margin: 12px 22px 0; min-height: 20px; font-size: 14px; line-height: 1.45; color: var(--atlas-inkSoft, #4a4a44); transition: opacity 260ms ease; }
+.ls-sous-page { display: flex; align-items: flex-start; gap: 12px; margin: 12px 22px 0; }
+.ls-aide { flex: 1 1 auto; margin: 0; min-height: 20px; font-size: 14px; line-height: 1.45; color: var(--atlas-inkSoft, #4a4a44); transition: opacity 260ms ease; }
 .ls-aide.parti { opacity: 0; }
+/* « Arquer » : la pastille du rail, levée et cernée d'or une fois enfoncée. */
+.ls-arquer { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: -10px; padding: 0 16px 0 12px; border: 0; border-radius: 999px;
+  font: inherit; font-size: 15px; cursor: pointer; background: var(--atlas-rustTint, #ece9e1); color: var(--atlas-ink, #1c1c1a);
+  -webkit-tap-highlight-color: transparent; transition: background-color .2s ease-out, box-shadow .2s ease-out; }
+.ls-arquer[hidden] { display: none; }
+.ls-arquer svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.ls-arquer[aria-pressed="true"] { background: var(--atlas-card, #faf9f5);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 12%, transparent), inset 0 0 0 1px var(--atlas-or, #B98B47); }
+.ls-arquer:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .ls-rangs { margin: 14px 22px 0; padding: 0 18px; border-radius: 6px; background: var(--atlas-card, #faf9f5); }
 .ls-rang { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; }
 .ls-rang + .ls-rang { box-shadow: inset 0 1px 0 var(--atlas-lineSoft, rgba(28,28,26,0.07)); }
@@ -312,15 +324,6 @@ ${fontes}
 /* Surligné, chaque ligne du champ prend la bande d'or (16 px sur 1,4). */
 .ls-champ.surligne { background-image: linear-gradient(transparent 14%, rgba(185, 139, 71, 0.24) 14%, rgba(185, 139, 71, 0.24) 92%, transparent 92%);
   background-size: 100% 22.4px; background-repeat: repeat-y; background-origin: content-box; background-clip: content-box; background-attachment: local; }
-/* L'arc : le curseur part du milieu, le texte droit ; à droite il monte en
-   arc-en-ciel, à gauche il se creuse en sourire. */
-.ls-rang-arc { padding: 10px 0 0; }
-.ls-rang-arc > span { display: block; font-size: 16px; color: var(--atlas-ink, #1c1c1a); }
-.ls-curseur-centre { --de: 50%; --a: 50%; }
-.ls-curseur-centre::-webkit-slider-runnable-track { height: 6px; border-radius: 999px;
-  background: linear-gradient(to right, transparent calc(50% - 1px), color-mix(in srgb, var(--atlas-ink, #1c1c1a) 35%, transparent) calc(50% - 1px), color-mix(in srgb, var(--atlas-ink, #1c1c1a) 35%, transparent) calc(50% + 1px), transparent calc(50% + 1px)),
-    linear-gradient(to right, color-mix(in srgb, var(--atlas-ink, #1c1c1a) 14%, transparent) var(--de), var(--atlas-plein, #7d9a6d) var(--de), var(--atlas-plein, #7d9a6d) var(--a), color-mix(in srgb, var(--atlas-ink, #1c1c1a) 14%, transparent) var(--a)); }
-.ls-curseur-centre::-moz-range-progress { background: transparent; }
 /* Les outils : ceux de « Mise en forme », sur deux rangées pour tenir sans
    défiler sur la largeur d'un téléphone. */
 .ls-outils { position: relative; display: grid; gap: 2px; }
@@ -492,7 +495,9 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs, image
     `<div class="ls-cadre" data-ls="cadre"></div><span class="ls-poignee" data-ls="poignee" aria-hidden="true"></span>` +
     `<span class="ls-angle" data-ls="angle" aria-live="polite" hidden></span>` +
     `</div>` +
-    `<p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir. Tournez-le à deux doigts.</p>` +
+    `<div class="ls-sous-page"><p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir. Tournez-le à deux doigts.</p>` +
+    `<button type="button" class="ls-arquer" data-ls="arquer" aria-pressed="false" hidden>` +
+    `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c2.5-6.5 13.5-6.5 16 0"/><path d="M4 12.5c2.5-6.5 13.5-6.5 16 0" opacity="0.45"/></svg>Arquer</button></div>` +
     `<div class="ls-rangs">` +
     `<div class="ls-rang"><span>En tête de page</span>${interrupteurs.tete}</div>` +
     curseur("tete", "Visibilité du logo en tête de page") +
@@ -767,15 +772,20 @@ const scriptEnPlus = (logo) => `
     afficher(q("texte-dedans"), etat.texte, "ls-p");
     const cadre = q("cadre"), poignee = q("poignee"), r = etat[etat.choisi];
     cadre.hidden = poignee.hidden = !r.on;
+    if (arquer) poignee.hidden = true;
     poser(cadre, r.x, r.t, r.w, r.h, k);
     pivoter(cadre, r.a);
     // L'angle se montre le temps qu'il tourne, au-dessus de la boîte.
     const angle = q("angle");
-    angle.hidden = !(geste && geste.pince && r.on);
+    angle.hidden = !(geste && (geste.pince || (geste.arc && geste.glisse)) && r.on);
     if (!angle.hidden) {
       const b = boite(r);
-      angle.textContent = Math.round(r.a) + "°";
-      poser(angle, borne(b.x + b.w / 2, 24 / k, L - 24 / k), Math.max(b.t - 6 / k, 30 / k), null, null, k);
+      angle.textContent = geste.arc ? (r.arc ? Math.abs(r.arc) + " %" : "Droit") : Math.round(r.a) + "°";
+      // Sans place au-dessus (le haut de la page), elle passe dessous : posée
+      // sur la boîte, elle cacherait ce qu'il est en train de régler.
+      const dessous = b.t - 6 / k < 30 / k;
+      angle.classList.toggle("dessous", dessous);
+      poser(angle, borne(b.x + b.w / 2, 24 / k, L - 24 / k), dessous ? b.t + b.h + 6 / k : b.t - 6 / k, null, null, k);
     }
     // La poignée reste sur la page : un fond qui déborde a son coin dehors.
     const coin = coinVisible(r, k);
@@ -844,7 +854,8 @@ const scriptEnPlus = (logo) => `
     });
     document.querySelectorAll('[data-ls="remettre"]').forEach((b) => (b.hidden = estDuJour()));
     // L'aide nomme ce que le doigt déplace (sauf quand elle dit qu'une image ne s'ouvre pas).
-    if (aide && !aide.dataset.erreur) aide.textContent = "Glissez " + NOMS[etat.choisi] + ". Tirez son coin pour l'agrandir. Tournez-le à deux doigts.";
+    if (aide && !aide.dataset.erreur)
+      aide.textContent = arquer ? "Glissez vers le haut ou vers le bas pour arquer le texte." : "Glissez " + NOMS[etat.choisi] + ". Tirez son coin pour l'agrandir. Tournez-le à deux doigts.";
     // Le rail ne montre que ce qui est sur la page, dès qu'il y en a deux.
     const allumes = ["tete", "texte", "fond"].filter((x) => etat[x].on);
     document.querySelectorAll('[data-ls="choix"]').forEach((c) => {
@@ -874,10 +885,10 @@ const scriptEnPlus = (logo) => `
       color: x.couleur,
     });
     champ.classList.toggle("surligne", !!x.surligne);
-    if (Number(arcC.value) !== x.arc) arcC.value = String(x.arc);
-    arcC.style.setProperty("--de", 50 + Math.min(0, x.arc) / 2 + "%");
-    arcC.style.setProperty("--a", 50 + Math.max(0, x.arc) / 2 + "%");
-    arcC.setAttribute("aria-valuetext", x.arc ? (x.arc > 0 ? "vers le haut, " : "vers le bas, ") + Math.abs(x.arc) + " %" : "droit");
+    // « Arquer » se montre sous la page dès que le texte y est choisi.
+    const bouton = document.querySelector('[data-ls="arquer"]');
+    bouton.hidden = !(x.on && etat.choisi === "texte");
+    bouton.setAttribute("aria-pressed", String(arquer));
     const nom = document.querySelector('[data-ls="nom-police"]');
     nom.textContent = x.famille || "Celle d'aujourd'hui";
     nom.style.fontFamily = pile(x.famille);
@@ -896,9 +907,17 @@ const scriptEnPlus = (logo) => `
   const NOMS = { tete: "le logo", texte: "le texte", fond: "le fond" };
   const aide = document.querySelector('[data-ls="aide"]');
   const champ = document.querySelector('[data-ls="texte-valeur"]');
-  const arcC = document.querySelector('[data-ls="arc"]');
+  // « Arquer » enfoncé, le doigt sur la page courbe le texte au lieu de le
+  // déplacer : il voit l'arc se faire là où il est (sa remarque du 8 décembre
+  // au soir : *« on le fait sans pouvoir voir ce qui se passe »*, le curseur
+  // étant sous les outils, la page hors de l'écran).
+  let arquer = false;
   const libre = document.querySelector('[data-ls="couleur-libre"]');
-  const tout = () => { dessinerPage(); dessinerFeuilles(); dessinerReglages(); };
+  const tout = () => {
+    // Un autre choix, ou le texte éteint, relâche « Arquer ».
+    if (etat.choisi !== "texte" || !etat.texte.on) arquer = false;
+    dessinerPage(); dessinerFeuilles(); dessinerReglages();
+  };
   new ResizeObserver(tout).observe(page);
   document.querySelectorAll('[data-atlas="allure-feuille"]').forEach((f) => new ResizeObserver(dessinerFeuilles).observe(f));
 
@@ -980,11 +999,27 @@ const scriptEnPlus = (logo) => `
   // Un appui sans glisser CHOISIT ce qu'il touche ; un doigt qui glisse
   // déplace ce qui est choisi, d'où qu'il parte.
   const SEUIL_DU_GLISSER = 6;
+  // Ce que le doigt parcourt, en pixels, pour aller du texte droit à l'arc le
+  // plus fort ; près du droit, l'arc s'y aimante.
+  const COURSE_DE_L_ARC = 140, AIMANT_DE_L_ARC = 4;
+  // En arquant, un doigt ou deux : c'est leur milieu qui monte ou descend.
+  const milieuDesDoigts = () => {
+    const ds = [...doigts.values()];
+    return { x: ds.reduce((s, d) => s + d.x, 0) / ds.length, y: ds.reduce((s, d) => s + d.y, 0) / ds.length };
+  };
+  const repartirDeLArc = () => { const m = milieuDesDoigts(); Object.assign(geste, { x: m.x, y: m.y, a0: etat.texte.arc }); };
   page.addEventListener("pointerdown", (ev) => {
     doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     const quoi = etat.choisi;
     if (!etat[quoi].on) return;
-    if (doigts.size === 2) {
+    if (arquer && geste && geste.arc) {
+      // Un second doigt se pose : l'arc repart de là où il en est.
+      repartirDeLArc();
+      geste.glisse = true;
+    } else if (arquer && doigts.size === 1) {
+      const prise = sousLeDoigt(ev);
+      geste = { quoi, arc: true, x: ev.clientX, y: ev.clientY, a0: etat.texte.arc, touche: prise && !prise.coin ? prise.quoi : null, glisse: false };
+    } else if (doigts.size === 2) {
       const [a, b] = [...doigts.values()];
       geste = { quoi, pince: true, ecart: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(b.y - a.y, b.x - a.x), r0: { ...etat[quoi] } };
     } else if (doigts.size === 1) {
@@ -1003,7 +1038,15 @@ const scriptEnPlus = (logo) => `
     if (!geste) return;
     const k = page.clientWidth / L;
     const { quoi, r0 } = geste;
-    if (geste.pince && doigts.size >= 2) {
+    if (geste.arc) {
+      // Le doigt qui monte bombe le texte vers le haut ; qui descend, le creuse.
+      const m = milieuDesDoigts();
+      if (!geste.glisse && Math.hypot(m.x - geste.x, m.y - geste.y) < SEUIL_DU_GLISSER) return;
+      geste.glisse = true;
+      let v = Math.round(borne(geste.a0 - ((m.y - geste.y) * 100) / COURSE_DE_L_ARC, -100, 100));
+      if (Math.abs(v) <= AIMANT_DE_L_ARC) v = 0;
+      if (v !== etat.texte.arc) restyler({ arc: v }, "milieu");
+    } else if (geste.pince && doigts.size >= 2) {
       const [a, b] = [...doigts.values()];
       // Les deux doigts qui pivotent font tourner le logo d'autant.
       const tour = (Math.atan2(b.y - a.y, b.x - a.x) - geste.angle) / RAD;
@@ -1026,6 +1069,8 @@ const scriptEnPlus = (logo) => `
     doigts.delete(ev.pointerId);
     // Un appui qui n'a pas glissé : ce qu'il touchait devient le choisi.
     if (ev.type === "pointerup" && geste && !geste.pince && !geste.coin && !geste.glisse && geste.touche) etat.choisi = geste.touche;
+    // Un des deux doigts se lève en arquant : l'arc repart du doigt qui reste.
+    if (geste && geste.arc && doigts.size > 0) { repartirDeLArc(); return; }
     if (doigts.size === 0 || (geste && geste.pince)) { geste = null; guides = {}; tout(); }
   };
   page.addEventListener("pointerup", lacher);
@@ -1039,7 +1084,8 @@ const scriptEnPlus = (logo) => `
     const quoi = prise.dataset.ls.slice("prise-".length);
     const pas = ev.shiftKey ? 10 : 2, r = { ...etat[quoi] };
     const fleches = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] };
-    if (fleches[ev.key]) { r.x += fleches[ev.key][0]; r.t += fleches[ev.key][1]; etat[quoi] = borner(quoi, r); }
+    if (arquer && quoi === "texte" && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) restyler({ arc: borne(r.arc + (ev.key === "ArrowUp" ? 5 : -5), -100, 100) }, "milieu");
+    else if (fleches[ev.key]) { r.x += fleches[ev.key][0]; r.t += fleches[ev.key][1]; etat[quoi] = borner(quoi, r); }
     else if (ev.key === "+" || ev.key === "=") etat[quoi] = grandir(quoi, r, r.w * 1.06);
     else if (ev.key === "-") etat[quoi] = grandir(quoi, r, r.w / 1.06);
     else if (ev.key === "[" || ev.key === "]") etat[quoi] = borner(quoi, { ...r, a: aimanterAngle(r.a + (ev.key === "]" ? 5 : -5)) });
@@ -1096,8 +1142,6 @@ const scriptEnPlus = (logo) => `
   const remesurer = () => { restyler({}); tout(); };
   const charger = (r) => { if (r.famille && document.fonts) document.fonts.load((r.gras ? "700 " : "400 ") + ECHELLE + 'px "' + r.famille + '"').then(remesurer, remesurer); };
   champ.addEventListener("input", () => { ecrire({ valeur: champ.value }); tout(); });
-  // Le curseur de l'arc s'aimante au texte droit, au milieu.
-  arcC.addEventListener("input", () => { const v = Number(arcC.value); ecrire({ arc: Math.abs(v) <= 4 ? 0 : v }, "milieu"); tout(); });
   libre.addEventListener("input", () => { etat.texte.couleur = libre.value; etat.choisi = "texte"; tout(); });
 
   // La police, la taille et la couleur se déroulent sous leur bouton.
@@ -1132,12 +1176,20 @@ const scriptEnPlus = (logo) => `
     const famille = ev.target.closest("[data-ls-famille]");
     const taille = ev.target.closest("[data-ls-taille]");
     const couleur = ev.target.closest("[data-ls-couleur]");
+    const arquerB = ev.target.closest('[data-ls="arquer"]');
     // Un appui ailleurs referme ce qui est déroulé.
     if (!ev.target.closest(".ls-flottant, [data-ls-menu]")) fermerMenus();
-    if (!bascule && !remettre && !changer && !fondLogo && !choisir && !menu && !ecriture && !aligne && !famille && !taille && !couleur) return;
+    if (!bascule && !remettre && !changer && !fondLogo && !choisir && !menu && !ecriture && !aligne && !famille && !taille && !couleur && !arquerB) return;
     ev.stopPropagation();
     ev.preventDefault();
     if (menu) { ouvrirMenu(menu); return; }
+    if (arquerB) {
+      arquer = !arquer;
+      // L'aide revient dire le geste, même partie après le premier.
+      if (aide && arquer) { delete aide.dataset.erreur; aide.classList.remove("parti"); }
+      tout();
+      return;
+    }
     if (ecriture) { const c = ecriture.dataset.lsOutil; ecrire({ [c]: !etat.texte[c] }); charger(etat.texte); tout(); return; }
     if (aligne) { ecrire({ aligne: aligne.dataset.lsAligne }); tout(); return; }
     if (famille) { ecrire({ famille: famille.dataset.lsFamille }); charger(etat.texte); fermerMenus(); tout(); return; }
