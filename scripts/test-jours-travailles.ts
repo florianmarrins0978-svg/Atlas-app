@@ -162,7 +162,7 @@ essai("ce qui se lit : l'absence avec sa nature, la correction avec son motif, o
 // personne : le compte s'arrête à aujourd'hui.
 
 essai("SA CAPTURE DU 7 DÉCEMBRE : le lundi 7, décembre compte cinq jours, pas vingt-deux", () => {
-  const c = compteDuMois("2026-12", [], false, new Map(), "2026-12-07");
+  const c = compteDuMois("2026-12", [], false, new Map(), { au: "2026-12-07" });
   assert.equal(c.calcul, 5, "du mardi 1er au lundi 7 : 1, 2, 3, 4 et 7");
   assert.equal(c.ouvres, 5);
   assert.deepEqual(c.joursDeTravail, ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07"], "les zones ne comptent pas non plus les jours à venir");
@@ -170,32 +170,61 @@ essai("SA CAPTURE DU 7 DÉCEMBRE : le lundi 7, décembre compte cinq jours, pas 
 
 essai("un mois fini se compte en entier, comme avant", () => {
   assert.equal(compteDuMois("2026-12", []).calcul, 22);
-  assert.equal(compteDuMois("2026-12", [], false, new Map(), null).calcul, 22);
+  assert.equal(compteDuMois("2026-12", [], false, new Map(), { du: null, au: null }).calcul, 22);
 });
 
 essai("un congé à venir ne retire rien et ne se lit pas encore ; un congé déjà pris, si", () => {
-  const c = compteDuMois("2026-12", [absence("2026-12-21", "2026-12-24", { nature: "conge" }), absence("2026-12-03", "2026-12-03", { nature: "maladie" })], false, new Map(), "2026-12-07");
+  const c = compteDuMois("2026-12", [absence("2026-12-21", "2026-12-24", { nature: "conge" }), absence("2026-12-03", "2026-12-03", { nature: "maladie" })], false, new Map(), { au: "2026-12-07" });
   assert.equal(c.calcul, 4);
   assert.deepEqual(c.absences.map(phraseDeLAbsence), ["Maladie le 3 décembre"]);
 });
 
 essai("un congé commencé ne compte que ses jours passés", () => {
-  const c = compteDuMois("2026-12", [absence("2026-12-04", "2026-12-09", { nature: "conge" })], false, new Map(), "2026-12-07");
+  const c = compteDuMois("2026-12", [absence("2026-12-04", "2026-12-09", { nature: "conge" })], false, new Map(), { au: "2026-12-07" });
   assert.equal(c.calcul, 3, "le 4 et le 7 retirés, le 8 et le 9 pas encore");
   assert.equal(c.absences[0].jours, 2);
 });
 
 essai("un férié à venir posé au planning ne s'ajoute pas encore", () => {
-  const c = compteDuMois("2026-12", [], false, new Map([["2026-12-25", 1]]), "2026-12-07");
+  const c = compteDuMois("2026-12", [], false, new Map([["2026-12-25", 1]]), { au: "2026-12-07" });
   assert.equal(c.calcul, 5);
   assert.deepEqual(c.feriesTravailles, []);
 });
 
-essai("ce qui se lit du mois en cours : le jour, les jours passés sur ceux du mois", () => {
-  assert.equal(resumeDuMois("2026-12", 22, [{ jour: "2026-12-25" }], { jour: "2026-12-07", ouvres: 5 }), "Au 7 décembre, 5 jours ouvrés sur 22, le 25 est férié.");
-  assert.equal(resumeDuMois("2026-12", 22, [{ jour: "2026-12-25" }], { jour: "2026-12-01", ouvres: 1 }), "Au 1ᵉʳ décembre, 1 jour ouvré sur 22, le 25 est férié.");
-  assert.equal(resumeDuMois("2026-11", 20, [{ jour: "2026-11-11" }], { jour: "2026-11-01", ouvres: 0 }), "Au 1ᵉʳ novembre, 0 jour ouvré sur 20, le 11 est férié.");
-  assert.equal(resumeDuMois("2026-12", 22, [{ jour: "2026-12-25" }], null), "22 jours ouvrés, le 25 est férié.");
+// ─── RIEN N'EST COMPTÉ AVANT L'INSCRIPTION ─────────────────────────────────
+//
+// **Sa réponse du 8 décembre 2026**, à l'idée qu'un artisan inscrit en
+// décembre enverrait novembre depuis Cause : *« il a déjà envoyé novembre à
+// son comptable via une autre plateforme »*. Avant l'inscription, Cause n'a
+// rien vu : il ne compte rien.
+
+essai("SA RÉPONSE DU 8 DÉCEMBRE : inscrit le jeudi 3, décembre compte du 3 au mardi 8, quatre jours", () => {
+  const c = compteDuMois("2026-12", [], false, new Map(), { du: "2026-12-03", au: "2026-12-08" });
+  assert.equal(c.calcul, 4, "le 3, le 4, le 7 et le 8");
+  assert.deepEqual(c.joursDeTravail, ["2026-12-03", "2026-12-04", "2026-12-07", "2026-12-08"]);
+});
+
+essai("le mois d'avant l'inscription ne compte rien", () => {
+  const c = compteDuMois("2026-11", [absence("2026-11-23", "2026-11-24", { nature: "conge" })], false, new Map([["2026-11-11", 1]]), { du: "2026-12-03" });
+  assert.equal(c.calcul, 0);
+  assert.deepEqual(c.absences, []);
+  assert.deepEqual(c.feriesTravailles, []);
+});
+
+essai("une absence d'avant l'inscription ne se lit pas", () => {
+  const c = compteDuMois("2026-12", [absence("2026-12-01", "2026-12-02", { nature: "conge" })], false, new Map(), { du: "2026-12-03", au: "2026-12-08" });
+  assert.equal(c.calcul, 4);
+  assert.deepEqual(c.absences, []);
+});
+
+essai("ce qui se lit : la période comptée, ses jours sur ceux du mois", () => {
+  const noel = [{ jour: "2026-12-25" }];
+  assert.equal(resumeDuMois("2026-12", 22, noel, { du: null, au: "2026-12-07", ouvres: 5 }), "Au 7 décembre, 5 jours ouvrés sur 22, le 25 est férié.");
+  assert.equal(resumeDuMois("2026-12", 22, noel, { du: null, au: "2026-12-01", ouvres: 1 }), "Au 1ᵉʳ décembre, 1 jour ouvré sur 22, le 25 est férié.");
+  assert.equal(resumeDuMois("2026-12", 22, noel, { du: "2026-12-03", au: "2026-12-08", ouvres: 4 }), "Du 3 au 8 décembre, 4 jours ouvrés sur 22, le 25 est férié.");
+  assert.equal(resumeDuMois("2026-12", 22, noel, { du: "2026-12-03", au: null, ouvres: 20 }), "Du 3 au 31 décembre, 20 jours ouvrés sur 22, le 25 est férié.");
+  assert.equal(resumeDuMois("2026-11", 20, [{ jour: "2026-11-11" }], { du: "2026-12-03", au: null, ouvres: 0 }), "Cause compte depuis le 3 décembre.");
+  assert.equal(resumeDuMois("2026-12", 22, noel, null), "22 jours ouvrés, le 25 est férié.");
 });
 
 console.log("=== Les zones de déplacement ===");

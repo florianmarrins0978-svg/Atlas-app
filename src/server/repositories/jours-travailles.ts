@@ -25,12 +25,14 @@ import { avecCivilite } from "@/lib/civilite";
 import {
   bornesDuMois,
   compteDuMois,
+  dansLaPeriode,
   joursOuvresDuMois,
   joursSaisisLus,
   motifCorrectionLu,
   type CompteDuMois,
   type MoisIso,
   type MotifCorrection,
+  type Periode,
 } from "@/lib/jours-travailles";
 import {
   compteParZone,
@@ -67,10 +69,10 @@ export type MoisDesSalaries = {
   ouvres: number;
   feries: { jour: JourIso; nom: string }[];
   /**
-   * Le mois en cours : aujourd'hui, dernier jour compté, et les jours ouvrés
-   * passés. `null` : le mois est fini, il se compte en entier.
+   * Ce que Cause a vu du mois (de l'inscription à aujourd'hui) et ses jours
+   * ouvrés. `null` : le mois entier, fini et après l'inscription.
    */
-  au: { jour: JourIso; ouvres: number } | null;
+  periode: (Periode & { ouvres: number }) | null;
   /** `null` : jamais réglé (l'écran invite alors à le faire, une fois). */
   reglage: ReglageZones | null;
   salaries: SalarieDuMois[];
@@ -82,8 +84,7 @@ export type MoisDesSalaries = {
  */
 export async function moisDesSalaries(ctx: Ctx, mois: MoisIso, aujourdHui: JourIso = jourIso(new Date())): Promise<MoisDesSalaries> {
   const { debut, fin } = bornesDuMois(mois);
-  // Le dernier jour du mois, c'est encore le mois en cours ; le lendemain, il est fini.
-  const jusqua = aujourdHui < fin ? aujourdHui : null;
+
   const [entreprise, equipesNommees, absences, lu] = await Promise.all([
     getEntreprise(ctx),
     listerEquipes(ctx),
@@ -157,6 +158,14 @@ export async function moisDesSalaries(ctx: Ctx, mois: MoisIso, aujourdHui: JourI
   const reglage = reglageLu(entreprise?.zonesDeplacement);
   const avecZones = reglage !== null && reglage.convention !== "aucune";
   const { ouvres, feries } = joursOuvresDuMois(mois, alsaceMoselle);
+  // Rien avant l'inscription (*« il a déjà envoyé novembre via une autre
+  // plateforme »*), rien après aujourd'hui. Le dernier jour du mois, c'est
+  // encore le mois en cours, mais complet ; le lendemain, il est fini.
+  const inscription = entreprise ? jourIso(entreprise.createdAt) : null;
+  const periode: Periode = {
+    du: inscription && inscription > debut ? inscription : null,
+    au: aujourdHui < fin ? aujourdHui : null,
+  };
 
   const morceauxPar = new Map<string, Creneau[]>();
   for (const m of lu.morceaux) {
@@ -182,7 +191,7 @@ export async function moisDesSalaries(ctx: Ctx, mois: MoisIso, aujourdHui: JourI
     const siennes = absences.filter((a) => a.rang === s.rang);
     // Un férié où le planning le met sur un chantier compte travaillé.
     const auPlanning = partsAuPlanning(s.rang, feries.map((f) => f.jour), chantiersPoses, lu.coches, siennes);
-    const compte = compteDuMois(mois, siennes, alsaceMoselle, auPlanning, jusqua);
+    const compte = compteDuMois(mois, siennes, alsaceMoselle, auPlanning, periode);
     const c = lu.corrections.find((x) => x.rang === s.rang);
     const saisi = c?.jours != null ? joursSaisisLus(Number(c.jours)) : null;
     const valeur = saisi ?? compte.calcul;
@@ -209,7 +218,7 @@ export async function moisDesSalaries(ctx: Ctx, mois: MoisIso, aujourdHui: JourI
     alsaceMoselle,
     ouvres: ouvres.length,
     feries,
-    au: jusqua === null ? null : { jour: jusqua, ouvres: ouvres.filter((j) => j <= jusqua).length },
+    periode: periode.du || periode.au ? { ...periode, ouvres: ouvres.filter((j) => dansLaPeriode(j, periode)).length } : null,
     reglage,
     salaries,
   };

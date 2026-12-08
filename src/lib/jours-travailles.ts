@@ -17,14 +17,15 @@
 //     6 novembre 2026 : un férié peut se travailler, et il se compte alors).
 // Une absence notée « week-ends compris » ne retire que ses jours ouvrés.
 //
-// **LE MOIS EN COURS S'ARRÊTE À AUJOURD'HUI** (sa capture du 7 décembre 2026).
-// La planche A du 5 novembre comptait les jours restants travaillés, et le PDF
-// seul le disait : Jean et Pierre, jamais mis au planning, affichaient 22 jours
-// le 7 décembre, dont dix-sept à venir. *« Si j'envoie ça à mon comptable, c'est
-// pas bon. »* Un jour à venir n'est travaillé par personne ; le compte, ses
-// absences, ses fériés travaillés et ses zones s'arrêtent donc au même jour.
-// Les jours d'avant son inscription, eux, comptent : il doit pouvoir envoyer
-// novembre en arrivant le 3 décembre, en notant les absences après coup.
+// **LE COMPTE NE COUVRE QUE CE QUE CAUSE A VU : de l'inscription de
+// l'entreprise à aujourd'hui** (sa capture du 7 décembre 2026, puis sa réponse
+// du 8). La planche A du 5 novembre comptait les jours restants travaillés, et
+// le PDF seul le disait : Jean et Pierre, jamais mis au planning, affichaient
+// 22 jours le 7 décembre, dont dix-sept à venir. *« Si j'envoie ça à mon
+// comptable, c'est pas bon. »* Et avant l'inscription, rien à compter : *« il a
+// déjà envoyé novembre à son comptable via une autre plateforme »*. Le compte,
+// ses absences, ses fériés travaillés et ses zones suivent la même période
+// (`dansLaPeriode`).
 //
 // **La correction ne défait pas le calcul** : les deux restent, et l'écran les
 // montre ensemble. Une absence notée APRÈS une correction change le calcul,
@@ -137,6 +138,18 @@ export type CompteDuMois = {
 };
 
 /**
+ * Les bornes de ce que Cause a vu : `du`, le jour de l'inscription quand il
+ * tombe dans le mois ou après ; `au`, aujourd'hui quand le mois n'est pas fini.
+ * `null` ou absent : pas de borne de ce côté.
+ */
+export type Periode = { du?: JourIso | null; au?: JourIso | null };
+
+/** Ce jour se compte-t-il ? Une seule règle pour le compte, l'écran et le PDF. */
+export function dansLaPeriode(jour: JourIso, periode: Periode): boolean {
+  return (!periode.du || jour >= periode.du) && (!periode.au || jour <= periode.au);
+}
+
+/**
  * Le compte d'un mois pour UN salarié, à partir de SES absences.
  *
  * **Deux absences qui se chevauchent ne retirent pas deux fois le même jour** :
@@ -148,13 +161,12 @@ export function compteDuMois(
   alsaceMoselle = false,
   /** Ce que le planning lui donne à faire, par jour (`partsAuPlanning`) : seuls les fériés sont lus. */
   auPlanning: ReadonlyMap<JourIso, number> = new Map(),
-  /** Le mois en cours : aujourd'hui, dernier jour compté. `null` : le mois est fini. */
-  jusqua: JourIso | null = null
+  /** Ce que Cause a vu de ce mois : de l'inscription à aujourd'hui. Vide : le mois entier. */
+  periode: Periode = {}
 ): CompteDuMois {
-  const passe = (jour: JourIso) => jusqua === null || jour <= jusqua;
   const duMois = joursOuvresDuMois(mois, alsaceMoselle);
-  const ouvres = duMois.ouvres.filter(passe);
-  const feries = duMois.feries.filter((f) => passe(f.jour));
+  const ouvres = duMois.ouvres.filter((j) => dansLaPeriode(j, periode));
+  const feries = duMois.feries.filter((f) => dansLaPeriode(f.jour, periode));
   const { debut, fin } = bornesDuMois(mois);
   let retire = 0;
   let sansNature = 0;
@@ -304,19 +316,33 @@ export function phraseDeLaCorrection(
   return { texte: `${enJours(Math.abs(ecart))} de ${ecart < 0 ? "moins" : "plus"} que le calcul, sans motif`, sansMotif: true };
 }
 
+const quantieme = (j: number) => (j === 1 ? "1ᵉʳ" : String(j));
+
+/** « 3 décembre », « 1ᵉʳ décembre ». */
+function leJour(jour: JourIso): string {
+  return `${quantieme(Number(jour.slice(8, 10)))} ${MOIS_LONGS[Number(jour.slice(5, 7)) - 1]}`;
+}
+
+/** « Cause compte depuis le 3 décembre. » : avant l'inscription, rien n'est compté. */
+export function phraseDeLInscription(du: JourIso): string {
+  return `Cause compte depuis le ${leJour(du)}.`;
+}
+
 /**
- * « 22 jours ouvrés, le 25 est férié. » ; le mois en cours, « Au 7 décembre,
- * 5 jours ouvrés sur 22, le 25 est férié. » : sans le jour, « 22 jours ouvrés »
- * à côté de « 5 jours » se lirait dix-sept jours d'absence.
+ * « 22 jours ouvrés, le 25 est férié. » ; coupé, la période dite :
+ * « Au 7 décembre, 5 jours ouvrés sur 22, le 25 est férié. », « Du 3 au
+ * 8 décembre, 4 jours ouvrés sur 22… ». Sans elle, « 22 jours ouvrés » à côté
+ * de « 5 jours » se lirait dix-sept jours d'absence.
  */
 export function resumeDuMois(
   mois: MoisIso,
   ouvres: number,
   feries: readonly { jour: JourIso }[],
-  /** Le mois en cours : le jour du compte, et ses jours ouvrés passés. `null` : le mois est fini. */
-  au: { jour: JourIso; ouvres: number } | null
+  /** La période comptée et ses jours ouvrés. `null` : le mois entier. */
+  compte: (Periode & { ouvres: number }) | null
 ): string {
-  const quantieme = (j: number) => (j === 1 ? "1ᵉʳ" : String(j));
+  const { fin } = bornesDuMois(mois);
+  if (compte?.du && compte.du > fin) return phraseDeLInscription(compte.du);
   const jours = feries.map((f) => Number(f.jour.slice(8, 10)));
   const ferie =
     jours.length === 0
@@ -324,7 +350,9 @@ export function resumeDuMois(
       : jours.length === 1
         ? `, le ${quantieme(jours[0])} est férié`
         : `, ${jours.slice(0, -1).map(quantieme).join(", ")} et ${jours[jours.length - 1]} fériés`;
-  if (!au) return `${ouvres} jours ouvrés${ferie}.`;
-  const passes = `${nombreDeJours(au.ouvres)} ${au.ouvres < 2 ? "jour ouvré" : "jours ouvrés"}`;
-  return `Au ${quantieme(Number(au.jour.slice(8, 10)))} ${MOIS_LONGS[Number(mois.slice(5, 7)) - 1]}, ${passes} sur ${ouvres}${ferie}.`;
+  if (!compte || (!compte.du && !compte.au)) return `${ouvres} jours ouvrés${ferie}.`;
+  const dernier = leJour(compte.au ?? fin);
+  const periode = compte.du ? `Du ${quantieme(Number(compte.du.slice(8, 10)))} au ${dernier}` : `Au ${dernier}`;
+  const comptes = `${nombreDeJours(compte.ouvres)} ${compte.ouvres < 2 ? "jour ouvré" : "jours ouvrés"}`;
+  return `${periode}, ${comptes} sur ${ouvres}${ferie}.`;
 }
