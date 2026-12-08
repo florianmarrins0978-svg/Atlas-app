@@ -31,11 +31,20 @@ Demander au modèle d'IA de dire à quel travail se rattache l'évacuation : une
 | Ce qu'il tape au clavier | Jamais réécrit. | |
 | Le vrai rendu | **Non éprouvé ici** (pas de clé d'IA) : à juger en dictant sur son espace. | |
 
+## 3. « Évacuation » puis « Évacuation des déchets de… »
+
+| Point | Verdict | Fichier |
+|---|---|---|
+| D'où ça part | La fonction qui écrit la ligne (le nom, puis le détail dessous) refusait un détail déjà dans le nom, jamais un nom déjà dans le détail. | `src/lib/detail-de-la-ligne.ts` |
+| La correction | Un détail qui redit le nom en entier puis le prolonge prend sa place. Ta ligne devient « Arrachage d'un olivier », puis « Évacuation des déchets de l'arrachage de l'olivier. ». | même fichier |
+| Pourquoi pas dans la consigne de l'IA | Le code doit assembler proprement quoi que l'IA réponde. | |
+
 ## Les contrôles
 
 | | |
 |---|---|
 | `test-lignes-vendables.ts` | 4 cas neufs ; le sien vu **rouge** sur l'ancien code, puis vert |
+| `test-detail-de-la-ligne.ts` | 4 cas neufs ; **rouge** (2 cas) avant, vert après |
 | `test-rediger-un-libelle.ts` | neuf ; **rouge** (3 cas) avant, vert après |
 | consignes de l'IA (unités, métier, emplacements, retouches, troncature, lecture de la dictée), flèches | verts |
 | `test-transcription-simulee` | pas joué : il demande la base |
@@ -45,5 +54,4 @@ Demander au modèle d'IA de dire à quel travail se rattache l'évacuation : une
 
 ## Ce qui reste ouvert
 
-- La ligne répète « Évacuation » puis « Évacuation des déchets de… » : le nom du travail, puis son détail qui le redit. Vu sur sa capture, pas traité dans ce lot.
 - « Apport de terreau » sous « Création d'un massif » : rangé là comme la façon de faire du massif. Défendable ; à dire s'il le veut en ligne séparée.

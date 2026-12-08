@@ -39312,3 +39312,11 @@ Tenu par `scripts/test-glisser-une-ligne.ts` (la règle, 12 cas) et `scripts/tes
 **Rédiger n'est pas inventer** (`docs/AGENT.md` §3) : la règle le dit en toutes lettres. **Écarté** : réécrire ce qu'il tape lui-même, qui lui retirerait la main sur son devis.
 
 **Ce qu'aucun contrôle d'ici ne prouve** : ce que le modèle écrit vraiment. Sans clé sur ce poste, cela se juge en dictant sur son espace.
+
+## §655 : Un détail qui redit le nom en entier prend sa place
+
+**8 décembre 2026, sa capture** : « Évacuation » puis « Évacuation des déchets de l'arrachage de l'olivier. ». Le modèle avait le droit d'écrire ce détail (il dit à quel travail l'évacuation sert) ; c'est l'assemblage qui le collait sous un nom qu'il contenait déjà.
+
+**La règle vit dans `libelleAvecDetail`**, que les trois chemins de création d'une ligne appellent (`appliquer-proposition.ts` deux fois, `devis-depuis-dictee.ts`) : un détail qui commence par une ligne du nom, mot entier, et la prolonge, remplace cette ligne à sa place. Aucune correction dans la consigne du modèle : n'importe quelle réponse doit s'assembler proprement.
+
+**Ce qu'elle ne touche pas** : les relectures par le texte (`prestationsDuLibelle`, `prixAttribuable`) ne servent qu'aux lignes sans lien vers leurs prestations ; une ligne dictée porte ce lien (migration 0069).

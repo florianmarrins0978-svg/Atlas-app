@@ -125,6 +125,29 @@
 <td></td>
 </tr>
 </tbody></table></div>
+<h2 id="3--évacuation--puis--évacuation-des-déchets-de-">3. « Évacuation » puis « Évacuation des déchets de… »</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>D'où ça part</td>
+<td>La fonction qui écrit la ligne (le nom, puis le détail dessous) refusait un détail déjà dans le nom, jamais un nom déjà dans le détail.</td>
+<td><code>src/lib/detail-de-la-ligne.ts</code></td>
+</tr>
+<tr>
+<td>La correction</td>
+<td>Un détail qui redit le nom en entier puis le prolonge prend sa place. Ta ligne devient « Arrachage d'un olivier », puis « Évacuation des déchets de l'arrachage de l'olivier. ».</td>
+<td>même fichier</td>
+</tr>
+<tr>
+<td>Pourquoi pas dans la consigne de l'IA</td>
+<td>Le code doit assembler proprement quoi que l'IA réponde.</td>
+<td></td>
+</tr>
+</tbody></table></div>
 <h2 id="les-contrôles">Les contrôles</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -134,6 +157,10 @@
 <tr>
 <td><code>test-lignes-vendables.ts</code></td>
 <td>4 cas neufs ; le sien vu <strong>rouge</strong> sur l'ancien code, puis vert</td>
+</tr>
+<tr>
+<td><code>test-detail-de-la-ligne.ts</code></td>
+<td>4 cas neufs ; <strong>rouge</strong> (2 cas) avant, vert après</td>
 </tr>
 <tr>
 <td><code>test-rediger-un-libelle.ts</code></td>
@@ -163,7 +190,6 @@
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li>La ligne répète « Évacuation » puis « Évacuation des déchets de… » : le nom du travail, puis son détail qui le redit. Vu sur sa capture, pas traité dans ce lot.</li>
 <li>« Apport de terreau » sous « Création d'un massif » : rangé là comme la façon de faire du massif. Défendable ; à dire s'il le veut en ligne séparée.</li>
 </ul>
 </main>
