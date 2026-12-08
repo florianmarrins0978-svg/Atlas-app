@@ -1,3 +1,4 @@
+import { REDIGER_UN_LIBELLE } from "../../../lib/rediger-un-libelle";
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import { getFournisseurTranscription } from "../providers/transcription/fabrique";
 import { estTranscriptionSimulee } from "../providers/transcription/dev";
@@ -105,15 +106,7 @@ Règles absolues :
 - Une réduction en EUROS n'existe pas : « fais-moi 50 € de moins » n'est pas une réduction, ne rends rien.
 - Rien à changer, ou dictée incompréhensible : rends { "retouches": [] }. Ne comble jamais.
 
-Rédiger les libellés, c'est ce qui sépare un devis d'une transcription :
-- Un "libelle" est un LIBELLÉ DE DEVIS, pas la phrase qu'il a prononcée : un groupe nominal court,
-  en français correct, tel qu'un artisan l'écrit sur un document qui part chez un client.
-  « j'aimerais tailler ma haie » → "Taille de haie"
-  « couper les inflorescences des hortensias » → "Taille des inflorescences d'hortensias"
-  « et tondre la pelouse je crois » → "Tonte de la pelouse"
-  Pas de « je », pas de verbe conjugué, pas d'hésitation, pas de point final ; une majuscule au début.
-  Ni tiret ni point médian au milieu d'un libellé, rien que des phrases normales :
-  « Taille de haie, façade et retour ».
+${REDIGER_UN_LIBELLE}
 - Un travail = une ligne. Ne fonds pas deux travaux dans un même libellé, n'en découpe pas un en deux.
 - Une ligne du devis porte DÉJÀ ce travail à l'identique ? Ne l'ajoute pas une seconde fois. S'il en
   précise la mesure ou le prix, c'est une "quantite" ou un "prix" sur cette ligne-là.

@@ -463,5 +463,62 @@ cas("un montant illisible ne produit pas de répartition fantaisiste", () => {
   assert.equal(repartir("1100.00", [null, "250.00"], 9), null);
 });
 
+// ─── Un accessoire rejoint le travail qu'il NOMME — 8 décembre 2026 ───────
+//
+// Sa capture du matin : « Évacuation des déchets de l'arrachage de l'olivier »
+// rangée sous la haie de cyprès, parce que la haie était dictée la première.
+// *« À chaque fois que je dicte, il m'organise les choses n'importe comment. »*
+// L'accessoire allait toujours sur la première ligne, quoi qu'il dise.
+
+/** Sa dictée du 8 décembre 2026, telle que le modèle l'a rendue. */
+const DICTEE_OLIVIER = [
+  { libelle: "Taille de réduction d'une haie de cyprès", nature: "haie", espece: "cyprès" },
+  { libelle: "Arrachage d'un olivier", nature: "dessouchage", espece: "olivier" },
+  {
+    libelle: "Évacuation",
+    nature: "evacuation",
+    detail: "Évacuation des déchets de l'arrachage de l'olivier.",
+  },
+  { libelle: "Taille de cohabitation d'un olivier", nature: "elagage", espece: "olivier" },
+  { libelle: "Plantation", nature: "plantation" },
+];
+
+cas("l'évacuation de l'arrachage de l'olivier rejoint l'arrachage, pas la haie", () => {
+  const { lignes } = lignesVendables(DICTEE_OLIVIER);
+  const haie = lignes.find((l) => l.membres.includes("Taille de réduction d'une haie de cyprès"))!;
+  const arrachage = lignes.find((l) => l.membres.includes("Arrachage d'un olivier"))!;
+  assert.deepEqual(haie.membres, ["Taille de réduction d'une haie de cyprès"], "la haie a reçu l'évacuation de l'olivier");
+  assert.deepEqual(arrachage.membres, ["Arrachage d'un olivier", "Évacuation"]);
+});
+
+cas("un accessoire qui ne nomme aucun travail reste sur la ligne principale", () => {
+  const { lignes } = lignesVendables([
+    { libelle: "Taille de réduction d'une haie de cyprès", nature: "haie" },
+    { libelle: "Arrachage d'un olivier", nature: "dessouchage" },
+    { libelle: "Évacuation des déchets", nature: "evacuation" },
+  ]);
+  assert.deepEqual(lignes[0].membres, ["Taille de réduction d'une haie de cyprès", "Évacuation des déchets"]);
+});
+
+cas("un accessoire qui désigne deux travaux à égalité ne choisit pas : ligne principale", () => {
+  // « olivier » vaut pour l'arrachage ET la taille de l'olivier : deviner
+  // serait ranger au hasard, on garde la règle d'avant.
+  const { lignes } = lignesVendables([
+    { libelle: "Taille de réduction d'une haie de cyprès", nature: "haie" },
+    { libelle: "Arrachage d'un olivier", nature: "dessouchage" },
+    { libelle: "Taille de cohabitation d'un olivier", nature: "elagage" },
+    { libelle: "Évacuation des déchets de l'olivier", nature: "evacuation" },
+  ]);
+  assert.deepEqual(lignes[0].membres, ["Taille de réduction d'une haie de cyprès", "Évacuation des déchets de l'olivier"]);
+});
+
+cas("« évacuation du gros bois » ne quitte pas l'abattage pour la fente du bois", () => {
+  // Sa règle du 7 août : abattage, broyage, évacuation sur une ligne, la fente
+  // à part. Le mot « bois » est la matière, il ne désigne aucun travail.
+  const { lignes } = lignesVendables(DICTEE);
+  const fente = lignes.find((l) => l.membres.includes("Fendage du bois"))!;
+  assert.deepEqual(fente.membres, ["Fendage du bois"]);
+});
+
 console.log(`\n${echecs === 0 ? "✅ Toutes les vérifications passent." : `❌ ${echecs} échec(s).`}`);
 process.exit(echecs === 0 ? 0 : 1);

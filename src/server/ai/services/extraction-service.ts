@@ -1,5 +1,6 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import { METIER_ATLAS } from "../../../lib/metier-atlas";
+import { REDIGER_UN_LIBELLE } from "../../../lib/rediger-un-libelle";
 import type { FournisseurLLM } from "../providers/llm/interface";
 import { PropositionExtractionSchema, type ResultatExtraction } from "../schemas/extraction";
 import { erreurIA } from "../errors";
@@ -98,6 +99,9 @@ Règles absolues :
       grosses charpentières qui partent vers le voisin on les retient »
       -> "libelle": "Élagage d'un frêne",
          "detail": "Suppression du bois mort, allègement, rétention des grosses charpentières qui partent vers le voisin."
+
+${REDIGER_UN_LIBELLE}
+  "libelle" nomme le travail ; ses mesures restent dans "description", sa façon de faire dans "detail".
 
 Règle de complétude, aussi importante que celle de non-invention :
 - **Chaque action de travail décrite dans le texte donne UNE prestation.** Ne
