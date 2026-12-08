@@ -39480,7 +39480,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 **« Poser » n'est plus `aria-disabled`.** Il disait « indisponible » aux lecteurs d'écran alors qu'il répond (il dit ce qui manque), et Playwright refuse d'appuyer un bouton ainsi marqué : `test-bloquer-sans-devis-e2e` attendait 45 s. Il reste pâle tant qu'il manque quelque chose.
 
-**Ce qui reste en dehors, et c'est assumé dans `TODO.md`** : le nom touché dans le tiroir (`data-poser`) pose encore le bloc entier par `planifierChantierAction`. `planifierDansLaTransaction` et ses autres appelants ne bougent pas.
+**Le tiroir aussi, sur sa réponse du soir** (*« je suis d'accord pour ta recommandation »*). Le nom touché dans le tiroir (`data-poser`), et le devis expiré posé sans renvoi, passent par `poser(chantier, jour, cle)` (`PlanningClient.tsx`) : les moitiés du jour que `moitiesDOfficeDe` coche, la lecture de la carte, puis `poserDesMoities`. **Sans durée connue, rien ne se pose** : la carte du jour s'ouvre sur lui (`ouvert.retenu`), ses cases à cocher, plutôt que d'inventer la journée par défaut ; le tiroir écrit alors « sans durée » (`ditCeQuIlOccupe`). La place libre d'un jour se lit une fois, `moitiesSansPlace` (`src/lib/planning-jour.ts`). `planifierChantierAction` ne servait plus qu'à ce geste : retirée, ses suites passent à `poserLesMoitiesAction`. `planifierDansLaTransaction` et ses autres appelants (client neuf, pose à sa place, fiche du chantier) ne bougent pas : ils posent un client dont la durée vient du geste lui-même.
 
 ## §663 : Le jour touché à l'écran d'envoi lit la carte du calendrier, sur dix-huit mois
 

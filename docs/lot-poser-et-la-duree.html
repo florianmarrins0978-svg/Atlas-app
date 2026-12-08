@@ -165,11 +165,37 @@
 <td><strong>pas regardé ici</strong> : il faut un serveur, donc son « oui »</td>
 </tr>
 </tbody></table></div>
-<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<h2 id="le-tiroir-sur-ton-accord-du-soir">Le tiroir, sur ton accord du soir</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>le nom touché dans le tiroir</td>
+<td>pose les moitiés de CE jour, cochées par sa durée, par la même règle que la carte</td>
+</tr>
+<tr>
+<td>le devis expiré posé sans le renvoyer</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>une durée inconnue</td>
+<td>rien ne se pose : la carte du jour s'ouvre sur lui, ses cases à cocher ; le tiroir écrit « sans durée »</td>
+</tr>
+<tr>
+<td>retiré</td>
+<td><code>planifierChantierAction</code>, qui ne servait plus qu'à poser le bloc entier</td>
+</tr>
+<tr>
+<td>éprouvé</td>
+<td><code>test-planning-jour.ts</code> vu rouge puis vert ; <code>test-planning-action.ts</code> (base) écrit pour un jour puis un autre, <strong>pas joué</strong> ; suites navigateur inchangées, <strong>pas jouées</strong></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-et-qui-le-tranche">Ce qui reste, et qui le tranche</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
-<li><strong>Le nom touché dans le tiroir pose encore le bloc entier d'un coup.</strong> Ce geste-là (<code>data-poser</code>, <code>TiroirDuBas.tsx</code>) n'était pas sur la planche, et je ne l'ai pas changé. Mais il fait deux façons de poser un chantier. Recommandation : le faire passer par la même règle, moitiés cochées d'office, une durée inconnue ouvrant les cases de la carte. <strong>À lui de dire oui.</strong></li>
-<li><strong>La batterie</strong> (niveau 3 : planning, actions, dépôt) et <strong>les écrans à regarder</strong> : seulement avec son « oui ». Sans elle, rien ne part sur <code>main</code>.</li>
+<li><strong>La batterie</strong> (niveau 3 : planning, actions, dépôt) et <strong>les écrans à regarder</strong> : seulement avec ton « oui ». Sans elle, rien ne part sur <code>main</code>.</li>
 </ul>
 </main>
 </body>

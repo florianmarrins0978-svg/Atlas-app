@@ -51,14 +51,18 @@ corrigé à la racine, pas de code mort. »*
 | batterie | **pas jouée**, sa consigne |
 | écran | **pas regardé ici** : il faut un serveur, donc son « oui » |
 
-## Ce qui reste ouvert, et qui le tranche
+## Le tiroir, sur ton accord du soir
 
-- **Le nom touché dans le tiroir pose encore le bloc entier d'un coup.** Ce
-  geste-là (`data-poser`, `TiroirDuBas.tsx`) n'était pas sur la planche, et je
-  ne l'ai pas changé. Mais il fait deux façons de poser un chantier.
-  Recommandation : le faire passer par la même règle, moitiés cochées
-  d'office, une durée inconnue ouvrant les cases de la carte. **À lui de
-  dire oui.**
+| | |
+|---|---|
+| le nom touché dans le tiroir | pose les moitiés de CE jour, cochées par sa durée, par la même règle que la carte |
+| le devis expiré posé sans le renvoyer | idem |
+| une durée inconnue | rien ne se pose : la carte du jour s'ouvre sur lui, ses cases à cocher ; le tiroir écrit « sans durée » |
+| retiré | `planifierChantierAction`, qui ne servait plus qu'à poser le bloc entier |
+| éprouvé | `test-planning-jour.ts` vu rouge puis vert ; `test-planning-action.ts` (base) écrit pour un jour puis un autre, **pas joué** ; suites navigateur inchangées, **pas jouées** |
+
+## Ce qui reste, et qui le tranche
+
 - **La batterie** (niveau 3 : planning, actions, dépôt) et **les écrans à
-  regarder** : seulement avec son « oui ». Sans elle, rien ne part sur
+  regarder** : seulement avec ton « oui ». Sans elle, rien ne part sur
   `main`.

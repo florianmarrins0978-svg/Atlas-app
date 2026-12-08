@@ -6,7 +6,7 @@ Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (de
 
 ## POSER ET LA DURÉE, SA VERSION (8 décembre 2026) : CODÉE SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, BATTERIE À JOUER AVEC SON OUI
 
-Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Niveau 3, ni batterie ni suite navigateur jouées. Reste ouvert : le nom touché dans le tiroir pose encore le bloc entier. `ARCHITECTURE.md` §662, `docs/lot-poser-et-la-duree.md`.
+Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Le tiroir pose de même, et une durée inconnue ouvre les cases de la carte. Niveau 3, ni batterie ni suite navigateur jouées. `ARCHITECTURE.md` §662, `docs/lot-poser-et-la-duree.md`.
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES À CHOISIR, RIEN N'EST CODÉ
 
