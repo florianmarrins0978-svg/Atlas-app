@@ -1,5 +1,9 @@
 # État du projet
 
+## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+
+L'enveloppe `.atlas-ligne` se referme par sa rangée de grille au lieu d'un `max-height` écrit en dur ; ses plafonds sont retirés partout (`ARCHITECTURE.md` §661). Sur `claude/gallant-johnson-beqkt5`. Niveau 3 : la batterie attend son « oui », puis `main`. Écrans à regarder : le devis avec une description longue, le retrait d'une ligne (devis, planning, tarifs, accueil).
+
 ## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : CODÉE, PAS SUR `main`
 
 `lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Batterie de niveau 3 à autoriser.

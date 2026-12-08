@@ -39449,3 +39449,20 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le pied du PDF** : « le mois n'est pas fini, les jours à venir ne sont pas comptés », et `phraseDeLInscription` quand le mois est coupé au début | avec des zones, « Le mois » ne paraît pas en tête : c'est le pied qui le dit au comptable. La colonne « Le mois » se coupe désormais comme « Entreprise » : la phrase plus longue sortait de la marge |
 
 **Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre). Éprouvé par `scripts/test-jours-travailles.ts` (vu rouge : 22 au lieu de 5, puis 22 au lieu de 4) et `scripts/test-jours-travailles-repo.ts` (ses entreprises vieillies avant novembre, plus une inscrite le 18 novembre : neuf jours).
+
+## §661 : L'enveloppe d'une ligne qu'on retire se referme par sa rangée de grille, sans plafond écrit
+
+**Sa capture du 8 décembre 2026** : *« quand j'écris dans une ligne avec beaucoup de mots, la ligne pour marquer le prix disparaît »*. Trois arbres décrits en douze lignes sur une ligne du devis : la quantité se voyait, l'unité, le prix et le montant non.
+
+**La racine.** `.atlas-ligne` se refermait en animant `max-height` jusqu'à zéro, avec `overflow: hidden`. Une transition de `max-height` doit partir d'un nombre : chaque écran en écrivait un (`LigneRetirable` 170 px d'office, 70 pour les tarifs et les informations, 64 pour le planning, 420 sur la ligne du devis), et tout ce qui dépassait était masqué au repos. Aucun nombre ne pouvait être juste, puisque c'est lui qui écrit la description.
+
+| Décision | Pourquoi |
+|---|---|
+| **l'enveloppe est une grille d'une rangée, `1fr` au repos, `0fr` retirée**, et c'est `grid-template-rows` qui se transitionne | `1fr` vaut la hauteur du contenu, quelle qu'elle soit : plus aucun plafond à deviner. Chrome 107, Safari 16 et Firefox 66 animent la rangée |
+| **`.atlas-chute` porte `min-height: 0`** | sans lui, la rangée ne descend pas sous la hauteur de son contenu, et la ligne retirée garderait sa place |
+| **`overflow: hidden` reste sur l'enveloppe, qui ne bouge pas** | c'est elle qui coupe le contenu qui tombe (`translateY(46px)`) ; posé sur la chute, il descendrait avec elle |
+| **`grid-template-columns: minmax(0, 1fr)`** | une colonne de grille `auto` grandirait à la largeur minimale du contenu (la colonne qui glisse de `LigneRetirable`) ; celle-ci reste la largeur de l'enveloppe, comme le bloc d'avant |
+| **`hauteurMax` retiré de `LigneRetirable`** et de ses quatre appelants, `maxHeight: 420` retiré du devis, `!important` retiré de `[data-retiree="oui"]` | il n'écrasait plus qu'un style en ligne qui n'existe plus |
+| **le saut de page du devis passe dans `.atlas-chute`** | un second enfant de l'enveloppe ouvrirait une rangée implicite qui ne se refermerait pas ; il tombe désormais avec sa ligne |
+
+Éprouvé par `scripts/test-ligne-retirable-entiere.ts` (sa description, la vraie feuille compilée, 390 px : vu rouge, 199 px cachés ; le retrait vu rouge quand la transition est retirée) et, sur le devis, par le cas ajouté à `scripts/test-saisie-ne-retire-pas-la-ligne-e2e.ts`.

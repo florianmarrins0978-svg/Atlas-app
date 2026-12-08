@@ -1755,11 +1755,7 @@ export default function DevisCompletClient(props: Props) {
             className="atlas-ligne -mr-5 pr-5"
             data-glisser-carte
             data-retiree={retraits.estRetire(l.id) ? "oui" : "non"}
-            // Une ligne de devis porte un libellé sur plusieurs lignes, une
-            // quantité, un prix : elle monte bien au-delà de 170 px, et
-            // l'enveloppe la tronquerait au repos.
             style={{
-              maxHeight: enMain ? "none" : 420,
               // Tenue sous le doigt, rien ne se sélectionne : le téléphone
               // ouvrirait sa loupe au lieu de laisser la ligne glisser.
               ...(tenue ? { WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } : {}),
@@ -1782,8 +1778,11 @@ export default function DevisCompletClient(props: Props) {
                 : {}),
             }}
           >
-          {sautDevant(`ligne:${l.id}`)}
+          {/* Le saut de page DANS la chute : l'enveloppe se referme par son
+              unique rangée de grille (`globals.css`), un second enfant y
+              ouvrirait une rangée qui ne se refermerait pas. */}
           <div className="atlas-chute">
+          {sautDevant(`ligne:${l.id}`)}
           <div
             className="grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
             style={{

@@ -412,7 +412,6 @@ function ListeTextes({
               onRetirer={() =>
                 onRetirer(item.id, item.libelle ? `« ${item.libelle} »` : `cette ligne de ${label.toLowerCase()}`)
               }
-              hauteurMax={70}
               className="flex items-center"
             >
               <input

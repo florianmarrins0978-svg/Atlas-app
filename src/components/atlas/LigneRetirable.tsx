@@ -39,7 +39,6 @@ export default function LigneRetirable({
   retiree,
   onRetirer,
   refus,
-  hauteurMax = 170,
   plage,
   className,
   style,
@@ -59,12 +58,6 @@ export default function LigneRetirable({
   onRetirer: () => void;
   /** Présent, il remplace « Retirer » — la ligne ne peut pas partir, et dit pourquoi. */
   refus?: string;
-  /**
-   * La hauteur d'où la ligne tombe. Une ligne plus haute que cette valeur
-   * serait tronquée au repos : `.atlas-ligne` masque ce qui dépasse pour
-   * pouvoir se refermer.
-   */
-  hauteurMax?: number;
   /**
    * Le fond de la ligne, quand elle en a un.
    *
@@ -86,7 +79,6 @@ export default function LigneRetirable({
       className="atlas-ligne"
       data-retiree={retiree ? "oui" : "non"}
       style={{
-        maxHeight: hauteurMax,
         backgroundColor: plage?.fond,
         borderRadius: plage ? (plage.rayon ?? 4) : undefined,
       }}
