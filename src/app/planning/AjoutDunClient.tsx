@@ -1,15 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { colors, surPlein } from "@/lib/design-tokens";
-import type { JourIso } from "@/lib/disponibilites";
+import { colors, surPlein, voile } from "@/lib/design-tokens";
+import type { Creneau, JourIso } from "@/lib/disponibilites";
 import { ChampRecherche } from "@/components/atlas/ChampRecherche";
 // **Les types se prennent par `import type`, jamais dans l'import des actions.**
 // Un fichier « use server » réexporté par Next ne laisse survivre que des
 // valeurs ; un nom de type y meurt à l'évaluation et emporte TOUTES les actions
 // de l'écran (`scripts/test-actions-serveur-sans-export-de-type.ts`).
 import type { ClientProposé } from "./actions";
-import type { QuandPoser } from "@/lib/planning-jour";
+import { DEMIS, moitiesDe, quandDesMoities, type Demi, type QuandPoser } from "@/lib/planning-jour";
+import {
+  ditCeQuiResteAPoser,
+  ditLaDureeDeLaLigne,
+  ditLeResteAPoser,
+  dureeLue,
+  MANQUE_LA_DUREE,
+  moitiesDOffice,
+  poserLesMoities,
+  type ChantierAPoser,
+} from "@/lib/creneaux-chantier";
 import { chercherDesClientsAction, poserUnClientAction, poserDuTempsAction } from "./actions";
 import type { ChantierPlanning } from "./types-du-planning";
 import { Rubrique } from "./ElementsDuPlanning";
@@ -232,7 +242,15 @@ export function AjoutDeTemps({
  * **Trois états, et un seul écran** : on tape un nom ; s'il est connu on le
  * touche, sinon les trois cases de sa fiche s'ouvrent. Puis le matin,
  * l'après-midi, ou les deux, et c'est posé. Tant que rien n'est tapé, ce qui
- * attend un jour se lit dessous (`enAttente`, sa planche du 7 décembre 2026).
+ * attend un jour se lit dessous (sa planche du 7 décembre 2026).
+ *
+ * **Un chantier qui attend se retient comme un client** (sa version du
+ * 8 décembre 2026, `appli/soignee/poser-et-la-duree.html`) : *« si le client a
+ * déjà une durée, pourquoi je peux poser seulement la demi-journée ? »*. Touché,
+ * il prend la place de la recherche, sa durée se lit en titre et ses cases se
+ * cochent d'office (`moitiesDOffice`) ; une moitié décochée reste à poser, et
+ * le bandeau le dit. « Poser » n'écrit que les moitiés cochées de ce jour :
+ * trois jours se posent jour par jour, où il veut.
  *
  * **La durée se choisit ICI et nulle part ailleurs**, et ce n'est pas une
  * exception oubliée : partout ailleurs le moment réécrivait ce que le devis
@@ -243,13 +261,26 @@ export function AjoutDunClient({
   jour,
   onAnnuler,
   onPose,
-  enAttente,
+  aPoser,
+  autresEnAttente,
+  pleines,
+  poserLesMoities: poserSurLeJour,
 }: {
   jour: JourIso;
   onAnnuler: () => void;
   onPose: (chantier: ChantierPlanning) => void;
-  /** Ce qui attend un jour, lu sous la recherche tant que rien n'est tapé. */
-  enAttente: React.ReactNode;
+  /**
+   * Ce qui attend un jour et se pose ici : sans date (`combien` vide), ou une
+   * part rendue (`combien`, en demi-journées). Lu sous la recherche tant que
+   * rien n'est tapé.
+   */
+  aPoser: { chantier: ChantierPlanning; combien: number | null }[];
+  /** Les devis envoyés et expirés : leur geste à eux, sous les autres. */
+  autresEnAttente: React.ReactNode[];
+  /** Les moitiés de ce jour où il n'y a plus de place. */
+  pleines: readonly Demi[];
+  /** Pose les moitiés cochées d'un chantier qui attend ; rend le refus, ou rien. */
+  poserLesMoities: (chantierId: string, jour: JourIso, moities: Demi[]) => Promise<string | null>;
 }) {
   const [saisie, setSaisie] = useState("");
   /**
@@ -266,6 +297,8 @@ export function AjoutDunClient({
     clients: [],
   });
   const [retenu, setRetenu] = useState<ClientProposé | null>(null);
+  /** Le chantier qui attend, touché dans la liste : il tient la place du client. */
+  const [attente, setAttente] = useState<ChantierPlanning | null>(null);
   const [fiche, setFiche] = useState({ telephone: "", email: "", adresse: "" });
   const [quand, setQuand] = useState<QuandPoser | null>(null);
   const [enCours, setEnCours] = useState(false);
@@ -283,7 +316,7 @@ export function AjoutDunClient({
    */
   const mot = saisie.trim();
   useEffect(() => {
-    if (retenu) return;
+    if (retenu || attente) return;
     if (mot.length < 2) return;
     let vivant = true;
     const minuteur = setTimeout(() => {
@@ -306,7 +339,7 @@ export function AjoutDunClient({
       vivant = false;
       clearTimeout(minuteur);
     };
-  }, [mot, retenu]);
+  }, [mot, retenu, attente]);
 
   /** Ce que le serveur a répondu POUR CE MOT — rien d'autre ne s'affiche. */
   const trouves = reponse.mot === mot ? reponse.clients : [];
@@ -315,8 +348,33 @@ export function AjoutDunClient({
   // **« Inconnu » n'apparaît qu'une fois la réponse arrivée.** Sans cette
   // attente, la phrase clignoterait à chaque lettre — et un client connu se
   // verrait annoncer comme inconnu le temps d'un aller-retour.
-  const inconnu = retenu === null && !cherche && trouves.length === 0 && mot.length >= 2;
-  const manque = retenu === null && mot.length < 2 ? "Il manque le nom du client." : quand === null ? MANQUE_LA_DUREE : null;
+  const inconnu = retenu === null && attente === null && !cherche && trouves.length === 0 && mot.length >= 2;
+
+  /** Les moitiés cochées, dans l'ordre du jour. */
+  const cochees = DEMIS.filter((d) => moitiesDe(quand)[d]);
+  /**
+   * **Le refus de « Poser » est celui du serveur**, lu dans la même règle
+   * (`poserLesMoities`) : rien de coché, un jour déjà posé, plus que ce qui
+   * reste. Deux écritures finiraient par se contredire (`CLAUDE.md` §3).
+   */
+  const pose = attente ? poserLesMoities(aPoserDe(attente), posesDe(attente), jour, cochees) : null;
+  const manque = pose
+    ? "refus" in pose
+      ? pose.refus
+      : null
+    : retenu === null && mot.length < 2
+      ? "Il manque le nom du client."
+      : quand === null
+        ? MANQUE_LA_DUREE
+        : null;
+
+  function retenir(c: ChantierPlanning) {
+    setAttente(c);
+    setSaisie("");
+    setRefus(null);
+    const d = moitiesDOffice(aPoserDe(c), posesDe(c), jour, pleines);
+    setQuand(quandDesMoities({ matin: d.includes("matin"), apres_midi: d.includes("apres_midi") }));
+  }
 
   function poser() {
     if (enCours) return;
@@ -326,6 +384,15 @@ export function AjoutDunClient({
     }
     setRefus(null);
     setEnCours(true);
+    if (attente) {
+      // **Le geste se referme de lui-même une fois posé** : c'est la carte qui
+      // le tient (`poserLesMoities`, PlanningClient). Ici, seul un refus revient.
+      void poserSurLeJour(attente.id, jour, cochees).then((r) => {
+        setEnCours(false);
+        if (r) setRefus(r);
+      });
+      return;
+    }
     poserUnClientAction(jour, quand, {
       nom: retenu?.nom ?? saisie,
       // **On n'envoie SA saisie que pour un client inconnu.** Sur un client
@@ -355,7 +422,20 @@ export function AjoutDunClient({
 
   return (
     <div className="pt-1">
-      {retenu ? (
+      {attente ? (
+        <LigneAChoisir
+          data-atlas="client-retenu"
+          nom={nomDe(attente)}
+          sous={sousDe(attente, null)}
+          coche
+          mot="Changer"
+          onClick={() => {
+            setAttente(null);
+            setQuand(null);
+            setRefus(null);
+          }}
+        />
+      ) : retenu ? (
         <LigneAChoisir
           data-atlas="client-retenu"
           nom={retenu.nom}
@@ -385,8 +465,28 @@ export function AjoutDunClient({
         />
       )}
 
-      {retenu ? null : mot.length === 0 ? (
-        enAttente
+      {retenu || attente ? null : mot.length === 0 ? (
+        aPoser.length + autresEnAttente.length > 0 ? (
+          <div data-atlas="en-attente">
+            <Rubrique className="mb-0.5 mt-[18px]">En attente d’un jour</Rubrique>
+            {/* **« Choisir », et la durée à côté du nom** — sa demande du
+                8 décembre 2026 : *« qu'on sache, avant d'avoir cliqué dessus,
+                combien de jours il dure »*. Une part rendue dit ce qui reste,
+                en jours. */}
+            {aPoser.map(({ chantier: c, combien }) => (
+              <LigneAChoisir
+                key={c.id}
+                {...(combien === null ? { "data-qui": c.id } : { "data-qui-morceau": c.id })}
+                nom={nomDe(c)}
+                duree={ditLaDureeDeLaLigne(aPoserDe(c), posesDe(c))}
+                sous={sousDe(c, combien === null ? null : ditCeQuiResteAPoser(combien))}
+                mot="Choisir"
+                onClick={() => retenir(c)}
+              />
+            ))}
+            {autresEnAttente}
+          </div>
+        ) : null
       ) : trouves.length > 0 ? (
         <div className="mt-1">
           {trouves.map((c) => (
@@ -433,7 +533,16 @@ export function AjoutDunClient({
         </>
       ) : null}
 
-      <CasesDuMoment retenu={quand} onChoisir={setQuand} titre="Durée du chantier" />
+      <CasesDuMoment
+        retenu={quand}
+        onChoisir={(q) => {
+          setQuand(q);
+          setRefus(null);
+        }}
+        titre="Durée du chantier"
+        duree={attente ? (dureeLue(aPoserDe(attente), posesDe(attente)) ?? undefined) : undefined}
+        reste={attente ? ditLeResteAPoser(aPoserDe(attente), posesDe(attente), jour, cochees) : null}
+      />
 
       <PiedDAjout
         repere="poser-le-client"
@@ -447,8 +556,33 @@ export function AjoutDunClient({
   );
 }
 
-/** Ce que « Poser » répond quand aucune case n'est cochée. */
-const MANQUE_LA_DUREE = "Il manque la durée : le matin, l’après-midi, ou les deux.";
+/** Le chantier qui attend, dans les mots de la règle de la pose. */
+function aPoserDe(c: ChantierPlanning): ChantierAPoser {
+  return {
+    jour: c.datePlanifiee as JourIso | null,
+    moment: c.creneauDebut,
+    dureeDemiJournees: c.dureeDemiJournees,
+    dureePrevue: c.dureePrevue,
+  };
+}
+
+/** Où il est déjà posé, demi-journée par demi-journée. */
+function posesDe(c: ChantierPlanning): Creneau[] {
+  return (c.creneaux ?? []) as Creneau[];
+}
+
+/** Le client d'abord, comme il le cherche ; le chantier dessous. */
+export function nomDe(c: ChantierPlanning): string {
+  return c.clientNom || c.nom;
+}
+
+/** Ce qu'on lit sous le nom : le chantier, puis ce qui attend. */
+export function sousDe(c: ChantierPlanning, attend: string | null): string | null {
+  const morceaux = [c.clientNom ? c.nom : null, attend].filter((m): m is string => Boolean(m));
+  if (morceaux.length === 0) return null;
+  const phrase = morceaux.join(", ");
+  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+}
 
 /**
  * UNE LIGNE QU'ON TOUCHE — un client trouvé, retenu, ou ce qui attend un jour.
@@ -463,6 +597,7 @@ export function LigneAChoisir({
   sous,
   mot,
   coche,
+  duree,
   onClick,
   ...reste
 }: {
@@ -470,6 +605,8 @@ export function LigneAChoisir({
   sous: string | null;
   mot: string;
   coche?: boolean;
+  /** La durée à côté du nom, sur fond d'or voilé : « 3 jours », « Sans durée ». */
+  duree?: string;
   onClick: () => void;
 } & Record<string, unknown>) {
   const dedans = (
@@ -488,6 +625,15 @@ export function LigneAChoisir({
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-[16px]" style={{ color: colors.ink }}>
           {nom}
+          {duree && (
+            <span
+              data-atlas="duree-de-la-ligne"
+              className="ml-2 inline-block rounded-[6px] px-2 py-0.5 align-[2px] text-[13.5px] font-semibold leading-[1.35]"
+              style={{ background: voile(colors.or, 0.2), color: colors.ink }}
+            >
+              {duree}
+            </span>
+          )}
         </span>
         {sous && (
           <span className="mt-0.5 truncate text-[13.5px]" style={{ color: colors.inkSoft }}>
@@ -533,6 +679,11 @@ export function LigneAChoisir({
  * professionnel »*. Ils étaient deux capsules sur deux lignes. « Poser » reste
  * pâle tant qu'il manque quelque chose, et se remplit quand tout y est ;
  * touché trop tôt, il dit ce qui manque plutôt que de ne rien faire.
+ *
+ * **Pâle, il n'est pas désactivé** : il répond toujours, en disant ce qui
+ * manque. Le déclarer `aria-disabled` mentait à ceux qui lisent l'écran à voix
+ * haute, et un doigt de robot refusait de l'appuyer : la suite du client connu
+ * attendait 45 secondes un bouton qui aurait répondu (8 décembre 2026).
  */
 function PiedDAjout({
   repere,
@@ -570,7 +721,6 @@ function PiedDAjout({
         <button
           type="button"
           data-atlas={repere}
-          aria-disabled={!plein}
           onClick={onPoser}
           className="min-h-[44px] min-w-[124px] cursor-pointer rounded-full px-[26px] text-[15px] font-semibold transition-[background-color,color,border-color] duration-200 ease-out motion-reduce:transition-none"
           style={{

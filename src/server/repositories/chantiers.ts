@@ -21,7 +21,6 @@ import {
   departPossible,
   dureeDuChantier,
   dureeEnDemiJournees,
-  DUREE_PAR_DEFAUT_DEMI_JOURNEES,
   type Creneau,
   type JourIso,
   type Moment,
@@ -38,7 +37,7 @@ import {
 } from "../../lib/equipes-par-jour";
 import { seuilMemoireCalendrier } from "../../lib/onglet-chantier";
 import {
-  avecLaDemi,
+  poserLesMoities,
   creneauxOccupes,
   deplacerCeQueLeJourPorte,
   type MomentDArrivee,
@@ -697,33 +696,60 @@ export async function creneauxDunChantier(ctx: Ctx, chantierId: string): Promise
 }
 
 /**
- * REPOSER UNE DEMI-JOURNÉE qui attendait une place.
+ * POSER LES MOITIÉS COCHÉES D'UN JOUR — sa version du 8 décembre 2026.
  *
- * *« La demi-journée de Mr Julien qui a été retirée peut être replacée. »* Elle
- * se pose où il veut — y compris sur un autre jour, y compris à côté de ce que
- * le chantier occupe déjà.
+ * Le client retenu dans « Ajouter », ses cases cochées, « Poser » : seules
+ * ces moitiés-là rejoignent ses créneaux, où qu'elles tombent, et ce que la
+ * durée demande en plus attend dans la liste (`poserLesMoities`). Une
+ * demi-journée rendue qui se repose au doigt passe par la même porte : c'est
+ * une moitié cochée.
  *
- * **On ne repose que ce qui manque** : reposer alors que tout est déjà placé
- * ferait occuper une demi-journée de plus que le devis n'en vend, et le
- * calendrier compterait une charge que personne ne fait.
+ * **La durée s'écrit ici, et seulement quand elle n'était pas en base** : lue
+ * de sa dictée, ou faite des cases quand personne ne l'a dite. Une durée déjà
+ * en base ne bouge pas : c'est ce qu'il a vendu (§308).
+ *
+ * **Rend le refus, ne lève pas** : l'appelant finit dans un écran, où une
+ * exception d'action serveur n'arrive jamais jusqu'au patron (`AGENTS.md`).
  */
-export async function reposerDemiJournee(
+export async function poserDesMoities(
   ctx: Ctx,
   chantierId: string,
   jour: JourIso,
-  demi: Moment
-) {
+  moities: readonly Moment[]
+): Promise<{ refus: string } | { creneaux: Creneau[]; duree: number }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const pose = await lirePose(tx, ctx, chantierId);
-    if (!pose) return null;
-    const actuels = await lireLesCreneaux(tx, chantierId);
-    const occupes = creneauxOccupes(pose, actuels);
-    const demande = pose.dureeDemiJournees ?? DUREE_PAR_DEFAUT_DEMI_JOURNEES;
-    if (occupes.length >= demande) return null;
-    const suivants = avecLaDemi(pose, actuels, { jour, moment: demi } as Creneau);
-    if (suivants.length === occupes.length) return null; // déjà là
-    await ecrireLesCreneaux(tx, ctx, chantierId, suivants);
-    return { poses: suivants.length };
+    const [c] = await tx
+      .select({
+        jour: chantiers.datePlanifiee,
+        moment: chantiers.creneauDebut,
+        duree: chantiers.dureeDemiJournees,
+        dureePrevue: chantiers.dureePrevue,
+      })
+      .from(chantiers)
+      .where(
+        and(
+          eq(chantiers.id, chantierId),
+          eq(chantiers.entrepriseId, ctx.entrepriseId),
+          isNull(chantiers.deletedAt)
+        )
+      )
+      .limit(1);
+    if (!c) return { refus: "Ce chantier n'existe plus." };
+    const pose = poserLesMoities(
+      { jour: c.jour, moment: c.moment, dureeDemiJournees: c.duree, dureePrevue: c.dureePrevue },
+      await lireLesCreneaux(tx, chantierId),
+      jour,
+      moities
+    );
+    if ("refus" in pose) return pose;
+    await ecrireLesCreneaux(tx, ctx, chantierId, pose.creneaux);
+    if (c.duree !== pose.duree) {
+      await tx
+        .update(chantiers)
+        .set({ dureeDemiJournees: pose.duree, updatedBy: ctx.utilisateurId, updatedAt: new Date() })
+        .where(and(eq(chantiers.id, chantierId), eq(chantiers.entrepriseId, ctx.entrepriseId)));
+    }
+    return pose;
   });
 }
 

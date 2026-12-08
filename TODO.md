@@ -70,9 +70,13 @@
 
 Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fec-import.ts` passe un encaissement client sans facture (un acompte sur devis) en 512/411, part de TVA nulle, alors que `src/lib/exigibilite-tva.ts` dit qu'un acompte sur devis porte sa propre TVA, due à l'encaissement. Peut-être comptée ailleurs (Ma TVA). Argent, donc niveau 3 : reproduire d'abord (un devis, un acompte, le FEC du mois), test rouge, puis seulement corriger.
 
-## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : Poser, et la durée, SA version, tout tranché
+## ~~⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : Poser, et la durée~~ CODÉE LE 8 DÉCEMBRE 2026 SUR LA BRANCHE `claude/nifty-clarke-fq1w8z` ; batterie et écrans attendent son « oui »
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). **Rien n'est codé.**
+**CODÉ LE 8 décembre 2026**, sur la branche, pas sur `main`, sans batterie ni suite navigateur (sa consigne : *« code ça, pas de batterie »*). Une seule règle pure, `poserLesMoities` (`src/lib/creneaux-chantier.ts`), lue par la carte (cases cochées d'office par `moitiesDOffice`, bandeau `ditLeResteAPoser`, refus) et par le serveur (`poserDesMoities`, `chantiers.ts` ; `poserLesMoitiesAction`). La demi-journée rendue du tiroir passe par le même chemin : `reposerDemiJournee`, `reposerDemiJourneeAction` et `avecLaDemi` sont retirés. « Poser » n'est plus `aria-disabled` (le rouge connu de `test-bloquer-sans-devis-e2e`). `ARCHITECTURE.md` §662, `docs/lot-poser-et-la-duree.md`.
+
+**Reste ouvert, à trancher par lui** : le nom touché dans le **tiroir** (`data-poser`, `TiroirDuBas.tsx`) pose encore le bloc entier d'un coup (`planifierChantierAction`). Deux façons de poser un chantier, ce que `CLAUDE.md` §3 refuse ; la recommandation est de le faire passer par `poserLesMoities` avec les moitiés cochées d'office, une durée inconnue ouvrant les cases de la carte. Non fait : hors de la planche, et ses suites navigateur ne se jouent pas sans son « oui ».
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). (État avant le codage du soir.)
 
 **La première planche (A : la ligne choisit puis la durée ; B : Poser lit les cases) a reçu sa réponse le soir même** : *« si le client a déjà une durée, pourquoi je peux poser seulement la demi-journée ? Ça risque d'induire en erreur »*, et sa version, seule montrée désormais :
 
@@ -145,7 +149,7 @@ Sa demande : *« des sessions attendent de jouer une batterie, fusionne avec cel
 
 | Branche | Rouge | Ce qu'il dit |
 |---|---|---|
-| `claude/nifty-clarke-fq1w8z` (Ajouter au jour) | `test-bloquer-sans-devis-e2e.ts`, **vert sur `main`, rouge avec le lot** : régression nouvelle | « un client CONNU se retrouve au nom » : « Poser » reste `aria-disabled` dans la carte du 9 décembre, le clic attend 45 s |
+| `claude/nifty-clarke-fq1w8z` (Ajouter au jour) | `test-bloquer-sans-devis-e2e.ts`, **vert sur `main`, rouge avec le lot** : régression nouvelle | « un client CONNU se retrouve au nom » : « Poser » restait `aria-disabled`, le clic attendait 45 s. **Corrigé à la racine le 8 décembre** (`aria-disabled` retiré, le bouton répond et dit ce qui manque) ; **pas rejoué**, faute de son « oui » |
 | `claude/practical-hopper-08qrlm` (page figée au retour, lenteur) | `test-page-figee-au-retour-e2e.ts`, sa propre suite, absente de `main` | rouge avec le lot ; à lire dans sa sortie avant de corriger |
 
 Chaque lot se corrige sur SA branche (test rouge déjà là), puis repart pour sa batterie. Leurs paragraphes d'`ARCHITECTURE.md` (§650 à §653 et §650) reprennent des numéros pris sur `main` : à renuméroter à partir de §661.

@@ -50,7 +50,7 @@ import { useRetraits } from "@/components/atlas/useRetraits";
 import type { MomentDArrivee } from "@/lib/creneaux-chantier";
 import {
   basculerEquipeAction,
-  reposerDemiJourneeAction,
+  poserLesMoitiesAction,
   deplacerCeQueLeJourPorteAction,
   deplanifierChantierAction,
   planifierChantierAction,
@@ -1183,6 +1183,43 @@ export default function PlanningClient({
   }
 
   /**
+   * POSER DES MOITIÉS D'UN JOUR — la seule écriture, pour deux gestes.
+   *
+   * Le chantier retenu dans « Ajouter », ses cases cochées (sa version du
+   * 8 décembre 2026), et le morceau tenu au doigt qu'on repose sur une
+   * demi-journée touchée : c'est la même pose, une moitié cochée de plus. Le
+   * serveur refuse ce que la règle refuse (`poserLesMoities`), et sa phrase est
+   * celle qu'on montre.
+   *
+   * Rend le refus en mots, ou `null` une fois posé. Ne rejette jamais : une
+   * page qui a survécu à son serveur poste dans le vide, et ce vide se dit.
+   */
+  async function poserDesMoities(chantierId: string, jour: JourIso, moities: Demi[]): Promise<string | null> {
+    const r = await poserLesMoitiesAction(chantierId, jour, moities).catch((e) => {
+      console.error("Pose partie dans le vide", e);
+      return null;
+    });
+    if (!r) return PAGE_VIEILLIE;
+    if (!r.succes) {
+      console.error("Pose refusée", { chantierId, jour, moities, erreur: r.erreur });
+      return r.erreur;
+    }
+    prevenirDuFerie(chantierId, r.etat);
+    setChantiers((liste) => liste.map((c) => (c.id === chantierId ? { ...c, ...r.etat } : c)));
+    return null;
+  }
+
+  /** Le chantier retenu dans « Ajouter » : posé, le geste se referme. */
+  async function poserLesMoities(chantierId: string, jour: JourIso, moities: Demi[]): Promise<string | null> {
+    const refusDuGeste = await poserDesMoities(chantierId, jour, moities);
+    if (refusDuGeste === null) {
+      setOuvert(null);
+      setDernierPose({ id: chantierId, jour });
+    }
+    return refusDuGeste;
+  }
+
+  /**
    * REPOSER LE MORCEAU qu'il tient au doigt, sur la demi-journée touchée.
    *
    * *« La demi-journée de Mr Julien qui a été retirée peut être replacée. »*
@@ -1193,19 +1230,8 @@ export default function PlanningClient({
     setMorceauEnMain(null);
     setRefus(null);
     enTransition(async () => {
-      const r = await reposerDemiJourneeAction(chantierId, jour, demi).catch((e) => {
-        console.error("Repose partie dans le vide", e);
-        setRefus(PAGE_VIEILLIE);
-        return null;
-      });
-      if (!r) return;
-      if (!r.succes) {
-        setRefus("Cette demi-journée n'a pas pu être reposée.");
-        console.error("Repose refusée", { chantierId, jour, demi, erreur: r.erreur });
-        return;
-      }
-      prevenirDuFerie(chantierId, etatDesCreneaux(r.creneaux));
-      setChantiers((liste) => liste.map((c) => (c.id === chantierId ? { ...c, ...etatDesCreneaux(r.creneaux) } : c)));
+      const refusDuGeste = await poserDesMoities(chantierId, jour, [demi]);
+      if (refusDuGeste) setRefus(refusDuGeste);
     });
   }
 
@@ -1514,7 +1540,7 @@ export default function PlanningClient({
     relancerLeDevisExpire,
     relireLeDevisExpire,
     morceaux,
-    onPrendreMorceau: (id: string) => setMorceauEnMain((tenu) => (tenu === id ? null : id)),
+    poserLesMoities,
     refus,
     taches,
     // **Les travaux écrits à la main remontent dans le cache de la feuille** :
@@ -1981,10 +2007,8 @@ export default function PlanningClient({
                 relancerLeDevisExpire={relancerLeDevisExpire}
                 relireLeDevisExpire={relireLeDevisExpire}
                 morceaux={morceaux}
-                morceauEnMain={morceauEnMain}
-                onPrendreMorceau={(id) =>
-                  setMorceauEnMain((tenu) => (tenu === id ? null : id))
-                }
+                poserLesMoities={poserLesMoities}
+                occupationDe={occupationDe}
               />
               )}
               </div>

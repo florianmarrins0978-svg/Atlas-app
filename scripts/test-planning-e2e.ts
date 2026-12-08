@@ -798,7 +798,7 @@ async function main() {
   // aurait été verte même sur un chantier d'une journée réduit de moitié en
   // silence, ce qu'il a signalé le 9 septembre 2026. On ne touche plus qu'un
   // nom, et c'est la base qui doit avoir gardé la durée.
-  await essai("toucher le nom pose le chantier, et lui laisse sa durée", async () => {
+  await essai("toucher le nom coche sa durée, « Poser » le pose et la lui laisse", async () => {
     // **Ce que la durée vaut AVANT le geste, plutôt qu'un chiffre écrit ici.**
     // Le contrôle attendait « 1 » — un chiffre qu'il tenait du raccourcissement
     // silencieux de « Déplacer », retiré le 10 septembre 2026. Fixer le chiffre
@@ -810,12 +810,17 @@ async function main() {
     // voie « Un chantier en attente ». On ne rouvre donc rien — appuyer sur le
     // « + » la refermerait, et l'on mesurerait un écran qu'il ne voit jamais.
     await toucherAuCentre(page.locator(`[data-qui="${chantierId}"]`));
-    await attendre("le chantier est reposé", async () => (await enBase()).jour === JOUR);
+    // **Sa version du 8 décembre 2026** : le nom touché se retient, ses cases
+    // cochées par SA durée, rien à ressaisir. Une demi-journée en coche une,
+    // une journée les deux.
+    assert.ok(dureeAvant !== null, "le chantier n'a pas de durée : rien n'est mesuré");
     assert.equal(
-      await page.locator("[data-quand]").count(),
-      0,
-      "un second choix est réapparu entre le nom et la pose"
+      await page.locator('[data-atlas="quand-poser"][aria-pressed="true"]').count(),
+      Math.min(dureeAvant, 2),
+      "les cases cochées ne disent pas la durée du chantier"
     );
+    await toucherAuCentre(page.locator('[data-atlas="poser-le-client"]'));
+    await attendre("le chantier est reposé", async () => (await enBase()).jour === JOUR);
     const c = await enBase();
     assert.equal(c.jour, JOUR);
     assert.equal(c.creneau_debut, "matin");

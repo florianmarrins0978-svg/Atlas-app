@@ -346,14 +346,33 @@ async function main() {
     assert.equal(await enMain.count(), 1, "la demi-journée rendue n'est pas dans la liste");
     await enMain.click();
     await page.waitForTimeout(400);
-    // **Prise au doigt, la liste se referme et la journée s'allume.**
-    assert.ok(
-      (await carte.locator('[data-atlas="poser-le-morceau"]').count()) >= 1,
-      "le morceau pris ne rend aucune demi-journée posable"
+    // **Choisie, elle se retient, et la moitié rendue se coche seule** (sa
+    // version du 8 décembre 2026) : le matin est encore à lui, l'après-midi
+    // attend. On la remet où elle était : cette suite ne salit pas la base.
+    assert.equal(
+      await carte.locator('[data-atlas="quand-poser"][data-quand="apres_midi"]').getAttribute("aria-pressed"),
+      "true",
+      "la moitié rendue ne se coche pas d'office"
     );
-    // On la remet où elle était : cette suite ne salit pas la base.
-    await carte.locator('[data-atlas="poser-le-morceau"]').first().click();
-    await page.waitForTimeout(1600);
+    assert.equal(
+      await carte.locator('[data-atlas="quand-poser"][data-quand="matin"]').getAttribute("aria-pressed"),
+      "false",
+      "le matin, déjà à lui, se recoche"
+    );
+    const poser = carte.locator('[data-atlas="poser-le-client"]');
+    await poser.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await poser.click();
+    const rendue = async () =>
+      Number(
+        (
+          await pool.query(
+            `SELECT count(*) AS n FROM creneaux_chantier WHERE chantier_id = $1 AND demi = 'apres_midi'`,
+            [lui]
+          )
+        ).rows[0].n
+      );
+    for (let i = 0; i < 40 && (await rendue()) === 0; i++) await page.waitForTimeout(250);
+    assert.equal(await rendue(), 1, "la moitié cochée n'a pas été reposée");
   });
 
   await cas("« Autre chose » bloque du temps qui n'est pas un client", async () => {

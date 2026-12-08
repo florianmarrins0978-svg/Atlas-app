@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { VALIDITE_LIEN_JOURS } from "@/lib/etat-envoi";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
+import { ditCeQuiResteAPoser } from "@/lib/creneaux-chantier";
 import { jourLisibleCourt } from "@/lib/mois";
 import { avecCivilite } from "@/lib/civilite";
 import { DatesAEnvoyer, DatesEnAttente, type DonneesDatesDuMois } from "./DatesDuMois";
@@ -749,11 +750,9 @@ export function TiroirDuBas({
                       {m.chantier.nom}
                     </span>
                     <span className="flex-none text-[12.5px]" style={{ color: colors.muted }}>
-                      {tenu
-                        ? "touchez une demi-journée"
-                        : m.combien === 1
-                          ? "½ journée à poser"
-                          : `${m.combien} demi-journées à poser`}
+                      {/* **En jours**, sa décision du 8 décembre 2026 : « 2 jours
+                          à poser », les mots de la durée (`ditCeQuiResteAPoser`). */}
+                      {tenu ? "touchez une demi-journée" : ditCeQuiResteAPoser(m.combien)}
                     </span>
                   </button>
                 );

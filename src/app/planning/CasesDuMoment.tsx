@@ -1,6 +1,6 @@
 "use client";
 
-import { colors, surPlein, voile } from "@/lib/design-tokens";
+import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { DEMIS, MOT_DEMI, moitiesDe, quandDesMoities } from "@/lib/planning-jour";
 import type { MomentEntier } from "./types-du-planning";
 import { Rubrique } from "./ElementsDuPlanning";
@@ -31,18 +31,32 @@ const DUREE_LUE: Record<MomentEntier, string> = {
  * **L'absence ne les prend pas** : sa décision du même soir, *« je change rien
  * pour absent »*. Elle garde `BasculeDuMoment` et la piste des salariés.
  *
- * Le contrat des suites : `quand-poser`, `data-quand` et `aria-pressed`.
+ * **Un chantier qui attend arrive coché, et sa durée se lit en titre** (sa
+ * version du 8 décembre 2026, `appli/soignee/poser-et-la-duree.html`) :
+ * *« Durée du chantier, 3 jours et 2 jours restent à poser, il faut que ça
+ * soit bien visible »*. La durée prend la lettre des titres du planning ; le
+ * reste, un bandeau à l'or voilé, sous les cases. Les mots viennent de
+ * `creneaux-chantier.ts`, ici rien ne se calcule.
+ *
+ * Le contrat des suites : `quand-poser`, `data-quand`, `aria-pressed`,
+ * `duree-lue` et `reste-a-poser`.
  */
 export function CasesDuMoment({
   retenu,
   onChoisir,
   titre,
+  duree,
+  reste,
 }: {
   retenu: MomentEntier | null;
   /** `null` : plus aucune case cochée. */
   onChoisir: (moment: MomentEntier | null) => void;
   /** « Durée du chantier », et la durée lue à droite ; sans titre, les cases seules. */
   titre?: string;
+  /** La durée du chantier retenu (« 3 jours ») ; sans elle, les cases la disent. */
+  duree?: string;
+  /** Ce qui reste à poser après ces cases, ou rien. */
+  reste?: string | null;
 }) {
   const moities = moitiesDe(retenu);
   return (
@@ -53,10 +67,14 @@ export function CasesDuMoment({
           <span
             data-atlas="duree-lue"
             aria-live="polite"
-            className="text-[14px]"
-            style={{ color: retenu ? colors.ink : colors.inkSoft }}
+            style={{
+              fontFamily: font.display,
+              fontSize: 21,
+              lineHeight: 1.1,
+              color: duree || retenu ? colors.ink : colors.inkSoft,
+            }}
           >
-            {retenu ? DUREE_LUE[retenu] : "À choisir"}
+            {duree ?? (retenu ? DUREE_LUE[retenu] : "À choisir")}
           </span>
         </div>
       )}
@@ -102,6 +120,16 @@ export function CasesDuMoment({
           );
         })}
       </div>
+      {reste && (
+        <p
+          data-atlas="reste-a-poser"
+          aria-live="polite"
+          className="mt-2.5 rounded-[9px] px-3 py-2.5 text-[15.5px] font-semibold"
+          style={{ background: voile(colors.or, 0.2), color: colors.ink }}
+        >
+          {reste}
+        </p>
+      )}
     </div>
   );
 }

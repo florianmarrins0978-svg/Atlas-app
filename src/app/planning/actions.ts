@@ -13,14 +13,14 @@ import {
   supprimerChantier,
   SuppressionChantierRefusee,
   basculerEquipeDuChantier,
-  reposerDemiJournee,
+  poserDesMoities,
   deplacerCeQueLeJourPorteEnBase,
   creneauxDunChantier,
 } from "@/server/repositories/chantiers";
 import type { JourIso, Moment } from "@/lib/disponibilites";
-import type { MomentDArrivee } from "@/lib/creneaux-chantier";
+import { resumeDesCreneaux, type MomentDArrivee } from "@/lib/creneaux-chantier";
 import type { EquipesDuChantier } from "@/lib/equipes-par-jour";
-import { estUnJourValide } from "@/lib/planning-jour";
+import { estUnDemiValide, estUnJourValide } from "@/lib/planning-jour";
 // (le départ se dit avec le vocabulaire de la base : `Moment`)
 import { porterChantierDansAgenda } from "@/server/repositories/agenda-apple";
 import {
@@ -324,23 +324,40 @@ async function creneauxApres(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, cha
 }
 
 /**
- * REPOSER LA DEMI-JOURNÉE qui attendait une place.
+ * POSER LES MOITIÉS COCHÉES SUR CE JOUR — sa version du 8 décembre 2026.
  *
- * *« La demi-journée de Mr Julien qui a été retirée peut être replacée. »* Elle
- * se pose où il veut — un autre jour, un autre moment.
+ * Le chantier qui attend, retenu dans « Ajouter », ses cases cochées
+ * d'office ; ou la demi-journée rendue qu'il repose au doigt. Seules ces
+ * moitiés-là se posent, et ce que la durée demande en plus attend dans la
+ * liste : *« un chantier de 3 jours, il faut le poser jour par jour »*.
+ *
+ * **Rend l'état entier, durée comprise** : sans durée en base, les cases la
+ * font, et l'écran doit la lire tout de suite pour dire ce qui reste.
  */
-export async function reposerDemiJourneeAction(
+export async function poserLesMoitiesAction(
   chantierId: string,
   jour: string,
-  demi: Moment
-): Promise<ResultatCreneaux> {
+  moities: Moment[]
+): Promise<ResultatPose> {
   const ctx = await getCurrentCtx();
-  await exigerEcritureSurLePlanning(ctx, "reposer une demi-journée");
-  await exigerChantierDansSaPortee(ctx, chantierId, "reposer une demi-journée");
-  const r = await reposerDemiJournee(ctx, chantierId, jour as JourIso, demi);
-  if (!r) return { succes: false, erreur: "Ce chantier n'attend plus de demi-journée." };
+  await exigerEcritureSurLePlanning(ctx, "poser ce chantier au planning");
+  await exigerChantierDansSaPortee(ctx, chantierId, "poser ce chantier au planning");
+  if (!estUnJourValide(jour) || !moities.every(estUnDemiValide)) {
+    return { succes: false, erreur: "Ce jour n'existe pas." };
+  }
+  const r = await poserDesMoities(ctx, chantierId, jour as JourIso, moities);
+  if ("refus" in r) return { succes: false, erreur: r.refus };
   await porterChantierDansAgenda(ctx, chantierId);
-  return { succes: true, creneaux: await creneauxApres(ctx, chantierId) };
+  const debut = resumeDesCreneaux(r.creneaux);
+  return {
+    succes: true,
+    etat: {
+      datePlanifiee: debut.jour,
+      creneauDebut: debut.moment,
+      dureeDemiJournees: r.duree,
+      creneaux: r.creneaux.map((c) => ({ jour: c.jour, moment: c.moment })),
+    },
+  };
 }
 
 /**

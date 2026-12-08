@@ -39465,3 +39465,19 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 **Les salariés : « Valider » ne fait pas plus que « Fermer ».** Chaque prénom touché est déjà enregistré (`basculerEquipe`) ; « Valider », en bouton plein, replie la liste comme le faisait « Fermer ». Le mot ne promet rien qui n'ait eu lieu. Les prénoms s'écrivent « + Jean » en or, et la coche d'or remplace le « + » quand il est pris : un dessin à part, `PrenomACocher`, parce que plusieurs prénoms se cochent quand un seul moment se retient. `MotAChoisir` (un mot retenu parmi d'autres, souligné d'or) ne bouge pas.
 
 **L'absence ne bouge pas, et c'est sa décision.** Après une planche posée sur la vraie feuille (`appli/soignee/salarie-absent-cases.html`) : *« je change rien pour absent, on laisse comme c'est déjà dans l'appli »*. La feuille des salariés garde sa piste (`PisteAbsence`), et « Absent ? » d'un artisan seul garde ses trois mots (`BasculeDuMoment`, qui ne sert plus qu'à lui). Le libellé de la ligne repliée suit toujours `ditQuiPart`.
+
+## §662 : Poser lit les moitiés cochées du jour, et un chantier de plusieurs jours se pose jour par jour
+
+**Sa version du 8 décembre 2026** (`appli/soignee/poser-et-la-duree.html`), après avoir vu « Matin » coché poser une journée entière : *« si le client a déjà une durée, pourquoi je peux poser seulement la demi-journée ? Ça risque d'induire en erreur »*. Avant, une ligne en attente partait sur SA durée par `planifierChantierAction(id, jour)`, le bloc entier d'un coup ; les cases ne servaient qu'au client cherché ou nouveau.
+
+**Une seule règle, deux lecteurs.** `poserLesMoities(chantier, poses, jour, moities)` (`src/lib/creneaux-chantier.ts`) dit ce que « Poser » écrit pour un chantier qui existe : les moitiés cochées de CE jour, rien d'autre. La carte la lit pour savoir quoi refuser et quoi dire ; le serveur la relit avant d'écrire (`poserDesMoities`, `src/server/repositories/chantiers.ts`, puis `ecrireLesCreneaux`, seul écrivain des créneaux). Ses refus : rien de coché (`MANQUE_LA_DUREE`), une moitié déjà posée ce jour-là, plus que ce qui reste.
+
+**Les cases se cochent d'office par la durée** (`moitiesDOffice`) : une journée ou plus coche les deux moitiés du jour touché ; une demi-journée coche la première moitié libre (le matin s'il l'est, sa décision : *« l'utilisateur décochera »*) ; une durée inconnue ne coche rien, et ce sont les cases qui la disent (elle devient alors le nombre de moitiés cochées). `dureeConnue` (`src/lib/disponibilites.ts`) sépare enfin « inconnue » de « par défaut » : `dureeDuChantier` gardait la journée par défaut, ce qui aurait coché deux cases pour un chantier sans durée.
+
+**La durée ne rétrécit pas.** Décocher une moitié pose moins de créneaux, et l'écart avec `dureeDemiJournees` est le reste, dit sous les cases (`ditLeResteAPoser` : « Une demi-journée reste à poser. », « 2 jours restent à poser. », « Dernier jour à poser. ») et dans la liste en jours (`ditCeQuiResteAPoser` : « 2 jours à poser »). Le modèle le tenait déjà : les créneaux sont un ENSEMBLE (migration 0085), sans obligation de se suivre. Aucune migration.
+
+**Le chemin du tiroir se fond dans celui-ci.** La demi-journée rendue (« Prendre » puis un jour touché) passait par `reposerDemiJournee` et `avecLaDemi` ; elle passe par `poserDesMoities(…, [demi])`. Les trois pièces sont retirées, et `reposerDemiJourneeAction` avec elles.
+
+**« Poser » n'est plus `aria-disabled`.** Il disait « indisponible » aux lecteurs d'écran alors qu'il répond (il dit ce qui manque), et Playwright refuse d'appuyer un bouton ainsi marqué : `test-bloquer-sans-devis-e2e` attendait 45 s. Il reste pâle tant qu'il manque quelque chose.
+
+**Ce qui reste en dehors, et c'est assumé dans `TODO.md`** : le nom touché dans le tiroir (`data-poser`) pose encore le bloc entier par `planifierChantierAction`. `planifierDansLaTransaction` et ses autres appelants ne bougent pas.

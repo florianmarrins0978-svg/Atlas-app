@@ -333,7 +333,7 @@ export function CarteDuJour({
   relancerLeDevisExpire,
   relireLeDevisExpire,
   morceaux,
-  onPrendreMorceau,
+  poserLesMoities,
   refus,
   taches,
   travauxChanges,
@@ -1015,8 +1015,8 @@ export function CarteDuJour({
             relancerLeDevisExpire={relancerLeDevisExpire}
             relireLeDevisExpire={relireLeDevisExpire}
             morceaux={morceaux}
-            morceauEnMain={morceauEnMain}
-            onPrendreMorceau={onPrendreMorceau}
+            poserLesMoities={poserLesMoities}
+            occupationDe={occupationDe}
           />
         )}
 

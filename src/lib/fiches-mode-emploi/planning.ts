@@ -218,12 +218,16 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     intitule: "Reposer une demi-journée de chantier qui attend",
     motsCles: ["demi", "journee", "reposer", "morceau", "attend", "reste", "poser", "moitie"],
     geste:
-      "Ouvrez la barre du bas, touchez la ligne « ½ journée à poser », puis ouvrez un jour et appuyez sur « Poser ici » " +
+      "Ouvrez la barre du bas, touchez la ligne « une demi-journée à poser », puis ouvrez un jour et appuyez sur « Poser ici » " +
       "en face du matin ou de l'après-midi libre.",
-    reserve: "Le même morceau se prend aussi par « Ajouter », sous « En attente d’un jour », avec « Prendre ».",
+    reserve:
+      "Le même morceau se choisit aussi par « Ajouter », sous « En attente d’un jour » : sa case se coche, puis « Poser ».",
     source: TIROIR,
-    preuves: ["½ journée à poser", "demi-journées à poser", "touchez une demi-journée"],
-    ailleurs: [{ source: CARTE, preuves: ["Poser ici"] }, { source: AJOUT, preuves: ["½ journée à poser", '"Prendre"'] }],
+    preuves: ["ditCeQuiResteAPoser(m.combien)", "touchez une demi-journée"],
+    ailleurs: [
+      { source: CARTE, preuves: ["Poser ici"] },
+      { source: AJOUT_CLIENT, preuves: ['"data-qui-morceau"', '"Choisir"'] },
+    ],
   },
   {
     id: "planning-attente-client",
@@ -535,12 +539,19 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     // La durée vient du devis ; la pose ne redemande plus rien.
     // **« Ajouter » s'ouvre sur ce qui attend un jour** (sa planche du
     // 7 décembre 2026) : plus de porte « Client en attente », la liste est
-    // sous la recherche.
+    // sous la recherche. **Et le nom touché se retient, ses cases cochées
+    // selon sa durée** (sa version du 8 décembre 2026) : plusieurs jours se
+    // posent jour par jour, où il veut.
     geste:
-      "Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez le nom. " +
-      "Sa durée fait le reste.",
+      "Touchez le jour, puis « Ajouter » : sous « En attente d’un jour », touchez « Choisir ». " +
+      "Ses cases se cochent selon sa durée ; une moitié décochée reste à poser. Puis « Poser ».",
+    reserve: "Un chantier de plusieurs jours se pose jour par jour : ce qui reste attend dans la même liste.",
     source: AJOUT,
-    preuves: ['data-atlas="ajouter"', "En attente d’un jour"],
+    preuves: ['data-atlas="ajouter"'],
+    ailleurs: [
+      { source: AJOUT_CLIENT, preuves: ["En attente d’un jour", '"Choisir"', "moitiesDOffice"] },
+      { source: MOMENT, preuves: ['data-atlas="reste-a-poser"'] },
+    ],
   },
   {
     id: "planning-poser-a-sa-place",
@@ -557,8 +568,9 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
       "Sur son lien, il ne choisit plus rien : il lit le jour posé et appuie sur « J'accepte ce devis ». " +
       "Tant qu'il ne l'a pas fait, le planning écrit « Pas encore signé ». « Signé sur papier » ferme son lien : gardez le papier signé.",
     source: AJOUT,
-    preuves: ["En attente d’un jour", "devis envoyé"],
+    preuves: ["devis envoyé"],
     ailleurs: [
+      { source: AJOUT_CLIENT, preuves: ["En attente d’un jour"] },
       { source: RELANCES, preuves: ["Signe sur son lien", "Signé sur papier"] },
       { source: ELEMENTS, preuves: ["Pas encore signé"] },
       { source: "src/app/devis/[jeton]/formulaire.tsx", preuves: ["Votre intervention", 'data-atlas="jours-fixes"'] },

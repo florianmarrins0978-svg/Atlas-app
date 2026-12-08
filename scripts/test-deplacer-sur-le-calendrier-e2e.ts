@@ -190,6 +190,11 @@ async function main() {
     // de l'onglet « Un client », ouvert d'office (`appli/soignee/ajouter-au-jour.html`).
     await page.waitForSelector(`[data-qui="${chantierId}"]`, { timeout: 10_000 });
     await page.locator(`[data-qui="${chantierId}"]`).click();
+    // **Le nom touché se retient, ses deux cases cochées par sa journée** (sa
+    // version du 8 décembre 2026) : « Poser » pose ce qui est coché.
+    const poser = carte.locator('[data-atlas="poser-le-client"]');
+    await poser.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await poser.click();
     await page.waitForTimeout(1500);
     const poses = await creneauxEnBase(chantierId);
     if (poses.join(" | ") !== attendus([`${jourA} matin`, `${jourA} apres_midi`])) {

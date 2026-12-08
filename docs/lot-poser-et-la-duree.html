@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Poser, et la durée : sa version codée</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="poser-et-la-durée--sa-version-codée">Poser, et la durée : sa version codée</h1>
+<p>8 décembre 2026. Branche <code>claude/nifty-clarke-fq1w8z</code>, <strong>pas sur <code>main</code></strong>. Sa consigne : <em>« Très bien, code ça, pas de batterie ! Je veux que ce soit corrigé à la racine, pas de code mort. »</em></p>
+<h2 id="ce-qui-est-fait-point-par-point">Ce qui est fait, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Sa demande (planche <code>soignee/poser-et-la-duree.html</code>)</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Toucher un client en attente le retient, avec « Changer »</td>
+<td>fait</td>
+<td><code>src/app/planning/AjoutDunClient.tsx</code> (<code>client-retenu</code>)</td>
+</tr>
+<tr>
+<td>« Durée du chantier » en lettre de titre</td>
+<td>fait</td>
+<td><code>src/app/planning/CasesDuMoment.tsx</code> (<code>duree-lue</code>)</td>
+</tr>
+<tr>
+<td>Une journée ou plus : les deux moitiés du jour touché cochées d'office</td>
+<td>fait</td>
+<td><code>moitiesDOffice</code>, <code>src/lib/creneaux-chantier.ts</code></td>
+</tr>
+<tr>
+<td>Une demi-journée : la première moitié libre, le matin s'il l'est</td>
+<td>fait</td>
+<td><code>moitiesDOffice</code></td>
+</tr>
+<tr>
+<td>Durée inconnue : rien de coché, les cases la disent</td>
+<td>fait</td>
+<td><code>moitiesDOffice</code>, <code>dureeConnue</code> (<code>src/lib/disponibilites.ts</code>)</td>
+</tr>
+<tr>
+<td>Une moitié décochée : « Une demi-journée reste à poser. »</td>
+<td>fait</td>
+<td><code>ditLeResteAPoser</code>, bandeau <code>reste-a-poser</code></td>
+</tr>
+<tr>
+<td>« Poser » pose seulement les moitiés cochées de ce jour</td>
+<td>fait</td>
+<td><code>poserLesMoities</code> (règle), <code>poserDesMoities</code> (<code>chantiers.ts</code>), <code>poserLesMoitiesAction</code></td>
+</tr>
+<tr>
+<td>Plusieurs jours : jour par jour, à la suite ou non (le 15 puis le 23)</td>
+<td>fait</td>
+<td>même règle ; un jour déjà posé se refuse</td>
+</tr>
+<tr>
+<td>La durée à côté du nom dans la liste, « Choisir » à droite</td>
+<td>fait</td>
+<td><code>ditLaDureeDeLaLigne</code>, <code>LigneAChoisir</code> (<code>duree-de-la-ligne</code>)</td>
+</tr>
+<tr>
+<td>Le reste écrit en jours (« 2 jours à poser »)</td>
+<td>fait</td>
+<td><code>ditCeQuiResteAPoser</code>, liste ET tiroir</td>
+</tr>
+</tbody></table></div>
+<h2 id="à-la-racine-et-sans-code-mort">À la racine, et sans code mort</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Une seule règle</strong> décide d'une pose, <code>poserLesMoities</code>. L'écran la lit pour cocher, refuser et dire le reste ; le serveur la relit avant d'écrire. Aucun refus n'est recopié dans l'écran.</li>
+<li><strong>Le chemin de la demi-journée rendue</strong> (« Prendre » dans le tiroir) avait sa propre écriture. Il passe désormais par le même chemin. Retirés : <code>reposerDemiJournee</code>, <code>reposerDemiJourneeAction</code>, <code>avecLaDemi</code>, et la prise du morceau dans la carte (<code>onPrendreMorceau</code>).</li>
+<li><strong>« inconnue » n'est plus confondue avec « par défaut »</strong> : sans <code>dureeConnue</code>, un chantier sans durée aurait eu ses deux cases cochées, parce que la durée par défaut est une journée.</li>
+<li><strong>Le rouge connu du lot</strong> (<code>test-bloquer-sans-devis-e2e</code>, « un client CONNU », 45 s d'attente) venait de <code>aria-disabled</code> sur « Poser ». Il est retiré : le bouton répondait déjà en disant ce qui manque, et cet attribut le disait indisponible aux lecteurs d'écran. Il reste pâle tant qu'il manque quelque chose.</li>
+<li><strong>Aucune migration</strong> : les créneaux posés sont déjà un ensemble (0085).</li>
+</ul>
+<h2 id="ce-qui-a-été-éprouvé-et-ce-qui-ne-la-pas-été">Ce qui a été éprouvé, et ce qui ne l'a pas été</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-creneaux-chantier.ts</code></td>
+<td><strong>vu rouge</strong> (14 échecs) avant le code, puis vert ; 12 cas nouveaux</td>
+</tr>
+<tr>
+<td>types (<code>tsc</code>)</td>
+<td>vert</td>
+</tr>
+<tr>
+<td>lint</td>
+<td>0 erreur ; deux avertissements, déjà présents avant le lot</td>
+</tr>
+<tr>
+<td>contrôles purs</td>
+<td>verts : code mort, couches, tirets, flèches, chartes, pansements, nom Cause, boutons arrondis, actions serveur, recherche, TODO, mode d'emploi, chiffres dans les cases, créneaux, planning du jour</td>
+</tr>
+<tr>
+<td>suites navigateur</td>
+<td><strong>adaptées, pas jouées</strong> : <code>test-planning-e2e</code>, <code>test-poser-une-date-e2e</code>, <code>test-bloquer-sans-devis-e2e</code>, <code>test-deplacer-sur-le-calendrier-e2e</code></td>
+</tr>
+<tr>
+<td>suites base</td>
+<td><strong>pas jouées</strong> (elles vident la base) : <code>test-salarie-planning-lecture-seule-db</code> nomme la nouvelle action</td>
+</tr>
+<tr>
+<td>batterie</td>
+<td><strong>pas jouée</strong>, sa consigne</td>
+</tr>
+<tr>
+<td>écran</td>
+<td><strong>pas regardé ici</strong> : il faut un serveur, donc son « oui »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert-et-qui-le-tranche">Ce qui reste ouvert, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le nom touché dans le tiroir pose encore le bloc entier d'un coup.</strong> Ce geste-là (<code>data-poser</code>, <code>TiroirDuBas.tsx</code>) n'était pas sur la planche, et je ne l'ai pas changé. Mais il fait deux façons de poser un chantier. Recommandation : le faire passer par la même règle, moitiés cochées d'office, une durée inconnue ouvrant les cases de la carte. <strong>À lui de dire oui.</strong></li>
+<li><strong>La batterie</strong> (niveau 3 : planning, actions, dépôt) et <strong>les écrans à regarder</strong> : seulement avec son « oui ». Sans elle, rien ne part sur <code>main</code>.</li>
+</ul>
+</main>
+</body>
+</html>

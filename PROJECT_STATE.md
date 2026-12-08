@@ -1,5 +1,9 @@
 # État du projet
 
+## POSER ET LA DURÉE, SA VERSION (8 décembre 2026) : CODÉE SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, BATTERIE À JOUER AVEC SON OUI
+
+Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Niveau 3, ni batterie ni suite navigateur jouées. Reste ouvert : le nom touché dans le tiroir pose encore le bloc entier. `ARCHITECTURE.md` §662, `docs/lot-poser-et-la-duree.md`.
+
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES À CHOISIR, RIEN N'EST CODÉ
 
 `appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case, et ses écritures de clôture en FEC pour le logiciel du cabinet. `appli/soignee/comptable-acces.html` : l'accès permanent, deux côtés, et le rangement chez le comptable (exercice, mois, Ventes, Achats et frais, Banque, recherche, nouveautés) ; ses mois en cours se voient sans se télécharger, un réglage chez l'artisan. Tranché : prorata calculé, un compte de vente par taux. Deux trous relevés : Pour mon comptable ignore la fin d'exercice ; la TVA d'un acompte sur devis dans le FEC, à vérifier (`TODO.md`).

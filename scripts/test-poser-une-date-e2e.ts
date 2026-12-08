@@ -212,16 +212,21 @@ async function main() {
     await carte.locator('[data-atlas="ajouter"]').click();
     // **Depuis le 7 décembre 2026, la liste d'attente est sous la recherche**
     // de l'onglet « Un client », ouvert d'office (`appli/soignee/ajouter-au-jour.html`).
-    // **QUI, et c'est tout** — sa remarque du 9 septembre 2026 : *« si Claudette
-    // c'est un chantier 1 journée, deux, ou une demi, ça doit se mettre tout
-    // seul »*. Le moment se déduit de la durée que porte le chantier ; le
-    // second temps qui la faisait ressaisir a disparu.
+    // **QUI, et sa durée se coche seule** — sa remarque du 9 septembre 2026 :
+    // *« si Claudette c'est un chantier 1 journée, deux, ou une demi, ça doit
+    // se mettre tout seul »*, puis sa version du 8 décembre : le nom touché se
+    // retient, ses cases cochées par sa durée, et « Poser » pose. Rien n'est à
+    // ressaisir : une case vide ici ferait redemander la durée.
     await page.waitForSelector(`[data-qui="${chantierId}"]`, { timeout: 10_000 });
     await page.locator(`[data-qui="${chantierId}"]`).click();
-    await page.waitForTimeout(1500);
-    if ((await page.locator("[data-quand]").count()) !== 0) {
-      throw new Error("un second choix s'est glissé entre le nom du chantier et sa pose");
+    await page.waitForTimeout(400);
+    if ((await carte.locator('[data-atlas="quand-poser"][aria-pressed="true"]').count()) === 0) {
+      throw new Error("le chantier retenu n'a aucune case cochée : sa durée est à ressaisir");
     }
+    const poser = carte.locator('[data-atlas="poser-le-client"]');
+    await poser.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await poser.click();
+    await page.waitForTimeout(1500);
 
     const { rows } = await pool.query(
       `SELECT date_planifiee AS jour, creneau_debut AS moment FROM chantiers WHERE id = $1`,

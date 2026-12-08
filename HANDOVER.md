@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## POSER ET LA DURÉE (8 décembre 2026) : CODÉ SUR `claude/nifty-clarke-fq1w8z`, PAS SUR `main`
+
+`ARCHITECTURE.md` §662, `docs/lot-poser-et-la-duree.md`. Avant d'y toucher :
+
+- **une seule règle décide d'une pose dans la carte** : `poserLesMoities` (`src/lib/creneaux-chantier.ts`), relue par `poserDesMoities` (`chantiers.ts`) avant `ecrireLesCreneaux`. Ne pas recopier un refus dans l'écran : il le lit dans la règle ;
+- **« inconnue » n'est pas « par défaut »** : `dureeConnue` rend `null`, `dureeDuChantier` garde la journée par défaut pour les chemins qui posent un bloc. Les cases cochées d'office lisent la première ;
+- **la durée ne rétrécit jamais** quand on pose moins : c'est l'écart avec les créneaux qui fait le reste. Elle ne s'écrit que quand elle était inconnue ;
+- **« Poser » n'a plus d'`aria-disabled`** : Playwright refuse de l'appuyer sinon, et une suite qui veut un refus le lit dans le texte ;
+- **le tiroir (`data-poser`) pose encore le bloc entier** : ouvert dans `TODO.md`, à trancher par lui ;
+- **rien n'est joué au navigateur** : `test-planning-e2e`, `test-poser-une-date-e2e`, `test-bloquer-sans-devis-e2e`, `test-deplacer-sur-le-calendrier-e2e` sont adaptées et non jouées ; `test-salarie-planning-lecture-seule-db` (base) nomme `poserLesMoitiesAction`, non jouée. Il a dit *« pas de batterie »* : rien sans un nouveau « oui ».
+
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : PLANCHES À CHOISIR
 
 Tout est dans `docs/comptable-pre-macher-le-bilan.md` : la plaquette page par page, les cases 2033 relues sur les formulaires 2025, ce qui reste au comptable, ce qu'il a tranché le 8 décembre (prorata calculé et montré, un compte de vente par taux, un fichier qui s'importe dans Cegid et s'y modifie) et les questions à poser à sa comptable (§9). Sa comptable est « elle » dans ses mots ; le cabinet travaille sous Cegid. L'accès permanent : `appli/soignee/comptable-acces.html`, rangé comme le logiciel du cabinet (§5.4 du document) ; il veut qu'elle voie ses mois en cours, en lecture, sans téléchargement avant l'arrêt. Au codage, un dossier arrêté couvre une période choisie, pas forcément un mois. **La plaquette qu'il a envoyée appartient à une autre entreprise : ni son nom, ni ses chiffres n'entrent jamais dans le dépôt, qui est public.** Un acompte, dans Cause, est un paiement sur devis : à la clôture, c'est une avance du client (case 164), jamais un produit constaté d'avance.

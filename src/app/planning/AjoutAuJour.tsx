@@ -3,10 +3,10 @@
 import { useId } from "react";
 import { colors } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
+import { DEMIS, etatDemi } from "@/lib/planning-jour";
 import type { ChantierPlanning, GestesCarte } from "./types-du-planning";
-import { Rubrique } from "./ElementsDuPlanning";
 import { CommentIlSigne, RelanceDuDevisExpire } from "./RelancesDuDevis";
-import { AjoutDeTemps, AjoutDunClient, LigneAChoisir } from "./AjoutDunClient";
+import { AjoutDeTemps, AjoutDunClient, LigneAChoisir, nomDe, sousDe } from "./AjoutDunClient";
 
 /**
  * LE GESTE D'AJOUT D'UNE JOURNÉE — écrit une fois, posé à deux endroits.
@@ -50,8 +50,8 @@ export function AjoutAuJour({
   relancerLeDevisExpire,
   relireLeDevisExpire,
   morceaux,
-  morceauEnMain,
-  onPrendreMorceau,
+  poserLesMoities,
+  occupationDe,
 }: {
   cle: string;
   jour: JourIso;
@@ -68,8 +68,8 @@ export function AjoutAuJour({
   | "relancerLeDevisExpire"
   | "relireLeDevisExpire"
   | "morceaux"
-  | "morceauEnMain"
-  | "onPrendreMorceau"
+  | "poserLesMoities"
+  | "occupationDe"
 >) {
   const ici = ouvert?.cle === cle ? ouvert.quoi : null;
   const onglets = useId();
@@ -124,35 +124,17 @@ export function AjoutAuJour({
    * demi-journée rendue, un devis envoyé ou expiré sont la même chose : du
    * travail qui attend un jour. Ils sont donc une seule liste, chacun avec son
    * mot dessous, et ce que le toucher fait à droite.
+   *
+   * **Un sans date et une part rendue se choisissent** (sa version du
+   * 8 décembre 2026) : touchés, ils se retiennent dans « Un client », leurs
+   * cases cochées selon leur durée. Ils ne se posent plus d'un coup sur le
+   * bloc entier, ni ne se prennent au doigt.
    */
-  const lignes = [
-    ...sansDate.map((s) => (
-      <LigneAChoisir
-        key={s.id}
-        data-qui={s.id}
-        nom={nomDe(s)}
-        sous={sousDe(s, null)}
-        mot="Poser"
-        onClick={() => poser(s.id, jour)}
-      />
-    )),
-    /* **Une demi-journée rendue se prend, elle ne se pose pas d'un coup** :
-       le jour a deux moitiés, et choisir laquelle à sa place serait décider de
-       son chantier. On la met au doigt, et les « Poser ici » de la journée
-       s'allument juste au-dessus. */
-    ...morceaux.map((m) => (
-      <LigneAChoisir
-        key={`morceau-${m.chantier.id}`}
-        data-qui-morceau={m.chantier.id}
-        nom={nomDe(m.chantier)}
-        sous={sousDe(m.chantier, m.combien === 1 ? "½ journée à poser" : `${m.combien} demi-journées à poser`)}
-        mot={morceauEnMain === m.chantier.id ? "Pris" : "Prendre"}
-        onClick={() => {
-          onPrendreMorceau(m.chantier.id);
-          setOuvert(null);
-        }}
-      />
-    )),
+  const aPoser = [
+    ...sansDate.map((chantier) => ({ chantier, combien: null })),
+    ...morceaux.map((m) => ({ chantier: m.chantier, combien: m.combien })),
+  ];
+  const autresEnAttente = [
     /* **Son devis est parti, il n'a pas choisi** : le nom ne pose pas encore,
        il demande comment il signera. Poser ne vaut jamais accord
        (`pose-a-sa-place.ts`). */
@@ -216,14 +198,15 @@ export function AjoutAuJour({
             jour={jour}
             onAnnuler={refermer}
             onPose={surLeJour}
-            enAttente={
-              lignes.length > 0 ? (
-                <div data-atlas="en-attente">
-                  <Rubrique className="mb-0.5 mt-[18px]">En attente d’un jour</Rubrique>
-                  {lignes}
-                </div>
-              ) : null
-            }
+            aPoser={aPoser}
+            autresEnAttente={autresEnAttente}
+            pleines={DEMIS.filter((d) => {
+              // **Le mot du calendrier, pas un second calcul** : une moitié
+              // « pleine » ou « au-delà » n'est pas libre (`etatDemi`).
+              const e = etatDemi(occupationDe(jour, d));
+              return e === "plein" || e === "dela";
+            })}
+            poserLesMoities={poserLesMoities}
           />
         ) : (
           <AjoutDeTemps jour={jour} onAnnuler={refermer} onPose={surLeJour} />
@@ -231,19 +214,6 @@ export function AjoutAuJour({
       </div>
     </div>
   );
-}
-
-/** Le client d'abord, comme il le cherche ; le chantier dessous. */
-function nomDe(c: ChantierPlanning): string {
-  return c.clientNom || c.nom;
-}
-
-/** Ce qu'on lit sous le nom : le chantier, puis ce qui attend. */
-function sousDe(c: ChantierPlanning, attend: string | null): string | null {
-  const morceaux = [c.clientNom ? c.nom : null, attend].filter((m): m is string => Boolean(m));
-  if (morceaux.length === 0) return null;
-  const phrase = morceaux.join(", ");
-  return phrase.charAt(0).toUpperCase() + phrase.slice(1);
 }
 
 /**

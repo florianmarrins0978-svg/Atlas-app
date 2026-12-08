@@ -13,7 +13,7 @@ import type { ChantierPlanning } from "./types-du-planning";
  *
  * **La planche `appli/liberer-une-demi-journee.html` compte les demi-journées
  * POSÉES**, et elle a raison : une fois le matin rendu, lire « une journée »
- * sous le nom pendant que le tiroir annonce « ½ journée à poser » fait une
+ * sous le nom pendant que le tiroir annonce « Une demi-journée à poser » fait une
  * journée et demie pour un chantier d'un jour. Deux vérités à trois
  * centimètres, c'est ce qu'il a photographié le 7 septembre 2026.
  *
