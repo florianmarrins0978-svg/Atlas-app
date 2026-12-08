@@ -113,6 +113,7 @@ const AUTORISEES: { fichier: string; motif: RegExp; pourquoi: string }[] = [
 /** Les fichiers qui ne s'affichent jamais : consignes envoyées à l'IA, journal du serveur. */
 const HORS_ECRAN = [
   "src/server/ai/services/retouches-devis-service.ts",
+  "src/lib/rediger-un-libelle.ts",
   "src/lib/consigne-metier.ts",
   "src/server/db/seed.ts",
 ];

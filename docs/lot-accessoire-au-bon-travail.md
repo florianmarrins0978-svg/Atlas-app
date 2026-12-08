@@ -1,10 +1,14 @@
-# L'évacuation rangée sous le mauvais travail (8 décembre 2026)
+# La dictée qui range et rédige mal (8 décembre 2026)
 
-## Ce qu'il a vu
+Deux corrections d'un même sujet, une seule batterie à venir.
+
+## 1. L'évacuation rangée sous le mauvais travail
+
+### Ce qu'il a vu
 
 Sa dictée : haie de cyprès, arrachage d'un olivier, évacuation des déchets de l'arrachage de l'olivier, taille d'un olivier, plantation, terrassement, arrosage, massif. Sur le devis, l'évacuation de l'olivier est sous **la haie de cyprès**.
 
-## Verdict
+### Verdict
 
 | Point | Verdict | Fichier |
 |---|---|---|
@@ -13,18 +17,31 @@ Sa dictée : haie de cyprès, arrachage d'un olivier, évacuation des déchets d
 | Ce qui ne bouge pas | Sa règle du 7 août : abattage, broyage, évacuation sur une ligne, la fente à part. « Bois », « déchets », « branches » ne désignent aucun travail. | `scripts/test-lignes-vendables.ts` |
 | Les devis déjà écrits | Ne se réordonnent pas. La règle vaut pour les dictées à venir. | |
 
-## Ce qui a été écarté, et pourquoi
+### Ce qui a été écarté, et pourquoi
 
 Demander au modèle d'IA de dire à quel travail se rattache l'évacuation : une colonne de plus, une migration, et la lecture de secours (sans IA) n'aurait rien su ranger. La règle du code vaut pour les deux.
+
+## 2. Une phrase pas très professionnelle devient un libellé de devis
+
+| Point | Verdict | Fichier |
+|---|---|---|
+| D'où ça part | La règle de rédaction existait pour la dictée faite depuis le devis, **pas** pour la dictée d'un chantier neuf. Selon l'endroit, le libellé était rédigé ou laissé au hasard. | `retouches-devis-service.ts`, `extraction-service.ts` |
+| La correction | La règle vit une fois, lue par les deux dictées. « faut virer l'olivier qu'est crevé » doit donner « Arrachage d'un olivier mort ». | `src/lib/rediger-un-libelle.ts` |
+| La limite | La tournure change, le sens non : aucun mot technique ajouté. | même fichier |
+| Ce qu'il tape au clavier | Jamais réécrit. | |
+| Le vrai rendu | **Non éprouvé ici** (pas de clé d'IA) : à juger en dictant sur son espace. | |
 
 ## Les contrôles
 
 | | |
 |---|---|
 | `test-lignes-vendables.ts` | 4 cas neufs ; le sien vu **rouge** sur l'ancien code, puis vert |
+| `test-rediger-un-libelle.ts` | neuf ; **rouge** (3 cas) avant, vert après |
+| consignes de l'IA (unités, métier, emplacements, retouches, troncature, lecture de la dictée), flèches | verts |
+| `test-transcription-simulee` | pas joué : il demande la base |
 | types, lint | verts |
 | pansement, couches, code mort, tirets, libellé client, prestation structurée | verts |
-| batterie complète (niveau 3) | **pas jouée : attend son « oui »** |
+| batterie complète (niveau 3) | **pas jouée, sur sa consigne** |
 
 ## Ce qui reste ouvert
 

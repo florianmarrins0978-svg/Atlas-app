@@ -39302,3 +39302,13 @@ Tenu par `scripts/test-glisser-une-ligne.ts` (la règle, 12 cas) et `scripts/tes
 **Les mots qui ne nomment rien sont écartés** (`MOTS_QUI_NE_NOMMENT_RIEN`) : petits mots, matière emportée (bois, branches, déchets), vocabulaire des accessoires. Sans cela, « évacuation du gros bois » quittait l'abattage pour « fendage du bois », contre sa règle du 7 août.
 
 **Écarté** : demander au modèle un champ « rattaché à ». Il aurait fallu une colonne, une migration, et le repli littéral (sans modèle) n'aurait rien su ranger ; la règle pure vaut pour les deux lectures et s'éprouve sans clé.
+
+## §654 : La rédaction d'un libellé de devis est dite une fois, aux deux dictées
+
+**8 décembre 2026, sa demande** : une phrase dictée « pas très professionnelle » doit devenir un libellé qui l'est. La règle existait dans la consigne des retouches (dictée depuis le devis) et manquait à l'extraction (dictée d'un chantier neuf) : selon l'endroit d'où il dictait, le libellé était rédigé, ou laissé au modèle.
+
+**Elle vit dans `src/lib/rediger-un-libelle.ts`**, lue par les deux consignes comme `METIER_ATLAS` (§ du 28 août). `scripts/test-rediger-un-libelle.ts` tient que les deux la portent et qu'aucune ne la redit à sa façon. Ce qui est propre aux retouches (une ligne déjà là, les hésitations à ne pas recopier) reste dans sa consigne.
+
+**Rédiger n'est pas inventer** (`docs/AGENT.md` §3) : la règle le dit en toutes lettres. **Écarté** : réécrire ce qu'il tape lui-même, qui lui retirerait la main sur son devis.
+
+**Ce qu'aucun contrôle d'ici ne prouve** : ce que le modèle écrit vraiment. Sans clé sur ce poste, cela se juge en dictant sur son espace.

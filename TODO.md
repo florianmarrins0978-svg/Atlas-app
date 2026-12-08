@@ -1,8 +1,8 @@
 # Prochaines tâches
 
-## ⏳ L'ÉVACUATION RANGÉE SOUS LE MAUVAIS TRAVAIL : CODÉE, BATTERIE À AUTORISER (8 décembre 2026)
+## ⏳ L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS : CODÉS, BATTERIE À AUTORISER (8 décembre 2026)
 
-`lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §653, `docs/lot-accessoire-au-bon-travail.md`). Niveau 3 (68 points d'entrée) : `npm run verifier:avant-livraison` sur son « oui », puis `main`. Reste vu sur sa capture, non traité : la ligne répète « Évacuation » puis « Évacuation des déchets de… » (le nom du membre, puis son détail qui le redit).
+`lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §653, `docs/lot-accessoire-au-bon-travail.md`). Avec lui, la règle commune de rédaction des libellés (`ARCHITECTURE.md` §654). Niveau 3 : une seule `npm run verifier:avant-livraison` pour les deux, **sur son « oui » seulement** (le 8 décembre : *« ne lance pas de batterie »*), puis `main`. Puis le juger en dictant sur son espace. Reste vu sur sa capture, non traité : la ligne répète « Évacuation » puis « Évacuation des déchets de… » (le nom du membre, puis son détail qui le redit).
 
 ## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
 

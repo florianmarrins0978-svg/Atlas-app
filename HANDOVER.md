@@ -1,6 +1,8 @@
 # Reprendre le travail
 
-## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : CODÉS, BATTERIE EN ATTENTE
+
+La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§654). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».
 
 Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sinon la ligne principale (`lignesVendables`, `ARCHITECTURE.md` §653). Commité sur `claude/funny-archimedes-npxr6r`, pas sur `main` : niveau 3, la batterie attend son « oui ». Suites base de `test-devis-grilles` et `test-dictee-devis-identite` non jouées ici (elles vident la base, donc sous la même autorisation).
 

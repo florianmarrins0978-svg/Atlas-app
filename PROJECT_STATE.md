@@ -2,7 +2,7 @@
 
 ## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : CODÉE, PAS SUR `main`
 
-`lignesVendables` range un accessoire sous le travail qu'il nomme. Batterie de niveau 3 à autoriser.
+`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Batterie de niveau 3 à autoriser.
 
 ## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
