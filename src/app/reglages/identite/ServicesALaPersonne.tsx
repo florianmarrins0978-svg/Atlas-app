@@ -8,7 +8,8 @@ import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
 import { teintesDuTon } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
 import Interrupteur from "@/components/atlas/Interrupteur";
-import { LOGOS_ACCEPTES, refusDuLogo } from "@/lib/allure-documents";
+import { ACCEPT_LOGO } from "@/lib/allure-documents";
+import { logoPret } from "@/components/atlas/logo-pret";
 import { jourIso } from "@/lib/jour";
 import {
   PART_HORS_SAP_MAX,
@@ -285,22 +286,23 @@ function LogoDesServicesALaPersonne({ depose, onDepose }: { depose: boolean; onD
       <input
         id={idFichier}
         type="file"
-        accept={LOGOS_ACCEPTES.join(",")}
+        accept={ACCEPT_LOGO}
         className="hidden"
         data-atlas="sap-logo-fichier"
         onChange={(e) => {
           const f = e.target.files?.[0];
           e.target.value = "";
           if (!f) return;
-          const r = refusDuLogo(f.type, f.size);
-          if (r) {
-            setRefus(r);
-            return;
-          }
           setRefus(null);
-          const formulaire = new FormData();
-          formulaire.append("fichier", f);
           demarrer(async () => {
+            // Le même chemin que le logo de ses devis : un PDF y devient un PNG.
+            const pret = await logoPret(f);
+            if (!pret.ok) {
+              setRefus(pret.raison);
+              return;
+            }
+            const formulaire = new FormData();
+            formulaire.append("fichier", pret.logo);
             const resultat = await deposerLogoServicesALaPersonneAction(formulaire);
             if (resultat.ok) onDepose(true);
             else setRefus(resultat.raison);

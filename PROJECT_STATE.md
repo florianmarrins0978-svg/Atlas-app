@@ -1,8 +1,12 @@
 # État du projet
 
-## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : CODÉE, PAS SUR `main`
+## UN DEVIS ET UN LOGO EN PDF (8 décembre 2026) : CODÉS, PAS SUR `main`
 
-`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Batterie de niveau 3 à autoriser.
+L'allure de ses devis et l'assistant lisent un PDF (`preparerDocumentALire`) ; ses deux logos acceptent un PDF, peint en PNG sur le téléphone (`logoPret`). Le PDF dans le choix ouvre « Fichiers » (§661). Sur `claude/epic-turing-mocctu`, batterie de niveau 3 à autoriser. Ma TVA, le croquis d'arrosage et le fond de la fiche de sécurité restent fermés au PDF (`TODO.md`).
+
+## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
+
+`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune.
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026
 
@@ -15,7 +19,7 @@ Une demi-journée est complète par ses chantiers, ou quand tout le monde est pr
 ## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : BATTERIE VERTE, ÉCRAN REGARDÉ LE 8 DÉCEMBRE
 
 Sa planche choisie : la visionneuse, donc tous les PDF (« Aperçu du PDF » compris), s'agrandit à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas, à sa demande (`ARCHITECTURE.md` §655). Batterie commune avec la case patron, verte (`docs/lot-case-patron.md`) ; aperçu pincé regardé le 8 décembre.
-## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
 
 Le 7 décembre, décembre comptait 22 jours par salarié, dont dix-sept à venir et les jours d'avant l'inscription. Le compte couvre désormais ce que Cause a vu, et l'écran comme le PDF disent la période. Niveau 3 ; batterie avec son oui. `ARCHITECTURE.md` §660.
 

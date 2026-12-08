@@ -7,14 +7,15 @@ import { colors, font, voile } from "@/lib/design-tokens";
 import {
   ALLURE_PAR_DEFAUT,
   estLAllureParDefaut,
-  LOGOS_ACCEPTES,
-  refusDuLogo,
+  ACCEPT_LOGO,
   TEINTES_ACCENT,
   TEINTES_FOND,
   TYPOGRAPHIES,
   type Allure,
 } from "@/lib/allure-documents";
 import { ecrireNumero } from "@/lib/numero-documents";
+import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
+import { logoPret } from "@/components/atlas/logo-pret";
 import {
   majAllureAction,
   poserLogoAction,
@@ -163,11 +164,15 @@ export default function AllureClient({
           **La photo d'abord, le réglage à la main dessous** : son choix devant
           la question du 25 août. Un seul champ, sans `capture` : le navigateur
           offre alors l'appareil photo OU la photothèque, son devis est parfois
-          déjà une image dans sa galerie. */}
+          déjà une image dans sa galerie.
+
+          **Et un PDF** (sa demande du 8 décembre 2026) : *« pouvoir importer en
+          PDF et pouvoir aller dans Fichiers »*. Le PDF dans la liste est ce qui
+          ouvre « Fichiers » sur son téléphone. */}
       <input
         ref={choixPhoto}
         type="file"
-        accept="image/*"
+        accept={ACCEPT_PHOTOS_OU_PDF}
         className="hidden"
         data-atlas="photo-fichier"
         onChange={(e) => {
@@ -291,25 +296,26 @@ export default function AllureClient({
             <input
               ref={choixImage}
               type="file"
-              accept={LOGOS_ACCEPTES.join(",")}
+              accept={ACCEPT_LOGO}
               className="hidden"
               data-atlas="logo-fichier"
               onChange={(e) => {
                 const f = e.target.files?.[0];
                 e.target.value = "";
                 if (!f) return;
-                // **Refusé ici avec la MÊME fonction que le serveur.** Le laisser
-                // partir pour se le voir refuser après le téléversement lui ferait
-                // attendre pour rien, sur un forfait de chantier.
-                const refusLogo = refusDuLogo(f.type, f.size);
-                if (refusLogo) {
-                  setRefus(refusLogo);
-                  return;
-                }
                 setRefus(null);
-                const formulaire = new FormData();
-                formulaire.append("fichier", f);
                 demarrer(async () => {
+                  // **Refusé ici avec la MÊME fonction que le serveur**
+                  // (`logoPret`, qui peint aussi un PDF en PNG). Le laisser
+                  // partir pour se le voir refuser après le téléversement lui
+                  // ferait attendre pour rien, sur un forfait de chantier.
+                  const pret = await logoPret(f);
+                  if (!pret.ok) {
+                    setRefus(pret.raison);
+                    return;
+                  }
+                  const formulaire = new FormData();
+                  formulaire.append("fichier", pret.logo);
                   const r = await poserLogoAction(formulaire);
                   if (r.ok) setLogo(r.logo);
                   else setRefus(r.raison);

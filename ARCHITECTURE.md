@@ -39449,3 +39449,21 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le pied du PDF** : « le mois n'est pas fini, les jours à venir ne sont pas comptés », et `phraseDeLInscription` quand le mois est coupé au début | avec des zones, « Le mois » ne paraît pas en tête : c'est le pied qui le dit au comptable. La colonne « Le mois » se coupe désormais comme « Entreprise » : la phrase plus longue sortait de la marge |
 
 **Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre). Éprouvé par `scripts/test-jours-travailles.ts` (vu rouge : 22 au lieu de 5, puis 22 au lieu de 4) et `scripts/test-jours-travailles-repo.ts` (ses entreprises vieillies avant novembre, plus une inscrite le 18 novembre : neuf jours).
+
+## §661 : Un document à lire entre en photo ou en PDF ; un logo en PDF devient un PNG sur le téléphone
+
+*8 décembre 2026, sa demande : « au moment d'apporter un devis, ce qu'il faudrait, c'est pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo, là on peut juste importer des photos ».* Son devis d'un autre logiciel est un PDF reçu par courriel ; pour que Cause en reprenne l'allure, il devait l'imprimer puis le photographier.
+
+| Décision | Pourquoi |
+|---|---|
+| **une porte, `preparerDocumentALire`** (`src/server/document-a-lire.ts`), pour ce qu'une IA LIT sans le ranger : l'allure de ses devis, l'assistant | les deux actions appelaient la porte des images ; une seconde rédaction du tri PDF ou photo par action aurait divergé |
+| **une photo y passe par `preparerPhotoEntrante`**, inchangée | la propriété du 24 août tient : rien ne part chez un fournisseur sans être nettoyé (`test-photo-entrante.ts` toujours vert) |
+| **un PDF se reconnaît à ses octets** (`%PDF-`), ou à son type annoncé ; il est ouvert par `refusDuPdfImporte` (pdfjs : protégé contre la modification il s'ouvre, mot de passe d'ouverture refusé) | un fichier tiré de « Fichiers » arrive parfois sans type ; annoncé PDF sans en être un, il est refusé comme tel |
+| **le PDF part tel quel** | c'est la règle de l'import des pièces : Cause ne réécrit pas un PDF sans risquer de l'abîmer. Ici rien n'est rangé, il est lu puis oublié |
+| **dix pages au plus** (`PAGES_MAX_A_LIRE`, `pagesMax` de `refusDuPdfImporte`) | chaque page se paie à la lecture, et le fournisseur refuse au-delà de cent ; l'import des pièces n'a pas de plafond, il ne lit que le texte de trois pages |
+| **le logo en PDF se peint sur le téléphone** (`logoPret`), première page, fond transparent (`background: "rgba(0,0,0,0)"`), recadrée sur ce qui est dessiné (`cadreDuDessin`, le blanc compte comme du vide), 2 000 pixels au plus, réduite jusqu'à passer sous 1,5 Mo | le serveur garde sa porte telle quelle (PNG ou JPEG, `refusDuLogo`) : rien de nouveau ne s'y ouvre, le PDF ne quitte pas l'appareil. Peint en blanc, le logo ferait un rectangle sur un devis à fond crème |
+| **un seul chemin pour les deux logos** (allure, services à la personne) | deux copies de la conversion ne rendraient pas le même logo |
+| **le PDF dans `accept`** (`ACCEPT_PHOTOS_OU_PDF`, `ACCEPT_LOGO`) | c'est aussi ce qui ouvre « Fichiers » sur son Android : une liste d'images seules n'ouvrait que les photos (son constat). Le HEIC reste hors liste, l'iPhone convertit alors en JPEG |
+| **les boutons gardent leur nom** (« Photographier mon devis ») | une demande de capacité ne change pas le texte d'un écran sans qu'il l'ait vu |
+
+**Restent fermés au PDF, délibérément** (`TODO.md`) : le ticket de Ma TVA (rangé et montré comme une image, redressé sur le téléphone ; une facture d'achat en PDF demande sa place dans la feuille d'achat), le croquis d'arrosage (`.claude/rules/arrosage.md`), le fond du croquis de la fiche de sécurité (la même peinture que le logo le permettrait). Éprouvé par `test-document-a-lire.ts`, `test-logo-depuis-un-pdf.ts` et `test-logo-pdf-au-navigateur.ts`.

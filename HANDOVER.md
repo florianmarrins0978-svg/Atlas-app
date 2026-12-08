@@ -1,10 +1,14 @@
 # Reprendre le travail
 
-## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : CODÉS, BATTERIE EN ATTENTE
+## UN DEVIS ET UN LOGO EN PDF (8 décembre 2026) : SUR `claude/epic-turing-mocctu`, BATTERIE EN ATTENTE
 
-La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».
+Une seule porte pour ce qu'une IA lit sans le ranger : `preparerDocumentALire` (`src/server/document-a-lire.ts`), photo nettoyée ou PDF tel quel, dix pages au plus. Le logo en PDF ne touche pas le serveur : `logoPret` (`src/components/atlas/logo-pret.ts`) le peint en PNG avec pdf.js sur le téléphone, et `test-logo-pdf-au-navigateur.ts` le prouve dans une vraie toile, sans serveur. À juger chez lui : que « Fichiers » s'ouvre au choix (le PDF dans `accept` en est la cause supposée sur Android, d'après son constat ; pas vérifiable ICI). Niveau 3 : ne pas lancer la batterie sans son « oui ». §661.
 
-Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sinon la ligne principale (`lignesVendables`, `ARCHITECTURE.md` §657). Commité sur `claude/funny-archimedes-npxr6r`, pas sur `main` : niveau 3, la batterie attend son « oui ». Suites base de `test-devis-grilles` et `test-dictee-devis-identite` non jouées ici (elles vident la base, donc sous la même autorisation).
+## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
+
+La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658).
+
+Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sinon la ligne principale (`lignesVendables`, `ARCHITECTURE.md` §657). Sur `main` le 8 décembre, batterie verte (vague de quatre lots).
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE JOUÉE
 
@@ -37,7 +41,7 @@ Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sino
 - **« Page entière » s'efface devant la barre d'une ligne choisie** (`laisserLaPlace`) : sur l'aperçu d'un brouillon, les deux vivent au bas de l'écran ;
 - **la toile de PDF se repeint** à la taille posée (`repeindreALaLoupe`), plafonnée par `definitionDeLaToile` ;
 - **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (6/6 dans la batterie du 7 décembre).
-## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `claude/relaxed-mayer-04tfi8`, BATTERIE À JOUER
+## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
 
 `ARCHITECTURE.md` §660. Avant d'y toucher :
 

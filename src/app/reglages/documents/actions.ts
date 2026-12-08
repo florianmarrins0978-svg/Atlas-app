@@ -16,6 +16,7 @@ import { lireAllureDevis } from "@/server/ai/services/lire-allure-devis";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
+import { preparerDocumentALire } from "@/server/document-a-lire";
 import { logger } from "@/server/logger";
 
 /**
@@ -281,6 +282,11 @@ export async function poserLogoAction(
  * photographié porte les coordonnées GPS du lieu de la prise, et ce fichier ne
  * doit pas traîner. Le refus se rend en valeur, jamais en exception
  * (`AGENTS.md`).
+ *
+ * **Et un PDF passe aussi** (sa demande du 8 décembre 2026) : son devis d'un
+ * autre logiciel est un PDF reçu par courriel. La porte des documents
+ * (`document-a-lire.ts`) tient les deux, et la photo y passe toujours par
+ * celle des images.
  */
 export async function reprendreAllurePhotoAction(
   formData: FormData
@@ -301,10 +307,10 @@ export async function reprendreAllurePhotoAction(
     );
     if (!limite.autorise) return { ok: false, raison: limite.message };
 
-    const prete = await preparerPhotoEntrante(fichier, "photo d'un devis");
-    if (!prete.ok) return { ok: false, raison: prete.raison };
+    const pret = await preparerDocumentALire(fichier, "devis dont on reprend l'allure");
+    if (!pret.ok) return { ok: false, raison: pret.raison };
 
-    const lu = await lireAllureDevis(prete.photo.octets.toString("base64"), prete.photo.mimeType);
+    const lu = await lireAllureDevis(pret.document.base64, pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
 
     // **On fusionne : le lu prime, l'existant comble.** Un champ non lu (`null`)

@@ -1,5 +1,14 @@
 # Prochaines tâches
 
+## ⏳ UN DEVIS ET UN LOGO EN PDF (8 décembre 2026) : sur la branche, batterie en attente de son « oui »
+
+Sa demande : *« pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo »*. Fait sur `claude/epic-turing-mocctu` : l'allure de ses devis, l'assistant et ses deux logos prennent un PDF (`ARCHITECTURE.md` §661). Niveau 3 (rayon de 98 points d'entrée) : `npm run verifier:avant-livraison` attend son « oui ». À juger sur son téléphone : que « Fichiers » s'ouvre bien au choix du logo et du devis.
+
+**Les imports laissés fermés au PDF, à reprendre un par un :**
+- le ticket de Ma TVA (`AchatsTva.tsx`, `CarteARegarder.tsx` « photo du ticket ») : une facture d'achat reçue en PDF n'y entre pas. Il faut une place au PDF dans la feuille d'achat (aujourd'hui une image) et dans le dossier du comptable. Niveau 3 (l'argent) ;
+- le croquis d'arrosage (`ArrosageClient.tsx`) : un plan d'architecte en PDF. Sous `.claude/rules/arrosage.md`, à décider avec lui ;
+- le fond du croquis de la fiche de sécurité (`FormulaireFicheDeSecurite.tsx`) : `logoPret` sait déjà peindre une page de PDF, le même geste servirait.
+
 ## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : le logo à sa place
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/logo-a-sa-place.html`. Sa demande, deux photos à l'appui (une facture d'un confrère : le logo en grand au milieu de l'en-tête, et le même, pâle, derrière le tableau) : *« le logo on doit pouvoir le déplacer au doigt et le grossir pour mettre où on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la photo »*. Une seule proposition, posée sur l'écran « L'allure de mes devis » figé (visite guidée du 7 décembre) et sur la première page du vrai devis rendue par la fabrique (`appli/scripts/logo-a-sa-place/`, `fabriquer.sh` refait tout sans serveur ni base). « Mon logo » gagne « En fond de page » et « Placer sur la page » ; l'écran neuf « Placer mon logo » : glisser, tirer le coin ou pincer, aimanté au centre et aux marges ; un bloc de l'en-tête que le logo toucherait passe dessous, avec l'écart qu'il a aujourd'hui sous la marge ; le trait et le corps suivent. Au repos, la planche retombe au point près sur le devis d'aujourd'hui (contrôlé par `composer.mjs` contre `avec-logo.pdf`). Le fond : pâle (léger 7 %, moyen 12 %, marqué 20 %), sous le texte, ne pousse rien.
