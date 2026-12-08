@@ -20,7 +20,11 @@
 // Le reste n'invente rien : il devient le morceau « ½ journée à poser » que
 // l'appli connaît déjà (`creneaux_chantier`, `demiJourneesAPoser`). Un
 // chantier SANS durée (Mme Bracquemont, en base) n'a rien de coché : les
-// cases disent sa durée, comme pour un client cherché.
+// cases disent sa durée, comme pour un client cherché. Un chantier de
+// plusieurs jours se pose JOUR PAR JOUR (sa réponse du même soir : « on
+// clique sur une journée, on lui met matin, après-midi, on valide, on va voir
+// une autre journée ») : « 3 jours », les deux cases, « 2 jours restent à
+// poser. »
 //
 // Les places ne bougent pas (`CLAUDE.md` §3) : la durée se lit où elle se
 // lit déjà ; une seule ligne naît, celle du reste, sous les cases. Les lignes
@@ -62,6 +66,7 @@ const etats = [
   { nom: "v-pose-matin", etape: "v", corps: F["pose-matin"] },
   { nom: "v-inconnue", etape: "v", corps: F.retenu },
   { nom: "v-inconnue-matin", etape: "v", corps: F["retenu-matin"] },
+  { nom: "v-trois", etape: "v", corps: F["retenu-matin"] },
 ];
 
 // Jouée dans la page : elle ne voit rien de ce fichier, d'où ses données en second argument.
@@ -110,7 +115,9 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
   for (const b of lignes("v")) b.lastElementChild.textContent = "Choisir";
   va(ligne("v", "M. Faucher"), "v-journee");
   va(bracquemont, "v-inconnue");
-  ligne("v", "Taille de haie").dataset.dit = "Dans l’appli : la même chose, sa durée est d’une journée.";
+  // Son exemple du 8 décembre : « Bracquemont, 3 jours ». En base, la taille
+  // de haie dure une journée ; la planche lui prête trois jours pour le montrer.
+  va(ligne("v", "Taille de haie"), "v-trois");
   caseDe("v", "matin").closest(".mt-5").hidden = true;
   poserBas("v").dataset.dit = "Dans l’appli : il manque le client.";
 
@@ -125,6 +132,7 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
     cible.firstElementChild.innerHTML = modele.firstElementChild.innerHTML;
   };
   peindre(caseDe("v-journee", "apres_midi"), coche);
+  peindre(caseDe("v-trois", "apres_midi"), coche);
   peindre(caseDe("v-apres", "apres_midi"), coche);
   peindre(caseDe("v-apres", "matin"), vide);
   // Une case cochée allume Poser : l'écran figé sans case l'avait éteint.
@@ -146,7 +154,10 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
     retenu(nom).querySelector(".flex-col > span").textContent = "Mme Bracquemont";
     second(nom).remove();
   }
-  for (const nom of ["v-journee", "v-matin", "v-apres", "v-rien", "v-inconnue", "v-inconnue-matin"]) {
+  retenu("v-trois").querySelector(".flex-col > span").textContent = "Mme Bracquemont";
+  second("v-trois").textContent = "Taille de haie";
+  dureeLue("v-trois").textContent = "3 jours";
+  for (const nom of ["v-journee", "v-matin", "v-apres", "v-rien", "v-inconnue", "v-inconnue-matin", "v-trois"]) {
     va(retenu(nom).querySelector("button"), "v");
   }
 
@@ -161,6 +172,7 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
   };
   reste("v-matin", "Une demi-journée reste à poser.");
   reste("v-apres", "Une demi-journée reste à poser.");
+  reste("v-trois", "2 jours restent à poser.");
 
   va(caseDe("v-journee", "matin"), "v-apres");
   va(caseDe("v-journee", "apres_midi"), "v-matin");
@@ -184,6 +196,11 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
   bloc.querySelector("span.block").textContent = "Reprise de toiture";
   bloc.querySelector('[data-atlas="duree-du-jour"]').after(lieu.cloneNode(true));
   va(retirer("v-pose-matin"), "v");
+
+  // Plusieurs jours : il se pose jour par jour, sa décision du 8 décembre.
+  caseDe("v-trois", "matin").dataset.dit = "Décoché : 2 jours et demi restent à poser.";
+  caseDe("v-trois", "apres_midi").dataset.dit = "Décoché : 2 jours et demi restent à poser.";
+  poserBas("v-trois").dataset.dit = "Posé ce jour. Les 2 autres se posent de la même façon, jour par jour.";
 
   // Sans durée en base : rien de coché, les cases disent sa durée, comme aujourd'hui.
   va(caseDe("v-inconnue", "matin"), "v-inconnue-matin");
