@@ -29,6 +29,13 @@
 // petit espace »*. C'était un défaut de la planche : la feuille de l'appli
 // (Tailwind) ôte la puce de toute liste, et elle ne la remettait pas.
 //
+// Puis, devant les soixante carrés : *« quand je clique sur les couleurs, ça
+// fait bugger la page du devis en dessous ; mettre 3 ou 4 couleurs, et en
+// dessous l'arc-en-ciel, on clique dessus pour aller chercher celle qui
+// manque »*. Le nuancier grandissait le bandeau de 320 px, et la page défilait
+// dessous pour garder le texte en vue. Les couleurs s'ouvrent désormais contre
+// leur bouton, par-dessus la page, comme la police et la taille.
+//
 // LES POLICES DE WORD NE PEUVENT PAS VENIR. Calibri, Cambria, Arial, Times New
 // Roman… appartiennent à Microsoft et à Monotype : leur licence ne permet pas
 // de les servir depuis une autre application, ni de les mettre sur le serveur
@@ -124,28 +131,8 @@ const fontes = FAMILLES.filter((f) => f.fichier)
 // comme « suppression » s'y coupe en trois, à l'écran comme sur le PDF.
 const TAILLES = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28];
 
-// LES COULEURS. D'abord celles de ses documents (l'encre, l'or et les deux
-// teintes de l'allure), puis un nuancier : une rangée de gris, et dix teintes
-// en cinq clartés. Il se calcule en OKLCH, où une même clarté se VOIT pareille
-// d'une teinte à l'autre (en HSL, un jaune et un bleu « à 50 % » n'ont rien
-// de commun), puis chaque couleur est ramenée dans ce qu'un écran sait peindre.
-const enRgb = (L, C, h) => {
-  const lineaire = (c) => {
-    const a = c * Math.cos((h * Math.PI) / 180), b = c * Math.sin((h * Math.PI) / 180);
-    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-    const t = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-    return [
-      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * t,
-      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * t,
-      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * t,
-    ];
-  };
-  let c = C, lin = lineaire(c);
-  while (c > 0 && lin.some((x) => x < 0 || x > 1)) lin = lineaire((c = Math.max(0, c - 0.002)));
-  const gamma = (x) => { const v = Math.min(1, Math.max(0, x)); return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)); };
-  return lin.map(gamma);
-};
+// LES COULEURS : celles de ses documents (l'encre, l'or et les deux teintes
+// de l'allure), puis l'arc-en-ciel pour celle qui manque.
 const nuance = ([r, g, b], nom) => ({ hexa: "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join(""), rgb: `rgb(${r}, ${g}, ${b})`, nom });
 const depuisHexa = (hexa, nom) => nuance(hexa.slice(1).match(/../g).map((x) => parseInt(x, 16)), nom);
 const SES_COULEURS = [
@@ -154,18 +141,6 @@ const SES_COULEURS = [
   depuisHexa("#2f3b2f", "Vert pin"),
   depuisHexa("#6e2433", "Bordeaux"),
 ];
-const TEINTES = [
-  [27, "rouge"], [55, "orange"], [85, "ambre"], [110, "jaune"], [140, "vert"],
-  [170, "vert d’eau"], [215, "bleu ciel"], [255, "bleu"], [295, "violet"], [345, "rose"],
-];
-const CLARTES = [
-  [0.88, 0.07, "très clair"], [0.76, 0.12, "clair"], [0.63, 0.16, ""], [0.5, 0.15, "foncé"], [0.37, 0.11, "très foncé"],
-];
-const NUANCIER = [
-  [1, 0.95, 0.87, 0.77, 0.66, 0.55, 0.44, 0.33, 0.22, 0].map((L, i) => nuance(enRgb(L, 0, 0), i === 0 ? "blanc" : i === 9 ? "noir" : "gris " + i)),
-  ...CLARTES.map(([L, C, mot]) => TEINTES.map(([h, nom]) => nuance(enRgb(L, C, h), mot ? `${nom} ${mot}` : nom))),
-];
-
 const STYLE = `
 ${fontes}
 [data-fs="zone"] { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 23px; cursor: text; -webkit-user-select: text; user-select: text; caret-color: var(--atlas-or, #B98B47); outline: none; }
@@ -217,9 +192,7 @@ ${fontes}
   font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; transition: background-color 140ms ease, border-color 140ms ease; }
 .fs-choix[aria-pressed="true"] { border-color: var(--atlas-or, #B98B47); background: var(--atlas-rustTint, #ece9e1); }
 
-.fs-deroulant { position: relative; display: block; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; border-bottom: 1px solid var(--atlas-line, rgba(28,28,26,0.12)); }
-.fs-deroulant[hidden] { display: none; }
-/* La police et la taille s'ouvrent contre leur bouton, vers le haut : le
+/* La police, la taille et les couleurs s'ouvrent contre leur bouton, vers le haut : le
    clavier est dessous, et une page ne peint rien sur lui. La taille tient deux
    centimètres et défile au doigt (sa demande du 8 décembre). */
 .fs-flottant { position: absolute; z-index: 2; width: max-content; max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 0;
@@ -238,10 +211,9 @@ ${fontes}
 .fs-ligne[aria-pressed="true"] svg { opacity: 1; }
 .fs-ligne .fs-comme { font-family: var(--font-body); font-size: 13px; color: var(--atlas-muted, #8a8578); }
 
-.fs-palette { padding: 12px; }
-.fs-grille { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
-.fs-grille + .fs-grille { margin-top: 14px; }
-.fs-case { aspect-ratio: 1; min-height: 28px; padding: 0; border: 0; border-radius: 6px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(28,28,26,0.1);
+.fs-palette { width: 264px; padding: 12px; }
+.fs-vos { display: flex; flex-wrap: wrap; gap: 10px; }
+.fs-case { flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(28,28,26,0.1);
   -webkit-tap-highlight-color: transparent; }
 .fs-case[aria-pressed="true"] { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .fs-case:focus-visible { outline: 2px solid var(--atlas-ink, #1c1c1a); outline-offset: 2px; }
@@ -250,9 +222,9 @@ ${fontes}
 .fs-arc { width: 26px; height: 26px; border-radius: 999px; background: conic-gradient(#f43, #fb2, #ee3, #4c4, #2cd, #36f, #a3f, #f3a, #f43); box-shadow: inset 0 0 0 1px rgba(28,28,26,0.1); }
 .fs-spectre[hidden] { display: none; }
 .fs-spectre { display: grid; gap: 14px; margin-top: 8px; }
-.fs-sv { position: relative; height: 150px; border-radius: 8px; touch-action: none; cursor: crosshair;
+.fs-sv { position: relative; height: 128px; border-radius: 8px; touch-action: none; cursor: crosshair;
   background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(var(--h, 30) 100% 50%)); }
-.fs-teinte { position: relative; height: 28px; border-radius: 999px; touch-action: none; cursor: pointer;
+.fs-teinte { position: relative; height: 26px; border-radius: 999px; touch-action: none; cursor: pointer;
   background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
 .fs-curseur { position: absolute; top: 50%; width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff; transform: translate(-50%, -50%);
   box-shadow: 0 1px 4px rgba(0,0,0,0.35); pointer-events: none; }
@@ -525,15 +497,18 @@ const SCRIPT_EN_PLUS = `
     const b = bandeau(), sp = b.querySelector(".fs-spectre");
     sp.hidden = !sp.hidden;
     o.setAttribute("aria-expanded", String(!sp.hidden));
+    const palette = sp.closest(".fs-flottant");
+    poserContre(palette, b.querySelector('[data-fs-menu="couleur"]'));
     if (sp.hidden) return;
     // Il s'ouvre sur la couleur des mots choisis.
     const [r, g, bl] = getComputedStyle(pointDuChoix(zoneCourante)).color.match(/[0-9.]+/g).map(Number);
     spectre = rgbEnHsv(r, g, bl);
     if (spectre.s < 0.05) spectre = { ...spectre, h: spectre.h || 30 };
     peindreSpectre(b);
-    sp.scrollIntoView({ block: "nearest" });
+    // Jamais scrollIntoView : sur l'iPhone, il fait défiler la page dessous.
+    palette.scrollTop = palette.scrollHeight;
   };
-  // Une couleur choisie au spectre se retrouve d'un toucher, en tête du nuancier.
+  // Une couleur choisie au spectre se retrouve d'un toucher, après les siennes.
   const retenirCouleur = (hexa) => {
     const vos = bandeau().querySelector(".fs-vos");
     vos.querySelector('[data-fs-couleur="' + hexa + '"][data-recente]')?.remove();
@@ -543,7 +518,7 @@ const SCRIPT_EN_PLUS = `
     c.dataset.fsRgb = "rgb(" + r + ", " + g + ", " + bl + ")"; c.style.background = hexa;
     c.setAttribute("aria-pressed", "false"); c.setAttribute("aria-label", "Votre couleur " + hexa);
     vos.children[3].after(c);
-    [...vos.querySelectorAll("[data-recente]")].slice(6).forEach((x) => x.remove());
+    [...vos.querySelectorAll("[data-recente]")].slice(3).forEach((x) => x.remove());
   };
   document.addEventListener("pointerdown", (ev) => {
     const sv = ev.target.closest("[data-fs-sv]"), barre = ev.target.closest("[data-fs-teinte]");
@@ -582,26 +557,24 @@ const SCRIPT_EN_PLUS = `
     const choisi = r.querySelector('[aria-pressed="true"]');
     if (r.classList.contains("fs-rangee")) { choisi?.scrollIntoView({ inline: "center", block: "nearest" }); suite(r); }
     else {
-      if (r.classList.contains("fs-flottant")) poserContre(r, o);
-      else {
-        // Le nuancier : jamais plus haut que la moitié de ce qu'on voit
-        // au-dessus du clavier.
-        const vu = window.visualViewport ? visualViewport.height : innerHeight;
-        r.style.maxHeight = Math.round(Math.min(320, vu * 0.5)) + "px";
-      }
+      poserContre(r, o);
       // Ouvert sur ce qui est choisi.
       r.scrollTop = choisi ? choisi.offsetTop - r.clientHeight / 2 + choisi.offsetHeight / 2 : 0;
     }
     degager();
   };
   // La liste se pose juste au-dessus de son bouton, son bord gauche sur le
-  // sien, sans jamais sortir de l'écran.
+  // sien, sans jamais sortir de l'écran : plus haute que ce qu'on voit
+  // au-dessus du bouton, elle défile en elle-même.
   const poserContre = (r, o) => {
     const dedans = r.parentElement.getBoundingClientRect(), bouton = o.getBoundingClientRect();
     r.style.minWidth = Math.round(bouton.width) + "px";
     r.style.bottom = Math.round(dedans.bottom - bouton.top + 4) + "px";
     const gauche = Math.min(Math.max(bouton.left, 8), innerWidth - 8 - r.offsetWidth);
     r.style.left = Math.round(gauche - dedans.left) + "px";
+    r.style.removeProperty("max-height");
+    const place = Math.floor(bouton.top - 4 - (window.visualViewport ? visualViewport.offsetTop : 0) - 8);
+    if (r.offsetHeight > place) r.style.maxHeight = place + "px";
   };
   // Le bord droit se fond tant qu'il reste des outils à faire venir.
   const suite = (r) => { r.dataset.suite = r.scrollLeft + r.clientWidth < r.scrollWidth - 4 ? "oui" : "non"; };
@@ -681,7 +654,7 @@ const SCRIPT_EN_PLUS = `
 `;
 
 // Jouée dans la page au moment de composer : elle ne voit rien de ce fichier.
-const retouches = (etat, { description, style, icones, familles, tailles, sesCouleurs, nuancier }) => {
+const retouches = (etat, { description, style, icones, familles, tailles, sesCouleurs }) => {
   const DITS = {
     a: "A : tout ce que Word propose, dans un bandeau posé sur le clavier.",
     b: "B : l’essentiel, et deux outils pour vos devis. La police se choisit une fois pour tout le devis, dans les réglages des documents.",
@@ -748,12 +721,11 @@ const retouches = (etat, { description, style, icones, familles, tailles, sesCou
   ]
     .map(([mot, pt]) => choix(`data-fs-taille="${px(pt)}"`, mot, null, `font-size: ${Math.min(px(pt), 19)}px`))
     .join("");
-  // Ses couleurs d'abord (et celles qu'il prendra au spectre), puis le nuancier.
+  // Ses quatre couleurs (et les trois dernières prises à l'arc-en-ciel), puis l'arc-en-ciel.
   const kase = (c) =>
     `<button type="button" class="fs-case" data-fs-couleur="${c.hexa}" data-fs-rgb="${c.rgb}" aria-pressed="false" aria-label="${c.nom}" style="background:${c.hexa}"></button>`;
   const couleurs =
-    `<div class="fs-grille fs-vos">${sesCouleurs.map(kase).join("")}</div>` +
-    `<div class="fs-grille">${nuancier.flat().map(kase).join("")}</div>` +
+    `<div class="fs-vos">${sesCouleurs.map(kase).join("")}</div>` +
     `<button type="button" class="fs-autre" data-fs-cmd="autre-couleur" aria-expanded="false"><span class="fs-arc" aria-hidden="true"></span>Autre couleur</button>` +
     `<div class="fs-spectre" hidden>` +
     `<div class="fs-sv" data-fs-sv role="img" aria-label="Clarté et intensité"><span class="fs-curseur"></span></div>` +
@@ -769,7 +741,7 @@ const retouches = (etat, { description, style, icones, familles, tailles, sesCou
     a:
       deroulant("police", polices, "Police") +
       deroulant("taille", taillesWord, "Taille") +
-      `<div class="fs-deroulant fs-palette" data-fs-rangee="couleur" role="group" aria-label="Couleur du texte" hidden>${couleurs}</div>` +
+      `<div class="fs-flottant fs-palette" data-fs-rangee="couleur" role="group" aria-label="Couleur du texte" hidden>${couleurs}</div>` +
       `<div class="fs-rangee" role="toolbar" aria-label="Mise en forme">` +
       annulerRetablir +
       sep +
@@ -857,7 +829,6 @@ const taille = await composer({
     familles: FAMILLES,
     tailles: TAILLES,
     sesCouleurs: SES_COULEURS,
-    nuancier: NUANCIER,
   },
   scriptEnPlus: SCRIPT_EN_PLUS,
   sortie: SORTIE,
