@@ -1,5 +1,23 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : envoyer un devis sans date
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-date.html`. Sa demande : *« Problème pour le choix des dates à proposer au client, il faut pouvoir envoyer un devis sans proposer de dates »*, puis *« Maquette d'abord »*. Posée sur les vrais écrans figés (base de démonstration, sur son « oui » du 8 décembre ; `appli/scripts/devis-sans-date/` : `figer.mjs` joue le parcours pour de vrai, `composer.mjs` retouche). **Rien n'est codé.**
+
+| Écran | Ce que la planche change |
+|---|---|
+| Feuille d'envoi, aucun jour touché | le bouton dit « Envoyer sans date » ; « Il manque un jour… » devient « Aucun jour, le devis part sans date. » ; l'interrupteur dit « Votre client peut proposer une date », et éteint « Il signera sans date. » |
+| Le SMS | allumé : sans la phrase « si aucune des dates proposées… » ; éteint : « Vous pouvez le consulter et l'accepter » |
+| Devis parti, tiroir du planning | éteint : « Envoyé sans date » à la place de « Le client choisit sa date » |
+| Page du client | allumé : « Je propose une date », seul, qui ouvre le calendrier de ses jours libres ; éteint : « Votre intervention / Date à convenir. » |
+| Après la signature | le chantier arrive dans « Sans date », « en attente d'un jour » : ce que le planning montre déjà |
+
+**Décidé sans lui, et dit** : interrupteur allumé, le client peut aussi signer sans choisir de date ; sans date, la case « délai de rétractation » ne se montre pas (elle se juge sur la date).
+
+**Ce qu'aujourd'hui empêche, lu dans le code** : `confirmer()` (`EnvoiAuClient.tsx`, « Proposez au moins une date d'intervention »), `envoyerAuClientAction` et `creerEnvoi` (1 ou 2 dates), `enregistrerReponse` (`date_manquante` à l'acceptation). La contrainte `CHECK (array_length(dates_proposees, 1) BETWEEN 1 AND 2)` (0015) **laisse passer un tableau vide** (`array_length` y vaut NULL) : pas de migration, mais une suite base doit le PROUVER avant de s'y fier.
+
+**Ce que son « oui » ouvrira** (niveau 3 : devis, donc argent) : la règle « zéro, une ou deux dates » une seule fois dans `src/lib/`, lue par l'écran, l'action et le dépôt ; l'acceptation sans date écrit `acceptee` avec `date_retenue` vide et ne pose rien au planning ; tout ce qui lit `date_retenue` après un accord (notification, retour, planning, Terminés) à relire pour le vide ; `libelleAutreDate(0)` existe déjà (« Je propose une date ») ; `etat-envoi.ts` et `TiroirDuBas.tsx` pour « Envoyé sans date » ; le message : la phrase « choisir votre date d'intervention » vit dans SON modèle de message, qu'il peut avoir réécrit (`MESSAGES_PAR_DEFAUT`, `[autre-date]`) : un repère de plus, ou une variante du modèle, à trancher au codage.
+
 ## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : le logo à sa place
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/logo-a-sa-place.html`. Sa demande, deux photos à l'appui (une facture d'un confrère : le logo en grand au milieu de l'en-tête, et le même, pâle, derrière le tableau) : *« le logo on doit pouvoir le déplacer au doigt et le grossir pour mettre où on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la photo »*. Une seule proposition, posée sur l'écran « L'allure de mes devis » figé (visite guidée du 7 décembre) et sur la première page du vrai devis rendue par la fabrique (`appli/scripts/logo-a-sa-place/`, `fabriquer.sh` refait tout sans serveur ni base). « Mon logo » gagne « En fond de page » et « Placer sur la page » ; l'écran neuf « Placer mon logo » : glisser, tirer le coin ou pincer, aimanté au centre et aux marges ; un bloc de l'en-tête que le logo toucherait passe dessous, avec l'écart qu'il a aujourd'hui sous la marge ; le trait et le corps suivent. Au repos, la planche retombe au point près sur le devis d'aujourd'hui (contrôlé par `composer.mjs` contre `avec-logo.pdf`). Le fond : pâle (léger 7 %, moyen 12 %, marqué 20 %), sous le texte, ne pousse rien.
