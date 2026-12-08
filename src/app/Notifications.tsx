@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import { jourLisible, joursEnToutesLettres } from "@/lib/jour";
-import { ACCEPTE_SANS_DATE } from "@/lib/etat-envoi";
+import { accepteSansDate } from "@/lib/etat-envoi";
 import { suiteDeLaReponse, type SuiteDeLaReponse } from "@/lib/suite-de-la-reponse";
 import {
   marquerReponseVueAction,
@@ -215,7 +215,7 @@ export function versCarte(n: NotificationPatron): Carte {
       : n.dateRetenue
         ? `Le client a accepté, et retenu le ${jourLisible(n.dateRetenue)}.`
         : // Signé sans date : l'envoi n'en proposait aucune (8 décembre 2026).
-          ACCEPTE_SANS_DATE;
+          accepteSansDate(n.datePlanifiee);
 
   return {
     envoiId: n.envoiId,

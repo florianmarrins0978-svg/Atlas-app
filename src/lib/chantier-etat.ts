@@ -36,6 +36,13 @@ export type ChantierStatut =
   | "devis_retourne"
   | "devis_a_corriger"
   | "devis_caduc"
+  /**
+   * Le client a signé un devis parti SANS DATE (lot du 8 décembre 2026) : le
+   * chantier attend son jour au planning. Sans ce statut, `getStatutAffiche`
+   * le rendait « Devis envoyé, sans réponse », et une ligne glissée hors de
+   * la liste pendant l'attente ne revenait pas à la signature.
+   */
+  | "devis_accepte"
   | "planifie"
   | "termine"
   | "facture";
@@ -51,6 +58,7 @@ export const statutLabel: Record<ChantierStatut, string> = {
   devis_retourne: "Devis retourné",
   devis_a_corriger: "Correction demandée",
   devis_caduc: "Devis caduc",
+  devis_accepte: "Devis accepté",
   planifie: "Planifié",
   termine: "À facturer",
   facture: "Facturé",
@@ -164,6 +172,10 @@ export function ligneEtatChantier(params: {
       enOr,
     };
   }
+
+  // Signé, et rien d'autre à dire que le jour qui manque : le mot qui
+  // répond à « Envoyé sans date ».
+  if (statut === "devis_accepte") return { etat: "Devis accepté, sans date", precision: null, enOr };
 
   const photos = photosCount > 0 ? `${photosCount} photo${photosCount > 1 ? "s" : ""}` : "sans photo";
   return { etat: `${statutLabel[statut]}, ${photos}`, precision: null, enOr };
@@ -476,6 +488,9 @@ export function getStatutAffiche(c: EtatPourStatutAffiche, maintenant: Date = ne
   // Un refus et un lien périmé n'ont rien à voir : dans un cas le client a dit
   // non, dans l'autre il n'a rien dit du tout. Les confondre ferait croire à un
   // refus qui n'a jamais eu lieu, et découragerait de relancer.
+  // Accepté sans date posée : la date planifiée, testée plus haut, l'aurait
+  // rendu « planifié ». Signé sans date, il attend son jour.
+  if (etat === "accepte") return "devis_accepte";
   if (etat === "retourne") return "devis_retourne";
   // Une correction demandée n'est pas un refus : le chantier est presque
   // acquis, il ne tient qu'à une reprise. Les confondre découragerait le patron

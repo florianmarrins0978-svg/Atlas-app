@@ -569,6 +569,7 @@ const CARTES_REPONSE = (
     dateContreProposee,
     precisionClient: null,
     joursSouhaites: null,
+    datePlanifiee: null,
   };
   const { titre, ton } = versCarte(exemple);
   return { titre, ton };

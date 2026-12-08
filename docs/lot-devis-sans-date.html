@@ -153,6 +153,26 @@
 <td>« Envoyer un devis sans proposer de date » : l'assistant sait maintenant répondre à cette question</td>
 </tr>
 </tbody></table></div>
+<h2 id="deux-défauts-du-lot-trouvés-en-regardant-ton-accueil-8-décembre-le-soir">Deux défauts du lot, trouvés en regardant ton accueil (8 décembre, le soir)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>En figeant ton accueil pour la planche « Commencer avant la fin du délai », deux phrases fausses sont apparues sur un devis signé sans date. Aucun test ne les voyait.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui était faux</th>
+<th>Corrigé</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la liste « En cours »</strong></td>
+<td>le chantier signé restait « Devis envoyé, sans réponse ». Pire : glissé hors de la liste pendant l'attente, il ne revenait pas à la signature</td>
+<td>« Devis accepté, sans date » (<code>getStatutAffiche</code> ne savait pas qu'un devis accepté peut n'avoir aucun jour)</td>
+</tr>
+<tr>
+<td><strong>la carte de l'accueil et l'écran du devis</strong></td>
+<td>« La date reste à poser au planning », même une fois le chantier posé</td>
+<td>« La date est posée au planning » dès que le chantier a son jour (<code>accepteSansDate</code> lit le jour du chantier)</td>
+</tr>
+</tbody></table></div>
+<p>Chacun a son test, vu rouge avant la correction, et les deux se voient sur l'écran réel (<code>npm run voir -- /</code>).</p>
 <h2 id="ce-qui-protège-toujours">Ce qui protège toujours</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Un devis qui <strong>proposait des dates</strong> ne peut toujours pas être signé sans en choisir une, et c'est le serveur qui le refuse : la page de ton client est publique, un formulaire se rejoue. Un devis parti sans date avec l'interrupteur éteint refuse une date envoyée à la main. Trois dates restent refusées.</p>
@@ -168,7 +188,11 @@
 </tr>
 <tr>
 <td><code>test-devis-sans-date</code> (nouvelle, vue rouge d'abord)</td>
-<td>16 sur 16</td>
+<td>17 sur 17</td>
+</tr>
+<tr>
+<td><code>test-ligne-etat-chantier</code> (un cas neuf, vu rouge)</td>
+<td>10 sur 10</td>
 </tr>
 <tr>
 <td><code>test-envois-devis</code> (base, quatre cas neufs)</td>
@@ -179,8 +203,8 @@
 <td>6 sur 6</td>
 </tr>
 <tr>
-<td><code>test-etat-envoi</code>, <code>test-jours-du-client-db</code></td>
-<td>25 sur 25, 8 sur 8</td>
+<td><code>test-etat-envoi</code>, <code>test-jours-du-client-db</code>, <code>test-liste-chantiers-repo</code></td>
+<td>25 sur 25, 8 sur 8, 4 sur 4</td>
 </tr>
 <tr>
 <td><code>test-mode-emploi</code> (fiches d'aide)</td>

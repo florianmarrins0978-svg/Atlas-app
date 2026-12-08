@@ -1523,6 +1523,8 @@ export type NotificationPatron = {
   precisionClient: string | null;
   /** Les jours proposés avec une correction (migration 0109), ou `null`. */
   joursSouhaites: string[] | null;
+  /** Le jour posé au planning : un devis signé sans date a pu le recevoir depuis. */
+  datePlanifiee: string | null;
 };
 
 /**
@@ -1550,6 +1552,7 @@ export async function notificationsPatron(ctx: Ctx): Promise<NotificationPatron[
         dateContreProposee: envoisDevis.dateContreProposee,
         precisionClient: envoisDevis.precisionClient,
         joursSouhaites: envoisDevis.joursSouhaites,
+        datePlanifiee: chantiers.datePlanifiee,
       })
       .from(envoisDevis)
       .innerJoin(chantiers, eq(envoisDevis.chantierId, chantiers.id))

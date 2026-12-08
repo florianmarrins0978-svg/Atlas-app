@@ -38,6 +38,17 @@ Tout cela a été **joué dans un vrai navigateur ici**, avec la base de démons
 | **deux phrases de plus changent de mots** | « La date est retenue » (écran du devis accepté) et la carte de la cloche auraient menti sur un devis signé sans date : elles disent « Le client a accepté. La date reste à poser au planning. » Même place, autres mots |
 | **une fiche d'aide ajoutée** | « Envoyer un devis sans proposer de date » : l'assistant sait maintenant répondre à cette question |
 
+## Deux défauts du lot, trouvés en regardant ton accueil (8 décembre, le soir)
+
+En figeant ton accueil pour la planche « Commencer avant la fin du délai », deux phrases fausses sont apparues sur un devis signé sans date. Aucun test ne les voyait.
+
+| | Ce qui était faux | Corrigé |
+|---|---|---|
+| **la liste « En cours »** | le chantier signé restait « Devis envoyé, sans réponse ». Pire : glissé hors de la liste pendant l'attente, il ne revenait pas à la signature | « Devis accepté, sans date » (`getStatutAffiche` ne savait pas qu'un devis accepté peut n'avoir aucun jour) |
+| **la carte de l'accueil et l'écran du devis** | « La date reste à poser au planning », même une fois le chantier posé | « La date est posée au planning » dès que le chantier a son jour (`accepteSansDate` lit le jour du chantier) |
+
+Chacun a son test, vu rouge avant la correction, et les deux se voient sur l'écran réel (`npm run voir -- /`).
+
 ## Ce qui protège toujours
 
 Un devis qui **proposait des dates** ne peut toujours pas être signé sans en choisir une, et c'est le serveur qui le refuse : la page de ton client est publique, un formulaire se rejoue. Un devis parti sans date avec l'interrupteur éteint refuse une date envoyée à la main. Trois dates restent refusées.
@@ -47,10 +58,11 @@ Un devis qui **proposait des dates** ne peut toujours pas être signé sans en c
 | Contrôle | Résultat |
 |---|---|
 | types, lint | verts (aucune erreur) |
-| `test-devis-sans-date` (nouvelle, vue rouge d'abord) | 16 sur 16 |
+| `test-devis-sans-date` (nouvelle, vue rouge d'abord) | 17 sur 17 |
+| `test-ligne-etat-chantier` (un cas neuf, vu rouge) | 10 sur 10 |
 | `test-envois-devis` (base, quatre cas neufs) | 43 sur 43 |
 | `test-migration-0219-base-habitee` (le cas « avant elle » vu rouge) | 6 sur 6 |
-| `test-etat-envoi`, `test-jours-du-client-db` | 25 sur 25, 8 sur 8 |
+| `test-etat-envoi`, `test-jours-du-client-db`, `test-liste-chantiers-repo` | 25 sur 25, 8 sur 8, 4 sur 4 |
 | `test-mode-emploi` (fiches d'aide) | 32 sur 32 |
 | message, lien, jours, dates, règles d'écriture (tirets, flèches, couches, pansements, code mort, chartes) | toutes vertes |
 | navigateur, envoi **avec** date et page du client | `test-message-sans-autre-date-e2e`, `test-message-du-premier-envoi-e2e`, `test-devis-client-e2e` (17 sur 17) : vertes |

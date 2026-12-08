@@ -131,6 +131,13 @@ test("signé sans date, la date n'est pas « retenue » : elle reste à poser", 
   assert.equal(m, "Le client a accepté. La date reste à poser au planning.");
 });
 
+// Vu sur l'accueil figé le 8 décembre 2026 : la carte et l'écran du devis
+// disaient encore « La date reste à poser » une fois le chantier posé.
+test("signé sans date puis posé au planning, la date n'est plus « à poser »", () => {
+  const m = explicationDeLEnvoi("accepte", sansDateEteint, "2026-12-10");
+  assert.equal(m, "Le client a accepté. La date est posée au planning.");
+});
+
 test("avec des dates, rien ne change", () => {
   const avec = { datesProposees: ["2026-12-10"], autreDateAutorisee: false, dateRetenue: "2026-12-10" };
   assert.equal(explicationDeLEnvoi("en_attente", avec), etatEnvoiExplication.en_attente);

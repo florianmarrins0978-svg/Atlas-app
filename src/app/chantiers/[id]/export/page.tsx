@@ -177,6 +177,7 @@ export default async function ExportPage({
               ? { datesProposees: envoi.datesProposees, autreDateAutorisee: envoi.autreDateAutorisee, dateRetenue: envoi.dateRetenue }
               : null
           }
+          datePlanifiee={chantier.datePlanifiee ?? null}
           messageClient={envoi?.precisionClient ?? null}
           joursDuClient={envoi?.reponse === "correction" ? (envoi.joursSouhaites ?? null) : null}
           envoiOuvert={

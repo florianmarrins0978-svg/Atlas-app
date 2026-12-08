@@ -37,7 +37,7 @@ export type EtatEnvoi =
    * Le confondre avec un refus décourageait le patron pour une faute de frappe.
    */
   | "a_corriger"
-  /** Le client a dit oui : le chantier porte sa date. */
+  /** Le client a dit oui : le chantier porte sa date, ou l'attend s'il a signé sans date. */
   | "accepte";
 
 export const etatEnvoiLabel: Record<EtatEnvoi, string> = {
@@ -70,6 +70,16 @@ export const etatEnvoiExplication: Record<EtatEnvoi, string> = {
 export const ACCEPTE_SANS_DATE = "Le client a accepté. La date reste à poser au planning.";
 
 /**
+ * Signé sans date, PUIS posé au planning. La date n'est plus « à poser » :
+ * la carte de l'accueil et l'écran du devis le disaient encore une fois le
+ * chantier posé, tant que la carte n'était pas acquittée (8 décembre 2026).
+ * C'est le jour du CHANTIER qui décide, l'envoi n'en porte aucun.
+ */
+export function accepteSansDate(datePlanifiee: string | null): string {
+  return datePlanifiee ? "Le client a accepté. La date est posée au planning." : ACCEPTE_SANS_DATE;
+}
+
+/**
  * LA PHRASE DE L'ÉTAT, quand l'envoi est parti SANS DATE — sa planche du
  * 8 décembre 2026, `appli/soignee/devis-sans-date.html`.
  *
@@ -80,7 +90,9 @@ export const ACCEPTE_SANS_DATE = "Le client a accepté. La date reste à poser a
  */
 export function explicationDeLEnvoi(
   etat: EtatEnvoi,
-  envoi: { datesProposees: readonly string[]; autreDateAutorisee: boolean; dateRetenue: string | null } | null
+  envoi: { datesProposees: readonly string[]; autreDateAutorisee: boolean; dateRetenue: string | null } | null,
+  /** Le jour posé au planning pour ce chantier, ou `null`. */
+  datePlanifiee: string | null = null
 ): string {
   if (
     envoi &&
@@ -89,7 +101,7 @@ export function explicationDeLEnvoi(
   ) {
     return "Envoyé sans date. Le chantier attend sa réponse.";
   }
-  if (envoi && etat === "accepte" && !envoi.dateRetenue) return ACCEPTE_SANS_DATE;
+  if (envoi && etat === "accepte" && !envoi.dateRetenue) return accepteSansDate(datePlanifiee);
   return etatEnvoiExplication[etat];
 }
 

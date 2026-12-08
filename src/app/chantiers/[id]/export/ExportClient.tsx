@@ -32,6 +32,7 @@ export default function ExportClient({
   initialEnvoye,
   etatEnvoi,
   envoiLu,
+  datePlanifiee,
   messageClient,
   joursDuClient,
   envoiOuvert,
@@ -60,6 +61,8 @@ export default function ExportClient({
    * signé sans date (8 décembre 2026, `explicationDeLEnvoi`). `null` sans envoi.
    */
   envoiLu: { datesProposees: string[]; autreDateAutorisee: boolean; dateRetenue: string | null } | null;
+  /** Le jour posé au planning : signé sans date, il a pu le recevoir depuis. */
+  datePlanifiee: string | null;
   /** Ce que le client a écrit, mot pour mot. Vide s'il n'a rien dit. */
   messageClient: string | null;
   /** Les jours qu'il a proposés avec sa correction, ou `null`. */
@@ -232,7 +235,7 @@ export default function ExportClient({
           // s'agisse du même client. Le message qui part chez le client
           // l'aborde de la même façon depuis le 13 août au soir
           // (`src/lib/message-client.ts`).
-          phrase={explicationDeLEnvoi(etatAffiche, envoiLu)}
+          phrase={explicationDeLEnvoi(etatAffiche, envoiLu, datePlanifiee)}
           refus={refusDefaite}
           messageClient={messageClient}
           joursDuClient={joursDuClient}
