@@ -5,6 +5,12 @@
 // on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la
 // photo »*.
 //
+// **Puis, le même soir :** *« je veux mettre un logo en haut, mais en fond de
+// page, je veux mettre autre chose, un autre logo. Il faut pouvoir le faire. »*
+// Le fond prend donc sa propre image (« Changer », la vraie prise de son
+// téléphone, ici sans rien envoyer), ou reprend le logo (« Mon logo »).
+// Il garde son propre rapport : une image en hauteur n'est pas écrasée.
+//
 // Deux écrans :
 //   - « L'allure de mes devis », l'écran VRAI, figé sur l'appli le 7 décembre
 //     pour la visite guidée (`appli/visite-guidee.html`, `r-documents-allure`) :
@@ -145,6 +151,10 @@ const STYLE = `
 .ls-feuille-fond { position: absolute; z-index: -1; pointer-events: none; max-width: none; }
 .ls-feuille-logo { display: block; width: auto; margin-bottom: 6px; object-fit: contain; }
 .ls-feuille-logo[hidden], .ls-feuille-fond[hidden], .ls-prise[hidden] { display: none; }
+/* L'image du fond : la case et les boutons de « Mon logo », tels que l'appli
+   les peint, pour qu'il la reconnaisse. */
+.ls-image-fond[hidden] { display: none; }
+.ls-rang-image { padding: 12px 0; }
 @media (prefers-reduced-motion: reduce) { .ls-aide, .ls-guide, .ls-cadre { transition: none; } }
 `;
 
@@ -154,8 +164,21 @@ const interrupteur = (quoi, libelle, actif) =>
   `class="relative h-[32px] w-[52px] flex-none rounded-full" style="background-color:${actif ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)"};transition:background-color .22s cubic-bezier(.22,.61,.36,1);-webkit-tap-highlight-color:transparent">` +
   `<span aria-hidden="true" class="absolute left-[3px] top-[3px] h-[26px] w-[26px] rounded-full" style="background-color:var(--atlas-card, #faf9f5);box-shadow:0 1px 2px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 20%, transparent);transform:${actif ? "translateX(20px)" : "none"};transition:transform .24s cubic-bezier(.34,1.4,.5,1)"></span></button>`;
 
+// L'image du fond : la case de « Mon logo » (`logo-case`), « Changer », et
+// « Mon logo » quand le fond porte autre chose que le logo (« Prendre mon
+// logo » ne tenait pas sur la ligne de la case, à 390 px).
+const OR = "var(--atlas-or, #B98B47)";
+const imageDuFond = (classe) =>
+  `<div class="ls-image-fond ${classe}" data-ls="image-fond" hidden><div class="flex flex-wrap items-center gap-3">` +
+  `<span class="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[10px]" style="background-color:var(--atlas-cream, #f5f3ee);box-shadow:inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))">` +
+  `<img data-ls-image-fond alt="L'image du fond" class="h-full w-full object-contain"></span>` +
+  `<span class="flex flex-wrap items-center gap-1">` +
+  `<button type="button" data-ls="changer-fond" aria-label="Changer l'image du fond" class="min-h-[44px] rounded-full px-4 text-[15px] font-semibold" style="color:${OR};box-shadow:inset 0 0 0 1.5px color-mix(in srgb, ${OR} 70%, transparent)">Changer</button>` +
+  `<button type="button" data-ls="fond-logo" aria-label="Reprendre mon logo pour le fond" class="min-h-[44px] rounded-full px-3 font-semibold" style="font-size:16px;color:var(--atlas-ink, #1c1c1a)" hidden>Mon logo</button>` +
+  `</span></div></div>`;
+
 // Jouée dans la page au moment de composer : elle ne voit rien de ce fichier.
-const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => {
+const retouches = async (etat, { page, geometrie: G, style, interrupteurs, imageFond }) => {
   document.head.insertAdjacentHTML("beforeend", `<style>${style}</style>`);
   document.querySelectorAll(".planche-etapes button").forEach((b) => {
     b.dataset.dit = b.dataset.va === "allure" ? "Mon logo : En fond de page, et Placer sur la page." : "Glissez le logo, tirez son coin pour l'agrandir.";
@@ -217,11 +240,12 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => 
   rangee.insertAdjacentHTML(
     "afterend",
     `<div class="ls-rang" style="margin-top:12px;box-shadow:inset 0 1px 0 var(--atlas-lineSoft, rgba(28,28,26,0.07))"><span>En fond de page</span>${interrupteurs.fond}</div>` +
+      imageFond.allure +
       '<button type="button" data-va="placer" class="mt-1.5 w-full rounded-full font-semibold" style="min-height:48px;font-size:15px;color:var(--atlas-or, #B98B47);box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--atlas-or, #B98B47) 70%, transparent)">Placer sur la page</button>'
   );
   // L'aperçu collé montre ce que le devis portera : le logo à sa place, et le fond.
   const feuille = a.querySelector('[data-atlas="allure-feuille"]');
-  feuille.insertAdjacentHTML("afterbegin", '<img data-ls-logo data-ls="feuille-fond" class="ls-feuille-fond" alt="" hidden><img data-ls-logo data-ls="feuille-logo" class="ls-feuille-logo" alt="">');
+  feuille.insertAdjacentHTML("afterbegin", '<img data-ls-image-fond data-ls="feuille-fond" class="ls-feuille-fond" alt="" hidden><img data-ls-logo data-ls="feuille-logo" class="ls-feuille-logo" alt="">');
 
   // ── 2. « Placer mon logo » : l'écran neuf, dans le même cadre ─────────────
   const p = etat("placer");
@@ -234,7 +258,7 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => 
   const enregistre = [...contenu.querySelectorAll("p")].find((x) => x.textContent.includes("Enregistré au fur et à mesure"));
   contenu.innerHTML =
     `<div class="ls-page" data-ls="page" aria-label="La première page de votre devis">` +
-    `<div class="ls-prise" data-ls="prise-fond" tabindex="0" role="button" aria-label="Le logo en fond de page" hidden><img data-ls-logo alt=""></div>` +
+    `<div class="ls-prise" data-ls="prise-fond" tabindex="0" role="button" aria-label="Le fond de page" hidden><img data-ls-image-fond alt=""></div>` +
     `<img class="ls-morceau" data-ls="gauche" alt="" src="${gauche.url}">` +
     `<img class="ls-morceau" data-ls="droite" alt="" src="${droite.url}">` +
     `<div class="ls-corps" data-ls="corps"><img class="ls-morceau" alt="" src="${corps.url}"></div>` +
@@ -248,10 +272,12 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => 
     `<div class="ls-rangs">` +
     `<div class="ls-rang"><span>En tête de page</span>${interrupteurs.tete}</div>` +
     `<div class="ls-rang"><span>En fond de page</span>${interrupteurs.fond}</div>` +
+    imageFond.placer +
     `<div class="ls-rang ls-rang-curseur" data-ls="intensites" hidden><span id="ls-visibilite">Visibilité</span>` +
     `<input type="range" class="ls-curseur" data-ls="curseur" min="0" max="100" step="1" aria-labelledby="ls-visibilite"></div></div>` +
     `<button type="button" class="ls-remettre" data-ls="remettre" hidden>Remettre le logo comme aujourd'hui</button>` +
-    (enregistre ? enregistre.outerHTML : "");
+    (enregistre ? enregistre.outerHTML : "") +
+    `<input type="file" accept="image/png,image/jpeg" data-ls="fichier-fond" hidden>`;
   p.querySelector('[data-ls="page"]').dataset.geometrie = JSON.stringify(geometrie);
 };
 
@@ -276,15 +302,17 @@ const scriptEnPlus = (logo) => `
   const borne = (v, a, b) => Math.min(Math.max(v, a), b);
 
   // Le fond, à sa première pose : au milieu de la largeur, derrière le tableau.
-  const fondDuJour = () => { const w = 360, h = w / RAPPORT; return { x: (L - w) / 2, t: 440 - h / 2, w, h }; };
+  // Il porte le logo, ou l'image qu'il a prise pour lui (\`autre\`), avec son rapport.
+  const fondDuJour = () => { const w = 360, h = w / RAPPORT; return { x: (L - w) / 2, t: 440 - h / 2, w, h, src: LOGO, rapport: RAPPORT, autre: false }; };
   const neuf = () => ({ tete: { on: true, ...G.tete }, fond: { on: false, ...fondDuJour(), intensite: OPACITE_DU_JOUR }, choisi: "tete" });
+  const rapportDe = (quoi, r) => (quoi === "tete" ? RAPPORT : r.rapport);
   let etat = neuf();
   const estDuJour = () => {
     const n = neuf();
     return etat.tete.on && !etat.fond.on && ["x", "t", "w"].every((c) => Math.abs(etat.tete[c] - n.tete[c]) < 0.05);
   };
 
-  // Les bornes. Le rapport du logo ne change jamais.
+  // Les bornes. Le rapport d'une image ne change jamais.
   // **Sa demande du 8 décembre : « je veux que le logo soit vraiment sur les
   // bords, il faut me laisser le zoomer encore plus ».** L'en-tête va jusqu'au
   // bord du papier, et jusqu'à toute sa largeur ; il reste en haut de la page.
@@ -296,7 +324,7 @@ const scriptEnPlus = (logo) => `
   };
   const GARDE = 60;
   const bornerFond = (r) => {
-    const w = borne(r.w, 60, 3 * L), h = w / RAPPORT;
+    const w = borne(r.w, 60, 3 * L), h = w / r.rapport;
     return { ...r, w, h, x: borne(r.x, GARDE - w, L - GARDE), t: borne(r.t, GARDE - h, H - GARDE) };
   };
 
@@ -388,6 +416,9 @@ const scriptEnPlus = (logo) => `
       c.setAttribute("aria-valuetext", Math.round(etat.fond.intensite * 100) + " %");
     });
     document.querySelectorAll('[data-ls="remettre"]').forEach((b) => (b.hidden = estDuJour()));
+    document.querySelectorAll('[data-ls="image-fond"]').forEach((b) => (b.hidden = !etat.fond.on));
+    document.querySelectorAll('[data-ls="fond-logo"]').forEach((b) => (b.hidden = !etat.fond.autre));
+    document.querySelectorAll("img[data-ls-image-fond]").forEach((i) => { if (i.getAttribute("src") !== etat.fond.src) i.src = etat.fond.src; });
   };
 
   const tout = () => { dessinerPage(); dessinerFeuilles(); dessinerReglages(); };
@@ -422,7 +453,7 @@ const scriptEnPlus = (logo) => `
     // La taille se borne AVANT de placer : placé d'après la taille voulue, un
     // logo centré arrivé à son plafond se décentrait (vu en jouant la planche).
     const w = borner(quoi, { ...r0, w: voulue }).w;
-    const r = { ...r0, w, h: w / RAPPORT };
+    const r = { ...r0, w, h: w / rapportDe(quoi, r0) };
     if (centre(r0)) r.x = L / 2 - w / 2;
     if (geste && geste.pince) { r.x = r0.x + r0.w / 2 - w / 2; r.t = r0.t + r0.h / 2 - r.h / 2; }
     return borner(quoi, r);
@@ -474,7 +505,7 @@ const scriptEnPlus = (logo) => `
       guides = {};
     } else if (geste.coin) {
       const dx = (ev.clientX - geste.x) / k, dy = (ev.clientY - geste.y) / k;
-      etat[quoi] = grandir(quoi, r0, r0.w + (dx + dy * RAPPORT) / (centre(r0) ? 1 : 2));
+      etat[quoi] = grandir(quoi, r0, r0.w + (dx + dy * rapportDe(quoi, r0)) / (centre(r0) ? 1 : 2));
       guides = {};
     } else if (!geste.pince) {
       const r = borner(quoi, { ...r0, x: r0.x + (ev.clientX - geste.x) / k, t: r0.t + (ev.clientY - geste.y) / k });
@@ -506,13 +537,39 @@ const scriptEnPlus = (logo) => `
     tout();
   });
 
+  // Une autre image pour le fond : même largeur, même centre, son propre
+  // rapport. Elle est prise sur son téléphone et reste dans la page : rien ne
+  // part nulle part.
+  const fichier = document.querySelector('[data-ls="fichier-fond"]');
+  const prendreLImage = (src, autre) => {
+    const im = new Image();
+    im.onload = () => {
+      const r = etat.fond, rapport = im.naturalWidth / im.naturalHeight;
+      const cx = r.x + r.w / 2, cy = r.t + r.h / 2, w = r.w, h = w / rapport;
+      etat.fond = bornerFond({ ...r, src, rapport, autre, w, h, x: cx - w / 2, t: cy - h / 2 });
+      etat.choisi = "fond";
+      tout();
+    };
+    im.onerror = () => { if (aide) { aide.textContent = "Cette image ne s'ouvre pas. Essayez un PNG ou un JPEG."; aide.classList.remove("parti"); } };
+    im.src = src;
+  };
+  fichier.addEventListener("change", () => {
+    const f = fichier.files && fichier.files[0];
+    fichier.value = "";
+    if (f) prendreLImage(URL.createObjectURL(f), true);
+  });
+
   // Les réglages : pris ici, avant le script de la planche.
   document.addEventListener("click", (ev) => {
     const bascule = ev.target.closest("[data-ls-bascule]");
     const remettre = ev.target.closest('[data-ls="remettre"]');
-    if (!bascule && !remettre) return;
+    const changer = ev.target.closest('[data-ls="changer-fond"]');
+    const fondLogo = ev.target.closest('[data-ls="fond-logo"]');
+    if (!bascule && !remettre && !changer && !fondLogo) return;
     ev.stopPropagation();
     ev.preventDefault();
+    if (changer) { fichier.click(); return; }
+    if (fondLogo) { prendreLImage(LOGO, false); return; }
     if (bascule) {
       const quoi = bascule.dataset.lsBascule;
       etat[quoi].on = !etat[quoi].on;
@@ -549,7 +606,9 @@ const taille = await composer({
     page: enDonnees(`${D}/sans-logo.png`),
     geometrie: GEOMETRIE,
     style: STYLE,
-    interrupteurs: { tete: interrupteur("tete", "Le logo en tête de page", true), fond: interrupteur("fond", "Le logo en fond de page", false) },
+    interrupteurs: { tete: interrupteur("tete", "Le logo en tête de page", true), fond: interrupteur("fond", "Le fond de page", false) },
+    // Du texte, pas une fonction : les données passent dans la page.
+    imageFond: { allure: imageDuFond("pb-3"), placer: imageDuFond("ls-rang ls-rang-image") },
   },
   scriptEnPlus: scriptEnPlus(enDonnees(`${D}/logo.png`)),
   sortie: SORTIE,
