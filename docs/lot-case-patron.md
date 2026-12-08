@@ -4,7 +4,9 @@ Lot du 7 décembre 2026, joué dans la même batterie que le zoom à deux doigts
 (session « 1. Amélioration de la page »), sur sa demande : *« fusionne avec la
 session qui s'appelle 1 point et joue une seule batterie pour vous deux »*.
 
-Branche : `claude/friendly-thompson-ym49j5`. Écrans regardés le 8 décembre, avant `main`.
+**Sur `main` le 8 décembre 2026**, écrans regardés avant. Après la fusion de
+`main` du même matin, la rencontre rejouée : base 666 / 667 (le même rouge,
+reprouvé sur la nouvelle base), navigateur 118 / 118.
 
 ## Ce qui a été fait, point par point
 
