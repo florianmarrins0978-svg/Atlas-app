@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : gras et surligné
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/devis-gras-et-surligne.html`. A, les boutons au-dessus du clavier ; B, sous la ligne. **Ce que son choix ouvrira, et qui n'est pas tranché par la planche** : la description d'une ligne est aujourd'hui du texte simple (`lignes_prix.libelle`) ; garder le gras demande une forme écrite en base (une migration), le rendu sur le PDF, la page publique du devis et la facture, et que la dictée et la rédaction par l'IA le laissent intact.
+
 ## ⏳ DEUX LOTS SORTIS DE LA VAGUE DU 8 DÉCEMBRE 2026 : ROUGES À CORRIGER SUR LEUR BRANCHE
 
 Sa demande : *« des sessions attendent de jouer une batterie, fusionne avec celles que tu peux et joue une batterie pour vous »*. Six lots réunis, une batterie : 234 suites navigateur sur 236. Rejoués sur `main` (`verifier-rouge-prealable.ts`), les deux rouges viennent de deux lots, sortis de la vague ; les quatre autres sont sur `main`, complément `verifier-ce-qui-a-bouge.ts` vert (122/122).
