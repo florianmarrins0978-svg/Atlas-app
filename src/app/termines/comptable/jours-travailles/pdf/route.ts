@@ -25,9 +25,9 @@ export async function GET(req: Request) {
   const demande = new URL(req.url).searchParams.get("mois");
   if (!moisValide(demande) || demande > ceMois) return NextResponse.json({ error: "Introuvable" }, { status: 404 });
 
-  const lu = await moisDesSalaries(ctx, demande);
+  const lu = await moisDesSalaries(ctx, demande, jourIso(maintenant));
   const prepareLe = maintenant.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" });
-  const octets = await pdfDesJoursTravailles(lu, demande === ceMois, prepareLe);
+  const octets = await pdfDesJoursTravailles(lu, prepareLe);
   const nom = nomDuMois(demande);
   return new NextResponse(new Uint8Array(octets), {
     headers: {
