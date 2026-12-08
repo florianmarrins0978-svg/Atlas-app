@@ -9,6 +9,7 @@ Format : le plus récent en tête.
 ## 2026-12-08
 
 - **Planche « Pas compté comme main d’œuvre »** (`appli/soignee/main-oeuvre-pas-comptee.html`), posée sur le vrai écran Mes tarifs figé. Sa question : sa ligne « Main d’œuvre » restait « à chiffrer ». Cause : son tarif portait l’unité libre « Homme », or seul « jour/homme » désigne la main d’œuvre (`src/lib/tarif-main-oeuvre.ts`, règle inchangée depuis août), et l’écran ne le disait pas. La planche ajoute un avis et le geste « Passer en jour/homme ». Rien n’est codé.
+- **Le contrôle de la barre de recherche reconnaît la vraie barre de l'appli figée dans une planche.** `test-une-seule-recherche.ts` rougissait sur `main` depuis le 7 décembre sur quatre planches du planning (`ajouter-au-jour.html`, `duree-*.html`). L'entrée du 7 décembre ci-dessous disait qu'elles « dessinent leur propre barre de recherche » : **c'était faux**. Elles portent `ChampRecherche` tel que l'appli le peint, figé par `figer.mjs` ; le contrôle ne connaissait que la classe `.champ-recherche` du kit, et refusait donc les planches les plus fidèles à sa règle. Il accepte désormais la classe `atlas-recherche`, qu'un cas vérifie posée par `ChampRecherche.tsx` seul (vu rouge en l'ajoutant ailleurs) ; la planche en boîte du 31 octobre reste refusée. Ce que ça évite : un rouge préexistant dans chaque batterie, qu'il faut rejouer sur `main` pour l'écarter.
 
 ## 2026-12-07
 

@@ -16,7 +16,9 @@ Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour sa
 
 **Pour le code** : dans `PasLaCeJour.tsx`, `PisteAbsence` laisse place à `CasesDuMoment` (repère `quand-absent`, déjà employé par l'artisan seul) ; `PisteAbsence.tsx` part alors (code mort). Les suites lisent `piste-quand` et `data-quand="present"` (`test-pas-la-ce-jour-e2e.ts`) : à adapter avec elles.
 
-## ⏳ UN ROUGE SUR `main` (vu le 7 décembre 2026) : quatre planches et la barre de recherche
+## ~~⏳ UN ROUGE SUR `main` (vu le 7 décembre 2026) : quatre planches et la barre de recherche~~ CORRIGÉ LE 8 DÉCEMBRE 2026
+
+**Corrigé le 8 décembre 2026, dans le contrôle.** Lu à l'écran : ce champ est `ChampRecherche`, la barre de l'appli, figée telle quelle par `figer.mjs` (les quatre planches posent le geste sur le vrai planning, `CLAUDE.md` §3 quinquies). Les planches disaient vrai ; c'est le contrôle qui ne reconnaissait que la barre du kit. Il reconnaît désormais aussi la classe `atlas-recherche`, et vérifie que `ChampRecherche.tsx` est seul à la poser. La boîte du 31 octobre reste refusée.
 
 `test-une-seule-recherche.ts` rougit sur `main` (commit `00a9bac25`, vérifié par `verifier-rouge-prealable.ts`) : `appli/soignee/ajouter-au-jour.html`, `duree-cases-dorees.html`, `duree-et-salaries.html` et `duree-sans-noir.html` portent un `<input inputmode="search" placeholder="Nom du client">` figé du vrai planning, que le contrôle des planches lit comme une barre dessinée à la main. Posées le 7 décembre par une autre session. **Pas touché** (hors du lot de la session qui l'a vu). À trancher en lisant le vrai écran d'abord : si ce champ est une recherche, l'appli et le kit doivent le dire de la même façon ; sinon, c'est le contrôle des planches qui le lit mal. Test rouge d'abord, il l'est déjà.
 
