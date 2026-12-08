@@ -1,8 +1,9 @@
 // La planche « Les notifications sur le téléphone », posée sur les vrais écrans
 // figés par `figer.mjs`. Seul le changement proposé s'y ajoute : une section
 // « Sur ce téléphone » en tête de Réglages, Notifications, la demande de
-// l'iPhone qu'elle déclenche, et la notification qui arrive écran verrouillé
-// puis ouvre l'accueil tel qu'il est. Ce qui est dessiné à la main n'appartient
+// l'iPhone qu'elle déclenche, deux interrupteurs sous chaque type (sa demande
+// du 8 décembre : « un bouton on-off pour les deux », notification et SMS), et
+// ce qui arrive écran verrouillé, puis l'accueil tel qu'il est. Ce qui est dessiné à la main n'appartient
 // pas à Cause (la demande d'autorisation, l'écran verrouillé) : c'est l'iPhone.
 // Usage :
 //   node appli/scripts/notifications-telephone/composer.mjs <dossier de figer.mjs> appli/soignee/notifications-telephone.html
@@ -23,15 +24,17 @@ const racineDepot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..")
 const icone = `data:image/png;base64,${readFileSync(`${racineDepot}/public/icones/icone-192.png`).toString("base64")}`;
 
 // Ce qui pilote la planche : les interrupteurs des rappels se coupent pour de
-// vrai (comme l'écran le fait : la pastille grise, le réglage replié), et
-// l'essai fait descendre une notification du haut de l'écran.
+// vrai (comme l'écran le fait : la pastille grise, le réglage replié, ses deux
+// canaux avec), ceux des canaux basculent, celui des notifications reste grisé
+// tant que ce téléphone n'est pas autorisé, et l'essai fait descendre une
+// notification du haut de l'écran.
 const PILOTE = `
 (() => {
   const racine = document.documentElement;
   const mesurer = () => racine.style.setProperty("--haut-planche", document.querySelector(".planche-tete").offsetHeight + "px");
   mesurer();
   addEventListener("resize", mesurer);
-  let minuteurEssai = null;
+  let minuteurEssai = null, minuteurDit = null;
   document.addEventListener("submit", (ev) => ev.preventDefault(), true);
   document.addEventListener("click", (ev) => {
     const t = ev.target;
@@ -44,6 +47,18 @@ const PILOTE = `
       banniere.classList.add("visible");
       clearTimeout(minuteurEssai);
       minuteurEssai = setTimeout(() => banniere.classList.remove("visible"), 4500);
+      return;
+    }
+    const canal = t.closest("[data-canal]");
+    if (canal) {
+      if (canal.hasAttribute("data-grise")) return;
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      const allume = canal.getAttribute("aria-checked") !== "true";
+      canal.setAttribute("aria-checked", String(allume));
+      canal.style.backgroundColor = allume ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)";
+      canal.firstElementChild.style.left = allume ? "23px" : "3px";
+      const d = document.querySelector(".planche-dit");
+      if (allume && canal.dataset.canal === "SMS") { d.textContent = "Au portable de votre fiche."; d.classList.add("visible"); clearTimeout(minuteurDit); minuteurDit = setTimeout(() => d.classList.remove("visible"), 2600); }
       return;
     }
     const rappel = t.closest('button[role="switch"]:not([data-interrupteur-telephone])');
@@ -74,6 +89,7 @@ function retouches(etat, d) {
     .iphone { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
     .iphone-notif { display: flex; gap: 10px; align-items: flex-start; text-align: left; width: 100%; padding: 11px 13px 12px; border: 0; border-radius: 20px;
       background: rgba(250, 250, 247, 0.8); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); color: #111; cursor: pointer; }
+    .iphone-messages { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 9px; background: linear-gradient(#67f07f, #1fbf3c); }
     .iphone-notif img { flex: none; width: 38px; height: 38px; border-radius: 9px; }
     .iphone-notif .haut { display: flex; align-items: baseline; gap: 8px; }
     .iphone-notif strong { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; line-height: 1.3; }
@@ -113,14 +129,15 @@ function retouches(etat, d) {
   const dire = (el, phrase) => el && !el.dataset.va && el.setAttribute("data-dit", phrase);
   const commeAujourdhui = (racine) =>
     racine.querySelectorAll("a, button").forEach((b) => {
-      if (!b.dataset.va && !b.dataset.dit && !b.hidden && !b.matches("[data-essai]")) b.setAttribute("data-dit", "Comme aujourd'hui.");
+      if (!b.dataset.va && !b.dataset.dit && !b.hidden && !b.matches("[data-essai], [data-canal]")) b.setAttribute("data-dit", "Comme aujourd'hui.");
     });
 
   // Ce que l'iPhone affiche : discret sur l'écran verrouillé, le chantier et
   // le client, jamais le message du client, que n'importe qui lirait.
-  const notif = ({ titre, corps, quand, bouton }) => `
+  const MESSAGES = '<span class="iphone-messages" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 4.5c-4.7 0-8.5 3.1-8.5 7 0 2.2 1.2 4.1 3.1 5.4-.2 1.1-.8 2.1-1.6 2.9 1.7 0 3.2-.6 4.3-1.5.9.2 1.8.3 2.7.3 4.7 0 8.5-3.1 8.5-7s-3.8-7.1-8.5-7.1z"></path></svg></span>';
+  const notif = ({ titre, corps, quand, bouton, sms }) => `
     <${bouton ? 'button type="button"' : "div"} class="iphone iphone-notif"${bouton ? ` ${bouton}` : ""}>
-      <img src="${d.icone}" alt="">
+      ${sms ? MESSAGES : `<img src="${d.icone}" alt="">`}
       <span style="flex:1;min-width:0"><span class="haut"><strong>${titre}</strong><time>${quand}</time></span><span class="corps">${corps}</span></span>
     </${bouton ? "button" : "div"}>`;
   const REPONSE = { titre: "Correction demandée", corps: `${d.chantier}, ${d.client}.`, quand: "maintenant" };
@@ -147,8 +164,8 @@ function retouches(etat, d) {
       <div class="relative pb-4 pt-3" data-bloc-telephone>
         <div class="flex min-h-[48px] items-center gap-3.5">
           <span aria-hidden="true" class="grid h-10 w-10 flex-none place-items-center rounded-[12px]" style="${allume ? TUILE.allumee : TUILE.eteinte}">${CLOCHE}</span>
-          <span class="min-w-0 flex-1" style="font-family:var(--font-display);font-size:18.5px;line-height:1.25;color:${allume ? "var(--atlas-ink, #1c1c1a)" : "var(--atlas-inkSoft, #4a4a44)"}">Réponses des clients</span>
-          <button type="button" role="switch" aria-checked="${allume}" aria-label="Réponses des clients" data-interrupteur-telephone ${interrupteur}
+          <span class="min-w-0 flex-1" style="font-family:var(--font-display);font-size:18.5px;line-height:1.25;color:${allume ? "var(--atlas-ink, #1c1c1a)" : "var(--atlas-inkSoft, #4a4a44)"}">Notifications</span>
+          <button type="button" role="switch" aria-checked="${allume}" aria-label="Notifications sur ce téléphone" data-interrupteur-telephone ${interrupteur}
             class="relative h-8 w-[52px] flex-none rounded-full transition-colors"
             style="background-color:${allume ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)"}${grise ? ";opacity:0.45" : ""}"><span aria-hidden="true" class="absolute top-[3px] h-[26px] w-[26px] rounded-full transition-all" style="background-color:var(--atlas-card, #faf9f5);left:${allume ? 23 : 3}px"></span></button>
         </div>
@@ -163,8 +180,44 @@ function retouches(etat, d) {
     return section;
   };
 
+  // Sous chaque type, ses deux canaux, à la manière de « Sur l'accueil » :
+  // le même interrupteur que la page, le même petit titre. Par défaut, seules
+  // les réponses de clients font une notification ; aucun SMS (chacun coûte).
+  const TELEPHONE = '<svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="7" y="3" width="10" height="18" rx="2.2"></rect><path d="M11 17.5h2"></path></svg>';
+  const PAR_DEFAUT = { "Réponse à un devis": { Notification: true, SMS: false } };
+  const interrupteurCanal = (canal, nom, allume, grise) =>
+    `<button type="button" role="switch" aria-checked="${allume}" aria-label="${canal}, ${nom}" data-canal="${canal}"${grise ? ` data-grise data-dit="Autorisez d'abord ce téléphone, en haut."` : ""} class="relative h-8 w-[52px] flex-none rounded-full transition-colors" style="background-color:${allume ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)"}${grise ? ";opacity:0.45" : ""}"><span aria-hidden="true" class="absolute top-[3px] h-[26px] w-[26px] rounded-full transition-all" style="background-color:var(--atlas-card, #faf9f5);left:${allume ? 23 : 3}px"></span></button>`;
+  const canaux = (nom, appareil, enLigne) => {
+    const choix = PAR_DEFAUT[nom] ?? { Notification: false, SMS: false };
+    return fabriquer(`
+      <div data-canaux${enLigne ? ' class="basis-full"' : ""}>
+        <p class="mb-1.5 ${enLigne ? "" : "mt-3 "}flex items-center gap-1.5 text-[13.5px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)"><span class="flex" style="color:var(--atlas-or, #B98B47)">${TELEPHONE}</span>Sur le téléphone</p>
+        <div class="flex items-center text-[15px]" style="gap:26px;color:var(--atlas-inkSoft, #4a4a44)">
+          <span class="flex items-center" style="gap:10px">Notification${interrupteurCanal("Notification", nom, choix.Notification, !appareil)}</span>
+          <span class="flex items-center" style="gap:10px">SMS${interrupteurCanal("SMS", nom, choix.SMS, false)}</span>
+        </div>
+      </div>`);
+  };
+  const carteDe = (racine, titre) =>
+    [...racine.querySelectorAll("h2")].find((h) => h.textContent.trim() === titre).closest("section").querySelector(":scope > div");
+  const poserLesCanaux = (racine, appareil) => {
+    for (const bloc of carteDe(racine, "Ce que vous réglez").children) {
+      const nom = bloc.querySelector('[data-atlas="rappel-nom"]').textContent.trim();
+      bloc.appendChild(canaux(nom, appareil, false));
+    }
+    for (const bloc of carteDe(racine, "Ce qui vous est toujours signalé").children) {
+      const nom = bloc.querySelector("span.flex-1").textContent.trim();
+      bloc.appendChild(canaux(nom, appareil, true));
+    }
+  };
+
   const reglages = (nom, options) => {
     const r = etat(nom);
+    // Sa phrase disait « sur votre écran d'accueil » seulement : avec les
+    // canaux, elle mentirait. Le mot change, la ligne reste à sa place.
+    const chapo = [...r.querySelectorAll("p")].find((p) => p.textContent.trim().startsWith("Ces rappels s'affichent"));
+    chapo.textContent = "Ces rappels s'affichent sur votre écran d'accueil, et sur votre téléphone si vous le choisissez.";
+    poserLesCanaux(r, options.allume);
     sectionTelephone(r, options);
     return r;
   };
@@ -219,7 +272,7 @@ function retouches(etat, d) {
     <div class="iphone iphone-fond iphone-verrou">
       <span class="date">${d.date}</span>
       <span class="heure">${d.heure}</span>
-      <div class="pile">${notif({ ...REPONSE, bouton: `data-va="accueil" data-dit="Cause s'ouvre sur sa réponse."` })}</div>
+      <div class="pile" style="display:grid;gap:8px">${notif({ ...REPONSE, bouton: `data-va="accueil" data-dit="Cause s'ouvre sur sa réponse."` })}${notif({ titre: "Cause", corps: `Correction demandée par ${d.client}, ${d.chantier}. cause.fr`, quand: "maintenant", sms: true, bouton: `data-va="accueil" data-dit="Le SMS s'ouvre ; son lien mène à sa réponse."` })}</div>
       <span class="barre" aria-hidden="true"></span>
     </div>`)
   );
