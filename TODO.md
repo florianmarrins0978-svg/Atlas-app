@@ -58,10 +58,16 @@ démonstrations et les films de la page Outils du site.
 **Ce qui reste, et tout demande son « oui »** :
 
 1. la batterie (niveau 3 : la barre est dans le gabarit racine) avant `main` ;
-2. les images et films de l'accueil du site tournés sur l'appli
+2. ~~les images et films de l'accueil du site tournés sur l'appli
    (`nov-creer-un-devis.jpg`, `nov-film-micro*`, `nov-tva-avant.jpg`,
    `nov-tva-apres.jpg`, `visite-apercu.jpg`) montrent encore « PAYSAGE » en
-   capitales : il faut l'appli et la base de démonstration pour les refaire.
+   capitales~~ **fait le 8 décembre 2026, sans serveur ni base** : la barre
+   neuve, rendue par l'appli, posée au cadrage de chaque image, zoom et voile
+   compris (`appli/scripts/barre-du-bas-les-mots/LISEZ-MOI.md`). Les films
+   « Créer un devis » (et sa coupe `-vif`) et « micro » sont réencodés. Six
+   images d'anciennes pages de brouillon (`defilement.html`, `chapitres*.html`,
+   `icone-de-cause-*.html`) gardent l'ancienne barre : aucune page en ligne ne
+   les montre.
 
 **Ce qui n'a pas bougé, délibérément** : « les outils de paysage » (le nom de
 l'option payante, dans les conditions publiées et la facturation), le barème

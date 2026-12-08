@@ -19,18 +19,14 @@
 //
 //   node appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs appli/visite-guidee.html
 import { readFileSync, writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
-const fichiers = process.argv.slice(2);
-if (!fichiers.length) {
-  console.error("Donnez le ou les fichiers figés à reprendre.");
-  process.exit(1);
-}
 
 const ANCIENNE_CLASSE = "text-[8.5px] font-medium uppercase";
 const ANCIENNE_HAUTEUR = /(<html\b[^>]*--atlas-barre:\s*)48px/;
 const HAUTEUR = "51px";
 
-function poserLaBarre(html) {
+export function poserLaBarre(html) {
   let compte = 0;
   const neuf = html.replace(/<a\b[^>]*\batlas-nav-onglet\b[^>]*>[^<]*<\/a>/g, (lien) => {
     if (!lien.includes(ANCIENNE_CLASSE)) return lien;
@@ -48,8 +44,18 @@ function poserLaBarre(html) {
   return { neuf: barreNeuve ? neuf.replace(ANCIENNE_HAUTEUR, `$1${HAUTEUR}`) : neuf, compte };
 }
 
-for (const fichier of fichiers) {
-  const { neuf, compte } = poserLaBarre(readFileSync(fichier, "utf8"));
-  writeFileSync(fichier, neuf);
-  console.log(`${fichier} : ${compte} onglet(s) repris`);
+// Appelé en ligne de commande, il reprend les fichiers ; importé (par
+// `rendre-barre.cjs`), il ne fait que prêter sa règle : une seule façon de
+// poser la barre neuve sur un écran figé.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const fichiers = process.argv.slice(2);
+  if (!fichiers.length) {
+    console.error("Donnez le ou les fichiers figés à reprendre.");
+    process.exit(1);
+  }
+  for (const fichier of fichiers) {
+    const { neuf, compte } = poserLaBarre(readFileSync(fichier, "utf8"));
+    writeFileSync(fichier, neuf);
+    console.log(`${fichier} : ${compte} onglet(s) repris`);
+  }
 }
