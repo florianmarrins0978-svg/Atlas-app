@@ -125,7 +125,7 @@ Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
 | s'ils sont gardés : les lire dans `page.tsx` (le planning du jour, le total des non payées) ; « À encaisser » touche l'argent, donc niveau 3 | une session |
 | coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
 
-## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN : RÈGLE ET CASE PATRON CODÉES, BATTERIE EN ATTENTE (7 décembre 2026)
+## ⏳ « COMPLET » ALORS QU'IL RESTE QUELQU'UN : RÈGLE ET CASE PATRON CODÉES, BATTERIE VERTE, ÉCRANS À REGARDER (7 décembre 2026)
 
 Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (il s'est mis en salarié, faute de case pour lui). **Un seul chantier avec 2 personnes cochées s'affiche « complet »**, avec 1 personne « incomplet ».
 
@@ -157,9 +157,9 @@ Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (
 
 | reste | qui |
 |---|---|
-| la batterie des quatre lots (la faute, la règle, la case avec son nom et les fiches), niveau 3 | lui, son « oui » |
-| le champ « Vous » regardé à l'écran, puis le planning avec le nom tapé | une session, avec le même « oui » |
-| ~~la fiche de sécurité et la fiche du chantier ne comptent que les salariés~~ **sa réponse : « oui je veux y figurer »**, codé le même soir (§651) : coché, il y est en tête, sous le nom qu'il s'est donné, sinon celui de son compte | fait, attend la batterie |
+| ~~la batterie des quatre lots (la faute, la règle, la case avec son nom et les fiches), niveau 3~~ **jouée le 7 décembre au soir, avec le zoom** : navigateur 232/232, connexion verte, base 663/664 après trois contrôles corrigés (`docs/lot-case-patron.md`) ; le seul rouge, `test-une-seule-recherche`, l'est aussi sur `main` | fait |
+| le champ « Vous » regardé à l'écran, puis le planning avec le nom tapé, puis l'aperçu PDF pincé : il faut amorcer la base de démonstration et ouvrir un serveur, refusé sans son « oui » le 8 décembre. Rien ne part sur `main` avant | lui, son « oui » ; puis une session |
+| ~~la fiche de sécurité et la fiche du chantier ne comptent que les salariés~~ **sa réponse : « oui je veux y figurer »**, codé le même soir (§651) : coché, il y est en tête, sous le nom qu'il s'est donné, sinon celui de son compte | fait, batterie verte |
 | un salarié qui lit le planning voit « Le patron » à la place de « Vous » : tenu par `test-equipes.ts`, pas regardé à l'écran (la démonstration n'a pas de compte salarié) | une session, à l'occasion |
 
 ## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
@@ -218,9 +218,9 @@ Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `
 2. **« Élagage » avec un É majuscule n'est pas reconnu** quand l'IA ne donne pas la nature (`natureDuLibelle`, `src/lib/natures-prestation.ts` : « Élagage d'un chêne » rend `null`, « elagage d'un chêne » rend `elagage`). Le `\b` d'une expression régulière ne voit pas de frontière avant une lettre accentuée. Test rouge d'abord.
 3. **Le panneau sans prix propose « Compléter la durée et l'équipe » même quand il les a dictées** (`src/app/chantiers/[id]/DevisDepuisDictee.tsx`). Sur son compte neuf, ce qui manque est son prix du jour : le bouton utile mènerait à ses tarifs. Changement d'écran : maquette d'abord (`CLAUDE.md` §3 bis).
 
-## ~~UNE PLANCHE À REGARDER : ZOOMER SUR LA FACTURE~~ CHOISIE ET CODÉE LE 7 DÉCEMBRE 2026, BATTERIE À JOUER
+## ~~UNE PLANCHE À REGARDER : ZOOMER SUR LA FACTURE~~ CHOISIE ET CODÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html`. Sa capture de « Voir un exemple » : *« Dans voir un exemple je peux pas zoomer »*, puis *« Fais-moi une planche d'abord »*, et *« sur le PDF aussi, pareil, il faut pouvoir zoomer »*, puis *« Très bien. Du coup, partout où il y a des factures ou des devis ou des PDF, je veux bien que tu me mettes le zoom […] quand on rédige une facture ou un devis »*, précisé aussitôt : *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. **Codé** (`ARCHITECTURE.md` §652) : la visionneuse seule, donc tous les PDF ; les écrans où il rédige ne s'agrandissent pas. **Reste** : le contrôle de son niveau (`npm run niveau`), avec `test-zoom-du-document-e2e` qui n'a pas encore tourné, et regarder l'aperçu pincé sur un vrai téléphone.
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html`. Sa capture de « Voir un exemple » : *« Dans voir un exemple je peux pas zoomer »*, puis *« Fais-moi une planche d'abord »*, et *« sur le PDF aussi, pareil, il faut pouvoir zoomer »*, puis *« Très bien. Du coup, partout où il y a des factures ou des devis ou des PDF, je veux bien que tu me mettes le zoom […] quand on rédige une facture ou un devis »*, précisé aussitôt : *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. **Codé** (`ARCHITECTURE.md` §652) : la visionneuse seule, donc tous les PDF ; les écrans où il rédige ne s'agrandissent pas. **Batterie jouée le 7 décembre au soir**, commune avec la case patron (`docs/lot-case-patron.md`) : `test-zoom-du-document-e2e` 6/6 dès son premier passage. **Reste** : regarder l'aperçu pincé (attend son « oui » pour un serveur, comme la case patron), puis sur un vrai téléphone.
 
 - **La cause** : `VIEWPORT` de `src/app/layout.tsx` porte `maximumScale: 1`, donc aucun pincement nulle part. On ne le retire pas : tout l'écran grandirait, en-tête et barre du bas compris.
 - **Ce que la planche propose** : dans la visionneuse (`src/app/documents/pdf/VisionneusePdf.tsx`), deux doigts agrandissent la page seule, de 1 à 4 fois, en gardant sous les doigts le point touché ; un doigt fait défiler la page agrandie dans les deux sens ; deux touches rapides agrandissent à 2,5 fois ou reviennent ; « Page entière » apparaît dès que la page est agrandie ; Ctrl et la molette sur l'ordinateur.

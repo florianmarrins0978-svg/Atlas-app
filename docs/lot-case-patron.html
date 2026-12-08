@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — La case patron, son nom, et le « complet » qui compte les gens</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="la-case-patron-son-nom-et-le--complet--qui-compte-les-gens">La case patron, son nom, et le « complet » qui compte les gens</h1>
+<p>Lot du 7 décembre 2026, joué dans la même batterie que le zoom à deux doigts (session « 1. Amélioration de la page »), sur sa demande : <em>« fusionne avec la session qui s'appelle 1 point et joue une seule batterie pour vous deux »</em>.</p>
+<p>Branche : <code>claude/friendly-thompson-ym49j5</code>. <strong>Pas encore sur <code>main</code></strong> : les écrans n'ont pas été regardés (voir « Ce qui reste »).</p>
+<h2 id="ce-qui-a-été-fait-point-par-point">Ce qui a été fait, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Sa demande</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>« 2 jours n'y tient pas » à l'écran d'envoi</td>
+<td>corrigé : « 2 jours n'y tiennent pas »</td>
+<td><code>phraseJourComplet</code>, <code>src/lib/jours-barres.ts</code></td>
+</tr>
+<tr>
+<td>« complet » alors qu'il reste quelqu'un (son collègue, 3 personnes pour 2 chantiers par jour)</td>
+<td>règle codée, ses quatre cas tenus</td>
+<td><code>placesPrises</code>, <code>src/lib/equipes.ts</code> ; <code>ARCHITECTURE.md</code> §650</td>
+</tr>
+<tr>
+<td>une case pour le patron qui part sur les chantiers</td>
+<td>codée : « Vous, sur les chantiers » dans Équipe, éteinte par défaut</td>
+<td>migration 0216 ; <code>ARCHITECTURE.md</code> §651</td>
+</tr>
+<tr>
+<td><em>« mettre son prénom plutôt que vous »</em></td>
+<td>codé : la ligne « Vous » est un champ ; vidé, il redevient « Vous »</td>
+<td>migration 0217 ; <code>nommerLePatron</code></td>
+</tr>
+<tr>
+<td><em>« oui je veux y figurer »</em> (fiches de sécurité et du chantier)</td>
+<td>codé : coché, il y est en tête, sous son nom</td>
+<td><code>fiches-securite.ts</code>, <code>fiche-chantier-pdf.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-que-demandé-et-pourquoi">Ce qui a été fait autrement que demandé, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Le prénom tapé ne touche pas le nom du compte.</strong> Le nom du compte signe les attestations fiscales ; le changer depuis le planning aurait changé une signature sans qu'il le voie. Le nom du planning vit à part (<code>entreprises.nom_du_patron_au_planning</code>).</li>
+<li><strong>Sur un papier, jamais « Vous ».</strong> Une fiche lue par un client ou un contrôleur dit son nom : celui qu'il a tapé, sinon celui de son compte.</li>
+<li><strong>Un salarié qui lit le planning voit « Le patron »</strong>, pas « Vous », tant qu'aucun nom n'est tapé.</li>
+</ul>
+<h2 id="la-batterie">La batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>suites navigateur</td>
+<td><strong>232 / 232</strong> (dont <code>test-zoom-du-document-e2e</code>, 6/6 à son premier passage)</td>
+</tr>
+<tr>
+<td>connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+<tr>
+<td>suites base, premier passage</td>
+<td>660 / 664</td>
+</tr>
+<tr>
+<td>suites base, après correction</td>
+<td><strong>663 / 664</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>Les quatre rouges, et ce qu'ils étaient :</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Ce qui était faux</th>
+<th>Fait</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-patron-sur-les-chantiers-db</code></td>
+<td>le contrôle, écrit pour ce lot et jamais joué avant : il cochait le matin seul d'un chantier d'une journée, qui commence alors l'après-midi, donc le jour reste offert à bon droit</td>
+<td>corrigé, vert</td>
+</tr>
+<tr>
+<td><code>test-preparation-envoi</code></td>
+<td>le contrôle : deux salariés cochés dans une entreprise réglée à zéro salarié, ce que l'écran ne permet pas ; la nouvelle règle ne les compte plus</td>
+<td>corrigé, vert</td>
+</tr>
+<tr>
+<td><code>test-mode-emploi</code></td>
+<td>la fiche d'aide « planning-couleurs » citait une fonction retirée et disait « un absent compte comme un chantier » ; elle dit maintenant « comme quelqu'un de pris »</td>
+<td>corrigé, vert</td>
+</tr>
+<tr>
+<td><code>test-une-seule-recherche</code></td>
+<td>quatre planches d'une autre session (<code>appli/soignee/ajouter-au-jour.html</code> et trois « durée »)</td>
+<td><strong>rouge aussi sur <code>main</code></strong>, prouvé par <code>verifier-rouge-prealable</code> ; pas touché</td>
+</tr>
+</tbody></table></div>
+<p><strong>Un rouge de passage, au rejeu :</strong> <code>test-fermeture-compte-db</code> a rougi une fois, joué à 23 h 59 UTC. C'est le défaut déjà inscrit dans <code>TODO.md</code> (il rougit entre minuit et une heure, heure de Paris). Rejoué cinq fois ensuite : vert. Rien à voir avec ce lot.</p>
+<p><strong>Ce qui n'était pas éprouvé avant la batterie, et qu'il faut savoir :</strong> la règle du « complet » l'était sur ses fonctions pures seulement, et le contrôle base de la case patron avait été écrit sans être joué (une suite base vide la base, elle attendait ton « oui »). C'est la batterie qui a montré que deux contrôles du chemin des dates proposées au client posaient des situations impossibles. Le produit était juste ; ces contrôles, non.</p>
+<h2 id="ce-qui-reste">Ce qui reste</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Reste</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>regarder l'écran Équipe (le champ « Vous »), le planning avec un prénom tapé, et l'aperçu PDF pincé. Il faut amorcer la base de démonstration et ouvrir un serveur dans le conteneur : refusé sans ton « oui »</td>
+<td><strong>toi</strong>, un « oui » ; puis la session</td>
+</tr>
+<tr>
+<td>pousser sur <code>main</code> : seulement après ce regard, et après avoir rejoué ce que <code>main</code> a apporté depuis</td>
+<td>la session, sans te redemander (batterie verte)</td>
+</tr>
+<tr>
+<td><code>test-une-seule-recherche</code> rouge sur <code>main</code> (planches d'une autre session)</td>
+<td>la session qui a posé ces planches</td>
+</tr>
+<tr>
+<td><code>test-fermeture-compte-db</code> rouge entre minuit et une heure</td>
+<td>déjà dans <code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
