@@ -306,6 +306,29 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
   }
   etat("t17-pose").querySelector('[data-atlas="ajouter"]').dataset.dit = "La taille de haie a quitté la liste : ses 3 jours sont posés.";
 
+  // **LA DURÉE À CÔTÉ DU CLIENT**, sa demande du 8 décembre : « qu'on sache, avant
+  // d'avoir cliqué dessus, combien de jours il dure ». Les mots sont ceux de
+  // `libelleDuree` (`src/lib/disponibilites.ts`), dans le bandeau des cases ; un
+  // chantier sans durée en base le dit, il ne se devine pas (`docs/AGENT.md` §3).
+  const DUREE_DE = (b) => {
+    const sous = b.querySelector(".truncate")?.textContent ?? "";
+    if (sous.startsWith("Taille de haie")) return "3 jours";
+    if (sous.startsWith("Reprise de toiture")) return "Une journée";
+    return "Sans durée";
+  };
+  for (const nom of ["v", "t16-liste", "t17-liste"]) {
+    for (const b of lignes(nom)) {
+      const p = document.createElement("span");
+      p.dataset.atlas = "duree-de-la-ligne";
+      p.textContent = DUREE_DE(b);
+      p.style.cssText =
+        "display:inline-block;margin-left:8px;padding:2px 8px;border-radius:6px;vertical-align:2px;" +
+        "font-size:13.5px;font-weight:600;line-height:1.35;color:var(--atlas-ink, #1c1c1a);" +
+        "background:color-mix(in srgb, var(--atlas-or, #B98B47) 20%, var(--atlas-card, #faf9f5))";
+      b.querySelector(".flex-col > span").append(p);
+    }
+  }
+
   // **BIEN VISIBLES**, sa demande du 8 décembre : « Durée du chantier, 3 jours et
   // 2 jours restent à poser, il faut que ça soit bien visible ». La durée prend la
   // lettre des titres du planning ; le reste, un bandeau à l'or voilé des cases.

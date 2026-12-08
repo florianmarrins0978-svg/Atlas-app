@@ -63,7 +63,7 @@ Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fe
 
 | | Ce que la planche montre |
 |---|---|
-| la liste | « Choisir » sur chaque ligne ; la durée n'apparaît qu'une fois le client retenu |
+| la liste | « Choisir » sur chaque ligne ; **la durée à côté du nom**, sa demande : *« qu'on sache, avant d'avoir cliqué dessus, combien de jours il dure »* (les mots de `libelleDuree`, « Sans durée » quand la base n'en a pas ; un nom long doit pouvoir passer à la ligne sans pousser « Choisir ») ; les cases n'apparaissent qu'une fois le client retenu |
 | M. Faucher (une journée en base) | retenu, « Changer » à droite ; « Durée du chantier : Une journée », Matin ET Après-midi déjà cochés ; Poser pose la journée |
 | une moitié décochée | « Une demi-journée reste à poser. » sous les cases ; Poser pose l'autre moitié, la demi-journée restante attend dans le tiroir (il compte toujours 3) |
 | Mme Bracquemont (durée vide en base) | rien de coché, « À choisir » : les cases disent sa durée, comme pour un client cherché |
