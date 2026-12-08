@@ -39412,7 +39412,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 **La règle** : l'accessoire va au travail dont il partage le plus de mots, lus dans son libellé, son `detail` et son espèce, contre le libellé et l'espèce de chaque travail porteur. Aucun mot commun, ou deux travaux à égalité : la ligne principale, comme avant (deviner entre deux oliviers serait ranger au hasard).
 
-**Les mots qui ne nomment rien sont écartés** (`MOTS_QUI_NE_NOMMENT_RIEN`) : petits mots, matière emportée (bois, branches, déchets), vocabulaire des accessoires. Sans cela, « évacuation du gros bois » quittait l'abattage pour « fendage du bois », contre sa règle du 7 août.
+**Les mots qui ne nomment rien sont écartés** : petits mots et matière emportée (bois, branches, déchets) dans `MOTS_QUI_NE_NOMMENT_RIEN` ; le vocabulaire des accessoires, lui, se lit dans le référentiel (`naturesDuLibelle`), jamais recopié : une première version le redisait dans `lignes-vendables.ts`, contre l'en-tête du module. Sans cela, « évacuation du gros bois » quittait l'abattage pour « fendage du bois », contre sa règle du 7 août.
 
 **Écarté** : demander au modèle un champ « rattaché à ». Il aurait fallu une colonne, une migration, et le repli littéral (sans modèle) n'aurait rien su ranger ; la règle pure vaut pour les deux lectures et s'éprouve sans clé.
 

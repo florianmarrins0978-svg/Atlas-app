@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import { arrondirALaDizaine } from "./arrondi-prix";
 import { libelleClient } from "./libelle-client";
-import { nature, natureDuLibelle } from "./natures-prestation";
+import { nature, natureDuLibelle, naturesDuLibelle } from "./natures-prestation";
 
 // **Comment une dictée devient des LIGNES de devis — au pluriel.**
 //
@@ -162,26 +162,35 @@ function normaliser(entree: string | PrestationAGrouper): PrestationAGrouper | n
 }
 
 /**
- * Les mots qui ne désignent aucun travail : les petits mots, la matière qu'on
- * emporte, et le vocabulaire des accessoires eux-mêmes. « Évacuation du gros
- * bois » ne doit pas quitter l'abattage pour « Fendage du bois » (sa règle du
- * 7 août : abattage, broyage, évacuation sur une ligne, la fente à part).
+ * Les mots qui ne désignent aucun travail : les petits mots et la matière
+ * qu'on emporte. « Évacuation du gros bois » ne doit pas quitter l'abattage
+ * pour « Fendage du bois » (sa règle du 7 août : abattage, broyage, évacuation
+ * sur une ligne, la fente à part). Le vocabulaire des accessoires, lui, n'est
+ * pas ici : il vit dans le référentiel (`naturesDuLibelle`).
  */
 const MOTS_QUI_NE_NOMMENT_RIEN = new Set([
   "avec", "dans", "pour", "sans", "sous", "tous", "toute", "cette", "plus", "fait", "faire",
   "bois", "branche", "branchage", "dechet", "residu", "vegetau", "vert", "verte", "chantier",
-  "evacuation", "evacuer", "evacue", "enlevement", "broyage", "broyer", "broye", "broyat", "ramassage",
-  "billonnage", "decharge", "camion", "benne",
+  "decharge", "camion", "benne",
 ]);
+
+/** Un mot que le référentiel lit comme un accessoire : il dit le geste, pas le travail qu'il suit. */
+function motDAccessoire(mot: string): boolean {
+  return naturesDuLibelle(mot).some((cle) => nature(cle)?.accessoire);
+}
 
 function motsQuiNomment(texte: string): Set<string> {
   const mots = texte
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .split(/[^a-z]+/)
-    // Le pluriel ne change pas le travail : « déchets » est « déchet ».
-    .map((m) => m.replace(/(?<=..)[sx]$/, ""))
+    .split(/[^\p{L}]+/u)
+    .filter((m) => m && !motDAccessoire(m))
+    .map((m) =>
+      m
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        // Le pluriel ne change pas le travail : « déchets » est « déchet ».
+        .replace(/(?<=..)[sx]$/, "")
+    )
     .filter((m) => m.length >= 4 && !MOTS_QUI_NE_NOMMENT_RIEN.has(m));
   return new Set(mots);
 }
