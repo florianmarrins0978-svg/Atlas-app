@@ -1,5 +1,20 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le dossier de clôture
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-cloture.html`. Sa demande : prémâcher le bilan du comptable. L'analyse : `docs/comptable-pre-macher-le-bilan.md`.
+
+| Ce qu'il doit trancher | |
+|---|---|
+| les 8 pages et les 6 questions | lui vont-elles ? |
+| le prorata | Cause propose une part (jours du planning, passages, mois) ou donne seulement les faits |
+| les ventes | un compte 706 par taux de TVA, ou un seul |
+| l'accès permanent du comptable | sa planche, à dessiner sur les vrais écrans (serveur à lancer : son « oui » d'abord) |
+
+**Ce que son choix ouvrira** (niveau 3 : argent et TVA) : une règle pure de clôture dans `src/lib/` (créances et TVA en attente au jour J, travaux à facturer, produits et acomptes d'avance), lue par l'écran ET le PDF ; la carte dans Pour mon comptable. **Avant tout codage**, vérifier dans la notice 2033-NOT ce que la case 374 attend sous la TVA aux encaissements.
+
+**Un trou trouvé, à corriger avec ou sans la planche** : Pour mon comptable ignore `mois_fin_exercice` (`periodeDuDossierEnCours` part du 1er janvier, `bornesDePeriode` coupe l'année civile, `src/lib/pour-mon-comptable.ts`). Pour un exercice clos au 31 mars, le dossier « année » coupe l'exercice en deux. Regarder d'abord à l'écran ce que la carte « année » dit aujourd'hui.
+
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : Poser, et la durée
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Sa réponse : *« 3 oui »*, la planche d'abord. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, sans durée, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). **Rien n'est codé.**

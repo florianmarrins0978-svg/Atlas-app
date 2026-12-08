@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Prémâcher le bilan du comptable : ce que Cause peut faire, et ce qui lui reste</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="prémâcher-le-bilan-du-comptable--ce-que-cause-peut-faire-et-ce-qui-lui-reste">Prémâcher le bilan du comptable : ce que Cause peut faire, et ce qui lui reste</h1>
+<p><em>8 décembre 2026. Ta demande, avec la plaquette du bilan qu'un cabinet a remise à ton patron : « est-ce qu'il est possible pour nous de lui prémâcher le travail ? Il y a des pages qu'on ne pourra pas faire, mais il y en a peut-être certaines qu'on peut déjà lui faire. »</em></p>
+<p>La planche : <code>appli/soignee/comptable-cloture.html</code>.</p>
+<p><strong>La plaquette reçue n'entre pas dans le dépôt</strong> : elle appartient à une autre entreprise, et ce dépôt est public. Aucun nom, aucun chiffre n'en est repris ici ni dans la planche ; seuls la structure du document et les numéros de case des formulaires officiels le sont.</p>
+<hr>
+<h2 id="1-le-verdict">1. Le verdict</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Les 32 pages</strong></td>
+<td>aucune ne vaut d'être faite par Cause : le logiciel du cabinet les imprime toutes seules, en une minute, une fois ses comptes arrêtés</td>
+</tr>
+<tr>
+<td><strong>Ce qui lui coûte vraiment</strong></td>
+<td>les <strong>travaux de fin d'exercice</strong> : aller chercher, au jour de la clôture, ce que les clients doivent, les travaux faits et pas facturés, ce qui a été facturé ou encaissé d'avance, le matériel acheté, le prêt, le stock</td>
+</tr>
+<tr>
+<td><strong>Ce que Cause sait déjà</strong></td>
+<td>la plupart de ces faits : factures, paiements, planning, devis et acomptes, banque</td>
+</tr>
+<tr>
+<td><strong>La proposition</strong></td>
+<td>un <strong>dossier de clôture</strong> : 8 pages préparées par Cause, chacune avec la case du bilan qu'elle remplit, et 6 questions pour ce que toi seul sais</td>
+</tr>
+<tr>
+<td><strong>Rien n'est codé</strong></td>
+<td>la planche attend ton choix (CLAUDE.md §3 bis)</td>
+</tr>
+</tbody></table></div>
+<hr>
+<h2 id="2-deux-prémisses-à-corriger">2. Deux prémisses à corriger</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>« Les comptables utilisent Pennylane. »</strong> En partie seulement. Cette plaquette a été produite avec <strong>Cegid</strong>, qui reste le premier éditeur des cabinets. Pennylane annonce entre 6 000 et 7 500 cabinets clients selon ses pages, ACD environ 3 500, pour environ 19 500 établissements d'expertise comptable en France. Pennylane équiperait donc au plus un cabinet sur trois, et ces chiffres viennent des éditeurs eux-mêmes. <strong>Confiance : moyenne</strong> ; une enquête indépendante récente la ferait bouger.</p>
+<p>Conséquence : bâtir pour Pennylane seul laisserait de côté la majorité des comptables. Le format que <strong>tous</strong> lisent est le FEC, avec un PDF et un tableur. Cause les produit déjà (§4).</p>
+<p><strong>« On peut lui faire certaines pages. »</strong> Les pages de la plaquette sortent toutes de la même balance, une fois les travaux de fin d'exercice passés : le bilan, le compte de résultat, l'annexe, les soldes de gestion et la liasse fiscale sont des impressions de cette balance. Refaire une page dans Cause ne lui fait gagner aucune minute, et risquerait d'afficher un bilan faux tant que ses écritures de clôture ne sont pas passées. <strong>Confiance : haute.</strong></p>
+<p>Ce qui lui fait gagner du temps, ce sont les <strong>faits</strong> qu'il doit aller chercher avant d'imprimer. C'est ce que la planche propose.</p>
+<hr>
+<h2 id="3-la-plaquette-page-par-page">3. La plaquette, page par page</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Pages</th>
+<th>Ce que c'est</th>
+<th>Qui le fabrique</th>
+<th>Ce que Cause peut lui donner</th>
+</tr></thead><tbody>
+<tr>
+<td>1 à 3</td>
+<td>couverture, attestation de l'expert-comptable, sommaire</td>
+<td>son logiciel ; l'attestation engage sa signature</td>
+<td>rien : l'attestation est un acte de sa profession</td>
+</tr>
+<tr>
+<td>4 à 6</td>
+<td>bilan et compte de résultat</td>
+<td>son logiciel, depuis la balance</td>
+<td>les faits de clôture qui manquent à sa balance (§5)</td>
+</tr>
+<tr>
+<td>7 à 11</td>
+<td>bilan et compte de résultat détaillés, compte par compte</td>
+<td>son logiciel</td>
+<td>le FEC de l'exercice, déjà fait, avec les numéros de compte que tu as réglés</td>
+</tr>
+<tr>
+<td>12 à 15</td>
+<td>annexe : règles et méthodes, notes, faits caractéristiques</td>
+<td>lui, texte en partie type</td>
+<td>les faits marquants que Cause voit : un prêt, un gros achat, un client perdu</td>
+</tr>
+<tr>
+<td>16</td>
+<td>produits à recevoir et charges constatées d'avance</td>
+<td>lui, après inventaire</td>
+<td><strong>page 4 et page 8 de la planche</strong></td>
+</tr>
+<tr>
+<td>17</td>
+<td>composition du capital</td>
+<td>lui, depuis les statuts</td>
+<td>rien</td>
+</tr>
+<tr>
+<td>18</td>
+<td>produits constatés d'avance</td>
+<td>lui, après inventaire</td>
+<td><strong>page 5 de la planche</strong></td>
+</tr>
+<tr>
+<td>19</td>
+<td>charges à payer</td>
+<td>lui, après inventaire</td>
+<td><strong>question 3 de la planche</strong></td>
+</tr>
+<tr>
+<td>20 à 21</td>
+<td>capacité d'autofinancement, soldes intermédiaires de gestion</td>
+<td>son logiciel</td>
+<td>rien de plus que la balance</td>
+</tr>
+<tr>
+<td>22 à 23</td>
+<td>déclaration d'impôt sur les sociétés (2065 et annexe)</td>
+<td>son logiciel</td>
+<td>rien</td>
+</tr>
+<tr>
+<td>24 à 32</td>
+<td>liasse du régime simplifié, 2033-A à 2033-G</td>
+<td>son logiciel</td>
+<td><strong>chaque page de la planche dit sur quelle case elle va</strong></td>
+</tr>
+</tbody></table></div>
+<p>Les numéros de case de la planche ont été relus sur les formulaires 2025 de la plaquette :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Page de la planche</th>
+<th>Case</th>
+</tr></thead><tbody>
+<tr>
+<td>Ventes par taux de TVA</td>
+<td>2033-B case 218 (production vendue de services)</td>
+</tr>
+<tr>
+<td>TVA de l'exercice</td>
+<td>2033-D case 374 (TVA collectée) et 378 (TVA déductible hors immobilisations)</td>
+</tr>
+<tr>
+<td>Ce que vos clients vous doivent, travaux pas encore facturés</td>
+<td>2033-A case 068 (clients et comptes rattachés)</td>
+</tr>
+<tr>
+<td>Facturé d'avance</td>
+<td>2033-A case 174 (produits constatés d'avance)</td>
+</tr>
+<tr>
+<td>Acomptes reçus sur un devis</td>
+<td>2033-A case 164 (avances et acomptes reçus)</td>
+</tr>
+<tr>
+<td>Matériel acheté</td>
+<td>2033-C cases 442 (matériel et outillage) et 462 (matériel de transport), colonne des augmentations</td>
+</tr>
+<tr>
+<td>Le prêt</td>
+<td>2033-A case 156 (emprunts) ; intérêts, 2033-B case 294</td>
+</tr>
+<tr>
+<td>Stock</td>
+<td>2033-A case 050</td>
+</tr>
+<tr>
+<td>Payé d'avance</td>
+<td>2033-A case 092 (charges constatées d'avance)</td>
+</tr>
+<tr>
+<td>Facture de fournisseur pas reçue</td>
+<td>2033-A case 166 (fournisseurs et comptes rattachés)</td>
+</tr>
+</tbody></table></div>
+<p>Ce que la case 374 doit contenir exactement sous la TVA aux encaissements (la TVA devenue due sur l'exercice, ou celle facturée) se vérifie dans la notice 2033-NOT avant de coder. <strong>Confiance : moyenne</strong> sur ce seul point.</p>
+<hr>
+<h2 id="4-ce-que-cause-fait-déjà-pour-le-comptable">4. Ce que Cause fait déjà pour le comptable</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>le dossier en PDF, en Excel et en FEC d'import, chaque pièce au même numéro</td>
+<td><code>src/server/dossier-comptable.ts</code>, ARCHITECTURE §611</td>
+</tr>
+<tr>
+<td>ses numéros de compte, repris de son propre FEC</td>
+<td>Réglages, ARCHITECTURE §625</td>
+</tr>
+<tr>
+<td>le Check up avant l'arrêt, l'aperçu, le dossier arrêté gardé dix ans</td>
+<td>§494, §495, §631</td>
+</tr>
+<tr>
+<td>son lien de vérification, ligne par ligne, sans compte</td>
+<td><code>/comptable/[jeton]</code>, §496</td>
+</tr>
+<tr>
+<td>son renvoi à corriger, son attestation signée</td>
+<td>§523, §524</td>
+</tr>
+<tr>
+<td>la TVA aux encaissements : 44574 à la facture, 44571 au paiement</td>
+<td><code>src/lib/fec-import.ts</code></td>
+</tr>
+</tbody></table></div>
+<p>C'est déjà la moitié « collecte et justification » de ce que Pennylane vend aux cabinets. Il manque la fin d'exercice.</p>
+<hr>
+<h2 id="5-ce-qui-manque-par-ordre-de-valeur">5. Ce qui manque, par ordre de valeur</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<h3 id="51-le-dossier-de-clôture-la-planche">5.1 Le dossier de clôture (la planche)</h3>
+<p>Une carte « Clôture de l'exercice » dans Pour mon comptable, ouverte à la fin de l'exercice.</p>
+<p><strong>Préparé par Cause, sans rien te demander :</strong></p>
+<div class="tablewrap"><table><thead><tr>
+<th>Page</th>
+<th>Ce qu'il y a</th>
+<th>D'où Cause le tient</th>
+</tr></thead><tbody>
+<tr>
+<td>2</td>
+<td>les ventes par taux de TVA, la TVA de l'exercice rapprochée de ce qui attend le paiement</td>
+<td>factures, avoirs, paiements</td>
+</tr>
+<tr>
+<td>3</td>
+<td>chaque facture pas encore payée au jour de la clôture, depuis combien de jours, et sa TVA pas encore due</td>
+<td>factures, paiements</td>
+</tr>
+<tr>
+<td>4</td>
+<td>les travaux faits et pas encore facturés, au prorata des jours du planning</td>
+<td>planning, devis, factures émises après la clôture</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ce qui a été facturé d'avance (un contrat d'entretien annuel), et <strong>les acomptes reçus sur un devis pas encore facturé</strong></td>
+<td>factures, planning, paiements sur devis</td>
+</tr>
+<tr>
+<td>6</td>
+<td>le matériel acheté dans l'exercice, avec sa pièce</td>
+<td>dossiers arrêtés, catégorie « investissement »</td>
+</tr>
+<tr>
+<td>7</td>
+<td>les échéances du prêt payées dans l'exercice</td>
+<td>banque</td>
+</tr>
+<tr>
+<td>8</td>
+<td>les lignes encore à classer</td>
+<td>banque</td>
+</tr>
+</tbody></table></div>
+<p><strong>Six questions, pour ce que toi seul sais</strong> : du stock ; du matériel vendu, donné ou jeté ; une facture de fournisseur pas encore reçue ; un client qui ne paiera pas ; le tableau du prêt en photo (il sépare capital et intérêts) ; ce qui a été payé d'avance (assurance, loyer). Chaque réponse s'écrit dans le PDF, et une question sans réponse s'y lit en rouge : le comptable sait ce qui manque.</p>
+<p><strong>Ce que ça lui économise</strong> : la liste de questions qu'il t'envoie chaque année, et les allers-retours qui suivent. <strong>Confiance : haute</strong> sur le besoin (c'est le cœur des travaux d'inventaire d'une petite entreprise) ; <strong>moyenne</strong> sur le temps gagné, que seul un comptable peut chiffrer.</p>
+<h3 id="52-lexercice-qui-ne-finit-pas-le-31-décembre">5.2 L'exercice qui ne finit pas le 31 décembre</h3>
+<p><strong>Un vrai trou, trouvé en lisant le code.</strong> La fin d'exercice se règle dans Identité (<code>entreprises.mois_fin_exercice</code>, <code>src/lib/exercice.ts</code>), mais Pour mon comptable l'ignore : le premier dossier commence au 1er janvier (<code>periodeDuDossierEnCours</code>, <code>src/lib/pour-mon-comptable.ts</code>), et le dossier « année » va du 1er janvier au 31 décembre (<code>bornesDePeriode</code>). Pour une société qui clôt au 31 mars, comme beaucoup, le dossier annuel coupe l'exercice en deux.</p>
+<p>La planche le prend en compte : le dossier de clôture suit l'exercice réglé. <strong>Confiance : haute</strong> (code lu) ; ce qui reste à voir à l'écran, c'est comment la carte « année » le dit aujourd'hui.</p>
+<h3 id="53-les-ventes-par-taux-de-tva">5.3 Les ventes par taux de TVA</h3>
+<p>Le FEC range toutes les ventes sur un seul compte 706. Beaucoup de cabinets en ouvrent un par taux, pour rapprocher les ventes des déclarations de TVA. Rien ne l'oblige. <strong>Ta décision</strong> (question 3 de la planche).</p>
+<h3 id="54-un-accès-permanent-pour-le-comptable">5.4 Un accès permanent pour le comptable</h3>
+<p>Aujourd'hui, un lien par dossier. D'après le code de sa page, seule l'attestation s'y télécharge ; le PDF, l'Excel et le FEC partent de ton côté. <em>Pas vérifié à l'écran ici.</em></p>
+<p>Un espace du comptable (un seul accès, tous les dossiers de l'entreprise, les trois fichiers à télécharger) lui servirait chaque mois. C'est un chantier de <strong>niveau 3</strong> : connexion, rôles, isolation entre entreprises. Les garde-fous à poser : lecture seule, invité par toi, retiré par toi d'un geste, limité à ton entreprise, chaque consultation tracée. Une planche à part, posée sur les vrais écrans, si tu veux l'ouvrir.</p>
+<h3 id="55-un-branchement-vers-pennylane">5.5 Un branchement vers Pennylane</h3>
+<p>L'API v2 de Pennylane permet d'y envoyer des factures (le PDF d'abord, puis l'import) et des écritures, après l'accord du cabinet. Elle ne sert que les cabinets sous Pennylane, et le FEC le fait déjà pour tous. <strong>À garder pour plus tard</strong>, quand un comptable réel le demandera.</p>
+<h3 id="56-ce-que-la-facture-électronique-va-changer">5.6 Ce que la facture électronique va changer</h3>
+<p>Depuis le 1er septembre 2026, toute entreprise doit pouvoir recevoir des factures électroniques ; les petites devront les émettre au 1er septembre 2027. Ventes et achats arriveront alors chez le comptable par la plateforme agréée, sans Cause. <strong>Ce que la plateforme ne transportera jamais</strong>, c'est ce que le dossier de clôture prépare : le planning, l'avancement des chantiers, les acomptes sur devis, les contrats d'entretien. C'est là que Cause gardera sa valeur pour le comptable. <strong>Confiance : moyenne à haute.</strong></p>
+<hr>
+<h2 id="6-ce-qui-reste-au-comptable-et-pourquoi-cause-ne-doit-pas-le-faire">6. Ce qui reste au comptable, et pourquoi Cause ne doit pas le faire</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le bilan, le compte de résultat, l'annexe, les amortissements (leur durée est un choix), les provisions, l'impôt, la liasse, et son attestation. Pour un client, tenir et présenter ses comptes est réservé aux experts-comptables. Pour toi-même, un logiciel qui imprimerait un « bilan » avant ses écritures de clôture afficherait un résultat faux avec l'air d'un vrai. <strong>Valeur faible, risque élevé.</strong></p>
+<hr>
+<h2 id="7-corrigé-en-route-noir-sur-blanc">7. Corrigé en route, noir sur blanc</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Les acomptes.</strong> Le premier jet de la planche montrait un acompte comme une facture faite d'avance. Dans Cause, un acompte est un paiement reçu sur un <strong>devis</strong> (<code>src/lib/acomptes-devis.ts</code>) : la facture ne naît qu'à la fin du chantier et le déduit. Au jour de la clôture, c'est une avance du client (case 164), et sa TVA est déjà due. La planche le range à part et l'ajoute à la TVA de l'exercice.</li>
+<li><strong>Les cases du bilan</strong> ont toutes été relues sur les formulaires 2025, pas citées de mémoire.</li>
+</ul>
+<hr>
+<h2 id="8-ce-que-tu-dois-décider">8. Ce que tu dois décider</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li><strong>Ces 8 pages et ces 6 questions te vont-elles ?</strong></li>
+<li><strong>Le prorata</strong> : pour un chantier à cheval sur la clôture, un contrat d'entretien, une assurance, Cause propose une part calculée (jours du planning, passages, mois), ou donne seulement les faits et laisse le calcul au comptable ?</li>
+<li><strong>Les ventes</strong> : un compte par taux de TVA, ou un seul ?</li>
+<li><strong>L'accès permanent du comptable</strong> (§5.4) : je dessine sa planche ?</li>
+</ol>
+<p>Pour poser la carte « Clôture de l'exercice » sur le vrai écran Pour mon comptable, il faut lancer le serveur de l'appli ici : je ne le fais pas sans ton accord.</p>
+<hr>
+<h2 id="sources">Sources</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>Formulaires 2033-A à 2033-G (millésime 2025) et 2065-SD, relus sur la plaquette reçue.</li>
+<li>Facturation électronique, calendrier : <a href="https://www.impots.gouv.fr/foire-aux-questions-je-decouvre-la-facturation-electronique" target="_blank" rel="noopener">impots.gouv.fr, FAQ</a> ; <a href="https://www.pennylane.com/fr/fiches-pratiques/facture-electronique/facturation-electronique-dates-cles-et-calendrier" target="_blank" rel="noopener">Pennylane, dates clés</a>.</li>
+<li>Missions de l'expert-comptable : <a href="https://bofip.impots.gouv.fr/doctrine/pgp/6146-PGP" target="_blank" rel="noopener">BOFiP, BOI-DJC-EXPC</a>.</li>
+<li>Nombre de cabinets et d'experts-comptables : <a href="https://www.optionfinance.fr/entreprise-finance/experts-comptables-un-marche-en-mutation.html" target="_blank" rel="noopener">Option Finance</a> ; <a href="https://www.oec-paris.fr/wp-content/uploads/2026/07/francilien-127.pdf" target="_blank" rel="noopener">Le Francilien n° 127, Ordre de Paris</a>.</li>
+<li>Pennylane et les cabinets : <a href="https://www.pennylane.com/fr/expert-comptable/charte" target="_blank" rel="noopener">Pennylane, expert-comptable</a> ; <a href="https://les-experts-comptables.fr/avis-pennylane" target="_blank" rel="noopener">avis relevé en novembre 2026</a> ; <a href="https://www.comptapolis.fr/logiciel-comptabilite/pour/cabinets" target="_blank" rel="noopener">Comptapolis, logiciels des cabinets</a>.</li>
+<li>API Pennylane v2 : <a href="https://pennylane.readme.io/v2.0/reference/getledgerentries" target="_blank" rel="noopener">référence des écritures</a> ; <a href="https://pennylane.readme.io/docs/2026-api-changes-guide" target="_blank" rel="noopener">changements 2026</a> ; <a href="https://radar.apideck.com/blog/how-to-integrate-with-the-pennylane-api" target="_blank" rel="noopener">guide d'intégration Apideck</a>.</li>
+<li>Ce qu'un comptable attend à la clôture : <a href="https://www.cegid.com/fr/blog/cloture-comptable-comment-faciliter-le-travail-de-votre-expert-comptable/" target="_blank" rel="noopener">Cegid, clôture comptable</a>.</li>
+</ul>
+</main>
+</body>
+</html>

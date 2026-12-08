@@ -1,5 +1,9 @@
 # État du projet
 
+## LE DOSSIER DE CLÔTURE (8 décembre 2026) : PLANCHE À CHOISIR, RIEN N'EST CODÉ
+
+`appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case. Un trou relevé : Pour mon comptable ignore la fin d'exercice (`TODO.md`).
+
 ## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Sur `main`, batterie verte ; à juger en dictant.
