@@ -586,6 +586,13 @@ retransmet — un document périmé le ferait travailler sur une version disparu
   `ARCHITECTURE.md` §447). Ce qui flotte au-dessus du contenu prend
   `.atlas-colonne-fixe`, une feuille montante `.atlas-feuille`, jamais un
   `fixed inset-x-0 mx-auto max-w-md` recopié. `test-sur-ordinateur-e2e` le tient.
+- **Un chiffre de la base, dans une case, passe par `ChampChiffre`.** Sa
+  capture du 7 décembre 2026, « Acompte 30.0( % » : *« c'est des trucs qu'on
+  avait déjà corrigés »*. La relecture (« 30.00 » → « 30 ») et la largeur
+  étaient recopiées case par case, et la case neuve oubliait. Elles vivent
+  dans la case ; `scripts/test-chiffre-dans-la-case.ts` refuse une case
+  chiffrée de largeur fixe qui ne dit pas le plus long chiffre qu'elle porte
+  (`ARCHITECTURE.md` §650).
 - **Les règles métier vivent dans des fonctions pures**, dans `src/lib/`,
   testables sans base. Un écran ne décide de rien : il affiche le résultat.
 - **Jamais de règle dupliquée entre l'affichage et la vérification.** La même

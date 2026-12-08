@@ -189,7 +189,7 @@ export default function PropositionPrixSection({
               />
               <span className="flex-1">{c.intitule}</span>
               <span style={{ color: colors.muted, fontVariantNumeric: "tabular-nums" }}>
-                {c.prix} €{c.unite ? ` / ${c.unite}` : ""}
+                {enEuros(c.prix)}{c.unite ? ` / ${c.unite}` : ""}
               </span>
             </label>
           ))}

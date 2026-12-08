@@ -2,7 +2,19 @@
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » (7 décembre 2026) : CODÉE, PAS ENCORE SUR `main`
 
-Les cinq onglets à 13 px, 600 et 700 pour l'onglet courant, sans capitales ; « Paysage » devient « Outils » dans la barre, l'écran, ses sous-écrans, les fiches d'aide, le site, la visite guidée, les démonstrations et les films de la page Outils. Attend sa batterie (niveau 3), puis les images de l'accueil du site, à retourner sur l'appli (`ARCHITECTURE.md` §650, `TODO.md`).
+Les cinq onglets à 13 px, 600 et 700 pour l'onglet courant, sans capitales ; « Paysage » devient « Outils » dans la barre, l'écran, ses sous-écrans, les fiches d'aide, le site, la visite guidée, les démonstrations et les films de la page Outils. Attend sa batterie (niveau 3), puis les images de l'accueil du site, à retourner sur l'appli (`ARCHITECTURE.md` §653, `TODO.md`).
+
+## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Rester appuyé soulève la ligne, glisser la place, jusque dans l'autre TVA dont elle prend le taux ; relâcher sans glisser ouvre « Déplacer cette ligne » comme avant. Sur `main`. `ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`.
+
+## UNE SEULE TVA À 10 % GARDE CE QU'IL Y AJOUTE : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sur un devis dont la seule catégorie est à 10 %, la main d'œuvre et la ligne ajoutée restent à 10 %, la catégorie se nomme et les totaux disent 10 %. Suite navigateur vue rouge puis verte, jouée seule contre la base de démonstration ; écran regardé à 390 px. Sur `main`. `ARCHITECTURE.md` §651, `docs/lot-une-seule-tva.md`.
+
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+« Acompte 30.0( % » et trois autres cases du même défaut : la relecture et la largeur vivent dans `ChampChiffre`, et `test-chiffre-dans-la-case.ts` relève toute case chiffrée de largeur fixe (`ARCHITECTURE.md` §650). Sur `main` ; les écrans touchés restent à regarder (`TODO.md`).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

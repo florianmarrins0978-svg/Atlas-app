@@ -1,10 +1,10 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { seulement } from "@/lib/champs-permis";
 import Decimal from "decimal.js";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { and, asc as _asc, inArray } from "drizzle-orm";
-import { chantiers, lignesPrix, lignesPrixPrestations, prestations } from "../db/schema";
+import { chantiers, devis, lignesPrix, lignesPrixPrestations, prestations } from "../db/schema";
 import type { Ctx } from "./context";
 import { membresDuLibelle } from "../../lib/lignes-vendables";
 import { reprendreLaLigne, reprendreLesLignes, type LigneReprise } from "../../lib/reprise-des-prix";
@@ -16,6 +16,8 @@ import { nombreDeLigneAdmis } from "../../lib/montant-ecrivable";
 import { estLaLigneDeSonEquipe, partsAppliquees, sansLaPartDeSonEquipe, type TravailRepris } from "../../lib/feuille-main-oeuvre";
 import { ActionRefuseeError } from "../garde-action";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
+import { sousFranchise } from "../../lib/franchise-tva";
+import { poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 
 /** Refuse avant toute écriture un nombre qu'aucun écran n'envoie (`nombreDeLigneAdmis`). */
 function exigerNombresDeLigne(...nombres: (string | undefined)[]): void {
@@ -345,6 +347,59 @@ export async function reordonnerLignesPrix(ctx: Ctx, chantierId: string, idsEnOr
         .set({ ordre: i, updatedAt: new Date() })
         .where(eq(lignesPrix.id, idsEnOrdre[i]));
     }
+  });
+}
+
+/**
+ * Poser la ligne qu'il a glissée là où il l'a lâchée — sa demande du
+ * 7 décembre 2026, la B de sa planche (`appli/devis-glisser-une-ligne.html`).
+ *
+ * **Les lignes sont relues ICI, jamais reçues du navigateur.** L'écran ne dit
+ * que la ligne, sa TVA d'arrivée et la ligne devant laquelle il l'a lâchée ; la
+ * place se recalcule sur la base, par la règle même qui a dessiné l'écran
+ * (`poserLaLigneGlissee`). Un onglet resté ouvert ne réécrit donc pas un ordre
+ * périmé par-dessus celui d'une autre session.
+ *
+ * **Toutes les lignes reçoivent leur rang**, pas seulement celle qui bouge :
+ * `ajouterLignePrix` peut laisser deux lignes au même rang, et l'ordre de
+ * l'écran ne tient alors qu'à leur date de naissance.
+ *
+ * **Sans TVA (sous-traitance, franchise)**, la ligne change de place, jamais
+ * de taux : le régime se relit ici, sur le chantier et le devis.
+ */
+export async function glisserLigneDuDevis(
+  ctx: Ctx,
+  chantierId: string,
+  ligneId: string,
+  place: PlaceDansLeDevis,
+  tauxDuDevis: string
+): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const lignes = await tx
+      .select({ id: lignesPrix.id, tauxTva: lignesPrix.tauxTva, ordre: lignesPrix.ordre })
+      .from(lignesPrix)
+      .where(eq(lignesPrix.chantierId, chantierId))
+      .orderBy(...ORDRE_DES_LIGNES_PRIX);
+    const [piece] = await tx
+      .select({ regime: devis.entrepriseRegimeTva, taux: devis.tauxTva })
+      .from(devis)
+      .where(eq(devis.chantierId, chantierId))
+      .orderBy(desc(devis.numeroVersion))
+      .limit(1);
+    const sans = (await sansTvaSurLeChantier(tx, chantierId)) || (!!piece && sousFranchise(piece.regime, piece.taux));
+
+    const pose = poserLaLigneGlissee(lignes, ligneId, place, tauxDuDevis, sans);
+    if (!pose.change) return false;
+    for (const [rang, l] of pose.lignes.entries()) {
+      const avant = lignes.find((x) => x.id === l.id)!;
+      const nouveauTaux = l.id === ligneId && pose.tauxChange ? { tauxTva: l.tauxTva ?? null } : {};
+      if (avant.ordre === rang && !("tauxTva" in nouveauTaux)) continue;
+      await tx
+        .update(lignesPrix)
+        .set({ ordre: rang, ...nouveauTaux, updatedAt: new Date() })
+        .where(and(eq(lignesPrix.id, l.id), eq(lignesPrix.chantierId, chantierId)));
+    }
+    return true;
   });
 }
 

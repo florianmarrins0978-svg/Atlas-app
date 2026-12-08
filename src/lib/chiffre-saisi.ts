@@ -34,6 +34,23 @@ export function chiffreCanonique(valeur: string | number | null | undefined): st
   }
 }
 
+/**
+ * LE CHEMIN INVERSE : un chiffre de la base, relu comme il l'aurait tapé.
+ * « 30.00 » s'écrit « 30 », « 5.50 » « 5,5 », « 522.23 » « 522,23 ».
+ *
+ * **Sa capture du 7 décembre 2026 :** « Acompte 30.0( % ». La base garde deux
+ * décimales et rend un point ; la case de l'acompte le montrait tel quel, là
+ * où la TVA et la remise avaient chacune leur relecture, écrite à part. Trois
+ * écrans, trois copies de la même règle, et le quatrième avait oublié.
+ *
+ * Ce qui n'est pas un chiffre revient tel quel : on ne réécrit pas sous son
+ * doigt ce qu'il est en train de taper, et l'on n'invente pas un zéro.
+ */
+export function chiffreLisible(valeur: string | number | null | undefined): string {
+  const canon = chiffreCanonique(valeur);
+  return canon === null ? String(valeur ?? "") : canon.replace(".", ",");
+}
+
 /** Le même chiffre, lu comme un nombre du langage — pour ce qui s'affiche, jamais pour ce qui se paie. */
 export function nombreSaisi(valeur: string | number | null | undefined): number {
   const canon = chiffreCanonique(valeur);
