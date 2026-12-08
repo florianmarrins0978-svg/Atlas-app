@@ -23,6 +23,15 @@
 // interrupteur, comme celui du fond sous le sien. Il part du logo plein, tel
 // que le devis le porte aujourd'hui.
 //
+// **LE DOIGT DÉPLACE CE QUI EST CERNÉ D'OR, OÙ QU'IL SE POSE** (sa question
+// du même soir : *« je peux placer le fond, mais je n'arrive pas à placer mon
+// logo, il faut que je clique dessus ? »*). Avant, le doigt prenait ce qu'il
+// touchait : le logo d'en-tête fait 33 pixels sur son téléphone, le fond
+// couvre la page, et le premier doigt posé à côté du logo prenait le fond,
+// pincement compris. Maintenant on CHOISIT (« Le logo », « Le fond », au-dessus
+// de la page dès que les deux sont là, ou un appui sur l'un d'eux), puis l'on
+// glisse, pince et tourne n'importe où sur la page.
+//
 // Deux écrans :
 //   - « L'allure de mes devis », l'écran VRAI, figé sur l'appli le 7 décembre
 //     pour la visite guidée (`appli/visite-guidee.html`, `r-documents-allure`) :
@@ -132,6 +141,16 @@ const STYLE = `
   font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
   background: var(--atlas-ink, #1c1c1a); color: var(--atlas-card, #faf9f5); }
 .ls-angle[hidden] { display: none; }
+/* Le choix « Le logo », « Le fond » : le rail de \`ChoixCivilite\` (un seul
+   rail au ton des cases, la pastille prise levée, cernée d'or). */
+.ls-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 2px 16px 10px; padding: 3px; border-radius: 999px;
+  background: var(--atlas-rustTint, #ece9e1); }
+.ls-choix[hidden] { display: none; }
+.ls-choix button { min-height: 38px; border: 0; border-radius: 999px; padding: 0 10px; font: inherit; font-size: 15px; cursor: pointer;
+  background: transparent; color: var(--atlas-inkSoft, #4a4a44); transition: background-color .2s ease-out, box-shadow .2s ease-out, color .2s ease-out; }
+.ls-choix button[aria-pressed="true"] { background: var(--atlas-card, #faf9f5); color: var(--atlas-ink, #1c1c1a);
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 12%, transparent), inset 0 0 0 1px var(--atlas-or, #B98B47); }
+.ls-choix button:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .ls-guide-v { top: 0; bottom: 0; width: 1px; }
 .ls-guide-h { left: 0; right: 0; height: 1px; }
 .ls-aide { margin: 12px 22px 0; min-height: 20px; font-size: 14px; line-height: 1.45; color: var(--atlas-inkSoft, #4a4a44); transition: opacity 260ms ease; }
@@ -279,6 +298,9 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs, image
   const contenu = p.querySelector("h1").closest("header").nextElementSibling;
   const enregistre = [...contenu.querySelectorAll("p")].find((x) => x.textContent.includes("Enregistré au fur et à mesure"));
   contenu.innerHTML =
+    `<div class="ls-choix" data-ls="choix" role="group" aria-label="Ce que le doigt déplace" hidden>` +
+    `<button type="button" data-ls-choisir="tete" aria-pressed="true">Le logo</button>` +
+    `<button type="button" data-ls-choisir="fond" aria-pressed="false">Le fond</button></div>` +
     `<div class="ls-page" data-ls="page" aria-label="La première page de votre devis">` +
     `<div class="ls-prise" data-ls="prise-fond" tabindex="0" role="button" aria-label="Le fond de page" hidden><img data-ls-image-fond alt=""></div>` +
     `<img class="ls-morceau" data-ls="gauche" alt="" src="${gauche.url}">` +
@@ -479,6 +501,8 @@ const scriptEnPlus = (logo) => `
       c.setAttribute("aria-valuetext", Math.round(etat[quoi].intensite * 100) + " %");
     });
     document.querySelectorAll('[data-ls="remettre"]').forEach((b) => (b.hidden = estDuJour()));
+    document.querySelectorAll('[data-ls="choix"]').forEach((c) => (c.hidden = !(etat.tete.on && etat.fond.on)));
+    document.querySelectorAll("[data-ls-choisir]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lsChoisir === etat.choisi)));
     document.querySelectorAll('[data-ls="image-fond"]').forEach((b) => (b.hidden = !etat.fond.on));
     document.querySelectorAll('[data-ls="fond-logo"]').forEach((b) => (b.hidden = !etat.fond.autre));
     document.querySelectorAll("img[data-ls-image-fond]").forEach((i) => { if (i.getAttribute("src") !== etat.fond.src) i.src = etat.fond.src; });
@@ -556,20 +580,26 @@ const scriptEnPlus = (logo) => `
     const coin = coinVisible(choisi, k);
     const auCoin = Math.hypot(x - coin.x, y - coin.y) * k;
     if (choisi.on && auCoin < (dans(choisi, 0) ? Math.min(14, (Math.min(choisi.w, choisi.h) * k) / 3) : 24)) return { quoi: etat.choisi, coin: true };
-    if (dans(etat.tete, 12 / k)) return { quoi: "tete" };
+    // Le logo d'en-tête se touche sur 44 pixels au moins : il en fait 33.
+    const t = etat.tete;
+    if (dans(t, Math.max(12, (44 - Math.min(t.w, t.h) * k) / 2) / k)) return { quoi: "tete" };
     if (dans(etat.fond, 0)) return { quoi: "fond" };
     return null;
   };
+  // Un appui sans glisser CHOISIT ce qu'il touche ; un doigt qui glisse
+  // déplace ce qui est choisi, d'où qu'il parte.
+  const SEUIL_DU_GLISSER = 6;
   page.addEventListener("pointerdown", (ev) => {
     doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
-    const prise = doigts.size === 1 ? sousLeDoigt(ev) : null;
-    if (prise) etat.choisi = prise.quoi;
     const quoi = etat.choisi;
-    if (doigts.size === 2 && etat[quoi].on) {
+    if (!etat[quoi].on) return;
+    if (doigts.size === 2) {
       const [a, b] = [...doigts.values()];
       geste = { quoi, pince: true, ecart: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(b.y - a.y, b.x - a.x), r0: { ...etat[quoi] } };
-    } else if (prise) {
-      geste = { quoi, coin: !!prise.coin, x: ev.clientX, y: ev.clientY, r0: { ...etat[quoi] } };
+    } else if (doigts.size === 1) {
+      const prise = sousLeDoigt(ev);
+      const coin = !!(prise && prise.coin);
+      geste = { quoi, coin, x: ev.clientX, y: ev.clientY, r0: { ...etat[quoi] }, touche: prise && !coin ? prise.quoi : null, glisse: false };
     } else return;
     page.setPointerCapture(ev.pointerId);
     ev.preventDefault();
@@ -594,6 +624,8 @@ const scriptEnPlus = (logo) => `
       etat[quoi] = grandir(quoi, r0, r0.w + (d.x + d.y * rapportDe(quoi, r0)) / (centre(r0) ? 1 : 2));
       guides = {};
     } else if (!geste.pince) {
+      if (!geste.glisse && Math.hypot(ev.clientX - geste.x, ev.clientY - geste.y) < SEUIL_DU_GLISSER) return;
+      geste.glisse = true;
       const r = borner(quoi, { ...r0, x: r0.x + (ev.clientX - geste.x) / k, t: r0.t + (ev.clientY - geste.y) / k });
       etat[quoi] = borner(quoi, aimanter(quoi, r, k));
     }
@@ -601,6 +633,8 @@ const scriptEnPlus = (logo) => `
   });
   const lacher = (ev) => {
     doigts.delete(ev.pointerId);
+    // Un appui qui n'a pas glissé : ce qu'il touchait devient le choisi.
+    if (ev.type === "pointerup" && geste && !geste.pince && !geste.coin && !geste.glisse && geste.touche) etat.choisi = geste.touche;
     if (doigts.size === 0 || (geste && geste.pince)) { geste = null; guides = {}; tout(); }
   };
   page.addEventListener("pointerup", lacher);
@@ -653,9 +687,11 @@ const scriptEnPlus = (logo) => `
     const remettre = ev.target.closest('[data-ls="remettre"]');
     const changer = ev.target.closest('[data-ls="changer-fond"]');
     const fondLogo = ev.target.closest('[data-ls="fond-logo"]');
-    if (!bascule && !remettre && !changer && !fondLogo) return;
+    const choisir = ev.target.closest("[data-ls-choisir]");
+    if (!bascule && !remettre && !changer && !fondLogo && !choisir) return;
     ev.stopPropagation();
     ev.preventDefault();
+    if (choisir) { etat.choisi = choisir.dataset.lsChoisir; tout(); return; }
     if (changer) { fichier.click(); return; }
     if (fondLogo) { prendreLImage(LOGO, false); return; }
     if (bascule) {
