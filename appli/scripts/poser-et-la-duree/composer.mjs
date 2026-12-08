@@ -20,7 +20,11 @@
 // Le reste n'invente rien : il devient le morceau « ½ journée à poser » que
 // l'appli connaît déjà (`creneaux_chantier`, `demiJourneesAPoser`). Un
 // chantier SANS durée (Mme Bracquemont, en base) n'a rien de coché : les
-// cases disent sa durée, comme pour un client cherché.
+// cases disent sa durée, comme pour un client cherché. Un chantier de
+// plusieurs jours se pose JOUR PAR JOUR (sa réponse du même soir : « on
+// clique sur une journée, on lui met matin, après-midi, on valide, on va voir
+// une autre journée ») : « 3 jours », les deux cases, « 2 jours restent à
+// poser. »
 //
 // Les places ne bougent pas (`CLAUDE.md` §3) : la durée se lit où elle se
 // lit déjà ; une seule ligne naît, celle du reste, sous les cases. Les lignes
@@ -62,6 +66,17 @@ const etats = [
   { nom: "v-pose-matin", etape: "v", corps: F["pose-matin"] },
   { nom: "v-inconnue", etape: "v", corps: F.retenu },
   { nom: "v-inconnue-matin", etape: "v", corps: F["retenu-matin"] },
+  { nom: "v-trois", etape: "v", corps: F["retenu-matin"] },
+  // La manœuvre entière, jour par jour : le 15, le 16, le 17.
+  { nom: "t15", etape: "v", corps: F["pose-journee"] },
+  { nom: "t16", etape: "v", corps: F.ouvert },
+  { nom: "t16-liste", etape: "v", corps: F.ouvert },
+  { nom: "t16-retenu", etape: "v", corps: F["retenu-matin"] },
+  { nom: "t16-pose", etape: "v", corps: F["pose-journee"] },
+  { nom: "t17", etape: "v", corps: F.ouvert },
+  { nom: "t17-liste", etape: "v", corps: F.ouvert },
+  { nom: "t17-retenu", etape: "v", corps: F["retenu-matin"] },
+  { nom: "t17-pose", etape: "v", corps: F["pose-journee"] },
 ];
 
 // Jouée dans la page : elle ne voit rien de ce fichier, d'où ses données en second argument.
@@ -110,7 +125,9 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
   for (const b of lignes("v")) b.lastElementChild.textContent = "Choisir";
   va(ligne("v", "M. Faucher"), "v-journee");
   va(bracquemont, "v-inconnue");
-  ligne("v", "Taille de haie").dataset.dit = "Dans l’appli : la même chose, sa durée est d’une journée.";
+  // Son exemple du 8 décembre : « Bracquemont, 3 jours ». En base, la taille
+  // de haie dure une journée ; la planche lui prête trois jours pour le montrer.
+  va(ligne("v", "Taille de haie"), "v-trois");
   caseDe("v", "matin").closest(".mt-5").hidden = true;
   poserBas("v").dataset.dit = "Dans l’appli : il manque le client.";
 
@@ -125,6 +142,7 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
     cible.firstElementChild.innerHTML = modele.firstElementChild.innerHTML;
   };
   peindre(caseDe("v-journee", "apres_midi"), coche);
+  peindre(caseDe("v-trois", "apres_midi"), coche);
   peindre(caseDe("v-apres", "apres_midi"), coche);
   peindre(caseDe("v-apres", "matin"), vide);
   // Une case cochée allume Poser : l'écran figé sans case l'avait éteint.
@@ -146,21 +164,24 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
     retenu(nom).querySelector(".flex-col > span").textContent = "Mme Bracquemont";
     second(nom).remove();
   }
-  for (const nom of ["v-journee", "v-matin", "v-apres", "v-rien", "v-inconnue", "v-inconnue-matin"]) {
+  retenu("v-trois").querySelector(".flex-col > span").textContent = "Mme Bracquemont";
+  second("v-trois").textContent = "Taille de haie";
+  dureeLue("v-trois").textContent = "3 jours";
+  for (const nom of ["v-journee", "v-matin", "v-apres", "v-rien", "v-inconnue", "v-inconnue-matin", "v-trois"]) {
     va(retenu(nom).querySelector("button"), "v");
   }
 
   // Le reste se dit sous les cases, à la lettre des lignes de la liste.
   const reste = (nom, mots) => {
     const p = document.createElement("p");
-    p.className = "mt-2.5 text-[14px]";
-    p.style.color = "var(--atlas-inkSoft, #4a4a44)";
+    p.style.cssText = "margin-top:10px;font-size:14px;color:var(--atlas-inkSoft, #4a4a44)";
     p.dataset.atlas = "reste-a-poser";
     p.textContent = mots;
     etat(nom).querySelector('[role="group"][aria-label="Durée du chantier"]').after(p);
   };
   reste("v-matin", "Une demi-journée reste à poser.");
   reste("v-apres", "Une demi-journée reste à poser.");
+  reste("v-trois", "2 jours restent à poser.");
 
   va(caseDe("v-journee", "matin"), "v-apres");
   va(caseDe("v-journee", "apres_midi"), "v-matin");
@@ -184,6 +205,120 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
   bloc.querySelector("span.block").textContent = "Reprise de toiture";
   bloc.querySelector('[data-atlas="duree-du-jour"]').after(lieu.cloneNode(true));
   va(retirer("v-pose-matin"), "v");
+
+  // Plusieurs jours : il se pose jour par jour, sa décision du 8 décembre.
+  caseDe("v-trois", "matin").dataset.dit = "Décoché : 2 jours et demi restent à poser.";
+  caseDe("v-trois", "apres_midi").dataset.dit = "Décoché : 2 jours et demi restent à poser.";
+  va(poserBas("v-trois"), "t15");
+
+  // ═══ LA MANŒUVRE D'UN CHANTIER DE 3 JOURS, sa demande du 8 décembre : « laisse-moi
+  // essayer toute la manœuvre ». Les écrans sont ceux du 15, figés ; seuls le jour
+  // choisi, son encoche, les barres du calendrier et les mots changent, comme
+  // l'appli les peint (le style de la case choisie et des barres pleines est
+  // recopié de l'écran figé, jamais dessiné).
+  const JOURS = { 15: "Mardi 15 décembre", 16: "Mercredi 16 décembre", 17: "Jeudi 17 décembre" };
+  const ENCOCHE = { 15: "21.4286%", 16: "35.7143%", 17: "50%" };
+  const cellule = (nom, j) => etat(nom).querySelector(`[data-atlas="grille-mois"] button[data-jour="2026-12-${j}"]`);
+  const STYLE_CHOISI = cellule("aujourdhui-pose", 15).getAttribute("style");
+  const STYLE_LIBRE = cellule("aujourdhui-pose", 16).getAttribute("style");
+  const BARRES_PLEINES = cellule("aujourdhui-pose", 15).querySelector('[data-atlas="marque"]').innerHTML;
+  const AJOUTER_FERME = etat("aujourdhui-pose").querySelector('[data-atlas="ajouter"]');
+  const leJour = (nom, j, pleins) => {
+    const e = etat(nom);
+    const marcheur = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let t = marcheur.nextNode(); t; t = marcheur.nextNode()) {
+      t.nodeValue = t.nodeValue.replace("Mardi 15 décembre", JOURS[j]).replace("mardi 15 décembre", JOURS[j].toLowerCase());
+    }
+    e.querySelector('[data-atlas="carte-jour"]').dataset.jour = `2026-12-${j}`;
+    e.querySelector('[data-atlas="encoche"]').style.left = ENCOCHE[j];
+    for (const k of [15, 16, 17]) {
+      const c = cellule(nom, k);
+      c.setAttribute("style", k === j ? STYLE_CHOISI : STYLE_LIBRE);
+      c.setAttribute("aria-pressed", String(k === j));
+      if (pleins.includes(k)) c.querySelector('[data-atlas="marque"]').innerHTML = BARRES_PLEINES;
+    }
+  };
+  const ferme = (nom) => etat(nom).querySelector('[data-atlas="ajout-ouvert"]').replaceWith(AJOUTER_FERME.cloneNode(true));
+  const pastille = (nom, n) => (etat(nom).querySelector('[data-atlas="pastille-tiroir"]').textContent = String(n));
+  const laHaiePosee = (nom) => {
+    const bloc = etat(nom).querySelector('[data-atlas="nom-du-jour"]');
+    bloc.querySelector("span.block").textContent = "Taille de haie";
+    // Sans adresse en base, l'appli ne montre pas de commune.
+    etat(nom).querySelector('[data-atlas="lieu-du-chantier"]')?.remove();
+  };
+  const laHaieRetenue = (nom, mots) => {
+    peindre(caseDe(nom, "apres_midi"), coche);
+    retenu(nom).querySelector(".flex-col > span").textContent = "Mme Bracquemont";
+    second(nom).textContent = "Taille de haie";
+    dureeLue(nom).textContent = "3 jours";
+    reste(nom, mots);
+    caseDe(nom, "matin").dataset.dit = "Décoché : une demi-journée de plus reste à poser.";
+    caseDe(nom, "apres_midi").dataset.dit = "Décoché : une demi-journée de plus reste à poser.";
+  };
+  const laListe = (nom, mots, retenuApres) => {
+    caseDe(nom, "matin").closest(".mt-5").hidden = true;
+    for (const b of lignes(nom)) {
+      b.lastElementChild.textContent = "Choisir";
+      b.dataset.dit = "Dans l’appli : choisi comme les autres.";
+    }
+    const haie = ligne(nom, "Taille de haie");
+    haie.querySelector(".truncate").textContent = `Taille de haie, ${mots}`;
+    va(haie, retenuApres);
+    poserBas(nom).dataset.dit = "Dans l’appli : il manque le client.";
+  };
+  const SUIT = "La planche suit le 15, puis le 16, puis le 17.";
+  const autresJours = (nom) => [15, 16, 17].forEach((k) => (cellule(nom, k).dataset.dit = SUIT));
+
+  // Le 15 : posé, deux jours attendent ; le tiroir compte toujours trois.
+  leJour("t15", 15, [15]);
+  laHaiePosee("t15");
+  pastille("t15", 3);
+  autresJours("t15");
+  va(cellule("t15", 16), "t16");
+  // Le 16 : touché, puis Ajouter, puis la haie.
+  for (const [nom, j, pleins] of [["t16", 16, [15]], ["t16-liste", 16, [15]], ["t16-retenu", 16, [15]], ["t16-pose", 16, [15, 16]], ["t17", 17, [15, 16]], ["t17-liste", 17, [15, 16]], ["t17-retenu", 17, [15, 16]], ["t17-pose", 17, [15, 16, 17]]]) {
+    leJour(nom, j, pleins);
+    autresJours(nom);
+  }
+  ferme("t16");
+  va(etat("t16").querySelector('[data-atlas="ajouter"]'), "t16-liste");
+  laListe("t16-liste", "2 jours à poser", "t16-retenu");
+  laHaieRetenue("t16-retenu", "1 jour reste à poser.");
+  va(retenu("t16-retenu").querySelector("button"), "t16-liste");
+  va(poserBas("t16-retenu"), "t16-pose");
+  laHaiePosee("t16-pose");
+  pastille("t16-pose", 3);
+  va(cellule("t16-pose", 17), "t17");
+  // Le 17 : le dernier jour ; posé, la haie quitte la liste et le tiroir compte deux.
+  ferme("t17");
+  va(etat("t17").querySelector('[data-atlas="ajouter"]'), "t17-liste");
+  laListe("t17-liste", "1 jour à poser", "t17-retenu");
+  laHaieRetenue("t17-retenu", "Dernier jour à poser.");
+  va(retenu("t17-retenu").querySelector("button"), "t17-liste");
+  va(poserBas("t17-retenu"), "t17-pose");
+  laHaiePosee("t17-pose");
+  pastille("t17-pose", 2);
+  for (const nom of ["t15", "t16-pose", "t17-pose"]) {
+    retirer(nom).dataset.dit = "Dans l’appli : ce jour redevient à poser.";
+  }
+  for (const nom of ["t15", "t16-pose"]) {
+    etat(nom).querySelector('[data-atlas="ajouter"]').dataset.dit = "Touchez d’abord le jour suivant dans le calendrier.";
+  }
+  etat("t17-pose").querySelector('[data-atlas="ajouter"]').dataset.dit = "La taille de haie a quitté la liste : ses 3 jours sont posés.";
+
+  // **BIEN VISIBLES**, sa demande du 8 décembre : « Durée du chantier, 3 jours et
+  // 2 jours restent à poser, il faut que ça soit bien visible ». La durée prend la
+  // lettre des titres du planning ; le reste, un bandeau à l'or voilé des cases.
+  for (const nom of NOMS.filter((n) => n.startsWith("v") || n.startsWith("t"))) {
+    const d = dureeLue(nom);
+    if (d) Object.assign(d.style, { fontFamily: "var(--font-display)", fontSize: "21px", lineHeight: "1.1", color: "var(--atlas-ink, #1c1c1a)" });
+    const r = etat(nom).querySelector('[data-atlas="reste-a-poser"]');
+    if (r) Object.assign(r.style, {
+      marginTop: "10px", padding: "10px 12px", borderRadius: "9px", fontSize: "15.5px", fontWeight: "600",
+      color: "var(--atlas-ink, #1c1c1a)",
+      background: "color-mix(in srgb, var(--atlas-or, #B98B47) 20%, var(--atlas-card, #faf9f5))",
+    });
+  }
 
   // Sans durée en base : rien de coché, les cases disent sa durée, comme aujourd'hui.
   va(caseDe("v-inconnue", "matin"), "v-inconnue-matin");
