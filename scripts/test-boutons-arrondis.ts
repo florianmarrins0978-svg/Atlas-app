@@ -525,6 +525,24 @@ const HORS_CHARTE: Array<{
     pourquoi: "case transparente sous le curseur de la piste, à 10 px comme sa planche C",
   },
   {
+    // **LES DEUX CASES DE LA DURÉE** (sa planche du 7 décembre 2026,
+    // `appli/soignee/duree-cases-dorees.html`, codée telle quelle) : Matin et
+    // Après-midi, deux cases qui se cochent, taillées comme les champs du
+    // formulaire juste au-dessus (48 px, 9 px). En capsule, elles se liraient
+    // comme deux boutons d'action à côté de « Poser », qui en est un.
+    motif: /^src[/\\]app[/\\]planning[/\\]CasesDuMoment\.tsx$/,
+    pourquoi: "case qui se coche, à 9 px comme les champs du dessus, sa planche des cases dorées",
+  },
+  {
+    // **LE « + » D'UN TRAVAIL À FAIRE** (sa planche « Ajouter au jour » du
+    // 7 décembre 2026) : un carré de 48 px collé au champ « Ajouter un
+    // travail », à son rayon de 9 px. En capsule, il ne prolongerait plus le
+    // champ qu'il complète.
+    motif: /^src[/\\]app[/\\]planning[/\\]AjoutDunClient\.tsx$/,
+    seulement: /data-atlas="temps-ajouter-travail"/,
+    pourquoi: "le + collé au champ d'un travail, à 9 px comme lui",
+  },
+  {
     // **LA CARTE DE CHOIX DES RÉGLAGES SOIGNÉS** (`CarteChoix`, planches du 25
     // et du 26 octobre 2026) : franchise ou assujettie, la police d'un devis.
     // Deux choix qu'on lit côte à côte, chacun avec sa pastille, un titre et

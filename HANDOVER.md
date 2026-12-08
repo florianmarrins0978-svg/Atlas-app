@@ -101,6 +101,17 @@ Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sino
 - **elle ne vaut qu'après une longue absence** (une minute, puis deux minutes de fenêtre, huit secondes de patience : `src/lib/retour-de-veille.ts`). L'étendre à toute heure rechargerait des pages lentes de chantier ;
 - **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §650. Une page figée sans absence n'est pas ce cas-là ;
 - **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§651) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
+## « AJOUTER » DANS LA CARTE, LES CASES DORÉES, « VALIDER » (7 décembre 2026) : CODÉ SUR LA BRANCHE DE SESSION, NI REGARDÉ NI ÉPROUVÉ EN NAVIGATEUR
+
+`ARCHITECTURE.md` §650, `TODO.md`. Ses choix sur trois planches. Avant d'y toucher :
+
+- **le moment se lit par `quandDesMoities`** (`src/lib/planning-jour.ts`) : deux cases, les deux font `journee`. Ne pas remettre de case cochée d'office (l'après-midi seul deviendrait une journée) ;
+- **`CasesDuMoment.tsx` ne sert que la pose** (`quand-poser`). L'absence n'a pas bougé, sa décision après sa planche : la feuille des salariés garde `PisteAbsence`, « Absent ? » d'un artisan seul garde `BasculeDuMoment` (`quand-absent`). Ne pas les « harmoniser » ;
+- **deux dessins de mots en or** : `MotAChoisir` (un moment retenu parmi trois, souligné) et `PrenomACocher` (des prénoms qu'on coche, « + Jean »). Ne pas les fondre ;
+- **une seule liste d'attente** sous la recherche d'« Un client » (`en-attente`, lignes `data-qui`, `data-qui-morceau`, `data-qui-lien`, `data-qui-expire`). Les voies `voie-chantier` et `voie-expire` n'existent plus ;
+- **« Annuler » referme tout**, et « Ajouter » ne devient plus « Fermer » ;
+- **« Valider » (salariés) ne fait que replier** : les prénoms sont enregistrés à chaque toucher (`basculerEquipe`) ;
+- **joué ici** : types, lint, et les contrôles sans navigateur (planning-jour vu rouge puis vert, code mort, couches, tirets, flèches, chartes, pansement, nom, boutons arrondis, mode d'emploi). **Pas joué** : les suites navigateur adaptées (`test-bloquer-sans-devis-e2e` surtout), et les écrans n'ont pas été regardés. Niveau 3 : batterie avec son « oui ».
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

@@ -43,6 +43,9 @@ Sa demi-seconde à chaque écran. `lireLEcran` et `getCurrentCtx` en `cache()` (
 Après une absence d'au moins une minute, un lien resté sans effet huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `ARCHITECTURE.md` §650). Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ». Qu'un iPhone en guérisse ne se vérifie que sur le sien. Le mot de passe retapé après fermeture de l'appli : pas trouvé (`TODO.md`).
 
 À l'ouverture de l'icône sans session, la page se redemande une fois : iOS 27 retiendrait le cookie au premier aller, et il retapait son mot de passe (`src/middleware.ts`, `ARCHITECTURE.md` §651). Même branche, même batterie.
+## « AJOUTER » DANS LA CARTE, LA DURÉE EN CASES DORÉES, « VALIDER » POUR LES SALARIÉS (7 décembre 2026) : CODÉ, PAS ENCORE SUR `main`
+
+Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §650).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

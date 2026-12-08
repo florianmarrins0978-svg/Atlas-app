@@ -365,6 +365,19 @@ export function RetourAEnvoyer() {
   );
 }
 
+/**
+ * Le titre d'une partie d'un geste : « Durée du chantier », « Travaux à faire »,
+ * « En attente d'un jour ». Écrit une fois, sinon trois petites capitales
+ * finissent à trois tailles.
+ */
+export function Rubrique({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <p className={`text-[12px] font-semibold uppercase tracking-[0.06em] ${className}`} style={{ color: colors.inkSoft }}>
+      {children}
+    </p>
+  );
+}
+
 /** La rangée de boutons qui remplace ce qu'on vient de toucher. */
 export function Choisir({ children, mots }: { children: React.ReactNode; mots?: boolean }) {
   return (
@@ -399,7 +412,10 @@ export function Choisir({ children, mots }: { children: React.ReactNode; mots?: 
  *
  * - `MotEnOr` — un mot qu'on touche ;
  * - `MotAChoisir` — un mot parmi d'autres, dont un seul est retenu : le retenu
- *   passe en noir, souligné d'or ; les autres restent en or.
+ *   passe en noir, souligné d'or ; les autres restent en or ;
+ * - `PrenomACocher` — un prénom qu'on coche : « + Jean » en or, puis, pris, en
+ *   noir derrière une coche d'or (sa planche A du 7 décembre 2026). Un dessin
+ *   à part : plusieurs prénoms se cochent, un seul moment se retient.
  *
  * **44 px de haut, toujours** : l'encre rétrécit, la cible non. Un mot nu
  * n'offre rien au pouce.
@@ -468,6 +484,60 @@ export function MotAChoisir({
         WebkitTapHighlightColor: "transparent",
       }}
     >
+      {children}
+    </button>
+  );
+}
+
+export function PrenomACocher({
+  children,
+  onClick,
+  retenu,
+  absente,
+  ...reste
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  retenu: boolean;
+  /**
+   * **Cette personne n'est pas là** — son signalement du 7 septembre 2026 :
+   * *« il doit être grisé et on ne doit pas pouvoir le sélectionner »*. Grise
+   * toujours, n'interdit que la coche : un nom déjà retenu reste touchable
+   * pour être retiré (voir `Petit`, où la règle est écrite en entier).
+   */
+  absente?: boolean;
+} & Record<string, unknown>) {
+  const inerte = absente && !retenu;
+  // **« + Jean », puis la coche — sa planche A du 7 décembre 2026**
+  // (`appli/soignee/duree-et-salaries.html`) : *« ils ont envie de cliquer
+  // pour ajouter des salariés »*. Le « + » dit qu'un prénom s'ajoute, la coche
+  // qu'il est pris ; le souligné d'avant ne disait ni l'un ni l'autre.
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      {...reste}
+      disabled={inerte}
+      aria-disabled={inerte ? true : undefined}
+      aria-pressed={retenu}
+      data-absente={absente ? "1" : undefined}
+      className={`inline-flex min-h-[44px] flex-shrink-0 items-center gap-1.5 border-0 bg-transparent px-0 text-[15px] font-semibold ${
+        inerte ? "cursor-not-allowed" : "cursor-pointer"
+      }`}
+      style={{
+        color: absente ? colors.muted : retenu ? colors.ink : colors.or,
+        WebkitTapHighlightColor: "transparent",
+      }}
+    >
+      {retenu ? (
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" className="flex-none" style={{ color: absente ? colors.muted : colors.or }}>
+          <path d="M3 8.6l3.2 3.2L13 4.9" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      ) : (
+        <span aria-hidden="true" className="text-[17px] leading-none">
+          +
+        </span>
+      )}
       {children}
     </button>
   );
