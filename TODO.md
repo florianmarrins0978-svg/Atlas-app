@@ -1,5 +1,21 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : commencer avant la fin du délai
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/accord-avant-le-delai.html`. Sa demande : *« je veux bien que tu me fasses une planche pour ta recommandation »*. Le trou : un chantier signé sans date (lot « devis sans date », branche `claude/magical-cerf-2e30xe`, pas encore sur `main`) puis posé dans les 14 jours de rétractation, ou un chantier accepté qu'on rapproche, commence sans que le client l'ait demandé. Or sans sa demande expresse, rien ne lui est dû s'il se rétracte (L221-25). Posée sur les vrais écrans figés (`appli/scripts/accord-avant-le-delai/` : `figer.mjs` envoie le devis sans date, le fait signer et pose le chantier pour de vrai ; `composer.mjs` retouche). **Rien n'est codé.**
+
+| | Ce que la planche montre |
+|---|---|
+| poser dans le délai | une feuille : « Commencer le jeudi 10 ? », « Lui demander son accord » (le SMS part de son téléphone, comme l'envoi du devis) ou « Choisir un autre jour » |
+| en attendant | posé, « Attend l'accord de Mme Aubry » sous le chantier ; sans accord, pas de travaux avant la fin du délai |
+| chez le client | sur sa page de devis accepté, « Votre intervention » : la case de rétractation qui existe déjà, mot pour mot, puis « Je confirme cette date » ou « Je préfère attendre » |
+| sa réponse | oui, la ligne s'efface ; attendre, le chantier revient dans « Sans date », « après le 22 décembre » |
+| hors délai, ou client professionnel | rien ne change |
+
+**Décidé sans lui, et dit avec la planche** : le chantier se pose tout de suite, marqué en attente ; un refus le ramène dans « Sans date » ; pas de « poser quand même » ; la même feuille pour Déplacer.
+
+**Ce que son choix ouvrira** (niveau 3 : la page publique du client et l'accord du devis) : la demande et sa réponse horodatées en base (une migration, sous RLS), la règle pure `dansDelaiRetractation` (`src/lib/jour.ts`) lue par la feuille ET par l'action qui pose, une suite base sous `atlas_app` pour la page du client. **Avant d'écrire**, lire la branche `claude/nifty-clarke-fq1w8z` (« Ajouter dans la carte ») : elle change le geste Poser, et la feuille doit s'ouvrir sur chaque chemin qui pose ou déplace un chantier.
+
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le dossier de clôture
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-cloture.html`. Sa demande : prémâcher le bilan du comptable. L'analyse : `docs/comptable-pre-macher-le-bilan.md`.
