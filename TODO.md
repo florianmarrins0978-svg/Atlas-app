@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **tranché le 8 décembre** | le prorata : Cause calcule ET montre ce qui a donné le chiffre ; un compte de vente par taux de TVA (706100, 706200, 706300, 706400 en exemple, les numéros du comptable dans Réglages) ; ce que reçoit le comptable doit s'importer dans son logiciel et s'y modifier (Cegid) |
-| **ajouté le 8 décembre** | « Les écritures, pour son logiciel » : les écritures de clôture en FEC (journal OD, datées de la clôture, `ValidDate` vide, chaque libellé dit sa page, auxiliaire seulement sur le 411), téléchargées pour de vrai |
+| **ajouté le 8 décembre** | « Les écritures, pour son logiciel » : les écritures de clôture en FEC (journal OD, datées de la clôture, `ValidDate` vide, chaque libellé dit sa page, auxiliaire seulement sur le 411), téléchargées pour de vrai ; et « Télécharger le PDF » (sa demande du soir : *« il faut pouvoir télécharger le fichier également »*), un vrai PDF tiré des pages mesurées dans le navigateur (polices standard, texte sélectionnable), le tableau du prêt joint en PDF téléchargé à côté |
 | **à lui** | les 8 pages, les 6 questions et ce fichier lui vont-ils ? |
 | **à sa comptable** | les questions du §9 de `docs/comptable-pre-macher-le-bilan.md` (logiciel et format FEC ou TRA, numéros de compte, extournes) |
 
