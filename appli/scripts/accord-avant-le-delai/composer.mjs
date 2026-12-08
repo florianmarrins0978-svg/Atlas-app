@@ -204,7 +204,7 @@ function retouches(etat, d) {
       <span class="h-1 w-10 rounded-full" style="background-color: var(--atlas-line, rgba(28,28,26,0.12))"></span>
     </button>
     <h2 class="mb-2 text-[26px] leading-[1.15]" style="font-family: var(--font-display); color: var(--atlas-ink, #1c1c1a)">Commencer le ${d.poseCourt} ?</h2>
-    <p class="mb-6 text-[15px] leading-[1.5]" style="color: var(--atlas-inkSoft, #4a4a44)">${d.client} peut se rétracter jusqu'au ${d.finLong}. Pour commencer avant, elle doit vous le demander.</p>
+    <p class="mb-6 text-[15px] leading-[1.5]" style="color: var(--atlas-inkSoft, #4a4a44)">${d.client} a 14 jours pour se rétracter, jusqu'au ${d.finLong}. Pour commencer les travaux avant, il vous faut son accord.</p>
     <button type="button" data-atlas="demander-accord" data-va="attente" class="atlas-plein h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold" style="background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5)">Lui demander son accord</button>
     ${boutonSansAccord("Ajouter")}
     <button type="button" data-va="poser" data-dit="Après le ${d.finLong}, il se pose sans rien demander." class="mt-4 block w-full cursor-pointer text-center text-[13px]" style="color: var(--atlas-muted, #8a8578)">Choisir un autre jour</button>
@@ -227,10 +227,12 @@ function retouches(etat, d) {
   // ── ATTENTE : posé, en attendant son accord ───────────────────────────
   // La ligne s'ouvre : elle a pu répondre au téléphone après le message, et
   // l'attente ne doit pas rester affichée faute d'un geste pour la lever.
+  // En rouge, sa demande du 8 décembre : « qu'on le voie bien ». Tant
+  // qu'elle n'a pas répondu, rien ne protège le travail fait avant le 22.
   const ligneAttente = (p) => {
     const bloc = p.querySelector('[data-atlas="bloc-chantier"]');
     bloc.querySelector('[data-atlas="nom-du-jour"]').after(
-      fabriquer(`<button type="button" data-atlas="attend-accord" data-va="attente-feuille" class="mt-1.5 block cursor-pointer border-0 bg-transparent p-0 text-left text-[14.5px] font-semibold" style="color: var(--atlas-carteAmbreTexte, #806031); font-family: var(--font-body)">Attend l'accord de ${d.client}</button>`)
+      fabriquer(`<button type="button" data-atlas="attend-accord" data-va="attente-feuille" class="mt-1.5 block cursor-pointer border-0 bg-transparent p-0 text-left text-[14.5px] font-semibold" style="color: var(--atlas-carteRougeTexte, #9c3b2e); font-family: var(--font-body)">Attend l'accord de ${d.client}</button>`)
     );
     return bloc;
   };
@@ -344,7 +346,7 @@ function retouches(etat, d) {
   notifier("accueil-oui", {
     ton: "vert",
     titre: "Date confirmée",
-    phrase: `${d.client} demande à commencer le ${d.poseLong}.`,
+    phrase: `${d.client} donne son accord pour commencer le ${d.poseLong}.`,
     va: "reponse-oui",
     dit: `Le ${d.poseCourt} au planning, sans la ligne d'attente.`,
   });

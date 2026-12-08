@@ -67,16 +67,14 @@ const etats = [
   { nom: "v-inconnue", etape: "v", corps: F.retenu },
   { nom: "v-inconnue-matin", etape: "v", corps: F["retenu-matin"] },
   { nom: "v-trois", etape: "v", corps: F["retenu-matin"] },
-  // La manœuvre entière, jour par jour : le 15, le 16, le 17.
+  // La manœuvre entière, jour par jour : le 15, puis LE JOUR QU'IL TOUCHE, à la
+  // suite ou non (sa demande : « si j'ai envie de poser le 15 et le 23 »). Les
+  // quatre états « tj » se repeignent pour le jour touché (le script en bas).
   { nom: "t15", etape: "v", corps: F["pose-journee"] },
-  { nom: "t16", etape: "v", corps: F.ouvert },
-  { nom: "t16-liste", etape: "v", corps: F.ouvert },
-  { nom: "t16-retenu", etape: "v", corps: F["retenu-matin"] },
-  { nom: "t16-pose", etape: "v", corps: F["pose-journee"] },
-  { nom: "t17", etape: "v", corps: F.ouvert },
-  { nom: "t17-liste", etape: "v", corps: F.ouvert },
-  { nom: "t17-retenu", etape: "v", corps: F["retenu-matin"] },
-  { nom: "t17-pose", etape: "v", corps: F["pose-journee"] },
+  { nom: "tj", etape: "v", corps: F.ouvert },
+  { nom: "tj-liste", etape: "v", corps: F.ouvert },
+  { nom: "tj-retenu", etape: "v", corps: F["retenu-matin"] },
+  { nom: "tj-pose", etape: "v", corps: F["pose-journee"] },
 ];
 
 // Jouée dans la page : elle ne voit rien de ce fichier, d'où ses données en second argument.
@@ -212,26 +210,24 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
   va(poserBas("v-trois"), "t15");
 
   // ═══ LA MANŒUVRE D'UN CHANTIER DE 3 JOURS, sa demande du 8 décembre : « laisse-moi
-  // essayer toute la manœuvre ». Les écrans sont ceux du 15, figés ; seuls le jour
-  // choisi, son encoche, les barres du calendrier et les mots changent, comme
-  // l'appli les peint (le style de la case choisie et des barres pleines est
-  // recopié de l'écran figé, jamais dessiné).
-  const JOURS = { 15: "Mardi 15 décembre", 16: "Mercredi 16 décembre", 17: "Jeudi 17 décembre" };
-  const ENCOCHE = { 15: "21.4286%", 16: "35.7143%", 17: "50%" };
+  // essayer toute la manœuvre », puis « si j'ai envie de poser le 15 et le 23, il
+  // faut que ça soit possible aussi ». Les écrans sont ceux du 15, figés ; seuls le
+  // jour choisi, son encoche, sa semaine, les barres du calendrier et les mots
+  // changent, comme l'appli les peint (le style de la case choisie et des barres
+  // pleines est recopié de l'écran figé, jamais dessiné).
+  const JOURS = { 15: "Mardi 15 décembre" };
+  const ENCOCHE = { 15: "21.4286%" };
   const cellule = (nom, j) => etat(nom).querySelector(`[data-atlas="grille-mois"] button[data-jour="2026-12-${j}"]`);
   const STYLE_CHOISI = cellule("aujourdhui-pose", 15).getAttribute("style");
   const STYLE_LIBRE = cellule("aujourdhui-pose", 16).getAttribute("style");
   const BARRES_PLEINES = cellule("aujourdhui-pose", 15).querySelector('[data-atlas="marque"]').innerHTML;
+  const BARRES_LIBRES = cellule("aujourdhui-pose", 16).querySelector('[data-atlas="marque"]').innerHTML;
   const AJOUTER_FERME = etat("aujourdhui-pose").querySelector('[data-atlas="ajouter"]');
   const leJour = (nom, j, pleins) => {
     const e = etat(nom);
-    const marcheur = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-    for (let t = marcheur.nextNode(); t; t = marcheur.nextNode()) {
-      t.nodeValue = t.nodeValue.replace("Mardi 15 décembre", JOURS[j]).replace("mardi 15 décembre", JOURS[j].toLowerCase());
-    }
     e.querySelector('[data-atlas="carte-jour"]').dataset.jour = `2026-12-${j}`;
     e.querySelector('[data-atlas="encoche"]').style.left = ENCOCHE[j];
-    for (const k of [15, 16, 17]) {
+    for (const k of [15]) {
       const c = cellule(nom, k);
       c.setAttribute("style", k === j ? STYLE_CHOISI : STYLE_LIBRE);
       c.setAttribute("aria-pressed", String(k === j));
@@ -266,45 +262,43 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
     va(haie, retenuApres);
     poserBas(nom).dataset.dit = "Dans l’appli : il manque le client.";
   };
-  const SUIT = "La planche suit le 15, puis le 16, puis le 17.";
-  const autresJours = (nom) => [15, 16, 17].forEach((k) => (cellule(nom, k).dataset.dit = SUIT));
 
   // Le 15 : posé, deux jours attendent ; le tiroir compte toujours trois.
   leJour("t15", 15, [15]);
   laHaiePosee("t15");
   pastille("t15", 3);
-  autresJours("t15");
-  va(cellule("t15", 16), "t16");
-  // Le 16 : touché, puis Ajouter, puis la haie.
-  for (const [nom, j, pleins] of [["t16", 16, [15]], ["t16-liste", 16, [15]], ["t16-retenu", 16, [15]], ["t16-pose", 16, [15, 16]], ["t17", 17, [15, 16]], ["t17-liste", 17, [15, 16]], ["t17-retenu", 17, [15, 16]], ["t17-pose", 17, [15, 16, 17]]]) {
-    leJour(nom, j, pleins);
-    autresJours(nom);
-  }
-  ferme("t16");
-  va(etat("t16").querySelector('[data-atlas="ajouter"]'), "t16-liste");
-  laListe("t16-liste", "2 jours à poser", "t16-retenu");
-  laHaieRetenue("t16-retenu", "1 jour reste à poser.");
-  va(retenu("t16-retenu").querySelector("button"), "t16-liste");
-  va(poserBas("t16-retenu"), "t16-pose");
-  laHaiePosee("t16-pose");
-  pastille("t16-pose", 3);
-  va(cellule("t16-pose", 17), "t17");
-  // Le 17 : le dernier jour ; posé, la haie quitte la liste et le tiroir compte deux.
-  ferme("t17");
-  va(etat("t17").querySelector('[data-atlas="ajouter"]'), "t17-liste");
-  laListe("t17-liste", "1 jour à poser", "t17-retenu");
-  laHaieRetenue("t17-retenu", "Dernier jour à poser.");
-  va(retenu("t17-retenu").querySelector("button"), "t17-liste");
-  va(poserBas("t17-retenu"), "t17-pose");
-  laHaiePosee("t17-pose");
-  pastille("t17-pose", 2);
-  for (const nom of ["t15", "t16-pose", "t17-pose"]) {
+  // Le jour suivant, quel qu'il soit : Ajouter, la haie, Poser.
+  ferme("tj");
+  va(etat("tj").querySelector('[data-atlas="ajouter"]'), "tj-liste");
+  laListe("tj-liste", "2 jours à poser", "tj-retenu");
+  laHaieRetenue("tj-retenu", "1 jour reste à poser.");
+  va(retenu("tj-retenu").querySelector("button"), "tj-liste");
+  va(poserBas("tj-retenu"), "tj-pose");
+  laHaiePosee("tj-pose");
+  for (const nom of ["t15", "tj-pose"]) {
     retirer(nom).dataset.dit = "Dans l’appli : ce jour redevient à poser.";
   }
-  for (const nom of ["t15", "t16-pose"]) {
-    etat(nom).querySelector('[data-atlas="ajouter"]').dataset.dit = "Touchez d’abord le jour suivant dans le calendrier.";
+  etat("t15").querySelector('[data-atlas="ajouter"]').dataset.dit = "Touchez un autre jour du calendrier, celui que vous voulez.";
+  // Ce que le script repeint : le titre du jour, le tiroir, et chaque case du mois
+  // avec ce qu'elle était avant (le 15 figé choisi et plein redevient libre).
+  for (const nom of ["t15", "tj", "tj-liste", "tj-retenu", "tj-pose"]) {
+    const e = etat(nom);
+    e.dataset.styleChoisi = STYLE_CHOISI;
+    e.dataset.barresPleines = BARRES_PLEINES;
+    // Le nom du jour vit dans un span de l'h3, à la lettre des titres : c'est lui
+    // qui se réécrit, jamais l'h3 entier, qui perdrait sa taille.
+    e.querySelector('[data-atlas="carte-jour"] h3 span').dataset.titreJour = "";
+    [...e.querySelectorAll("span")].find((x) => x.textContent.startsWith("À poser sur")).dataset.tiroirJour = "";
+    for (const c of e.querySelectorAll('[data-atlas="grille-mois"] button[data-jour^="2026-12-"]')) {
+      const quinze = c.dataset.jour === "2026-12-15";
+      c.dataset.styleOrig = quinze ? STYLE_LIBRE : c.getAttribute("style");
+      c.dataset.marqueOrig = quinze ? BARRES_LIBRES : c.querySelector('[data-atlas="marque"]').innerHTML;
+      if (c.dataset.etat === "regardable") {
+        c.dataset.jourLibre = "";
+        c.dataset.dit = "Touchez un jour libre.";
+      } else c.dataset.dit = "La planche pose sur un jour ouvré.";
+    }
   }
-  etat("t17-pose").querySelector('[data-atlas="ajouter"]').dataset.dit = "La taille de haie a quitté la liste : ses 3 jours sont posés.";
 
   // **LA DURÉE À CÔTÉ DU CLIENT**, sa demande du 8 décembre : « qu'on sache, avant
   // d'avoir cliqué dessus, combien de jours il dure ». Les mots sont ceux de
@@ -316,7 +310,7 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
     if (sous.startsWith("Reprise de toiture")) return "Une journée";
     return "Sans durée";
   };
-  for (const nom of ["v", "t16-liste", "t17-liste"]) {
+  for (const nom of ["v", "tj-liste"]) {
     for (const b of lignes(nom)) {
       const p = document.createElement("span");
       p.dataset.atlas = "duree-de-la-ligne";
@@ -363,8 +357,58 @@ const retouches = (etat, { dits: DITS, noms: NOMS }) => {
 };
 
 // Chaque état s'ouvre sur la carte du jour, pas en haut du calendrier.
+// La manœuvre de 3 jours : le jour touché, et ceux déjà posés, n'importe lesquels.
 const SCRIPT = `
 (() => {
+  const NOMS_JOURS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
+  const nomDuJour = (iso) => { const d = new Date(iso + "T12:00:00"); return NOMS_JOURS[d.getDay()] + " " + d.getDate() + " décembre"; };
+  const E = (n) => document.querySelector('[data-planche="' + n + '"]');
+  let poses = ["2026-12-15"], jour = null;
+  const peindreLeJour = () => {
+    const avant = 3 - poses.length;
+    const apres = avant - 1;
+    for (const n of ["tj", "tj-liste", "tj-retenu", "tj-pose"]) {
+      const e = E(n);
+      const pleins = n === "tj-pose" ? poses.concat(jour) : poses;
+      e.querySelector("[data-titre-jour]").textContent = nomDuJour(jour);
+      e.querySelector("[data-tiroir-jour]").textContent = "À poser sur " + nomDuJour(jour).toLowerCase();
+      const carte = e.querySelector('[data-atlas="carte-jour"]');
+      carte.dataset.jour = jour;
+      const cellule = e.querySelector('[data-atlas="grille-mois"] button[data-jour="' + jour + '"]');
+      const semaine = cellule.closest('[data-atlas="semaine-du-mois"]');
+      semaine.parentElement.append(carte.parentElement);
+      carte.parentElement.querySelector('[data-atlas="encoche"]').style.left = (([...semaine.children].indexOf(cellule) + 0.5) / 7) * 100 + "%";
+      e.querySelectorAll('[data-atlas="grille-mois"] button[data-style-orig]').forEach((c) => {
+        const ici = c.dataset.jour === jour;
+        c.setAttribute("style", ici ? e.dataset.styleChoisi : c.dataset.styleOrig);
+        c.setAttribute("aria-pressed", String(ici));
+        c.querySelector('[data-atlas="marque"]').innerHTML = pleins.includes(c.dataset.jour) ? e.dataset.barresPleines : c.dataset.marqueOrig;
+      });
+      const pastille = e.querySelector('[data-atlas="pastille-tiroir"]');
+      if (pastille) pastille.textContent = n === "tj-pose" && apres === 0 ? "2" : "3";
+    }
+    E("tj-liste").querySelector('[data-va="tj-retenu"] .truncate').textContent = "Taille de haie, " + (avant === 1 ? "1 jour" : avant + " jours") + " à poser";
+    E("tj-retenu").querySelector('[data-atlas="reste-a-poser"]').textContent =
+      apres === 0 ? "Dernier jour à poser." : apres === 1 ? "1 jour reste à poser." : apres + " jours restent à poser.";
+    E("tj-pose").querySelector('[data-atlas="ajouter"]').dataset.dit =
+      apres === 0 ? "La taille de haie a quitté la liste : ses 3 jours sont posés." : "Touchez un autre jour du calendrier, celui que vous voulez.";
+  };
+  // Avant la planche : elle décide si le jour touché s'ouvre, ou ce qu'elle en dit.
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest('[data-planche="v-trois"] [data-atlas="poser-le-client"]')) { poses = ["2026-12-15"]; return; }
+    if (ev.target.closest('[data-planche="tj-retenu"] [data-atlas="poser-le-client"]')) { poses.push(jour); return; }
+    const c = ev.target.closest('[data-planche^="t"] [data-atlas="grille-mois"] button[data-jour-libre]');
+    if (!c) return;
+    const d = c.dataset.jour;
+    const refus =
+      poses.length >= 3 ? "Les 3 jours sont posés." :
+      poses.includes(d) ? "Déjà posé ce jour-là : touchez un autre jour." : null;
+    if (refus) { delete c.dataset.va; c.dataset.dit = refus; return; }
+    jour = d;
+    peindreLeJour();
+    delete c.dataset.dit;
+    c.dataset.va = "tj";
+  }, true);
   const aLaCarte = () => {
     const visible = document.querySelector("[data-planche]:not([hidden])");
     const carte = visible && visible.querySelector('[data-atlas="carte-jour"]');
