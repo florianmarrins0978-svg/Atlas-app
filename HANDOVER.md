@@ -1,5 +1,11 @@
 # Reprendre le travail
 
+## LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI (8 décembre 2026) : CORRIGÉ SUR `claude/nifty-clarke-fq1w8z`, COMMIT À PART
+
+- **une seule carte d'occupation** à l'écran d'envoi : `preparerSurUneCarte` (`preparation-envoi.ts`). Ne pas rouvrir une seconde lecture pour un autre horizon : passer une autre `carte` ;
+- **la carte ne sort jamais du serveur** : `preparerEnvoi` ne rend que la préparation (une `Map` ne traverse pas une action) ;
+- **le cas du défaut est écrit, pas joué** (`test-preparation-envoi.ts`, l'équipe absente à dix jours et à treize mois) : le voir rouge sur l'ancien code, puis vert, dès son « oui ». `ARCHITECTURE.md` §663.
+
 ## POSER ET LA DURÉE (8 décembre 2026) : CODÉ SUR `claude/nifty-clarke-fq1w8z`, PAS SUR `main`
 
 `ARCHITECTURE.md` §662, `docs/lot-poser-et-la-duree.md`. Avant d'y toucher :

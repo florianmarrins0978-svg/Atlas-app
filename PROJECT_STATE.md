@@ -1,5 +1,9 @@
 # État du projet
 
+## LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI VOIT ABSENCES ET AGENDA (8 décembre 2026) : CORRIGÉ SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, COMMIT À PART
+
+Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (devis) ; sa suite base et la batterie attendent son « oui ». `ARCHITECTURE.md` §663, `docs/lot-jour-touche-a-l-envoi.md`.
+
 ## POSER ET LA DURÉE, SA VERSION (8 décembre 2026) : CODÉE SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, BATTERIE À JOUER AVEC SON OUI
 
 Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Niveau 3, ni batterie ni suite navigateur jouées. Reste ouvert : le nom touché dans le tiroir pose encore le bloc entier. `ARCHITECTURE.md` §662, `docs/lot-poser-et-la-duree.md`.

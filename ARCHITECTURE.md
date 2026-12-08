@@ -39481,3 +39481,13 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 **« Poser » n'est plus `aria-disabled`.** Il disait « indisponible » aux lecteurs d'écran alors qu'il répond (il dit ce qui manque), et Playwright refuse d'appuyer un bouton ainsi marqué : `test-bloquer-sans-devis-e2e` attendait 45 s. Il reste pâle tant qu'il manque quelque chose.
 
 **Ce qui reste en dehors, et c'est assumé dans `TODO.md`** : le nom touché dans le tiroir (`data-poser`) pose encore le bloc entier par `planifierChantierAction`. `planifierDansLaTransaction` et ses autres appelants ne bougent pas.
+
+## §663 : Le jour touché à l'écran d'envoi lit la carte du calendrier, sur dix-huit mois
+
+**Le défaut, trouvé le 7 décembre 2026 et corrigé le 8 sur son « oui ».** Le calendrier de la feuille d'envoi lisait une carte d'occupation complète : chantiers, équipes absentes (`absentsParCreneau`), rendez-vous de l'agenda extérieur (`fusionnerOccupationExterne`). Le verdict du jour touché (`verifierJourPropose`) relisait les dix-huit mois par une seconde fonction, `contrainteSurHorizon`, qui ne comptait que les chantiers. Un jour fermé par une absence ou un rendez-vous se disait donc libre au toucher, et rien n'avertissait qu'il était complet.
+
+**La racine était la seconde lecture, pas l'oubli des absences.** Y ajouter les absences et l'agenda aurait laissé deux lectures de la même règle, prêtes à diverger encore (`CLAUDE.md` §3), et un second appel à l'agenda extérieur à chaque appui. Il n'en reste qu'une : `preparerSurUneCarte(ctx, chantierId, maintenant, dureeImposee, carte)` (`src/server/repositories/preparation-envoi.ts`) rend la préparation ET la carte d'où elle est tirée. Seule la fenêtre change : `preparerEnvoi` lit `fenetreDuCalendrier` (de la fenêtre du client à douze mois, comme avant, au jour près), le jour touché lit `fenetrePatron` (d'aujourd'hui à dix-huit mois). `contrainteSurHorizon` est supprimée.
+
+**La carte ne part pas chez le client** : `preparerEnvoi` ne rend que la préparation, et la carte, une `Map`, ne traverse jamais une action serveur.
+
+**L'épreuve** : `test-preparation-envoi.ts`, « le jour touché voit une équipe absente, à dix jours comme à treize mois ». Le second jour n'est lu QUE par le verdict : il prouve que la carte couvre les dix-huit mois. Écrit le 8 décembre, pas joué (suite base, elle vide la base) : son rouge sur l'ancien code reste à voir. L'agenda extérieur passe par le même chemin et ne s'éprouve pas sans identifiants.

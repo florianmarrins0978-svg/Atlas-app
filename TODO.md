@@ -374,7 +374,9 @@ Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » v
 
 Sur sa demande (*« je veux bien que tu corriges la faute sur l'écran »*) : `phraseJourComplet` (`src/lib/disponibilites.ts`), vue rouge puis verte ; regardée à l'écran, « 2 jours n'y tiennent pas ». Même branche et même batterie que la règle.
 
-## ⏳ LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI NE VOIT NI LES ABSENCES NI L'AGENDA (trouvé le 7 décembre 2026)
+## ~~LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI NE VOIT NI LES ABSENCES NI L'AGENDA (trouvé le 7 décembre 2026)~~ CORRIGÉ LE 8 DÉCEMBRE 2026 SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, lot à part ; sa suite base attend son « oui »
+
+**CODÉ LE 8 décembre 2026**, sur son « oui » (*« corrige le défaut, pas de batterie »*). `contrainteSurHorizon` est supprimée : le jour touché lit la carte de la préparation (`preparerSurUneCarte`), chantiers, absences et agenda, sur dix-huit mois au lieu de douze. Commit à part, qui se cueille seul sur `main`. Le cas « une équipe absente, à dix jours comme à treize mois » est écrit dans `test-preparation-envoi.ts`, **pas joué** (il vide la base) : son rouge sur l'ancien code et son vert restent à voir. L'agenda extérieur ne s'éprouve pas sans identifiants. `ARCHITECTURE.md` §663, `docs/lot-jour-touche-a-l-envoi.md`.
 
 `verifierJourPropose` relit l'occupation sur dix-huit mois par `contrainteSurHorizon` (`src/server/repositories/preparation-envoi.ts`) : seuls les chantiers y entrent, jamais les absences ni l'agenda extérieur, alors que le calendrier de la même feuille les compte. Un jour fermé par une absence peut donc se dire libre au toucher. Écart d'avant le lot de la règle du complet, qui passe une carte d'absents vide à cet endroit et le dit. Un lot à part, test rouge d'abord.
 ## ⏳ LES CHIFFRES COUPÉS DANS LEUR CASE : SUR `main` LE 7 DÉCEMBRE 2026, LES ÉCRANS À REGARDER
