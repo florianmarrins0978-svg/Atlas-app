@@ -1,6 +1,8 @@
 # Prochaines tâches
 
-## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le micro, toujours en vue
+## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le micro, toujours en vue~~ TRANCHÉ LE 8 DÉCEMBRE 2026 : COMME AUJOURD'HUI
+
+**Son choix, le 8 décembre 2026 :** *« Reste comme aujourd'hui »*. Ni A ni B : la fiche ne change pas, rien à coder. La planche reste, elle raconte le chemin.
 
 Sa demande : *« Fais une maquette »*, pour le micro du devis à la voix d'un chantier neuf. **Mesuré** (base de démo, sur son « oui » du 8 décembre) : sur son iPhone, appli installée (390 × 844), le micro est entier par les deux chemins ; sur un écran de 664 px (Safari avec ses barres, un iPhone SE), il arrive coupé, par le bas de l'écran dans la feuille « Créer un devis » (micro 624 à 704), par la barre du bas sur la fiche d'un chantier de la liste (micro 564 à 644, barre à 613).
 
@@ -83,7 +85,7 @@ démonstrations et les films de la page Outils du site.
    664 px, l'anneau d'un chantier neuf arrive à moitié sous la barre (31 px
    de ses 80, 27 avant) ; le patron défile. À lui de dire s'il le veut plus haut ;
    **sur son iPhone, appli installée, il est entier** (mesuré le 8 décembre :
-   « sur un iPhone » était faux). Sa planche : en tête de ce fichier ;
+   « sur un iPhone » était faux). Sa réponse sur planche : **comme aujourd'hui** ;
 2. ~~les images et films de l'accueil du site tournés sur l'appli
    (`nov-creer-un-devis.jpg`, `nov-film-micro*`, `nov-tva-avant.jpg`,
    `nov-tva-apres.jpg`, `visite-apercu.jpg`) montrent encore « PAYSAGE » en
