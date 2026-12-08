@@ -34,7 +34,7 @@ const RACINE = path.join(__dirname, "..");
 
 /** Les entrées que le cadre Next appelle lui-même : jamais importées. */
 const ENTREES_DU_CADRE =
-  /^src[/\\](app[/\\].*[/\\]?(page|layout|route|loading|error|global-error|not-found|template|default|icon|apple-icon|opengraph-image|sitemap|robots)\.(ts|tsx)|middleware\.ts|instrumentation\.ts|auth\.ts)$/;
+  /^src[/\\](app[/\\].*[/\\]?(page|layout|route|loading|error|global-error|not-found|template|default|icon|apple-icon|opengraph-image|sitemap|robots)\.(ts|tsx)|middleware\.ts|instrumentation\.ts|instrumentation-client\.ts|auth\.ts)$/;
 
 /**
  * Ce qui vit hors de `src/` et peut pourtant tenir un fichier en vie :

@@ -39449,3 +39449,138 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le pied du PDF** : « le mois n'est pas fini, les jours à venir ne sont pas comptés », et `phraseDeLInscription` quand le mois est coupé au début | avec des zones, « Le mois » ne paraît pas en tête : c'est le pied qui le dit au comptable. La colonne « Le mois » se coupe désormais comme « Entreprise » : la phrase plus longue sortait de la marge |
 
 **Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre). Éprouvé par `scripts/test-jours-travailles.ts` (vu rouge : 22 au lieu de 5, puis 22 au lieu de 4) et `scripts/test-jours-travailles-repo.ts` (ses entreprises vieillies avant novembre, plus une inscrite le 18 novembre : neuf jours).
+## §650 : Après une longue absence, un lien resté sans effet est rouvert par le navigateur
+
+**Sa phrase du 7 décembre 2026** : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte »*. iPhone, Cause en icône sur l'écran d'accueil, n'importe quel écran. Une appli d'écran d'accueil n'a pas de bouton pour recharger : il la ferme, la rouvre, et retape son mot de passe.
+
+**Ce qui est prouvé, et où.** Sur une mini appli Next 16.4.6 à part (Chromium, une requête retenue sans jamais de réponse) : une seule requête de Next restée sans réponse (la relecture `router.refresh()`, la page demandée, une action serveur) empêche tout lien de changer l'écran tant qu'elle n'est pas finie. Le lien part chercher sa page ; React rend toutes les transitions ensemble (`getHighestPriorityLanes`) et celle qui attend retient les autres. Next ne borne pas ses requêtes (`router-reducer/fetch-server-response.js`). Mesuré aussi : app.cause.fr répond en 1,1 s de plus après sept minutes sans visite, pas davantage ; le serveur n'est donc pas ce qui fige.
+
+**Ce qui est rapporté, pas prouvé ici** : sur iPhone, une requête partie à l'instant où la page redevient visible échoue au bout de 20 à 40 s, ou ne répond jamais, et l'annuler ne la débloque pas (forum des développeurs Apple, fil 771127 ; WebKit 211018). D'où la règle : on ne mise ni sur l'annulation ni sur un délai avant d'envoyer.
+
+**La décision : borner l'attente du GESTE, pas celle d'une requête.** `src/instrumentation-client.ts` (convention du cadre, exécutée avant chaque écran) reçoit chaque navigation par `onRouterTransitionStart`. Dans les deux minutes qui suivent une absence d'au moins une minute, un lien qui n'a pas quitté sa page au bout de huit secondes est rouvert par `location.assign` : un chargement de page entier, qui ne passe ni par la file de Next ni par les transitions de React. La règle est pure, dans `src/lib/retour-de-veille.ts` (`aSurveiller`, `adresseARouvrir`).
+
+| écarté | pourquoi |
+|---|---|
+| surveiller les requêtes en enveloppant `fetch` | ce qui retient un lien change d'un écran à l'autre (relecture, préchargement, page demandée) ; il aurait fallu les reconnaître toutes, et toucher à l'envoi des photos, longues par nature |
+| attendre une seconde avant la relecture de l'accueil | un délai qui attend que l'autre bout soit prêt (`CLAUDE.md` §4 quater) ; et il ne couvrait que l'accueil |
+| recharger à chaque retour | perdrait ce qu'il était en train d'écrire, et ne servait que si la page était figée |
+| la garde à toute heure | une page lente sur un chantier resterait une page lente ; la recharger en entier coûterait plus qu'elle ne rend |
+
+**Aboutir, c'est avoir quitté la page de départ**, pas être arrivé à la cible : une page qui renvoie ailleurs a répondu. Un retour en arrière (`traverse`) n'est pas surveillé : le navigateur a déjà changé l'adresse. Une action serveur restée sans réponse n'est pas rattrapée ici (elle n'est pas une navigation) ; le lien suivant l'est.
+
+**Le plancher.** `src/instrumentation-client.ts` n'est importé par personne : le graphe lui donnait un rayon de 1, donc le niveau 2. Il entre au plancher de `_niveau-de-risque.mjs` (niveau 3), et `test-garde-fusion-main.ts` le tient (vu rouge sans). `test-pas-de-code-mort.ts` le compte parmi les entrées du cadre.
+
+**Tenu par** `scripts/test-retour-de-veille.ts` (la règle) et `scripts/test-page-figee-au-retour-e2e.ts` (son geste : l'accueil, six minutes, la relecture retenue, « Planning »). La même séquence, sur la mini appli : sans la garde, toujours sur l'accueil douze secondes après le toucher ; avec, le planning.
+
+**Ce qui reste ouvert** : que l'iPhone guérisse avec un chargement entier, alors qu'il ne guérissait pas d'une requête. Pas vérifiable ici : seul son téléphone le dira. Si la page se fige encore, la cause est plus bas que la page, et c'est là qu'il faudra chercher.
+
+## §651 : À l'ouverture de l'icône sans session, la page se redemande une fois
+
+**Sa phrase du 7 décembre 2026**, iPhone sous iOS 27.2.1, Cause en icône d'écran d'accueil : *« je la ferme et je réouvre et il faut que je rentre mon mdp à nouveau »*.
+
+**Ce que le code ne fait pas** (vérifié) : effacer la connexion. Le cookie d'Auth.js part pour trente jours (`@auth/core`), le rappel `jwt` ne rend jamais `null`, et seule `deconnexionAction` ferme une session (`fermerLaSession`). Rien ne s'exécute à la fermeture de l'appli.
+
+**Ce que l'iPhone fait, d'après un signalement d'octobre 2026 sur iOS 27** (imbue-ai/default-workspace-template, fiche 826) : à l'ouverture à froid d'une appli d'écran d'accueil, il **retient** un cookie `SameSite=Lax`, `HttpOnly`, `Secure`, persistant de trente jours (le profil exact du nôtre) ; la première requête part sans lui, les suivantes le portent. Chez nous, cette première requête mène à la porte (`/bienvenue`), qui ne regarde pas la session : connecté, il retape son mot de passe. **Non vérifié sur son téléphone** : le signalement porte sur des icônes faites depuis Orion, et dit les icônes de Safari épargnées sans historique, sans avoir éprouvé Safari avec historique.
+
+**La parade, dans le middleware** : une page demandée sans session, en `Sec-Fetch-Site: none` (une icône, une adresse tapée), `Sec-Fetch-Mode: navigate`, `GET`, reçoit une page vide qui se redemande une fois (`location.replace`). La seconde demande part de la page (`same-origin`) et porte le cookie : il est chez lui. Sinon, la porte, comme avant.
+
+| | |
+|---|---|
+| jamais de boucle | la relance arrive en `same-origin`, et le serveur répond alors la porte ; si un navigateur l'annonçait encore `none`, la page voit sa propre marque (`sessionStorage`, dix secondes) et va à la porte (`suiteDeLaRelance`) |
+| une seule règle | le script de la page porte `suiteDeLaRelance` par son propre texte (`toString`) : la fonction éprouvée est celle qui part, pas une copie |
+| ce qui n'est pas touché | une requête avec session, une requête de données (`cors`), un robot sans ces en-têtes (pour lui, `noscript` mène à la porte) |
+| ce que cela coûte | un aller de plus à l'ouverture d'une page sans session |
+
+**Écarté.** `SameSite=None` sur le cookie de session : il ôterait la protection contre les requêtes croisées que `Lax` donne aux `GET`. Faire que la porte renvoie un connecté chez lui : la porte est demandée dans la même ouverture que la page (un renvoi garde `none`), le cookie y manquerait aussi, et il lui faudrait toucher « Se connecter » pour entrer.
+
+**Ce que la parade apprend dans les deux cas.** S'il ne retape plus son mot de passe, la piste était la bonne. S'il le retape encore, le cookie est vraiment effacé par le téléphone, et la recherche repart de là (`TODO.md`).
+
+**Tenu par** `scripts/test-lancement-sans-cookie.ts` (la règle, et le script de la page joué dans un bac à sable ; vu rouge sur deux versions cassées) et `scripts/test-mot-de-passe-au-relancement-e2e.ts` (connecté, la première page servie sans cookie : il doit arriver sur ses chantiers ; sans session, la porte en deux demandes au plus). Le même geste sur un serveur d'essai : sans la parade, la porte ; avec, l'accueil.
+
+
+## §652 : Les lectures d'un écran se font dans une seule transaction, et la session se lit une fois par requête
+
+**Sa phrase du 7 décembre 2026** : *« quand je clique pour passer de page en page, il y a presque une demi-seconde à chaque fois »*. Mesuré (`scripts/mesurer-changement-d-ecran.mts`, base servie à travers `scripts/relais-latence-base.mjs`) : un écran attend la base en file, un aller après l'autre. Paysage en fait 38 avant de partir, Terminés 117. Deux causes, toutes deux dans ce qui précède la page elle-même :
+
+| | avant | maintenant |
+|---|---|---|
+| une lecture par `withEntreprise` | cinq allers : ouvrir, poser le contexte, relire l'adhésion, lire, fermer | dans `lireLEcran`, un aller ; la cérémonie une fois pour l'écran |
+| `getCurrentCtx` | relue par la garde, puis par la page : six allers de plus à chaque écran | `cache()` de React : une fois par rendu |
+
+**`lireLEcran(ctx, fn)`** (`src/server/db/with-entreprise.ts`) ouvre une transaction en lecture seule (`begin read only`) par le même chemin que `withEntreprise`, donc avec la même vérification d'adhésion, de compte fermé et de lecture seule. Tout `withEntreprise` appelé dans `fn` pour la même personne et la même entreprise, sans option, y lit directement (`AsyncLocalStorage`). Les dépôts ne changent pas.
+
+**Ce qui garde le comportement d'avant, et ce qui le tient** (`scripts/test-lecture-d-ecran-db.ts`, 20 cas ; vu rouge sur sept versions cassées, une par garantie : deux d'entre elles passaient la première version de la suite, qui a reçu les deux cas qui manquaient) :
+
+| | |
+|---|---|
+| une autre entreprise, même de la même personne | sa propre transaction, son propre contexte |
+| une autre personne | sa propre transaction, donc son adhésion vérifiée (et refusée si elle n'en est pas) |
+| une option (`pourSortirDeLEssai`, `pourRouvrirLeCompte`, et toute option future) | sa propre transaction |
+| une écriture | refusée par Postgres (lecture seule), rejouée dans sa propre transaction, qui décide comme avant, `LectureSeuleError` comprise |
+| une erreur de la base | abîme la transaction partagée : la lecture fautive et celles d'après sont rejouées chacune dans la sienne. L'erreur qui doit remonter remonte telle quelle |
+| une erreur **avalée** par la lecture | un témoin posé sur chaque requête de la transaction partagée la voit avant la lecture (`surveillerLesErreurs`) ; la lecture est rejouée. L'état « E » de Postgres seul ne suffisait pas : il arrive dans le message suivant, parfois après que la lecture a rendu la main, et une écriture avalée s'est perdue sur une des deux exécutions de la version cassée |
+| une lecture oubliée par l'écran | la transaction attend qu'elle finisse avant de se fermer. Sinon elle écrirait sur une connexion rendue au pool, dans la transaction d'un autre |
+| une lecture partie après la fin | sa propre transaction |
+| l'ouverture refusée (pas membre, compte fermé) | `fn` est jouée sans transaction partagée : chaque lecture rend son propre refus, que la garde distingue comme avant |
+| un réglage posé par une lecture (`set_config`) | vivrait jusqu'à la fin de l'écran. `app.utilisateur_id`, qui ouvre les tables d'une personne, n'est posé que dans un `db.transaction` que sa fonction ouvre elle-même, jamais dans un fichier qui appelle `withEntreprise` : le cas 20 le relit dans `src/` |
+
+**Ce qui n'y entre pas** : un appel extérieur (l'Urssaf dans Terminés, `releverLesDemandes`) et une écriture volontaire. Ils tiendraient la connexion pendant l'attente, ou seraient rejoués.
+
+**Ce qui dépend de drizzle** : la connexion sous la transaction se lit par `tx._.session.client`, qui n'est pas exposé. Si une montée de version la cache, `lireLEcran` ne partage plus rien et l'écrit au journal, et `test-lecture-d-ecran-db` rougit (« dans un écran, deux lectures successives lisent dans la même »).
+
+**`getCurrentCtx` mise en `cache()`** (`src/server/session-ctx.ts`) : la mémoire de React ne vit que pendant un rendu (`resolveRequest()` du serveur de React ; hors rendu, une `Map` neuve à chaque appel). Une action serveur relit donc à chaque appel ; le rendu qui suit une action repart d'une mémoire vide ; la requête suivante relit tout. « Me déconnecter partout » reste immédiat.
+
+**Où c'est employé** : la garde (`garderLaPage`, l'accès et la carte dans la même transaction) et Terminés (tout ce qui suit la relève de l'Urssaf). Les autres écrans gardent leurs lectures telles quelles ; ils gagnent la session lue une fois et la garde regroupée.
+
+**Mesuré le 7 décembre 2026**, version bâtie, base de démonstration, à travers le relais (environ deux millisecondes par aller ; quatre tours, toucher jusqu'à l'écran) :
+
+| écran | allers avant | allers après | toucher avant | toucher après |
+|---|---|---|---|---|
+| Terminés | 117 à 121 | 55 à 59 | 375 à 420 ms | 225 à 247 ms |
+| Réglages | 60 à 72 | 44 | 248 à 272 ms | 149 à 191 ms |
+| Planning | 99 à 100 | 89 à 90 | 235 à 297 ms | 191 à 254 ms |
+| Paysage | 38 à 42 | 28 à 32 | 154 à 169 ms | 133 à 173 ms |
+| Chantiers | 130 | 120 | 207 à 264 ms | 185 à 237 ms |
+
+**Chantiers n'est pas regroupé, et c'est mesuré** : ses dix-neuf lectures partent ensemble (`Promise.all`) sur plusieurs connexions. Dans une seule transaction, elles passent l'une après l'autre sur une seule : 52 allers au lieu de 120, mais 197 à 276 ms au lieu de 185 à 237. Le parallèle gagne ici. Un écran qui lit en file (`await` après `await`, comme Terminés) gagne ; un écran qui lit en parallèle, non, sauf en charge sur la base (deux connexions rouvertes après une pause au lieu de dix), ce qui ne se mesure pas d'ici.
+
+**Ce que ces chiffres ne disent pas** : le vrai trajet jusqu'à la base d'en ligne, le processeur d'en ligne (0,5 vCPU) et le réseau du téléphone. Le gain en ligne se lit sur son téléphone, pas ici.
+
+**Écarté** : garder l'adhésion en mémoire pour toute la requête. Une action qui change l'abonnement puis relit verrait l'ancien, et la lecture seule d'un essai terminé tiendrait à un cache. Regrouper en une transaction garde la vérification à sa place, une fois par écran.
+
+## §653 : Ce que l'application sait de la personne se lit en une requête, et une connexion à la base se garde cinq minutes
+
+**Sa demande du 7 décembre 2026**, après §652 : *« fait l'amélioration pour toute l'appli »*. Relevé requête par requête (une base qui journalise tout, un écran ouvert après l'autre) : avant que l'écran lise quoi que ce soit, chaque changement d'écran posait cinq questions sur la personne, l'une après l'autre, chacune dans sa transaction. Et après dix secondes de lecture, le serveur rouvrait ses connexions à la base.
+
+| | avant | maintenant |
+|---|---|---|
+| la personne : code e-mail en attente, compte existant, conditions acceptées, coupure des jetons, première adhésion, charte | une quinzaine d'allers en file, la charte relue jusqu'à trois fois | `lirePersonne` (`src/server/repositories/personne.ts`) : une transaction, quatre allers, une fois par rendu (`cache()`) |
+| les conditions en vigueur, lues par la garde | tout le texte des conditions, à chaque écran | `versionsEnVigueur` : l'identifiant, le type, la version, sans le texte |
+| `auth()` | lue par chaque garde et par `getCurrentCtx`, quatre fois | `sessionDeLaRequete` (`src/server/session-de-la-requete.ts`) : une fois par rendu |
+| la session fermée | après l'adhésion | en même temps que la personne (`Promise.all`) : sa clé est l'identifiant de session, elle reste lue à part |
+| une connexion restée dix secondes sans servir | refermée (réglage par défaut de `pg`), puis rouverte au toucher suivant : jusqu'à dix sur l'accueil, chacune avec sa preuve du mot de passe (SCRAM) et ses catalogues | gardée cinq minutes (`idleTimeoutMillis`, `keepAlive`), le plafond `max` inchangé ; `allowExitOnIdle` pour qu'un script ne reste pas suspendu cinq minutes (`src/server/db/client.ts`) |
+| Planning : les dates du mois des contrats | lues après tout le reste, parce qu'elles attendaient le rôle | le rôle d'abord (déjà lu par la garde, donc gratuit), puis tout part ensemble |
+
+**Une seule implémentation de chaque réponse** (`CLAUDE.md` §3) : `verificationEnAttente`, `utilisateurExiste`, `coupureDesJetons`, `charteDeLaPersonne`, les acceptations de `documentsAAccepter` et l'adhésion de `getCurrentCtx` lisent toutes `lirePersonne`. Ce qui reste à accepter se décide dans une fonction pure, `resteAAccepter` (`src/server/repositories/documents-legaux.ts`), la même pour la garde (les versions) et pour l'écran des conditions (les textes).
+
+**Le cloisonnement est celui d'avant** : `app.utilisateur_id` est posé dans la transaction de `lirePersonne`, et nulle part ailleurs (migrations 0012, 0014, 0091). `users` n'a pas de cloison : il est borné par l'identifiant de la session, jamais par une valeur venue de l'écran.
+
+**Drizzle n'écrit pas la table d'une colonne dans les champs d'une sélection à une seule table.** Dans une sous-requête, `"utilisateur_id" = "id"` se lit alors dans la table de la sous-requête : l'adhésion comparée à son propre `id`, donc jamais trouvée. `qualifiee()` écrit la table. `test-personne-db` a rougi sur huit cas sur neuf avant elle.
+
+**Ce qui change, et qui est voulu** : la personne se lit une fois par rendu. Si la base ne répond pas à ce moment-là, la garde et `getCurrentCtx` voient la même panne (avant, `getCurrentCtx` retentait sa propre lecture quelques millisecondes plus tard). Les gardes laissent passer comme avant ; `getCurrentCtx` lève comme avant quand sa lecture échoue. Une action serveur, une route ou une suite n'ont pas de mémoire de rendu : elles relisent à chaque appel.
+
+**Ce qui le tient** : `scripts/test-personne-db.ts`, 9 cas sous le rôle de l'application (la RLS s'applique) : les champs de la base, la première adhésion quand il y en a deux, rien d'une voisine, un compte sans adhésion, une personne disparue, les fonctions d'avant identiques, la garde et l'écran des conditions d'accord, quatre allers, aucune connexion rendue avec `app.utilisateur_id`. Vu rouge sur deux versions cassées : la dernière adhésion au lieu de la première (1 cas), la personne non posée (4 cas).
+
+**Mesuré le 7 décembre 2026**, version bâtie, base de démonstration, à travers le relais (environ deux millisecondes par aller ; quatre tours, dont deux après douze secondes de pause). « Avant » est la version de §652 :
+
+| écran | allers avant | allers après | toucher avant | toucher après |
+|---|---|---|---|---|
+| Planning | 89 | 77 | 203 à 238 ms | 140 à 161 ms |
+| Terminés | 55 | 44 | 218 à 275 ms | 180 à 213 ms |
+| Réglages | 44 | 33 | 163 à 198 ms | 150 à 169 ms |
+| Paysage | 28 | 17 | 121 à 187 ms | 91 à 104 ms |
+| Chantiers | 120 | 109 | 166 à 236 ms | 137 à 183 ms |
+
+Connexions rouvertes après une pause de douze secondes : de 2 à 10 selon l'écran, avant ; aucune, après.
+
+**Écarté** : partager le verdict d'adhésion de `withEntreprise` pour toute la requête (un aller de moins par transaction ; §652 l'a déjà écarté, et l'en-tête de `withEntreprise` promet une vérification à chaque appel) ; regrouper Chantiers (mesuré plus lent, §652) ; mêler la session fermée à la personne (une autre clé) ; toucher à `poserLesPassagesArrives`, qui écrit à chaque ouverture du Planning (une écriture voulue, hors de ce lot).

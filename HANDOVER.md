@@ -72,6 +72,35 @@ Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sino
 - **`largeurMinimum`** garde la place d'avant et grandit au-delà ; `null` laisse la mise en page décider (colonne du tableau, champ pleine largeur) ;
 - **une case chiffrée de largeur fixe** se déclare dans `scripts/test-chiffre-dans-la-case.ts` (`CASES_FIXES`) avec le plus long chiffre qu'elle porte ; la suite mesure s'il y tient ;
 - **le prix d'un tarif est un champ de texte** : `tarifs.ts` lit sa virgule (`prixLu`) et refuse un prix illisible.
+## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §653, `docs/lot-ecrans-plus-rapides.md`. Même branche que §652, niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+
+- **une question sur la personne connectée se pose à `lirePersonne`** (`src/server/repositories/personne.ts`), jamais par une lecture à côté : code e-mail, compte, conditions acceptées, coupure des jetons, première adhésion, charte. Une colonne neuve s'y ajoute, et `test-personne-db` la compare à la base ;
+- **une colonne dans une sous-requête s'écrit avec `qualifiee()`** : drizzle omet la table, et la comparaison se fait alors dans la mauvaise ;
+- **`app.utilisateur_id` n'est posé que dans des transactions que leur fonction ouvre elle-même** (`lirePersonne`, et les écritures d'avant) : `test-lecture-d-ecran-db` cas 20 le relit ;
+- **le pool garde ses connexions cinq minutes** : un script qui oublie `pool.end()` rend quand même la main (`allowExitOnIdle`). Ne pas remettre le réglage par défaut sans remesurer l'accueil après une pause ;
+- **remesurer** : `scripts/mesurer-changement-d-ecran.mts` (colonne « connexions » : celles rouvertes pendant l'écran), servi à travers `scripts/relais-latence-base.mjs`.
+
+## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §652, `docs/lot-ecrans-plus-rapides.md`. Niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+
+- **`lireLEcran(ctx, fn)` ne change aucun dépôt** : `withEntreprise` regarde s'il est appelé dans un écran ouvert pour la même personne et la même entreprise, sans option, et y lit ; sinon il ouvre sa transaction comme avant ;
+- **n'y mettre que des lectures** : un appel extérieur tiendrait la connexion, une écriture serait refusée puis rejouée (juste, mais deux fois plus long). Dans Terminés, la relève de l'Urssaf reste dehors ;
+- **un écran qui lit en parallèle n'y gagne pas** : Chantiers essayé, plus lent (mesuré). Le regroupement sert les écrans qui lisent en file ;
+- **la connexion se lit par `tx._.session.client`** (drizzle ne l'expose pas) : une montée de drizzle qui la cache éteint le partage et fait rougir `test-lecture-d-ecran-db` ;
+- **`getCurrentCtx` est en `cache()`** : une fois par rendu, jamais d'une requête à l'autre, et pas dans une action serveur (React ne mémorise que pendant un rendu) ;
+- **remesurer** : `scripts/mesurer-changement-d-ecran.mts`, servi à travers `scripts/relais-latence-base.mjs`.
+
+## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §650 et §651. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
+
+- **la garde regarde le GESTE** (`onRouterTransitionStart` dans `src/instrumentation-client.ts`), pas une requête : ce qui retient un lien change d'un écran à l'autre. Ne pas la remplacer par une enveloppe de `fetch`, qui toucherait l'envoi des photos ;
+- **elle ne vaut qu'après une longue absence** (une minute, puis deux minutes de fenêtre, huit secondes de patience : `src/lib/retour-de-veille.ts`). L'étendre à toute heure rechargerait des pages lentes de chantier ;
+- **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §650. Une page figée sans absence n'est pas ce cas-là ;
+- **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§651) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
