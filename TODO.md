@@ -1,5 +1,8 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : gras et surligné
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/devis-gras-et-surligne.html`. A, les boutons au-dessus du clavier ; B, sous la ligne. **Ce que son choix ouvrira, et qui n'est pas tranché par la planche** : la description d'une ligne est aujourd'hui du texte simple (`lignes_prix.libelle`) ; garder le gras demande une forme écrite en base (une migration), le rendu sur le PDF, la page publique du devis et la facture, et que la dictée et la rédaction par l'IA le laissent intact.
 ## ⏳ UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : BATTERIE À JOUER SUR SON « OUI »
 
 Codé sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §661). Niveau 3 (devis, `globals.css`) : `npm run verifier:avant-livraison`, puis `main`. Ensuite regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil (`npm run voir`).
