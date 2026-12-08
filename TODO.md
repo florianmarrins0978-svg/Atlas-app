@@ -1,5 +1,20 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : les notifications sur le téléphone
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Rien n'est codé.**
+
+| | Ce que la planche montre |
+|---|---|
+| Réglages | en tête de Notifications, « Sur ce téléphone » : « Réponses des clients », un interrupteur, « Elles arrivent même Cause fermé. », et l'aperçu « Sur l'écran verrouillé » (le même que « Sur l'accueil » des rappels) |
+| l'interrupteur | l'iPhone demande, une seule fois : « Autoriser » allume et propose « M'envoyer un essai », qui fait descendre une notification ; « Refuser » dit où le rétablir, l'iPhone ne redemandant plus |
+| écran verrouillé | « Correction demandée », « Reprise de toiture, M. Faucher. » ; la toucher ouvre l'accueil, sa carte en haut |
+| dans Safari | l'interrupteur grisé : sur iPhone, une page ouverte dans Safari ne reçoit rien ; il faut Cause sur l'écran d'accueil (iOS 16.4 ou plus) |
+
+**Décidé sans lui, et dit avec la planche** : seules les réponses de clients sonnent (devis accepté, correction demandée, autre date proposée, devis retourné ; et la réponse à « commencer avant la fin du délai » si cette planche est choisie). Les rappels restent sur l'accueil : sinon le téléphone sonnerait chaque matin pour des devis qui tardent. L'écran verrouillé montre le chantier et le client, jamais le message du client, que n'importe qui lirait. Réglé appareil par appareil : l'ordinateur a le sien.
+
+**Ce que son choix ouvrira** (niveau 3 : une migration, et un service worker servi sur toute l'appli) : le service worker dans `public/`, des clés VAPID (la privée en variable d'environnement, sur son espace et en production), une table des abonnements par appareil sous RLS, l'envoi là où la page du client enregistre sa réponse (le même moment qui fait naître la carte de l'accueil, `notificationsPatron`), un abonnement mort effacé à son premier refus. Gratuit : Apple et Google acheminent sans frais. **Pas vérifiable ICI** : la réception sur un vrai iPhone, à éprouver sur le sien.
+
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : commencer avant la fin du délai
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/accord-avant-le-delai.html`. Sa demande : *« je veux bien que tu me fasses une planche pour ta recommandation »*. Le trou : un chantier signé sans date (lot « devis sans date », branche `claude/magical-cerf-2e30xe`, pas encore sur `main`) puis posé dans les 14 jours de rétractation, ou un chantier accepté qu'on rapproche, commence sans que le client l'ait demandé. Or sans sa demande expresse, rien ne lui est dû s'il se rétracte (L221-25). Posée sur les vrais écrans figés (`appli/scripts/accord-avant-le-delai/` : `figer.mjs` envoie le devis sans date, le fait signer et pose le chantier pour de vrai ; `composer.mjs` retouche). **Rien n'est codé.**
@@ -15,7 +30,7 @@
 
 **Décidé sans lui, et dit avec la planche** : le chantier se pose tout de suite, marqué en attente ; un refus le ramène dans « Sans date » ; la même feuille pour Déplacer ; une fois sa demande notée, Déplacer ne redemande rien.
 
-**Ce que la notification n'est PAS** : rien ne part sur son téléphone. Cause n'a aucune notification hors de l'appli (ni service worker, ni envoi au patron), pas même pour un devis signé : la carte de l'accueil est la seule. Une notification sur l'écran du téléphone serait un lot à part, pour toutes les réponses de client ; question posée le 8 décembre.
+**Ce que la notification n'est PAS** : rien ne part sur son téléphone. Cause n'a aucune notification hors de l'appli (ni service worker, ni envoi au patron), pas même pour un devis signé : la carte de l'accueil est la seule. Une notification sur l'écran du téléphone serait un lot à part, pour toutes les réponses de client ; sa planche du 8 décembre, « les notifications sur le téléphone », ci-dessus.
 
 **Le droit, corrigé le 8 décembre** : un devis signé par le lien de Cause est en général un contrat à distance ; la demande du client s'y recueille « par tout moyen » (L221-25), un appel compris. Seul le contrat hors établissement (signé chez le client) exige le papier ou un support durable. L'accord au téléphone est donc valable ; ce qui lui manque, c'est la preuve, et la page du client la donne. « Ajouter sans son accord » ne garde aucune trace de sa demande : si elle se rétracte, rien ne lui est dû pour le travail fait avant la fin du délai. Confiance moyenne sur la qualification d'un devis signé quelques jours après une visite chez le client.
 
