@@ -43,6 +43,31 @@ cas("rejouer la dictée ne recolle pas un détail déjà là", () => {
   assert.equal(libelleAvecDetail(une, ["Suppression du bois mort."]), une);
 });
 
+cas("sa capture du 8 décembre : un nom que son détail redit ne s'écrit pas deux fois", () => {
+  // « Évacuation » puis « Évacuation des déchets de l'arrachage de l'olivier. » :
+  // le détail dit tout ce que dit le nom, et plus. Il prend sa place.
+  assert.equal(
+    libelleAvecDetail("Arrachage d'un olivier\nÉvacuation", [null, "Évacuation des déchets de l'arrachage de l'olivier."]),
+    "Arrachage d'un olivier\nÉvacuation des déchets de l'arrachage de l'olivier."
+  );
+});
+
+cas("le nom d'un tarif que son détail prolonge : une seule phrase", () => {
+  assert.equal(libelleAvecDetail("Élagage", ["Élagage du frêne avec rétention."]), "Élagage du frêne avec rétention.");
+});
+
+cas("un détail qui commence comme le nom sans le redire en entier ne le remplace pas", () => {
+  // « Taille d'un pin » n'est pas dans « Taille douce… » : les deux restent.
+  assert.equal(libelleAvecDetail("Taille d'un pin", ["Taille douce, bois mort."]), "Taille d'un pin\nTaille douce, bois mort.");
+  // Un mot coupé n'est pas un mot : « Taille » ne se lit pas dans « Tailles ».
+  assert.equal(libelleAvecDetail("Taille", ["Tailleur de pierre."]), "Taille\nTailleur de pierre.");
+});
+
+cas("rejouer la dictée après la fusion ne change rien", () => {
+  const une = libelleAvecDetail("Arrachage d'un olivier\nÉvacuation", [null, "Évacuation des déchets de l'arrachage de l'olivier."]);
+  assert.equal(libelleAvecDetail(une, [null, "Évacuation des déchets de l'arrachage de l'olivier."]), une);
+});
+
 console.log("\nEffacer devant le détail le remonte sur la ligne du nom, avec un espace");
 
 cas("un retour à la ligne vient de partir : l'espace se remet à sa place", () => {

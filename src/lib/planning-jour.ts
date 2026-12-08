@@ -13,6 +13,7 @@
  */
 
 import { type Moment } from "@/lib/disponibilites";
+import { capaciteDe, placesPrises, type Effectif } from "@/lib/equipes";
 
 /**
  * Une demi-journée. Le même vocabulaire que `creneauDebut` en base et que
@@ -129,47 +130,40 @@ export type OccupationDemi<C> = {
  * seconde à savoir quels jours s'ouvrent, et deux réponses finiraient par
  * diverger.
  *
- * **`equipesAbsentes` compte comme des chantiers.** *Le patron, le 14 août
- * 2026 : « une équipe qui doit partir en déplacement pour cinq jours ».* Une
- * équipe absente retire de la place, exactement comme un chantier en prend :
- * l'ignorer ferait afficher au planning un jour libre que l'écran d'envoi
- * refuse au client — deux vérités sur la même capacité, sur deux écrans qui se
- * suivent (`CLAUDE.md` §3).
+ * **Les absents comptent.** *Le patron, le 14 août 2026 : « une équipe qui
+ * doit partir en déplacement pour cinq jours ».* Les ignorer ferait afficher
+ * au planning un jour libre que l'écran d'envoi refuse au client, deux vérités
+ * sur la même capacité, sur deux écrans qui se suivent (`CLAUDE.md` §3). Ce
+ * qu'ils retirent, `placesPrises` le décide, la même que pour l'écran d'envoi.
  */
 export function occupationDemi<C>(
   pris: readonly C[],
-  nombreEquipes: number,
-  equipesAbsentes = 0,
+  /** La capacité et le nombre de gens : obligatoires, comme pour `compterOccupation`. */
+  effectif: Effectif,
+  absents = 0,
   /**
-   * Combien d'équipes ce chantier mobilise sur cette demi-journée.
+   * Combien de gens sont cochés sur ce chantier, cette demi-journée.
    *
    * **Sa question du 22 août 2026 :** *« pourquoi le matin et l'après-midi de
    * monsieur Eric s'affichent en incomplet ? »* — Julien ET Antoine y étaient.
-   * La charge comptait les CHANTIERS : un chantier pour deux équipes valait la
-   * moitié, et ce jour-là partait chez ses clients alors qu'il n'avait plus
-   * personne à envoyer.
+   * La charge comptait les CHANTIERS, et ce jour-là partait chez ses clients
+   * alors qu'il n'avait plus personne à envoyer.
    *
    * **Sa règle, une fois la planche 89 vue :** *« oui si c'est des journées
    * complètes, non si c'est des demi-journées »*. Elle tombe d'elle-même du
-   * comptage par demi-journée — un chantier d'une journée avec ses deux équipes
-   * prend les deux créneaux et ferme le jour ; sur une seule demi-journée, il ne
-   * ferme que le matin.
+   * comptage par demi-journée.
    *
-   * Omise, chaque chantier vaut une équipe : c'est l'ancien comportement, et il
-   * reste juste là où aucune affectation n'est renseignée. Le compter zéro
-   * viderait le planning.
+   * Omise, ou zéro, un chantier compte une personne : un chantier posé occupe
+   * du monde même quand personne n'y est encore nommé.
    */
-  equipesDe?: (chantier: C) => number
+  gensDe?: (chantier: C) => number
 ): OccupationDemi<C> {
-  // **Jamais de division par zéro.** `nombre_equipes` vaut au minimum 1 en
-  // base, mais une entreprise absente rendrait `0` : la charge deviendrait
-  // `Infinity`, et le calendrier peindrait « au-delà » sur une journée vide.
-  const equipes = Math.max(1, nombreEquipes);
-  const mobilisees = pris.reduce(
-    (total, c) => total + Math.max(1, Math.trunc(equipesDe ? equipesDe(c) : 1)),
+  const gensSurLesChantiers = pris.reduce(
+    (total, c) => total + Math.max(1, Math.trunc(gensDe ? gensDe(c) : 1)),
     0
   );
-  return { pris, charge: (mobilisees + Math.max(0, equipesAbsentes)) / equipes };
+  const places = placesPrises({ chantiers: pris.length, gensSurLesChantiers, absents }, effectif);
+  return { pris, charge: places / capaciteDe(effectif) };
 }
 
 export function etatDemi<C>(o: OccupationDemi<C>): EtatDemi {

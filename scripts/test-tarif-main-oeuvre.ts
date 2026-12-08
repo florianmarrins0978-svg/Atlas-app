@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chiffrerMainOeuvre } from "../src/lib/tarif-main-oeuvre";
+import { chiffrerMainOeuvre, mainDoeuvreNonComptee } from "../src/lib/tarif-main-oeuvre";
 import { arrondirALaDizaine } from "../src/lib/arrondi-prix";
 
 // **« À quoi correspond ce prix ? »** — le patron, le 7 août 2026, devant
@@ -125,6 +125,40 @@ cas("une demi-journée est un multiplicateur légitime", () => {
   const r = chiffrerMainOeuvre(GRILLE, 0.5, 2);
   assert.ok(r);
   assert.equal(r.montant, "400.00", "Une demi-journée à deux doit valoir une journée d'homme.");
+});
+
+console.log("\n=== Un tarif de main d'œuvre qui ne compte pas le dit (8 décembre 2026) ===");
+
+// Sa capture : « Mains d'œuvre, 400 €, par Homme », et sur son devis la ligne
+// « Main d'œuvre » restée « à chiffrer ». L'unité libre « Homme » n'est pas
+// « jour/homme », et rien à l'écran ne le disait.
+const t = (intitule: string, unite: string | null) => ({ intitule, unite });
+
+cas("son tarif exact est signalé", () => {
+  assert.equal(mainDoeuvreNonComptee(t("Mains d’œuvre", "Homme")), true);
+});
+
+cas("toutes les graphies du nom sont lues", () => {
+  for (const nom of ["Main d'œuvre", "main d’oeuvre", "MAIN-D'ŒUVRE", "Main doeuvre élagage", "Mains d'oeuvre"]) {
+    assert.equal(mainDoeuvreNonComptee(t(nom, null)), true, nom);
+  }
+});
+
+cas("un tarif déjà en jour/homme ne dit rien", () => {
+  assert.equal(mainDoeuvreNonComptee(t("Mains d’œuvre", "jour/homme")), false);
+  assert.equal(mainDoeuvreNonComptee(t("Main d'œuvre", " j/h ")), false);
+});
+
+cas("une unité qu'il a CHOISIE dans la liste ne se discute pas", () => {
+  // 45 € de l'heure passés en jour/homme d'un appui feraient un devis faux.
+  assert.equal(mainDoeuvreNonComptee(t("Main d'œuvre", "heure")), false);
+  assert.equal(mainDoeuvreNonComptee(t("Main d'œuvre", "forfait")), false);
+});
+
+cas("un tarif qui ne parle pas de main d'œuvre ne dit rien", () => {
+  assert.equal(mainDoeuvreNonComptee(t("Mini pelle", null)), false);
+  assert.equal(mainDoeuvreNonComptee(t("Broyeur", "Homme")), false);
+  assert.equal(mainDoeuvreNonComptee(t("Domaine des œuvres", null)), false);
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Main d'œuvre depuis la grille — ${echecs} échec(s).`);

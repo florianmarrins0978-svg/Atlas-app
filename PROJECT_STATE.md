@@ -1,8 +1,43 @@
 # État du projet
 
+## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES À CHOISIR, RIEN N'EST CODÉ
+
+`appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case, et ses écritures de clôture en FEC pour le logiciel du cabinet. `appli/soignee/comptable-acces.html` : l'accès permanent, deux côtés, et le rangement chez le comptable (exercice, mois, Ventes, Achats et frais, Banque, recherche, nouveautés) ; ses mois en cours se voient sans se télécharger, un réglage chez l'artisan. Tranché : prorata calculé, un compte de vente par taux. Deux trous relevés : Pour mon comptable ignore la fin d'exercice ; la TVA d'un acompte sur devis dans le FEC, à vérifier (`TODO.md`).
+
+## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Sur `main`, batterie verte ; à juger en dictant.
+
+## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026
+
+Les cinq onglets à 13 px, 600 et 700 pour l'onglet courant, sans capitales ; « Paysage » devient « Outils » dans la barre, l'écran, ses sous-écrans, les fiches d'aide, le site, la visite guidée, les démonstrations et les films de la page Outils. Les images et les deux films de l'accueil du site ont reçu la barre neuve le 8 décembre. Batterie jouée le 8 décembre : le seul rouge venu du lot était un contrôle qui appuyait sous la barre, il appuie maintenant où tombe le doigt (`ARCHITECTURE.md` §656, `TODO.md`).
+
+## LA RÈGLE DU « COMPLET », LA CASE PATRON ET LA FAUTE DE L'ÉCRAN D'ENVOI (7 décembre 2026) : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE
+
+Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers (`placesPrises`, `ARCHITECTURE.md` §653) ; un absent est une personne prise. Le patron peut se cocher « Vous » sur les chantiers, s'il l'allume dans Équipe (§654, migration 0216), et y écrire son prénom à la place de « Vous » (migration 0217). « 2 jours n'y tiennent pas » s'accorde. Batterie commune avec le zoom, verte (`docs/lot-case-patron.md`) ; écrans regardés le 8 décembre.
+
+## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : BATTERIE VERTE, ÉCRAN REGARDÉ LE 8 DÉCEMBRE
+
+Sa planche choisie : la visionneuse, donc tous les PDF (« Aperçu du PDF » compris), s'agrandit à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas, à sa demande (`ARCHITECTURE.md` §655). Batterie commune avec la case patron, verte (`docs/lot-case-patron.md`) ; aperçu pincé regardé le 8 décembre.
+## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+
+Le 7 décembre, décembre comptait 22 jours par salarié, dont dix-sept à venir et les jours d'avant l'inscription. Le compte couvre désormais ce que Cause a vu, et l'écran comme le PDF disent la période. Niveau 3 ; batterie avec son oui. `ARCHITECTURE.md` §660.
+
+## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Rester appuyé soulève la ligne, glisser la place, jusque dans l'autre TVA dont elle prend le taux ; relâcher sans glisser ouvre « Déplacer cette ligne » comme avant. Sur `main`. `ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`.
+
+## UNE SEULE TVA À 10 % GARDE CE QU'IL Y AJOUTE : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sur un devis dont la seule catégorie est à 10 %, la main d'œuvre et la ligne ajoutée restent à 10 %, la catégorie se nomme et les totaux disent 10 %. Suite navigateur vue rouge puis verte, jouée seule contre la base de démonstration ; écran regardé à 390 px. Sur `main`. `ARCHITECTURE.md` §651, `docs/lot-une-seule-tva.md`.
+
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+« Acompte 30.0( % » et trois autres cases du même défaut : la relecture et la largeur vivent dans `ChampChiffre`, et `test-chiffre-dans-la-case.ts` relève toute case chiffrée de largeur fixe (`ARCHITECTURE.md` §650). Sur `main` ; les écrans touchés restent à regarder (`TODO.md`).
+
 ## « AJOUTER » DANS LA CARTE, LA DURÉE EN CASES DORÉES, « VALIDER » POUR LES SALARIÉS (7 décembre 2026) : CODÉ, PAS ENCORE SUR `main`
 
-Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §650).
+Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §661).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

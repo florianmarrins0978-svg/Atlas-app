@@ -40,7 +40,7 @@ export default async function DiagnosticPage() {
       >
         <div className="pb-16" data-atlas="ecran-diagnostic">
           <EnTeteEcran
-            surtitre="Paysage"
+            surtitre="Outils"
             titre="Diagnostic végétal"
             retour={{ href: "/paysage", libelle: "Retour aux outils" }}
           />

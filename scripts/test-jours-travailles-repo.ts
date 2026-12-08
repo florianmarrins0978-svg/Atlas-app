@@ -14,6 +14,9 @@ import * as joursRepo from "../src/server/repositories/jours-travailles";
 import { exporterEntreprise } from "../src/server/repositories/export-entreprise";
 import { MODELES } from "../src/lib/zones-deplacement";
 import { nettoyerBase } from "./_test-db";
+import { withEntreprise } from "../src/server/db/with-entreprise";
+import { entreprises } from "../src/server/db/schema";
+import { eq } from "drizzle-orm";
 
 let passed = 0;
 let failed = 0;
@@ -40,6 +43,14 @@ async function main() {
   const B = { entrepriseId: b.entreprise.id, utilisateurId: b.utilisateurId };
   await entreprisesRepo.mettreAJourEntreprise(A, { nombreSalaries: 2 });
   await entreprisesRepo.mettreAJourEntreprise(B, { nombreSalaries: 2 });
+  // Rien ne se compte avant l'inscription (sa réponse du 8 décembre 2026) :
+  // les deux entreprises sont inscrites avant le mois mesuré.
+  const inscrire = (ctx: typeof A, le: string) =>
+    withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+      tx.update(entreprises).set({ createdAt: new Date(le) }).where(eq(entreprises.id, ctx.entrepriseId))
+    );
+  await inscrire(A, "2026-10-01T10:00:00Z");
+  await inscrire(B, "2026-10-01T10:00:00Z");
 
   const salarie = async (ctx: typeof A, rang: number) => (await joursRepo.moisDesSalaries(ctx, MOIS)).salaries.find((s) => s.rang === rang)!;
 
@@ -102,6 +113,14 @@ async function main() {
     assert.ok(lu.salaries[0].zones, "les zones doivent se compter");
     assert.equal(lu.salaries[0].zones?.parZone[0], 20);
     assert.equal((await joursRepo.moisDesSalaries(B, MOIS)).reglage, null, "le réglage de A a fui chez B");
+  });
+
+  await test("Inscrite le mercredi 18 novembre, l'entreprise ne compte que du 18 au 30 : neuf jours", async () => {
+    await inscrire(B, "2026-11-18T10:00:00Z");
+    const lu = await joursRepo.moisDesSalaries(B, MOIS);
+    assert.deepEqual(lu.periode, { du: "2026-11-18", au: null, ouvres: 9 }, "la date d'inscription n'a pas été lue");
+    assert.deepEqual(lu.salaries.map((s) => s.compte.calcul), [9, 9]);
+    assert.equal((await joursRepo.moisDesSalaries(B, "2026-10")).salaries[0].compte.calcul, 0, "octobre, avant l'inscription, a compté");
   });
 
   await test("La sauvegarde de l'entreprise emporte ses corrections", async () => {

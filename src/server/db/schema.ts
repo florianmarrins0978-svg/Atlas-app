@@ -337,6 +337,14 @@ export const entreprises = pgTable("entreprises", {
   // saisie : il n'a personne à affilier, et lui proposer une case à cocher lui
   // inventerait une organisation qu'il n'a pas.
   nombreSalaries: integer("nombre_salaries").notNull().default(0),
+  // Le patron part-il lui-même sur les chantiers (migration 0216) ? Allumé, il
+  // se coche « Vous » sur une demi-journée et compte parmi les gens du
+  // planning. Éteint par défaut : un compte existant garde son planning.
+  patronSurLesChantiers: boolean("patron_sur_les_chantiers").notNull().default(false),
+  // Le nom qu'il s'est donné sur la ligne « Vous » (migration 0217), écrit à
+  // la place de « Vous » sur le planning. NULL : « Vous ». Jamais le prénom du
+  // compte, qui signe ses attestations.
+  nomDuPatronAuPlanning: text("nom_du_patron_au_planning"),
   /**
    * Les zones de déplacement (migration 0167), lues par `reglageLu`
    * (`src/lib/zones-deplacement.ts`). NULL : jamais réglé, et Jours travaillés
@@ -679,9 +687,12 @@ export const equipesDuChantier = pgTable(
     demi: text("demi").notNull(),
     /** Le jour, ou NULL = tous les jours posés (les lignes d'avant 0093). */
     jour: date("jour"),
-    equipeId: uuid("equipe_id")
-      .notNull()
-      .references(() => equipes.id, { onDelete: "cascade" }),
+    /**
+     * Le salarié coché, ou NULL : **le patron** (migration 0216). Il n'a pas
+     * de ligne dans `equipes`, qui porte les salariés ; les jointures sur
+     * `equipes` l'écartent donc d'elles-mêmes de ce qui ne compte qu'eux.
+     */
+    equipeId: uuid("equipe_id").references(() => equipes.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

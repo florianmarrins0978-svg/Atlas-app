@@ -4,10 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { enEuros } from "@/lib/euros";
 import { normaliserUnite } from "@/lib/unites-tarif";
+import { mainDoeuvreNonComptee } from "@/lib/tarif-main-oeuvre";
 import ImportTarifs from "./ImportTarifs";
 import { PastillesUnite } from "@/components/atlas/ChoixUnite";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 import Picto from "@/components/atlas/reglages/Picto";
 import {
   creerTarifAction,
@@ -55,6 +57,12 @@ export default function ReglagesClient({
 
   async function persister(id: string, champ: Champ, valeur: string) {
     await modifierTarifAction(id, { [champ]: valeur });
+  }
+
+  // Le geste de l'avis : celui de la pastille « jour/homme », sans ouvrir la ligne.
+  function passerEnJourHomme(id: string) {
+    modifierLocal(id, "unite", "jour/homme");
+    void persister(id, "unite", "jour/homme");
   }
 
   async function ajouter() {
@@ -115,9 +123,15 @@ export default function ReglagesClient({
                         }}
                         libelle={libelle}
                         onFermer={() => setOuvert(null)}
+                        onPasserEnJourHomme={() => passerEnJourHomme(t.id)}
                       />
                     ) : (
-                      <LigneRepliee tarif={t} onOuvrir={() => setOuvert(t.id)} />
+                      <>
+                        <LigneRepliee tarif={t} onOuvrir={() => setOuvert(t.id)} />
+                        {mainDoeuvreNonComptee(t) && (
+                          <AvisMainOeuvre className="-mt-1 pb-3" onPasser={() => passerEnJourHomme(t.id)} />
+                        )}
+                      </>
                     )}
                   </li>
                 );
@@ -210,6 +224,7 @@ function LigneOuverte({
   onEnregistrer,
   onRetirer,
   onFermer,
+  onPasserEnJourHomme,
 }: {
   tarif: Tarif;
   libelle: string;
@@ -217,6 +232,7 @@ function LigneOuverte({
   onEnregistrer: (champ: Champ, valeur: string) => void;
   onRetirer: () => void;
   onFermer: () => void;
+  onPasserEnJourHomme: () => void;
 }) {
   const cadre = useRef<HTMLDivElement>(null);
 
@@ -270,14 +286,14 @@ function LigneOuverte({
           Prix
         </span>
         <span className="relative block w-[60%]">
-          <input
-            type="number"
-            step="0.01"
-            inputMode="decimal"
-            value={tarif.prix}
+          {/* Un champ de TEXTE : le champ numérique d'avant montrait « 45.00 »
+              tel que la base le rend (7 décembre 2026). */}
+          <ChampChiffre
+            valeur={tarif.prix}
             aria-label="Prix du tarif"
-            onChange={(e) => onModifier("prix", e.target.value)}
-            onBlur={(e) => onEnregistrer("prix", e.target.value)}
+            onChange={(v) => onModifier("prix", v)}
+            onFini={(v) => onEnregistrer("prix", v)}
+            largeurMinimum={null}
             className={`${champ} pr-[34px] text-right tabular-nums`}
             style={styleChamp}
           />
@@ -295,6 +311,8 @@ function LigneOuverte({
           confirmée lors du calcul du prix : sans elle, le tarif est toujours
           repris tel quel. Et comme le rapprochement se fait à la lettre près,
           elle se CHOISIT depuis le 14 août 2026 (`src/lib/unites-tarif.ts`). */}
+      {mainDoeuvreNonComptee(tarif) && <AvisMainOeuvre className="mb-1.5" onPasser={onPasserEnJourHomme} />}
+
       <div className="mb-4">
         <PastillesUnite
           valeur={tarif.unite}
@@ -326,6 +344,30 @@ function LigneOuverte({
           Valider
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * L'avis d'un tarif qui parle de main d'œuvre sans la chiffrer
+ * (`mainDoeuvreNonComptee`), et le geste qui le corrige. Planche du 8 décembre
+ * 2026, choisie le jour même (`appli/soignee/main-oeuvre-pas-comptee.html`) :
+ * l'ambre des signaux pour la phrase, l'or des ajouts pour le geste.
+ */
+function AvisMainOeuvre({ className, onPasser }: { className: string; onPasser: () => void }) {
+  return (
+    <div data-atlas="avis-main-oeuvre" className={className}>
+      <p className="text-[14px] font-semibold leading-[1.35]" style={{ color: colors.carteAmbreTexte }}>
+        Pas compté comme main d’œuvre.
+      </p>
+      <button
+        type="button"
+        onClick={onPasser}
+        className="mt-0.5 inline-flex min-h-[44px] items-center text-[15.5px] font-semibold"
+        style={{ color: colors.or }}
+      >
+        Passer en jour/homme
+      </button>
     </div>
   );
 }

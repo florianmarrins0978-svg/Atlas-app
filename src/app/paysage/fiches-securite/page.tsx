@@ -26,7 +26,7 @@ export default async function FichesDeSecuritePage({ searchParams }: { searchPar
   const fiches = await listerLesFichesSignees(ctx);
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
-      <EnTeteEcran surtitre="Paysage" titre="Fiches de sécurité" retour={{ href: "/paysage", libelle: "Retour à Paysage" }} />
+      <EnTeteEcran surtitre="Outils" titre="Fiches de sécurité" retour={{ href: "/paysage", libelle: "Retour à Outils" }} />
       <ListeDesFiches fiches={fiches} periode={choisi} />
     </div>
   );

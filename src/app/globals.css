@@ -361,7 +361,6 @@ html:has(.atlas-sous-l-heure) body {
     align-items: center;
     padding: 0 1.75rem;
     text-align: left;
-    font-size: 0.75rem;
   }
 
   .atlas-nav-trait {

@@ -52,24 +52,24 @@ console.log("=== Les règles de la journée du planning ===\n");
 
 // ─── LES QUATRE ÉTATS ──────────────────────────────────────────────────────
 essai("rien, incomplet, complet, au-delà — dans cet ordre", () => {
-  assert.equal(etatDemi(occupationDemi(chantiers(0), 2)), "libre");
-  assert.equal(etatDemi(occupationDemi(chantiers(1), 2)), "dispo");
-  assert.equal(etatDemi(occupationDemi(chantiers(2), 2)), "plein");
-  assert.equal(etatDemi(occupationDemi(chantiers(3), 2)), "dela");
+  assert.equal(etatDemi(occupationDemi(chantiers(0), { capacite: 2, personnes: 2 })), "libre");
+  assert.equal(etatDemi(occupationDemi(chantiers(1), { capacite: 2, personnes: 2 })), "dispo");
+  assert.equal(etatDemi(occupationDemi(chantiers(2), { capacite: 2, personnes: 2 })), "plein");
+  assert.equal(etatDemi(occupationDemi(chantiers(3), { capacite: 2, personnes: 2 })), "dela");
 });
 
 // **Sa question du 21 août : « comment tu vas faire s'il y a dix équipes ? »**
 // Trois états ne tenaient pas — avec dix équipes, « il reste de la place »
 // couvre une prise comme neuf. La barre se remplit donc à la PROPORTION.
 essai("la barre se remplit à la proportion, jamais au-delà de 100 %", () => {
-  assert.equal(partDeLaBarre(occupationDemi(chantiers(2), 10).charge), 20);
-  assert.equal(partDeLaBarre(occupationDemi(chantiers(9), 10).charge), 90);
-  assert.equal(partDeLaBarre(occupationDemi(chantiers(10), 10).charge), 100);
-  assert.equal(partDeLaBarre(occupationDemi(chantiers(30), 10).charge), 100);
+  assert.equal(partDeLaBarre(occupationDemi(chantiers(2), { capacite: 10, personnes: 10 }).charge), 20);
+  assert.equal(partDeLaBarre(occupationDemi(chantiers(9), { capacite: 10, personnes: 10 }).charge), 90);
+  assert.equal(partDeLaBarre(occupationDemi(chantiers(10), { capacite: 10, personnes: 10 }).charge), 100);
+  assert.equal(partDeLaBarre(occupationDemi(chantiers(30), { capacite: 10, personnes: 10 }).charge), 100);
 });
 
 essai("aucune équipe déclarée ne rend jamais une charge infinie", () => {
-  const o = occupationDemi(chantiers(1), 0);
+  const o = occupationDemi(chantiers(1), { capacite: 0, personnes: 0 });
   assert.equal(Number.isFinite(o.charge), true);
   assert.equal(etatDemi(o), "plein");
 });
@@ -78,18 +78,18 @@ essai("aucune équipe déclarée ne rend jamais une charge infinie", () => {
 // prend. L'ignorer ferait afficher au planning un jour libre que l'écran
 // d'envoi refuse au client (`ARCHITECTURE.md` §109).
 essai("une équipe absente occupe la demi-journée", () => {
-  assert.equal(etatDemi(occupationDemi(chantiers(0), 2, 1)), "dispo");
-  assert.equal(etatDemi(occupationDemi(chantiers(1), 2, 1)), "plein");
-  assert.equal(etatDemi(occupationDemi(chantiers(0), 2, 0)), "libre");
+  assert.equal(etatDemi(occupationDemi(chantiers(0), { capacite: 2, personnes: 2 }, 1)), "dispo");
+  assert.equal(etatDemi(occupationDemi(chantiers(1), { capacite: 2, personnes: 2 }, 1)), "plein");
+  assert.equal(etatDemi(occupationDemi(chantiers(0), { capacite: 2, personnes: 2 }, 0)), "libre");
 });
 
 // ─── CE QUI S'ÉCRIT ────────────────────────────────────────────────────────
 essai("le pourcentage ne s'écrit QUE s'il dépasse", () => {
-  assert.equal(ditLeCompteDemi(occupationDemi(chantiers(0), 2)), "libre");
-  assert.equal(ditLeCompteDemi(occupationDemi(chantiers(1), 2)), "1 chantier");
-  assert.equal(ditLeCompteDemi(occupationDemi(chantiers(2), 2)), "2 chantiers, complet");
+  assert.equal(ditLeCompteDemi(occupationDemi(chantiers(0), { capacite: 2, personnes: 2 })), "libre");
+  assert.equal(ditLeCompteDemi(occupationDemi(chantiers(1), { capacite: 2, personnes: 2 })), "1 chantier");
+  assert.equal(ditLeCompteDemi(occupationDemi(chantiers(2), { capacite: 2, personnes: 2 })), "2 chantiers, complet");
   assert.equal(
-    ditLeCompteDemi(occupationDemi(chantiers(3), 2)),
+    ditLeCompteDemi(occupationDemi(chantiers(3), { capacite: 2, personnes: 2 })),
     "3 chantiers, 150 % de vos équipes"
   );
 });
@@ -172,13 +172,13 @@ essai("seuls les deux départs de la base sont acceptés", () => {
 // **Sa règle, après la planche 89 :** *« oui si c'est des journées complètes,
 // non si c'est des demi-journées »*.
 essai("deux équipes sur un chantier remplissent la demi-journée", () => {
-  const o = occupationDemi(["eric"], 2, 0, () => 2);
+  const o = occupationDemi(["eric"], { capacite: 2, personnes: 2 }, 0, () => 2);
   assert.equal(o.charge, 1);
   assert.equal(etatDemi(o), "plein");
 });
 
 essai("une seule équipe sur deux laisse la demi-journée ouverte", () => {
-  const o = occupationDemi(["eric"], 2, 0, () => 1);
+  const o = occupationDemi(["eric"], { capacite: 2, personnes: 2 }, 0, () => 1);
   assert.equal(o.charge, 0.5);
   assert.equal(etatDemi(o), "dispo");
 });
@@ -187,16 +187,31 @@ essai("une seule équipe sur deux laisse la demi-journée ouverte", () => {
 // des chantiers n'en portent aucune — l'affectation par demi-journée ne date que
 // du 21 août. Les compter zéro viderait le planning d'un coup.
 essai("un chantier sans équipe cochée prend quand même une place", () => {
-  assert.equal(occupationDemi(["x"], 2, 0, () => 0).charge, 0.5);
-  assert.equal(occupationDemi(["x"], 2).charge, 0.5);
+  assert.equal(occupationDemi(["x"], { capacite: 2, personnes: 2 }, 0, () => 0).charge, 0.5);
+  assert.equal(occupationDemi(["x"], { capacite: 2, personnes: 2 }).charge, 0.5);
 });
 
 // **Le dépassement se voit toujours.** Trois équipes mobilisées pour deux, c'est
 // « au-delà » : il ne s'interdit rien, mais il le voit (sa décision du 21 août).
-essai("plus d'équipes mobilisées que d'équipes se dit « au-delà »", () => {
-  const o = occupationDemi(["a", "b"], 2, 0, () => 2);
-  assert.equal(o.charge, 2);
-  assert.equal(etatDemi(o), "dela");
+essai("au-delà, ce sont les chantiers qui débordent, jamais les gens", () => {
+  // Sa règle du 7 décembre 2026 : « au-delà », c'est plus de chantiers que la
+  // capacité. Les deux mêmes gars cochés sur deux chantiers ferment le matin.
+  const memesGars = occupationDemi(["a", "b"], { capacite: 2, personnes: 2 }, 0, () => 2);
+  assert.equal(etatDemi(memesGars), "plein");
+  const troisChantiers = occupationDemi(["a", "b", "c"], { capacite: 2, personnes: 2 }, 0, () => 1);
+  assert.equal(troisChantiers.charge, 1.5);
+  assert.equal(etatDemi(troisChantiers), "dela");
+});
+
+essai("la couleur suit ses quatre cas du 7 décembre 2026", () => {
+  // Seul à 2 chantiers par jour, un chantier : incomplet.
+  assert.equal(etatDemi(occupationDemi(["x"], { capacite: 2, personnes: 1 }, 0, () => 1)), "dispo");
+  // Seul à 2 chantiers par jour, deux chantiers : complet.
+  assert.equal(etatDemi(occupationDemi(["x", "y"], { capacite: 2, personnes: 1 }, 0, () => 1)), "plein");
+  // Julien et Antoine chez Mr Eric : complet.
+  assert.equal(etatDemi(occupationDemi(["eric"], { capacite: 2, personnes: 2 }, 0, () => 2)), "plein");
+  // Son collègue, 3 personnes à 2 chantiers, 2 cochées : incomplet.
+  assert.equal(etatDemi(occupationDemi(["x"], { capacite: 2, personnes: 3 }, 0, () => 2)), "dispo");
 });
 
 // **LA DURÉE, ET NON LE MOMENT** — sa demande du 22 août 2026, retenue sur la

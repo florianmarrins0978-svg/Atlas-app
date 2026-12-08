@@ -316,6 +316,7 @@ export function CarteDuJour({
   nomEquipe,
   tetesDe,
   lignesEquipes,
+  lignesACocher,
   occupationDe,
   chantiersDuJour,
   basculerEquipe,
@@ -813,7 +814,7 @@ export function CarteDuJour({
                       // se repeint derrière à chaque coche — sinon il faudrait
                       // refermer pour voir l'effet, et rouvrir pour corriger.
                       <Choisir mots>
-                        {lignesEquipes.map((e) => {
+                        {lignesACocher.map((e) => {
                           const cochee = rangs.includes(e.rang);
                           // **Elle n'est pas là sur au moins un jour de CE
                           // chantier** — son signalement du 7 septembre 2026.

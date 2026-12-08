@@ -16,7 +16,7 @@
    | | ce qui est refusé |
    |---|---|
    | l'appli (`src/`) | un champ `type="search"` ou `inputMode="search"` hors de `ChampRecherche.tsx` |
-   | les planches (`appli/soignee/`) | un champ de recherche hors de `.champ-recherche`, la barre du kit, ou mis dans une case en boîte |
+   | les planches (`appli/soignee/`) | un champ de recherche hors de `.champ-recherche` (la barre du kit) et hors de la barre de l'appli figée telle quelle, ou mis dans une case en boîte |
 
    **Deux écrans y échappaient le 1er novembre** (la feuille des pièces
    d'arrosage, la liste des fiches de sécurité) : passés sur `ChampRecherche`
@@ -35,6 +35,9 @@ const LE_CHAMP = "src/components/atlas/ChampRecherche.tsx";
 const ECHAPPENT_ENCORE: Record<string, string> = {};
 
 const CHAMP_DE_RECHERCHE_TSX = /\b(?:type="search"|inputMode="search")/;
+
+/** La classe que ChampRecherche pose sur son champ, et lui seul (un cas le vérifie). */
+const CLASSE_DE_LA_BARRE = /\batlas-recherche\b/;
 
 function fichiers(dossier: string, extension: string): string[] {
   const sortie: string[] = [];
@@ -55,9 +58,17 @@ function rechercheshorsDuComposant(): string[] {
 }
 
 /**
- * Dans une planche, chaque champ de recherche doit être DANS la barre du kit.
+ * Dans une planche, chaque champ de recherche doit être DANS la barre du kit,
+ * ou être la barre de l'appli elle-même.
  * Un champ de recherche se reconnaît à ce qu'il annonce : `type="search"`,
  * `inputmode="search"`, ou un nom qui commence par « Chercher ».
+ *
+ * **La barre de l'appli, figée, est la règle elle-même** (8 décembre 2026).
+ * Une planche qui change un écran existant se pose sur le vrai écran
+ * (`CLAUDE.md` §3 quinquies) : `figer.mjs` recopie alors le DOM que peint
+ * ChampRecherche, sans la classe `.champ-recherche` du kit. Le contrôle
+ * refusait donc les planches les plus fidèles à sa règle, et laissait `main`
+ * rouge. Elle se reconnaît à sa classe, que ChampRecherche est seule à poser.
  */
 export function recherchesHorsDeLaBarre(html: string): string[] {
   const fautes: string[] = [];
@@ -72,7 +83,8 @@ export function recherchesHorsDeLaBarre(html: string): string[] {
     const avant = html.slice(0, m.index ?? 0);
     const ouverture = avant.lastIndexOf('class="champ-recherche');
     const fermeture = Math.max(avant.lastIndexOf("</div>"), avant.lastIndexOf("</label>"));
-    const dansLaBarre = ouverture >= 0 && ouverture > fermeture;
+    const classe = /\bclass="([^"]*)"/.exec(balise)?.[1] ?? "";
+    const dansLaBarre = (ouverture >= 0 && ouverture > fermeture) || CLASSE_DE_LA_BARRE.test(classe);
     const enBoite = /\bclass="[^"]*\b(?:champ-saisie|case-saisie)\b/.test(balise);
     if (!dansLaBarre || enBoite) fautes.push(balise.slice(0, 120));
   }
@@ -99,6 +111,25 @@ cas("le contrôle des planches sait rougir : la boîte du 31 octobre est refusé
   const juste =
     '<div class="champ-recherche"><svg class="ico"><use href="#i-loupe"/></svg><input type="text" inputmode="search" placeholder="Un nom de client" aria-label="Chercher un client"></div>';
   assert.equal(recherchesHorsDeLaBarre(juste).length, 0, "la barre du kit est refusée : le contrôle accuse à tort");
+});
+
+cas("la barre de l'appli, figée telle quelle dans une planche, est acceptée", () => {
+  // Recopiée de appli/soignee/ajouter-au-jour.html : ce que `figer.mjs` rend
+  // de ChampRecherche quand il fige le vrai planning.
+  const figee =
+    '<div class="relative flex items-center gap-[12px] border-b-[1.5px] border-[color:var(--atlas-muted,#8a8578)] focus-within:border-[color:var(--atlas-or,#B98B47)] mt-2"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="var(--atlas-or, #B98B47)" stroke-width="1.5" class="pointer-events-none flex-none"><circle cx="8.2" cy="8.2" r="6.2"></circle><path d="M12.8 12.8L18 18" stroke-linecap="round"></path></svg><input inputmode="search" autocomplete="off" placeholder="Nom du client" aria-label="Nom du client" data-atlas="nom-du-client" class="atlas-recherche min-w-0 flex-1 border-0 bg-transparent py-[11px] outline-none" type="text" value=""></div>';
+  assert.equal(recherchesHorsDeLaBarre(figee).length, 0, "la vraie barre de l'appli, figée dans une planche, est refusée : le contrôle accuse à tort");
+});
+
+cas("seule ChampRecherche écrit la classe de la barre de l'appli", () => {
+  const ecrivent = fichiers(path.join(RACINE, "src"), ".tsx")
+    .map((f) => path.relative(RACINE, f).split(path.sep).join("/"))
+    .filter((relatif) => sansCommentaires(readFileSync(path.join(RACINE, relatif), "utf8")).some((l) => CLASSE_DE_LA_BARRE.test(l)));
+  assert.deepEqual(
+    ecrivent,
+    [LE_CHAMP],
+    `la classe ${CLASSE_DE_LA_BARRE.source} n'est plus la signature de ChampRecherche (${ecrivent.join(", ") || "personne"}) : une planche figée ne peut plus s'y reconnaître.`
+  );
 });
 
 cas("la barre de l'appli existe, et le kit des planches la porte", () => {

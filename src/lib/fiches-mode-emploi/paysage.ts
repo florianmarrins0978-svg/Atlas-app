@@ -23,11 +23,11 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   // --- Paysage : l'écran ----------------------------------------------------
   {
     id: "paysage-terrasse-bois",
-    ecran: "Paysage",
-    ou: "« Paysage » dans la barre du bas",
+    ecran: "Outils",
+    ou: "« Outils » dans la barre du bas",
     intitule: "Calculer une terrasse bois",
     motsCles: ["terrasse", "bois", "lambourdes", "plots", "visserie", "lames", "deck"],
-    geste: "« Paysage » dit sous la liste des outils que la terrasse bois arrive bientôt : l'outil n'est pas encore disponible.",
+    geste: "« Outils » dit sous sa liste que la terrasse bois arrive bientôt : l'outil n'est pas encore disponible.",
     source: "src/app/paysage/page.tsx",
     preuves: ["La terrasse bois arrive bientôt."],
     lieu: true,
@@ -36,7 +36,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "paysage-arrosage",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage » dans la barre du bas, puis Plan d'arrosage automatique",
+    ou: "« Outils » dans la barre du bas, puis Plan d'arrosage automatique",
     intitule: "Faire un plan d'arrosage automatique",
     motsCles: ["arrosage", "plan", "reseau", "arroseur", "turbine", "tuyere", "croquis", "piquage", "nourrice", "automatique"],
     geste:
@@ -57,7 +57,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-mesure-robinet",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique",
+    ou: "« Outils », Plan d'arrosage automatique",
     intitule: "Entrer la pression ou le débit quand on se branche sur un robinet de jardin",
     motsCles: ["pression", "debit", "bar", "seau", "robinet", "manometre", "kit", "statique", "dynamique", "mesure"],
     geste:
@@ -83,7 +83,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-croquis-refuse",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique",
+    ou: "« Outils », Plan d'arrosage automatique",
     intitule: "Le croquis est refusé, il manque quelque chose",
     motsCles: ["refuse", "refus", "manque", "croquis", "photo", "reprendre", "incomplet", "nourrice", "metres"],
     geste:
@@ -95,7 +95,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-croquis-non-lu",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique",
+    ou: "« Outils », Plan d'arrosage automatique",
     intitule: "Le croquis ne sera pas lu, message rouge avant la photo",
     motsCles: ["lu", "lecture", "ia", "marche", "croquis", "cle", "erreur", "rouge"],
     geste:
@@ -107,7 +107,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-reseaux",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique, à « Les réseaux »",
+    ou: "« Outils », Plan d'arrosage automatique, à « Les réseaux »",
     intitule: "Lire les réseaux : quelle zone, quel arroseur, quelle buse",
     motsCles: ["reseau", "reseaux", "vanne", "vannes", "buse", "arroseurs", "portee", "debit", "zone"],
     geste:
@@ -123,7 +123,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-reserves",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique, sous la liste des pièces",
+    ou: "« Outils », Plan d'arrosage automatique, sous la liste des pièces",
     intitule: "Savoir ce que le plan n'a pas pu calculer",
     motsCles: ["reserve", "reserves", "avertissement", "calcule", "suppose", "attention", "point", "rouge"],
     geste: "Lisez les lignes marquées d'un point rouge sous la liste des pièces : c'est ce que le calcul n'a pas pu compter ou a dû supposer.",
@@ -134,7 +134,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-legende",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique, sous le dessin",
+    ou: "« Outils », Plan d'arrosage automatique, sous le dessin",
     intitule: "Comprendre les symboles du plan",
     motsCles: ["legende", "symbole", "rond", "carre", "losange", "plein", "creux", "coude", "te", "antenne"],
     geste:
@@ -155,7 +155,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-diametre-tuyau",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique, sous le piquage",
+    ou: "« Outils », Plan d'arrosage automatique, sous le piquage",
     intitule: "Savoir quand passer du tuyau Ø25 au Ø32",
     motsCles: ["diametre", "tuyau", "25", "32", "pehd", "longueur", "metres", "seuil"],
     geste: "Sous les pièces du piquage, une ligne dit jusqu'à combien de mètres le Ø25 tient, et le Ø32 au-delà.",
@@ -166,7 +166,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-liste-pieces",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique, à « La liste »",
+    ou: "« Outils », Plan d'arrosage automatique, à « La liste »",
     intitule: "Trouver la liste des pièces à commander",
     motsCles: ["pieces", "liste", "commande", "commander", "fournisseur", "materiel", "raccords", "quantites", "nomenclature"],
     geste:
@@ -184,7 +184,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "arrosage-modifier-plan",
     ecran: "Plan d'arrosage",
-    ou: "« Paysage », Plan d'arrosage automatique, tout en bas sous la liste des pièces",
+    ou: "« Outils », Plan d'arrosage automatique, tout en bas sous la liste des pièces",
     intitule: "Demander une modification du plan : marque, matériel, buse",
     motsCles: ["modifier", "changer", "marque", "materiel", "buse", "discuter", "demander", "corriger", "modification"],
     geste:
@@ -209,7 +209,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "diagnostic-details",
     ecran: "Diagnostic végétal",
-    ou: "« Paysage », Diagnostic végétal, après la photo",
+    ou: "« Outils », Diagnostic végétal, après la photo",
     intitule: "Voir le traitement, la prévention et les sources d'un diagnostic",
     motsCles: ["traitement", "traiter", "prevention", "sources", "details", "gravite", "faire", "produit", "soigner", "maladie", "voir"],
     geste:
@@ -221,7 +221,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "diagnostic-rattacher",
     ecran: "Diagnostic végétal",
-    ou: "« Paysage », Diagnostic végétal, résultat, puis Voir les détails",
+    ou: "« Outils », Diagnostic végétal, résultat, puis Voir les détails",
     intitule: "Rattacher un diagnostic à un chantier",
     motsCles: ["rattacher", "lier", "associer", "chantier", "diagnostic", "joindre", "relier"],
     geste: "Ouvrez « Voir les détails », choisissez le chantier sous « Rattacher à un chantier », puis touchez « Rattacher ».",
@@ -233,7 +233,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "diagnostic-nouvelle-photo",
     ecran: "Diagnostic végétal",
-    ou: "« Paysage », Diagnostic végétal, résultat",
+    ou: "« Outils », Diagnostic végétal, résultat",
     intitule: "Faire un autre diagnostic",
     motsCles: ["autre", "nouveau", "nouvelle", "diagnostic", "photo", "recommencer", "encore"],
     geste: "Sur le résultat, touchez « Nouvelle photo ».",
@@ -243,7 +243,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "diagnostic-photo-de-plus",
     ecran: "Diagnostic végétal",
-    ou: "« Paysage », Diagnostic végétal, après la photo",
+    ou: "« Outils », Diagnostic végétal, après la photo",
     intitule: "Cause demande une photo de plus",
     motsCles: ["photo", "plus", "deuxieme", "complement", "autre", "consigne", "demande"],
     geste: "Suivez la consigne écrite, puis touchez « Prendre cette photo ». « Recommencer » repart de zéro.",
@@ -254,7 +254,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "diagnostic-sans-conclusion",
     ecran: "Diagnostic végétal",
-    ou: "« Paysage », Diagnostic végétal, après la photo",
+    ou: "« Outils », Diagnostic végétal, après la photo",
     intitule: "Le diagnostic reste sans conclusion",
     motsCles: ["conclusion", "inconnu", "trouve", "reconnu", "rien", "echec", "confirmer"],
     geste:
@@ -265,7 +265,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "diagnostic-echoue",
     ecran: "Diagnostic végétal",
-    ou: "« Paysage », Diagnostic végétal, après la photo",
+    ou: "« Outils », Diagnostic végétal, après la photo",
     intitule: "La photo n'a pas été regardée",
     motsCles: ["regardee", "echoue", "panne", "reessayer", "marche", "analyse", "erreur"],
     geste: "Touchez « Réessayer ». Si cela recommence, ouvrez « Réglages de l’IA ».",
@@ -277,7 +277,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "securite-ouvrir-pdf",
     ecran: "Fiches de sécurité",
-    ou: "« Paysage » dans la barre du bas, puis Fiches de sécurité",
+    ou: "« Outils » dans la barre du bas, puis Fiches de sécurité",
     intitule: "Ouvrir ou enregistrer le PDF d'une fiche de sécurité signée",
     motsCles: ["pdf", "ouvrir", "voir", "enregistrer", "telecharger", "securite", "signee", "imprimer", "ouvre", "fiche"],
     geste:
@@ -289,7 +289,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "securite-transmettre",
     ecran: "Fiches de sécurité",
-    ou: "« Paysage », Fiches de sécurité",
+    ou: "« Outils », Fiches de sécurité",
     intitule: "Transmettre une fiche de sécurité signée",
     motsCles: ["transmettre", "envoyer", "partager", "securite", "pdf", "fiche", "donneur"],
     geste: "Touchez la fiche, puis « Transmettre le PDF » et choisissez à qui l'envoyer.",
@@ -300,7 +300,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "securite-periode",
     ecran: "Fiches de sécurité",
-    ou: "« Paysage », Fiches de sécurité, en haut",
+    ou: "« Outils », Fiches de sécurité, en haut",
     intitule: "Voir les fiches de sécurité d'un autre mois, ou d'un seul jour",
     motsCles: ["mois", "jour", "annee", "date", "periode", "filtre", "filtrer", "ancienne"],
     geste:
@@ -312,7 +312,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "securite-chercher",
     ecran: "Fiches de sécurité",
-    ou: "« Paysage », Fiches de sécurité",
+    ou: "« Outils », Fiches de sécurité",
     intitule: "Chercher une fiche de sécurité par client",
     motsCles: ["chercher", "rechercher", "client", "nom", "trouver", "securite", "fiche"],
     geste: "Tapez le nom dans « Chercher un client ». La croix efface la recherche.",
@@ -326,7 +326,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "paysage-fiche",
     ecran: "Fiche de chantier",
-    ou: "« Paysage » dans la barre du bas, puis Fiche de chantier",
+    ou: "« Outils » dans la barre du bas, puis Fiche de chantier",
     intitule: "Remplir une fiche de chantier et l'envoyer au client",
     motsCles: ["fiche", "chantier", "entretien", "cocher", "rapport", "compte", "rendu", "envoyer", "passage", "intervention"],
     geste:
@@ -346,7 +346,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "fiche-chantier-autre-jour",
     ecran: "Fiche de chantier",
-    ou: "« Paysage », Fiche de chantier",
+    ou: "« Outils », Fiche de chantier",
     intitule: "Faire la fiche d'un autre jour que aujourd'hui",
     motsCles: ["jour", "date", "hier", "autre", "passage", "changer", "fiche"],
     geste:
@@ -362,7 +362,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "fiche-chantier-client",
     ecran: "Fiche de chantier",
-    ou: "« Paysage », Fiche de chantier, une fiche ouverte",
+    ou: "« Outils », Fiche de chantier, une fiche ouverte",
     intitule: "Choisir ou changer le client d'une fiche de chantier",
     motsCles: ["client", "changer", "choisir", "nommer", "ajouter", "qui", "fiche"],
     geste:
@@ -382,7 +382,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "fiche-chantier-sms-email",
     ecran: "Fiche de chantier",
-    ou: "« Paysage », Fiche de chantier, une fiche ouverte, sous le nom du client",
+    ou: "« Outils », Fiche de chantier, une fiche ouverte, sous le nom du client",
     intitule: "Envoyer la fiche par SMS ou par e-mail",
     motsCles: ["sms", "email", "mail", "texto", "message", "canal", "envoyer", "choisir"],
     geste: "Sous le nom du client, à « Envoyé par », touchez « SMS » ou « E-mail ».",
@@ -393,7 +393,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "fiche-chantier-temps",
     ecran: "Fiche de chantier",
-    ou: "« Paysage », Fiche de chantier, une fiche ouverte",
+    ou: "« Outils », Fiche de chantier, une fiche ouverte",
     intitule: "Noter le temps passé, et le montrer ou non au client",
     motsCles: ["temps", "heures", "minutes", "duree", "passe", "masquer", "cacher", "visible", "afficher"],
     geste:
@@ -404,7 +404,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "fiche-chantier-renvoyer",
     ecran: "Fiche de chantier",
-    ou: "« Paysage », Fiche de chantier, un rapport déjà envoyé",
+    ou: "« Outils », Fiche de chantier, un rapport déjà envoyé",
     intitule: "Rouvrir le message d'une fiche déjà envoyée",
     motsCles: ["renvoyer", "relancer", "message", "sms", "email", "lien", "envoye", "copier"],
     geste: "Ouvrez la fiche envoyée, puis touchez « Envoyer par SMS » ou « Envoyer par e-mail » : le message se rouvre.",
@@ -416,7 +416,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "fiche-chantier-supprimer",
     ecran: "Fiche de chantier",
-    ou: "« Paysage », Fiche de chantier, liste En cours",
+    ou: "« Outils », Fiche de chantier, liste En cours",
     intitule: "Supprimer une fiche de chantier pas encore envoyée",
     motsCles: ["supprimer", "effacer", "enlever", "retirer", "virer", "brouillon", "fiche", "croix"],
     geste: "Sous « En cours », touchez « Retirer » au bout de la ligne. « Annuler » reste quelques secondes en bas pour se raviser.",
@@ -428,7 +428,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "fiche-chantier-reprendre",
     ecran: "Fiche de chantier",
-    ou: "« Paysage », Fiche de chantier, liste En cours",
+    ou: "« Outils », Fiche de chantier, liste En cours",
     intitule: "Reprendre une fiche commencée et pas envoyée",
     motsCles: ["reprendre", "continuer", "brouillon", "commencee", "cours", "finir", "rouvrir"],
     geste: "Sous « En cours », touchez la ligne de la fiche.",
@@ -439,7 +439,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "fiche-chantier-rapports-envoyes",
     ecran: "Fiche de chantier",
-    ou: "« Paysage », Fiche de chantier, en bas",
+    ou: "« Outils », Fiche de chantier, en bas",
     intitule: "Retrouver les rapports de fiche déjà envoyés",
     motsCles: ["rapports", "envoyes", "anciens", "retrouver", "historique", "mois", "chercher", "sont"],
     geste:
@@ -453,7 +453,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "composer-ajouter-prestation",
     ecran: "Composer ma fiche",
-    ou: "« Paysage », Fiche de chantier, puis Composer ma fiche",
+    ou: "« Outils », Fiche de chantier, puis Composer ma fiche",
     intitule: "Ajouter une prestation à cocher sur la fiche",
     motsCles: ["ajouter", "prestation", "ligne", "nouvelle", "fiche", "cocher", "tache"],
     geste:
@@ -464,7 +464,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "composer-ajouter-famille",
     ecran: "Composer ma fiche",
-    ou: "« Paysage », Fiche de chantier, puis Composer ma fiche",
+    ou: "« Outils », Fiche de chantier, puis Composer ma fiche",
     intitule: "Ajouter une famille de prestations",
     motsCles: ["famille", "categorie", "rubrique", "groupe", "ajouter", "nouvelle", "creer"],
     geste: "En bas, touchez « Ajouter une famille », écrivez son nom et sa première prestation, puis « Créer la famille ».",
@@ -474,7 +474,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "composer-renommer",
     ecran: "Composer ma fiche",
-    ou: "« Paysage », Fiche de chantier, puis Composer ma fiche",
+    ou: "« Outils », Fiche de chantier, puis Composer ma fiche",
     intitule: "Renommer une prestation ou une famille",
     motsCles: ["renommer", "nom", "modifier", "corriger", "changer", "prestation", "famille", "libelle"],
     geste: "Touchez le nom de la prestation ou de la famille et corrigez-le : c'est enregistré dès que vous quittez la case.",
@@ -485,7 +485,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "composer-retirer-prestation",
     ecran: "Composer ma fiche",
-    ou: "« Paysage », Fiche de chantier, puis Composer ma fiche",
+    ou: "« Outils », Fiche de chantier, puis Composer ma fiche",
     intitule: "Retirer une prestation de la fiche",
     motsCles: ["retirer", "supprimer", "enlever", "effacer", "virer", "prestation", "ligne", "croix"],
     geste: "Touchez « Retirer » au bout de la prestation. « Annuler » reste quelques secondes en bas pour se raviser.",
@@ -496,7 +496,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "composer-retirer-famille",
     ecran: "Composer ma fiche",
-    ou: "« Paysage », Fiche de chantier, puis Composer ma fiche",
+    ou: "« Outils », Fiche de chantier, puis Composer ma fiche",
     intitule: "Retirer une famille entière et ses prestations",
     motsCles: ["retirer", "supprimer", "enlever", "effacer", "famille", "categorie", "rubrique", "toute"],
     geste: "Au pied de la carte de la famille, touchez « Retirer la famille ». « Annuler » reste quelques secondes en bas pour se raviser.",
@@ -725,8 +725,8 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     id: "paysage-composer-ma-fiche",
     ecran: "Composer ma fiche",
     // **Elle a quitté les Réglages le 26 août 2026**, à sa demande. Le mode
-    // d'emploi le dit à l'endroit où il cherchera : « Paysage », pas « Réglages ».
-    ou: "« Paysage » dans la barre du bas, Fiche de chantier, puis la carte « Composer ma fiche » sous le titre",
+    // d'emploi le dit à l'endroit où il cherchera : « Outils », pas « Réglages ».
+    ou: "« Outils » dans la barre du bas, Fiche de chantier, puis la carte « Composer ma fiche » sous le titre",
     intitule: "Composer la fiche qu'on coche sur un chantier d'entretien",
     motsCles: ["fiche", "entretien", "modele", "composer", "famille", "prestation", "cocher", "tonte", "rubrique"],
     // **Le modèle est posé d'office depuis le 29 septembre 2026** (sa réponse
@@ -743,7 +743,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
   {
     id: "paysage-diagnostic",
     ecran: "Diagnostic végétal",
-    ou: "Paysage, puis Diagnostic végétal",
+    ou: "Outils, puis Diagnostic végétal",
     intitule: "Savoir ce qu'a un arbre ou une plante",
     motsCles: ["diagnostic", "vegetal", "maladie", "arbre", "feuille", "champignon", "photo", "anomalie", "ecorce"],
     geste: "Appuyez sur « Prendre une photo » et photographiez la zone anormale.",

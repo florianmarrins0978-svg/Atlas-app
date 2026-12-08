@@ -142,6 +142,30 @@ cas("SEULS LES SALARIÉS COCHÉS CE JOUR-LÀ, jamais le patron quand il en a", (
   assert.ok(!r.some((i) => i.numero === 0), "le patron est entré alors qu'il a des salariés");
 });
 
+cas("LE PATRON QUI S'EST COCHÉ tape ses heures, n° 0 en tête (migration 0216)", () => {
+  // Sa case du 7 décembre 2026 : coché « Vous » sur la demi-journée, il est sur
+  // le chantier, et ses heures vont sur l'attestation du client.
+  const r = intervenantsDuJour({
+    ...base,
+    coches: [
+      { chantierId: "c1", jour: JOUR, demi: "matin", rang: 1 },
+      { chantierId: "c1", jour: null, demi: "matin", rang: 0 },
+    ],
+  });
+  assert.deepEqual(r, [
+    { numero: 0, nom: "Thomas Leroy", libelle: "Thomas Leroy" },
+    { numero: 1, nom: "Martin Julien", libelle: "Martin Julien" },
+  ]);
+});
+
+cas("le patron coché un AUTRE jour ne tape rien aujourd'hui", () => {
+  const r = intervenantsDuJour({
+    ...base,
+    coches: [{ chantierId: "c1", jour: "2026-11-06", demi: "matin", rang: 0 }],
+  });
+  assert.deepEqual(r, []);
+});
+
 cas("un salarié en congé ce jour-là ne tape pas d'heures", () => {
   const r = intervenantsDuJour({
     ...base,

@@ -422,6 +422,25 @@ export function lignesParCategorie<T extends { tauxTva?: string | null }>(
 }
 
 /**
+ * LES TAUX SE NOMMENT-ILS À L'ÉCRAN ? Dès qu'une catégorie n'est pas celle du
+ * document, et pas seulement quand il y en a deux.
+ *
+ * **Sa remarque du 7 décembre 2026 :** une TVA à 10 % ajoutée sur un devis qui
+ * n'a aucune ligne au taux du devis, il écrit, puis « Main d'œuvre » : la main
+ * d'œuvre partait sous une TVA à 20 % qui s'ouvrait d'elle-même. L'écran lisait
+ * « une seule catégorie » comme « la catégorie du devis » : il taisait le titre
+ * de la sienne, écrivait « TVA (20 %) » au-dessus d'un montant calculé à 10 %,
+ * et ses boutons posaient leurs lignes au taux du devis.
+ *
+ * Une seule catégorie qui n'est pas au taux du document se nomme donc comme
+ * deux. Le papier n'a jamais eu le défaut : il écrit le taux de chaque ligne.
+ */
+export function tauxANommer(categories: readonly { taux: string }[], tauxDuDocument: string): boolean {
+  if (categories.length > 1) return true;
+  return categories.length === 1 && categories[0]!.taux !== new Decimal(tauxDuDocument).toFixed(2);
+}
+
+/**
  * Ce que le document écrit sous le total — l'arrangement B, tel qu'il l'a choisi.
  *
  * Écrit ici et pas dans l'écran : la même phrase doit sortir à l'identique sur
