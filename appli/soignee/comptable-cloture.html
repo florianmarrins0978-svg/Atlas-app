@@ -57,8 +57,28 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
 .avance + .avance { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--atlas-lineSoft); }
 .avance-nom { margin: 0; font-size: 15px; font-weight: 600; }
 .avance-nom small { display: block; margin-top: 2px; font-weight: 400; color: var(--atlas-inkSoft); }
-.joint { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.joint .ico { width: 20px; height: 20px; }
+/* Oui et Non : la réponse choisie prend une couleur pleine, et sa coche.
+   Sa remarque du 8 décembre : « ça reste blanc sur crème, c'est pas bon, il
+   faut mettre une couleur, par exemple vert et rouge ». Les jetons de montant
+   (entrée, sortie) tiennent au moins 4,5 contre 1 avec la crème, dans les
+   huit chartes, sombres comprises. La coche dit la réponse sans la couleur. */
+.oui-non button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.oui-non button .ico { display: none; width: 18px; height: 18px; }
+.oui-non button[aria-pressed="true"] .ico { display: inline-block; }
+.oui-non button[aria-pressed="true"][data-r="oui"] { background: var(--atlas-montantEntree); color: var(--atlas-cream); box-shadow: none; }
+.oui-non button[aria-pressed="true"][data-r="non"] { background: var(--atlas-montantSortie); color: var(--atlas-cream); box-shadow: none; }
+
+/* Le tableau du prêt : photographié, ou importé (un PDF, une image). */
+.joints { margin: 4px 0 10px; }
+.joints:empty { display: none; }
+.joint { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.joint + .joint { border-top: 1px solid var(--atlas-lineSoft); }
+.joint > .ico { width: 22px; height: 22px; flex: none; color: var(--atlas-or); }
+.joint-nom { flex: 1; min-width: 0; }
+.joint-nom b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.joint-nom small { display: block; font-size: 13.5px; color: var(--atlas-inkSoft); }
+.joindre { display: flex; flex-wrap: wrap; gap: 10px; }
+.joindre .bouton { flex: 1 1 140px; }
 .ligne .montant-ligne { font: 400 17px/1.2 var(--serif); font-variant-numeric: tabular-nums lining-nums; color: var(--atlas-ink); }
 .pret { margin: 0 0 4px; }
 
@@ -113,7 +133,10 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
 .reponse h3 { margin: 0; font: 400 12.5px/1.3 var(--serif); }
 .reponse p { margin: 4px 0 0; font-size: 9.5px; }
 .reponse .attend { color: #b3392b; font-weight: 700; }
-.photo-jointe { display: grid; place-items: center; height: 330px; margin-top: 12px; border-radius: 2px; background: #ece9e1; font: 400 13px/1.3 var(--serif); color: #1c1c1a; }
+/* Les photos se partagent ce qui reste de la page, sans jamais passer sous son pied. */
+.photo-jointe { display: block; flex: 1 1 0; min-height: 0; width: 100%; margin-top: 12px; object-fit: contain; background: #ece9e1; }
+.pdf-joint { margin-top: 12px; padding: 10px 12px; background: #ece9e1; font-size: 10px; }
+.pdf-joint b { font-weight: 700; }
 
 /* ─── Imprimer le PDF : seules les pages partent, à la taille A4 ──────────── */
 @media print {
@@ -163,9 +186,9 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
               <div class="question">
                 <p class="question-titre">Du stock au 31 mars ?</p>
                 <p class="second">Plants, terre, matériaux achetés et pas encore posés.</p>
-                <div class="choix" role="group" aria-label="Du stock au 31 mars">
-                  <button type="button" data-q="stock" data-r="non" aria-pressed="false">Non</button>
-                  <button type="button" data-q="stock" data-r="oui" aria-pressed="false" data-montre="stock-detail">Oui</button>
+                <div class="choix oui-non" role="group" aria-label="Du stock au 31 mars">
+                  <button type="button" data-q="stock" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="stock" data-r="oui" aria-pressed="false" data-montre="stock-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
                 </div>
                 <label class="champ" id="stock-detail" hidden><span class="champ-libelle">Au prix d'achat, hors taxe</span><input class="champ-saisie chiffre" id="stock-montant" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
               </div>
@@ -173,9 +196,9 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
               <div class="question">
                 <p class="question-titre">Du matériel vendu, donné ou jeté ?</p>
                 <p class="second">Pendant l'exercice.</p>
-                <div class="choix" role="group" aria-label="Du matériel vendu, donné ou jeté">
-                  <button type="button" data-q="cession" data-r="non" aria-pressed="false">Non</button>
-                  <button type="button" data-q="cession" data-r="oui" aria-pressed="false" data-montre="cession-detail">Oui</button>
+                <div class="choix oui-non" role="group" aria-label="Du matériel vendu, donné ou jeté">
+                  <button type="button" data-q="cession" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="cession" data-r="oui" aria-pressed="false" data-montre="cession-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
                 </div>
                 <div class="detail" id="cession-detail" hidden>
                   <label class="champ"><span class="champ-libelle">Quoi</span><input class="champ-saisie" id="cession-quoi" autocomplete="off" placeholder="Ancienne tondeuse"></label>
@@ -186,9 +209,9 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
               <div class="question">
                 <p class="question-titre">Une facture de fournisseur pas encore reçue ?</p>
                 <p class="second">Pour un achat ou un travail reçu avant le 31 mars.</p>
-                <div class="choix" role="group" aria-label="Une facture de fournisseur pas encore reçue">
-                  <button type="button" data-q="fnp" data-r="non" aria-pressed="false">Non</button>
-                  <button type="button" data-q="fnp" data-r="oui" aria-pressed="false" data-montre="fnp-detail">Oui</button>
+                <div class="choix oui-non" role="group" aria-label="Une facture de fournisseur pas encore reçue">
+                  <button type="button" data-q="fnp" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="fnp" data-r="oui" aria-pressed="false" data-montre="fnp-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
                 </div>
                 <div class="detail" id="fnp-detail" hidden>
                   <label class="champ"><span class="champ-libelle">Fournisseur</span><input class="champ-saisie" id="fnp-qui" autocomplete="off" placeholder="Pépinières du Lac"></label>
@@ -199,9 +222,9 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
               <div class="question">
                 <p class="question-titre">Un client qui ne paiera pas ?</p>
                 <p class="second">Parmi ceux qui vous doivent encore.</p>
-                <div class="choix" role="group" aria-label="Un client qui ne paiera pas">
-                  <button type="button" data-q="perdu" data-r="non" aria-pressed="false">Non</button>
-                  <button type="button" data-q="perdu" data-r="oui" aria-pressed="false" data-montre="perdu-detail">Oui</button>
+                <div class="choix oui-non" role="group" aria-label="Un client qui ne paiera pas">
+                  <button type="button" data-q="perdu" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="perdu" data-r="oui" aria-pressed="false" data-montre="perdu-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
                 </div>
                 <div class="detail" id="perdu-detail" hidden></div>
               </div>
@@ -209,15 +232,21 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
               <div class="question" id="q-pret">
                 <p class="question-titre">Le tableau de votre prêt</p>
                 <p class="second pret" id="pret-resume"></p>
-                <div class="joint" id="pret-joint"></div>
+                <div class="joints" id="pret-joints"></div>
+                <div class="joindre">
+                  <button class="bouton bouton-creux bouton-petit" type="button" data-choisir="pret-photo"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg>Photographier</button>
+                  <button class="bouton bouton-creux bouton-petit" type="button" data-choisir="pret-fichier"><svg class="ico" aria-hidden="true"><use href="#i-importer"/></svg>Importer un fichier</button>
+                </div>
+                <input type="file" id="pret-photo" accept="image/*" capture="environment" hidden>
+                <input type="file" id="pret-fichier" accept="application/pdf,image/*" multiple hidden>
               </div>
 
               <div class="question">
                 <p class="question-titre">Payé d'avance ?</p>
                 <p class="second">Une assurance, un loyer qui couvre après le 31 mars.</p>
-                <div class="choix" role="group" aria-label="Payé d'avance">
-                  <button type="button" data-q="avance" data-r="non" aria-pressed="false">Non</button>
-                  <button type="button" data-q="avance" data-r="oui" aria-pressed="false" data-montre="avance-detail">Oui</button>
+                <div class="choix oui-non" role="group" aria-label="Payé d'avance">
+                  <button type="button" data-q="avance" data-r="non" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Non</button>
+                  <button type="button" data-q="avance" data-r="oui" aria-pressed="false" data-montre="avance-detail"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg>Oui</button>
                 </div>
                 <div class="detail" id="avance-detail" hidden></div>
               </div>
@@ -400,7 +429,8 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
 
   /* ─── Ce que le patron a répondu : relu sur l'écran, jamais retenu à part ─── */
   var ecran = document.getElementById("ecran-cloture");
-  var pretJoint = false;
+  /* Ce qu'il a joint, gardé dans le téléphone : rien ne part tant qu'il n'envoie pas. */
+  var joints = [];
 
   function reponse(q) {
     var b = ecran.querySelector('[data-q="' + q + '"][aria-pressed="true"]');
@@ -422,7 +452,7 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
       fnp: reponse("fnp"), fnpQui: document.getElementById("fnp-qui").value.trim(), fnpMontant: lireMontant(document.getElementById("fnp-montant").value),
       perdu: reponse("perdu"), perdus: perdus,
       avance: reponse("avance"), avances: avances,
-      pret: pretJoint
+      pret: joints.length > 0
     };
   }
   function nombreDeReponses(s) {
@@ -458,11 +488,26 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   }).join("");
 
   document.getElementById("pret-resume").textContent = PRET.banque + ", " + ECHEANCES.length + " échéances de " + eur(PRET.echeance) + ". Votre comptable y lit les intérêts.";
-  function peindrePret() {
-    document.getElementById("pret-joint").innerHTML = pretJoint
-      ? '<span class="etat" data-ton="vert">Joint, 2 pages</span><button class="bouton-texte alerte" type="button" id="pret-retirer">Retirer</button>'
-      : '<button class="bouton bouton-creux bouton-petit" type="button" id="pret-ajouter"><svg class="ico" aria-hidden="true"><use href="#i-photo"/></svg>Photographier le tableau</button>';
+  function taille(octets) {
+    return octets < 1048576 ? Math.max(1, Math.round(octets / 1024)) + "\u00a0Ko" : (octets / 1048576).toFixed(1).replace(".", ",") + "\u00a0Mo";
   }
+  function estPdf(j) { return j.type === "application/pdf" || /\.pdf$/i.test(j.nom); }
+  function peindrePret() {
+    document.getElementById("pret-joints").innerHTML = joints.map(function (j, i) {
+      return '<div class="joint"><svg class="ico" aria-hidden="true"><use href="#i-' + (estPdf(j) ? "document" : "photo") + '"/></svg><span class="joint-nom"><b>' + esc(j.nom) +
+        "</b><small>" + (estPdf(j) ? "PDF" : "Photo") + ", " + taille(j.taille) + '</small></span><button class="bouton-texte alerte" type="button" data-retirer="' + i + '" aria-label="Retirer ' + esc(j.nom) + '">Retirer</button></div>';
+    }).join("");
+  }
+  function joindre(fichiers) {
+    Array.prototype.forEach.call(fichiers, function (f) {
+      joints.push({ nom: f.name || "Photo", type: f.type, taille: f.size, url: URL.createObjectURL(f) });
+    });
+    peindrePret(); rendrePdf();
+  }
+  ["pret-photo", "pret-fichier"].forEach(function (id) {
+    var champ = document.getElementById(id);
+    champ.addEventListener("change", function () { if (champ.files.length) joindre(champ.files); champ.value = ""; });
+  });
 
   /* ─── Le PDF ─────────────────────────────────────────────────────────────── */
   function page(n, total, dedans) {
@@ -483,7 +528,7 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
       [7, "Votre prêt", "2033-A case 156"],
       [8, "Vos réponses, et ce qui reste à classer", "2033-A cases 050, 092 et 166"]
     ];
-    if (total > 8) sommaire.push([9, "Le tableau du prêt, en photo", "2033-B case 294"]);
+    if (total > 8) sommaire.push([9, "Le tableau du prêt, joint", "2033-B case 294"]);
     return '<span class="etiq">Pour votre comptable</span><h2 class="couv-titre">Dossier de clôture</h2><p class="couv-periode">Exercice du ' + date(EXERCICE.du) + " au " + date(EXERCICE.au) + "</p>" +
       '<div class="couv-qui"><div><span class="etiq">Entreprise</span><p><b>' + ENT.nom + ", " + ENT.forme + "</b><br>" + ENT.adresse + "<br>SIRET " + ENT.siret + "</p></div>" +
       '<div><span class="etiq">TVA</span><p>Sur les encaissements<br>Régime réel simplifié</p></div>' +
@@ -595,7 +640,7 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
       ECHEANCES.map(function (e) { return "<tr><td>" + date(e.le) + "</td><td>" + PRET.libelle + '</td><td class="d">' + eur(e.montant) + "</td></tr>"; }).join("") +
       '<tr class="total"><td colspan="2">Total payé dans l\'exercice</td><td class="d">' + eur(PRET_TOTAL) + "</td></tr></tbody></table>" +
       '<p class="mot">Chaque échéance mêle capital et intérêts : le tableau du prêt les sépare. ' +
-      (s.pret ? "<b>Il est joint en photo, page 9.</b>" : attend("Le tableau n'est pas encore joint.")) + "</p>";
+      (s.pret ? "<b>Il est joint, page 9.</b>" : attend("Le tableau n'est pas encore joint.")) + "</p>";
   }
 
   function pageReponses(s) {
@@ -626,17 +671,28 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
       }).join("") + "</tbody></table>" + pour("compte d'attente 471, à vider avant le bilan.") + "</div>";
   }
 
-  function pagePhotos() {
-    return tete("Le tableau du prêt, en photo", "<span>2 pages</span>") + pour("intérêts de l'exercice, 2033-B case 294.") +
-      '<div class="photo-jointe">Photo du tableau, page 1</div><div class="photo-jointe">Photo du tableau, page 2</div>';
+  /* Les photos, deux par page ; un PDF importé se dit sur la première, et part
+     tel quel à la suite du dossier. */
+  function pagesDuTableau() {
+    var photos = joints.filter(function (j) { return !estPdf(j); });
+    var pdfs = joints.filter(estPdf);
+    var pages = [];
+    for (var i = 0; i < Math.max(1, Math.ceil(photos.length / 2)); i++) pages.push(photos.slice(i * 2, i * 2 + 2));
+    return pages.map(function (lot, n) {
+      return tete("Le tableau du prêt", "<span>" + joints.length + (joints.length > 1 ? " fichiers joints" : " fichier joint") + "</span>") +
+        (n === 0 ? pour("intérêts de l'exercice, 2033-B case 294.") + pdfs.map(function (j) {
+          return '<p class="pdf-joint"><b>' + esc(j.nom) + "</b>, PDF de " + taille(j.taille) + ", joint à la suite de ce dossier.</p>";
+        }).join("") : "") +
+        lot.map(function (j) { return '<img class="photo-jointe" src="' + j.url + '" alt="' + esc(j.nom) + '">'; }).join("");
+    });
   }
 
   var bureau = document.getElementById("bureau");
   function rendrePdf() {
     var s = etat();
-    var total = s.pret ? 9 : 8;
-    var pages = [pageCouverture(total), pageVentes(), pageCreances(s), pageAFacturer(), pageDAvance(), pageMateriel(s), pagePret(s), pageReponses(s)];
-    if (s.pret) pages.push(pagePhotos());
+    var tableau = s.pret ? pagesDuTableau() : [];
+    var total = 8 + tableau.length;
+    var pages = [pageCouverture(total), pageVentes(), pageCreances(s), pageAFacturer(), pageDAvance(), pageMateriel(s), pagePret(s), pageReponses(s)].concat(tableau);
     var haut = bureau.scrollTop;
     bureau.innerHTML = pages.map(function (p, i) { return page(i + 1, total, p); }).join("");
     bureau.scrollTop = haut;
@@ -677,8 +733,16 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   ecran.addEventListener("click", function (e) {
     var ligne = e.target.closest("[data-page]");
     if (ligne) { allerA(Number(ligne.getAttribute("data-page")), ligne.querySelector(".ligne-nom").textContent); return; }
-    if (e.target.closest("#pret-ajouter")) { pretJoint = true; peindrePret(); rendrePdf(); document.getElementById("pret-retirer").focus(); return; }
-    if (e.target.closest("#pret-retirer")) { pretJoint = false; peindrePret(); rendrePdf(); document.getElementById("pret-ajouter").focus(); return; }
+    var choisir = e.target.closest("[data-choisir]");
+    if (choisir) { document.getElementById(choisir.getAttribute("data-choisir")).click(); return; }
+    var retirer = e.target.closest("[data-retirer]");
+    if (retirer) {
+      var j = joints.splice(Number(retirer.getAttribute("data-retirer")), 1)[0];
+      URL.revokeObjectURL(j.url);
+      peindrePret(); rendrePdf();
+      ecran.querySelector('[data-choisir="pret-fichier"]').focus();
+      return;
+    }
     if (e.target.closest("[data-assistant]")) { Kit.note(ecran, "L'assistant répondrait ici : « c'est quoi, une facture à établir ? »"); return; }
     if (e.target.closest("[data-q], .bascule, [data-choix]")) setTimeout(rendrePdf, 0);
   });
