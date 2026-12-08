@@ -187,7 +187,7 @@ ${fontes}
 .fs-bandeau { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: var(--atlas-card, #faf9f5);
   border-top: 1px solid var(--atlas-line, rgba(28,28,26,0.12)); padding-bottom: env(safe-area-inset-bottom); }
 .fs-bandeau[hidden] { display: none; }
-.fs-dedans { max-width: 28rem; margin: 0 auto; }
+.fs-dedans { position: relative; max-width: 28rem; margin: 0 auto; }
 .fs-rangee { display: flex; align-items: center; gap: 2px; padding: 4px 8px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .fs-rangee::-webkit-scrollbar { display: none; }
 .fs-rangee[data-suite="oui"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
@@ -219,6 +219,16 @@ ${fontes}
 
 .fs-deroulant { position: relative; display: block; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; border-bottom: 1px solid var(--atlas-line, rgba(28,28,26,0.12)); }
 .fs-deroulant[hidden] { display: none; }
+/* La police et la taille s'ouvrent contre leur bouton, vers le haut : le
+   clavier est dessous, et une page ne peint rien sur lui. La taille tient deux
+   centimètres et défile au doigt (sa demande du 8 décembre). */
+.fs-flottant { position: absolute; z-index: 2; width: max-content; max-width: calc(100vw - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 4px 0;
+  background: var(--atlas-card, #faf9f5); border: 1px solid var(--atlas-line, rgba(28,28,26,0.12)); border-radius: 12px; box-shadow: 0 10px 28px rgba(28,28,26,0.18); }
+.fs-flottant[hidden] { display: none; }
+.fs-flottant[data-fs-rangee="taille"] { max-height: 124px; }
+.fs-flottant[data-fs-rangee="police"] { max-height: 204px; }
+.fs-flottant .fs-ligne { min-height: 40px; grid-template-columns: 16px auto auto; gap: 8px; padding: 0 14px 0 10px; font-size: 16px; white-space: nowrap; }
+.fs-flottant .fs-ligne svg { width: 16px; height: 16px; }
 .fs-ligne { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 18px 0 14px;
   border: 0; background: transparent; color: var(--atlas-ink, #1c1c1a); font: inherit; font-size: 17px; text-align: left; cursor: pointer;
   font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; transition: background-color 140ms ease; }
@@ -278,7 +288,14 @@ const SCRIPT_EN_PLUS = `
   let tailleVoulue = 16;
   let enGeste = false;
   let minuteur = null;
-  const dire = (t) => { const d = document.querySelector(".planche-dit"); d.textContent = t; d.classList.add("visible"); clearTimeout(minuteur); minuteur = setTimeout(() => d.classList.remove("visible"), 2800); };
+  // Clavier ouvert, l'iPhone fait glisser ce qu'on voit : le haut de la page
+  // n'est plus le haut de l'écran, et le message s'y perdait (8 décembre).
+  const dire = (t) => {
+    const d = document.querySelector(".planche-dit");
+    d.style.top = Math.round((window.visualViewport ? visualViewport.offsetTop : 0) + 14) + "px";
+    d.textContent = t; d.classList.add("visible");
+    clearTimeout(minuteur); minuteur = setTimeout(() => d.classList.remove("visible"), 2800);
+  };
   const element = (n) => (n && n.nodeType === 1 ? n : n && n.parentElement);
   const zoneDe = (n) => element(n)?.closest('[data-fs="zone"]') || null;
   const bandeau = () => document.querySelector("[data-planche]:not([hidden]) .fs-bandeau");
@@ -406,8 +423,35 @@ const SCRIPT_EN_PLUS = `
     return { fautes, espaces };
   };
 
-  const QUE_CHOISIR = "Choisissez d’abord des mots : restez appuyé sur un mot, puis tirez.";
+  const QUE_CHOISIR = "Touchez d’abord un mot, ou choisissez-en plusieurs.";
   const executer = (cmd, valeur, css) => { document.execCommand("styleWithCSS", false, css); document.execCommand(cmd, false, valeur); };
+
+  // Comme Word : sans mots choisis, le geste prend le mot du curseur, et
+  // Effacer prend la ligne ; le curseur revient ensuite à sa place. L'iPhone
+  // pose le curseur au bout du mot touché, d'où « dans le mot ou contre lui ».
+  // Sans cela, le surligné et l'effacement ne montraient rien (8 décembre).
+  const MOT = /[\\p{L}\\p{N}-]/u;
+  const SUR_LES_MOTS = new Set(["gras", "italique", "souligne", "barre", "surligne", "effacer", "appliquer-couleur"]);
+  const ligneDe = (z, n) => { for (let e = element(n); e && e !== z; e = e.parentElement) if (e.tagName === "DIV" || e.tagName === "LI") return e; return z; };
+  const etendue = (z, ici, toute) => {
+    const ligne = ligneDe(z, ici.startContainer);
+    const r = document.createRange();
+    if (toute) { r.selectNodeContents(ligne); return ligne.textContent ? r : null; }
+    const texte = ligne.textContent;
+    const avant = document.createRange(); avant.selectNodeContents(ligne); avant.setEnd(ici.startContainer, ici.startOffset);
+    let d = avant.toString().length, f = d;
+    while (d > 0 && MOT.test(texte[d - 1])) d--;
+    while (f < texte.length && MOT.test(texte[f])) f++;
+    if (d === f) return null;
+    const w = document.createTreeWalker(ligne, NodeFilter.SHOW_TEXT);
+    let vu = 0, pose = false;
+    for (let t = w.nextNode(); t; t = w.nextNode()) {
+      if (!pose && d < vu + t.length) { r.setStart(t, d - vu); pose = true; }
+      if (pose && f <= vu + t.length) { r.setEnd(t, f - vu); break; }
+      vu += t.length;
+    }
+    return r;
+  };
   const faire = (o) => {
     const z = zoneCourante;
     if (!z) return;
@@ -419,9 +463,15 @@ const SCRIPT_EN_PLUS = `
     if (cmd === "annuler" || cmd === "retablir") { revenir(z, cmd); fermer(); marquer(); return; }
     if (cmd === "autre-couleur") { basculerSpectre(o); return; }
     const s = getSelection();
-    const vide = !s.rangeCount || s.isCollapsed;
-    if (cmd === "effacer" && vide) { dire(QUE_CHOISIR); return; }
+    let curseur = null;
+    if (s.rangeCount && s.isCollapsed && (SUR_LES_MOTS.has(cmd) || o.dataset.fsFamille !== undefined || o.dataset.fsTaille || o.dataset.fsCouleur)) {
+      const r = etendue(z, s.getRangeAt(0), cmd === "effacer");
+      if (r) { curseur = choixEnChiffres(z); s.removeAllRanges(); s.addRange(r); }
+      else if (cmd === "effacer") { dire("Rien à effacer ici."); return; }
+      else if (cmd === "surligne") { dire(QUE_CHOISIR); return; }
+    }
     const h = histoire(z);
+    const avant = z.innerHTML;
     retenir(z); h.geste = true; enGeste = true;
     try {
       if (ETATS[cmd]) executer(ETATS[cmd], null, false);
@@ -439,6 +489,11 @@ const SCRIPT_EN_PLUS = `
         poserChoix(z, null);
       }
     } finally { enGeste = false; }
+    if (cmd === "effacer" && z.innerHTML === avant) { h.avant.pop(); dire("Rien à effacer ici."); }
+    if (curseur) poserChoix(z, curseur);
+    // Encore choisis, les mots restent sous le voile de la sélection, et le
+    // surligné ne se voit pas : le curseur passe au bout.
+    else if (cmd === "surligne") getSelection().collapseToEnd();
     if (o.dataset.fsFamille !== undefined || o.dataset.fsTaille || o.dataset.fsCouleur || o.dataset.fsSymbole || cmd === "appliquer-couleur") fermer();
     marquer();
     degager();
@@ -527,17 +582,37 @@ const SCRIPT_EN_PLUS = `
     const choisi = r.querySelector('[aria-pressed="true"]');
     if (r.classList.contains("fs-rangee")) { choisi?.scrollIntoView({ inline: "center", block: "nearest" }); suite(r); }
     else {
-      // Une liste qui défile : jamais plus haute que la moitié de ce qu'on voit
-      // au-dessus du clavier, et ouverte sur ce qui est choisi.
-      const vu = window.visualViewport ? visualViewport.height : innerHeight;
-      r.style.maxHeight = Math.round(Math.min(320, vu * 0.5)) + "px";
+      if (r.classList.contains("fs-flottant")) poserContre(r, o);
+      else {
+        // Le nuancier : jamais plus haut que la moitié de ce qu'on voit
+        // au-dessus du clavier.
+        const vu = window.visualViewport ? visualViewport.height : innerHeight;
+        r.style.maxHeight = Math.round(Math.min(320, vu * 0.5)) + "px";
+      }
+      // Ouvert sur ce qui est choisi.
       r.scrollTop = choisi ? choisi.offsetTop - r.clientHeight / 2 + choisi.offsetHeight / 2 : 0;
     }
     degager();
   };
+  // La liste se pose juste au-dessus de son bouton, son bord gauche sur le
+  // sien, sans jamais sortir de l'écran.
+  const poserContre = (r, o) => {
+    const dedans = r.parentElement.getBoundingClientRect(), bouton = o.getBoundingClientRect();
+    r.style.minWidth = Math.round(bouton.width) + "px";
+    r.style.bottom = Math.round(dedans.bottom - bouton.top + 4) + "px";
+    const gauche = Math.min(Math.max(bouton.left, 8), innerWidth - 8 - r.offsetWidth);
+    r.style.left = Math.round(gauche - dedans.left) + "px";
+  };
   // Le bord droit se fond tant qu'il reste des outils à faire venir.
   const suite = (r) => { r.dataset.suite = r.scrollLeft + r.clientWidth < r.scrollWidth - 4 ? "oui" : "non"; };
-  document.addEventListener("scroll", (ev) => { if (ev.target.classList?.contains("fs-rangee")) suite(ev.target); }, true);
+  document.addEventListener("scroll", (ev) => {
+    if (!ev.target.classList?.contains("fs-rangee")) return;
+    suite(ev.target);
+    // Le bouton part avec les outils : sa liste ne reste pas en l'air.
+    if (ev.target.closest(".fs-bandeau")?.querySelector(".fs-flottant:not([hidden])")) fermer();
+  }, true);
+  // Toucher ailleurs que dans le bandeau referme ce qui y est ouvert.
+  document.addEventListener("pointerdown", (ev) => { if (!ev.target.closest?.(".fs-bandeau")) fermer(); }, true);
 
   // Le bandeau se pose sur le clavier, et le texte qu'on écrit reste au-dessus.
   const placer = () => {
@@ -647,9 +722,10 @@ const retouches = (etat, { description, style, icones, familles, tailles, sesCou
   const POINT = 16 / 9;
   const px = (pt) => Math.round(pt * POINT * 10) / 10;
 
-  // A : la police et la taille se déroulent, comme dans Word, et défilent.
+  // A : la police et la taille se déroulent contre leur bouton, comme dans
+  // Word, et défilent.
   const deroulant = (cle, contenu, nom) =>
-    `<div class="fs-deroulant" data-fs-rangee="${cle}" role="group" aria-label="${nom}" hidden>${contenu}</div>`;
+    `<div class="fs-flottant" data-fs-rangee="${cle}" role="group" aria-label="${nom}" hidden>${contenu}</div>`;
   const ligne = (attrs, contenu, nom, apres = "") =>
     `<button type="button" class="fs-ligne" ${attrs} aria-pressed="false"${nom ? ` aria-label="${nom}"` : ""}>${icones.coche}${contenu}<span class="fs-comme">${apres}</span></button>`;
   const polices = familles
