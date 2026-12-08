@@ -132,7 +132,10 @@ const STYLE = `
 .ls-curseur::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 999px;
   background: var(--atlas-card, #faf9f5); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 10%, transparent), 0 1px 3px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 25%, transparent); }
 .ls-curseur:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; border-radius: 6px; }
-.ls-rang-curseur { padding: 2px 0 8px; }
+/* Un mot au-dessus du curseur (sa demande du 8 décembre au soir : « qu'on
+   comprenne à quoi ça sert »). */
+.ls-rang-curseur { flex-direction: column; align-items: stretch; gap: 0; padding: 12px 0 6px; }
+.ls-rang-curseur > span { font-size: 16px; }
 .ls-remettre:focus-visible, [data-ls-bascule]:focus-visible, [data-va="placer"]:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .ls-remettre { display: block; width: calc(100% - 44px); margin: 18px 22px 0; min-height: 52px; border: 0; border-radius: 999px; background: none;
   font: inherit; font-size: 16px; font-weight: 600; color: var(--atlas-ink, #1c1c1a); cursor: pointer;
@@ -245,8 +248,8 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => 
     `<div class="ls-rangs">` +
     `<div class="ls-rang"><span>En tête de page</span>${interrupteurs.tete}</div>` +
     `<div class="ls-rang"><span>En fond de page</span>${interrupteurs.fond}</div>` +
-    `<div class="ls-rang ls-rang-curseur" data-ls="intensites" hidden>` +
-    `<input type="range" class="ls-curseur" data-ls="curseur" min="0" max="100" step="1" aria-label="Intensité du fond"></div></div>` +
+    `<div class="ls-rang ls-rang-curseur" data-ls="intensites" hidden><span id="ls-visibilite">Visibilité</span>` +
+    `<input type="range" class="ls-curseur" data-ls="curseur" min="0" max="100" step="1" aria-labelledby="ls-visibilite"></div></div>` +
     `<button type="button" class="ls-remettre" data-ls="remettre" hidden>Remettre le logo comme aujourd'hui</button>` +
     (enregistre ? enregistre.outerHTML : "");
   p.querySelector('[data-ls="page"]').dataset.geometrie = JSON.stringify(geometrie);
