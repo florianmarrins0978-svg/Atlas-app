@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'accès de votre comptable</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+/*
+  L'ACCÈS PERMANENT DU COMPTABLE, son « oui » du 8 décembre 2026 : « je veux
+  bien que tu dessines la planche d'un accès permanent pour mon comptable ».
+
+  Aujourd'hui (src/app/comptable/[jeton]/) un lien par dossier, et seule
+  l'attestation s'y télécharge d'après le code. Ici : un accès qui dure, pour
+  tous les dossiers arrêtés, et un seul identifiant pour le comptable, quel que
+  soit le nombre de ses clients sur Cause.
+
+  DEUX CÔTÉS, QUI SE PILOTENT : ce que l'artisan invite ouvre la connexion du
+  comptable ; ce que le comptable télécharge s'écrit dans le journal de
+  l'artisan ; un accès retiré fait disparaître l'artisan de sa liste.
+
+  DEUX ÉCRANS NEUFS, dessinés avec le kit : ni « Votre comptable » ni l'espace
+  du comptable n'existent. Leur porte, une ligne de Pour mon comptable, se
+  posera sur le vrai écran une fois choisie (CLAUDE.md §3 bis).
+
+  Noms et adresses inventés.
+*/
+/* Les notes passent sous les deux écrans : à côté, elles n'avaient qu'un mot
+   par ligne. body.pl l'emporte sur les colonnes du kit, sans forcer. */
+body.pl .pl-scene { grid-template-columns: minmax(0, 1fr); }
+body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
+.personne + .personne { border-top: 1px solid var(--atlas-line); }
+.personne .ligne { min-height: 64px; }
+.personne .etat { margin: 0 0 14px; }
+.ouvre-ferme li { display: flex; gap: 12px; padding: 10px 0; font-size: 15px; line-height: 1.4; }
+.ouvre-ferme li + li { border-top: 1px solid var(--atlas-lineSoft); }
+.ouvre-ferme .ico { width: 20px; height: 20px; flex: none; margin-top: 1px; stroke-width: 2; }
+.ouvre-ferme .oui .ico { color: var(--atlas-montantEntree); }
+.ouvre-ferme .non .ico { color: var(--atlas-montantSortie); }
+.journal-vide { margin: 0; padding: 14px 0; }
+.fichiers { display: flex; gap: 8px; margin: 2px 0 14px 58px; }
+.fichiers button { min-height: 40px; padding: 0 14px; border-radius: 20px; font-size: 14px; font-weight: 600;
+                   color: var(--atlas-ink); box-shadow: inset 0 0 0 1px var(--atlas-line); background: transparent; }
+.fichiers button:disabled { opacity: 0.4; }
+.bloc-journal { margin-top: 24px; }
+.code { letter-spacing: 0.3em; font-variant-numeric: tabular-nums; }
+.refus { margin: 12px 0 0; color: var(--atlas-alerte); font-size: 15px; }
+.fin-plage { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 16px; }
+.fin-plage .bouton-texte { justify-content: center; }
+</style>
+</head>
+<body class="pl">
+
+<header class="pl-tete">
+  <a class="pl-sommaire" href="termines-comptable.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Pour mon comptable</a>
+  <h1 class="pl-titre">L'accès de votre comptable</h1>
+  <p class="pl-verdict">Vous l'invitez une fois. Votre comptable ouvre <b>vos dossiers arrêtés</b> quand il le faut, en lecture seule, et <b>vous voyez chaque fichier qu'il prend</b>. Un geste le retire. Touchez les boutons des deux côtés : l'un pilote l'autre.</p>
+</header>
+
+<main class="pl-scene">
+  <div class="pl-ecrans">
+
+    <!-- ═══ 1. CHEZ VOUS ═════════════════════════════════════════════════ -->
+    <div data-vue-panneau="Chez vous">
+      <p class="pl-legende">Dans Pour mon comptable</p>
+      <div class="pl-etats" data-ecran="#ecran-artisan">
+        <button type="button" data-etat="aucun" aria-pressed="true">Aucun accès</button>
+        <button type="button" data-etat="invite" aria-pressed="false">Invité</button>
+        <button type="button" data-etat="ouvert" aria-pressed="false">Accès ouvert</button>
+      </div>
+      <div class="cadre">
+        <div class="ecran" id="ecran-artisan">
+          <div class="defile">
+            <div class="tete-ronds">
+              <a class="rond-creux" href="termines-comptable.html" aria-label="Retour à Pour mon comptable"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></a>
+              <button class="rond" type="button" aria-label="Ouvrir l'assistant" data-note="L'assistant de l'appli, comme aujourd'hui."><svg class="ico" aria-hidden="true"><use href="#i-assistant"/></svg></button>
+            </div>
+            <header class="tete" style="margin-top:0"><h1 class="tete-titre moyen">Votre comptable</h1></header>
+
+            <!-- Aucun accès : l'inviter -->
+            <div data-si-etat="aucun">
+              <p class="tete-situation">Aucun accès pour l'instant.</p>
+              <div class="plage">
+                <label class="champ">
+                  <span class="champ-libelle">Son e-mail</span>
+                  <input class="champ-saisie" id="invite-email" type="email" inputmode="email" autocomplete="off" value="c.martin@cabinet-exemple.fr">
+                </label>
+                <label class="champ mt-16">
+                  <span class="champ-libelle">Son nom</span>
+                  <input class="champ-saisie" id="invite-nom" autocomplete="off" value="Claire Martin">
+                </label>
+                <p class="refus" id="invite-refus" hidden></p>
+                <button class="bouton bouton-plein mt-24" type="button" data-inviter="invite-email invite-nom invite-refus">Inviter</button>
+              </div>
+              <p class="rubrique">Ce que l'accès ouvre</p>
+              <div class="plage plage-serree">
+                <ul class="liste ouvre-ferme">
+                  <li class="oui"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span>Vos dossiers arrêtés, en PDF, Excel et FEC</span></li>
+                  <li class="oui"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span>Le dossier de clôture, une fois envoyé</span></li>
+                  <li class="non"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg><span>Ni vos clients, ni vos devis, ni votre banque</span></li>
+                  <li class="non"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg><span>Rien ne se modifie, rien ne s'envoie</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Invité ou ouvert : les personnes, et ce qu'elles ont pris -->
+            <div data-si-etat="invite ouvert" hidden>
+              <p class="tete-situation" id="situation-acces"></p>
+              <div class="plage plage-serree" id="personnes"></div>
+              <div class="fin-plage">
+                <button class="bouton bouton-creux" type="button" data-ouvre="autre">Inviter une autre personne</button>
+              </div>
+              <div class="bloc-journal" data-si-etat="ouvert" hidden>
+                <p class="rubrique">Ce qui a été téléchargé</p>
+                <div class="plage plage-serree"><ul class="liste" id="journal"></ul></div>
+              </div>
+            </div>
+          </div>
+
+          <section class="feuille" id="autre" aria-hidden="true" aria-label="Inviter une autre personne">
+            <div class="feuille-poignee"></div>
+            <div class="feuille-dedans">
+              <h2 class="feuille-titre">Inviter une autre personne</h2>
+              <label class="champ">
+                <span class="champ-libelle">Son e-mail</span>
+                <input class="champ-saisie" id="autre-email" type="email" inputmode="email" autocomplete="off" value="expert@cabinet-exemple.fr">
+              </label>
+              <label class="champ mt-16">
+                <span class="champ-libelle">Son nom</span>
+                <input class="champ-saisie" id="autre-nom" autocomplete="off" value="Paul Lemoine, expert-comptable">
+              </label>
+              <p class="refus" id="autre-refus" hidden></p>
+              <button class="bouton bouton-plein mt-24" type="button" data-inviter="autre-email autre-nom autre-refus">Inviter</button>
+            </div>
+          </section>
+
+          <section class="feuille" id="retirer" aria-hidden="true" aria-label="Retirer l'accès">
+            <div class="feuille-poignee"></div>
+            <div class="feuille-dedans">
+              <h2 class="feuille-titre" id="retirer-titre">Retirer l'accès</h2>
+              <p class="second">Plus rien ne s'ouvre pour cette personne, tout de suite. Ce qu'elle a déjà téléchargé reste chez elle.</p>
+              <button class="bouton bouton-plein mt-24" type="button" id="retirer-oui">Retirer l'accès</button>
+              <button class="bouton-texte or" type="button" data-ferme style="display:flex;width:100%;justify-content:center;margin-top:8px">Garder</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ 2. CHEZ VOTRE COMPTABLE ══════════════════════════════════════ -->
+    <div data-vue-panneau="Chez votre comptable" hidden>
+      <p class="pl-legende">Sur cause.fr, depuis son ordinateur ou son téléphone</p>
+      <div class="cadre">
+        <div class="ecran" id="ecran-comptable">
+          <div class="defile">
+
+            <!-- La connexion : un code par e-mail, à chaque fois -->
+            <div data-ecran-panneau="connexion">
+              <header class="tete" style="margin-top:28px"><h1 class="tete-titre moyen">Vos clients sur Cause</h1></header>
+              <p class="tete-situation">Pour les comptables qu'un artisan a invités.</p>
+              <div class="plage">
+                <label class="champ">
+                  <span class="champ-libelle">Votre e-mail</span>
+                  <input class="champ-saisie" id="connexion-email" type="email" inputmode="email" autocomplete="off">
+                </label>
+                <label class="champ mt-16" id="champ-code" hidden>
+                  <span class="champ-libelle">Le code reçu par e-mail</span>
+                  <input class="champ-saisie code" id="connexion-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+                </label>
+                <p class="refus" id="connexion-refus" hidden></p>
+                <button class="bouton bouton-plein mt-24" type="button" id="connexion-bouton">Recevoir un code</button>
+              </div>
+            </div>
+
+            <!-- Ses clients : tous les artisans qui l'ont invité -->
+            <div data-ecran-panneau="clients" hidden>
+              <div class="tete-ronds">
+                <button class="rond-creux" type="button" aria-label="Se déconnecter" id="deconnexion"><svg class="ico" aria-hidden="true"><use href="#i-deconnexion"/></svg></button>
+              </div>
+              <header class="tete" style="margin-top:0"><h1 class="tete-titre moyen">Vos clients</h1></header>
+              <p class="tete-situation" id="qui-connecte"></p>
+              <div class="champ-recherche"><svg class="ico"><use href="#i-loupe"/></svg>
+                <input type="text" inputmode="search" placeholder="Chercher un client" aria-label="Chercher un client" id="recherche"></div>
+              <div class="plage plage-serree mt-16"><ul class="liste" id="clients"></ul></div>
+            </div>
+
+            <!-- Un client : son dossier de clôture, ses dossiers arrêtés -->
+            <div data-ecran-panneau="client" hidden>
+              <div class="tete-ronds">
+                <button class="rond-creux" type="button" aria-label="Retour à vos clients" data-vers="clients"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></button>
+              </div>
+              <header class="tete" style="margin-top:0"><h1 class="tete-titre moyen">Atelier Démo</h1></header>
+              <p class="tete-situation">SARL, exercice clos le 31 mars.</p>
+              <p class="rubrique">À traiter</p>
+              <div class="plage plage-serree">
+                <ul class="liste">
+                  <li><a class="ligne touche" href="comptable-cloture.html#pdf">
+                    <span class="ligne-icone or"><svg class="ico" aria-hidden="true"><use href="#i-document"/></svg></span>
+                    <span class="ligne-corps"><span class="ligne-nom">Le dossier de clôture</span><span class="ligne-situation">Au 31 mars 2026. Le PDF et les écritures.</span></span>
+                    <span class="ligne-fin"><svg class="ico" aria-hidden="true"><use href="#i-suivant"/></svg></span></a></li>
+                </ul>
+              </div>
+              <p class="rubrique">Dossiers arrêtés</p>
+              <div class="plage plage-serree"><ul class="liste" id="dossiers"></ul></div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <section class="pl-notes">
+    <h2>Comment ça marche</h2>
+    <ul>
+      <li>Vous invitez votre comptable par son e-mail. Vous pouvez inviter une deuxième personne du cabinet, l'expert-comptable par exemple.</li>
+      <li>Il se connecte avec un code reçu par e-mail, à chaque fois. Aucun mot de passe à retenir, aucun à voler.</li>
+      <li>Un seul accès pour tous ses clients sur Cause : il les trouve tous au même endroit.</li>
+      <li>Il ne voit que ce que vous avez arrêté. Un mois que vous n'avez pas arrêté reste chez vous.</li>
+    </ul>
+    <h2>Ce qui vous protège</h2>
+    <ul>
+      <li>Lecture seule : rien ne se modifie, rien ne part à vos clients.</li>
+      <li>Chaque fichier téléchargé s'écrit chez vous : qui, quoi, quand.</li>
+      <li>Retirer l'accès coupe tout de suite. Ce qu'il a déjà téléchargé reste chez lui, comme un e-mail envoyé.</li>
+      <li>L'accès ne vaut que pour votre entreprise, jamais pour une autre.</li>
+    </ul>
+    <h2>Ce que ça demande</h2>
+    <ul>
+      <li>Un nouveau genre de compte, qui n'est pas un membre de votre entreprise. C'est un chantier de sécurité : il passe par la batterie entière.</li>
+      <li>La porte : une ligne « Votre comptable » dans Pour mon comptable. Elle se posera sur le vrai écran.</li>
+    </ul>
+    <h2>À trancher</h2>
+    <ul>
+      <li>Un code à chaque connexion, ou un appareil reconnu pendant 30 jours ? La planche montre le plus sûr.</li>
+      <li>Prévenir votre comptable par e-mail quand un dossier est arrêté ?</li>
+    </ul>
+  </section>
+</main>
+
+<script src="kit.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  /* ─── L'état commun aux deux côtés ─────────────────────────────────────── */
+  var MOI = "Atelier Démo";
+  var personnes = [];   // { email, nom, etat: "invite" | "ouvert", depuis }
+  var journal = [];     // { quoi, qui, quand }
+  var connecte = null;  // l'e-mail du comptable connecté
+
+  var AUTRES_CLIENTS = [
+    { nom: "Jardins du Val", sous: "Novembre arrêté le 3 décembre." },
+    { nom: "Menuiserie Roux", sous: "Rien de nouveau depuis octobre." }
+  ];
+  var DOSSIERS = [
+    { nom: "Novembre 2026", sous: "Arrêté le 3 décembre, 41 pièces.", de: "de novembre 2026" },
+    { nom: "Octobre 2026", sous: "Arrêté le 4 novembre, 38 pièces.", de: "d'octobre 2026" },
+    { nom: "Septembre 2026", sous: "Arrêté le 2 octobre, 45 pièces.", de: "de septembre 2026" }
+  ];
+
+  var artisan = document.getElementById("ecran-artisan");
+  var comptable = document.getElementById("ecran-comptable");
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function ico(n) { return '<svg class="ico" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
+  function noter(ecran, texte) { window.Kit.note(ecran, texte); }
+  function emailValide(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+  function maintenant() {
+    var d = new Date();
+    return "à l'instant, " + d.getHours() + " h " + String(d.getMinutes()).padStart(2, "0");
+  }
+  function avecAcces(email) { return personnes.filter(function (p) { return p.email === email; })[0] || null; }
+
+  /* ─── Chez vous ────────────────────────────────────────────────────────── */
+  function etatArtisan() {
+    if (!personnes.length) return "aucun";
+    return personnes.some(function (p) { return p.etat === "ouvert"; }) ? "ouvert" : "invite";
+  }
+  function poserEtat(etat) {
+    artisan.setAttribute("data-etat", etat);
+    artisan.querySelectorAll("[data-si-etat]").forEach(function (el) { el.hidden = el.getAttribute("data-si-etat").split(/\s+/).indexOf(etat) < 0; });
+    document.querySelectorAll('.pl-etats[data-ecran="#ecran-artisan"] [data-etat]').forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-etat") === etat));
+    });
+  }
+  function peindreArtisan() {
+    poserEtat(etatArtisan());
+    var ouverts = personnes.filter(function (p) { return p.etat === "ouvert"; }).length;
+    document.getElementById("situation-acces").textContent =
+      ouverts ? (ouverts > 1 ? ouverts + " personnes ont accès." : "Une personne a accès.") : "En attente de sa première connexion.";
+    document.getElementById("personnes").innerHTML = personnes.map(function (p, i) {
+      return '<div class="personne"><div class="ligne"><span class="ligne-icone or">' + ico("personne") + '</span>' +
+        '<span class="ligne-corps"><span class="ligne-nom">' + esc(p.nom || p.email) + '</span><span class="ligne-situation">' + esc(p.email) + "</span></span></div>" +
+        (p.etat === "ouvert"
+          ? '<span class="etat" data-ton="vert">Accès ouvert ' + esc(p.depuis) + "</span>"
+          : '<span class="etat" data-ton="ambre">Invitation envoyée ' + esc(p.depuis) + "</span>") +
+        '<div class="fin-plage" style="margin:-6px 0 8px;flex-direction:row;justify-content:flex-start;gap:12px">' +
+        (p.etat === "invite" ? '<button class="bouton-texte or" type="button" data-renvoyer="' + i + '">Renvoyer</button>' : "") +
+        '<button class="bouton-texte alerte" type="button" data-retirer="' + i + '">' + (p.etat === "invite" ? "Annuler l'invitation" : "Retirer l'accès") + "</button></div></div>";
+    }).join("");
+    document.getElementById("journal").innerHTML = journal.length ? journal.map(function (j) {
+      return '<li><div class="ligne"><span class="ligne-icone or">' + ico("telecharger") + '</span><span class="ligne-corps"><span class="ligne-nom">' +
+        esc(j.quoi) + '</span><span class="ligne-situation">' + esc(j.qui) + ", " + esc(j.quand) + "</span></span></div></li>";
+    }).join("") : '<li><p class="second journal-vide">Rien pour l\'instant.</p></li>';
+  }
+
+  document.addEventListener("click", function (ev) {
+    var inviter = ev.target.closest("[data-inviter]");
+    if (inviter) {
+      var ids = inviter.getAttribute("data-inviter").split(" ");
+      var email = document.getElementById(ids[0]).value.trim().toLowerCase();
+      var nom = document.getElementById(ids[1]).value.trim();
+      var refus = document.getElementById(ids[2]);
+      var raison = !emailValide(email) ? "Cette adresse e-mail ne semble pas complète." : avecAcces(email) ? "Cette personne est déjà invitée." : "";
+      refus.hidden = !raison; refus.textContent = raison;
+      if (raison) return;
+      personnes.push({ email: email, nom: nom, etat: "invite", depuis: "le 8 décembre" });
+      window.Kit.fermerFeuilles(artisan);
+      peindreArtisan();
+      if (!connecte) document.getElementById("connexion-email").value = email;
+      noter(artisan, "Invitation envoyée à " + email + ".");
+      return;
+    }
+    var renvoyer = ev.target.closest("[data-renvoyer]");
+    if (renvoyer) { noter(artisan, "Invitation renvoyée à " + personnes[Number(renvoyer.getAttribute("data-renvoyer"))].email + "."); return; }
+    var retirer = ev.target.closest("[data-retirer]");
+    if (retirer) {
+      var p = personnes[Number(retirer.getAttribute("data-retirer"))];
+      if (p.etat === "invite") { retirerPersonne(p, "Invitation annulée."); return; }
+      enCours = p;
+      document.getElementById("retirer-titre").textContent = "Retirer l'accès de " + (p.nom || p.email) + " ?";
+      window.Kit.ouvrirFeuille("retirer", retirer);
+      return;
+    }
+    /* Les boutons d'état de la planche : le kit les branche aussi, mais il ne
+       change qu'un écran. Pris avant lui, ils posent un état juste des deux côtés. */
+    var etat = ev.target.closest('.pl-etats[data-ecran="#ecran-artisan"] [data-etat]');
+    if (etat) { ev.stopPropagation(); allerA(etat.getAttribute("data-etat")); return; }
+    var n = ev.target.closest("[data-note]");
+    if (n) { ev.preventDefault(); noter(n.closest(".ecran"), n.getAttribute("data-note")); }
+  }, true);
+
+  var enCours = null;
+  document.getElementById("retirer-oui").addEventListener("click", function () {
+    window.Kit.fermerFeuilles(artisan);
+    if (enCours) retirerPersonne(enCours, "Accès retiré. Plus rien ne s'ouvre pour " + (enCours.nom || enCours.email) + ".");
+    enCours = null;
+  });
+  function retirerPersonne(p, message) {
+    personnes = personnes.filter(function (x) { return x !== p; });
+    peindreArtisan();
+    peindreComptable();
+    noter(artisan, message);
+  }
+
+  /* Les boutons d'état de la planche mènent à un état cohérent des deux côtés. */
+  function allerA(etat) {
+    if (etat === "aucun") personnes = [];
+    if (etat === "invite") personnes = [{ email: "c.martin@cabinet-exemple.fr", nom: "Claire Martin", etat: "invite", depuis: "le 8 décembre" }];
+    if (etat === "ouvert") {
+      personnes = [{ email: "c.martin@cabinet-exemple.fr", nom: "Claire Martin", etat: "ouvert", depuis: "depuis le 9 décembre" }];
+      if (!journal.length) journal = [
+        { quoi: "FEC de novembre 2026", qui: "Claire Martin", quand: "hier à 14 h 10" },
+        { quoi: "PDF de novembre 2026", qui: "Claire Martin", quand: "hier à 14 h 09" }
+      ];
+    }
+    if (etat !== "ouvert") journal = [];
+    connecte = null;
+    document.getElementById("connexion-email").value = personnes.length ? personnes[0].email : "";
+    peindreArtisan();
+    peindreComptable();
+  }
+
+  /* ─── Chez votre comptable ─────────────────────────────────────────────── */
+  function montrerPanneau(nom) {
+    comptable.querySelectorAll("[data-ecran-panneau]").forEach(function (p) { p.hidden = p.getAttribute("data-ecran-panneau") !== nom; });
+    comptable.querySelector(".defile").scrollTop = 0;
+  }
+  function peindreComptable() {
+    var moi = connecte ? avecAcces(connecte) : null;
+    if (connecte && !moi) {
+      // L'artisan a retiré l'accès pendant qu'il était connecté : sa liste le perd.
+      connecte = null;
+    }
+    if (!connecte) {
+      montrerPanneau("connexion");
+      document.getElementById("champ-code").hidden = true;
+      document.getElementById("connexion-code").value = "";
+      document.getElementById("connexion-refus").hidden = true;
+      document.getElementById("connexion-bouton").textContent = "Recevoir un code";
+      return;
+    }
+    document.getElementById("qui-connecte").textContent = moi.nom ? moi.nom + ", " + moi.email : moi.email;
+    var q = document.getElementById("recherche").value.trim().toLowerCase();
+    var tous = [{ nom: MOI, sous: "Clôture au 31 mars prête.", moi: true }].concat(AUTRES_CLIENTS)
+      .filter(function (c) { return !q || c.nom.toLowerCase().indexOf(q) >= 0; });
+    document.getElementById("clients").innerHTML = tous.length ? tous.map(function (c) {
+      return "<li>" + (c.moi ? '<button class="ligne touche" type="button" data-vers="client">' : '<button class="ligne touche" type="button" data-note="Ses dossiers, comme ceux d\'Atelier Démo.">') +
+        '<span class="ligne-icone or">' + ico("entreprise") + '</span><span class="ligne-corps"><span class="ligne-nom">' + esc(c.nom) +
+        '</span><span class="ligne-situation">' + esc(c.sous) + '</span></span><span class="ligne-fin">' + ico("suivant") + "</span></button></li>";
+    }).join("") : '<li><p class="second journal-vide">Aucun client à ce nom.</p></li>';
+    document.getElementById("dossiers").innerHTML = DOSSIERS.map(function (d, i) {
+      return '<li><div class="ligne"><span class="ligne-icone or">' + ico("document") + '</span><span class="ligne-corps"><span class="ligne-nom">' + esc(d.nom) +
+        '</span><span class="ligne-situation">' + esc(d.sous) + "</span></span></div>" +
+        '<div class="fichiers">' + ["PDF", "Excel", "FEC"].map(function (f) {
+          return '<button type="button" data-prendre="' + i + '" data-format="' + f + '">' + f + "</button>";
+        }).join("") + "</div></li>";
+    }).join("");
+  }
+
+  document.getElementById("connexion-bouton").addEventListener("click", function () {
+    var email = document.getElementById("connexion-email").value.trim().toLowerCase();
+    var refus = document.getElementById("connexion-refus");
+    var champCode = document.getElementById("champ-code");
+    if (champCode.hidden) {
+      var raison = !emailValide(email) ? "Cette adresse e-mail ne semble pas complète." :
+        !avecAcces(email) ? "Aucun artisan n'a invité cette adresse. Demandez-lui de vous inviter depuis Cause." : "";
+      refus.hidden = !raison; refus.textContent = raison;
+      if (raison) return;
+      champCode.hidden = false;
+      this.textContent = "Entrer";
+      noter(comptable, "Code envoyé à " + email + ". Sur la planche, n'importe quels six chiffres.");
+      document.getElementById("connexion-code").focus();
+      return;
+    }
+    var code = document.getElementById("connexion-code").value.replace(/\D/g, "");
+    if (code.length !== 6) { refus.hidden = false; refus.textContent = "Le code a six chiffres."; return; }
+    var p = avecAcces(email);
+    if (!p) { refus.hidden = false; refus.textContent = "L'accès a été retiré entre-temps."; return; }
+    connecte = email;
+    if (p.etat === "invite") { p.etat = "ouvert"; p.depuis = "depuis aujourd'hui"; }
+    peindreArtisan();
+    peindreComptable();
+    montrerPanneau("clients");
+  });
+  document.getElementById("deconnexion").addEventListener("click", function () { connecte = null; peindreComptable(); });
+  document.getElementById("recherche").addEventListener("input", peindreComptable);
+  comptable.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-prendre]");
+    if (!b) return;
+    var moi = avecAcces(connecte);
+    if (!moi) { peindreComptable(); return; }
+    var d = DOSSIERS[Number(b.getAttribute("data-prendre"))];
+    var quoi = b.getAttribute("data-format") + " " + d.de;
+    journal.unshift({ quoi: quoi, qui: moi.nom || moi.email, quand: maintenant() });
+    peindreArtisan();
+    noter(comptable, "Téléchargé : " + quoi + ". L'artisan le voit dans Votre comptable.");
+  });
+
+  allerA("aucun");
+})();
+</script>
+</body>
+</html>

@@ -4,16 +4,32 @@
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-cloture.html`. Sa demande : prémâcher le bilan du comptable. L'analyse : `docs/comptable-pre-macher-le-bilan.md`.
 
-| Ce qu'il doit trancher | |
+| | |
 |---|---|
-| les 8 pages et les 6 questions | lui vont-elles ? |
-| le prorata | Cause propose une part (jours du planning, passages, mois) ou donne seulement les faits |
-| les ventes | un compte 706 par taux de TVA, ou un seul |
-| l'accès permanent du comptable | sa planche, à dessiner sur les vrais écrans (serveur à lancer : son « oui » d'abord) |
+| **tranché le 8 décembre** | le prorata : Cause calcule ET montre ce qui a donné le chiffre ; un compte de vente par taux de TVA (706100, 706200, 706300, 706400 en exemple, les numéros du comptable dans Réglages) ; ce que reçoit le comptable doit s'importer dans son logiciel et s'y modifier (Cegid) |
+| **ajouté le 8 décembre** | « Les écritures, pour son logiciel » : les écritures de clôture en FEC (journal OD, datées de la clôture, `ValidDate` vide, chaque libellé dit sa page, auxiliaire seulement sur le 411), téléchargées pour de vrai |
+| **à lui** | les 8 pages, les 6 questions et ce fichier lui vont-ils ? |
+| **à sa comptable** | les questions du §9 de `docs/comptable-pre-macher-le-bilan.md` (logiciel et format FEC ou TRA, numéros de compte, extournes) |
+
+**Si elle répond « TRA seulement »** : mêmes écritures, autre mise en page (format Cegid). Confiance moyenne que Cegid importe un FEC : non lu dans une documentation de Cegid.
 
 **Ce que son choix ouvrira** (niveau 3 : argent et TVA) : une règle pure de clôture dans `src/lib/` (créances et TVA en attente au jour J, travaux à facturer, produits et acomptes d'avance), lue par l'écran ET le PDF ; la carte dans Pour mon comptable. **Avant tout codage**, vérifier dans la notice 2033-NOT ce que la case 374 attend sous la TVA aux encaissements.
 
 **Un trou trouvé, à corriger avec ou sans la planche** : Pour mon comptable ignore `mois_fin_exercice` (`periodeDuDossierEnCours` part du 1er janvier, `bornesDePeriode` coupe l'année civile, `src/lib/pour-mon-comptable.ts`). Pour un exercice clos au 31 mars, le dossier « année » coupe l'exercice en deux. Regarder d'abord à l'écran ce que la carte « année » dit aujourd'hui.
+
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule, dossiers arrêtés seulement. **Rien n'est codé.**
+
+| | |
+|---|---|
+| à trancher par lui | un code à chaque connexion, ou un appareil reconnu 30 jours ; prévenir le comptable par e-mail quand un dossier est arrêté |
+| la porte | une ligne « Votre comptable » dans Pour mon comptable : à poser sur le vrai écran figé, **serveur à lancer, son « oui » d'abord** |
+| ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
+
+## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
+
+Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fec-import.ts` passe un encaissement client sans facture (un acompte sur devis) en 512/411, part de TVA nulle, alors que `src/lib/exigibilite-tva.ts` dit qu'un acompte sur devis porte sa propre TVA, due à l'encaissement. Peut-être comptée ailleurs (Ma TVA). Argent, donc niveau 3 : reproduire d'abord (un devis, un acompte, le FEC du mois), test rouge, puis seulement corriger.
 
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : Poser, et la durée
 

@@ -89,6 +89,16 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
 .bouton-doux .ico { width: 18px; height: 18px; }
 .bouton-doux[aria-pressed="true"] { background: #2f3b2f; color: #faf9f5; box-shadow: none; }
 .bouton-doux:focus-visible { outline: 2px solid #8b6835; outline-offset: 2px; }
+.documents { margin: 0 0 10px; }
+.feuille-fec { max-width: 860px; margin: 0 auto; padding: 18px 18px 24px; background: #fff; color: #1c1c1a; font: 400 12.5px/1.45 var(--sans);
+               box-shadow: 0 6px 18px -6px rgba(28,28,26,0.4); }
+.nom-fec { margin: 0 0 12px; font-weight: 700; word-break: break-all; }
+.nom-fec span { display: block; margin-top: 2px; font-weight: 400; word-break: normal; }
+.feuille-fec .tdoc { font-size: 12px; }
+.feuille-fec .mot { font-size: 12px; margin-top: 14px; }
+.feuille-fec .tete-ecriture td { padding-top: 12px; border-bottom: 1px solid #1c1c1a; }
+.feuille-fec .tdoc td:nth-child(2) { width: 46%; }
+@media (max-width: 520px) { .feuille-fec { padding: 14px 12px 20px; font-size: 11.5px; } .feuille-fec .tdoc { font-size: 11px; } }
 .dit { min-height: 20px; margin: 0 0 8px; text-align: center; font-size: 14px; font-weight: 600; color: #2f4a26; }
 .bureau { height: min(78vh, 1000px); overflow: auto; overscroll-behavior: contain; padding: 14px; border-radius: 14px; background: #d9d5cc; }
 .bureau .a4 + .a4 { margin-top: 14px; }
@@ -162,7 +172,7 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   <div class="scene" id="scene" data-vue="reponses">
     <div class="pl-etats vues" role="group" aria-label="Ce que vous regardez">
       <button type="button" data-vue-choix="reponses" aria-pressed="true">Vos réponses</button>
-      <button type="button" data-vue-choix="pdf" aria-pressed="false">Le PDF</button>
+      <button type="button" data-vue-choix="pdf" aria-pressed="false">Pour votre comptable</button>
     </div>
 
     <div class="vue-reponses">
@@ -258,9 +268,14 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
     </div>
 
     <div class="vue-pdf">
+      <div class="pl-etats documents" role="group" aria-label="Le document">
+        <button type="button" data-document="pdf" aria-pressed="true">Le PDF</button>
+        <button type="button" data-document="ecritures" aria-pressed="false">Les écritures, pour son logiciel</button>
+      </div>
       <div class="outils-pdf">
-        <button class="bouton-doux" type="button" id="grand" aria-pressed="false"><svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg>Lire en grand</button>
-        <button class="bouton-doux" type="button" id="imprimer"><svg class="ico" aria-hidden="true"><use href="#i-imprimer"/></svg>Imprimer le PDF</button>
+        <button class="bouton-doux" type="button" id="grand" aria-pressed="false" data-pour="pdf"><svg class="ico" aria-hidden="true"><use href="#i-loupe"/></svg>Lire en grand</button>
+        <button class="bouton-doux" type="button" id="imprimer" data-pour="pdf"><svg class="ico" aria-hidden="true"><use href="#i-imprimer"/></svg>Imprimer le PDF</button>
+        <button class="bouton-doux" type="button" id="telecharger-fec" data-pour="ecritures" hidden><svg class="ico" aria-hidden="true"><use href="#i-telecharger"/></svg>Télécharger le FEC</button>
       </div>
       <p class="dit" id="dit" aria-live="polite"></p>
       <div class="bureau" id="bureau"></div>
@@ -277,7 +292,8 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
     </ul>
     <h2>Ce que fait votre comptable</h2>
     <ul>
-      <li>Chaque page porte la case du bilan qu'elle remplit. Il recopie, il ne cherche plus.</li>
+      <li>Chaque page porte la case du bilan qu'elle remplit.</li>
+      <li>Les écritures de clôture partent aussi en fichier FEC : Cegid, ACD et Pennylane l'importent, et chaque écriture s'y modifie. Un PDF, lui, se recopie.</li>
       <li>La paie, les amortissements, l'impôt et le bilan restent à lui : ils sortent de son logiciel.</li>
     </ul>
     <h2>Ce qui ne bouge pas</h2>
@@ -291,11 +307,14 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
       <li>Vos ventes rangées par taux de TVA, et la TVA de l'exercice rapprochée de ce qui attend encore le paiement.</li>
       <li>Les acomptes reçus sur un devis pas encore facturé : votre comptable les met à part, et leur TVA est déjà due.</li>
     </ul>
+    <h2>Ce que vous avez tranché le 8 décembre</h2>
+    <ul>
+      <li>Un compte de vente par taux de TVA : à 20 %, à 10 %, à 5,5 %, et l'autoliquidation à part.</li>
+      <li>Cause calcule la part (des jours du planning, des passages, des mois) et montre à côté ce qui l'a donnée. Votre comptable la change dans son logiciel si elle n'est pas d'accord.</li>
+    </ul>
     <h2>À trancher</h2>
     <ul class="a-trancher">
-      <li>Ces huit pages et ces six questions vous vont-elles ?</li>
-      <li>Un chantier à cheval sur la clôture, un contrat d'entretien, une assurance : Cause propose une part au prorata (des jours, des passages, des mois), ou donne seulement les faits ?</li>
-      <li>Vos ventes : un numéro de compte par taux de TVA, comme beaucoup de cabinets, ou un seul ?</li>
+      <li>Les numéros de compte de votre comptable : à lui demander (la liste des questions est dans le document).</li>
     </ul>
   </section>
 </main>
@@ -314,11 +333,27 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   var ENT = { nom: "Atelier Démo", forme: "SARL", adresse: "10 rue des Artisans, Nantes", siret: "123 456 789 00012" };
   var EXERCICE = { du: "2025-04-01", au: "2026-03-31" };
 
+  /* Un compte de vente par taux de TVA : sa réponse du 8 décembre. Les
+     numéros sont ceux de SON comptable, réglés dans Réglages (ARCHITECTURE
+     §625) ; ceux-ci sont un exemple. */
+  var COMPTES = {
+    v20: "706100", v10: "706200", v55: "706300", vAuto: "706400",
+    fae: "4181", tvaFae: "44587", pca: "487", clients: "411", acomptes: "4191", douteux: "416",
+    stock: "31", varStock: "6031", cca: "486"
+  };
+  var INTITULES = {
+    "706100": "Travaux et prestations à 20 %", "706200": "Travaux et prestations à 10 %", "706300": "Travaux et prestations à 5,5 %", "706400": "Travaux autoliquidés",
+    "4181": "Clients, factures à établir", "44587": "TVA sur factures à établir", "487": "Produits constatés d'avance", "411": "Clients",
+    "4191": "Clients, avances et acomptes reçus", "416": "Clients douteux", "31": "Matières premières", "6031": "Variation des stocks de matières",
+    "486": "Charges constatées d'avance", "616": "Primes d'assurance", "6132": "Locations immobilières"
+  };
+  var COMPTE_DU_TAUX = { 20: COMPTES.v20, 10: COMPTES.v10, 5.5: COMPTES.v55, 0: COMPTES.vAuto };
+
   var VENTES = [
-    { taux: "À 20 %", ht: 9648000, tva: 1929600 },
-    { taux: "À 10 %", ht: 3125000, tva: 312500 },
-    { taux: "Sans TVA, autoliquidation", ht: 480000, tva: 0 },
-    { taux: "Avoirs à 20 %", ht: -65000, tva: -13000 }
+    { taux: "À 20 %", compte: COMPTES.v20, ht: 9648000, tva: 1929600 },
+    { taux: "À 10 %", compte: COMPTES.v10, ht: 3125000, tva: 312500 },
+    { taux: "Sans TVA, autoliquidation", compte: COMPTES.vAuto, ht: 480000, tva: 0 },
+    { taux: "Avoirs à 20 %", compte: COMPTES.v20, ht: -65000, tva: -13000 }
   ];
   var TVA_ATTENTE_OUVERTURE = 118000;
   var TVA_DEDUCTIBLE = 984260;
@@ -338,8 +373,8 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   ];
 
   var D_AVANCE = [
-    { client: "Résidence Les Charmilles", quoi: "Contrat d'entretien 2026", facture: "F 2026-005", le: "2026-01-15", ht: 360000, fait: "4 passages sur 12", apres: [8, 12] },
-    { client: "Syndic Horizon", quoi: "Taille des haies, 2 passages", facture: "F 2026-028", le: "2026-03-06", ht: 96000, fait: "Passages prévus en juin et octobre 2026", apres: [2, 2] }
+    { client: "Résidence Les Charmilles", quoi: "Contrat d'entretien 2026", facture: "F 2026-005", le: "2026-01-15", ht: 360000, fait: "4 passages sur 12", apres: [8, 12], taux: 20 },
+    { client: "Syndic Horizon", quoi: "Taille des haies, 2 passages", facture: "F 2026-028", le: "2026-03-06", ht: 96000, fait: "Passages prévus en juin et octobre 2026", apres: [2, 2], taux: 20 }
   ];
 
   /* Un acompte, dans Cause, est un paiement reçu sur un DEVIS : la facture ne
@@ -367,9 +402,9 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   })();
 
   var AVANCES = [
-    { id: "assurance", quoi: "Assurance multirisque, MMA", le: "2026-01-09", montant: 114000,
+    { id: "assurance", quoi: "Assurance multirisque, MMA", le: "2026-01-09", montant: 114000, compte: "616",
       periodes: [{ cle: "t1", nom: "Janvier à mars 2026", mois: 3, apres: 0 }, { cle: "s1", nom: "Janvier à juin 2026", mois: 6, apres: 3 }, { cle: "an", nom: "Janvier à décembre 2026", mois: 12, apres: 9 }] },
-    { id: "loyer", quoi: "Loyer du dépôt, SCI des Prés", le: "2026-03-27", montant: 65000,
+    { id: "loyer", quoi: "Loyer du dépôt, SCI des Prés", le: "2026-03-27", montant: 65000, compte: "6132",
       periodes: [{ cle: "mars", nom: "Mars 2026", mois: 1, apres: 0 }, { cle: "avril", nom: "Avril 2026", mois: 1, apres: 1 }] }
   ];
 
@@ -536,6 +571,7 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
       '<p class="titre-table">Sommaire</p><table class="tdoc sommaire"><thead><tr><th>Page</th><th>Ce que Cause a préparé</th><th>Pour votre bilan</th></tr></thead><tbody>' +
       sommaire.map(function (s) { return "<tr><td>" + s[0] + "</td><td>" + s[1] + "</td><td>" + s[2] + "</td></tr>"; }).join("") + "</tbody></table>" +
       '<p class="mot">Les montants viennent des factures, des paiements, du planning et de la banque tenus dans Cause. Les écritures de l\'exercice sont dans le FEC de chaque dossier arrêté.</p>' +
+      '<p class="mot"><b>Les écritures de clôture partent aussi en fichier FEC</b> : votre logiciel les importe, et chacune s\'y modifie. Chaque écriture dit sa page.</p>' +
       '<p class="mot"><b>Restent à votre cabinet</b> : la paie, les amortissements, l\'impôt et le bilan.</p>';
   }
 
@@ -543,7 +579,7 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
     return tete("Vos ventes de l'exercice", "<span>HT <b>" + eur(TOTAL_HT) + "</b></span>") +
       pour("production vendue, 2033-B case 218.") +
       '<table class="tdoc chiffres" style="margin-top:10px"><thead><tr><th>Taux</th><th class="d">Hors taxe</th><th class="d">TVA</th><th class="d">Compte</th></tr></thead><tbody>' +
-      VENTES.map(function (v) { return "<tr><td>" + v.taux + '</td><td class="d">' + eur(v.ht) + '</td><td class="d">' + eur(v.tva) + '</td><td class="d num">706</td></tr>'; }).join("") +
+      VENTES.map(function (v) { return "<tr><td>" + v.taux + '</td><td class="d">' + eur(v.ht) + '</td><td class="d">' + eur(v.tva) + '</td><td class="d num">' + v.compte + "</td></tr>"; }).join("") +
       '<tr class="total"><td>Chiffre d\'affaires</td><td class="d">' + eur(TOTAL_HT) + '</td><td class="d">' + eur(TVA_FACTUREE) + "</td><td></td></tr></tbody></table>" +
       '<p class="titre-table">La TVA de l\'exercice</p>' +
       '<table class="tdoc chiffres"><tbody>' +
@@ -687,14 +723,105 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
     });
   }
 
+  /* ─── Les écritures de clôture : le même calcul que le PDF, en fichier FEC ───
+     Un PDF se lit et se recopie ; un FEC s'importe dans son logiciel (Cegid,
+     ACD, Pennylane), et chaque écriture s'y modifie comme si elle l'avait
+     saisie. ValidDate reste vide : seul son logiciel valide une écriture.
+     Le compte auxiliaire ne va qu'au 411 : un logiciel refuse un tiers sur un
+     compte qu'il ne tient pas pour collectif, et le nom du client est déjà
+     dans le libellé. */
+  function codeDuTiers(nom) {
+    return nom.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/^(M|MME|MLLE)\.? (ET MME )?/, "").replace(/[^A-Z0-9]/g, "").slice(0, 17) || "DIVERS";
+  }
+  function ecrituresDeCloture(s) {
+    var E = [];
+    function ecriture(page, piece, lib, lignes) { E.push({ page: page, piece: piece, lib: lib, lignes: lignes.filter(function (l) { return l.debit || l.credit; }) }); }
+    A_FACTURER.forEach(function (t) {
+      ecriture(4, t.facture ? t.facture.numero : "Chantier", "Facture à établir, " + t.client + ", " + t.jours.length + (t.jours.length > 1 ? " jours faits sur " : " jour fait sur ") + t.prevus, [
+        { compte: COMPTES.fae, debit: htAFacturer(t) + tvaAFacturer(t) },
+        { compte: COMPTE_DU_TAUX[t.taux], credit: htAFacturer(t) },
+        { compte: COMPTES.tvaFae, credit: tvaAFacturer(t) }
+      ]);
+    });
+    D_AVANCE.forEach(function (a) {
+      ecriture(5, a.facture, "Produit constaté d'avance, " + a.client + ", " + a.apres[0] + " sur " + a.apres[1], [
+        { compte: COMPTE_DU_TAUX[a.taux], debit: partApres(a) },
+        { compte: COMPTES.pca, credit: partApres(a) }
+      ]);
+    });
+    ACOMPTES.forEach(function (a) {
+      ecriture(5, a.devis, "Acompte reçu sur devis, " + a.client, [
+        { compte: COMPTES.clients, aux: codeDuTiers(a.client), auxLib: a.client, debit: a.ttc },
+        { compte: COMPTES.acomptes, credit: a.ttc }
+      ]);
+    });
+    if (s.perdu === "oui") s.perdus.forEach(function (c) {
+      ecriture(3, c.facture, "Client douteux, " + c.client, [
+        { compte: COMPTES.douteux, debit: resteDe(c) },
+        { compte: COMPTES.clients, aux: codeDuTiers(c.client), auxLib: c.client, credit: resteDe(c) }
+      ]);
+    });
+    if (s.stock === "oui" && s.stockMontant) ecriture(8, "Inventaire", "Stock au " + date(CLOTURE), [
+      { compte: COMPTES.stock, debit: s.stockMontant },
+      { compte: COMPTES.varStock, credit: s.stockMontant }
+    ]);
+    if (s.avance === "oui") s.avances.forEach(function (x) {
+      var part = x.periode ? Math.round(x.a.montant * x.periode.apres / x.periode.mois) : 0;
+      if (part) ecriture(8, "Paiement du " + date(x.a.le), "Charge constatée d'avance, " + x.a.quoi, [
+        { compte: COMPTES.cca, debit: part },
+        { compte: x.a.compte, credit: part }
+      ]);
+    });
+    E.forEach(function (e, i) { e.num = "CLO" + String(i + 1).padStart(4, "0"); });
+    return E;
+  }
+  function centimesFec(c) { return (c < 0 ? "-" : "") + Math.floor(Math.abs(c) / 100) + "," + String(Math.abs(c) % 100).padStart(2, "0"); }
+  var COL_FEC = ["JournalCode", "JournalLib", "EcritureNum", "EcritureDate", "CompteNum", "CompteLib", "CompAuxNum", "CompAuxLib", "PieceRef", "PieceDate", "EcritureLib", "Debit", "Credit", "EcritureLet", "DateLet", "ValidDate", "Montantdevise", "Idevise"];
+  function texteFec(E) {
+    var j = CLOTURE.replace(/-/g, "");
+    var lignes = [COL_FEC.join("\t")];
+    E.forEach(function (e) {
+      e.lignes.forEach(function (l) {
+        lignes.push(["OD", "Opérations diverses", e.num, j, l.compte, INTITULES[l.compte] || "", l.aux || "", l.auxLib || "", e.piece, j, e.lib + " (page " + e.page + ")",
+          centimesFec(l.debit || 0), centimesFec(l.credit || 0), "", "", "", "", ""].map(function (v) { return String(v).replace(/[\t\r\n]+/g, " "); }).join("\t"));
+      });
+    });
+    return lignes.join("\r\n") + "\r\n";
+  }
+  /* Le FEC s'écrit en ISO 8859-15, comme celui des dossiers (comptable-trois-fichiers.html). */
+  var HORS_LATIN = { "€": 0xa4, "Œ": 0xbc, "œ": 0xbd, "’": 0x27 };
+  function iso885915(t) {
+    var o = new Uint8Array(t.length);
+    for (var i = 0; i < t.length; i++) { var ch = t[i], code = t.charCodeAt(i); o[i] = HORS_LATIN[ch] !== undefined ? HORS_LATIN[ch] : code < 256 ? code : 0x3f; }
+    return o;
+  }
+  var NOM_FEC = ENT.siret.replace(/\D/g, "").slice(0, 9) + "_cloture_FEC_" + EXERCICE.au + ".txt";
+  /* Une facture non parvenue et une vente de matériel ne s'écrivent pas ici :
+     la première demande la facture (son compte de charge ne se devine pas),
+     la seconde les amortissements, qui sont au cabinet. */
+  function vueEcritures(E, s) {
+    var lignes = E.reduce(function (n, e) { return n + e.lignes.length; }, 0);
+    var aElle = [s.fnp === "oui" ? "la facture non parvenue (page 8)" : "", s.cession === "oui" ? "la vente de matériel (page 6)" : ""].filter(Boolean);
+    return '<div class="feuille-fec"><p class="nom-fec">' + NOM_FEC + "<span>" + E.length + " écritures, " + lignes + " lignes, à importer dans son logiciel</span></p>" +
+      '<table class="tdoc chiffres"><thead><tr><th>Compte</th><th>Libellé</th><th class="d">Débit</th><th class="d">Crédit</th></tr></thead>' +
+      E.map(function (e) {
+        return '<tbody><tr class="tete-ecriture"><td colspan="4"><b>' + e.num + "</b>, " + date(CLOTURE) + ", " + esc(e.lib) + ' <span class="num">page ' + e.page + "</span></td></tr>" +
+          e.lignes.map(function (l) {
+            return '<tr><td class="num">' + l.compte + (l.aux ? "<small>" + esc(l.aux) + "</small>" : "") + "</td><td>" + (INTITULES[l.compte] || "").replace(" %", "\u00a0%") + '</td><td class="d">'  + (l.debit ? eur(l.debit) : "") + '</td><td class="d">' + (l.credit ? eur(l.credit) : "") + "</td></tr>";
+          }).join("") + "</tbody>";
+      }).join("") + "</table>" +
+      (aElle.length ? '<p class="mot">À passer par votre comptable : ' + aElle.join(" et ") + ".</p>" : "") + "</div>";
+  }
+
   var bureau = document.getElementById("bureau");
+  var documentMontre = "pdf";
   function rendrePdf() {
     var s = etat();
     var tableau = s.pret ? pagesDuTableau() : [];
     var total = 8 + tableau.length;
     var pages = [pageCouverture(total), pageVentes(), pageCreances(s), pageAFacturer(), pageDAvance(), pageMateriel(s), pagePret(s), pageReponses(s)].concat(tableau);
     var haut = bureau.scrollTop;
-    bureau.innerHTML = pages.map(function (p, i) { return page(i + 1, total, p); }).join("");
+    bureau.innerHTML = documentMontre === "ecritures" ? vueEcritures(ecrituresDeCloture(s), s) : pages.map(function (p, i) { return page(i + 1, total, p); }).join("");
     bureau.scrollTop = haut;
     echelle();
     var n = nombreDeReponses(s);
@@ -716,6 +843,7 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   }
   function allerA(n, quoi) {
     montrer("pdf");
+    if (documentMontre !== "pdf") montrerDocument("pdf");
     var p = document.getElementById("page-" + n);
     if (!p) return;
     bureau.scrollTop += p.getBoundingClientRect().top - bureau.getBoundingClientRect().top - 10;
@@ -755,10 +883,33 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
     dit.textContent = grand ? "En taille réelle : faites glisser la page." : "";
   });
   document.getElementById("imprimer").addEventListener("click", function () { window.print(); });
+  function montrerDocument(quoi) {
+    documentMontre = quoi;
+    document.querySelectorAll("[data-document]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-document") === quoi)); });
+    document.querySelectorAll("[data-pour]").forEach(function (b) { b.hidden = b.getAttribute("data-pour") !== quoi; });
+    bureau.classList.toggle("ecritures", quoi === "ecritures");
+    bureau.scrollTop = 0;
+    rendrePdf();
+    dit.textContent = quoi === "ecritures" ? "Son logiciel importe ce fichier ; chaque écriture s'y modifie." : "";
+  }
+  document.querySelectorAll("[data-document]").forEach(function (b) {
+    b.addEventListener("click", function () { montrerDocument(b.getAttribute("data-document")); });
+  });
+  document.getElementById("telecharger-fec").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([iso885915(texteFec(ecrituresDeCloture(etat())))], { type: "text/plain;charset=iso-8859-15" }));
+    a.download = NOM_FEC;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    dit.textContent = "Fichier téléchargé : " + NOM_FEC + ".";
+  });
   window.addEventListener("resize", echelle);
 
   peindrePret();
   rendrePdf();
+  /* Ouvert depuis l'espace du comptable (comptable-acces.html) : il arrive sur
+     ce qui est pour lui, pas sur les questions de l'artisan. */
+  if (window.location.hash === "#pdf") montrer("pdf");
 })();
 </script>
 </body>
