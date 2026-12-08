@@ -17,16 +17,36 @@
 
 const propre = (t: string | null | undefined) => (t ?? "").replace(/\s+/g, " ").trim();
 
+/** Pour comparer deux textes : casse, espaces et point final n'y comptent pas. */
+const comparable = (t: string) => propre(t).normalize("NFC").toLowerCase().replace(/[.\s]+$/, "");
+
+/**
+ * Le détail redit-il ce nom en entier, mot pour mot, avant de le prolonger ?
+ * « Évacuation » l'est dans « Évacuation des déchets de l'olivier » ; « Taille »
+ * ne l'est pas dans « Tailleur », ni « Taille d'un pin » dans « Taille douce ».
+ */
+function prolonge(detail: string, nom: string): boolean {
+  const d = comparable(detail);
+  const n = comparable(nom);
+  return n.length > 0 && d.length > n.length && d.startsWith(n) && !/[\p{L}\p{N}]/u.test(d[n.length]);
+}
+
 /**
  * Le libellé d'une ligne née d'une dictée : le nom (celui du tarif, ou du
- * découpage), puis, sous lui, les détails des travaux que la ligne vend.
+ * découpage, un travail par ligne), puis, sous lui, les détails des travaux
+ * que la ligne vend.
  *
  * Un détail déjà écrit dans le libellé ne se recolle pas : il rejoue souvent la
  * dictée, et une ligne qui s'allongerait à chaque essai finirait chez le client.
+ *
+ * **Et un nom que son détail redit ne s'écrit pas deux fois** (sa capture du
+ * 8 décembre 2026 : « Évacuation » puis « Évacuation des déchets de
+ * l'arrachage de l'olivier. »). Le détail dit tout ce que dit le nom, et plus :
+ * il prend la place de ce nom, à sa ligne, au lieu de s'ajouter au pied.
  */
 export function libelleAvecDetail(nom: string, details: readonly (string | null | undefined)[]): string {
-  const base = nom.trim();
-  const dejaLa = base.toLowerCase();
+  const noms = nom.trim().split("\n");
+  const dejaLa = nom.trim().toLowerCase();
   const vus = new Set<string>();
   const ajouts: string[] = [];
   for (const d of details) {
@@ -34,8 +54,11 @@ export function libelleAvecDetail(nom: string, details: readonly (string | null 
     const cle = texte.toLowerCase();
     if (!texte || vus.has(cle) || dejaLa.includes(cle)) continue;
     vus.add(cle);
-    ajouts.push(texte);
+    const redit = noms.findIndex((n) => prolonge(texte, n));
+    if (redit >= 0) noms[redit] = texte;
+    else ajouts.push(texte);
   }
+  const base = noms.join("\n");
   return ajouts.length > 0 ? `${base}\n${ajouts.join(" ")}` : base;
 }
 

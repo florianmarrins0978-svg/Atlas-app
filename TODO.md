@@ -20,6 +20,9 @@ Sa question : *« pourquoi il lit pas ma main d'œuvre ? »*. Son tarif « Mains
 **La planche**, sur le vrai écran Mes tarifs figé (ses trois tarifs recopiés dans la base de démo, sur son « oui » du 8 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/main-oeuvre-pas-comptee.html (`appli/scripts/main-oeuvre-pas-comptee/` : `figer.mjs`, puis `npx tsx composer.mjs`). Sous le tarif replié, et au-dessus de l’unité quand il est ouvert : « Pas compté comme main d’œuvre. » et « Passer en jour/homme ». **Rien n’est codé.**
 
 **Pour le code** : la règle de « parle de main d’œuvre » est à écrire dans `src/lib/` (le nom contient « main d’œuvre », au singulier ou au pluriel, apostrophe droite ou courbe), et l’avis s’affiche seulement si `auJourParHomme(unite)` est faux. Traduire « Homme » en jour/homme d’office a été écarté : l’unité ne dit pas la durée, et un prix faux partirait sur un devis sans rien dire.
+## ⏳ L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS : CODÉS, BATTERIE À AUTORISER (8 décembre 2026)
+
+`lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §657, `docs/lot-accessoire-au-bon-travail.md`). Avec lui, la règle commune de rédaction des libellés (`ARCHITECTURE.md` §658). Niveau 3 : une seule `npm run verifier:avant-livraison` pour les deux, **sur son « oui » seulement** (le 8 décembre : *« ne lance pas de batterie »*), puis `main`. Puis le juger en dictant sur son espace. Le nom répété (« Évacuation » puis « Évacuation des déchets de… ») est corrigé aussi (§659).
 
 ## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
 

@@ -1,5 +1,9 @@
 # État du projet
 
+## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : CODÉE, PAS SUR `main`
+
+`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Batterie de niveau 3 à autoriser.
+
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026
 
 Les cinq onglets à 13 px, 600 et 700 pour l'onglet courant, sans capitales ; « Paysage » devient « Outils » dans la barre, l'écran, ses sous-écrans, les fiches d'aide, le site, la visite guidée, les démonstrations et les films de la page Outils. Les images et les deux films de l'accueil du site ont reçu la barre neuve le 8 décembre. Batterie jouée le 8 décembre : le seul rouge venu du lot était un contrôle qui appuyait sous la barre, il appuie maintenant où tombe le doigt (`ARCHITECTURE.md` §656, `TODO.md`).
