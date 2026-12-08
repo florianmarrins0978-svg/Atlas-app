@@ -183,10 +183,6 @@ Sa capture du 7 : Jean et Pierre à 22 jours, jamais mis au planning ; sa répon
 
 **Restent à lui** : un jour sans chantier au planning compte travaillé (au dépôt, son choix du 5 novembre) ; s'il veut que seul le planning compte, c'est un autre calcul, à dessiner. Et la date d'entrée ou de sortie d'un salarié, toujours inconnue (plus bas, « hors du compte, à dire »).
 
-## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
-
-## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
-
 ## ~~UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées~~ TRANCHÉ LE 7 DÉCEMBRE 2026 : ON NE CHANGE RIEN
 
 **Sa réponse, devant la planche** : *« je change rien pour absent. On laisse comme c'est déjà dans l'appli »*. Ni la feuille des salariés, ni « Absent ? » d'un artisan seul (le lot du planning qui les touchait a été défait sur ce point). La planche reste, pour le chemin.
