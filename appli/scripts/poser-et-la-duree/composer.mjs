@@ -6,17 +6,24 @@
 // cherché ou nouveau. « Poser » sur une ligne de la liste ne les lit pas : la
 // ligne part sur SA durée, une journée quand rien n'est connu
 // (`DUREE_PAR_DEFAUT_DEMI_JOURNEES`). Matin coché, M. Faucher posé : toute la
-// journée. Sa réponse : « 3 oui », la planche d'abord.
+// journée.
 //
-//   A : toucher une ligne choisit le client, comme la recherche (« Choisir »,
-//       puis la coche et « Changer ») ; la durée n'apparaît qu'ensuite, et
-//       « Poser » en bas pose. Un geste de plus, aucune case qui ment.
-//   B : « Poser » reste d'un geste sur la ligne, et lit les cases. Chaque
-//       ligne dit sous son nom la durée qu'elle prendra : la sienne quand
-//       rien n'est coché, « le matin » quand Matin l'est.
+// Première version (« 3 oui ») : A, la ligne choisit puis la durée ; B, Poser
+// lit les cases. **Sa réponse le soir même** : *« si le client a déjà une
+// durée, pourquoi je peux poser seulement la demi-journée ? Ça risque
+// d'induire en erreur »*, et sa version, la seule montrée désormais :
 //
-// Les places ne bougent pas (`CLAUDE.md` §3) : A cache un bloc, B change des
-// mots. Les données sont celles de la base de démonstration ; les lignes
+//   on touche le client, il est retenu ; sous lui, les cases sont DÉJÀ
+//   cochées selon sa durée (« Durée du chantier : Une journée ») ; une
+//   moitié décochée, « Une demi-journée reste à poser. » ; Poser.
+//
+// Le reste n'invente rien : il devient le morceau « ½ journée à poser » que
+// l'appli connaît déjà (`creneaux_chantier`, `demiJourneesAPoser`). Un
+// chantier SANS durée (Mme Bracquemont, en base) n'a rien de coché : les
+// cases disent sa durée, comme pour un client cherché.
+//
+// Les places ne bougent pas (`CLAUDE.md` §3) : la durée se lit où elle se
+// lit déjà ; une seule ligne naît, celle du reste, sous les cases. Les lignes
 // laissées par les suites portent un numéro de test après le nom, retiré ici
 // parce qu'il n'est pas de l'appli.
 //   node appli/scripts/poser-et-la-duree/composer.mjs <dossier de figer.mjs> <sortie.html>
@@ -35,33 +42,31 @@ const F = Object.fromEntries(
 
 const ETAPES = [
   { va: "aujourdhui", mot: "Aujourd’hui" },
-  { va: "a", mot: "A, le client puis la durée" },
-  { va: "b", mot: "B, Poser lit les cases" },
+  { va: "v", mot: "Votre version" },
 ];
 const DITS = {
   aujourdhui: "Votre carte telle qu’elle est. Cochez Matin, puis Poser sur M. Faucher.",
-  a: "Toucher un client le choisit. Sa durée vient ensuite, puis Poser.",
-  b: "Poser reste d’un geste et lit les cases. Sans case, sa durée à lui.",
+  v: "Le client touché, sa durée se coche seule. Une moitié décochée reste à poser.",
 };
 
 const etats = [
   { nom: "aujourdhui", corps: F.ouvert },
   { nom: "aujourdhui-matin", etape: "aujourdhui", corps: F["ouvert-matin"] },
   { nom: "aujourdhui-pose", etape: "aujourdhui", corps: F["pose-journee"] },
-  { nom: "a", corps: F.ouvert },
-  { nom: "a-retenu", etape: "a", corps: F.retenu },
-  { nom: "a-matin", etape: "a", corps: F["retenu-matin"] },
-  { nom: "a-pose", etape: "a", corps: F["pose-matin"] },
-  { nom: "b", corps: F.ouvert },
-  { nom: "b-matin", etape: "b", corps: F["ouvert-matin"] },
-  { nom: "b-pose", etape: "b", corps: F["pose-matin"] },
-  { nom: "b-pose-journee", etape: "b", corps: F["pose-journee"] },
+  { nom: "v", corps: F.ouvert },
+  { nom: "v-journee", etape: "v", corps: F["retenu-matin"] },
+  { nom: "v-matin", etape: "v", corps: F["retenu-matin"] },
+  { nom: "v-apres", etape: "v", corps: F.retenu },
+  { nom: "v-rien", etape: "v", corps: F.retenu },
+  { nom: "v-pose-journee", etape: "v", corps: F["pose-journee"] },
+  { nom: "v-pose-matin", etape: "v", corps: F["pose-matin"] },
+  { nom: "v-inconnue", etape: "v", corps: F.retenu },
+  { nom: "v-inconnue-matin", etape: "v", corps: F["retenu-matin"] },
 ];
 
 // Jouée dans la page : elle ne voit rien de ce fichier, d'où ses données en second argument.
-const retouches = (etat, { dits: DITS }) => {
+const retouches = (etat, { dits: DITS, noms: NOMS }) => {
   document.querySelectorAll(".planche-etapes button").forEach((b) => (b.dataset.dit = DITS[b.dataset.va]));
-  const NOMS = ["aujourdhui", "aujourdhui-matin", "aujourdhui-pose", "a", "a-retenu", "a-matin", "a-pose", "b", "b-matin", "b-pose", "b-pose-journee"];
   const EN_DEHORS = "La planche ne change que la carte du jour.";
 
   for (const nom of NOMS) {
@@ -80,85 +85,121 @@ const retouches = (etat, { dits: DITS }) => {
   }
 
   const lignes = (nom) => [...etat(nom).querySelectorAll('[data-atlas="en-attente"] button')];
-  const faucher = (nom) => lignes(nom).find((b) => b.textContent.includes("M. Faucher"));
+  const ligne = (nom, mot) => lignes(nom).find((b) => b.textContent.includes(mot));
   const caseDe = (nom, q) => etat(nom).querySelector(`[data-atlas="quand-poser"][data-quand="${q}"]`);
   const poserBas = (nom) => etat(nom).querySelector('[data-atlas="poser-le-client"]');
   const retirer = (nom) => etat(nom).querySelector('[data-atlas="retirer"]');
+  const dureeLue = (nom) => etat(nom).querySelector('[data-atlas="duree-lue"]');
   const va = (el, cible) => { if (el) { delete el.dataset.dit; el.dataset.va = cible; } };
-  const AUTRES_LIGNES = "Dans l’appli : la même chose pour ce chantier.";
 
   // AUJOURD'HUI : le vrai chemin. Matin se coche, Poser sur M. Faucher pose une journée.
   va(caseDe("aujourdhui", "matin"), "aujourdhui-matin");
   va(caseDe("aujourdhui-matin", "matin"), "aujourdhui");
-  va(faucher("aujourdhui"), "aujourdhui-pose");
-  va(faucher("aujourdhui-matin"), "aujourdhui-pose");
+  va(ligne("aujourdhui", "M. Faucher"), "aujourdhui-pose");
+  va(ligne("aujourdhui-matin", "M. Faucher"), "aujourdhui-pose");
   for (const nom of ["aujourdhui", "aujourdhui-matin"]) {
-    lignes(nom).filter((b) => b !== faucher(nom)).forEach((b) => (b.dataset.dit = "Dans l’appli : posé sur sa durée, une journée."));
+    lignes(nom).filter((b) => !b.dataset.va).forEach((b) => (b.dataset.dit = "Dans l’appli : posé sur sa durée, une journée."));
     caseDe(nom, "apres_midi").dataset.dit = "Dans l’appli : l’après-midi se coche aussi.";
     poserBas(nom).dataset.dit = "Dans l’appli : il manque le nom du client.";
   }
-  faucher("aujourdhui-matin").dataset.dit = "Matin était coché : M. Faucher part pourtant sur toute la journée.";
+  ligne("aujourdhui-matin", "M. Faucher").dataset.dit = "Matin était coché : M. Faucher part pourtant sur toute la journée.";
   va(retirer("aujourdhui-pose"), "aujourdhui");
 
-  // Le résultat juste de A et de B : la pose de la ligne en attente, une
-  // demi-journée le matin. L'écran figé vient de la recherche, qui crée un
-  // chantier au nom du client ; il reprend le nom et le lieu du chantier qui
-  // attendait, et le tiroir compte une ligne de moins.
+  // VOTRE VERSION. La liste : une ligne choisit, la durée attend le client.
+  const bracquemont = lignes("v").find((b) => b.querySelector(".truncate")?.textContent.trim() === "Mme Bracquemont");
+  for (const b of lignes("v")) b.lastElementChild.textContent = "Choisir";
+  va(ligne("v", "M. Faucher"), "v-journee");
+  va(bracquemont, "v-inconnue");
+  ligne("v", "Taille de haie").dataset.dit = "Dans l’appli : la même chose, sa durée est d’une journée.";
+  caseDe("v", "matin").closest(".mt-5").hidden = true;
+  poserBas("v").dataset.dit = "Dans l’appli : il manque le client.";
+
+  // Cocher une case comme l'appli la peint : la case cochée de Matin sert de modèle,
+  // la case vide d'Après-midi aussi. Rien n'est dessiné à la main.
+  const coche = caseDe("v-matin", "matin").cloneNode(true);
+  const vide = caseDe("v-matin", "apres_midi").cloneNode(true);
+  const peindre = (cible, modele) => {
+    cible.setAttribute("style", modele.getAttribute("style"));
+    cible.setAttribute("aria-pressed", modele.getAttribute("aria-pressed"));
+    cible.firstElementChild.setAttribute("style", modele.firstElementChild.getAttribute("style"));
+    cible.firstElementChild.innerHTML = modele.firstElementChild.innerHTML;
+  };
+  peindre(caseDe("v-journee", "apres_midi"), coche);
+  peindre(caseDe("v-apres", "apres_midi"), coche);
+  peindre(caseDe("v-apres", "matin"), vide);
+  // Une case cochée allume Poser : l'écran figé sans case l'avait éteint.
+  const poserActif = poserBas("v-matin");
+  const poserApres = poserBas("v-apres");
+  poserApres.setAttribute("style", poserActif.getAttribute("style") ?? "");
+  poserApres.className = poserActif.className;
+  if (poserActif.hasAttribute("aria-disabled")) poserApres.setAttribute("aria-disabled", poserActif.getAttribute("aria-disabled"));
+  else poserApres.removeAttribute("aria-disabled");
+
+  // Le client retenu : M. Faucher et son chantier, ou Mme Bracquemont, sans durée.
+  const retenu = (nom) => etat(nom).querySelector('[data-atlas="client-retenu"]');
+  const second = (nom) => retenu(nom).querySelectorAll(".flex-col > span")[1];
+  for (const nom of ["v-journee", "v-matin", "v-apres", "v-rien"]) {
+    second(nom).textContent = "Reprise de toiture";
+    dureeLue(nom).textContent = "Une journée";
+  }
+  for (const nom of ["v-inconnue", "v-inconnue-matin"]) {
+    retenu(nom).querySelector(".flex-col > span").textContent = "Mme Bracquemont";
+    second(nom).remove();
+  }
+  for (const nom of ["v-journee", "v-matin", "v-apres", "v-rien", "v-inconnue", "v-inconnue-matin"]) {
+    va(retenu(nom).querySelector("button"), "v");
+  }
+
+  // Le reste se dit sous les cases, à la lettre des lignes de la liste.
+  const reste = (nom, mots) => {
+    const p = document.createElement("p");
+    p.className = "mt-2.5 text-[14px]";
+    p.style.color = "var(--atlas-inkSoft, #4a4a44)";
+    p.dataset.atlas = "reste-a-poser";
+    p.textContent = mots;
+    etat(nom).querySelector('[role="group"][aria-label="Durée du chantier"]').after(p);
+  };
+  reste("v-matin", "Une demi-journée reste à poser.");
+  reste("v-apres", "Une demi-journée reste à poser.");
+
+  va(caseDe("v-journee", "matin"), "v-apres");
+  va(caseDe("v-journee", "apres_midi"), "v-matin");
+  va(poserBas("v-journee"), "v-pose-journee");
+  va(caseDe("v-matin", "matin"), "v-rien");
+  va(caseDe("v-matin", "apres_midi"), "v-journee");
+  va(poserBas("v-matin"), "v-pose-matin");
+  va(caseDe("v-apres", "matin"), "v-journee");
+  va(caseDe("v-apres", "apres_midi"), "v-rien");
+  poserBas("v-apres").dataset.dit = "Dans l’appli : posé l’après-midi, le matin reste à poser.";
+  va(caseDe("v-rien", "matin"), "v-matin");
+  va(caseDe("v-rien", "apres_midi"), "v-apres");
+  poserBas("v-rien").dataset.dit = "Cochez le matin, l’après-midi, ou les deux.";
+  va(retirer("v-pose-journee"), "v");
+
+  // Posé le matin seulement : M. Faucher garde sa demi-journée dans le tiroir,
+  // qui compte donc toujours trois. L'écran figé vient de la recherche ; il
+  // reprend le nom et le lieu du chantier qui attendait.
   const lieu = etat("aujourdhui-pose").querySelector('[data-atlas="lieu-du-chantier"]');
-  for (const nom of ["a-pose", "b-pose"]) {
-    const bloc = etat(nom).querySelector('[data-atlas="nom-du-jour"]');
-    bloc.querySelector("span.block").textContent = "Reprise de toiture";
-    bloc.querySelector('[data-atlas="duree-du-jour"]').after(lieu.cloneNode(true));
-    etat(nom).querySelector('[data-atlas="pastille-tiroir"]').textContent = "2";
-  }
+  const bloc = etat("v-pose-matin").querySelector('[data-atlas="nom-du-jour"]');
+  bloc.querySelector("span.block").textContent = "Reprise de toiture";
+  bloc.querySelector('[data-atlas="duree-du-jour"]').after(lieu.cloneNode(true));
+  va(retirer("v-pose-matin"), "v");
 
-  // A : une ligne se choisit, la durée attend le client.
-  for (const b of lignes("a")) {
-    b.lastElementChild.textContent = "Choisir";
-    if (b !== faucher("a")) b.dataset.dit = AUTRES_LIGNES;
-  }
-  va(faucher("a"), "a-retenu");
-  caseDe("a", "matin").closest(".mt-5").hidden = true;
-  poserBas("a").dataset.dit = "Dans l’appli : il manque le client.";
-  for (const nom of ["a-retenu", "a-matin"]) {
-    const retenu = etat(nom).querySelector('[data-atlas="client-retenu"]');
-    retenu.querySelectorAll(".flex-col > span")[1].textContent = "Reprise de toiture";
-    va(retenu.querySelector("button"), "a");
-    caseDe(nom, "apres_midi").dataset.dit = "Dans l’appli : l’après-midi se coche aussi.";
-  }
-  va(caseDe("a-retenu", "matin"), "a-matin");
-  va(caseDe("a-matin", "matin"), "a-retenu");
-  poserBas("a-retenu").dataset.dit = "Il manque la durée : le matin, l’après-midi, ou les deux.";
-  va(poserBas("a-matin"), "a-pose");
-  va(retirer("a-pose"), "a");
+  // Sans durée en base : rien de coché, les cases disent sa durée, comme aujourd'hui.
+  va(caseDe("v-inconnue", "matin"), "v-inconnue-matin");
+  va(caseDe("v-inconnue-matin", "matin"), "v-inconnue");
+  caseDe("v-inconnue", "apres_midi").dataset.dit = "Dans l’appli : l’après-midi se coche aussi.";
+  caseDe("v-inconnue-matin", "apres_midi").dataset.dit = "Dans l’appli : les deux cochées, une journée.";
+  poserBas("v-inconnue").dataset.dit = "Il manque la durée : le matin, l’après-midi, ou les deux.";
+  poserBas("v-inconnue-matin").dataset.dit = "Dans l’appli : posé le matin, sa durée devient une demi-journée.";
 
-  // B : chaque ligne dit sous son nom la durée qu'elle prendra, et Poser la lit.
-  const direLaDuree = (nom, mot) =>
-    lignes(nom).forEach((b) => {
-      const sous = b.querySelector(".truncate");
-      sous.textContent = `${sous.textContent}, ${mot}`;
-    });
-  direLaDuree("b", "une journée");
-  direLaDuree("b-matin", "le matin");
-  va(caseDe("b", "matin"), "b-matin");
-  va(caseDe("b-matin", "matin"), "b");
-  va(faucher("b"), "b-pose-journee");
-  va(faucher("b-matin"), "b-pose");
-  for (const nom of ["b", "b-matin"]) {
-    lignes(nom).filter((b) => b !== faucher(nom)).forEach((b) => (b.dataset.dit = AUTRES_LIGNES));
-    caseDe(nom, "apres_midi").dataset.dit = "Dans l’appli : l’après-midi se coche aussi.";
-    poserBas(nom).dataset.dit = "Dans l’appli : il manque le nom du client.";
-  }
-  va(retirer("b-pose"), "b");
-  va(retirer("b-pose-journee"), "b");
-
-  // Les étapes restent en haut pendant qu'on fait défiler.
+// Les étapes restent en haut pendant qu'on fait défiler.
   const ancienne = document.querySelector(".planche-etapes");
   const barre = document.createElement("nav");
   // `planche-tete` aussi : `parcourir.mjs` y cherche les étapes.
   barre.className = "planche-tete planche-etapes pd-nav";
   barre.setAttribute("aria-label", "Étapes");
-  ["aujourdhui", "a", "b"].forEach((v) => barre.append(ancienne.querySelector(`button[data-va="${v}"]`)));
+  ["aujourdhui", "v"].forEach((v) => barre.append(ancienne.querySelector(`button[data-va="${v}"]`)));
   ancienne.remove();
   document.querySelector(".planche-tete").after(barre);
 };
@@ -194,7 +235,7 @@ const taille = await composer({
   titre: "Poser, et la durée",
   surtitre: "Planche, le vrai écran",
   retouches,
-  donnees: { dits: DITS },
+  donnees: { dits: DITS, noms: etats.map((e) => e.nom) },
   scriptEnPlus: SCRIPT,
   sortie: SORTIE,
 });

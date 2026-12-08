@@ -1,31 +1,70 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : commencer avant la fin du délai
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/accord-avant-le-delai.html`. Sa demande : *« je veux bien que tu me fasses une planche pour ta recommandation »*. Le trou : un chantier signé sans date (lot « devis sans date », branche `claude/magical-cerf-2e30xe`, pas encore sur `main`) puis posé dans les 14 jours de rétractation, ou un chantier accepté qu'on rapproche, commence sans que le client l'ait demandé. Or sans sa demande expresse, rien ne lui est dû s'il se rétracte (L221-25). Posée sur les vrais écrans figés (`appli/scripts/accord-avant-le-delai/` : `figer.mjs` envoie le devis sans date, le fait signer et pose le chantier pour de vrai ; `composer.mjs` retouche). **Rien n'est codé.**
+
+| | Ce que la planche montre |
+|---|---|
+| poser dans le délai | une feuille : « Commencer le jeudi 10 ? », « Lui demander son accord » (le SMS part de son téléphone, comme l'envoi du devis) ou « Choisir un autre jour » |
+| en attendant | posé, « Attend l'accord de Mme Aubry » sous le chantier ; sans accord, pas de travaux avant la fin du délai |
+| chez le client | sur sa page de devis accepté, « Votre intervention » : la case de rétractation qui existe déjà, mot pour mot, puis « Je confirme cette date » ou « Je préfère attendre » |
+| sa réponse | oui, la ligne s'efface ; attendre, le chantier revient dans « Sans date », « après le 22 décembre » |
+| hors délai, ou client professionnel | rien ne change |
+
+**Décidé sans lui, et dit avec la planche** : le chantier se pose tout de suite, marqué en attente ; un refus le ramène dans « Sans date » ; pas de « poser quand même » ; la même feuille pour Déplacer.
+
+**Ce que son choix ouvrira** (niveau 3 : la page publique du client et l'accord du devis) : la demande et sa réponse horodatées en base (une migration, sous RLS), la règle pure `dansDelaiRetractation` (`src/lib/jour.ts`) lue par la feuille ET par l'action qui pose, une suite base sous `atlas_app` pour la page du client. **Avant d'écrire**, lire la branche `claude/nifty-clarke-fq1w8z` (« Ajouter dans la carte ») : elle change le geste Poser, et la feuille doit s'ouvrir sur chaque chemin qui pose ou déplace un chantier.
+
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le dossier de clôture
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-cloture.html`. Sa demande : prémâcher le bilan du comptable. L'analyse : `docs/comptable-pre-macher-le-bilan.md`.
 
-| Ce qu'il doit trancher | |
+| | |
 |---|---|
-| les 8 pages et les 6 questions | lui vont-elles ? |
-| le prorata | Cause propose une part (jours du planning, passages, mois) ou donne seulement les faits |
-| les ventes | un compte 706 par taux de TVA, ou un seul |
-| l'accès permanent du comptable | sa planche, à dessiner sur les vrais écrans (serveur à lancer : son « oui » d'abord) |
+| **tranché le 8 décembre** | le prorata : Cause calcule ET montre ce qui a donné le chiffre ; un compte de vente par taux de TVA (706100, 706200, 706300, 706400 en exemple, les numéros du comptable dans Réglages) ; ce que reçoit le comptable doit s'importer dans son logiciel et s'y modifier (Cegid) |
+| **ajouté le 8 décembre** | « Les écritures, pour son logiciel » : les écritures de clôture en FEC (journal OD, datées de la clôture, `ValidDate` vide, chaque libellé dit sa page, auxiliaire seulement sur le 411), téléchargées pour de vrai |
+| **à lui** | les 8 pages, les 6 questions et ce fichier lui vont-ils ? |
+| **à sa comptable** | les questions du §9 de `docs/comptable-pre-macher-le-bilan.md` (logiciel et format FEC ou TRA, numéros de compte, extournes) |
+
+**Si elle répond « TRA seulement »** : mêmes écritures, autre mise en page (format Cegid). Confiance moyenne que Cegid importe un FEC : non lu dans une documentation de Cegid.
 
 **Ce que son choix ouvrira** (niveau 3 : argent et TVA) : une règle pure de clôture dans `src/lib/` (créances et TVA en attente au jour J, travaux à facturer, produits et acomptes d'avance), lue par l'écran ET le PDF ; la carte dans Pour mon comptable. **Avant tout codage**, vérifier dans la notice 2033-NOT ce que la case 374 attend sous la TVA aux encaissements.
 
 **Un trou trouvé, à corriger avec ou sans la planche** : Pour mon comptable ignore `mois_fin_exercice` (`periodeDuDossierEnCours` part du 1er janvier, `bornesDePeriode` coupe l'année civile, `src/lib/pour-mon-comptable.ts`). Pour un exercice clos au 31 mars, le dossier « année » coupe l'exercice en deux. Regarder d'abord à l'écran ce que la carte « année » dit aujourd'hui.
 
-## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : Poser, et la durée
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Sa réponse : *« 3 oui »*, la planche d'abord. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, sans durée, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). **Rien n'est codé.**
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule, dossiers arrêtés seulement. **Rien n'est codé.**
+
+| | |
+|---|---|
+| à trancher par lui | un code à chaque connexion, ou un appareil reconnu 30 jours ; prévenir le comptable par e-mail quand un dossier est arrêté |
+| la porte | une ligne « Votre comptable » dans Pour mon comptable : à poser sur le vrai écran figé, **serveur à lancer, son « oui » d'abord** |
+| ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
+
+## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
+
+Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fec-import.ts` passe un encaissement client sans facture (un acompte sur devis) en 512/411, part de TVA nulle, alors que `src/lib/exigibilite-tva.ts` dit qu'un acompte sur devis porte sa propre TVA, due à l'encaissement. Peut-être comptée ailleurs (Ma TVA). Argent, donc niveau 3 : reproduire d'abord (un devis, un acompte, le FEC du mois), test rouge, puis seulement corriger.
+
+## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : Poser, et la durée, SA version
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). **Rien n'est codé.**
+
+**La première planche (A : la ligne choisit puis la durée ; B : Poser lit les cases) a reçu sa réponse le soir même** : *« si le client a déjà une durée, pourquoi je peux poser seulement la demi-journée ? Ça risque d'induire en erreur »*, et sa version, seule montrée désormais :
 
 | | Ce que la planche montre |
 |---|---|
-| Aujourd'hui | Matin coché, Poser sur M. Faucher : une journée |
-| A | une ligne dit « Choisir » et retient le client comme la recherche (« Changer ») ; la durée n'apparaît qu'ensuite, Poser en bas pose. Un geste de plus, aucune case qui ment |
-| B | Poser reste d'un geste sur la ligne et lit les cases ; chaque ligne dit sous son nom la durée qu'elle prendra (« une journée » sans case, « le matin » Matin coché) |
+| la liste | « Choisir » sur chaque ligne ; la durée n'apparaît qu'une fois le client retenu |
+| M. Faucher (une journée en base) | retenu, « Changer » à droite ; « Durée du chantier : Une journée », Matin ET Après-midi déjà cochés ; Poser pose la journée |
+| une moitié décochée | « Une demi-journée reste à poser. » sous les cases ; Poser pose l'autre moitié, la demi-journée restante attend dans le tiroir (il compte toujours 3) |
+| Mme Bracquemont (durée vide en base) | rien de coché, « À choisir » : les cases disent sa durée, comme pour un client cherché |
 
-**Ce que son choix ouvrira** (niveau 3 : planning, donc `planifierChantierAction` et sa revalidation) : A ne change que l'écran (la ligne retient, la pose passe par la durée choisie : il faut donc que l'action de pose d'un chantier en attente accepte une durée) ; B aussi, et la règle « case cochée sinon sa durée » vit une fois dans `src/lib/`, lue par la ligne et par l'action. Dans les deux, ce lot attend que « Ajouter dans la carte » soit sur `main`.
+**Ce que l'appli sait déjà, lu dans le code** : une demi-journée qui attend une place existe depuis le 10 septembre (`creneaux_chantier`, migration 0085 ; `demiJourneesAPoser`, `src/lib/creneaux-chantier.ts`) ; la liste « En attente d'un jour » la montre déjà, « ½ journée à poser », « Prendre » (`AjoutAuJour.tsx`). `dureeDemiJournees` reste ce que le chantier DEMANDE ; poser moins écrit moins de créneaux, et l'écart est le reste. **Pas de migration attendue**, à prouver au codage.
+
+**Ce qui l'empêche aujourd'hui** : `planifierDansLaTransaction` (`chantiers.ts`) écrit toujours `creneauxDuChantier(départ, durée)`, le bloc entier ; `choix.demi` ne décide que du départ. Sa décision du 10 septembre l'avait voulu (*« Matin sur un chantier d'une journée réservait une demi-journée, sans un mot »*, §308) : sa version garde la durée et DIT le reste, ce qui lève le « sans un mot ».
+
+**Encore à trancher avec lui** : un chantier de plusieurs jours (les cases ne disent qu'un jour : la suite continue-t-elle seule les jours d'après, comme aujourd'hui ?) ; un chantier d'une demi-journée (quelle moitié cochée d'office ; ma proposition : la première libre du jour). **Ce que son « oui » ouvrira** : niveau 3 (planning, `planifierChantierAction` et sa revalidation) ; la règle « cases d'office selon la durée, reste = durée moins posé » une fois dans `src/lib/`, lue par l'écran et par l'action ; ce lot attend que « Ajouter dans la carte » soit sur `main`.
 
 ## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : envoyer un devis sans date
 
@@ -47,7 +86,7 @@
 
 ## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : le logo à sa place
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/logo-a-sa-place.html`. Sa demande, deux photos à l'appui (une facture d'un confrère : le logo en grand au milieu de l'en-tête, et le même, pâle, derrière le tableau) : *« le logo on doit pouvoir le déplacer au doigt et le grossir pour mettre où on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la photo »*. Une seule proposition, posée sur l'écran « L'allure de mes devis » figé (visite guidée du 7 décembre) et sur la première page du vrai devis rendue par la fabrique (`appli/scripts/logo-a-sa-place/`, `fabriquer.sh` refait tout sans serveur ni base). « Mon logo » gagne « En fond de page » et « Placer sur la page » ; l'écran neuf « Placer mon logo » : glisser, tirer le coin ou pincer, aimanté au centre et aux marges ; un bloc de l'en-tête que le logo toucherait passe dessous, avec l'écart qu'il a aujourd'hui sous la marge ; le trait et le corps suivent. Au repos, la planche retombe au point près sur le devis d'aujourd'hui (contrôlé par `composer.mjs` contre `avec-logo.pdf`). Le fond : sous le texte, ne pousse rien ; un curseur règle sa force, de 3 % à 60 % (12 % au départ). **Revu le 8 décembre, sur sa demande** (*« un curseur, et plus on le déplace, plus c'est visible ; encore plus visible ; laisse-moi le zoomer encore plus »*) : le fond grandit jusqu'à trois fois la page et peut déborder, le papier le coupe (60 points en restent toujours sur la page) ; le logo d'en-tête va jusqu'aux bords et à toute la largeur, aimanté aux bords du papier. Le curseur porte son nom, « Visibilité » (sa demande du même soir : *« qu'on comprenne à quoi ça sert »*). **Et le fond prend sa propre image** (sa demande du même soir : *« un logo en haut, et en fond de page autre chose, un autre logo ; il faut pouvoir le faire »*) : sous « En fond de page », la case et les boutons de « Mon logo » (« Changer », la vraie prise du téléphone, et « Mon logo » pour y revenir), sur les deux écrans ; l'image garde son propre rapport. **À coder, cela demande une seconde image rangée pour l'entreprise**, donc une colonne neuve (étendre, `.claude/rules/deployment-safety.md`) : niveau 3. **Et il tourne** (sa demande du même soir : *« si je maintiens la photo, le zoom avec mes deux doigts, et que je les fais pivoter, que ça fasse tourner le logo »*) : le pincement grandit et tourne d'un même geste, le logo comme le fond, aimanté à l'endroit et au quart de tour (cinq degrés), l'angle affiché le temps du geste ; tourné, l'en-tête pousse ce que touche sa boîte droite. À coder : un angle de plus par image (la même colonne neuve) et `rotate` de pdf-lib, qui tourne autour du coin bas gauche, donc la place se recalcule depuis le centre.
+`https://florianmarrins0978-svg.github.io/Atlas-app/logo-a-sa-place.html`. Sa demande, deux photos à l'appui (une facture d'un confrère : le logo en grand au milieu de l'en-tête, et le même, pâle, derrière le tableau) : *« le logo on doit pouvoir le déplacer au doigt et le grossir pour mettre où on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la photo »*. Une seule proposition, posée sur l'écran « L'allure de mes devis » figé (visite guidée du 7 décembre) et sur la première page du vrai devis rendue par la fabrique (`appli/scripts/logo-a-sa-place/`, `fabriquer.sh` refait tout sans serveur ni base). « Mon logo » gagne « En fond de page » et « Placer sur la page » ; l'écran neuf « Placer mon logo » : glisser, tirer le coin ou pincer, aimanté au centre et aux marges ; un bloc de l'en-tête que le logo toucherait passe dessous, avec l'écart qu'il a aujourd'hui sous la marge ; le trait et le corps suivent. Au repos, la planche retombe au point près sur le devis d'aujourd'hui (contrôlé par `composer.mjs` contre `avec-logo.pdf`). Le fond : sous le texte, ne pousse rien ; un curseur règle sa force, de 3 % à 60 % (12 % au départ). **Revu le 8 décembre, sur sa demande** (*« un curseur, et plus on le déplace, plus c'est visible ; encore plus visible ; laisse-moi le zoomer encore plus »*) : le fond grandit jusqu'à trois fois la page et peut déborder, le papier le coupe (60 points en restent toujours sur la page) ; le logo d'en-tête va jusqu'aux bords et à toute la largeur, aimanté aux bords du papier. Le curseur porte son nom, « Visibilité » (sa demande du même soir : *« qu'on comprenne à quoi ça sert »*). **Et le fond prend sa propre image** (sa demande du même soir : *« un logo en haut, et en fond de page autre chose, un autre logo ; il faut pouvoir le faire »*) : sous « En fond de page », la case et les boutons de « Mon logo » (« Changer », la vraie prise du téléphone, et « Mon logo » pour y revenir), sur les deux écrans ; l'image garde son propre rapport. **À coder, cela demande une seconde image rangée pour l'entreprise**, donc une colonne neuve (étendre, `.claude/rules/deployment-safety.md`) : niveau 3. **Et il tourne** (sa demande du même soir : *« si je maintiens la photo, le zoom avec mes deux doigts, et que je les fais pivoter, que ça fasse tourner le logo »*) : le pincement grandit et tourne d'un même geste, le logo comme le fond, aimanté à l'endroit et au quart de tour (cinq degrés), l'angle affiché le temps du geste ; tourné, l'en-tête pousse ce que touche sa boîte droite. À coder : un angle de plus par image (la même colonne neuve) et `rotate` de pdf-lib, qui tourne autour du coin bas gauche, donc la place se recalcule depuis le centre. **Et le logo d'en-tête a son curseur « Visibilité »** (sa demande du même soir : *« pareil, un curseur pour la visibilité du logo »*), sous son interrupteur, de 15 % au logo plein, où il part. À coder : une intensité de plus (même colonne neuve), `opacity` de pdf-lib.
 
 **Décidé sans lui, et dit** : le fond est le MÊME logo (pas une seconde image), sur CHAQUE page (comme la couleur du fond de page) ; le logo d'en-tête reste dans les marges et dans le haut de la page (240 points au plus), le fond partout sur la page.
 
