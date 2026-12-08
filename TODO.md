@@ -1,5 +1,13 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : le logo à sa place
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/logo-a-sa-place.html`. Sa demande, deux photos à l'appui (une facture d'un confrère : le logo en grand au milieu de l'en-tête, et le même, pâle, derrière le tableau) : *« le logo on doit pouvoir le déplacer au doigt et le grossir pour mettre où on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la photo »*. Une seule proposition, posée sur l'écran « L'allure de mes devis » figé (visite guidée du 7 décembre) et sur la première page du vrai devis rendue par la fabrique (`appli/scripts/logo-a-sa-place/`, `fabriquer.sh` refait tout sans serveur ni base). « Mon logo » gagne « En fond de page » et « Placer sur la page » ; l'écran neuf « Placer mon logo » : glisser, tirer le coin ou pincer, aimanté au centre et aux marges ; un bloc de l'en-tête que le logo toucherait passe dessous, avec l'écart qu'il a aujourd'hui sous la marge ; le trait et le corps suivent. Au repos, la planche retombe au point près sur le devis d'aujourd'hui (contrôlé par `composer.mjs` contre `avec-logo.pdf`). Le fond : pâle (léger 7 %, moyen 12 %, marqué 20 %), sous le texte, ne pousse rien.
+
+**Décidé sans lui, et dit** : le fond est le MÊME logo (pas une seconde image), sur CHAQUE page (comme la couleur du fond de page) ; le logo d'en-tête reste dans les marges et dans le haut de la page (240 points au plus), le fond partout sur la page.
+
+**Ce que son « oui » ouvrira** (niveau 3 : migration et devis) : une colonne expand sur `entreprises` pour la place du logo et le fond (vide : le devis d'aujourd'hui, au point près) ; UNE fonction pure dans `src/lib/` pour la règle de l'en-tête, que `document-commun.ts` et l'écran appellent tous deux ; le fond posé après `poserPapier`, sur chaque page (`drawImage` avec `opacity`) ; le logo des services à la personne, qui se pose aujourd'hui à droite du sien (sa place quand le sien bouge est à trancher au codage) ; vérifier si l'allure se fige avec le devis envoyé, et y ranger la place du logo de la même façon.
+
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : gras et surligné
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/devis-gras-et-surligne.html`. A, les boutons au-dessus du clavier ; B, sous la ligne. **Ce que son choix ouvrira, et qui n'est pas tranché par la planche** : la description d'une ligne est aujourd'hui du texte simple (`lignes_prix.libelle`) ; garder le gras demande une forme écrite en base (une migration), le rendu sur le PDF, la page publique du devis et la facture, et que la dictée et la rédaction par l'IA le laissent intact.
