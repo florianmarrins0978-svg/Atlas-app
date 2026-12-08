@@ -1,8 +1,8 @@
 # État du projet
 
-## UN DEVIS ET UN LOGO EN PDF (8 décembre 2026) : CODÉS, PAS SUR `main`
+## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : CODÉS, PAS SUR `main`
 
-L'allure de ses devis et l'assistant lisent un PDF (`preparerDocumentALire`) ; ses deux logos acceptent un PDF, peint en PNG sur le téléphone (`logoPret`). Le PDF dans le choix ouvre « Fichiers » (§661). Sur `claude/epic-turing-mocctu`, batterie de niveau 3 à autoriser. Ma TVA, le croquis d'arrosage et le fond de la fiche de sécurité restent fermés au PDF (`TODO.md`).
+L'allure de ses devis et l'assistant lisent un PDF (`preparerDocumentALire`) ; ses deux logos acceptent un PDF, peint en PNG sur le téléphone (`logoPret`). Le PDF dans le choix ouvre « Fichiers » (§661). Le ticket de Ma TVA prend aussi une facture reçue en PDF, rangée telle quelle et montrée comme une facture au relevé, au comptable, dans le dossier et par l'assistant (§662). Sur `claude/epic-turing-mocctu`, une seule batterie de niveau 3 à autoriser pour les deux. Le croquis d'arrosage et le fond de la fiche de sécurité restent fermés au PDF (`TODO.md`).
 
 ## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
 

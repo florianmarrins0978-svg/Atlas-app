@@ -3,6 +3,7 @@ import { enEuros } from "@/lib/euros";
 import { ligneDuTotal } from "@/lib/ticket-imprime";
 import { libelleMotif, categorieDeLaLigne, ecartSignale, jourComplet, jourEnMots, suiteDeLaPiece } from "@/lib/pour-mon-comptable";
 import { attestationParJeton, dernierRetourParJeton, dossierParJeton, type LignePourLeComptable } from "@/server/repositories/verification-comptable";
+import { pieceDeLaLigne } from "@/server/repositories/pour-mon-comptable";
 import Verification, { type LigneAVerifier, type PieceAffichee } from "./Verification";
 import { jourIso } from "@/lib/jour";
 import { garderLaPage } from "@/server/garde-page";
@@ -37,7 +38,8 @@ function piece(l: LignePourLeComptable): PieceAffichee {
       date: jourComplet(l.ticket.dateAchat),
       total: l.ticket.totalTtc ? enEuros(l.ticket.totalTtc) : null,
       tva: enEuros(l.ticket.tvaDeductible),
-      original: l.ticket.photoCle ? "photo" : null,
+      // Une photo, ou une facture reçue en PDF : la règle de la route qui la sert.
+      original: pieceDeLaLigne(l)?.nature ?? null,
       lignes: recopie ? recopie.map((x, k) => ({ g: x.gauche, d: x.droite, surligne: k === total })) : null,
       totalSurUneLigne: total >= 0,
     };

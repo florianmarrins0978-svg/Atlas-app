@@ -39466,4 +39466,25 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le PDF dans `accept`** (`ACCEPT_PHOTOS_OU_PDF`, `ACCEPT_LOGO`) | c'est aussi ce qui ouvre « Fichiers » sur son Android : une liste d'images seules n'ouvrait que les photos (son constat). Le HEIC reste hors liste, l'iPhone convertit alors en JPEG |
 | **les boutons gardent leur nom** (« Photographier mon devis ») | une demande de capacité ne change pas le texte d'un écran sans qu'il l'ait vu |
 
-**Restent fermés au PDF, délibérément** (`TODO.md`) : le ticket de Ma TVA (rangé et montré comme une image, redressé sur le téléphone ; une facture d'achat en PDF demande sa place dans la feuille d'achat), le croquis d'arrosage (`.claude/rules/arrosage.md`), le fond du croquis de la fiche de sécurité (la même peinture que le logo le permettrait). Éprouvé par `test-document-a-lire.ts`, `test-logo-depuis-un-pdf.ts` et `test-logo-pdf-au-navigateur.ts`.
+**Restent fermés au PDF, délibérément** (`TODO.md`) : ~~le ticket de Ma TVA~~ (ouvert le soir même, §662), le croquis d'arrosage (`.claude/rules/arrosage.md`), le fond du croquis de la fiche de sécurité (la même peinture que le logo le permettrait). Éprouvé par `test-document-a-lire.ts`, `test-logo-depuis-un-pdf.ts` et `test-logo-pdf-au-navigateur.ts`.
+
+## §662 : Le ticket de Ma TVA peut être une facture reçue en PDF ; sa nature se lit dans sa clé
+
+*Sa demande du 8 décembre 2026, le soir du §661 : « pour le ticket Ma TVA, c'est pareil. Il faut qu'on puisse y mettre un PDF si besoin. Car si la facture nous a été envoyée en PDF, il faut pouvoir le joindre. »*
+
+Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la page du comptable, le dossier PDF, l'assistant, l'export. Tous supposaient une photo.
+
+| Décision | Pourquoi |
+|---|---|
+| **le ticket passe la porte des documents** (`preparerDocumentALire`), qui rend désormais octets, extension et nature | une seule porte pour « photo ou PDF » ; la photo y passe toujours par `preparerPhotoEntrante`. Le §661 disait « rien n'est rangé » : c'était vrai pour l'allure et l'assistant, le ticket, lui, est lu ET rangé |
+| **un PDF est rangé tel quel, en « .pdf »**, et n'a jamais de ticket nettoyé (`ticketNet` ignoré) | Cause ne réécrit pas un PDF ; une facture reçue par courriel est déjà nette |
+| **sa nature se lit dans sa clé** (`natureDeLaCle`, `src/lib/type-de-fichier.ts`), pas dans une colonne neuve | l'extension est posée par le serveur depuis une liste écrite dans le code (même raison que `typeDepuisCle`). Une colonne dirait la même chose que la clé, et les deux pourraient diverger ; et pas de migration, donc rien à transiter |
+| **`pieceDeLaLigne` rend « pdf » pour un ticket PDF** ; la page du comptable lit la nature au même endroit | le relevé, la page du comptable et le dossier savaient déjà montrer une facture PDF (« Ouvrir la facture », « Facture d'origine ») : il suffisait de leur dire ce qu'est le ticket |
+| **dans le dossier, un ticket PDF prend sa page** (« Voir la facture ») | une page A4 dans le sixième d'une page de tickets ne se lirait plus |
+| **l'assistant l'ouvre dans la visionneuse**, par `/termines/tva/ticket/[id]/pdf` (la route d'à côté, réexportée) | la visionneuse n'accepte qu'une adresse en `/pdf` ; c'est le modèle de `reglages/fournisseurs/devis/[id]/pdf` |
+| **la prise du ticket laisse passer un PDF tout droit** (`estUnPdf`, déplacé dans `type-de-fichier.ts`) | ni coins ni flou sur un PDF ; le serveur le reconnaît à ses octets |
+| **la feuille de l'achat dit « Facture en PDF » et ne demande plus de « garder le papier »** | une facture reçue en PDF n'a pas de papier : le PDF est l'original, rangé tel quel. Seuls les mots changent, aux mêmes places |
+| **« Scanner un ticket » garde son nom** | une demande de capacité ne change pas le texte d'un bouton sans qu'il l'ait vu (comme au §661) |
+
+Éprouvé par `test-ticket-en-pdf.ts`, `test-document-a-lire.ts`, `test-dossier-comptable-pdf.ts` (un ticket PDF prend sa page), et au navigateur par le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF sans type, tirée de « Fichiers », rangée octet pour octet). Le contrôle `test-photos-acceptees.ts` accepte `ACCEPT_PHOTOS_OU_PDF`, bâtie sur `ACCEPT_PHOTOS` : il exige toujours la constante partagée.
+

@@ -1,5 +1,6 @@
 import { refusDuLogo } from "@/lib/allure-documents";
-import { cadreDuDessin, echelleDuRendu, estUnPdf, tailleDuLogo, type Cadre } from "@/lib/logo-depuis-un-pdf";
+import { cadreDuDessin, echelleDuRendu, tailleDuLogo, type Cadre } from "@/lib/logo-depuis-un-pdf";
+import { estUnPdf } from "@/lib/type-de-fichier";
 
 /**
  * Le logo choisi, prêt à partir : tel quel s'il est en PNG ou en JPEG, peint

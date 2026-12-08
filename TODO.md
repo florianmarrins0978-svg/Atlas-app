@@ -1,11 +1,13 @@
 # Prochaines tâches
 
-## ⏳ UN DEVIS ET UN LOGO EN PDF (8 décembre 2026) : sur la branche, batterie en attente de son « oui »
+## ⏳ UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : sur la branche, batterie en attente de son « oui »
 
-Sa demande : *« pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo »*. Fait sur `claude/epic-turing-mocctu` : l'allure de ses devis, l'assistant et ses deux logos prennent un PDF (`ARCHITECTURE.md` §661). Niveau 3 (rayon de 98 points d'entrée) : `npm run verifier:avant-livraison` attend son « oui ». À juger sur son téléphone : que « Fichiers » s'ouvre bien au choix du logo et du devis.
+Sa demande : *« pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo »*, puis le soir même *« pour le ticket Ma TVA, c'est pareil »*. Fait sur `claude/epic-turing-mocctu` : l'allure de ses devis, l'assistant, ses deux logos, et le ticket de Ma TVA (dans Ma TVA et sous une ligne du relevé) prennent un PDF (`ARCHITECTURE.md` §661 et §662). Même sujet, donc une seule vague et une seule batterie (`CLAUDE.md` §6). Niveau 3 : `npm run verifier:avant-livraison` attend son « oui ». Le cas navigateur du ticket PDF (`test-coins-du-ticket-e2e.ts`, 4ᵉ cas) n'a pas été joué ici : il se joue dans cette batterie. À juger sur son téléphone : que « Fichiers » s'ouvre bien au choix du logo, du devis et du ticket.
+
+**Une limite connue, commune à toutes les portes PDF par action serveur** (fournisseurs, facture hors Cause, allure, ticket) : un fichier de plus de 15 Mo dépasse `serverActions.bodySizeLimit` AVANT que la porte puisse le refuser en mots, et l'écran tombe sur une erreur opaque. Une photo n'y arrive jamais (réduite au téléphone) ; une facture PDF, très rarement. Le remède est un refus au téléphone avant l'envoi, sur la même borne que le serveur (une seule constante dans `src/lib/`). Non fait : hors de ce lot.
 
 **Les imports laissés fermés au PDF, à reprendre un par un :**
-- le ticket de Ma TVA (`AchatsTva.tsx`, `CarteARegarder.tsx` « photo du ticket ») : une facture d'achat reçue en PDF n'y entre pas. Il faut une place au PDF dans la feuille d'achat (aujourd'hui une image) et dans le dossier du comptable. Niveau 3 (l'argent) ;
+- ~~le ticket de Ma TVA~~ : fait le 8 décembre 2026, même lot (`ARCHITECTURE.md` §662) ;
 - le croquis d'arrosage (`ArrosageClient.tsx`) : un plan d'architecte en PDF. Sous `.claude/rules/arrosage.md`, à décider avec lui ;
 - le fond du croquis de la fiche de sécurité (`FormulaireFicheDeSecurite.tsx`) : `logoPret` sait déjà peindre une page de PDF, le même geste servirait.
 

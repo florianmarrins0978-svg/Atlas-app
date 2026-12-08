@@ -310,7 +310,7 @@ export async function reprendreAllurePhotoAction(
     const pret = await preparerDocumentALire(fichier, "devis dont on reprend l'allure");
     if (!pret.ok) return { ok: false, raison: pret.raison };
 
-    const lu = await lireAllureDevis(pret.document.base64, pret.document.mimeType);
+    const lu = await lireAllureDevis(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
 
     // **On fusionne : le lu prime, l'existant comble.** Un champ non lu (`null`)

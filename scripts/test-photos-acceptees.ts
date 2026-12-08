@@ -182,10 +182,13 @@ essai("LES QUATRE ÉCRANS emploient le même attribut — jamais `image/*` recop
     assert.ok(!/accept="image\/\*"/.test(code), `${ecran} porte encore accept="image/*"`);
     // **Et l'absence de `image/*` ne suffit PAS.** Le diagnostic recopiait la
     // liste à l'identique — donc juste, donc invisible, jusqu'au jour où la
-    // liste bouge ailleurs et où lui reste en arrière. On exige la constante.
+    // liste bouge ailleurs et où lui reste en arrière. On exige la constante,
+    // ou celle qui l'étend au PDF (`ACCEPT_PHOTOS_OU_PDF`, bâtie sur elle) :
+    // le ticket de Ma TVA prend aussi une facture reçue en PDF depuis le
+    // 8 décembre 2026.
     assert.match(
       code,
-      /accept=\{ACCEPT_PHOTOS\}/,
+      /accept=\{ACCEPT_PHOTOS(_OU_PDF)?\}/,
       `${ecran} recopie la liste au lieu d'employer ACCEPT_PHOTOS`
     );
   }

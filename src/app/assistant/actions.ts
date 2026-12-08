@@ -166,7 +166,7 @@ export async function regarderPhotoAction(formData: FormData): Promise<{ ok: tru
     });
     if (!pret.ok) return { ok: false, raison: pret.raison };
 
-    const lu = await regarderPhoto(pret.document.base64, pret.document.mimeType);
+    const lu = await regarderPhoto(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
     return { ok: true, lecture: lu.lecture };
   } catch (erreur) {

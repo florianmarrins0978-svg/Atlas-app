@@ -1,8 +1,10 @@
 # Reprendre le travail
 
-## UN DEVIS ET UN LOGO EN PDF (8 décembre 2026) : SUR `claude/epic-turing-mocctu`, BATTERIE EN ATTENTE
+## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : SUR `claude/epic-turing-mocctu`, BATTERIE EN ATTENTE
 
 Une seule porte pour ce qu'une IA lit sans le ranger : `preparerDocumentALire` (`src/server/document-a-lire.ts`), photo nettoyée ou PDF tel quel, dix pages au plus. Le logo en PDF ne touche pas le serveur : `logoPret` (`src/components/atlas/logo-pret.ts`) le peint en PNG avec pdf.js sur le téléphone, et `test-logo-pdf-au-navigateur.ts` le prouve dans une vraie toile, sans serveur. À juger chez lui : que « Fichiers » s'ouvre au choix (le PDF dans `accept` en est la cause supposée sur Android, d'après son constat ; pas vérifiable ICI). Niveau 3 : ne pas lancer la batterie sans son « oui ». §661.
+
+Le ticket de Ma TVA en PDF (§662) : **ce qu'est un ticket se lit dans sa clé**, `natureDeLaCle` (`src/lib/type-de-fichier.ts`), jamais deviné ailleurs ; `pieceDeLaLigne` le dit au relevé, au comptable et au dossier. Un écran neuf qui montre un ticket lit la nature là. Le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF rangée octet pour octet) n'a pas été joué ici : il se joue dans la batterie.
 
 ## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
 

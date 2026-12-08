@@ -14,7 +14,11 @@
 //      le disant ;
 //   4. une photo passe TOUJOURS par la porte des images : sa métadonnée a
 //      disparu, comme avant (`test-photo-entrante.ts`) ;
-//   5. les écrans qui ouvrent ce choix proposent le PDF, donc « Fichiers ».
+//   5. les écrans qui ouvrent ce choix proposent le PDF, donc « Fichiers » ;
+//   6. un document se RANGE aussi (le ticket de Ma TVA, sa demande du même
+//      jour : *« si la facture nous a été envoyée en PDF, il faut pouvoir le
+//      joindre »*) : il rend ses octets, son extension et sa nature, et un PDF
+//      rangé porte « .pdf », la seule chose qui le dira ensuite.
 //
 // Ni base, ni réseau, ni navigateur.
 
@@ -60,7 +64,14 @@ async function main() {
     assert.ok(r.ok, `refusé : ${r.ok ? "" : r.raison}`);
     if (!r.ok) return;
     assert.equal(r.document.mimeType, "application/pdf");
-    assert.deepEqual(new Uint8Array(Buffer.from(r.document.base64, "base64")), octets);
+    assert.deepEqual(new Uint8Array(r.document.octets), octets);
+  });
+
+  await essai("un PDF se range en « .pdf », une photo dans son format : la clé dira ensuite ce qu'il est", async () => {
+    const pdf = await preparerDocumentALire(fichierDe(await pdfDe(1), "application/pdf", "facture.pdf"), "essai");
+    assert.ok(pdf.ok && pdf.document.extension === ".pdf" && pdf.document.nature === "pdf", "le PDF ne se range pas en .pdf");
+    const photo = await preparerDocumentALire(fichierDe(jpegAvecExif(), "image/jpeg", "ticket.jpg"), "essai");
+    assert.ok(photo.ok && photo.document.extension === ".jpg" && photo.document.nature === "photo", "la photo ne se range pas en .jpg");
   });
 
   await essai("un PDF SANS type annoncé se reconnaît à ses octets", async () => {
@@ -112,7 +123,7 @@ async function main() {
     assert.ok(r.ok, `refusé : ${r.ok ? "" : r.raison}`);
     if (!r.ok) return;
     assert.equal(r.document.mimeType, "image/jpeg");
-    assert.ok(!contient(Buffer.from(r.document.base64, "base64"), GPS_TEMOIN), "le témoin GPS est parti chez l'IA");
+    assert.ok(!contient(r.document.octets, GPS_TEMOIN), "le témoin GPS est parti chez l'IA");
   });
 
   await essai("la borne plus serrée vaut pour le PDF comme pour la photo", async () => {
@@ -132,11 +143,14 @@ async function main() {
     assert.ok(!/heic/i.test(ACCEPT_PHOTOS_OU_PDF), "le HEIC ferait sauter la conversion en JPEG de l'iPhone");
   });
 
-  await essai("les deux écrans qui LISENT un document l'ouvrent au PDF, et passent par cette porte", () => {
-    // L'allure de ses devis, et l'assistant à qui il montre un document.
+  await essai("chaque écran qui LIT un document l'ouvre au PDF, et passe par cette porte", () => {
+    // L'allure de ses devis, l'assistant à qui il montre un document, et le
+    // ticket de Ma TVA, pris dans Ma TVA ou sous une ligne du relevé.
     const ecrans = [
       { quoi: "l'allure de ses devis", ecran: "src/app/reglages/documents/allure/AllureClient.tsx", action: "src/app/reglages/documents/actions.ts" },
       { quoi: "l'assistant", ecran: "src/components/atlas/AssistantSidebar.tsx", action: "src/app/assistant/actions.ts" },
+      { quoi: "le ticket de Ma TVA", ecran: "src/app/termines/tva/AchatsTva.tsx", action: "src/app/termines/tva/actions.ts" },
+      { quoi: "le ticket d'une ligne du relevé", ecran: "src/app/termines/comptable/CarteARegarder.tsx", action: "src/app/termines/tva/actions.ts" },
     ];
     for (const { quoi, ecran, action } of ecrans) {
       assert.match(code(ecran), /accept=\{ACCEPT_PHOTOS_OU_PDF\}/, `${quoi} : le choix ne propose pas le PDF`);

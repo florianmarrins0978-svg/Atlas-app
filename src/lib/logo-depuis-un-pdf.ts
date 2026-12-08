@@ -24,13 +24,6 @@ export const ECHELLE_MAX = 8;
 /** Le logo gardé ne dépasse pas 2 000 pixels sur son grand côté : bien plus qu'il n'en faut sur un A4. */
 export const COTE_LOGO_MAX = 2000;
 
-/** Un PDF, au type annoncé ou, à défaut, au nom : un fichier tiré de « Fichiers » arrive parfois sans type. */
-export function estUnPdf(type: string, nom: string): boolean {
-  const t = type.split(";")[0].trim().toLowerCase();
-  if (t === "application/pdf") return true;
-  return (t === "" || t === "application/octet-stream") && /\.pdf$/i.test(nom.trim());
-}
-
 /** L'échelle de peinture d'une page de `largeur` × `hauteur` points. */
 export function echelleDuRendu(largeurPt: number, hauteurPt: number): number {
   if (largeurPt <= 0 || hauteurPt <= 0) return 1;

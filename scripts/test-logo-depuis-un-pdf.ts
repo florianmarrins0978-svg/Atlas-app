@@ -22,9 +22,9 @@ import {
   PIXELS_RENDU_MAX,
   cadreDuDessin,
   echelleDuRendu,
-  estUnPdf,
   tailleDuLogo,
 } from "../src/lib/logo-depuis-un-pdf";
+import { estUnPdf } from "../src/lib/type-de-fichier";
 import { ACCEPT_LOGO, LOGOS_ACCEPTES } from "../src/lib/allure-documents";
 
 let echecs = 0;

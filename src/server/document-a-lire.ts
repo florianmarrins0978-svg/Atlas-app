@@ -4,7 +4,7 @@ import { verifierTailleFichier } from "./upload-limits";
 import { logger } from "./logger";
 
 /**
- * UN DOCUMENT QUE L'IA VA LIRE : une photo, ou un PDF.
+ * UN DOCUMENT QUE L'IA VA LIRE, ET PARFOIS RANGER : une photo, ou un PDF.
  *
  * **Sa demande du 8 décembre 2026 :** *« au moment d'apporter un devis, ce
  * qu'il faudrait, c'est pouvoir importer en PDF »*. Son devis d'un autre
@@ -19,7 +19,11 @@ import { logger } from "./logger";
  *
  * **Le PDF part tel quel, et c'est la règle de l'import des pièces**
  * (`api/pieces-importees`) : Atlas ne sait pas réécrire un PDF sans risquer de
- * l'abîmer. Ici, rien n'est rangé : il est lu, puis oublié.
+ * l'abîmer. L'allure d'un devis et ce qu'il montre à l'assistant sont lus,
+ * puis oubliés ; le ticket de Ma TVA, lui, est lu ET rangé (sa demande du même
+ * jour : *« si la facture nous a été envoyée en PDF, il faut pouvoir le
+ * joindre »*). D'où l'extension rendue : rangé en « .pdf », il le reste aux
+ * yeux de tout ce qui le montre ensuite (`natureDeLaCle`).
  *
  * **Un PDF se reconnaît à ses octets**, jamais au type annoncé : un fichier
  * tiré de « Fichiers » arrive parfois en « application/octet-stream », ou sans
@@ -34,9 +38,12 @@ import { logger } from "./logger";
 export const PAGES_MAX_A_LIRE = 10;
 
 export type DocumentALire = {
-  /** Les octets, en base64, sans le préfixe `data:`. Une photo est NETTOYÉE. */
-  base64: string;
+  /** Les octets. Une photo est NETTOYÉE ; un PDF est tel qu'il est arrivé. */
+  octets: Buffer;
   mimeType: string;
+  /** L'extension à poser sur la clé de stockage : c'est elle qui dira ensuite ce qu'il est. */
+  extension: string;
+  nature: "photo" | "pdf";
 };
 
 export type ResultatDocumentALire = { ok: true; document: DocumentALire } | { ok: false; raison: string };
@@ -74,11 +81,12 @@ export async function preparerDocumentALire(
       logger.info("PDF à lire refusé", { quoi, refus });
       return { ok: false, raison: refus };
     }
-    return { ok: true, document: { base64: Buffer.from(octets).toString("base64"), mimeType: "application/pdf" } };
+    return { ok: true, document: { octets: Buffer.from(octets), mimeType: "application/pdf", extension: ".pdf", nature: "pdf" } };
   }
 
   // La borne est déjà tenue au-dessus, pour les deux.
   const prete = await preparerPhotoEntrante(fichier, quoi);
   if (!prete.ok) return { ok: false, raison: prete.raison };
-  return { ok: true, document: { base64: prete.photo.octets.toString("base64"), mimeType: prete.photo.mimeType } };
+  const { octets, mimeType, extension } = prete.photo;
+  return { ok: true, document: { octets, mimeType, extension, nature: "photo" } };
 }

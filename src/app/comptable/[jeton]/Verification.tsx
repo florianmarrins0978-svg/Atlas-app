@@ -21,7 +21,7 @@ export type PieceAffichee =
       date: string;
       total: string | null;
       tva: string;
-      original: "photo" | null;
+      original: "photo" | "pdf" | null;
       /** Le ticket recopié ligne par ligne (lot 5), ou rien pour un ticket d'avant. */
       lignes: { g: string; d: string | null; surligne: boolean }[] | null;
       /** Une des lignes porte le total : il ne s'ajoute pas à part. */

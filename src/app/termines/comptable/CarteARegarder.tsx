@@ -6,7 +6,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { ecartDeMontant, ecartEnMots, justesDAbord, libelleMotif, motifsDuSens, type Motif } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
-import { ACCEPT_PHOTOS } from "@/lib/exif";
+import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { jourIso } from "@/lib/jour";
 import { photoRedresseeOuEntiere } from "@/components/atlas/nettoyer-photo";
 import { usePriseDuTicket } from "@/components/atlas/PriseDuTicket";
@@ -564,11 +564,12 @@ export default function CarteARegarder({
       )}
 
       {/* Sans `capture` : le téléphone propose l'appareil ET la photothèque, un
-          ticket photographié la veille reste atteignable (comme Ma TVA). */}
+          ticket photographié la veille reste atteignable (comme Ma TVA), et
+          « Fichiers » pour une facture reçue en PDF. */}
       <input
         ref={objectif}
         type="file"
-        accept={ACCEPT_PHOTOS}
+        accept={ACCEPT_PHOTOS_OU_PDF}
         className="hidden"
         data-atlas="photo-du-ticket-entree"
         onChange={(e) => {
@@ -580,7 +581,7 @@ export default function CarteARegarder({
       <input
         ref={fichierHorsAtlas}
         type="file"
-        accept={`${ACCEPT_PHOTOS},application/pdf`}
+        accept={ACCEPT_PHOTOS_OU_PDF}
         className="hidden"
         data-atlas="fichier-facture-hors-atlas"
         onChange={(e) => {
