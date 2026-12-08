@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-08
+
+- **Une évacuation dictée rejoint le travail qu'elle nomme** (sa capture du 8 décembre : « Évacuation des déchets de l'arrachage de l'olivier » rangée sous la haie de cyprès ; *« à chaque fois que je dicte, il m'organise les choses n'importe comment […] je veux que ça devienne une règle générale »*). La racine : `lignesVendables` posait tout accessoire (évacuation, broyage) sur l'abattage, sinon sur le premier travail dicté, sans lire de quel travail il parlait. Il rejoint maintenant celui qu'il nomme, lu dans son libellé et son détail contre le nom et l'espèce de chaque travail ; sans nom, ou avec deux travaux à égalité, la règle du 7 août reste (la ligne principale). La matière (« bois », « déchets ») ne désigne rien : « évacuation du gros bois » ne quitte pas l'abattage pour la fente. Quatre cas ajoutés à `test-lignes-vendables.ts`, le premier vu rouge sur l'ancien code. Vaut pour les dictées à venir : un devis déjà écrit ne se réordonne pas. `ARCHITECTURE.md` §653. **Niveau 3, batterie en attente de son « oui ».**
+
 ## 2026-12-07
 
 - **Une batterie pour les trois lots du jour** (glisser une ligne, une seule TVA à 10 %, le chiffre dans sa case), sur son « oui » : types, lint, construction, mémoire, connexion derrière un proxy verts ; suites navigateur 233 sur 233 ; suites base 664 sur 665. Le rouge, `test-une-seule-recherche.ts`, vient de quatre planches d'une autre session déjà sur `main` (`ajouter-au-jour.html`, `duree-*.html`, qui dessinent leur propre barre de recherche) : rejoué sur `main` seul, il y est rouge de la même façon (`verifier-rouge-prealable.ts`). **Il reste à corriger, par la session de ces planches ou une autre** (`TODO.md`).

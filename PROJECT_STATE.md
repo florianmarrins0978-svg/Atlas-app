@@ -1,5 +1,9 @@
 # État du projet
 
+## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : CODÉE, PAS SUR `main`
+
+`lignesVendables` range un accessoire sous le travail qu'il nomme. Batterie de niveau 3 à autoriser.
+
 ## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 Rester appuyé soulève la ligne, glisser la place, jusque dans l'autre TVA dont elle prend le taux ; relâcher sans glisser ouvre « Déplacer cette ligne » comme avant. Sur `main`. `ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`.

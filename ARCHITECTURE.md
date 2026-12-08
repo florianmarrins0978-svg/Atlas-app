@@ -39292,3 +39292,13 @@ Sa demande du 7 décembre 2026 : *« je reste appuyé sur la ligne du milieu et 
 **Passée dans l'autre TVA, elle s'éclaire un instant, sans que la page bouge** (`useArrivee({ amener: false })`). L'éclat existant ramenait l'élément au milieu de l'écran ; ici il est déjà sous le doigt. Avec « moins d'animations » sur le téléphone, la ligne suit le doigt sans grossir, les voisines prennent leur place d'un coup.
 
 Tenu par `scripts/test-glisser-une-ligne.ts` (la règle, 12 cas) et `scripts/test-glisser-une-ligne-e2e.ts` (le geste à la souris et au doigt sur l'iPhone, la base, le rechargement, l'éclat sans défilement). Les distances de cette suite se mesurent sur les lignes : une ligne de devis dépasse 200 px sur son téléphone, et glisser « à l'œil » posait la ligne devant sa voisine.
+
+## §653 : Un accessoire rejoint le travail qu'il nomme, sinon la ligne principale
+
+**8 décembre 2026, sa capture** : « Évacuation des déchets de l'arrachage de l'olivier » sur la ligne de la haie de cyprès. `lignesVendables` (`src/lib/lignes-vendables.ts`) posait chaque accessoire (évacuation, broyage) sur l'abattage, sinon sur le premier travail dicté : l'ordre de la dictée décidait, pas son sens.
+
+**La règle** : l'accessoire va au travail dont il partage le plus de mots, lus dans son libellé, son `detail` et son espèce, contre le libellé et l'espèce de chaque travail porteur. Aucun mot commun, ou deux travaux à égalité : la ligne principale, comme avant (deviner entre deux oliviers serait ranger au hasard).
+
+**Les mots qui ne nomment rien sont écartés** (`MOTS_QUI_NE_NOMMENT_RIEN`) : petits mots, matière emportée (bois, branches, déchets), vocabulaire des accessoires. Sans cela, « évacuation du gros bois » quittait l'abattage pour « fendage du bois », contre sa règle du 7 août.
+
+**Écarté** : demander au modèle un champ « rattaché à ». Il aurait fallu une colonne, une migration, et le repli littéral (sans modèle) n'aurait rien su ranger ; la règle pure vaut pour les deux lectures et s'éprouve sans clé.

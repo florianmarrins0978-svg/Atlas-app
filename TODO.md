@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ L'ÉVACUATION RANGÉE SOUS LE MAUVAIS TRAVAIL : CODÉE, BATTERIE À AUTORISER (8 décembre 2026)
+
+`lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §653, `docs/lot-accessoire-au-bon-travail.md`). Niveau 3 (68 points d'entrée) : `npm run verifier:avant-livraison` sur son « oui », puis `main`. Reste vu sur sa capture, non traité : la ligne répète « Évacuation » puis « Évacuation des déchets de… » (le nom du membre, puis son détail qui le redit).
+
 ## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
 
 Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour salarié absent, je veux une planche d'abord ! »*. Elle répond à une imprécision de ma part : « Salarié absent ? » avec des salariés ouvre une feuille où chacun a sa piste Présent, Matin, Après-midi, Journée (sa planche du 27 octobre, `PisteAbsence.tsx`) ; les cases dorées n'avaient été posées que sur « Absent ? » d'un artisan seul.

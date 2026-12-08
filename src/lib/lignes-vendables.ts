@@ -76,6 +76,12 @@ export type PrestationAGrouper = {
   corrigeParHumain?: boolean | null;
   /** Le prix HT qu'il a dicté pour ce travail (migration 0135). */
   prixDicte?: string | null;
+  /**
+   * Ce qu'il a dit de la façon de faire (migration 0162). Lu ici pour une
+   * seule raison : c'est souvent là qu'un accessoire nomme le travail qu'il
+   * suit, « évacuation des déchets de l'arrachage de l'olivier ».
+   */
+  detail?: string | null;
 };
 
 /**
@@ -156,6 +162,60 @@ function normaliser(entree: string | PrestationAGrouper): PrestationAGrouper | n
 }
 
 /**
+ * Les mots qui ne désignent aucun travail : les petits mots, la matière qu'on
+ * emporte, et le vocabulaire des accessoires eux-mêmes. « Évacuation du gros
+ * bois » ne doit pas quitter l'abattage pour « Fendage du bois » (sa règle du
+ * 7 août : abattage, broyage, évacuation sur une ligne, la fente à part).
+ */
+const MOTS_QUI_NE_NOMMENT_RIEN = new Set([
+  "avec", "dans", "pour", "sans", "sous", "tous", "toute", "cette", "plus", "fait", "faire",
+  "bois", "branche", "branchage", "dechet", "residu", "vegetau", "vert", "verte", "chantier",
+  "evacuation", "evacuer", "evacue", "enlevement", "broyage", "broyer", "broye", "broyat", "ramassage",
+  "billonnage", "decharge", "camion", "benne",
+]);
+
+function motsQuiNomment(texte: string): Set<string> {
+  const mots = texte
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    // Le pluriel ne change pas le travail : « déchets » est « déchet ».
+    .map((m) => m.replace(/(?<=..)[sx]$/, ""))
+    .filter((m) => m.length >= 4 && !MOTS_QUI_NE_NOMMENT_RIEN.has(m));
+  return new Set(mots);
+}
+
+/**
+ * Le travail qu'un accessoire NOMME, ou `null` s'il n'en nomme aucun, ou deux
+ * à égalité. Lu dans son libellé et ce qu'il en a dit, comparé au nom et à
+ * l'espèce de chaque travail. Deviner entre deux candidats serait ranger au
+ * hasard : l'égalité rend la main à la ligne principale.
+ */
+function travailNomme<G extends { membres: PrestationAGrouper[] }>(
+  accessoire: PrestationAGrouper,
+  candidats: readonly G[]
+): G | null {
+  const siens = motsQuiNomment(`${accessoire.libelle} ${accessoire.detail ?? ""} ${accessoire.espece ?? ""}`);
+  if (siens.size === 0) return null;
+  let meilleur: G | null = null;
+  let score = 0;
+  let egalite = false;
+  for (const g of candidats) {
+    const leurs = motsQuiNomment(g.membres.map((m) => `${m.libelle} ${m.espece ?? ""}`).join(" "));
+    const communs = [...siens].filter((m) => leurs.has(m)).length;
+    if (communs > score) {
+      meilleur = g;
+      score = communs;
+      egalite = false;
+    } else if (communs === score && communs > 0) {
+      egalite = true;
+    }
+  }
+  return score > 0 && !egalite ? meilleur : null;
+}
+
+/**
  * Découpe des prestations dictées en lignes réellement vendables.
  *
  * Fonction pure : ni base, ni réseau, ni date. Elle se joue sur ses dictées
@@ -168,8 +228,9 @@ function normaliser(entree: string | PrestationAGrouper): PrestationAGrouper | n
  *
  * **Trois règles, et pas une de plus :**
  *
- * 1. les accessoires — broyage, évacuation — rejoignent la ligne principale,
- *    parce que c'est ainsi qu'il les vend (sa règle du 7 août) ;
+ * 1. les accessoires — broyage, évacuation — rejoignent le travail qu'ils
+ *    nomment (8 décembre 2026), sinon la ligne principale, parce que c'est
+ *    ainsi qu'il les vend (sa règle du 7 août) ;
  * 2. le billonnage disparaît quand un abattage l'accompagne, et seulement
  *    alors (sa règle du 5 août) ;
  * 3. **tout le reste fait sa propre ligne**, y compris — et surtout — ce que le
@@ -247,11 +308,18 @@ export function lignesVendables(entrees: readonly (string | PrestationAGrouper)[
   // vide.
   let principal: Groupe | null = groupes.find((g) => g.cle === "abattage") ?? groupes[0] ?? null;
 
-  // --- Passe 2 : les accessoires rejoignent la ligne principale -------------
+  // --- Passe 2 : les accessoires rejoignent le travail qu'ils servent -------
+  //
+  // **Celui qu'ils NOMMENT d'abord** (sa capture du 8 décembre 2026 :
+  // « Évacuation des déchets de l'arrachage de l'olivier » rangée sous la haie
+  // de cyprès, dictée la première). La ligne principale ne reçoit que ce qui
+  // ne désigne aucun travail, ou en désigne deux à égalité.
+  const porteurs = [...groupes];
   for (const p of enAttente) {
     const n = nature(p.nature)!;
-    if (principal && principal.cle !== n.cle) {
-      principal.membres.push(p);
+    const cible = travailNomme(p, porteurs) ?? principal;
+    if (cible && cible.cle !== n.cle) {
+      cible.membres.push(p);
       continue;
     }
     // Un accessoire SEUL redevient le chantier : broyer du bois déjà à terre

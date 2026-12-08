@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+
+Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sinon la ligne principale (`lignesVendables`, `ARCHITECTURE.md` §653). Commité sur `claude/funny-archimedes-npxr6r`, pas sur `main` : niveau 3, la batterie attend son « oui ». Suites base de `test-devis-grilles` et `test-dictee-devis-identite` non jouées ici (elles vident la base, donc sous la même autorisation).
+
 ## GLISSER UNE LIGNE DU DEVIS : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`. Avant d'y toucher :
