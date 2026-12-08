@@ -168,9 +168,10 @@ function retouches(etat, d) {
       if (!b.dataset.va && !b.dataset.dit && !b.dataset.long && !b.hidden) b.setAttribute("data-dit", "Comme aujourd'hui.");
     });
   const QUESTION_PLUS_TARD = `Avant le ${d.finCourt}, la même question. Après, il se pose sans rien demander.`;
-  // Le même geste dans la feuille de pose et dans celle de l'attente : elle le
-  // lui a dit de vive voix, il pose sans message. Cause en garde le moment.
-  const boutonDejaDemande = `<button type="button" data-atlas="deja-demande" data-va="pose-sans-demande" data-long="Il se pose tout de suite, sans message. Cause note le jour et l'heure de votre geste : c'est la trace de sa demande." class="mt-2.5 h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold" style="color: var(--atlas-ink, #1c1c1a); box-shadow: inset 0 0 0 1.5px var(--atlas-line, rgba(28,28,26,0.12))">Elle me l'a déjà demandé</button>`;
+  // Le même geste dans la feuille de pose et dans celle de l'attente : il pose
+  // sans message, sans son accord. Ses mots du 8 décembre : « ajouter sans son
+  // accord ». Dans l'attente, le chantier est déjà au planning : il continue.
+  const boutonSansAccord = (mot) => `<button type="button" data-atlas="sans-accord" data-va="pose-sans-demande" data-long="Il se pose tout de suite, sans message. Cause note le jour et l'heure de votre geste." class="mt-2.5 h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold" style="color: var(--atlas-ink, #1c1c1a); box-shadow: inset 0 0 0 1.5px var(--atlas-line, rgba(28,28,26,0.12))">${mot} sans son accord</button>`;
 
   const lePlanning = (p) => {
     barreDuBas(p);
@@ -205,7 +206,7 @@ function retouches(etat, d) {
     <h2 class="mb-2 text-[26px] leading-[1.15]" style="font-family: var(--font-display); color: var(--atlas-ink, #1c1c1a)">Commencer le ${d.poseCourt} ?</h2>
     <p class="mb-6 text-[15px] leading-[1.5]" style="color: var(--atlas-inkSoft, #4a4a44)">${d.client} peut se rétracter jusqu'au ${d.finLong}. Pour commencer avant, elle doit vous le demander.</p>
     <button type="button" data-atlas="demander-accord" data-va="attente" class="atlas-plein h-[52px] w-full cursor-pointer rounded-full text-[15px] font-semibold" style="background-color: var(--atlas-plein, #7d9a6d); color: var(--atlas-card, #faf9f5)">Lui demander son accord</button>
-    ${boutonDejaDemande}
+    ${boutonSansAccord("Ajouter")}
     <button type="button" data-va="poser" data-dit="Après le ${d.finLong}, il se pose sans rien demander." class="mt-4 block w-full cursor-pointer text-center text-[13px]" style="color: var(--atlas-muted, #8a8578)">Choisir un autre jour</button>
   </div>
 </div>`)
@@ -214,12 +215,12 @@ function retouches(etat, d) {
   // Le message part de son téléphone, comme l'envoi du devis : la planche le lit.
   feuille.querySelector('[data-atlas="demander-accord"]').setAttribute("data-long", d.sms);
 
-  // ── POSÉ SANS MESSAGE : elle le lui a demandé au téléphone ────────────
+  // ── POSÉ SANS SON ACCORD, sans message ────────────────────────────────
   // Sa demande du 8 décembre : « suffit qu'il l'ait eu au téléphone juste
   // avant, il doit pouvoir quand même l'ajouter au planning ».
   const direct = etat("pose-sans-demande");
   direct.querySelector('[data-atlas="pose-a-defaire"]')?.setAttribute("data-dit", "Comme aujourd'hui : il revient dans « Sans date ».");
-  direct.querySelector('[data-atlas="bloc-chantier"] [data-atlas="deplacer"]')?.setAttribute("data-long", "Sa demande est notée : il se déplace sans rien redemander.");
+  direct.querySelector('[data-atlas="bloc-chantier"] [data-atlas="deplacer"]')?.setAttribute("data-long", "Il se déplace sans rien demander.");
   direct.querySelectorAll("[data-jour]").forEach((j) => dire(j, "Comme aujourd'hui : le jour s'ouvre."));
   lePlanning(direct);
 
@@ -252,8 +253,8 @@ function retouches(etat, d) {
       <span class="h-1 w-10 rounded-full" style="background-color: var(--atlas-line, rgba(28,28,26,0.12))"></span>
     </button>
     <h2 class="mb-2 text-[26px] leading-[1.15]" style="font-family: var(--font-display); color: var(--atlas-ink, #1c1c1a)">Attend l'accord de ${d.client}</h2>
-    <p class="mb-5 text-[15px] leading-[1.5]" style="color: var(--atlas-inkSoft, #4a4a44)">Sans son accord, pas de travaux avant le ${d.finLong}.</p>
-    ${boutonDejaDemande.replace("mt-2.5 ", "")}
+    <p class="mb-5 text-[15px] leading-[1.5]" style="color: var(--atlas-inkSoft, #4a4a44)">${d.client} peut se rétracter jusqu'au ${d.finLong}.</p>
+    ${boutonSansAccord("Continuer").replace("mt-2.5 ", "")}
     <button type="button" data-atlas="renvoyer-accord" data-va="attente" class="mt-4 block w-full cursor-pointer text-center text-[13px]" style="color: var(--atlas-muted, #8a8578)">Renvoyer le message</button>
   </div>
 </div>`)
