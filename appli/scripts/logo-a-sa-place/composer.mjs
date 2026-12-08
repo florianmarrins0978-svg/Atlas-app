@@ -18,6 +18,11 @@
 // l'en-tête pousse, ce qui se borne et ce qui s'aimante, c'est la boîte
 // droite qu'occupe l'image tournée (`boite`).
 //
+// **Et le logo d'en-tête a son curseur aussi** (sa demande du même soir :
+// *« pareil, un curseur pour la visibilité du logo »*), sous son
+// interrupteur, comme celui du fond sous le sien. Il part du logo plein, tel
+// que le devis le porte aujourd'hui.
+//
 // Deux écrans :
 //   - « L'allure de mes devis », l'écran VRAI, figé sur l'appli le 7 décembre
 //     pour la visite guidée (`appli/visite-guidee.html`, `r-documents-allure`) :
@@ -261,6 +266,10 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs, image
   feuille.insertAdjacentHTML("afterbegin", '<img data-ls-image-fond data-ls="feuille-fond" class="ls-feuille-fond" alt="" hidden><img data-ls-logo data-ls="feuille-logo" class="ls-feuille-logo" alt="">');
 
   // ── 2. « Placer mon logo » : l'écran neuf, dans le même cadre ─────────────
+  // « Visibilité » sous chaque interrupteur ; le lecteur d'écran entend lequel.
+  const curseur = (quoi, nom) =>
+    `<div class="ls-rang ls-rang-curseur" data-ls-intensite="${quoi}" hidden><span aria-hidden="true">Visibilité</span>` +
+    `<input type="range" class="ls-curseur" data-ls-curseur="${quoi}" min="0" max="100" step="1" aria-label="${nom}"></div>`;
   const p = etat("placer");
   p.querySelector("h1").textContent = "Placer mon logo";
   const retour = p.querySelector('a[aria-label="Retour"]');
@@ -285,10 +294,11 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs, image
     `<p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir. Tournez-le à deux doigts.</p>` +
     `<div class="ls-rangs">` +
     `<div class="ls-rang"><span>En tête de page</span>${interrupteurs.tete}</div>` +
+    curseur("tete", "Visibilité du logo en tête de page") +
     `<div class="ls-rang"><span>En fond de page</span>${interrupteurs.fond}</div>` +
     imageFond.placer +
-    `<div class="ls-rang ls-rang-curseur" data-ls="intensites" hidden><span id="ls-visibilite">Visibilité</span>` +
-    `<input type="range" class="ls-curseur" data-ls="curseur" min="0" max="100" step="1" aria-labelledby="ls-visibilite"></div></div>` +
+    curseur("fond", "Visibilité du fond de page") +
+    `</div>` +
     `<button type="button" class="ls-remettre" data-ls="remettre" hidden>Remettre le logo comme aujourd'hui</button>` +
     (enregistre ? enregistre.outerHTML : "") +
     `<input type="file" accept="image/png,image/jpeg" data-ls="fichier-fond" hidden>`;
@@ -306,24 +316,26 @@ const scriptEnPlus = (logo) => `
   const { L, H, MARGE } = G;
   const DROITE = L - MARGE;
   const RAPPORT = G.tete.w / G.tete.h;
-  // Le curseur va du presque invisible au franchement marqué (sa demande :
-  // « encore plus visible » que les trois intensités d'avant, dont la plus
-  // forte valait 0,2). Au milieu de sa course, le fond d'aujourd'hui.
-  const OPACITE_MIN = 0.03, OPACITE_MAX = 0.6, OPACITE_DU_JOUR = 0.12;
-  const opaciteDuCurseur = (v) => OPACITE_MIN + ((OPACITE_MAX - OPACITE_MIN) * v) / 100;
-  const curseurDeLOpacite = (o) => Math.round(((o - OPACITE_MIN) / (OPACITE_MAX - OPACITE_MIN)) * 100);
+  // Le curseur du fond va du presque invisible au franchement marqué (sa
+  // demande : « encore plus visible » que les trois intensités d'avant, dont
+  // la plus forte valait 0,2). Celui de l'en-tête va du très pâle au logo
+  // plein, où il part : c'est le devis d'aujourd'hui.
+  const OPACITES = { tete: [0.15, 1], fond: [0.03, 0.6] };
+  const OPACITE_DU_JOUR = 0.12;
+  const opaciteDuCurseur = (quoi, v) => { const [a, b] = OPACITES[quoi]; return a + ((b - a) * v) / 100; };
+  const curseurDeLOpacite = (quoi, o) => { const [a, b] = OPACITES[quoi]; return Math.round(((o - a) / (b - a)) * 100); };
   const q = (cle) => page.querySelector('[data-ls="' + cle + '"]');
   const borne = (v, a, b) => Math.min(Math.max(v, a), b);
 
   // Le fond, à sa première pose : au milieu de la largeur, derrière le tableau.
   // Il porte le logo, ou l'image qu'il a prise pour lui (\`autre\`), avec son rapport.
   const fondDuJour = () => { const w = 360, h = w / RAPPORT; return { x: (L - w) / 2, t: 440 - h / 2, w, h, a: 0, src: LOGO, rapport: RAPPORT, autre: false }; };
-  const neuf = () => ({ tete: { on: true, ...G.tete, a: 0 }, fond: { on: false, ...fondDuJour(), intensite: OPACITE_DU_JOUR }, choisi: "tete" });
+  const neuf = () => ({ tete: { on: true, ...G.tete, a: 0, intensite: 1 }, fond: { on: false, ...fondDuJour(), intensite: OPACITE_DU_JOUR }, choisi: "tete" });
   const rapportDe = (quoi, r) => (quoi === "tete" ? RAPPORT : r.rapport);
   let etat = neuf();
   const estDuJour = () => {
     const n = neuf();
-    return etat.tete.on && !etat.fond.on && ["x", "t", "w", "a"].every((c) => Math.abs(etat.tete[c] - n.tete[c]) < 0.05);
+    return etat.tete.on && !etat.fond.on && ["x", "t", "w", "a", "intensite"].every((c) => Math.abs(etat.tete[c] - n.tete[c]) < 0.005);
   };
 
   // L'image tourne autour de son centre ; (x, t, w, h) restent ceux de
@@ -404,7 +416,7 @@ const scriptEnPlus = (logo) => `
       prise.hidden = !r.on;
       poser(prise, r.x, r.t, r.w, r.h, k);
       pivoter(prise, r.a);
-      if (quoi === "fond") prise.style.opacity = r.intensite;
+      prise.style.opacity = r.intensite;
     }
     const cadre = q("cadre"), poignee = q("poignee"), r = etat[etat.choisi];
     cadre.hidden = poignee.hidden = !r.on;
@@ -441,6 +453,7 @@ const scriptEnPlus = (logo) => `
       const part = L - t.w > 0.5 ? borne(t.x / (L - t.w), 0, 1) : 0.5;
       logo.style.marginLeft = Math.max(0, libre * part) + "px";
       pivoter(logo, t.a);
+      logo.style.opacity = t.intensite;
       const r = etat.fond;
       fond.hidden = !r.on;
       fond.style.width = (r.w / L) * 100 + "%";
@@ -458,12 +471,12 @@ const scriptEnPlus = (logo) => `
       b.style.backgroundColor = oui ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)";
       b.firstElementChild.style.transform = oui ? "translateX(20px)" : "none";
     });
-    document.querySelectorAll('[data-ls="intensites"]').forEach((r) => (r.hidden = !etat.fond.on));
-    document.querySelectorAll('[data-ls="curseur"]').forEach((c) => {
-      const v = curseurDeLOpacite(etat.fond.intensite);
+    document.querySelectorAll("[data-ls-intensite]").forEach((r) => (r.hidden = !etat[r.dataset.lsIntensite].on));
+    document.querySelectorAll("[data-ls-curseur]").forEach((c) => {
+      const quoi = c.dataset.lsCurseur, v = curseurDeLOpacite(quoi, etat[quoi].intensite);
       if (Number(c.value) !== v) c.value = String(v);
       c.style.setProperty("--rempli", v + "%");
-      c.setAttribute("aria-valuetext", Math.round(etat.fond.intensite * 100) + " %");
+      c.setAttribute("aria-valuetext", Math.round(etat[quoi].intensite * 100) + " %");
     });
     document.querySelectorAll('[data-ls="remettre"]').forEach((b) => (b.hidden = estDuJour()));
     document.querySelectorAll('[data-ls="image-fond"]').forEach((b) => (b.hidden = !etat.fond.on));
@@ -654,9 +667,9 @@ const scriptEnPlus = (logo) => `
     } else { etat = neuf(); if (aide) aide.classList.remove("parti"); }
     tout();
   }, true);
-  document.querySelectorAll('[data-ls="curseur"]').forEach((c) =>
+  document.querySelectorAll("[data-ls-curseur]").forEach((c) =>
     c.addEventListener("input", () => {
-      etat.fond.intensite = opaciteDuCurseur(Number(c.value));
+      etat[c.dataset.lsCurseur].intensite = opaciteDuCurseur(c.dataset.lsCurseur, Number(c.value));
       tout();
     })
   );
