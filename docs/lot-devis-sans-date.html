@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Un devis part sans date : le lot</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="un-devis-part-sans-date--le-lot">Un devis part sans date : le lot</h1>
+<p><em>8 décembre 2026. Ta demande : « Problème pour le choix des dates à proposer au client, il faut pouvoir envoyer un devis sans proposer de dates. » Puis, devant la planche : « Très bien, tu peux coder ça et ne lance pas de batterie. »</em></p>
+<p><strong>Où il en est</strong> : codé sur la branche <code>claude/magical-cerf-2e30xe</code>. <strong>Pas sur <code>main</code></strong> : le lot touche au devis et à la base (une migration), donc il lui faut la batterie entière, et elle attend ton « oui ».</p>
+<p>La planche : <code>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-date.html</code></p>
+<h2 id="point-par-point-ce-que-la-planche-montrait">Point par point, ce que la planche montrait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Ce qui est codé</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Feuille d'envoi, aucun jour touché</td>
+<td>le bouton dit « Envoyer sans date » ; à la place de « Il manque un jour… », « Aucun jour, le devis part sans date. »</td>
+<td><code>EnvoiAuClient.tsx</code></td>
+</tr>
+<tr>
+<td>L'interrupteur</td>
+<td>« Votre client peut proposer une date » ; éteint, « Il signera sans date. » ; avec des dates, rien ne change</td>
+<td><code>EnvoiAuClient.tsx</code></td>
+</tr>
+<tr>
+<td>Le SMS, allumé</td>
+<td>« Vous pouvez le consulter et choisir votre date d'intervention. Tout se fait sur cette page », sans « si aucune des dates proposées »</td>
+<td><code>message-client.ts</code></td>
+</tr>
+<tr>
+<td>Le SMS, éteint</td>
+<td>« Vous pouvez le consulter et l'accepter. Tout se fait sur cette page »</td>
+<td><code>message-client.ts</code></td>
+</tr>
+<tr>
+<td>Écran du devis parti, éteint</td>
+<td>« Envoyé sans date. Le chantier attend sa réponse. »</td>
+<td><code>etat-envoi.ts</code>, <code>ExportClient.tsx</code></td>
+</tr>
+<tr>
+<td>Tiroir du planning, éteint</td>
+<td>« Envoyé sans date » au lieu de « Il choisit sa date »</td>
+<td><code>etat-envoi.ts</code>, <code>TiroirDuBas.tsx</code></td>
+</tr>
+<tr>
+<td>Page du client, allumé</td>
+<td>« Quelle date vous arrange ? » et « Je propose une date », seul, qui ouvre ses jours libres</td>
+<td><code>formulaire.tsx</code></td>
+</tr>
+<tr>
+<td>Page du client, éteint</td>
+<td>« Votre intervention », « Date à convenir. »</td>
+<td><code>formulaire.tsx</code></td>
+</tr>
+<tr>
+<td>Après la signature</td>
+<td>le chantier arrive dans « Sans date », « en attente d'un jour » ; rien n'est posé au planning</td>
+<td><code>envois-devis.ts</code></td>
+</tr>
+</tbody></table></div>
+<p>Tout cela a été <strong>joué dans un vrai navigateur ici</strong>, avec la base de démonstration : devis créé, jour décoché, envoyé éteint puis allumé, SMS lu, page du client ouverte, signée sans date, tiroir ouvert. Chaque écran a été regardé.</p>
+<h2 id="décidé-sans-toi-et-dit-dès-la-planche">Décidé sans toi, et dit dès la planche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>allumé, ton client peut aussi signer sans choisir de date</td>
+<td>l'obliger à proposer un jour pour signer aurait mis chez lui le blocage que tu signalais</td>
+</tr>
+<tr>
+<td>sans date, la case « délai de rétractation » ne se montre pas</td>
+<td>elle se juge sur la date d'intervention ; sans date, il n'y a rien à juger</td>
+</tr>
+</tbody></table></div>
+<h2 id="fait-autrement-que-prévu-et-pourquoi">Fait autrement que prévu, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>une migration (0219)</strong></td>
+<td>l'entrée de <code>TODO.md</code> disait « pas de migration ». <strong>C'était faux</strong> : une règle de la base refusait tout accord sans date. 0219 la desserre pour un devis parti sans date, et seulement lui. Elle ne réécrit aucune ligne ; éprouvée sur une base qui a déjà des devis, sous la sécurité qui cloisonne les entreprises</td>
+</tr>
+<tr>
+<td><strong>ton message de SMS n'a pas de repère neuf</strong></td>
+<td>la phrase « et choisir votre date d'intervention. » est remplacée mot pour mot par « et l'accepter. » quand ton client n'a rien à choisir. Ton écran des Réglages ne change pas, et si tu as réécrit ton message à ta façon, il reste le tien</td>
+</tr>
+<tr>
+<td><strong>deux phrases de plus changent de mots</strong></td>
+<td>« La date est retenue » (écran du devis accepté) et la carte de la cloche auraient menti sur un devis signé sans date : elles disent « Le client a accepté. La date reste à poser au planning. » Même place, autres mots</td>
+</tr>
+<tr>
+<td><strong>une fiche d'aide ajoutée</strong></td>
+<td>« Envoyer un devis sans proposer de date » : l'assistant sait maintenant répondre à cette question</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-protège-toujours">Ce qui protège toujours</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Un devis qui <strong>proposait des dates</strong> ne peut toujours pas être signé sans en choisir une, et c'est le serveur qui le refuse : la page de ton client est publique, un formulaire se rejoue. Un devis parti sans date avec l'interrupteur éteint refuse une date envoyée à la main. Trois dates restent refusées.</p>
+<h2 id="les-chiffres-joués-ici-pas-la-batterie">Les chiffres, joués ici (pas la batterie)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>types, lint</td>
+<td>verts (aucune erreur)</td>
+</tr>
+<tr>
+<td><code>test-devis-sans-date</code> (nouvelle, vue rouge d'abord)</td>
+<td>16 sur 16</td>
+</tr>
+<tr>
+<td><code>test-envois-devis</code> (base, quatre cas neufs)</td>
+<td>43 sur 43</td>
+</tr>
+<tr>
+<td><code>test-migration-0219-base-habitee</code> (le cas « avant elle » vu rouge)</td>
+<td>6 sur 6</td>
+</tr>
+<tr>
+<td><code>test-etat-envoi</code>, <code>test-jours-du-client-db</code></td>
+<td>25 sur 25, 8 sur 8</td>
+</tr>
+<tr>
+<td><code>test-mode-emploi</code> (fiches d'aide)</td>
+<td>32 sur 32</td>
+</tr>
+<tr>
+<td>message, lien, jours, dates, règles d'écriture (tirets, flèches, couches, pansements, code mort, chartes)</td>
+<td>toutes vertes</td>
+</tr>
+<tr>
+<td>navigateur, envoi <strong>avec</strong> date et page du client</td>
+<td><code>test-message-sans-autre-date-e2e</code>, <code>test-message-du-premier-envoi-e2e</code>, <code>test-devis-client-e2e</code> (17 sur 17) : vertes</td>
+</tr>
+<tr>
+<td>niveau calculé</td>
+<td><strong>3</strong> (devis, migration, une règle que 165 points d'entrée atteignent)</td>
+</tr>
+</tbody></table></div>
+<p><strong>La batterie entière n'a pas tourné</strong>, comme tu l'as demandé. Elle est obligatoire avant <code>main</code>.</p>
+<h2 id="ce-qui-reste-ouvert-et-qui-peut-trancher">Ce qui reste ouvert, et qui peut trancher</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la rétractation quand la date vient après</strong></td>
+<td>signé sans date, ton client n'a pas eu à demander de commencer avant 14 jours. Si tu poses ensuite le chantier dans les 14 jours qui suivent sa signature, rien ne le lui demande. Le même trou existe déjà quand tu rapproches un chantier accepté. <strong>Toi</strong>, sur une planche</td>
+</tr>
+<tr>
+<td><strong>la batterie</strong></td>
+<td><strong>toi</strong> : ton « oui », et elle tourne</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

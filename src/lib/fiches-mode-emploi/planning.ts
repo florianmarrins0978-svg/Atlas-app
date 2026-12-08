@@ -228,10 +228,14 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     intitule: "Voir les clients qui choisissent eux-mêmes leur date",
     motsCles: ["attente", "client", "choisit", "choisir", "date", "reponse", "devis", "envoye"],
     geste:
-      "Ouvrez la barre du bas : sous « En attente du client », chaque ligne dit « Il choisit sa date ». " +
+      "Ouvrez la barre du bas : sous « En attente du client », chaque ligne dit « Il choisit sa date », " +
+      "ou « Envoyé sans date » quand il n'a aucune date à choisir. " +
       "Le chantier se pose tout seul quand il a choisi.",
     source: TIROIR,
-    preuves: ['"En attente du client"', "Il choisit sa date"],
+    // La phrase vit dans la règle depuis le 8 décembre 2026 : le tiroir la
+    // demande, `etat-envoi.ts` la dit.
+    preuves: ['"En attente du client"', "ceQueFaitLeClient(c)"],
+    ailleurs: [{ source: "src/lib/etat-envoi.ts", preuves: ["Il choisit sa date", "Envoyé sans date"] }],
     lieu: true,
   },
   // --- Équipes et absences --------------------------------------------------

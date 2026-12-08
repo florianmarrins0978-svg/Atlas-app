@@ -1,5 +1,11 @@
 # Reprendre le travail
 
+## UN DEVIS PART SANS DATE (8 décembre 2026) : CODÉ, BATTERIE EN ATTENTE DE SON « OUI »
+
+Sur `claude/magical-cerf-2e30xe`, pas sur `main` : niveau 3 (devis, migration 0219). Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ». Avant : refusionner `origin/main`, et vérifier qu'aucune branche voisine n'a pris 0219 (`funny-archimedes` pose 0218).
+
+Tout part de quatre règles pures : `nombreDeDatesRecevable`, `partiSansDate`, `sansDateAChoisir` (`dates-envoi.ts`) et `aucunJourPropose` (`propositions-de-jours.ts`) ; le reste les lit (`ARCHITECTURE.md` §661). Joué ici, hors batterie : types, lint, `test-devis-sans-date` (16), `test-envois-devis` (43), `test-etat-envoi` (25), `test-migration-0219-base-habitee` (6), `test-mode-emploi` (32), les suites du message, des jours et des règles d'écriture, trois suites navigateur de l'envoi avec date et de la page du client, et le parcours sans date dans un navigateur, écrans regardés. Ces suites base ont vidé la base de démonstration de CE conteneur (sur son « oui » du 8 décembre). Le document de retour : `docs/lot-devis-sans-date.md`.
+
 ## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : CODÉS, BATTERIE EN ATTENTE
 
 La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».

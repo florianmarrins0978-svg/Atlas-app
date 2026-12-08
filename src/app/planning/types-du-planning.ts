@@ -71,6 +71,9 @@ export type ChantierPlanning = {
   envoiEnvoyeAt: Date | string | null;
   envoiExpireAt: Date | string | null;
   envoiReponse: "acceptee" | "refusee" | null;
+  /** Combien de dates le dernier envoi proposait, et sa case « autre date » (8 décembre 2026, `ceQueFaitLeClient`). */
+  envoiNombreDeDates?: number | null;
+  envoiAutreDateAutorisee?: boolean | null;
   termineAt: Date | string | null;
   factureEnvoyeeAt: Date | string | null;
   /** Un passage de contrat d'entretien, et sa clé, qui dit son mois (0107). */

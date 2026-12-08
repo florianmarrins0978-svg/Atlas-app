@@ -16,7 +16,7 @@ import { configurationGoogle } from "../agenda/google";
 import { periodesOccupeesExterieures } from "./agendas-externes";
 import { absencesEquipe, chantiers, creneauxChantier, devis, entreprises, envoisDevis, lignesDevis } from "../db/schema";
 import { creneauxOccupes } from "../../lib/creneaux-chantier";
-import { datesHorsFenetre, type RefusDate } from "../../lib/dates-envoi";
+import { datesHorsFenetre, nombreDeDatesRecevable, partiSansDate, type RefusDate } from "../../lib/dates-envoi";
 import { VALIDITE_LIEN_JOURS } from "../../lib/etat-envoi";
 import type { Ctx } from "./context";
 import {
@@ -242,7 +242,11 @@ export type CreationEnvoi = {
   chantierId: string;
   devisId: string;
   canal: CanalCommunication;
-  /** Une ou deux dates — la forme est tranchée par le patron à la validation. */
+  /**
+   * Aucune, une ou deux dates — la forme est tranchée par le patron à la
+   * validation. Aucune depuis sa demande du 8 décembre 2026 : le devis part
+   * sans date (`nombreDeDatesRecevable`).
+   */
   datesProposees: JourIso[];
   /**
    * LES JOURS DE CHAQUE PROPOSITION, dans l'ordre de `datesProposees` — sa règle
@@ -285,8 +289,8 @@ export async function creerEnvoi(
   creation: CreationEnvoi,
   maintenant: Date = new Date()
 ) {
-  if (creation.datesProposees.length < 1 || creation.datesProposees.length > 2) {
-    throw new Error("Il faut proposer une ou deux dates.");
+  if (!nombreDeDatesRecevable(creation.datesProposees.length)) {
+    throw new Error("Il faut proposer deux dates au plus.");
   }
 
   // **Deux fenêtres, et les confondre était le défaut.** Celle du patron va à
@@ -457,6 +461,16 @@ export type EnvoiPourClient = {
    * accueillir votre chantier », sans jamais chiffrer (`src/lib/jours-barres.ts`).
    */
   joursOccupes: JourIso[];
+  /**
+   * COMBIEN DE JOURS LE CHANTIER PREND — des jours, jamais des demi-journées.
+   *
+   * La page le lisait sur les jours proposés. Un envoi parti SANS DATE (sa
+   * demande du 8 décembre 2026) n'en porte aucun, et son client qui propose la
+   * sienne doit pourtant en retenir autant que le chantier en prend, sans quoi
+   * `enregistrerReponse` le refuse (`jours_incomplets`). Ce compte ne lui
+   * apprend rien de plus que les jours qu'il aurait lus.
+   */
+  nombreDeJours: number;
   fenetre: { debut: JourIso; fin: JourIso };
   reponse: "acceptee" | "refusee" | "correction" | null;
   dateRetenue: JourIso | null;
@@ -679,6 +693,7 @@ export async function lireParJeton(
       joursProposes: envoi.joursProposes ?? null,
       autreDateAutorisee: envoi.autreDateAutorisee,
       joursOccupes: joursSansPlace,
+      nombreDeJours: joursDuChantier(dureeReservee),
       fenetre,
       reponse: envoi.reponse,
       dateRetenue: envoi.dateRetenue,
@@ -969,6 +984,7 @@ export type ReponseClient = {
   decision: "accepte" | "refuse" | "correction";
   /**
    * Requise si accepte : l'une des dates proposées, ou une contre-proposition.
+   * Sauf sur un envoi parti sans date (8 décembre 2026) : il se signe sans.
    * Facultative sur une correction : le souhait du client, gardé à part.
    */
   dateRetenue?: JourIso;
@@ -1243,7 +1259,32 @@ export async function enregistrerReponse(
         .where(eq(envoisDevis.jeton, jeton));
       return { succes: true as const, dateRetenue: null, contreProposee: false };
     }
-    if (!date) return { succes: false, motif: "date_manquante" as const };
+    if (!date) {
+      if (!partiSansDate(envoi.datesProposees)) return { succes: false, motif: "date_manquante" as const };
+      /**
+       * **PARTI SANS DATE, SIGNÉ SANS DATE — sa demande du 8 décembre 2026.**
+       * L'accord s'écrit, et rien ne se pose au planning : le chantier y
+       * attend son jour sous « Sans date », que le patron posera. Sur un envoi
+       * qui proposait des dates, la ligne juste au-dessus refuse toujours, et
+       * la base aussi (migration 0219).
+       */
+      await tx
+        .update(envoisDevis)
+        .set({
+          reponse: "acceptee",
+          responduAt: maintenant,
+          dateRetenue: null,
+          joursRetenus: null,
+          dateContreProposee: false,
+          precisionClient: precision,
+          demarrageAnticipe: reponse.demarrageAnticipe ?? false,
+          adresseIp: reponse.adresseIp ?? null,
+          agentUtilisateur: reponse.agentUtilisateur ?? null,
+          signaturePng,
+        })
+        .where(eq(envoisDevis.jeton, jeton));
+      return { succes: true as const, dateRetenue: null, contreProposee: false };
+    }
 
     /**
      * **SUR LES JOURS DU PATRON, ON N'ÉCRIT QUE L'ACCORD.** La place est déjà

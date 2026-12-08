@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { colors, font } from "@/lib/design-tokens";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import TransmettreAuClient from "./TransmettreAuClient";
-import { etatEnvoiExplication, etatEnvoiLabel, type EtatEnvoi } from "@/lib/etat-envoi";
+import { etatEnvoiLabel, explicationDeLEnvoi, type EtatEnvoi } from "@/lib/etat-envoi";
 import { defaireLAcceptationAction, reprendreDevisAction } from "./actions";
 import ErreurDuClient from "./ErreurDuClient";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
@@ -31,6 +31,7 @@ export default function ExportClient({
   numeroDevis,
   initialEnvoye,
   etatEnvoi,
+  envoiLu,
   messageClient,
   joursDuClient,
   envoiOuvert,
@@ -54,6 +55,11 @@ export default function ExportClient({
   numeroDevis: string;
   initialEnvoye: boolean;
   etatEnvoi: EtatEnvoi;
+  /**
+   * Ce que la phrase de l'état lit sur le dernier envoi : parti sans date,
+   * signé sans date (8 décembre 2026, `explicationDeLEnvoi`). `null` sans envoi.
+   */
+  envoiLu: { datesProposees: string[]; autreDateAutorisee: boolean; dateRetenue: string | null } | null;
   /** Ce que le client a écrit, mot pour mot. Vide s'il n'a rien dit. */
   messageClient: string | null;
   /** Les jours qu'il a proposés avec sa correction, ou `null`. */
@@ -226,7 +232,7 @@ export default function ExportClient({
           // s'agisse du même client. Le message qui part chez le client
           // l'aborde de la même façon depuis le 13 août au soir
           // (`src/lib/message-client.ts`).
-          phrase={etatEnvoiExplication[etatAffiche]}
+          phrase={explicationDeLEnvoi(etatAffiche, envoiLu)}
           refus={refusDefaite}
           messageClient={messageClient}
           joursDuClient={joursDuClient}

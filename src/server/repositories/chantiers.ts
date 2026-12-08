@@ -94,6 +94,19 @@ const DERNIER_ENVOI = {
     WHERE e.chantier_id = ${chantiers.id}
     ORDER BY e.envoye_at DESC LIMIT 1
   )`,
+  // **Parti sans date, et sans autre date permise** (sa planche du 8 décembre
+  // 2026) : le planning dit alors « Envoyé sans date » plutôt qu'« Il choisit
+  // sa date ». Le compte et la case, et la règle ailleurs (`ceQueFaitLeClient`).
+  envoiNombreDeDates: sql<number | null>`(
+    SELECT cardinality(e.dates_proposees) FROM envois_devis e
+    WHERE e.chantier_id = ${chantiers.id}
+    ORDER BY e.envoye_at DESC LIMIT 1
+  )`,
+  envoiAutreDateAutorisee: sql<boolean | null>`(
+    SELECT e.autre_date_autorisee FROM envois_devis e
+    WHERE e.chantier_id = ${chantiers.id}
+    ORDER BY e.envoye_at DESC LIMIT 1
+  )`,
 } as const;
 
 export async function listerChantiers(ctx: Ctx) {

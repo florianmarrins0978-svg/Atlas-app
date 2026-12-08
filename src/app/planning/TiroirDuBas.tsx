@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { VALIDITE_LIEN_JOURS } from "@/lib/etat-envoi";
+import { ceQueFaitLeClient, VALIDITE_LIEN_JOURS } from "@/lib/etat-envoi";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
 import { jourLisibleCourt } from "@/lib/mois";
@@ -802,7 +802,7 @@ export function TiroirDuBas({
                     className="flex-shrink-0 text-right text-[12.5px]"
                     style={{ color: colors.muted }}
                   >
-                    Il choisit sa date
+                    {ceQueFaitLeClient(c)}
                   </span>
                   {portesOuvertes && <ChevronDesPortes chantier={c} onPortes={onPortes} />}
                 </div>

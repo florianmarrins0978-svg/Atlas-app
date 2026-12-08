@@ -127,6 +127,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["le devis est bloque je ne peux plus le modifier", "devis-fige"],
     ["comment proposer deux dates au client", "devis-deux-dates"],
     ["je ne veux pas que le client propose une autre date", "devis-autre-date-client"],
+    ["envoyer un devis sans proposer de date", "devis-sans-date"],
     ["changer la duree du chantier avant d'envoyer", "devis-duree-envoi"],
     ["comment savoir si l'equipe est libre ce jour la", "devis-jour-libre"],
     ["comment enlever un jour propose", "devis-date-effacer"],

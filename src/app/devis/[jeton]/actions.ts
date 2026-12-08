@@ -165,11 +165,12 @@ export async function repondreAction(
     return { succes: "Votre réponse a bien été transmise." };
   }
 
-  if (!dateRetenue) return { erreur: MESSAGES.date_manquante };
-
+  // **Sans date, c'est le dépôt qui tranche**, plus cette action (8 décembre
+  // 2026) : un envoi parti sans date se signe sans date, les autres non
+  // (`date_manquante`). Deux refus pour une règle finiraient par diverger.
   const r = await enregistrerReponse(jeton, {
     decision: "accepte" as const,
-    dateRetenue,
+    dateRetenue: dateRetenue || undefined,
     joursRetenus: joursAutres.length > 0 ? joursAutres : undefined,
     precision,
     demarrageAnticipe: formData.get("demarrageAnticipe") === "oui",

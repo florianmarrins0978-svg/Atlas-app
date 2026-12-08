@@ -94,8 +94,8 @@ export function gesteSurUnJour(
 
 /**
  * L'état après l'appui. Effacer le dernier jour de la seconde proposition la
- * ferme et éteint l'interrupteur ; la première, vidée, reste là et dit ce qui
- * manque — c'est l'envoi qui refuse de partir sans date, pas le geste.
+ * ferme et éteint l'interrupteur ; la première, vidée, reste là : sans aucun
+ * jour, le devis part sans date (`aucunJourPropose`, 8 décembre 2026).
  */
 export function toucherUnJour(
   etat: EtatDesPropositions,
@@ -157,6 +157,18 @@ export function basculerLaSeconde(etat: EtatDesPropositions): EtatDesProposition
     return { propositions: etat.propositions.slice(0, 1), secondeVoulue: false, active: 0 };
   }
   return { ...etat, secondeVoulue: true };
+}
+
+/**
+ * AUCUN JOUR TOUCHÉ : LE DEVIS PART SANS DATE — sa demande du 8 décembre 2026,
+ * planche `appli/soignee/devis-sans-date.html`. Sa seule date décochée, ou un
+ * agenda trop plein pour qu'un jour soit posé d'office : le bouton dit
+ * « Envoyer sans date ». Une proposition entamée n'en est pas une (il manque
+ * des jours), et « Vous proposez deux dates » allumé non plus : il a dit qu'il
+ * en voulait deux.
+ */
+export function aucunJourPropose(etat: EtatDesPropositions): boolean {
+  return !etat.secondeVoulue && etat.propositions.every((p) => p.length === 0);
 }
 
 /** Ce qui manque à une proposition, en jours ; zéro quand elle est complète. */

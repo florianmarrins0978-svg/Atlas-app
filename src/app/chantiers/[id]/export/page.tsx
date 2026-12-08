@@ -8,6 +8,7 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { getChantier } from "@/server/repositories/chantiers";
 import { getClient } from "@/server/repositories/clients";
 import { canalPourJoindre } from "@/lib/message-client";
+import { partiSansDate } from "@/lib/dates-envoi";
 import { jourIso } from "@/lib/jour";
 import { getOuCreerDevisBrouillon, chargerDevisPourEcran } from "@/server/repositories/devis";
 import { dernierEnvoi } from "@/server/repositories/envois-devis";
@@ -171,13 +172,22 @@ export default async function ExportPage({
           numeroDevis={devisRow.numeroCommercial}
           initialEnvoye={devisRow.statut === "envoye"}
           etatEnvoi={etat}
+          envoiLu={
+            envoi
+              ? { datesProposees: envoi.datesProposees, autreDateAutorisee: envoi.autreDateAutorisee, dateRetenue: envoi.dateRetenue }
+              : null
+          }
           messageClient={envoi?.precisionClient ?? null}
           joursDuClient={envoi?.reponse === "correction" ? (envoi.joursSouhaites ?? null) : null}
           envoiOuvert={
             envoi && !envoi.reponse
               ? {
                   chemin: `/devis/${envoi.jeton}`,
-                  envoiDuDevis: { expireLe: jourIso(envoi.expireAt), autreDateAutorisee: envoi.autreDateAutorisee },
+                  envoiDuDevis: {
+                    expireLe: jourIso(envoi.expireAt),
+                    autreDateAutorisee: envoi.autreDateAutorisee,
+                    sansDate: partiSansDate(envoi.datesProposees),
+                  },
                 }
               : null
           }

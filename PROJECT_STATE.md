@@ -1,5 +1,9 @@
 # État du projet
 
+## UN DEVIS PART SANS DATE (8 décembre 2026) : CODÉ, PAS SUR `main`
+
+Aucun jour touché, la feuille dit « Envoyer sans date » ; le client signe sans date (interrupteur éteint) ou propose la sienne (allumé), et le chantier signé arrive dans « Sans date ». Migration 0219. Batterie de niveau 3 à autoriser. Ouvert : la demande expresse de rétractation quand la date est posée après la signature.
+
 ## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : CODÉE, PAS SUR `main`
 
 `lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Batterie de niveau 3 à autoriser.

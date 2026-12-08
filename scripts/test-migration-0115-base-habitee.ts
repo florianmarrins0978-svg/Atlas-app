@@ -90,7 +90,7 @@ async function main() {
       entrepriseNom: "Eden Nature",
       lien: "https://exemple.test/devis/j",
       modele,
-      envoi: { expireLe: "2026-11-13", autreDateAutorisee: false },
+      envoi: { expireLe: "2026-11-13", autreDateAutorisee: false, sansDate: false },
     }).corps;
 
   await cas("la migration COMPTE ce qu'elle a touché, et le dit", async () => {
