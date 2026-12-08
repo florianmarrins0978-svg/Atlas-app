@@ -246,6 +246,30 @@ entreprise, chaque consultation tracée.
 
 **Tu as dit oui le 8 décembre** : sa planche est `appli/soignee/comptable-acces.html`.
 
+**Où elle va, et comment c'est rangé** (ta demande du 8 décembre au soir : *« qu'elle
+galère pas »*). Rangé comme son logiciel travaille, pour qu'elle ne cherche rien :
+
+| | |
+|---|---|
+| **le chemin** | ses clients, puis le tien : l'exercice (2026-2027, ou le précédent, clos), le mois, puis trois dossiers : **Ventes** (tes factures et avoirs), **Achats et frais** (tickets, factures reçues), **Banque** (chaque ligne et sa pièce) |
+| **en haut** | ce qui a bougé depuis son dernier passage : le mois en cours qui avance, le mois que tu viens d'arrêter, la ligne corrigée après son rejet |
+| **la recherche** | sur tout l'exercice : un numéro, un nom, ou un montant (« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche une pièce |
+| **les noms de fichier** | ceux que Cause donne déjà : `facture-2026-0041.pdf`, `Dossier 2026-11.xlsx`, `123456789_import_FEC_2026-11.txt` ; un ticket porte sa date en tête. Ils se trient seuls |
+| **tout le mois** | un .zip rangé dans les mêmes dossiers, l'Excel et le FEC à part |
+| **toute l'année** | le dossier de clôture dans l'exercice qu'il clôt (et dans « À traiter » tant qu'il attend), ses attestations signées |
+
+**Tes mois en cours, elle les voit** (ton avis du même soir) : au fil des jours,
+marqués « En cours, peut encore changer ». **Elle ne les télécharge pas** : une
+copie prise avant l'arrêt deviendrait fausse chez elle sans qu'elle le sache, et
+un FEC importé deux fois double les écritures dans son logiciel. Valider et
+rejeter restent sur les mois arrêtés. L'appli servant tous les artisans, c'est
+un réglage : « Tout, au fil des jours » (par défaut, ton choix) ou « Les mois
+arrêtés seulement ».
+
+**Ce qu'il faut savoir du code actuel** : un dossier arrêté y couvre une période
+choisie par toi (« Arrêter mon dossier ici »), pas forcément un mois. Un dossier
+arrêté au 15 se rangera sous ses dates, « Du 1er au 15 novembre ».
+
 ### 5.5 Un branchement vers Pennylane
 
 L'API v2 de Pennylane permet d'y envoyer des factures (le PDF d'abord, puis

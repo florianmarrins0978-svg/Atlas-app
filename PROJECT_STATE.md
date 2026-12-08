@@ -2,7 +2,7 @@
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES À CHOISIR, RIEN N'EST CODÉ
 
-`appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case, et ses écritures de clôture en FEC pour le logiciel du cabinet. `appli/soignee/comptable-acces.html` : l'accès permanent, deux côtés. Tranché : prorata calculé, un compte de vente par taux. Deux trous relevés : Pour mon comptable ignore la fin d'exercice ; la TVA d'un acompte sur devis dans le FEC, à vérifier (`TODO.md`).
+`appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case, et ses écritures de clôture en FEC pour le logiciel du cabinet. `appli/soignee/comptable-acces.html` : l'accès permanent, deux côtés, et le rangement chez le comptable (exercice, mois, Ventes, Achats et frais, Banque, recherche, nouveautés) ; ses mois en cours se voient sans se télécharger, un réglage chez l'artisan. Tranché : prorata calculé, un compte de vente par taux. Deux trous relevés : Pour mon comptable ignore la fin d'exercice ; la TVA d'un acompte sur devis dans le FEC, à vérifier (`TODO.md`).
 
 ## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main`, BATTERIE VERTE
 

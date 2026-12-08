@@ -40,10 +40,13 @@
 
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule, dossiers arrêtés seulement. **Rien n'est codé.**
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule. **Rien n'est codé.**
+
+**Le rangement, ajouté le soir même** (*« qu'elle galère pas »*) : l'exercice, « Nouveau depuis votre passage », les mois, puis Ventes, Achats et frais, Banque ; recherche par numéro, nom ou montant ; les noms de fichier que l'appli donne déjà (`nomDuFichierDeLaPiece`, `nomDeLExcel`, `nomDuFecDuDossier`) ; le mois en .zip rangé. **Ses mois en cours se voient** (*« qu'elle puisse les voir même si les documents ne sont pas arrêtés »*), sans téléchargement ni validation avant l'arrêt ; un réglage chez l'artisan, « au fil des jours » par défaut ou « les mois arrêtés seulement ». Au codage : un dossier arrêté couvre une période choisie, pas forcément un mois ; il se range sous ses dates.
 
 | | |
 |---|---|
+| tranché par lui, le 8 décembre | elle voit les mois en cours ; par défaut au fil des jours |
 | à trancher par lui | un code à chaque connexion, ou un appareil reconnu 30 jours ; prévenir le comptable par e-mail quand un dossier est arrêté |
 | la porte | une ligne « Votre comptable » dans Pour mon comptable : à poser sur le vrai écran figé, **serveur à lancer, son « oui » d'abord** |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |

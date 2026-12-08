@@ -397,6 +397,38 @@
 <p>Aujourd'hui, un lien par dossier. D'après le code de sa page, seule l'attestation s'y télécharge ; le PDF, l'Excel et le FEC partent de ton côté. <em>Pas vérifié à l'écran ici.</em></p>
 <p>Un espace du comptable (un seul accès, tous les dossiers de l'entreprise, les trois fichiers à télécharger) lui servirait chaque mois. C'est un chantier de <strong>niveau 3</strong> : connexion, rôles, isolation entre entreprises. Les garde-fous à poser : lecture seule, invité par toi, retiré par toi d'un geste, limité à ton entreprise, chaque consultation tracée.</p>
 <p><strong>Tu as dit oui le 8 décembre</strong> : sa planche est <code>appli/soignee/comptable-acces.html</code>.</p>
+<p><strong>Où elle va, et comment c'est rangé</strong> (ta demande du 8 décembre au soir : <em>« qu'elle galère pas »</em>). Rangé comme son logiciel travaille, pour qu'elle ne cherche rien :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>le chemin</strong></td>
+<td>ses clients, puis le tien : l'exercice (2026-2027, ou le précédent, clos), le mois, puis trois dossiers : <strong>Ventes</strong> (tes factures et avoirs), <strong>Achats et frais</strong> (tickets, factures reçues), <strong>Banque</strong> (chaque ligne et sa pièce)</td>
+</tr>
+<tr>
+<td><strong>en haut</strong></td>
+<td>ce qui a bougé depuis son dernier passage : le mois en cours qui avance, le mois que tu viens d'arrêter, la ligne corrigée après son rejet</td>
+</tr>
+<tr>
+<td><strong>la recherche</strong></td>
+<td>sur tout l'exercice : un numéro, un nom, ou un montant (« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche une pièce</td>
+</tr>
+<tr>
+<td><strong>les noms de fichier</strong></td>
+<td>ceux que Cause donne déjà : <code>facture-2026-0041.pdf</code>, <code>Dossier 2026-11.xlsx</code>, <code>123456789_import_FEC_2026-11.txt</code> ; un ticket porte sa date en tête. Ils se trient seuls</td>
+</tr>
+<tr>
+<td><strong>tout le mois</strong></td>
+<td>un .zip rangé dans les mêmes dossiers, l'Excel et le FEC à part</td>
+</tr>
+<tr>
+<td><strong>toute l'année</strong></td>
+<td>le dossier de clôture dans l'exercice qu'il clôt (et dans « À traiter » tant qu'il attend), ses attestations signées</td>
+</tr>
+</tbody></table></div>
+<p><strong>Tes mois en cours, elle les voit</strong> (ton avis du même soir) : au fil des jours, marqués « En cours, peut encore changer ». <strong>Elle ne les télécharge pas</strong> : une copie prise avant l'arrêt deviendrait fausse chez elle sans qu'elle le sache, et un FEC importé deux fois double les écritures dans son logiciel. Valider et rejeter restent sur les mois arrêtés. L'appli servant tous les artisans, c'est un réglage : « Tout, au fil des jours » (par défaut, ton choix) ou « Les mois arrêtés seulement ».</p>
+<p><strong>Ce qu'il faut savoir du code actuel</strong> : un dossier arrêté y couvre une période choisie par toi (« Arrêter mon dossier ici »), pas forcément un mois. Un dossier arrêté au 15 se rangera sous ses dates, « Du 1er au 15 novembre ».</p>
 <h3 id="55-un-branchement-vers-pennylane">5.5 Un branchement vers Pennylane</h3>
 <p>L'API v2 de Pennylane permet d'y envoyer des factures (le PDF d'abord, puis l'import) et des écritures, après l'accord du cabinet. Elle ne sert que les cabinets sous Pennylane, et le FEC le fait déjà pour tous. <strong>À garder pour plus tard</strong>, quand un comptable réel le demandera.</p>
 <h3 id="56-ce-que-la-facture-électronique-va-changer">5.6 Ce que la facture électronique va changer</h3>

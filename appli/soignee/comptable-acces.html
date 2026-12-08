@@ -47,6 +47,26 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
 .refus { margin: 12px 0 0; color: var(--atlas-alerte); font-size: 15px; }
 .fin-plage { display: flex; flex-direction: column; align-items: stretch; gap: 4px; margin-top: 16px; }
 .fin-plage .bouton-texte { justify-content: center; }
+.bouton .ico { width: 20px; height: 20px; stroke-width: 2; }
+[data-ecran-panneau="client"] .champ-recherche { margin-bottom: 12px; }
+/* Le mois : son état sous le titre, ses fichiers seuls dans leur plage. */
+.mois-etat { margin: -4px 0 14px; padding: 0 var(--gouttiere); }
+.fichiers-mois { margin: 14px 0; }
+.attente-arret { margin: 0 0 14px; }
+/* Une pièce : son montant à droite, chiffres alignés ; « Sans pièce » dit en ambre. */
+.piece-montant { font-variant-numeric: tabular-nums lining-nums; color: var(--atlas-ink); font-size: 15px; white-space: nowrap; }
+.sans-piece { color: var(--atlas-carteAmbreTexte); }
+.ligne.vue .ligne-nom { color: var(--atlas-inkSoft); }
+.ligne.eteinte { opacity: 0.55; }
+/* Le .zip du mois : ses dossiers, et deux noms de fichier pour montrer la règle. */
+.arbre { margin: 4px 0 0; padding: 0; list-style: none; }
+.arbre > li { padding: 10px 0; }
+.arbre > li + li { border-top: 1px solid var(--atlas-lineSoft); }
+.arbre .dossier { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15.5px; color: var(--atlas-ink); }
+.arbre .dossier .ico { width: 20px; height: 20px; color: var(--atlas-or); stroke-width: 2; }
+.arbre .dossier small { margin-left: auto; font-weight: 400; color: var(--atlas-inkSoft); font-variant-numeric: tabular-nums; }
+.arbre .fichier { display: block; margin: 4px 0 0 30px; font-size: 13.5px; line-height: 1.4; color: var(--atlas-inkSoft);
+                  overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body class="pl">
@@ -54,7 +74,7 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
 <header class="pl-tete">
   <a class="pl-sommaire" href="termines-comptable.html"><svg class="ico ico-p" aria-hidden="true"><use href="#i-retour"/></svg>Pour mon comptable</a>
   <h1 class="pl-titre">L'accès de votre comptable</h1>
-  <p class="pl-verdict">Vous l'invitez une fois. Votre comptable ouvre <b>vos dossiers arrêtés</b> quand il le faut, en lecture seule, et <b>vous voyez chaque fichier qu'il prend</b>. Un geste le retire. Touchez les boutons des deux côtés : l'un pilote l'autre.</p>
+  <p class="pl-verdict">Vous l'invitez une fois. Votre comptable retrouve tout <b>rangé comme dans son logiciel</b> : l'exercice, le mois, puis les ventes, les achats et la banque. <b>Vos mois en cours se regardent</b> au fil des jours, vos mois arrêtés se téléchargent, et vous voyez chaque fichier pris. Touchez les boutons des deux côtés : l'un pilote l'autre.</p>
 </header>
 
 <main class="pl-scene">
@@ -95,25 +115,34 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
               <p class="rubrique">Ce que l'accès ouvre</p>
               <div class="plage plage-serree">
                 <ul class="liste ouvre-ferme">
-                  <li class="oui"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span>Vos dossiers arrêtés, en PDF, Excel et FEC</span></li>
+                  <li class="oui" id="ouvre-en-cours"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span>Vos mois en cours, à regarder</span></li>
+                  <li class="oui"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span>Vos mois arrêtés, en PDF, Excel et FEC</span></li>
                   <li class="oui"><svg class="ico" aria-hidden="true"><use href="#i-coche"/></svg><span>Le dossier de clôture, une fois envoyé</span></li>
-                  <li class="non"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg><span>Ni vos clients, ni vos devis, ni votre banque</span></li>
+                  <li class="non"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg><span>Ni vos devis, ni vos chantiers, ni vos fiches clients</span></li>
                   <li class="non"><svg class="ico" aria-hidden="true"><use href="#i-croix"/></svg><span>Rien ne se modifie, rien ne s'envoie</span></li>
                 </ul>
               </div>
             </div>
 
-            <!-- Invité ou ouvert : les personnes, et ce qu'elles ont pris -->
+            <!-- Invité ou ouvert : les personnes -->
             <div data-si-etat="invite ouvert" hidden>
               <p class="tete-situation" id="situation-acces"></p>
               <div class="plage plage-serree" id="personnes"></div>
               <div class="fin-plage">
                 <button class="bouton bouton-creux" type="button" data-ouvre="autre">Inviter une autre personne</button>
               </div>
-              <div class="bloc-journal" data-si-etat="ouvert" hidden>
-                <p class="rubrique">Ce qui a été téléchargé</p>
-                <div class="plage plage-serree"><ul class="liste" id="journal"></ul></div>
-              </div>
+            </div>
+
+            <!-- Ce que votre comptable voit : réglé une fois, pour tous les cas -->
+            <p class="rubrique">Ce que votre comptable voit</p>
+            <div class="plage plage-serree" data-un-seul id="voit">
+              <button class="radio" type="button" data-choix="fil" aria-pressed="true"><span class="coche-ronde"></span><span><b>Tout, au fil des jours</b><small>Les mois en cours aussi, en lecture.</small></span></button>
+              <button class="radio" type="button" data-choix="arretes" aria-pressed="false"><span class="coche-ronde"></span><span><b>Les mois arrêtés seulement</b><small>Rien avant que vous arrêtiez le mois.</small></span></button>
+            </div>
+
+            <div class="bloc-journal" data-si-etat="ouvert" hidden>
+              <p class="rubrique">Ce qui a été téléchargé</p>
+              <div class="plage plage-serree"><ul class="liste" id="journal"></ul></div>
             </div>
           </div>
 
@@ -184,27 +213,82 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
               <div class="plage plage-serree mt-16"><ul class="liste" id="clients"></ul></div>
             </div>
 
-            <!-- Un client : son dossier de clôture, ses dossiers arrêtés -->
+            <!-- Un client : l'exercice, ce qui a bougé, les mois, l'année -->
             <div data-ecran-panneau="client" hidden>
               <div class="tete-ronds">
                 <button class="rond-creux" type="button" aria-label="Retour à vos clients" data-vers="clients"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></button>
               </div>
               <header class="tete" style="margin-top:0"><h1 class="tete-titre moyen">Atelier Démo</h1></header>
               <p class="tete-situation">SARL, exercice clos le 31 mars.</p>
-              <p class="rubrique">À traiter</p>
-              <div class="plage plage-serree">
-                <ul class="liste">
-                  <li><a class="ligne touche" href="comptable-cloture.html#pdf">
-                    <span class="ligne-icone or"><svg class="ico" aria-hidden="true"><use href="#i-document"/></svg></span>
-                    <span class="ligne-corps"><span class="ligne-nom">Le dossier de clôture</span><span class="ligne-situation">Au 31 mars 2026. Le PDF et les écritures.</span></span>
-                    <span class="ligne-fin"><svg class="ico" aria-hidden="true"><use href="#i-suivant"/></svg></span></a></li>
-                </ul>
+              <div class="choix" role="group" aria-label="L'exercice" id="exercices"></div>
+              <div class="champ-recherche mt-16"><svg class="ico"><use href="#i-loupe"/></svg>
+                <input type="text" inputmode="search" placeholder="Une pièce, un montant, un nom" aria-label="Chercher dans l'exercice" id="cherche-piece"></div>
+              <div id="trouve" hidden>
+                <p class="rubrique" id="trouve-titre"></p>
+                <div class="plage plage-serree"><ul class="liste" id="trouve-liste"></ul></div>
               </div>
-              <p class="rubrique">Dossiers arrêtés</p>
-              <div class="plage plage-serree"><ul class="liste" id="dossiers"></ul></div>
+              <div id="sommaire-client">
+                <div id="bloc-nouveau">
+                  <p class="rubrique">Nouveau depuis votre passage</p>
+                  <div class="plage plage-serree"><ul class="liste" id="nouveau"></ul></div>
+                </div>
+                <p class="rubrique">À traiter</p>
+                <div class="plage plage-serree">
+                  <ul class="liste">
+                    <li><a class="ligne touche" href="comptable-cloture.html#pdf">
+                      <span class="ligne-icone or"><svg class="ico" aria-hidden="true"><use href="#i-document"/></svg></span>
+                      <span class="ligne-corps"><span class="ligne-nom">Le dossier de clôture</span><span class="ligne-situation">Au 31 mars 2026. Le PDF et les écritures.</span></span>
+                      <span class="ligne-fin"><svg class="ico" aria-hidden="true"><use href="#i-suivant"/></svg></span></a></li>
+                  </ul>
+                </div>
+                <p class="rubrique">Les mois</p>
+                <div class="plage plage-serree"><ul class="liste" id="mois"></ul></div>
+                <p class="rubrique">Toute l'année</p>
+                <div class="plage plage-serree"><ul class="liste" id="annee"></ul></div>
+              </div>
+            </div>
+
+            <!-- Un mois : son état, ses trois dossiers, ses fichiers -->
+            <div data-ecran-panneau="mois" hidden>
+              <div class="tete-ronds">
+                <button class="rond-creux" type="button" aria-label="Retour au client" data-vers="client"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></button>
+              </div>
+              <header class="tete" style="margin-top:0"><h1 class="tete-titre moyen" id="mois-titre"></h1></header>
+              <p class="mois-etat"><span class="etat" id="mois-etat"></span></p>
+              <div class="plage plage-serree"><ul class="liste" id="mois-dossiers"></ul></div>
+              <p class="rubrique">Les fichiers</p>
+              <div class="plage plage-serree">
+                <div class="fichiers fichiers-mois" id="mois-fichiers"></div>
+                <p class="second attente-arret" id="mois-attente" hidden>Ils se téléchargent quand le mois est arrêté.</p>
+              </div>
+              <div class="fin-plage">
+                <button class="bouton bouton-creux" type="button" id="mois-zip" data-ouvre="zip"><svg class="ico" aria-hidden="true"><use href="#i-telecharger"/></svg>Tout le mois, rangé</button>
+              </div>
+            </div>
+
+            <!-- Un dossier du mois : ses pièces, nommées toujours pareil -->
+            <div data-ecran-panneau="rangee" hidden>
+              <div class="tete-ronds">
+                <button class="rond-creux" type="button" aria-label="Retour au mois" data-vers="mois"><svg class="ico" aria-hidden="true"><use href="#i-retour"/></svg></button>
+              </div>
+              <header class="tete" style="margin-top:0"><h1 class="tete-titre moyen" id="rangee-titre"></h1></header>
+              <p class="tete-situation" id="rangee-situation"></p>
+              <div class="plage plage-serree"><ul class="liste" id="rangee-liste"></ul></div>
+              <div class="fin-plage" id="rangee-verifier" hidden>
+                <a class="bouton bouton-plein" href="comptable-verification.html">Vérifier ligne à ligne</a>
+              </div>
             </div>
 
           </div>
+
+          <section class="feuille" id="zip" aria-hidden="true" aria-label="Tout le mois, rangé">
+            <div class="feuille-poignee"></div>
+            <div class="feuille-dedans">
+              <h2 class="feuille-titre" id="zip-titre"></h2>
+              <ul class="arbre" id="zip-arbre"></ul>
+              <button class="bouton bouton-plein mt-24" type="button" id="zip-prendre">Télécharger</button>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -215,15 +299,31 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
     <h2>Comment ça marche</h2>
     <ul>
       <li>Vous invitez votre comptable par son e-mail. Vous pouvez inviter une deuxième personne du cabinet, l'expert-comptable par exemple.</li>
-      <li>Il se connecte avec un code reçu par e-mail, à chaque fois. Aucun mot de passe à retenir, aucun à voler.</li>
-      <li>Un seul accès pour tous ses clients sur Cause : il les trouve tous au même endroit.</li>
-      <li>Il ne voit que ce que vous avez arrêté. Un mois que vous n'avez pas arrêté reste chez vous.</li>
+      <li>Elle se connecte avec un code reçu par e-mail, à chaque fois. Aucun mot de passe à retenir, aucun à voler.</li>
+      <li>Un seul accès pour tous ses clients sur Cause : elle les trouve tous au même endroit.</li>
+    </ul>
+    <h2>Comment c'est rangé</h2>
+    <ul>
+      <li>Comme elle travaille : le client, l'exercice, le mois, puis trois dossiers. Ventes (vos factures et avoirs), Achats et frais (tickets et factures reçues), Banque (chaque ligne et sa pièce).</li>
+      <li>En haut, ce qui a bougé depuis son dernier passage : le mois en cours qui avance, le mois que vous venez d'arrêter, la ligne corrigée après son rejet. Elle n'a plus à chercher ce qui a changé.</li>
+      <li>Une recherche sur tout l'exercice : un numéro de facture, un nom, un montant (« 1250 » trouve 1 250,00 €). C'est par le montant qu'un comptable cherche une pièce.</li>
+      <li>Chaque fichier garde le nom qu'il a déjà dans Cause : facture-2026-0041.pdf, et la date en tête pour un ticket. Ils se trient seuls.</li>
+      <li>Le mois entier en un .zip, rangé dans les mêmes dossiers, avec l'Excel et le FEC à part.</li>
+      <li>Un dossier arrêté au milieu d'un mois se range sous ses dates, « Du 1er au 15 novembre », comme dans Mes dossiers justifiés.</li>
+      <li>Le dossier de clôture se range dans l'exercice qu'il clôt, et remonte dans « À traiter » tant qu'il attend.</li>
+    </ul>
+    <h2>Les mois en cours</h2>
+    <ul>
+      <li>Elle les voit au fil des jours, marqués « En cours, peut encore changer ». Ce que vous ajoutez ou corrigez, elle le voit le jour même.</li>
+      <li>Elle ne les télécharge pas. Une copie prise avant l'arrêt deviendrait fausse chez elle sans qu'elle le sache, et un FEC importé deux fois double les écritures dans son logiciel.</li>
+      <li>Valider et rejeter une ligne restent sur les mois arrêtés, comme aujourd'hui.</li>
+      <li>Le réglage « Les mois arrêtés seulement » les lui cache, pour l'artisan qui préfère. Par défaut, au fil des jours : votre choix du 8 décembre.</li>
     </ul>
     <h2>Ce qui vous protège</h2>
     <ul>
       <li>Lecture seule : rien ne se modifie, rien ne part à vos clients.</li>
       <li>Chaque fichier téléchargé s'écrit chez vous : qui, quoi, quand.</li>
-      <li>Retirer l'accès coupe tout de suite. Ce qu'il a déjà téléchargé reste chez lui, comme un e-mail envoyé.</li>
+      <li>Retirer l'accès coupe tout de suite. Ce qu'elle a déjà téléchargé reste chez elle, comme un e-mail envoyé.</li>
       <li>L'accès ne vaut que pour votre entreprise, jamais pour une autre.</li>
     </ul>
     <h2>Ce que ça demande</h2>
@@ -254,11 +354,153 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
     { nom: "Jardins du Val", sous: "Novembre arrêté le 3 décembre." },
     { nom: "Menuiserie Roux", sous: "Rien de nouveau depuis octobre." }
   ];
-  var DOSSIERS = [
-    { nom: "Novembre 2026", sous: "Arrêté le 3 décembre, 41 pièces.", de: "de novembre 2026" },
-    { nom: "Octobre 2026", sous: "Arrêté le 4 novembre, 38 pièces.", de: "d'octobre 2026" },
-    { nom: "Septembre 2026", sous: "Arrêté le 2 octobre, 45 pièces.", de: "de septembre 2026" }
+  var voit = "fil";     // ce que l'artisan laisse voir : "fil" (au fil des jours) ou "arretes"
+  var vus = {};         // les nouveautés que le comptable a déjà ouvertes
+  var exercice = "2026-2027";
+  var courant = null;   // le mois ouvert chez le comptable
+  var dossierOuvert = null;
+
+  /* ─── Les mois de l'artisan, tels qu'il les a justifiés ──────────────────
+     Des données de démonstration, tirées d'une graine : les mêmes à chaque
+     ouverture, et chaque compte affiché est celui de la liste qu'il ouvre. */
+  var NOMS_MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  var INSECABLE = String.fromCharCode(160);
+  var SIREN = "123456789";
+  var CLIENTS_VENTE = ["Durand", "Petit", "SCI Les Tilleuls", "Lefèvre", "Mairie du Val", "Copropriété Les Cèdres", "Bernard", "Garnier"];
+  var ACHATS = [
+    { genre: "ticket", tiers: "Station du Val", nature: "carburant", banque: "Carte Station du Val", min: 4000, max: 9000 },
+    { genre: "ticket", tiers: "Le Relais", nature: "repas", banque: "Carte Le Relais", min: 1200, max: 3500 },
+    { genre: "ticket", tiers: "Quincaillerie Moreau", nature: "matériel", banque: "Carte Quincaillerie Moreau", min: 1500, max: 18000 },
+    { genre: "facture", tiers: "Pépinière des Coteaux", nature: "végétaux", banque: "Virement à Pépinière des Coteaux", min: 30000, max: 160000 },
+    { genre: "facture", tiers: "Motoculture Ouest", nature: "entretien du matériel", banque: "Virement à Motoculture Ouest", min: 8000, max: 45000 }
   ];
+  var PRELEVEMENTS = [
+    { jour: 5, libelle: "Prélèvement du prêt", piece: "Tableau du prêt", montant: 41250 },
+    { jour: 10, libelle: "Prélèvement de l'assurance", piece: "Contrat d'assurance", montant: 9830 },
+    { jour: 15, libelle: "Prélèvement des cotisations", piece: "Avis de cotisations", montant: 61200 }
+  ];
+  var DOSSIERS_DU_MOIS = [
+    { cle: "ventes", nom: "Ventes", icone: "facture" },
+    { cle: "achats", nom: "Achats et frais", icone: "carte" },
+    { cle: "banque", nom: "Banque", icone: "banque" }
+  ];
+
+  function deux(n) { return String(n).padStart(2, "0"); }
+  function majuscule(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function eur(c) { return (c / 100).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + INSECABLE + "€"; }
+  function sansAccent(t) { return String(t).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(); }
+  function slug(t) { return sansAccent(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function alea(graine) { var x = graine % 2147483647 || 1; return function () { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; }; }
+  function entre(r, min, max) { return min + Math.floor(r() * (max - min + 1)); }
+  function de(m) { return (/^[aeiouy]/.test(sansAccent(m.court)) ? "d'" : "de ") + m.court + " " + m.annee; }
+  function jourEnMots(m, j) { return "Le " + (j === 1 ? "1er" : j) + " " + m.court; }
+  function iso(m, j) { return m.annee + "-" + deux(m.mois + 1) + "-" + deux(j); }
+
+  var compteurs = {};   // les numéros de facture et d'avoir, par année civile
+  function numero(genre, annee) {
+    var cle = genre + annee;
+    compteurs[cle] = (compteurs[cle] || 0) + 1;
+    return annee + "-" + String(compteurs[cle]).padStart(4, "0");
+  }
+
+  /* Un mois : ses ventes, ses achats et frais, ses lignes de banque. En cours,
+     des lignes de banque attendent encore leur ticket. */
+  function construireMois(annee, mois, enCoursJusquAu) {
+    var r = alea(annee * 12 + mois + 7);
+    var dernier = enCoursJusquAu || new Date(annee, mois + 1, 0).getDate();
+    var m = { cle: annee + "-" + deux(mois + 1), annee: annee, mois: mois, court: NOMS_MOIS[mois],
+              nom: majuscule(NOMS_MOIS[mois]) + " " + annee, enCours: !!enCoursJusquAu, pieces: [] };
+    if (!m.enCours) m.arreteLe = "le " + entre(r, 2, 5) + " " + NOMS_MOIS[(mois + 1) % 12];
+    var ventes = [];
+    for (var i = 0, n = m.enCours ? 3 : entre(r, 7, 11); i < n; i++) {
+      ventes.push({ dossier: "ventes", genre: "facture", jour: entre(r, 1, dernier), tiers: CLIENTS_VENTE[entre(r, 0, CLIENTS_VENTE.length - 1)], montant: entre(r, 30, 260) * 1000 + entre(r, 0, 9) * 100 });
+    }
+    if (!m.enCours && r() < 0.3) ventes.push({ dossier: "ventes", genre: "avoir", jour: entre(r, 10, dernier), tiers: CLIENTS_VENTE[entre(r, 0, CLIENTS_VENTE.length - 1)], montant: entre(r, 4, 30) * 1000 });
+    ventes.sort(function (a, b) { return a.jour - b.jour; });
+    ventes.forEach(function (v) { v.numero = numero(v.genre, annee); });
+    var achats = [];
+    for (i = 0, n = m.enCours ? 5 : entre(r, 9, 14); i < n; i++) {
+      var a = ACHATS[entre(r, 0, ACHATS.length - 1)];
+      achats.push({ dossier: "achats", genre: a.genre, jour: entre(r, 1, dernier), tiers: a.tiers, nature: a.nature, modele: a, montant: entre(r, a.min, a.max) });
+    }
+    achats.sort(function (a, b) { return a.jour - b.jour; });
+    var banque = [];
+    ventes.forEach(function (v) {
+      var paye = v.jour + entre(r, 3, 12);
+      if (v.genre === "facture" && paye <= dernier && r() < 0.7) banque.push({ dossier: "banque", jour: paye, libelle: "Virement de " + v.tiers, entree: true, montant: v.montant, piece: "Facture n° " + v.numero });
+    });
+    achats.forEach(function (a) {
+      banque.push({ dossier: "banque", jour: Math.min(dernier, a.jour + entre(r, 0, 2)), libelle: a.modele.banque, montant: a.montant,
+                    piece: (a.genre === "ticket" ? "Ticket " : "Facture ") + a.tiers });
+    });
+    PRELEVEMENTS.forEach(function (p) { if (p.jour <= dernier) banque.push({ dossier: "banque", jour: p.jour, libelle: p.libelle, montant: p.montant, piece: p.piece }); });
+    if (m.enCours) for (i = 0; i < 4; i++) {
+      var s = ACHATS[i % 3];
+      banque.push({ dossier: "banque", jour: entre(r, 1, dernier), libelle: s.banque, montant: entre(r, s.min, s.max), piece: null });
+    }
+    banque.sort(function (a, b) { return a.jour - b.jour; });
+    m.pieces = ventes.concat(achats, banque);
+    m.pieces.forEach(function (p) { p.mois = m; });
+    return m;
+  }
+
+  /* Deux exercices décalés, clos le 31 mars : le plus récent d'abord. */
+  var EXERCICES = { "2026-2027": [], "2025-2026": [] };
+  for (var annee = 2025, mois = 3; annee < 2026 || mois <= 11; mois++) {
+    if (mois === 12) { mois = 0; annee++; }
+    var cours = annee === 2026 && mois === 11 ? 8 : 0;
+    EXERCICES[annee > 2026 || (annee === 2026 && mois >= 3) ? "2026-2027" : "2025-2026"].unshift(construireMois(annee, mois, cours));
+  }
+  function moisDe(cle) {
+    return EXERCICES["2026-2027"].concat(EXERCICES["2025-2026"]).filter(function (m) { return m.cle === cle; })[0];
+  }
+  /* Une ligne d'octobre, corrigée depuis son rejet : ce qui a bougé depuis son passage. */
+  var corrigee = moisDe("2026-10").pieces.filter(function (p) { return p.dossier === "banque" && !p.entree; })[2];
+  corrigee.corrigee = true;
+
+  function visible(m) { return !m.enCours || voit === "fil"; }
+  function du(m, dossier) { return m.pieces.filter(function (p) { return p.dossier === dossier; }); }
+
+  /* Ce qui a bougé depuis son dernier passage, le 2 décembre. */
+  function nouveautes() {
+    var dec = moisDe("2026-12");
+    var nouvelles = dec.pieces.filter(function (p) { return p.dossier !== "banque" && p.jour > 2; }).length;
+    var attente = du(dec, "banque").filter(function (p) { return !p.piece; }).length;
+    return [
+      { cle: "2026-12", nom: dec.nom, sous: nouvelles + " pièces ajoutées, " + attente + " lignes sans pièce." },
+      { cle: "2026-11", nom: "Novembre 2026", sous: "Arrêté " + moisDe("2026-11").arreteLe + "." },
+      { cle: "2026-10", nom: "Octobre 2026", sous: "1 ligne corrigée depuis votre rejet.", dossier: "banque" }
+    ].filter(function (n) { return !vus[n.cle] && visible(moisDe(n.cle)); });
+  }
+
+  /* Le nom que la pièce porte au téléchargement, celui de l'appli quand il existe
+     (`nomDuFichierDeLaPiece`), la date en tête sinon : un dossier se trie seul. */
+  function nomDeFichier(p) {
+    if (p.dossier === "ventes") return p.genre + "-" + p.numero + ".pdf";
+    return (p.genre === "ticket" ? "ticket-" : "facture-recue-") + iso(p.mois, p.jour) + "-" + slug(p.tiers) + (p.genre === "ticket" ? ".jpg" : ".pdf");
+  }
+  function nomDeLaPiece(p) {
+    if (p.dossier === "ventes") return (p.genre === "avoir" ? "Avoir n° " : "Facture n° ") + p.numero;
+    if (p.dossier === "achats") return (p.genre === "ticket" ? "Ticket " : "Facture ") + p.tiers;
+    return p.libelle;
+  }
+  function situationDeLaPiece(p) {
+    var jour = jourEnMots(p.mois, p.jour);
+    if (p.dossier === "ventes") return jour + ", " + p.tiers + ".";
+    if (p.dossier === "achats") return jour + ", " + p.nature + ".";
+    if (p.corrigee) return jour + ". Corrigée depuis votre rejet.";
+    return p.piece ? jour + ", " + p.piece.charAt(0).toLowerCase() + p.piece.slice(1) + "." : jour + ".";
+  }
+  function montantDeLaPiece(p) {
+    var signe = p.dossier === "banque" ? (p.entree ? "+" : "−") : (p.genre === "avoir" ? "−" : "");
+    return signe + eur(p.montant);
+  }
+  function lignePiece(p, attributs) {
+    var sans = p.dossier === "banque" && !p.piece;
+    return '<li><button class="ligne touche" type="button" ' + attributs + '><span class="ligne-corps"><span class="ligne-nom">' + esc(nomDeLaPiece(p)) +
+      '</span><span class="ligne-situation' + (sans ? " sans-piece" : "") + '">' + esc(sans ? jourEnMots(p.mois, p.jour) + ", sans pièce." : situationDeLaPiece(p)) +
+      '</span></span><span class="ligne-fin"><span class="piece-montant">' + esc(montantDeLaPiece(p)) + "</span></span></button></li>";
+  }
 
   var artisan = document.getElementById("ecran-artisan");
   var comptable = document.getElementById("ecran-comptable");
@@ -367,6 +609,9 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
     }
     if (etat !== "ouvert") journal = [];
     connecte = null;
+    vus = {}; courant = null; dossierOuvert = null; exercice = "2026-2027";
+    document.getElementById("cherche-piece").value = "";
+    document.getElementById("recherche").value = "";
     document.getElementById("connexion-email").value = personnes.length ? personnes[0].email : "";
     peindreArtisan();
     peindreComptable();
@@ -376,6 +621,10 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   function montrerPanneau(nom) {
     comptable.querySelectorAll("[data-ecran-panneau]").forEach(function (p) { p.hidden = p.getAttribute("data-ecran-panneau") !== nom; });
     comptable.querySelector(".defile").scrollTop = 0;
+  }
+  function panneauOuvert() {
+    var p = comptable.querySelector("[data-ecran-panneau]:not([hidden])");
+    return p ? p.getAttribute("data-ecran-panneau") : "";
   }
   function peindreComptable() {
     var moi = connecte ? avecAcces(connecte) : null;
@@ -391,22 +640,139 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
       document.getElementById("connexion-bouton").textContent = "Recevoir un code";
       return;
     }
+    // L'artisan vient de ne plus montrer ses mois en cours : celui qu'elle lisait se ferme.
+    if (courant && !visible(courant) && (panneauOuvert() === "mois" || panneauOuvert() === "rangee")) {
+      montrerPanneau("client");
+      noter(comptable, "Votre client ne montre plus ses mois en cours.");
+    }
+    peindreClients(moi);
+    peindreClient();
+    if (courant) peindreMois();
+    if (courant && dossierOuvert) peindreRangee();
+  }
+
+  function peindreClients(moi) {
     document.getElementById("qui-connecte").textContent = moi.nom ? moi.nom + ", " + moi.email : moi.email;
-    var q = document.getElementById("recherche").value.trim().toLowerCase();
-    var tous = [{ nom: MOI, sous: "Clôture au 31 mars prête.", moi: true }].concat(AUTRES_CLIENTS)
-      .filter(function (c) { return !q || c.nom.toLowerCase().indexOf(q) >= 0; });
+    var n = nouveautes().length;
+    var q = sansAccent(document.getElementById("recherche").value.trim());
+    var tous = [{ nom: MOI, sous: n ? n + (n > 1 ? " nouveautés" : " nouveauté") + " depuis votre passage." : "Rien de nouveau depuis votre passage.", moi: true }].concat(AUTRES_CLIENTS)
+      .filter(function (c) { return !q || sansAccent(c.nom).indexOf(q) >= 0; });
     document.getElementById("clients").innerHTML = tous.length ? tous.map(function (c) {
-      return "<li>" + (c.moi ? '<button class="ligne touche" type="button" data-vers="client">' : '<button class="ligne touche" type="button" data-note="Ses dossiers, comme ceux d\'Atelier Démo.">') +
+      return "<li>" + (c.moi ? '<button class="ligne touche" type="button" data-vers="client">' : '<button class="ligne touche" type="button" data-note="Ses mois, rangés comme ceux d\'Atelier Démo.">') +
         '<span class="ligne-icone or">' + ico("entreprise") + '</span><span class="ligne-corps"><span class="ligne-nom">' + esc(c.nom) +
         '</span><span class="ligne-situation">' + esc(c.sous) + '</span></span><span class="ligne-fin">' + ico("suivant") + "</span></button></li>";
     }).join("") : '<li><p class="second journal-vide">Aucun client à ce nom.</p></li>';
-    document.getElementById("dossiers").innerHTML = DOSSIERS.map(function (d, i) {
-      return '<li><div class="ligne"><span class="ligne-icone or">' + ico("document") + '</span><span class="ligne-corps"><span class="ligne-nom">' + esc(d.nom) +
-        '</span><span class="ligne-situation">' + esc(d.sous) + "</span></span></div>" +
-        '<div class="fichiers">' + ["PDF", "Excel", "FEC"].map(function (f) {
-          return '<button type="button" data-prendre="' + i + '" data-format="' + f + '">' + f + "</button>";
-        }).join("") + "</div></li>";
+  }
+
+  function peindreClient() {
+    document.getElementById("exercices").innerHTML = Object.keys(EXERCICES).map(function (cle) {
+      return '<button type="button" data-exercice="' + cle + '" aria-pressed="' + (cle === exercice) + '">' + cle + "</button>";
     }).join("");
+    var lesMois = EXERCICES[exercice];
+
+    // La recherche porte sur tout l'exercice : un numéro, un tiers, un montant.
+    var brut = document.getElementById("cherche-piece").value.trim();
+    var q = sansAccent(brut);
+    var chiffres = brut.replace(/\s/g, "").replace(".", ",");
+    var enChiffres = /^[0-9]+(,[0-9]*)?$/.test(chiffres);
+    document.getElementById("trouve").hidden = !q;
+    document.getElementById("sommaire-client").hidden = !!q;
+    if (q) {
+      var trouves = [];
+      lesMois.filter(visible).forEach(function (m) {
+        m.pieces.forEach(function (p, i) {
+          var montant = (p.montant / 100).toFixed(2).replace(".", ",");
+          var texte = sansAccent(nomDeLaPiece(p) + " " + (p.tiers || "") + " " + (p.piece || "") + " " + (p.numero || ""));
+          if (enChiffres ? montant.indexOf(chiffres) === 0 || (p.numero || "").replace("-", "").indexOf(chiffres) >= 0 : texte.indexOf(q) >= 0) trouves.push({ p: p, i: i });
+        });
+      });
+      document.getElementById("trouve-titre").textContent = trouves.length ? trouves.length + (trouves.length > 1 ? " pièces trouvées" : " pièce trouvée") : "Rien sur cet exercice";
+      document.getElementById("trouve-liste").innerHTML = trouves.slice(0, 30).map(function (t) {
+        return lignePiece(t.p, 'data-aller="' + t.p.mois.cle + " " + t.p.dossier + " " + t.i + '"');
+      }).join("");
+    }
+
+    var nouv = nouveautes();
+    document.getElementById("bloc-nouveau").hidden = !nouv.length || exercice !== "2026-2027";
+    document.getElementById("nouveau").innerHTML = nouv.map(function (n) {
+      return '<li><button class="ligne touche" type="button" data-ouvre-mois="' + n.cle + '"' + (n.dossier ? ' data-et-dossier="' + n.dossier + '"' : "") + ">" +
+        '<span class="ligne-icone or">' + ico("cloche") + '</span><span class="ligne-corps"><span class="ligne-nom">' + esc(n.nom) +
+        '</span><span class="ligne-situation">' + esc(n.sous) + '</span></span><span class="ligne-fin">' + ico("suivant") + "</span></button></li>";
+    }).join("");
+
+    document.getElementById("mois").innerHTML = lesMois.map(function (m) {
+      var nb = m.pieces.filter(function (p) { return p.dossier !== "banque"; }).length;
+      if (!visible(m)) {
+        return '<li><button class="ligne touche eteinte" type="button" data-note="Votre client montre ses mois une fois arrêtés.">' +
+          '<span class="ligne-icone or">' + ico("calendrier") + '</span><span class="ligne-corps"><span class="ligne-nom">' + esc(m.nom) +
+          '</span><span class="ligne-situation">Pas encore arrêté.</span></span></button></li>';
+      }
+      return '<li><button class="ligne touche" type="button" data-ouvre-mois="' + m.cle + '">' +
+        '<span class="ligne-icone or">' + ico("calendrier") + '</span><span class="ligne-corps"><span class="ligne-nom">' + esc(m.nom) +
+        '</span><span class="ligne-situation">' + (m.enCours ? "En cours, " + nb + " pièces pour l'instant." : "Arrêté " + esc(m.arreteLe) + ", " + nb + " pièces.") +
+        '</span></span><span class="ligne-fin">' + ico("suivant") + "</span></button></li>";
+    }).join("");
+
+    var arretes = lesMois.filter(function (m) { return !m.enCours; }).length;
+    var annee = exercice === "2025-2026" ? [
+      '<li><a class="ligne touche" href="comptable-cloture.html#pdf"><span class="ligne-icone or">' + ico("document") + '</span><span class="ligne-corps"><span class="ligne-nom">Le dossier de clôture</span><span class="ligne-situation">Au 31 mars 2026.</span></span><span class="ligne-fin">' + ico("suivant") + "</span></a></li>"
+    ] : [];
+    annee.push('<li><button class="ligne touche" type="button" data-note="Celles que vous avez signées, avec leur tampon, une par mois vérifié."><span class="ligne-icone or">' + ico("bouclier-coche") +
+      '</span><span class="ligne-corps"><span class="ligne-nom">Vos attestations signées</span><span class="ligne-situation">' + arretes + " sur cet exercice.</span></span><span class=\"ligne-fin\">" + ico("suivant") + "</span></button></li>");
+    document.getElementById("annee").innerHTML = annee.join("");
+  }
+
+  function peindreMois() {
+    var m = courant;
+    document.getElementById("mois-titre").textContent = m.nom;
+    var etat = document.getElementById("mois-etat");
+    etat.setAttribute("data-ton", m.enCours ? "ambre" : "vert");
+    etat.textContent = m.enCours ? "En cours, peut encore changer" : "Arrêté " + m.arreteLe;
+    document.getElementById("mois-dossiers").innerHTML = DOSSIERS_DU_MOIS.map(function (d) {
+      var liste = du(m, d.cle);
+      var sous;
+      if (d.cle === "ventes") {
+        var avoirs = liste.filter(function (p) { return p.genre === "avoir"; }).length;
+        var factures = liste.length - avoirs;
+        sous = factures + (factures > 1 ? " factures" : " facture") + (avoirs ? ", " + avoirs + (avoirs > 1 ? " avoirs." : " avoir.") : ".");
+      } else if (d.cle === "achats") {
+        sous = liste.length + " pièces.";
+      } else {
+        var sans = liste.filter(function (p) { return !p.piece; }).length;
+        sous = liste.length + " lignes, " + (sans ? sans + " sans pièce." : "toutes justifiées.");
+      }
+      return '<li><button class="ligne touche" type="button" data-ouvre-dossier="' + d.cle + '"><span class="ligne-icone or">' + ico(d.icone) +
+        '</span><span class="ligne-corps"><span class="ligne-nom">' + d.nom + '</span><span class="ligne-situation">' + sous +
+        '</span></span><span class="ligne-fin">' + ico("suivant") + "</span></button></li>";
+    }).join("");
+    // Un mois en cours se regarde ; il ne se télécharge qu'une fois arrêté.
+    document.getElementById("mois-fichiers").innerHTML = ["PDF", "Excel", "FEC"].map(function (f) {
+      return '<button type="button" data-prendre="' + f + '"' + (m.enCours ? " disabled" : "") + ">" + f + "</button>";
+    }).join("");
+    document.getElementById("mois-attente").hidden = !m.enCours;
+    document.getElementById("mois-zip").disabled = m.enCours;
+  }
+
+  function peindreRangee() {
+    var m = courant;
+    var d = DOSSIERS_DU_MOIS.filter(function (x) { return x.cle === dossierOuvert; })[0];
+    var liste = du(m, d.cle);
+    document.getElementById("rangee-titre").textContent = d.nom;
+    document.getElementById("rangee-situation").textContent = m.nom + ", " + liste.length + (d.cle === "banque" ? " lignes." : " pièces.");
+    document.getElementById("rangee-liste").innerHTML = liste.map(function (p) {
+      return lignePiece(p, 'data-voir="' + m.pieces.indexOf(p) + '"');
+    }).join("");
+    document.getElementById("rangee-verifier").hidden = d.cle !== "banque" || m.enCours;
+  }
+
+  function ouvrirMois(cle, dossier) {
+    courant = moisDe(cle);
+    if (!visible(courant)) { noter(comptable, "Votre client montre ses mois une fois arrêtés."); return; }
+    vus[cle] = true;
+    exercice = EXERCICES["2026-2027"].indexOf(courant) >= 0 ? "2026-2027" : "2025-2026";
+    dossierOuvert = dossier || null;
+    peindreComptable();
+    montrerPanneau(dossier ? "rangee" : "mois");
   }
 
   document.getElementById("connexion-bouton").addEventListener("click", function () {
@@ -436,16 +802,86 @@ body.pl .pl-notes { margin: 8px auto 0; padding: 0 var(--gouttiere); }
   });
   document.getElementById("deconnexion").addEventListener("click", function () { connecte = null; peindreComptable(); });
   document.getElementById("recherche").addEventListener("input", peindreComptable);
+  document.getElementById("cherche-piece").addEventListener("input", peindreComptable);
+
   comptable.addEventListener("click", function (ev) {
-    var b = ev.target.closest("[data-prendre]");
-    if (!b) return;
     var moi = avecAcces(connecte);
+    var exo = ev.target.closest("[data-exercice]");
+    if (exo) {
+      // Pris avant le kit : l'exercice repeint les mois, il ne montre rien d'autre.
+      ev.stopPropagation();
+      exercice = exo.getAttribute("data-exercice");
+      peindreComptable();
+      return;
+    }
+    var mois = ev.target.closest("[data-ouvre-mois]");
+    if (mois) { ouvrirMois(mois.getAttribute("data-ouvre-mois"), mois.getAttribute("data-et-dossier")); return; }
+    var dossier = ev.target.closest("[data-ouvre-dossier]");
+    if (dossier) { dossierOuvert = dossier.getAttribute("data-ouvre-dossier"); peindreRangee(); montrerPanneau("rangee"); return; }
+    var aller = ev.target.closest("[data-aller]");
+    if (aller) {
+      var a = aller.getAttribute("data-aller").split(" ");
+      ouvrirMois(a[0], a[1]);
+      var p = courant.pieces[Number(a[2])];
+      var bouton = comptable.querySelector('#rangee-liste [data-voir="' + a[2] + '"]');
+      if (bouton) { bouton.classList.add("vue"); bouton.scrollIntoView({ block: "center" }); }
+      noter(comptable, jourEnMots(p.mois, p.jour) + ", dans " + DOSSIERS_DU_MOIS.filter(function (d) { return d.cle === p.dossier; })[0].nom + ".");
+      return;
+    }
+    var voir = ev.target.closest("[data-voir]");
+    if (voir) {
+      var piece = courant.pieces[Number(voir.getAttribute("data-voir"))];
+      voir.classList.add("vue");
+      noter(comptable, piece.dossier === "banque"
+        ? (piece.piece ? "S'ouvre avec sa pièce : " + piece.piece + "." : "Votre client ne l'a pas encore justifiée.")
+        : "S'ouvre ici : " + nomDeFichier(piece) + ".");
+      return;
+    }
+    var prendre = ev.target.closest("[data-prendre]");
+    if (prendre) {
+      if (!moi) { peindreComptable(); return; }
+      var quoi = prendre.getAttribute("data-prendre") + " " + de(courant);
+      journal.unshift({ quoi: quoi, qui: moi.nom || moi.email, quand: maintenant() });
+      peindreArtisan();
+      noter(comptable, "Téléchargé : " + quoi + ". L'artisan le voit dans Votre comptable.");
+    }
+  });
+
+  /* Le .zip du mois : rangé dans les mêmes dossiers que l'écran, chaque fichier
+     sous le nom qu'il porte seul. Deux noms par dossier montrent la règle. */
+  document.getElementById("mois-zip").addEventListener("click", function () {
+    var m = courant;
+    var fin = new Date(m.annee, m.mois + 1, 0).getDate();
+    document.getElementById("zip-titre").textContent = MOI + ", " + m.court + " " + m.annee + ".zip";
+    var branches = DOSSIERS_DU_MOIS.filter(function (d) { return d.cle !== "banque"; }).map(function (d) {
+      var liste = du(m, d.cle);
+      return { nom: d.nom, icone: d.icone, nombre: liste.length, fichiers: liste.slice(0, 2).map(nomDeFichier) };
+    }).concat([
+      { nom: "Banque", icone: "banque", nombre: 1, fichiers: ["Dossier justifié du " + iso(m, 1) + " au " + iso(m, fin) + ".pdf"] },
+      { nom: "Pour votre logiciel", icone: "document", nombre: 2, fichiers: ["Dossier " + m.cle + ".xlsx", SIREN + "_import_FEC_" + m.cle + ".txt"] }
+    ]);
+    document.getElementById("zip-arbre").innerHTML = branches.map(function (b) {
+      return '<li><span class="dossier">' + ico(b.icone) + esc(b.nom) + "<small>" + b.nombre + "</small></span>" +
+        b.fichiers.map(function (f) { return '<span class="fichier">' + esc(f) + "</span>"; }).join("") +
+        (b.nombre > b.fichiers.length ? '<span class="fichier">et ' + (b.nombre - b.fichiers.length) + " autres</span>" : "") + "</li>";
+    }).join("");
+  });
+  document.getElementById("zip-prendre").addEventListener("click", function () {
+    var moi = avecAcces(connecte);
+    window.Kit.fermerFeuilles(comptable);
     if (!moi) { peindreComptable(); return; }
-    var d = DOSSIERS[Number(b.getAttribute("data-prendre"))];
-    var quoi = b.getAttribute("data-format") + " " + d.de;
+    var quoi = majuscule(courant.court) + " " + courant.annee + " en entier";
     journal.unshift({ quoi: quoi, qui: moi.nom || moi.email, quand: maintenant() });
     peindreArtisan();
-    noter(comptable, "Téléchargé : " + quoi + ". L'artisan le voit dans Votre comptable.");
+    noter(comptable, "Téléchargé : " + MOI + ", " + courant.court + " " + courant.annee + ".zip. L'artisan le voit.");
+  });
+
+  /* Chez vous : ce que votre comptable voit pilote ses écrans à elle. */
+  document.getElementById("voit").addEventListener("kit:choix", function (ev) {
+    voit = ev.detail.choix;
+    document.getElementById("ouvre-en-cours").hidden = voit !== "fil";
+    peindreComptable();
+    noter(artisan, voit === "fil" ? "Votre comptable voit vos mois en cours, en lecture." : "Votre comptable ne voit plus que vos mois arrêtés.");
   });
 
   allerA("aucun");
