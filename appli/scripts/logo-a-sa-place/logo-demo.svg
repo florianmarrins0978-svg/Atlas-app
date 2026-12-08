@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300">
+  <!-- Logo INVENTÉ pour la planche « Le logo à sa place » : celui d'« Atelier Démo », l'entreprise de démonstration.
+       Un rameau au trait dans une couronne ouverte, le nom dessous : la forme des logos d'artisans du paysage. -->
+  <g fill="none" stroke="#33503a" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 168c-28-34-24-92 22-122" stroke-width="5"/>
+    <path d="M330 168c28-34 24-92-22-122" stroke-width="5"/>
+    <path d="M240 186V58" stroke-width="6"/>
+    <path d="M240 148c-26-6-46-26-50-56 28 4 46 22 50 56z" fill="#5d7f52" stroke-width="4"/>
+    <path d="M240 120c26-6 46-26 50-56-28 4-46 22-50 56z" fill="#5d7f52" stroke-width="4"/>
+    <path d="M240 90c-18-6-30-22-30-44 20 6 30 22 30 44z" fill="#7d9a6d" stroke-width="4"/>
+    <path d="M168 64c-12 4-20 14-22 28M312 64c12 4 20 14 22 28" stroke-width="4"/>
+    <path d="M200 186h80" stroke="#b98b47" stroke-width="5"/>
+  </g>
+  <text x="240" y="248" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="44" fill="#33503a" letter-spacing="1">Atelier Démo</text>
+  <text x="240" y="282" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#b98b47" letter-spacing="7">PAYSAGE</text>
+</svg>

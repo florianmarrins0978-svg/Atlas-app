@@ -1,0 +1,547 @@
+// Compose « Le logo à sa place » (`CLAUDE.md` §3 bis, 2 quinquies). Sa demande
+// du 8 décembre 2026, deux photos à l'appui (une facture d'un confrère, son
+// logo en grand au milieu de l'en-tête et le même, pâle, derrière le tableau) :
+// *« le logo on doit pouvoir le déplacer au doigt et le grossir pour mettre où
+// on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la
+// photo »*.
+//
+// Deux écrans :
+//   - « L'allure de mes devis », l'écran VRAI, figé sur l'appli le 7 décembre
+//     pour la visite guidée (`appli/visite-guidee.html`, `r-documents-allure`) :
+//     seul « Mon logo » change (le logo choisi, « En fond de page », « Placer sur
+//     la page ») ;
+//   - « Placer mon logo », l'écran NEUF : la première page du vrai devis, rendue
+//     par la fabrique du PDF (`rendre.ts`), découpée en quatre morceaux aux
+//     places que la trace donne, et remise en page sous le doigt.
+//
+// LA RÈGLE DE MISE EN PAGE que la planche joue, et que le code reprendra telle
+// quelle (une seule fonction pure, `src/lib/`, pour l'écran et pour le PDF) :
+//   - un bloc de l'en-tête (le nom et les coordonnées à gauche, les références à
+//     droite) que le logo toucherait passe SOUS le logo, avec le même écart
+//     qu'il a aujourd'hui sous la marge ; celui qu'il ne touche pas reste en
+//     haut. Le logo à sa place d'aujourd'hui retombe donc sur le devis
+//     d'aujourd'hui (vérifié ici, au point près, contre `avec-logo.pdf`) ;
+//   - le grand trait passe sous ce qui descend le plus bas, et tout le corps
+//     du devis descend avec lui ;
+//   - le logo de fond ne pousse rien : il est posé sur le papier, sous le texte,
+//     sur chaque page.
+//
+// Usage : node appli/scripts/logo-a-sa-place/composer.mjs <dossier de rendre.ts> <sortie.html>
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { composer } from "../../../scripts/planche-figee/composer.mjs";
+import { lancer } from "../../../scripts/planche-figee/figer.mjs";
+
+const [D, SORTIE] = process.argv.slice(2);
+const enDonnees = (f) => `data:image/png;base64,${readFileSync(f).toString("base64")}`;
+
+// ── L'écran figé, repris de la visite guidée ────────────────────────────────
+const VISITE = fileURLToPath(new URL("../../visite-guidee.html", import.meta.url));
+const brut = readFileSync(VISITE, "utf8");
+const debutCorps = brut.indexOf("<body");
+const tete = brut.slice(0, debutCorps);
+const feuilles = [...tete.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]);
+// La première est celle de l'appli, la dernière ses polices ; celle du milieu
+// est le guide de la visite, qui n'a rien à faire ici.
+const css = [feuilles[0], feuilles[feuilles.length - 1]].join("\n");
+const styleHtml = /<html lang="fr" style="([^"]*)"/.exec(brut)[1];
+const classeBody = /<body class="([^"]*)"/.exec(brut)[1];
+const OUVRE = '<div class="visite-ecran" data-ecran="r-documents-allure" data-defile="0" hidden>';
+const i = brut.indexOf(OUVRE);
+if (i < 0) throw new Error("L'écran figé « r-documents-allure » n'est plus dans la visite guidée.");
+const ligne = brut.slice(i + OUVRE.length, brut.indexOf("\n", i));
+const ecran = { html: ligne.slice(0, -"</div>".length), classeBody, styleHtml };
+
+// ── La géométrie du vrai devis, lue dans sa trace ───────────────────────────
+// En points, comptés depuis le HAUT de la page (le PDF compte depuis le bas).
+const L = 595.28;
+const H = 841.89;
+const MARGE = 31.2;
+const COLONNE_REFERENCES = L - MARGE - 175;
+const trace = JSON.parse(readFileSync(`${D}/sans-logo.json`, "utf8"));
+const avec = JSON.parse(readFileSync(`${D}/avec-logo.json`, "utf8"));
+const p1 = trace.textes.filter((t) => t.page === 1).map((t) => ({ ...t, T: H - t.y }));
+const trait = H - trace.traits.find((t) => t.page === 1 && t.epaisseur === 1.6).y;
+const enTete = p1.filter((t) => t.T < trait);
+const finG = Math.max(...enTete.filter((t) => t.x < COLONNE_REFERENCES).map((t) => t.T)) + 11;
+const finD = Math.max(...enTete.filter((t) => t.x >= COLONNE_REFERENCES).map((t) => t.T)) + 17;
+// La règle de `document-commun.ts` : le trait 8 points sous le plus bas des deux.
+if (Math.abs(Math.max(finG, finD) + 8 - trait) > 0.01) throw new Error("La trace ne retombe plus sur la règle de l'en-tête.");
+const logoDuJour = avec.logos[0];
+const GEOMETRIE = {
+  L,
+  H,
+  MARGE,
+  finG,
+  finD,
+  trait,
+  // Les coupes : l'en-tête en deux colonnes au-dessus du trait, le corps du
+  // trait à la signature, et le numéro de page qui ne bouge jamais.
+  coupe: trait - 3,
+  colonne: COLONNE_REFERENCES - 4,
+  corpsBas: Math.max(...p1.filter((t) => t.T < H - 60).map((t) => t.T)) + 12,
+  pied: H - 50,
+  // Le logo d'aujourd'hui : sa place, sa hauteur (`LOGO_HAUTEUR`), son rapport.
+  tete: { x: logoDuJour.x, t: H - logoDuJour.y - logoDuJour.hauteur, w: logoDuJour.largeur, h: logoDuJour.hauteur },
+};
+
+const STYLE = `
+.ls-page { position: relative; margin: 6px 16px 0; isolation: isolate; overflow: hidden; touch-action: none;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  background: #faf9f5; border-radius: 2px;
+  box-shadow: 0 1px 2px color-mix(in srgb, #1c1c1a 12%, transparent), inset 0 0 0 1px color-mix(in srgb, #1c1c1a 6%, transparent), 0 14px 30px -18px color-mix(in srgb, #1c1c1a 35%, transparent); }
+.ls-page img { display: block; -webkit-user-drag: none; }
+.ls-morceau { position: absolute; left: 0; top: 0; mix-blend-mode: multiply; pointer-events: none; max-width: none; }
+.ls-corps { position: absolute; left: 0; overflow: hidden; pointer-events: none; }
+.ls-prise { position: absolute; cursor: grab; touch-action: none; outline: none; }
+.ls-prise img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.ls-prise:active { cursor: grabbing; }
+.ls-prise:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 3px; }
+.ls-cadre { position: absolute; pointer-events: none; box-shadow: 0 0 0 1.5px var(--atlas-or, #B98B47); border-radius: 1px;
+  transition: opacity 160ms ease; }
+.ls-cadre[hidden] { display: none; }
+/* La poignée ne se prend pas elle-même : c'est la page qui décide, à la
+   géométrie, si le doigt est SUR le logo (glisser) ou à son coin (grandir).
+   Sur un logo de 20 pixels, une poignée qui se prenait seule avalait tout le
+   logo, et le glisser le faisait grandir. */
+.ls-poignee { position: absolute; right: -8px; bottom: -8px; width: 16px; height: 16px; border-radius: 999px; pointer-events: none;
+  background: var(--atlas-card, #faf9f5); box-shadow: inset 0 0 0 2px var(--atlas-or, #B98B47), 0 1px 3px color-mix(in srgb, #1c1c1a 25%, transparent); }
+.ls-guide { position: absolute; pointer-events: none; background: var(--atlas-or, #B98B47); opacity: 0; transition: opacity 120ms ease; }
+.ls-guide.vu { opacity: 0.9; }
+.ls-guide-v { top: 0; bottom: 0; width: 1px; }
+.ls-guide-h { left: 0; right: 0; height: 1px; }
+.ls-aide { margin: 12px 22px 0; min-height: 20px; font-size: 14px; line-height: 1.45; color: var(--atlas-inkSoft, #4a4a44); transition: opacity 260ms ease; }
+.ls-aide.parti { opacity: 0; }
+.ls-rangs { margin: 14px 22px 0; padding: 0 18px; border-radius: 6px; background: var(--atlas-card, #faf9f5); }
+.ls-rang { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; }
+.ls-rang + .ls-rang { box-shadow: inset 0 1px 0 var(--atlas-lineSoft, rgba(28,28,26,0.07)); }
+.ls-rang > span { font-size: 16px; color: var(--atlas-ink, #1c1c1a); }
+.ls-rang[hidden] { display: none; }
+.ls-intensites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; padding: 4px 0 14px; }
+.ls-intensite { min-height: 44px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; cursor: pointer;
+  background: var(--atlas-card, #faf9f5); color: var(--atlas-ink, #1c1c1a);
+  box-shadow: inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12)); transition: box-shadow 200ms ease;
+  -webkit-tap-highlight-color: transparent; }
+.ls-intensite[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--atlas-rust, #2f3b2f); font-weight: 600; }
+.ls-intensite:focus-visible, .ls-remettre:focus-visible, [data-ls-bascule]:focus-visible, [data-va="placer"]:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
+.ls-remettre { display: block; width: calc(100% - 44px); margin: 18px 22px 0; min-height: 52px; border: 0; border-radius: 999px; background: none;
+  font: inherit; font-size: 16px; font-weight: 600; color: var(--atlas-ink, #1c1c1a); cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px var(--atlas-line, rgba(28,28,26,0.12)); }
+.ls-remettre[hidden] { display: none; }
+[data-atlas="allure-feuille"] { position: relative; isolation: isolate; overflow: hidden; }
+.ls-feuille-fond { position: absolute; z-index: -1; pointer-events: none; max-width: none; }
+.ls-feuille-logo { display: block; width: auto; margin-bottom: 6px; object-fit: contain; }
+.ls-feuille-logo[hidden], .ls-feuille-fond[hidden], .ls-prise[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .ls-aide, .ls-guide, .ls-cadre, .ls-intensite { transition: none; } }
+`;
+
+// L'interrupteur des écrans soignés (`Interrupteur.tsx`), tel que l'appli le peint.
+const interrupteur = (quoi, libelle, actif) =>
+  `<button type="button" role="switch" aria-checked="${actif}" aria-label="${libelle}" data-ls-bascule="${quoi}" ` +
+  `class="relative h-[32px] w-[52px] flex-none rounded-full" style="background-color:${actif ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)"};transition:background-color .22s cubic-bezier(.22,.61,.36,1);-webkit-tap-highlight-color:transparent">` +
+  `<span aria-hidden="true" class="absolute left-[3px] top-[3px] h-[26px] w-[26px] rounded-full" style="background-color:var(--atlas-card, #faf9f5);box-shadow:0 1px 2px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 20%, transparent);transform:${actif ? "translateX(20px)" : "none"};transition:transform .24s cubic-bezier(.34,1.4,.5,1)"></span></button>`;
+
+// Jouée dans la page au moment de composer : elle ne voit rien de ce fichier.
+const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => {
+  document.head.insertAdjacentHTML("beforeend", `<style>${style}</style>`);
+  document.querySelectorAll(".planche-etapes button").forEach((b) => {
+    b.dataset.dit = b.dataset.va === "allure" ? "Mon logo : En fond de page, et Placer sur la page." : "Glissez le logo, tirez son coin pour l'agrandir.";
+  });
+
+  // ── Les morceaux de la vraie page, coupés aux places de la trace ──────────
+  const image = new Image();
+  image.src = page;
+  await image.decode();
+  const S = image.naturalWidth / G.L;
+  const couper = (x0, t0, x1, t1) => {
+    const c = document.createElement("canvas");
+    c.width = Math.round((x1 - x0) * S);
+    c.height = Math.round((t1 - t0) * S);
+    const g = c.getContext("2d");
+    g.drawImage(image, x0 * S, t0 * S, c.width, c.height, 0, 0, c.width, c.height);
+    // Ce qui est écrit dans le morceau : le plus petit cadre de ce qui n'est pas blanc.
+    const { data } = g.getImageData(0, 0, c.width, c.height);
+    let x0b = Infinity, x1b = -1, t0b = Infinity, t1b = -1;
+    for (let y = 0; y < c.height; y++)
+      for (let x = 0; x < c.width; x++) {
+        const k = (y * c.width + x) * 4;
+        if (Math.min(data[k], data[k + 1], data[k + 2]) < 236) {
+          if (x < x0b) x0b = x;
+          if (x > x1b) x1b = x;
+          if (y < t0b) t0b = y;
+          if (y > t1b) t1b = y;
+        }
+      }
+    return {
+      url: c.toDataURL("image/png"),
+      x: x0, t: t0, w: x1 - x0, h: t1 - t0,
+      texte: { x0: x0 + x0b / S, x1: x0 + (x1b + 1) / S, t0: t0 + t0b / S, t1: t0 + (t1b + 1) / S },
+    };
+  };
+  const gauche = couper(0, 0, G.colonne, G.coupe);
+  const droite = couper(G.colonne, 0, G.L, G.coupe);
+  const corps = couper(0, G.coupe, G.L, G.corpsBas);
+  const pied = couper(0, G.pied, G.L, G.H);
+  const geometrie = { ...G, blocG: gauche.texte, blocD: droite.texte };
+
+  // ── 1. « L'allure de mes devis » : seul « Mon logo » change ───────────────
+  const a = etat("allure");
+  const caseLogo = a.querySelector('[data-atlas="logo-case"]');
+  caseLogo.textContent = "";
+  caseLogo.insertAdjacentHTML("beforeend", '<img data-ls-logo alt="Votre logo" class="h-full w-full object-contain">');
+  const choisir = a.querySelector('[data-atlas="logo-choisir"]');
+  choisir.textContent = "Changer";
+  choisir.dataset.dit = "Dans l'appli : ouvre vos photos, pour prendre une autre image.";
+  choisir.insertAdjacentHTML(
+    "afterend",
+    '<button type="button" data-atlas="logo-retirer" data-dit="Dans l\'appli : le logo quitte le devis et la facture." class="min-h-[44px] rounded-full px-3 font-semibold" style="font-size:16px;color:var(--atlas-ink, #1c1c1a)">Retirer</button>'
+  );
+  const rangee = caseLogo.parentElement;
+  // Une demande d'affichage change le texte, pas la place (`CLAUDE.md` §3) :
+  // la phrase reste où elle est, elle perd seulement ce qui devient faux.
+  const aideLogo = rangee.parentElement.querySelector("p");
+  aideLogo.textContent = "PNG ou JPEG, 1,5 Mo au plus.";
+  rangee.insertAdjacentHTML(
+    "afterend",
+    `<div class="ls-rang" style="margin-top:12px;box-shadow:inset 0 1px 0 var(--atlas-lineSoft, rgba(28,28,26,0.07))"><span>En fond de page</span>${interrupteurs.fond}</div>` +
+      '<button type="button" data-va="placer" class="mt-1.5 w-full rounded-full font-semibold" style="min-height:48px;font-size:15px;color:var(--atlas-or, #B98B47);box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--atlas-or, #B98B47) 70%, transparent)">Placer sur la page</button>'
+  );
+  // L'aperçu collé montre ce que le devis portera : le logo à sa place, et le fond.
+  const feuille = a.querySelector('[data-atlas="allure-feuille"]');
+  feuille.insertAdjacentHTML("afterbegin", '<img data-ls-logo data-ls="feuille-fond" class="ls-feuille-fond" alt="" hidden><img data-ls-logo data-ls="feuille-logo" class="ls-feuille-logo" alt="">');
+
+  // ── 2. « Placer mon logo » : l'écran neuf, dans le même cadre ─────────────
+  const p = etat("placer");
+  p.querySelector("h1").textContent = "Placer mon logo";
+  const retour = p.querySelector('a[aria-label="Retour"]');
+  retour.dataset.va = "allure";
+  retour.removeAttribute("href");
+  retour.setAttribute("role", "button");
+  const contenu = p.querySelector("h1").closest("header").nextElementSibling;
+  const enregistre = [...contenu.querySelectorAll("p")].find((x) => x.textContent.includes("Enregistré au fur et à mesure"));
+  contenu.innerHTML =
+    `<div class="ls-page" data-ls="page" aria-label="La première page de votre devis">` +
+    `<div class="ls-prise" data-ls="prise-fond" tabindex="0" role="button" aria-label="Le logo en fond de page" hidden><img data-ls-logo alt=""></div>` +
+    `<img class="ls-morceau" data-ls="gauche" alt="" src="${gauche.url}">` +
+    `<img class="ls-morceau" data-ls="droite" alt="" src="${droite.url}">` +
+    `<div class="ls-corps" data-ls="corps"><img class="ls-morceau" alt="" src="${corps.url}"></div>` +
+    `<img class="ls-morceau" data-ls="pied" alt="" src="${pied.url}">` +
+    `<div class="ls-prise" data-ls="prise-tete" tabindex="0" role="button" aria-label="Le logo en tête de page"><img data-ls-logo alt=""></div>` +
+    `<div class="ls-guide ls-guide-v" data-ls="guide-centre"></div><div class="ls-guide ls-guide-h" data-ls="guide-milieu"></div>` +
+    `<div class="ls-guide ls-guide-v" data-ls="guide-gauche"></div><div class="ls-guide ls-guide-v" data-ls="guide-droite"></div>` +
+    `<div class="ls-cadre" data-ls="cadre"><span class="ls-poignee" data-ls="poignee" aria-hidden="true"></span></div>` +
+    `</div>` +
+    `<p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir.</p>` +
+    `<div class="ls-rangs">` +
+    `<div class="ls-rang"><span>En tête de page</span>${interrupteurs.tete}</div>` +
+    `<div class="ls-rang"><span>En fond de page</span>${interrupteurs.fond}</div>` +
+    `<div class="ls-rang" data-ls="intensites" hidden><div class="ls-intensites" role="group" aria-label="Intensité du fond">` +
+    ["legere:Léger", "moyenne:Moyen", "marquee:Marqué"]
+      .map((c) => c.split(":"))
+      .map(([cle, mot]) => `<button type="button" class="ls-intensite" data-ls-intensite="${cle}" aria-pressed="${cle === "moyenne"}">${mot}</button>`)
+      .join("") +
+    `</div></div></div>` +
+    `<button type="button" class="ls-remettre" data-ls="remettre" hidden>Remettre le logo comme aujourd'hui</button>` +
+    (enregistre ? enregistre.outerHTML : "");
+  p.querySelector('[data-ls="page"]').dataset.geometrie = JSON.stringify(geometrie);
+};
+
+// Joué dans la page, avant le script de `composer` : il prend pour lui les
+// gestes du logo, sinon la planche dirait « ouvre En fond de page ».
+const scriptEnPlus = (logo) => `
+(() => {
+  const LOGO = ${JSON.stringify(logo)};
+  document.querySelectorAll("img[data-ls-logo]").forEach((i) => (i.src = LOGO));
+  const page = document.querySelector('[data-ls="page"]');
+  const G = JSON.parse(page.dataset.geometrie);
+  const { L, H, MARGE } = G;
+  const DROITE = L - MARGE;
+  const RAPPORT = G.tete.w / G.tete.h;
+  const OPACITE = { legere: 0.07, moyenne: 0.12, marquee: 0.2 };
+  const q = (cle) => page.querySelector('[data-ls="' + cle + '"]');
+  const borne = (v, a, b) => Math.min(Math.max(v, a), b);
+
+  // Le fond, à sa première pose : au milieu de la largeur, derrière le tableau.
+  const fondDuJour = () => { const w = 360, h = w / RAPPORT; return { x: (L - w) / 2, t: 440 - h / 2, w, h }; };
+  const neuf = () => ({ tete: { on: true, ...G.tete }, fond: { on: false, ...fondDuJour(), intensite: "moyenne" }, choisi: "tete" });
+  let etat = neuf();
+  const estDuJour = () => {
+    const n = neuf();
+    return etat.tete.on && !etat.fond.on && ["x", "t", "w"].every((c) => Math.abs(etat.tete[c] - n.tete[c]) < 0.05);
+  };
+
+  // Les bornes : l'en-tête reste dans les marges et en haut de la page ; le
+  // fond reste sur la page. Le rapport du logo ne change jamais.
+  const bornerTete = (r) => {
+    let w = borne(r.w, 16 * RAPPORT, Math.min(DROITE - MARGE, 200 * RAPPORT));
+    const h = w / RAPPORT;
+    return { ...r, w, h, x: borne(r.x, MARGE, DROITE - w), t: borne(r.t, MARGE, 240) };
+  };
+  const bornerFond = (r) => {
+    const w = borne(r.w, 60, L), h = w / RAPPORT;
+    return { ...r, w, h, x: borne(r.x, 0, L - w), t: borne(r.t, 0, H - h) };
+  };
+
+  // ── LA RÈGLE DE L'EN-TÊTE ────────────────────────────────────────────────
+  // Un bloc que le logo toucherait (dix points autour) passe dessous, avec
+  // l'écart qu'il garde aujourd'hui sous la marge ; celui qu'il ne touche pas
+  // reste en haut. Le trait passe sous le plus bas, et le corps suit.
+  const ECART = 10;
+  const touche = (r, b) => r.x < b.x1 + ECART && r.x + r.w > b.x0 - ECART && r.t < b.t1 + ECART && r.t + r.h > b.t0 - ECART;
+  const enTete = () => {
+    const r = etat.tete.on ? etat.tete : null;
+    const pousse = (b) => (r && touche(r, b) ? r.t + r.h + ECART - MARGE : 0);
+    const dG = pousse(G.blocG), dD = pousse(G.blocD);
+    let bas = Math.max(G.finG + dG, G.finD + dD);
+    if (r) bas = Math.max(bas, r.t + r.h + ECART);
+    return { dG, dD, dCorps: bas + 8 - G.trait };
+  };
+
+  const poser = (el, x, t, w, h, k) => { el.style.left = x * k + "px"; el.style.top = t * k + "px"; if (w != null) el.style.width = w * k + "px"; if (h != null) el.style.height = h * k + "px"; };
+  let guides = {};
+  const dessinerPage = () => {
+    const k = page.clientWidth / L;
+    if (!k) return;
+    page.style.height = H * k + "px";
+    const { dG, dD, dCorps } = enTete();
+    poser(q("gauche"), 0, dG, G.colonne, G.coupe, k);
+    poser(q("droite"), G.colonne, dD, L - G.colonne, G.coupe, k);
+    const corps = q("corps");
+    const haut = G.coupe + dCorps;
+    // Au-delà du numéro de page, le corps passerait sur la page suivante.
+    poser(corps, 0, haut, L, Math.max(0, G.pied - 6 - haut), k);
+    const img = corps.querySelector("img");
+    img.style.width = L * k + "px"; img.style.height = (G.corpsBas - G.coupe) * k + "px";
+    poser(q("pied"), 0, G.pied, L, H - G.pied, k);
+    for (const quoi of ["tete", "fond"]) {
+      const r = etat[quoi], prise = q("prise-" + quoi);
+      prise.hidden = !r.on;
+      poser(prise, r.x, r.t, r.w, r.h, k);
+      if (quoi === "fond") prise.style.opacity = OPACITE[r.intensite];
+    }
+    const cadre = q("cadre"), r = etat[etat.choisi];
+    cadre.hidden = !r.on;
+    poser(cadre, r.x, r.t, r.w, r.h, k);
+    poser(q("guide-centre"), L / 2, 0, null, null, k);
+    poser(q("guide-gauche"), MARGE, 0, null, null, k);
+    poser(q("guide-droite"), DROITE, 0, null, null, k);
+    poser(q("guide-milieu"), 0, H / 2, null, null, k);
+    for (const g of ["centre", "milieu", "gauche", "droite"]) q("guide-" + g).classList.toggle("vu", !!guides[g]);
+  };
+
+  // L'aperçu collé de « L'allure » : le logo à sa place, et le fond derrière.
+  const dessinerFeuilles = () => {
+    document.querySelectorAll('[data-atlas="allure-feuille"]').forEach((f) => {
+      const logo = f.querySelector('[data-ls="feuille-logo"]'), fond = f.querySelector('[data-ls="feuille-fond"]');
+      const t = etat.tete;
+      logo.hidden = !t.on;
+      // L'aperçu reste collé en haut : un logo grandi ne doit pas lui prendre l'écran.
+      const h = borne(t.h * 0.88, 14, 64);
+      logo.style.height = h + "px";
+      const libre = f.clientWidth - 32 - h * RAPPORT;
+      const part = DROITE - MARGE - t.w > 0.5 ? (t.x - MARGE) / (DROITE - MARGE - t.w) : 0;
+      logo.style.marginLeft = Math.max(0, libre * part) + "px";
+      const r = etat.fond;
+      fond.hidden = !r.on;
+      fond.style.width = (r.w / L) * 100 + "%";
+      fond.style.left = (r.x / L) * 100 + "%";
+      fond.style.top = (r.t / H) * 100 + "%";
+      fond.style.opacity = OPACITE[r.intensite];
+    });
+  };
+
+  const dessinerReglages = () => {
+    document.querySelectorAll("[data-ls-bascule]").forEach((b) => {
+      const oui = etat[b.dataset.lsBascule].on;
+      b.setAttribute("aria-checked", String(oui));
+      b.style.backgroundColor = oui ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)";
+      b.firstElementChild.style.transform = oui ? "translateX(20px)" : "none";
+    });
+    document.querySelectorAll('[data-ls="intensites"]').forEach((r) => (r.hidden = !etat.fond.on));
+    document.querySelectorAll("[data-ls-intensite]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lsIntensite === etat.fond.intensite)));
+    document.querySelectorAll('[data-ls="remettre"]').forEach((b) => (b.hidden = estDuJour()));
+  };
+
+  const tout = () => { dessinerPage(); dessinerFeuilles(); dessinerReglages(); };
+  new ResizeObserver(tout).observe(page);
+  document.querySelectorAll('[data-atlas="allure-feuille"]').forEach((f) => new ResizeObserver(dessinerFeuilles).observe(f));
+
+  // ── Les gestes : glisser, tirer le coin, ou pincer à deux doigts ──────────
+  const doigts = new Map();
+  let geste = null;
+  const aide = document.querySelector('[data-ls="aide"]');
+  const premierGeste = () => aide && aide.classList.add("parti");
+  const aimanter = (quoi, r, k) => {
+    guides = {};
+    const seuil = 8 / k;
+    if (Math.abs(r.x + r.w / 2 - L / 2) < seuil) { r.x = L / 2 - r.w / 2; guides.centre = true; }
+    if (quoi === "tete") {
+      if (r.x - MARGE < seuil) { r.x = MARGE; guides.gauche = true; }
+      if (DROITE - (r.x + r.w) < seuil) { r.x = DROITE - r.w; guides.droite = true; }
+    } else if (Math.abs(r.t + r.h / 2 - H / 2) < seuil) { r.t = H / 2 - r.h / 2; guides.milieu = true; }
+    return r;
+  };
+  const borner = (quoi, r) => (quoi === "tete" ? bornerTete(r) : bornerFond(r));
+  const centre = (r) => Math.abs(r.x + r.w / 2 - L / 2) < 0.5;
+  const grandir = (quoi, r0, w) => {
+    // Un logo centré le reste quand il grandit ; sinon il grandit depuis son coin.
+    const r = { ...r0, w, h: w / RAPPORT };
+    if (centre(r0)) r.x = L / 2 - w / 2;
+    if (geste && geste.pince) { r.x = r0.x + r0.w / 2 - w / 2; r.t = r0.t + r0.h / 2 - r.h / 2; }
+    return borner(quoi, r);
+  };
+
+  // Ce que le doigt prend, à la géométrie, dans cet ordre : le logo choisi
+  // lui-même, puis son coin, puis le logo d'en-tête (posé au-dessus), puis le
+  // fond. Le logo n'est jamais caché par sa propre poignée.
+  const sousLeDoigt = (ev) => {
+    const k = page.clientWidth / L, p = page.getBoundingClientRect();
+    const x = (ev.clientX - p.left) / k, y = (ev.clientY - p.top) / k;
+    const dans = (r, m) => r.on && x >= r.x - m && x <= r.x + r.w + m && y >= r.t - m && y <= r.t + r.h + m;
+    const choisi = etat[etat.choisi];
+    // Le coin : la poignée est à cheval sur l'angle. Dehors, 24 pixels autour ;
+    // dedans, un tiers du petit côté au plus, pour qu'il reste de quoi glisser.
+    const auCoin = Math.hypot(x - choisi.x - choisi.w, y - choisi.t - choisi.h) * k;
+    if (choisi.on && auCoin < (dans(choisi, 0) ? Math.min(14, (Math.min(choisi.w, choisi.h) * k) / 3) : 24)) return { quoi: etat.choisi, coin: true };
+    if (dans(choisi, 0)) return { quoi: etat.choisi };
+    if (dans(etat.tete, 12 / k)) return { quoi: "tete" };
+    if (dans(etat.fond, 0)) return { quoi: "fond" };
+    return null;
+  };
+  page.addEventListener("pointerdown", (ev) => {
+    doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    const prise = doigts.size === 1 ? sousLeDoigt(ev) : null;
+    if (prise) etat.choisi = prise.quoi;
+    const quoi = etat.choisi;
+    if (doigts.size === 2 && etat[quoi].on) {
+      const [a, b] = [...doigts.values()];
+      geste = { quoi, pince: true, ecart: Math.hypot(a.x - b.x, a.y - b.y), r0: { ...etat[quoi] } };
+    } else if (prise) {
+      geste = { quoi, coin: !!prise.coin, x: ev.clientX, y: ev.clientY, r0: { ...etat[quoi] } };
+    } else return;
+    page.setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+    premierGeste();
+    tout();
+  });
+  page.addEventListener("pointermove", (ev) => {
+    if (!doigts.has(ev.pointerId)) return;
+    doigts.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+    if (!geste) return;
+    const k = page.clientWidth / L;
+    const { quoi, r0 } = geste;
+    if (geste.pince && doigts.size >= 2) {
+      const [a, b] = [...doigts.values()];
+      etat[quoi] = grandir(quoi, r0, (r0.w * Math.hypot(a.x - b.x, a.y - b.y)) / geste.ecart);
+      guides = {};
+    } else if (geste.coin) {
+      const dx = (ev.clientX - geste.x) / k, dy = (ev.clientY - geste.y) / k;
+      etat[quoi] = grandir(quoi, r0, r0.w + (dx + dy * RAPPORT) / (centre(r0) ? 1 : 2));
+      guides = {};
+    } else if (!geste.pince) {
+      const r = borner(quoi, { ...r0, x: r0.x + (ev.clientX - geste.x) / k, t: r0.t + (ev.clientY - geste.y) / k });
+      etat[quoi] = borner(quoi, aimanter(quoi, r, k));
+    }
+    tout();
+  });
+  const lacher = (ev) => {
+    doigts.delete(ev.pointerId);
+    if (doigts.size === 0 || (geste && geste.pince)) { geste = null; guides = {}; tout(); }
+  };
+  page.addEventListener("pointerup", lacher);
+  page.addEventListener("pointercancel", lacher);
+
+  // Au clavier : les flèches déplacent, plus et moins font grandir.
+  page.addEventListener("keydown", (ev) => {
+    const prise = ev.target.closest(".ls-prise");
+    if (!prise) return;
+    const quoi = prise.dataset.ls === "prise-tete" ? "tete" : "fond";
+    const pas = ev.shiftKey ? 10 : 2, r = { ...etat[quoi] };
+    const fleches = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] };
+    if (fleches[ev.key]) { r.x += fleches[ev.key][0]; r.t += fleches[ev.key][1]; etat[quoi] = borner(quoi, r); }
+    else if (ev.key === "+" || ev.key === "=") etat[quoi] = grandir(quoi, r, r.w * 1.06);
+    else if (ev.key === "-") etat[quoi] = grandir(quoi, r, r.w / 1.06);
+    else return;
+    ev.preventDefault();
+    etat.choisi = quoi;
+    premierGeste();
+    tout();
+  });
+
+  // Les réglages : pris ici, avant le script de la planche.
+  document.addEventListener("click", (ev) => {
+    const bascule = ev.target.closest("[data-ls-bascule]");
+    const intensite = ev.target.closest("[data-ls-intensite]");
+    const remettre = ev.target.closest('[data-ls="remettre"]');
+    if (!bascule && !intensite && !remettre) return;
+    ev.stopPropagation();
+    ev.preventDefault();
+    if (bascule) {
+      const quoi = bascule.dataset.lsBascule;
+      etat[quoi].on = !etat[quoi].on;
+      // Allumé, il est pris sous le doigt ; éteint, le doigt passe à l'autre.
+      if (etat[quoi].on) etat.choisi = quoi;
+      else if (etat.choisi === quoi) etat.choisi = quoi === "tete" ? "fond" : "tete";
+    } else if (intensite) etat.fond.intensite = intensite.dataset.lsIntensite;
+    else { etat = neuf(); if (aide) aide.classList.remove("parti"); }
+    tout();
+  }, true);
+  tout();
+})();
+`;
+
+const taille = await composer({
+  css,
+  etats: [
+    { nom: "allure", corps: ecran },
+    { nom: "placer", corps: ecran },
+  ],
+  etapes: [
+    { va: "allure", mot: "L'allure de mes devis" },
+    { va: "placer", mot: "Placer mon logo" },
+  ],
+  titre: "Le logo à sa place",
+  surtitre: "Le devis et la facture",
+  retouches,
+  donnees: {
+    page: enDonnees(`${D}/sans-logo.png`),
+    geometrie: GEOMETRIE,
+    style: STYLE,
+    interrupteurs: { tete: interrupteur("tete", "Le logo en tête de page", true), fond: interrupteur("fond", "Le logo en fond de page", false) },
+  },
+  scriptEnPlus: scriptEnPlus(enDonnees(`${D}/logo.png`)),
+  sortie: SORTIE,
+});
+console.log(`${SORTIE} : ${Math.round(taille / 1024)} Ko`);
+
+// ── Au repos, la planche retombe sur le vrai devis d'aujourd'hui ────────────
+// La page de la planche, logo à sa place d'aujourd'hui, contre `avec-logo.pdf`
+// rendu par la fabrique : même logo, même nom poussé, même trait.
+const nav = await lancer();
+const vue = await (await nav.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+await vue.goto(`file://${process.cwd()}/${SORTIE}`);
+await vue.click('[data-va="placer"]');
+await vue.waitForTimeout(300);
+const mesure = await vue.evaluate(() => {
+  const page = document.querySelector('[data-ls="page"]');
+  const k = page.clientWidth / 595.28;
+  const pt = (el) => { const r = el.getBoundingClientRect(), p = page.getBoundingClientRect(); return { x: (r.left - p.left) / k, t: (r.top - p.top) / k, w: r.width / k, h: r.height / k }; };
+  return { tete: pt(page.querySelector('[data-ls="prise-tete"]')), gauche: pt(page.querySelector('[data-ls="gauche"]')), corps: pt(page.querySelector('[data-ls="corps"]')) };
+});
+await nav.close();
+const ecart = (a, b) => Math.abs(a - b);
+const T = GEOMETRIE.tete;
+// Ce que la fabrique a fait du nom et du trait quand le logo est là : lu dans
+// SA trace, jamais recalculé ici avec la règle qu'on prétend vérifier.
+const nom = (tr) => H - tr.textes.find((t) => t.page === 1 && t.taille === 22).y;
+const traitDe = (tr) => H - tr.traits.find((t) => t.page === 1 && t.epaisseur === 1.6).y;
+const nomPousse = nom(avec) - nom(trace);
+const corpsPousse = traitDe(avec) - traitDe(trace);
+const fautes = [
+  ecart(mesure.tete.x, T.x) > 0.3 && `logo x ${mesure.tete.x} au lieu de ${T.x}`,
+  ecart(mesure.tete.t, T.t) > 0.3 && `logo haut ${mesure.tete.t} au lieu de ${T.t}`,
+  ecart(mesure.gauche.t, nomPousse) > 0.3 && `nom poussé de ${mesure.gauche.t} au lieu de ${nomPousse}`,
+  ecart(mesure.corps.t - GEOMETRIE.coupe, corpsPousse) > 0.3 && `corps poussé de ${mesure.corps.t - GEOMETRIE.coupe} au lieu de ${corpsPousse}`,
+].filter(Boolean);
+if (fautes.length) throw new Error(`La planche ne retombe pas sur le devis d'aujourd'hui : ${fautes.join(" ; ")}`);
+console.log("Au repos : la page retombe sur le devis d'aujourd'hui (logo, nom et corps, au point près).");
