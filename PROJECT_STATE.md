@@ -1,8 +1,8 @@
 # État du projet
 
-## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » (7 décembre 2026) : CODÉE, PAS ENCORE SUR `main`
+## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026
 
-Les cinq onglets à 13 px, 600 et 700 pour l'onglet courant, sans capitales ; « Paysage » devient « Outils » dans la barre, l'écran, ses sous-écrans, les fiches d'aide, le site, la visite guidée, les démonstrations et les films de la page Outils. Les images et les deux films de l'accueil du site ont reçu la barre neuve le 8 décembre. Attend sa batterie (niveau 3) (`ARCHITECTURE.md` §653, `TODO.md`).
+Les cinq onglets à 13 px, 600 et 700 pour l'onglet courant, sans capitales ; « Paysage » devient « Outils » dans la barre, l'écran, ses sous-écrans, les fiches d'aide, le site, la visite guidée, les démonstrations et les films de la page Outils. Les images et les deux films de l'accueil du site ont reçu la barre neuve le 8 décembre. Batterie jouée le 8 décembre : le seul rouge venu du lot était un contrôle qui appuyait sous la barre, il appuie maintenant où tombe le doigt (`ARCHITECTURE.md` §653, `TODO.md`).
 
 ## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

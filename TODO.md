@@ -34,7 +34,7 @@ devis. **Batterie jouée sur son « oui » le 7 décembre, sur `main`** (`docs/l
 appelée par aucun écran ; deux suites s'en servent (`test-prix-repo.ts`,
 `test-sauts-de-page-db.ts`). Laissée telle quelle : hors du lot.
 
-## ⏳ ATTEND SA BATTERIE (7 décembre 2026) : la barre du bas en lettre A gras, l'onglet « Outils »
+## ✅ SUR `main` LE 8 DÉCEMBRE 2026 : la barre du bas en lettre A gras, l'onglet « Outils »
 
 Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
 de l'application »*. La planche
@@ -55,9 +55,15 @@ site, la visite guidée (barres figées reprises par
 `appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs`), les
 démonstrations et les films de la page Outils du site.
 
-**Ce qui reste, et tout demande son « oui »** :
+**Ce qui restait** :
 
-1. la batterie (niveau 3 : la barre est dans le gabarit racine) avant `main` ;
+1. ~~la batterie (niveau 3 : la barre est dans le gabarit racine) avant `main`~~
+   **jouée le 8 décembre 2026** : un seul rouge venu du lot, le double appui
+   de `test-anneau-dictee-e2e.ts`, qui visait le centre du bouton « Envoyer »
+   désormais sous la barre d'un pixel ; il appuie où tombe le doigt
+   (`ARCHITECTURE.md` §653). **Vu en passant, non touché** : sur un écran de
+   664 px, l'anneau d'un chantier neuf arrive à moitié sous la barre (31 px
+   de ses 80, 27 avant) ; le patron défile. À lui de dire s'il le veut plus haut ;
 2. ~~les images et films de l'accueil du site tournés sur l'appli
    (`nov-creer-un-devis.jpg`, `nov-film-micro*`, `nov-tva-avant.jpg`,
    `nov-tva-apres.jpg`, `visite-apercu.jpg`) montrent encore « PAYSAGE » en

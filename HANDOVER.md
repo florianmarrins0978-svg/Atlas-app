@@ -1,14 +1,15 @@
 # Reprendre le travail
 
-## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » (7 décembre 2026) : CODÉE, ATTEND SA BATTERIE
+## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE JOUÉE
 
-`ARCHITECTURE.md` §653, `TODO.md` en tête. Branche `claude/great-lovelace-6w0op8`, niveau 3 (gabarit racine). Avant d'y toucher :
+`ARCHITECTURE.md` §653, `TODO.md`. Niveau 3 (gabarit racine). Avant d'y toucher :
 
 - **l'adresse reste `/paysage`**, seul le libellé dit « Outils » : `test-barre-basse-e2e.ts` lit l'onglet « Outils » et le titre de l'écran ;
 - **la marge à 360 px est de 4,4 px** (« Chantiers » courant, 700, Inter) : grossir d'un pixel ou ajouter un onglet la fait tomber sous le seuil de 4 du contrôle ;
 - **une barre figée se reprend par `appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs`**, pas à la main ; les planches déjà montrées gardent l'ancienne barre, délibérément ;
 - **les images de l'accueil du site** ont reçu la barre neuve sans être retournées (`appli/scripts/barre-du-bas-les-mots/LISEZ-MOI.md`) : un écran neuf qui change la barre se reprend par ces outils, et la barre d'avant sert de mire ;
-- **reste** : la batterie, puis `main`.
+- **une suite qui appuie au bas de l'écran vise où tombe le doigt**, pas le centre d'un bouton : la barre de 51 px recouvre d'un pixel le centre de « Envoyer » sur 664 px, et `test-anneau-dictee-e2e` a rougi pour ça (§653) ;
+- **batterie du 8 décembre** : un seul rouge du lot, ce contrôle-là, corrigé ; `test-une-seule-recherche.ts` est rouge sur `main` sans lui (`TODO.md`).
 
 ## GLISSER UNE LIGNE DU DEVIS : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
