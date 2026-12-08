@@ -1,13 +1,40 @@
 # Reprendre le travail
 
-## LES JOURS TRAVAILLÉS DU MOIS EN COURS (7 décembre 2026) : SUR `claude/relaxed-mayer-04tfi8`, BATTERIE À JOUER
+## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `claude/relaxed-mayer-04tfi8`, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §654. Avant d'y toucher :
+
+- **la coupure vit dans `dansLaPeriode`**, appelée par `compteDuMois` avant le calcul et par le dépôt pour les jours ouvrés de la période : ne pas filtrer à part les absences, les fériés ou les zones, ils divergeraient ;
+- **la période vient de `moisDesSalaries`** (`du` : l'inscription de l'entreprise ; `au` : son troisième paramètre, aujourd'hui par défaut) et ressort en `periode` : l'écran (`charger.ts`) et le PDF la lisent, plus aucun `mois === ceMois` à côté ;
+- **l'inscription, c'est `entreprises.created_at`**, pas la ligne `equipes` du salarié (née au hasard d'un nom ou d'un chantier) ;
+- **ce qui l'éprouve** : `scripts/test-jours-travailles.ts` (« SA CAPTURE DU 7 DÉCEMBRE », « SA RÉPONSE DU 8 DÉCEMBRE »), vus rouges ; `test-jours-travailles-repo` vieillit ses entreprises avant novembre, sans quoi novembre compterait 0.
+
+## GLISSER UNE LIGNE DU DEVIS : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`. Avant d'y toucher :
+
+- **une seule règle** : `poserLaLigneGlissee` (`src/lib/glisser-une-ligne.ts`) sert l'écran et `glisserLigneDuDevis`. Ne pas recalculer l'ordre ailleurs ;
+- **elle écrit l'ordre entier** : n'écrire que la ligne déplacée peut inverser les TVA au rechargement ;
+- **une ligne qui change de TVA est recréée par React** : le geste la retrouve par `data-glisser-ligne` (`rattacher`). Garder ce repère sur la place, et `data-glisser-carte` sur `.atlas-ligne` ;
+- **les repères que le geste lit** : `data-glisser-tva`, `data-glisser-tete`, `data-glisser-pied`. Un bloc sans eux ne reçoit pas de ligne ;
+- **ce qui l'éprouve** : `test-glisser-une-ligne.ts` (sans base) et `test-glisser-une-ligne-e2e.ts`, dont les distances se mesurent sur les lignes. Toutes deux vues rouges sur une version fautive.
+
+## UNE SEULE TVA À 10 % : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §651. Avant d'y toucher :
+
+- **« les taux se nomment » se demande à `tauxANommer`**, jamais à `categories.length > 1` : une catégorie seule peut ne pas être celle du devis ;
+- **titre, boutons, totaux, appui long** de l'écran du devis lisent tous `tauxNommes` : ne pas en rebrancher un sur le compte des catégories ;
+- **ce qui l'éprouve** : `test-tva-seule-garde-ses-lignes-e2e.ts` (l'état de départ posé en base, le geste par les boutons) et `test-taux-a-nommer.ts`.
+
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 `ARCHITECTURE.md` §650. Avant d'y toucher :
 
-- **la coupure vit dans `compteDuMois` (`jusqua`)**, une seule fois, avant le calcul : ne pas filtrer à part les absences, les fériés ou les zones, ils divergeraient ;
-- **le jour vient de `moisDesSalaries`** (troisième paramètre, aujourd'hui par défaut) et ressort en `au` : l'écran (`charger.ts`) et le PDF le lisent, plus aucun `mois === ceMois` à côté ;
-- **les jours d'avant l'inscription comptent**, délibérément (envoyer novembre en arrivant début décembre) ;
-- **ce qui l'éprouve** : `scripts/test-jours-travailles.ts`, « SA CAPTURE DU 7 DÉCEMBRE », vue rouge (22 au lieu de 5). `test-jours-travailles-repo` mesure novembre, un mois fini : il ne voit pas la coupure.
+- **une case qui porte un chiffre de la base est un `ChampChiffre`** (`src/components/atlas/ChampChiffre.tsx`) : elle relit « 30.00 » en « 30 » elle-même. Ne pas relire à l'entrée des données (état initial, retour d'action) : c'est ce qui s'oubliait ;
+- **`largeurMinimum`** garde la place d'avant et grandit au-delà ; `null` laisse la mise en page décider (colonne du tableau, champ pleine largeur) ;
+- **une case chiffrée de largeur fixe** se déclare dans `scripts/test-chiffre-dans-la-case.ts` (`CASES_FIXES`) avec le plus long chiffre qu'elle porte ; la suite mesure s'il y tient ;
+- **le prix d'un tarif est un champ de texte** : `tarifs.ts` lit sa virgule (`prixLu`) et refuse un prix illisible.
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

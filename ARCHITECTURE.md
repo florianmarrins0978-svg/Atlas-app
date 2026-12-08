@@ -39245,17 +39245,67 @@ Tenu par `scripts/test-double-verification-facultative.ts` (vu rouge sur l'ancie
 
 **Pourquoi un délai, et pourquoi il ne s'allonge pas** : une clé affichée puis abandonnée ne doit pas resservir longtemps à qui l'aurait photographiée. Le délai court depuis la première clé (`cree_le`), rallumer ne le prolonge pas ; passé ce délai, une clé neuve. Tenu par `scripts/test-double-verification-db.ts` (vu rouge avant).
 
-## §650 : Les jours travaillés du mois en cours s'arrêtent à aujourd'hui
+## §650 : Un chiffre de la base, dans une case, passe par `ChampChiffre`
 
-*7 décembre 2026, sa capture de Réglages, Équipe : Jean et Pierre à 22 jours le lundi 7, jamais mis au planning.* Révise une ligne de la planche A (§557) : *« le mois en cours se compte jusqu'au 30 : les jours qui restent sont comptés travaillés, et le PDF le dit »*. L'écran, lui, ne le disait pas, et 22 se lisait comme acquis.
+**Sa capture du 7 décembre 2026 :** « Acompte 30.0( % ». La base rend « 30.00 » ; la case de l'acompte le montrait tel quel, dans 36 px qui coupaient le dernier zéro. *« C'est des trucs qu'on avait déjà corrigés. Je comprends pas comment ces problèmes réapparaissent. »*
+
+**Pourquoi ils réapparaissaient.** La relecture (« 30.00 » → « 30 ») était écrite trois fois (`sansZerosInutiles` du devis, `sansZeros` des règlements, `tauxLisible` en appel) et chaque écran devait s'en souvenir à chaque entrée de données : l'état initial, puis le retour de chaque action. Le devis le faisait pour la TVA et la remise, pas pour l'acompte posé après ; les travaux supplémentaires l'oubliaient pour la remise ; quatre retours d'action de la main d'œuvre l'oubliaient pour la quantité et le prix. Et les cases avaient une largeur fixe, choisie pour « 30 », jamais pour « 33,33 ».
+
+**La règle vit désormais dans la case.** `src/components/atlas/ChampChiffre.tsx` montre `chiffreLisible` (`src/lib/chiffre-saisi.ts`, le chemin inverse de `chiffreCanonique`) quoi que l'appelant lui donne, et ce que le doigt tape pendant la frappe. Avec `largeurMinimum`, elle garde sa place d'avant et grandit au-delà (`max(min, n ch)`) ; avec `null`, la mise en page décide. Montée par l'acompte, la remise, les trois cases de TVA, la main d'œuvre, sa répartition, le montant d'un règlement, la quantité et le prix d'une ligne, le prix d'un tarif. `sansZerosInutiles` et `sansZeros` sont retirés.
+
+**Le prix d'un tarif** devient un champ de texte (le champ numérique montrait « 45.00 ») : sa virgule se lit donc dans le dépôt (`tarifs.ts`, `prixLu`), comme pour les lignes d'un devis, et un prix illisible y est refusé.
+
+**Ce qui la tient** : `scripts/test-chiffre-dans-la-case.ts`, dans `npm test`. Il rend les cases et lit leur valeur, et il relève TOUTE case chiffrée de l'appli qui a une largeur fixe : chacune doit être déclarée avec le plus long chiffre qu'elle porte, que la suite mesure (0,6 em par chiffre, prudent). Une case neuve non déclarée rougit : on la passe par `ChampChiffre`, ou l'on dit ce qu'elle porte. Vu rouge sur le code d'avant : huit cases nommées, et B à E tombent.
+
+**Ce qui n'est pas touché, et pourquoi** : les montants d'argent écrits avec leurs centimes (« 1250,00 » à la TVA en attente, « 45,00 » au contrat) se lisent et tiennent dans leur case ; les relectures de `src/lib` (`tauxLisible`, `tauxCourt`, `quantiteLisible`) arrondissent à deux décimales pour le papier et ne servent aucune case.
+
+## §651 : Une seule catégorie de TVA qui n'est pas au taux du devis se nomme comme deux
+
+**Sa remarque du 7 décembre 2026, reproduite à l'écran.** Sur un devis sans ligne au taux du devis, « Ajouter une TVA » ouvre une catégorie à 10 % ; il y écrit, puis « Main d'œuvre ». La main d'œuvre partait sous une TVA à 20 % qui s'ouvrait d'elle-même, et « Ajouter une ligne » faisait de même. Le même état écrivait « TVA (20 %) » au-dessus d'un montant calculé à 10 %.
+
+**La racine** : `plusieursTva = categories.length > 1` servait à dire « les taux se nomment », et supposait qu'une catégorie seule est celle du devis. Titre tu, boutons qui envoyaient « pas de taux » (donc le taux du devis), champ du taux du devis dans les totaux : trois effets d'une seule supposition. `tauxANommer` (`src/lib/reduction-devis.ts`) la remplace : deux catégories, ou une seule qui n'est pas au taux du document. L'écran des travaux supplémentaires tenait déjà ce cas (`explicite || categories.length > 1`).
+
+**Ce qu'on n'a pas fait** : corriger les deux boutons seuls, en leur faisant envoyer le taux quand la catégorie seule n'est pas au taux du devis. Le titre et les totaux seraient restés faux, et la même question aurait eu deux réponses dans le même écran. Le papier n'a jamais eu le défaut : il écrit le taux de chaque ligne (`parTaux`).
+
+Tenu par `scripts/test-tva-seule-garde-ses-lignes-e2e.ts` (vu rouge, 4 cas sur 4) et `scripts/test-taux-a-nommer.ts`.
+
+## §652 : Glisser une ligne du devis, une seule règle pour l'écran et la base
+
+Sa demande du 7 décembre 2026 : *« je reste appuyé sur la ligne du milieu et hop, je peux la slider en bas ou en haut »*. Il a choisi la B de la planche (`appli/devis-glisser-une-ligne.html`) : la ligne peut passer dans l'autre TVA et en prend le taux. Le geste vit dans `src/components/atlas/useGlisserLesLignes.ts`, la règle dans `src/lib/glisser-une-ligne.ts`.
+
+**Une seule règle, `poserLaLigneGlissee`.** L'écran l'emploie pour dessiner, le serveur (`glisserLigneDuDevis`) relit ses lignes et la rejoue. Le serveur ne reçoit que la ligne, la TVA visée et la voisine du dessous, et il calcule lui-même « sans TVA » (autoliquidation, franchise) : l'écran ne lui dit pas comment ranger.
+
+**Ce qui s'écrit, c'est l'ordre ENTIER, catégorie par catégorie.** Les catégories se rangent par leur première ligne (`lignesParCategorie`) : déplacer seulement la ligne aurait pu faire passer la TVA à 10 % au-dessus de celle à 20 % au rechargement.
+
+**Le taux ne change que si la TVA change.** Revenue au taux du devis, la ligne porte « pas de taux », comme la feuille « Déplacer cette ligne » ; restée dans sa TVA, elle garde ce qu'elle portait (« 20.00 » reste « 20.00 »). Sans TVA, toutes les lignes forment une seule catégorie, comme à l'écran : elles changent de place, jamais de taux.
+
+**Passée dans l'autre TVA, la ligne est un autre nœud.** Chaque TVA est un bloc, et React recrée une ligne qui change de bloc au lieu de la déplacer. Le geste la rattache par son identifiant après chaque rendu (`rattacher`) ; sans cela, il faisait suivre au doigt l'ancienne ligne, détachée, et la vraie restait posée. `test-glisser-une-ligne-e2e.ts` l'a vu rouge. Une liste plate unique n'était pas possible : les bandes « TVA » et les boutons de chaque catégorie s'intercalent.
+
+**Pendant le glissé, une TVA vidée garde sa bande** (`categoriesPendantLeGlisse`). La retirer sous le doigt faisait remonter tout ce qui est dessous, et la ligne se posait ailleurs que là où il la regardait.
+
+**Le doigt passe par `touch*`, écouté hors du mode passif.** Seul un `touchmove` non passif peut empêcher la page de défiler une fois la ligne soulevée ; un doigt qui part avant 500 ms ou au-delà de 10 px fait défiler comme avant. Les champs de saisie sont épargnés : l'appui long y reste celui du téléphone (sélectionner, coller).
+
+**La place suit le doigt, la carte reste dans le tableau.** La carte s'arrête sous la bande de la première TVA et au-dessus des boutons de la dernière ; la place, calculée sur le doigt, peut aller jusqu'au bout. C'est ce que la planche a appris : bornée elle aussi, la ligne ne passait plus la première.
+
+**Relâchée sans glisser, elle ouvre « Déplacer cette ligne »** quand le devis a plusieurs TVA, comme depuis le 1er septembre ; avec une seule TVA, rien. `useAppuiLong` est retiré : le geste neuf le contient.
+
+**Passée dans l'autre TVA, elle s'éclaire un instant, sans que la page bouge** (`useArrivee({ amener: false })`). L'éclat existant ramenait l'élément au milieu de l'écran ; ici il est déjà sous le doigt. Avec « moins d'animations » sur le téléphone, la ligne suit le doigt sans grossir, les voisines prennent leur place d'un coup.
+
+Tenu par `scripts/test-glisser-une-ligne.ts` (la règle, 12 cas) et `scripts/test-glisser-une-ligne-e2e.ts` (le geste à la souris et au doigt sur l'iPhone, la base, le rechargement, l'éclat sans défilement). Les distances de cette suite se mesurent sur les lignes : une ligne de devis dépasse 200 px sur son téléphone, et glisser « à l'œil » posait la ligne devant sa voisine.
+
+## §654 : Les jours travaillés ne comptent que ce que Cause a vu, de l'inscription à aujourd'hui
+
+*7 décembre 2026, sa capture de Réglages, Équipe : Jean et Pierre à 22 jours le lundi 7, jamais mis au planning ; puis sa réponse du 8 : « quelqu'un qui s'inscrit en décembre ne va pas envoyer novembre via l'application, il l'a déjà envoyé via une autre plateforme ».* Révise une ligne de la planche A (§557) : *« le mois en cours se compte jusqu'au 30 : les jours qui restent sont comptés travaillés, et le PDF le dit »*. L'écran, lui, ne le disait pas, et 22 se lisait comme acquis.
 
 | Décision | Pourquoi |
 |---|---|
-| **`compteDuMois` prend `jusqua`** (aujourd'hui pour le mois en cours, `null` pour un mois fini) et filtre les jours ouvrés ET les fériés avant tout calcul | une seule coupure tient le compte, les absences lues, les fériés travaillés et les jours de travail des zones : un congé à venir ne retire rien et ne se lit pas encore, un férié à venir posé au planning ne s'ajoute pas, une zone ne compte pas un jour qui n'a pas eu lieu |
-| **aujourd'hui compte** ; le dernier jour du mois, le mois est encore « en cours » mais complet | celui qui envoie le 31 au soir doit avoir ses 22 jours ; le lendemain, le mois est fini (`aujourdHui < fin`) |
-| **le jour vient du dépôt** (`moisDesSalaries(ctx, mois, aujourdHui = jourIso(new Date()))`), au fuseau du patron | la règle reste pure ; la route du PDF passe le même instant que sa date « Préparé le » ; `corrigerLeMois` relit le même compte que l'écran |
-| **`resumeDuMois` dit le jour** : « Au 7 décembre, 5 jours ouvrés sur 22, le 25 est férié. », sur l'écran comme sur le PDF | « 22 jours ouvrés » à côté de « 5 jours » se serait lu dix-sept jours d'absence. Une seule rédaction pour les deux, `enCours` a disparu des appels ; « Mois en cours » ne s'écrit plus, le jour le dit |
-| **le pied du PDF** : « le mois n'est pas fini, les jours à venir ne sont pas comptés » | avec des zones, « Le mois » ne paraît pas en tête : c'est cette ligne qui le dit au comptable. La colonne « Le mois » se coupe désormais comme « Entreprise » : la phrase plus longue sortait de la marge |
-| **les jours d'avant son inscription comptent toujours** | présence présumée, absences notées (son choix du 5 novembre) : un artisan qui arrive le 3 décembre doit pouvoir envoyer novembre en notant ses absences après coup. Couper à la date d'ajout du salarié l'en empêcherait, et un salarié présent depuis des années paraîtrait embauché le jour de l'inscription |
+| **`compteDuMois` prend une `Periode` (`du`, `au`)** et filtre jours ouvrés ET fériés par `dansLaPeriode` avant tout calcul | une seule coupure tient le compte, les absences lues, les fériés travaillés et les jours de travail des zones. Le dépôt compte les jours ouvrés de la période par la même fonction : deux filtres auraient divergé |
+| **`au` : aujourd'hui, compris**, tant que le mois n'est pas fini ; le dernier jour du mois, le mois est complet | un jour à venir n'est travaillé par personne. Celui qui envoie le 31 au soir a ses 22 jours ; le lendemain, plus de coupure (`aujourdHui < fin`) |
+| **`du` : le jour d'inscription de l'entreprise** (`entreprises.created_at`, au fuseau du patron), quand il tombe après le 1er du mois | avant, Cause n'a rien vu ; et le mois d'avant est déjà parti chez le comptable par une autre voie (sa réponse). Un mois entier d'avant l'inscription compte 0 |
+| **la date de l'entreprise, pas celle de la ligne du salarié** | la ligne `equipes` naît quand on nomme le salarié ou qu'on le pose sur un chantier, pas quand on monte le compteur : elle aurait coupé au hasard. L'embauche ou le départ en cours de mois reste l'autre question ouverte (`TODO.md`, « hors du compte, à dire ») |
+| **le prix de ce choix, dit** | un salarié présent avant l'inscription perd ces jours-là le premier mois ; le chiffre se corrige d'un appui, et l'écran comme le PDF disent depuis quand Cause compte |
+| **le jour vient du dépôt** (`moisDesSalaries(ctx, mois, aujourdHui = jourIso(new Date()))`), et ressort en `periode` (ses bornes et ses jours ouvrés, `null` sans coupure) | la règle reste pure ; la route du PDF passe le même instant que sa date « Préparé le » ; `corrigerLeMois` relit le même compte que l'écran |
+| **`resumeDuMois` dit la période** : « Au 7 décembre, 5 jours ouvrés sur 22, le 25 est férié. », « Du 3 au 8 décembre, 4 jours ouvrés sur 22… », « Cause compte depuis le 3 décembre. » pour un mois d'avant | « 22 jours ouvrés » à côté de « 5 jours » se serait lu dix-sept jours d'absence. Une seule rédaction pour l'écran et le PDF ; « Mois en cours » ne s'écrit plus, la période le dit |
+| **le pied du PDF** : « le mois n'est pas fini, les jours à venir ne sont pas comptés », et `phraseDeLInscription` quand le mois est coupé au début | avec des zones, « Le mois » ne paraît pas en tête : c'est le pied qui le dit au comptable. La colonne « Le mois » se coupe désormais comme « Entreprise » : la phrase plus longue sortait de la marge |
 
-**Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre) ; un salarié embauché ou parti en cours de mois n'a toujours pas de dates (`TODO.md`). Éprouvé par `scripts/test-jours-travailles.ts`, vu rouge sur l'ancien calcul (22 au lieu de 5).
+**Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre). Éprouvé par `scripts/test-jours-travailles.ts` (vu rouge : 22 au lieu de 5, puis 22 au lieu de 4) et `scripts/test-jours-travailles-repo.ts` (ses entreprises vieillies avant novembre, plus une inscrite le 18 novembre : neuf jours).

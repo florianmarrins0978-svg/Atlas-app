@@ -1,0 +1,360 @@
+"use client";
+
+import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from "react";
+import type { PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
+
+/**
+ * RESTER APPUYÉ, GLISSER, POSER — les lignes du devis.
+ *
+ * **Sa demande du 7 décembre 2026 :** *« si on reste appuyé sur les lignes du
+ * devis, qu'on puisse les déplacer… je reste appuyé sur la ligne du milieu et
+ * hop, je peux la slider en bas ou en haut »*. Il a choisi la B de la planche
+ * (`appli/devis-glisser-une-ligne.html`) : la ligne peut aussi passer dans
+ * l'autre TVA. Ce geste-ci est celui de la planche, rejoué sur l'écran.
+ *
+ * L'appui long existait déjà (1er septembre 2026) et ouvrait la feuille
+ * « Déplacer cette ligne ». Il la garde : relâchée sans avoir bougé, la ligne
+ * l'ouvre comme avant (`onPoser(…, bouge = false)`).
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * LES RÉGLAGES NE SONT PAS DÉCORATIFS, ET CHACUN ÉVITE UNE PANNE.
+ *
+ * **500 ms.** En dessous, un doigt qui hésite sur une ligne la soulève sans
+ * l'avoir voulu. Au-dessus, on croit que rien ne répond et l'on relâche avant.
+ *
+ * **10 px de tolérance AVANT de soulever.** Un doigt qui part tout de suite fait
+ * défiler la page, comme avant : le tableau du devis occupe presque tout
+ * l'écran, et le confisquer au défilement serait la première chose signalée.
+ *
+ * **Les champs de saisie sont épargnés.** Un appui long dans une zone de texte
+ * appartient au téléphone : sélectionner, copier, coller. Les intitulés, le
+ * montant et les marges de la ligne portent le geste.
+ *
+ * **Des évènements `touch*`, pas `pointer*`, pour le doigt.** Une fois la ligne
+ * soulevée, le doigt qui bouge doit déplacer la ligne et non la page. Seul un
+ * `touchmove` écouté hors du mode passif peut l'empêcher (`preventDefault`) ;
+ * côté `pointer*`, le navigateur prend la main dès qu'il décide de défiler, et
+ * la ligne reste en l'air. La souris passe par `mouse*`, que les suites
+ * navigateur emploient.
+ * ─────────────────────────────────────────────────────────────────────────
+ *
+ * **Ce que le geste lit, l'écran le pose** : `data-glisser-tva` sur chaque
+ * catégorie, `data-glisser-tete` sur sa bande, `data-glisser-pied` sur ses
+ * boutons, `data-glisser-ligne` sur la place de chaque ligne et
+ * `data-glisser-carte` sur la ligne elle-même, celle qui se soulève. La place
+ * reste dans le tableau, teintée ; la carte suit le doigt au-dessus d'elle.
+ *
+ * **La place se calcule sur le doigt, l'image reste dans le tableau.** La carte
+ * s'arrête sous la bande de la première TVA et au-dessus des boutons de la
+ * dernière ; la place, elle, suit le doigt jusqu'au bout (trouvé en jouant la
+ * planche : bornée elle aussi, la ligne ne pouvait plus passer la première).
+ */
+export const DELAI_APPUI_LONG_MS = 500;
+const TOLERANCE_PX = 10;
+/** Près du bord, la page défile d'elle-même : un devis de dix lignes ne tient pas dans l'écran. */
+const BORD_PX = 90;
+const COURBE = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+
+type Rappels = {
+  /** Faux : rien ne s'arme (devis parti). */
+  actif: boolean;
+  /** Le doigt est posé sur cette ligne, ou ne l'est plus : le retour de l'appui. */
+  onSaisie: (id: string | null) => void;
+  onSoulever: (id: string, place: PlaceDansLeDevis) => void;
+  onPlacer: (place: PlaceDansLeDevis) => void;
+  /** Le doigt se lève : la carte redescend à sa place. */
+  onRelacher: () => void;
+  /** Elle est redescendue. `bouge` faux : un appui long sans glisser. */
+  onPoser: (id: string, place: PlaceDansLeDevis, bouge: boolean) => void;
+  /** Le téléphone a interrompu le geste (un appel) : rien ne s'écrit. */
+  onAnnuler: () => void;
+};
+
+type Leve = {
+  id: string;
+  /** « Moins d'animations » sur son téléphone : la ligne suit le doigt, sans grossir ni glisser. */
+  calme: boolean;
+  place: HTMLElement;
+  carte: HTMLElement;
+  y0: number;
+  y: number;
+  haut0: number;
+  voulu: number;
+  bouge: boolean;
+  ou: PlaceDansLeDevis;
+  /** Où étaient les voisines avant qu'elle change de place : de quoi les faire glisser. */
+  avant: Map<HTMLElement, number> | null;
+  raf: number;
+};
+
+const memePlace = (a: PlaceDansLeDevis, b: PlaceDansLeDevis) => a.taux === b.taux && a.avant === b.avant;
+
+/**
+ * Rend `recaler`, que l'écran appelle après chaque rendu qui a déplacé la place
+ * (`useLayoutEffect`) : la carte reste sous le doigt, les voisines glissent.
+ */
+export function useGlisserLesLignes(conteneur: RefObject<HTMLElement | null>, options: Rappels): () => void {
+  // Les rappels du dernier rendu : ils lisent les lignes de l'écran telles
+  // qu'elles sont au moment du geste, pas au moment où il a commencé.
+  const rappels = useRef(options);
+  useLayoutEffect(() => {
+    rappels.current = options;
+  });
+  const etat = useRef<{ leve: Leve | null; recaler: () => void }>({ leve: null, recaler: () => {} });
+
+  useEffect(() => {
+    const racine = conteneur.current;
+    if (!racine) return;
+    const memoire = etat.current;
+
+    const blocs = () => [...racine.querySelectorAll<HTMLElement>("[data-glisser-tva]")];
+    const placesDu = (bloc: HTMLElement, sauf?: HTMLElement) =>
+      [...bloc.querySelectorAll<HTMLElement>("[data-glisser-ligne]")].filter((p) => p !== sauf);
+    const placeDe = (place: HTMLElement): PlaceDansLeDevis => {
+      const bloc = place.closest<HTMLElement>("[data-glisser-tva]")!;
+      const suivantes = placesDu(bloc);
+      const voisine = suivantes[suivantes.indexOf(place) + 1];
+      return { taux: bloc.dataset.glisserTva!, avant: voisine?.dataset.glisserLigne ?? null };
+    };
+
+    let presse: { place: HTMLElement; x: number; y: number; minuteur: ReturnType<typeof setTimeout> } | null = null;
+    const finPression = () => {
+      if (!presse) return;
+      clearTimeout(presse.minuteur);
+      presse = null;
+      rappels.current.onSaisie(null);
+    };
+
+    // La bande où la carte peut aller : sous la bande de la première TVA, au-dessus
+    // des boutons de la dernière.
+    const zone = (leve: Leve) => {
+      const tous = blocs();
+      const premier = tous[0]!, dernier = tous[tous.length - 1]!;
+      const tete = premier.querySelector("[data-glisser-tete]");
+      const pied = dernier.querySelector("[data-glisser-pied]");
+      const haut = tete ? tete.getBoundingClientRect().bottom : premier.getBoundingClientRect().top;
+      const bas = pied ? pied.getBoundingClientRect().top : dernier.getBoundingClientRect().bottom;
+      return { haut, bas, max: Math.max(haut, bas - leve.place.offsetHeight) };
+    };
+
+    // **Passée dans l'autre TVA, la ligne est un AUTRE nœud.** L'écran range
+    // chaque ligne dans le bloc de sa TVA : en changer, c'est quitter un parent
+    // pour un autre, et React recrée la ligne au lieu de la déplacer. Gardée en
+    // main, l'ancienne ne mesure plus rien (détachée, elle est à zéro partout)
+    // et c'est elle qu'on aurait fait suivre, pendant que la vraie restait posée.
+    const rattacher = (leve: Leve) => {
+      if (leve.place.isConnected) return;
+      const place = racine.querySelector<HTMLElement>(`[data-glisser-ligne="${CSS.escape(leve.id)}"]`);
+      const carte = place?.querySelector<HTMLElement>("[data-glisser-carte]");
+      if (!place || !carte) return;
+      leve.place = place;
+      leve.carte = carte;
+      carte.style.transition = "box-shadow 160ms ease";
+    };
+
+    const suivre = (leve: Leve) => {
+      rattacher(leve);
+      const z = zone(leve);
+      leve.voulu = leve.haut0 + (leve.y - leve.y0);
+      const haut = Math.min(z.max, Math.max(z.haut, leve.voulu));
+      const dy = haut - leve.place.getBoundingClientRect().top;
+      leve.carte.style.transform = `translateY(${dy}px)${leve.calme ? "" : " scale(1.025)"}`;
+    };
+
+    const placer = (leve: Leve) => {
+      rattacher(leve);
+      const centre = leve.voulu + leve.place.offsetHeight / 2;
+      const tous = blocs();
+      let bloc = tous[0]!;
+      for (const b of tous) if (centre >= b.getBoundingClientRect().top) bloc = b;
+      const voisine = placesDu(bloc, leve.place).find((p) => {
+        const r = p.getBoundingClientRect();
+        return centre < r.top + r.height / 2;
+      });
+      const ou = { taux: bloc.dataset.glisserTva!, avant: voisine?.dataset.glisserLigne ?? null };
+      if (memePlace(ou, leve.ou)) return;
+      // Les voisines glissent au lieu de sauter : on note où elles sont avant que
+      // l'écran les range, `recaler` les fait partir de là.
+      leve.avant = new Map();
+      for (const b of tous) for (const e of b.children) if (e instanceof HTMLElement && e !== leve.place) leve.avant.set(e, e.getBoundingClientRect().top);
+      leve.ou = ou;
+      rappels.current.onPlacer(ou);
+    };
+
+    const defiler = () => {
+      const leve = memoire.leve;
+      if (!leve) return;
+      const z = zone(leve);
+      let v = 0;
+      if (leve.y < BORD_PX && z.haut < BORD_PX) v = -Math.ceil((BORD_PX - leve.y) / 5);
+      else if (leve.y > innerHeight - BORD_PX && z.bas > innerHeight - BORD_PX) v = Math.ceil((leve.y - (innerHeight - BORD_PX)) / 5);
+      if (v) {
+        scrollBy(0, v);
+        suivre(leve);
+        placer(leve);
+      }
+      leve.raf = requestAnimationFrame(defiler);
+    };
+
+    const lever = () => {
+      if (!presse) return;
+      const { place, y } = presse;
+      finPression();
+      const carte = place.querySelector<HTMLElement>("[data-glisser-carte]");
+      if (!carte) return;
+      window.getSelection()?.removeAllRanges();
+      const ou = placeDe(place);
+      const haut0 = place.getBoundingClientRect().top;
+      const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const leve: Leve = { id: place.dataset.glisserLigne!, calme, place, carte, y0: y, y, haut0, voulu: haut0, bouge: false, ou, avant: null, raf: 0 };
+      memoire.leve = leve;
+      carte.style.transition = calme ? "" : `transform 160ms ${COURBE}, box-shadow 160ms ease`;
+      carte.style.transform = calme ? "translateY(0px)" : "translateY(0px) scale(1.025)";
+      setTimeout(() => {
+        if (memoire.leve === leve) carte.style.transition = "box-shadow 160ms ease";
+      }, 170);
+      rappels.current.onSoulever(leve.id, ou);
+      navigator.vibrate?.(8);
+      leve.raf = requestAnimationFrame(defiler);
+    };
+
+    const commencer = (cible: EventTarget | null, x: number, y: number) => {
+      if (!rappels.current.actif || memoire.leve || !(cible instanceof Element)) return false;
+      // Le geste du téléphone reste au téléphone dans les champs de saisie.
+      if (cible.closest("input, textarea, select, button, a")) return false;
+      const place = cible.closest<HTMLElement>("[data-glisser-ligne]");
+      if (!place || !racine.contains(place)) return false;
+      finPression();
+      presse = { place, x, y, minuteur: setTimeout(lever, DELAI_APPUI_LONG_MS) };
+      rappels.current.onSaisie(place.dataset.glisserLigne!);
+      return true;
+    };
+
+    const bouger = (x: number, y: number, ev: Event) => {
+      if (presse && Math.hypot(x - presse.x, y - presse.y) > TOLERANCE_PX) finPression();
+      const leve = memoire.leve;
+      if (!leve) return;
+      if (ev.cancelable) ev.preventDefault();
+      leve.y = y;
+      if (Math.abs(y - leve.y0) > TOLERANCE_PX) leve.bouge = true;
+      suivre(leve);
+      placer(leve);
+    };
+
+    const redescendre = (ecrire: boolean) => {
+      const leve = memoire.leve;
+      if (!leve) return;
+      cancelAnimationFrame(leve.raf);
+      memoire.leve = null;
+      rattacher(leve);
+      const { carte } = leve;
+      carte.style.transition = leve.calme ? "" : `transform 200ms ${COURBE}, box-shadow 200ms ease`;
+      carte.style.transform = "translateY(0px) scale(1)";
+      rappels.current.onRelacher();
+      setTimeout(() => {
+        carte.style.transition = "";
+        carte.style.transform = "";
+        if (ecrire) rappels.current.onPoser(leve.id, leve.ou, leve.bouge);
+        else rappels.current.onAnnuler();
+      }, 210);
+    };
+
+    const lacher = () => {
+      if (presse) finPression();
+      else redescendre(true);
+    };
+
+    // Après chaque rendu qui a déplacé la place : la carte reste sous le doigt,
+    // et les voisines partent d'où elles étaient.
+    memoire.recaler = () => {
+      const leve = memoire.leve;
+      if (!leve) return;
+      suivre(leve);
+      const avant = leve.avant;
+      leve.avant = null;
+      // Sans animation, les voisines prennent leur place d'un coup : c'est déjà fait.
+      if (!avant || leve.calme) return;
+      for (const e of avant.keys()) {
+        e.style.transition = "none";
+        e.style.transform = "";
+      }
+      for (const [e, haut] of avant) {
+        if (!e.isConnected) continue;
+        const d = haut - e.getBoundingClientRect().top;
+        if (!d) continue;
+        e.style.transform = `translateY(${d}px)`;
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            e.style.transition = `transform 190ms ${COURBE}`;
+            e.style.transform = "";
+          })
+        );
+      }
+    };
+
+    // Le doigt. `touchmove` hors du mode passif : c'est lui qui retient la page.
+    const auToucher = (ev: TouchEvent) => {
+      if (ev.touches.length !== 1) {
+        finPression();
+        return;
+      }
+      commencer(ev.target, ev.touches[0]!.clientX, ev.touches[0]!.clientY);
+    };
+    const auGlisser = (ev: TouchEvent) => {
+      const t = ev.touches[0];
+      if (t) bouger(t.clientX, t.clientY, ev);
+    };
+    const auLever = () => lacher();
+    const aLInterruption = () => {
+      finPression();
+      redescendre(false);
+    };
+
+    // La souris. Après un toucher, le navigateur rejoue des évènements de souris :
+    // ils sont ignorés, sinon un seul appui soulèverait deux fois.
+    let auDoigt = false;
+    const quiAppuie = (ev: PointerEvent) => {
+      auDoigt = ev.pointerType !== "mouse";
+    };
+    const aLaSouris = (ev: MouseEvent) => {
+      if (!auDoigt && ev.button === 0 && commencer(ev.target, ev.clientX, ev.clientY)) ev.preventDefault();
+    };
+    const sourisBouge = (ev: MouseEvent) => {
+      if (!auDoigt) bouger(ev.clientX, ev.clientY, ev);
+    };
+    const sourisLevee = () => {
+      if (!auDoigt) lacher();
+    };
+    // Sans cela, un appui long ouvre le menu du téléphone par-dessus la ligne.
+    const menu = (ev: Event) => {
+      if (presse || memoire.leve) ev.preventDefault();
+    };
+
+    racine.addEventListener("pointerdown", quiAppuie, true);
+    racine.addEventListener("touchstart", auToucher, { passive: true });
+    racine.addEventListener("touchmove", auGlisser, { passive: false });
+    racine.addEventListener("touchend", auLever);
+    racine.addEventListener("touchcancel", aLInterruption);
+    racine.addEventListener("contextmenu", menu);
+    racine.addEventListener("mousedown", aLaSouris);
+    document.addEventListener("mousemove", sourisBouge);
+    document.addEventListener("mouseup", sourisLevee);
+    return () => {
+      finPression();
+      const leve = memoire.leve;
+      if (leve) cancelAnimationFrame(leve.raf);
+      memoire.leve = null;
+      racine.removeEventListener("pointerdown", quiAppuie, true);
+      racine.removeEventListener("touchstart", auToucher);
+      racine.removeEventListener("touchmove", auGlisser);
+      racine.removeEventListener("touchend", auLever);
+      racine.removeEventListener("touchcancel", aLInterruption);
+      racine.removeEventListener("contextmenu", menu);
+      racine.removeEventListener("mousedown", aLaSouris);
+      document.removeEventListener("mousemove", sourisBouge);
+      document.removeEventListener("mouseup", sourisLevee);
+    };
+  }, [conteneur]);
+
+  return useCallback(() => etat.current.recaler(), []);
+}

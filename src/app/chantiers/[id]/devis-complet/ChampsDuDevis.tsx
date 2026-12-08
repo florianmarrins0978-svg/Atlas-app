@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { nombreSaisi } from "@/lib/chiffre-saisi";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 import { apresEffacement } from "@/lib/detail-de-la-ligne";
 
 // **Les pièces de la feuille, sorties de l'écran qui les assemble.**
@@ -29,20 +30,6 @@ import { apresEffacement } from "@/lib/detail-de-la-ligne";
 /** Le montant d'une ligne — quantité × prix unitaire, comme sur le modèle. */
 export function montantDeLaLigne(l: { quantite: string; prixUnitaire: string }): number {
   return nombre(l.quantite) * nombre(l.prixUnitaire);
-}
-
-/**
- * « 3.00 » s'écrit « 3 », « 250.00 » s'écrit « 250 ».
- *
- * La base stocke deux décimales — c'est juste pour de l'argent, et illisible
- * sur un devis : personne n'écrit « 3,00 tilleuls ». Le patron voit donc le
- * nombre tel qu'il l'aurait écrit, et reste libre de taper « 1,5 ».
- */
-export function sansZerosInutiles(valeur: string): string {
-  if (!valeur) return "";
-  const n = Number(String(valeur).replace(",", "."));
-  if (!Number.isFinite(n)) return valeur;
-  return String(n).replace(".", ",");
 }
 
 /**
@@ -376,14 +363,13 @@ export function ChiffreSaisi({
    */
   const entrant = useRef(false);
   return (
-    <input
-      value={valeur}
+    <ChampChiffre
+      valeur={valeur}
       readOnly={fige}
-      inputMode="decimal"
       placeholder={placeholder}
       aria-label={aria}
       data-prix-ligne={marqueLigne}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={onChange}
       onFocus={(e) => {
         entrant.current = true;
         toutSelectionner(e.currentTarget);
@@ -393,10 +379,13 @@ export function ChiffreSaisi({
         entrant.current = false;
         toutSelectionner(e.currentTarget);
       }}
-      onBlur={(e) => {
+      onFini={(tape) => {
         entrant.current = false;
-        onFini(e.currentTarget.value);
+        onFini(tape);
       }}
+      // La colonne du tableau décide de la largeur ; la case, elle, relit le
+      // chiffre de la base (« 45.00 » rendu par une action s'y lit « 45 »).
+      largeurMinimum={null}
       className="w-24 border-0 bg-transparent px-1 text-right outline-none focus:bg-[var(--voile-champ)] sm:w-full"
       style={{
         color: colors.ink,

@@ -35,7 +35,13 @@ const DUREE_MS = 1800;
  */
 const PATIENCE_MS = 4000;
 
-export function useArrivee(): (...cles: string[]) => void {
+/**
+ * `amener` faux : la ligne est DÉJÀ sous ses yeux, elle s'éclaire sans que la
+ * page bouge. C'est le cas d'une ligne qu'il vient de glisser dans l'autre TVA
+ * (`appli/devis-glisser-une-ligne.html`) : il l'a lâchée là où il regarde, et la
+ * ramener au milieu de l'écran déplacerait ce qu'il vient de poser.
+ */
+export function useArrivee({ amener = true }: { amener?: boolean } = {}): (...cles: string[]) => void {
   const attendus = useRef<{ cles: readonly string[]; jusqua: number } | null>(null);
 
   // Après chaque rendu, et c'est voulu : celui qui peint la ligne n'est pas
@@ -53,7 +59,7 @@ export function useArrivee(): (...cles: string[]) => void {
     });
     if (arrives.length === 0) return;
     attendus.current = null;
-    eclairer(arrives);
+    eclairer(arrives, amener);
   });
 
   return useCallback((...cles: string[]) => {
@@ -61,14 +67,14 @@ export function useArrivee(): (...cles: string[]) => void {
   }, []);
 }
 
-function eclairer(elements: HTMLElement[]) {
+function eclairer(elements: HTMLElement[], amener: boolean) {
   // Le premier dans la page, pas le premier annoncé : la répartition rend ses
   // lignes dans l'ordre du serveur.
   const dansLOrdre = [...elements].sort((x, y) =>
     x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
   );
   const calme = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  dansLOrdre[0].scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" });
+  if (amener) dansLOrdre[0].scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" });
   // Qui a demandé moins de mouvement voit la ligne amenée sous ses yeux, sans
   // l'éclat qui s'efface (la planche fait de même).
   if (calme) return;

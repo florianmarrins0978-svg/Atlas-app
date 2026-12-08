@@ -8,6 +8,7 @@ import ImportTarifs from "./ImportTarifs";
 import { PastillesUnite } from "@/components/atlas/ChoixUnite";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 import Picto from "@/components/atlas/reglages/Picto";
 import {
   creerTarifAction,
@@ -270,14 +271,14 @@ function LigneOuverte({
           Prix
         </span>
         <span className="relative block w-[60%]">
-          <input
-            type="number"
-            step="0.01"
-            inputMode="decimal"
-            value={tarif.prix}
+          {/* Un champ de TEXTE : le champ numérique d'avant montrait « 45.00 »
+              tel que la base le rend (7 décembre 2026). */}
+          <ChampChiffre
+            valeur={tarif.prix}
             aria-label="Prix du tarif"
-            onChange={(e) => onModifier("prix", e.target.value)}
-            onBlur={(e) => onEnregistrer("prix", e.target.value)}
+            onChange={(v) => onModifier("prix", v)}
+            onFini={(v) => onEnregistrer("prix", v)}
+            largeurMinimum={null}
             className={`${champ} pr-[34px] text-right tabular-nums`}
             style={styleChamp}
           />

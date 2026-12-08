@@ -1,8 +1,20 @@
 # État du projet
 
-## LES JOURS TRAVAILLÉS DU MOIS EN COURS S'ARRÊTENT À AUJOURD'HUI (7 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
+## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
-Le 7 décembre, décembre comptait 22 jours par salarié, dont dix-sept à venir. Seuls les jours passés comptent désormais, écran et PDF disent le jour du compte. Niveau 3 ; batterie avec son oui. `ARCHITECTURE.md` §650.
+Le 7 décembre, décembre comptait 22 jours par salarié, dont dix-sept à venir et les jours d'avant l'inscription. Le compte couvre désormais ce que Cause a vu, et l'écran comme le PDF disent la période. Niveau 3 ; batterie avec son oui. `ARCHITECTURE.md` §654.
+
+## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Rester appuyé soulève la ligne, glisser la place, jusque dans l'autre TVA dont elle prend le taux ; relâcher sans glisser ouvre « Déplacer cette ligne » comme avant. Sur `main`. `ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`.
+
+## UNE SEULE TVA À 10 % GARDE CE QU'IL Y AJOUTE : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sur un devis dont la seule catégorie est à 10 %, la main d'œuvre et la ligne ajoutée restent à 10 %, la catégorie se nomme et les totaux disent 10 %. Suite navigateur vue rouge puis verte, jouée seule contre la base de démonstration ; écran regardé à 390 px. Sur `main`. `ARCHITECTURE.md` §651, `docs/lot-une-seule-tva.md`.
+
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+« Acompte 30.0( % » et trois autres cases du même défaut : la relecture et la largeur vivent dans `ChampChiffre`, et `test-chiffre-dans-la-case.ts` relève toute case chiffrée de largeur fixe (`ARCHITECTURE.md` §650). Sur `main` ; les écrans touchés restent à regarder (`TODO.md`).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

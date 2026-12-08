@@ -1,33 +1,46 @@
 # Prochaines tâches
 
-## ⏳ JOURS TRAVAILLÉS : LE MOIS EN COURS S'ARRÊTE À AUJOURD'HUI, CODÉ, BATTERIE À JOUER AVEC SON OUI (7 décembre 2026)
+## ⏳ JOURS TRAVAILLÉS : DE L'INSCRIPTION À AUJOURD'HUI, CODÉ, BATTERIE À JOUER AVEC SON OUI (8 décembre 2026)
 
-Sa capture : Jean et Pierre à 22 jours le lundi 7 décembre, jamais mis au planning. Corrigé sur `claude/relaxed-mayer-04tfi8` : seuls les jours passés comptent, l'écran et le PDF disent « Au 7 décembre, 5 jours ouvrés sur 22 » (`ARCHITECTURE.md` §650). `test-jours-travailles` rouge puis vert, types et lint verts, PDF rendu et regardé. **Niveau 3** (`/reglages/equipe/zones`, qu'aucune suite navigateur n'ouvre) : la batterie, **avec son oui**, puis `main`. **Écran pas regardé ICI** : le serveur demande aussi son oui.
+Sa capture du 7 : Jean et Pierre à 22 jours, jamais mis au planning ; sa réponse du 8 : rien avant l'inscription. Corrigé sur `claude/relaxed-mayer-04tfi8` : le compte va de l'inscription à aujourd'hui, l'écran et le PDF disent « Du 3 au 8 décembre, 4 jours ouvrés sur 22 » (`ARCHITECTURE.md` §654). `test-jours-travailles` rouge puis vert, types et lint verts, PDF rendu et regardé. `test-jours-travailles-repo` adapté (entreprises vieillies) et pas joué : il vide la base. **Niveau 3** : la batterie, **avec son oui**, puis `main`. **Écran pas regardé ICI** : le serveur demande aussi son oui.
 
 **Restent à lui** : un jour sans chantier au planning compte travaillé (au dépôt, son choix du 5 novembre) ; s'il veut que seul le planning compte, c'est un autre calcul, à dessiner. Et la date d'entrée ou de sortie d'un salarié, toujours inconnue (plus bas, « hors du compte, à dire »).
 
 ## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
 
-Sa demande : *« si on reste appuyé sur les lignes du devis, qu'on puisse les
-déplacer… je reste appuyé sur la ligne du milieu et hop, je peux la slider en
-bas ou en haut »*.
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
 
-**La planche** : https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html
-(`appli/scripts/devis-glisser-une-ligne/`, figée sur le vrai devis de la
-démonstration, trois lignes à 20 % et une à 10 %). Rester appuyé 500 ms
-soulève la ligne, glisser la place, relâcher la pose. **A** : elle reste dans
-sa TVA. **B** : elle peut passer dans l'autre TVA, les sous-totaux et la TVA
-suivent. Dans les deux, relâcher sans glisser ouvre « Déplacer cette ligne »
-comme aujourd'hui, et un glissé rapide fait défiler la page. **Rien n'est
-codé.**
+Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour salarié absent, je veux une planche d'abord ! »*. Elle répond à une imprécision de ma part : « Salarié absent ? » avec des salariés ouvre une feuille où chacun a sa piste Présent, Matin, Après-midi, Journée (sa planche du 27 octobre, `PisteAbsence.tsx`) ; les cases dorées n'avaient été posées que sur « Absent ? » d'un artisan seul.
 
-**Pour le code, une fois son choix donné** : l'appui long existe déjà
-(`useAppuiLong`, 500 ms, 10 px, actif quand plusieurs TVA se nomment) et
-ouvre la feuille ; il doit aussi soulever, et marcher avec une seule TVA.
-`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) existe et
-rien ne l'appelle. B change le taux d'une ligne en la posant : c'est
-`deplacerVers` d'aujourd'hui, au bout du glissé. Niveau 3 (devis) : un lot à
-part, et sa batterie avec son « oui ».
+**La planche**, sur la vraie feuille figée (base de démo, trois salariés inventés, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/salarie-absent-cases.html (`appli/scripts/salarie-absent-cases/` : `figer.mjs`, puis `npx tsx composer.mjs`). « Aujourd'hui » rejoue la vraie piste. **A** : les deux cases dorées de la pose sous chaque nom ; rien de coché, il est là ; les deux, la journée ; « Pourquoi ? » et ses six motifs paraissent dès qu'une case est cochée, comme aujourd'hui. **B** (recommandée) : les mêmes, et à droite du nom ce qui est retenu, « Présent » ou « Absent le matin » : la piste disait « Présent », les cases seules ne le disent plus. **Rien n'est codé.**
+
+**Pour le code** : dans `PasLaCeJour.tsx`, `PisteAbsence` laisse place à `CasesDuMoment` (repère `quand-absent`, déjà employé par l'artisan seul) ; `PisteAbsence.tsx` part alors (code mort). Les suites lisent `piste-quand` et `data-quand="present"` (`test-pas-la-ce-jour-e2e.ts`) : à adapter avec elles.
+
+## ⏳ UN ROUGE SUR `main` (vu le 7 décembre 2026) : quatre planches et la barre de recherche
+
+`test-une-seule-recherche.ts` rougit sur `main` (commit `00a9bac25`, vérifié par `verifier-rouge-prealable.ts`) : `appli/soignee/ajouter-au-jour.html`, `duree-cases-dorees.html`, `duree-et-salaries.html` et `duree-sans-noir.html` portent un `<input inputmode="search" placeholder="Nom du client">` figé du vrai planning, que le contrôle des planches lit comme une barre dessinée à la main. Posées le 7 décembre par une autre session. **Pas touché** (hors du lot de la session qui l'a vu). À trancher en lisant le vrai écran d'abord : si ce champ est une recherche, l'appli et le kit doivent le dire de la même façon ; sinon, c'est le contrôle des planches qui le lit mal. Test rouge d'abord, il l'est déjà.
+
+## ~~UNE SEULE TVA À 10 %~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sa remarque : la main d'œuvre ne se posait pas sous sa ligne de TVA à 10 %. Reproduit, corrigé à la racine (`tauxANommer`, `ARCHITECTURE.md` §651). Batterie commune aux trois lots du jour (`docs/lot-une-seule-tva.md`).
+
+## ~~GLISSER UNE LIGNE DU DEVIS~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sa demande : *« je reste appuyé sur la ligne du milieu et hop, je peux la
+slider en bas ou en haut »*. Il a choisi la B de la planche
+(https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html)
+et a dit *« Code la B pas de batterie »*.
+
+**CODÉE LE 7 DÉCEMBRE 2026**, sur la branche de session, pas sur `main` :
+`useGlisserLesLignes` (le geste), `poserLaLigneGlissee` (la règle, écran et
+serveur), `glisserLigneAction`. `ARCHITECTURE.md` §652. Jouées seules contre un
+serveur local : `test-glisser-une-ligne-e2e.ts` (7 cas, souris et doigt),
+`test-tva-multiple-e2e.ts` (l'appui long d'avant) et les suites des lignes du
+devis. **Batterie jouée sur son « oui » le 7 décembre, sur `main`** (`docs/lot-glisser-une-ligne.md`).
+
+`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) n'est
+appelée par aucun écran ; deux suites s'en servent (`test-prix-repo.ts`,
+`test-sauts-de-page-db.ts`). Laissée telle quelle : hors du lot.
 
 ## ⏳ À REGARDER PAR LUI (7 décembre 2026) : les mots de la barre du bas
 
@@ -163,9 +176,9 @@ Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » v
 
 **Vu à l'écran, pas touché (hors du lot)** : un jour complet touché dans « Choisir la date » affiche « Ce jour est complet, 2 jours n'y tient pas. » (`src/server/repositories/preparation-envoi.ts`, ligne 624 : le verbe reste au singulier quelle que soit `libelleDuree`). Un lot à part, test rouge d'abord (`scripts/test-preparation-envoi.ts`).
 
-## ⏳ LE TAUX D'ACOMPTE COUPÉ À L'ÉCRAN DU DEVIS : « 30.0( % » (vu le 7 décembre 2026)
+## ⏳ LES CHIFFRES COUPÉS DANS LEUR CASE : SUR `main` LE 7 DÉCEMBRE 2026, LES ÉCRANS À REGARDER
 
-**Vu sur sa capture, pas touché (hors du lot) :** « Acompte 30.0( % » : le champ du taux (`LigneAcompte.tsx`, `w-9`) coupe la valeur de la base, « 30.00 », écrite avec un point. Un lot à part, test rouge d'abord.
+« Acompte 30.0( % », et trois autres cases du même défaut (`ARCHITECTURE.md` §650). **Livré** : batterie commune aux trois lots du jour, verte pour lui (`docs/lot-chiffre-dans-la-case.md`). **Reste** : les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés, le serveur de développement ayant été refusé dans le conteneur de la session. Leurs parcours sont joués au navigateur par la batterie ; l'image, non. `npm run voir` sur un devis avec acompte d'abord.
 
 ## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
 

@@ -21,6 +21,7 @@ import {
   changerTauxCategorie,
   retirerCategorieTva,
   deplacerLigneVersCategorie,
+  glisserLigneDuDevis,
 } from "@/server/repositories/lignes-prix";
 import { noterRetenu } from "@/server/repositories/termes-metier";
 import { apprendrePrixGrille } from "@/server/services/apprendre-grille";
@@ -365,6 +366,29 @@ export async function deplacerLigneVersTvaAction(
   if (propre === null) return null;
   const ligne = await deplacerLigneVersCategorie(ctx, ligneId, propre, tauxDuDevis);
   return ligne;
+}
+
+/**
+ * Poser une ligne glissée — sa demande du 7 décembre 2026 : rester appuyé,
+ * glisser plus haut ou plus bas, jusque dans l'autre TVA.
+ *
+ * **L'écran ne dit que la ligne, la TVA et sa voisine du dessous** : la place
+ * se recalcule sur les lignes de la base (`glisserLigneDuDevis`). Le taux est
+ * validé ici, comme pour la feuille : rien n'oblige un appel à venir d'elle.
+ */
+export async function glisserLigneAction(
+  chantierId: string,
+  ligneId: string,
+  taux: string,
+  avant: string | null,
+  tauxDuDevis: string
+) {
+  const ctx = await getCurrentCtx();
+  await exigerGestionDevis(ctx, "déplacer une ligne du devis");
+  const propre = tauxTvaValide(taux);
+  const duDevis = tauxTvaValide(tauxDuDevis);
+  if (propre === null || duDevis === null) return false;
+  return glisserLigneDuDevis(ctx, chantierId, ligneId, { taux: propre, avant }, duDevis);
 }
 
 /** La catégorie disparaît, ses lignes reviennent au taux du devis. */
