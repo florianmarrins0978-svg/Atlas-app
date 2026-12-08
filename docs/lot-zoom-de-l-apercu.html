@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le zoom à deux doigts sur l'aperçu des PDF</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-zoom-à-deux-doigts-sur-laperçu-des-pdf">Le zoom à deux doigts sur l'aperçu des PDF</h1>
+<p><strong>7 décembre 2026.</strong> Sa capture de « Voir un exemple » : <em>« Dans voir un exemple je peux pas zoomer »</em>. Puis <em>« Fais-moi une planche d'abord »</em>, <em>« sur le PDF aussi, pareil »</em>, <em>« partout où il y a des factures ou des devis ou des PDF »</em>, et sa précision : <em>« dans l'aperçu, hein, seulement. Ou sur le PDF »</em>.</p>
+<p>Planche : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html</p>
+<h2 id="en-une-ligne">En une ligne</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Tous les PDF de l'appli s'agrandissent à deux doigts</strong>, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas. <strong>Pas encore sur <code>main</code></strong> : la session « 6 » l'a repris dans sa batterie commune (<code>claude/friendly-thompson-ym49j5</code>, commit <code>cc4536c83</code>) et le poussera après avoir regardé les écrans.</p>
+<h2 id="ce-qui-change-point-par-point">Ce qui change, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>« Voir un exemple »</td>
+<td>deux doigts agrandissent la page seule, en gardant sous les doigts le point touché</td>
+<td><code>src/app/documents/pdf/VisionneusePdf.tsx</code></td>
+</tr>
+<tr>
+<td>Les autres PDF : devis (« Aperçu du PDF »), factures, avoirs, contrats, fiches, ce que « Ouvrir » affiche sur la fiche client, les pages envoyées au client</td>
+<td>même geste : ils passent tous par la même visionneuse</td>
+<td><code>VisionneusePdf.tsx</code></td>
+</tr>
+<tr>
+<td>Un doigt sur la page agrandie</td>
+<td>la fait glisser, de côté et en hauteur, comme le téléphone</td>
+<td><code>src/components/atlas/ZoomDuDocument.tsx</code></td>
+</tr>
+<tr>
+<td>Deux touches rapides</td>
+<td>agrandissent ou ramènent ; pas sur l'aperçu d'un devis en préparation, où toucher une ligne la choisit</td>
+<td><code>ZoomDuDocument.tsx</code> (<code>doubleToucher</code>)</td>
+</tr>
+<tr>
+<td>« Page entière »</td>
+<td>paraît dès que la page est agrandie, la ramène</td>
+<td><code>ZoomDuDocument.tsx</code></td>
+</tr>
+<tr>
+<td>Le texte agrandi</td>
+<td>reste net : la page se repeint à la taille posée</td>
+<td><code>src/lib/zoom-du-document.ts</code> (<code>definitionDeLaToile</code>)</td>
+</tr>
+<tr>
+<td>Ctrl et la molette, sur l'ordinateur</td>
+<td>même chose</td>
+<td><code>ZoomDuDocument.tsx</code></td>
+</tr>
+<tr>
+<td>Les écrans où il rédige un devis ou une facture</td>
+<td><strong>inchangés</strong>, à sa demande</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-et-pourquoi">Ce qui a été fait autrement, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Choix</th>
+<th>Ce qu'il évite</th>
+</tr></thead><tbody>
+<tr>
+<td>le zoom du navigateur reste interdit, un composant agrandit le document seul</td>
+<td>rendu, il ferait grandir l'en-tête et la barre du bas avec la page, et Safari zoomerait à chaque champ touché</td>
+</tr>
+<tr>
+<td>la page se repeint, plafonnée à 8 millions de points</td>
+<td>sans repeindre, le texte agrandi est flou ; au delà du plafond, un iPhone refuse la page et l'affiche blanche</td>
+</tr>
+</tbody></table></div>
+<h2 id="corrigé-en-route-noir-sur-blanc">Corrigé en route, noir sur blanc</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li><strong>Ma première version agrandissait aussi les écrans de rédaction</strong> du devis et de la facture : j'avais lu « partout » au pied de la lettre. Sa précision les a retirés avant toute livraison ; ils sont revenus tels qu'ils sont sur <code>main</code>, et ce qui ne servait qu'à eux est parti avec.</li>
+<li><strong>Un défaut trouvé en chemin</strong> : sur l'aperçu d'un devis en préparation, « Page entière » couvrait la barre « Nouvelle page » d'une ligne choisie. Il s'efface maintenant devant elle (<code>laisserLaPlace</code>).</li>
+</ul>
+<h2 id="les-chiffres">Les chiffres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-zoom-du-document</code> (les règles, sans base)</td>
+<td>8 / 8, vu rouge sur des règles cassées exprès</td>
+</tr>
+<tr>
+<td><code>test-zoom-du-document-e2e</code> (le pincement joué à deux points de contact)</td>
+<td>6 / 6 à son premier passage, dans la batterie commune</td>
+</tr>
+<tr>
+<td>batterie commune de la session « 6 », suites navigateur</td>
+<td>232 / 232</td>
+</tr>
+<tr>
+<td>connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+<tr>
+<td>suites base</td>
+<td>663 / 664 ; le rouge restant (<code>test-une-seule-recherche</code>, planches d'une autre session) est aussi rouge sur <code>main</code></td>
+</tr>
+</tbody></table></div>
+<p>Chiffres de la batterie : <code>docs/lot-case-patron.md</code>, sur la branche de la session « 6 ».</p>
+<h2 id="ce-qui-reste">Ce qui reste</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>regarder l'aperçu pincé dans l'appli (il faut amorcer la base de démonstration et ouvrir un serveur)</td>
+<td><strong>toi</strong>, un « oui » à la session « 6 » ; puis elle</td>
+</tr>
+<tr>
+<td>pousser sur <code>main</code></td>
+<td>la session « 6 », après ce regard</td>
+</tr>
+<tr>
+<td>l'essayer sur ton téléphone, une fois sur <code>main</code></td>
+<td>toi</td>
+</tr>
+</tbody></table></div>
+<p><code>ARCHITECTURE.md</code> §650.</p>
+</main>
+</body>
+</html>
