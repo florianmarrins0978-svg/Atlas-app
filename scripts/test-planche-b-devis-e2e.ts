@@ -85,7 +85,7 @@ async function main() {
       ["Terrassement et préparation du sol", "380"],
       ["Fourniture de gazon en rouleau", "780"],
     ].entries()) {
-      const zones = page.locator('textarea[aria-label*="escription"]');
+      const zones = page.locator('[role="textbox"][aria-label*="escription"]');
       // La feuille s'ouvre déjà avec sa PREMIÈRE ligne (20 septembre 2026) :
       // on n'ajoute que celles qui manquent.
       if ((await zones.count()) <= rang) await page.click('button:has-text("Ajouter une ligne")');
@@ -148,12 +148,12 @@ async function main() {
 
     await cas("500 posés s'ADDITIONNENT : total HT 1 660, TTC 1 992, et « dont main d’œuvre HT » sous le total", async () => {
       await poserUneJourneeA(page, "500");
-      const zones = page.locator('textarea[aria-label*="escription"]');
+      const zones = page.locator('[role="textbox"][aria-label*="escription"]');
       for (const essai of [1, 2, 3, 4, 5]) {
-        if ((await zones.nth((await zones.count()) - 1).inputValue()) === "Main d’œuvre") break;
+        if ((await zones.nth((await zones.count()) - 1).innerText()) === "Main d’œuvre") break;
         await page.waitForTimeout(essai * 300);
       }
-      assert.equal(await zones.nth((await zones.count()) - 1).inputValue(), "Main d’œuvre");
+      assert.equal(await zones.nth((await zones.count()) - 1).innerText(), "Main d’œuvre");
       const texte = lisible(await totaux().innerText());
       assert.ok(texte.includes("1 660,00"), `le total HT n'a pas pris la main d'œuvre :\n${texte}`);
       assert.ok(texte.includes("1 992,00"), `le total TTC n'a pas pris la main d'œuvre :\n${texte}`);

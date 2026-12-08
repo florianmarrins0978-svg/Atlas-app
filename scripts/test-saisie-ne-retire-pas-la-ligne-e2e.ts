@@ -89,7 +89,7 @@ async function main() {
   await page.goto(`${url}/devis-complet`, { waitUntil: "networkidle" });
 
   // Sa ligne de la capture : une tonte, une quantité, AUCUN prix.
-  await page.locator('textarea[aria-label="Description 1"]').fill("Tonte de pelouse");
+  await page.locator('[role="textbox"][aria-label="Description 1"]').fill("Tonte de pelouse");
   const quantite = page.getByLabel("Quantité 1", { exact: true });
   await quantite.click();
   await quantite.fill("500");
@@ -126,7 +126,7 @@ async function main() {
       // `elementFromPoint` ne voit que l'écran : hors de lui, il ne rend rien.
       b.scrollIntoView({ block: "center" });
       const c = b.getBoundingClientRect();
-      const t = b.closest(".atlas-ligne")!.querySelector("textarea")!.getBoundingClientRect();
+      const t = b.closest(".atlas-ligne")!.querySelector("[data-fs-zone]")!.getBoundingClientRect();
       const e = b.closest(".atlas-ligne")!.getBoundingClientRect();
       const dessous = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
       return {
@@ -186,7 +186,7 @@ async function main() {
     // encore visible, l'unité, le prix et le montant passés sous le bord de
     // l'enveloppe (420 px écrits en dur). `test-ligne-retirable-entiere.ts`
     // tient la même règle sur les autres écrans.
-    await page.locator('textarea[aria-label="Description 1"]').fill(SA_DESCRIPTION);
+    await page.locator('[role="textbox"][aria-label="Description 1"]').fill(SA_DESCRIPTION);
     await page.keyboard.press("Tab");
     await page.waitForTimeout(800);
     const m = await page.getByLabel("Prix unitaire 1", { exact: true }).evaluate((champ) => {
@@ -196,7 +196,7 @@ async function main() {
       const p = champ.getBoundingClientRect();
       const dessous = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
       return {
-        texte: enveloppe.querySelector("textarea")!.getBoundingClientRect().height,
+        texte: enveloppe.querySelector("[data-fs-zone]")!.getBoundingClientRect().height,
         largeur: p.width,
         depasse: p.bottom - e.bottom,
         cache: enveloppe.scrollHeight - enveloppe.clientHeight,

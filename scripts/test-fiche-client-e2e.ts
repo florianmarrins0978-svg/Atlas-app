@@ -86,7 +86,7 @@ async function main() {
   const chantierId = chantierUrl.split("/").pop()!;
 
   await page.goto(`${chantierUrl}/devis-complet`, { waitUntil: "networkidle" });
-  const zones = page.locator('textarea[aria-label*="escription"]');
+  const zones = page.locator('[role="textbox"][aria-label*="escription"]');
   await zones.nth((await zones.count()) - 1).fill("Élagage — 3 chênes");
   const prixs = page.locator('input[aria-label*="Prix unitaire"]');
   await prixs.nth((await prixs.count()) - 1).fill("450");

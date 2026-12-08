@@ -1,15 +1,16 @@
 # Reprendre le travail
 
-## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : CODÉE, BATTERIE DE LA VAGUE
 
-Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous. `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :
+Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous, et que l'accessoire lié de la session 4 (`claude/funny-archimedes-npxr6r`, fusionnée ici sur sa demande : *« fusionne-les et joue une seule batterie pour vous trois »*). Le lot de la session 3 (la page figée au retour) est sorti de la vague : sa suite ne sait pas rougir (`TODO.md`, « DEUX LOTS SORTIS DE LA VAGUE »). `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :
 
 - **`libelle` reste le texte simple, toujours** ; la forme ne s'applique que si son texte le redonne (`formeDuLibelle`). Ne jamais écrire du HTML dans `mise_en_forme`, ni la lire sans `lireMiseEnForme` ;
 - **`undefined` veut dire « pas touché »** côté dépôt : une case qui n'est pas la description n'envoie pas `miseEnForme`, sinon elle l'efface ;
 - **toute action qui rend des lignes à l'écran du devis rend aussi `miseEnForme`** : l'écran se recale sur elle (`appliquerRetouchesAction`) ;
 - **le bandeau ne fait rien par `innerHTML`** et ne pose aucune minuterie : la sortie de la case se lit au `pointerdown` et au `relatedTarget` ;
 - **Noir est l'encre** : il ôte la couleur ; Vert pin et Bordeaux restent à regarder sur Nuit et Sylve ;
-- **les suites navigateur du devis lisent la case par `innerText`** et n'ont jamais tourné depuis : un rouge d'adaptation y est possible, la correction est dans la suite, pas dans le produit.
+- **les suites navigateur du devis lisent la case par `[role="textbox"]` et `innerText`** : la description n'est plus un `<textarea>` ;
+- **une case `contenteditable` neuve est un champ pour le geste « glisser une ligne »** (`useGlisserLesLignes.ts`, `aLaSouris`) : oubliée, la souris n'y entre plus, et le prix tapé juste avant ne s'enregistre pas. C'est le seul vrai défaut que la batterie du 8 décembre au soir a trouvé.
 
 ## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
 
@@ -25,7 +26,7 @@ Tout est dans `docs/comptable-pre-macher-le-bilan.md` : la plaquette page par pa
 
 ## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-**Suite codée, pas sur `main`** : le modèle nomme le travail qu'un accessoire sert, le lien se garde (`prestations.accompagne_id`, migration 0218, §664). Branche `claude/funny-archimedes-npxr6r`, niveau 3, batterie à autoriser ; `test-accessoire-lie-db.ts` jamais joué.
+**Suite codée, pas sur `main`** : le modèle nomme le travail qu'un accessoire sert, le lien se garde (`prestations.accompagne_id`, migration 0218, §664). Branche `claude/funny-archimedes-npxr6r`, fusionnée dans `claude/gallant-johnson-beqkt5` le 8 décembre au soir pour une seule batterie (voir la mise en forme, en tête).
 
 La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».
 

@@ -109,7 +109,7 @@ Codé en un seul lot sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §66
 
 | | |
 |---|---|
-| la batterie | `npm run verifier:avant-livraison`, la même que la ligne longue et la description sans limite (ci-dessous) ; les suites navigateur du devis lisent désormais la description par `innerText` (`test-devis-a-la-main`, `test-devis-complet`, `test-devis-depuis-dictee`, `test-ligne-ouverte-devis`, `test-detail-sous-la-ligne`) : **jamais jouées**, un rouge d'adaptation y est possible (le texte de la case et celui du « Ex : … » entrent maintenant dans le texte de la page) |
+| la batterie | **son « oui » donné le 8 décembre au soir**, pour une seule batterie avec la ligne longue, la description sans limite (ci-dessous) et l'accessoire lié de la session 4 ; la session 3 en est sortie. La première, coupée par un redémarrage du conteneur, a trouvé un vrai défaut (le geste « glisser une ligne » ne reconnaissait pas la case, le prix tapé ne s'enregistrait plus ; corrigé, `test-glisser-une-ligne-e2e.ts` le tient) et douze suites du devis à adapter (elles cherchaient un `<textarea>`) |
 | la migration | sur une base habitée : trois colonnes NULL, rien de lu ni de réécrit, donc rien à prouver sous FORCE RLS ; la jouer sur son espace suffit à voir qu'elle passe |
 | les écrans | `npm run voir` sur le devis (bandeau ouvert, liste de polices, couleurs, arc-en-ciel), la facture et les travaux en plus d'une ligne mise en forme ; et le PDF du devis |
 | son iPhone | le bandeau au-dessus du clavier, la sélection, annuler : **pas vérifiable ici**, Safari n'est pas dans ce conteneur |
@@ -144,9 +144,9 @@ Sa demande : *« des sessions attendent de jouer une batterie, fusionne avec cel
 | Branche | Rouge | Ce qu'il dit |
 |---|---|---|
 | `claude/nifty-clarke-fq1w8z` (Ajouter au jour) | `test-bloquer-sans-devis-e2e.ts`, **vert sur `main`, rouge avec le lot** : régression nouvelle | « un client CONNU se retrouve au nom » : « Poser » reste `aria-disabled` dans la carte du 9 décembre, le clic attend 45 s |
-| `claude/practical-hopper-08qrlm` (page figée au retour, lenteur) | `test-page-figee-au-retour-e2e.ts`, sa propre suite, absente de `main` | rouge avec le lot ; à lire dans sa sortie avant de corriger |
+| `claude/practical-hopper-08qrlm` (page figée au retour, lenteur) | `test-page-figee-au-retour-e2e.ts`, sa propre suite, absente de `main` | **lu le 8 décembre au soir, la suite ne peut pas prouver la garde**, deux raisons : (1) son `addInitScript` est une fonction, `tsx` y met un `__name` absent de la page, le script tombe sans un mot et la page ne passe jamais « cachée » (le corriger : l'écrire en chaîne, comme `scripts/e2e-browser.ts`) ; (2) une fois corrigé, après six minutes la relecture de l'accueil part en requêtes de PRÉCHARGEMENT (`next-router-prefetch`, le cache de Next est périmé), que son filtre écarte ; et les retenir ne fige rien : le planning s'ouvre en 3 s, garde ou pas (elle attend 8 s). La panne ne se reproduit donc pas ainsi dans cette appli. Sorti une seconde fois de la vague du soir pour cette raison |
 
-Chaque lot se corrige sur SA branche (test rouge déjà là), puis repart pour sa batterie. Leurs paragraphes d'`ARCHITECTURE.md` (§650 à §653 et §650) reprennent des numéros pris sur `main` : à renuméroter à partir de §661.
+Chaque lot se corrige sur SA branche (test rouge déjà là), puis repart pour sa batterie. Leurs paragraphes d'`ARCHITECTURE.md` (§650 à §653 et §650) reprennent des numéros pris sur `main` : à renuméroter à partir de §665 (§661 à §664 sont pris depuis le 8 décembre au soir).
 
 ## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le micro, toujours en vue~~ TRANCHÉ LE 8 DÉCEMBRE 2026 : COMME AUJOURD'HUI
 
