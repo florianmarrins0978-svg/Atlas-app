@@ -39,7 +39,7 @@ Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sino
 - **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (6/6 dans la batterie du 7 décembre).
 ## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `claude/relaxed-mayer-04tfi8`, BATTERIE À JOUER
 
-`ARCHITECTURE.md` §654. Avant d'y toucher :
+`ARCHITECTURE.md` §660. Avant d'y toucher :
 
 - **la coupure vit dans `dansLaPeriode`**, appelée par `compteDuMois` avant le calcul et par le dépôt pour les jours ouvrés de la période : ne pas filtrer à part les absences, les fériés ou les zones, ils divergeraient ;
 - **la période vient de `moisDesSalaries`** (`du` : l'inscription de l'entreprise ; `au` : son troisième paramètre, aujourd'hui par défaut) et ressort en `periode` : l'écran (`charger.ts`) et le PDF la lisent, plus aucun `mois === ceMois` à côté ;

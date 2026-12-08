@@ -39433,7 +39433,7 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 **La règle vit dans `libelleAvecDetail`**, que les trois chemins de création d'une ligne appellent (`appliquer-proposition.ts` deux fois, `devis-depuis-dictee.ts`) : un détail qui commence par une ligne du nom, mot entier, et la prolonge, remplace cette ligne à sa place. Aucune correction dans la consigne du modèle : n'importe quelle réponse doit s'assembler proprement.
 
 **Ce qu'elle ne touche pas** : les relectures par le texte (`prestationsDuLibelle`, `prixAttribuable`) ne servent qu'aux lignes sans lien vers leurs prestations ; une ligne dictée porte ce lien (migration 0069).
-## §654 : Les jours travaillés ne comptent que ce que Cause a vu, de l'inscription à aujourd'hui
+## §660 : Les jours travaillés ne comptent que ce que Cause a vu, de l'inscription à aujourd'hui
 
 *7 décembre 2026, sa capture de Réglages, Équipe : Jean et Pierre à 22 jours le lundi 7, jamais mis au planning ; puis sa réponse du 8 : « quelqu'un qui s'inscrit en décembre ne va pas envoyer novembre via l'application, il l'a déjà envoyé via une autre plateforme ».* Révise une ligne de la planche A (§557) : *« le mois en cours se compte jusqu'au 30 : les jours qui restent sont comptés travaillés, et le PDF le dit »*. L'écran, lui, ne le disait pas, et 22 se lisait comme acquis.
 
