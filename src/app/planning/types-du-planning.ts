@@ -122,7 +122,10 @@ export type OuvertDansLaCarte =
   // demandait « Matin, Après-midi ou Journée » après avoir touché le nom du
   // chantier. La durée étant déjà en base, la question n'ajoutait rien et
   // écrasait ce que le devis avait fixé (voir `poser`).
-  | { quoi: "ajout-client"; cle: string }
+  // **`retenu` : un chantier que le tiroir n'a pas su poser seul** — sa durée
+  // n'est pas connue, donc aucune moitié ne se coche d'office (8 décembre
+  // 2026). « Un client » s'ouvre sur lui, et ce sont les cases qui la disent.
+  | { quoi: "ajout-client"; cle: string; retenu?: string }
   // **Le client qui n'arrive pas à choisir ses dates** — son choix B du
   // 7 octobre 2026 : on le pose, puis l'on dit comment il signe.
   | { quoi: "ajout-signature"; cle: string; chantierId: string }
@@ -232,7 +235,12 @@ export type GestesCarte = {
   retirerDuJour: (chantierId: string) => void;
   /** Ouvre la question avant de supprimer — la B de sa planche du 7 octobre 2026. */
   demanderSuppression: (c: ChantierPlanning) => void;
-  poser: (chantierId: string, jour: JourIso) => void;
+  /**
+   * Poser d'un seul geste un chantier qui attend : ses moitiés de CE jour,
+   * cochées d'office par sa durée (`moitiesDOffice`). Sans durée connue, rien
+   * ne se pose : la carte `cle` s'ouvre sur lui.
+   */
+  poser: (chantier: ChantierPlanning, jour: JourIso, cle: string) => void;
   taches: Record<string, FeuilleEtRetour>;
   travauxChanges: (chantierId: string, liste: string[]) => void;
 };

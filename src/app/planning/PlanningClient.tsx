@@ -30,6 +30,7 @@ import {
   ficheOuverteDOffice,
   DEMIS,
   ditQuiPart,
+  moitiesSansPlace,
   occupationDemi,
   type Demi,
 } from "@/lib/planning-jour";
@@ -53,7 +54,6 @@ import {
   poserLesMoitiesAction,
   deplacerCeQueLeJourPorteAction,
   deplanifierChantierAction,
-  planifierChantierAction,
   poserALaPlaceAction,
   relancerLeDevisExpireAction,
   relireLeDevisExpireAction,
@@ -76,6 +76,7 @@ import {
   RetourAEnvoyer,
 } from "./ElementsDuPlanning";
 import { AjoutAuJour } from "./AjoutAuJour";
+import { moitiesDOfficeDe } from "./AjoutDunClient";
 import { CarteDuJour } from "./CarteDuJour";
 import { TiroirDuBas } from "./TiroirDuBas";
 import PastilleFerie, { COULEURS_DU_FERIE } from "@/components/atlas/PastilleFerie";
@@ -1271,33 +1272,6 @@ export default function PlanningClient({
   }
 
   /**
-   * Poser un chantier sur un jour — SANS lui demander quand.
-   *
-   * ───────────────────────────────────────────────────────────────────────────
-   * **Sa remarque du 9 septembre 2026 :** *« quand je clique sur Claudette il me
-   * propose 3 choix, alors que si Claudette c'est un chantier 1 journée, deux,
-   * ou une demi, ça doit se mettre tout seul — je dois pas avoir à choisir »*.
-   *
-   * **Et les trois boutons ne demandaient rien qui manquait.** La durée est déjà
-   * en base : elle vient du devis, ou de sa dictée — « 3 jours » fait six
-   * demi-journées. Ce qu'ils proposaient, c'était d'ÉCRASER cette durée-là :
-   * « Matin » sur un chantier d'une journée le raccourcissait à une
-   * demi-journée, en silence, et l'après-midi repartait à la vente.
-   *
-   * Sans choix, `planifierChantier` garde la durée du chantier et cherche la
-   * demi-journée où elle tient (`departPossible`) — la même règle que le jour
-   * proposé au client, jamais une seconde (`CLAUDE.md` §3).
-   *
-   * **La moitié de journée se rattrape, la durée ne se voyait pas.** Un chantier
-   * posé le matin qu'il voulait l'après-midi se déplace d'un appui — « Déplacer »
-   * est là pour ça, et n'a pas bougé. Une journée devenue demi-journée, elle, ne
-   * se lisait nulle part avant le jour du chantier.
-   * ───────────────────────────────────────────────────────────────────────────
-   *
-   * On repeint avec ce que la base rend, jamais avec ce que l'écran a supposé
-   * (voir `deplacer`).
-   */
-  /**
    * UN CLIENT POSÉ SUR UN JOUR — le chantier n'existait pas avant le geste.
    *
    * `poser` met à jour une ligne que la liste porte déjà ; ici on l'AJOUTE, et
@@ -1310,17 +1284,50 @@ export default function PlanningClient({
     if (chantier.datePlanifiee) setDebutFenetre(chantier.datePlanifiee as JourIso);
   }
 
-  function poser(chantierId: string, jour: JourIso) {
+  /**
+   * POSER D'UN SEUL GESTE un chantier qui attend : le nom touché dans le
+   * tiroir, ou un devis expiré posé sans le renvoyer.
+   *
+   * ───────────────────────────────────────────────────────────────────────────
+   * **Sa remarque du 9 septembre 2026 :** *« si Claudette c'est un chantier
+   * 1 journée, deux, ou une demi, ça doit se mettre tout seul — je dois pas
+   * avoir à choisir »*. La durée vient du devis ou de sa dictée, et rien ne
+   * l'écrase.
+   *
+   * **Et depuis le 8 décembre 2026, jour par jour, comme la carte** (sa réponse
+   * sur le tiroir). Il posait le bloc entier d'un coup sur les jours suivants ;
+   * il pose les moitiés de CE jour que sa durée coche (`moitiesDOfficeDe`, la
+   * règle de la carte), et ce qui reste attend dans la liste, en jours. Deux
+   * façons de poser un chantier auraient divergé (`CLAUDE.md` §3).
+   *
+   * **Sans durée connue, rien ne se pose** : aucune moitié ne se coche, et
+   * poser une journée par défaut serait inventer ce qu'il a vendu. La carte du
+   * jour s'ouvre sur lui, retenu, et ce sont ses cases qui la disent.
+   * ───────────────────────────────────────────────────────────────────────────
+   *
+   * On repeint avec ce que la base rend (`poserDesMoities`), et un refus se
+   * dit au lieu de se taire.
+   */
+  function poser(chantier: ChantierPlanning, jour: JourIso, cle: string) {
+    const moities = moitiesDOfficeDe(
+      chantier,
+      jour,
+      moitiesSansPlace((d) => occupationDe(jour, d))
+    );
+    if (moities.length === 0) {
+      setOuvert({ quoi: "ajout-client", cle, retenu: chantier.id });
+      return;
+    }
     setOuvert(null);
+    setRefus(null);
     enTransition(async () => {
-      const r = await planifierChantierAction(chantierId, jour);
-      if (!r.succes) return;
-      prevenirDuFerie(chantierId, r.etat);
-      setChantiers((liste) =>
-        liste.map((c) => (c.id === chantierId ? { ...c, ...r.etat } : c))
-      );
+      const refusDuGeste = await poserDesMoities(chantier.id, jour, moities);
+      if (refusDuGeste) {
+        setRefus(refusDuGeste);
+        return;
+      }
       setDebutFenetre(jour);
-      setDernierPose({ id: chantierId, jour });
+      setDernierPose({ id: chantier.id, jour });
     });
   }
 
@@ -2078,7 +2085,7 @@ export default function PlanningClient({
           attenteClient={attenteClient}
           devisExpires={devisExpires}
           jourTouche={jourTouche}
-          poser={poser}
+          poser={(c, jour) => poser(c, jour, "jour")}
           poseADefaire={poseADefaire}
           defairePose={(id) => {
             setDernierPose(null);

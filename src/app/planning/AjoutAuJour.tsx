@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { colors } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
-import { DEMIS, etatDemi } from "@/lib/planning-jour";
+import { moitiesSansPlace } from "@/lib/planning-jour";
 import type { ChantierPlanning, GestesCarte } from "./types-du-planning";
 import { CommentIlSigne, RelanceDuDevisExpire } from "./RelancesDuDevis";
 import { AjoutDeTemps, AjoutDunClient, LigneAChoisir, nomDe, sousDe } from "./AjoutDunClient";
@@ -104,7 +104,7 @@ export function AjoutAuJour({
         jour={jour}
         chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
         onRenvoyer={() => setOuvert({ ...ouvert, etape: "signe" })}
-        onPoser={(id) => poser(id, jour)}
+        onPoser={(c) => poser(c, jour, cle)}
         relire={relireLeDevisExpire}
         onAnnuler={() => setOuvert({ quoi: "ajout-client", cle })}
       />
@@ -134,6 +134,11 @@ export function AjoutAuJour({
     ...sansDate.map((chantier) => ({ chantier, combien: null })),
     ...morceaux.map((m) => ({ chantier: m.chantier, combien: m.combien })),
   ];
+  /** Le chantier que le tiroir, ou un devis expiré posé sans renvoi, lui confie. */
+  const idRetenu = ouvert?.quoi === "ajout-client" && ouvert.cle === cle ? ouvert.retenu : undefined;
+  const retenu = idRetenu
+    ? ([...aPoser.map((a) => a.chantier), ...devisExpires].find((c) => c.id === idRetenu) ?? null)
+    : null;
   const autresEnAttente = [
     /* **Son devis est parti, il n'a pas choisi** : le nom ne pose pas encore,
        il demande comment il signera. Poser ne vaut jamais accord
@@ -195,17 +200,16 @@ export function AjoutAuJour({
       >
         {ici === "ajout-client" ? (
           <AjoutDunClient
+            // **Un retenu neuf remonte le formulaire** : ses cases partent de
+            // SA durée, pas de ce qu'un autre geste avait coché.
+            key={retenu?.id ?? "aucun"}
             jour={jour}
+            retenu={retenu}
             onAnnuler={refermer}
             onPose={surLeJour}
             aPoser={aPoser}
             autresEnAttente={autresEnAttente}
-            pleines={DEMIS.filter((d) => {
-              // **Le mot du calendrier, pas un second calcul** : une moitié
-              // « pleine » ou « au-delà » n'est pas libre (`etatDemi`).
-              const e = etatDemi(occupationDe(jour, d));
-              return e === "plein" || e === "dela";
-            })}
+            pleines={moitiesSansPlace((d) => occupationDe(jour, d))}
             poserLesMoities={poserLesMoities}
           />
         ) : (

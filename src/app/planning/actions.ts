@@ -112,50 +112,6 @@ export type ResultatPose =
   | { succes: false; erreur: string };
 
 /**
- * Poser un chantier : la date et la demi-journée.
- *
- * **L'équipe ne se choisit plus ICI, et c'est sa demande du 21 août 2026 :**
- * *« le "+ Ajouter un chantier" [...] d'abord QUI, ensuite QUAND »* — puis
- * l'équipe, sur la ligne de la demi-journée, où le matin et l'après-midi sont
- * indépendants (`basculerEquipeAction`). Tout demander d'un coup obligeait à
- * revenir en arrière dès qu'on se trompait de client.
- *
- * **Et le créneau n'est plus refusé.** Sa décision du même jour : *« il ne doit
- * pas y avoir de limite d'ajout de chantier par jour »*. Le dépassement se voit
- * — bordeaux sur le calendrier, « 150 % de vos équipes » sur la fiche du jour —
- * il ne s'interdit pas.
- *
- * Rend `{ succes: false, erreur }` plutôt que de laisser remonter une
- * exception : le message d'une exception levée par une action serveur n'arrive
- * jamais jusqu'au patron (`AGENTS.md`).
- */
-export async function planifierChantierAction(
-  chantierId: string,
-  datePlanifiee: string,
-  choix?: { demi: Moment }
-): Promise<ResultatPose> {
-  const ctx = await getCurrentCtx();
-  await exigerEcritureSurLePlanning(ctx, "poser ce chantier au planning");
-  await exigerChantierDansSaPortee(ctx, chantierId, "poser ce chantier au planning");
-  const row = await planifierChantier(ctx, chantierId, datePlanifiee, choix);
-  // **APRÈS la transaction, jamais dedans.** Tenir une transaction PostgreSQL
-  // ouverte le temps d'un appel à Apple immobiliserait une connexion du pool
-  // pour la durée d'un service qu'on ne maîtrise pas. Et cette fonction ne
-  // jette pas : une panne d'Apple ne doit pas faire perdre au patron le geste
-  // qu'il vient de faire — elle s'inscrit dans l'écran des réglages.
-  await porterChantierDansAgenda(ctx, chantierId);
-  return {
-    succes: true,
-    etat: {
-      datePlanifiee: row?.datePlanifiee ?? null,
-      creneauDebut: row?.creneauDebut ?? null,
-      dureeDemiJournees: row?.dureeDemiJournees ?? null,
-      creneaux: await creneauxApres(ctx, chantierId),
-    },
-  };
-}
-
-/**
  * POSER UN CLIENT DONT LE DEVIS ATTEND SA RÉPONSE — son choix B du 7 octobre
  * 2026 : le client n'arrive pas à choisir ses dates sur son lien.
  *
@@ -220,7 +176,8 @@ export async function poserALaPlaceAction(
  * chemins pour envoyer un devis finiraient par diverger (`CLAUDE.md` §3).
  *
  * **Le poser sans le renvoyer** n'a pas d'action à lui : c'est la pose de
- * « Sans date » (`planifierChantierAction`), sa décision du même soir.
+ * « Sans date », jour par jour depuis le 8 décembre 2026 (`poserLesMoitiesAction`),
+ * sa décision du même soir.
  */
 async function envoiExpire(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, chantierId: string) {
   const envoi = await dernierEnvoi(ctx, chantierId);

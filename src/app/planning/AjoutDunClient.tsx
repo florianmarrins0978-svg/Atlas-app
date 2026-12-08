@@ -265,6 +265,7 @@ export function AjoutDunClient({
   autresEnAttente,
   pleines,
   poserLesMoities: poserSurLeJour,
+  retenu: retenuDOffice = null,
 }: {
   jour: JourIso;
   onAnnuler: () => void;
@@ -281,6 +282,8 @@ export function AjoutDunClient({
   pleines: readonly Demi[];
   /** Pose les moitiés cochées d'un chantier qui attend ; rend le refus, ou rien. */
   poserLesMoities: (chantierId: string, jour: JourIso, moities: Demi[]) => Promise<string | null>;
+  /** Un chantier déjà retenu à l'ouverture : celui que le tiroir n'a pas su poser seul. */
+  retenu?: ChantierPlanning | null;
 }) {
   const [saisie, setSaisie] = useState("");
   /**
@@ -298,9 +301,11 @@ export function AjoutDunClient({
   });
   const [retenu, setRetenu] = useState<ClientProposé | null>(null);
   /** Le chantier qui attend, touché dans la liste : il tient la place du client. */
-  const [attente, setAttente] = useState<ChantierPlanning | null>(null);
+  const [attente, setAttente] = useState<ChantierPlanning | null>(retenuDOffice);
   const [fiche, setFiche] = useState({ telephone: "", email: "", adresse: "" });
-  const [quand, setQuand] = useState<QuandPoser | null>(null);
+  const [quand, setQuand] = useState<QuandPoser | null>(() =>
+    retenuDOffice ? enQuand(moitiesDOfficeDe(retenuDOffice, jour, pleines)) : null
+  );
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
   /** « Changer » rouvre la recherche, et le doigt y est déjà. */
@@ -372,8 +377,7 @@ export function AjoutDunClient({
     setAttente(c);
     setSaisie("");
     setRefus(null);
-    const d = moitiesDOffice(aPoserDe(c), posesDe(c), jour, pleines);
-    setQuand(quandDesMoities({ matin: d.includes("matin"), apres_midi: d.includes("apres_midi") }));
+    setQuand(enQuand(moitiesDOfficeDe(c, jour, pleines)));
   }
 
   function poser() {
@@ -554,6 +558,22 @@ export function AjoutDunClient({
       />
     </div>
   );
+}
+
+/**
+ * LES MOITIÉS QUI SE COCHENT D'OFFICE pour un chantier qui attend, ce jour-là.
+ *
+ * **La carte et le tiroir la lisent tous deux** (8 décembre 2026, sa réponse :
+ * le tiroir pose jour par jour, comme la carte). Vide quand la durée n'est pas
+ * connue : ce sont alors les cases qui la disent.
+ */
+export function moitiesDOfficeDe(c: ChantierPlanning, jour: JourIso, pleines: readonly Demi[]): Demi[] {
+  return moitiesDOffice(aPoserDe(c), posesDe(c), jour, pleines);
+}
+
+/** Les moitiés, relues dans le mot des deux cases. */
+function enQuand(moities: readonly Demi[]): QuandPoser | null {
+  return quandDesMoities({ matin: moities.includes("matin"), apres_midi: moities.includes("apres_midi") });
 }
 
 /** Le chantier qui attend, dans les mots de la règle de la pose. */

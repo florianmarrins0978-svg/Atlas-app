@@ -176,6 +176,22 @@ export function etatDemi<C>(o: OccupationDemi<C>): EtatDemi {
 }
 
 /**
+ * LES MOITIÉS D'UN JOUR OÙ IL N'Y A PLUS DE PLACE : « complète » ou
+ * « au-delà », le mot du calendrier et pas un second calcul.
+ *
+ * **La carte et le tiroir la lisent tous deux** (8 décembre 2026) : un
+ * chantier d'une demi-journée y cherche la première moitié libre
+ * (`moitiesDOffice`). Deux lectures auraient coché deux moitiés différentes
+ * pour le même jour, selon l'endroit où il touche le nom.
+ */
+export function moitiesSansPlace<C>(occupation: (d: Demi) => OccupationDemi<C>): Demi[] {
+  return DEMIS.filter((d) => {
+    const e = etatDemi(occupation(d));
+    return e === "plein" || e === "dela";
+  });
+}
+
+/**
  * De combien la barre du calendrier se remplit, en pourcentage.
  *
  * **Plafonnée à 100 % pour le DESSIN** : au-delà, c'est la couleur qui parle.

@@ -160,9 +160,12 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     motsCles: ["sans", "date", "attente", "liste", "bas", "poser", "planifier", "client", "tiroir", "dater"],
     geste:
       "Touchez d'abord le jour dans le calendrier, ouvrez la barre du bas (« À poser sur… »), puis touchez le nom du client.",
-    reserve: "Sans jour touché, la liste montre les clients « en attente d'un jour » sans pouvoir les poser.",
+    reserve:
+      "Sans jour touché, la liste montre les clients « en attente d'un jour » sans pouvoir les poser. " +
+      "Un chantier de plusieurs jours se pose jour par jour ; sans durée connue, ses cases s'ouvrent dans la carte du jour.",
     source: TIROIR,
     preuves: ['data-atlas="poignee-tiroir"', "À poser sur", " sans date", "Touchez d’abord un jour du calendrier", "en attente d’un jour"],
+    ailleurs: [{ source: PC, preuves: ["moitiesDOfficeDe", 'quoi: "ajout-client", cle, retenu'] }],
   },
   {
     id: "planning-annuler-pose",

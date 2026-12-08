@@ -57,7 +57,6 @@ const FICHIER_ACTIONS = join(process.cwd(), "src/app/planning/actions.ts");
  * rouverte, et qu'aucune ne s'est renommée sans qu'on s'en aperçoive.
  */
 const ECRITURES = [
-  ["planifierChantierAction", "poser un chantier à une date"],
   ["basculerEquipeAction", "changer l'équipe d'une demi-journée"],
   ["deplacerCeQueLeJourPorteAction", "déplacer ce qu'un jour porte"],
   ["chercherDesClientsAction", "chercher un client depuis le planning"],

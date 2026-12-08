@@ -180,7 +180,8 @@ export function TiroirDuBas({
   attenteClient: ChantierPlanning[];
   devisExpires: ChantierPlanning[];
   jourTouche: JourIso | null;
-  poser: (chantierId: string, jour: JourIso) => void;
+  /** Pose les moitiés de CE jour que sa durée coche ; sans durée connue, ouvre la carte du jour sur lui. */
+  poser: (chantier: ChantierPlanning, jour: JourIso) => void;
   /** Le dernier client posé d'ici, tant qu'il est encore sur ce jour — voir `dernierPose`. */
   poseADefaire: { chantier: ChantierPlanning; jour: JourIso } | null;
   defairePose: (chantierId: string) => void;
@@ -677,12 +678,19 @@ export function TiroirDuBas({
                          fixée (voir `poser`). Les laisser dans ce tiroir après
                          les avoir retirés de la carte du jour aurait fait deux
                          façons de poser un chantier, et c'est exactement ce que
-                         `CLAUDE.md` §3 interdit : elles auraient divergé. */
+                         `CLAUDE.md` §3 interdit : elles auraient divergé.
+
+                         **Et il pose JOUR PAR JOUR, comme la carte** — sa
+                         réponse du 8 décembre 2026. Il posait le bloc entier
+                         d'un coup sur les jours suivants ; il pose les moitiés
+                         de ce jour que sa durée coche, et le reste attend dans
+                         la liste. Sans durée connue, la carte du jour s'ouvre
+                         sur lui, ses cases à cocher. */
                       <button
                         type="button"
                         data-poser="1"
                         aria-label={`Poser ${c.nom} sur ${jourLisibleCourt(jourTouche)}`}
-                        onClick={() => poser(c.id, jourTouche)}
+                        onClick={() => poser(c, jourTouche)}
                         className="flex min-h-[50px] min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 border-0 bg-transparent px-0 py-[11px] text-left"
                         style={{ color: colors.ink, WebkitTapHighlightColor: "transparent" }}
                       >

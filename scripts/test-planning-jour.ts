@@ -25,6 +25,7 @@ import {
   ditLaDuree,
   ditQuiPart,
   etatDemi,
+  moitiesSansPlace,
   occupationDemi,
   partDeLaBarre,
   rangDeLaFiche,
@@ -410,6 +411,20 @@ essai("cocher une case puis la relire rend le même moment", () => {
   for (const q of ["matin", "apres_midi", "journee", null] as const) {
     assert.equal(quandDesMoities(moitiesDe(q)), q);
   }
+});
+
+// **LES MOITIÉS SANS PLACE, lues par la carte ET par le tiroir** (8 décembre
+// 2026) : une demi-journée « complète » ou « au-delà » ne reçoit pas d'office
+// un chantier d'une demi-journée. Une seule lecture, pour que les deux gestes
+// cochent la même moitié.
+essai("une moitié complète ou au-delà n'a plus de place, une incomplète si", () => {
+  const effectif = { capacite: 1, personnes: 1 };
+  const parMoitie = { matin: chantiers(1), apres_midi: chantiers(0) };
+  assert.deepEqual(moitiesSansPlace((d) => occupationDemi(parMoitie[d], effectif)), ["matin"]);
+  const deux = { capacite: 2, personnes: 2 };
+  assert.deepEqual(moitiesSansPlace((d) => occupationDemi(parMoitie[d], deux)), []);
+  const debordent = { matin: chantiers(2), apres_midi: chantiers(1) };
+  assert.deepEqual(moitiesSansPlace((d) => occupationDemi(debordent[d], effectif)), ["matin", "apres_midi"]);
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Règles de la journée — ${echecs} échec(s).`);
