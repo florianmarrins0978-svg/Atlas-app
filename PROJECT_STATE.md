@@ -2,7 +2,15 @@
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026
 
-Les cinq onglets à 13 px, 600 et 700 pour l'onglet courant, sans capitales ; « Paysage » devient « Outils » dans la barre, l'écran, ses sous-écrans, les fiches d'aide, le site, la visite guidée, les démonstrations et les films de la page Outils. Les images et les deux films de l'accueil du site ont reçu la barre neuve le 8 décembre. Batterie jouée le 8 décembre : le seul rouge venu du lot était un contrôle qui appuyait sous la barre, il appuie maintenant où tombe le doigt (`ARCHITECTURE.md` §653, `TODO.md`).
+Les cinq onglets à 13 px, 600 et 700 pour l'onglet courant, sans capitales ; « Paysage » devient « Outils » dans la barre, l'écran, ses sous-écrans, les fiches d'aide, le site, la visite guidée, les démonstrations et les films de la page Outils. Les images et les deux films de l'accueil du site ont reçu la barre neuve le 8 décembre. Batterie jouée le 8 décembre : le seul rouge venu du lot était un contrôle qui appuyait sous la barre, il appuie maintenant où tombe le doigt (`ARCHITECTURE.md` §656, `TODO.md`).
+
+## LA RÈGLE DU « COMPLET », LA CASE PATRON ET LA FAUTE DE L'ÉCRAN D'ENVOI (7 décembre 2026) : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE
+
+Une demi-journée est complète par ses chantiers, ou quand tout le monde est pris s'il y a autant de gens que de chantiers (`placesPrises`, `ARCHITECTURE.md` §653) ; un absent est une personne prise. Le patron peut se cocher « Vous » sur les chantiers, s'il l'allume dans Équipe (§654, migration 0216), et y écrire son prénom à la place de « Vous » (migration 0217). « 2 jours n'y tiennent pas » s'accorde. Batterie commune avec le zoom, verte (`docs/lot-case-patron.md`) ; écrans regardés le 8 décembre.
+
+## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : BATTERIE VERTE, ÉCRAN REGARDÉ LE 8 DÉCEMBRE
+
+Sa planche choisie : la visionneuse, donc tous les PDF (« Aperçu du PDF » compris), s'agrandit à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas, à sa demande (`ARCHITECTURE.md` §655). Batterie commune avec la case patron, verte (`docs/lot-case-patron.md`) ; aperçu pincé regardé le 8 décembre.
 
 ## GLISSER UNE LIGNE DU DEVIS, LA B : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

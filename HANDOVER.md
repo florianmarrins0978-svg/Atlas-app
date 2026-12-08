@@ -2,14 +2,35 @@
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE JOUÉE
 
-`ARCHITECTURE.md` §653, `TODO.md`. Niveau 3 (gabarit racine). Avant d'y toucher :
+`ARCHITECTURE.md` §656, `TODO.md`. Niveau 3 (gabarit racine). Avant d'y toucher :
 
 - **l'adresse reste `/paysage`**, seul le libellé dit « Outils » : `test-barre-basse-e2e.ts` lit l'onglet « Outils » et le titre de l'écran ;
 - **la marge à 360 px est de 4,4 px** (« Chantiers » courant, 700, Inter) : grossir d'un pixel ou ajouter un onglet la fait tomber sous le seuil de 4 du contrôle ;
 - **une barre figée se reprend par `appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs`**, pas à la main ; les planches déjà montrées gardent l'ancienne barre, délibérément ;
 - **les images de l'accueil du site** ont reçu la barre neuve sans être retournées (`appli/scripts/barre-du-bas-les-mots/LISEZ-MOI.md`) : un écran neuf qui change la barre se reprend par ces outils, et la barre d'avant sert de mire ;
-- **une suite qui appuie au bas de l'écran vise où tombe le doigt**, pas le centre d'un bouton : la barre de 51 px recouvre d'un pixel le centre de « Envoyer » sur 664 px, et `test-anneau-dictee-e2e` a rougi pour ça (§653) ;
+- **une suite qui appuie au bas de l'écran vise où tombe le doigt**, pas le centre d'un bouton : la barre de 51 px recouvre d'un pixel le centre de « Envoyer » sur 664 px, et `test-anneau-dictee-e2e` a rougi pour ça (§656) ;
 - **batterie du 8 décembre** : un seul rouge du lot, ce contrôle-là, corrigé ; `test-une-seule-recherche.ts` est rouge sur `main` sans lui (`TODO.md`).
+
+## LA RÈGLE DU « COMPLET », LA CASE PATRON ET SON NOM (7 décembre 2026) : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE
+
+- **une seule pièce décide du remplissage** : `placesPrises` (`src/lib/equipes.ts`), avec `Effectif`. **Il se construit par `effectifDe`**, jamais à la main : `capacite` = `nombre_equipes`, `personnes` = `nombre_salaries` plus un quand le patron se coche (`patronSeCoche`). `equipesMobilisees` et `fusionnerAbsences` n'existent plus ; ne pas les recréer ;
+- **la coche du patron** (§654, migration 0216) : une ligne d'`equipes_du_chantier` avec `equipe_id` NULL, rang `RANG_DU_PATRON` (0) à l'écran. Pour la LIRE, `RANG_DE_LA_COCHE` et un `leftJoin` sur `equipes` (`occupation-chantiers.ts`) ; une jointure interne l'écarte, ce qui est voulu pour les jours travaillés et les absences. Les deux fiches (sécurité, chantier) le lisent, sous `nomDuPatronSurUnPapier`, jamais « Vous ». Dans `basculerEquipeDuChantier`, le rang 0 se traite AVANT `idEquipeDeRang`, qui borne à 1 ;
+- **éteindre le réglage retire ses coches** (`poserPatronSurLesChantiers`) : aucune lecture n'a donc à relire le réglage ;
+- **son nom à l'écran** : `nomDeLaCoche` avec un `PatronAuPlanning` posé par `contextePlanning` : le nom qu'il s'est donné sur la ligne « Vous » des Réglages (`entreprises.nom_du_patron_au_planning`, migration 0217) d'abord, puis « Vous » pour lui et « Le patron » pour un autre lecteur. **Jamais `users.prenom`** : il signe les attestations (`patronDans`). Le champ « Vous » n'a pas encore été regardé à l'écran ;
+- **pour regarder l'écran en développement, `localhost`, jamais `127.0.0.1`** : Next 16 bloque alors les ressources de développement (`allowedDevOrigins`), la page ne s'hydrate pas, et aucun geste ne répond, sans erreur dans la console ;
+- **`compterOccupation(planifies, effectif, absents)` et `occupationDemi(pris, effectif, absents, gensDe)`** : les deux paramètres sont obligatoires, à dessein ; les absents se comptent par `absentsParCreneau` et entrent AVANT la règle ;
+- **`contrainteSurHorizon`** (`preparation-envoi.ts`) ne lit toujours ni absences ni agenda : écart d'avant ce lot, dans `TODO.md`.
+
+## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : BATTERIE VERTE, ÉCRAN REGARDÉ LE 8 DÉCEMBRE
+
+`ARCHITECTURE.md` §655. Avant d'y toucher :
+
+- **le zoom du navigateur reste interdit** (`maximumScale: 1`) ; `ZoomDuDocument` agrandit le document seul, par `zoom` CSS. Ne pas passer à `transform` : texte flou, éléments `fixed` mal placés ;
+- **seulement dans la visionneuse** : sa précision du 7 décembre, *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. Ne pas le poser sur les écrans où il rédige ;
+- **à taille normale, le cadre ne fait rien** : les pages se mesurent comme sans lui ;
+- **« Page entière » s'efface devant la barre d'une ligne choisie** (`laisserLaPlace`) : sur l'aperçu d'un brouillon, les deux vivent au bas de l'écran ;
+- **la toile de PDF se repeint** à la taille posée (`repeindreALaLoupe`), plafonnée par `definitionDeLaToile` ;
+- **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (6/6 dans la batterie du 7 décembre).
 
 ## GLISSER UNE LIGNE DU DEVIS : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

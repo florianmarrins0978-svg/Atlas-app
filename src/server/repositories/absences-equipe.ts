@@ -147,7 +147,7 @@ export async function absencesSurLaFenetre(
         // que le PLANNING puisse fermer et rouvrir un jour sans quitter l'écran.
         //
         // Le calcul de disponibilité, lui, n'en a toujours pas besoin — il ne
-        // lit que l'équipe et les dates (`fusionnerAbsences`). Les deux champs
+        // lit que l'équipe et les dates (`absentsParCreneau`). Les deux champs
         // servent à l'écran : `id` pour retirer la ligne d'un appui, `rang`
         // pour écrire le NOM de la personne plutôt qu'un numéro, comme le fait
         // déjà l'écran des absences (`libelleSalarie`).

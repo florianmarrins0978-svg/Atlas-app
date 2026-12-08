@@ -1,6 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import type { DbOrTx } from "../db/client";
-import { chantiers, creneauxChantier, equipesDuChantier } from "../db/schema";
+import { chantiers, creneauxChantier, equipes, equipesDuChantier } from "../db/schema";
+import { RANG_DU_PATRON } from "../../lib/equipes";
 import {
   DUREE_PAR_DEFAUT_DEMI_JOURNEES,
   type ChantierPlanifie,
@@ -8,6 +9,14 @@ import {
   type JourIso,
   type Moment,
 } from "@/lib/disponibilites";
+
+/**
+ * Le rang d'une coche : celui du salarié, ou `RANG_DU_PATRON` quand elle n'en
+ * vise aucun (migration 0216). **Se lit avec un `leftJoin` sur `equipes`** :
+ * une jointure interne écarterait le patron du planning et du retour du jour,
+ * comme elle l'écarte, à dessein, des jours travaillés et des absences.
+ */
+export const RANG_DE_LA_COCHE = sql<number>`coalesce(${equipes.rang}, ${RANG_DU_PATRON})`.mapWith(Number);
 
 /**
  * Quels chantiers peuvent encore occuper une fenêtre qui commence à `debut`.
@@ -85,16 +94,19 @@ export async function equipesParChantier(
   >();
   for (const l of lignes) {
     if (l.demi !== "matin" && l.demi !== "apres_midi") continue;
+    // **Le patron compte comme une personne** (migration 0216) : sa coche n'a
+    // pas de salarié, et il ne peut être confondu avec aucun d'eux.
+    const qui = l.equipeId ?? "patron";
     const sien =
       brut.get(l.chantierId) ??
       ({
         matin: { chaqueJour: new Set(), parJour: new Map() },
         apres_midi: { chaqueJour: new Set(), parJour: new Map() },
       } as Record<Moment, { chaqueJour: Set<string>; parJour: Map<JourIso, Set<string>> }>);
-    if (l.jour === null) sien[l.demi].chaqueJour.add(l.equipeId);
+    if (l.jour === null) sien[l.demi].chaqueJour.add(qui);
     else {
       const ceJour = sien[l.demi].parJour.get(l.jour) ?? new Set<string>();
-      ceJour.add(l.equipeId);
+      ceJour.add(qui);
       sien[l.demi].parJour.set(l.jour, ceJour);
     }
     brut.set(l.chantierId, sien);

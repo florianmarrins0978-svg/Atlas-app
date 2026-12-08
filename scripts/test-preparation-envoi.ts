@@ -14,7 +14,7 @@ import { versJourIso, ajouterJours, fenetreProposition, compterOccupation } from
 // tient plus. Ces contrôles-ci raisonnent donc sur une journée entière, la
 // durée par défaut — c'est-à-dire exactement leur hypothèse d'origine.
 const UNE_JOURNEE = 2;
-const RIEN_DE_PLANIFIE = { occupation: compterOccupation([], 1), nombreEquipes: 1, dureeDemiJournees: UNE_JOURNEE };
+const RIEN_DE_PLANIFIE = { occupation: compterOccupation([], { capacite: 1, personnes: 1 }, new Map()), nombreEquipes: 1, dureeDemiJournees: UNE_JOURNEE };
 import { mettreEnRegle } from "./_entreprise-en-regle";
 import { nettoyerBase } from "./_test-db";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
@@ -73,7 +73,7 @@ async function main() {
     const apres = premiersJoursLibres(
       LUNDI,
       {
-        occupation: compterOccupation([{ jour: aOccuper, moment: "matin", dureeDemiJournees: UNE_JOURNEE }], 1),
+        occupation: compterOccupation([{ jour: aOccuper, moment: "matin", dureeDemiJournees: UNE_JOURNEE }], { capacite: 1, personnes: 1 }, new Map()),
         nombreEquipes: 1,
         dureeDemiJournees: UNE_JOURNEE,
       },
@@ -341,6 +341,15 @@ async function main() {
     );
     // Prévenir sans montrer la sortie, c'est le laisser chercher à l'aveugle.
     assert.ok(v.alternative, "aucun jour libre proposé à côté");
+
+    // **Le verbe suit la durée** : l'écran disait « 2 jours n'y tient pas »
+    // (vu le 7 décembre 2026).
+    const deuxJours = await verifierJourPropose(ctx, chantier.id, dans(2), 4, LUNDI);
+    assert.match(
+      deuxJours.raison ?? "",
+      /2 jours n'y tiennent pas/,
+      `le verbe ne s'accorde pas : « ${deuxJours.raison} »`
+    );
   });
 
   await test("et ce qu'il a proposé, son client peut le prendre", async () => {
@@ -549,7 +558,11 @@ async function main() {
 
   await test("TOUTES ses équipes sur une JOURNÉE ferment le jour au client", async () => {
     const ctx = await contexte(`journee-${Date.now()}@t.test`);
-    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 2 });
+    // **Deux salariés déclarés, et il le faut** (7 décembre 2026) : depuis
+    // `placesPrises`, une entreprise réglée à zéro salarié ne coche personne,
+    // et seuls ses chantiers comptent. Sans eux, ce contrôle posait deux
+    // coches que l'écran ne sait pas faire, et rougissait sur un produit juste.
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 2, nombreSalaries: 2 });
 
     const eric = await chantiersRepo.creerChantier(ctx, { nom: "Mr. Eric" });
     await chantiersRepo.mettreAJourDureeEquipe(ctx, eric.id, { dureePrevue: "1 journée" });
@@ -583,7 +596,9 @@ async function main() {
     // « toutes les équipes ⇒ jour fermé » : l'après-midi reste libre, donc le
     // jour reste proposable.
     const ctx = await contexte(`demi-${Date.now()}@t.test`);
-    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 2 });
+    // Deux salariés, comme sa moitié d'au-dessus : sans eux, les coches ne
+    // compteraient pas et ce contrôle serait vert quoi qu'il arrive.
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 2, nombreSalaries: 2 });
 
     const eric = await chantiersRepo.creerChantier(ctx, { nom: "Mr. Eric" });
     await chantiersRepo.mettreAJourDureeEquipe(ctx, eric.id, { dureePrevue: "une demi-journée" });

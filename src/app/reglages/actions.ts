@@ -12,7 +12,7 @@ import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
 import { reglerExigibilite } from "@/server/repositories/paiements-facture";
 import type { Exigibilite } from "@/lib/exigibilite-tva";
-import { nommerEquipe, poserPhotoSalarie } from "@/server/repositories/equipes";
+import { nommerEquipe, nommerLePatron, poserPatronSurLesChantiers, poserPhotoSalarie } from "@/server/repositories/equipes";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { logger } from "@/server/logger";
@@ -369,6 +369,35 @@ export async function mettreAJourNombreSalariesAction(nombreSalaries: number) {
   const e = await mettreAJourEntreprise(ctx, { nombreSalaries });
   revaliderLesJoursDEquipe();
   return { nombreSalaries: e?.nombreSalaries ?? 0 };
+}
+
+/**
+ * « Vous, sur les chantiers » (migration 0216, planche `case-patron.html`).
+ *
+ * Le planning le relit à son prochain chargement : la ligne « Vous » s'y ajoute
+ * aux noms d'une demi-journée, et il compte parmi les gens.
+ */
+export async function poserPatronSurLesChantiersAction(oui: boolean) {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "dire si vous allez sur les chantiers");
+  const pose = await poserPatronSurLesChantiers(ctx, oui === true);
+  revaliderLesJoursDEquipe();
+  revalidatePath("/planning");
+  return { patronSurLesChantiers: pose };
+}
+
+/**
+ * Le nom qu'il se donne sur la ligne « Vous » (migration 0217) : sa demande du
+ * 7 décembre 2026, *« si l'utilisateur a envie de mettre son prénom plutôt que
+ * vous »*. Le patron seul, comme le nom d'un salarié.
+ */
+export async function nommerLePatronAction(nom: string) {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "changer votre nom sur le planning");
+  const pose = await nommerLePatron(ctx, typeof nom === "string" ? nom : null);
+  revaliderLesJoursDEquipe();
+  revalidatePath("/planning");
+  return { nom: pose };
 }
 
 /**

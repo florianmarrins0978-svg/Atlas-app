@@ -21,7 +21,13 @@ import { MOT_ETAT } from "../src/lib/planning-jour";
 import {
   libelleSalarie,
   salariesAffiches,
-  equipesMobilisees,
+  placesPrises,
+  effectifDe,
+  patronSeCoche,
+  RANG_DU_PATRON,
+  nomDeLaCoche,
+  nomDuPatronSurUnPapier,
+  lignesACocher,
   phraseDuCompteur,
   phraseDesSalaries,
   MAX_SALARIES,
@@ -124,37 +130,75 @@ essai("aucun salarié transmis : on n'écrit rien plutôt que d'inventer", () =>
   assert.equal(libelleSalarie({ rang: 1, nom: null }, Number.NaN), null);
 });
 
-console.log("\n=== La charge d'une demi-journée : sa règle qui NE BOUGE PAS ===");
+console.log("\n=== Combien de places une demi-journée a prises ===");
 
-essai("à effectif égal, la charge est celle d'avant la coupure", () => {
-  // C'est la propriété qui garantit qu'il ne verra aucune différence : son
-  // compteur de salariés a été repris du nombre d'équipes (migration 0067).
-  // Avant, cocher deux équipes mobilisait deux équipes.
-  assert.equal(equipesMobilisees(2, 2), 2);
-  assert.equal(equipesMobilisees(1, 2), 1);
-  // Sa correction du 22 août 2026 — Julien ET Antoine chez Mr Eric ferment
-  // bien la demi-journée.
-  assert.equal(equipesMobilisees(2, 2) / 2, 1);
+// **Sa règle du 7 décembre 2026**, validée sur ses quatre cas : complet quand
+// les chantiers atteignent la capacité ; ou quand tout le monde est pris, mais
+// seulement s'il y a au moins autant de personnes que de chantiers par jour.
+// Moins de personnes que de chantiers, c'est qu'une personne en fait plusieurs :
+// *« si on a coché 2 chantiers, ça veut dire qu'il estime que même seul, il
+// peut peut-être faire 2 chantiers dans la même journée »*.
+const demi = (chantiers: number, gensSurLesChantiers: number, absents = 0) => ({
+  chantiers,
+  gensSurLesChantiers,
+  absents,
 });
 
-essai("plus de gars que d'équipes ne ferme pas une journée ouverte", () => {
-  // Sans le plafond, trois gars sur un chantier rempliraient à eux seuls une
-  // journée qui en accepte deux — et le planning refuserait au client des jours
-  // réellement libres.
-  assert.equal(equipesMobilisees(3, 2), 2);
-  assert.equal(equipesMobilisees(9, 2), 2);
-  assert.equal(equipesMobilisees(20, 1), 1);
+essai("seul à 2 chantiers par jour, un chantier laisse le jour incomplet", () => {
+  assert.equal(placesPrises(demi(1, 1), { capacite: 2, personnes: 0 }), 1);
+  assert.equal(placesPrises(demi(1, 1), { capacite: 2, personnes: 1 }), 1);
 });
 
-essai("un chantier sans personne coché occupe quand même sa place", () => {
-  // Le compter zéro afficherait libre une journée déjà prise.
-  assert.equal(equipesMobilisees(0, 2), 1);
-  assert.equal(equipesMobilisees(-4, 3), 1);
+essai("seul à 2 chantiers par jour, le second chantier le ferme", () => {
+  assert.equal(placesPrises(demi(2, 2), { capacite: 2, personnes: 1 }), 2);
+});
+
+essai("Julien ET Antoine chez Mr Eric ferment la demi-journée (22 août 2026)", () => {
+  assert.equal(placesPrises(demi(1, 2), { capacite: 2, personnes: 2 }), 2);
+  assert.equal(placesPrises(demi(1, 1), { capacite: 2, personnes: 2 }), 1);
+});
+
+essai("son collègue : 3 personnes à 2 chantiers, 2 cochées sur un chantier, incomplet", () => {
+  // Sa remontée du 7 décembre 2026 : « complet » alors qu'il restait quelqu'un.
+  assert.equal(placesPrises(demi(1, 2), { capacite: 2, personnes: 3 }), 1);
+  // Les trois sur le même chantier : plus personne à envoyer.
+  assert.equal(placesPrises(demi(1, 3), { capacite: 2, personnes: 3 }), 2);
+});
+
+essai("ce qui reste, c'est le moins des deux : chantiers ou personnes libres", () => {
+  // 6 personnes à 3 chantiers, 5 sur le même : il en reste une, donc un chantier.
+  assert.equal(placesPrises(demi(1, 5), { capacite: 3, personnes: 6 }), 2);
+  assert.equal(placesPrises(demi(1, 4), { capacite: 3, personnes: 6 }), 1);
+});
+
+essai("un absent est une personne prise", () => {
+  // Son entreprise : Julien absent, Antoine chez un client, plus personne.
+  assert.equal(placesPrises(demi(1, 1, 1), { capacite: 2, personnes: 2 }), 2);
+  assert.equal(placesPrises(demi(0, 0, 1), { capacite: 2, personnes: 2 }), 1);
+  // 3 personnes à 2 chantiers, un absent, un sur un chantier : il reste le
+  // troisième, donc un second chantier.
+  assert.equal(placesPrises(demi(1, 1, 1), { capacite: 2, personnes: 3 }), 1);
+  // 4 personnes à 2 chantiers, un absent et rien de posé : encore deux chantiers.
+  assert.equal(placesPrises(demi(0, 0, 1), { capacite: 2, personnes: 4 }), 0);
+});
+
+essai("moins de personnes que de chantiers : un absent prend une place, comme avant", () => {
+  assert.equal(placesPrises(demi(0, 0, 1), { capacite: 2, personnes: 1 }), 1);
+  assert.equal(placesPrises(demi(1, 1, 1), { capacite: 2, personnes: 1 }), 2);
+});
+
+essai("au-delà, ce sont les chantiers qui débordent, jamais les gens", () => {
+  assert.equal(placesPrises(demi(3, 3), { capacite: 2, personnes: 2 }), 3);
+  // Les mêmes gars cochés deux fois ne font pas passer au-delà.
+  assert.equal(placesPrises(demi(2, 5), { capacite: 2, personnes: 2 }), 2);
+  assert.equal(placesPrises(demi(1, 9, 4), { capacite: 2, personnes: 2 }), 2);
+  assert.equal(placesPrises(demi(1, 0, 5), { capacite: 2, personnes: 1 }), 2);
 });
 
 essai("une capacité aberrante ne rend jamais zéro ni l'infini", () => {
-  assert.equal(equipesMobilisees(2, 0), 1);
-  assert.equal(equipesMobilisees(2, Number.NaN), 1);
+  assert.equal(placesPrises(demi(1, 1), { capacite: 0, personnes: 0 }), 1);
+  assert.equal(placesPrises(demi(1, 1), { capacite: Number.NaN, personnes: Number.NaN }), 1);
+  assert.equal(placesPrises(demi(0, 0), { capacite: 2, personnes: 2 }), 0);
 });
 
 console.log("\n=== Les deux phrases, et ce qu'elles ne disent pas ===");
@@ -204,6 +248,96 @@ essai("le mot du planning est celui de la légende, et il n'existe qu'une fois",
   for (const mot of ["\"incomplet\"", "\"complet\"", "\"au-delà\""]) {
     assert.ok(!legende.includes(mot), `MoisCharge.tsx écrit ${mot} en clair au lieu de lire MOT_ETAT`);
   }
+});
+
+console.log("\n=== Le patron sur les chantiers (migration 0216) ===");
+
+// **Sa demande du 7 décembre 2026**, planche `case-patron.html` choisie : son
+// collègue, qui part lui-même sur les chantiers, avait dû s'ajouter comme
+// salarié. Allumé, « Vous » se coche et compte parmi les gens.
+const entreprise = (nombreEquipes: number, nombreSalaries: number, patronSurLesChantiers: boolean) => ({
+  nombreEquipes,
+  nombreSalaries,
+  patronSurLesChantiers,
+});
+
+essai("allumé, le patron compte parmi les gens", () => {
+  assert.deepEqual(effectifDe(entreprise(2, 2, true)), { capacite: 2, personnes: 3 });
+});
+
+essai("éteint, rien ne change pour un compte existant", () => {
+  assert.deepEqual(effectifDe(entreprise(2, 2, false)), { capacite: 2, personnes: 2 });
+});
+
+essai("sans salarié, il n'y a rien à cocher : le réglage ne compte pas", () => {
+  // La planche : « À zéro, la ligne Vous part avec eux : seul, il n'y a rien à cocher. »
+  assert.equal(patronSeCoche(entreprise(2, 0, true)), false);
+  assert.deepEqual(effectifDe(entreprise(2, 0, true)), { capacite: 2, personnes: 0 });
+  assert.equal(patronSeCoche(entreprise(2, 1, true)), true);
+  assert.equal(patronSeCoche(entreprise(2, 1, false)), false);
+});
+
+essai("son collègue avec sa case : lui et un gars sur un chantier laissent la place du troisième", () => {
+  const effectif = effectifDe(entreprise(2, 2, true));
+  assert.equal(placesPrises(demi(1, 2), effectif), 1);
+  assert.equal(placesPrises(demi(1, 3), effectif), 2);
+});
+
+essai("le patron a le rang 0, qu'aucun salarié ne porte", () => {
+  assert.equal(RANG_DU_PATRON, 0);
+  assert.equal(libelleSalarie({ rang: RANG_DU_PATRON, nom: null }, 3), null);
+});
+
+essai("sur une demi-journée, le patron s'écrit « Vous », les salariés gardent leur nom", () => {
+  const salaries = [{ rang: 1, nom: "Karim" }, { rang: 2, nom: null }];
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, salaries, 2, { nom: null, vuParLuiMeme: true }), "Vous");
+  assert.equal(nomDeLaCoche(1, salaries, 2, { nom: null, vuParLuiMeme: true }), "Karim");
+  assert.equal(nomDeLaCoche(2, salaries, 2, { nom: null, vuParLuiMeme: true }), "Salarié 2");
+});
+
+essai("un salarié qui lit le planning ne se voit pas appeler « Vous » à la place du patron", () => {
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: null, vuParLuiMeme: false }), "Le patron");
+  assert.equal(nomDeLaCoche(1, [{ rang: 1, nom: "Karim" }], 2, { nom: null, vuParLuiMeme: false }), "Karim");
+});
+
+// **Sa demande du 7 décembre 2026** : *« si l'utilisateur a envie de mettre son
+// prénom plutôt que vous, c'est possible ? Il faut que ça le soit. »* Le nom
+// tapé sur la ligne « Vous » remplace « Vous » pour lui ET « Le patron » pour
+// ses salariés : c'est le même homme, qu'on le lise d'un côté ou de l'autre.
+essai("le prénom qu'il a tapé remplace « Vous », et « Le patron » chez ses salariés", () => {
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "Florian", vuParLuiMeme: true }), "Florian");
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "Florian", vuParLuiMeme: false }), "Florian");
+});
+
+essai("un nom fait d'espaces vaut un nom effacé : « Vous » revient", () => {
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "   ", vuParLuiMeme: true }), "Vous");
+  assert.equal(nomDeLaCoche(RANG_DU_PATRON, [], 2, { nom: "  Flo ", vuParLuiMeme: true }), "Flo");
+});
+
+// **Sur un papier, jamais « Vous »** (sa réponse du 7 décembre 2026 : *« oui
+// je veux y figurer »*, sur la fiche de sécurité et la fiche du chantier). Un
+// papier n'a pas de lecteur : le nom qu'il s'est donné, sinon celui de son
+// compte, et « Le patron » seulement quand il n'y a ni l'un ni l'autre.
+essai("sur un papier : le nom qu'il s'est donné, sinon celui de son compte", () => {
+  assert.equal(nomDuPatronSurUnPapier("Florian", "Florian Martins"), "Florian");
+  assert.equal(nomDuPatronSurUnPapier(null, "Florian Martins"), "Florian Martins");
+  assert.equal(nomDuPatronSurUnPapier("  ", " Florian Martins "), "Florian Martins");
+  assert.equal(nomDuPatronSurUnPapier(null, null), "Le patron");
+  assert.equal(nomDuPatronSurUnPapier(null, "  "), "Le patron");
+});
+
+essai("son nom ne déborde jamais sur un salarié", () => {
+  const salaries = [{ rang: 1, nom: null }];
+  assert.equal(nomDeLaCoche(1, salaries, 2, { nom: "Florian", vuParLuiMeme: true }), "Salarié 1");
+});
+
+essai("« Vous » se coche en premier, et seulement quand il part sur les chantiers", () => {
+  const salaries = [{ rang: 1, nom: "Karim" }, { rang: 2, nom: "Lucas" }];
+  assert.deepEqual(
+    lignesACocher(salaries, true).map((l) => l.rang),
+    [RANG_DU_PATRON, 1, 2]
+  );
+  assert.deepEqual(lignesACocher(salaries, false).map((l) => l.rang), [1, 2]);
 });
 
 essai("la phrase des salariés ne parle jamais d'équipes", () => {
