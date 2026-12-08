@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-08
 
+- **Mes tarifs dit qu’un tarif de main d’œuvre ne compte pas** (`mainDoeuvreNonComptee`, `src/lib/tarif-main-oeuvre.ts` ; `ReglagesClient.tsx`). Un tarif dont le nom parle de main d’œuvre, sans unité ou avec une unité libre (« Homme »), porte « Pas compté comme main d’œuvre. » et « Passer en jour/homme », sous la ligne et au-dessus de l’unité quand elle est ouverte. Une unité choisie dans la liste n’est pas signalée : 45 € de l’heure passés en jour/homme d’un appui feraient un devis faux. Sur sa branche, sans batterie à sa demande : pas encore sur `main`.
 - **Planche « Pas compté comme main d’œuvre »** (`appli/soignee/main-oeuvre-pas-comptee.html`), posée sur le vrai écran Mes tarifs figé. Sa question : sa ligne « Main d’œuvre » restait « à chiffrer ». Cause : son tarif portait l’unité libre « Homme », or seul « jour/homme » désigne la main d’œuvre (`src/lib/tarif-main-oeuvre.ts`, règle inchangée depuis août), et l’écran ne le disait pas. La planche ajoute un avis et le geste « Passer en jour/homme ». Rien n’est codé.
 
 ## 2026-12-07
