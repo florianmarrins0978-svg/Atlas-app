@@ -31,17 +31,24 @@
 
 Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fec-import.ts` passe un encaissement client sans facture (un acompte sur devis) en 512/411, part de TVA nulle, alors que `src/lib/exigibilite-tva.ts` dit qu'un acompte sur devis porte sa propre TVA, due à l'encaissement. Peut-être comptée ailleurs (Ma TVA). Argent, donc niveau 3 : reproduire d'abord (un devis, un acompte, le FEC du mois), test rouge, puis seulement corriger.
 
-## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : Poser, et la durée
+## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : Poser, et la durée, SA version
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Sa réponse : *« 3 oui »*, la planche d'abord. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, sans durée, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). **Rien n'est codé.**
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). **Rien n'est codé.**
+
+**La première planche (A : la ligne choisit puis la durée ; B : Poser lit les cases) a reçu sa réponse le soir même** : *« si le client a déjà une durée, pourquoi je peux poser seulement la demi-journée ? Ça risque d'induire en erreur »*, et sa version, seule montrée désormais :
 
 | | Ce que la planche montre |
 |---|---|
-| Aujourd'hui | Matin coché, Poser sur M. Faucher : une journée |
-| A | une ligne dit « Choisir » et retient le client comme la recherche (« Changer ») ; la durée n'apparaît qu'ensuite, Poser en bas pose. Un geste de plus, aucune case qui ment |
-| B | Poser reste d'un geste sur la ligne et lit les cases ; chaque ligne dit sous son nom la durée qu'elle prendra (« une journée » sans case, « le matin » Matin coché) |
+| la liste | « Choisir » sur chaque ligne ; la durée n'apparaît qu'une fois le client retenu |
+| M. Faucher (une journée en base) | retenu, « Changer » à droite ; « Durée du chantier : Une journée », Matin ET Après-midi déjà cochés ; Poser pose la journée |
+| une moitié décochée | « Une demi-journée reste à poser. » sous les cases ; Poser pose l'autre moitié, la demi-journée restante attend dans le tiroir (il compte toujours 3) |
+| Mme Bracquemont (durée vide en base) | rien de coché, « À choisir » : les cases disent sa durée, comme pour un client cherché |
 
-**Ce que son choix ouvrira** (niveau 3 : planning, donc `planifierChantierAction` et sa revalidation) : A ne change que l'écran (la ligne retient, la pose passe par la durée choisie : il faut donc que l'action de pose d'un chantier en attente accepte une durée) ; B aussi, et la règle « case cochée sinon sa durée » vit une fois dans `src/lib/`, lue par la ligne et par l'action. Dans les deux, ce lot attend que « Ajouter dans la carte » soit sur `main`.
+**Ce que l'appli sait déjà, lu dans le code** : une demi-journée qui attend une place existe depuis le 10 septembre (`creneaux_chantier`, migration 0085 ; `demiJourneesAPoser`, `src/lib/creneaux-chantier.ts`) ; la liste « En attente d'un jour » la montre déjà, « ½ journée à poser », « Prendre » (`AjoutAuJour.tsx`). `dureeDemiJournees` reste ce que le chantier DEMANDE ; poser moins écrit moins de créneaux, et l'écart est le reste. **Pas de migration attendue**, à prouver au codage.
+
+**Ce qui l'empêche aujourd'hui** : `planifierDansLaTransaction` (`chantiers.ts`) écrit toujours `creneauxDuChantier(départ, durée)`, le bloc entier ; `choix.demi` ne décide que du départ. Sa décision du 10 septembre l'avait voulu (*« Matin sur un chantier d'une journée réservait une demi-journée, sans un mot »*, §308) : sa version garde la durée et DIT le reste, ce qui lève le « sans un mot ».
+
+**Encore à trancher avec lui** : un chantier de plusieurs jours (les cases ne disent qu'un jour : la suite continue-t-elle seule les jours d'après, comme aujourd'hui ?) ; un chantier d'une demi-journée (quelle moitié cochée d'office ; ma proposition : la première libre du jour). **Ce que son « oui » ouvrira** : niveau 3 (planning, `planifierChantierAction` et sa revalidation) ; la règle « cases d'office selon la durée, reste = durée moins posé » une fois dans `src/lib/`, lue par l'écran et par l'action ; ce lot attend que « Ajouter dans la carte » soit sur `main`.
 
 ## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : envoyer un devis sans date
 
