@@ -10,7 +10,10 @@ Sa demande : *« Fais une maquette »*, pour le micro du devis à la voix d'un c
 
 **Pour le code** : dans `FormulaireNouveauChantier.tsx`, le bloc qui porte `devis-a-la-voix` et l'anneau. A : son ordre dans la colonne. B : `position: sticky`, `bottom` à la hauteur de la barre (`--atlas-barre`) hors feuille, 0 dans la feuille, un fond crème et un fondu de 18 px au-dessus ; ses marges rendent ce que le fond ajoute, pour que rien ne bouge quand il n'est pas collé. À regarder alors : la dictée (le disque d'envoi se pose à la place du micro, `test-anneau-dictee-e2e.ts`), et la zone de sécurité du bas de son iPhone dans la feuille.
 
-## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : pas compté comme main d’œuvre
+## ⏳ CODÉ LE 8 DÉCEMBRE 2026, ATTEND SA BATTERIE : pas compté comme main d’œuvre
+
+**Choisie et codée le jour même**, sur sa consigne *« Code ça pas de batterie »* : branche `claude/clever-maxwell-83miky`, commit « Dire sur Mes tarifs qu'un tarif de main d'œuvre ne compte pas ». `mainDoeuvreNonComptee` (`src/lib/tarif-main-oeuvre.ts`, suite `test-tarif-main-oeuvre.ts` rouge puis verte), l'avis `AvisMainOeuvre` dans `ReglagesClient.tsx`. Types, lint, tirets, couches, chartes : verts. Écran regardé sur la base de démo : avis replié, avis ouvert, « Passer en jour/homme » enregistre l'unité et l'avis part. **Niveau 3 (argent) : pas sur `main` tant que la batterie n’est pas jouée, sur son « oui ».** Une unité choisie dans la liste (heure, forfait) ne déclenche pas l’avis : la passer en jour/homme d’un appui fausserait le prix.
+
 
 Sa question : *« pourquoi il lit pas ma main d'œuvre ? »*. Son tarif « Mains d’œuvre, 400 €, par Homme » porte l’unité libre « Homme » ; seul « jour/homme » désigne la main d’œuvre (`auJourParHomme`, `src/lib/tarif-main-oeuvre.ts`), donc sa ligne « Main d’œuvre » du devis reste à chiffrer, sans un mot à l’écran. Son remède immédiat : passer l’unité en jour/homme.
 
