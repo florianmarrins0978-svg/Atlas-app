@@ -23,6 +23,13 @@ Sa question : *« pourquoi il lit pas ma main d'œuvre ? »*. Son tarif « Mains
 ## ⏳ L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS : CODÉS, BATTERIE À AUTORISER (8 décembre 2026)
 
 `lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §657, `docs/lot-accessoire-au-bon-travail.md`). Avec lui, la règle commune de rédaction des libellés (`ARCHITECTURE.md` §658). Niveau 3 : une seule `npm run verifier:avant-livraison` pour les deux, **sur son « oui » seulement** (le 8 décembre : *« ne lance pas de batterie »*), puis `main`. Puis le juger en dictant sur son espace. Le nom répété (« Évacuation » puis « Évacuation des déchets de… ») est corrigé aussi (§659).
+## ⏳ JOURS TRAVAILLÉS : DE L'INSCRIPTION À AUJOURD'HUI, CODÉ, BATTERIE À JOUER AVEC SON OUI (8 décembre 2026)
+
+Sa capture du 7 : Jean et Pierre à 22 jours, jamais mis au planning ; sa réponse du 8 : rien avant l'inscription. Corrigé sur `claude/relaxed-mayer-04tfi8` : le compte va de l'inscription à aujourd'hui, l'écran et le PDF disent « Du 3 au 8 décembre, 4 jours ouvrés sur 22 » (`ARCHITECTURE.md` §654). `test-jours-travailles` rouge puis vert, types et lint verts, PDF rendu et regardé. `test-jours-travailles-repo` adapté (entreprises vieillies) et pas joué : il vide la base. **Niveau 3** : la batterie, **avec son oui**, puis `main`. **Écran pas regardé ICI** : le serveur demande aussi son oui.
+
+**Restent à lui** : un jour sans chantier au planning compte travaillé (au dépôt, son choix du 5 novembre) ; s'il veut que seul le planning compte, c'est un autre calcul, à dessiner. Et la date d'entrée ou de sortie d'un salarié, toujours inconnue (plus bas, « hors du compte, à dire »).
+
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
 
 ## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
 
