@@ -21,10 +21,28 @@
 //     police mot à mot : elle se choisit une fois pour tout le devis
 //     (`src/lib/allure-documents.ts`).
 //
-// Les polices proposées sont les SIX de l'allure de ses documents, et rien
-// d'autre : ce sont les seules que le PDF sait embarquer. Leurs fichiers sont
-// ceux du PDF (`src/server/pdf/polices/`). La taille normale d'une ligne, sur
-// le PDF, est de 9 points (`document-commun.ts`), et 16 px à l'écran.
+// Sa réponse du même soir, sur A : *« la police et la taille, un bandeau
+// déroulant, on clique dessus et on fait défiler ; toutes les polices de Word
+// si ça n'alourdit pas l'application, sinon une quinzaine, une vingtaine ; les
+// couleurs, qu'il y en ait plein, et ouvrir le spectre pour choisir exactement
+// celle qu'on voudrait »*. Et : *« les petits traits avec 1, 2, 3 font juste un
+// petit espace »*. C'était un défaut de la planche : la feuille de l'appli
+// (Tailwind) ôte la puce de toute liste, et elle ne la remettait pas.
+//
+// LES POLICES DE WORD NE PEUVENT PAS VENIR. Calibri, Cambria, Arial, Times New
+// Roman… appartiennent à Microsoft et à Monotype : leur licence ne permet pas
+// de les servir depuis une autre application, ni de les mettre sur le serveur
+// qui fabrique le PDF ; et son iPhone ne les a pas. On propose donc vingt
+// polices libres (licence OFL, qui permet tout cela), dont neuf ont été
+// dessinées pour REMPLACER une police de Word, à la même chasse : Carlito
+// pour Calibri, Tinos pour Times New Roman… La liste le dit à côté du nom.
+// Leurs fichiers sont ceux de Fontsource 5.3.1, en latin, 400 et 700
+// (`appli/polices/`, licences dans `appli/polices/licences/`). Le navigateur
+// ne charge une police que si un texte l'emploie : une vingtaine ne pèse rien
+// tant qu'on ne l'ouvre pas.
+//
+// La taille normale d'une ligne, sur le PDF, est de 9 points
+// (`document-commun.ts`), et 16 px à l'écran.
 //
 // Les enveloppes des lignes perdent leur hauteur maximale : c'est l'écran
 // corrigé le même jour (`ARCHITECTURE.md` §661).
@@ -37,7 +55,6 @@ import { composer } from "../../../scripts/planche-figee/composer.mjs";
 
 const [SORTIE] = process.argv.slice(2);
 const SOURCE = fileURLToPath(new URL("../../devis-glisser-une-ligne.html", import.meta.url));
-const POLICES = fileURLToPath(new URL("../../../src/server/pdf/polices/", import.meta.url));
 const brut = readFileSync(SOURCE, "utf8");
 
 // La feuille de l'appli, sans le style de planche que `composer` repose.
@@ -69,36 +86,100 @@ Cohabitation avec la maison et la rue.
 Eŕable:
 Réhausse des couronnes et reduction des branches côté maison`;
 
-// Les six de `TYPOGRAPHIES`, dans son ordre. « Celle d'aujourd'hui » est celle
-// de l'appareil : elle n'embarque rien.
+// « Celle d'aujourd'hui » est celle de l'appareil : elle n'embarque rien.
+// « comme » : la police de Word qu'elle a été dessinée pour remplacer.
 const FAMILLES = [
-  { nom: "Celle d'aujourd'hui", famille: null },
-  { nom: "Inter", famille: "Inter", fichier: "inter" },
-  { nom: "Lato", famille: "Lato", fichier: "lato" },
-  { nom: "Archivo Narrow", famille: "Archivo Narrow", fichier: "archivo-narrow" },
-  { nom: "EB Garamond", famille: "EB Garamond", fichier: "eb-garamond" },
-  { nom: "Merriweather", famille: "Merriweather", fichier: "merriweather" },
+  { nom: "Celle d'aujourd'hui" },
+  { nom: "Archivo Narrow", fichier: "archivo-narrow", comme: "Arial Narrow" },
+  { nom: "Arimo", fichier: "arimo", comme: "Arial" },
+  { nom: "Arvo", fichier: "arvo", comme: "Rockwell" },
+  { nom: "Caladea", fichier: "caladea", comme: "Cambria" },
+  { nom: "Carlito", fichier: "carlito", comme: "Calibri" },
+  { nom: "Comic Neue", fichier: "comic-neue", comme: "Comic Sans" },
+  { nom: "Cousine", fichier: "cousine", comme: "Courier New" },
+  { nom: "EB Garamond", fichier: "eb-garamond", comme: "Garamond" },
+  { nom: "Gelasio", fichier: "gelasio", comme: "Georgia" },
+  { nom: "Inter", fichier: "inter" },
+  { nom: "Jost", fichier: "jost", comme: "Futura" },
+  { nom: "Lato", fichier: "lato" },
+  { nom: "Libre Franklin", fichier: "libre-franklin", comme: "Franklin Gothic" },
+  { nom: "Lora", fichier: "lora" },
+  { nom: "Merriweather", fichier: "merriweather" },
+  { nom: "Montserrat", fichier: "montserrat" },
+  { nom: "Open Sans", fichier: "open-sans" },
+  { nom: "Roboto", fichier: "roboto" },
+  { nom: "Tinos", fichier: "tinos", comme: "Times New Roman" },
 ];
 const fontes = FAMILLES.filter((f) => f.fichier)
   .flatMap((f) =>
     [400, 700].map(
       (graisse) =>
-        `@font-face { font-family: "${f.famille}"; font-weight: ${graisse}; font-display: swap; src: url(data:font/ttf;base64,${readFileSync(
-          `${POLICES}${f.fichier}-${graisse}.ttf`
-        ).toString("base64")}) format("truetype"); }`
+        `@font-face { font-family: "${f.nom}"; font-weight: ${graisse}; font-display: swap; src: url("polices/${f.fichier}-${graisse}.woff2") format("woff2"); }`
     )
   )
   .join("\n");
 
+// Les tailles de Word, en points, jusqu'à 28. Celles d'après (36, 48, 72)
+// sont faites pour une affiche : dans la colonne d'une ligne de devis, un mot
+// comme « suppression » s'y coupe en trois, à l'écran comme sur le PDF.
+const TAILLES = [8, 9, 10, 10.5, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28];
+
+// LES COULEURS. D'abord celles de ses documents (l'encre, l'or et les deux
+// teintes de l'allure), puis un nuancier : une rangée de gris, et dix teintes
+// en cinq clartés. Il se calcule en OKLCH, où une même clarté se VOIT pareille
+// d'une teinte à l'autre (en HSL, un jaune et un bleu « à 50 % » n'ont rien
+// de commun), puis chaque couleur est ramenée dans ce qu'un écran sait peindre.
+const enRgb = (L, C, h) => {
+  const lineaire = (c) => {
+    const a = c * Math.cos((h * Math.PI) / 180), b = c * Math.sin((h * Math.PI) / 180);
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const t = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    return [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * t,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * t,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * t,
+    ];
+  };
+  let c = C, lin = lineaire(c);
+  while (c > 0 && lin.some((x) => x < 0 || x > 1)) lin = lineaire((c = Math.max(0, c - 0.002)));
+  const gamma = (x) => { const v = Math.min(1, Math.max(0, x)); return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)); };
+  return lin.map(gamma);
+};
+const nuance = ([r, g, b], nom) => ({ hexa: "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join(""), rgb: `rgb(${r}, ${g}, ${b})`, nom });
+const depuisHexa = (hexa, nom) => nuance(hexa.slice(1).match(/../g).map((x) => parseInt(x, 16)), nom);
+const SES_COULEURS = [
+  depuisHexa("#1c1c1a", "Noir"),
+  depuisHexa("#b98b47", "Doré"),
+  depuisHexa("#2f3b2f", "Vert pin"),
+  depuisHexa("#6e2433", "Bordeaux"),
+];
+const TEINTES = [
+  [27, "rouge"], [55, "orange"], [85, "ambre"], [110, "jaune"], [140, "vert"],
+  [170, "vert d’eau"], [215, "bleu ciel"], [255, "bleu"], [295, "violet"], [345, "rose"],
+];
+const CLARTES = [
+  [0.88, 0.07, "très clair"], [0.76, 0.12, "clair"], [0.63, 0.16, ""], [0.5, 0.15, "foncé"], [0.37, 0.11, "très foncé"],
+];
+const NUANCIER = [
+  [1, 0.95, 0.87, 0.77, 0.66, 0.55, 0.44, 0.33, 0.22, 0].map((L, i) => nuance(enRgb(L, 0, 0), i === 0 ? "blanc" : i === 9 ? "noir" : "gris " + i)),
+  ...CLARTES.map(([L, C, mot]) => TEINTES.map(([h, nom]) => nuance(enRgb(L, C, h), mot ? `${nom} ${mot}` : nom))),
+];
+
 const STYLE = `
 ${fontes}
-[data-fs="zone"] { white-space: pre-wrap; min-height: 23px; cursor: text; -webkit-user-select: text; user-select: text; caret-color: var(--atlas-or, #B98B47); outline: none; }
+[data-fs="zone"] { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 23px; cursor: text; -webkit-user-select: text; user-select: text; caret-color: var(--atlas-or, #B98B47); outline: none; }
 [data-fs="zone"]:focus { background: var(--voile-champ); }
 [data-fs="zone"] b, [data-fs="zone"] strong { font-weight: 700; }
 [data-fs="zone"] u { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 [data-fs="zone"] strike { text-decoration-thickness: 1px; }
-[data-fs="zone"] ul, [data-fs="zone"] ol { margin: 0; padding-left: 1.3em; }
-[data-fs="zone"] li::marker { color: var(--atlas-or, #B98B47); }
+/* La feuille de l'appli ôte la puce de toute liste : sans la remettre, une
+   liste n'est qu'un retrait, et c'est ce qu'il a vu le 8 décembre. */
+[data-fs="zone"] ul { list-style: disc outside; }
+[data-fs="zone"] ol { list-style: decimal outside; }
+[data-fs="zone"] ul, [data-fs="zone"] ol { margin: 0; padding-left: 1.4em; }
+[data-fs="zone"] li { padding-left: 0.15em; }
+[data-fs="zone"] li::marker { color: var(--atlas-or, #B98B47); font-variant-numeric: tabular-nums; }
 [data-fs="zone"] ::selection { background: color-mix(in srgb, var(--atlas-or, #B98B47) 32%, transparent); }
 .fs-corrige { text-decoration: underline 2px; text-underline-offset: 3px; animation: fs-corrige 2.6s ease-out forwards; }
 @keyframes fs-corrige { 0%, 55% { text-decoration-color: var(--atlas-or, #B98B47); } 100% { text-decoration-color: transparent; } }
@@ -135,8 +216,41 @@ ${fontes}
   background: var(--atlas-card, #faf9f5); color: var(--atlas-ink, #1c1c1a); font: inherit; font-size: 15px; white-space: nowrap; cursor: pointer;
   font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; transition: background-color 140ms ease, border-color 140ms ease; }
 .fs-choix[aria-pressed="true"] { border-color: var(--atlas-or, #B98B47); background: var(--atlas-rustTint, #ece9e1); }
-.fs-pastille { width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.fs-pastille span { width: 24px; height: 24px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08); }
+
+.fs-deroulant { position: relative; display: block; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0; border-bottom: 1px solid var(--atlas-line, rgba(28,28,26,0.12)); }
+.fs-deroulant[hidden] { display: none; }
+.fs-ligne { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 18px 0 14px;
+  border: 0; background: transparent; color: var(--atlas-ink, #1c1c1a); font: inherit; font-size: 17px; text-align: left; cursor: pointer;
+  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; transition: background-color 140ms ease; }
+.fs-ligne[aria-pressed="true"] { background: var(--atlas-rustTint, #ece9e1); }
+.fs-ligne:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: -2px; }
+.fs-ligne svg { width: 18px; height: 18px; fill: none; stroke: var(--atlas-or, #B98B47); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
+.fs-ligne[aria-pressed="true"] svg { opacity: 1; }
+.fs-ligne .fs-comme { font-family: var(--font-body); font-size: 13px; color: var(--atlas-muted, #8a8578); }
+
+.fs-palette { padding: 12px; }
+.fs-grille { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.fs-grille + .fs-grille { margin-top: 14px; }
+.fs-case { aspect-ratio: 1; min-height: 28px; padding: 0; border: 0; border-radius: 6px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(28,28,26,0.1);
+  -webkit-tap-highlight-color: transparent; }
+.fs-case[aria-pressed="true"] { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
+.fs-case:focus-visible { outline: 2px solid var(--atlas-ink, #1c1c1a); outline-offset: 2px; }
+.fs-autre { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin-top: 12px; padding: 0 4px; border: 0; background: transparent;
+  color: var(--atlas-ink, #1c1c1a); font: inherit; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fs-arc { width: 26px; height: 26px; border-radius: 999px; background: conic-gradient(#f43, #fb2, #ee3, #4c4, #2cd, #36f, #a3f, #f3a, #f43); box-shadow: inset 0 0 0 1px rgba(28,28,26,0.1); }
+.fs-spectre[hidden] { display: none; }
+.fs-spectre { display: grid; gap: 14px; margin-top: 8px; }
+.fs-sv { position: relative; height: 150px; border-radius: 8px; touch-action: none; cursor: crosshair;
+  background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(var(--h, 30) 100% 50%)); }
+.fs-teinte { position: relative; height: 28px; border-radius: 999px; touch-action: none; cursor: pointer;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.fs-curseur { position: absolute; top: 50%; width: 24px; height: 24px; border-radius: 999px; border: 2px solid #fff; transform: translate(-50%, -50%);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.35); pointer-events: none; }
+.fs-apercu-ligne { display: flex; align-items: center; gap: 12px; }
+.fs-apercu { width: 36px; height: 36px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(28,28,26,0.1); }
+.fs-hexa { flex: 1; font-variant-numeric: tabular-nums; letter-spacing: 0.04em; color: var(--atlas-ink, #1c1c1a); font-size: 15px; }
+.fs-appliquer { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--atlas-or, #B98B47); background: var(--atlas-rustTint, #ece9e1);
+  color: var(--atlas-ink, #1c1c1a); font: inherit; font-size: 15px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 `;
 
 // Dessinées au trait, du même pinceau que l'appli (1,6 px, bouts ronds).
@@ -150,6 +264,7 @@ const ICONES = {
   effacer: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h12M11 5l-3 14"/><path d="m14 14 6 6M20 14l-6 6"/></svg>',
   surligner:
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 4.5 5 5-8 8H7v-4.5z"/><path d="m7 13-2.5 2.5V18h2.5"/><path d="M3.5 21.5h17" stroke="var(--atlas-or, #B98B47)" stroke-opacity="0.55" stroke-width="3"/></svg>',
+  coche: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   chevron: '<svg class="fs-chevron" viewBox="0 0 10 10" aria-hidden="true"><path d="m2.5 3.8 2.5 2.5 2.5-2.5"/></svg>',
 };
 
@@ -236,11 +351,14 @@ const SCRIPT_EN_PLUS = `
       if (ETATS[c]) o.setAttribute("aria-pressed", String(!!choixDans(z) && document.queryCommandState(ETATS[c])));
       if (c === "surligne") o.setAttribute("aria-pressed", String(estSurligne(z)));
     });
-    b.querySelectorAll("[data-fs-famille]").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.fsFamille === famille || (!o.dataset.fsFamille && !/Inter|Lato|Archivo|Garamond|Merriweather/.test(famille)))));
+    const connues = [...b.querySelectorAll("[data-fs-famille]")].map((o) => o.dataset.fsFamille).filter(Boolean);
+    const sienne = connues.includes(famille) ? famille : "";
+    b.querySelectorAll("[data-fs-famille]").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.fsFamille === sienne)));
     b.querySelectorAll("[data-fs-taille]").forEach((o) => o.setAttribute("aria-pressed", String(Math.abs(Number(o.dataset.fsTaille) - px) < 0.6)));
     b.querySelectorAll("[data-fs-couleur]").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.fsRgb === calcule.color)));
+    // Comme Word : le bouton porte le nom de la police sous le curseur.
     const police = b.querySelector('[data-fs-menu="police"] .fs-nom');
-    if (police) police.style.fontFamily = calcule.fontFamily;
+    if (police) { police.style.fontFamily = calcule.fontFamily; police.textContent = sienne || "Police"; }
     const taille = b.querySelector('[data-fs-menu="taille"] .fs-nombre');
     if (taille) taille.textContent = String(Math.round((px / PX_PAR_POINT) * 2) / 2).replace(".", ",");
     const trait = b.querySelector('[data-fs-menu="couleur"] .fs-trait');
@@ -299,6 +417,7 @@ const SCRIPT_EN_PLUS = `
     const cmd = o.dataset.fsCmd, menu = o.dataset.fsMenu;
     if (menu) { ouvrir(menu, o); return; }
     if (cmd === "annuler" || cmd === "retablir") { revenir(z, cmd); fermer(); marquer(); return; }
+    if (cmd === "autre-couleur") { basculerSpectre(o); return; }
     const s = getSelection();
     const vide = !s.rangeCount || s.isCollapsed;
     if (cmd === "effacer" && vide) { dire(QUE_CHOISIR); return; }
@@ -311,6 +430,7 @@ const SCRIPT_EN_PLUS = `
       else if (o.dataset.fsFamille !== undefined) executer("fontName", o.dataset.fsFamille || getComputedStyle(z).fontFamily, true);
       else if (o.dataset.fsTaille) { tailleVoulue = Number(o.dataset.fsTaille); executer("fontSize", "7", true); tailleEnClair(z); }
       else if (o.dataset.fsCouleur) executer("foreColor", o.dataset.fsCouleur, true);
+      else if (cmd === "appliquer-couleur") { const hexa = enHexa(hsvEnRgb(spectre.h, spectre.s, spectre.v)); executer("foreColor", hexa, true); retenirCouleur(hexa); }
       else if (o.dataset.fsSymbole) executer("insertText", o.dataset.fsSymbole, false);
       else if (cmd === "corriger") {
         const { fautes, espaces } = corriger(z);
@@ -319,13 +439,83 @@ const SCRIPT_EN_PLUS = `
         poserChoix(z, null);
       }
     } finally { enGeste = false; }
-    if (o.dataset.fsFamille !== undefined || o.dataset.fsTaille || o.dataset.fsCouleur || o.dataset.fsSymbole) fermer();
+    if (o.dataset.fsFamille !== undefined || o.dataset.fsTaille || o.dataset.fsCouleur || o.dataset.fsSymbole || cmd === "appliquer-couleur") fermer();
     marquer();
     degager();
   };
 
+  // ── Le spectre : choisir exactement sa couleur ──
+  let spectre = { h: 30, s: 0.6, v: 0.7 };
+  const hsvEnRgb = (h, s, v) => { const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); }; return [f(5), f(3), f(1)].map((x) => Math.round(x * 255)); };
+  const rgbEnHsv = (r, g, b) => {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    let h = 0;
+    if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: (h * 60 + 360) % 360, s: max ? d / max : 0, v: max };
+  };
+  const enHexa = (rgb) => "#" + rgb.map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const peindreSpectre = (b) => {
+    const sp = b.querySelector(".fs-spectre");
+    sp.style.setProperty("--h", spectre.h);
+    const point = sp.querySelector(".fs-sv .fs-curseur");
+    point.style.left = spectre.s * 100 + "%"; point.style.top = (1 - spectre.v) * 100 + "%";
+    sp.querySelector(".fs-teinte .fs-curseur").style.left = (spectre.h / 360) * 100 + "%";
+    const hexa = enHexa(hsvEnRgb(spectre.h, spectre.s, spectre.v));
+    point.style.background = hexa;
+    sp.querySelector(".fs-apercu").style.background = hexa;
+    sp.querySelector(".fs-hexa").textContent = hexa;
+  };
+  const basculerSpectre = (o) => {
+    const b = bandeau(), sp = b.querySelector(".fs-spectre");
+    sp.hidden = !sp.hidden;
+    o.setAttribute("aria-expanded", String(!sp.hidden));
+    if (sp.hidden) return;
+    // Il s'ouvre sur la couleur des mots choisis.
+    const [r, g, bl] = getComputedStyle(pointDuChoix(zoneCourante)).color.match(/[0-9.]+/g).map(Number);
+    spectre = rgbEnHsv(r, g, bl);
+    if (spectre.s < 0.05) spectre = { ...spectre, h: spectre.h || 30 };
+    peindreSpectre(b);
+    sp.scrollIntoView({ block: "nearest" });
+  };
+  // Une couleur choisie au spectre se retrouve d'un toucher, en tête du nuancier.
+  const retenirCouleur = (hexa) => {
+    const vos = bandeau().querySelector(".fs-vos");
+    vos.querySelector('[data-fs-couleur="' + hexa + '"][data-recente]')?.remove();
+    const [r, g, bl] = hexa.slice(1).match(/../g).map((x) => parseInt(x, 16));
+    const c = document.createElement("button");
+    c.type = "button"; c.className = "fs-case"; c.dataset.fsCouleur = hexa; c.dataset.recente = "";
+    c.dataset.fsRgb = "rgb(" + r + ", " + g + ", " + bl + ")"; c.style.background = hexa;
+    c.setAttribute("aria-pressed", "false"); c.setAttribute("aria-label", "Votre couleur " + hexa);
+    vos.children[3].after(c);
+    [...vos.querySelectorAll("[data-recente]")].slice(6).forEach((x) => x.remove());
+  };
+  document.addEventListener("pointerdown", (ev) => {
+    const sv = ev.target.closest("[data-fs-sv]"), barre = ev.target.closest("[data-fs-teinte]");
+    const cible = sv || barre;
+    if (!cible) return;
+    ev.preventDefault();
+    cible.setPointerCapture(ev.pointerId);
+    const b = cible.closest(".fs-bandeau");
+    const suivre = (e) => {
+      const r = cible.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      if (sv) { spectre.s = x; spectre.v = 1 - Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)); }
+      else spectre.h = x * 359.9;
+      peindreSpectre(b);
+    };
+    suivre(ev);
+    const fin = () => { cible.removeEventListener("pointermove", suivre); cible.removeEventListener("pointerup", fin); cible.removeEventListener("pointercancel", fin); };
+    cible.addEventListener("pointermove", suivre); cible.addEventListener("pointerup", fin); cible.addEventListener("pointercancel", fin);
+  });
+
   // ── Les rangées qui s'ouvrent au-dessus du bandeau ──
-  const fermer = () => { const b = bandeau(); if (!b) return; b.querySelectorAll(".fs-sous-rangee").forEach((r) => (r.hidden = true)); b.querySelectorAll("[data-fs-menu]").forEach((m) => m.setAttribute("aria-expanded", "false")); };
+  const fermer = () => {
+    const b = bandeau();
+    if (!b) return;
+    b.querySelectorAll("[data-fs-rangee], .fs-spectre").forEach((r) => (r.hidden = true));
+    b.querySelectorAll("[data-fs-menu], .fs-autre").forEach((m) => m.setAttribute("aria-expanded", "false"));
+  };
   const ouvrir = (menu, o) => {
     const b = bandeau();
     const r = b.querySelector('[data-fs-rangee="' + menu + '"]');
@@ -333,8 +523,17 @@ const SCRIPT_EN_PLUS = `
     fermer();
     if (deja) return;
     r.hidden = false; o.setAttribute("aria-expanded", "true");
-    r.querySelector('[aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
-    suite(r); marquer(); degager();
+    marquer();
+    const choisi = r.querySelector('[aria-pressed="true"]');
+    if (r.classList.contains("fs-rangee")) { choisi?.scrollIntoView({ inline: "center", block: "nearest" }); suite(r); }
+    else {
+      // Une liste qui défile : jamais plus haute que la moitié de ce qu'on voit
+      // au-dessus du clavier, et ouverte sur ce qui est choisi.
+      const vu = window.visualViewport ? visualViewport.height : innerHeight;
+      r.style.maxHeight = Math.round(Math.min(320, vu * 0.5)) + "px";
+      r.scrollTop = choisi ? choisi.offsetTop - r.clientHeight / 2 + choisi.offsetHeight / 2 : 0;
+    }
+    degager();
   };
   // Le bord droit se fond tant qu'il reste des outils à faire venir.
   const suite = (r) => { r.dataset.suite = r.scrollLeft + r.clientWidth < r.scrollWidth - 4 ? "oui" : "non"; };
@@ -350,10 +549,14 @@ const SCRIPT_EN_PLUS = `
     const b = bandeau(), z = zoneCourante;
     if (!b || b.hidden || !z) return;
     const s = choixDans(z);
-    let bas = z.getBoundingClientRect().bottom;
-    if (s) { const rr = s.getRangeAt(0).getClientRects(); if (rr.length) bas = rr[rr.length - 1].bottom; }
-    const haut = b.getBoundingClientRect().top;
-    if (bas > haut - 12) window.scrollBy({ top: bas - haut + 24, behavior: "smooth" });
+    const cadre = z.getBoundingClientRect();
+    let dessus = cadre.top, bas = cadre.bottom;
+    if (s) { const rr = s.getRangeAt(0).getClientRects(); if (rr.length) { dessus = rr[0].top; bas = rr[rr.length - 1].bottom; } }
+    // Les mots choisis restent entre le haut de l'écran et le bandeau, dans les
+    // deux sens : une taille annulée peut les avoir laissés au-dessus.
+    const plafond = (window.visualViewport ? visualViewport.offsetTop : 0) + 16, plancher = b.getBoundingClientRect().top - 12;
+    if (bas > plancher && dessus - (bas - plancher) >= plafond) window.scrollBy({ top: bas - plancher, behavior: "smooth" });
+    else if (bas > plancher || dessus < plafond) window.scrollBy({ top: dessus - plafond, behavior: "smooth" });
   };
   if (window.visualViewport) { visualViewport.addEventListener("resize", () => { placer(); degager(); }); visualViewport.addEventListener("scroll", placer); }
 
@@ -375,7 +578,7 @@ const SCRIPT_EN_PLUS = `
   // Le bandeau ne prend pas la main : la sélection reste sous le doigt.
   document.addEventListener("mousedown", (ev) => { if (ev.target.closest(".fs-bandeau")) ev.preventDefault(); }, true);
   document.addEventListener("click", (ev) => {
-    const o = ev.target.closest(".fs-bandeau [data-fs-cmd], .fs-bandeau [data-fs-menu], .fs-bandeau .fs-choix");
+    const o = ev.target.closest(".fs-bandeau [data-fs-cmd], .fs-bandeau [data-fs-menu], .fs-bandeau .fs-choix, .fs-bandeau .fs-ligne, .fs-bandeau .fs-case");
     if (!o) return;
     ev.stopPropagation(); ev.preventDefault();
     faire(o);
@@ -403,7 +606,7 @@ const SCRIPT_EN_PLUS = `
 `;
 
 // Jouée dans la page au moment de composer : elle ne voit rien de ce fichier.
-const retouches = (etat, { description, style, icones, familles }) => {
+const retouches = (etat, { description, style, icones, familles, tailles, sesCouleurs, nuancier }) => {
   const DITS = {
     a: "A : tout ce que Word propose, dans un bandeau posé sur le clavier.",
     b: "B : l’essentiel, et deux outils pour vos devis. La police se choisit une fois pour tout le devis, dans les réglages des documents.",
@@ -444,11 +647,23 @@ const retouches = (etat, { description, style, icones, familles }) => {
   const POINT = 16 / 9;
   const px = (pt) => Math.round(pt * POINT * 10) / 10;
 
+  // A : la police et la taille se déroulent, comme dans Word, et défilent.
+  const deroulant = (cle, contenu, nom) =>
+    `<div class="fs-deroulant" data-fs-rangee="${cle}" role="group" aria-label="${nom}" hidden>${contenu}</div>`;
+  const ligne = (attrs, contenu, nom, apres = "") =>
+    `<button type="button" class="fs-ligne" ${attrs} aria-pressed="false"${nom ? ` aria-label="${nom}"` : ""}>${icones.coche}${contenu}<span class="fs-comme">${apres}</span></button>`;
   const polices = familles
-    .map((f) => choix(`data-fs-famille="${f.famille ?? ""}"`, f.nom, null, f.famille ? `font-family: '${f.famille}'` : ""))
+    .map((f) =>
+      ligne(
+        `data-fs-famille="${f.fichier ? f.nom : ""}"`,
+        f.fichier ? `<span style="font-family: '${f.nom}'">${f.nom}</span>` : `<span>${f.nom}</span>`,
+        null,
+        f.comme ? `comme ${f.comme}` : ""
+      )
+    )
     .join("");
-  const taillesWord = [8, 9, 10, 11, 12, 14, 16, 18, 20]
-    .map((pt) => choix(`data-fs-taille="${px(pt)}"`, String(pt), `${pt} points`))
+  const taillesWord = tailles
+    .map((pt) => ligne(`data-fs-taille="${px(pt)}"`, `<span>${String(pt).replace(".", ",")}</span>`, `${String(pt).replace(".", ",")} points`))
     .join("");
   const taillesConseil = [
     ["Petit", 8],
@@ -457,31 +672,32 @@ const retouches = (etat, { description, style, icones, familles }) => {
   ]
     .map(([mot, pt]) => choix(`data-fs-taille="${px(pt)}"`, mot, null, `font-size: ${Math.min(px(pt), 19)}px`))
     .join("");
-  // L'or et les deux teintes de l'allure de ses documents, et l'encre.
-  const couleurs = [
-    ["Noir", "#1c1c1a", "rgb(28, 28, 26)"],
-    ["Doré", "#b98b47", "rgb(185, 139, 71)"],
-    ["Vert pin", "#2f3b2f", "rgb(47, 59, 47)"],
-    ["Bordeaux", "#6e2433", "rgb(110, 36, 51)"],
-  ]
-    .map(
-      ([nom, hexa, rgb]) =>
-        `<button type="button" class="fs-choix fs-pastille" data-fs-couleur="${hexa}" data-fs-rgb="${rgb}" aria-pressed="false" aria-label="${nom}"><span style="background:${hexa}"></span></button>`
-    )
-    .join("");
+  // Ses couleurs d'abord (et celles qu'il prendra au spectre), puis le nuancier.
+  const kase = (c) =>
+    `<button type="button" class="fs-case" data-fs-couleur="${c.hexa}" data-fs-rgb="${c.rgb}" aria-pressed="false" aria-label="${c.nom}" style="background:${c.hexa}"></button>`;
+  const couleurs =
+    `<div class="fs-grille fs-vos">${sesCouleurs.map(kase).join("")}</div>` +
+    `<div class="fs-grille">${nuancier.flat().map(kase).join("")}</div>` +
+    `<button type="button" class="fs-autre" data-fs-cmd="autre-couleur" aria-expanded="false"><span class="fs-arc" aria-hidden="true"></span>Autre couleur</button>` +
+    `<div class="fs-spectre" hidden>` +
+    `<div class="fs-sv" data-fs-sv role="img" aria-label="Clarté et intensité"><span class="fs-curseur"></span></div>` +
+    `<div class="fs-teinte" data-fs-teinte role="img" aria-label="Teinte"><span class="fs-curseur"></span></div>` +
+    `<div class="fs-apercu-ligne"><span class="fs-apercu" aria-hidden="true"></span><span class="fs-hexa"></span>` +
+    `<button type="button" class="fs-appliquer" data-fs-cmd="appliquer-couleur">Appliquer</button></div>` +
+    `</div>`;
   const symboles = ["m²", "m³", "ø", "°", "×", "½"]
     .map((t) => choix(`data-fs-symbole="${t}"`, t, null))
     .join("");
 
   const BANDEAUX = {
     a:
-      rangee("police", polices, "Police") +
-      rangee("taille", taillesWord, "Taille") +
-      rangee("couleur", couleurs, "Couleur du texte") +
+      deroulant("police", polices, "Police") +
+      deroulant("taille", taillesWord, "Taille") +
+      `<div class="fs-deroulant fs-palette" data-fs-rangee="couleur" role="group" aria-label="Couleur du texte" hidden>${couleurs}</div>` +
       `<div class="fs-rangee" role="toolbar" aria-label="Mise en forme">` +
       annulerRetablir +
       sep +
-      menu("police", '<span class="fs-nom fs-mot" style="padding:0">Police</span>', "Police") +
+      menu("police", '<span class="fs-nom fs-mot" style="padding:0; max-width: 7.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Police</span>', "Police") +
       menu("taille", '<span class="fs-nombre fs-mot" style="padding:0">9</span>', "Taille") +
       sep +
       G + I + S + barre +
@@ -562,7 +778,10 @@ const taille = await composer({
     description: SA_DESCRIPTION,
     style: STYLE,
     icones: ICONES,
-    familles: FAMILLES.map(({ nom, famille }) => ({ nom, famille })),
+    familles: FAMILLES,
+    tailles: TAILLES,
+    sesCouleurs: SES_COULEURS,
+    nuancier: NUANCIER,
   },
   scriptEnPlus: SCRIPT_EN_PLUS,
   sortie: SORTIE,
