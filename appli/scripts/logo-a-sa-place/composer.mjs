@@ -104,7 +104,7 @@ const STYLE = `
    géométrie, si le doigt est SUR le logo (glisser) ou à son coin (grandir).
    Sur un logo de 20 pixels, une poignée qui se prenait seule avalait tout le
    logo, et le glisser le faisait grandir. */
-.ls-poignee { position: absolute; right: -8px; bottom: -8px; width: 16px; height: 16px; border-radius: 999px; pointer-events: none;
+.ls-poignee { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 999px; pointer-events: none;
   background: var(--atlas-card, #faf9f5); box-shadow: inset 0 0 0 2px var(--atlas-or, #B98B47), 0 1px 3px color-mix(in srgb, #1c1c1a 25%, transparent); }
 .ls-guide { position: absolute; pointer-events: none; background: var(--atlas-or, #B98B47); opacity: 0; transition: opacity 120ms ease; }
 .ls-guide.vu { opacity: 0.9; }
@@ -117,13 +117,23 @@ const STYLE = `
 .ls-rang + .ls-rang { box-shadow: inset 0 1px 0 var(--atlas-lineSoft, rgba(28,28,26,0.07)); }
 .ls-rang > span { font-size: 16px; color: var(--atlas-ink, #1c1c1a); }
 .ls-rang[hidden] { display: none; }
-.ls-intensites { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; padding: 4px 0 14px; }
-.ls-intensite { min-height: 44px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; cursor: pointer;
-  background: var(--atlas-card, #faf9f5); color: var(--atlas-ink, #1c1c1a);
-  box-shadow: inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12)); transition: box-shadow 200ms ease;
-  -webkit-tap-highlight-color: transparent; }
-.ls-intensite[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--atlas-rust, #2f3b2f); font-weight: 600; }
-.ls-intensite:focus-visible, .ls-remettre:focus-visible, [data-ls-bascule]:focus-visible, [data-va="placer"]:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
+/* LE CURSEUR DE L'INTENSITÉ (sa demande du 8 décembre : « un curseur qu'on
+   peut déplacer, plus on le déplace, plus c'est visible »). Il n'y en avait
+   aucun dans l'appli : il prend le bouton de l'interrupteur (sa pastille, son
+   ombre) et son vert pour la part remplie, pour se lire comme lui. */
+.ls-curseur { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none;
+  cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; --rempli: 0%; }
+.ls-curseur::-webkit-slider-runnable-track { height: 6px; border-radius: 999px;
+  background: linear-gradient(to right, var(--atlas-plein, #7d9a6d) var(--rempli), color-mix(in srgb, var(--atlas-ink, #1c1c1a) 14%, transparent) var(--rempli)); }
+.ls-curseur::-moz-range-track { height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--atlas-ink, #1c1c1a) 14%, transparent); }
+.ls-curseur::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--atlas-plein, #7d9a6d); }
+.ls-curseur::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 999px;
+  background: var(--atlas-card, #faf9f5); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 10%, transparent), 0 1px 3px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 25%, transparent); }
+.ls-curseur::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 999px;
+  background: var(--atlas-card, #faf9f5); box-shadow: 0 0 0 1px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 10%, transparent), 0 1px 3px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 25%, transparent); }
+.ls-curseur:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; border-radius: 6px; }
+.ls-rang-curseur { padding: 2px 0 8px; }
+.ls-remettre:focus-visible, [data-ls-bascule]:focus-visible, [data-va="placer"]:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .ls-remettre { display: block; width: calc(100% - 44px); margin: 18px 22px 0; min-height: 52px; border: 0; border-radius: 999px; background: none;
   font: inherit; font-size: 16px; font-weight: 600; color: var(--atlas-ink, #1c1c1a); cursor: pointer;
   box-shadow: inset 0 0 0 1.5px var(--atlas-line, rgba(28,28,26,0.12)); }
@@ -132,7 +142,7 @@ const STYLE = `
 .ls-feuille-fond { position: absolute; z-index: -1; pointer-events: none; max-width: none; }
 .ls-feuille-logo { display: block; width: auto; margin-bottom: 6px; object-fit: contain; }
 .ls-feuille-logo[hidden], .ls-feuille-fond[hidden], .ls-prise[hidden] { display: none; }
-@media (prefers-reduced-motion: reduce) { .ls-aide, .ls-guide, .ls-cadre, .ls-intensite { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ls-aide, .ls-guide, .ls-cadre { transition: none; } }
 `;
 
 // L'interrupteur des écrans soignés (`Interrupteur.tsx`), tel que l'appli le peint.
@@ -229,18 +239,14 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs }) => 
     `<div class="ls-prise" data-ls="prise-tete" tabindex="0" role="button" aria-label="Le logo en tête de page"><img data-ls-logo alt=""></div>` +
     `<div class="ls-guide ls-guide-v" data-ls="guide-centre"></div><div class="ls-guide ls-guide-h" data-ls="guide-milieu"></div>` +
     `<div class="ls-guide ls-guide-v" data-ls="guide-gauche"></div><div class="ls-guide ls-guide-v" data-ls="guide-droite"></div>` +
-    `<div class="ls-cadre" data-ls="cadre"><span class="ls-poignee" data-ls="poignee" aria-hidden="true"></span></div>` +
+    `<div class="ls-cadre" data-ls="cadre"></div><span class="ls-poignee" data-ls="poignee" aria-hidden="true"></span>` +
     `</div>` +
     `<p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir.</p>` +
     `<div class="ls-rangs">` +
     `<div class="ls-rang"><span>En tête de page</span>${interrupteurs.tete}</div>` +
     `<div class="ls-rang"><span>En fond de page</span>${interrupteurs.fond}</div>` +
-    `<div class="ls-rang" data-ls="intensites" hidden><div class="ls-intensites" role="group" aria-label="Intensité du fond">` +
-    ["legere:Léger", "moyenne:Moyen", "marquee:Marqué"]
-      .map((c) => c.split(":"))
-      .map(([cle, mot]) => `<button type="button" class="ls-intensite" data-ls-intensite="${cle}" aria-pressed="${cle === "moyenne"}">${mot}</button>`)
-      .join("") +
-    `</div></div></div>` +
+    `<div class="ls-rang ls-rang-curseur" data-ls="intensites" hidden>` +
+    `<input type="range" class="ls-curseur" data-ls="curseur" min="0" max="100" step="1" aria-label="Intensité du fond"></div></div>` +
     `<button type="button" class="ls-remettre" data-ls="remettre" hidden>Remettre le logo comme aujourd'hui</button>` +
     (enregistre ? enregistre.outerHTML : "");
   p.querySelector('[data-ls="page"]').dataset.geometrie = JSON.stringify(geometrie);
@@ -257,29 +263,38 @@ const scriptEnPlus = (logo) => `
   const { L, H, MARGE } = G;
   const DROITE = L - MARGE;
   const RAPPORT = G.tete.w / G.tete.h;
-  const OPACITE = { legere: 0.07, moyenne: 0.12, marquee: 0.2 };
+  // Le curseur va du presque invisible au franchement marqué (sa demande :
+  // « encore plus visible » que les trois intensités d'avant, dont la plus
+  // forte valait 0,2). Au milieu de sa course, le fond d'aujourd'hui.
+  const OPACITE_MIN = 0.03, OPACITE_MAX = 0.6, OPACITE_DU_JOUR = 0.12;
+  const opaciteDuCurseur = (v) => OPACITE_MIN + ((OPACITE_MAX - OPACITE_MIN) * v) / 100;
+  const curseurDeLOpacite = (o) => Math.round(((o - OPACITE_MIN) / (OPACITE_MAX - OPACITE_MIN)) * 100);
   const q = (cle) => page.querySelector('[data-ls="' + cle + '"]');
   const borne = (v, a, b) => Math.min(Math.max(v, a), b);
 
   // Le fond, à sa première pose : au milieu de la largeur, derrière le tableau.
   const fondDuJour = () => { const w = 360, h = w / RAPPORT; return { x: (L - w) / 2, t: 440 - h / 2, w, h }; };
-  const neuf = () => ({ tete: { on: true, ...G.tete }, fond: { on: false, ...fondDuJour(), intensite: "moyenne" }, choisi: "tete" });
+  const neuf = () => ({ tete: { on: true, ...G.tete }, fond: { on: false, ...fondDuJour(), intensite: OPACITE_DU_JOUR }, choisi: "tete" });
   let etat = neuf();
   const estDuJour = () => {
     const n = neuf();
     return etat.tete.on && !etat.fond.on && ["x", "t", "w"].every((c) => Math.abs(etat.tete[c] - n.tete[c]) < 0.05);
   };
 
-  // Les bornes : l'en-tête reste dans les marges et en haut de la page ; le
-  // fond reste sur la page. Le rapport du logo ne change jamais.
+  // Les bornes. Le rapport du logo ne change jamais.
+  // **Sa demande du 8 décembre : « je veux que le logo soit vraiment sur les
+  // bords, il faut me laisser le zoomer encore plus ».** L'en-tête va jusqu'au
+  // bord du papier, et jusqu'à toute sa largeur ; il reste en haut de la page.
+  // Le fond grandit jusqu'à trois fois la page et peut en déborder : le papier
+  // le coupe. Il en garde toujours un morceau, pour qu'on puisse le reprendre.
   const bornerTete = (r) => {
-    let w = borne(r.w, 16 * RAPPORT, Math.min(DROITE - MARGE, 200 * RAPPORT));
-    const h = w / RAPPORT;
-    return { ...r, w, h, x: borne(r.x, MARGE, DROITE - w), t: borne(r.t, MARGE, 240) };
+    const w = borne(r.w, 16 * RAPPORT, L), h = w / RAPPORT;
+    return { ...r, w, h, x: borne(r.x, 0, L - w), t: borne(r.t, 0, 240) };
   };
+  const GARDE = 60;
   const bornerFond = (r) => {
-    const w = borne(r.w, 60, L), h = w / RAPPORT;
-    return { ...r, w, h, x: borne(r.x, 0, L - w), t: borne(r.t, 0, H - h) };
+    const w = borne(r.w, 60, 3 * L), h = w / RAPPORT;
+    return { ...r, w, h, x: borne(r.x, GARDE - w, L - GARDE), t: borne(r.t, GARDE - h, H - GARDE) };
   };
 
   // ── LA RÈGLE DE L'EN-TÊTE ────────────────────────────────────────────────
@@ -298,6 +313,8 @@ const scriptEnPlus = (logo) => `
   };
 
   const poser = (el, x, t, w, h, k) => { el.style.left = x * k + "px"; el.style.top = t * k + "px"; if (w != null) el.style.width = w * k + "px"; if (h != null) el.style.height = h * k + "px"; };
+  // Le coin bas droit du logo, ramené sur la page s'il en sort (dix pixels du bord).
+  const coinVisible = (r, k) => ({ x: Math.min(r.x + r.w, L - 10 / k), y: Math.min(r.t + r.h, H - 10 / k) });
   let guides = {};
   const dessinerPage = () => {
     const k = page.clientWidth / L;
@@ -317,11 +334,14 @@ const scriptEnPlus = (logo) => `
       const r = etat[quoi], prise = q("prise-" + quoi);
       prise.hidden = !r.on;
       poser(prise, r.x, r.t, r.w, r.h, k);
-      if (quoi === "fond") prise.style.opacity = OPACITE[r.intensite];
+      if (quoi === "fond") prise.style.opacity = r.intensite;
     }
-    const cadre = q("cadre"), r = etat[etat.choisi];
-    cadre.hidden = !r.on;
+    const cadre = q("cadre"), poignee = q("poignee"), r = etat[etat.choisi];
+    cadre.hidden = poignee.hidden = !r.on;
     poser(cadre, r.x, r.t, r.w, r.h, k);
+    // La poignée reste sur la page : un fond qui déborde a son coin dehors.
+    const coin = coinVisible(r, k);
+    poser(poignee, coin.x, coin.y, null, null, k);
     poser(q("guide-centre"), L / 2, 0, null, null, k);
     poser(q("guide-gauche"), MARGE, 0, null, null, k);
     poser(q("guide-droite"), DROITE, 0, null, null, k);
@@ -339,14 +359,14 @@ const scriptEnPlus = (logo) => `
       const h = borne(t.h * 0.88, 14, 64);
       logo.style.height = h + "px";
       const libre = f.clientWidth - 32 - h * RAPPORT;
-      const part = DROITE - MARGE - t.w > 0.5 ? (t.x - MARGE) / (DROITE - MARGE - t.w) : 0;
+      const part = L - t.w > 0.5 ? borne(t.x / (L - t.w), 0, 1) : 0.5;
       logo.style.marginLeft = Math.max(0, libre * part) + "px";
       const r = etat.fond;
       fond.hidden = !r.on;
       fond.style.width = (r.w / L) * 100 + "%";
       fond.style.left = (r.x / L) * 100 + "%";
       fond.style.top = (r.t / H) * 100 + "%";
-      fond.style.opacity = OPACITE[r.intensite];
+      fond.style.opacity = r.intensite;
     });
   };
 
@@ -358,7 +378,12 @@ const scriptEnPlus = (logo) => `
       b.firstElementChild.style.transform = oui ? "translateX(20px)" : "none";
     });
     document.querySelectorAll('[data-ls="intensites"]').forEach((r) => (r.hidden = !etat.fond.on));
-    document.querySelectorAll("[data-ls-intensite]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lsIntensite === etat.fond.intensite)));
+    document.querySelectorAll('[data-ls="curseur"]').forEach((c) => {
+      const v = curseurDeLOpacite(etat.fond.intensite);
+      if (Number(c.value) !== v) c.value = String(v);
+      c.style.setProperty("--rempli", v + "%");
+      c.setAttribute("aria-valuetext", Math.round(etat.fond.intensite * 100) + " %");
+    });
     document.querySelectorAll('[data-ls="remettre"]').forEach((b) => (b.hidden = estDuJour()));
   };
 
@@ -376,24 +401,34 @@ const scriptEnPlus = (logo) => `
     const seuil = 8 / k;
     if (Math.abs(r.x + r.w / 2 - L / 2) < seuil) { r.x = L / 2 - r.w / 2; guides.centre = true; }
     if (quoi === "tete") {
-      if (r.x - MARGE < seuil) { r.x = MARGE; guides.gauche = true; }
-      if (DROITE - (r.x + r.w) < seuil) { r.x = DROITE - r.w; guides.droite = true; }
+      // Des deux côtés de la marge : il va maintenant jusqu'au bord du papier.
+      if (Math.abs(r.x - MARGE) < seuil) { r.x = MARGE; guides.gauche = true; }
+      if (Math.abs(DROITE - (r.x + r.w)) < seuil) { r.x = DROITE - r.w; guides.droite = true; }
     } else if (Math.abs(r.t + r.h / 2 - H / 2) < seuil) { r.t = H / 2 - r.h / 2; guides.milieu = true; }
+    // Le bord du papier attire aussi : c'est lui qu'il vise quand il le veut « vraiment sur les bords ».
+    if (Math.abs(r.x) < seuil) r.x = 0;
+    if (Math.abs(r.x + r.w - L) < seuil) r.x = L - r.w;
+    if (Math.abs(r.t) < seuil) r.t = 0;
+    if (quoi === "fond" && Math.abs(r.t + r.h - H) < seuil) r.t = H - r.h;
     return r;
   };
   const borner = (quoi, r) => (quoi === "tete" ? bornerTete(r) : bornerFond(r));
   const centre = (r) => Math.abs(r.x + r.w / 2 - L / 2) < 0.5;
-  const grandir = (quoi, r0, w) => {
+  const grandir = (quoi, r0, voulue) => {
     // Un logo centré le reste quand il grandit ; sinon il grandit depuis son coin.
+    // La taille se borne AVANT de placer : placé d'après la taille voulue, un
+    // logo centré arrivé à son plafond se décentrait (vu en jouant la planche).
+    const w = borner(quoi, { ...r0, w: voulue }).w;
     const r = { ...r0, w, h: w / RAPPORT };
     if (centre(r0)) r.x = L / 2 - w / 2;
     if (geste && geste.pince) { r.x = r0.x + r0.w / 2 - w / 2; r.t = r0.t + r0.h / 2 - r.h / 2; }
     return borner(quoi, r);
   };
 
-  // Ce que le doigt prend, à la géométrie, dans cet ordre : le logo choisi
-  // lui-même, puis son coin, puis le logo d'en-tête (posé au-dessus), puis le
-  // fond. Le logo n'est jamais caché par sa propre poignée.
+  // Ce que le doigt prend, à la géométrie, dans cet ordre : le coin du logo
+  // choisi, puis le logo d'en-tête (posé au-dessus), puis le fond. Le logo
+  // n'est jamais caché par sa propre poignée. Un fond qui couvre toute la page
+  // ne cache pas l'en-tête : c'est l'en-tête qui est dessus.
   const sousLeDoigt = (ev) => {
     const k = page.clientWidth / L, p = page.getBoundingClientRect();
     const x = (ev.clientX - p.left) / k, y = (ev.clientY - p.top) / k;
@@ -401,9 +436,9 @@ const scriptEnPlus = (logo) => `
     const choisi = etat[etat.choisi];
     // Le coin : la poignée est à cheval sur l'angle. Dehors, 24 pixels autour ;
     // dedans, un tiers du petit côté au plus, pour qu'il reste de quoi glisser.
-    const auCoin = Math.hypot(x - choisi.x - choisi.w, y - choisi.t - choisi.h) * k;
+    const coin = coinVisible(choisi, k);
+    const auCoin = Math.hypot(x - coin.x, y - coin.y) * k;
     if (choisi.on && auCoin < (dans(choisi, 0) ? Math.min(14, (Math.min(choisi.w, choisi.h) * k) / 3) : 24)) return { quoi: etat.choisi, coin: true };
-    if (dans(choisi, 0)) return { quoi: etat.choisi };
     if (dans(etat.tete, 12 / k)) return { quoi: "tete" };
     if (dans(etat.fond, 0)) return { quoi: "fond" };
     return null;
@@ -471,9 +506,8 @@ const scriptEnPlus = (logo) => `
   // Les réglages : pris ici, avant le script de la planche.
   document.addEventListener("click", (ev) => {
     const bascule = ev.target.closest("[data-ls-bascule]");
-    const intensite = ev.target.closest("[data-ls-intensite]");
     const remettre = ev.target.closest('[data-ls="remettre"]');
-    if (!bascule && !intensite && !remettre) return;
+    if (!bascule && !remettre) return;
     ev.stopPropagation();
     ev.preventDefault();
     if (bascule) {
@@ -482,10 +516,15 @@ const scriptEnPlus = (logo) => `
       // Allumé, il est pris sous le doigt ; éteint, le doigt passe à l'autre.
       if (etat[quoi].on) etat.choisi = quoi;
       else if (etat.choisi === quoi) etat.choisi = quoi === "tete" ? "fond" : "tete";
-    } else if (intensite) etat.fond.intensite = intensite.dataset.lsIntensite;
-    else { etat = neuf(); if (aide) aide.classList.remove("parti"); }
+    } else { etat = neuf(); if (aide) aide.classList.remove("parti"); }
     tout();
   }, true);
+  document.querySelectorAll('[data-ls="curseur"]').forEach((c) =>
+    c.addEventListener("input", () => {
+      etat.fond.intensite = opaciteDuCurseur(Number(c.value));
+      tout();
+    })
+  );
   tout();
 })();
 `;
