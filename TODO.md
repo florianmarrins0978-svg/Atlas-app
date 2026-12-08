@@ -1,5 +1,17 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : Poser, et la durée
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Sa réponse : *« 3 oui »*, la planche d'abord. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, sans durée, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). **Rien n'est codé.**
+
+| | Ce que la planche montre |
+|---|---|
+| Aujourd'hui | Matin coché, Poser sur M. Faucher : une journée |
+| A | une ligne dit « Choisir » et retient le client comme la recherche (« Changer ») ; la durée n'apparaît qu'ensuite, Poser en bas pose. Un geste de plus, aucune case qui ment |
+| B | Poser reste d'un geste sur la ligne et lit les cases ; chaque ligne dit sous son nom la durée qu'elle prendra (« une journée » sans case, « le matin » Matin coché) |
+
+**Ce que son choix ouvrira** (niveau 3 : planning, donc `planifierChantierAction` et sa revalidation) : A ne change que l'écran (la ligne retient, la pose passe par la durée choisie : il faut donc que l'action de pose d'un chantier en attente accepte une durée) ; B aussi, et la règle « case cochée sinon sa durée » vit une fois dans `src/lib/`, lue par la ligne et par l'action. Dans les deux, ce lot attend que « Ajouter dans la carte » soit sur `main`.
+
 ## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : envoyer un devis sans date
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-date.html`. Sa demande : *« Problème pour le choix des dates à proposer au client, il faut pouvoir envoyer un devis sans proposer de dates »*, puis *« Maquette d'abord »*. Posée sur les vrais écrans figés (base de démonstration, sur son « oui » du 8 décembre ; `appli/scripts/devis-sans-date/` : `figer.mjs` joue le parcours pour de vrai, `composer.mjs` retouche). **Rien n'est codé.**
