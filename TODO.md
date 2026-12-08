@@ -24,11 +24,11 @@
 
 | | Ce que la planche montre |
 |---|---|
-| poser dans le délai | une feuille : « Commencer le jeudi 10 ? », « Lui demander son accord » (le SMS part de son téléphone, comme l'envoi du devis), « Ajouter sans son accord » ou « Choisir un autre jour » |
+| poser dans le délai | une feuille : « Commencer le jeudi 10 ? », « Mme Aubry a 14 jours pour se rétracter, jusqu'au mardi 22 décembre. Pour commencer les travaux avant, il vous faut son accord. » (sa correction du 8 décembre : *« c'est pas elle doit vous le demander, c'est elle doit donner son accord »* ; la page du client garde la formule de la loi, « Je demande expressément ») ; « Lui demander son accord » (le SMS part de son téléphone, comme l'envoi du devis), « Ajouter sans son accord » ou « Choisir un autre jour » |
 | ajouter sans son accord | sa demande du 8 décembre (*« suffit qu'il l'ait eu au téléphone juste avant, il doit pouvoir quand même l'ajouter au planning »*), puis son libellé, *« Change le bouton en ajouter sans son accord »* : posé sans message, sans ligne d'attente ; Cause garde le jour et l'heure du geste. Son libellé est neutre, aucune civilité à lire |
-| en attendant | posé, « Attend l'accord de Mme Aubry » sous le chantier ; la ligne s'ouvre : « Continuer sans son accord » (le même geste ; « Ajouter » mentirait sur un chantier déjà au planning, décidé sans lui) ou « Renvoyer le message » |
+| en attendant | posé, « Attend l'accord de Mme Aubry » sous le chantier, en rouge (sa demande du 8 décembre : *« qu'on le voie bien »*) ; la ligne s'ouvre : « Continuer sans son accord » (le même geste ; « Ajouter » mentirait sur un chantier déjà au planning, décidé sans lui) ou « Renvoyer le message » |
 | chez le client | sur sa page de devis accepté, « Votre intervention » : la case de rétractation qui existe déjà, mot pour mot, puis « Je confirme cette date » ou « Je préfère attendre » |
-| sa réponse | sa demande du 8 décembre (*« il faut que je reçoive une notification »*) : la carte de réponse de l'accueil, comme un devis signé, « Date confirmée » (vert) ou « Préfère attendre » (ambre), « Voir au planning » ; oui, la ligne d'attente s'efface ; attendre, le chantier revient dans « Sans date », « après le 22 décembre » |
+| sa réponse | sa demande du 8 décembre (*« il faut que je reçoive une notification »*) : la carte de réponse de l'accueil, comme un devis signé, « Date confirmée » (vert, « Mme Aubry donne son accord pour commencer le jeudi 10 décembre. ») ou « Préfère attendre » (ambre), « Voir au planning » ; oui, la ligne d'attente s'efface ; attendre, le chantier revient dans « Sans date », « après le 22 décembre » |
 | hors délai, ou client professionnel | rien ne change |
 
 **Décidé sans lui, et dit avec la planche** : le chantier se pose tout de suite, marqué en attente ; un refus le ramène dans « Sans date » ; la même feuille pour Déplacer ; une fois sa demande notée, Déplacer ne redemande rien.
