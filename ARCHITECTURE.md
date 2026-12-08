@@ -39466,3 +39466,26 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le saut de page du devis passe dans `.atlas-chute`** | un second enfant de l'enveloppe ouvrirait une rangée implicite qui ne se refermerait pas ; il tombe désormais avec sa ligne |
 
 Éprouvé par `scripts/test-ligne-retirable-entiere.ts` (sa description, la vraie feuille compilée, 390 px : vu rouge, 199 px cachés ; le retrait vu rouge quand la transition est retirée) et, sur le devis, par le cas ajouté à `scripts/test-saisie-ne-retire-pas-la-ligne-e2e.ts`.
+
+## §662 : La description d'une ligne n'a pas de limite, et le papier la tient entière
+
+**Sa demande du 8 décembre 2026** : *« je ne veux pas de limite de taille pour le libellé, parce qu'il y a des patrons qui vont tout écrire dans une seule case ; et il faut aussi aller vérifier que sur la facture, ça ne crée pas un défaut »*. **Aucune limite ne s'ajoute donc au libellé**, ni à la saisie, ni en base, ni à l'envoi : ce n'est pas un oubli, c'est sa règle.
+
+**Ce qui était déjà vrai** : `lignes_prix`, `lignes_devis` et `lignes_facture` portent `libelle` en `text` sans contrainte de longueur ; aucune action ni aucun dépôt ne la borne ; l'écran de la facture l'écrit entière (`whitespace-pre-line break-words`) ; Factur-X la normalise sans la couper ; l'Urssaf ne la reçoit pas.
+
+**Le défaut était sur le papier**, que le devis, la facture, l'avoir et le contrat partagent (`document-commun.ts`), et il en avait trois formes :
+
+| Ce qu'il voyait | La racine | Ce qui la remplace |
+|---|---|---|
+| au-delà d'une page de texte (≈ 5 800 caractères), la fin de la description sortait du bas de la feuille, perdue | « une ligne ne se coupe jamais » : elle passait entière à la page suivante, puis s'y écrivait quelle que soit sa hauteur | elle **continue** sur la page suivante, en-tête des colonnes redessiné ; le trait ne se pose qu'à sa fin |
+| seule dans son tableau (≈ 3 600 caractères), la page 1 n'avait qu'un tableau vide | la même règle, appliquée à la ligne qui ouvre le tableau de sa page | une ligne ne passe entière que si elle **tiendrait** sur une page neuve **et** qu'une autre ligne est déjà posée sur sa page ; sinon elle commence où elle arrive |
+| un mot sans espace (une adresse, un trait de séparation) couvrait la quantité et les prix | `enLignes` ne coupait qu'aux espaces | `enBouts` coupe un mot plus large que la colonne, lettre à lettre |
+
+| Décision | Pourquoi |
+|---|---|
+| **une ligne qui tient sur une page ne se coupe toujours pas** | la règle d'avant tient pour tout ce qu'elle savait tenir ; une facture ordinaire sort au point près comme avant (`test-fiche-chantier-pdf.ts`, empreinte inchangée) |
+| **les montants se posent en face du premier mot, après les textes de sa page** | sur la première page de la ligne, et dans l'ordre d'avant, d'où l'empreinte inchangée |
+| **chaque morceau se consigne sur sa page, sous la même clé ; ceux d'après le premier portent `suite`** | l'aperçu de la mise en page dessine la place de la ligne sur chaque page ; un morceau `suite` en haut d'une page n'est pas « déjà en haut » : couper devant la ligne reste utile (`VisionneusePdf.tsx` lit désormais `ElementTrace` au lieu d'en recopier la forme) |
+| **la place d'une page neuve se calcule sur les mêmes constantes que la page** | `Y_PAGE_SUIVANTE`, `HAUTEUR_EN_TETE_TABLEAU`, `HAUTEUR_TITRE_BLOC` : celles que `pageSuivante`, l'en-tête des colonnes et le titre des suppléments emploient, et non une copie |
+
+Éprouvé par `scripts/test-libelle-sans-limite-pdf.ts` (facture et devis, vu rouge sur les quatre défauts avant la correction), et regardé : la facture rendue page par page (pdftoppm), une description de 6 000 caractères entre deux lignes courtes. **Pas regardé ici** : l'écran de la facture et celui des travaux en plus avec une telle description, qui demandent un serveur (son « oui »).

@@ -4,6 +4,10 @@
 
 L'enveloppe `.atlas-ligne` se referme par sa rangée de grille au lieu d'un `max-height` écrit en dur ; ses plafonds sont retirés partout (`ARCHITECTURE.md` §661). Sur `claude/gallant-johnson-beqkt5`. Niveau 3 : la batterie attend son « oui », puis `main`. Écrans à regarder : le devis avec une description longue, le retrait d'une ligne (devis, planning, tarifs, accueil).
 
+## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+
+Sa règle : aucune limite de taille au libellé. Il n'y en avait pas ; le PDF (devis, facture, avoir) perdait la fin d'une description plus haute qu'une page, laissait la page 1 vide sous une description seule, et laissait un mot sans espace couvrir les prix. Corrigé dans `document-commun.ts` (`ARCHITECTURE.md` §662), éprouvé par `scripts/test-libelle-sans-limite-pdf.ts`. Même batterie que la ligne longue ci-dessus, sur sa branche.
+
 ## LE DOSSIER DE CLÔTURE (8 décembre 2026) : PLANCHE À CHOISIR, RIEN N'EST CODÉ
 
 `appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case. Un trou relevé : Pour mon comptable ignore la fin d'exercice (`TODO.md`).

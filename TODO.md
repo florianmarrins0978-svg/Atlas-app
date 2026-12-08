@@ -80,6 +80,8 @@
 
 Codé sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §661). Niveau 3 (devis, `globals.css`) : `npm run verifier:avant-livraison`, puis `main`. Ensuite regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil (`npm run voir`).
 
+**Dans la même batterie** : la description sans limite sur le papier (`ARCHITECTURE.md` §662, `scripts/test-libelle-sans-limite-pdf.ts`). Après le vert, regarder l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
+
 ## ⏳ DEUX LOTS SORTIS DE LA VAGUE DU 8 DÉCEMBRE 2026 : ROUGES À CORRIGER SUR LEUR BRANCHE
 
 Sa demande : *« des sessions attendent de jouer une batterie, fusionne avec celles que tu peux et joue une batterie pour vous »*. Six lots réunis, une batterie : 234 suites navigateur sur 236. Rejoués sur `main` (`verifier-rouge-prealable.ts`), les deux rouges viennent de deux lots, sortis de la vague ; les quatre autres sont sur `main`, complément `verifier-ce-qui-a-bouge.ts` vert (122/122).
