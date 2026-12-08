@@ -2,7 +2,7 @@
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE JOUÉE
 
-`ARCHITECTURE.md` §656, `TODO.md`. Niveau 3 (gabarit racine). Avant d'y toucher :
+`ARCHITECTURE.md` §656, `docs/lot-barre-du-bas.md`, `TODO.md`. Niveau 3 (gabarit racine). Avant d'y toucher :
 
 - **l'adresse reste `/paysage`**, seul le libellé dit « Outils » : `test-barre-basse-e2e.ts` lit l'onglet « Outils » et le titre de l'écran ;
 - **la marge à 360 px est de 4,4 px** (« Chantiers » courant, 700, Inter) : grossir d'un pixel ou ajouter un onglet la fait tomber sous le seuil de 4 du contrôle ;
