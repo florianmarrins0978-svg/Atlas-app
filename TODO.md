@@ -26,7 +26,24 @@
 
 **Ce que son « oui » ouvrira** (niveau 3 : migration et devis) : une colonne expand sur `entreprises` pour la place du logo et le fond (vide : le devis d'aujourd'hui, au point près) ; UNE fonction pure dans `src/lib/` pour la règle de l'en-tête, que `document-commun.ts` et l'écran appellent tous deux ; le fond posé après `poserPapier`, sur chaque page (`drawImage` avec `opacity`) ; le logo des services à la personne, qui se pose aujourd'hui à droite du sien (sa place quand le sien bouge est à trancher au codage) ; vérifier si l'allure se fige avec le devis envoyé, et y ranger la place du logo de la même façon.
 
-## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : la mise en forme d'une ligne, comme Word
+## ⏳ LA MISE EN FORME D'UNE LIGNE, COMME WORD : TRANCHÉ LE 8 DÉCEMBRE 2026, A ; À CODER EN DEUX LOTS
+
+**Son choix, le 8 décembre 2026 :** *« je vais choisir la A »*, sur `https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html` (sa version déroulante : vingt polices, tailles de 8 à 28, nuancier et spectre). Les deux outils de B (les unités, « Corriger ») ne sont pas dans A : à lui redemander une seule fois, pas à coder d'office.
+
+**Ce que le code doit tenir, relevé le 8 décembre** (cartographie complète : la description vit dans QUATRE tables, recopiée à chaque étape) :
+
+| | |
+|---|---|
+| où elle vit | `lignes_prix.libelle` (ce que l'écran édite), recopiée dans `lignes_devis` à chaque version (`devis.ts`, `getOuCreerDevisBrouillon`), puis `lignes_facture` (`factures.ts`, `lignesDuDevis`), puis le jsonb des avoirs (`src/lib/avoir.ts`) |
+| la forme | une colonne `mise_en_forme` jsonb, **nullable**, à côté de `libelle` qui reste le texte simple. Tout ce qui lit du texte (Factur-X, l'IA, la recherche, les leçons de prix, le planning) continue de lire `libelle`. Une mise en forme dont le texte ne redonne plus `libelle` (l'IA ou la dictée l'ont réécrit) ne s'applique pas : c'est le texte qui gagne |
+| la base | ajout de colonnes seulement (expand) : aucune ligne existante à convertir, donc ni FORCE RLS ni les déclencheurs d'immuabilité des devis envoyés et factures émises ne sont touchés |
+| le PDF | `pdf-lib` écrit un seul style par appel (`document-commun.ts`, `ecrire`) et coupe les lignes d'une seule police (`enLignes`) : il faut des morceaux de styles mêlés sur une même ligne, le soulignement, le barré, le surligné, les puces et numéros. Modèle déjà dans le dépôt : `dossier-comptable-pdf.ts`, `Bout` et `poserLignes` |
+| les polices | vingt familles en 400 et 700 (quatorze de plus que l'allure), et l'italique qu'aucune n'a aujourd'hui : quatre fichiers TTF par famille sur le serveur ; le PDF n'embarque que celles qu'un devis emploie |
+| la facture | `FactureClient.tsx` et les travaux supplémentaires montrent le libellé : ils montrent la forme |
+
+**Lot 1** : le modèle pur (`src/lib/`, validation commune à l'écran et au serveur), la migration, l'enregistrement, les recopies devis, facture, avoir. **Lot 2** : le bandeau dans l'écran du devis, le PDF, les polices. Chacun est de niveau 3 (devis, migration) : batterie sur son « oui ».
+
+### La planche, telle qu'elle était posée
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html`. Sa demande, après la planche « Gras et surligné » (`devis-gras-et-surligne.html`, qui reste et raconte le chemin) : *« la même capacité que dans Word : souligner, changer la typographie, la taille de la police, un bandeau avec pas mal de petites modifications, et si tu penses à d'autres trucs, propose »*. Un bandeau posé sur le clavier. **A**, tout Word : police et taille en listes qui défilent (sa réponse du même soir), vingt polices libres dont neuf remplacent une police de Word (`appli/polices/`, celles de Word ne peuvent pas venir), tailles de 8 à 28 points (9, la taille d'une ligne sur le PDF), gras, italique, souligné, barré, couleur (les siennes, un nuancier de soixante et le spectre), surligné, puces, numéros, effacer. **B**, ce que je conseille : gras, souligné, surligné, Petit, Normal, Grand, puces, les unités (m², m³, ø, °, ×, ½) que le clavier du téléphone n'a pas, et « Corriger » (l'IA ne touche qu'à l'orthographe, Annuler remet le texte). **Rien n'est codé.**
 
