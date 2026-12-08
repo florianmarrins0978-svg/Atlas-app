@@ -9,7 +9,7 @@
 | **La barre** | codée comme la A en gras de la planche. **Sur `main` le 8 décembre** |
 | **« Outils »** | dans l'appli, l'aide de l'assistant, le site, la visite guidée, les démonstrations, les films et les images |
 | **Batterie** | jouée sur ton « oui ». Un seul rouge venait du lot, et c'était un contrôle, pas l'appli |
-| **Ce que j'attends de toi** | une réponse, si tu veux : le micro d'un chantier neuf, à moitié sous la barre sur un iPhone (en bas) |
+| **Ce que j'attends de toi** | ton choix sur la planche du micro : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/micro-en-vue.html |
 
 ## Point par point
 
@@ -50,6 +50,6 @@
 
 | | Qui |
 |---|---|
-| Sur un iPhone, le micro d'un chantier neuf arrive à moitié sous la barre (31 px sur 80, 27 avant) ; il faut défiler pour le voir en entier. Le veux-tu plus haut ? | toi |
+| Sur un écran de 664 px (Safari avec ses barres, un iPhone SE), le micro d'un chantier neuf arrive à moitié sous la barre (31 px sur 80, 27 avant). **J'avais écrit « sur un iPhone » : c'était faux.** Mesuré le 8 décembre, sur ton iPhone, appli installée, il est entier. La planche « Le micro, toujours en vue » propose A et B | toi |
 | « Une seule barre de recherche » rouge sur `main` : quatre planches d'une autre session (`ajouter-au-jour.html`, `duree-*.html`) | la session de ces planches, ou une autre |
 | Les polices : ici Inter, chez toi San Francisco. La barre n'a pas été regardée sur ton iPhone | à regarder sur ton espace |

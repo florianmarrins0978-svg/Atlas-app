@@ -1,5 +1,13 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le micro, toujours en vue
+
+Sa demande : *« Fais une maquette »*, pour le micro du devis à la voix d'un chantier neuf. **Mesuré** (base de démo, sur son « oui » du 8 décembre) : sur son iPhone, appli installée (390 × 844), le micro est entier par les deux chemins ; sur un écran de 664 px (Safari avec ses barres, un iPhone SE), il arrive coupé, par le bas de l'écran dans la feuille « Créer un devis » (micro 624 à 704), par la barre du bas sur la fiche d'un chantier de la liste (micro 564 à 644, barre à 613).
+
+**La planche**, sur la vraie fiche client figée (quatre états : les deux chemins, au repos et en dictée) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/micro-en-vue.html (`appli/scripts/micro-en-vue/` : `figer.mjs`, puis `composer.mjs`). **A** : le devis à la voix et « Je rédige à la main » passent sous l'adresse, l'envoi et les photos descendent ; ça change aussi son iPhone. **B** (recommandée) : rien ne bouge ; tant que le micro est plus bas que l'écran, il tient au bas de l'écran (au-dessus de la barre, ou au bas de la feuille), et les photos passent dessous ; sur son iPhone, rien ne change au pixel près. « Écran de 664 px » et « Ton iPhone » pour comparer. **Rien n'est codé.**
+
+**Pour le code** : dans `FormulaireNouveauChantier.tsx`, le bloc qui porte `devis-a-la-voix` et l'anneau. A : son ordre dans la colonne. B : `position: sticky`, `bottom` à la hauteur de la barre (`--atlas-barre`) hors feuille, 0 dans la feuille, un fond crème et un fondu de 18 px au-dessus ; ses marges rendent ce que le fond ajoute, pour que rien ne bouge quand il n'est pas collé. À regarder alors : la dictée (le disque d'envoi se pose à la place du micro, `test-anneau-dictee-e2e.ts`), et la zone de sécurité du bas de son iPhone dans la feuille.
+
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : pas compté comme main d’œuvre
 
 Sa question : *« pourquoi il lit pas ma main d'œuvre ? »*. Son tarif « Mains d’œuvre, 400 €, par Homme » porte l’unité libre « Homme » ; seul « jour/homme » désigne la main d’œuvre (`auJourParHomme`, `src/lib/tarif-main-oeuvre.ts`), donc sa ligne « Main d’œuvre » du devis reste à chiffrer, sans un mot à l’écran. Son remède immédiat : passer l’unité en jour/homme.
@@ -74,6 +82,8 @@ démonstrations et les films de la page Outils du site.
    (`ARCHITECTURE.md` §656). **Vu en passant, non touché** : sur un écran de
    664 px, l'anneau d'un chantier neuf arrive à moitié sous la barre (31 px
    de ses 80, 27 avant) ; le patron défile. À lui de dire s'il le veut plus haut ;
+   **sur son iPhone, appli installée, il est entier** (mesuré le 8 décembre :
+   « sur un iPhone » était faux). Sa planche : en tête de ce fichier ;
 2. ~~les images et films de l'accueil du site tournés sur l'appli
    (`nov-creer-un-devis.jpg`, `nov-film-micro*`, `nov-tva-avant.jpg`,
    `nov-tva-apres.jpg`, `visite-apercu.jpg`) montrent encore « PAYSAGE » en
