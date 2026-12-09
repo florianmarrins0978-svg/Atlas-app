@@ -148,6 +148,47 @@
 </tr>
 </tbody></table></div>
 <p>Les trois suites base, rejouées après correction : vertes.</p>
+<h2 id="la-seconde-batterie-sur-son--oui-">La seconde batterie, sur son « oui »</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Base rallumée d'abord : PostgreSQL s'était arrêté pendant la pause du poste, et l'étape « Atelier » l'a dit dès la première minute. <code>main</code> refusionné (trois planches de l'apprentie).</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, atelier, construction, mémoire, fournisseurs d'IA</td>
+<td>vertes</td>
+</tr>
+<tr>
+<td>Suites base de données</td>
+<td><strong>692 sur 692</strong></td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td>235 sur 237</td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Verdict</th>
+<th>Ce qui a été corrigé</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-placer-mon-logo-e2e</code></td>
+<td><strong>un vrai défaut de l'application</strong>, que le chemin corrigé a fait voir</td>
+<td>sur L'allure, « Placer sur la page », un geste, puis la flèche : elle recule, et Next rendait L'allure telle qu'il l'avait gardée, le logo à son ancienne place ou caché, jusqu'au prochain rechargement. <code>placerLogoAction</code> déclare désormais L'allure à relire (<code>revalidatePath</code>)</td>
+</tr>
+<tr>
+<td><code>test-poser-une-date-e2e</code></td>
+<td>contrôle faux</td>
+<td>son troisième cas retirait le chantier en effaçant sa date seule, sans ses créneaux : <code>deplanifierChantier</code> ne laisse jamais cet état, et la pose jour par jour répondait « Tout est déjà posé ». Il retire maintenant comme le produit</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce que j'avais dit et qui était faux</strong> : au premier tour, j'ai écrit que le rouge de « Placer mon logo » venait du seul contrôle. Le contrôle ouvrait bien l'écran par le mauvais chemin, mais une fois remis sur le sien, il a montré un défaut de l'écran.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -155,7 +196,7 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td><strong>Une seconde batterie entière.</strong> Le rattrapage (<code>verifier-ce-qui-a-bouge.ts</code>) refuse : <code>test-acces-roles.ts</code> porte une gravité sécurité, donc la correction est de niveau 3</td>
+<td><strong>Une troisième batterie entière.</strong> La correction de <code>placerLogoAction</code> touche l'application (niveau 3). D'abord les deux suites seules, puis la batterie</td>
 <td>lui, par son « oui »</td>
 </tr>
 <tr>

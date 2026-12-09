@@ -1,8 +1,8 @@
 # État du projet
 
-## HUIT LOTS RÉUNIS POUR UNE SEULE BATTERIE (9 décembre 2026) : SIX ROUGES, TOUS DANS LES CONTRÔLES, CORRIGÉS ; SECONDE BATTERIE À AUTORISER
+## HUIT LOTS RÉUNIS POUR UNE SEULE BATTERIE (9 décembre 2026) : DEUX BATTERIES, UN VRAI DÉFAUT TROUVÉ ET CORRIGÉ ; TROISIÈME BATTERIE À AUTORISER
 
-Son ordre : *« Prends la session 5 et 6 avec toi et fusionne-les et joue une seule batterie pour vous trois. »* Sur `claude/magical-cerf-2e30xe` : le devis sans date, l'accord avant le délai, les notifications sur le téléphone ; le logo à sa place et les PDF (session 6) ; « Ajouter » dans la carte, Poser et la durée, le jour touché à l'envoi (session 5). Batterie du 9 décembre : 231 suites navigateur sur 237 et trois suites base rouges, aucune dans l'application (`docs/lot-trois-sessions-une-batterie.md`). Corrigées, les trois suites base rejouées vertes ; le rattrapage refuse (un contrôle des accès a bougé, gravité sécurité), donc une seconde batterie entière, qui attend son « oui ». Pas sur `main`.
+Son ordre : *« Prends la session 5 et 6 avec toi et fusionne-les et joue une seule batterie pour vous trois. »* Sur `claude/magical-cerf-2e30xe` : le devis sans date, l'accord avant le délai, les notifications sur le téléphone ; le logo à sa place et les PDF (session 6) ; « Ajouter » dans la carte, Poser et la durée, le jour touché à l'envoi (session 5). Batterie du 9 décembre : 231 suites navigateur sur 237 et trois suites base rouges, aucune dans l'application (`docs/lot-trois-sessions-une-batterie.md`). Seconde batterie sur son « oui » : 692 suites base sur 692, 235 navigateur sur 237. L'un des deux rouges était un vrai défaut (L'allure gardait l'ancien aperçu du logo au retour de « Placer mon logo »), corrigé par `revalidatePath` ; l'autre, un contrôle. Troisième batterie à autoriser. Pas sur `main`.
 
 ## LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (9 décembre 2026) : CODÉ, PAS SUR `main`
 

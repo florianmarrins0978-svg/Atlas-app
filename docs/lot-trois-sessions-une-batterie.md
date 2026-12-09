@@ -48,11 +48,34 @@ que la session 5 attendait de voir partir, est vert.
 
 Les trois suites base, rejouées après correction : vertes.
 
+## La seconde batterie, sur son « oui »
+
+Base rallumée d'abord : PostgreSQL s'était arrêté pendant la pause du poste,
+et l'étape « Atelier » l'a dit dès la première minute. `main` refusionné
+(trois planches de l'apprentie).
+
+| Étape | Résultat |
+|---|---|
+| Types, lint, atelier, construction, mémoire, fournisseurs d'IA | vertes |
+| Suites base de données | **692 sur 692** |
+| Suites navigateur | 235 sur 237 |
+| Connexion derrière un proxy | verte |
+
+| Suite | Verdict | Ce qui a été corrigé |
+|---|---|---|
+| `test-placer-mon-logo-e2e` | **un vrai défaut de l'application**, que le chemin corrigé a fait voir | sur L'allure, « Placer sur la page », un geste, puis la flèche : elle recule, et Next rendait L'allure telle qu'il l'avait gardée, le logo à son ancienne place ou caché, jusqu'au prochain rechargement. `placerLogoAction` déclare désormais L'allure à relire (`revalidatePath`) |
+| `test-poser-une-date-e2e` | contrôle faux | son troisième cas retirait le chantier en effaçant sa date seule, sans ses créneaux : `deplanifierChantier` ne laisse jamais cet état, et la pose jour par jour répondait « Tout est déjà posé ». Il retire maintenant comme le produit |
+
+**Ce que j'avais dit et qui était faux** : au premier tour, j'ai écrit que le
+rouge de « Placer mon logo » venait du seul contrôle. Le contrôle ouvrait bien
+l'écran par le mauvais chemin, mais une fois remis sur le sien, il a montré un
+défaut de l'écran.
+
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
-| **Une seconde batterie entière.** Le rattrapage (`verifier-ce-qui-a-bouge.ts`) refuse : `test-acces-roles.ts` porte une gravité sécurité, donc la correction est de niveau 3 | lui, par son « oui » |
+| **Une troisième batterie entière.** La correction de `placerLogoAction` touche l'application (niveau 3). D'abord les deux suites seules, puis la batterie | lui, par son « oui » |
 | Après elle : refusionner `main`, puis pousser sur `main` si le garde-fou est d'accord | la session, sans lui redemander (sa permission du 21 octobre) |
 | Les écrans touchés, regardés : Réglages Notifications, planning (la feuille de l'accord), page du client, accueil, Placer mon logo | la session, après la batterie |
 | La réception d'une notification sur un vrai iPhone | **pas vérifiable ICI**, sur son espace |
