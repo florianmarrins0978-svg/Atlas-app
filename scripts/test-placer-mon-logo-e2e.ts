@@ -15,7 +15,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { Pool } from "pg";
-import type { Page } from "playwright";
+import type { Page, Request } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
@@ -340,6 +340,24 @@ async function main() {
     assert.equal(await page.getAttribute('[data-atlas="placer-arquer"]', "aria-pressed"), "true");
     assert.match(await page.locator('[data-atlas="placer-aide"]').innerText(), /arquer le texte/);
     await attendreLaFinDuDefilement(page);
+    // **Ce que la page relue ne reprend plus** (9 décembre 2026). Chaque
+    // enregistrement fait relire la page ; elle remettait les logos à leur
+    // place de départ, ce qui enregistrait de nouveau, sans fin, et ramenait
+    // le doigt sur le premier logo : « Arquer » se lâchait sous ses yeux. Ce
+    // qui ne doit PAS arriver se compte sur une fenêtre, sans geste.
+    const envois: string[] = [];
+    const compter = (r: Request) => {
+      if (r.method() === "POST") envois.push(r.url());
+    };
+    page.on("request", compter);
+    await page.waitForTimeout(2500);
+    page.off("request", compter);
+    assert.equal(envois.length, 0, `sans un geste, la page a enregistré ${envois.length} fois en 2,5 s`);
+    assert.equal(
+      await page.getAttribute('[data-atlas="placer-arquer"]', "aria-pressed"),
+      "true",
+      "la page relue a lâché « Arquer » et repris le premier logo"
+    );
     const b = await page.locator('[data-atlas="placer-texte"]').boundingBox();
     assert.ok(b && b.width > 4, "le texte ne se mesure pas : rien à arquer");
     const x = b.x + b.width / 2;
@@ -350,7 +368,13 @@ async function main() {
     await page.mouse.up();
     const lu = await attendreEnBase(placesEnBase, (p) => (p?.texte?.arc ?? 0) > 30);
     assert.ok((lu?.texte?.arc ?? 0) > 30, `arc en base : ${lu?.texte?.arc}`);
-    assert.ok(lu?.texte && Math.abs(lu.texte.x - avant.x) < 0.01 && Math.abs(lu.texte.t - avant.t) < 0.01, "arquer a déplacé le texte");
+    // « Sans le déplacer » : l'arc se courbe autour du MILIEU de la boîte
+    // (`restylerTexte`). Son coin, lui, bouge forcément : la boîte courbée
+    // n'a plus la même hauteur.
+    const apres = await page.locator('[data-atlas="placer-texte"]').boundingBox();
+    assert.ok(apres, "le texte arqué ne se mesure plus");
+    const ecart = Math.hypot(apres.x + apres.width / 2 - x, apres.y + apres.height / 2 - y);
+    assert.ok(ecart < 1.5, `arquer a déplacé le milieu du texte de ${ecart.toFixed(1)} px`);
     await page.click('[data-atlas="placer-arquer"]');
     assert.equal(await page.getAttribute('[data-atlas="placer-arquer"]', "aria-pressed"), "false");
   });

@@ -319,6 +319,8 @@ export default function PlacerClient({
   const choixDuFond = useRef<HTMLInputElement | null>(null);
   const doigts = useRef(new Map<number, { x: number; y: number }>());
   const geste = useRef<Geste | null>(null);
+  /** Les logos dont les places ont été prises, pour qu'une page relue ne les reprenne pas. */
+  const logosLus = useRef<string | null>(null);
   /** Vrai dès qu'il a touché à quelque chose : l'ouverture n'enregistre rien. */
   const touche = useRef(false);
   const [gesteEnCours, setGesteEnCours] = useState(false);
@@ -371,10 +373,19 @@ export default function PlacerClient({
 
   useEffect(() => {
     if (logos.length === 0) return;
+    // **Une page relue ne reprend rien** (9 décembre 2026). Chaque
+    // enregistrement fait relire L'allure, et Next relit alors aussi cette
+    // page : ses logos et ses places reviennent en objets neufs. Les reprendre
+    // remettait les logos à leur place de départ, ce qui enregistrait de
+    // nouveau, sans fin, et ramenait le doigt sur le premier logo (« Arquer »
+    // se lâchait sous ses yeux). Seuls d'autres logos se relisent.
+    const signature = logos.map((l) => `${cleDe(l)}:${l.cle}`).join(" ");
+    if (signature === logosLus.current) return;
     let abandonne = false;
     Promise.all(logos.map(async (l) => [cleDe(l), await tailleDeLImage(`/api/fichiers/${l.cle}`)] as const)).then(
       (lues) => {
         if (abandonne) return;
+        logosLus.current = signature;
         const t: Record<string, TailleImage> = {};
         for (const [c, taille] of lues) if (taille) t[c] = taille;
         const depart = posesDeDepart(logos, placesInitiales, t);

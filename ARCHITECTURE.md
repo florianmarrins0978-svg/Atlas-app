@@ -39934,3 +39934,13 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **L'épreuve** : `scripts/test-placer-sur-le-vrai-devis-db.ts` (sept cas, sous `atlas_app`) : aucune page sans devis, son brouillon sans devis envoyé, l'envoyé devant un brouillon plus récent, une autre entreprise sans devis n'en voit aucun. Écrite le 9 décembre, pas jouée : la suite vide la base, et attend son « oui » avec la batterie.
 
+
+## §683 : Une page relue par une action ne reprend pas l'état de l'écran
+
+**Trouvé par la batterie du logo, le 9 décembre 2026.** « Arquer » se lâchait avant le geste, et l'écran enregistrait six fois en 2,5 secondes sans qu'on le touche.
+
+**La chaîne.** `placerLogoAction` fait relire L'allure (`revalidatePath`, pour que la flèche y ramène l'aperçu à jour). Next relit alors aussi la page d'où part l'action : « Placer mon logo » reçoit ses logos et ses places en objets neufs. L'effet qui lit la taille des logos dépendait de ces objets : il remettait chaque logo à sa place de départ et le doigt sur le premier logo. Les places changées repartaient à l'enregistrement, qui faisait relire la page, et ainsi de suite tant que l'écran restait ouvert après le premier geste.
+
+**La règle.** Ce que l'écran reçoit du serveur l'amorce une fois. Les logos ne se relisent que s'ils ne sont plus les mêmes (leur clé et leur image, `logosLus` dans `PlacerClient.tsx`). Retirer `revalidatePath` aurait rendu à L'allure son aperçu périmé au retour : la page relue reste, et l'écran n'en reprend rien.
+
+**L'épreuve** : `test-placer-mon-logo-e2e.ts`, cas « Arquer ». Sans un geste, aucun envoi en 2,5 secondes, et « Arquer » tient. Vu rouge (six envois), vert après. Le même cas comparait le coin du texte arqué, qui bouge forcément quand la boîte change de hauteur ; il mesure maintenant son milieu, ce que `restylerTexte` garde.
