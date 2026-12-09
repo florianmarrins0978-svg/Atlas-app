@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## HUIT LOTS SUR `claude/magical-cerf-2e30xe` (9 décembre 2026) : SECONDE BATTERIE À AUTORISER, PUIS `main`
+
+Les trois lots ci-dessous, ceux de la session 5 (`nifty-clarke-fq1w8z`) et de la session 6 (`epic-turing-mocctu`) sont fusionnés ici, sur son ordre ; ces deux branches ne portent plus rien à fusionner. La batterie du 9 décembre a rendu six rouges, tous dans les contrôles, corrigés au commit `1844131ca` (`docs/lot-trois-sessions-une-batterie.md`). `verifier-ce-qui-a-bouge.ts` refuse le rattrapage : `test-acces-roles.ts` porte une gravité sécurité par son nom, donc niveau 3. **Reste : une seconde batterie entière, sur son « oui »**, puis refusionner `origin/main` et pousser `HEAD:main` si le garde-fou est d'accord. Les suites base des trois lots (`test-accord-avant-le-delai-db`, `test-notifications-telephone-db`, celles des sessions 5 et 6) ont tourné dans cette batterie.
+
 ## LES NOTIFICATIONS SUR LE TÉLÉPHONE (9 décembre 2026) : CODÉ PAR-DESSUS L'ACCORD, RIEN DE MESURÉ EN BASE
 
 Même branche, `claude/magical-cerf-2e30xe`, par-dessus les deux lots ci-dessous : les trois partent ensemble, une seule batterie de niveau 3 (migrations 0219, 0221, 0223). **Rien ne se lance sans son « oui »** : ni `scripts/test-notifications-telephone-db.ts` (elle vide la base), ni l'écran, ni la batterie. `ARCHITECTURE.md` §671, retour : `docs/lot-notifications-telephone.md`. Avant d'y toucher :

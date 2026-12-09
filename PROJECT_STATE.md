@@ -1,16 +1,20 @@
 # État du projet
 
+## HUIT LOTS RÉUNIS POUR UNE SEULE BATTERIE (9 décembre 2026) : SIX ROUGES, TOUS DANS LES CONTRÔLES, CORRIGÉS ; SECONDE BATTERIE À AUTORISER
+
+Son ordre : *« Prends la session 5 et 6 avec toi et fusionne-les et joue une seule batterie pour vous trois. »* Sur `claude/magical-cerf-2e30xe` : le devis sans date, l'accord avant le délai, les notifications sur le téléphone ; le logo à sa place et les PDF (session 6) ; « Ajouter » dans la carte, Poser et la durée, le jour touché à l'envoi (session 5). Batterie du 9 décembre : 231 suites navigateur sur 237 et trois suites base rouges, aucune dans l'application (`docs/lot-trois-sessions-une-batterie.md`). Corrigées, les trois suites base rejouées vertes ; le rattrapage refuse (un contrôle des accès a bougé, gravité sécurité), donc une seconde batterie entière, qui attend son « oui ». Pas sur `main`.
+
 ## LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (9 décembre 2026) : CODÉ, PAS SUR `main`
 
-Réglages, Notifications : « Sur ce téléphone » allume les notifications de l'appareil (essai, aperçu de l'écran verrouillé, Safari et refus expliqués) ; sous chaque type, « Notification ». Par défaut, seules les réponses de clients sonnent, dès qu'elles arrivent ; les rappels, par une tournée horaire entre 8 h et 20 h. Web Push sans dépendance, migration 0223 (`ARCHITECTURE.md` §671). Suite base, écran et batterie à autoriser ; l'iPhone se vérifie sur son espace.
+Réglages, Notifications : « Sur ce téléphone » allume les notifications de l'appareil (essai, aperçu de l'écran verrouillé, Safari et refus expliqués) ; sous chaque type, « Notification ». Par défaut, seules les réponses de clients sonnent, dès qu'elles arrivent ; les rappels, par une tournée horaire entre 8 h et 20 h. Web Push sans dépendance, migration 0223 (`ARCHITECTURE.md` §671). Batterie jouée avec les sept autres (voir en tête) ; l'iPhone se vérifie sur son espace.
 
 ## COMMENCER AVANT LA FIN DU DÉLAI (9 décembre 2026) : CODÉ, PAS SUR `main`
 
-Poser un chantier signé dans les 14 jours de rétractation de son client ouvre « Commencer le jeudi 10 ? » : demander son accord (SMS prêt), ajouter sans son accord (noté), ou choisir un autre jour. « Attend l'accord de Mme Aubry » en rouge sur le planning ; sur sa page, le client confirme (demande expresse) ou préfère attendre (retour dans « Sans date ») ; l'accueil reçoit sa réponse. Migration 0221 (`ARCHITECTURE.md` §670). Suite base, écrans et batterie à autoriser, avec le lot ci-dessous.
+Poser un chantier signé dans les 14 jours de rétractation de son client ouvre « Commencer le jeudi 10 ? » : demander son accord (SMS prêt), ajouter sans son accord (noté), ou choisir un autre jour. « Attend l'accord de Mme Aubry » en rouge sur le planning ; sur sa page, le client confirme (demande expresse) ou préfère attendre (retour dans « Sans date ») ; l'accueil reçoit sa réponse. Migration 0221 (`ARCHITECTURE.md` §670). Batterie jouée avec les sept autres (voir en tête).
 
 ## UN DEVIS PART SANS DATE (8 décembre 2026) : CODÉ, PAS SUR `main`
 
-Aucun jour touché, la feuille dit « Envoyer sans date » ; le client signe sans date (interrupteur éteint) ou propose la sienne (allumé), et le chantier signé arrive dans « Sans date ». Migration 0219. Batterie de niveau 3 à autoriser. ~~Ouvert : la demande expresse de rétractation quand la date est posée après la signature.~~ Fermé par le lot ci-dessus.
+Aucun jour touché, la feuille dit « Envoyer sans date » ; le client signe sans date (interrupteur éteint) ou propose la sienne (allumé), et le chantier signé arrive dans « Sans date ». Migration 0219. Batterie jouée avec les sept autres (voir en tête). ~~Ouvert : la demande expresse de rétractation quand la date est posée après la signature.~~ Fermé par le lot ci-dessus.
 
 ## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ, PAS EN LIGNE
 
@@ -28,11 +32,11 @@ Après une absence d'au moins une minute, un lien resté sans effet huit seconde
 
 ## LE LOGO À SA PLACE (planche du 8 décembre 2026) : LOT 1 CODÉ LE 9 DÉCEMBRE, BATTERIE À JOUER ; LOTS 2 ET 3 À CODER
 
-Lot 1, le logo d'en-tête : « Placer sur la page » dans « Mon logo », l'écran « Placer mon logo » sur la vraie première page (glisser, coin, deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui »), l'en-tête qui s'écarte par la même règle que le PDF, l'aperçu de « L'allure », la place figée sur la facture (migration 0222, §674). Plusieurs logos, quatre au plus : « Ajouter un logo », « Changer » et « Retirer » par logo, le rail et un interrupteur par logo sur « Placer mon logo » (table `logos_documents`). Sur `lot/logo-a-sa-place`, pas sur `main`. Lot 2 (le fond de page, sa propre image) et lot 3 (le texte encadré, polices, styles, arc) à coder ensuite.
+Lot 1, le logo d'en-tête : « Placer sur la page » dans « Mon logo », l'écran « Placer mon logo » sur la vraie première page (glisser, coin, deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui »), l'en-tête qui s'écarte par la même règle que le PDF, l'aperçu de « L'allure », la place figée sur la facture (migration 0222, §674). Plusieurs logos, quatre au plus : « Ajouter un logo », « Changer » et « Retirer » par logo, le rail et un interrupteur par logo sur « Placer mon logo » (table `logos_documents`). Batterie jouée avec les sept autres (voir en tête), pas sur `main`. Lot 2 (le fond de page, sa propre image) et lot 3 (le texte encadré, polices, styles, arc) à coder ensuite.
 
 ## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : CODÉS, PAS SUR `main`
 
-L'allure de ses devis et l'assistant lisent un PDF (`preparerDocumentALire`) ; ses deux logos acceptent un PDF, peint en PNG sur le téléphone (`logoPret`). Le PDF dans le choix ouvre « Fichiers » (§672). Le ticket de Ma TVA prend aussi une facture reçue en PDF, rangée telle quelle et montrée comme une facture au relevé, au comptable, dans le dossier et par l'assistant (§673). Sur `claude/epic-turing-mocctu`, une seule batterie de niveau 3 à autoriser pour les deux. Le croquis d'arrosage et le fond de la fiche de sécurité restent fermés au PDF (`TODO.md`).
+L'allure de ses devis et l'assistant lisent un PDF (`preparerDocumentALire`) ; ses deux logos acceptent un PDF, peint en PNG sur le téléphone (`logoPret`). Le PDF dans le choix ouvre « Fichiers » (§672). Le ticket de Ma TVA prend aussi une facture reçue en PDF, rangée telle quelle et montrée comme une facture au relevé, au comptable, dans le dossier et par l'assistant (§673). Batterie jouée avec les sept autres (voir en tête). Le croquis d'arrosage et le fond de la fiche de sécurité restent fermés au PDF (`TODO.md`).
 
 ## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
@@ -48,11 +52,11 @@ Sa règle : aucune limite de taille au libellé. Il n'y en avait pas ; le PDF (d
 
 ## LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI VOIT ABSENCES ET AGENDA (8 décembre 2026) : CORRIGÉ SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, COMMIT À PART
 
-Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (devis) ; sa suite base et la batterie attendent son « oui ». `ARCHITECTURE.md` §677, `docs/lot-jour-touche-a-l-envoi.md`.
+Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (devis) ; batterie jouée avec les sept autres (voir en tête). `ARCHITECTURE.md` §677, `docs/lot-jour-touche-a-l-envoi.md`.
 
 ## POSER ET LA DURÉE, SA VERSION (8 décembre 2026) : CODÉE SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, BATTERIE À JOUER AVEC SON OUI
 
-Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Le tiroir pose de même, et une durée inconnue ouvre les cases de la carte. Niveau 3, ni batterie ni suite navigateur jouées. `ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`.
+Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Le tiroir pose de même, et une durée inconnue ouvre les cases de la carte. Niveau 3 ; batterie jouée avec les sept autres (voir en tête), où sa suite « Poser une date » a rougi sur un chantier sans durée, corrigé dans le contrôle. `ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`.
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES À CHOISIR, RIEN N'EST CODÉ
 
@@ -91,7 +95,7 @@ Sur un devis dont la seule catégorie est à 10 %, la main d'œuvre et la ligne 
 
 ## « AJOUTER » DANS LA CARTE, LA DURÉE EN CASES DORÉES, « VALIDER » POUR LES SALARIÉS (7 décembre 2026) : CODÉ, PAS ENCORE SUR `main`
 
-Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §675).
+Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés ; batterie jouée avec les sept autres (voir en tête) (`ARCHITECTURE.md` §675).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 
