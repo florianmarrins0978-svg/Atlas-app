@@ -27,7 +27,7 @@ import { papierPourPlacerLeLogo } from "../src/server/repositories/factures";
  *   `atlas_app`, soumise à la RLS.
  *
  * **Sait échouer** : contre la version d'avant, qui composait toujours
- * l'exemple, les trois premiers cas rougissent (aucun client à lui sur la page).
+ * l'exemple, les deux cas du devis envoyé rougissent (vu le 9 décembre 2026).
  */
 
 let echecs = 0;
