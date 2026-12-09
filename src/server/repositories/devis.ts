@@ -8,6 +8,7 @@ import { jourIso } from "@/lib/jour";
 import { withEntreprise } from "../db/with-entreprise";
 import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
 import { conditionsDepuisEntreprise } from "@/lib/conditions-documents";
+import { ALLURE_PAR_DEFAUT } from "@/lib/allure-documents";
 import { totauxAvecReduction, pourcentValide, tauxTvaValide } from "@/lib/reduction-devis";
 import { mainDoeuvreDesLignes } from "@/lib/main-doeuvre-devis";
 import { ibanEnGroupes } from "@/lib/modalites-paiement";
@@ -26,7 +27,7 @@ import { AUCUNE_PROMESSE, type PromesseDuDevis } from "@/lib/acomptes-facture";
 import type { Ctx } from "./context";
 import { composerDevisPdf, genererPdfDevis, type DevisPdfData, type OptionsDevisPdf } from "../pdf/devis-pdf";
 import { basculerSaut, cleDeSaut, sansEspacesDevant, unEspaceDePlus } from "@/lib/sauts-de-page";
-import { PIED_DOCUMENT } from "../pdf/document-commun";
+import { PIED_DOCUMENT, tailleDuLogo, type LogoDocument, type TraceDocument } from "../pdf/document-commun";
 import { enregistrerObjet } from "../storage";
 import { ecrireNumero, repartChaqueAnnee } from "@/lib/numero-documents";
 import { lignesDuDocument, lignesEnAttenteDePrix } from "@/lib/preparation-devis";
@@ -898,41 +899,68 @@ async function composerCeDevis(
 }
 
 /**
- * LA PAGE DE « PLACER MON LOGO » : SON DERNIER DEVIS ENVOYÉ, et `null` s'il
- * n'en a envoyé aucun.
+ * LA PAGE DE « PLACER MON LOGO » : SON VRAI DEVIS, JAMAIS UN EXEMPLE.
  *
  * Sa demande du 9 décembre 2026 : *« l'endroit où on peut agrandir le logo,
- * c'est pas le vrai devis de mes clients »*. L'écran composait un devis
- * d'exemple (client inventé, lignes factices) : il réglait son logo sur une
- * page que personne ne reçoit. Celui-ci passe par `composerCeDevis`, le
- * chemin même de l'aperçu et de l'envoi : une seule fabrique, aucun dessin à
- * part.
+ * c'est pas le vrai devis de mes clients »*, puis le soir même : *« je veux
+ * pas un devis d'exemple, je veux le vrai »*. Son **dernier devis envoyé**,
+ * celui que son client a reçu ; sans devis envoyé, **son dernier brouillon**,
+ * avec son vrai client ; sans aucun devis, `null` : l'écran le dit, plutôt
+ * que de régler son logo sur un client inventé (`CLAUDE.md` §4). Un brouillon
+ * plus récent ne passe pas devant l'envoyé.
  *
- * **Sans ses logos, ni le fond peint, ni le logo des services à la
- * personne** : l'écran les pose lui-même. Celui des services suit les siens
- * (`placeDesServices`) : peint dans la page, il restait à la place de son
- * logo, sous lui, et poussait le nom une seconde fois. Il est rendu à part
- * (`logoDesServices`) ; sa mention, elle, reste dans la page.
+ * Composée par `composerCeDevis`, le chemin même de l'aperçu et de l'envoi :
+ * une seule fabrique, aucun dessin à part. **Sans ses logos, ni le fond
+ * peint, ni le logo des services à la personne** : l'écran les pose lui-même.
+ * Celui des services suit les siens (`placeDesServices`) : peint dans la
+ * page, il restait à la place de son logo, sous lui, et poussait le nom une
+ * seconde fois. Il est rendu à part ; sa mention, elle, reste dans la page.
+ *
+ * Rend aussi les deux blocs de l'en-tête et son trait, tels que la fabrique
+ * les a mesurés (`trace.enTete`) : l'écran ne remesure rien. **Rien ne
+ * s'écrit** : ni devis, ni fichier, ni numéro.
  */
-export async function composerLeDevisAPlacer(tx: DbOrTx, entrepriseId: string) {
-  const [d] = await tx
-    .select()
-    .from(devis)
-    .where(eq(devis.statut, "envoye"))
-    .orderBy(desc(devis.envoyeLe), desc(devis.createdAt))
-    .limit(1);
-  if (!d) return null;
-  const habillage = await habillageDuDevis(tx, entrepriseId, d);
-  const services = habillage.servicesALaPersonne;
-  const compose = await composerCeDevis(tx, entrepriseId, d, {
-    ...habillage,
-    logo: null,
-    places: null,
-    autresLogos: [],
-    sansPapier: true,
-    servicesALaPersonne: services && { ...services, logo: null },
+export async function papierPourPlacerLeLogo(ctx: Ctx): Promise<{
+  pdf: Uint8Array;
+  enTete: NonNullable<TraceDocument["enTete"]>;
+  fond: string;
+  services: LogoDesServicesAPoser | null;
+} | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [d] = await tx
+      .select()
+      .from(devis)
+      .orderBy(desc(sql`${devis.statut} = 'envoye'`), sql`${devis.envoyeLe} desc nulls last`, desc(devis.createdAt))
+      .limit(1);
+    if (!d) return null;
+    const habillage = await habillageDuDevis(tx, ctx.entrepriseId, d);
+    const services = habillage.servicesALaPersonne;
+    const { pdf, trace } = await composerCeDevis(tx, ctx.entrepriseId, d, {
+      ...habillage,
+      logo: null,
+      places: null,
+      autresLogos: [],
+      sansPapier: true,
+      servicesALaPersonne: services && { ...services, logo: null },
+    });
+    if (!trace.enTete) throw new Error("La fabrique n'a pas tracé l'en-tête de son devis.");
+    return {
+      pdf,
+      enTete: trace.enTete,
+      fond: (habillage.allure ?? ALLURE_PAR_DEFAUT).fond,
+      services: await logoAPoser(services?.logo ?? null),
+    };
   });
-  return { ...compose, logoDesServices: services?.logo ?? null };
+}
+
+/** Le logo des services à la personne, tel que l'écran le peint : l'image et ses pixels. */
+export type LogoDesServicesAPoser = { image: string; largeur: number; hauteur: number };
+
+/** Une image que le PDF ne lit pas ne se pose pas non plus à l'écran : il la saute aussi. */
+async function logoAPoser(logo: LogoDocument | null): Promise<LogoDesServicesAPoser | null> {
+  const taille = logo && (await tailleDuLogo(logo));
+  if (!logo || !taille) return null;
+  return { image: `data:${logo.mime};base64,${Buffer.from(logo.octets).toString("base64")}`, ...taille };
 }
 
 /**

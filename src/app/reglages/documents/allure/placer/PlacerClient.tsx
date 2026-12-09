@@ -65,9 +65,10 @@ import OutilsDuTexte from "./OutilsDuTexte";
  * page que la fabrique a composée, il ne redessine rien. Le fond, lui, passe
  * derrière tout et ne pousse rien.
  *
- * **La page vient du serveur** (`/api/reglages/papier-a-placer`) : son dernier
- * devis envoyé (l'exemple tant qu'il n'en a envoyé aucun), sans logo, sans fond
- * ni texte, et les deux blocs de l'en-tête tels que la fabrique les a mesurés.
+ * **La page vient du serveur** (`/api/reglages/papier-a-placer`) : son vrai
+ * devis, le dernier envoyé, sinon son dernier brouillon, jamais un exemple ;
+ * sans logo, sans fond ni texte, et les deux blocs de l'en-tête tels que la
+ * fabrique les a mesurés.
  * pdf.js la peint ici sur une toile transparente, coupée en quatre morceaux
  * posés sur le fond de son allure : deux morceaux qui se chevauchent ne se
  * cachent pas.
@@ -141,12 +142,17 @@ function couper(toile: HTMLCanvasElement, x0: number, t0: number, x1: number, t1
 async function chargerLePapier(): Promise<Papier | { refus: string }> {
   const reponse = await fetch("/api/reglages/papier-a-placer", { credentials: "same-origin", cache: "no-store" });
   if (!reponse.ok) return { refus: `La page ne s'ouvre pas (réponse ${reponse.status}).` };
-  const { pdf, enTete, fond, services } = (await reponse.json()) as {
-    pdf: string;
-    enTete: Papier["enTete"];
-    fond: string;
-    services: { image: string; largeur: number; hauteur: number } | null;
-  };
+  const lu = (await reponse.json()) as
+    | { aucunDevis: true }
+    | {
+        pdf: string;
+        enTete: Papier["enTete"];
+        fond: string;
+        services: { image: string; largeur: number; hauteur: number } | null;
+      };
+  // Sans aucun devis, pas de page : un devis d'exemple serait un client inventé.
+  if ("aucunDevis" in lu) return { refus: "Faites d'abord un devis : le logo se place sur le vôtre." };
+  const { pdf, enTete, fond, services } = lu;
   const octets = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
   const pdfjs = await import("pdfjs-dist/webpack.mjs");
   const document_ = await pdfjs.getDocument({ data: octets }).promise;

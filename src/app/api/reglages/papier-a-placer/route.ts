@@ -2,12 +2,13 @@ import { NextResponse } from "next/server";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerOuverture } from "@/server/garde-route";
 import { estProprietaire } from "@/server/autorisation";
-import { papierPourPlacerLeLogo } from "@/server/repositories/factures";
+import { papierPourPlacerLeLogo } from "@/server/repositories/devis";
 
 // La page de l'écran « Placer mon logo » (sa planche du 8 décembre 2026) : son
-// dernier devis envoyé, sans logo ni fond peint, les deux blocs de son en-tête
-// tels que la fabrique les a mesurés, et le logo des services à la personne
-// que l'écran pose à côté des siens (`papierPourPlacerLeLogo`).
+// vrai devis, sans logo ni fond peint, les deux blocs de son en-tête tels que
+// la fabrique les a mesurés, et le logo des services à la personne que
+// l'écran pose à côté des siens (`papierPourPlacerLeLogo`). Sans aucun devis,
+// `{ aucunDevis: true }` : jamais un devis d'exemple.
 //
 // **Réservée au propriétaire, comme l'écran qui la lit**, et par le même
 // « Introuvable » que la facture d'exemple : une adresse d'API se tape.
@@ -21,9 +22,9 @@ export async function GET() {
     return NextResponse.json({ error: "Introuvable" }, { status: 404 });
   }
 
-  const { pdf, enTete, fond, services } = await papierPourPlacerLeLogo(ctx);
-  return NextResponse.json(
-    { pdf: Buffer.from(pdf).toString("base64"), enTete, fond, services },
-    { headers: { "Cache-Control": "no-store" } }
-  );
+  const papier = await papierPourPlacerLeLogo(ctx);
+  const sansCache = { headers: { "Cache-Control": "no-store" } };
+  if (!papier) return NextResponse.json({ aucunDevis: true }, sansCache);
+  const { pdf, enTete, fond, services } = papier;
+  return NextResponse.json({ pdf: Buffer.from(pdf).toString("base64"), enTete, fond, services }, sansCache);
 }

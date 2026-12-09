@@ -24,11 +24,9 @@ import { conditionsDepuisEntreprise, type ConditionsLues } from "../../lib/condi
 import type { AcompteDevis } from "../../lib/acomptes-devis";
 import type { ReglementRecu } from "../../lib/acomptes-facture";
 import type { Ctx } from "./context";
-import { composerLeDevisAPlacer, lireDevisQuiFaitFoi } from "./devis";
+import { lireDevisQuiFaitFoi } from "./devis";
 import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
-import { composerDevisPdf } from "../pdf/devis-pdf";
-import { tailleDuLogo, type LogoDocument, type TraceDocument } from "../pdf/document-commun";
 import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
 import type { Refus as RefusDeLaPlateforme } from "../plateformes/api-commune";
@@ -2304,71 +2302,7 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
   // L'attestation des Réglages, comme le reste de l'identité : l'exemple
   // montre ce qu'une facture créée maintenant emporterait.
   const habillage = await habillageDeLaFacture(tx, entrepriseId, identite);
-  return { donnees: donneesFacture(f, exemple.lignes, complements), habillage, complements };
-}
-
-/**
- * LA PAGE DE L'ÉCRAN « PLACER MON LOGO » — sa planche du 8 décembre 2026.
- *
- * **Son dernier devis envoyé**, celui que son client a reçu
- * (`composerLeDevisAPlacer`), et sa demande du 9 décembre 2026 : *« c'est pas
- * le vrai devis de mes clients »*. Le devis d'exemple ne sert plus qu'à celui
- * qui n'en a encore envoyé aucun. Composé SANS logo et SANS le fond peint : l'écran
- * découpe la page en morceaux, les déplace avec la règle de l'en-tête, et
- * peint lui-même le fond et le logo dessous et dessus.
- *
- * Rend aussi les deux blocs de l'en-tête et son trait, tels que la fabrique
- * les a mesurés (`trace.enTete`) : l'écran ne remesure rien. Et le logo des
- * services à la personne que son devis porte, à part : il suit les siens, et
- * c'est l'écran qui le pose à côté d'eux (`placeDesServices`).
- */
-export async function papierPourPlacerLeLogo(
-  ctx: Ctx,
-  maintenant: Date = new Date()
-): Promise<{
-  pdf: Uint8Array;
-  enTete: NonNullable<TraceDocument["enTete"]>;
-  fond: string;
-  services: LogoDesServicesAPoser | null;
-}> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const { donnees, habillage, complements } = await exempleAImprimer(tx, ctx.entrepriseId, maintenant);
-    const fond = (habillage.allure ?? ALLURE_PAR_DEFAUT).fond;
-    const sien = await composerLeDevisAPlacer(tx, ctx.entrepriseId);
-    if (sien) {
-      if (!sien.trace.enTete) throw new Error("La fabrique n'a pas tracé l'en-tête de son dernier devis.");
-      return { pdf: sien.pdf, enTete: sien.trace.enTete, fond, services: await logoAPoser(sien.logoDesServices) };
-    }
-    const format = await formatNumeroDe(tx, ctx.entrepriseId);
-    const { pdf, trace } = await composerDevisPdf(
-      {
-        ...donnees,
-        // Le numéro qu'il verrait sur un devis, à son format : la page est celle
-        // d'un devis, pas d'une facture rebaptisée.
-        numeroCommercial: ecrireNumero(format, "devis", {
-          annee: maintenant.getFullYear(),
-          mois: maintenant.getMonth() + 1,
-          numero: 12,
-        }),
-        numeroVersion: 1,
-        statut: "envoye",
-        validiteJours: complements.conditionsReglees.validiteJours,
-      },
-      { allure: habillage.allure, sansPapier: true }
-    );
-    if (!trace.enTete) throw new Error("La fabrique n'a pas tracé l'en-tête du devis d'exemple.");
-    return { pdf, enTete: trace.enTete, fond, services: null };
-  });
-}
-
-/** Le logo des services à la personne, tel que l'écran le peint : l'image et ses pixels. */
-export type LogoDesServicesAPoser = { image: string; largeur: number; hauteur: number };
-
-/** Une image que le PDF ne lit pas ne se pose pas non plus à l'écran : il la saute aussi. */
-async function logoAPoser(logo: LogoDocument | null): Promise<LogoDesServicesAPoser | null> {
-  const taille = logo && (await tailleDuLogo(logo));
-  if (!logo || !taille) return null;
-  return { image: `data:${logo.mime};base64,${Buffer.from(logo.octets).toString("base64")}`, ...taille };
+  return { donnees: donneesFacture(f, exemple.lignes, complements), habillage };
 }
 
 /**

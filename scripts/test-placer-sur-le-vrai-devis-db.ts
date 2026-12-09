@@ -6,8 +6,7 @@ import { creerEntreprise } from "../src/server/repositories/entreprises";
 import { creerChantier } from "../src/server/repositories/chantiers";
 import { creerClient } from "../src/server/repositories/clients";
 import { ajouterLignePrix } from "../src/server/repositories/lignes-prix";
-import { getOuCreerDevisBrouillon, envoyerDevis, majServicesALaPersonneDevis } from "../src/server/repositories/devis";
-import { papierPourPlacerLeLogo } from "../src/server/repositories/factures";
+import { getOuCreerDevisBrouillon, envoyerDevis, majServicesALaPersonneDevis, papierPourPlacerLeLogo } from "../src/server/repositories/devis";
 import { poserLogoServicesALaPersonne, reglerServicesALaPersonne } from "../src/server/repositories/services-a-la-personne";
 import { saisieServicesALaPersonneLue } from "../src/lib/services-a-la-personne";
 import { enregistrerObjet } from "../src/server/storage";
@@ -23,9 +22,11 @@ import { enregistrerObjet } from "../src/server/storage";
  *
  * Ce que la suite défend :
  * - avec un devis envoyé, la page est la SIENNE : son client, sa ligne ;
- * - c'est le DERNIER envoyé, pas le premier ;
- * - un brouillon ne compte pas : il n'est jamais parti chez un client ;
- * - sans devis envoyé, l'exemple reste, plutôt qu'un écran vide ;
+ * - c'est le DERNIER envoyé, pas le premier, et un brouillon plus récent ne
+ *   passe pas devant : l'envoyé est ce que son client a reçu ;
+ * - **jamais l'exemple**, sa demande du même soir : *« je veux pas un devis
+ *   d'exemple, je veux le vrai »*. Sans devis envoyé, c'est son brouillon ;
+ *   sans aucun devis, il n'y a pas de page, plutôt qu'un client inventé ;
  * - **une autre entreprise ne prête pas le sien** : la suite tourne sous
  *   `atlas_app`, soumise à la RLS ;
  * - **le logo des services à la personne n'est pas peint dans la page** : il
@@ -34,6 +35,9 @@ import { enregistrerObjet } from "../src/server/storage";
  *
  * **Sait échouer** : contre la version d'avant, qui composait toujours
  * l'exemple, les deux cas du devis envoyé rougissent (vu le 9 décembre 2026).
+ * Contre celle qui gardait l'exemple sans devis envoyé, les cas « aucune
+ * page » et « son brouillon » rougissent (écrits le 9 décembre 2026, joués
+ * avec la batterie : la suite vide la base).
  */
 
 let echecs = 0;
@@ -76,7 +80,9 @@ const PNG_4_SUR_2 = Buffer.from(
 const imagesDe = (pdf: Uint8Array) => (Buffer.from(pdf).toString("latin1").match(/\/Subtype\s*\/Image/g) ?? []).length;
 
 async function pageLue(ctx: Ctx): Promise<string> {
-  const { pdf, enTete } = await papierPourPlacerLeLogo(ctx);
+  const papier = await papierPourPlacerLeLogo(ctx);
+  assert.ok(papier, "aucune page, alors qu'il a un devis");
+  const { pdf, enTete } = papier;
   assert.ok(enTete.trait > 0, "l'en-tête n'a pas été mesuré : l'écran ne saurait pas où couper");
   const texte = texteDuPdf(pdf).replace(/\s+/g, " ");
   assert.ok(texte.length > 0, "la page ne porte aucun texte lisible : rien n'est mesuré");
@@ -90,15 +96,15 @@ async function main() {
   const A = await monterEntreprise("Paysages A");
   const B = await monterEntreprise("Paysages B");
 
-  await cas("sans devis envoyé, l'exemple reste", async () => {
-    const texte = await pageLue(A);
-    assert.doesNotMatch(texte, /Bernadette Valois/);
+  await cas("sans aucun devis, aucune page : jamais un devis d'exemple", async () => {
+    assert.equal(await papierPourPlacerLeLogo(A), null, "une page sans devis est un devis inventé");
   });
 
-  await cas("un brouillon ne compte pas : il n'est jamais parti", async () => {
+  await cas("sans devis envoyé, c'est son brouillon : son vrai client", async () => {
     await devisPour(A, "Mme Bernadette Valois", "Tonte de pelouse", false);
     const texte = await pageLue(A);
-    assert.doesNotMatch(texte, /Valois/, "un brouillon sert de page à placer le logo");
+    assert.match(texte, /Valois/, "la page n'est pas son brouillon : le client manque");
+    assert.match(texte, /Tonte de pelouse/, "la page n'est pas son brouillon : sa ligne manque");
   });
 
   await cas("avec un devis envoyé, la page est la sienne : son client, sa ligne", async () => {
@@ -115,9 +121,15 @@ async function main() {
     assert.doesNotMatch(texte, /Lefebvre/, "la page est un devis plus ancien");
   });
 
+  await cas("un brouillon plus récent ne passe pas devant le dernier envoyé", async () => {
+    await devisPour(A, "M. Lucien Bertin", "Plantation de rosiers", false);
+    const texte = await pageLue(A);
+    assert.match(texte, /Garnier/, "la page n'est plus ce que son client a reçu");
+    assert.doesNotMatch(texte, /Bertin/, "un brouillon passe devant le devis envoyé");
+  });
+
   await cas("une autre entreprise ne prête pas le sien", async () => {
-    const texte = await pageLue(B);
-    assert.doesNotMatch(texte, /Garnier|Lefebvre/, "B voit le devis de A");
+    assert.equal(await papierPourPlacerLeLogo(B), null, "B voit un devis de A, ou un exemple");
   });
 
   await cas("aux services à la personne : leur logo n'est pas peint dans la page, il est rendu à part", async () => {
@@ -138,7 +150,9 @@ async function main() {
     assert.ok(coche.ok, "la case des services à la personne ne se coche pas");
     await envoyerDevis(C, d.id);
 
-    const { pdf, services } = await papierPourPlacerLeLogo(C);
+    const papier = await papierPourPlacerLeLogo(C);
+    assert.ok(papier, "aucune page, alors qu'il a envoyé un devis");
+    const { pdf, services } = papier;
     assert.match(texteDuPdf(pdf).replace(/\s+/g, " "), /Roussel/, "la page n'est pas son devis");
     assert.equal(imagesDe(pdf), 0, "le logo des services est peint dans la page : il resterait sous le sien");
     assert.deepEqual(
