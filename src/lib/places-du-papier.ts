@@ -30,8 +30,16 @@ export const MARGE_PAGE = 31.2; // 1,1 cm
 /** Ce qu'un logo garde autour de lui : un bloc à moins de dix points passe dessous. */
 export const ECART_EN_TETE = 10;
 
-/** Entre son logo et celui des services à la personne, côte à côte en tête. */
+/** Entre deux logos posés côte à côte en tête : les siens, et celui des services à la personne. */
 export const ECART_ENTRE_LOGOS = 12;
+
+/**
+ * **Quatre logos au plus, le sien compris** (sa demande du 9 décembre 2026 :
+ * *« faut aussi la possibilité d'ajouter plusieurs logo »*, planche du même
+ * jour). Au-delà, le rail qui les choisit ne tient plus sur la largeur d'un
+ * téléphone.
+ */
+export const LOGOS_AU_PLUS = 4;
 
 /**
  * Le logo reste dans l'en-tête : le haut de sa boîte ne descend pas plus bas.
@@ -70,8 +78,25 @@ export type PlaceDuLogo = PlaceImage & { visible: boolean };
 /**
  * Ce qui s'enregistre (`entreprises.doc_places`, figé sur la facture émise).
  * Le fond de page et le texte encadré s'y ajouteront, chacun sous sa clé.
+ *
+ * `tete` est le sien, le premier (`entreprises.logo_storage_key`) ; `autres`,
+ * ceux qu'il a ajoutés (`logos_documents`), sous l'identifiant de leur ligne.
+ * **Un logo en plus n'est posé que s'il a sa place ici et qu'elle est
+ * allumée** : la facture émise fige donc aussi QUELS logos elle portait, et un
+ * logo ajouté après son envoi n'y entre pas. Leur ordre est celui de la table,
+ * jamais celui des clés.
  */
-export type PlacesDuPapier = { tete: PlaceDuLogo };
+export type PlacesDuPapier = { tete: PlaceDuLogo; autres?: Record<string, PlaceDuLogo> };
+
+/** La taille d'une image en pixels, telle que le PDF la lit. */
+export type TailleImage = { largeur: number; hauteur: number };
+
+/**
+ * Un de ses logos, tel que les écrans le montrent : `id` est celui de sa ligne
+ * dans `logos_documents`, `null` pour le sien (le premier) ; `cle`, celle de
+ * son image dans le stockage.
+ */
+export type LogoPose = { id: string | null; cle: string };
 
 /** Une boîte droite : celle qu'occupe une image, tournée ou non. */
 export type Boite = { x: number; t: number; w: number; h: number };
@@ -170,9 +195,26 @@ export function teteDuDocument(
     // aujourd'hui.
     return { ...jour, h: taillePourLogo(largeur, hauteur).hauteur };
   }
+  return poseDuLogo(places.tete, largeur, hauteur);
+}
+
+/** Une place, bornée au rapport de l'image qu'elle porte aujourd'hui ; la hauteur suit. */
+function poseDuLogo(place: PlaceDuLogo, largeur: number, hauteur: number): PlaceDuLogo & { h: number } {
   const rapport = largeur / hauteur;
-  const t = bornerTete(places.tete, rapport);
+  const t = bornerTete(place, rapport);
   return { ...t, h: t.w / rapport };
+}
+
+/**
+ * Un logo en plus tel que le document le pose, ou `null` : éteint, ou sans
+ * place (ajouté après l'envoi d'une facture, par exemple), il ne se pose pas.
+ */
+export function autreDuDocument(
+  place: PlaceDuLogo | undefined,
+  largeur: number,
+  hauteur: number
+): (PlaceDuLogo & { h: number }) | null {
+  return place?.visible ? poseDuLogo(place, largeur, hauteur) : null;
 }
 
 /**
@@ -184,9 +226,34 @@ export function teteDuDocument(
  */
 export function lirePlaces(brut: unknown): PlacesDuPapier | null {
   if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
-  const tete = (brut as { tete?: unknown }).tete;
-  if (!tete || typeof tete !== "object" || Array.isArray(tete)) return null;
-  const { x, t, w, a, intensite, visible } = tete as Record<string, unknown>;
+  const tete = lirePlace((brut as { tete?: unknown }).tete);
+  if (!tete) return null;
+  // Les logos en plus : chacun se relit seul, et celui qui ne se relit pas
+  // tombe sans emporter les autres (il ne sera simplement pas posé).
+  const brutes = (brut as { autres?: unknown }).autres;
+  const autres: Record<string, PlaceDuLogo> = {};
+  if (brutes && typeof brutes === "object" && !Array.isArray(brutes)) {
+    for (const [id, place] of Object.entries(brutes)) {
+      if (Object.keys(autres).length >= LOGOS_AU_PLUS - 1) break;
+      const lue = estUnIdentifiantDeLogo(id) ? lirePlace(place) : null;
+      if (lue) autres[id] = lue;
+    }
+  }
+  return Object.keys(autres).length ? { tete, autres } : { tete };
+}
+
+/** L'identifiant d'une ligne de `logos_documents` : rien d'autre ne sert de clé. */
+const IDENTIFIANT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Ce que l'écran envoie pour désigner un logo en plus : un identifiant, ou rien. */
+export function estUnIdentifiantDeLogo(id: unknown): id is string {
+  return typeof id === "string" && IDENTIFIANT.test(id);
+}
+
+/** Une place de logo relue, ou `null`. Seules les clés connues passent. */
+function lirePlace(brut: unknown): PlaceDuLogo | null {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
+  const { x, t, w, a, intensite, visible } = brut as Record<string, unknown>;
   const nombres = [x, t, w, a, intensite];
   if (!nombres.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
   if (typeof visible !== "boolean") return null;
@@ -194,20 +261,143 @@ export function lirePlaces(brut: unknown): PlacesDuPapier | null {
   // Hors de la page, ce n'est pas une place qu'il a pu donner : la base a été
   // écrite par autre chose que l'écran.
   if (nw <= 0 || nw > LARGEUR_PAGE * 2 || Math.abs(nx) > LARGEUR_PAGE * 2 || Math.abs(nt) > HAUTEUR_PAGE) return null;
-  return {
-    tete: { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_MIN, OPACITE_MAX), visible },
-  };
+  return { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_MIN, OPACITE_MAX), visible };
+}
+
+/**
+ * La page d'aujourd'hui : le sien à la place du jour, et aucun autre allumé.
+ * C'est ce que « Remettre le logo comme aujourd'hui » rend, et ce qui le cache.
+ */
+export function commeAujourdhui(places: PlacesDuPapier | null, largeur: number, hauteur: number): boolean {
+  if (!places) return true;
+  return estDuJour(places.tete, largeur, hauteur) && Object.values(places.autres ?? {}).every((p) => !p.visible);
 }
 
 /**
  * Ce qui s'écrit en base : **la place du jour s'écrit `null`**, comme l'allure
  * par défaut. Ses documents suivent alors la règle d'aujourd'hui si elle
  * bouge un jour, et « Remettre le logo comme aujourd'hui » n'a rien à garder.
+ *
+ * **Sauf s'il a des logos en plus, même éteints** : éteints, ils restent dans
+ * « Mon logo », et leur place se garde pour le jour où il les rallume.
  */
 export function placesAEcrire(places: PlacesDuPapier | null, largeur: number, hauteur: number): PlacesDuPapier | null {
   const lues = lirePlaces(places);
   if (!lues) return null;
-  return estDuJour(lues.tete, largeur, hauteur) ? null : lues;
+  return !lues.autres && estDuJour(lues.tete, largeur, hauteur) ? null : lues;
+}
+
+/**
+ * LE LOGO QU'IL AJOUTE se pose à droite du dernier logo allumé, à son haut, à
+ * la taille du jour (`taillePourLogo`, celle que tout logo prend sans
+ * réglage) ; s'il ne tient plus avant la marge, contre elle. Sans logo
+ * allumé, il prend la place du jour. `allumes` : les boîtes des logos posés,
+ * dans leur ordre.
+ */
+export function placeDUnNouveau(allumes: Boite[], largeur: number, hauteur: number): PlaceDuLogo {
+  const dernier = allumes[allumes.length - 1];
+  if (!dernier) return placeDuJour(largeur, hauteur);
+  const { largeur: w } = taillePourLogo(largeur, hauteur);
+  const x = Math.max(MARGE_PAGE, Math.min(dernier.x + dernier.w + ECART_ENTRE_LOGOS, LARGEUR_PAGE - MARGE_PAGE - w));
+  return bornerTete({ x, t: dernier.t, w, a: 0, intensite: 1, visible: true }, largeur / hauteur);
+}
+
+/**
+ * Les boîtes des logos posés, dans leur ordre (le sien, puis les autres) :
+ * celles qui poussent l'en-tête, et après lesquelles un logo ajouté se pose.
+ * Un logo éteint, sans place, ou dont l'image ne se lit pas (`taille` nulle)
+ * ne compte pas, comme dans le PDF.
+ */
+export function boitesAllumees(
+  places: PlacesDuPapier | null,
+  tailles: { id: string | null; taille: TailleImage | null }[]
+): Boite[] {
+  const boites: Boite[] = [];
+  for (const { id, taille } of tailles) {
+    if (!taille) continue;
+    const pose =
+      id === null
+        ? (places?.tete.visible ?? true)
+          ? teteDuDocument(places, taille.largeur, taille.hauteur)
+          : null
+        : autreDuDocument(places?.autres?.[id], taille.largeur, taille.hauteur);
+    if (pose) boites.push(boite(pose));
+  }
+  return boites;
+}
+
+/**
+ * Un logo ajouté entre dans ses places à `place`. Sans places encore (le sien
+ * à la place du jour), le sien s'écrit à `teteSiAucune`, sa place du jour :
+ * la page ne bouge pas, et le nouveau a désormais où se tenir.
+ */
+export function avecUnLogoEnPlus(
+  places: PlacesDuPapier | null,
+  teteSiAucune: PlaceDuLogo,
+  id: string,
+  place: PlaceDuLogo
+): PlacesDuPapier {
+  return { tete: places?.tete ?? teteSiAucune, autres: { ...places?.autres, [id]: place } };
+}
+
+/**
+ * **Changé, un logo garde sa place et sa hauteur ; sa largeur suit l'image**
+ * (la planche). Garder la largeur aurait fait d'un logo large remplacé par un
+ * carré un carré quatre fois plus haut, qui pousse tout l'en-tête.
+ */
+export function apresLeChangement(place: PlaceDuLogo, avant: TailleImage, apres: TailleImage): PlaceDuLogo {
+  const h = (place.w * avant.hauteur) / avant.largeur;
+  const rapport = apres.largeur / apres.hauteur;
+  return bornerTete({ ...place, w: h * rapport }, rapport);
+}
+
+/**
+ * Ses places après le changement d'image d'un logo : le sien (`id` à `null`)
+ * ou un logo en plus. Sans places (le sien à la place du jour), rien à
+ * garder : la place du jour suit la nouvelle image.
+ */
+export function apresLeChangementDe(
+  places: PlacesDuPapier | null,
+  id: string | null,
+  avant: TailleImage,
+  apres: TailleImage
+): PlacesDuPapier | null {
+  if (!places) return null;
+  if (id === null) return { ...places, tete: apresLeChangement(places.tete, avant, apres) };
+  const place = places.autres?.[id];
+  return place ? { ...places, autres: { ...places.autres, [id]: apresLeChangement(place, avant, apres) } } : places;
+}
+
+/**
+ * Ce que deviennent ses places quand un logo part.
+ *
+ * - un logo en plus (`retire`, son identifiant) : sa place part avec lui ;
+ * - le sien (`retire` à `null`) : le suivant (`promu`) devient le premier, là
+ *   où il était. Sans suivant, c'est la page d'aujourd'hui (`null`).
+ *
+ * Un suivant sans place (une base écrite par autre chose que l'écran) n'en a
+ * pas à donner : tout revient à aujourd'hui, et les autres s'éteignent.
+ */
+export function apresLeRetrait(
+  places: PlacesDuPapier | null,
+  retire: string | null,
+  promu: string | null
+): PlacesDuPapier | null {
+  const lues = lirePlaces(places);
+  if (retire !== null) {
+    if (!lues?.autres) return lues;
+    const reste = sauf(lues.autres, retire);
+    return Object.keys(reste).length ? { tete: lues.tete, autres: reste } : { tete: lues.tete };
+  }
+  const tete = promu ? lues?.autres?.[promu] : undefined;
+  if (!promu || !tete || !lues?.autres) return null;
+  const reste = sauf(lues.autres, promu);
+  return Object.keys(reste).length ? { tete, autres: reste } : { tete };
+}
+
+/** Les places des autres, sans celle-là. */
+function sauf(autres: Record<string, PlaceDuLogo>, id: string): Record<string, PlaceDuLogo> {
+  return Object.fromEntries(Object.entries(autres).filter(([cle]) => cle !== id));
 }
 
 /**
@@ -252,25 +442,27 @@ export function regleDeLEnTete(
 }
 
 /**
- * LE LOGO DES SERVICES À LA PERSONNE suit le sien (R7232-19 l'exige sur la
- * pièce, la planche ne le montrait pas) : à sa droite, au même haut, à la
- * taille d'aujourd'hui, comme avant ce lot. Le sien au bord droit, il passe à
- * gauche ; plus de place des deux côtés, il passe dessous. Sans logo
- * d'entreprise en tête, il prend la première place du jour.
+ * LE LOGO DES SERVICES À LA PERSONNE suit les siens (R7232-19 l'exige sur la
+ * pièce, la planche ne le montrait pas) : à droite du groupe qu'ils forment,
+ * au haut du plus haut, à la taille d'aujourd'hui, comme avant ce lot. Un seul
+ * logo, c'est lui le groupe. Le groupe au bord droit, il passe à gauche ; plus
+ * de place des deux côtés, il passe dessous. Sans logo d'entreprise en tête,
+ * il prend la première place du jour.
  *
  * Il n'a pas de réglage : il reste plein et droit, c'est une marque.
  */
-export function placeDesServices(
-  tete: Boite | null,
-  taille: { largeur: number; hauteur: number }
-): Boite & { a: 0 } {
+export function placeDesServices(siens: Boite[], taille: { largeur: number; hauteur: number }): Boite & { a: 0 } {
   const { largeur: w, hauteur: h } = taille;
-  if (!tete) return { x: MARGE_PAGE, t: MARGE_PAGE, w, h, a: 0 };
-  const aDroite = tete.x + tete.w + ECART_ENTRE_LOGOS;
-  if (aDroite + w <= LARGEUR_PAGE - MARGE_PAGE) return { x: aDroite, t: tete.t, w, h, a: 0 };
-  const aGauche = tete.x - ECART_ENTRE_LOGOS - w;
-  if (aGauche >= MARGE_PAGE) return { x: aGauche, t: tete.t, w, h, a: 0 };
-  return { x: borne(tete.x, 0, LARGEUR_PAGE - w), t: tete.t + tete.h + ECART_ENTRE_LOGOS, w, h, a: 0 };
+  if (!siens.length) return { x: MARGE_PAGE, t: MARGE_PAGE, w, h, a: 0 };
+  const x0 = Math.min(...siens.map((b) => b.x));
+  const t0 = Math.min(...siens.map((b) => b.t));
+  const x1 = Math.max(...siens.map((b) => b.x + b.w));
+  const t1 = Math.max(...siens.map((b) => b.t + b.h));
+  const aDroite = x1 + ECART_ENTRE_LOGOS;
+  if (aDroite + w <= LARGEUR_PAGE - MARGE_PAGE) return { x: aDroite, t: t0, w, h, a: 0 };
+  const aGauche = x0 - ECART_ENTRE_LOGOS - w;
+  if (aGauche >= MARGE_PAGE) return { x: aGauche, t: t0, w, h, a: 0 };
+  return { x: borne(x0, 0, LARGEUR_PAGE - w), t: t1 + ECART_ENTRE_LOGOS, w, h, a: 0 };
 }
 
 // ─── Les gestes de l'écran « Placer mon logo » ─────────────────────────────

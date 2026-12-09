@@ -289,7 +289,7 @@ export const entreprises = pgTable("entreprises", {
   /**
    * Le logo à sa place (migration 0222). `null` : comme aujourd'hui. Relu
    * contre une liste fermée par `lirePlaces` (`src/lib/places-du-papier.ts`),
-   * jamais lu tel quel.
+   * jamais lu tel quel. Les logos en plus y ont la leur, sous leur identifiant.
    */
   docPlaces: jsonb("doc_places"),
   /**
@@ -839,6 +839,27 @@ export const joursTravaillesCorriges = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("jours_travailles_corriges_uk").on(t.entrepriseId, t.rang, t.mois)]
+);
+
+/**
+ * LES LOGOS EN PLUS (migration 0222) : sa demande du 9 décembre 2026, *« faut
+ * aussi la possibilité d'ajouter plusieurs logo »*. Le sien reste
+ * `entreprises.logo_storage_key`, le premier ; ceux-ci le suivent, dans l'ordre
+ * où il les a ajoutés, trois au plus (`LOGOS_AU_PLUS`). Leur place vit dans
+ * `entreprises.doc_places`, sous leur identifiant.
+ */
+export const logosDocuments = pgTable(
+  "logos_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull(),
+    mime: text("mime").notNull(),
+    creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("logos_documents_entreprise_idx").on(t.entrepriseId, t.creeLe)]
 );
 
 // Correction v2.1 §3 : "prochain_numero_devis" représente le PROCHAIN numéro

@@ -132,12 +132,17 @@ async function main() {
   await pool.query(`UPDATE entreprises SET doc_places = NULL`);
 
   await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
-  await page.waitForSelector('[data-atlas="logo-choisir"]', { timeout: 30_000 });
+  await page.waitForSelector('[data-atlas="logo-ajouter"], [data-atlas="logo-assez"]', { timeout: 30_000 });
 
   await cas("sans logo, rien à placer : le bouton n'est pas là", async () => {
-    if ((await page.locator('[data-atlas="logo-retirer"]').count()) > 0) {
-      await page.click('[data-atlas="logo-retirer"]');
-      await page.locator('[data-atlas="logo-retirer"]').waitFor({ state: "detached", timeout: 20_000 });
+    // Tous ses logos partent, un par un : le suivant prend la place du premier.
+    for (let n = await page.locator('[data-atlas="logo-retirer"]').count(); n > 0; n--) {
+      await page.locator('[data-atlas="logo-retirer"]').first().click();
+      await page.waitForFunction(
+        (reste) => document.querySelectorAll('[data-atlas="logo-retirer"]').length === reste,
+        n - 1,
+        { timeout: 20_000 }
+      );
     }
     assert.equal(await page.locator('[data-atlas="logo-placer"]').count(), 0);
   });
@@ -249,6 +254,63 @@ async function main() {
     const lu = await attendreEnBase(placesEnBase, (p) => p === null);
     assert.equal(lu, null, "la place du jour s'est écrite en clair");
     await page.locator('[data-atlas="placer-remettre"]').waitFor({ state: "detached", timeout: 10_000 });
+  });
+
+  // ── PLUSIEURS LOGOS, sa demande du 9 décembre 2026 ─────────────────────
+  // *« faut aussi la possibilité d'ajouter plusieurs logo »*. Le même fil :
+  // il ajoute, il choisit au rail, il éteint, il retire, et la base suit.
+  const sienEnBase = async () =>
+    (await pool.query<{ cle: string | null }>(`SELECT logo_storage_key AS cle FROM entreprises ORDER BY created_at LIMIT 1`))
+      .rows[0]?.cle ?? null;
+  const seulAutre = (p: PlacesDuPapier | null) => Object.entries(p?.autres ?? {})[0] ?? null;
+
+  await cas("un second logo s'ajoute à droite du premier, et sa place part en base", async () => {
+    await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-atlas="logo-ajouter"]', { timeout: 30_000 });
+    await page.setInputFiles('[data-atlas="logo-fichier"]', { name: "second.png", mimeType: "image/png", buffer: pngEnLargeur() });
+    await page.waitForFunction(() => document.querySelectorAll('[data-atlas="logo-case"] img').length === 2, null, { timeout: 30_000 });
+    const lu = await attendreEnBase(placesEnBase, (p) => !!seulAutre(p));
+    const autre = seulAutre(lu);
+    assert.ok(lu && autre, "le second logo n'a pas de place en base : le PDF ne le poserait pas");
+    assert.equal(autre[1].visible, true);
+    assert.ok(autre[1].x > lu.tete.x, "le second logo n'est pas à droite du premier");
+    await page.screenshot({ path: `${CAPTURES}/allure-deux-logos.png` });
+  });
+
+  await cas("à deux sur la page, le rail dit lequel le doigt déplace", async () => {
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
+    await attendreLaPage(page);
+    await page.waitForSelector('[data-atlas="placer-choix"]', { timeout: 30_000 });
+    await page.click('[data-atlas="placer-choisir-2"]');
+    assert.equal(await page.getAttribute('[data-atlas="placer-choisir-2"]', "aria-pressed"), "true");
+    const placesAvant = await placesEnBase();
+    const avant = seulAutre(placesAvant);
+    await page.focus('[data-atlas="placer-logo-2"]');
+    for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowDown");
+    const lu = await attendreEnBase(placesEnBase, (p) => (seulAutre(p)?.[1].t ?? 0) > (avant?.[1].t ?? 0) + 20);
+    assert.ok((seulAutre(lu)?.[1].t ?? 0) > (avant?.[1].t ?? 0) + 20, "le logo 2 n'a pas bougé en base");
+    assert.ok(lu && placesAvant && Math.abs(lu.tete.t - placesAvant.tete.t) < 0.01, "le premier a bougé avec le second");
+    await page.screenshot({ path: `${CAPTURES}/placer-deux-logos.png` });
+  });
+
+  await cas("éteint, le logo 2 garde sa place, et le rail s'en va", async () => {
+    await page.click('[data-atlas="bascule-logo-en-tete-2"]');
+    const lu = await attendreEnBase(placesEnBase, (p) => seulAutre(p)?.[1].visible === false);
+    assert.equal(seulAutre(lu)?.[1].visible, false, "le logo 2 éteint n'est pas écrit éteint");
+    await page.locator('[data-atlas="placer-choix"]').waitFor({ state: "detached", timeout: 10_000 });
+  });
+
+  await cas("le premier retiré, le second devient le sien", async () => {
+    const second = (await pool.query<{ cle: string }>(`SELECT storage_key AS cle FROM logos_documents ORDER BY cree_le LIMIT 1`)).rows[0]?.cle;
+    assert.ok(second, "le second logo n'est pas dans logos_documents");
+    await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
+    await page.locator('[data-atlas="logo-retirer"]').first().click();
+    await page.waitForFunction(() => document.querySelectorAll('[data-atlas="logo-case"] img').length === 1, null, { timeout: 30_000 });
+    assert.equal(await sienEnBase(), second, "le second n'a pas pris la place du premier");
+    const reste = await pool.query(`SELECT 1 FROM logos_documents`);
+    assert.equal(reste.rowCount, 0, "la ligne du second est restée dans logos_documents");
+    assert.equal(seulAutre(await placesEnBase()), null, "une place sans logo est restée en base");
   });
 
   await contexte.close();

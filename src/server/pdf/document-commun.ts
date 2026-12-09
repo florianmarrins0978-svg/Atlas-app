@@ -38,6 +38,7 @@ import { pourLePapier } from "@/lib/texte-pdf";
 import { familleDe, formeDuLibelle, SURLIGNEUR } from "@/lib/mise-en-forme";
 import { descriptionEnLignes, type Graisses, type LignePosee, type PolicesDeLaDescription } from "./description-en-lignes";
 import {
+  autreDuDocument,
   boite,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
@@ -47,6 +48,7 @@ import {
   teteDuDocument,
   type Bloc,
   type PlacesDuPapier,
+  type TailleImage,
 } from "@/lib/places-du-papier";
 
 // Le moteur commun des pièces que le client reçoit : devis et facture.
@@ -788,9 +790,7 @@ async function imageDuLogo(
 ): Promise<PDFImage | null> {
   if (!logo) return null;
   try {
-    return logo.mime === "image/png"
-      ? await pdfDoc.embedPng(logo.octets)
-      : await pdfDoc.embedJpg(logo.octets);
+    return await embarquer(pdfDoc, logo);
   } catch (err) {
     logger.error("Logo illisible, document composé sans lui", {
       mime: logo.mime,
@@ -798,6 +798,25 @@ async function imageDuLogo(
     });
     return null;
   }
+}
+
+/**
+ * La taille d'un logo en pixels, LUE PAR LE MÊME LECTEUR QUE LE PDF, ou `null`
+ * s'il ne la lit pas. Un logo ajouté se pose à côté du dernier, un logo changé
+ * garde sa hauteur (`places-du-papier.ts`) : les deux calculs se font sur la
+ * taille que le devis donnera à l'image, jamais sur celle qu'un autre lecteur
+ * croirait voir (une photo tournée par ses métadonnées, par exemple).
+ */
+export async function tailleDuLogo(logo: LogoDocument): Promise<TailleImage | null> {
+  // Le refus se rend en valeur : c'est l'appelant qui sait le dire (« cette
+  // image ne s'ouvre pas »), pas un journal qui parlerait d'un document.
+  const image = await embarquer(await PDFDocument.create(), logo).catch(() => null);
+  return image && image.width > 0 && image.height > 0 ? { largeur: image.width, hauteur: image.height } : null;
+}
+
+/** Le logo dans le PDF, au lecteur de son format : le même pour le poser et pour le mesurer. */
+function embarquer(pdfDoc: PDFDocument, logo: LogoDocument): Promise<PDFImage> {
+  return logo.mime === "image/png" ? pdfDoc.embedPng(logo.octets) : pdfDoc.embedJpg(logo.octets);
 }
 
 /**
@@ -1011,6 +1030,13 @@ export type OptionsDocument = {
    * Suit le logo partout où il va.
    */
   places?: PlacesDuPapier | null;
+  /**
+   * LES LOGOS EN PLUS (migration 0222), lus par le dépôt dans l'ordre où il
+   * les a ajoutés, sous l'identifiant de leur ligne. Seuls ceux que `places`
+   * allume se posent : une facture émise porte ceux de son envoi, et un logo
+   * ajouté depuis n'y entre pas.
+   */
+  autresLogos?: { id: string; logo: LogoDocument | null }[];
   /**
    * La page SANS son fond peint, pour l'écran « Placer mon logo » seul : il
    * découpe la vraie page en morceaux qu'il déplace sur le fond qu'il peint
@@ -1340,6 +1366,10 @@ async function composerUneFois(
   //
   // **Le logo des services à la personne suit le sien** (migration 0178,
   // R7232-19) : à sa droite, au même haut, comme avant (`placeDesServices`).
+  //
+  // **Et ses logos en plus** (sa demande du 9 décembre) se posent comme le
+  // sien, chacun à sa place, par-dessus le précédent ; ils poussent l'en-tête
+  // par la même règle, et celui des services suit le groupe.
   const references = options.references;
   // Une valeur qui ne tient pas à côté de son libellé passe dessous : la même
   // mesure pour poser les références et pour savoir jusqu'où elles descendent.
@@ -1370,9 +1400,14 @@ async function composerUneFois(
       : null;
   const poses: { image: PDFImage; x: number; t: number; w: number; h: number; a: number; intensite: number }[] = [];
   if (imageSienne && tete) poses.push({ image: imageSienne, ...tete });
+  for (const { id, logo } of options.autresLogos ?? []) {
+    const image = await imageDuLogo(pdfDoc, logo);
+    const place = image && autreDuDocument(options.places?.autres?.[id], image.width, image.height);
+    if (image && place) poses.push({ image, ...place });
+  }
   if (imageServices) {
     const taille = taillePourLogo(imageServices.width, imageServices.height);
-    poses.push({ image: imageServices, ...placeDesServices(tete && boite(tete), taille), intensite: 1 });
+    poses.push({ image: imageServices, ...placeDesServices(poses.map(boite), taille), intensite: 1 });
   }
   for (const p of poses) poserLogo(ctx, p.image, p);
   const regle = regleDeLEnTete(poses.map(boite), gauche, droite);

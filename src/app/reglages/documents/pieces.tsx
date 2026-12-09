@@ -4,7 +4,14 @@ import { useState } from "react";
 import Image from "next/image";
 import { colors, couleursDocument, font, voile } from "@/lib/design-tokens";
 import { encreSurFond, LOGO_HAUTEUR, LOGO_LARGEUR_MAX, typographieDe, type Allure } from "@/lib/allure-documents";
-import { LARGEUR_PAGE, teteDuDocument, type PlacesDuPapier } from "@/lib/places-du-papier";
+import {
+  autreDuDocument,
+  LARGEUR_PAGE,
+  teteDuDocument,
+  type LogoPose,
+  type PlacesDuPapier,
+  type TailleImage,
+} from "@/lib/places-du-papier";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
 
@@ -265,14 +272,15 @@ export function Enregistre({ enCours }: { enCours: boolean }) {
  */
 export function Feuille({
   allure,
-  logo,
+  logos,
   places,
   nom,
   numero,
 }: {
   allure: Allure;
-  logo: string | null;
-  /** Où il a placé son logo (« Placer mon logo »), ou `null` : la place du jour. */
+  /** Ses logos, le sien d'abord (`sesLogos`). */
+  logos: LogoPose[];
+  /** Où il a placé ses logos (« Placer mon logo »), ou `null` : la place du jour. */
   places: PlacesDuPapier | null;
   nom: string;
   /** Le numéro d'exemple, au format qu'il a choisi. */
@@ -280,14 +288,37 @@ export function Feuille({
 }) {
   const { encre, encreDouce } = encreSurFond(allure.fond);
   const typo = typographieDe(allure.typographie);
-  // La taille de son logo se lit sur l'image même, comme le PDF la lit.
-  const [image, setImage] = useState<{ largeur: number; hauteur: number } | null>(null);
-  const tete = image ? teteDuDocument(places, image.largeur, image.hauteur) : null;
+  // La taille de chaque logo se lit sur l'image même, comme le PDF la lit ;
+  // rangée par clé de stockage, une image changée se remesure.
+  const [tailles, setTailles] = useState<Record<string, TailleImage>>({});
+  const mesurer = (cle: string) => (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: largeur, naturalHeight: hauteur } = e.currentTarget;
+    setTailles((avant) => ({ ...avant, [cle]: { largeur, hauteur } }));
+  };
+  const premier = logos[0] ?? null;
+  const taillePremier = premier ? tailles[premier.cle] : undefined;
+  const tete = taillePremier ? teteDuDocument(places, taillePremier.largeur, taillePremier.hauteur) : null;
+  const apercu = tete ? apercuDuLogo(tete) : null;
+  const sienVisible = places?.tete.visible !== false;
+  // Les autres, ceux que les places allument : le PDF ne pose qu'eux.
+  const autres = logos.slice(1).flatMap((l) => {
+    const place = l.id ? places?.autres?.[l.id] : undefined;
+    return place?.visible ? [{ ...l, place }] : [];
+  });
+  const poses = autres.map((l) => {
+    const taille = tailles[l.cle];
+    const r = taille && tete && apercu ? autreDuDocument(l.place, taille.largeur, taille.hauteur) : null;
+    return { ...l, pose: r && tete && apercu ? apercuDUnAutre(r, tete, apercu, sienVisible) : null };
+  });
+  // Le nom passe sous le plus bas de tous.
+  const dessous = Math.max(6, ...poses.map((p) => p.pose?.dessous ?? 0));
   return (
     <div
       data-atlas="allure-feuille"
       aria-label="L'allure de la page"
-      className="rounded-[8px] px-4 pb-3.5 pt-4"
+      // `relative` : les autres logos se posent par rapport à la feuille.
+      // `overflow-hidden` : un logo poussé au bord ne déborde pas l'aperçu.
+      className="relative overflow-hidden rounded-[8px] px-4 pb-3.5 pt-4"
       style={{
         backgroundColor: allure.fond,
         color: encre,
@@ -298,19 +329,41 @@ export function Feuille({
       {/* `unoptimized` : le logo vient de sa route de fichiers, derrière sa
           session ; l'optimiseur d'images de Next ne la traverserait pas.
           Caché dans « Placer mon logo », il ne garde aucune place, comme sur
-          le PDF. */}
-      {logo && places?.tete.visible !== false && (
+          le PDF ; il reste seulement le repère des autres, sans hauteur. */}
+      {premier && (sienVisible || autres.length > 0) && (
         <Image
-          src={`/api/fichiers/${logo}`}
+          src={`/api/fichiers/${premier.cle}`}
           alt=""
           width={LOGO_LARGEUR_MAX}
           height={LOGO_HAUTEUR}
           unoptimized
-          onLoad={(e) => setImage({ largeur: e.currentTarget.naturalWidth, hauteur: e.currentTarget.naturalHeight })}
+          onLoad={mesurer(premier.cle)}
           className="mb-1.5 block h-[30px] w-auto object-contain"
-          style={tete ? apercuDuLogo(tete) : undefined}
+          style={
+            apercu
+              ? {
+                  ...apercu.style,
+                  marginBottom: dessous,
+                  ...(sienVisible ? {} : { height: 0, visibility: "hidden" as const }),
+                }
+              : undefined
+          }
         />
       )}
+      {poses.map((l) => (
+        <Image
+          key={l.cle}
+          src={`/api/fichiers/${l.cle}`}
+          alt=""
+          width={LOGO_LARGEUR_MAX}
+          height={LOGO_HAUTEUR}
+          unoptimized
+          onLoad={mesurer(l.cle)}
+          className="pointer-events-none absolute max-w-none object-contain"
+          // Mesuré d'abord, posé ensuite : sans sa taille, il ne se montre pas.
+          style={l.pose ? l.pose.style : { visibility: "hidden", left: 0, top: 0 }}
+        />
+      ))}
       <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
       <p className="mt-[3px] text-[13px]" style={{ color: encreDouce }}>
         Adresse, SIRET, téléphone
@@ -348,6 +401,9 @@ export function Feuille({
   );
 }
 
+/** Le haut et les côtés de la feuille (`pt-4`, `px-4`). */
+const BORD_FEUILLE = 16;
+
 /**
  * Le logo de l'aperçu, à sa place (sa planche du 8 décembre 2026). L'aperçu
  * reste collé en haut de l'écran : un logo grandi ne doit pas lui prendre la
@@ -355,15 +411,47 @@ export function Feuille({
  * la même part que dans celle du papier ; l'angle et la visibilité sont les
  * siens.
  */
-function apercuDuLogo(tete: ReturnType<typeof teteDuDocument>): React.CSSProperties {
+function apercuDuLogo(tete: ReturnType<typeof teteDuDocument>) {
   const hauteur = Math.min(Math.max(tete.h * 0.88, 14), 64);
   const largeur = (hauteur * tete.w) / tete.h;
   const part = LARGEUR_PAGE - tete.w > 0.5 ? Math.min(Math.max(tete.x / (LARGEUR_PAGE - tete.w), 0), 1) : 0.5;
-  return {
+  const style: React.CSSProperties = {
     height: hauteur,
     width: largeur,
     marginLeft: `max(0px, calc((100% - ${largeur}px) * ${part}))`,
     transform: tete.a ? `rotate(${tete.a}deg)` : undefined,
     opacity: tete.intensite,
+  };
+  return { hauteur, largeur, part, style };
+}
+
+/**
+ * Un autre logo de l'aperçu : **son écart au premier, à l'échelle du
+ * premier**, comme la planche. À la part de la place libre, deux logos voisins
+ * sur la page se chevauchaient dans l'aperçu. `dessous` dit ce qu'il faut
+ * laisser sous le premier pour que le nom passe sous lui.
+ */
+function apercuDUnAutre(
+  r: NonNullable<ReturnType<typeof autreDuDocument>>,
+  tete: ReturnType<typeof teteDuDocument>,
+  premier: ReturnType<typeof apercuDuLogo>,
+  sienVisible: boolean
+): { style: React.CSSProperties; dessous: number } {
+  const s = premier.hauteur / tete.h;
+  const largeur = r.w * s;
+  const hauteur = r.h * s;
+  const haut = Math.max(0, BORD_FEUILLE + (r.t - tete.t) * s);
+  // La gauche du premier, écrite comme sa marge (`apercuDuLogo`), puis l'écart.
+  const gaucheDuPremier = `${BORD_FEUILLE}px + max(0px, (100% - ${2 * BORD_FEUILLE + premier.largeur}px) * ${premier.part})`;
+  return {
+    style: {
+      left: `clamp(0px, calc(${gaucheDuPremier} + ${(r.x - tete.x) * s}px), calc(100% - ${largeur}px))`,
+      top: haut,
+      width: largeur,
+      height: hauteur,
+      transform: r.a ? `rotate(${r.a}deg)` : undefined,
+      opacity: r.intensite,
+    },
+    dessous: haut + hauteur + 6 - BORD_FEUILLE - (sienVisible ? premier.hauteur : 0),
   };
 }

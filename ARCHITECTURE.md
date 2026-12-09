@@ -39580,5 +39580,18 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **Décoché « En tête de page »**, le logo quitte aussi l'écran où il rédige son devis (`devis-complet`), qui se présente comme le papier.
 
-**Migration 0222 : étendre seulement**, deux colonnes `jsonb` vides, un `CHECK` qui n'admet qu'un objet. Les lots 2 (le fond, une clé `fond`) et 3 (le texte, une clé `texte`) écriront dans la même colonne.
+**Migration 0222 : étendre seulement**, deux colonnes `jsonb` vides, un `CHECK` qui n'admet qu'un objet, et la table neuve `logos_documents` (ci-dessous). Les lots 2 (le fond, une clé `fond`) et 3 (le texte, une clé `texte`) écriront dans la même colonne.
+
+**Plusieurs logos, sa demande du 9 décembre** (*« faut aussi la possibilité d'ajouter plusieurs logo »*, planche mise à jour le même jour). Quatre au plus (`LOGOS_AU_PLUS`).
+
+- **Le sien reste `entreprises.logo_storage_key`, le premier** : le logo des services à la personne, l'écran du devis, l'export et la page publique le connaissent déjà. Ceux qu'il ajoute vivent dans `logos_documents` (RLS `FORCE`, politique sur `app.entreprise_id`) ; chaque requête écrit quand même l'entreprise en toutes lettres (`logos-documents.ts`, `api/fichiers`), pour la raison de la fuite du logo du 29 août.
+- **Leurs places vivent sous `doc_places.autres`, par l'identifiant de leur ligne.** Un logo en plus n'est posé que s'il y a sa place ET qu'elle est allumée ; aucune place n'est déduite. C'est ce qui fige aussi QUELS logos une facture porte : un logo ajouté après son envoi n'a pas de place sur elle. Les images, elles, ne se figent pas (comme le sien).
+- **Ajouté, il se pose à droite du dernier allumé**, à son haut, à la taille du jour, contre la marge s'il ne tient plus (`placeDUnNouveau`). Le sien s'écrit alors à la place du jour s'il n'en avait pas : la page a besoin d'un repère.
+- **Changé, il garde sa place et sa hauteur**, sa largeur suit l'image (`apresLeChangementDe`). Les tailles se lisent côté serveur par pdf-lib (`tailleDuLogo`), le même lecteur que le PDF : une image qu'il ne lit pas se refuse à l'envoi plutôt que de partir absente du devis.
+- **Le sien retiré, le premier ajouté devient le sien, là où il était** (sa ligne part, sa clé passe dans `entreprises`). Le dernier retiré rend la page d'aujourd'hui (`null`).
+- **`placesAEcrire` n'écrit `null` que sans logo en plus** : éteints, ils gardent leur place pour le jour où il les rallume.
+- **Le logo des services suit la boîte de tous ses logos allumés** (`placeDesServices`).
+- **L'écran « Placer mon logo » n'écrit que les places des logos qui existent** (`placerLesLogos`) : resté ouvert pendant un retrait, il renverrait une place orpheline, et `lirePlaces` n'en garde que trois.
+- **Rangés comme le sien** : `entreprises/<id>/logos/`, lus par `api/fichiers`, emportés par l'export et la fermeture du compte (`objets-stockes.ts`).
+- **L'aperçu de « L'allure » pose les autres à leur écart au premier, à l'échelle du premier** (la planche) : à la part de la place libre, deux logos voisins se chevauchaient.
 

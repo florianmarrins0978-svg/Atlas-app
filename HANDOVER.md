@@ -9,7 +9,8 @@ Branche locale du dossier de lot, partie de `origin/main` (niveau 3 : `drizzle/`
 - **sans rien placé, le PDF ne bouge pas d'un point** : `test-logo-a-sa-place-pdf.ts` le tient, et les empreintes des feuilles de chantier aussi ;
 - **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ;
 - **les lots 2 (fond) et 3 (texte) écriront dans la même colonne**, sous les clés `fond` et `texte` : `lirePlaces` les ignore aujourd'hui, il faudra les y ajouter ;
-- **pas regardé ICI** : aucun serveur ni suite navigateur sans son « oui ». `test-placer-mon-logo-e2e.ts` et `test-places-du-papier-db.ts` sont écrites et jamais jouées.
+- **plusieurs logos (même jour)** : le sien reste dans `entreprises`, les autres dans `logos_documents` (RLS `FORCE`, entreprise écrite en clair dans chaque requête) et leurs places sous `doc_places.autres[id]`. **Un logo en plus sans place n'est pas posé** : c'est ce qui fige la liste des logos d'une facture. Tout passe par `src/server/repositories/logos-documents.ts` (ajouter, changer, retirer avec promotion du suivant, `placerLesLogos`) ;
+- **pas regardé ICI** : aucun serveur ni suite navigateur sans son « oui ». `test-placer-mon-logo-e2e.ts`, `test-places-du-papier-db.ts` et `test-fichiers-autorisation-db.ts` (cas des logos en plus) sont écrites et jamais jouées.
 
 ## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : SUR `claude/epic-turing-mocctu`, BATTERIE EN ATTENTE
 

@@ -319,7 +319,9 @@ async function main() {
     await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
     // Le champ de fichier est CACHÉ derrière son bouton (c'est la forme de
     // l'écran) : on attend le bouton, et l'on pose le fichier dans le champ.
-    await page.waitForSelector('[data-atlas="logo-choisir"]', { timeout: 30_000 });
+    // Sans geste qui le vise, le champ AJOUTE un logo : sans logo encore,
+    // c'est le sien (plusieurs logos, 9 décembre 2026).
+    await page.waitForSelector('[data-atlas="logo-ajouter"], [data-atlas="logo-assez"]', { timeout: 30_000 });
 
     // Un vrai PNG, minuscule mais valide — un pixel.
     const pixel = Buffer.from(

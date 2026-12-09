@@ -3,7 +3,15 @@ import { LOGO_HAUTEUR, taillePourLogo } from "../src/lib/allure-documents";
 import {
   aimanterAngle,
   aimanterTete,
+  apresLeChangement,
+  apresLeChangementDe,
+  apresLeRetrait,
+  avecUnLogoEnPlus,
+  autreDuDocument,
   boite,
+  boitesAllumees,
+  commeAujourdhui,
+  estUnIdentifiantDeLogo,
   coinVisible,
   dansLImage,
   grandirTete,
@@ -14,14 +22,17 @@ import {
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   lirePlaces,
+  LOGOS_AU_PLUS,
   MARGE_PAGE,
   opaciteDuCurseur,
   placeDesServices,
+  placeDUnNouveau,
   placeDuJour,
   placesAEcrire,
   regleDeLEnTete,
   teteDuDocument,
   type Bloc,
+  type PlaceDuLogo,
 } from "../src/lib/places-du-papier";
 
 /**
@@ -224,27 +235,27 @@ cas("un bloc passé sous un logo, qui en touche un second plus bas, passe sous l
 console.log("Le logo des services à la personne");
 
 cas("sans logo d'entreprise : la première place du jour", () => {
-  const s = placeDesServices(null, { largeur: 100, hauteur: 34 });
+  const s = placeDesServices([], { largeur: 100, hauteur: 34 });
   assert.deepEqual(s, { x: MARGE_PAGE, t: MARGE_PAGE, w: 100, h: 34, a: 0 });
 });
 
 cas("à droite du sien, même haut, douze points d'écart, comme aujourd'hui", () => {
   const t = boite(teteDuDocument(null, 400, 100));
-  const s = placeDesServices(t, { largeur: 100, hauteur: 34 });
+  const s = placeDesServices([t], { largeur: 100, hauteur: 34 });
   proche(s.x, t.x + t.w + 12, "x");
   proche(s.t, t.t, "t");
 });
 
 cas("le sien au bord droit : le logo des services passe à sa gauche", () => {
   const t = { x: LARGEUR_PAGE - MARGE_PAGE - 136, t: MARGE_PAGE, w: 136, h: 34 };
-  const s = placeDesServices(t, { largeur: 100, hauteur: 34 });
+  const s = placeDesServices([t], { largeur: 100, hauteur: 34 });
   proche(s.x, t.x - 12 - 100, "x");
   proche(s.t, t.t, "t");
 });
 
 cas("le sien sur toute la largeur : le logo des services passe dessous", () => {
   const t = { x: 0, t: 0, w: LARGEUR_PAGE, h: 148 };
-  const s = placeDesServices(t, { largeur: 100, hauteur: 34 });
+  const s = placeDesServices([t], { largeur: 100, hauteur: 34 });
   proche(s.t, 148 + 12, "t");
   assert.ok(s.x >= 0 && s.x + s.w <= LARGEUR_PAGE);
 });
@@ -309,6 +320,153 @@ cas("la poignée suit le coin tourné, et reste sur la page", () => {
   proche(c.y, 120, "y");
   const dehors = coinVisible({ x: LARGEUR_PAGE - 50, t: 100, w: 200, h: 20, a: 0 }, 10);
   proche(dehors.x, LARGEUR_PAGE - 10, "ramené");
+});
+
+console.log("Plusieurs logos");
+
+// Les identifiants des logos en plus : ceux de leurs lignes en base.
+const DEUX = "11111111-1111-4111-8111-111111111111";
+const TROIS = "22222222-2222-4222-8222-222222222222";
+const QUATRE = "33333333-3333-4333-8333-333333333333";
+const ailleurs = (x: number, visible = true): PlaceDuLogo => ({ x, t: 60, w: 80, a: 0, intensite: 1, visible });
+
+cas("quatre logos au plus, le sien compris", () => {
+  assert.equal(LOGOS_AU_PLUS, 4);
+});
+
+cas("les logos en plus se relisent par leur identifiant", () => {
+  const p = lirePlaces({ tete: placeDuJour(400, 100), autres: { [DEUX]: ailleurs(300), [TROIS]: ailleurs(400, false) } });
+  assert.deepEqual(p?.autres, { [DEUX]: ailleurs(300), [TROIS]: ailleurs(400, false) });
+});
+
+cas("un logo en plus illisible tombe seul, le reste se relit", () => {
+  const p = lirePlaces({
+    tete: placeDuJour(400, 100),
+    autres: { [DEUX]: ailleurs(300), "pas-un-identifiant": ailleurs(10), [TROIS]: { x: "a" }, [QUATRE]: { ...ailleurs(200), html: "<b>" } },
+  });
+  assert.deepEqual(p?.autres, { [DEUX]: ailleurs(300), [QUATRE]: ailleurs(200) });
+});
+
+cas("trois logos en plus au plus : un quatrième ne se relit pas", () => {
+  const cinq = "44444444-4444-4444-8444-444444444444";
+  const p = lirePlaces({ tete: placeDuJour(400, 100), autres: { [DEUX]: ailleurs(1), [TROIS]: ailleurs(2), [QUATRE]: ailleurs(3), [cinq]: ailleurs(4) } });
+  assert.equal(Object.keys(p?.autres ?? {}).length, LOGOS_AU_PLUS - 1);
+});
+
+cas("sans logo en plus, la place se relit comme avant, sans clé de trop", () => {
+  const p = lirePlaces({ tete: placeDuJour(400, 100), autres: {} });
+  assert.deepEqual(p, { tete: placeDuJour(400, 100) });
+});
+
+cas("le sien à sa place et les autres éteints : la page d'aujourd'hui, mais elle s'écrit", () => {
+  const p = { tete: placeDuJour(400, 100), autres: { [DEUX]: ailleurs(300, false) } };
+  assert.equal(commeAujourdhui(p, 400, 100), true);
+  // Éteints, ils restent dans « Mon logo » : leur place se garde.
+  assert.deepEqual(placesAEcrire(p, 400, 100), p);
+  assert.equal(commeAujourdhui({ ...p, autres: { [DEUX]: ailleurs(300) } }, 400, 100), false);
+  assert.equal(commeAujourdhui(null, 400, 100), true);
+});
+
+cas("un logo ajouté se pose à droite du dernier allumé, à son haut, à la taille du jour", () => {
+  const premier = boite(teteDuDocument(null, 400, 100));
+  const p = placeDUnNouveau([premier], 200, 100);
+  const taille = taillePourLogo(200, 100);
+  proche(p.x, premier.x + premier.w + 12, "x");
+  proche(p.t, premier.t, "t");
+  proche(p.w, taille.largeur, "w");
+  assert.equal(p.a, 0);
+  assert.equal(p.intensite, 1);
+  assert.equal(p.visible, true);
+});
+
+cas("sans place à droite, il s'arrête contre la marge", () => {
+  const bord = { x: LARGEUR_PAGE - MARGE_PAGE - 60, t: 50, w: 60, h: 34 };
+  const p = placeDUnNouveau([{ x: MARGE_PAGE, t: MARGE_PAGE, w: 136, h: 34 }, bord], 400, 100);
+  proche(p.x + p.w, LARGEUR_PAGE - MARGE_PAGE, "droite");
+  proche(p.t, 50, "t");
+});
+
+cas("aucun logo allumé : il prend la place du jour", () => {
+  assert.deepEqual(placeDUnNouveau([], 400, 100), placeDuJour(400, 100));
+});
+
+cas("changé, il garde sa place et sa hauteur ; sa largeur suit l'image", () => {
+  const r0 = { ...placeDuJour(400, 100), x: 220, t: 90 };
+  const r = apresLeChangement(r0, { largeur: 400, hauteur: 100 }, { largeur: 100, hauteur: 100 });
+  proche(r.x, 220, "x");
+  proche(r.t, 90, "t");
+  proche(r.w / 1, 34, "hauteur gardée, image carrée");
+});
+
+cas("un logo en plus retiré emporte sa place, et rien d'autre", () => {
+  const p = { tete: { ...placeDuJour(400, 100), x: 80 }, autres: { [DEUX]: ailleurs(300), [TROIS]: ailleurs(400) } };
+  assert.deepEqual(apresLeRetrait(p, DEUX, null), { tete: p.tete, autres: { [TROIS]: ailleurs(400) } });
+  assert.deepEqual(apresLeRetrait({ tete: p.tete, autres: { [DEUX]: ailleurs(300) } }, DEUX, null), { tete: p.tete });
+});
+
+cas("le sien retiré, le suivant prend sa place de premier, là où il était", () => {
+  const p = { tete: placeDuJour(400, 100), autres: { [DEUX]: ailleurs(300), [TROIS]: ailleurs(400) } };
+  assert.deepEqual(apresLeRetrait(p, null, DEUX), { tete: ailleurs(300), autres: { [TROIS]: ailleurs(400) } });
+  // Le dernier retiré : la page d'aujourd'hui.
+  assert.equal(apresLeRetrait({ tete: p.tete }, null, null), null);
+});
+
+cas("le PDF pose un logo en plus allumé, jamais un éteint ni un sans place", () => {
+  const r = autreDuDocument(ailleurs(300), 200, 100);
+  proche(r?.h ?? 0, 40, "hauteur");
+  assert.equal(autreDuDocument(ailleurs(300, false), 200, 100), null);
+  assert.equal(autreDuDocument(undefined, 200, 100), null);
+});
+
+cas("le logo des services suit le groupe : à droite du plus à droite", () => {
+  const a = { x: MARGE_PAGE, t: MARGE_PAGE, w: 136, h: 34 };
+  const b = { x: 200, t: 40, w: 80, h: 40 };
+  const s = placeDesServices([a, b], { largeur: 100, hauteur: 34 });
+  proche(s.x, 280 + 12, "x");
+  proche(s.t, MARGE_PAGE, "t");
+});
+
+cas("un logo ajouté entre dans les places, le sien gardé ou posé à sa place du jour", () => {
+  const neuf = ailleurs(300);
+  assert.deepEqual(avecUnLogoEnPlus(null, placeDuJour(400, 100), DEUX, neuf), { tete: placeDuJour(400, 100), autres: { [DEUX]: neuf } });
+  const avant = { tete: { ...placeDuJour(400, 100), x: 90 }, autres: { [DEUX]: neuf } };
+  assert.deepEqual(avecUnLogoEnPlus(avant, placeDuJour(400, 100), TROIS, ailleurs(400)), {
+    tete: avant.tete,
+    autres: { [DEUX]: neuf, [TROIS]: ailleurs(400) },
+  });
+});
+
+cas("changé, le bon logo garde sa hauteur ; la page du jour le reste", () => {
+  const p = { tete: { ...placeDuJour(400, 100), x: 90 }, autres: { [DEUX]: ailleurs(300) } };
+  const carre = { largeur: 100, hauteur: 100 };
+  const t = apresLeChangementDe(p, null, { largeur: 400, hauteur: 100 }, carre);
+  proche(t?.tete.w ?? 0, 34, "le sien");
+  assert.deepEqual(t?.autres, p.autres);
+  const a = apresLeChangementDe(p, DEUX, { largeur: 200, hauteur: 100 }, carre);
+  proche(a?.autres?.[DEUX].w ?? 0, 40, "un en plus");
+  assert.deepEqual(a?.tete, p.tete);
+  assert.equal(apresLeChangementDe(null, null, { largeur: 400, hauteur: 100 }, carre), null);
+});
+
+cas("les boîtes des logos allumés, dans leur ordre : celles qui poussent l'en-tête", () => {
+  const p = { tete: placeDuJour(400, 100), autres: { [DEUX]: ailleurs(300), [TROIS]: ailleurs(400, false) } };
+  const b = boitesAllumees(p, [
+    { id: null, taille: { largeur: 400, hauteur: 100 } },
+    { id: DEUX, taille: { largeur: 200, hauteur: 100 } },
+    { id: TROIS, taille: { largeur: 200, hauteur: 100 } },
+    { id: QUATRE, taille: { largeur: 200, hauteur: 100 } },
+  ]);
+  assert.equal(b.length, 2);
+  proche(b[1].x, 300, "le deuxième");
+  // Le sien éteint, ou illisible : il ne compte pas.
+  assert.equal(boitesAllumees({ ...p, tete: { ...p.tete, visible: false } }, [{ id: null, taille: { largeur: 400, hauteur: 100 } }]).length, 0);
+  assert.equal(boitesAllumees(null, [{ id: null, taille: null }]).length, 0);
+  assert.equal(boitesAllumees(null, [{ id: null, taille: { largeur: 400, hauteur: 100 } }]).length, 1);
+});
+
+cas("seul un identifiant de ligne désigne un logo en plus", () => {
+  assert.equal(estUnIdentifiantDeLogo(DEUX), true);
+  for (const faux of ["", "1", "' or 1=1", `${DEUX}x`, null, 3]) assert.equal(estUnIdentifiantDeLogo(faux), false, String(faux));
 });
 
 console.log("La visibilité");

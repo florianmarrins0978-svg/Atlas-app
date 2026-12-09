@@ -128,9 +128,11 @@ Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fe
 
 | Lot | Ce qu'il porte | Où il en est |
 |---|---|---|
-| 1, le logo d'en-tête | glisser, tirer le coin, tourner à deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui », l'en-tête qui s'écarte, l'aperçu de « L'allure », la place figée sur la facture | **CODÉ LE 9 décembre**, colonne `doc_places` (migration 0222, étendre seulement). Batterie à jouer sur son « oui » ; écrans pas regardés ICI (aucun serveur sans son accord) |
+| 1, le logo d'en-tête | glisser, tirer le coin, tourner à deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui », l'en-tête qui s'écarte, l'aperçu de « L'allure », la place figée sur la facture, **plusieurs logos** (quatre au plus, rail, un interrupteur par logo) | **CODÉ LE 9 décembre**, colonne `doc_places` et table `logos_documents` (migration 0222, étendre seulement). Batterie à jouer sur son « oui » ; écrans pas regardés ICI (aucun serveur sans son accord) |
 | 2, le fond de page | « En fond de page », sa propre image (« Changer », « Mon logo »), place, angle, visibilité, sur chaque page | à coder : une seconde image rangée pour l'entreprise, une clé `fond` dans `doc_places` |
 | 3, le texte encadré | vingt polices, taille, couleur, gras, italique, souligné, surligné, alignement, « Arquer » au doigt | à coder : les polices de « Mise en forme » et l'italique à embarquer dans le PDF, l'arc lettre par lettre |
+
+**Ouvert, à lui demander** : l'écran où il rédige son devis (`devis-complet`, `logo-devis`) ne montre que son premier logo ; les logos en plus ne sont que sur le PDF et l'aperçu de « L'allure ». Les y montrer tous est une question de place à l'écran : une planche d'abord (§3 bis).
 
 **Trouvé en codant le lot 1, et corrigé contre la planche** : la planche ne bornait que la LARGEUR du logo d'en-tête, et son logo d'essai était en largeur. Un logo debout, grandi au plus, mesurait 2 381 points et envoyait le nom hors du papier (y = −1 602). Le bas de sa boîte s'arrête maintenant au milieu de la page ; un logo en largeur n'y perd rien (`test-places-du-papier.ts`, `test-logo-a-sa-place-pdf.ts`).
 

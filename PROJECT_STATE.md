@@ -2,7 +2,7 @@
 
 ## LE LOGO À SA PLACE (planche du 8 décembre 2026) : LOT 1 CODÉ LE 9 DÉCEMBRE, BATTERIE À JOUER ; LOTS 2 ET 3 À CODER
 
-Lot 1, le logo d'en-tête : « Placer sur la page » dans « Mon logo », l'écran « Placer mon logo » sur la vraie première page (glisser, coin, deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui »), l'en-tête qui s'écarte par la même règle que le PDF, l'aperçu de « L'allure », la place figée sur la facture (migration 0222, §667). Sur `lot/logo-a-sa-place`, pas sur `main`. Lot 2 (le fond de page, sa propre image) et lot 3 (le texte encadré, polices, styles, arc) à coder ensuite.
+Lot 1, le logo d'en-tête : « Placer sur la page » dans « Mon logo », l'écran « Placer mon logo » sur la vraie première page (glisser, coin, deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui »), l'en-tête qui s'écarte par la même règle que le PDF, l'aperçu de « L'allure », la place figée sur la facture (migration 0222, §667). Plusieurs logos, quatre au plus : « Ajouter un logo », « Changer » et « Retirer » par logo, le rail et un interrupteur par logo sur « Placer mon logo » (table `logos_documents`). Sur `lot/logo-a-sa-place`, pas sur `main`. Lot 2 (le fond de page, sa propre image) et lot 3 (le texte encadré, polices, styles, arc) à coder ensuite.
 
 ## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : CODÉS, PAS SUR `main`
 

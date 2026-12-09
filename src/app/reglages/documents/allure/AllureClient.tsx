@@ -17,13 +17,16 @@ import {
 import { ecrireNumero } from "@/lib/numero-documents";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { logoPret } from "@/components/atlas/logo-pret";
-import type { PlacesDuPapier } from "@/lib/places-du-papier";
+import { LOGOS_AU_PLUS, type LogoPose, type PlacesDuPapier } from "@/lib/places-du-papier";
 import {
+  ajouterLogoAction,
+  changerLogoAction,
   majAllureAction,
-  poserLogoAction,
   reprendreAllurePhotoAction,
   retirerLogoAction,
+  type EtatDesLogos,
 } from "../actions";
+import PastilleAjout from "@/components/atlas/PastilleAjout";
 import Paquet from "@/components/atlas/reglages/Paquet";
 import PlageTon, { teintesDuTon } from "@/components/atlas/reglages/PlageTon";
 import { Couleur } from "@/components/atlas/Couleur";
@@ -78,22 +81,27 @@ const PHOTOS = [
 
 export default function AllureClient({
   allureInitiale,
-  logoInitial,
-  places,
+  logosInitiaux,
+  placesInitiales,
   entrepriseNom,
   formatNumero,
 }: {
   allureInitiale: Allure;
-  /** La clef de son logo dans le stockage, ou `null`. */
-  logoInitial: string | null;
-  /** Où il a placé son logo, sur l'écran « Placer mon logo ». */
-  places: PlacesDuPapier | null;
+  /** Ses logos, le sien d'abord (`sesLogos`). */
+  logosInitiaux: LogoPose[];
+  /** Où il les a placés, sur l'écran « Placer mon logo ». */
+  placesInitiales: PlacesDuPapier | null;
   entrepriseNom: string;
   /** Le format de ses numéros : l'aperçu le montre à droite du titre. */
   formatNumero: string | null;
 }) {
   const [allure, setAllure] = useState<Allure>(allureInitiale);
-  const [logo, setLogo] = useState<string | null>(logoInitial);
+  // Ses logos et leurs places, tels que chaque geste les rend RELUS en base.
+  const [logos, setLogos] = useState<LogoPose[]>(logosInitiaux);
+  const [places, setPlaces] = useState<PlacesDuPapier | null>(placesInitiales);
+  // Un seul champ de fichier pour tous les gestes : celui qui l'ouvre dit ce
+  // que l'image deviendra. Par défaut, un logo de plus.
+  const cible = useRef<{ geste: "ajouter" } | { geste: "changer"; id: string | null }>({ geste: "ajouter" });
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const choixImage = useRef<HTMLInputElement | null>(null);
@@ -130,6 +138,21 @@ export default function AllureClient({
       // su faire : c'est tout ce que cet écran a le droit d'en montrer.
       setReprise({ repris: r.repris, reserve: r.reserve });
     });
+  }
+
+  function suivreLesLogos(r: EtatDesLogos) {
+    if (!r.ok) {
+      setRefus(r.raison);
+      return;
+    }
+    setRefus(null);
+    setLogos(r.logos);
+    setPlaces(r.places);
+  }
+
+  function ouvrirLeChoix(voulu: typeof cible.current) {
+    cible.current = voulu;
+    choixImage.current?.click();
   }
 
   function poserAllure(partiel: Partial<Allure>) {
@@ -271,7 +294,7 @@ export default function AllureClient({
             du devis, qui finirait par ne plus dire ce que le PDF dit. */}
         <Feuille
           allure={allure}
-          logo={logo}
+          logos={logos}
           places={places}
           nom={entrepriseNom}
           numero={ecrireNumero(formatNumero, "devis", EXEMPLE_NUMERO)}
@@ -280,86 +303,102 @@ export default function AllureClient({
 
       <Paquet titre="Mon logo">
         <div className="py-[18px]">
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              data-atlas="logo-case"
-              className="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[10px] text-[13px]"
-              style={{ backgroundColor: colors.cream, color: colors.inkSoft, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
-            >
-              {logo ? (
+          <input
+            ref={choixImage}
+            type="file"
+            accept={ACCEPT_LOGO}
+            className="hidden"
+            data-atlas="logo-fichier"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              const voulu = cible.current;
+              cible.current = { geste: "ajouter" };
+              if (!f) return;
+              setRefus(null);
+              demarrer(async () => {
+                // **Refusé ici avec la MÊME fonction que le serveur**
+                // (`logoPret`, qui peint aussi un PDF en PNG). Le laisser
+                // partir pour se le voir refuser après le téléversement lui
+                // ferait attendre pour rien, sur un forfait de chantier.
+                const pret = await logoPret(f);
+                if (!pret.ok) {
+                  setRefus(pret.raison);
+                  return;
+                }
+                const formulaire = new FormData();
+                formulaire.append("fichier", pret.logo);
+                if (voulu.geste === "changer" && voulu.id) formulaire.append("logo", voulu.id);
+                suivreLesLogos(
+                  voulu.geste === "changer" ? await changerLogoAction(formulaire) : await ajouterLogoAction(formulaire)
+                );
+              });
+            }}
+          />
+          {/* Sa demande du 9 décembre 2026 : *« faut aussi la possibilité
+              d'ajouter plusieurs logo »*. Une ligne par logo, celle d'avant
+              recopiée ; le lecteur d'écran entend lequel dès qu'il y en a
+              plusieurs (sa planche, `appli/logo-a-sa-place.html`). */}
+          {logos.map((l, rang) => (
+            <div key={l.id ?? "sien"} className={`flex flex-wrap items-center gap-3 ${rang > 0 ? "mt-3" : ""}`}>
+              <span
+                data-atlas="logo-case"
+                className="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[10px] text-[13px]"
+                style={{ backgroundColor: colors.cream, color: colors.inkSoft, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
+              >
                 <Image
-                  src={`/api/fichiers/${logo}`}
+                  src={`/api/fichiers/${l.cle}`}
                   alt="Votre logo"
                   width={64}
                   height={64}
                   unoptimized
                   className="h-full w-full object-contain"
                 />
-              ) : (
-                "Aucun"
-              )}
-            </span>
-            <input
-              ref={choixImage}
-              type="file"
-              accept={ACCEPT_LOGO}
-              className="hidden"
-              data-atlas="logo-fichier"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (!f) return;
-                setRefus(null);
-                demarrer(async () => {
-                  // **Refusé ici avec la MÊME fonction que le serveur**
-                  // (`logoPret`, qui peint aussi un PDF en PNG). Le laisser
-                  // partir pour se le voir refuser après le téléversement lui
-                  // ferait attendre pour rien, sur un forfait de chantier.
-                  const pret = await logoPret(f);
-                  if (!pret.ok) {
-                    setRefus(pret.raison);
-                    return;
-                  }
-                  const formulaire = new FormData();
-                  formulaire.append("fichier", pret.logo);
-                  const r = await poserLogoAction(formulaire);
-                  if (r.ok) setLogo(r.logo);
-                  else setRefus(r.raison);
-                });
-              }}
-            />
-            <span className="flex flex-wrap items-center gap-1">
-              <button
-                type="button"
-                data-atlas="logo-choisir"
-                onClick={() => choixImage.current?.click()}
-                className="min-h-[44px] rounded-full px-4 text-[15px] font-semibold"
-                style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
-              >
-                {logo ? "Changer" : "Choisir une image"}
-              </button>
-              {logo && (
+              </span>
+              <span className="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  data-atlas="logo-choisir"
+                  aria-label={logos.length > 1 ? `Changer le logo ${rang + 1}` : undefined}
+                  disabled={enCours}
+                  onClick={() => ouvrirLeChoix({ geste: "changer", id: l.id })}
+                  className="min-h-[44px] rounded-full px-4 text-[15px] font-semibold"
+                  style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
+                >
+                  Changer
+                </button>
                 <button
                   type="button"
                   data-atlas="logo-retirer"
-                  onClick={() =>
-                    demarrer(async () => {
-                      const r = await retirerLogoAction();
-                      if (r.ok) setLogo(null);
-                      else setRefus(r.raison);
-                    })
-                  }
+                  aria-label={logos.length > 1 ? `Retirer le logo ${rang + 1}` : undefined}
+                  disabled={enCours}
+                  onClick={() => demarrer(async () => suivreLesLogos(await retirerLogoAction(l.id)))}
                   className="min-h-[44px] rounded-full px-3 text-[16px] font-semibold"
                   style={{ color: colors.ink }}
                 >
                   Retirer
                 </button>
-              )}
-            </span>
-          </div>
+              </span>
+            </div>
+          ))}
+          {logos.length < LOGOS_AU_PLUS ? (
+            <div className={logos.length > 0 ? "mt-3.5" : undefined}>
+              <PastilleAjout
+                plus
+                libelle="Ajouter un logo"
+                repere="logo-ajouter"
+                eteinte={enCours}
+                onClick={() => ouvrirLeChoix({ geste: "ajouter" })}
+              />
+            </div>
+          ) : (
+            <p data-atlas="logo-assez" className="mt-3.5 text-[14px]" style={{ color: colors.inkSoft }}>
+              Quatre logos au plus.
+            </p>
+          )}
           {/* Sa planche du 8 décembre 2026 : il le place lui-même, sur la vraie
               page. « En haut à gauche » n'est donc plus une règle à lui dire. */}
-          {logo && (
+          {logos.length > 0 && (
             <Link
               href="/reglages/documents/allure/placer"
               data-atlas="logo-placer"

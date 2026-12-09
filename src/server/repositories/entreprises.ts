@@ -34,6 +34,7 @@ import { moisFinValide } from "@/lib/exercice";
 import { lireObjet } from "../storage";
 import type { AttestationDocument, LogoDocument } from "../pdf/document-commun";
 import { lirePlaces, type PlacesDuPapier } from "@/lib/places-du-papier";
+import { logosEnPlusDans } from "./logos-documents";
 import { logger } from "../logger";
 import { exigerPreuveRecente } from "../preuve-recente";
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
@@ -566,7 +567,12 @@ export async function mettreAJourEntreprise(
 export async function allureDesDocuments(
   tx: { select: typeof db.select },
   entrepriseId: string
-): Promise<{ allure: Allure | null; logo: LogoDocument | null; places: PlacesDuPapier | null }> {
+): Promise<{
+  allure: Allure | null;
+  logo: LogoDocument | null;
+  places: PlacesDuPapier | null;
+  autresLogos: { id: string; logo: LogoDocument | null }[];
+}> {
   const [e] = await tx
     .select({
       typographie: entreprises.docTypographie,
@@ -579,10 +585,21 @@ export async function allureDesDocuments(
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId))
     .limit(1);
-  if (!e) return { allure: null, logo: null, places: null };
+  if (!e) return { allure: null, logo: null, places: null, autresLogos: [] };
 
   // La place du logo voyage avec lui (migration 0222) : `null`, comme aujourd'hui.
-  return { allure: allureLue(e), logo: await logoLu(e.logoStorageKey, e.logoMime), places: lirePlaces(e.places) };
+  // Ses logos en plus aussi : le document ne pose que ceux que les places
+  // allument, et chacun illisible part sans lui, comme le sien.
+  const autresLogos = [];
+  for (const l of await logosEnPlusDans(tx, entrepriseId)) {
+    autresLogos.push({ id: l.id, logo: await logoLu(l.storageKey, l.mime, "Logo ajouté") });
+  }
+  return {
+    allure: allureLue(e),
+    logo: await logoLu(e.logoStorageKey, e.logoMime),
+    places: lirePlaces(e.places),
+    autresLogos,
+  };
 }
 
 /**

@@ -9,7 +9,8 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
-import { placeDuJour, type PlacesDuPapier } from "../src/lib/places-du-papier";
+import { avecUnLogoEnPlus, placeDuJour, type PlaceDuLogo, type PlacesDuPapier } from "../src/lib/places-du-papier";
+import * as logosRepo from "../src/server/repositories/logos-documents";
 import { nettoyerBase, prouverIdentite } from "./_test-db";
 
 /**
@@ -149,6 +150,95 @@ async function main() {
     const b = await monter("Chez Martin");
     await entreprisesRepo.mettreAJourEntreprise(a, { places: PLACEE });
     assert.equal(await placesEnBase(b), null, "B porte la place de A");
+  });
+
+  // ── Plusieurs logos, sa demande du 9 décembre 2026 (migration 0222) ──────
+  const PLACE_DEUX: PlaceDuLogo = { ...placeDuJour(200, 100), x: 200, t: 40, w: 90 };
+  const SIEN = { storageKey: "entreprises/essai/logo/sien.png", mime: "image/png" };
+  const enPlus = (n: number) => ({ storageKey: `entreprises/essai/logos/${n}.png`, mime: "image/png" });
+  const ajouter = (ctx: Ctx, n: number, place: PlaceDuLogo = PLACE_DEUX) =>
+    logosRepo.ajouterUnLogoEnPlus(ctx, enPlus(n), (p, id) => avecUnLogoEnPlus(p, placeDuJour(400, 100), id, place));
+
+  await essai("un logo en plus s'écrit sous atlas_app, avec sa place, après le sien", async () => {
+    await nettoyerBase();
+    const ctx = await monter("Deux logos");
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { logo: SIEN });
+    assert.equal(await ajouter(ctx, 1), true);
+    const { logos, places } = await logosRepo.sesLogos(ctx);
+    assert.equal(logos.length, 2);
+    assert.deepEqual(logos[0], { id: null, cle: SIEN.storageKey });
+    const id = logos[1].id;
+    assert.ok(id, "le logo en plus n'a pas d'identifiant");
+    assert.deepEqual(places?.autres?.[id], PLACE_DEUX, "sa place n'est pas en base : le PDF ne le poserait pas");
+    assert.deepEqual(places?.tete, placeDuJour(400, 100), "le sien n'a pas pris la place du jour");
+  });
+
+  await essai("quatre logos au plus : le cinquième est refusé, et rien ne s'écrit", async () => {
+    await nettoyerBase();
+    const ctx = await monter("Quatre");
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { logo: SIEN });
+    for (const n of [1, 2, 3]) assert.equal(await ajouter(ctx, n), true, `le logo ${n + 1} est refusé`);
+    assert.equal(await ajouter(ctx, 4), false, "un cinquième logo est entré");
+    const { logos, places } = await logosRepo.sesLogos(ctx);
+    assert.equal(logos.length, 4);
+    assert.equal(Object.keys(places?.autres ?? {}).length, 3);
+  });
+
+  await essai("le sien retiré, le premier ajouté devient le sien, à sa place", async () => {
+    await nettoyerBase();
+    const ctx = await monter("Promu");
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { logo: SIEN });
+    await ajouter(ctx, 1);
+    await ajouter(ctx, 2, { ...PLACE_DEUX, x: 320 });
+    const parti = await logosRepo.retirerUnLogo(ctx, null);
+    assert.equal(parti, SIEN.storageKey, "la clé à effacer n'est pas celle du sien");
+    const e = await entreprisesRepo.getEntreprise(ctx);
+    assert.equal(e?.logoStorageKey, enPlus(1).storageKey, "le premier ajouté n'est pas devenu le sien");
+    const { logos, places } = await logosRepo.sesLogos(ctx);
+    assert.equal(logos.length, 2);
+    assert.deepEqual(places?.tete, PLACE_DEUX, "le promu n'a pas gardé sa place");
+    assert.equal(Object.values(places?.autres ?? {})[0]?.x, 320);
+  });
+
+  await essai("un logo en plus retiré emporte sa place ; le dernier retiré rend la page d'aujourd'hui", async () => {
+    await nettoyerBase();
+    const ctx = await monter("Retraits");
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { logo: SIEN });
+    await ajouter(ctx, 1);
+    const id = (await logosRepo.sesLogos(ctx)).logos[1].id as string;
+    assert.equal(await logosRepo.retirerUnLogo(ctx, id), enPlus(1).storageKey);
+    const apres = await logosRepo.sesLogos(ctx);
+    assert.equal(apres.logos.length, 1);
+    assert.equal(apres.places?.autres, undefined, "la place du logo retiré est restée");
+    await logosRepo.retirerUnLogo(ctx, null);
+    assert.equal(await placesEnBase(ctx), null);
+    assert.equal((await entreprisesRepo.getEntreprise(ctx))?.logoStorageKey, null);
+  });
+
+  await essai("l'écran « Placer mon logo » n'écrit que les places des logos qui existent", async () => {
+    await nettoyerBase();
+    const ctx = await monter("Écran resté ouvert");
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { logo: SIEN });
+    await ajouter(ctx, 1);
+    const id = (await logosRepo.sesLogos(ctx)).logos[1].id as string;
+    const parti = "0f0e0d0c-0b0a-4908-8706-050403020100";
+    await logosRepo.placerLesLogos(ctx, { tete: PLACEE.tete, autres: { [id]: PLACE_DEUX, [parti]: PLACE_DEUX } });
+    const lu = (await placesEnBase(ctx)) as PlacesDuPapier | null;
+    assert.deepEqual(Object.keys(lu?.autres ?? {}), [id], "la place d'un logo retiré est entrée en base");
+  });
+
+  await essai("UNE ENTREPRISE NE VOIT, NE CHANGE NI NE RETIRE LES LOGOS D'UNE AUTRE", async () => {
+    await nettoyerBase();
+    const a = await monter("Chez Dupont");
+    const b = await monter("Chez Martin");
+    await entreprisesRepo.mettreAJourEntreprise(a, { logo: SIEN });
+    await ajouter(a, 1);
+    const id = (await logosRepo.sesLogos(a)).logos[1].id as string;
+    assert.equal((await logosRepo.sesLogos(b)).logos.length, 0, "B voit les logos de A");
+    assert.equal(await logosRepo.retirerUnLogo(b, id), null, "B a retiré un logo de A");
+    assert.equal(await logosRepo.changerUnLogoEnPlus(b, id, enPlus(9), (p) => p), null, "B a changé un logo de A");
+    const chezA = await logosRepo.sesLogos(a);
+    assert.equal(chezA.logos[1]?.cle, enPlus(1).storageKey, "le logo de A a bougé");
   });
 
   console.log(`\n${echecs === 0 ? "✅" : "❌"} ${echecs} échec(s).`);

@@ -290,6 +290,80 @@ async function main() {
     assert.equal(avec.trace.fonds.length, avec.trace.pages, "une page sans son fond");
   });
 
+  // ── Plusieurs logos, sa demande du 9 décembre 2026 ──────────────────────
+  const DEUX = "2b7c3e1a-5d4f-4c8b-9a6e-0f1d2c3b4a59";
+  const LOGO_DEUX = { octets: pngRouge(200, 100), mime: "image/png" };
+  const avecDeux = (deux: Partial<PlacesDuPapier["tete"]>): PlacesDuPapier => ({
+    tete: placeDuJour(400, 100),
+    autres: { [DEUX]: { ...placeDuJour(200, 100), x: MARGE_PAGE + 148, ...deux } },
+  });
+
+  await cas("un logo en plus, allumé : il est sur le papier à sa place, et le nom passe sous le plus bas", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, {
+      logo: LOGO,
+      autresLogos: [{ id: DEUX, logo: LOGO_DEUX }],
+      // Sous le sien, au-dessus du nom : c'est lui qui doit pousser le nom.
+      places: avecDeux({ x: MARGE_PAGE + 20, t: 70, w: 120, a: 0, intensite: 0.6 }),
+    });
+    assert.equal(trace.logos.length, 2, "le logo en plus n'est pas sur le papier");
+    const deux = trace.logos[1];
+    assert.ok(Math.abs(deux.x - (MARGE_PAGE + 20)) < 0.01, `x ${deux.x}`);
+    assert.ok(Math.abs(deux.largeur - 120) < 0.01 && Math.abs(deux.hauteur - 60) < 0.01, "sa taille n'est pas la sienne");
+    assert.equal(deux.opacite, 0.6);
+    const basDuDeux = HAUTEUR_PAGE - (70 + 60);
+    assert.ok(nomDe(trace)!.y + 22 <= basDuDeux - 10 + 0.01, "le nom passe sur le logo en plus");
+  });
+
+  await cas("un logo en plus sans place, ou éteint, ne se pose pas : la facture émise garde ses logos", async () => {
+    const sansPlace = await composerDevisPdf(DEVIS, { logo: LOGO, autresLogos: [{ id: DEUX, logo: LOGO_DEUX }], places: placee({}) });
+    assert.equal(sansPlace.trace.logos.length, 1, "un logo ajouté après coup est entré sur la pièce");
+    const eteint = await composerDevisPdf(DEVIS, { logo: LOGO, autresLogos: [{ id: DEUX, logo: LOGO_DEUX }], places: avecDeux({ visible: false }) });
+    assert.equal(eteint.trace.logos.length, 1, "le logo éteint est sur le papier");
+    const seul = await composerDevisPdf(DEVIS, { logo: LOGO });
+    assert.equal(nomDe(eteint.trace)!.y, nomDe(seul.trace)!.y, "le logo éteint garde une place");
+  });
+
+  await cas("illisible, le logo en plus est passé : le devis sort quand même", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, {
+      logo: LOGO,
+      autresLogos: [{ id: DEUX, logo: { octets: new Uint8Array([1, 2, 3]), mime: "image/png" } }],
+      places: avecDeux({}),
+    });
+    assert.equal(trace.logos.length, 1);
+  });
+
+  await cas("le logo des services se pose après la boîte de tous ses logos", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, {
+      logo: LOGO,
+      servicesALaPersonne: SAP,
+      autresLogos: [{ id: DEUX, logo: LOGO_DEUX }],
+      places: avecDeux({}),
+    });
+    const [, deux, sap] = trace.logos;
+    assert.ok(sap, "le logo des services n'est pas posé");
+    assert.ok(sap.x >= deux.x + deux.largeur + 12 - 0.01, `le logo des services (x=${sap.x}) touche le logo en plus`);
+  });
+
+  await cas("la feuille de chantier ne porte pas les logos en plus", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, {
+      sansChiffrage: true,
+      logo: LOGO,
+      autresLogos: [{ id: DEUX, logo: LOGO_DEUX }],
+      places: avecDeux({}),
+    });
+    assert.equal(trace.logos.length, 0);
+  });
+
+  await cas("la facture pose les siens aussi", async () => {
+    const { trace } = await composerFacturePdf(FACTURE, {
+      logo: LOGO,
+      autresLogos: [{ id: DEUX, logo: LOGO_DEUX }],
+      places: avecDeux({ x: 400 }),
+    });
+    assert.equal(trace.logos.length, 2);
+    assert.ok(Math.abs(trace.logos[1].x - 400) < 0.01);
+  });
+
   console.log(echecs ? `\n${echecs} échec(s).` : "\nLe logo arrive à sa place sur le papier.");
   if (echecs) process.exit(1);
 }

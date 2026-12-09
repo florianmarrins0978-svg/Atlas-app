@@ -4,7 +4,7 @@
 // **POURQUOI CE FICHIER EXISTE.**
 //
 // Atlas range ses octets dans un stockage objet (S3), et la base ne garde que
-// la CLÉ qui y mène. Trente-cinq colonnes, réparties sur vingt-cinq tables, portent une de ces
+// la CLÉ qui y mène. Trente-six colonnes, réparties sur vingt-six tables, portent une de ces
 // clés. Personne ne peut deviner cette liste : ni PostgreSQL, ni l'hébergeur, ni
 // un outil de sauvegarde. C'est la seule chose, dans tout le sujet
 // « sauvegarde », que le produit doit savoir à la place de sa machine.
@@ -78,6 +78,12 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
     quoi: "la photo d'un salarié",
     absenceNormale: true,
     raisonAbsence: "un salarié n'est pas obligé d'avoir une photo",
+  },
+  {
+    table: "logos_documents",
+    colonne: "storage_key",
+    quoi: "un logo ajouté à côté du sien",
+    absenceNormale: false,
   },
   {
     table: "membres_entreprise",

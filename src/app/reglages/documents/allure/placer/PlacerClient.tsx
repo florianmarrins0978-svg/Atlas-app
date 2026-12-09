@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, useTransition, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import Interrupteur from "@/components/atlas/Interrupteur";
 import { colors, voile } from "@/lib/design-tokens";
 import {
@@ -9,21 +9,24 @@ import {
   boite,
   bornerTete,
   coinVisible,
+  commeAujourdhui,
   curseurDeLOpacite,
   dansLImage,
-  estDuJour,
   grandirTete,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   MARGE_PAGE,
   opaciteDuCurseur,
   placeDuJour,
+  placesAEcrire,
   regleDeLEnTete,
   tourner,
   type Bloc,
   type Guides,
+  type LogoPose,
   type PlaceDuLogo,
   type PlacesDuPapier,
+  type TailleImage,
 } from "@/lib/places-du-papier";
 import { placerLogoAction } from "../../actions";
 import { Enregistre } from "../../pieces";
@@ -65,10 +68,11 @@ type Papier = {
   fond: string;
 };
 
+/** Un geste porte le logo qu'il déplace (`cle`), pris au premier doigt. */
 type Geste =
-  | { sorte: "glisser"; x: number; y: number; r0: PlaceDuLogo; glisse: boolean }
-  | { sorte: "coin"; x: number; y: number; r0: PlaceDuLogo }
-  | { sorte: "pincer"; ecart: number; angle: number; r0: PlaceDuLogo };
+  | { sorte: "glisser"; cle: string; x: number; y: number; r0: PlaceDuLogo; glisse: boolean; touche: string | null }
+  | { sorte: "coin"; cle: string; x: number; y: number; r0: PlaceDuLogo }
+  | { sorte: "pincer"; cle: string; ecart: number; angle: number; r0: PlaceDuLogo };
 
 /** Les morceaux de la page, coupés aux places de la trace. */
 function couper(toile: HTMLCanvasElement, x0: number, t0: number, x1: number, t1: number): Morceau {
@@ -116,17 +120,67 @@ function aLEchelle(x: number, t: number, w: number | null, h: number | null, k: 
   };
 }
 
+/** Le sien, parmi ses logos : celui sans ligne dans `logos_documents`. */
+const SIEN = "sien";
+const cleDe = (l: LogoPose) => l.id ?? SIEN;
+
+/** La taille d'une image, lue comme le PDF la lit, ou `null` si elle ne s'ouvre pas. */
+function tailleDeLImage(src: string): Promise<TailleImage | null> {
+  return new Promise((resolve) => {
+    const im = new Image();
+    im.onload = () =>
+      resolve(im.naturalWidth > 0 && im.naturalHeight > 0 ? { largeur: im.naturalWidth, hauteur: im.naturalHeight } : null);
+    im.onerror = () => resolve(null);
+    im.src = src;
+  });
+}
+
+/**
+ * Leurs places au départ : celles enregistrées, bornées à l'image
+ * d'aujourd'hui ; sinon celle du jour pour le sien, et éteinte pour un autre
+ * (sans place, le PDF ne le pose pas). Une image qui ne s'ouvre pas ici garde
+ * sa place telle quelle : l'écran ne la montre pas, il ne l'efface pas.
+ */
+function posesDeDepart(
+  logos: LogoPose[],
+  places: PlacesDuPapier | null,
+  tailles: Record<string, TailleImage>
+): Record<string, PlaceDuLogo> {
+  const poses: Record<string, PlaceDuLogo> = {};
+  for (const l of logos) {
+    const c = cleDe(l);
+    const t = tailles[c];
+    const enregistree = l.id === null ? places?.tete : places?.autres?.[l.id];
+    if (!t) {
+      if (enregistree) poses[c] = enregistree;
+    } else if (enregistree) poses[c] = bornerTete(enregistree, t.largeur / t.hauteur);
+    else poses[c] = { ...placeDuJour(t.largeur, t.hauteur), visible: l.id === null };
+  }
+  return poses;
+}
+
+/** Ce que l'écran tient, dans la forme que la base garde. */
+function versLesPlaces(poses: Record<string, PlaceDuLogo>): PlacesDuPapier | null {
+  const { [SIEN]: tete, ...autres } = poses;
+  if (!tete) return null;
+  return Object.keys(autres).length > 0 ? { tete, autres } : { tete };
+}
+
 export default function PlacerClient({
-  logo,
+  logos,
   placesInitiales,
 }: {
-  /** La clef de son logo dans le stockage, ou `null`. */
-  logo: string | null;
+  /** Ses logos, le sien d'abord (`sesLogos`). */
+  logos: LogoPose[];
   placesInitiales: PlacesDuPapier | null;
 }) {
   const [papier, setPapier] = useState<Papier | { refus: string } | null>(null);
-  const [image, setImage] = useState<{ largeur: number; hauteur: number } | null>(null);
-  const [tete, setTete] = useState<PlaceDuLogo | null>(null);
+  // La taille de chaque logo, lue sur l'image même : c'est elle qui donne la
+  // place du jour, comme dans le PDF. Rangées par logo (`cleDe`).
+  const [tailles, setTailles] = useState<Record<string, TailleImage>>({});
+  const [poses, setPoses] = useState<Record<string, PlaceDuLogo> | null>(null);
+  /** Ce que le doigt déplace : un logo à la fois (sa planche). */
+  const [choisi, setChoisi] = useState<string>(SIEN);
   const [k, setK] = useState(0);
   const [guides, setGuides] = useState<Guides>({});
   const [pince, setPince] = useState(false);
@@ -141,7 +195,16 @@ export default function PlacerClient({
   const touche = useRef(false);
   const [gesteEnCours, setGesteEnCours] = useState(false);
 
-  const rapport = image ? image.largeur / image.hauteur : 1;
+  const rapportDe = (c: string) => {
+    const t = tailles[c];
+    return t ? t.largeur / t.hauteur : 1;
+  };
+  // Ceux que l'écran sait montrer, dans leur ordre ; leur rang est celui de
+  // « Mon logo », même quand une image ne s'ouvre pas ici.
+  const montres = logos.flatMap((l, rang) => (tailles[cleDe(l)] && poses?.[cleDe(l)] ? [{ ...l, c: cleDe(l), rang }] : []));
+  const allumes = montres.filter((l) => poses?.[l.c]?.visible);
+  const plusieurs = logos.length > 1;
+  const nomDe = (rang: number) => (plusieurs ? `le logo ${rang + 1}` : "le logo");
 
   useEffect(() => {
     let abandonne = false;
@@ -153,22 +216,25 @@ export default function PlacerClient({
     };
   }, []);
 
-  // La taille de son logo, lue sur l'image même : c'est elle qui donne la
-  // place du jour, comme dans le PDF.
   useEffect(() => {
-    if (!logo) return;
-    const im = new Image();
-    im.onload = () => {
-      const nat = { largeur: im.naturalWidth, hauteur: im.naturalHeight };
-      setImage(nat);
-      setTete(
-        placesInitiales
-          ? bornerTete(placesInitiales.tete, nat.largeur / nat.hauteur)
-          : placeDuJour(nat.largeur, nat.hauteur)
-      );
+    if (logos.length === 0) return;
+    let abandonne = false;
+    Promise.all(logos.map(async (l) => [cleDe(l), await tailleDeLImage(`/api/fichiers/${l.cle}`)] as const)).then(
+      (lues) => {
+        if (abandonne) return;
+        const t: Record<string, TailleImage> = {};
+        for (const [c, taille] of lues) if (taille) t[c] = taille;
+        const depart = posesDeDepart(logos, placesInitiales, t);
+        setTailles(t);
+        setPoses(depart);
+        // Le doigt prend d'abord le premier logo sur la page.
+        setChoisi(logos.map(cleDe).find((c) => t[c] && depart[c]?.visible) ?? SIEN);
+      }
+    );
+    return () => {
+      abandonne = true;
     };
-    im.src = `/api/fichiers/${logo}`;
-  }, [logo, placesInitiales]);
+  }, [logos, placesInitiales]);
 
   // L'échelle suit la largeur affichée : une rotation du téléphone ne laisse
   // pas une page étroite.
@@ -182,27 +248,51 @@ export default function PlacerClient({
     return () => o.disconnect();
   }, []);
 
+  // **Rien ne s'écrit sans la taille du sien** : c'est elle qui dit si la page
+  // est celle d'aujourd'hui (`placesAEcrire`), et sans elle les places des
+  // autres partiraient sans le premier.
+  const tailleDuSien = tailles[SIEN] ?? null;
   const enregistrer = useCallback(
-    (t: PlaceDuLogo) => {
-      if (!image) return;
+    (p: Record<string, PlaceDuLogo>) => {
+      if (!tailleDuSien) return;
       demarrer(async () => {
-        const r = await placerLogoAction(estDuJour(t, image.largeur, image.hauteur) ? null : { tete: t });
+        const r = await placerLogoAction(placesAEcrire(versLesPlaces(p), tailleDuSien.largeur, tailleDuSien.hauteur));
         setRefus(r.ok ? null : r.raison);
       });
     },
-    [image]
+    [tailleDuSien]
   );
 
   // Au fur et à mesure : à la fin d'un geste, d'un clic, d'un cran du curseur.
   useEffect(() => {
-    if (!tete || gesteEnCours || !touche.current) return;
-    const minuterie = window.setTimeout(() => enregistrer(tete), 300);
+    if (!poses || gesteEnCours || !touche.current) return;
+    const minuterie = window.setTimeout(() => enregistrer(poses), 300);
     return () => window.clearTimeout(minuterie);
-  }, [tete, gesteEnCours, enregistrer]);
+  }, [poses, gesteEnCours, enregistrer]);
 
-  const changer = (t: PlaceDuLogo) => {
+  const changer = (c: string, t: PlaceDuLogo) => {
     touche.current = true;
-    setTete(t);
+    setPoses((avant) => (avant ? { ...avant, [c]: t } : avant));
+  };
+
+  /** Allumé, il est pris sous le doigt ; éteint, le doigt passe à ce qui reste. */
+  const basculer = (c: string, visible: boolean) => {
+    const p = poses?.[c];
+    if (!p) return;
+    changer(c, { ...p, visible });
+    if (visible) setChoisi(c);
+    else if (choisi === c) setChoisi(allumes.find((l) => l.c !== c)?.c ?? c);
+  };
+
+  /** Revenir au devis d'aujourd'hui éteint les autres logos, sans les retirer. */
+  const remettre = () => {
+    if (!poses || !tailleDuSien) return;
+    touche.current = true;
+    const neuves: Record<string, PlaceDuLogo> = {};
+    for (const [c, p] of Object.entries(poses)) neuves[c] = c === SIEN ? placeDuJour(tailleDuSien.largeur, tailleDuSien.hauteur) : { ...p, visible: false };
+    setPoses(neuves);
+    setChoisi(SIEN);
+    setAideVue(true);
   };
 
   // ── Les gestes : glisser, tirer le coin, ou pincer à deux doigts ──────────
@@ -211,27 +301,45 @@ export default function PlacerClient({
     return { x: (ev.clientX - p.left) / k, y: (ev.clientY - p.top) / k };
   };
 
+  /**
+   * Le logo sous le doigt : du dernier posé au premier (il est dessus), ce
+   * que le doigt couvre vraiment avant ce qu'il frôle. Un logo se touche sur
+   * 44 pixels au moins.
+   */
+  const sousLeDoigt = (x: number, y: number): string | null => {
+    const dessus = [...allumes].reverse().map((l) => {
+      const p = poses![l.c];
+      return { c: l.c, r: { ...p, h: p.w / rapportDe(l.c) } };
+    });
+    for (const { c, r } of dessus) if (dansLImage(r, x, y, 0)) return c;
+    for (const { c, r } of dessus) if (dansLImage(r, x, y, Math.max(12, (44 - Math.min(r.w, r.h) * k) / 2) / k)) return c;
+    return null;
+  };
+
   const surLaPage = (ev: PointerEvent<HTMLDivElement>) => {
-    const t = tete;
-    if (!t || !t.visible || !k) return;
+    const c = choisi;
+    const t = poses?.[c];
+    if (!t || !t.visible || !tailles[c] || !k) return;
     doigts.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     if (doigts.current.size === 2) {
       const [a, b] = [...doigts.current.values()];
-      geste.current = { sorte: "pincer", ecart: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(b.y - a.y, b.x - a.x), r0: t };
+      geste.current = { sorte: "pincer", cle: c, ecart: Math.hypot(a.x - b.x, a.y - b.y), angle: Math.atan2(b.y - a.y, b.x - a.x), r0: t };
       setPince(true);
     } else if (doigts.current.size === 1) {
       // La poignée ne se prend pas elle-même : c'est la géométrie qui dit si le
       // doigt est SUR le logo (glisser) ou à son coin (grandir). Sur un logo de
       // vingt pixels, une poignée qui se prenait seule avalait tout le logo.
       const { x, y } = pointDeLaPage(ev);
-      const r = { ...t, h: t.w / rapport };
+      const r = { ...t, h: t.w / rapportDe(c) };
       const coin = coinVisible(r, 10 / k);
       const auCoin = Math.hypot(x - coin.x, y - coin.y) * k;
       const dessus = dansLImage(r, x, y, 0);
       if (auCoin < (dessus ? Math.min(14, (Math.min(r.w, r.h) * k) / 3) : 24)) {
-        geste.current = { sorte: "coin", x: ev.clientX, y: ev.clientY, r0: t };
+        geste.current = { sorte: "coin", cle: c, x: ev.clientX, y: ev.clientY, r0: t };
       } else {
-        geste.current = { sorte: "glisser", x: ev.clientX, y: ev.clientY, r0: t, glisse: false };
+        // Un doigt qui glisse déplace ce qui est choisi, d'où qu'il parte ; un
+        // appui sans glisser choisit ce qu'il touche.
+        geste.current = { sorte: "glisser", cle: c, x: ev.clientX, y: ev.clientY, r0: t, glisse: false, touche: sousLeDoigt(x, y) };
       }
     } else return;
     pageRef.current?.setPointerCapture(ev.pointerId);
@@ -245,32 +353,36 @@ export default function PlacerClient({
     doigts.current.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     const g = geste.current;
     if (!g || !k) return;
+    const rapport = rapportDe(g.cle);
     if (g.sorte === "pincer" && doigts.current.size >= 2) {
       const [a, b] = [...doigts.current.values()];
       // Les deux doigts qui pivotent font tourner le logo d'autant.
       const tour = ((Math.atan2(b.y - a.y, b.x - a.x) - g.angle) * 180) / Math.PI;
       const voulue = (g.r0.w * Math.hypot(a.x - b.x, a.y - b.y)) / g.ecart;
-      changer(grandirTete({ ...g.r0, a: aimanterAngle(g.r0.a + tour) }, voulue, rapport, true));
+      changer(g.cle, grandirTete({ ...g.r0, a: aimanterAngle(g.r0.a + tour) }, voulue, rapport, true));
       setGuides({});
     } else if (g.sorte === "coin") {
       // Le doigt lu dans le repère du logo tourné.
       const d = tourner((ev.clientX - g.x) / k, (ev.clientY - g.y) / k, -g.r0.a);
       const centre = Math.abs(g.r0.x + g.r0.w / 2 - LARGEUR_PAGE / 2) < 0.5;
-      changer(grandirTete(g.r0, g.r0.w + (d.x + d.y * rapport) / (centre ? 1 : 2), rapport, false));
+      changer(g.cle, grandirTete(g.r0, g.r0.w + (d.x + d.y * rapport) / (centre ? 1 : 2), rapport, false));
       setGuides({});
     } else if (g.sorte === "glisser") {
       if (!g.glisse && Math.hypot(ev.clientX - g.x, ev.clientY - g.y) < SEUIL_DU_GLISSER) return;
       g.glisse = true;
       const r = bornerTete({ ...g.r0, x: g.r0.x + (ev.clientX - g.x) / k, t: g.r0.t + (ev.clientY - g.y) / k }, rapport);
       const aimante = aimanterTete(r, rapport, 8 / k);
-      changer(bornerTete(aimante.place, rapport));
+      changer(g.cle, bornerTete(aimante.place, rapport));
       setGuides(aimante.guides);
     }
   };
 
   const lacher = (ev: PointerEvent<HTMLDivElement>) => {
     doigts.current.delete(ev.pointerId);
-    if (doigts.current.size === 0 || geste.current?.sorte === "pincer") {
+    // Un appui qui n'a pas glissé : ce qu'il touchait devient le choisi.
+    const g = geste.current;
+    if (ev.type === "pointerup" && g?.sorte === "glisser" && !g.glisse && g.touche) setChoisi(g.touche);
+    if (doigts.current.size === 0 || g?.sorte === "pincer") {
       geste.current = null;
       doigts.current.clear();
       setGuides({});
@@ -280,10 +392,11 @@ export default function PlacerClient({
   };
 
   // Au clavier : les flèches déplacent, plus et moins font grandir, les
-  // crochets font tourner de cinq degrés.
-  const auClavier = (ev: KeyboardEvent<HTMLDivElement>) => {
-    const t = tete;
+  // crochets font tourner de cinq degrés. Le logo qui a la main est choisi.
+  const auClavier = (c: string) => (ev: KeyboardEvent<HTMLDivElement>) => {
+    const t = poses?.[c];
     if (!t) return;
+    const rapport = rapportDe(c);
     const pas = ev.shiftKey ? 10 : 2;
     const fleches: Record<string, [number, number]> = { ArrowLeft: [-pas, 0], ArrowRight: [pas, 0], ArrowUp: [0, -pas], ArrowDown: [0, pas] };
     let suivante: PlaceDuLogo;
@@ -294,25 +407,63 @@ export default function PlacerClient({
     else return;
     ev.preventDefault();
     setAideVue(false);
-    changer(suivante);
+    setChoisi(c);
+    changer(c, suivante);
   };
 
   // ── Ce que la page montre ────────────────────────────────────────────────
   const pret = papier && !("refus" in papier) ? papier : null;
-  const posee = tete && image && tete.visible ? { ...tete, h: tete.w / rapport } : null;
-  const regle = pret ? regleDeLEnTete(posee ? [boite(posee)] : [], pret.enTete.gauche, pret.enTete.droite) : null;
+  const posees = allumes.map((l) => {
+    const p = poses![l.c];
+    return { ...l, posee: { ...p, h: p.w / rapportDe(l.c) } };
+  });
+  const regle = pret ? regleDeLEnTete(posees.map((l) => boite(l.posee)), pret.enTete.gauche, pret.enTete.droite) : null;
   const coupe = pret ? pret.enTete.trait - 3 : 0;
   const colonne = pret ? pret.enTete.droite.x0 - 4 : 0;
   const dCorps = pret && regle ? regle.bas + 8 - pret.enTete.trait : 0;
   const hautDuCorps = coupe + dCorps;
-  const coin = posee && k ? coinVisible(posee, 10 / k) : null;
-  const angle = posee && pince && k ? boite(posee) : null;
+  const pris = posees.find((l) => l.c === choisi) ?? null;
+  const coin = pris && k ? coinVisible(pris.posee, 10 / k) : null;
+  const angle = pris && pince && k ? boite(pris.posee) : null;
   const angleDessous = angle ? angle.t - 6 / k < 30 / k : false;
-  const curseur = tete ? curseurDeLOpacite(tete.intensite) : 100;
+  const remettable = poses && tailleDuSien ? !commeAujourdhui(versLesPlaces(poses), tailleDuSien.largeur, tailleDuSien.hauteur) : false;
+  const rangDuChoisi = logos.findIndex((l) => cleDe(l) === choisi);
 
   return (
     <div className="pb-10">
       <style>{STYLE_DU_CURSEUR}</style>
+      {/* Le rail de `ChoixCivilite` : il ne montre que ce qui est sur la page,
+          dès qu'il y en a deux, chaque logo par sa vignette (sa planche). */}
+      {allumes.length >= 2 && (
+        <div
+          role="group"
+          aria-label="Ce que le doigt déplace"
+          data-atlas="placer-choix"
+          className="mx-4 mb-2.5 mt-0.5 flex gap-[2px] rounded-full p-[3px]"
+          style={{ backgroundColor: colors.rustTint }}
+        >
+          {allumes.map((l) => {
+            const actif = l.c === choisi;
+            return (
+              <button
+                key={l.c}
+                type="button"
+                aria-pressed={actif}
+                aria-label={`Logo ${l.rang + 1}`}
+                data-atlas={`placer-choisir-${l.rang + 1}`}
+                onClick={() => setChoisi(l.c)}
+                className="min-h-[38px] flex-auto rounded-full px-[10px] transition-[background-color,box-shadow] duration-200 ease-out"
+                style={{
+                  backgroundColor: actif ? colors.card : "transparent",
+                  boxShadow: actif ? `0 1px 3px ${voile(colors.ink, 0.12)}, inset 0 0 0 1px ${colors.or}` : "none",
+                }}
+              >
+                <img alt="" src={`/api/fichiers/${l.cle}`} draggable={false} className="pointer-events-none mx-auto block h-[22px] w-auto max-w-[56px] object-contain" />
+              </button>
+            );
+          })}
+        </div>
+      )}
       <div
         ref={pageRef}
         data-atlas="placer-page"
@@ -347,25 +498,28 @@ export default function PlacerClient({
           </>
         )}
 
-        {posee && k > 0 && logo && (
-          <div
-            data-atlas="placer-logo"
-            tabIndex={0}
-            role="button"
-            aria-label="Le logo en tête de page"
-            onKeyDown={auClavier}
-            className="cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px]"
-            style={{
-              ...aLEchelle(posee.x, posee.t, posee.w, posee.h, k),
-              transform: posee.a ? `rotate(${posee.a}deg)` : undefined,
-              opacity: posee.intensite,
-              outlineColor: colors.or,
-              touchAction: "none",
-            }}
-          >
-            <img alt="" src={`/api/fichiers/${logo}`} draggable={false} className="pointer-events-none block h-full w-full object-contain" />
-          </div>
-        )}
+        {/* Chacun au-dessus du précédent, comme sur le PDF. */}
+        {k > 0 &&
+          posees.map(({ c, cle, rang, posee }) => (
+            <div
+              key={c}
+              data-atlas={rang === 0 ? "placer-logo" : `placer-logo-${rang + 1}`}
+              tabIndex={0}
+              role="button"
+              aria-label={plusieurs ? `Le logo ${rang + 1}` : "Le logo en tête de page"}
+              onKeyDown={auClavier(c)}
+              className="cursor-grab outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[3px]"
+              style={{
+                ...aLEchelle(posee.x, posee.t, posee.w, posee.h, k),
+                transform: posee.a ? `rotate(${posee.a}deg)` : undefined,
+                opacity: posee.intensite,
+                outlineColor: colors.or,
+                touchAction: "none",
+              }}
+            >
+              <img alt="" src={`/api/fichiers/${cle}`} draggable={false} className="pointer-events-none block h-full w-full object-contain" />
+            </div>
+          ))}
 
         {/* Les repères de l'aimant : le milieu de la page, et ses deux marges. */}
         {k > 0 &&
@@ -384,14 +538,14 @@ export default function PlacerClient({
             />
           ))}
 
-        {posee && k > 0 && (
+        {pris && k > 0 && (
           <div
             aria-hidden
             data-atlas="placer-cadre"
             className="pointer-events-none rounded-[1px]"
             style={{
-              ...aLEchelle(posee.x, posee.t, posee.w, posee.h, k),
-              transform: posee.a ? `rotate(${posee.a}deg)` : undefined,
+              ...aLEchelle(pris.posee.x, pris.posee.t, pris.posee.w, pris.posee.h, k),
+              transform: pris.posee.a ? `rotate(${pris.posee.a}deg)` : undefined,
               boxShadow: `0 0 0 1.5px ${colors.or}`,
             }}
           />
@@ -411,7 +565,7 @@ export default function PlacerClient({
         )}
         {/* L'angle, au-dessus du logo, le temps qu'il tourne : « 0° » dit qu'il
             est droit. Sans place au-dessus, il passe dessous. */}
-        {angle && posee && (
+        {angle && pris && (
           <span
             aria-live="polite"
             data-atlas="placer-angle"
@@ -425,7 +579,7 @@ export default function PlacerClient({
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            {Math.round(posee.a)}°
+            {Math.round(pris.posee.a)}°
           </span>
         )}
       </div>
@@ -441,49 +595,74 @@ export default function PlacerClient({
         className="mx-[22px] mt-3 min-h-5 text-[14px] leading-[1.45]"
         style={{ color: colors.inkSoft, opacity: aideVue ? 1 : 0, transition: "opacity 260ms ease" }}
       >
-        {logo ? "Glissez le logo. Tirez son coin pour l'agrandir. Tournez-le à deux doigts." : "Choisissez d'abord votre logo."}
+        {logos.length > 0
+          ? `Glissez ${nomDe(Math.max(0, rangDuChoisi))}. Tirez son coin pour l'agrandir. Tournez-le à deux doigts.`
+          : "Choisissez d'abord votre logo."}
       </p>
 
-      {tete && (
+      {poses && montres.length > 0 && (
         <div className="mx-[22px] mt-3.5 rounded-[6px] px-[18px]" style={{ backgroundColor: colors.card }}>
-          <div className="flex min-h-[60px] items-center justify-between gap-3.5">
-            <span className="text-[16px]">En tête de page</span>
-            <Interrupteur
-              actif={tete.visible}
-              libelle="Le logo en tête de page"
-              repere="logo-en-tete"
-              onChange={(visible) => changer({ ...tete, visible })}
-            />
-          </div>
-          {tete.visible && (
-            <div className="flex flex-col pb-1.5 pt-3" style={{ boxShadow: `inset 0 1px 0 ${colors.lineSoft}` }}>
-              <span aria-hidden className="text-[16px]">
-                Visibilité
-              </span>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                step={1}
-                value={curseur}
-                data-atlas="placer-visibilite"
-                aria-label="Visibilité du logo en tête de page"
-                aria-valuetext={`${Math.round(tete.intensite * 100)} %`}
-                className="placer-curseur"
-                style={{ "--rempli": `${curseur}%` } as CSSProperties}
-                onChange={(e) => changer({ ...tete, intensite: opaciteDuCurseur(Number(e.target.value)) })}
-              />
-            </div>
-          )}
+          {montres.map(({ c, cle, rang }, i) => {
+            const p = poses[c];
+            const lieu = plusieurs ? `Le logo ${rang + 1} en tête de page` : "Le logo en tête de page";
+            return (
+              <Fragment key={c}>
+                <div
+                  className="flex min-h-[60px] items-center justify-between gap-3.5"
+                  style={i > 0 ? { boxShadow: `inset 0 1px 0 ${colors.lineSoft}` } : undefined}
+                >
+                  {/* À plusieurs, chaque logo se reconnaît à sa vignette. */}
+                  {plusieurs && (
+                    <span
+                      aria-hidden
+                      className="grid h-10 w-10 flex-none place-items-center overflow-hidden rounded-[8px]"
+                      style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
+                    >
+                      <img alt="" src={`/api/fichiers/${cle}`} className="h-full w-full object-contain" />
+                    </span>
+                  )}
+                  <span className={`text-[16px] ${plusieurs ? "mr-auto" : ""}`}>
+                    {plusieurs ? `Logo ${rang + 1}` : "En tête de page"}
+                  </span>
+                  <Interrupteur
+                    actif={p.visible}
+                    libelle={lieu}
+                    repere={rang === 0 ? "logo-en-tete" : `logo-en-tete-${rang + 1}`}
+                    onChange={(visible) => basculer(c, visible)}
+                  />
+                </div>
+                {p.visible && (
+                  <div className="flex flex-col pb-1.5 pt-3" style={{ boxShadow: `inset 0 1px 0 ${colors.lineSoft}` }}>
+                    <span aria-hidden className="text-[16px]">
+                      Visibilité
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={curseurDeLOpacite(p.intensite)}
+                      data-atlas={rang === 0 ? "placer-visibilite" : `placer-visibilite-${rang + 1}`}
+                      aria-label={`Visibilité du ${lieu.slice(3)}`}
+                      aria-valuetext={`${Math.round(p.intensite * 100)} %`}
+                      className="placer-curseur"
+                      style={{ "--rempli": `${curseurDeLOpacite(p.intensite)}%` } as CSSProperties}
+                      onChange={(e) => changer(c, { ...p, intensite: opaciteDuCurseur(Number(e.target.value)) })}
+                    />
+                  </div>
+                )}
+              </Fragment>
+            );
+          })}
         </div>
       )}
 
-      {tete && image && !estDuJour(tete, image.largeur, image.hauteur) && (
+      {remettable && (
         <div className="mx-[22px] mt-[18px]">
           <button
             type="button"
             data-atlas="placer-remettre"
-            onClick={() => changer(placeDuJour(image.largeur, image.hauteur))}
+            onClick={remettre}
             className="min-h-[52px] w-full rounded-full text-[16px] font-semibold"
             style={{ color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
           >

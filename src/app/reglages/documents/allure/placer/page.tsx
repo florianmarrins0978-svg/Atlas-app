@@ -2,8 +2,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
-import { getEntreprise } from "@/server/repositories/entreprises";
-import { lirePlaces } from "@/lib/places-du-papier";
+import { sesLogos } from "@/server/repositories/logos-documents";
 import RubriqueReservee from "../../../RubriqueReservee";
 import PlacerClient from "./PlacerClient";
 import { garderLaPage } from "@/server/garde-page";
@@ -29,7 +28,7 @@ export default async function PlacerPage() {
     );
   }
 
-  const entreprise = await getEntreprise(ctx);
+  const { logos, places } = await sesLogos(ctx);
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
@@ -38,7 +37,7 @@ export default async function PlacerPage() {
         titre="Placer mon logo"
         retour={{ href: "/reglages/documents/allure", libelle: "Retour à L'allure de mes devis" }}
       />
-      <PlacerClient logo={entreprise?.logoStorageKey ?? null} placesInitiales={lirePlaces(entreprise?.docPlaces)} />
+      <PlacerClient logos={logos} placesInitiales={places} />
     </div>
   );
 }

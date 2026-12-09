@@ -3,7 +3,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerOuverture } from "@/server/garde-route";
 import { withEntreprise } from "@/server/db/with-entreprise";
-import { photos, notesVocales, entreprises } from "@/server/db/schema";
+import { photos, notesVocales, entreprises, logosDocuments } from "@/server/db/schema";
 import { lireObjet } from "@/server/storage";
 import { typeDepuisCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "@/server/repositories/context";
@@ -106,7 +106,15 @@ export async function autoriseLectureDuFichier(ctx: Ctx, storageKey: string): Pr
       .from(entreprises)
       .where(and(eq(entreprises.id, ctx.entrepriseId), eq(entreprises.logoStorageKey, storageKey)))
       .limit(1);
-    return Boolean(e);
+    if (e) return true;
+    // Ses logos en plus (migration 0222) : la table a sa RLS, et le filtre
+    // d'entreprise s'écrit quand même, pour la raison des photos ci-dessus.
+    const [enPlus] = await tx
+      .select({ id: logosDocuments.id })
+      .from(logosDocuments)
+      .where(and(eq(logosDocuments.storageKey, storageKey), eq(logosDocuments.entrepriseId, ctx.entrepriseId)))
+      .limit(1);
+    return Boolean(enPlus);
   });
 }
 

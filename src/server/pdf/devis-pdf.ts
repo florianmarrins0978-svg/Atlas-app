@@ -13,6 +13,7 @@ import {
   type TraceDocument,
   type AttestationDocument,
   type LogoDocument,
+  type OptionsDocument,
   type ServicesALaPersonneDocument,
 } from "./document-commun";
 import { jourNumerique } from "../../lib/jour";
@@ -167,6 +168,8 @@ export type OptionsDevisPdf = {
   logo?: LogoDocument | null;
   /** La place du logo (migration 0222). Suit le logo. */
   places?: PlacesDuPapier | null;
+  /** Ses logos en plus (migration 0222). Suivent le logo. */
+  autresLogos?: OptionsDocument["autresLogos"];
   /**
    * La page sans son fond peint : l'écran « Placer mon logo » seul
    * (`OptionsDocument.sansPapier`). Aucun devis qui part ne s'en sert.
@@ -363,6 +366,7 @@ export async function composerDevisPdf(
     // met sur ce que le client garde, et il ne l'a pas demandé.
     logo: sansPrix ? null : options.logo,
     places: sansPrix ? null : options.places,
+    autresLogos: sansPrix ? [] : options.autresLogos,
     sansPapier: options.sansPapier,
     // La feuille de chantier ne s'envoie pas au client : rien à y prouver.
     attestation: sansPrix ? null : options.attestation,
