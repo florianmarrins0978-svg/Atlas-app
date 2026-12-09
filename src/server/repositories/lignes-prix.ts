@@ -19,6 +19,13 @@ import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
 import { poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
 import { formeDuLibelle } from "../../lib/mise-en-forme";
+import {
+  forfaitDesLignes,
+  lireLesLignesDuForfait,
+  ordreApresDelier,
+  ordreApresLeForfait,
+  type LigneDuForfait,
+} from "../../lib/lier-en-forfait";
 
 /** Refuse avant toute écriture un nombre qu'aucun écran n'envoie (`nombreDeLigneAdmis`). */
 function exigerNombresDeLigne(...nombres: (string | undefined)[]): void {
@@ -80,6 +87,25 @@ async function sansTvaSurLeChantier(tx: DbOrTx, chantierId: string): Promise<boo
   return c?.autoliquidation ?? false;
 }
 
+/**
+ * Ce que le devis du chantier dit de ses lignes : s'il est sans TVA
+ * (sous-traitance, franchise) et s'il est parti. **Une seule lecture** pour
+ * le glissé et le forfait : la sous-traitance se lit sur le chantier, la
+ * franchise sur la dernière version du devis, comme l'écran les lit.
+ */
+async function laPieceDesLignes(tx: DbOrTx, chantierId: string): Promise<{ sans: boolean; envoye: boolean }> {
+  const [piece] = await tx
+    .select({ regime: devis.entrepriseRegimeTva, taux: devis.tauxTva, statut: devis.statut })
+    .from(devis)
+    .where(eq(devis.chantierId, chantierId))
+    .orderBy(desc(devis.numeroVersion))
+    .limit(1);
+  return {
+    sans: (await sansTvaSurLeChantier(tx, chantierId)) || (!!piece && sousFranchise(piece.regime, piece.taux)),
+    envoye: piece?.statut === "envoye",
+  };
+}
+
 type OptionsDeLigneNeuve = {
     quantite?: string;
     prixUnitaire?: string;
@@ -105,6 +131,8 @@ type OptionsDeLigneNeuve = {
     achatRetenu?: string | null;
     /** Sa mise en forme (migration 0220), relue contre son texte avant d'être posée. */
     miseEnForme?: unknown;
+    /** Sur la ligne d'un forfait (migration 0225) : les lignes qu'il remplace, posées par le serveur seul. */
+    lignesDuForfait?: LigneDuForfait[] | null;
 };
 
 export async function ajouterLignePrix(
@@ -163,6 +191,7 @@ async function insererLigne(
       hommesMainDoeuvre: options?.hommesMainDoeuvre ?? null,
       achatRetenu: options?.achatRetenu ?? null,
       miseEnForme: options?.miseEnForme === undefined ? null : formeDuLibelle(libelle, options.miseEnForme),
+      lignesDuForfait: options?.lignesDuForfait ?? null,
       ordre: existantes.length,
     })
     .returning();
@@ -399,13 +428,7 @@ export async function glisserLigneDuDevis(
       .from(lignesPrix)
       .where(eq(lignesPrix.chantierId, chantierId))
       .orderBy(...ORDRE_DES_LIGNES_PRIX);
-    const [piece] = await tx
-      .select({ regime: devis.entrepriseRegimeTva, taux: devis.tauxTva })
-      .from(devis)
-      .where(eq(devis.chantierId, chantierId))
-      .orderBy(desc(devis.numeroVersion))
-      .limit(1);
-    const sans = (await sansTvaSurLeChantier(tx, chantierId)) || (!!piece && sousFranchise(piece.regime, piece.taux));
+    const { sans } = await laPieceDesLignes(tx, chantierId);
 
     const pose = poserLaLigneGlissee(lignes, ligneId, place, tauxDuDevis, sans);
     if (!pose.change) return false;
@@ -1071,4 +1094,165 @@ function joursDeLaPart(
   const dejaLa = new Decimal(partAvant ?? "0").greaterThan(0);
   if (dejaLa && joursAvant === null) return null;
   return new Decimal(joursAvant ?? "0").plus(new Decimal(posee).div(prix)).toDecimalPlaces(6).toFixed(6);
+}
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * LIER DES LIGNES EN UN FORFAIT, ET LES DÉLIER — sa planche du 9 décembre 2026
+ * (`appli/soignee/devis-lier-en-forfait.html`).
+ *
+ * **Les lignes sont relues ICI, jamais reçues du navigateur** : l'écran ne dit
+ * que leurs identifiants, et la règle (`forfaitDesLignes`) se rejoue sur la
+ * base. Un onglet resté ouvert ne lie donc pas des prix périmés.
+ *
+ * **Un seul geste, ou rien** : le forfait, ses lignes gardées, ses prestations
+ * dictées, le retrait des lignes liées et le nouvel ordre s'écrivent dans la
+ * même transaction. Une moitié écrite laisserait le travail compté deux fois.
+ *
+ * **Les prestations dictées suivent le forfait**, puis reviennent à leur ligne
+ * au « Délier » (`lignes_prix_prestations` est unique par prestation) : retirer
+ * une ligne les emporterait sinon en cascade, et les réponses sous le travail
+ * disparaîtraient avec elles.
+ *
+ * Un refus se rend en valeur de retour : le message d'une exception levée par
+ * une action serveur ne lui parvient jamais (`AGENTS.md`).
+ */
+export type LignesApresLeForfait =
+  /** `ecrites` : les lignes que le geste a posées (le forfait, ou les lignes rendues). */
+  | { ok: true; lignes: (typeof lignesPrix.$inferSelect)[]; ecrites: string[] }
+  | { ok: false; raison: string };
+
+const DEVIS_PARTI = "Ce devis est parti : ses lignes ne se retouchent plus.";
+
+export async function lierEnForfait(
+  ctx: Ctx,
+  chantierId: string,
+  ids: readonly string[],
+  tauxDuDevis: string
+): Promise<LignesApresLeForfait> {
+  const voulues = [...new Set(ids)];
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const piece = await laPieceDesLignes(tx, chantierId);
+    if (piece.envoye) return { ok: false, raison: DEVIS_PARTI };
+    const toutes = await tx
+      .select()
+      .from(lignesPrix)
+      .where(eq(lignesPrix.chantierId, chantierId))
+      .orderBy(...ORDRE_DES_LIGNES_PRIX);
+    const choisies = toutes.filter((l) => voulues.includes(l.id));
+    if (choisies.length !== voulues.length) {
+      return { ok: false, raison: "Une de ces lignes n'est plus sur le devis : rechargez la page." };
+    }
+    const regle = forfaitDesLignes(choisies, tauxDuDevis, piece.sans);
+    if (!regle.ok) return regle;
+
+    const liens = await tx
+      .select({ lignePrixId: lignesPrixPrestations.lignePrixId, prestationId: lignesPrixPrestations.prestationId })
+      .from(lignesPrixPrestations)
+      .where(inArray(lignesPrixPrestations.lignePrixId, voulues))
+      .orderBy(asc(lignesPrixPrestations.ordre));
+    const gardees: LigneDuForfait[] = choisies.map((l) => ({
+      libelle: l.libelle,
+      miseEnForme: l.miseEnForme ?? null,
+      quantite: l.quantite,
+      prixUnitaire: l.prixUnitaire,
+      unite: l.unite,
+      aChiffrer: l.aChiffrer,
+      tauxTva: l.tauxTva,
+      prixAncien: l.prixAncien,
+      prixGrille: l.prixGrille,
+      mainDoeuvre: l.mainDoeuvre,
+      partMainDoeuvre: l.partMainDoeuvre,
+      joursMainDoeuvre: l.joursMainDoeuvre,
+      partAncienne: l.partAncienne,
+      partGrille: l.partGrille,
+      hommesMainDoeuvre: l.hommesMainDoeuvre,
+      achatRetenu: l.achatRetenu,
+      lignesDuForfait: lireLesLignesDuForfait(l.lignesDuForfait),
+      prestations: liens.filter((x) => x.lignePrixId === l.id).map((x) => x.prestationId),
+    }));
+
+    const f = regle.forfait;
+    const forfait = await insererLigne(tx, ctx, chantierId, f.libelle, f.prixUnitaire, {
+      quantite: f.quantite,
+      prixUnitaire: f.prixUnitaire,
+      unite: f.unite,
+      tauxTva: f.tauxTva,
+      partMainDoeuvre: f.partMainDoeuvre,
+      lignesDuForfait: gardees,
+    });
+    for (const [rang, lien] of liens.entries()) {
+      await tx
+        .update(lignesPrixPrestations)
+        .set({ lignePrixId: forfait.id, ordre: rang })
+        .where(and(eq(lignesPrixPrestations.lignePrixId, lien.lignePrixId), eq(lignesPrixPrestations.prestationId, lien.prestationId)));
+    }
+    await tx.delete(lignesPrix).where(and(eq(lignesPrix.chantierId, chantierId), inArray(lignesPrix.id, voulues)));
+    await renumeroter(tx, chantierId, ordreApresLeForfait(toutes.map((l) => l.id), voulues, forfait.id));
+    return { ok: true, lignes: await lignesDansLOrdre(tx, chantierId), ecrites: [forfait.id] };
+  });
+}
+
+export async function delierLeForfait(ctx: Ctx, chantierId: string, forfaitId: string): Promise<LignesApresLeForfait> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const piece = await laPieceDesLignes(tx, chantierId);
+    if (piece.envoye) return { ok: false, raison: DEVIS_PARTI };
+    const toutes = await tx
+      .select()
+      .from(lignesPrix)
+      .where(eq(lignesPrix.chantierId, chantierId))
+      .orderBy(...ORDRE_DES_LIGNES_PRIX);
+    const forfait = toutes.find((l) => l.id === forfaitId);
+    if (!forfait) return { ok: false, raison: "Ce forfait n'est plus sur le devis : rechargez la page." };
+    const gardees = lireLesLignesDuForfait(forfait.lignesDuForfait);
+    if (!gardees) return { ok: false, raison: "Les lignes de ce forfait ne sont plus lisibles : il ne se délie pas." };
+
+    const rendues: string[] = [];
+    for (const g of gardees) {
+      const l = await insererLigne(tx, ctx, chantierId, g.libelle, montantDeLaLigne(g.quantite, g.prixUnitaire), {
+        quantite: g.quantite,
+        prixUnitaire: g.prixUnitaire,
+        unite: g.unite,
+        aChiffrer: g.aChiffrer,
+        tauxTva: g.tauxTva,
+        prixAncien: g.prixAncien,
+        prixGrille: g.prixGrille,
+        mainDoeuvre: g.mainDoeuvre,
+        partMainDoeuvre: g.partMainDoeuvre,
+        joursMainDoeuvre: g.joursMainDoeuvre,
+        partAncienne: g.partAncienne,
+        partGrille: g.partGrille,
+        hommesMainDoeuvre: g.hommesMainDoeuvre,
+        achatRetenu: g.achatRetenu,
+        miseEnForme: g.miseEnForme ?? undefined,
+        lignesDuForfait: g.lignesDuForfait,
+      });
+      rendues.push(l.id);
+      // Seules les prestations encore sur le forfait reviennent : une
+      // prestation effacée depuis n'est plus là, et rien ne la recrée.
+      for (const [rang, prestationId] of g.prestations.entries()) {
+        await tx
+          .update(lignesPrixPrestations)
+          .set({ lignePrixId: l.id, ordre: rang })
+          .where(and(eq(lignesPrixPrestations.lignePrixId, forfaitId), eq(lignesPrixPrestations.prestationId, prestationId)));
+      }
+    }
+    await tx.delete(lignesPrix).where(and(eq(lignesPrix.id, forfaitId), eq(lignesPrix.chantierId, chantierId)));
+    await renumeroter(tx, chantierId, ordreApresDelier(toutes.map((l) => l.id), forfaitId, rendues));
+    return { ok: true, lignes: await lignesDansLOrdre(tx, chantierId), ecrites: rendues };
+  });
+}
+
+/** Chaque ligne reçoit son rang : deux lignes au même rang ne tiendraient qu'à leur date de naissance. */
+async function renumeroter(tx: DbOrTx, chantierId: string, idsEnOrdre: readonly string[]) {
+  for (const [rang, id] of idsEnOrdre.entries()) {
+    await tx
+      .update(lignesPrix)
+      .set({ ordre: rang, updatedAt: new Date() })
+      .where(and(eq(lignesPrix.id, id), eq(lignesPrix.chantierId, chantierId)));
+  }
+}
+
+async function lignesDansLOrdre(tx: DbOrTx, chantierId: string) {
+  return tx.select().from(lignesPrix).where(eq(lignesPrix.chantierId, chantierId)).orderBy(...ORDRE_DES_LIGNES_PRIX);
 }

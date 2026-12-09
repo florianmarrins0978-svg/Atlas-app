@@ -32,6 +32,7 @@ import { urssafDuDevis } from "@/server/repositories/avance-immediate";
 import PreparationDictee from "./PreparationDictee";
 import { garderLaPage } from "@/server/garde-page";
 import { donneesDeLaMainOeuvre } from "@/server/chiffrage/main-oeuvre-choisie";
+import { seDelie } from "@/lib/lier-en-forfait";
 
 // **Une page où il n'y a que le devis.**
 //
@@ -279,6 +280,7 @@ export default async function DevisCompletPage({
           hommesMainDoeuvre: l.hommesMainDoeuvre,
           reponses: reponses[l.id] ?? [],
           achatRetenu: redige ? l.achatRetenu : null,
+          forfait: seDelie(l.lignesDuForfait),
         }))}
         prixDAchat={prixDAchat}
         tauxTva={devisRow.tauxTva}

@@ -42,19 +42,19 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 
 **Chaque écran : MESURÉ le 7 décembre 2026** (`scripts/mesurer-changement-d-ecran.mts`, version bâtie, base de démonstration, quatre tours de cinq onglets). Les liens sont bons (`<Link>`, préchargés, `loading.tsx` à la racine). **Ce qui coûte, ce sont les allers vers la base** : Chantiers 130 par toucher, Terminés 117 à 121, Planning 99, Réglages 60 à 72, Paysage 38 à 42. Base à côté, le toucher prend 80 à 120 ms ; à deux millisecondes par aller (`scripts/relais-latence-base.mjs`, le vrai trajet d'en ligne n'est pas mesurable d'ici), **150 à 370 ms**, Terminés le plus lent. S'y ajoutent en ligne le processeur (0,5 vCPU : `/bienvenue` y prend trois fois le temps d'ici) et le réseau du téléphone : la demi-seconde qu'il ressent. **D'où viennent les allers, sur Chantiers (136)** : vingt appels à `withEntreprise`, chacun ouvre sa transaction et refait la même vérification d'adhésion (`begin`, `set_config`, adhésion, la lecture, `commit` : cinq allers pour une lecture) ; la charte lue sept fois (`lireCharte`, sans `cache()`) ; `getCurrentCtx` deux fois. Après douze secondes sans toucher, jusqu'à dix connexions se rouvrent (pool de `pg`, dix secondes par défaut). **La racine** : une lecture d'écran paie quatre allers de cérémonie, et l'écran en fait vingt. **Ce qui est écarté pour l'instant** : garder en mémoire l'adhésion pour toute la requête, car une action qui change l'abonnement puis relit verrait l'ancien (lecture seule). **Prochain geste, s'il le veut** : regrouper les lectures d'un écran dans une seule transaction, Terminés et Chantiers d'abord, puis remesurer avec le même script.
 
-## ⏳ UNE PLANCHE À REGARDER (9 décembre 2026) : lier des lignes du devis en un forfait
+## ⏳ LIER DES LIGNES DU DEVIS EN UN FORFAIT : CODÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-lier-en-forfait.html`. Sa demande : d'abord *« avant que le devis se rédige, avoir soit tout dans une case, soit une case par tâche »* (planche `soignee/devis-une-ligne-ou-par-tache.html`, choix à la dictée ou dans Réglages), puis le même jour, **à la place** : *« il faut que ça arrive dans le devis en lignes séparées, et ensuite on clique sur chaque ligne pour les lier et créer des forfaits »*. Posée sur le vrai devis figé (base de démo, sur son « oui » du 9 décembre ; `appli/scripts/devis-lier-en-forfait/` : `figer.mjs` joue la dictée de démonstration, retire par la croix les phrases que le fournisseur d'essai prend pour des tâches, tape les quantités et les prix). **Rien n'est codé.**
+Sa planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-lier-en-forfait.html`, et son *« ta planche me va, ne me fais pas d'erreur en la codant »*. Codée sur la branche `claude/sharp-cerf-32axrw` ; le détail, ce qui a été fait autrement que la planche et pourquoi, est dans `docs/lier-en-forfait.md` et `ARCHITECTURE.md` §678.
 
-| | Ce que la planche montre |
+| | |
 |---|---|
-| la porte | « Forfait », pastille dorée à côté de « Main d'œuvre », sous les lignes |
-| choisir | un rond à la place de la croix de chaque ligne ; toucher une ligne la teinte et coche son rond ; en bas, « Lier 3 lignes en un forfait » (éteint sous deux lignes) et « Annuler » |
-| le forfait | une seule ligne à la place de la première choisie : chaque tâche sur sa ligne dans la description, 1, forfait, au prix de la somme ; « Délier » dessous rend les lignes telles qu'elles étaient. Plusieurs forfaits possibles ; les totaux ne bougent jamais |
+| la règle | `src/lib/lier-en-forfait.ts`, suite `test-lier-en-forfait.ts` (18 cas) |
+| la base | migration `0225_lignes_du_forfait.sql` (une colonne jsonb nullable, expand seul) ; `lierEnForfait`, `delierLeForfait` dans `lignes-prix.ts` ; suite `test-lier-en-forfait-db.ts` (11 cas, vue rougir sur deux sabotages) |
+| l'écran | `DevisCompletClient.tsx` ; suite `test-lier-en-forfait-e2e.ts` (8 cas, par son geste, téléphone 390 × 664) |
 
-**Décidé sans lui, et dit avec la planche** : le forfait prend la place de la première ligne choisie ; la main d'œuvre peut entrer dans un forfait comme une autre ligne ; « Délier » existe, sans quoi une erreur de choix ne se défait qu'en réécrivant les lignes.
+**Reste, et c'est le seul geste qui manque** : niveau 3 (argent, schéma), donc `npm run verifier:avant-livraison`, sur son « oui », puis `main`.
 
-**Ce que son choix ouvrira** (niveau 3 : argent, devis) : une règle pure dans `src/lib/` (lier : description jointe, quantité 1, unité forfait, prix = somme, au centime ; délier : les lignes d'avant), les lignes d'origine gardées pour pouvoir délier (une colonne ou une table sous RLS, donc une migration, en deux temps) ; la part de main d'œuvre du forfait, que les totaux (« dont main d'œuvre ») et le crédit d'impôt lisent ; une ligne « à chiffrer » dans le lot rend le forfait à chiffrer, jamais un prix inventé (`docs/AGENT.md` §3) ; deux TVA différentes ne se lient pas sans le dire.
+**Ce qui n'est pas tenu, et le sait** : un forfait repris par « Dernier devis » sur un autre chantier arrive comme une ligne ordinaire, sans « Délier » (les prestations ne suivent pas non plus une reprise, `reprendreLesLignesPrix`) ; pendant qu'une ligne est liée, sa leçon de prix n'existe plus (elle revient au « Délier »).
 
 ## ⏳ LE BOUTON DE LA FEUILLE « MAIN D'ŒUVRE » HORS DE L'ÉCRAN : CORRIGÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 

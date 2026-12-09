@@ -53,6 +53,8 @@ const TRACES = {
   // La note du devis, « À savoir » (planche du 3 novembre 2026) : trois lignes
   // d'écriture, la dernière plus courte, comme `note` dans le kit des planches.
   note: <path d="M5 5.5h14M5 10h14M5 14.5h9" />,
+  // « Forfait » sur le devis : deux maillons qui se tiennent (sa planche du 9 décembre 2026).
+  lien: <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>,
 } as const;
 
 export type NomIcone = keyof typeof TRACES;

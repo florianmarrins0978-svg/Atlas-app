@@ -1531,6 +1531,12 @@ export const lignesPrix = pgTable(
      */
     partAncienne: numeric("part_ancienne", { precision: 12, scale: 2 }),
     partGrille: numeric("part_grille", { precision: 12, scale: 2 }),
+    /**
+     * Sur la ligne d'un forfait (migration 0225) : les lignes qu'il a
+     * remplacées, entières, pour que « Délier » les rende
+     * (`LigneDuForfait`, `src/lib/lier-en-forfait.ts`). Nul partout ailleurs.
+     */
+    lignesDuForfait: jsonb("lignes_du_forfait"),
     ordre: integer("ordre").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

@@ -22,7 +22,14 @@ import {
   retirerCategorieTva,
   deplacerLigneVersCategorie,
   glisserLigneDuDevis,
+  liensDesLignesDuChantier,
+  lierEnForfait,
+  delierLeForfait,
+  type LignesApresLeForfait,
 } from "@/server/repositories/lignes-prix";
+import { seDelie } from "@/lib/lier-en-forfait";
+import { reponsesSousLesLignes } from "@/lib/reponses-sous-le-travail";
+import { listerPrestationsDuDevis } from "@/server/repositories/prestations";
 import { noterRetenu } from "@/server/repositories/termes-metier";
 import { apprendrePrixGrille } from "@/server/services/apprendre-grille";
 import { mettreAJourAdresseChantier } from "@/server/repositories/chantiers";
@@ -402,6 +409,80 @@ export async function retirerCategorieTvaAction(
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "retirer une TVA du devis");
   await retirerCategorieTva(ctx, chantierId, taux, tauxDuDevis);
+}
+
+/**
+ * LIER DES LIGNES EN UN FORFAIT, ET LES DÉLIER — sa planche du 9 décembre
+ * 2026 (`appli/soignee/devis-lier-en-forfait.html`).
+ *
+ * **L'écran n'envoie que des identifiants** : les lignes se relisent en base
+ * et la règle s'y rejoue (`lierEnForfait`). Le taux du devis est validé ici,
+ * comme pour le glissé. Les lignes écrites reprennent leur leçon de prix,
+ * comme un prix tapé : la règle qui juge un prix attribuable reste la seule à
+ * décider (`retenirLecon`).
+ */
+/**
+ * Ce que l'écran reçoit après le geste : les lignes du devis relues en base,
+ * dans leur ordre. **Ce que le forfait garde ne traverse pas** : seul le fait
+ * qu'il se délie (`seDelie`) part vers le navigateur.
+ */
+export type LignesDuDevisApresLeForfait =
+  | {
+      ok: true;
+      lignes: (Omit<Extract<LignesApresLeForfait, { ok: true }>["lignes"][number], "lignesDuForfait"> & {
+        forfait: boolean;
+        reponses: string[];
+      })[];
+    }
+  | { ok: false; raison: string };
+
+/**
+ * Les réponses à sa grille suivent les prestations, donc le forfait puis les
+ * lignes rendues : elles se relisent comme la page les lit
+ * (`reponsesSousLesLignes`), jamais devinées par l'écran.
+ */
+async function versLEcran(
+  ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
+  chantierId: string,
+  fait: LignesApresLeForfait
+): Promise<LignesDuDevisApresLeForfait> {
+  if (!fait.ok) return fait;
+  const [liens, prestationsDuDevis] = await Promise.all([
+    liensDesLignesDuChantier(ctx, chantierId),
+    listerPrestationsDuDevis(ctx, chantierId),
+  ]);
+  const reponses = reponsesSousLesLignes(liens, prestationsDuDevis);
+  return {
+    ok: true,
+    lignes: fait.lignes.map(({ lignesDuForfait, ...l }) => ({
+      ...l,
+      forfait: seDelie(lignesDuForfait),
+      reponses: reponses[l.id] ?? [],
+    })),
+  };
+}
+
+export async function lierEnForfaitAction(
+  chantierId: string,
+  ids: readonly string[],
+  tauxDuDevis: string
+): Promise<LignesDuDevisApresLeForfait> {
+  const ctx = await getCurrentCtx();
+  await exigerGestionDevis(ctx, "lier des lignes du devis en un forfait");
+  const duDevis = tauxTvaValide(tauxDuDevis);
+  if (duDevis === null) return { ok: false, raison: "Le taux du devis est illisible : rechargez la page." };
+  const fait = await lierEnForfait(ctx, chantierId, desIdentifiants(ids), duDevis);
+  if (fait.ok) for (const id of fait.ecrites) await retenirLecon(ctx, id);
+  return versLEcran(ctx, chantierId, fait);
+}
+
+export async function delierLeForfaitAction(chantierId: string, forfaitId: string): Promise<LignesDuDevisApresLeForfait> {
+  const ctx = await getCurrentCtx();
+  await exigerGestionDevis(ctx, "délier un forfait du devis");
+  if (typeof forfaitId !== "string") return { ok: false, raison: "Ce forfait n'est plus sur le devis : rechargez la page." };
+  const fait = await delierLeForfait(ctx, chantierId, forfaitId);
+  if (fait.ok) for (const id of fait.ecrites) await retenirLecon(ctx, id);
+  return versLEcran(ctx, chantierId, fait);
 }
 
 export async function retirerLigneAction(id: string) {
