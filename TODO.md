@@ -14,6 +14,8 @@ Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j
 
 **Ce que ça coûte** : une chaîne coupée entre la confirmation et le chiffrage ne se relance plus seule à l'ouverture du devis.
 
+**Mesuré le 9 décembre 2026, sur ce lot (dictée vidée et demi-journées ensemble)** : 35 suites sans navigateur qui touchent les fichiers changés, toutes vertes ; 27 suites navigateur ciblées (devis, dictée, main d'œuvre, choix des dates, planning, visionneuse, dont `test-madame-lucie-e2e`), 26 vertes. La rouge, `test-main-oeuvre-sur-une-ligne-e2e` (la carte de la main d'œuvre n'est pas venue en 60 s), est verte rejouée seule deux fois sur ce lot et une fois sur `main` : capricieuse sous la charge, pas une régression du lot. À surveiller dans la batterie.
+
 **Reste :** son « oui » pour `npm run verifier:avant-livraison` (niveau 3, devis), puis `main`, puis lui demander si ses lignes tiennent.
 
 ## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
