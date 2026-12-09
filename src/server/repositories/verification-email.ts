@@ -6,6 +6,7 @@ import { envoyerCourriel } from "@/server/courriel";
 import { logger } from "@/server/logger";
 import { VALIDITE_CODE_MS, verdictDeRenvoi, verdictDuCode } from "@/lib/code-verification";
 import { empreinteDeLaSaisie, empreinteDuCode, tirerUnCode } from "@/server/empreinte-du-code";
+import { lirePersonne } from "@/server/repositories/personne";
 
 /**
  * LE CODE DE VÉRIFICATION D'UNE ADRESSE — ce qui se lit et s'écrit en base.
@@ -76,17 +77,12 @@ export async function adresseDuCompte(utilisateurId: string): Promise<string | n
   return ligne?.email ?? null;
 }
 
-/** Le compte attend-il encore son code ? C'est la question de la garde. */
+/**
+ * Le compte attend-il encore son code ? C'est la question de la garde. Elle se
+ * lit avec le reste de la personne, une fois par écran (`lirePersonne`).
+ */
 export async function verificationEnAttente(utilisateurId: string): Promise<boolean> {
-  const [ligne] = await db.transaction(async (tx) => {
-    await tx.execute(sql`SELECT set_config('app.utilisateur_id', ${utilisateurId}, true)`);
-    return tx
-      .select({ utilisateurId: codesVerificationEmail.utilisateurId })
-      .from(codesVerificationEmail)
-      .where(eq(codesVerificationEmail.utilisateurId, utilisateurId))
-      .limit(1);
-  });
-  return Boolean(ligne);
+  return (await lirePersonne(utilisateurId)).verificationEnAttente;
 }
 
 export type ResultatVerification =

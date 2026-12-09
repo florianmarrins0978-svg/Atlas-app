@@ -1,5 +1,19 @@
 # État du projet
 
+## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ, PAS EN LIGNE
+
+Sa demande : *« fait l'amélioration pour toute l'appli »*. `lirePersonne` pose en une transaction les cinq questions qui précédaient chaque écran, et le pool garde ses connexions cinq minutes au lieu de dix secondes (`ARCHITECTURE.md` §668). À travers le relais : onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms, aucune connexion rouverte après une pause. `test-personne-db` vert, vu rouge sur deux versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
+
+## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ, PAS EN LIGNE
+
+Sa demi-seconde à chaque écran. `lireLEcran` et `getCurrentCtx` en `cache()` (`ARCHITECTURE.md` §667) : Terminés de 117 allers à 55 et d'environ 390 à 235 ms à travers le relais ; tous les écrans gagnent la garde. `test-lecture-d-ecran-db` vert, vu rouge sur sept versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».
+
+## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS, PAS EN LIGNE
+
+Après une absence d'au moins une minute, un lien resté sans effet huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `ARCHITECTURE.md` §665). Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ». Qu'un iPhone en guérisse ne se vérifie que sur le sien. Le mot de passe retapé après fermeture de l'appli : pas trouvé (`TODO.md`).
+
+À l'ouverture de l'icône sans session, la page se redemande une fois : iOS 27 retiendrait le cookie au premier aller, et il retapait son mot de passe (`src/middleware.ts`, `ARCHITECTURE.md` §666). Même branche, même batterie.
+
 ## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sa variante A, sans les outils de B : sur le devis, la description se met en forme depuis un bandeau posé au-dessus du clavier (police, taille, gras, italique, souligné, barré, couleur et arc-en-ciel, surligné, puces, numéros, effacer, annuler, rétablir). La forme vit à côté du texte (`mise_en_forme`, migration 0220) et suit la ligne jusqu'au PDF, à la facture et aux travaux en plus (`ARCHITECTURE.md` §663). Sur `main` le 9 décembre avec les deux lots ci-dessous et l'accessoire lié, une seule batterie verte. Écrans et iPhone pas regardés.

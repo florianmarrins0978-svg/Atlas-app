@@ -3,6 +3,8 @@ import { authConfig } from "@/auth.config";
 import { NextResponse } from "next/server";
 import { estBancDEssai } from "@/profil-banc";
 import { estCheminPublic } from "@/lib/chemins-publics";
+import { pageDeRelance, redemanderDepuisLaPage } from "@/lib/lancement-sans-cookie";
+import { FOND_DE_LA_PORTE } from "@/lib/couleur-du-haut";
 
 const { auth } = NextAuth(authConfig);
 
@@ -104,6 +106,24 @@ export default auth((request) => {
   if (estPublic) return suivantAvecChemin(request, pathname);
 
   if (!request.auth) {
+    // **L'iPhone retient le cookie à l'ouverture de l'icône** (iOS 27, 7 décembre
+    // 2026) : sans cette page, il était renvoyé à la porte, connecté pourtant, et
+    // retapait son mot de passe. La page se redemande une fois, d'elle-même, et
+    // la seconde demande porte le cookie. Pourquoi, et ce que cela apprend :
+    // `src/lib/lancement-sans-cookie.ts`.
+    const entetes = request.headers;
+    const ouvertureAFroid = redemanderDepuisLaPage({
+      methode: request.method,
+      site: entetes.get("sec-fetch-site"),
+      mode: entetes.get("sec-fetch-mode"),
+      destination: entetes.get("sec-fetch-dest"),
+    });
+    if (ouvertureAFroid) {
+      return new NextResponse(pageDeRelance(FOND_DE_LA_PORTE), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+
     // Redirection strictement interne (pas de callbackUrl construit à partir
     // d'une entrée arbitraire non validée) — protège contre l'open redirect.
     // **Vers la PORTE, et non vers le formulaire — 8 septembre 2026.** Il a

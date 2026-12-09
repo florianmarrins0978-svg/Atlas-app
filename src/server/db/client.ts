@@ -49,6 +49,29 @@ function creerPool(): Pool {
     // d'instances, on met un répartiteur (PgBouncer) devant plutôt que
     // d'augmenter ce nombre.
     max: getEnv().poolMax,
+
+    // **UNE CONNEXION SE GARDE LE TEMPS QU'IL LISE UN ÉCRAN — 7 décembre 2026.**
+    //
+    // Le réglage de `pg` refermait toute connexion restée dix secondes sans
+    // servir. Or il lit un écran plus longtemps que cela : au toucher suivant,
+    // le serveur rouvrait chaque connexion (jusqu'à dix pour l'accueil), et
+    // chacune coûte un échange avec la base, une preuve du mot de passe
+    // (SCRAM, du calcul sur un demi-processeur en ligne), et une base qui
+    // relit ses catalogues pour ce nouveau venu. Mesuré ici, sans rien de
+    // tout cela : quarante à soixante millisecondes de plus sur l'accueil
+    // après douze secondes de pause (`scripts/mesurer-changement-d-ecran.mts`).
+    //
+    // Cinq minutes, et pas « jamais » : une machine inoccupée rend ses
+    // connexions à la base. Le plafond ne bouge pas (`max`) : garder une
+    // connexion n'en ouvre pas une de plus que la charge n'en demandait.
+    idleTimeoutMillis: 5 * 60_000,
+    // Une connexion gardée longtemps doit savoir qu'elle est morte (base
+    // redémarrée, réseau coupé) avant qu'une requête ne tombe dessus.
+    keepAlive: true,
+    // **Sans quoi un script qui oublie `pool.end()` attendrait cinq minutes
+    // avant de rendre la main** : une connexion au repos ne retient plus le
+    // processus. Le serveur, lui, reste tenu par son écoute HTTP.
+    allowExitOnIdle: true,
   });
 
   // Remédiation (robustesse) : sans ce gestionnaire, une erreur sur un client

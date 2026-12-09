@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-import { verificationEnAttente } from "@/server/repositories/verification-email";
-import { documentsAAccepter, utilisateurExiste } from "@/server/repositories/documents-legaux";
+import { sessionDeLaRequete } from "@/server/session-de-la-requete";
+import { lirePersonne } from "@/server/repositories/personne";
+import { resteAAccepter, versionsEnVigueur } from "@/server/repositories/documents-legaux";
 import { logger } from "@/server/logger";
 
 // LES DEUX ÉTAPES DU COMPTE, jouées par chaque écran (`garderLaPage`).
@@ -46,13 +46,15 @@ function exemptDeLAdresse(chemin: string) {
 export async function garderLAdresseVerifiee(chemin: string): Promise<void> {
   if (exemptDeLAdresse(chemin)) return;
 
-  const session = await auth();
+  const session = await sessionDeLaRequete();
   const utilisateurId = session?.user?.id;
   if (!utilisateurId) return;
 
   let enAttente = false;
   try {
-    enAttente = await verificationEnAttente(utilisateurId);
+    // La personne se lit une fois par écran (`lirePersonne`) : la garde des
+    // conditions et `getCurrentCtx` reprennent cette même lecture.
+    enAttente = (await lirePersonne(utilisateurId)).verificationEnAttente;
   } catch (err) {
     // Une base muette ne ferme pas l'application à ceux qui sont déjà
     // entrés : `GardeDocumentsLegaux` fait le même choix, pour la même raison.
@@ -114,7 +116,7 @@ function estExempt(chemin: string, exempts: string[]) {
 export async function garderLesDocumentsLegaux(chemin: string): Promise<void> {
   if (estExempt(chemin, CHEMINS_SANS_CONTROLE_DE_COMPTE)) return;
 
-  const session = await auth();
+  const session = await sessionDeLaRequete();
   const utilisateurId = session?.user?.id;
   // Pas de session : le middleware a déjà redirigé vers /login. Rien à faire.
   if (!utilisateurId) return;
@@ -138,7 +140,7 @@ export async function garderLesDocumentsLegaux(chemin: string): Promise<void> {
   // et un `catch` la prendrait pour une panne de base.
   let compteConnu = true;
   try {
-    compteConnu = await utilisateurExiste(utilisateurId);
+    compteConnu = (await lirePersonne(utilisateurId)).existe;
   } catch (err) {
     // Base indisponible : voir plus bas — on laisse passer plutôt que de
     // déconnecter tout le monde parce qu'une requête n'a pas abouti.
@@ -153,7 +155,10 @@ export async function garderLesDocumentsLegaux(chemin: string): Promise<void> {
 
   let enAttente;
   try {
-    enAttente = await documentsAAccepter(utilisateurId);
+    // **Les versions seules, sans leur texte** (`versionsEnVigueur`), et la
+    // règle de l'écran des conditions, la même (`resteAAccepter`).
+    const [versions, personne] = await Promise.all([versionsEnVigueur(), lirePersonne(utilisateurId)]);
+    enAttente = resteAAccepter(versions, personne, new Date());
   } catch (err) {
     // Fail-closed serait ici pire que fail-open : une base indisponible
     // renverrait tous les artisans vers un écran d'acceptation qui ne

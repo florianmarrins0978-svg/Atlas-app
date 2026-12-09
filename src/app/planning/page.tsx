@@ -41,23 +41,25 @@ export default async function PlanningPage({
   const relance = relanceDemandee(lus[PARAM_RELANCE], lus[PARAM_JOUR_RELANCE]);
 
   const maintenant = new Date();
+  // **Le rôle d'abord, et il ne coûte rien** : la garde vient de le lire, une
+  // fois par requête (`accesDeLaPersonne`). Les dates du mois partent ainsi
+  // avec le reste, au lieu d'attendre que tout soit lu (7 décembre 2026).
+  const role = await getRole(ctx);
   // **Le même chargement que l'écran d'envoi**, depuis le 22 août 2026 : les
   // deux peignent la même journée, et deux chargements séparés finiraient par
   // ne plus lire les mêmes absences (`src/server/contexte-planning.ts`).
-  const [contexte, google, apple, masque, role, regles, envoyes] = await Promise.all([
+  const [contexte, google, apple, masque, regles, envoyes, datesDuMois] = await Promise.all([
     contextePlanning(ctx, maintenant),
     etatAgenda(ctx),
     etatAgendaApple(ctx),
     rappelAgendaMasque(ctx),
-    getRole(ctx),
     reglesDuRetour(ctx),
     chantiersAvecRetourDuJour(ctx, maintenant),
+    // Les dates du mois des contrats ne s'envoient que par qui pose le
+    // planning : pour les autres, rien ne descend (ni les numéros ni les
+    // adresses des clients sous contrat).
+    role && peutModifierLePlanning(role) ? datesDuMoisPourLePlanning(ctx, jourIso(maintenant)) : null,
   ]);
-  // Les dates du mois des contrats ne s'envoient que par qui pose le planning :
-  // pour les autres, rien ne descend (ni les numéros ni les adresses des
-  // clients sous contrat).
-  const datesDuMois =
-    role && peutModifierLePlanning(role) ? await datesDuMoisPourLePlanning(ctx, jourIso(maintenant)) : null;
 
   return (
     <PlanningClient

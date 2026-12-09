@@ -1,5 +1,35 @@
 # Reprendre le travail
 
+## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §668, `docs/lot-ecrans-plus-rapides.md`. Même branche que §667, niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+
+- **une question sur la personne connectée se pose à `lirePersonne`** (`src/server/repositories/personne.ts`), jamais par une lecture à côté : code e-mail, compte, conditions acceptées, coupure des jetons, première adhésion, charte. Une colonne neuve s'y ajoute, et `test-personne-db` la compare à la base ;
+- **une colonne dans une sous-requête s'écrit avec `qualifiee()`** : drizzle omet la table, et la comparaison se fait alors dans la mauvaise ;
+- **`app.utilisateur_id` n'est posé que dans des transactions que leur fonction ouvre elle-même** (`lirePersonne`, et les écritures d'avant) : `test-lecture-d-ecran-db` cas 20 le relit ;
+- **le pool garde ses connexions cinq minutes** : un script qui oublie `pool.end()` rend quand même la main (`allowExitOnIdle`). Ne pas remettre le réglage par défaut sans remesurer l'accueil après une pause ;
+- **remesurer** : `scripts/mesurer-changement-d-ecran.mts` (colonne « connexions » : celles rouvertes pendant l'écran), servi à travers `scripts/relais-latence-base.mjs`.
+
+## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §667, `docs/lot-ecrans-plus-rapides.md`. Niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+
+- **`lireLEcran(ctx, fn)` ne change aucun dépôt** : `withEntreprise` regarde s'il est appelé dans un écran ouvert pour la même personne et la même entreprise, sans option, et y lit ; sinon il ouvre sa transaction comme avant ;
+- **n'y mettre que des lectures** : un appel extérieur tiendrait la connexion, une écriture serait refusée puis rejouée (juste, mais deux fois plus long). Dans Terminés, la relève de l'Urssaf reste dehors ;
+- **un écran qui lit en parallèle n'y gagne pas** : Chantiers essayé, plus lent (mesuré). Le regroupement sert les écrans qui lisent en file ;
+- **la connexion se lit par `tx._.session.client`** (drizzle ne l'expose pas) : une montée de drizzle qui la cache éteint le partage et fait rougir `test-lecture-d-ecran-db` ;
+- **`getCurrentCtx` est en `cache()`** : une fois par rendu, jamais d'une requête à l'autre, et pas dans une action serveur (React ne mémorise que pendant un rendu) ;
+- **remesurer** : `scripts/mesurer-changement-d-ecran.mts`, servi à travers `scripts/relais-latence-base.mjs`.
+
+## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §665 et §666. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
+
+- **la garde regarde le GESTE** (`onRouterTransitionStart` dans `src/instrumentation-client.ts`), pas une requête : ce qui retient un lien change d'un écran à l'autre. Ne pas la remplacer par une enveloppe de `fetch`, qui toucherait l'envoi des photos ;
+- **elle ne vaut qu'après une longue absence** (une minute, puis deux minutes de fenêtre, huit secondes de patience : `src/lib/retour-de-veille.ts`). L'étendre à toute heure rechargerait des pages lentes de chantier ;
+- **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §665. Une page figée sans absence n'est pas ce cas-là ;
+- **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§666) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
+
 ## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous, et que l'accessoire lié de la session 4 (`claude/funny-archimedes-npxr6r`, fusionnée ici sur sa demande : *« fusionne-les et joue une seule batterie pour vous trois »*). Le lot de la session 3 (la page figée au retour) est sorti de la vague : sa suite ne sait pas rougir (`TODO.md`, « DEUX LOTS SORTIS DE LA VAGUE »). `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :
