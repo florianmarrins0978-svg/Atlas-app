@@ -41,8 +41,9 @@ import { Enregistre } from "../../pieces";
  * (`regleDeLEnTete`) : l'écran déplace des morceaux de la page que la fabrique
  * a composée, il ne redessine rien.
  *
- * **La page vient du serveur** (`/api/reglages/papier-a-placer`) : son devis
- * d'exemple, sans logo ni fond peint, et les deux blocs de l'en-tête tels que
+ * **La page vient du serveur** (`/api/reglages/papier-a-placer`) : son dernier
+ * devis envoyé (l'exemple tant qu'il n'en a envoyé aucun), sans logo ni fond
+ * peint, et les deux blocs de l'en-tête tels que
  * la fabrique les a mesurés. pdf.js la peint ici sur une toile transparente,
  * coupée en quatre morceaux posés sur le fond de son allure : deux morceaux
  * qui se chevauchent ne se cachent pas.

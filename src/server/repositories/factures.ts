@@ -24,7 +24,7 @@ import { conditionsDepuisEntreprise, type ConditionsLues } from "../../lib/condi
 import type { AcompteDevis } from "../../lib/acomptes-devis";
 import type { ReglementRecu } from "../../lib/acomptes-facture";
 import type { Ctx } from "./context";
-import { lireDevisQuiFaitFoi } from "./devis";
+import { composerLeDevisAPlacer, lireDevisQuiFaitFoi } from "./devis";
 import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
 import { composerDevisPdf } from "../pdf/devis-pdf";
@@ -2310,9 +2310,10 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
 /**
  * LA PAGE DE L'ÉCRAN « PLACER MON LOGO » — sa planche du 8 décembre 2026.
  *
- * **Le vrai devis, jamais un dessin à part** (`CLAUDE.md` §3 bis, *« mets-le
- * moi sur la vraie page »*) : son en-tête, ses conditions et son allure, les
- * lignes de l'exemple. Composé SANS logo et SANS le fond peint : l'écran
+ * **Son dernier devis envoyé**, celui que son client a reçu
+ * (`composerLeDevisAPlacer`), et sa demande du 9 décembre 2026 : *« c'est pas
+ * le vrai devis de mes clients »*. Le devis d'exemple ne sert plus qu'à celui
+ * qui n'en a encore envoyé aucun. Composé SANS logo et SANS le fond peint : l'écran
  * découpe la page en morceaux, les déplace avec la règle de l'en-tête, et
  * peint lui-même le fond et le logo dessous et dessus.
  *
@@ -2325,6 +2326,12 @@ export async function papierPourPlacerLeLogo(
 ): Promise<{ pdf: Uint8Array; enTete: NonNullable<TraceDocument["enTete"]>; fond: string }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const { donnees, habillage, complements } = await exempleAImprimer(tx, ctx.entrepriseId, maintenant);
+    const fond = (habillage.allure ?? ALLURE_PAR_DEFAUT).fond;
+    const sien = await composerLeDevisAPlacer(tx, ctx.entrepriseId);
+    if (sien) {
+      if (!sien.trace.enTete) throw new Error("La fabrique n'a pas tracé l'en-tête de son dernier devis.");
+      return { pdf: sien.pdf, enTete: sien.trace.enTete, fond };
+    }
     const format = await formatNumeroDe(tx, ctx.entrepriseId);
     const { pdf, trace } = await composerDevisPdf(
       {
@@ -2343,7 +2350,7 @@ export async function papierPourPlacerLeLogo(
       { allure: habillage.allure, sansPapier: true }
     );
     if (!trace.enTete) throw new Error("La fabrique n'a pas tracé l'en-tête du devis d'exemple.");
-    return { pdf, enTete: trace.enTete, fond: (habillage.allure ?? ALLURE_PAR_DEFAUT).fond };
+    return { pdf, enTete: trace.enTete, fond };
   });
 }
 

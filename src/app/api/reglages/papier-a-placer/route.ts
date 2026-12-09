@@ -4,9 +4,9 @@ import { exigerOuverture } from "@/server/garde-route";
 import { estProprietaire } from "@/server/autorisation";
 import { papierPourPlacerLeLogo } from "@/server/repositories/factures";
 
-// La page de l'écran « Placer mon logo » (sa planche du 8 décembre 2026) : le
-// vrai devis, sans logo ni fond peint, et les deux blocs de son en-tête tels
-// que la fabrique les a mesurés (`papierPourPlacerLeLogo`).
+// La page de l'écran « Placer mon logo » (sa planche du 8 décembre 2026) : son
+// dernier devis envoyé, sans logo ni fond peint, et les deux blocs de son
+// en-tête tels que la fabrique les a mesurés (`papierPourPlacerLeLogo`).
 //
 // **Réservée au propriétaire, comme l'écran qui la lit**, et par le même
 // « Introuvable » que la facture d'exemple : une adresse d'API se tape.

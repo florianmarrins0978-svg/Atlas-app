@@ -24,7 +24,7 @@ import {
 } from "@/lib/acomptes-devis";
 import { AUCUNE_PROMESSE, type PromesseDuDevis } from "@/lib/acomptes-facture";
 import type { Ctx } from "./context";
-import { composerDevisPdf, genererPdfDevis, type DevisPdfData } from "../pdf/devis-pdf";
+import { composerDevisPdf, genererPdfDevis, type DevisPdfData, type OptionsDevisPdf } from "../pdf/devis-pdf";
 import { basculerSaut, cleDeSaut, sansEspacesDevant, unEspaceDePlus } from "@/lib/sauts-de-page";
 import { PIED_DOCUMENT } from "../pdf/document-commun";
 import { enregistrerObjet } from "../storage";
@@ -878,9 +878,14 @@ async function composerLApercu(ctx: Ctx, devisId: string) {
  * Le PDF de `d` tel qu'il est passé, sans le relire : l'action d'un espace
  * compose AVANT d'écrire, pour savoir si la page le tient.
  */
-async function composerCeDevis(tx: DbOrTx, entrepriseId: string, d: typeof devis.$inferSelect) {
+async function composerCeDevis(
+  tx: DbOrTx,
+  entrepriseId: string,
+  d: typeof devis.$inferSelect,
+  retouche: OptionsDevisPdf = {}
+) {
   const lignes = await lignesDuDevis(tx, d.id);
-  const habillage = await habillageDuDevis(tx, entrepriseId, d);
+  const habillage = { ...(await habillageDuDevis(tx, entrepriseId, d)), ...retouche };
   return composerDevisPdf(
     donneesPdfDuDevis(
       d,
@@ -891,6 +896,32 @@ async function composerCeDevis(tx: DbOrTx, entrepriseId: string, d: typeof devis
     ),
     habillage
   );
+}
+
+/**
+ * LA PAGE DE « PLACER MON LOGO » : SON DERNIER DEVIS ENVOYÉ, et `null` s'il
+ * n'en a envoyé aucun.
+ *
+ * Sa demande du 9 décembre 2026 : *« l'endroit où on peut agrandir le logo,
+ * c'est pas le vrai devis de mes clients »*. L'écran composait un devis
+ * d'exemple (client inventé, lignes factices) : il réglait son logo sur une
+ * page que personne ne reçoit. Celui-ci passe par `composerCeDevis`, le
+ * chemin même de l'aperçu et de l'envoi : une seule fabrique, aucun dessin à
+ * part.
+ *
+ * **Sans ses logos ni le fond peint** : l'écran les pose lui-même, à la place
+ * que le doigt leur donne. Le logo des services à la personne, lui, reste : il
+ * fait partie de la page que le client lit.
+ */
+export async function composerLeDevisAPlacer(tx: DbOrTx, entrepriseId: string) {
+  const [d] = await tx
+    .select()
+    .from(devis)
+    .where(eq(devis.statut, "envoye"))
+    .orderBy(desc(devis.envoyeLe), desc(devis.createdAt))
+    .limit(1);
+  if (!d) return null;
+  return composerCeDevis(tx, entrepriseId, d, { logo: null, places: null, autresLogos: [], sansPapier: true });
 }
 
 /**
