@@ -13,6 +13,7 @@ import {
   type TraceDocument,
   type AttestationDocument,
   type LogoDocument,
+  type OptionsDocument,
   type ServicesALaPersonneDocument,
 } from "./document-commun";
 import { jourNumerique } from "../../lib/jour";
@@ -23,6 +24,7 @@ import {
   type ConditionsLues,
 } from "@/lib/conditions-documents";
 import type { Allure } from "@/lib/allure-documents";
+import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import {
   TITRE_CONDITIONS_GENERALES,
@@ -164,6 +166,15 @@ export type OptionsDevisPdf = {
   allure?: Allure | null;
   /** Son logo, lu par le dépôt. Suit exactement le sort de l'allure. */
   logo?: LogoDocument | null;
+  /** La place du logo (migration 0222). Suit le logo. */
+  places?: PlacesDuPapier | null;
+  /** Ses logos en plus (migration 0222). Suivent le logo. */
+  autresLogos?: OptionsDocument["autresLogos"];
+  /**
+   * La page sans son fond peint : l'écran « Placer mon logo » seul
+   * (`OptionsDocument.sansPapier`). Aucun devis qui part ne s'en sert.
+   */
+  sansPapier?: boolean;
   /** L'attestation décennale figée sur ce devis, lue par le dépôt. */
   attestation?: AttestationDocument | null;
   /** Le logo et la mention des services à la personne, quand la case est retenue (migration 0178). */
@@ -354,6 +365,9 @@ export async function composerDevisPdf(
     // feuille de chantier est interne : elle n'a pas à porter la marque qu'on
     // met sur ce que le client garde, et il ne l'a pas demandé.
     logo: sansPrix ? null : options.logo,
+    places: sansPrix ? null : options.places,
+    autresLogos: sansPrix ? [] : options.autresLogos,
+    sansPapier: options.sansPapier,
     // La feuille de chantier ne s'envoie pas au client : rien à y prouver.
     attestation: sansPrix ? null : options.attestation,
     // Ni crédit d'impôt : elle n'est ni un devis ni une facture.

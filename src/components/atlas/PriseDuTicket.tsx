@@ -5,6 +5,7 @@ import BottomSheet from "@/components/atlas/BottomSheet";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { colors, font, voile } from "@/lib/design-tokens";
 import type { Coins, Point } from "@/lib/redresser-ticket";
+import { estUnPdf } from "@/lib/type-de-fichier";
 import { lirePhotoDuTicket, ticketSurSesCoins, type PhotoDuTicket, type PhotoLue } from "./nettoyer-photo";
 
 /**
@@ -61,6 +62,9 @@ export function usePriseDuTicket(reprendre: () => void): { prendre: (fichier: Fi
   }, []);
 
   const prendre = useCallback(async (fichier: File): Promise<PhotoDuTicket | null> => {
+    // Une facture reçue en PDF (8 décembre 2026) n'a ni coins ni flou : elle
+    // part telle quelle, et le serveur la reconnaît à ses octets.
+    if (estUnPdf(fichier.type, fichier.name)) return { originale: fichier, nette: null };
     const lue = await lirePhotoDuTicket(fichier);
     if (!lue.image) return { originale: lue.originale, nette: null };
     if (lue.trouve?.sur) {

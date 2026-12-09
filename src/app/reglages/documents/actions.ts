@@ -3,6 +3,16 @@
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { mettreAJourEntreprise, getEntreprise } from "@/server/repositories/entreprises";
+import {
+  ajouterUnLogoEnPlus,
+  changerUnLogoEnPlus,
+  logosEnPlusDe,
+  placerLesLogos,
+  retirerUnLogo,
+  sesLogos,
+} from "@/server/repositories/logos-documents";
+import type { Ctx } from "@/server/repositories/context";
+import { tailleDuLogo } from "@/server/pdf/document-commun";
 import { conditionsDepuisEntreprise, type ConditionsLues } from "@/lib/conditions-documents";
 import {
   refusDuMessage,
@@ -11,11 +21,25 @@ import {
   type GenreDocument,
 } from "@/lib/message-client";
 import { normaliserAllure, refusDuLogo, type Allure } from "@/lib/allure-documents";
+import {
+  apresLeChangementDe,
+  avecUnLogoEnPlus,
+  boitesAllumees,
+  estUnIdentifiantDeLogo,
+  lirePlaces,
+  LOGOS_AU_PLUS,
+  placeDuJour,
+  placeDUnNouveau,
+  type LogoPose,
+  type PlacesDuPapier,
+  type TailleImage,
+} from "@/lib/places-du-papier";
 import { FORMAT_PAR_DEFAUT } from "@/lib/numero-documents";
 import { lireAllureDevis } from "@/server/ai/services/lire-allure-devis";
-import { enregistrerObjet, supprimerObjet } from "@/server/storage";
+import { enregistrerObjet, lireObjet, supprimerObjet } from "@/server/storage";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
+import { preparerDocumentALire } from "@/server/document-a-lire";
 import { logger } from "@/server/logger";
 
 /**
@@ -198,70 +222,232 @@ export async function majFormatNumeroAction(
 }
 
 /**
- * Pose son logo — l'image d'abord, la ligne ensuite.
+ * SES LOGOS : le sien, et ceux qu'il ajoute à côté (sa demande du 9 décembre
+ * 2026, *« faut aussi la possibilité d'ajouter plusieurs logo »*, planche
+ * `appli/logo-a-sa-place.html`). Chaque geste rend ses logos et leurs places
+ * **relus en base**, jamais ce que l'écran croit avoir envoyé.
+ */
+export type EtatDesLogos =
+  | { ok: true; logos: LogoPose[]; places: PlacesDuPapier | null }
+  | { ok: false; raison: string };
+
+const IMAGE_ILLISIBLE = "Cette image ne s'ouvre pas. Essayez un PNG ou un JPEG.";
+const QUATRE_AU_PLUS = "Quatre logos au plus.";
+/** Un écran resté ouvert sur un logo retiré ailleurs. */
+const LOGO_PARTI = "Ce logo n'est plus là. Rechargez l'écran.";
+const NON_ENREGISTREE = "Cette image n'a pas pu être enregistrée. Réessayez.";
+
+type ImageRecue = { octets: Buffer; extension: string; mime: string; taille: TailleImage };
+
+/**
+ * L'image reçue, refusée ou prête : le format, la limite, le nettoyage, et sa
+ * taille **lue par le lecteur du PDF** (`tailleDuLogo`). Une image qu'il ne
+ * lit pas partirait sans logo sur le devis du client ; elle se refuse ici,
+ * pendant qu'il peut en choisir une autre.
+ */
+async function imageRecue(
+  ctx: Ctx,
+  formData: FormData
+): Promise<({ ok: true } & ImageRecue) | { ok: false; raison: string }> {
+  const fichier = formData.get("fichier");
+  if (!(fichier instanceof File)) return { ok: false, raison: "Aucune image reçue." };
+
+  // **Le refus vient de la même fonction que l'écran** (`refusDuLogo`) : un
+  // format que le PDF ne sait pas embarquer doit être dit ici, pendant qu'il
+  // peut encore en choisir un autre — pas découvert sur le devis du client.
+  const refus = refusDuLogo(fichier.type, fichier.size);
+  if (refus) return { ok: false, raison: refus };
+
+  const limite = await verifierLimite(
+    `televersement:${ctx.entrepriseId}`,
+    LIMITES.televersementFichier
+  );
+  if (!limite.autorise) return { ok: false, raison: limite.message };
+
+  /**
+   * **LE LOGO EST NETTOYÉ, LUI AUSSI — et il partait le plus loin de tous.**
+   *
+   * Trouvé le 24 août 2026 en recensant les chemins d'image pour M3 : ce
+   * chemin-ci n'était dans aucun des six points du brief, et c'est celui qui
+   * expose le plus. Un logo choisi dans la photothèque — une enseigne
+   * photographiée au téléphone, ce que fait un artisan — porte les
+   * coordonnées GPS de l'endroit où la photo a été prise. Et ce fichier est
+   * **embarqué dans chaque devis et chaque facture** envoyés aux clients :
+   * les métadonnées voyageaient avec, chez des tiers, indéfiniment.
+   *
+   * `refusDuLogo` reste AVANT : son message parle du PDF (« ce format ne
+   * s'imprime pas sur un devis »), ce que la porte commune ne saurait pas
+   * dire. Elle vient ensuite, pour nettoyer et pour refuser un fichier qui
+   * n'est pas ce qu'il prétend être.
+   */
+  const prete = await preparerPhotoEntrante(fichier, "logo d'entreprise");
+  if (!prete.ok) return { ok: false, raison: prete.raison };
+
+  const { octets, extension, mimeType } = prete.photo;
+  const taille = await tailleDuLogo({ octets, mime: mimeType });
+  if (!taille) return { ok: false, raison: IMAGE_ILLISIBLE };
+  return { ok: true, octets, extension, mime: mimeType, taille };
+}
+
+/**
+ * La taille d'un logo déjà rangé, ou `null` : illisible, sa place ne suit pas
+ * le changement, et le document le pose comme avant. Le défaut se journalise
+ * (`AGENTS.md` : un défaut muet se rend d'abord bavard).
+ */
+async function tailleDe(storageKey: string | null, mime: string | null): Promise<TailleImage | null> {
+  if (!storageKey || !mime) return null;
+  const octets = await lireObjet(storageKey).catch((err: unknown) => {
+    logger.warn("Logo illisible : sa place n'a pas pu suivre", {
+      storageKey,
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return null;
+  });
+  return octets ? tailleDuLogo({ octets, mime }) : null;
+}
+
+async function etatDesLogos(ctx: Ctx): Promise<EtatDesLogos> {
+  return { ok: true, ...(await sesLogos(ctx)) };
+}
+
+/**
+ * « Ajouter un logo ». Sans logo encore, c'est le sien. Sinon il se pose à
+ * droite du dernier allumé, à son haut, à la taille du jour
+ * (`placeDUnNouveau`). Quatre au plus.
+ *
+ * **L'image d'abord, la ligne ensuite** ; un refus (déjà quatre) efface
+ * l'image rangée pour rien.
+ */
+export async function ajouterLogoAction(formData: FormData): Promise<EtatDesLogos> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "ajouter un logo aux documents");
+    const recue = await imageRecue(ctx, formData);
+    if (!recue.ok) return recue;
+
+    const entreprise = await getEntreprise(ctx);
+    if (!entreprise?.logoStorageKey) {
+      const objet = await enregistrerObjet(
+        `entreprises/${ctx.entrepriseId}/logo`,
+        recue.octets,
+        recue.extension,
+        recue.mime
+      );
+      await mettreAJourEntreprise(ctx, { logo: { storageKey: objet.storageKey, mime: recue.mime } });
+      return etatDesLogos(ctx);
+    }
+
+    const enPlus = await logosEnPlusDe(ctx);
+    if (enPlus.length >= LOGOS_AU_PLUS - 1) return { ok: false, raison: QUATRE_AU_PLUS };
+    const tailleDuSien = await tailleDe(entreprise.logoStorageKey, entreprise.logoMime);
+    const tailles = [
+      { id: null, taille: tailleDuSien },
+      ...(await Promise.all(
+        enPlus.map(async (l) => ({ id: l.id, taille: await tailleDe(l.storageKey, l.mime) }))
+      )),
+    ];
+    const place = placeDUnNouveau(
+      boitesAllumees(lirePlaces(entreprise.docPlaces), tailles),
+      recue.taille.largeur,
+      recue.taille.hauteur
+    );
+    // Le sien s'écrit à la place du jour s'il n'en avait pas : le nouveau a
+    // besoin d'une page où se tenir. Illisible, le sien ne se dessine pas, et
+    // n'importe quelle taille fait l'affaire.
+    const sienDuJour = placeDuJour(
+      tailleDuSien?.largeur ?? recue.taille.largeur,
+      tailleDuSien?.hauteur ?? recue.taille.hauteur
+    );
+
+    const objet = await enregistrerObjet(
+      `entreprises/${ctx.entrepriseId}/logos`,
+      recue.octets,
+      recue.extension,
+      recue.mime
+    );
+    const ajoute = await ajouterUnLogoEnPlus(
+      ctx,
+      { storageKey: objet.storageKey, mime: recue.mime },
+      (places, id) => avecUnLogoEnPlus(places, sienDuJour, id, place)
+    );
+    if (!ajoute) {
+      await supprimerObjet(objet.storageKey);
+      return { ok: false, raison: QUATRE_AU_PLUS };
+    }
+    return etatDesLogos(ctx);
+  } catch (err) {
+    logger.error("Ajout d'un logo impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: NON_ENREGISTREE };
+  }
+}
+
+/**
+ * « Changer » : le sien (pas de champ `logo`) ou un logo en plus (son
+ * identifiant). **Il garde sa place et sa hauteur ; sa largeur suit l'image**
+ * (la planche, `apresLeChangementDe`).
  *
  * **L'ancien fichier est supprimé APRÈS que le nouveau soit écrit en base.**
  * L'inverse — effacer puis écrire — laisse, si l'écriture tombe, une entreprise
  * qui pointe vers une image qui n'existe plus : le devis partirait sans logo et
  * personne ne saurait pourquoi.
  */
-export async function poserLogoAction(
-  formData: FormData
-): Promise<{ ok: true; logo: string } | { ok: false; raison: string }> {
+export async function changerLogoAction(formData: FormData): Promise<EtatDesLogos> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "changer le logo des documents");
-    const fichier = formData.get("fichier");
-    if (!(fichier instanceof File)) return { ok: false, raison: "Aucune image reçue." };
+    const id = formData.get("logo");
+    if (id !== null && !estUnIdentifiantDeLogo(id)) return { ok: false, raison: LOGO_PARTI };
+    const recue = await imageRecue(ctx, formData);
+    if (!recue.ok) return recue;
 
-    // **Le refus vient de la même fonction que l'écran** (`refusDuLogo`) : un
-    // format que le PDF ne sait pas embarquer doit être dit ici, pendant qu'il
-    // peut encore en choisir un autre — pas découvert sur le devis du client.
-    const refus = refusDuLogo(fichier.type, fichier.size);
-    if (refus) return { ok: false, raison: refus };
+    if (id === null) {
+      const avant = await getEntreprise(ctx);
+      const tailleAvant = await tailleDe(avant?.logoStorageKey ?? null, avant?.logoMime ?? null);
+      const places = lirePlaces(avant?.docPlaces);
+      const objet = await enregistrerObjet(
+        `entreprises/${ctx.entrepriseId}/logo`,
+        recue.octets,
+        recue.extension,
+        recue.mime
+      );
+      await mettreAJourEntreprise(ctx, {
+        logo: { storageKey: objet.storageKey, mime: recue.mime },
+        ...(places && tailleAvant
+          ? { places: apresLeChangementDe(places, null, tailleAvant, recue.taille) }
+          : {}),
+      });
+      if (avant?.logoStorageKey) await supprimerObjet(avant.logoStorageKey);
+      return etatDesLogos(ctx);
+    }
 
-    const limite = await verifierLimite(
-      `televersement:${ctx.entrepriseId}`,
-      LIMITES.televersementFichier
-    );
-    if (!limite.autorise) return { ok: false, raison: limite.message };
-
-    /**
-     * **LE LOGO EST NETTOYÉ, LUI AUSSI — et il partait le plus loin de tous.**
-     *
-     * Trouvé le 24 août 2026 en recensant les chemins d'image pour M3 : ce
-     * chemin-ci n'était dans aucun des six points du brief, et c'est celui qui
-     * expose le plus. Un logo choisi dans la photothèque — une enseigne
-     * photographiée au téléphone, ce que fait un artisan — porte les
-     * coordonnées GPS de l'endroit où la photo a été prise. Et ce fichier est
-     * **embarqué dans chaque devis et chaque facture** envoyés aux clients :
-     * les métadonnées voyageaient avec, chez des tiers, indéfiniment.
-     *
-     * `refusDuLogo` reste AVANT : son message parle du PDF (« ce format ne
-     * s'imprime pas sur un devis »), ce que la porte commune ne saurait pas
-     * dire. Elle vient ensuite, pour nettoyer et pour refuser un fichier qui
-     * n'est pas ce qu'il prétend être.
-     */
-    const prete = await preparerPhotoEntrante(fichier, "logo d'entreprise");
-    if (!prete.ok) return { ok: false, raison: prete.raison };
-
-    const avant = await getEntreprise(ctx);
+    const avant = (await logosEnPlusDe(ctx)).find((l) => l.id === id);
+    if (!avant) return { ok: false, raison: LOGO_PARTI };
+    const tailleAvant = await tailleDe(avant.storageKey, avant.mime);
     const objet = await enregistrerObjet(
-      `entreprises/${ctx.entrepriseId}/logo`,
-      prete.photo.octets,
-      prete.photo.extension,
-      prete.photo.mimeType
+      `entreprises/${ctx.entrepriseId}/logos`,
+      recue.octets,
+      recue.extension,
+      recue.mime
     );
-    await mettreAJourEntreprise(ctx, {
-      logo: { storageKey: objet.storageKey, mime: prete.photo.mimeType },
-    });
-    if (avant?.logoStorageKey) await supprimerObjet(avant.logoStorageKey);
-    return { ok: true, logo: objet.storageKey };
+    const ancienne = await changerUnLogoEnPlus(
+      ctx,
+      id,
+      { storageKey: objet.storageKey, mime: recue.mime },
+      (places) => (tailleAvant ? apresLeChangementDe(places, id, tailleAvant, recue.taille) : places)
+    );
+    if (ancienne === null) {
+      await supprimerObjet(objet.storageKey);
+      return { ok: false, raison: LOGO_PARTI };
+    }
+    await supprimerObjet(ancienne);
+    return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Enregistrement du logo impossible", {
       erreur: err instanceof Error ? err.message : String(err),
     });
-    return { ok: false, raison: "Cette image n'a pas pu être enregistrée. Réessayez." };
+    return { ok: false, raison: NON_ENREGISTREE };
   }
 }
 
@@ -281,6 +467,11 @@ export async function poserLogoAction(
  * photographié porte les coordonnées GPS du lieu de la prise, et ce fichier ne
  * doit pas traîner. Le refus se rend en valeur, jamais en exception
  * (`AGENTS.md`).
+ *
+ * **Et un PDF passe aussi** (sa demande du 8 décembre 2026) : son devis d'un
+ * autre logiciel est un PDF reçu par courriel. La porte des documents
+ * (`document-a-lire.ts`) tient les deux, et la photo y passe toujours par
+ * celle des images.
  */
 export async function reprendreAllurePhotoAction(
   formData: FormData
@@ -301,10 +492,10 @@ export async function reprendreAllurePhotoAction(
     );
     if (!limite.autorise) return { ok: false, raison: limite.message };
 
-    const prete = await preparerPhotoEntrante(fichier, "photo d'un devis");
-    if (!prete.ok) return { ok: false, raison: prete.raison };
+    const pret = await preparerDocumentALire(fichier, "devis dont on reprend l'allure");
+    if (!pret.ok) return { ok: false, raison: pret.raison };
 
-    const lu = await lireAllureDevis(prete.photo.octets.toString("base64"), prete.photo.mimeType);
+    const lu = await lireAllureDevis(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
 
     // **On fusionne : le lu prime, l'existant comble.** Un champ non lu (`null`)
@@ -378,19 +569,50 @@ export async function reprendreAllurePhotoAction(
   }
 }
 
-/** Retire son logo. Le fichier part avec la ligne : rien ne le lit plus. */
-export async function retirerLogoAction(): Promise<{ ok: true } | { ok: false; raison: string }> {
+/**
+ * « Retirer » : le sien (`id` à `null`) ou un logo en plus. Le fichier part
+ * avec la ligne : rien ne le lit plus. Le sien retiré, le suivant devient le
+ * premier, là où il était (`retirerUnLogo`).
+ */
+export async function retirerLogoAction(id: string | null): Promise<EtatDesLogos> {
   const ctx = await getCurrentCtx();
   try {
     await exigerProprietaire(ctx, "retirer le logo des documents");
-    const avant = await getEntreprise(ctx);
-    await mettreAJourEntreprise(ctx, { logo: null });
-    if (avant?.logoStorageKey) await supprimerObjet(avant.logoStorageKey);
-    return { ok: true };
+    if (id !== null && !estUnIdentifiantDeLogo(id)) return { ok: false, raison: LOGO_PARTI };
+    const ancienne = await retirerUnLogo(ctx, id);
+    if (ancienne) await supprimerObjet(ancienne);
+    return etatDesLogos(ctx);
   } catch (err) {
     logger.error("Retrait du logo impossible", {
       erreur: err instanceof Error ? err.message : String(err),
     });
     return { ok: false, raison: "Ce logo n'a pas pu être retiré. Réessayez." };
+  }
+}
+
+/**
+ * LE LOGO À SA PLACE — sa planche du 8 décembre 2026, codée le 9.
+ *
+ * L'écran « Placer mon logo » enregistre au fur et à mesure, à la fin de
+ * chaque geste : `null` quand il revient à la place d'aujourd'hui (c'est
+ * l'écran qui le sait, il a les images sous les yeux), sinon leurs places.
+ *
+ * **Rien n'est cru sur parole** : `placerLesLogos` ne garde que les logos qui
+ * existent, et relit le tout par `lirePlaces` ; ce qui ne se relit pas
+ * s'écrit `null`.
+ */
+export async function placerLogoAction(
+  saisie: PlacesDuPapier | null
+): Promise<{ ok: true } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "placer le logo sur les documents");
+    await placerLesLogos(ctx, saisie);
+    return { ok: true };
+  } catch (err) {
+    logger.error("Enregistrement de la place du logo impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Cette place n'a pas pu être enregistrée. Réessayez dans un instant." };
   }
 }

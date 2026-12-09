@@ -55,6 +55,24 @@ Tout part de quatre règles pures : `nombreDeDatesRecevable`, `partiSansDate`, `
 - **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §665. Une page figée sans absence n'est pas ce cas-là ;
 - **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§666) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
 
+## LE LOGO À SA PLACE, LOT 1 (9 décembre 2026) : SUR `lot/logo-a-sa-place`, BATTERIE À JOUER
+
+Branche locale du dossier de lot, partie de `origin/main` (niveau 3 : `drizzle/`, devis et facture). Ce qu'il faut savoir avant d'y toucher (§674, `docs/logo-a-sa-place-lot-1.md`) :
+
+- **la règle de l'en-tête vit dans `src/lib/places-du-papier.ts`, et nulle part ailleurs** : l'écran et le PDF l'appellent tous les deux ; une seconde écriture lui montrerait un en-tête que son client ne reçoit pas ;
+- **la place du jour s'écrit `null`**, jamais en clair, et `lirePlaces` relit tout ce qui touche `doc_places` ;
+- **sans rien placé, le PDF ne bouge pas d'un point** : `test-logo-a-sa-place-pdf.ts` le tient, et les empreintes des feuilles de chantier aussi ;
+- **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ;
+- **les lots 2 (fond) et 3 (texte) écriront dans la même colonne**, sous les clés `fond` et `texte` : `lirePlaces` les ignore aujourd'hui, il faudra les y ajouter ;
+- **plusieurs logos (même jour)** : le sien reste dans `entreprises`, les autres dans `logos_documents` (RLS `FORCE`, entreprise écrite en clair dans chaque requête) et leurs places sous `doc_places.autres[id]`. **Un logo en plus sans place n'est pas posé** : c'est ce qui fige la liste des logos d'une facture. Tout passe par `src/server/repositories/logos-documents.ts` (ajouter, changer, retirer avec promotion du suivant, `placerLesLogos`) ;
+- **pas regardé ICI** : aucun serveur ni suite navigateur sans son « oui ». `test-placer-mon-logo-e2e.ts`, `test-places-du-papier-db.ts` et `test-fichiers-autorisation-db.ts` (cas des logos en plus) sont écrites et jamais jouées.
+
+## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : SUR `claude/epic-turing-mocctu`, BATTERIE EN ATTENTE
+
+Une seule porte pour ce qu'une IA lit sans le ranger : `preparerDocumentALire` (`src/server/document-a-lire.ts`), photo nettoyée ou PDF tel quel, dix pages au plus. Le logo en PDF ne touche pas le serveur : `logoPret` (`src/components/atlas/logo-pret.ts`) le peint en PNG avec pdf.js sur le téléphone, et `test-logo-pdf-au-navigateur.ts` le prouve dans une vraie toile, sans serveur. À juger chez lui : que « Fichiers » s'ouvre au choix (le PDF dans `accept` en est la cause supposée sur Android, d'après son constat ; pas vérifiable ICI). Niveau 3 : ne pas lancer la batterie sans son « oui ». §672.
+
+Le ticket de Ma TVA en PDF (§673) : **ce qu'est un ticket se lit dans sa clé**, `natureDeLaCle` (`src/lib/type-de-fichier.ts`), jamais deviné ailleurs ; `pieceDeLaLigne` le dit au relevé, au comptable et au dossier. Un écran neuf qui montre un ticket lit la nature là. Le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF rangée octet pour octet) n'a pas été joué ici : il se joue dans la batterie.
+
 ## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous, et que l'accessoire lié de la session 4 (`claude/funny-archimedes-npxr6r`, fusionnée ici sur sa demande : *« fusionne-les et joue une seule batterie pour vous trois »*). Le lot de la session 3 (la page figée au retour) est sorti de la vague : sa suite ne sait pas rougir (`TODO.md`, « DEUX LOTS SORTIS DE LA VAGUE »). `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :

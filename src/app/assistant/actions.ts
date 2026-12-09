@@ -8,7 +8,7 @@ import { peutUtiliserLAssistant } from "@/lib/acces-roles";
 import { ajouterAuFilAssistant, lireFilAssistant, viderFilAssistant } from "@/server/repositories/fil-assistant";
 import { logger } from "@/server/logger";
 import { preparerAudioEntrant } from "@/server/audio-entrant";
-import { preparerPhotoEntrante } from "@/server/photo-entrante";
+import { preparerDocumentALire } from "@/server/document-a-lire";
 import { getFournisseurTranscription } from "@/server/ai/providers/transcription/fabrique";
 import { indicePourDictee } from "@/server/ai/indice-dictee";
 import { regarderPhoto } from "@/server/ai/services/regarder-photo";
@@ -154,15 +154,19 @@ export async function regarderPhotoAction(formData: FormData): Promise<{ ok: tru
   // journalise. Une panne muette se devine, et une panne devinée se répare de
   // travers (`AGENTS.md`).
   try {
-    const prete = await preparerPhotoEntrante(formData.get("photo"), "photo montrée à l'assistant", {
+    // **Une photo, ou un PDF** (8 décembre 2026) : le devis d'un fournisseur
+    // arrive en PDF, et le photographier sur l'écran du téléphone était le
+    // seul moyen de le lui montrer. La photo passe toujours par la porte des
+    // images (`document-a-lire.ts`).
+    const pret = await preparerDocumentALire(formData.get("photo"), "document montré à l'assistant", {
       // La même borne que le croquis d'arrosage : elle ne protège pas la mémoire
       // du serveur, elle borne une facture de vision et évite un appel qui tombe.
       octets: 8 * 1024 * 1024,
-      message: "Cette photo dépasse 8 Mo. Reprenez-la en plus petit.",
+      message: "Ce fichier dépasse 8 Mo. Prenez-en un plus léger.",
     });
-    if (!prete.ok) return { ok: false, raison: prete.raison };
+    if (!pret.ok) return { ok: false, raison: pret.raison };
 
-    const lu = await regarderPhoto(prete.photo.octets.toString("base64"), prete.photo.mimeType);
+    const lu = await regarderPhoto(pret.document.octets.toString("base64"), pret.document.mimeType);
     if (!lu.ok) return { ok: false, raison: lu.raison };
     return { ok: true, lecture: lu.lecture };
   } catch (erreur) {

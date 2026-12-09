@@ -357,6 +357,17 @@ export function encreSurFond(fond: string): { encre: string; encreDouce: string 
 export const LOGOS_ACCEPTES = ["image/png", "image/jpeg"] as const;
 
 /**
+ * Ce que le choix du logo PROPOSE : les deux formats du devis, et le PDF, que
+ * le téléphone convertit en PNG avant l'envoi (`logo-depuis-un-pdf.ts`). Le
+ * serveur, lui, ne reçoit toujours que `LOGOS_ACCEPTES`.
+ *
+ * **Le PDF ouvre aussi « Fichiers » sur Android** (8 décembre 2026) : une
+ * liste qui ne porte que des images n'y ouvrait que les photos, et un logo
+ * téléchargé de NOVA ou reçu d'un imprimeur restait inatteignable.
+ */
+export const ACCEPT_LOGO = [...LOGOS_ACCEPTES, "application/pdf"].join(",");
+
+/**
  * Un mégaoctet et demi. Un logo d'artisan pèse quelques dizaines de kilos ;
  * au-delà, c'est une photo prise au téléphone, et elle grossirait chaque devis
  * qu'il envoie — celui-là même que son client télécharge sur son forfait.

@@ -1,0 +1,201 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { build } from "esbuild";
+import { chromium, type Page } from "playwright";
+import { PDFDocument, rgb } from "pdf-lib";
+import { cheminDuNavigateur } from "./_navigateur.mjs";
+import { protegerContreModification } from "../src/server/pdf/proteger-pdf";
+
+/**
+ * **SON LOGO EN PDF, PEINT PAR LE TÉLÉPHONE** — sa demande du 8 décembre 2026 :
+ * *« pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le
+ * logo »*.
+ *
+ * `logoPret` (`src/components/atlas/logo-pret.ts`) peint la première page avec
+ * pdf.js, puis la recadre sur ce qui est dessiné. Les règles se tiennent sans
+ * navigateur (`test-logo-depuis-un-pdf.ts`) ; la PEINTURE, elle, ne se prouve
+ * qu'avec une vraie toile et le vrai fil de travail de pdf.js — chargé ici par
+ * la même entrée que l'application (`pdfjs-dist/webpack.mjs`).
+ *
+ * Ni serveur, ni base : la page est servie par le navigateur lui-même.
+ *
+ *   npx tsx scripts/test-logo-pdf-au-navigateur.ts
+ */
+
+const RACINE = path.join(__dirname, "..");
+const ORIGINE = "http://logo.essai";
+
+let echecs = 0;
+async function cas(nom: string, fn: () => Promise<void>) {
+  try {
+    await fn();
+    console.log(`  ✓ ${nom}`);
+  } catch (e) {
+    echecs++;
+    console.log(`  ✗ ${nom}`);
+    console.log(`    ${(e as Error).message}`);
+  }
+}
+
+/** Un A4 vide, avec un logo (un pavé vert de 150 × 50 points) dans son coin haut gauche. */
+async function a4AvecUnLogoDansLeCoin(fondBlanc: boolean): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595, 842]);
+  if (fondBlanc) page.drawRectangle({ x: 0, y: 0, width: 595, height: 842, color: rgb(1, 1, 1) });
+  page.drawRectangle({ x: 40, y: 752, width: 150, height: 50, color: rgb(0.2, 0.31, 0.23) });
+  return doc.save();
+}
+
+/** Le logo d'Atelier Démo, imprimé en PDF par le navigateur, comme un graphiste l'exporterait. */
+async function logoDemoEnPdf(page: Page): Promise<Uint8Array> {
+  const svg = readFileSync(path.join(RACINE, "appli/scripts/logo-a-sa-place/logo-demo.svg"), "utf8");
+  await page.setContent(`<html><body style="margin:0;background:transparent">${svg}</body></html>`);
+  return page.pdf({ format: "A4", printBackground: false });
+}
+
+type Sortie = { ok: true; type: string; octets: number; largeur: number; hauteur: number; coin: number[]; meme: boolean } | { ok: false; raison: string };
+
+/** `logoPret` joué dans la page, sur un fichier fabriqué ici. */
+function jouer(page: Page, octets: Uint8Array, nom: string, type: string): Promise<Sortie> {
+  return page.evaluate(
+    async ({ donnees, nom, type }) => {
+      const fichier = new File([new Uint8Array(donnees)], nom, { type });
+      const r = await (window as unknown as { logoPret: (f: File) => Promise<{ ok: true; logo: File } | { ok: false; raison: string }> }).logoPret(fichier);
+      if (!r.ok) return { ok: false as const, raison: r.raison };
+      const image = await createImageBitmap(r.logo);
+      const toile = document.createElement("canvas");
+      toile.width = image.width;
+      toile.height = image.height;
+      const ctx = toile.getContext("2d")!;
+      ctx.drawImage(image, 0, 0);
+      return {
+        ok: true as const,
+        type: r.logo.type,
+        octets: r.logo.size,
+        largeur: image.width,
+        hauteur: image.height,
+        coin: Array.from(ctx.getImageData(0, 0, 1, 1).data),
+        meme: r.logo === fichier,
+      };
+    },
+    { donnees: Array.from(octets), nom, type }
+  );
+}
+
+async function eprouver() {
+  const paquet = await build({
+    stdin: {
+      contents: `import { logoPret } from "@/components/atlas/logo-pret"; window.logoPret = logoPret;`,
+      loader: "ts",
+      resolveDir: RACINE,
+    },
+    bundle: true,
+    write: false,
+    format: "esm",
+    tsconfig: path.join(RACINE, "tsconfig.json"),
+    define: { "process.env.NODE_ENV": '"development"' },
+    logLevel: "silent",
+  });
+  // Le paquet sert ses morceaux (l'import à l'appui de pdf.js), et le fil de
+  // travail se demande à côté du script, comme dans l'application.
+  const fil = readFileSync(path.join(RACINE, "node_modules/pdfjs-dist/build/pdf.worker.mjs"));
+
+  const navigateur = await chromium.launch({ executablePath: cheminDuNavigateur() });
+  try {
+    const contexte = await navigateur.newContext();
+    const imprimante = await contexte.newPage();
+    const logoDemo = await logoDemoEnPdf(imprimante);
+
+    const page = await contexte.newPage();
+    const erreurs: string[] = [];
+    page.on("pageerror", (e) => erreurs.push(e.message));
+    await page.route(`${ORIGINE}/**`, (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/") {
+        return route.fulfill({ contentType: "text/html", body: `<!doctype html><script type="module" src="/paquet.js"></script>` });
+      }
+      if (url.pathname === "/paquet.js") return route.fulfill({ contentType: "text/javascript", body: paquet.outputFiles[0].text });
+      if (url.pathname.endsWith("/pdf.worker.mjs")) return route.fulfill({ contentType: "text/javascript", body: fil });
+      return route.fulfill({ status: 404, body: "" });
+    });
+    await page.goto(`${ORIGINE}/`);
+    await page.waitForFunction(() => "logoPret" in window, null, { timeout: 15_000 });
+
+    await cas("un logo dans le coin d'un A4 transparent : recadré sur lui, fond transparent", async () => {
+      const r = await jouer(page, await a4AvecUnLogoDansLeCoin(false), "Logo.pdf", "application/pdf");
+      assert.ok(r.ok, r.ok ? "" : r.raison);
+      if (!r.ok) return;
+      assert.equal(r.type, "image/png");
+      // 150 × 50 points : trois pour un, marge comprise.
+      assert.ok(Math.abs(r.largeur / r.hauteur - 3) < 0.15, `recadré de travers : ${r.largeur} × ${r.hauteur}`);
+      assert.ok(r.largeur > 500, `trop petit pour un devis net : ${r.largeur} pixels`);
+      assert.equal(r.coin[3], 0, "le coin, hors du logo, n'est pas transparent : un rectangle blanc sur un fond crème");
+    });
+
+    await cas("un A4 PEINT EN BLANC : recadré quand même sur le logo", async () => {
+      const r = await jouer(page, await a4AvecUnLogoDansLeCoin(true), "Logo.pdf", "application/pdf");
+      assert.ok(r.ok, r.ok ? "" : r.raison);
+      if (!r.ok) return;
+      assert.ok(Math.abs(r.largeur / r.hauteur - 3) < 0.15, `la page blanche est restée : ${r.largeur} × ${r.hauteur}`);
+    });
+
+    await cas("un vrai logo exporté en PDF garde sa forme, sous 1,5 Mo", async () => {
+      const r = await jouer(page, logoDemo, "Atelier Démo.pdf", "application/pdf");
+      assert.ok(r.ok, r.ok ? "" : r.raison);
+      if (!r.ok) return;
+      assert.ok(r.octets <= 1_500_000, `${r.octets} octets : le serveur le refuserait`);
+      // Le dessin du logo tient dans 480 × 300 : il est plus large que haut.
+      assert.ok(r.largeur > r.hauteur, `recadré de travers : ${r.largeur} × ${r.hauteur}`);
+      assert.ok(r.largeur < 2001 && r.hauteur < 2001);
+    });
+
+    await cas("un PDF protégé contre la modification se peint quand même", async () => {
+      const protege = await protegerContreModification(await a4AvecUnLogoDansLeCoin(false));
+      const r = await jouer(page, protege, "Logo.pdf", "application/pdf");
+      assert.ok(r.ok, r.ok ? "" : r.raison);
+    });
+
+    await cas("un PDF tiré de « Fichiers » SANS type se reconnaît à son nom", async () => {
+      const r = await jouer(page, await a4AvecUnLogoDansLeCoin(false), "Logo.pdf", "");
+      assert.ok(r.ok, r.ok ? "" : r.raison);
+    });
+
+    await cas("une première page vide est refusée en le disant", async () => {
+      const doc = await PDFDocument.create();
+      doc.addPage();
+      const r = await jouer(page, await doc.save(), "vide.pdf", "application/pdf");
+      assert.equal(r.ok, false);
+      if (!r.ok) assert.match(r.raison, /vide/);
+    });
+
+    await cas("un PDF qui ne s'ouvre pas est refusé en le disant", async () => {
+      const r = await jouer(page, new TextEncoder().encode("%PDF-1.7 abîmé"), "Logo.pdf", "application/pdf");
+      assert.equal(r.ok, false);
+      if (!r.ok) assert.match(r.raison, /ne s'ouvre pas/);
+    });
+
+    await cas("un PNG part tel quel, et un WebP reste refusé comme avant", async () => {
+      const pixel = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+      const png = await jouer(page, pixel, "logo.png", "image/png");
+      assert.ok(png.ok && png.meme, "le PNG a été retouché");
+      const webp = await jouer(page, pixel, "logo.webp", "image/webp");
+      assert.equal(webp.ok, false);
+    });
+
+    assert.deepEqual(erreurs, [], `la page a levé : ${erreurs.join(" ; ")}`);
+  } finally {
+    await navigateur.close();
+  }
+}
+
+eprouver()
+  .then(() => {
+    console.log("");
+    console.log(`Logo en PDF, au navigateur — ${echecs} échec(s).`);
+    process.exit(echecs > 0 ? 1 : 0);
+  })
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });

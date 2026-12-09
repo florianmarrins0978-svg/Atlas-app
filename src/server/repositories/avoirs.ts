@@ -6,6 +6,7 @@ import type { Ctx } from "./context";
 import { apresAvoirs, type AvoirPourTva } from "@/lib/exigibilite-tva";
 import { calculerAvoir, type DemandeAvoir } from "@/lib/avoir";
 import { allureDepuisColonnes } from "@/lib/allure-documents";
+import { lirePlaces } from "@/lib/places-du-papier";
 import { jourIso } from "@/lib/jour";
 import { attribuerNumero, complementsDeLaFacture, donneesFacture } from "./factures";
 import { allureDesDocuments } from "./entreprises";
@@ -128,7 +129,9 @@ export async function faireUnAvoir(
     // **L'avoir porte l'allure de la facture qu'il corrige**, figée à son
     // émission : il se lit à côté d'elle, et un changement de réglage depuis ne
     // doit pas lui donner un autre visage.
-    const { logo } = await allureDesDocuments(tx, ctx.entrepriseId);
+    const { logo, autresLogos } = await allureDesDocuments(tx, ctx.entrepriseId);
+    // La place du logo, figée avec l'allure sur la facture (migration 0222).
+    const places = lirePlaces(facture.docPlaces);
     const allure = allureDepuisColonnes({
       typographie: facture.docTypographie,
       fond: facture.docFond,
@@ -148,7 +151,7 @@ export async function faireUnAvoir(
         resteTva: apres.totalTva,
         resteTtc: apres.totalTtc,
       },
-      { allure, logo }
+      { allure, logo, places, autresLogos }
     );
     const objet = await enregistrerObjet(`chantiers/${facture.chantierId}/avoirs`, Buffer.from(pdf), ".pdf");
 

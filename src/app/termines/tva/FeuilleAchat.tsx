@@ -23,6 +23,7 @@ import {
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { ecartEnMots } from "@/lib/pour-mon-comptable";
 import { enEuros } from "@/lib/euros";
+import { natureDeLaCle } from "@/lib/type-de-fichier";
 import PreuvesRepas from "./PreuvesRepas";
 import { ajouterAchatAction, contexteAutoliquidationAction } from "./actions";
 
@@ -83,6 +84,10 @@ export default function FeuilleAchat({
   onEnregistre: (date: string) => void;
 }) {
   const { photoCle, lu } = depart;
+  // Une facture reçue en PDF (8 décembre 2026) n'a pas de papier à garder :
+  // le PDF est l'original, et il est rangé tel quel.
+  const enPdf = photoCle !== null && natureDeLaCle(photoCle) === "pdf";
+  const garderLePapier = enPdf ? "" : " Gardez le papier, la photo ne le remplace pas.";
   const [enCours, setEnCours] = useState(false);
   const [refus, setRefus] = useState<string | null>(depart.refus);
   // Pris pour une ligne de banque, le ticket ne tombe pas sur son montant : il
@@ -211,7 +216,7 @@ export default function FeuilleAchat({
   return (
     <BottomSheet open={ouverte} onBackdropClick={onFermer}>
       <p className={`text-center ${libelleCaps}`} style={{ color: colors.or }}>
-        {photoCle ? "Ticket photographié" : "Écrire un achat"}
+        {photoCle ? (enPdf ? "Facture en PDF" : "Ticket photographié") : "Écrire un achat"}
       </p>
       <p className="mb-3.5 mt-2 text-center text-[20px]" style={{ fontFamily: font.display }}>
         {photoCle ? "Ses montants" : "À la main"}
@@ -425,11 +430,11 @@ export default function FeuilleAchat({
 
       <p className="mt-2.5 rounded-xl px-3.5 py-3 text-[12.5px] leading-[1.5]" style={{ backgroundColor: voile(colors.or, 0.1), color: colors.or }}>
         {auto && lu?.autoliquidation && !touche
-          ? "« Autoliquidation » lu sur la facture. Gardez le papier, la photo ne le remplace pas."
+          ? `« Autoliquidation » lu sur la facture.${garderLePapier}`
           : auto && deLaDerniere && !touche
             ? "Autoliquidée sur sa dernière facture : vérifiez que celle-ci porte la mention."
             : photoCle
-          ? `${depart.lecture ? `${depart.lecture} ` : "Ticket lu. Vérifiez les montants avant d’ajouter. "}Gardez le papier, la photo ne le remplace pas.`
+          ? `${depart.lecture || `${enPdf ? "Facture lue" : "Ticket lu"}. Vérifiez les montants avant d’ajouter.`}${garderLePapier}`
           : "La TVA se calcule depuis le total et le taux. Si votre ticket en affiche une autre, écrivez la sienne : c’est elle qui fait foi."}
       </p>
 

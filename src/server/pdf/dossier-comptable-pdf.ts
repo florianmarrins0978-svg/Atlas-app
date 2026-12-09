@@ -395,7 +395,9 @@ function fichierDe(l: LignePourLeDossier): { fichier: Fichier; pleinePage: boole
   // photo d'origine reste dans Cause, telle quelle.
   if (piece?.genre === "ticket") {
     const f = piece.photoNette ?? piece.photo;
-    return f ? { fichier: f, pleinePage: false } : null;
+    // Un ticket peut être une facture reçue en PDF (8 décembre 2026) : une
+    // page A4 dans un sixième ne se lirait plus, elle prend sa page.
+    return f ? { fichier: f, pleinePage: f.nature === "pdf" } : null;
   }
   if (piece?.genre === "facture" || piece?.genre === "facture-hors-atlas") return piece.fichier ? { fichier: piece.fichier, pleinePage: true } : null;
   return null;

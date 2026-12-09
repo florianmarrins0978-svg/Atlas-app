@@ -9,6 +9,7 @@ import OndeDeVoix from "./OndeDeVoix";
 import PiecesDeLaReponse from "./PiecesDeLaReponse";
 import VisionneusePhoto from "./VisionneusePhoto";
 import type { PieceJointe } from "@/lib/pieces-de-l-assistant";
+import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { poserQuestionAction, lireFilAction, viderFilAction, dicterQuestionAction, regarderPhotoAction } from "@/app/assistant/actions";
 import { appliquerPropositionsAction } from "@/app/chantiers/[id]/informations/actions";
 import type { ResultatApplicationProposition, ResultatConfirmation } from "@/server/ai/propositions";
@@ -586,11 +587,13 @@ export default function AssistantSidebar() {
                     DÉJÀ pris : un devis reçu, une plaque photographiée la
                     veille. Sans cet attribut, iOS propose les deux.
 
-                    `accept` reste large : un iPhone rend du HEIC, et la porte
-                    d'entrée sait le refuser avec un message qui se comprend. */}
+                    **Une photo, ou un PDF** (8 décembre 2026) : le devis d'un
+                    fournisseur arrive en PDF, et le PDF dans la liste est aussi
+                    ce qui ouvre « Fichiers » sur son téléphone. La liste ne
+                    porte pas le HEIC : l'iPhone convertit alors en JPEG. */}
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={ACCEPT_PHOTOS_OU_PDF}
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0];

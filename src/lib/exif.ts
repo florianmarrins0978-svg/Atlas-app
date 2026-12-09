@@ -114,6 +114,17 @@ export function estHeic(mimeType: string): boolean {
  */
 export const ACCEPT_PHOTOS = TYPES_IMAGE_ACCEPTES.join(",");
 
+/**
+ * Le choix d'un DOCUMENT que l'IA lit : une photo, ou un PDF (sa demande du
+ * 8 décembre 2026, `src/server/document-a-lire.ts`).
+ *
+ * **Le PDF dans la liste est aussi ce qui ouvre « Fichiers » sur Android.**
+ * Sur son téléphone, une liste qui ne porte que des images n'ouvrait que les
+ * photos (*« là on peut juste importer des photos »*) : un devis reçu par
+ * courriel, rangé dans les téléchargements, était inatteignable.
+ */
+export const ACCEPT_PHOTOS_OU_PDF = `${ACCEPT_PHOTOS},application/pdf`;
+
 /** Le refus à montrer, dans ses mots, quand le format n'est pas une photo. */
 export const MESSAGE_PHOTO_REFUSEE =
   "Ce fichier n'est pas une photo. Prenez-la avec votre appareil, ou choisissez un JPEG, un PNG ou un WebP.";

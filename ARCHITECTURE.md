@@ -39732,3 +39732,77 @@ Connexions rouvertes après une pause de douze secondes : de 2 à 10 selon l'éc
 **Un défaut trouvé en écrivant, et qui aurait rendu la tournée muette pour toujours** : `heureDePousserLesRappels` lisait l'heure dans un `Intl.DateTimeFormat("fr-FR")`, qui rend « 08 h » ; `Number("08 h")` vaut `NaN`, et la tournée se serait crue hors heures à toute heure. La suite pure l'a vu rouge ; l'heure se lit désormais par `formatToParts`.
 
 **Éprouvé** : `test-notifications-telephone.ts` (14 cas, l'heure vue rouge), `test-web-push.ts` (7), `test-env.ts` (la paire ou rien, vu rouge), `test-mode-emploi.ts`, types, lint, contrôles statiques. **Pas joué, faute de son « oui »** : `test-notifications-telephone-db.ts` (abonnement sous `atlas_app`, isolation, plafond de dix, réponse poussée et déchiffrée, 410 oublié, tournée de nuit et du matin), l'écran Réglages, la batterie. **Pas vérifiable ICI** : la réception sur un vrai iPhone.
+
+## §672 : Un document à lire entre en photo ou en PDF ; un logo en PDF devient un PNG sur le téléphone
+
+*8 décembre 2026, sa demande : « au moment d'apporter un devis, ce qu'il faudrait, c'est pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo, là on peut juste importer des photos ».* Son devis d'un autre logiciel est un PDF reçu par courriel ; pour que Cause en reprenne l'allure, il devait l'imprimer puis le photographier.
+
+| Décision | Pourquoi |
+|---|---|
+| **une porte, `preparerDocumentALire`** (`src/server/document-a-lire.ts`), pour ce qu'une IA LIT sans le ranger : l'allure de ses devis, l'assistant | les deux actions appelaient la porte des images ; une seconde rédaction du tri PDF ou photo par action aurait divergé |
+| **une photo y passe par `preparerPhotoEntrante`**, inchangée | la propriété du 24 août tient : rien ne part chez un fournisseur sans être nettoyé (`test-photo-entrante.ts` toujours vert) |
+| **un PDF se reconnaît à ses octets** (`%PDF-`), ou à son type annoncé ; il est ouvert par `refusDuPdfImporte` (pdfjs : protégé contre la modification il s'ouvre, mot de passe d'ouverture refusé) | un fichier tiré de « Fichiers » arrive parfois sans type ; annoncé PDF sans en être un, il est refusé comme tel |
+| **le PDF part tel quel** | c'est la règle de l'import des pièces : Cause ne réécrit pas un PDF sans risquer de l'abîmer. Ici rien n'est rangé, il est lu puis oublié |
+| **dix pages au plus** (`PAGES_MAX_A_LIRE`, `pagesMax` de `refusDuPdfImporte`) | chaque page se paie à la lecture, et le fournisseur refuse au-delà de cent ; l'import des pièces n'a pas de plafond, il ne lit que le texte de trois pages |
+| **le logo en PDF se peint sur le téléphone** (`logoPret`), première page, fond transparent (`background: "rgba(0,0,0,0)"`), recadrée sur ce qui est dessiné (`cadreDuDessin`, le blanc compte comme du vide), 2 000 pixels au plus, réduite jusqu'à passer sous 1,5 Mo | le serveur garde sa porte telle quelle (PNG ou JPEG, `refusDuLogo`) : rien de nouveau ne s'y ouvre, le PDF ne quitte pas l'appareil. Peint en blanc, le logo ferait un rectangle sur un devis à fond crème |
+| **un seul chemin pour les deux logos** (allure, services à la personne) | deux copies de la conversion ne rendraient pas le même logo |
+| **le PDF dans `accept`** (`ACCEPT_PHOTOS_OU_PDF`, `ACCEPT_LOGO`) | c'est aussi ce qui ouvre « Fichiers » sur son Android : une liste d'images seules n'ouvrait que les photos (son constat). Le HEIC reste hors liste, l'iPhone convertit alors en JPEG |
+| **les boutons gardent leur nom** (« Photographier mon devis ») | une demande de capacité ne change pas le texte d'un écran sans qu'il l'ait vu |
+
+**Restent fermés au PDF, délibérément** (`TODO.md`) : ~~le ticket de Ma TVA~~ (ouvert le soir même, §673), le croquis d'arrosage (`.claude/rules/arrosage.md`), le fond du croquis de la fiche de sécurité (la même peinture que le logo le permettrait). Éprouvé par `test-document-a-lire.ts`, `test-logo-depuis-un-pdf.ts` et `test-logo-pdf-au-navigateur.ts`.
+
+## §673 : Le ticket de Ma TVA peut être une facture reçue en PDF ; sa nature se lit dans sa clé
+
+*Sa demande du 8 décembre 2026, le soir du §672 : « pour le ticket Ma TVA, c'est pareil. Il faut qu'on puisse y mettre un PDF si besoin. Car si la facture nous a été envoyée en PDF, il faut pouvoir le joindre. »*
+
+Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la page du comptable, le dossier PDF, l'assistant, l'export. Tous supposaient une photo.
+
+| Décision | Pourquoi |
+|---|---|
+| **le ticket passe la porte des documents** (`preparerDocumentALire`), qui rend désormais octets, extension et nature | une seule porte pour « photo ou PDF » ; la photo y passe toujours par `preparerPhotoEntrante`. Le §672 disait « rien n'est rangé » : c'était vrai pour l'allure et l'assistant, le ticket, lui, est lu ET rangé |
+| **un PDF est rangé tel quel, en « .pdf »**, et n'a jamais de ticket nettoyé (`ticketNet` ignoré) | Cause ne réécrit pas un PDF ; une facture reçue par courriel est déjà nette |
+| **sa nature se lit dans sa clé** (`natureDeLaCle`, `src/lib/type-de-fichier.ts`), pas dans une colonne neuve | l'extension est posée par le serveur depuis une liste écrite dans le code (même raison que `typeDepuisCle`). Une colonne dirait la même chose que la clé, et les deux pourraient diverger ; et pas de migration, donc rien à transiter |
+| **`pieceDeLaLigne` rend « pdf » pour un ticket PDF** ; la page du comptable lit la nature au même endroit | le relevé, la page du comptable et le dossier savaient déjà montrer une facture PDF (« Ouvrir la facture », « Facture d'origine ») : il suffisait de leur dire ce qu'est le ticket |
+| **dans le dossier, un ticket PDF prend sa page** (« Voir la facture ») | une page A4 dans le sixième d'une page de tickets ne se lirait plus |
+| **l'assistant l'ouvre dans la visionneuse**, par `/termines/tva/ticket/[id]/pdf` (la route d'à côté, réexportée) | la visionneuse n'accepte qu'une adresse en `/pdf` ; c'est le modèle de `reglages/fournisseurs/devis/[id]/pdf` |
+| **la prise du ticket laisse passer un PDF tout droit** (`estUnPdf`, déplacé dans `type-de-fichier.ts`) | ni coins ni flou sur un PDF ; le serveur le reconnaît à ses octets |
+| **la feuille de l'achat dit « Facture en PDF » et ne demande plus de « garder le papier »** | une facture reçue en PDF n'a pas de papier : le PDF est l'original, rangé tel quel. Seuls les mots changent, aux mêmes places |
+| **« Scanner un ticket » garde son nom** | une demande de capacité ne change pas le texte d'un bouton sans qu'il l'ait vu (comme au §672) |
+
+Éprouvé par `test-ticket-en-pdf.ts`, `test-document-a-lire.ts`, `test-dossier-comptable-pdf.ts` (un ticket PDF prend sa page), et au navigateur par le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF sans type, tirée de « Fichiers », rangée octet pour octet). Le contrôle `test-photos-acceptees.ts` accepte `ACCEPT_PHOTOS_OU_PDF`, bâtie sur `ACCEPT_PHOTOS` : il exige toujours la constante partagée.
+
+## §674 : Le logo à sa place, une seule règle pour l'écran et le papier
+
+**9 décembre 2026, lot 1 de sa planche du 8** (`appli/logo-a-sa-place.html`). Le logo d'en-tête se glisse, grandit, tourne et pâlit ; ce qu'il touche dans l'en-tête passe dessous.
+
+**La règle vit dans `src/lib/places-du-papier.ts`, pure, et deux étages la lisent.** `document-commun.ts` compose l'en-tête avec `regleDeLEnTete` (le bloc du nom et celui des références descendent sous la boîte du logo, à dix points, le trait sous le plus bas) ; l'écran « Placer mon logo » déplace les morceaux de la VRAIE page avec la même fonction. Deux écritures de la règle finiraient par lui montrer un en-tête que son client ne reçoit pas (§3).
+
+**L'écran ne redessine pas la page : il la reçoit.** `/api/reglages/papier-a-placer` compose son devis d'exemple sans logo et sans fond peint (`sansPapier`), et rend avec lui les deux blocs de l'en-tête tels que la fabrique les a mesurés (`trace.enTete`). pdf.js la peint sur une toile transparente, coupée en quatre morceaux (gauche, droite, corps, pied) posés sur la couleur de son allure : deux morceaux qui se chevauchent ne se cachent pas, et le fond d'image du lot 2 passera dessous.
+
+**La place s'écrit `null` tant qu'elle est celle d'aujourd'hui**, comme l'allure dont le défaut s'écrit vide : un logo changé demain reprend sa taille du jour au lieu d'une largeur figée. `lirePlaces` relit tout ce qui entre et sort de `doc_places` : une clé inconnue ne passe pas, l'angle se ramène, l'intensité se borne de 0,15 à 1, et ce qui ne se relit pas retombe sur aujourd'hui sans lever. **Sans rien placé, le PDF est identique au point près** : `boite()` rend le rectangle lui-même sans angle, et `rotate` et `opacity` ne sont passés à pdf-lib que hors défaut.
+
+**pdf-lib tourne autour du coin bas gauche, dans le sens trigonométrique** : la place se recalcule depuis le centre qu'il a choisi (θ = −a ; coin = centre − (w/2·cosθ − h/2·sinθ, w/2·sinθ + h/2·cosθ)). `test-logo-a-sa-place-pdf.ts` relit l'angle et l'opacité DANS le PDF composé, pas dans la trace.
+
+**Le logo des services à la personne suit le sien** : à sa droite, à sa gauche s'il n'a pas la place, dessous sinon ; son logo caché, il prend la place du jour.
+
+**La facture fige la place** (`factures.doc_places`, à l'émission), comme l'allure (migration 0074) : `null` veut dire la place d'avant, que toute facture plus ancienne portait, donc aucune reprise de données. L'avoir reprend celle de sa facture.
+
+**Une borne ajoutée contre la planche** : elle ne bornait que la largeur, et son logo d'essai était en largeur. Un logo debout grandi au plus mesurait 2 381 points et envoyait le nom à y = −1 602. Le bas de la boîte, tournée comprise, s'arrête au milieu de la page (`BAS_MAX_EN_TETE`) ; un logo en largeur garde toute la largeur.
+
+**Décoché « En tête de page »**, le logo quitte aussi l'écran où il rédige son devis (`devis-complet`), qui se présente comme le papier.
+
+**Migration 0222 : étendre seulement**, deux colonnes `jsonb` vides, un `CHECK` qui n'admet qu'un objet, et la table neuve `logos_documents` (ci-dessous). Les lots 2 (le fond, une clé `fond`) et 3 (le texte, une clé `texte`) écriront dans la même colonne.
+
+**Plusieurs logos, sa demande du 9 décembre** (*« faut aussi la possibilité d'ajouter plusieurs logo »*, planche mise à jour le même jour). Quatre au plus (`LOGOS_AU_PLUS`).
+
+- **Le sien reste `entreprises.logo_storage_key`, le premier** : le logo des services à la personne, l'écran du devis, l'export et la page publique le connaissent déjà. Ceux qu'il ajoute vivent dans `logos_documents` (RLS `FORCE`, politique sur `app.entreprise_id`) ; chaque requête écrit quand même l'entreprise en toutes lettres (`logos-documents.ts`, `api/fichiers`), pour la raison de la fuite du logo du 29 août.
+- **Leurs places vivent sous `doc_places.autres`, par l'identifiant de leur ligne.** Un logo en plus n'est posé que s'il y a sa place ET qu'elle est allumée ; aucune place n'est déduite. C'est ce qui fige aussi QUELS logos une facture porte : un logo ajouté après son envoi n'a pas de place sur elle. Les images, elles, ne se figent pas (comme le sien).
+- **Ajouté, il se pose à droite du dernier allumé**, à son haut, à la taille du jour, contre la marge s'il ne tient plus (`placeDUnNouveau`). Le sien s'écrit alors à la place du jour s'il n'en avait pas : la page a besoin d'un repère.
+- **Changé, il garde sa place et sa hauteur**, sa largeur suit l'image (`apresLeChangementDe`). Les tailles se lisent côté serveur par pdf-lib (`tailleDuLogo`), le même lecteur que le PDF : une image qu'il ne lit pas se refuse à l'envoi plutôt que de partir absente du devis.
+- **Le sien retiré, le premier ajouté devient le sien, là où il était** (sa ligne part, sa clé passe dans `entreprises`). Le dernier retiré rend la page d'aujourd'hui (`null`).
+- **`placesAEcrire` n'écrit `null` que sans logo en plus** : éteints, ils gardent leur place pour le jour où il les rallume.
+- **Le logo des services suit la boîte de tous ses logos allumés** (`placeDesServices`).
+- **L'écran « Placer mon logo » n'écrit que les places des logos qui existent** (`placerLesLogos`) : resté ouvert pendant un retrait, il renverrait une place orpheline, et `lirePlaces` n'en garde que trois.
+- **Rangés comme le sien** : `entreprises/<id>/logos/`, lus par `api/fichiers`, emportés par l'export et la fermeture du compte (`objets-stockes.ts`).
+- **L'aperçu de « L'allure » pose les autres à leur écart au premier, à l'échelle du premier** (la planche) : à la part de la place libre, deux logos voisins se chevauchaient.
+
