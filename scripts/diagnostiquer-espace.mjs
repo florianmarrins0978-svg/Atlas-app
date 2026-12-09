@@ -27,6 +27,7 @@ import { raisonDeLaMigration } from "./_raison-migration.mjs";
 import { portLibre } from "./port-libre.mjs";
 import { lireEchecConstruction, phraseEchec } from "./lire-echec-construction.mjs";
 import { lireEtape } from "./etape-du-banc.mjs";
+import { refDuRegard, regarderLAmont } from "./_regard-amont.mjs";
 
 const DIST = ".next-batie";
 // **Détournable pour l'éprouver, comme le témoin d'échec plus bas — et ce
@@ -190,9 +191,12 @@ const branche = git("rev-parse", "--abbrev-ref", "HEAD");
 const tete = git("rev-parse", "HEAD");
 const sale = git("status", "--porcelain");
 // `git fetch` peut échouer (réseau, jeton) : on le dit plutôt que de comparer
-// avec une référence périmée, ce qui annoncerait « à jour » à tort.
-const fetchOk = git("fetch", "--quiet", "origin", branche ?? "main") !== null;
-const amont = git("rev-parse", `origin/${branche}`);
+// avec une référence périmée, ce qui annoncerait « à jour » à tort. Et il ne
+// touche pas `origin/*` : à l'allumage, la mise à jour récupère la même
+// branche dans la même seconde, et c'est elle qui perdait (`_regard-amont.mjs`).
+const suivie = branche ?? "main";
+const fetchOk = git(...regarderLAmont(suivie)) !== null;
+const amont = git("rev-parse", refDuRegard(suivie));
 const retard = amont && tete ? git("rev-list", "--count", `${tete}..${amont}`) : null;
 const avance = amont && tete ? git("rev-list", "--count", `${amont}..${tete}`) : null;
 const bati = existsSync(TEMOIN_BATI) ? readFileSync(TEMOIN_BATI, "utf8").trim() : null;
