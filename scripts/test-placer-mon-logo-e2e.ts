@@ -19,7 +19,7 @@ import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
-import { MARGE_PAGE, opaciteDuCurseur, type PlacesDuPapier } from "../src/lib/places-du-papier";
+import { commeAujourdhui, MARGE_PAGE, opaciteDuCurseur, type PlacesDuPapier } from "../src/lib/places-du-papier";
 
 const CAPTURES = process.env.CAPTURES_E2E ?? "/tmp/captures-atlas";
 const BASE = ADRESSE;
@@ -51,6 +51,15 @@ async function attendreEnBase<T>(lire: () => Promise<T>, tient: (v: T) => boolea
 const placesEnBase = async () =>
   ((await pool.query<{ doc_places: PlacesDuPapier | null }>(`SELECT doc_places FROM entreprises ORDER BY created_at LIMIT 1`))
     .rows[0]?.doc_places ?? null);
+const sienEnBase = async () =>
+  (await pool.query<{ cle: string | null }>(`SELECT logo_storage_key AS cle FROM entreprises ORDER BY created_at LIMIT 1`))
+    .rows[0]?.cle ?? null;
+const fondEnBase = async () =>
+  (await pool.query<{ cle: string | null }>(`SELECT fond_storage_key AS cle FROM entreprises ORDER BY created_at LIMIT 1`))
+    .rows[0]?.cle ?? null;
+
+/** Ses mots à lui, pour l'essai : l'écran n'en invente aucun. */
+const SES_MOTS = "Jardins et terrasses";
 
 /** Un PNG de 400 × 100 pixels, en largeur comme la plupart des logos. */
 function pngEnLargeur(): Buffer {
@@ -99,6 +108,17 @@ async function attendreLaPage(page: Page) {
   );
 }
 
+/** « Arquer » amène la page sous les yeux, en douceur : on mesure une fois posée. */
+async function attendreLaFinDuDefilement(page: Page) {
+  let avant = -1;
+  for (let i = 0; i < 40; i++) {
+    const y = await page.evaluate(() => window.scrollY);
+    if (y === avant) return;
+    avant = y;
+    await page.waitForTimeout(120);
+  }
+}
+
 /** Le haut du morceau du nom, en pixels : il descend quand le logo le touche. */
 const hautDuNom = (page: Page) =>
   page.locator('[data-atlas="placer-page"] > img').first().evaluate((n) => parseFloat((n as HTMLElement).style.top));
@@ -129,12 +149,14 @@ async function main() {
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 
   // Un point de départ connu : la place d'aujourd'hui.
-  await pool.query(`UPDATE entreprises SET doc_places = NULL`);
+  await pool.query(`UPDATE entreprises SET doc_places = NULL, fond_storage_key = NULL, fond_mime = NULL`);
 
   await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
   await page.waitForSelector('[data-atlas="logo-ajouter"], [data-atlas="logo-assez"]', { timeout: 30_000 });
 
-  await cas("sans logo, rien à placer : le bouton n'est pas là", async () => {
+  // **Sans logo, l'écran reste** (lots 2 et 3) : le texte et le fond s'y
+  // posent sans lui.
+  await cas("sans logo, « Placer sur la page » reste, et le texte s'y pose", async () => {
     // Tous ses logos partent, un par un : le suivant prend la place du premier.
     for (let n = await page.locator('[data-atlas="logo-retirer"]').count(); n > 0; n--) {
       await page.locator('[data-atlas="logo-retirer"]').first().click();
@@ -144,7 +166,12 @@ async function main() {
         { timeout: 20_000 }
       );
     }
-    assert.equal(await page.locator('[data-atlas="logo-placer"]').count(), 0);
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
+    await page.waitForSelector('[data-atlas="bascule-placer-texte"]', { timeout: 30_000 });
+    assert.equal(await page.locator('[data-atlas="placer-logo"]').count(), 0, "un logo est sur la page alors qu'il n'en a aucun");
+    await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-atlas="logo-ajouter"]', { timeout: 30_000 });
   });
 
   await page.setInputFiles('[data-atlas="logo-fichier"]', { name: "logo.png", mimeType: "image/png", buffer: pngEnLargeur() });
@@ -165,7 +192,7 @@ async function main() {
     // Tout droit : il reste au-dessus du nom, qui doit donc descendre avec lui.
     const avant = await hautDuNom(page);
     await glisser(page, 0, 50);
-    const lu = await attendreEnBase(placesEnBase, (p) => !!p && p.tete.t > MARGE_PAGE + 20);
+    const lu = await attendreEnBase(placesEnBase, (p) => (p?.tete?.t ?? 0) > MARGE_PAGE + 20);
     assert.ok(lu, "la place glissée n'est pas arrivée en base");
     // La règle du PDF, sur l'écran : le nom passe sous le logo descendu.
     assert.ok((await hautDuNom(page)) > avant, "le nom n'est pas passé sous le logo");
@@ -173,15 +200,15 @@ async function main() {
 
   await cas("glissé vers la droite, il prend sa nouvelle place en base", async () => {
     await glisser(page, 120, 0);
-    const lu = await attendreEnBase(placesEnBase, (p) => !!p && p.tete.x > MARGE_PAGE + 60);
-    assert.ok(lu && lu.tete.x > MARGE_PAGE + 60, `x en base : ${lu?.tete.x}`);
+    const lu = await attendreEnBase(placesEnBase, (p) => (p?.tete?.x ?? 0) > MARGE_PAGE + 60);
+    assert.ok((lu?.tete?.x ?? 0) > MARGE_PAGE + 60, `x en base : ${lu?.tete?.x}`);
   });
 
   await cas("au clavier, un crochet le tourne de cinq degrés", async () => {
     await page.focus('[data-atlas="placer-logo"]');
     await page.keyboard.press("]");
-    const lu = await attendreEnBase(placesEnBase, (p) => !!p && Math.abs(p.tete.a - 5) < 0.01);
-    assert.ok(lu && Math.abs(lu.tete.a - 5) < 0.01, `angle en base : ${lu?.tete.a}`);
+    const lu = await attendreEnBase(placesEnBase, (p) => Math.abs((p?.tete?.a ?? 0) - 5) < 0.01);
+    assert.ok(Math.abs((lu?.tete?.a ?? 0) - 5) < 0.01, `angle en base : ${lu?.tete?.a}`);
     const transforme = await page.locator('[data-atlas="placer-logo"]').evaluate((n) => (n as HTMLElement).style.transform);
     assert.match(transforme, /rotate\(5deg\)/);
   });
@@ -192,8 +219,8 @@ async function main() {
     await page.keyboard.press("Home");
     for (let i = 0; i < 40; i++) await page.keyboard.press("ArrowRight");
     const voulue = opaciteDuCurseur(40);
-    const lu = await attendreEnBase(placesEnBase, (p) => !!p && Math.abs(p.tete.intensite - voulue) < 0.005);
-    assert.ok(lu && Math.abs(lu.tete.intensite - voulue) < 0.005, `intensité en base : ${lu?.tete.intensite}, voulue ${voulue}`);
+    const lu = await attendreEnBase(placesEnBase, (p) => Math.abs((p?.tete?.intensite ?? 1) - voulue) < 0.005);
+    assert.ok(Math.abs((lu?.tete?.intensite ?? 1) - voulue) < 0.005, `intensité en base : ${lu?.tete?.intensite}, voulue ${voulue}`);
     const opacite = await page.locator('[data-atlas="placer-logo"]').evaluate((n) => Number((n as HTMLElement).style.opacity));
     assert.ok(Math.abs(opacite - voulue) < 0.005, `opacité à l'écran : ${opacite}`);
   });
@@ -204,8 +231,8 @@ async function main() {
   await cas("« En tête de page » décoché : le logo quitte la page, et la base le dit", async () => {
     await page.click('[data-atlas="bascule-logo-en-tete"]');
     await page.locator('[data-atlas="placer-logo"]').waitFor({ state: "detached", timeout: 10_000 });
-    const lu = await attendreEnBase(placesEnBase, (p) => !!p && p.tete.visible === false);
-    assert.equal(lu?.tete.visible, false);
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.tete?.visible === false);
+    assert.equal(lu?.tete?.visible, false);
   });
 
   await cas("caché, il n'est plus sur l'écran où il rédige son devis", async () => {
@@ -231,8 +258,8 @@ async function main() {
   await cas("recoché, il revient à la place qu'il avait", async () => {
     await page.click('[data-atlas="bascule-logo-en-tete"]');
     await attendreLaPage(page);
-    const lu = await attendreEnBase(placesEnBase, (p) => !!p && p.tete.visible === true);
-    assert.ok(lu && lu.tete.x > MARGE_PAGE + 60, "recoché, le logo a perdu sa place");
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.tete?.visible === true);
+    assert.ok((lu?.tete?.x ?? 0) > MARGE_PAGE + 60, "recoché, le logo a perdu sa place");
   });
 
   await cas("l'aperçu de L'allure le montre à sa place, tourné et pâli", async () => {
@@ -252,22 +279,120 @@ async function main() {
     await page.screenshot({ path: `${CAPTURES}/allure-logo-place.png` });
   });
 
-  await cas("« Remettre le logo comme aujourd'hui » efface sa place, et le bouton s'en va", async () => {
+  // ── LE TEXTE ET LE FOND, lots 2 et 3 de la même planche ───────────────
+  await cas("« Un texte » allumé : rien d'inventé, et ses mots partent en base", async () => {
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
+    await attendreLaPage(page);
+    await page.click('[data-atlas="bascule-placer-texte"]');
+    const champ = page.locator('[data-atlas="placer-texte-valeur"]');
+    await champ.waitFor({ timeout: 10_000 });
+    assert.equal(await champ.inputValue(), "", "un texte d'exemple s'est écrit à sa place");
+    await champ.fill(SES_MOTS);
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.texte?.visible === true && p.texte.valeur === SES_MOTS);
+    assert.equal(lu?.texte?.valeur, SES_MOTS, "ses mots ne sont pas arrivés en base");
+    await page.locator('[data-atlas="placer-texte"]').waitFor({ timeout: 10_000 });
+  });
+
+  await cas("gras, centré, en Arvo : le style part en base", async () => {
+    await page.click('[data-atlas="placer-texte-gras"]');
+    await page.click('[data-atlas="placer-texte-centre"]');
+    await page.click('[data-atlas="placer-texte-police"]');
+    await page.locator(".tx-polices").getByRole("button", { name: /^Arvo\b/ }).click();
+    const lu = await attendreEnBase(placesEnBase, (p) => !!p?.texte?.gras && p.texte.aligne === "centre" && p.texte.famille === "arvo");
+    assert.ok(lu?.texte?.gras, "le gras n'est pas en base");
+    assert.equal(lu?.texte?.aligne, "centre");
+    assert.equal(lu?.texte?.famille, "arvo");
+    assert.equal(await page.getAttribute('[data-atlas="placer-texte-gras"]', "aria-pressed"), "true");
+  });
+
+  await cas("« Arquer » : le doigt qui monte bombe le texte, sans le déplacer", async () => {
+    const avant = (await placesEnBase())?.texte;
+    assert.ok(avant, "pas de texte en base à arquer");
+    await page.click('[data-atlas="placer-arquer"]');
+    assert.equal(await page.getAttribute('[data-atlas="placer-arquer"]', "aria-pressed"), "true");
+    assert.match(await page.locator('[data-atlas="placer-aide"]').innerText(), /arquer le texte/);
+    await attendreLaFinDuDefilement(page);
+    const b = await page.locator('[data-atlas="placer-texte"]').boundingBox();
+    assert.ok(b && b.width > 4, "le texte ne se mesure pas : rien à arquer");
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(x, y - 7 * i);
+    await page.mouse.up();
+    const lu = await attendreEnBase(placesEnBase, (p) => (p?.texte?.arc ?? 0) > 30);
+    assert.ok((lu?.texte?.arc ?? 0) > 30, `arc en base : ${lu?.texte?.arc}`);
+    assert.ok(lu?.texte && Math.abs(lu.texte.x - avant.x) < 0.01 && Math.abs(lu.texte.t - avant.t) < 0.01, "arquer a déplacé le texte");
+    await page.click('[data-atlas="placer-arquer"]');
+    assert.equal(await page.getAttribute('[data-atlas="placer-arquer"]', "aria-pressed"), "false");
+  });
+
+  await cas("« En fond de page » allumé : son logo, derrière tout, et la base le porte", async () => {
+    await page.click('[data-atlas="bascule-placer-fond"]');
+    await page.locator('[data-atlas="placer-fond"] img').waitFor({ timeout: 10_000 });
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.visible === true);
+    assert.equal(lu?.fond?.visible, true, "le fond allumé n'est pas en base");
+    assert.equal(lu?.fond?.autre, false, "le fond n'a pas pris son logo");
+    // Derrière tout : la page le peint avant le reste.
+    assert.equal(await page.locator('[data-atlas="placer-page"] > *').first().getAttribute("data-atlas"), "placer-fond");
+  });
+
+  await cas("le curseur du fond le pâlit, à l'écran et en base", async () => {
+    await page.locator('[data-atlas="placer-visibilite-fond"]').focus();
+    await page.keyboard.press("Home");
+    for (let i = 0; i < 20; i++) await page.keyboard.press("ArrowRight");
+    const voulue = opaciteDuCurseur(20, "fond");
+    const lu = await attendreEnBase(placesEnBase, (p) => Math.abs((p?.fond?.intensite ?? 1) - voulue) < 0.005);
+    assert.ok(Math.abs((lu?.fond?.intensite ?? 1) - voulue) < 0.005, `intensité du fond en base : ${lu?.fond?.intensite}, voulue ${voulue}`);
+    const opacite = await page.locator('[data-atlas="placer-fond"] img').evaluate((n) => Number(getComputedStyle(n).opacity));
+    assert.ok(Math.abs(opacite - voulue) < 0.005, `opacité du fond à l'écran : ${opacite}`);
+  });
+
+  await cas("« Changer » range une image à lui pour le fond ; « Mon logo » la rend", async () => {
+    await page.setInputFiles('[data-atlas="placer-fond-fichier"]', { name: "fond.png", mimeType: "image/png", buffer: pngEnLargeur() });
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === true);
+    assert.equal(lu?.fond?.autre, true, "le fond ne dit pas qu'il porte une autre image");
+    const cle = await fondEnBase();
+    assert.ok(cle, "l'image du fond n'est pas rangée");
+    assert.notEqual(cle, await sienEnBase(), "l'image du fond a remplacé son logo");
+    await page.click('[data-atlas="placer-fond-mon-logo"]');
+    const apres = await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === false);
+    assert.equal(apres?.fond?.autre, false, "« Mon logo » n'a pas rendu son logo au fond");
+    assert.equal(await fondEnBase(), null, "l'image du fond est restée rangée alors que rien ne la lit plus");
+    await page.locator('[data-atlas="placer-fond-mon-logo"]').waitFor({ state: "detached", timeout: 10_000 });
+  });
+
+  await cas("l'aperçu de L'allure porte le texte et le fond ; son interrupteur éteint le fond", async () => {
+    await page.click('[aria-label="Retour"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure`, { timeout: 30_000 });
+    await page.locator('[data-atlas="allure-feuille-texte"]').waitFor({ timeout: 30_000 });
+    await page.locator('[data-atlas="allure-feuille-fond"]').waitFor({ timeout: 30_000 });
+    await page.screenshot({ path: `${CAPTURES}/allure-texte-et-fond.png`, fullPage: true });
+    assert.equal(await page.getAttribute('[data-atlas="bascule-fond-de-page"]', "aria-checked"), "true");
+    await page.click('[data-atlas="bascule-fond-de-page"]');
+    const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.visible === false);
+    assert.equal(lu?.fond?.visible, false, "éteint dans L'allure, le fond est resté allumé en base");
+    await page.locator('[data-atlas="allure-feuille-fond"]').waitFor({ state: "detached", timeout: 10_000 });
+  });
+
+  // **Ses mots et son image se gardent** (`placesAEcrire`) : la place ne
+  // s'efface plus en `null`, mais la page redevient celle d'aujourd'hui.
+  await cas("« Remettre le logo comme aujourd'hui » rend la page du jour, garde ses mots, et le bouton s'en va", async () => {
     await page.click('[data-atlas="logo-placer"]');
     await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
     await attendreLaPage(page);
     await page.click('[data-atlas="placer-remettre"]');
-    const lu = await attendreEnBase(placesEnBase, (p) => p === null);
-    assert.equal(lu, null, "la place du jour s'est écrite en clair");
+    // Le PNG de l'essai : 400 × 100 pixels.
+    const lu = await attendreEnBase(placesEnBase, (p) => commeAujourdhui(p, 400, 100));
+    assert.ok(commeAujourdhui(lu, 400, 100), "la page n'est pas redevenue celle d'aujourd'hui");
+    assert.equal(lu?.texte?.valeur, SES_MOTS, "« Remettre » a effacé ses mots");
     await page.locator('[data-atlas="placer-remettre"]').waitFor({ state: "detached", timeout: 10_000 });
   });
 
   // ── PLUSIEURS LOGOS, sa demande du 9 décembre 2026 ─────────────────────
   // *« faut aussi la possibilité d'ajouter plusieurs logo »*. Le même fil :
   // il ajoute, il choisit au rail, il éteint, il retire, et la base suit.
-  const sienEnBase = async () =>
-    (await pool.query<{ cle: string | null }>(`SELECT logo_storage_key AS cle FROM entreprises ORDER BY created_at LIMIT 1`))
-      .rows[0]?.cle ?? null;
   const seulAutre = (p: PlacesDuPapier | null) => Object.entries(p?.autres ?? {})[0] ?? null;
 
   await cas("un second logo s'ajoute à droite du premier, et sa place part en base", async () => {
@@ -277,7 +402,7 @@ async function main() {
     await page.waitForFunction(() => document.querySelectorAll('[data-atlas="logo-case"] img').length === 2, null, { timeout: 30_000 });
     const lu = await attendreEnBase(placesEnBase, (p) => !!seulAutre(p));
     const autre = seulAutre(lu);
-    assert.ok(lu && autre, "le second logo n'a pas de place en base : le PDF ne le poserait pas");
+    assert.ok(lu?.tete && autre, "le second logo n'a pas de place en base : le PDF ne le poserait pas");
     assert.equal(autre[1].visible, true);
     assert.ok(autre[1].x > lu.tete.x, "le second logo n'est pas à droite du premier");
     await page.screenshot({ path: `${CAPTURES}/allure-deux-logos.png` });
@@ -296,7 +421,7 @@ async function main() {
     for (let i = 0; i < 5; i++) await page.keyboard.press("Shift+ArrowDown");
     const lu = await attendreEnBase(placesEnBase, (p) => (seulAutre(p)?.[1].t ?? 0) > (avant?.[1].t ?? 0) + 20);
     assert.ok((seulAutre(lu)?.[1].t ?? 0) > (avant?.[1].t ?? 0) + 20, "le logo 2 n'a pas bougé en base");
-    assert.ok(lu && placesAvant && Math.abs(lu.tete.t - placesAvant.tete.t) < 0.01, "le premier a bougé avec le second");
+    assert.ok(Math.abs((lu?.tete?.t ?? NaN) - (placesAvant?.tete?.t ?? NaN)) < 0.01, "le premier a bougé avec le second");
     await page.screenshot({ path: `${CAPTURES}/placer-deux-logos.png` });
   });
 

@@ -55,6 +55,7 @@ export async function genererPdfAvoir(
     logo?: LogoDocument | null;
     places?: PlacesDuPapier | null;
     autresLogos?: OptionsDocument["autresLogos"];
+    imageDuFond?: LogoDocument | null;
   } = {}
 ): Promise<Uint8Array> {
   const f = data.facture;
@@ -93,6 +94,7 @@ export async function genererPdfAvoir(
     logo: options.logo ?? null,
     places: options.places ?? null,
     autresLogos: options.autresLogos ?? [],
+    imageDuFond: options.imageDuFond ?? null,
     titre: "AVOIR",
     numero: data.numero,
     titreLibre: null,

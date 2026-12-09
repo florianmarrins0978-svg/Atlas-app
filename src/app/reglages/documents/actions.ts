@@ -6,9 +6,11 @@ import { exigerProprietaire } from "@/server/autorisation";
 import { mettreAJourEntreprise, getEntreprise } from "@/server/repositories/entreprises";
 import {
   ajouterUnLogoEnPlus,
+  changerLesPlaces,
   changerUnLogoEnPlus,
   logosEnPlusDe,
   placerLesLogos,
+  poserLImageDuFond,
   retirerUnLogo,
   sesLogos,
 } from "@/server/repositories/logos-documents";
@@ -27,6 +29,8 @@ import {
   avecUnLogoEnPlus,
   boitesAllumees,
   estUnIdentifiantDeLogo,
+  fondAvecUneAutreImage,
+  fondDuJour,
   lirePlaces,
   LOGOS_AU_PLUS,
   placeDuJour,
@@ -229,7 +233,13 @@ export async function majFormatNumeroAction(
  * **relus en base**, jamais ce que l'écran croit avoir envoyé.
  */
 export type EtatDesLogos =
-  | { ok: true; logos: LogoPose[]; places: PlacesDuPapier | null }
+  | {
+      ok: true;
+      logos: LogoPose[];
+      places: PlacesDuPapier | null;
+      /** L'image propre du fond de page (migration 0224), ou `null` : il porte son logo. */
+      fond: string | null;
+    }
   | { ok: false; raison: string };
 
 const IMAGE_ILLISIBLE = "Cette image ne s'ouvre pas. Essayez un PNG ou un JPEG.";
@@ -449,6 +459,137 @@ export async function changerLogoAction(formData: FormData): Promise<EtatDesLogo
       erreur: err instanceof Error ? err.message : String(err),
     });
     return { ok: false, raison: NON_ENREGISTREE };
+  }
+}
+
+/**
+ * LE FOND DE PAGE, « Changer » (sa planche du 8 décembre 2026, lot 2) : il
+ * prend une image à lui, au lieu de son logo.
+ *
+ * **Même largeur, même centre, son propre rapport** (`fondAvecUneAutreImage`,
+ * la planche) ; sans fond encore, il se pose à sa place du jour, allumé (le
+ * bouton ne se montre que fond allumé). Une image d'avant illisible ne dit
+ * plus son rapport : la place reste, l'image seule change.
+ *
+ * **L'image passe par la porte du logo** (`imageRecue`) : elle part sur chaque
+ * page de chaque devis, ses métadonnées n'ont pas à voyager avec. L'ancien
+ * fichier s'efface APRÈS l'écriture, comme pour le logo.
+ */
+export async function changerFondAction(formData: FormData): Promise<EtatDesLogos> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "changer l'image du fond des documents");
+    const recue = await imageRecue(ctx, formData);
+    if (!recue.ok) return recue;
+
+    const avant = await getEntreprise(ctx);
+    const places = lirePlaces(avant?.docPlaces);
+    // L'image que le fond portait jusqu'ici : la sienne propre, ou son logo.
+    const tailleAvant =
+      places?.fond?.autre && avant?.fondStorageKey
+        ? await tailleDe(avant.fondStorageKey, avant.fondMime)
+        : await tailleDe(avant?.logoStorageKey ?? null, avant?.logoMime ?? null);
+    const rapportApres = recue.taille.largeur / recue.taille.hauteur;
+
+    const objet = await enregistrerObjet(
+      `entreprises/${ctx.entrepriseId}/fond`,
+      recue.octets,
+      recue.extension,
+      recue.mime
+    );
+    const ancienne = await poserLImageDuFond(ctx, { storageKey: objet.storageKey, mime: recue.mime }, (lues) => {
+      const fond = lues?.fond;
+      const place = !fond
+        ? fondDuJour(rapportApres, true)
+        : tailleAvant
+          ? fondAvecUneAutreImage(fond, tailleAvant.largeur / tailleAvant.hauteur, rapportApres, true)
+          : { ...fond, autre: true };
+      return { ...(lues ?? {}), fond: { ...place, visible: true } };
+    });
+    if (ancienne && ancienne !== objet.storageKey) await supprimerObjet(ancienne);
+    return etatDesLogos(ctx);
+  } catch (err) {
+    logger.error("Enregistrement de l'image du fond impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: NON_ENREGISTREE };
+  }
+}
+
+/**
+ * « Mon logo » : le fond reprend son logo, à la même largeur et au même
+ * centre, et l'image qu'il lui avait donnée s'efface (rien ne la lit plus).
+ */
+export async function fondSurMonLogoAction(): Promise<EtatDesLogos> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "rendre son logo au fond des documents");
+    const avant = await getEntreprise(ctx);
+    if (!avant?.logoStorageKey) return { ok: false, raison: "Choisissez d'abord votre logo." };
+    const tailleDuSien = await tailleDe(avant.logoStorageKey, avant.logoMime);
+    const tailleAvant = await tailleDe(avant.fondStorageKey, avant.fondMime);
+
+    const ancienne = await poserLImageDuFond(ctx, null, (lues) => {
+      const fond = lues?.fond;
+      if (!fond) return lues;
+      const place =
+        tailleAvant && tailleDuSien
+          ? fondAvecUneAutreImage(
+              fond,
+              tailleAvant.largeur / tailleAvant.hauteur,
+              tailleDuSien.largeur / tailleDuSien.hauteur,
+              false
+            )
+          : { ...fond, autre: false };
+      return { ...lues, fond: place };
+    });
+    if (ancienne) await supprimerObjet(ancienne);
+    return etatDesLogos(ctx);
+  } catch (err) {
+    logger.error("Retour du fond sur son logo impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Le fond n'a pas pu reprendre votre logo. Réessayez." };
+  }
+}
+
+/**
+ * L'interrupteur « En fond de page » de L'allure. Cet écran n'a pas les
+ * tailles des images sous la main : c'est ici qu'elles se lisent.
+ *
+ * Allumé pour la première fois, le fond se pose à sa place du jour, au rapport
+ * de l'image qu'il porte : la sienne propre s'il en a une, sinon son logo
+ * (illisible : un carré, que le PDF rebornera à la vraie image). Allumé ou
+ * éteint avec une place, seule la visibilité change : sa place, son angle et
+ * son intensité l'attendent.
+ */
+export async function basculerFondAction(visible: boolean): Promise<EtatDesLogos> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "allumer le fond des documents");
+    if (typeof visible !== "boolean") return { ok: false, raison: NON_ENREGISTREE };
+    const e = await getEntreprise(ctx);
+    const deja = lirePlaces(e?.docPlaces)?.fond;
+    let premiere: PlacesDuPapier["fond"] | undefined;
+    if (!deja && visible) {
+      const autre = !!e?.fondStorageKey;
+      const taille = autre
+        ? await tailleDe(e?.fondStorageKey ?? null, e?.fondMime ?? null)
+        : await tailleDe(e?.logoStorageKey ?? null, e?.logoMime ?? null);
+      premiere = fondDuJour(taille ? taille.largeur / taille.hauteur : 1, autre);
+    }
+    await changerLesPlaces(ctx, (lues) => {
+      const fond = lues?.fond ?? premiere;
+      return fond ? { ...(lues ?? {}), fond: { ...fond, visible } } : lues;
+    });
+    // L'aperçu de L'allure se relit, comme après « Placer mon logo ».
+    revalidatePath("/reglages/documents/allure");
+    return etatDesLogos(ctx);
+  } catch (err) {
+    logger.error("Bascule du fond de page impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Le fond n'a pas pu changer. Réessayez dans un instant." };
   }
 }
 

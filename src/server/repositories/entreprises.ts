@@ -572,6 +572,7 @@ export async function allureDesDocuments(
   logo: LogoDocument | null;
   places: PlacesDuPapier | null;
   autresLogos: { id: string; logo: LogoDocument | null }[];
+  imageDuFond: LogoDocument | null;
 }> {
   const [e] = await tx
     .select({
@@ -581,11 +582,13 @@ export async function allureDesDocuments(
       logoStorageKey: entreprises.logoStorageKey,
       logoMime: entreprises.logoMime,
       places: entreprises.docPlaces,
+      fondStorageKey: entreprises.fondStorageKey,
+      fondMime: entreprises.fondMime,
     })
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId))
     .limit(1);
-  if (!e) return { allure: null, logo: null, places: null, autresLogos: [] };
+  if (!e) return { allure: null, logo: null, places: null, autresLogos: [], imageDuFond: null };
 
   // La place du logo voyage avec lui (migration 0222) : `null`, comme aujourd'hui.
   // Ses logos en plus aussi : le document ne pose que ceux que les places
@@ -599,6 +602,9 @@ export async function allureDesDocuments(
     logo: await logoLu(e.logoStorageKey, e.logoMime),
     places: lirePlaces(e.places),
     autresLogos,
+    // L'image propre du fond (migration 0224) : illisible, le fond part sans
+    // elle, et le journal le dit, comme pour un logo.
+    imageDuFond: await logoLu(e.fondStorageKey, e.fondMime, "Image du fond de page"),
   };
 }
 

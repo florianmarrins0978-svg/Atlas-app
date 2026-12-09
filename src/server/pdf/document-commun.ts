@@ -1,7 +1,19 @@
 import { adressesDuDocument } from "../../lib/adresses";
 import { phraseDuCheque } from "@/lib/modalites-paiement";
 import { ligneAttendSonPrix } from "../../lib/preparation-devis";
-import { PDFDocument, PDFFont, PDFImage, PDFPage, StandardFonts, degrees, rgb, RGB } from "pdf-lib";
+import {
+  PDFDocument,
+  PDFFont,
+  PDFImage,
+  PDFPage,
+  StandardFonts,
+  concatTransformationMatrix,
+  degrees,
+  popGraphicsState,
+  pushGraphicsState,
+  rgb,
+  RGB,
+} from "pdf-lib";
 import Decimal from "decimal.js";
 import { couleursDocument } from "@/lib/design-tokens";
 import {
@@ -40,16 +52,20 @@ import { descriptionEnLignes, type Graisses, type LignePosee, type PolicesDeLaDe
 import {
   autreDuDocument,
   boite,
+  fondDuDocument,
   HAUTEUR_PAGE,
   LARGEUR_PAGE,
   MARGE_PAGE,
   placeDesServices,
   regleDeLEnTete,
   teteDuDocument,
+  texteDuDocument,
   type Bloc,
+  type PlaceDuTexte,
   type PlacesDuPapier,
   type TailleImage,
 } from "@/lib/places-du-papier";
+import { composerLeTexte, enChemin, EPAISSEUR_SOULIGNE, surLaPage, type Point, type TexteCompose } from "@/lib/texte-de-la-page";
 
 // Le moteur commun des pièces que le client reçoit : devis et facture.
 //
@@ -321,6 +337,8 @@ export type TexteTrace = {
   gras: boolean;
 };
 export type TraitTrace = { y: number; de: number; a: number; epaisseur: number; page: number };
+/** Une image posée : son coin bas gauche avant rotation, sa taille, son angle et sa visibilité s'ils changent. */
+export type ImageTrace = { x: number; y: number; largeur: number; hauteur: number; angle?: number; opacite?: number };
 /**
  * `suite` : la place d'une ligne plus haute que ce que sa page tenait, sur
  * une page d'après la sienne. Elle ne commence pas là : un saut « devant »
@@ -344,7 +362,12 @@ export type TraceDocument = {
    * ne laisse pas de texte : un devis qui l'aurait perdue, ou qui l'écraserait
    * sur les coordonnées, passerait toutes les suites au vert.
    */
-  logos: { x: number; y: number; largeur: number; hauteur: number; angle?: number; opacite?: number }[];
+  logos: ImageTrace[];
+  /**
+   * Le fond de page (migration 0224), une entrée par page où il est posé :
+   * il doit être sur CHAQUE page, et une page qui l'aurait perdu se verrait.
+   */
+  imagesDeFond: (ImageTrace & { page: number })[];
   /**
    * Les deux blocs de l'en-tête tels que la règle les a mesurés, et son trait,
    * en points depuis le HAUT de la page. L'écran « Placer mon logo » les lit
@@ -388,7 +411,12 @@ type Contexte = {
   trace: TraceDocument;
   /** La page sans son fond peint : voir `OptionsDocument.sansPapier`. */
   sansPapier: boolean;
+  /** Le fond de page, posé sur chaque page neuve sous tout le reste ; `null` sans fond. */
+  fond: (PlaceSurLaPage & { image: PDFImage }) | null;
 };
+
+/** Une image à sa place sur la page, en points depuis le HAUT, comme l'écran la voit. */
+type PlaceSurLaPage = { x: number; t: number; w: number; h: number; a: number; intensite: number };
 type Style = {
   taille?: number;
   police?: PDFFont;
@@ -621,6 +649,7 @@ function pageSuivante(ctx: Contexte): number {
   ctx.numeroPage += 1;
   ctx.trace.pages = ctx.numeroPage;
   poserPapier(ctx);
+  poserLeFond(ctx);
   return Y_PAGE_SUIVANTE;
 }
 
@@ -833,11 +862,22 @@ function embarquer(pdfDoc: PDFDocument, logo: LogoDocument): Promise<PDFImage> {
  * sens des aiguilles (le haut de la page y est en haut). Le coin se recalcule
  * donc pour que le centre reste où il l'a mis.
  */
-function poserLogo(
-  ctx: Contexte,
-  image: PDFImage,
-  p: { x: number; t: number; w: number; h: number; a: number; intensite: number }
-) {
+function poserLogo(ctx: Contexte, image: PDFImage, p: PlaceSurLaPage) {
+  ctx.trace.logos.push(poserImage(ctx, image, p));
+}
+
+/**
+ * LE FOND DE PAGE (sa planche du 8 décembre 2026, lot 2) : la même image, à la
+ * même place, sur chaque page, juste après le papier et sous tout le reste.
+ * Il ne pousse jamais l'en-tête : il est derrière.
+ */
+function poserLeFond(ctx: Contexte) {
+  if (!ctx.fond) return;
+  ctx.trace.imagesDeFond.push({ ...poserImage(ctx, ctx.fond.image, ctx.fond), page: ctx.numeroPage });
+}
+
+/** Pose une image à sa place, tournée autour de son centre et pâlie ; rend ce qu'elle a posé. */
+function poserImage(ctx: Contexte, image: PDFImage, p: PlaceSurLaPage): ImageTrace {
   const y = HAUTEUR - p.t - p.h;
   let coin = { x: p.x, y };
   if (p.a) {
@@ -856,14 +896,140 @@ function poserLogo(
     ...(p.a ? { rotate: degrees(-p.a) } : {}),
     ...(p.intensite < 1 ? { opacity: p.intensite } : {}),
   });
-  ctx.trace.logos.push({
+  return {
     x: p.x,
     y,
     largeur: p.w,
     hauteur: p.h,
     ...(p.a ? { angle: p.a } : {}),
     ...(p.intensite < 1 ? { opacite: p.intensite } : {}),
-  });
+  };
+}
+
+// ─── Le texte encadré (sa planche du 8 décembre 2026, lot 3) ────────────────
+//
+// La composition vit dans `src/lib/texte-de-la-page.ts`, la même que l'écran
+// « Placer mon logo » : chaque lettre y reçoit sa place et son angle, droit ou
+// arqué. Ici, l'encre. La seule chose qui diffère de l'écran est la mesure
+// d'une lettre, lue par `fontkit` dans le même fichier de police.
+
+type TexteDeLEnTete = { place: PlaceDuTexte & { w: number; h: number }; compose: TexteCompose; police: PDFFont };
+
+/** Le dossier des polices embarquées : celles de l'allure et de la mise en forme. */
+const DOSSIER_DES_POLICES = path.join(process.cwd(), "src/server/pdf/polices");
+
+/**
+ * Le texte prêt à poser, ou `null` : éteint, vide, ou vidé par ce que la police
+ * ne sait pas écrire. La police ne s'embarque qu'une fois ces portes passées.
+ */
+async function texteDeLEnTete(
+  ctx: Contexte,
+  place: PlaceDuTexte | undefined,
+  description: PolicesDeLaDescription
+): Promise<TexteDeLEnTete | null> {
+  if (!place?.visible || !place.valeur.trim()) return null;
+  // Ligne par ligne : le retour à la ligne n'est pas une lettre que la police
+  // écrit, et `surLePapier` le retirerait.
+  const valeur = place.valeur.split("\n").map(surLePapier).join("\n");
+  if (!valeur.trim()) return null;
+  const police = await policeDuTexte(ctx, place, description);
+  const compose = composerLeTexte(valeur, place, (c) => police.widthOfTextAtSize(c, 1));
+  const posee = texteDuDocument({ ...place, valeur }, compose.mesure);
+  return posee ? { place: posee, compose, police } : null;
+}
+
+/**
+ * La police du texte, dans sa graisse : celle du document quand il n'en a pas
+ * choisi, sinon le fichier de la famille, déjà embarqué si une description
+ * l'emploie. **Un fichier qui manque ne bloque pas le devis** (la règle de
+ * `policesDesFormes`) : le texte s'écrit dans la police du document, et le
+ * journal le dit.
+ */
+async function policeDuTexte(ctx: Contexte, place: PlaceDuTexte, description: PolicesDeLaDescription): Promise<PDFFont> {
+  const duDocument = place.gras ? ctx.sansGras : ctx.sans;
+  const famille = familleDe(place.famille);
+  if (!famille) return duDocument;
+  const deja = description.familles.get(famille.cle);
+  if (deja) return place.gras ? deja.gras : deja.normal;
+  try {
+    const octets = await readFile(path.join(DOSSIER_DES_POLICES, `${famille.fichier}-${place.gras ? 700 : 400}.ttf`));
+    // `subset: false` : le découpeur de `pdf-lib` perd des caractères en silence (`policesDu`).
+    return await ctx.pdfDoc.embedFont(octets, { subset: false });
+  } catch (err) {
+    logger.error("Police du texte de l'en-tête introuvable, écrit dans celle du document", {
+      police: famille.cle,
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return duDocument;
+  }
+}
+
+/**
+ * Pose le texte sur la page 1 : le surligné d'abord (sous les lettres), puis
+ * chaque lettre, puis le souligné.
+ *
+ * **Chaque lettre se pose dans son propre repère** (`concatTransformationMatrix`),
+ * tourné de son angle sur l'arc plus celui de la boîte. Le `rotate` de
+ * `pdf-lib`, combiné au `ySkew` de l'italique, additionne les deux dans une
+ * seule matrice approchée qui écrase la lettre dès qu'elle tourne ; ici, la
+ * pente s'applique dans le repère déjà tourné, comme à l'écran.
+ */
+function poserLeTexte(ctx: Contexte, t: TexteDeLEnTete) {
+  const r = t.place;
+  const u = t.compose.mesure;
+  const encre = couleurHexa(r.couleur);
+  const surLaFeuille = (points: Point[]) => points.map((p) => surLaPage(r, u, p));
+  for (const ligne of t.compose.lignes) {
+    if (!ligne.fond) continue;
+    ctx.page.drawSvgPath(enChemin(surLaFeuille(ligne.fond), true), {
+      x: 0,
+      y: HAUTEUR,
+      color: couleurHexa(SURLIGNEUR.hexa),
+      opacity: SURLIGNEUR.opacite,
+    });
+  }
+  for (const ligne of t.compose.lignes) {
+    for (const lettre of ligne.lettres) {
+      if (!lettre.c.trim()) continue;
+      const o = surLaPage(r, u, lettre);
+      // L'écran tourne dans le sens des aiguilles, le PDF dans l'autre.
+      const theta = -((lettre.angle * 180) / Math.PI + r.a) * (Math.PI / 180);
+      const cos = Math.cos(theta);
+      const sin = Math.sin(theta);
+      ctx.page.pushOperators(pushGraphicsState(), concatTransformationMatrix(cos, sin, -sin, cos, o.x, HAUTEUR - o.y));
+      ctx.page.drawText(lettre.c, {
+        x: 0,
+        y: 0,
+        size: r.taille,
+        font: t.police,
+        color: encre,
+        ...(r.italique ? { ySkew: PENTE_ITALIQUE } : {}),
+      });
+      ctx.page.pushOperators(popGraphicsState());
+    }
+    if (ligne.sous) {
+      ctx.page.drawSvgPath(enChemin(surLaFeuille(ligne.sous), false), {
+        x: 0,
+        y: HAUTEUR,
+        borderColor: encre,
+        borderWidth: Math.max(0.5, EPAISSEUR_SOULIGNE * r.taille),
+      });
+    }
+    // Une entrée par ligne écrite, à sa première lettre : c'est la ligne
+    // qu'une suite veut retrouver, pas ses lettres une à une.
+    const premiere = ligne.lettres.find((l) => l.c.trim());
+    if (!premiere) continue;
+    const o = surLaPage(r, u, premiere);
+    ctx.trace.textes.push({
+      contenu: ligne.lettres.map((l) => l.c).join(""),
+      x: o.x,
+      y: HAUTEUR - o.y,
+      taille: r.taille,
+      page: ctx.numeroPage,
+      couleur: enHexa(encre),
+      gras: r.gras,
+    });
+  }
 }
 
 /**
@@ -1037,6 +1203,13 @@ export type OptionsDocument = {
    * ajouté depuis n'y entre pas.
    */
   autresLogos?: { id: string; logo: LogoDocument | null }[];
+  /**
+   * L'IMAGE PROPRE DU FOND DE PAGE (migration 0224), quand il lui en a donné
+   * une. Le fond ne la porte que si sa place le dit (`places.fond.autre`) ;
+   * sinon il porte son logo. Le nom évite `fond`, qui est déjà la couleur du
+   * papier dans l'allure.
+   */
+  imageDuFond?: LogoDocument | null;
   /**
    * La page SANS son fond peint, pour l'écran « Placer mon logo » seul : il
    * découpe la vraie page en morceaux qu'il déplace sur le fond qu'il peint
@@ -1299,8 +1472,9 @@ async function composerUneFois(
     numeroPage: 1,
     ...polices,
     teintes: teintesDe(options.allure),
-    trace: { pages: 1, textes: [], traits: [], cadres: [], fonds: [], logos: [], enTete: null, signatures: [], elements: [], espaces: [], surlignes: [], pied: null },
+    trace: { pages: 1, textes: [], traits: [], cadres: [], fonds: [], logos: [], imagesDeFond: [], enTete: null, signatures: [], elements: [], espaces: [], surlignes: [], pied: null },
     sansPapier: options.sansPapier === true,
+    fond: null,
   };
   poserPapier(ctx);
 
@@ -1392,10 +1566,27 @@ async function composerUneFois(
     t1: references.reduce((t, [libelle, valeur]) => t + (referenceSurDeuxLignes(libelle, valeur) ? 12 : 0) + 17, MARGE + 22),
   };
 
-  const imageSienne = await imageDuLogo(pdfDoc, options.logo);
+  // ─── Le fond de page : sous tout, sur chaque page ───────────────────────
+  // **Rien ne s'embarque sans fond allumé** : le document de celui qui n'en a
+  // pas sort exactement comme avant, octet pour octet. Quand le fond porte
+  // son logo, l'image s'embarque une fois et sert aux deux.
+  const placeDuFond = options.places?.fond;
+  let imageSienne: PDFImage | null | undefined;
+  if (placeDuFond?.visible) {
+    const image = placeDuFond.autre
+      ? await imageDuLogo(pdfDoc, options.imageDuFond)
+      : (imageSienne = await imageDuLogo(pdfDoc, options.logo));
+    const fond = image && fondDuDocument(placeDuFond, image.width, image.height);
+    if (image && fond) {
+      ctx.fond = { image, ...fond };
+      poserLeFond(ctx);
+    }
+  }
+
+  if (imageSienne === undefined) imageSienne = await imageDuLogo(pdfDoc, options.logo);
   const imageServices = await imageDuLogo(pdfDoc, options.servicesALaPersonne?.logo);
   const tete =
-    imageSienne && (options.places?.tete.visible ?? true)
+    imageSienne && (options.places?.tete?.visible ?? true)
       ? teteDuDocument(options.places, imageSienne.width, imageSienne.height)
       : null;
   const poses: { image: PDFImage; x: number; t: number; w: number; h: number; a: number; intensite: number }[] = [];
@@ -1410,7 +1601,12 @@ async function composerUneFois(
     poses.push({ image: imageServices, ...placeDesServices(poses.map(boite), taille), intensite: 1 });
   }
   for (const p of poses) poserLogo(ctx, p.image, p);
-  const regle = regleDeLEnTete(poses.map(boite), gauche, droite);
+
+  // ─── Le texte encadré : au-dessus des logos, et il pousse l'en-tête ─────
+  // comme eux. Vide ou éteint, rien ne s'embarque ni ne bouge.
+  const texte = await texteDeLEnTete(ctx, options.places?.texte, policesDescription);
+  if (texte) poserLeTexte(ctx, texte);
+  const regle = regleDeLEnTete([...poses.map(boite), ...(texte ? [boite(texte.place)] : [])], gauche, droite);
 
   // ─── En-tête : l'entreprise à gauche, les références à droite ───────────
   // Chacun descend de ce que la règle lui donne ; sans logo, rien.

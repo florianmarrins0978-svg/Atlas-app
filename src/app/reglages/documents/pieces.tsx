@@ -6,14 +6,17 @@ import { colors, couleursDocument, font, voile } from "@/lib/design-tokens";
 import { encreSurFond, LOGO_HAUTEUR, LOGO_LARGEUR_MAX, typographieDe, type Allure } from "@/lib/allure-documents";
 import {
   autreDuDocument,
+  HAUTEUR_PAGE,
   LARGEUR_PAGE,
   teteDuDocument,
+  texteDuDocument,
   type LogoPose,
   type PlacesDuPapier,
   type TailleImage,
 } from "@/lib/places-du-papier";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
+import { composerALEcran, fichierDuTexte, TexteDessine, useFichierPret } from "./texte-encadre";
 
 /**
  * LES PIÈCES COMMUNES AUX QUATRE ÉCRANS DE « DEVIS & FACTURES ».
@@ -269,19 +272,26 @@ export function Enregistre({ enCours }: { enCours: boolean }) {
  * **Le titre à gauche, le numéro à droite, comme le PDF** (`document-commun.ts`,
  * sa planche du 14 septembre 2026). L'aperçu centrait « DEVIS » depuis le
  * 23 août : il montrait une mise en page que le document n'a plus.
+ *
+ * **Le texte encadré et le fond de page y sont** (sa planche du 8 décembre
+ * 2026) : le texte à l'échelle du premier logo, comme les autres logos ; le
+ * fond derrière tout, à la part de la page qu'il occupe sur le papier.
  */
 export function Feuille({
   allure,
   logos,
   places,
+  fond: fondCle,
   nom,
   numero,
 }: {
   allure: Allure;
   /** Ses logos, le sien d'abord (`sesLogos`). */
   logos: LogoPose[];
-  /** Où il a placé ses logos (« Placer mon logo »), ou `null` : la place du jour. */
+  /** Où il a placé ses logos, son texte et son fond (« Placer mon logo »), ou `null` : la page du jour. */
   places: PlacesDuPapier | null;
+  /** L'image propre du fond de page, ou `null` : il porte son logo. */
+  fond: string | null;
   nom: string;
   /** Le numéro d'exemple, au format qu'il a choisi. */
   numero: string;
@@ -297,9 +307,11 @@ export function Feuille({
   };
   const premier = logos[0] ?? null;
   const taillePremier = premier ? tailles[premier.cle] : undefined;
-  const tete = taillePremier ? teteDuDocument(places, taillePremier.largeur, taillePremier.hauteur) : null;
+  // Le repère des autres et du texte : le premier logo ; sans aucun logo, la
+  // place du jour d'un logo carré, qui ne prend aucune hauteur.
+  const tete = taillePremier ? teteDuDocument(places, taillePremier.largeur, taillePremier.hauteur) : premier ? null : teteDuDocument(null, 1, 1);
   const apercu = tete ? apercuDuLogo(tete) : null;
-  const sienVisible = places?.tete.visible !== false;
+  const sienVisible = !!premier && places?.tete?.visible !== false;
   // Les autres, ceux que les places allument : le PDF ne pose qu'eux.
   const autres = logos.slice(1).flatMap((l) => {
     const place = l.id ? places?.autres?.[l.id] : undefined;
@@ -310,8 +322,17 @@ export function Feuille({
     const r = taille && tete && apercu ? autreDuDocument(l.place, taille.largeur, taille.hauteur) : null;
     return { ...l, pose: r && tete && apercu ? apercuDUnAutre(r, tete, apercu, sienVisible) : null };
   });
+  // Le texte, mesuré dans la police même du PDF ; vide, le papier ne le pose pas.
+  useFichierPret(places?.texte ? fichierDuTexte(places.texte, typo.fichiers) : null);
+  const ecrit = places?.texte ? composerALEcran(places.texte, typo.fichiers) : null;
+  const texte = places?.texte && ecrit && !ecrit.vide ? texteDuDocument(places.texte, ecrit.compose.mesure) : null;
+  const texteDansLApercu = texte && tete && apercu ? apercuDUnAutre({ ...texte, intensite: 1, visible: true }, tete, apercu, sienVisible) : null;
+  // Le fond porte l'image qu'il lui a donnée, sinon son logo.
+  const fond = places?.fond?.visible ? places.fond : null;
+  const sien = logos.find((l) => l.id === null);
+  const srcDuFond = fondCle ? `/api/fichiers/${fondCle}` : sien ? `/api/fichiers/${sien.cle}` : null;
   // Le nom passe sous le plus bas de tous.
-  const dessous = Math.max(6, ...poses.map((p) => p.pose?.dessous ?? 0));
+  const dessous = Math.max(6, ...poses.map((p) => p.pose?.dessous ?? 0), texteDansLApercu?.dessous ?? 0);
   return (
     <div
       data-atlas="allure-feuille"
@@ -324,13 +345,35 @@ export function Feuille({
         color: encre,
         fontFamily: typo.pileCss ?? undefined,
         boxShadow: ombrePapier,
+        // Le fond passe sous tout ce qui s'écrit, sans passer sous la feuille.
+        isolation: "isolate",
       }}
     >
+      {fond && srcDuFond && (
+        <Image
+          src={srcDuFond}
+          alt=""
+          width={LOGO_LARGEUR_MAX}
+          height={LOGO_HAUTEUR}
+          unoptimized
+          data-atlas="allure-feuille-fond"
+          className="pointer-events-none absolute max-w-none"
+          style={{
+            zIndex: -1,
+            width: `${(fond.w / LARGEUR_PAGE) * 100}%`,
+            height: "auto",
+            left: `${(fond.x / LARGEUR_PAGE) * 100}%`,
+            top: `${(fond.t / HAUTEUR_PAGE) * 100}%`,
+            opacity: fond.intensite,
+            transform: fond.a ? `rotate(${fond.a}deg)` : undefined,
+          }}
+        />
+      )}
       {/* `unoptimized` : le logo vient de sa route de fichiers, derrière sa
           session ; l'optimiseur d'images de Next ne la traverserait pas.
           Caché dans « Placer mon logo », il ne garde aucune place, comme sur
           le PDF ; il reste seulement le repère des autres, sans hauteur. */}
-      {premier && (sienVisible || autres.length > 0) && (
+      {premier && (sienVisible || autres.length > 0 || texteDansLApercu) && (
         <Image
           src={`/api/fichiers/${premier.cle}`}
           alt=""
@@ -364,6 +407,13 @@ export function Feuille({
           style={l.pose ? l.pose.style : { visibility: "hidden", left: 0, top: 0 }}
         />
       ))}
+      {/* Sans logo, le texte garde sa place au-dessus du nom. */}
+      {!premier && texteDansLApercu && <div aria-hidden style={{ height: dessous }} />}
+      {texteDansLApercu && places?.texte && ecrit && (
+        <div data-atlas="allure-feuille-texte" className="pointer-events-none absolute" style={texteDansLApercu.style}>
+          <TexteDessine style={places.texte} ecrit={ecrit} />
+        </div>
+      )}
       <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
       <p className="mt-[3px] text-[13px]" style={{ color: encreDouce }}>
         Adresse, SIRET, téléphone

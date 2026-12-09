@@ -199,15 +199,15 @@ Planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-d
 
 ~~**Reste ouvert, à lui de trancher (une planche)** : signé sans date, la case « délai de rétractation » (demande expresse, L221-25) ne se montre pas. S'il pose ensuite le chantier dans les 14 jours de la signature, rien ne la demande au client. Le même trou existe déjà quand il déplace un chantier accepté vers une date plus proche.~~ Fermé le 9 décembre 2026 : « Commencer avant la fin du délai », ci-dessus.
 
-## ⏳ LE LOGO À SA PLACE (planche du 8 décembre 2026) : LOT 1 SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE ; LOTS 2 ET 3 À CODER
+## ⏳ LE LOGO À SA PLACE (planche du 8 décembre 2026) : LOT 1 SUR `main` LE 9 DÉCEMBRE ; LOTS 2 ET 3 CODÉS, BATTERIE EN ATTENTE DE SON « OUI »
 
 **Son ordre du 9 décembre :** *« coder cette planche-là »*, puis *« N'oubliez rien. Code tout ce qu'on a vu dans la planche. »* Trois lots, chacun de niveau 3 et chacun sa batterie (`docs/logo-a-sa-place-lot-1.md`) :
 
 | Lot | Ce qu'il porte | Où il en est |
 |---|---|---|
 | 1, le logo d'en-tête | glisser, tirer le coin, tourner à deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui », l'en-tête qui s'écarte, l'aperçu de « L'allure », la place figée sur la facture, **plusieurs logos** (quatre au plus, rail, un interrupteur par logo) | **CODÉ LE 9 décembre**, colonne `doc_places` et table `logos_documents` (migration 0222, étendre seulement). Sur `main` le 9 décembre, batterie verte ; écran pas encore regardé à la main |
-| 2, le fond de page | « En fond de page », sa propre image (« Changer », « Mon logo »), place, angle, visibilité, sur chaque page | à coder : une seconde image rangée pour l'entreprise, une clé `fond` dans `doc_places` |
-| 3, le texte encadré | vingt polices, taille, couleur, gras, italique, souligné, surligné, alignement, « Arquer » au doigt | à coder : les polices de « Mise en forme » et l'italique à embarquer dans le PDF, l'arc lettre par lettre |
+| 2, le fond de page | « En fond de page », sa propre image (« Changer », « Mon logo »), place, angle, visibilité, sur chaque page | **codé le 9 décembre** sur `claude/epic-turing-mocctu` (§678, migration 0224) ; suite base, suite navigateur et batterie en attente de son « oui » |
+| 3, le texte encadré | vingt polices, taille, couleur, gras, italique, souligné, surligné, alignement, « Arquer » au doigt | **codé le 9 décembre**, même branche, même batterie ; l'italique est une pente de 14°, comme le navigateur la donne |
 
 **Ouvert, à lui demander** : l'écran où il rédige son devis (`devis-complet`, `logo-devis`) ne montre que son premier logo ; les logos en plus ne sont que sur le PDF et l'aperçu de « L'allure ». Les y montrer tous est une question de place à l'écran : une planche d'abord (§3 bis).
 
