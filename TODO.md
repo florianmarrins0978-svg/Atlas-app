@@ -4,18 +4,17 @@
 
 Sa demande : *« on peut choisir qu'une demi-journée ou 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou 2,5 journée »*. Codé sur `claude/bold-davinci-ak7p4u` : la molette `DUREES` propose chaque demi-journée, `ditLaDuree` dit « 2 jours et demi », et le compteur de la feuille « Main d'œuvre » (`DUREES_MAIN_OEUVRE`) n'est plus une recopie : il se déduit de `DUREES` (sa réponse « Corrige tout »). Suites pures vertes, `tsc` vert. **Reste :** son « oui », `npm run verifier:avant-livraison` (niveau 3), regarder l'écran d'envoi et la feuille (`npm run voir`), puis `main`.
 
-## ⏳ APERÇU PUIS RETOUR : LE DEVIS REVIENT TEL QU'IL ÉTAIT AVANT SES RETOUCHES (signalé le 9 décembre 2026)
+## ⏳ LE DEVIS DE DICTÉE VIDÉ SE REMPLISSAIT TOUT SEUL : CORRIGÉ ET PROUVÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
-Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*, puis, refait : *« ça a re supprimé »*.
+Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*, puis : *« ça a re supprimé »*.
 
-**Deux mécanismes lus dans le code. Aucun n'a été reproduit** : le serveur local a été refusé tant qu'il n'a pas dit oui.
+**La cause, prouvée** : `devisAPreparer` prenait « zéro ligne » pour « dictée jamais chiffrée ». Un devis qu'il vidait se rechiffrait donc à la relecture suivante de l'écran. Corrigé : brouillon confirmé et aucune question ouverte, on ne relance pas (`devis-complet/page.tsx`). `test-devis-dictee-videe-e2e` : **rouge sur le code d'avant** (« les lignes de la dictée sont revenues en base »), **vert sur le correctif**. Joué avec son « oui » du 9 décembre (étape 1 seulement).
 
-| | |
-|---|---|
-| **corrigé, test pur rouge puis vert** | un devis de dictée VIDÉ par lui passait pour un devis jamais préparé (`devisAPreparer` lisait « zéro ligne »). À la relecture suivante de l'écran, la dictée se rechiffrait et ses lignes d'origine revenaient. Désormais : brouillon confirmé et aucune question ouverte, on ne relance pas (`devis-complet/page.tsx`). **Ce que ça coûte** : une chaîne coupée entre la confirmation et le chiffrage ne se relance plus seule à l'ouverture du devis. |
-| **pas corrigé, à mesurer d'abord** | la flèche de la visionneuse recule par `router.back()` (`FlecheRetour.tsx`), et Next rend alors l'écran du devis depuis son cache du routeur. Aucune écriture de ligne (`devis-complet/actions.ts`) n'appelle `revalidatePath`. La correction envisagée (revalider à chaque écriture de ligne) fait recalculer la page entière à chaque sortie de champ : pas posée à l'aveugle. |
+**Écartée, mesurée** : la piste du cache au retour de l'aperçu. `test-devis-apercu-retour-e2e` est vert sans correctif : sans dictée, retouche et retrait tiennent, à l'écran comme en base. Rien à corriger là.
 
-**Reste, dans l'ordre :** son « oui » ; jouer `npm run test:e2e -- --seulement "devis-apercu-retour"` (suite écrite, jamais jouée) sur ce lot, puis sur le commit d'avant pour la voir rouge ; si le retour rend encore l'ancien écran, corriger le cache (piste ci-dessus), puis la batterie, puis `main`.
+**Ce que ça coûte** : une chaîne coupée entre la confirmation et le chiffrage ne se relance plus seule à l'ouverture du devis.
+
+**Reste :** son « oui » pour `npm run verifier:avant-livraison` (niveau 3, devis), puis `main`, puis lui demander si ses lignes tiennent.
 
 ## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
