@@ -1,5 +1,13 @@
 # Prochaines tâches
 
+## ⏳ APERÇU PUIS RETOUR : LE DEVIS REVIENT TEL QU'IL ÉTAIT AVANT SES RETOUCHES (signalé le 9 décembre 2026)
+
+Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*.
+
+**Piste, lue dans le code, PAS reproduite** (confiance moyenne) : la flèche de la visionneuse recule par `router.back()` (`FlecheRetour.tsx`), et Next rend alors l'écran du devis depuis son cache du routeur, c'est-à-dire tel qu'il était à l'ouverture. Aucune action qui écrit une ligne (`majLigneAction`, `ajouterLigneAction`, `retirerLigneAction`… dans `devis-complet/actions.ts`) n'appelle `revalidatePath` : rien n'invalide cette copie. Si c'est bien ça, **la base porte ses retouches** et seul l'écran ment ; un rechargement le montrerait. Le précédent du dépôt : `marquerRappelVuAction` (`src/app/actions.ts`), qui revalide pour cette raison exacte.
+
+**Reste, dans l'ordre :** son « oui » pour un serveur et une suite navigateur ; reproduire (retirer une ligne, en écrire une, Aperçu, flèche) en test rouge ; vérifier en base que ses retouches y sont ; corriger à la racine (les écritures de lignes invalident l'écran du devis) ; test vert. Niveau 3 (gravité argent : devis).
+
 ## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
 Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte, je peux plus rien faire, comme si elle avait freeze »*. Ses réponses le même soir : iPhone, Cause en icône sur l'écran d'accueil, n'importe quel écran, et *« on peut pas recharger la page sur une appli donc je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*.
