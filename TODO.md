@@ -56,9 +56,9 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 
 **Ce que son choix ouvrira** (niveau 3 : argent, devis) : une règle pure dans `src/lib/` (lier : description jointe, quantité 1, unité forfait, prix = somme, au centime ; délier : les lignes d'avant), les lignes d'origine gardées pour pouvoir délier (une colonne ou une table sous RLS, donc une migration, en deux temps) ; la part de main d'œuvre du forfait, que les totaux (« dont main d'œuvre ») et le crédit d'impôt lisent ; une ligne « à chiffrer » dans le lot rend le forfait à chiffrer, jamais un prix inventé (`docs/AGENT.md` §3) ; deux TVA différentes ne se lient pas sans le dire.
 
-## ⏳ « LA CASE AJOUTER UNE MAIN D'ŒUVRE A DISPARU » DU DEVIS (9 décembre 2026) : PAS REPRODUIT ICI
+## ⏳ LE BOUTON DE LA FEUILLE « MAIN D'ŒUVRE » HORS DE L'ÉCRAN : CORRIGÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
-Sur `main` (9ae30c4), base de démo, le bouton « Main d'œuvre » (`poser-main-doeuvre`) est présent à côté de « Ajouter une ligne » sur un devis vide, sur un devis écrit par la dictée, à 390 px et à 1 400 px. Il n'est caché que sur un devis envoyé (`fige`), et c'est voulu. Il manque sa capture de l'écran Réglages (la version servie) et, si le devis n'est pas parti, celle du devis. **Ne pas annoncer de correction tant que le défaut n'est pas reproduit.**
+Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la main d'œuvre s'affiche avec les journées, mais je ne peux pas l'ajouter ; pareil avec Mes partenaires ; avant c'était possible »*. **Reproduit** à 390 × 664 (iPhone 13) : le bouton « Ajouter la main d'œuvre » était à 907 px, sous la liste des travaux, et rien ne disait qu'il fallait faire défiler la feuille. Il est désormais collé au bas de ce qui défile (`FeuilleMainDoeuvre.tsx`, `sticky`), avec « Annuler ». Le cas qui le tient : `test-feuille-main-oeuvre-e2e.ts`, « sur un téléphone, le bouton qui ajoute se voit dès l'ouverture », **vu rouge** avant (907 à 959 px, écran de 664), vert après, les douze autres cas verts. **Reste** : la batterie de son niveau, sur son « oui ».
 
 ## ⏳ UNE PLANCHE À CHOISIR (9 décembre 2026) : une apprentie dans l'équipe
 

@@ -343,7 +343,21 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
             </div>
           )}
 
-          <div className="mt-5">
+          {/* **Le bouton reste au bas de la feuille, toujours à l'écran** — sa
+              plainte du 9 décembre 2026 : *« la main d'œuvre s'affiche avec les
+              journées, mais je ne peux pas l'ajouter ; avant c'était
+              possible »*. Depuis que la feuille montre les travaux (où la
+              mettre, la barre de répartition), le bouton tombait sous eux,
+              hors de l'écran d'un téléphone : rien ne disait qu'il fallait
+              faire défiler la feuille. Il colle donc au bas de ce qui défile,
+              et les travaux glissent dessous. `-bottom-9` et `-mb-9` le posent
+              sur la marge basse de `BottomSheet` (`pb-9`), sans quoi le
+              contenu passerait visible sous lui ; le dégradé est le fond de la
+              feuille, comme le pied du devis. */}
+          <div
+            className="sticky -bottom-9 z-10 -mx-6 -mb-9 mt-5 px-6 pb-9 pt-4"
+            style={{ background: `linear-gradient(to top, ${colors.cream} calc(100% - 16px), ${voile(colors.cream, 0)})` }}
+          >
             <PrimaryButton
               disabled={choixDeLaFeuille === null}
               repere="mo-valider"
@@ -375,15 +389,15 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
                     ? "Changer la main d’œuvre"
                     : "Ajouter la main d’œuvre"}
             </PrimaryButton>
+            <button
+              type="button"
+              onClick={onFermer}
+              className="mt-2 block min-h-[44px] w-full text-center text-[15px] font-semibold"
+              style={{ color: colors.inkSoft }}
+            >
+              Annuler
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={onFermer}
-            className="mt-2 block min-h-[44px] w-full text-center text-[15px] font-semibold"
-            style={{ color: colors.inkSoft }}
-          >
-            Annuler
-          </button>
         </div>
       )}
     </div>
