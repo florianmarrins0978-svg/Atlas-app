@@ -148,8 +148,11 @@ async function main() {
     assert.equal(await page.locator('[data-atlas="feuille-coins-du-ticket"]').count(), 0, "la feuille des coins s'est ouverte sur un PDF");
     const feuille = page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..");
     const texte = await page.locator("body").innerText();
-    assert.match(texte, /Facture en PDF/, "la feuille annonce un ticket photographié");
-    assert.doesNotMatch(texte, /Gardez le papier/, "une facture en PDF n'a pas de papier à garder");
+    // **Sans tenir compte de la casse** (9 décembre 2026) : le titre de la
+    // feuille est en capitales par son style (`libelleCaps`), et `innerText`
+    // rend le texte comme il est peint, « FACTURE EN PDF ».
+    assert.match(texte, /Facture en PDF/i, "la feuille annonce un ticket photographié");
+    assert.doesNotMatch(texte, /Gardez le papier/i, "une facture en PDF n'a pas de papier à garder");
     await feuille.locator('input[placeholder="Station, magasin…"]').fill(`${MARQUE} POINT P`);
     await feuille.locator('[data-nature="materiel"]').click();
     await feuille.locator('input[placeholder="0,00 €"]').fill("86,40");

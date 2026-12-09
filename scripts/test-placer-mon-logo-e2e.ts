@@ -219,7 +219,13 @@ async function main() {
     assert.equal(await page.locator('[data-atlas="logo-devis"]').count(), 0, "le logo caché est encore sur l'écran du devis");
   });
 
-  await page.goto(`${BASE}/reglages/documents/allure/placer`, { waitUntil: "networkidle" });
+  // **Par son chemin à lui, L'allure puis « Placer sur la page »** (9 décembre
+  // 2026). La flèche ramène à la page d'avant (`FlecheRetour`) : ouvert à
+  // l'adresse au sortir du devis, l'écran renvoyait au devis, et le cas suivant
+  // accusait la flèche de suivre sa règle.
+  await page.goto(`${BASE}/reglages/documents/allure`, { waitUntil: "networkidle" });
+  await page.click('[data-atlas="logo-placer"]');
+  await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
   await page.waitForSelector('[data-atlas="bascule-logo-en-tete"]', { timeout: 30_000 });
 
   await cas("recoché, il revient à la place qu'il avait", async () => {

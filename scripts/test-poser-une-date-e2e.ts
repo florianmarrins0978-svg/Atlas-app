@@ -94,8 +94,13 @@ async function main() {
   const idChantier = await creerPuisFiche(page);
   await page.waitForURL(/\/chantiers\/[0-9a-f-]{36}/, { timeout: 30_000 });
   const chantierId = idChantier;
+  // **Et une durée connue, une journée** (9 décembre 2026). Créé par son nom
+  // seul, le chantier n'en porte aucune : depuis sa planche du 8 décembre il
+  // s'écrit alors « Sans durée » et ses cases ne se cochent pas
+  // (`dureeConnue`). Ce contrôle défend « sa durée se coche seule », donc il
+  // lui en faut une, comme un devis qui la dit.
   const marque = await pool.query(
-    `UPDATE chantiers SET devis_envoye_at = now() WHERE id = $1`,
+    `UPDATE chantiers SET devis_envoye_at = now(), duree_demi_journees = 2 WHERE id = $1`,
     [chantierId]
   );
   if (marque.rowCount !== 1) {
