@@ -41,6 +41,6 @@ La course est **reproduite ici** : deux recherches lancées ensemble, l'une perd
 
 | | Qui |
 |---|---|
-| Le contrôle avant fusion (il joue les suites base) | ton « oui » |
-| Pousser sur `main` | moi, une fois vert |
+| Le contrôle avant fusion | **vert** : 692 suites sur 692 |
+| Pousser sur `main` | **fait** le 9 décembre |
 | **Ton espace** : il porte encore l'ancienne fiche. Rallume-le ; si la fiche dit encore du retard, touche « Chercher les dernières corrections » dans Réglages. Une seule fois suffit | toi |
