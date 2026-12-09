@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## LE LOGO À SA PLACE, LOT 1 (9 décembre 2026) : SUR `lot/logo-a-sa-place`, BATTERIE À JOUER
+
+Branche locale du dossier de lot, partie de `origin/main` (niveau 3 : `drizzle/`, devis et facture). Ce qu'il faut savoir avant d'y toucher (§667, `docs/logo-a-sa-place-lot-1.md`) :
+
+- **la règle de l'en-tête vit dans `src/lib/places-du-papier.ts`, et nulle part ailleurs** : l'écran et le PDF l'appellent tous les deux ; une seconde écriture lui montrerait un en-tête que son client ne reçoit pas ;
+- **la place du jour s'écrit `null`**, jamais en clair, et `lirePlaces` relit tout ce qui touche `doc_places` ;
+- **sans rien placé, le PDF ne bouge pas d'un point** : `test-logo-a-sa-place-pdf.ts` le tient, et les empreintes des feuilles de chantier aussi ;
+- **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ;
+- **les lots 2 (fond) et 3 (texte) écriront dans la même colonne**, sous les clés `fond` et `texte` : `lirePlaces` les ignore aujourd'hui, il faudra les y ajouter ;
+- **pas regardé ICI** : aucun serveur ni suite navigateur sans son « oui ». `test-placer-mon-logo-e2e.ts` et `test-places-du-papier-db.ts` sont écrites et jamais jouées.
+
 ## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : SUR `claude/epic-turing-mocctu`, BATTERIE EN ATTENTE
 
 Une seule porte pour ce qu'une IA lit sans le ranger : `preparerDocumentALire` (`src/server/document-a-lire.ts`), photo nettoyée ou PDF tel quel, dix pages au plus. Le logo en PDF ne touche pas le serveur : `logoPret` (`src/components/atlas/logo-pret.ts`) le peint en PNG avec pdf.js sur le téléphone, et `test-logo-pdf-au-navigateur.ts` le prouve dans une vraie toile, sans serveur. À juger chez lui : que « Fichiers » s'ouvre au choix (le PDF dans `accept` en est la cause supposée sur Android, d'après son constat ; pas vérifiable ICI). Niveau 3 : ne pas lancer la batterie sans son « oui ». §665.

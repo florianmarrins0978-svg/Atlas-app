@@ -11,6 +11,7 @@ import {
   type GenreDocument,
 } from "@/lib/message-client";
 import { normaliserAllure, refusDuLogo, type Allure } from "@/lib/allure-documents";
+import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import { FORMAT_PAR_DEFAUT } from "@/lib/numero-documents";
 import { lireAllureDevis } from "@/server/ai/services/lire-allure-devis";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
@@ -398,5 +399,31 @@ export async function retirerLogoAction(): Promise<{ ok: true } | { ok: false; r
       erreur: err instanceof Error ? err.message : String(err),
     });
     return { ok: false, raison: "Ce logo n'a pas pu être retiré. Réessayez." };
+  }
+}
+
+/**
+ * LE LOGO À SA PLACE — sa planche du 8 décembre 2026, codée le 9.
+ *
+ * L'écran « Placer mon logo » enregistre au fur et à mesure, à la fin de
+ * chaque geste : `null` quand il revient à la place d'aujourd'hui (c'est
+ * l'écran qui le sait, il a l'image sous les yeux), sinon sa place.
+ *
+ * **Rien n'est cru sur parole** : `mettreAJourEntreprise` la relit par
+ * `lirePlaces`, et ce qui ne se relit pas s'écrit `null`.
+ */
+export async function placerLogoAction(
+  saisie: PlacesDuPapier | null
+): Promise<{ ok: true } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  try {
+    await exigerProprietaire(ctx, "placer le logo sur les documents");
+    await mettreAJourEntreprise(ctx, { places: saisie });
+    return { ok: true };
+  } catch (err) {
+    logger.error("Enregistrement de la place du logo impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Cette place n'a pas pu être enregistrée. Réessayez dans un instant." };
   }
 }

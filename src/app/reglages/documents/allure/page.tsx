@@ -4,6 +4,7 @@ import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { normaliserAllure, ALLURE_PAR_DEFAUT } from "@/lib/allure-documents";
+import { lirePlaces } from "@/lib/places-du-papier";
 import RubriqueReservee from "../../RubriqueReservee";
 import AllureClient from "./AllureClient";
 import { garderLaPage } from "@/server/garde-page";
@@ -46,6 +47,7 @@ export default async function AllurePage() {
             : { ...ALLURE_PAR_DEFAUT }
         }
         logoInitial={entreprise?.logoStorageKey ?? null}
+        places={lirePlaces(entreprise?.docPlaces)}
         entrepriseNom={entreprise?.nom ?? ""}
         // L'aperçu porte le numéro à droite du titre, comme le PDF, et au
         // format qu'il a choisi.

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Le logo à sa place, lot 1 : le logo d'en-tête</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="le-logo-à-sa-place-lot-1--le-logo-den-tête">Le logo à sa place, lot 1 : le logo d'en-tête</h1>
+<p><strong>9 décembre 2026.</strong> Ta planche du 8 décembre (<code>logo-a-sa-place.html</code>), sur ton « coder cette planche-là » et ton « N'oubliez rien ».</p>
+<p>La planche se code en trois lots. Chacun touche la base et le devis, donc chacun a sa batterie :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Lot</th>
+<th>Ce qu'il porte</th>
+<th>État</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>1, le logo d'en-tête</strong></td>
+<td>glisser, tirer le coin, tourner à deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui », l'aperçu</td>
+<td><strong>codé</strong>, batterie à jouer sur ton « oui »</td>
+</tr>
+<tr>
+<td>2, le fond de page</td>
+<td>« En fond de page », sa propre image (« Changer », « Mon logo »), place, angle, visibilité</td>
+<td>à coder ensuite</td>
+</tr>
+<tr>
+<td>3, le texte encadré</td>
+<td>vingt polices, taille, couleur, gras, italique, souligné, surligné, alignement, « Arquer » au doigt</td>
+<td>à coder après le 2</td>
+</tr>
+</tbody></table></div>
+<p>Le logo en PDF pris dans Fichiers est déjà codé, sur la branche du lot d'avant. Il attend la même batterie.</p>
+<h2 id="ce-que-le-lot-1-fait-point-par-point">Ce que le lot 1 fait, point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Dans la planche</th>
+<th>Dans l'appli</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>« Placer sur la page » sous « Mon logo »</td>
+<td>fait, le bouton n'apparaît qu'avec un logo</td>
+<td><code>AllureClient.tsx</code></td>
+</tr>
+<tr>
+<td>l'écran « Placer mon logo » sur la vraie page</td>
+<td>fait : la page est ton devis d'exemple, composé par la fabrique du PDF elle-même</td>
+<td><code>placer/PlacerClient.tsx</code>, <code>/api/reglages/papier-a-placer</code></td>
+</tr>
+<tr>
+<td>glisser, aimanté au centre et aux marges</td>
+<td>fait</td>
+<td><code>PlacerClient.tsx</code>, <code>aimanterTete</code></td>
+</tr>
+<tr>
+<td>tirer le coin pour l'agrandir</td>
+<td>fait, jusqu'aux bords et à toute la largeur</td>
+<td><code>grandirTete</code>, <code>bornerTete</code></td>
+</tr>
+<tr>
+<td>deux doigts : grandir et tourner, l'angle affiché</td>
+<td>fait, aimanté à l'endroit et au quart de tour</td>
+<td><code>PlacerClient.tsx</code></td>
+</tr>
+<tr>
+<td>ce que le logo touche passe dessous, le trait suit</td>
+<td>fait, <strong>la même règle à l'écran et dans le PDF</strong></td>
+<td><code>src/lib/places-du-papier.ts</code></td>
+</tr>
+<tr>
+<td>« En tête de page »</td>
+<td>fait : décoché, le logo quitte le PDF <strong>et</strong> l'écran où tu rédiges le devis</td>
+<td><code>devis-complet/page.tsx</code></td>
+</tr>
+<tr>
+<td>« Visibilité », de très pâle au logo plein</td>
+<td>fait, l'opacité est dans le PDF</td>
+<td><code>document-commun.ts</code></td>
+</tr>
+<tr>
+<td>« Remettre le logo comme aujourd'hui »</td>
+<td>fait</td>
+<td><code>PlacerClient.tsx</code></td>
+</tr>
+<tr>
+<td>l'aperçu de « L'allure » montre le logo à sa place</td>
+<td>fait, tourné et pâli</td>
+<td><code>pieces.tsx</code></td>
+</tr>
+<tr>
+<td>enregistré au fur et à mesure</td>
+<td>fait, à la fin de chaque geste</td>
+<td><code>placerLogoAction</code></td>
+</tr>
+<tr>
+<td>au clavier (sur l'ordinateur)</td>
+<td>ajouté : flèches, plus et moins, crochets pour tourner</td>
+<td><code>PlacerClient.tsx</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Sans rien placé, ton devis reste celui d'avant, au point près.</strong> Une suite le vérifie.</p>
+<p><strong>Une facture partie garde la place du jour de son envoi.</strong> Si tu bouges ton logo ensuite, elle ne change pas. Les factures plus anciennes gardent la place d'avant.</p>
+<p><strong>Le logo des services à la personne suit le tien</strong> : à sa droite, à sa gauche s'il n'y a pas la place, dessous sinon.</p>
+<h2 id="ce-qui-a-été-fait-autrement-que-la-planche">Ce qui a été fait autrement que la planche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Un logo en hauteur ne peut plus envoyer ton nom hors de la feuille.</strong> La planche ne limitait que la largeur du logo, et son logo d'essai était en largeur. Avec un logo debout grandi au maximum, ton nom partait sous la feuille (il mesurait plus de trois pages de haut). Le bas du logo s'arrête maintenant au milieu de la page. Un logo en largeur, comme celui de la planche, n'y perd rien.</p>
+<h2 id="ce-qui-na-pas-encore-été-éprouvé">Ce qui n'a PAS encore été éprouvé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie</td>
+<td><strong>pas jouée</strong> : elle attend ton « oui »</td>
+</tr>
+<tr>
+<td>les écrans</td>
+<td><strong>pas regardés ICI</strong> : il faut lancer le serveur, donc ton « oui » aussi. La batterie prend les captures</td>
+</tr>
+<tr>
+<td>la suite navigateur</td>
+<td>écrite, jamais jouée : <code>test-placer-mon-logo-e2e.ts</code></td>
+</tr>
+<tr>
+<td>la suite base</td>
+<td>écrite, jamais jouée : <code>test-places-du-papier-db.ts</code></td>
+</tr>
+<tr>
+<td>deux doigts</td>
+<td>pas jouable en suite : le geste se joue à la souris et au clavier, le pincement reste à essayer sur ton téléphone</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-contrôles-joués-ici-sans-base-ni-serveur">Les contrôles joués ici, sans base ni serveur</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>types, lint</td>
+<td>verts (5 avertissements sur des images, comme ailleurs dans l'appli)</td>
+</tr>
+<tr>
+<td>la règle (<code>test-places-du-papier.ts</code>)</td>
+<td>34 cas verts</td>
+</tr>
+<tr>
+<td>le papier (<code>test-logo-a-sa-place-pdf.ts</code>)</td>
+<td>14 cas verts</td>
+</tr>
+<tr>
+<td>l'allure du PDF, d'avant</td>
+<td>verte</td>
+</tr>
+<tr>
+<td>tirets, flèches, pansements, couches, code mort, chartes, nom Cause</td>
+<td>verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Qui tranche</th>
+</tr></thead><tbody>
+<tr>
+<td>jouer la batterie du lot 1</td>
+<td>toi, par ton « oui »</td>
+</tr>
+<tr>
+<td>coder le lot 2, le fond de page</td>
+<td>moi, après la batterie du 1</td>
+</tr>
+<tr>
+<td>coder le lot 3, le texte encadré</td>
+<td>moi, après le 2</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

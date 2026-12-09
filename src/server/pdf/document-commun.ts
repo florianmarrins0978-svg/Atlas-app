@@ -37,6 +37,17 @@ import { annoncerLaLongueurDesPolices, POLICES_ARCHIVABLES } from "./polices-emb
 import { pourLePapier } from "@/lib/texte-pdf";
 import { familleDe, formeDuLibelle, SURLIGNEUR } from "@/lib/mise-en-forme";
 import { descriptionEnLignes, type Graisses, type LignePosee, type PolicesDeLaDescription } from "./description-en-lignes";
+import {
+  boite,
+  HAUTEUR_PAGE,
+  LARGEUR_PAGE,
+  MARGE_PAGE,
+  placeDesServices,
+  regleDeLEnTete,
+  teteDuDocument,
+  type Bloc,
+  type PlacesDuPapier,
+} from "@/lib/places-du-papier";
 
 // Le moteur commun des pièces que le client reçoit : devis et facture.
 //
@@ -164,10 +175,14 @@ function teintesDe(brut: Allure | null | undefined): Teintes {
   };
 }
 
-/** A4, et la marge de `@page{margin:1.1cm}` du modèle. */
-const LARGEUR = 595.28;
-const HAUTEUR = 841.89;
-const MARGE = 31.2; // 1,1 cm
+/**
+ * A4, et la marge de `@page{margin:1.1cm}` du modèle. Ces mesures vivent avec
+ * la règle des places du papier (`places-du-papier.ts`) : l'écran « Placer mon
+ * logo » compte sur la même page que celle-ci.
+ */
+const LARGEUR = LARGEUR_PAGE;
+const HAUTEUR = HAUTEUR_PAGE;
+const MARGE = MARGE_PAGE;
 const DROITE = LARGEUR - MARGE;
 
 /**
@@ -190,9 +205,6 @@ const PLANCHER = MARGE + 14;
  * l'écart qu'il avait sur son devis de 4 lignes, celui qu'il a montré en modèle.
  */
 const ECART_SOUS_LE_CONTENU = 22.4;
-
-/** Entre son logo et celui des services à la personne, côte à côte en tête. */
-const ECART_ENTRE_LOGOS = 12;
 
 /** Un espace : la hauteur d'une ligne d'un seul libellé (11 + 19 points), blanche. */
 const ESPACE_D_UNE_LIGNE = 30;
@@ -330,7 +342,14 @@ export type TraceDocument = {
    * ne laisse pas de texte : un devis qui l'aurait perdue, ou qui l'écraserait
    * sur les coordonnées, passerait toutes les suites au vert.
    */
-  logos: { x: number; y: number; largeur: number; hauteur: number }[];
+  logos: { x: number; y: number; largeur: number; hauteur: number; angle?: number; opacite?: number }[];
+  /**
+   * Les deux blocs de l'en-tête tels que la règle les a mesurés, et son trait,
+   * en points depuis le HAUT de la page. L'écran « Placer mon logo » les lit
+   * pour déplacer les morceaux de la vraie page avec la même règle que celle-ci
+   * (`regleDeLEnTete`) : il ne remesure rien.
+   */
+  enTete: { gauche: Bloc; droite: Bloc; trait: number } | null;
   /**
    * La signature du client posée dans le cadre : une image ne laisse pas de
    * texte, et sans sa place aucun contrôle ne saurait dire qu'elle est DANS le
@@ -365,6 +384,8 @@ type Contexte = {
   /** Les couleurs de CE document — son allure, ou celle d'avant. */
   teintes: Teintes;
   trace: TraceDocument;
+  /** La page sans son fond peint : voir `OptionsDocument.sansPapier`. */
+  sansPapier: boolean;
 };
 type Style = {
   taille?: number;
@@ -581,6 +602,7 @@ function ecrireEspaceADroite(
  * même », et il est assumé ici plutôt que découvert à la première cartouche.
  */
 function poserPapier(ctx: Contexte) {
+  if (ctx.sansPapier) return;
   ctx.page.drawRectangle({ x: 0, y: 0, width: LARGEUR, height: HAUTEUR, color: ctx.teintes.papier });
   ctx.trace.fonds.push({ page: ctx.numeroPage, couleur: ctx.teintes.papierEcrit });
 }
@@ -779,6 +801,53 @@ async function imageDuLogo(
 }
 
 /**
+ * Pose un logo à sa place : (x, t) son coin haut gauche compté depuis le HAUT
+ * de la page, comme l'écran le voit, tourné de `a` degrés autour de son
+ * centre et pâli à `intensite`.
+ *
+ * **Droit et plein, il se pose exactement comme avant ce lot** : ni rotation
+ * ni opacité dans le flux, pour que le devis de celui qui n'a rien placé ne
+ * change pas d'un octet.
+ *
+ * `pdf-lib` tourne une image autour de son coin bas gauche, dans le sens
+ * inverse des aiguilles ; l'écran la tourne autour de son centre, dans le
+ * sens des aiguilles (le haut de la page y est en haut). Le coin se recalcule
+ * donc pour que le centre reste où il l'a mis.
+ */
+function poserLogo(
+  ctx: Contexte,
+  image: PDFImage,
+  p: { x: number; t: number; w: number; h: number; a: number; intensite: number }
+) {
+  const y = HAUTEUR - p.t - p.h;
+  let coin = { x: p.x, y };
+  if (p.a) {
+    const theta = (-p.a * Math.PI) / 180;
+    const cx = p.x + p.w / 2;
+    const cy = y + p.h / 2;
+    coin = {
+      x: cx - ((p.w / 2) * Math.cos(theta) - (p.h / 2) * Math.sin(theta)),
+      y: cy - ((p.w / 2) * Math.sin(theta) + (p.h / 2) * Math.cos(theta)),
+    };
+  }
+  ctx.page.drawImage(image, {
+    ...coin,
+    width: p.w,
+    height: p.h,
+    ...(p.a ? { rotate: degrees(-p.a) } : {}),
+    ...(p.intensite < 1 ? { opacity: p.intensite } : {}),
+  });
+  ctx.trace.logos.push({
+    x: p.x,
+    y,
+    largeur: p.w,
+    hauteur: p.h,
+    ...(p.a ? { angle: p.a } : {}),
+    ...(p.intensite < 1 ? { opacite: p.intensite } : {}),
+  });
+}
+
+/**
  * LES QUATRE POLICES DU DOCUMENT — celles d'avant, ou la sienne.
  *
  * **Un PDF n'a que deux polices nativement** : Times et Helvetica, celles du
@@ -936,6 +1005,19 @@ export type OptionsDocument = {
    * (`papierServicesALaPersonne`) ; ce module écrit. Absents : rien ne change.
    */
   servicesALaPersonne?: ServicesALaPersonneDocument | null;
+  /**
+   * LE LOGO À SA PLACE (migration 0222) : où il l'a glissé, sa taille, son
+   * angle, sa visibilité. Absent : la place d'aujourd'hui, au point près.
+   * Suit le logo partout où il va.
+   */
+  places?: PlacesDuPapier | null;
+  /**
+   * La page SANS son fond peint, pour l'écran « Placer mon logo » seul : il
+   * découpe la vraie page en morceaux qu'il déplace sur le fond qu'il peint
+   * lui-même. Peints, deux morceaux qui se chevauchent se cacheraient l'un
+   * l'autre. Aucun document qui part ne s'en sert.
+   */
+  sansPapier?: boolean;
   /** Le bloc de références en haut à droite : libellé et valeur. */
   references: [string, string][];
   /** Intertitre du bloc de notes — le devis y met aussi ses conditions. */
@@ -1191,7 +1273,8 @@ async function composerUneFois(
     numeroPage: 1,
     ...polices,
     teintes: teintesDe(options.allure),
-    trace: { pages: 1, textes: [], traits: [], cadres: [], fonds: [], logos: [], signatures: [], elements: [], espaces: [], surlignes: [], pied: null },
+    trace: { pages: 1, textes: [], traits: [], cadres: [], fonds: [], logos: [], enTete: null, signatures: [], elements: [], espaces: [], surlignes: [], pied: null },
+    sansPapier: options.sansPapier === true,
   };
   poserPapier(ctx);
 
@@ -1243,34 +1326,60 @@ async function composerUneFois(
     enHautDePage = false;
   };
 
-  // ─── Le logo, au-dessus du nom ──────────────────────────────────────────
-  // **Au-dessus, et pas à côté.** Les références du devis occupent le quart
-  // droit de cette même bande : un logo posé à gauche du nom viendrait les
-  // toucher dès qu'il est un peu large, et un numéro de devis illisible coûte
-  // plus cher qu'un en-tête d'un centimètre plus haut.
+  // ─── Le logo à sa place, et l'en-tête qui s'écarte ──────────────────────
+  // **Sa planche du 8 décembre 2026, codée le 9** (`appli/logo-a-sa-place.html`) :
+  // le logo se glisse, grandit, tourne et pâlit. La règle vit dans
+  // `places-du-papier.ts`, que l'écran « Placer mon logo » joue aussi : un
+  // bloc que le logo touche passe dessous, celui qu'il ne touche pas reste en
+  // haut, et le trait passe sous le plus bas.
   //
-  // **Le logo des services à la personne se pose À DROITE du sien**, sur la
-  // même bande et à la même hauteur (migration 0178). Deux logos de 150 points
-  // au plus et leur écart s'arrêtent avant la colonne des références
-  // (`DROITE - 175`) : la règle d'au-dessus tient pour les deux.
-  const logos = [
-    await imageDuLogo(pdfDoc, options.logo),
-    await imageDuLogo(pdfDoc, options.servicesALaPersonne?.logo),
-  ].filter((image): image is PDFImage => image !== null);
-  let xLogo = MARGE;
-  let basDesLogos: number | null = null;
-  for (const logo of logos) {
-    const t = taillePourLogo(logo.width, logo.height);
-    const yImage = HAUTEUR - MARGE - t.hauteur;
-    ctx.page.drawImage(logo, { x: xLogo, y: yImage, width: t.largeur, height: t.hauteur });
-    ctx.trace.logos.push({ x: xLogo, y: yImage, largeur: t.largeur, hauteur: t.hauteur });
-    xLogo += t.largeur + ECART_ENTRE_LOGOS;
-    basDesLogos = basDesLogos === null ? yImage : Math.min(basDesLogos, yImage);
+  // **Rien de réglé, c'est l'en-tête d'avant, au point près** : le logo du
+  // jour touche le nom, qui descend sous lui de dix points, et laisse les
+  // références dans leur colonne. Un numéro de devis illisible coûte plus cher
+  // qu'un en-tête d'un centimètre plus haut.
+  //
+  // **Le logo des services à la personne suit le sien** (migration 0178,
+  // R7232-19) : à sa droite, au même haut, comme avant (`placeDesServices`).
+  const references = options.references;
+  // Une valeur qui ne tient pas à côté de son libellé passe dessous : la même
+  // mesure pour poser les références et pour savoir jusqu'où elles descendent.
+  const referenceSurDeuxLignes = (libelle: string, valeur: string) =>
+    ctx.sansGras.widthOfTextAtSize(libelle, 8.5) + 8 + ctx.sans.widthOfTextAtSize(valeur, 9) > 175;
+  const largeurEcrite = (texte: string, taille: number) => ctx.sans.widthOfTextAtSize(surLePapier(texte), taille);
+  // Les deux blocs, en points depuis le haut, tels que les boucles ci-dessous
+  // les écrivent sans logo : le nom (22 points) et une ligne de 11 par
+  // coordonnée à gauche ; les références, 17 points chacune, à droite.
+  const gauche: Bloc = {
+    x0: MARGE,
+    x1: MARGE + Math.max(largeurEcrite(data.entrepriseNom, 22), ...enTete.lignes.map((l) => largeurEcrite(l.texte, 8.5))),
+    t0: MARGE,
+    t1: MARGE + 22 + 15 + 11 * enTete.lignes.length,
+  };
+  const droite: Bloc = {
+    x0: DROITE - 175,
+    x1: DROITE,
+    t0: MARGE + 13,
+    t1: references.reduce((t, [libelle, valeur]) => t + (referenceSurDeuxLignes(libelle, valeur) ? 12 : 0) + 17, MARGE + 22),
+  };
+
+  const imageSienne = await imageDuLogo(pdfDoc, options.logo);
+  const imageServices = await imageDuLogo(pdfDoc, options.servicesALaPersonne?.logo);
+  const tete =
+    imageSienne && (options.places?.tete.visible ?? true)
+      ? teteDuDocument(options.places, imageSienne.width, imageSienne.height)
+      : null;
+  const poses: { image: PDFImage; x: number; t: number; w: number; h: number; a: number; intensite: number }[] = [];
+  if (imageSienne && tete) poses.push({ image: imageSienne, ...tete });
+  if (imageServices) {
+    const taille = taillePourLogo(imageServices.width, imageServices.height);
+    poses.push({ image: imageServices, ...placeDesServices(tete && boite(tete), taille), intensite: 1 });
   }
-  // Le nom descend sous le plus haut des logos ; les références, elles, restent en haut.
-  if (basDesLogos !== null) y = basDesLogos - 10 - 22;
+  for (const p of poses) poserLogo(ctx, p.image, p);
+  const regle = regleDeLEnTete(poses.map(boite), gauche, droite);
 
   // ─── En-tête : l'entreprise à gauche, les références à droite ───────────
+  // Chacun descend de ce que la règle lui donne ; sans logo, rien.
+  y = yEnTete - regle.dG;
   ecrire(ctx, data.entrepriseNom, MARGE, y, { taille: 22, police: ctx.sans });
 
   // **Une ligne par information** (sa demande du 25 août 2026), les mentions
@@ -1282,25 +1391,24 @@ async function composerUneFois(
     yCoord -= 11;
   }
 
-  const references = options.references;
-  // Les références ne suivent PAS le logo : elles occupent leur propre colonne.
-  let yRef = yEnTete;
+  let yRef = yEnTete - regle.dD;
   for (const [libelle, valeur] of references) {
     ecrire(ctx, libelle, DROITE - 175, yRef, { taille: 8.5, police: ctx.sansGras, couleur: ctx.teintes.etiquette });
     // **Une valeur qui ne tient pas à côté de son libellé passe dessous**,
     // calée à droite. « Début des travaux » et « sous 30 jours après
     // l'accord » (3 octobre 2026) se chevauchaient : la colonne ne mesurait
     // rien, et toute référence longue l'aurait refait.
-    const largeur =
-      ctx.sansGras.widthOfTextAtSize(libelle, 8.5) + 8 + ctx.sans.widthOfTextAtSize(valeur, 9);
-    if (largeur > 175) yRef -= 12;
+    if (referenceSurDeuxLignes(libelle, valeur)) yRef -= 12;
     ecrireADroite(ctx, valeur, DROITE, yRef, { taille: 9 });
     trait(ctx, yRef - 4, 0.5, ctx.teintes.traitClair, DROITE - 105, DROITE);
     yRef -= 17;
   }
 
-  y = Math.min(yCoord, yRef) - 8;
+  // Le trait passe sous le plus bas des deux blocs, et sous un logo posé plus
+  // bas qu'eux sans les toucher.
+  y = Math.min(yCoord, yRef, regle.basDesPoses === null ? Infinity : HAUTEUR - regle.basDesPoses) - 8;
   trait(ctx, y, 1.6, ctx.teintes.encre);
+  ctx.trace.enTete = { gauche, droite, trait: HAUTEUR - y };
   y -= 30;
 
   // ─── Titre à gauche, numéro à droite — sa planche du 14 septembre 2026 ──

@@ -2,6 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import CarteChoix from "@/components/atlas/reglages/CarteChoix";
 import { colors, font, voile } from "@/lib/design-tokens";
 import {
@@ -16,6 +17,7 @@ import {
 import { ecrireNumero } from "@/lib/numero-documents";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { logoPret } from "@/components/atlas/logo-pret";
+import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import {
   majAllureAction,
   poserLogoAction,
@@ -77,12 +79,15 @@ const PHOTOS = [
 export default function AllureClient({
   allureInitiale,
   logoInitial,
+  places,
   entrepriseNom,
   formatNumero,
 }: {
   allureInitiale: Allure;
   /** La clef de son logo dans le stockage, ou `null`. */
   logoInitial: string | null;
+  /** Où il a placé son logo, sur l'écran « Placer mon logo ». */
+  places: PlacesDuPapier | null;
   entrepriseNom: string;
   /** Le format de ses numéros : l'aperçu le montre à droite du titre. */
   formatNumero: string | null;
@@ -267,6 +272,7 @@ export default function AllureClient({
         <Feuille
           allure={allure}
           logo={logo}
+          places={places}
           nom={entrepriseNom}
           numero={ecrireNumero(formatNumero, "devis", EXEMPLE_NUMERO)}
         />
@@ -351,8 +357,20 @@ export default function AllureClient({
               )}
             </span>
           </div>
+          {/* Sa planche du 8 décembre 2026 : il le place lui-même, sur la vraie
+              page. « En haut à gauche » n'est donc plus une règle à lui dire. */}
+          {logo && (
+            <Link
+              href="/reglages/documents/allure/placer"
+              data-atlas="logo-placer"
+              className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-full text-[15px] font-semibold"
+              style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
+            >
+              Placer sur la page
+            </Link>
+          )}
           <p className="mt-2.5 text-[14px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-            En haut à gauche, au-dessus de vos coordonnées. PNG ou JPEG, 1,5 Mo au plus.
+            PNG ou JPEG, 1,5 Mo au plus.
           </p>
         </div>
       </Paquet>

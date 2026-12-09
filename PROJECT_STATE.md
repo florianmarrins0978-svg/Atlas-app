@@ -1,5 +1,9 @@
 # État du projet
 
+## LE LOGO À SA PLACE (planche du 8 décembre 2026) : LOT 1 CODÉ LE 9 DÉCEMBRE, BATTERIE À JOUER ; LOTS 2 ET 3 À CODER
+
+Lot 1, le logo d'en-tête : « Placer sur la page » dans « Mon logo », l'écran « Placer mon logo » sur la vraie première page (glisser, coin, deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui »), l'en-tête qui s'écarte par la même règle que le PDF, l'aperçu de « L'allure », la place figée sur la facture (migration 0222, §667). Sur `lot/logo-a-sa-place`, pas sur `main`. Lot 2 (le fond de page, sa propre image) et lot 3 (le texte encadré, polices, styles, arc) à coder ensuite.
+
 ## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : CODÉS, PAS SUR `main`
 
 L'allure de ses devis et l'assistant lisent un PDF (`preparerDocumentALire`) ; ses deux logos acceptent un PDF, peint en PNG sur le téléphone (`logoPret`). Le PDF dans le choix ouvre « Fichiers » (§665). Le ticket de Ma TVA prend aussi une facture reçue en PDF, rangée telle quelle et montrée comme une facture au relevé, au comptable, dans le dossier et par l'assistant (§666). Sur `claude/epic-turing-mocctu`, une seule batterie de niveau 3 à autoriser pour les deux. Le croquis d'arrosage et le fond de la fiche de sécurité restent fermés au PDF (`TODO.md`).

@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-09
+
+- **Le logo d'en-tête à sa place, lot 1 de sa planche du 8 décembre** (`ARCHITECTURE.md` §667, migration 0222), son ordre du 9 : *« coder cette planche-là »*. « Mon logo » gagne « Placer sur la page » ; l'écran neuf « Placer mon logo » montre la vraie première page de son devis, où il glisse le logo, tire son coin, le tourne à deux doigts, le pâlit au curseur « Visibilité », le cache (« En tête de page ») ou le remet comme aujourd'hui. Ce que le logo touche dans l'en-tête passe dessous, par la même règle sur l'écran et dans le PDF (`src/lib/places-du-papier.ts`) ; l'aperçu de « L'allure » le montre à sa place ; la facture fige la place du jour où elle part. Sans rien placé, le devis reste celui d'avant, au point près. **Corrigé contre la planche** : un logo debout, grandi au plus, envoyait le nom hors du papier ; le bas de sa boîte s'arrête au milieu de la page. Les lots 2 (le fond de page) et 3 (le texte encadré) restent à coder.
+
 ## 2026-12-08
 
 - **Le ticket de Ma TVA prend aussi une facture reçue en PDF** (sa demande du 8 décembre : *« si la facture nous a été envoyée en PDF, il faut pouvoir le joindre »*). « Scanner un ticket », dans Ma TVA comme sous une ligne du relevé, ouvre aussi « Fichiers ». Le PDF est lu par l'IA comme une photo, rangé tel quel, et montré partout où le ticket se montre : le relevé et la page du comptable l'ouvrent comme une facture, le dossier lui donne sa page (« Voir la facture »), l'assistant l'ouvre dans la visionneuse. La feuille de l'achat dit « Facture en PDF » et ne demande plus de garder un papier qui n'existe pas. Ce qu'est un ticket se lit dans sa clé (`natureDeLaCle`), sans migration. `ARCHITECTURE.md` §666. Batterie en attente de son « oui », avec le lot PDF du matin.

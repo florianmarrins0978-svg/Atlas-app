@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import { colors, couleursDocument, font, voile } from "@/lib/design-tokens";
 import { encreSurFond, LOGO_HAUTEUR, LOGO_LARGEUR_MAX, typographieDe, type Allure } from "@/lib/allure-documents";
+import { LARGEUR_PAGE, teteDuDocument, type PlacesDuPapier } from "@/lib/places-du-papier";
 import { teintesDuTon, type Ton } from "@/components/atlas/reglages/PlageTon";
 import Picto from "@/components/atlas/reglages/Picto";
 
@@ -264,17 +266,23 @@ export function Enregistre({ enCours }: { enCours: boolean }) {
 export function Feuille({
   allure,
   logo,
+  places,
   nom,
   numero,
 }: {
   allure: Allure;
   logo: string | null;
+  /** Où il a placé son logo (« Placer mon logo »), ou `null` : la place du jour. */
+  places: PlacesDuPapier | null;
   nom: string;
   /** Le numéro d'exemple, au format qu'il a choisi. */
   numero: string;
 }) {
   const { encre, encreDouce } = encreSurFond(allure.fond);
   const typo = typographieDe(allure.typographie);
+  // La taille de son logo se lit sur l'image même, comme le PDF la lit.
+  const [image, setImage] = useState<{ largeur: number; hauteur: number } | null>(null);
+  const tete = image ? teteDuDocument(places, image.largeur, image.hauteur) : null;
   return (
     <div
       data-atlas="allure-feuille"
@@ -288,15 +296,19 @@ export function Feuille({
       }}
     >
       {/* `unoptimized` : le logo vient de sa route de fichiers, derrière sa
-          session ; l'optimiseur d'images de Next ne la traverserait pas. */}
-      {logo && (
+          session ; l'optimiseur d'images de Next ne la traverserait pas.
+          Caché dans « Placer mon logo », il ne garde aucune place, comme sur
+          le PDF. */}
+      {logo && places?.tete.visible !== false && (
         <Image
           src={`/api/fichiers/${logo}`}
           alt=""
           width={LOGO_LARGEUR_MAX}
           height={LOGO_HAUTEUR}
           unoptimized
-          className="mb-1.5 h-[30px] w-auto object-contain"
+          onLoad={(e) => setImage({ largeur: e.currentTarget.naturalWidth, hauteur: e.currentTarget.naturalHeight })}
+          className="mb-1.5 block h-[30px] w-auto object-contain"
+          style={tete ? apercuDuLogo(tete) : undefined}
         />
       )}
       <p className="text-[19px] leading-[1.15]">{nom || "Votre entreprise"}</p>
@@ -334,4 +346,24 @@ export function Feuille({
       </p>
     </div>
   );
+}
+
+/**
+ * Le logo de l'aperçu, à sa place (sa planche du 8 décembre 2026). L'aperçu
+ * reste collé en haut de l'écran : un logo grandi ne doit pas lui prendre la
+ * page, donc sa hauteur se borne. Il se pose dans la largeur de la feuille à
+ * la même part que dans celle du papier ; l'angle et la visibilité sont les
+ * siens.
+ */
+function apercuDuLogo(tete: ReturnType<typeof teteDuDocument>): React.CSSProperties {
+  const hauteur = Math.min(Math.max(tete.h * 0.88, 14), 64);
+  const largeur = (hauteur * tete.w) / tete.h;
+  const part = LARGEUR_PAGE - tete.w > 0.5 ? Math.min(Math.max(tete.x / (LARGEUR_PAGE - tete.w), 0), 1) : 0.5;
+  return {
+    height: hauteur,
+    width: largeur,
+    marginLeft: `max(0px, calc((100% - ${largeur}px) * ${part}))`,
+    transform: tete.a ? `rotate(${tete.a}deg)` : undefined,
+    opacity: tete.intensite,
+  };
 }

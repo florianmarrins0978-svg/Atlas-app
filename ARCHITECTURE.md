@@ -39559,3 +39559,26 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 | **« Scanner un ticket » garde son nom** | une demande de capacité ne change pas le texte d'un bouton sans qu'il l'ait vu (comme au §665) |
 
 Éprouvé par `test-ticket-en-pdf.ts`, `test-document-a-lire.ts`, `test-dossier-comptable-pdf.ts` (un ticket PDF prend sa page), et au navigateur par le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF sans type, tirée de « Fichiers », rangée octet pour octet). Le contrôle `test-photos-acceptees.ts` accepte `ACCEPT_PHOTOS_OU_PDF`, bâtie sur `ACCEPT_PHOTOS` : il exige toujours la constante partagée.
+
+## §667 : Le logo à sa place, une seule règle pour l'écran et le papier
+
+**9 décembre 2026, lot 1 de sa planche du 8** (`appli/logo-a-sa-place.html`). Le logo d'en-tête se glisse, grandit, tourne et pâlit ; ce qu'il touche dans l'en-tête passe dessous.
+
+**La règle vit dans `src/lib/places-du-papier.ts`, pure, et deux étages la lisent.** `document-commun.ts` compose l'en-tête avec `regleDeLEnTete` (le bloc du nom et celui des références descendent sous la boîte du logo, à dix points, le trait sous le plus bas) ; l'écran « Placer mon logo » déplace les morceaux de la VRAIE page avec la même fonction. Deux écritures de la règle finiraient par lui montrer un en-tête que son client ne reçoit pas (§3).
+
+**L'écran ne redessine pas la page : il la reçoit.** `/api/reglages/papier-a-placer` compose son devis d'exemple sans logo et sans fond peint (`sansPapier`), et rend avec lui les deux blocs de l'en-tête tels que la fabrique les a mesurés (`trace.enTete`). pdf.js la peint sur une toile transparente, coupée en quatre morceaux (gauche, droite, corps, pied) posés sur la couleur de son allure : deux morceaux qui se chevauchent ne se cachent pas, et le fond d'image du lot 2 passera dessous.
+
+**La place s'écrit `null` tant qu'elle est celle d'aujourd'hui**, comme l'allure dont le défaut s'écrit vide : un logo changé demain reprend sa taille du jour au lieu d'une largeur figée. `lirePlaces` relit tout ce qui entre et sort de `doc_places` : une clé inconnue ne passe pas, l'angle se ramène, l'intensité se borne de 0,15 à 1, et ce qui ne se relit pas retombe sur aujourd'hui sans lever. **Sans rien placé, le PDF est identique au point près** : `boite()` rend le rectangle lui-même sans angle, et `rotate` et `opacity` ne sont passés à pdf-lib que hors défaut.
+
+**pdf-lib tourne autour du coin bas gauche, dans le sens trigonométrique** : la place se recalcule depuis le centre qu'il a choisi (θ = −a ; coin = centre − (w/2·cosθ − h/2·sinθ, w/2·sinθ + h/2·cosθ)). `test-logo-a-sa-place-pdf.ts` relit l'angle et l'opacité DANS le PDF composé, pas dans la trace.
+
+**Le logo des services à la personne suit le sien** : à sa droite, à sa gauche s'il n'a pas la place, dessous sinon ; son logo caché, il prend la place du jour.
+
+**La facture fige la place** (`factures.doc_places`, à l'émission), comme l'allure (migration 0074) : `null` veut dire la place d'avant, que toute facture plus ancienne portait, donc aucune reprise de données. L'avoir reprend celle de sa facture.
+
+**Une borne ajoutée contre la planche** : elle ne bornait que la largeur, et son logo d'essai était en largeur. Un logo debout grandi au plus mesurait 2 381 points et envoyait le nom à y = −1 602. Le bas de la boîte, tournée comprise, s'arrête au milieu de la page (`BAS_MAX_EN_TETE`) ; un logo en largeur garde toute la largeur.
+
+**Décoché « En tête de page »**, le logo quitte aussi l'écran où il rédige son devis (`devis-complet`), qui se présente comme le papier.
+
+**Migration 0222 : étendre seulement**, deux colonnes `jsonb` vides, un `CHECK` qui n'admet qu'un objet. Les lots 2 (le fond, une clé `fond`) et 3 (le texte, une clé `texte`) écriront dans la même colonne.
+

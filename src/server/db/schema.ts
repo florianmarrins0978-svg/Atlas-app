@@ -287,6 +287,12 @@ export const entreprises = pgTable("entreprises", {
   docFond: text("doc_fond"),
   docAccent: text("doc_accent"),
   /**
+   * Le logo à sa place (migration 0222). `null` : comme aujourd'hui. Relu
+   * contre une liste fermée par `lirePlaces` (`src/lib/places-du-papier.ts`),
+   * jamais lu tel quel.
+   */
+  docPlaces: jsonb("doc_places"),
+  /**
    * Les quatre couleurs du planning (migration 0113). `null` : celle de
    * l'apparence. Les règles vivent dans `src/lib/couleurs-planning.ts`.
    */
@@ -2787,6 +2793,11 @@ export const factures = pgTable(
     docTypographie: text("doc_typographie"),
     docFond: text("doc_fond"),
     docAccent: text("doc_accent"),
+    /**
+     * La place du logo le jour de l'émission (migration 0222). `null` : celle
+     * d'aujourd'hui, que toute facture émise avant ce lot portait.
+     */
+    docPlaces: jsonb("doc_places"),
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     createdBy: uuid("created_by").references(() => users.id),
