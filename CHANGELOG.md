@@ -8,6 +8,8 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-09
 
+- **Planche « Une ligne par tâche, ou tout sur une ligne »** (`appli/soignee/devis-une-ligne-ou-par-tache.html`, `appli/scripts/devis-une-ligne-ou-par-tache/`). Sa demande du jour : choisir avant que le devis dicté s'écrive. Deux places proposées, à chaque dictée ou dans Réglages, sur les vrais écrans figés. Rien n'est codé. Trouvé en figeant : une ligne ôtée du devis en base revient à l'ouverture suivante ; seule la croix la retire pour de bon. Le même jour, « la case main d'œuvre a disparu » n'a pas été reproduit sur `main` (`TODO.md`).
+
 - **La suite de la page figée mesure enfin la garde** (`scripts/test-page-figee-au-retour-e2e.ts`). Elle n'avait jamais rien mesuré : son script de page, écrit en fonction, tombait sur le `__name` de `tsx` et la page ne se croyait jamais cachée ; puis, partie dans la foulée du chargement, la page revenait dans les deux secondes de repos de `VeilleDesNouvelles`, et aucune relecture ne partait. Corrigée : script en chaîne, quatre secondes sur l'accueil avant de partir, et une patience bornée au délai de la garde plus sept secondes. **Vue rougir** sur une version bâtie sans la garde (toujours sur l'accueil 18 s après le toucher ; le planning n'y arrive qu'à 26 s), **verte deux fois** avec (8 s). Ce que la patience de 25 s évitait de voir : sans garde, la page finissait aussi par s'ouvrir, et le contrôle ne distinguait rien.
 
 ## 2026-12-08
