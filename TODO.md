@@ -1,5 +1,22 @@
 # Prochaines tâches
 
+## ⏳ UNE PLANCHE À CHOISIR (9 décembre 2026) : une apprentie dans l'équipe
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/apprentie-ecole.html`. Sa demande : *« J'ai une apprentie, il faudrait pouvoir dans les équipes cocher apprentie quand c'en est un et rentrer ses dates pour que sur le planning elle s'affiche d'une certaine couleur comme les jours fériés. Fais une planche »*. Posée sur les vrais écrans figés (base de démo, sur son « oui » du 9 décembre ; `appli/scripts/apprentie-ecole/` : `figer.mjs` nomme trois salariés inventés, Jean, Pierre et Léa, ouvre la fiche de Léa, fige décembre, « Couleurs » et le mardi 15 où M. Garnier est posé ; `composer.mjs` retouche). Tout y est vivant : décocher, changer de mode, un jour, une date, une période, une couleur repeint le mois. **Rien n'est codé.**
+
+| | Ce que la planche montre |
+|---|---|
+| Équipe | le rond de Léa ouvre sa fiche (celle de la photo) : « En apprentissage », un interrupteur ; allumé, « À l'école » et deux choix, « Par périodes » (Du, Au, une croix, « Ajouter une période ») ou « Chaque semaine » (Lun à Ven, puis Du, Au). « Annuler » devient « Fermer » : tout s'enregistre au fur et à mesure. Sous son nom : « À l'école du 14 au 18 décembre » ou « À l'école le lundi et le mardi », avec le carré violet |
+| le mois | ses jours d'école peignent la case en violet pâle, le chiffre en violet, comme le férié en bleu ; « 14 école » à côté de « 11 férié » sous le mois |
+| le jour | « Léa à l'école » à côté de la date (comme « Férié, Noël »), dans la fiche du jour et dans la liste de la semaine ; dans les salariés à cocher, « Léa à l'école » grisé, refusé |
+| Couleurs | une ligne « école » sous « férié » : nuancier, violet pâle d'office, jaune pâle, vert d'eau |
+
+**Décidé sans lui, et dit avec la planche** : le violet, parce qu'aucune couleur du mois ne lui ressemble (vert des états, bleu du férié, beige du week-end et du jour touché, or d'aujourd'hui) ; « En apprentissage », jamais « apprenti » ni « apprentie » (le genre ne se devine pas, `CLAUDE.md` §3) ; le férié l'emporte sur l'école, le week-end n'est jamais peint ; un jour d'école retire Léa des dates proposées et des cases à cocher, comme une absence.
+
+**Le piège trouvé en dessinant** : en « Chaque semaine », le lundi et le mardi des vacances de Noël se peignent aussi, alors que le CFA est fermé. « Par périodes » est exact ; le calendrier du CFA se recopie période par période. À lui dire s'il le relève, pas à corriger sans lui.
+
+**Ce que son choix ouvrira** (niveau 3 : migrations) : l'apprentissage sur le salarié (table `equipes`, sous RLS) ; ses jours d'école, soit des absences d'une nature neuve « École » **comptée travaillée** (le temps au CFA est du temps de travail, article L6222-24 du Code du travail ; même règle que Formation, `nature-absence.ts`), soit le rythme hebdomadaire et ses bornes ; une colonne « école » aux couleurs du planning (comme le férié, migration 0113) et son jeton dans les huit chartes, Nuit et Sylve comprises ; la case du mois (`MoisCharge.tsx`), la pastille (`PastilleFerie.tsx` en sert de modèle), la légende, la fiche du jour, les cases à cocher (`cocheRefusee`, `equipe-absente.ts`).
+
 ## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : les notifications sur le téléphone, SANS SMS
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Rien n'est codé.**
