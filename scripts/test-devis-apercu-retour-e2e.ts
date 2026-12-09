@@ -67,7 +67,7 @@ async function main() {
     );
   }
   const lignes = async () =>
-    (await db.query(`SELECT id, libelle FROM lignes_prix WHERE chantier_id = $1 ORDER BY rang, created_at`, [chantier]))
+    (await db.query(`SELECT id, libelle FROM lignes_prix WHERE chantier_id = $1 ORDER BY ordre, created_at`, [chantier]))
       .rows as { id: string; libelle: string }[];
   const avant = await lignes();
   const aRetirer = avant[1];
