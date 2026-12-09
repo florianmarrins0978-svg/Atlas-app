@@ -321,6 +321,13 @@ export const entreprises = pgTable("entreprises", {
    */
   rappelFactureImpayeeJours: integer("rappel_facture_impayee_jours"),
   rappelFactureRythmeJours: integer("rappel_facture_rythme_jours").notNull().default(7),
+  // Les types qui sonnent sur le téléphone (migration 0223, sa planche du
+  // 8 décembre 2026) : `TYPES_TELEPHONE`, et par défaut les seules réponses de
+  // clients. Aucun SMS (sa décision du 9 décembre).
+  notificationsTelephone: text("notifications_telephone")
+    .array()
+    .notNull()
+    .default(sql`ARRAY['reponse-devis']::text[]`),
   // Combien de chantiers menés de front. 1 par défaut — le comportement d'avant
   // la migration 0019, où une seule équipe était supposée sans le dire.
   //
@@ -2219,6 +2226,42 @@ export const rappelsVus = pgTable(
   // Un seul acquittement par rappel : deux lignes donneraient deux dates de
   // réveil, et la plus ancienne le ferait revenir alors qu'il vient d'être vu.
   (t) => [unique("rappels_vus_cible_idx").on(t.entrepriseId, t.genre, t.chantierId)]
+);
+
+/**
+ * Les appareils qui reçoivent les notifications de Cause (migration 0223).
+ * Une ligne par appareil qui a dit oui : l'adresse de son service (Apple,
+ * Google…) et les deux clés que son navigateur a rendues en s'abonnant.
+ */
+export const abonnementsNotifications = pgTable(
+  "abonnements_notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    utilisateurId: uuid("utilisateur_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    cleP256dh: text("cle_p256dh").notNull(),
+    cleAuth: text("cle_auth").notNull(),
+    creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("abonnements_notifications_appareil_unique").on(t.entrepriseId, t.endpoint)]
+);
+
+/** La mémoire de la tournée des rappels : ce qui a déjà sonné (migration 0223). */
+export const notificationsPoussees = pgTable(
+  "notifications_poussees",
+  {
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    cle: text("cle").notNull(),
+    pousseeLe: timestamp("poussee_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.entrepriseId, t.cle] })]
 );
 
 // --- Documents légaux et preuve de leur acceptation (voir docs/RGPD.md §8) ---

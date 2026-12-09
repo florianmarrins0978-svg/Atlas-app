@@ -2,7 +2,9 @@
 
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { deposerLeDevisSigne, enregistrerLAccordDuClient, enregistrerReponse } from "@/server/repositories/envois-devis";
+import { pousserLAccordDuClient, pousserLaReponseDuClient } from "@/server/repositories/notifications-telephone";
 import { logger } from "@/server/logger";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { horsProductionReelle, sourceDuVisiteur } from "@/server/source-visiteur";
@@ -129,6 +131,8 @@ export async function repondreALAccordAction(
   });
   if (!r.succes) return { erreur: MESSAGES_ACCORD[r.motif] ?? "Impossible d'enregistrer votre réponse." };
   logger.info("Réponse du client à la question des 14 jours", { choix });
+  // Son téléphone sonne APRÈS la réponse : le client n'attend pas Apple.
+  after(() => pousserLAccordDuClient(jeton));
   // La page se redessine depuis la base : ce qu'elle montre ensuite (« Jeudi
   // 10 décembre. », « Date à convenir. ») est ce que Cause a écrit, et ce que
   // le client relira en rouvrant son SMS.
@@ -201,6 +205,7 @@ export async function repondreAction(
     });
     if (!r.succes) return { erreur: MESSAGES[r.motif] ?? "Impossible d'enregistrer votre demande." };
     logger.info("Correction demandée par le client");
+    after(() => pousserLaReponseDuClient(jeton));
     return {
       succes: "Votre demande est transmise. Votre artisan corrigera le devis et vous le renverra.",
     };
@@ -210,6 +215,7 @@ export async function repondreAction(
     const r = await enregistrerReponse(jeton, { decision: "refuse" as const, precision, ...preuve });
     if (!r.succes) return { erreur: MESSAGES[r.motif] ?? "Impossible d'enregistrer votre réponse." };
     logger.info("Devis refusé par le client");
+    after(() => pousserLaReponseDuClient(jeton));
     // Pas de revalidatePath ici : re-rendre la page la ferait basculer sur
     // l'écran « déjà répondu » et remplacerait le formulaire AVANT que le
     // client ait vu sa confirmation. Il la verra au prochain chargement, s'il
@@ -248,5 +254,8 @@ export async function repondreAction(
   }
 
   logger.info("Devis accepté par le client", { contreProposee: r.contreProposee });
+  // Son téléphone sonne APRÈS la réponse, comme pour les deux autres : la
+  // page du client n'attend pas le service de notification.
+  after(() => pousserLaReponseDuClient(jeton));
   return { succes: "C'est noté. Votre artisan est prévenu.", accepte: true };
 }

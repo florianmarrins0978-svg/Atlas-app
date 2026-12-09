@@ -24,7 +24,7 @@ import { rappelsEnCours, retoursPasRecusEnCours } from "@/server/repositories/ra
 import { reglesDuRetour } from "@/server/regles-du-retour";
 import { jourLisibleCourt } from "@/lib/mois";
 import { depuisCombien, joursEcoules } from "@/lib/rappels";
-import { enEuros } from "@/lib/euros";
+import { rappelAffiche } from "@/lib/cartes-de-l-accueil";
 import Notifications from "./Notifications";
 import { after } from "next/server";
 import { accordEnMots, PREVENIR_JOURS_AVANT } from "@/lib/accord-bancaire";
@@ -300,38 +300,9 @@ export default async function ChantiersPage() {
             }
             // Le délai est mis en mots ICI, au serveur : l'écran n'a pas à
             // recalculer une durée et à en donner une seconde version.
-            rappels={rappels.map((r) => ({
-              genre: r.genre,
-              chantierId: r.chantierId,
-              chantierNom: r.chantierNom,
-              depuisTexte: depuisCombien(maintenant, r.depuis),
-              depuisJours: joursEcoules(maintenant, r.depuis),
-              // **Pour RANGER, jamais pour écrire.** L'accueil met le plus
-              // récent en haut depuis le 26 août 2026, et il doit pouvoir
-              // comparer un rappel à une réponse de client : sans cette date,
-              // les deux sortes n'ont rien de commun et l'ordre ne peut se
-              // décider que par sorte — ce qu'il a signalé.
-              //
-              // Le délai reste mis en mots ICI, juste au-dessus : l'écran n'en
-              // donne pas une seconde version.
-              quand: r.depuis.getTime(),
-              // **Les montants sont mis en forme ICI, au serveur.** Deux mises
-              // en forme du même nombre — une au serveur, une à l'écran —
-              // finiraient par afficher deux sommes différentes sur la même
-              // carte, et il chercherait laquelle est juste.
-              facture: r.facture
-                ? {
-                    id: r.facture.id,
-                    numero: r.facture.numero,
-                    resteDu: enEuros(r.facture.resteDuCts / 100),
-                    total: enEuros(r.facture.totalCts / 100),
-                    // Partielle : un règlement est déjà arrivé, donc le reste
-                    // diffère du total. C'est ce qui décide d'écrire « restant
-                    // sur … » plutôt qu'un montant seul.
-                    partielle: r.facture.resteDuCts !== r.facture.totalCts,
-                  }
-                : undefined,
-            })).concat(
+            // Mis en mots au serveur, par la règle que la tournée des
+            // notifications lit aussi (`rappelAffiche`).
+            rappels={rappels.map((r) => rappelAffiche(r, maintenant)).concat(
               retoursManques.map((r) => {
                 // Midi à Paris : l'instant sert à RANGER la carte parmi les
                 // autres, jamais à l'écrire.

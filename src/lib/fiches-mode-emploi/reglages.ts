@@ -604,6 +604,22 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     source: "src/app/reglages/notifications/NotificationsClient.tsx",
     preuves: ["Chantier sans devis", "Devis sans réponse", "Chantier fini, pas facturé", 'role="switch"'],
   },
+  {
+    id: "reglages-notifications-telephone",
+    ecran: "Notifications",
+    ou: `${R}, puis Notifications, en haut`,
+    intitule: "Recevoir les notifications sur le téléphone, même Cause fermé",
+    motsCles: ["notification", "notifications", "telephone", "sonner", "ferme", "iphone", "android", "verrouille", "essai", "push"],
+    geste:
+      "Dans « Sur ce téléphone », allumez « Notifications » puis touchez Autoriser. " +
+      "Sous chaque rappel, allumez « Notification » pour ce qui doit sonner, et touchez « M'envoyer un essai » pour voir.",
+    reserve: "Sur iPhone, ajoutez d'abord Cause à l'écran d'accueil. Par défaut, seules les réponses de clients sonnent.",
+    source: "src/app/reglages/notifications/SurCeTelephone.tsx",
+    preuves: ["Sur ce téléphone", "Sur le téléphone", "M&apos;envoyer un essai"],
+    ailleurs: [
+      { source: "src/lib/notifications-telephone.ts", preuves: ["Ajoutez d'abord Cause à l'écran d'accueil", '["reponse-devis"]'] },
+    ],
+  },
   // --- Mon agenda -------------------------------------------------------------
   // Réécrit le 26 septembre 2026 avec l'écran : une ligne par agenda, un bouton,
   // et le volet « Gérer » (planche `appli/mon-agenda-simple.html`, A).

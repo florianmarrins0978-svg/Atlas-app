@@ -34,6 +34,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["comment reprendre l'allure de mon devis en photo", "reglages-allure-photo"],
     ["combien de chantiers partent en même temps, où je règle ça", "reglages-equipe"],
     ["comment couper les notifications", "reglages-notifications"],
+    ["recevoir les notifications sur mon téléphone même Cause fermé", "reglages-notifications-telephone"],
     ["comment ouvrir l'assistant", "assistant-ouvrir"],
     ["reprendre la ligne d'élagage du devis d'un autre client", "assistant-copier-ligne"],
   ],

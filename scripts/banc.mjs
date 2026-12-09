@@ -49,6 +49,7 @@ import {
 } from "./verrou-construction.mjs";
 import { quoiServir, echangerLesDossiers, servableParCeNext } from "./relais-version-batie.mjs";
 import { portLibre } from "./port-libre.mjs";
+import { clesDeLEspace } from "./cles-notifications.mjs";
 
 const PORT = process.env.PORT ?? "3000";
 const SANTE = `http://127.0.0.1:${PORT}/api/health/live`;
@@ -995,13 +996,27 @@ try {
   const sansPlafond = chemin ? path.join(path.dirname(chemin), "ia-sans-plafond") : "";
   if (sansPlafond && existsSync(sansPlafond)) process.env.ATLAS_IA_SANS_PLAFOND = readFileSync(sansPlafond, "utf8").trim();
   // **`CRON_SECRET` non plus ne vient plus du dépôt public** (audit, E15 et
-  // E1) : il ouvre la purge planifiée, sur un port public. Rien ne l'appelle
-  // sur son espace ; il reçoit quand même une valeur à lui, créée une fois et
-  // rangée à côté de la clé de session, comme elle.
+  // E1) : il ouvre les tâches planifiées, sur un port public. Il reçoit une
+  // valeur à lui, créée une fois et rangée à côté de la clé de session, comme
+  // elle ; la tournée des notifications (plus bas) s'en sert.
   if (chemin) {
     const cron = path.join(path.dirname(chemin), "cron-secret");
     if (!existsSync(cron)) writeFileSync(cron, randomBytes(32).toString("base64url"), { mode: 0o600 });
     process.env.CRON_SECRET = readFileSync(cron, "utf8").trim();
+    // **Les clés des notifications sur le téléphone** (9 décembre 2026),
+    // rangées au même endroit : créées au premier allumage, gardées ensuite,
+    // car une paire changée rendrait muets les téléphones abonnés. Une valeur
+    // déjà posée dans l'environnement l'emporte. Un fichier abîmé se dit par
+    // son nom et laisse partir le serveur : l'écran dira « Indisponible ».
+    if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
+      try {
+        const cles = clesDeLEspace(path.dirname(chemin));
+        process.env.VAPID_PUBLIC_KEY = cles.publique;
+        process.env.VAPID_PRIVATE_KEY = cles.privee;
+      } catch (erreur) {
+        console.error(`⚠ Notifications sur le téléphone indisponibles : ${erreur instanceof Error ? erreur.message.split("\n")[0] : erreur}`);
+      }
+    }
   }
 } catch (erreur) {
   console.error(`⚠ Clé de l'espace non posée (${erreur instanceof Error ? erreur.message.split("\n")[0] : erreur}) : l'ancienne sert encore.`);
@@ -1009,6 +1024,30 @@ try {
 
 let serveur = modeDeveloppement ? lancerDev() : lancerBati();
 noterEtape("serveur lancé");
+
+// **LA TOURNÉE DES NOTIFICATIONS, toutes les heures** (9 décembre 2026).
+//
+// Un rappel naît quand un jour passe, sans que personne n'ouvre rien : il faut
+// donc quelqu'un pour aller voir. En production, c'est le planificateur de
+// l'hébergeur qui appelle `/api/cron/notifications` ; sur son espace, c'est
+// ce script, qui vit aussi longtemps que le serveur. La route décide seule de
+// l'heure (rien entre 20 h et 8 h) et de ce qui a déjà sonné : appelée trop
+// souvent, elle ne redit rien.
+//
+// Un échec se dit et n'arrête rien : la tournée suivante rattrape.
+setInterval(() => {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return;
+  fetch(`http://127.0.0.1:${PORT}/api/cron/notifications`, {
+    method: "POST",
+    headers: { "x-cron-secret": secret },
+    signal: AbortSignal.timeout(120_000),
+  })
+    .then((reponse) => {
+      if (!reponse.ok) console.error(`⚠ Tournée des notifications : réponse ${reponse.status}.`);
+    })
+    .catch((erreur) => console.error(`⚠ Tournée des notifications injoignable (${erreur instanceof Error ? erreur.message : erreur}).`));
+}, 60 * 60 * 1000).unref();
 let enBascule = false;
 // Ce qui SERT réellement, à cet instant — pas ce qu'on espérait servir. La
 // bascule peut échouer (le port n'est pas rendu) : l'annonce doit alors dire

@@ -3,6 +3,7 @@ import { colors, font } from "@/lib/design-tokens";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { estProprietaire } from "@/server/autorisation";
 import { lireReglagesRappels } from "@/server/repositories/rappels";
+import { lireEtatTelephone } from "@/server/repositories/notifications-telephone";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
 import NotificationsClient from "./NotificationsClient";
 import { garderLaPage } from "@/server/garde-page";
@@ -65,14 +66,14 @@ export default async function NotificationsPage() {
     );
   }
 
-  const reglages = await lireReglagesRappels(ctx);
+  const [reglages, telephone] = await Promise.all([lireReglagesRappels(ctx), lireEtatTelephone(ctx)]);
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
       {/* Plus de « MOI » doré sous le titre : le titre suffit, comme sur le
           sommaire (sa planche soignée du 26 octobre 2026). */}
       <EnTeteEcran allure="soignee" titre="Notifications" retour={{ href: "/reglages", libelle: "Retour aux réglages" }} />
-      <NotificationsClient initial={reglages} />
+      <NotificationsClient initial={reglages} telephone={telephone} />
     </div>
   );
 }

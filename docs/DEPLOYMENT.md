@@ -11,6 +11,17 @@
   `NODE_ENV=production` — voir `src/server/env.ts`).
 - `CRON_SECRET` généré (16+ caractères), injecté au service de planification
   externe (cron de la plateforme, GitHub Actions schedule, etc.).
+- **Deux travaux planifiés**, tous deux en `POST` avec l'en-tête
+  `x-cron-secret: $CRON_SECRET` et `curl --fail` : `/api/cron/purge-fichiers`
+  une fois par jour (`docs/DEPLOIEMENT-PURGE.md`), et
+  `/api/cron/notifications` **une fois par heure** (la tournée des rappels sur
+  le téléphone ; elle ne pousse rien hors de 8 h à 20 h, heure de Paris, et ne
+  repousse jamais deux fois le même rappel).
+- `VAPID_PUBLIC_KEY` et `VAPID_PRIVATE_KEY` (facultatives) : une paire générée
+  **une seule fois** par `node scripts/cles-notifications.mjs`, rangée dans le
+  gestionnaire de secrets. En changer désabonne tous les téléphones déjà
+  enregistrés. Sans elles, l'application démarre, et l'interrupteur « Sur ce
+  téléphone » dit « Pas encore en service sur Cause. ».
 - **Deux fournisseurs d'IA retenus, avec leurs clés.** `LLM_PROVIDER` +
   `TRANSCRIPTION_PROVIDER`, et la clé que chacun exige. L'application refuse de
   démarrer en production si l'un vaut `dev`, porte un nom inconnu, ou n'a pas sa
@@ -50,7 +61,8 @@ Dans cet ordre, avant de router du trafic réel vers la nouvelle version :
    (jamais un compte client réel) et vérifier l'accès au tableau de bord.
 4. Vérifier qu'un appel à `/api/cron/purge-fichiers` sans le bon secret
    renvoie bien `401` (confirme que la protection est active après
-   déploiement, pas seulement en local).
+   déploiement, pas seulement en local). Même contrôle sur
+   `/api/cron/notifications`.
 
 ## 4. Stratégie de rollback
 
