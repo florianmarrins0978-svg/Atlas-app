@@ -8,7 +8,7 @@ Sa demande : *« on peut choisir qu'une demi-journée ou 1 journée, faut pouvoi
 
 Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*, puis : *« ça a re supprimé »*.
 
-**La cause, prouvée** : `devisAPreparer` prenait « zéro ligne » pour « dictée jamais chiffrée ». Un devis qu'il vidait se rechiffrait donc à la relecture suivante de l'écran. Corrigé : brouillon confirmé et aucune question ouverte, on ne relance pas (`devis-complet/page.tsx`). `test-devis-dictee-videe-e2e` : **rouge sur le code d'avant** (« les lignes de la dictée sont revenues en base »), **vert sur le correctif**. Joué avec son « oui » du 9 décembre (étape 1 seulement).
+**La cause, prouvée** : `devisAPreparer` prenait « zéro ligne » pour « dictée jamais chiffrée ». Un devis qu'il vidait se rechiffrait donc à la relecture suivante de l'écran. Corrigé : brouillon confirmé et aucune question ouverte, on ne relance pas (`src/app/chantiers/[id]/devis-complet/page.tsx`). `test-devis-dictee-videe-e2e` : **rouge sur le code d'avant** (« les lignes de la dictée sont revenues en base »), **vert sur le correctif**. Joué avec son « oui » du 9 décembre (étape 1 seulement).
 
 **Écartée, mesurée** : la piste du cache au retour de l'aperçu. `test-devis-apercu-retour-e2e` est vert sans correctif : sans dictée, retouche et retrait tiennent, à l'écran comme en base. Rien à corriger là.
 
