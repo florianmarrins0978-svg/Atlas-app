@@ -1,5 +1,9 @@
 # État du projet
 
+## SON ESPACE NE RESTE PLUS EN RETARD (9 décembre 2026) : CODÉ, NIVEAU 2, PAS ENCORE SUR `main`
+
+La fiche de l'allumage et la mise à jour ne se disputent plus `origin/main` : la fiche regarde le distant sous une référence à elle, et la mise à jour dit sa vraie raison quand elle refuse (`ARCHITECTURE.md` §681). Suite de la mise à jour rouge puis verte. `verifier:avant-fusion` attend son « oui » (il joue les suites base).
+
 ## HUIT LOTS RÉUNIS POUR UNE SEULE BATTERIE (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, TROISIÈME BATTERIE VERTE
 
 Son ordre : *« Prends la session 5 et 6 avec toi et fusionne-les et joue une seule batterie pour vous trois. »* Sur `claude/magical-cerf-2e30xe` : le devis sans date, l'accord avant le délai, les notifications sur le téléphone ; le logo à sa place et les PDF (session 6) ; « Ajouter » dans la carte, Poser et la durée, le jour touché à l'envoi (session 5). Batterie du 9 décembre : 231 suites navigateur sur 237 et trois suites base rouges, aucune dans l'application (`docs/lot-trois-sessions-une-batterie.md`). Seconde batterie sur son « oui » : 692 suites base sur 692, 235 navigateur sur 237. L'un des deux rouges était un vrai défaut (L'allure gardait l'ancien aperçu du logo au retour de « Placer mon logo »), corrigé par `revalidatePath` ; l'autre, un contrôle. Troisième batterie, sur son « oui » : 692 suites base sur 692, 237 navigateur sur 237, connexion derrière un proxy verte. Sur `main` le 9 décembre (commit `c255e1539`). Écrans touchés pas encore regardés à la main ; la notification sur un vrai iPhone se vérifie sur son espace.
