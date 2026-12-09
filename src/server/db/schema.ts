@@ -306,7 +306,7 @@ export const entreprises = pgTable("entreprises", {
   logoStorageKey: text("logo_storage_key"),
   logoMime: text("logo_mime"),
   /**
-   * L'image propre du fond de page (migration 0224). NULL : le fond porte son
+   * L'image propre du fond de page (migration 0227). NULL : le fond porte son
    * logo. Sa place est dans `doc_places`, sous `fond`.
    */
   fondStorageKey: text("fond_storage_key"),

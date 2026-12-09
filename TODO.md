@@ -212,7 +212,7 @@ Planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-d
 | Lot | Ce qu'il porte | Où il en est |
 |---|---|---|
 | 1, le logo d'en-tête | glisser, tirer le coin, tourner à deux doigts, « Visibilité », « En tête de page », « Remettre le logo comme aujourd'hui », l'en-tête qui s'écarte, l'aperçu de « L'allure », la place figée sur la facture, **plusieurs logos** (quatre au plus, rail, un interrupteur par logo) | **CODÉ LE 9 décembre**, colonne `doc_places` et table `logos_documents` (migration 0222, étendre seulement). Sur `main` le 9 décembre, batterie verte ; écran pas encore regardé à la main |
-| 2, le fond de page | « En fond de page », sa propre image (« Changer », « Mon logo »), place, angle, visibilité, sur chaque page | **codé le 9 décembre** sur `claude/epic-turing-mocctu` (§678, migration 0224) ; suite base, suite navigateur et batterie en attente de son « oui » |
+| 2, le fond de page | « En fond de page », sa propre image (« Changer », « Mon logo »), place, angle, visibilité, sur chaque page | **codé le 9 décembre** sur `claude/epic-turing-mocctu` (§678, migration 0227) ; suite base, suite navigateur et batterie en attente de son « oui » |
 | 3, le texte encadré | vingt polices, taille, couleur, gras, italique, souligné, surligné, alignement, « Arquer » au doigt | **codé le 9 décembre**, même branche, même batterie ; l'italique est une pente de 14°, comme le navigateur la donne |
 
 **Le logo sort du papier** (sa demande du 9 décembre : *« couper mon logo en deux parce que je veux le mettre trop en haut »*) : **codé le 9 décembre**, même branche, même batterie (§679). Le cas de la suite navigateur qui le tire au-delà du coin est écrit, pas joué.

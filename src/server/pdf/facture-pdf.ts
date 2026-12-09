@@ -116,7 +116,7 @@ export type OptionsFacturePdf = {
   places?: PlacesDuPapier | null;
   /** Ses logos en plus (migration 0222) : ceux que la place figée allume. */
   autresLogos?: OptionsDocument["autresLogos"];
-  /** L'image propre du fond de page (migration 0224), quand la place figée la porte. */
+  /** L'image propre du fond de page (migration 0227), quand la place figée la porte. */
   imageDuFond?: LogoDocument | null;
   /** L'attestation décennale figée sur cette facture, lue par le dépôt. */
   attestation?: AttestationDocument | null;

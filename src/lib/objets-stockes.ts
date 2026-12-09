@@ -72,7 +72,7 @@ export const COLONNES_OBJET: readonly ColonneObjet[] = [
     absenceNormale: true,
     raisonAbsence: "une entreprise n'est pas obligée d'avoir un logo",
   },
-  // L'image propre du fond de page (migration 0224, 9 décembre 2026).
+  // L'image propre du fond de page (migration 0227, 9 décembre 2026).
   {
     table: "entreprises",
     colonne: "fond_storage_key",

@@ -237,7 +237,7 @@ export type EtatDesLogos =
       ok: true;
       logos: LogoPose[];
       places: PlacesDuPapier | null;
-      /** L'image propre du fond de page (migration 0224), ou `null` : il porte son logo. */
+      /** L'image propre du fond de page (migration 0227), ou `null` : il porte son logo. */
       fond: string | null;
     }
   | { ok: false; raison: string };

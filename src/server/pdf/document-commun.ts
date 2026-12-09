@@ -364,7 +364,7 @@ export type TraceDocument = {
    */
   logos: ImageTrace[];
   /**
-   * Le fond de page (migration 0224), une entrée par page où il est posé :
+   * Le fond de page (migration 0227), une entrée par page où il est posé :
    * il doit être sur CHAQUE page, et une page qui l'aurait perdu se verrait.
    */
   imagesDeFond: (ImageTrace & { page: number })[];
@@ -1204,7 +1204,7 @@ export type OptionsDocument = {
    */
   autresLogos?: { id: string; logo: LogoDocument | null }[];
   /**
-   * L'IMAGE PROPRE DU FOND DE PAGE (migration 0224), quand il lui en a donné
+   * L'IMAGE PROPRE DU FOND DE PAGE (migration 0227), quand il lui en a donné
    * une. Le fond ne la porte que si sa place le dit (`places.fond.autre`) ;
    * sinon il porte son logo. Le nom évite `fond`, qui est déjà la couleur du
    * papier dans l'allure.

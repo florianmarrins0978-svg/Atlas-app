@@ -2,7 +2,7 @@
 
 ## LE LOGO À SA PLACE, LOTS 2 ET 3, ET « PLACER MON LOGO » SUR SON VRAI DEVIS (9 décembre 2026) : CODÉS ET RÉUNIS SUR `claude/epic-turing-mocctu`, PAS EN LIGNE
 
-Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-a-sa-place-lots-2-et-3.md`). Niveau 3 (`drizzle/0224`, devis et facture) : **la batterie attend son « oui »**, rien n'a été lancé. Avant d'y toucher :
+Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-a-sa-place-lots-2-et-3.md`). Niveau 3 (`drizzle/0227`, devis et facture) : **la batterie attend son « oui »**, rien n'a été lancé. Avant d'y toucher :
 
 - **le texte se compose dans `src/lib/texte-de-la-page.ts`, et nulle part ailleurs** : l'écran et le PDF ne diffèrent que par la mesure d'une lettre (toile ou `fontkit`, le même fichier) ; une seconde composition lui montrerait une boîte que son devis n'a pas ;
 - **`fond.autre` vient de la base** (`placerLesLogos`), jamais de l'écran ;

@@ -602,7 +602,7 @@ export async function allureDesDocuments(
     logo: await logoLu(e.logoStorageKey, e.logoMime),
     places: lirePlaces(e.places),
     autresLogos,
-    // L'image propre du fond (migration 0224) : illisible, le fond part sans
+    // L'image propre du fond (migration 0227) : illisible, le fond part sans
     // elle, et le journal le dit, comme pour un logo.
     imageDuFond: await logoLu(e.fondStorageKey, e.fondMime, "Image du fond de page"),
   };

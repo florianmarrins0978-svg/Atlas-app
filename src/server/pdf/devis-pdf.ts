@@ -170,7 +170,7 @@ export type OptionsDevisPdf = {
   places?: PlacesDuPapier | null;
   /** Ses logos en plus (migration 0222). Suivent le logo. */
   autresLogos?: OptionsDocument["autresLogos"];
-  /** L'image propre du fond de page (migration 0224). Suit le logo. */
+  /** L'image propre du fond de page (migration 0227). Suit le logo. */
   imageDuFond?: LogoDocument | null;
   /**
    * La page sans son fond peint : l'écran « Placer mon logo » seul

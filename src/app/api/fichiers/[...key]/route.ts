@@ -107,7 +107,7 @@ export async function autoriseLectureDuFichier(ctx: Ctx, storageKey: string): Pr
       .where(and(eq(entreprises.id, ctx.entrepriseId), eq(entreprises.logoStorageKey, storageKey)))
       .limit(1);
     if (e) return true;
-    // L'image propre du fond de page (migration 0224) vit sur la même ligne :
+    // L'image propre du fond de page (migration 0227) vit sur la même ligne :
     // même filtre écrit en toutes lettres, pour la même fuite.
     const [fond] = await tx
       .select({ id: entreprises.id })

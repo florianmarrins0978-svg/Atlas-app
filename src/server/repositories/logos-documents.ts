@@ -61,7 +61,7 @@ export async function sesLogos(
       ...(e?.cle ? [{ id: null, cle: e.cle }] : []),
       ...enPlus.map((l) => ({ id: l.id, cle: l.storageKey })),
     ];
-    // L'image propre du fond (migration 0224), ou rien : il porte alors son logo.
+    // L'image propre du fond (migration 0227), ou rien : il porte alors son logo.
     return { logos, places: lirePlaces(e?.places), fond: e?.fond ?? null };
   });
 }
@@ -187,7 +187,7 @@ export async function placerLesLogos(ctx: Ctx, saisie: PlacesDuPapier | null): P
 }
 
 /**
- * L'image propre du fond (migration 0224) et sa place, écrites ENSEMBLE :
+ * L'image propre du fond (migration 0227) et sa place, écrites ENSEMBLE :
  * `image` à `null` le rend à son logo. Rend la clé de l'image qu'il portait,
  * que l'action efface APRÈS (la règle du logo : jamais une ligne qui pointe
  * vers un fichier parti).

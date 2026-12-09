@@ -14,7 +14,7 @@
 |---|---|---|
 | « En fond de page » sous ton logo | fait, sur « Placer mon logo » **et** dans « Mon logo » de L'allure | `PlacerClient.tsx`, `AllureClient.tsx` |
 | par défaut, ton logo | fait | `fondDuJour` |
-| « Changer » : une image à toi pour le fond | fait, une photo ou un PDF, rangée à part de ton logo | `changerFondAction`, migration 0224 |
+| « Changer » : une image à toi pour le fond | fait, une photo ou un PDF, rangée à part de ton logo | `changerFondAction`, migration 0227 |
 | « Mon logo » pour y revenir | fait, l'image du fond est alors effacée | `fondSurMonLogoAction` |
 | glisser, grandir jusqu'à trois fois la page, déborder | fait, 60 points (ou sa moitié, s'il est petit) en restent toujours sur la page | `places-du-papier.ts` |
 | tourner à deux doigts | fait, aimanté à l'endroit et au quart de tour | `PlacerClient.tsx` |
