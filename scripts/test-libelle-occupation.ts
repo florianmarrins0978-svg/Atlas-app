@@ -124,10 +124,20 @@ cas("aucune durée n'écrit « jour » là où la liste dit « journée »", () 
   assert.equal(libelleDureeCourt(1), "½ journée");
   assert.equal(libelleDureeCourt(2), "1 journée");
   assert.equal(libelleDureeCourt(4), "2 jours");
-  // Impaires : impossibles à CHOISIR, possibles à DICTER (« une journée et
-  // demie » → 3). Une ligne muette vaudrait pire qu'un mot approximatif.
   assert.equal(libelleDureeCourt(3), "1 journée ½");
   assert.equal(libelleDureeCourt(5), "2 jours ½");
+});
+
+// **Sa demande du 9 décembre 2026 :** *« on peut choisir qu'une demi-journée ou
+// 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou
+// 2,5 journée »*. La molette allait de la demi-journée aux jours entiers : une
+// journée et demie se dictait, mais ne se choisissait pas.
+cas("la molette avance par demi-journée, de ½ journée à 200 jours", () => {
+  const crans = DUREES.map((d) => d.demiJournees);
+  assert.deepEqual(crans, Array.from({ length: 400 }, (_, i) => i + 1));
+  assert.equal(DUREES.find((d) => d.demiJournees === 3)?.libelle, "1 journée ½");
+  assert.equal(DUREES.find((d) => d.demiJournees === 5)?.libelle, "2 jours ½");
+  assert.equal(DUREES[DUREES.length - 1].libelle, "200 jours");
 });
 
 // ── Ce qui existait avant les créneaux, et ne doit pas changer de sens ──────

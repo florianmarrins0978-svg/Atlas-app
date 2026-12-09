@@ -437,7 +437,8 @@ export function ditLaDuree(duree: number): string {
   if (duree <= 1) return "une demi-journée";
   if (duree === 2) return "une journée";
   if (duree === 3) return "une journée et demie";
-  return `${Math.ceil(duree / 2)} jours`;
+  if (duree % 2 === 1) return `${Math.floor(duree / 2)} jours et demi`;
+  return `${duree / 2} jours`;
 }
 
 export function ditLeQuand(moment: Demi, duree: number): string {

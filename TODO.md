@@ -1,5 +1,9 @@
 # Prochaines tâches
 
+## ⏳ LA DURÉE PAR DEMI-JOURNÉE : CODÉE LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+
+Sa demande : *« on peut choisir qu'une demi-journée ou 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou 2,5 journée »*. Codé sur `claude/bold-davinci-ak7p4u` : la molette `DUREES` propose chaque demi-journée, `ditLaDuree` dit « 2 jours et demi ». Suites pures vertes, `tsc` vert. **Reste :** son « oui », `npm run verifier:avant-livraison` (niveau 3, rayon de 165 points d'entrée), regarder l'écran d'envoi (`npm run voir`), puis `main`. **Pas touché, à lui demander** : le compteur de la feuille « Main d'œuvre » du devis (`DUREES_MAIN_OEUVRE`) va aussi de ½ journée à 1, 2, 3 jours.
+
 ## ⏳ APERÇU PUIS RETOUR : LE DEVIS REVIENT TEL QU'IL ÉTAIT AVANT SES RETOUCHES (signalé le 9 décembre 2026)
 
 Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*.

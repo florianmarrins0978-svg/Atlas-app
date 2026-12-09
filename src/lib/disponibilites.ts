@@ -745,11 +745,10 @@ export function phraseJourComplet(demiJournees: number): string {
  * a dû le redire. Recopier ces mots à la main, c'est reprogrammer cet
  * aller-retour.
  *
- * **Le repli n'est pas décoratif.** `DUREES` ne propose que la demi-journée
- * puis des jours entiers, mais `dureeEnDemiJournees` peut rendre un nombre
- * IMPAIR à partir d'une durée dictée (« une journée et demie » → 3). Une durée
- * impossible à choisir reste possible à recevoir, et une ligne muette vaudrait
- * pire qu'un mot approximatif.
+ * **Le repli n'est pas décoratif.** `DUREES` s'arrête à 200 jours, mais une
+ * durée dictée peut aller au-delà : une durée impossible à choisir reste
+ * possible à recevoir, et une ligne muette vaudrait pire qu'un mot
+ * approximatif.
  */
 export function libelleDureeCourt(demiJournees: number): string {
   const n = Math.max(1, Math.trunc(demiJournees));
