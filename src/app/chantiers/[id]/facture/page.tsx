@@ -244,6 +244,7 @@ export default async function FacturePage({
                   lignes: existante.lignes.map((l) => ({
                     id: l.id,
                     libelle: l.libelle,
+                    miseEnForme: l.miseEnForme,
                     montant: l.montant,
                     // Sous le nom, en petit : « 120 m² à 6,50 € » (sa planche
                     // du 2 novembre 2026, `detailDeLaLigne`).

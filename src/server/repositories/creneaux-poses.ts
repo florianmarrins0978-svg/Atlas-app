@@ -120,7 +120,8 @@ export async function reporterLesEquipes(
     .where(
       and(eq(equipesDuChantier.entrepriseId, entrepriseId), eq(equipesDuChantier.chantierId, chantierId))
     );
-  const plates: LigneEquipe<string>[] = lignes.map((l) => ({
+  // `null` est le patron (migration 0216) : il se reporte comme un salarié.
+  const plates: LigneEquipe<string | null>[] = lignes.map((l) => ({
     jour: l.jour,
     demi: l.demi as Moment,
     equipe: l.equipeId,

@@ -16,7 +16,12 @@ import { construireConsigneMetier } from "../../../lib/consigne-metier";
 import { estTranscriptionSimulee } from "../providers/transcription/dev";
 import type { PropositionExtraction, LigneExtraite } from "../schemas/extraction";
 import { structureDeLaPrestation } from "../../../lib/prestation-structuree";
-import { prestationCorrespondante, enrichissementPossible } from "../../../lib/correspondance-prestation";
+import {
+  prestationCorrespondante,
+  enrichissementPossible,
+  type PrestationExistante,
+} from "../../../lib/correspondance-prestation";
+import { liensDAccompagnement } from "../../../lib/accessoire-et-son-travail";
 import { logger } from "../../logger";
 
 export type ResultatGeneration =
@@ -164,12 +169,21 @@ export async function confirmerBrouillon(ctx: Ctx, chantierId: string): Promise<
   const prestationsDejaLa = [...dejaPrestations];
 
   const prestationsCreees = [];
+  /** L'identifiant de chaque ligne de la dictée, au même rang : les liens s'y lisent ensuite. */
+  const idsDeLaDictee: (string | null)[] = [];
+  /** Les prestations déjà là qui ont reçu une ligne de cette dictée. */
+  const retrouvees = new Map<string, PrestationExistante>();
   for (const ligne of contenu.prestations) {
     const libelle = libelleAvecQuantite(ligne);
-    if (!libelle) continue;
+    if (!libelle) {
+      idsDeLaDictee.push(null);
+      continue;
+    }
 
     const existante = prestationCorrespondante(libelle, prestationsDejaLa);
+    idsDeLaDictee.push(existante?.id ?? null);
     if (existante) {
+      retrouvees.set(existante.id, existante);
       // **On complète ce qui est vide, on ne remplace jamais ce qui est posé.**
       // C'est ce qui protège une correction humaine sans avoir à savoir qui
       // l'a écrite : le dépôt n'a aucune colonne de provenance.
@@ -195,7 +209,19 @@ export async function confirmerBrouillon(ctx: Ctx, chantierId: string): Promise<
     // perdre à une haie son prix au mètre linéaire, sur un devis qui part chez
     // un client. Les deux cohabitent le temps que les lecteurs migrent.
     const creee = await ajouterPrestation(ctx, chantierId, libelle, structureDeLaPrestation(ligne));
+    idsDeLaDictee[idsDeLaDictee.length - 1] = creee.id;
     prestationsCreees.push(creee);
+  }
+
+  // **Le travail que chaque accessoire sert** (sa capture du 8 décembre 2026) :
+  // posé après coup, parce qu'il désigne une ligne de la même dictée, qui
+  // n'avait pas encore d'identifiant. Comme le reste, un lien déjà posé ne se
+  // remplace pas, et une prestation qu'il a corrigée lui-même n'en reçoit pas.
+  for (const [rang, accompagneId] of liensDAccompagnement(contenu.prestations, idsDeLaDictee)) {
+    const id = idsDeLaDictee[rang]!;
+    const deja = retrouvees.get(id);
+    if (deja && (deja.accompagneId || deja.corrigeParHumain)) continue;
+    await completerPrestation(ctx, id, { accompagneId });
   }
   const materielCree = [];
   for (const ligne of contenu.materiel) {

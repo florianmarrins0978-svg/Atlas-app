@@ -2,7 +2,7 @@
 
 ## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
 
-`ARCHITECTURE.md` §653, `docs/lot-ecrans-plus-rapides.md`. Même branche que §652, niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+`ARCHITECTURE.md` §668, `docs/lot-ecrans-plus-rapides.md`. Même branche que §667, niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
 
 - **une question sur la personne connectée se pose à `lirePersonne`** (`src/server/repositories/personne.ts`), jamais par une lecture à côté : code e-mail, compte, conditions acceptées, coupure des jetons, première adhésion, charte. Une colonne neuve s'y ajoute, et `test-personne-db` la compare à la base ;
 - **une colonne dans une sous-requête s'écrit avec `qualifiee()`** : drizzle omet la table, et la comparaison se fait alors dans la mauvaise ;
@@ -12,7 +12,7 @@
 
 ## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
 
-`ARCHITECTURE.md` §652, `docs/lot-ecrans-plus-rapides.md`. Niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+`ARCHITECTURE.md` §667, `docs/lot-ecrans-plus-rapides.md`. Niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
 
 - **`lireLEcran(ctx, fn)` ne change aucun dépôt** : `withEntreprise` regarde s'il est appelé dans un écran ouvert pour la même personne et la même entreprise, sans option, et y lit ; sinon il ouvre sa transaction comme avant ;
 - **n'y mettre que des lectures** : un appel extérieur tiendrait la connexion, une écriture serait refusée puis rejouée (juste, mais deux fois plus long). Dans Terminés, la relève de l'Urssaf reste dehors ;
@@ -23,12 +23,111 @@
 
 ## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
 
-`ARCHITECTURE.md` §650 et §651. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
+`ARCHITECTURE.md` §665 et §666. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
 
 - **la garde regarde le GESTE** (`onRouterTransitionStart` dans `src/instrumentation-client.ts`), pas une requête : ce qui retient un lien change d'un écran à l'autre. Ne pas la remplacer par une enveloppe de `fetch`, qui toucherait l'envoi des photos ;
 - **elle ne vaut qu'après une longue absence** (une minute, puis deux minutes de fenêtre, huit secondes de patience : `src/lib/retour-de-veille.ts`). L'étendre à toute heure rechargerait des pages lentes de chantier ;
-- **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §650. Une page figée sans absence n'est pas ce cas-là ;
-- **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§651) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
+- **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §665. Une page figée sans absence n'est pas ce cas-là ;
+- **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§666) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
+
+## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous, et que l'accessoire lié de la session 4 (`claude/funny-archimedes-npxr6r`, fusionnée ici sur sa demande : *« fusionne-les et joue une seule batterie pour vous trois »*). Le lot de la session 3 (la page figée au retour) est sorti de la vague : sa suite ne sait pas rougir (`TODO.md`, « DEUX LOTS SORTIS DE LA VAGUE »). `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :
+
+- **`libelle` reste le texte simple, toujours** ; la forme ne s'applique que si son texte le redonne (`formeDuLibelle`). Ne jamais écrire du HTML dans `mise_en_forme`, ni la lire sans `lireMiseEnForme` ;
+- **`undefined` veut dire « pas touché »** côté dépôt : une case qui n'est pas la description n'envoie pas `miseEnForme`, sinon elle l'efface ;
+- **toute action qui rend des lignes à l'écran du devis rend aussi `miseEnForme`** : l'écran se recale sur elle (`appliquerRetouchesAction`) ;
+- **le bandeau ne fait rien par `innerHTML`** et ne pose aucune minuterie : la sortie de la case se lit au `pointerdown` et au `relatedTarget` ;
+- **Noir est l'encre** : il ôte la couleur ; Vert pin et Bordeaux restent à regarder sur Nuit et Sylve ;
+- **les suites navigateur du devis lisent la case par `[role="textbox"]` et `innerText`** : la description n'est plus un `<textarea>` ;
+- **une case `contenteditable` neuve est un champ pour le geste « glisser une ligne »** (`useGlisserLesLignes.ts`, `aLaSouris`) : oubliée, la souris n'y entre plus, et le prix tapé juste avant ne s'enregistre pas. C'est le seul vrai défaut que la batterie du 8 décembre au soir a trouvé.
+
+## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Sur `claude/gallant-johnson-beqkt5`. `.atlas-ligne` est une grille d'une rangée (`1fr`, `0fr` retirée), `.atlas-chute` en `min-height: 0` ; `LigneRetirable` n'a plus de `hauteurMax`, le devis plus de `maxHeight: 420`, et son saut de page vit dans `.atlas-chute` (un second enfant de l'enveloppe ne se refermerait pas). Ce qui reste : regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil. `ARCHITECTURE.md` §661.
+
+## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Sur `claude/gallant-johnson-beqkt5`, avec la ligne longue ci-dessus : une batterie pour les deux. **Ne jamais ajouter de limite au libellé** : c'est sa règle (§662). Une ligne plus haute qu'une page continue sur la suivante (morceaux consignés sous la même clé, `suite` après le premier) ; une ligne qui tient sur une page ne se coupe toujours pas. Reste à regarder, serveur lancé sur son « oui » : l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
+
+## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : PLANCHES À CHOISIR
+
+Tout est dans `docs/comptable-pre-macher-le-bilan.md` : la plaquette page par page, les cases 2033 relues sur les formulaires 2025, ce qui reste au comptable, ce qu'il a tranché le 8 décembre (prorata calculé et montré, un compte de vente par taux, un fichier qui s'importe dans Cegid et s'y modifie) et les questions à poser à sa comptable (§9). Sa comptable est « elle » dans ses mots ; le cabinet travaille sous Cegid. L'accès permanent : `appli/soignee/comptable-acces.html`, rangé comme le logiciel du cabinet (§5.4 du document) ; il veut qu'elle voie ses mois en cours, en lecture, sans téléchargement avant l'arrêt. Au codage, un dossier arrêté couvre une période choisie, pas forcément un mois. **La plaquette qu'il a envoyée appartient à une autre entreprise : ni son nom, ni ses chiffres n'entrent jamais dans le dépôt, qui est public.** Un acompte, dans Cause, est un paiement sur devis : à la clôture, c'est une avance du client (case 164), jamais un produit constaté d'avance.
+
+## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+**Suite codée, pas sur `main`** : le modèle nomme le travail qu'un accessoire sert, le lien se garde (`prestations.accompagne_id`, migration 0218, §664). Branche `claude/funny-archimedes-npxr6r`, fusionnée dans `claude/gallant-johnson-beqkt5` le 8 décembre au soir, sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert).
+
+La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».
+
+Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sinon la ligne principale (`lignesVendables`, `ARCHITECTURE.md` §657). Sur `main` le 8 décembre, dans une vague de quatre lots à batterie verte. Suites base de `test-devis-grilles` et `test-dictee-devis-identite` non jouées ici (elles vident la base, donc sous la même autorisation).
+
+## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE JOUÉE
+
+`ARCHITECTURE.md` §656, `docs/lot-barre-du-bas.md`, `TODO.md`. Niveau 3 (gabarit racine). Avant d'y toucher :
+
+- **l'adresse reste `/paysage`**, seul le libellé dit « Outils » : `test-barre-basse-e2e.ts` lit l'onglet « Outils » et le titre de l'écran ;
+- **la marge à 360 px est de 4,4 px** (« Chantiers » courant, 700, Inter) : grossir d'un pixel ou ajouter un onglet la fait tomber sous le seuil de 4 du contrôle ;
+- **une barre figée se reprend par `appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs`**, pas à la main ; les planches déjà montrées gardent l'ancienne barre, délibérément ;
+- **les images de l'accueil du site** ont reçu la barre neuve sans être retournées (`appli/scripts/barre-du-bas-les-mots/LISEZ-MOI.md`) : un écran neuf qui change la barre se reprend par ces outils, et la barre d'avant sert de mire ;
+- **une suite qui appuie au bas de l'écran vise où tombe le doigt**, pas le centre d'un bouton : la barre de 51 px recouvre d'un pixel le centre de « Envoyer » sur 664 px, et `test-anneau-dictee-e2e` a rougi pour ça (§656) ;
+- **batterie du 8 décembre** : un seul rouge du lot, ce contrôle-là, corrigé ; `test-une-seule-recherche.ts` est rouge sur `main` sans lui (`TODO.md`).
+
+## LA RÈGLE DU « COMPLET », LA CASE PATRON ET SON NOM (7 décembre 2026) : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE
+
+- **une seule pièce décide du remplissage** : `placesPrises` (`src/lib/equipes.ts`), avec `Effectif`. **Il se construit par `effectifDe`**, jamais à la main : `capacite` = `nombre_equipes`, `personnes` = `nombre_salaries` plus un quand le patron se coche (`patronSeCoche`). `equipesMobilisees` et `fusionnerAbsences` n'existent plus ; ne pas les recréer ;
+- **la coche du patron** (§654, migration 0216) : une ligne d'`equipes_du_chantier` avec `equipe_id` NULL, rang `RANG_DU_PATRON` (0) à l'écran. Pour la LIRE, `RANG_DE_LA_COCHE` et un `leftJoin` sur `equipes` (`occupation-chantiers.ts`) ; une jointure interne l'écarte, ce qui est voulu pour les jours travaillés et les absences. Les deux fiches (sécurité, chantier) le lisent, sous `nomDuPatronSurUnPapier`, jamais « Vous ». Dans `basculerEquipeDuChantier`, le rang 0 se traite AVANT `idEquipeDeRang`, qui borne à 1 ;
+- **éteindre le réglage retire ses coches** (`poserPatronSurLesChantiers`) : aucune lecture n'a donc à relire le réglage ;
+- **son nom à l'écran** : `nomDeLaCoche` avec un `PatronAuPlanning` posé par `contextePlanning` : le nom qu'il s'est donné sur la ligne « Vous » des Réglages (`entreprises.nom_du_patron_au_planning`, migration 0217) d'abord, puis « Vous » pour lui et « Le patron » pour un autre lecteur. **Jamais `users.prenom`** : il signe les attestations (`patronDans`). Le champ « Vous » n'a pas encore été regardé à l'écran ;
+- **pour regarder l'écran en développement, `localhost`, jamais `127.0.0.1`** : Next 16 bloque alors les ressources de développement (`allowedDevOrigins`), la page ne s'hydrate pas, et aucun geste ne répond, sans erreur dans la console ;
+- **`compterOccupation(planifies, effectif, absents)` et `occupationDemi(pris, effectif, absents, gensDe)`** : les deux paramètres sont obligatoires, à dessein ; les absents se comptent par `absentsParCreneau` et entrent AVANT la règle ;
+- **`contrainteSurHorizon`** (`preparation-envoi.ts`) ne lit toujours ni absences ni agenda : écart d'avant ce lot, dans `TODO.md`.
+
+## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : BATTERIE VERTE, ÉCRAN REGARDÉ LE 8 DÉCEMBRE
+
+`ARCHITECTURE.md` §655. Avant d'y toucher :
+
+- **le zoom du navigateur reste interdit** (`maximumScale: 1`) ; `ZoomDuDocument` agrandit le document seul, par `zoom` CSS. Ne pas passer à `transform` : texte flou, éléments `fixed` mal placés ;
+- **seulement dans la visionneuse** : sa précision du 7 décembre, *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. Ne pas le poser sur les écrans où il rédige ;
+- **à taille normale, le cadre ne fait rien** : les pages se mesurent comme sans lui ;
+- **« Page entière » s'efface devant la barre d'une ligne choisie** (`laisserLaPlace`) : sur l'aperçu d'un brouillon, les deux vivent au bas de l'écran ;
+- **la toile de PDF se repeint** à la taille posée (`repeindreALaLoupe`), plafonnée par `definitionDeLaToile` ;
+- **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (6/6 dans la batterie du 7 décembre).
+## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `claude/relaxed-mayer-04tfi8`, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §660. Avant d'y toucher :
+
+- **la coupure vit dans `dansLaPeriode`**, appelée par `compteDuMois` avant le calcul et par le dépôt pour les jours ouvrés de la période : ne pas filtrer à part les absences, les fériés ou les zones, ils divergeraient ;
+- **la période vient de `moisDesSalaries`** (`du` : l'inscription de l'entreprise ; `au` : son troisième paramètre, aujourd'hui par défaut) et ressort en `periode` : l'écran (`charger.ts`) et le PDF la lisent, plus aucun `mois === ceMois` à côté ;
+- **l'inscription, c'est `entreprises.created_at`**, pas la ligne `equipes` du salarié (née au hasard d'un nom ou d'un chantier) ;
+- **ce qui l'éprouve** : `scripts/test-jours-travailles.ts` (« SA CAPTURE DU 7 DÉCEMBRE », « SA RÉPONSE DU 8 DÉCEMBRE »), vus rouges ; `test-jours-travailles-repo` vieillit ses entreprises avant novembre, sans quoi novembre compterait 0.
+
+## GLISSER UNE LIGNE DU DEVIS : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §652, `docs/lot-glisser-une-ligne.md`. Avant d'y toucher :
+
+- **une seule règle** : `poserLaLigneGlissee` (`src/lib/glisser-une-ligne.ts`) sert l'écran et `glisserLigneDuDevis`. Ne pas recalculer l'ordre ailleurs ;
+- **elle écrit l'ordre entier** : n'écrire que la ligne déplacée peut inverser les TVA au rechargement ;
+- **une ligne qui change de TVA est recréée par React** : le geste la retrouve par `data-glisser-ligne` (`rattacher`). Garder ce repère sur la place, et `data-glisser-carte` sur `.atlas-ligne` ;
+- **les repères que le geste lit** : `data-glisser-tva`, `data-glisser-tete`, `data-glisser-pied`. Un bloc sans eux ne reçoit pas de ligne ;
+- **ce qui l'éprouve** : `test-glisser-une-ligne.ts` (sans base) et `test-glisser-une-ligne-e2e.ts`, dont les distances se mesurent sur les lignes. Toutes deux vues rouges sur une version fautive.
+
+## UNE SEULE TVA À 10 % : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §651. Avant d'y toucher :
+
+- **« les taux se nomment » se demande à `tauxANommer`**, jamais à `categories.length > 1` : une catégorie seule peut ne pas être celle du devis ;
+- **titre, boutons, totaux, appui long** de l'écran du devis lisent tous `tauxNommes` : ne pas en rebrancher un sur le compte des catégories ;
+- **ce qui l'éprouve** : `test-tva-seule-garde-ses-lignes-e2e.ts` (l'état de départ posé en base, le geste par les boutons) et `test-taux-a-nommer.ts`.
+
+## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`ARCHITECTURE.md` §650. Avant d'y toucher :
+
+- **une case qui porte un chiffre de la base est un `ChampChiffre`** (`src/components/atlas/ChampChiffre.tsx`) : elle relit « 30.00 » en « 30 » elle-même. Ne pas relire à l'entrée des données (état initial, retour d'action) : c'est ce qui s'oubliait ;
+- **`largeurMinimum`** garde la place d'avant et grandit au-delà ; `null` laisse la mise en page décider (colonne du tableau, champ pleine largeur) ;
+- **une case chiffrée de largeur fixe** se déclare dans `scripts/test-chiffre-dans-la-case.ts` (`CASES_FIXES`) avec le plus long chiffre qu'elle porte ; la suite mesure s'il y tient ;
+- **le prix d'un tarif est un champ de texte** : `tarifs.ts` lit sa virgule (`prixLu`) et refuse un prix illisible.
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

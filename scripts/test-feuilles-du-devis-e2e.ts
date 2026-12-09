@@ -66,7 +66,7 @@ async function main() {
     ["Évacuation des déchets verts", "240"],
   ];
   for (const [rang, [libelle, prix]] of lignesVoulues.entries()) {
-    const zones = page.locator('textarea[aria-label*="escription"]');
+    const zones = page.locator('[role="textbox"][aria-label*="escription"]');
     if ((await zones.count()) <= rang) await page.click('button:has-text("Ajouter une ligne")');
     for (const essai of [1, 2, 3, 4, 5]) {
       if ((await zones.count()) > rang) break;

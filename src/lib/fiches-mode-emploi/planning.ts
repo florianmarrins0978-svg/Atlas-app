@@ -105,15 +105,15 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
     // restait une énigme, et l'on ne savait pas où le régler.
     geste:
       "Chaque jour porte deux barres, le matin en haut et l'après-midi en bas. « Rien » : aucun chantier. " +
-      "« Incomplet » : il reste de la place. « Complet » : toutes vos équipes sont prises. « Au-delà » : plus de " +
-      "chantiers que d'équipes. Un salarié absent compte comme un chantier.",
+      "« Incomplet » : il reste de la place. « Complet » : le nombre de chantiers par jour est atteint, ou tout le " +
+      "monde est pris. « Au-delà » : plus de chantiers que d'équipes. Un salarié absent compte comme quelqu'un de pris.",
     reserve:
       "Le nombre d'équipes se règle dans Réglages, Équipe, « Combien de chantiers par jour ? » : avec 2, " +
       "« au-delà » commence au troisième chantier.",
     source: "src/components/atlas/MoisCharge.tsx",
     preuves: ['data-atlas="legende"', "MOT_ETAT[etat]"],
     ailleurs: [
-      { source: "src/lib/planning-jour.ts", preuves: ['libre: "rien"', 'dispo: "incomplet"', 'plein: "complet"', 'dela: "au-delà"', 'return o.charge === 1 ? "plein" : "dela";', "equipesAbsentes"] },
+      { source: "src/lib/planning-jour.ts", preuves: ['libre: "rien"', 'dispo: "incomplet"', 'plein: "complet"', 'dela: "au-delà"', 'return o.charge === 1 ? "plein" : "dela";', "placesPrises({ chantiers: pris.length"] },
       { source: "src/app/reglages/VosEquipes.tsx", preuves: ["Combien de chantiers par jour&nbsp;?"] },
     ],
     lieu: true,
@@ -510,10 +510,10 @@ export const FICHES_PLANNING: FicheModeEmploi[] = [
   {
     id: "fiche-securite-retrouver",
     ecran: "Fiches de sécurité",
-    ou: "« Paysage » dans la barre du bas, puis « Fiches de sécurité »",
+    ou: "« Outils » dans la barre du bas, puis « Fiches de sécurité »",
     intitule: "Retrouver les fiches de sécurité signées",
     motsCles: ["securite", "fiche", "fiches", "signees", "sont", "retrouver", "trouver", "range", "anciennes"],
-    geste: "Touchez « Paysage » dans la barre du bas, puis « Fiches de sécurité ».",
+    geste: "Touchez « Outils » dans la barre du bas, puis « Fiches de sécurité ».",
     reserve: "Elles y sont gardées deux ans.",
     source: "src/app/paysage/page.tsx",
     preuves: ['href: "/paysage/fiches-securite"', 'nom: "Fiches de sécurité"'],

@@ -336,7 +336,6 @@ export default function PrixClient({
                     onRetirer={() =>
                       retraits.retirer(ligne.id, ligne.libelle ? `la ligne ${ligne.libelle}` : "cette ligne")
                     }
-                    hauteurMax={70}
                     className="flex items-center gap-2"
                   >
                     <input

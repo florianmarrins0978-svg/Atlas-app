@@ -59,7 +59,7 @@ export default async function FichesPage() {
         <EnTeteEcran
           surtitre="Outils du métier"
           titre="Fiche de chantier"
-          retour={{ href: "/paysage", libelle: "Retour à Paysage" }}
+          retour={{ href: "/paysage", libelle: "Retour à Outils" }}
         />
         {/* « Fiche envoyée à … » au retour de la messagerie : la fiche envoyée
             ramène ici (`useRetourDeMessagerie`), sa demande du 22 septembre 2026. */}

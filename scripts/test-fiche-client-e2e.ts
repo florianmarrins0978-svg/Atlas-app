@@ -86,7 +86,7 @@ async function main() {
   const chantierId = chantierUrl.split("/").pop()!;
 
   await page.goto(`${chantierUrl}/devis-complet`, { waitUntil: "networkidle" });
-  const zones = page.locator('textarea[aria-label*="escription"]');
+  const zones = page.locator('[role="textbox"][aria-label*="escription"]');
   await zones.nth((await zones.count()) - 1).fill("Élagage — 3 chênes");
   const prixs = page.locator('input[aria-label*="Prix unitaire"]');
   await prixs.nth((await prixs.count()) - 1).fill("450");
@@ -968,7 +968,7 @@ async function main() {
     // déjà de justesse sur 360 px (`scripts/test-barre-basse-e2e.ts`). On
     // vérifie donc que la barre porte exactement les onglets décidés, et que
     // « Clients » n'en est pas.
-    const DECIDES = ["CHANTIERS", "PLANNING", "TERMINÉS", "PAYSAGE", "RÉGLAGES"];
+    const DECIDES = ["CHANTIERS", "PLANNING", "TERMINÉS", "OUTILS", "RÉGLAGES"];
     await page.goto(`${BASE}/clients`, { waitUntil: "networkidle" });
     const onglets = (await page.locator("nav a").allInnerTexts()).map((t) => t.trim().toUpperCase());
     assert.deepEqual(

@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { nombreSaisi } from "@/lib/chiffre-saisi";
-import { apresEffacement } from "@/lib/detail-de-la-ligne";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 
 // **Les pièces de la feuille, sorties de l'écran qui les assemble.**
 //
@@ -29,20 +29,6 @@ import { apresEffacement } from "@/lib/detail-de-la-ligne";
 /** Le montant d'une ligne — quantité × prix unitaire, comme sur le modèle. */
 export function montantDeLaLigne(l: { quantite: string; prixUnitaire: string }): number {
   return nombre(l.quantite) * nombre(l.prixUnitaire);
-}
-
-/**
- * « 3.00 » s'écrit « 3 », « 250.00 » s'écrit « 250 ».
- *
- * La base stocke deux décimales — c'est juste pour de l'argent, et illisible
- * sur un devis : personne n'écrit « 3,00 tilleuls ». Le patron voit donc le
- * nombre tel qu'il l'aurait écrit, et reste libre de taper « 1,5 ».
- */
-export function sansZerosInutiles(valeur: string): string {
-  if (!valeur) return "";
-  const n = Number(String(valeur).replace(",", "."));
-  if (!Number.isFinite(n)) return valeur;
-  return String(n).replace(".", ",");
 }
 
 /**
@@ -96,7 +82,6 @@ export function ZoneQuiGrandit({
   fige,
   className,
   style,
-  retourEnEspace = false,
 }: {
   valeur: string;
   onChange: (v: string) => void;
@@ -109,17 +94,8 @@ export function ZoneQuiGrandit({
   fige: boolean;
   className: string;
   style: React.CSSProperties;
-  /**
-   * Effacer un retour à la ligne laisse un espace entre les deux mots qui se
-   * rejoignent : le nom et le détail d'une ligne du devis (sa planche du
-   * 4 novembre 2026, `apresEffacement`).
-   */
-  retourEnEspace?: boolean;
 }) {
   const zone = useRef<HTMLTextAreaElement>(null);
-  // Le curseur à reposer après qu'un espace a remplacé le retour effacé : React
-  // remet la valeur, et le navigateur enverrait sinon le curseur au bout.
-  const curseur = useRef<number | null>(null);
 
   // À chaque frappe ET au premier rendu : le contenu vient du serveur, il est
   // déjà long avant qu'on ait touché quoi que ce soit.
@@ -131,10 +107,6 @@ export function ZoneQuiGrandit({
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
-    if (curseur.current !== null) {
-      el.setSelectionRange(curseur.current, curseur.current);
-      curseur.current = null;
-    }
   }, [valeur]);
 
   return (
@@ -145,11 +117,7 @@ export function ZoneQuiGrandit({
       placeholder={placeholder}
       aria-label={aria}
       rows={1}
-      onChange={(e) => {
-        const remonte = retourEnEspace ? apresEffacement(valeur, e.target.value) : null;
-        if (remonte) curseur.current = remonte.curseur;
-        onChange(remonte ? remonte.valeur : e.target.value);
-      }}
+      onChange={(e) => onChange(e.target.value)}
       onBlur={(e) => onFini(e.currentTarget.value)}
       onFocus={onTouche}
       className={className}
@@ -376,14 +344,13 @@ export function ChiffreSaisi({
    */
   const entrant = useRef(false);
   return (
-    <input
-      value={valeur}
+    <ChampChiffre
+      valeur={valeur}
       readOnly={fige}
-      inputMode="decimal"
       placeholder={placeholder}
       aria-label={aria}
       data-prix-ligne={marqueLigne}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={onChange}
       onFocus={(e) => {
         entrant.current = true;
         toutSelectionner(e.currentTarget);
@@ -393,10 +360,13 @@ export function ChiffreSaisi({
         entrant.current = false;
         toutSelectionner(e.currentTarget);
       }}
-      onBlur={(e) => {
+      onFini={(tape) => {
         entrant.current = false;
-        onFini(e.currentTarget.value);
+        onFini(tape);
       }}
+      // La colonne du tableau décide de la largeur ; la case, elle, relit le
+      // chiffre de la base (« 45.00 » rendu par une action s'y lit « 45 »).
+      largeurMinimum={null}
       className="w-24 border-0 bg-transparent px-1 text-right outline-none focus:bg-[var(--voile-champ)] sm:w-full"
       style={{
         color: colors.ink,

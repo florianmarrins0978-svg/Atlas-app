@@ -269,7 +269,9 @@ async function main() {
   // totaux, eux, restent du texte — c'est bien ce qu'on lit.
   await page.goto(`${chantierUrl}/devis-complet`, { waitUntil: "networkidle" });
   await page.waitForSelector("text=Choisir la date", { timeout: 15000 });
-  const libelleRelu = await page.getByLabel("Description 1").inputValue();
+  // La description est une case mise en forme (8 décembre 2026), plus un
+  // champ : son texte se lit, sa valeur n'existe plus.
+  const libelleRelu = await page.getByLabel("Description 1").innerText();
   assert.ok(
     /tilleul/i.test(libelleRelu),
     `L'écran Devis ignore ce qui a été écrit à la main : le champ dit « ${libelleRelu} ».`

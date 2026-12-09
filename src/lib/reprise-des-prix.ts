@@ -51,6 +51,8 @@ import { auJourParHomme, tarifJourHomme } from "./tarif-main-oeuvre";
 /** Une ligne du chantier qu'on reprend, telle qu'elle est en base. */
 export type LigneAReprendre = {
   libelle: string;
+  /** Sa mise en forme (migration 0220) : elle suit le texte, qui ne change pas ici. */
+  miseEnForme?: unknown;
   quantite: string;
   prixUnitaire: string;
   unite: string | null;

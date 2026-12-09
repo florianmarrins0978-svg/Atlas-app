@@ -52,16 +52,16 @@ export const FICHES_LIEUX: FicheModeEmploi[] = [
   },
   {
     id: "ecran-paysage",
-    ecran: "Paysage",
-    ou: "« Paysage », dans la barre du bas",
+    ecran: "Outils",
+    ou: "« Outils », dans la barre du bas",
     intitule: "Trouver les outils du métier : arrosage, fiche de chantier, diagnostic, fiches de sécurité",
     motsCles: ["paysage", "outils", "outil", "arrosage", "diagnostic", "metier", "sont", "trouver", "onglet"],
     geste:
-      "Touchez « Paysage » dans la barre du bas : Plan d'arrosage automatique, Fiche de chantier, " +
+      "Touchez « Outils » dans la barre du bas : Plan d'arrosage automatique, Fiche de chantier, " +
       "Diagnostic végétal et Fiches de sécurité.",
     source: "src/app/paysage/page.tsx",
     preuves: ["Plan d'arrosage automatique", "Fiche de chantier", "Diagnostic végétal", "Fiches de sécurité"],
-    ailleurs: [{ source: "src/components/atlas/AtlasBottomNav.tsx", preuves: ['label: "Paysage"'] }],
+    ailleurs: [{ source: "src/components/atlas/AtlasBottomNav.tsx", preuves: ['label: "Outils"'] }],
     lieu: true,
   },
   {

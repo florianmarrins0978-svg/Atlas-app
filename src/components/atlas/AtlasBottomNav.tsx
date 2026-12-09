@@ -35,33 +35,39 @@ import { ongletActif, type OngletDeLaBarre } from "@/lib/onglet-actif";
 //
 // **La cinquième colonne ne rentrait PAS sans rien changer, et c'est mesuré :**
 // sur un écran de 360 px, une colonne tombe de 89,5 à 71,6 px — or « CHANTIERS »
-// en demande 78,8 à 9,5 px / 0,28em. Il débordait de 7,2 px.
+// en demande 78,8 à 9,5 px / 0,28em. Il débordait de 7,2 px. D'où, le 17 août,
+// la lettre à 8,5 px en capitales espacées de 0,14em : sa variante « C ».
 //
-// **Resserrer le seul espacement (0,18em) ne suffisait pas non plus** : 70,3 px
-// pour 71,6, soit 1,3 px de marge. C'est un faux confort — une autre police de
-// téléphone, et le mot repasse dessous. Le défaut aurait été invisible ici et
-// visible chez lui.
+// ══ LA LETTRE DES BOUTONS, 7 décembre 2026 ═══════════════════════════════════
 //
-// **Sa variante retenue, « C » : la lettre à 8,5 px, espacement 0,14em.**
-// 59,8 px pour 71,6, soit 11,8 px de marge — de quoi encaisser une autre
-// police. `scripts/verifier-barre-basse.mjs` mesure la barre à 360 px avant
-// chaque livraison, plutôt que de refaire confiance à ce commentaire.
+// Sa remarque : *« le bandeau du menu du bas ne correspond pas à la
+// typographie de l'application »*. Il avait raison : 8,5 px en capitales était
+// le plus petit texte de l'appli, et aucune autre ligne ne parlait ainsi. La
+// planche `appli/soignee/barre-du-bas-les-mots.html` a posé deux voix qui
+// existent déjà ; il a pris **A en gras** : la lettre de « Vos clients », sans
+// capitales ni écart, 13 px, 600 au repos et 700 pour l'onglet où l'on est.
+//
+// **La place, mesurée à 360 px** (part d'une colonne : 66,4 px) : « Chantiers »
+// prend 60,9 px au repos et 62,0 en onglet courant avec Inter, que SF suit de
+// près ; Roboto est plus étroite. **Ce qui ne tiendrait pas : DejaVu Sans**,
+// la lettre par défaut de certains Linux, à 70,5 px. Aucun téléphone ne la
+// sert, et sur ordinateur la barre devient une colonne. Les capitales espacées
+// ne reviennent pas pour autant : c'est précisément ce qu'il a refusé.
+// `scripts/test-barre-basse-e2e.ts` mesure la barre à 360 px avant chaque
+// livraison, plutôt que de refaire confiance à ce commentaire.
 
 const ONGLETS: (OngletDeLaBarre & { label: string })[] = [
   { href: "/", label: "Chantiers" },
   { href: "/planning", label: "Planning" },
   { href: "/termines", label: "Terminés" },
-  // **« Paysage », et non « Outils » — son dernier mot, le 17 août au soir.**
-  // Il avait d'abord retenu « Outils », et j'avais écarté « Paysage » au motif
-  // que le paysage est son métier ENTIER, donc ne distinguerait rien. Il est
-  // revenu dessus, et c'est son produit : l'onglet porte le NOM DU MÉTIER
-  // qu'il sert, pas la nature de ce qu'il contient. Le jour où un menuisier
-  // s'en servira, il y aura un onglet « Menuiserie » à côté — et ça se lira
-  // mieux que deux listes d'« outils » qu'il faudrait départager en entrant.
+  // **« Outils » — sa demande du 7 décembre 2026**, qui revient sur le
+  // « Paysage » du 17 août au soir. L'adresse reste `/paysage` : elle n'est
+  // lue par personne, et la changer casserait les liens déjà gardés.
   //
-  // Il reste que l'onglet porte une LISTE : l'arrosage d'abord, la terrasse
-  // bois ensuite. Le nommer « Arrosage » aurait obligé à le renommer au second.
-  { href: "/paysage", label: "Paysage" },
+  // L'onglet porte une LISTE : l'arrosage, le diagnostic, les fiches, et
+  // demain la terrasse bois. Le nommer « Arrosage » aurait obligé à le
+  // renommer au second outil.
+  { href: "/paysage", label: "Outils" },
   // « Réglages » depuis que cet écran porte aussi le nombre d'équipes : un
   // onglet nommé « Tarifs » cacherait le réglage qui commande le planning.
   //
@@ -189,12 +195,11 @@ export default function AtlasBottomNav({ role = null }: { role?: Role | null }) 
               // document. Tant qu'il faisait un trait d'un pixel au ras du bas,
               // l'ordre était sans conséquence ; devenu pastille, il passerait
               // PAR-DESSUS le libellé et le rendrait illisible.
-              className="atlas-nav-onglet relative z-[1] pb-2 text-center text-[8.5px] font-medium uppercase"
+              className={`atlas-nav-onglet relative z-[1] pb-2 text-center text-[13px] leading-[1.25] ${actif ? "font-bold" : "font-semibold"}`}
               style={{
                 // Le repli EST la valeur d'aujourd'hui : une charte qui ne dit
                 // rien laisse l'encre en place, au caractère près.
                 color: actif ? `var(--atlas-onglet-encre, ${colors.ink})` : colors.muted,
-                letterSpacing: "0.14em",
                 transform: actif ? "translateY(-2px)" : "none",
                 transition:
                   "color 320ms cubic-bezier(0.22,0.61,0.36,1), transform 340ms cubic-bezier(0.34,1.4,0.5,1)",

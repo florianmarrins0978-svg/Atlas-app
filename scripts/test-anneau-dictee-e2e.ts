@@ -150,7 +150,20 @@ async function main() {
     // La dictée est JETÉE quoi qu'il arrive : une assertion qui casse ne doit
     // pas laisser le micro ouvert, et faire tomber les cas suivants avec elle.
     try {
-      await envoyer.click();
+      // **Le second appui tombe où le doigt vient d'appuyer : au centre du
+      // micro** (8 décembre 2026). `envoyer.click()` visait le centre du
+      // BOUTON, son mot « Envoyer » compris, donc sous le disque. Sur un écran
+      // de 664 px, ce point passait à 2 px au-dessus de la barre du bas ; la
+      // barre du 7 décembre, de 51 px, le recouvre d'un pixel. Playwright
+      // faisait alors défiler et réessayait, et son appui arrivait après la
+      // première seconde : la note partait, et le contrôle mesurait Playwright.
+      // Le doigt, lui, ne fait rien défiler, et le disque est sous lui.
+      const defile = await page.evaluate(() => ({ x: window.scrollX, y: window.scrollY }));
+      assert.ok(avant, "le micro n'a pas de boîte : rien à mesurer");
+      await page.touchscreen.tap(
+        avant.x + avant.width / 2 - defile.x,
+        avant.y + avant.height / 2 - defile.y
+      );
       await page.waitForTimeout(400);
       assert.ok(
         await envoyer.isVisible(),

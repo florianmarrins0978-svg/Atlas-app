@@ -96,6 +96,7 @@ export default async function TravauxSupplementairesPage({
       lignes={existante.lignes.map((l) => ({
         id: l.id,
         libelle: l.libelle,
+        miseEnForme: l.miseEnForme,
         quantite: l.quantite,
         unite: l.unite,
         prixUnitaire: l.prixUnitaire,

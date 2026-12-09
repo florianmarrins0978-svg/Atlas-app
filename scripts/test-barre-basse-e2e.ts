@@ -8,10 +8,12 @@ import { ADRESSE } from "./_adresse";
 // chacune de 89,5 à 71,6 px — et « CHANTIERS », le plus long des cinq mots,
 // en demandait 78,8 dans le dessin d'alors. **Il débordait de 7,2 px.**
 //
-// **Pourquoi un contrôle plutôt qu'un commentaire.** La variante retenue (la
-// lettre à 8,5 px, espacée de 0,14em) laisse 6,2 px de marge sur une part de
-// 66,4. C'est une valeur de CSS : elle se perd au premier « on
-// remet la lettre à 9,5, c'est plus lisible », ou au premier onglet ajouté. Et
+// **Pourquoi un contrôle plutôt qu'un commentaire.** La variante du 17 août (la
+// lettre à 8,5 px, espacée de 0,14em) laissait 6,2 px de marge sur une part de
+// 66,4. Depuis le 7 décembre 2026, la lettre des boutons en gras, 13 px sans
+// capitales (`appli/soignee/barre-du-bas-les-mots.html`), en laisse 4,4 sur
+// « Chantiers » quand il est l'onglet courant. C'est une valeur de CSS : elle se
+// perd au premier « on grossit d'un pixel », ou au premier onglet ajouté. Et
 // le défaut serait **invisible ici** — on développe sur un grand écran — pour
 // n'apparaître que chez lui.
 //
@@ -156,6 +158,9 @@ async function main() {
     // donc la première sans mettre la seconde à un cheveu du rouge : un
     // contrôle qui passe de justesse rougit au premier rendu un peu différent,
     // et l'on prend l'habitude de le rejouer au lieu de le croire.
+    // **Le 7 décembre 2026, la lettre en gras en laisse 4,4** (« Chantiers » en
+    // 700, onglet courant de l'accueil) : le seuil ne bouge pas pour lui faire
+    // de la place, c'est lui qui dit si le gras tient.
     const MARGE_MINIMALE = 4;
     const colonne2 = m.colonne ?? 0;
     const juste = m.onglets
@@ -188,7 +193,7 @@ async function main() {
     }
   });
 
-  await cas("l'onglet Paysage mène à un écran qui répond", async () => {
+  await cas("l'onglet Outils mène à un écran qui répond", async () => {
     // Un onglet qui ouvre une page introuvable, c'est la troisième fois qu'il
     // appuie sur quelque chose qui ne répond pas (`reglages/Sommaire.tsx`).
     const reponse = await page.goto(`${BASE}/paysage`, { waitUntil: "networkidle" });
@@ -196,17 +201,18 @@ async function main() {
       throw new Error(`/paysage répond ${reponse ? reponse.status() : "rien"}`);
     }
     const titre = await page.locator('[data-atlas="ecran-paysage"] h1').first().innerText();
-    if (!/Paysage/i.test(titre)) throw new Error(`titre lu : « ${titre} »`);
+    if (!/Outils/i.test(titre)) throw new Error(`titre lu : « ${titre} »`);
   });
 
   await cas("et l'onglet porte bien son nom dans la barre", async () => {
     // **Le libellé et l'adresse doivent aller ensemble.** Renommer l'un sans
-    // l'autre donne un onglet « Paysage » qui ouvre `/outils` — ou l'inverse,
-    // et l'écran répond 404 sans que personne ne l'ait voulu.
-    const onglet = m.onglets.find((o) => /paysage/i.test(o.mot));
+    // l'autre donne un onglet qui ouvre une adresse sans écran, et l'écran
+    // répond 404 sans que personne ne l'ait voulu. Depuis le 7 décembre 2026,
+    // l'onglet se lit « Outils » et l'adresse reste `/paysage`, délibérément.
+    const onglet = m.onglets.find((o) => /^outils$/i.test(o.mot));
     if (!onglet) {
       throw new Error(
-        "aucun onglet « Paysage » dans la barre — lu : " +
+        "aucun onglet « Outils » dans la barre — lu : " +
           m.onglets.map((o) => o.mot).join(", ")
       );
     }

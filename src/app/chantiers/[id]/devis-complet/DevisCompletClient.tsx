@@ -9,7 +9,7 @@ import {
   ligneOuverteAEcrire,
   ligneOuverteAPoser,
 } from "@/lib/ligne-ouverte-devis";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { basculerSautDePageAction } from "@/app/documents/pdf/actions";
 import SautDuDevis from "./SautDuDevis";
@@ -26,10 +26,11 @@ import {
   montantDeLaLigne,
   nombre,
   normaliser,
-  sansZerosInutiles,
 } from "./ChampsDuDevis";
+import { DescriptionMiseEnForme } from "./DescriptionMiseEnForme";
 import { adressesDuDocument } from "@/lib/adresses";
 import { enEuros } from "@/lib/euros";
+import { chiffreLisible } from "@/lib/chiffre-saisi";
 import { jourNumerique } from "@/lib/jour";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
 import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
@@ -41,6 +42,7 @@ import {
   LIBELLE_REDUCTION,
   lignesParCategorie,
   pourcentValide,
+  tauxANommer,
   tauxDeLaLigne,
   tauxLisible,
   tauxTvaPropose,
@@ -66,6 +68,7 @@ import DicterDansLeDevis from "./DicterDansLeDevis";
 import RepriseDuDevis from "./RepriseDuDevis";
 import { memeValeur } from "@/lib/hausse-du-devis";
 import LigneAcompte from "./LigneAcompte";
+import ChampChiffre from "@/components/atlas/ChampChiffre";
 import CroixRetirer from "@/components/atlas/CroixRetirer";
 import { arrivee, useArrivee } from "@/components/atlas/useArrivee";
 import LigneMainDoeuvre from "./LigneMainDoeuvre";
@@ -85,7 +88,8 @@ import FlecheRetour from "@/components/atlas/FlecheRetour";
 import { coordonneesDepuisLeDevis } from "@/lib/retour-du-devis";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
-import { useAppuiLong } from "@/components/atlas/useAppuiLong";
+import { useGlisserLesLignes } from "@/components/atlas/useGlisserLesLignes";
+import { categoriesPendantLeGlisse, poserLaLigneGlissee, type PlaceDansLeDevis } from "@/lib/glisser-une-ligne";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import EnvoiAuClient from "../export/EnvoiAuClient";
 import { ouvrirLaMessagerie } from "@/lib/ouvrir-messagerie";
@@ -107,6 +111,7 @@ import {
   changerTauxCategorieAction,
   retirerCategorieTvaAction,
   deplacerLigneVersTvaAction,
+  glisserLigneAction,
   ajouterAcompteAction,
   changerTauxAcompteAction,
   retirerAcompteAction,
@@ -147,6 +152,8 @@ import { preload } from "react-dom";
 type Ligne = {
   id: string;
   libelle: string;
+  /** Sa mise en forme (migration 0220) : elle n'habille le libellé que s'il le redonne (`formeDuLibelle`). */
+  miseEnForme?: unknown;
   quantite: string;
   prixUnitaire: string;
   montant: string;
@@ -398,8 +405,8 @@ export default function DevisCompletClient(props: Props) {
    *
    * **Deux états et non un** : `saisie` s'allume dès que le doigt se pose et
    * s'éteint au relâchement — c'est le retour du geste, sans lui on ne sait pas
-   * que l'appui a été compris. `aDeplacer` ne s'allume qu'au bout des 500 ms,
-   * et c'est elle qui ouvre la feuille.
+   * que l'appui a été compris. `aDeplacer` ne s'allume que si la ligne
+   * soulevée est relâchée sans avoir bougé, et c'est elle qui ouvre la feuille.
    */
   const [ligneSaisie, setLigneSaisie] = useState<string | null>(null);
   // La ligne dont il a rouvert la liste de ses prix d'achat, en touchant le
@@ -413,7 +420,9 @@ export default function DevisCompletClient(props: Props) {
     new Map<string, string>(props.lignesInitiales.filter((l) => l.achatRetenu).map((l) => [l.id, l.prixUnitaire]))
   );
   const [aDeplacer, setADeplacer] = useState<Ligne | null>(null);
-  const appuiLong = useAppuiLong();
+  /** La ligne qu'il glisse, où elle va se poser, et si elle est encore en l'air. */
+  const [glisse, setGlisse] = useState<{ id: string; place: PlaceDansLeDevis; enLAir: boolean } | null>(null);
+  const tableauDesLignes = useRef<HTMLDivElement>(null);
 
   const [emetteur, setEmetteur] = useState(props.emetteur);
   const [client, setClient] = useState(props.client);
@@ -421,10 +430,10 @@ export default function DevisCompletClient(props: Props) {
   const [lignes, setLignes] = useState<Ligne[]>(() => {
     const ecrites = props.lignesInitiales.map((l) => ({
       ...l,
-      quantite: sansZerosInutiles(l.quantite),
+      quantite: chiffreLisible(l.quantite),
       // Un prix jamais posé n'arrive PAS dans le champ : la règle est celle
       // du montant « à chiffrer », et elle n'est écrite qu'une fois.
-      prixUnitaire: prixAEcrire(sansZerosInutiles(l.prixUnitaire)),
+      prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
     }));
     // **La feuille s'ouvre avec sa première ligne** — sa demande du
     // 20 septembre 2026. Elle n'est PAS en base : `src/lib/ligne-ouverte-devis.ts`
@@ -481,10 +490,10 @@ export default function DevisCompletClient(props: Props) {
     }
     return ecritureDeLaLigneOuverte.current;
   }
-  const [tauxTva, setTauxTva] = useState(sansZerosInutiles(props.tauxTva));
+  const [tauxTva, setTauxTva] = useState(chiffreLisible(props.tauxTva));
   // Le prix accordé au client — son geste commercial, arrangement B du 16 août.
   const [reduction, setReduction] = useState(
-    props.reductionPourcent === null ? "" : sansZerosInutiles(props.reductionPourcent)
+    props.reductionPourcent === null ? "" : chiffreLisible(props.reductionPourcent)
   );
   /**
    * La ligne de remise est-elle à l'écran ?
@@ -624,6 +633,7 @@ export default function DevisCompletClient(props: Props) {
    * repère de ce qu'il crée, posé plus bas par `arrivee`.
    */
   const annoncer = useArrivee();
+  const eclairerSurPlace = useArrivee({ amener: false });
 
   async function ajouterUnAcompte(taux?: string) {
     setRefusAcompte(null);
@@ -721,7 +731,7 @@ export default function DevisCompletClient(props: Props) {
     }))
   );
   const ligneMainDoeuvre =
-    dontMainDoeuvre === null ? null : <LigneMainDoeuvre montant={sansZerosInutiles(dontMainDoeuvre)} fige />;
+    dontMainDoeuvre === null ? null : <LigneMainDoeuvre montant={chiffreLisible(dontMainDoeuvre)} fige />;
 
   /**
    * ═══════════════════════════════════════════════════════════════════════════
@@ -805,11 +815,12 @@ export default function DevisCompletClient(props: Props) {
   // pas au test (`CLAUDE.md` §5).
   const tauxDuDevis = tauxTvaValide(tauxTva) ?? "20.00";
   const categories = lignesParCategorie(lignesDeLaPiece(lignes, sansTvaDuDevis), tauxDuDevis);
-  // **Une seule catégorie ne se DESSINE pas.** Son écran d'aujourd'hui ne
-  // change pas d'un pixel tant qu'il n'a pas appuyé sur « Ajouter une TVA » —
-  // un titre « TVA 20 % » au-dessus d'un tableau qui n'a qu'un taux serait du
-  // bruit sur tous ses devis (`CLAUDE.md` §3, le moins de mots possible).
-  const plusieursTva = categories.length > 1;
+  // **Une seule catégorie AU TAUX DU DEVIS ne se DESSINE pas.** Son écran
+  // d'aujourd'hui ne change pas d'un pixel tant qu'il n'a pas appuyé sur
+  // « Ajouter une TVA » : un titre « TVA 20 % » au-dessus d'un tableau qui n'a
+  // qu'un taux serait du bruit sur tous ses devis (`CLAUDE.md` §3, le moins de
+  // mots possible). Seule à 10 %, elle se nomme : `tauxANommer` dit pourquoi.
+  const tauxNommes = tauxANommer(categories, tauxDuDevis);
   /**
    * Le taux proposé quand il ouvre une catégorie de plus.
    *
@@ -820,6 +831,27 @@ export default function DevisCompletClient(props: Props) {
    * geste ouvre deux catégories différentes selon la porte empruntée.
    */
   const tauxNeuf = tauxTvaPropose(categories.map((c) => c.taux));
+
+  /**
+   * GLISSER UNE LIGNE — sa demande du 7 décembre 2026, la B de sa planche
+   * (`appli/devis-glisser-une-ligne.html`) : rester appuyé soulève la ligne,
+   * glisser la place, jusque dans l'autre TVA. Pendant le glissé, l'écran la
+   * dessine à sa place visée ; rien ne s'écrit avant qu'il la lâche.
+   */
+  const categoriesAffichees = glisse ? categoriesPendantLeGlisse(categories, glisse.id, glisse.place) : categories;
+  const recalerLeGlisse = useGlisserLesLignes(tableauDesLignes, {
+    // Un devis parti ne se retouche plus, comme le reste de cet écran.
+    actif: !fige,
+    onSaisie: setLigneSaisie,
+    onSoulever: (id, place) => setGlisse({ id, place, enLAir: true }),
+    onPlacer: (place) => setGlisse((g) => (g ? { ...g, place } : g)),
+    onRelacher: () => setGlisse((g) => (g ? { ...g, enLAir: false } : g)),
+    onPoser: (id, place, bouge) => void poserLaLigne(id, place, bouge),
+    onAnnuler: () => setGlisse(null),
+  });
+  useLayoutEffect(() => {
+    recalerLeGlisse();
+  }, [glisse, recalerLeGlisse]);
 
   function majLigneLocale(id: string, champ: keyof Ligne, valeur: string) {
     setLignes((cur) => cur.map((l) => (l.id === id ? { ...l, [champ]: valeur } : l)));
@@ -885,7 +917,7 @@ export default function DevisCompletClient(props: Props) {
    */
   async function persisterLigne(
     l: Ligne,
-    frais?: Partial<Pick<Ligne, "libelle" | "quantite" | "prixUnitaire" | "unite">>
+    frais?: Partial<Pick<Ligne, "libelle" | "miseEnForme" | "quantite" | "prixUnitaire" | "unite">>
   ) {
     const ligne = { ...l, ...frais };
     // **La ligne ouverte d'avance ne s'écrit qu'une fois qu'elle porte quelque
@@ -923,6 +955,10 @@ export default function DevisCompletClient(props: Props) {
         // Ce qui est hors de la rangée, vide compris, le dépôt le rend sans
         // unité (`uniteAdmise`) : la règle ne se redit pas ici.
         unite: ligne.unite ?? null,
+        // La forme ne part qu'avec la description qu'on quitte : les autres
+        // champs renvoient le libellé seul, et le dépôt garde la forme
+        // (`reecrireLigne`).
+        ...(frais && "miseEnForme" in frais ? { miseEnForme: frais.miseEnForme } : {}),
       })
     );
   }
@@ -973,7 +1009,7 @@ export default function DevisCompletClient(props: Props) {
     setLignes((cur) =>
       cur.map((x) =>
         x.id === l.id
-          ? { ...x, prixUnitaire: prixAEcrire(sansZerosInutiles(vente)), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: achatRetenuEnMots(c) }
+          ? { ...x, prixUnitaire: prixAEcrire(chiffreLisible(vente)), unite: uniteAdmise(c.unite), aChiffrer: false, achatRetenu: achatRetenuEnMots(c) }
           : x
       )
     );
@@ -986,7 +1022,7 @@ export default function DevisCompletClient(props: Props) {
     prixDesAchats.current.set(l.id, r.ligne.prixUnitaire);
     // Écrit comme à l'ouverture de l'écran : « 11,57 », jamais « 11.57 ».
     setLignes((cur) =>
-      cur.map((x) => (x.id === l.id ? { ...x, ...r.ligne, prixUnitaire: prixAEcrire(sansZerosInutiles(r.ligne.prixUnitaire)) } : x))
+      cur.map((x) => (x.id === l.id ? { ...x, ...r.ligne, prixUnitaire: prixAEcrire(chiffreLisible(r.ligne.prixUnitaire)) } : x))
     );
   }
 
@@ -1203,6 +1239,43 @@ export default function DevisCompletClient(props: Props) {
   }
 
   /**
+   * La ligne lâchée reste où il l'a posée, à la TVA où il l'a posée.
+   *
+   * **Lâchée sans avoir bougé, c'est l'appui long d'avant** : la feuille
+   * « Déplacer cette ligne » s'ouvre quand les taux se nomment (`tauxNommes`),
+   * comme avant. Sur un devis à un seul taux, une feuille sur un seul choix
+   * ferait croire à un geste cassé.
+   *
+   * Le serveur ne reçoit que la ligne, la TVA et sa voisine du dessous : il
+   * relit ses lignes et rejoue la même règle (`poserLaLigneGlissee`).
+   */
+  async function poserLaLigne(id: string, place: PlaceDansLeDevis, bouge: boolean) {
+    setGlisse(null);
+    const ligne = lignes.find((l) => l.id === id);
+    if (!ligne) return;
+    if (!bouge) {
+      if (tauxNommes) setADeplacer(ligne);
+      return;
+    }
+    const pose = poserLaLigneGlissee(lignes, id, place, tauxDuDevis, sansTvaDuDevis);
+    if (!pose.change) return;
+    setLignes(pose.lignes);
+    // Passée dans l'autre TVA, elle s'éclaire un instant, comme sur la planche :
+    // son prix a changé de taux, et rien d'autre ne le dit à l'endroit où il regarde.
+    if (pose.tauxChange) eclairerSurPlace(`ligne:${id}`);
+    const voisine = place.avant === null ? undefined : lignes.find((l) => l.id === place.avant);
+    await aLaSuite(async () =>
+      glisserLigneAction(
+        props.chantierId,
+        await idEnBase(ligne),
+        place.taux,
+        voisine ? await idEnBase(voisine) : null,
+        tauxDuDevis
+      )
+    );
+  }
+
+  /**
    * Retirer une catégorie — SES LIGNES RESTENT, elles reviennent au taux du devis.
    *
    * Les supprimer serait la faute : il retirerait une TVA posée par erreur et
@@ -1230,15 +1303,15 @@ export default function DevisCompletClient(props: Props) {
     setLignes(
       apres.lignes.map((l) => ({
         ...l,
-        quantite: sansZerosInutiles(l.quantite),
-        prixUnitaire: prixAEcrire(sansZerosInutiles(l.prixUnitaire)),
+        quantite: chiffreLisible(l.quantite),
+        prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
       }))
     );
     // **Le prix accordé se recale lui aussi**, et il ne s'en déduit pas : il ne
     // tombe sur aucune ligne. Sans ces deux lignes, « retire-moi les cinq pour
     // cent » était compris, coché, enregistré — et l'écran continuait de les
     // afficher, jusqu'à les réécrire en base au premier passage dans la case.
-    setReduction(apres.reductionPourcent === null ? "" : sansZerosInutiles(apres.reductionPourcent));
+    setReduction(apres.reductionPourcent === null ? "" : chiffreLisible(apres.reductionPourcent));
     setRemiseOuverte(apres.reductionPourcent !== null);
   }
 
@@ -1406,7 +1479,7 @@ export default function DevisCompletClient(props: Props) {
                 // La part suit le prix : sans elle, « dont main d'œuvre HT »
                 // garderait l'ancienne main d'œuvre jusqu'au rechargement.
                 return m
-                  ? { ...l, prixUnitaire: prixAEcrire(sansZerosInutiles(m.prixUnitaire)), montant: m.montant, partMainDoeuvre: m.partMainDoeuvre }
+                  ? { ...l, prixUnitaire: prixAEcrire(chiffreLisible(m.prixUnitaire)), montant: m.montant, partMainDoeuvre: m.partMainDoeuvre }
                   : l;
               })
             )
@@ -1616,15 +1689,18 @@ export default function DevisCompletClient(props: Props) {
           </p>
         )}
 
-        {categories.map((categorie) => (
-        <div key={categorie.taux} {...arrivee(`tva:${categorie.taux}`)}>
+        <div ref={tableauDesLignes}>
+        {categoriesAffichees.map((categorie) => (
+        <div key={categorie.taux} data-glisser-tva={categorie.taux} {...arrivee(`tva:${categorie.taux}`)}>
 
-        {/* **Le titre de la catégorie — seulement s'il y en a plusieurs.**
+        {/* **Le titre de la catégorie, dès que les taux se nomment** (deux
+            catégories, ou une seule qui n'est pas au taux du devis).
             Sa demande du 1er septembre 2026 : le taux se pose par catégorie, pas
             par ligne. Le champ est nu comme le reste de la feuille : c'est un
             document, pas un formulaire. */}
-        {plusieursTva && (
+        {tauxNommes && (
           <div
+            data-glisser-tete
             className="mt-5 flex items-center justify-between gap-3 rounded-md px-3 py-1.5"
             style={{ backgroundColor: colors.rustTint }}
           >
@@ -1633,13 +1709,12 @@ export default function DevisCompletClient(props: Props) {
               style={{ color: colors.rust }}
             >
               TVA
-              <input
-                defaultValue={tauxLisible(categorie.taux)}
+              <ChampChiffre
+                valeur={categorie.taux}
                 readOnly={fige}
-                inputMode="decimal"
                 aria-label={`Taux de TVA de la catégorie ${tauxLisible(categorie.taux)} %`}
-                onBlur={(e) => void changerTaux(categorie.taux, e.target.value)}
-                className="w-9 border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ-teinte)]"
+                onFini={(saisi) => void changerTaux(categorie.taux, saisi)}
+                className="border-0 bg-transparent p-0 text-right outline-none focus:bg-[var(--voile-champ-teinte)]"
                 style={{ color: colors.ink, fontSize: "16px" }}
               />
               %
@@ -1662,6 +1737,8 @@ export default function DevisCompletClient(props: Props) {
         {categorie.lignes.map((l) => {
           const i = lignes.indexOf(l);
           const nomDeLaLigne = l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`;
+          const enMain = glisse?.id === l.id;
+          const tenue = enMain || ligneSaisie === l.id;
           return (
           // **Plus de glissement sur le devis** : sa demande du 16 octobre 2026,
           // « il faut totalement retirer le slide pour supprimer une ligne pour
@@ -1673,17 +1750,46 @@ export default function DevisCompletClient(props: Props) {
           // **`-mr-5 pr-5` rend à la ligne la marge de la feuille** (`px-5`,
           // la plus étroite) : l'enveloppe masque ce qui dépasse pour se
           // refermer, et la croix déborde de 20 px vers le bord.
+          // **La place et la carte** (`useGlisserLesLignes`) : la place reste dans
+          // le tableau, teintée, pour qu'on voie où la ligne va se poser ; la
+          // carte se soulève au-dessus et suit le doigt.
           <div
             key={l.id}
-            className="atlas-ligne -mr-5 pr-5"
-            data-retiree={retraits.estRetire(l.id) ? "oui" : "non"}
-            // Une ligne de devis porte un libellé sur plusieurs lignes, une
-            // quantité, un prix : elle monte bien au-delà de 170 px, et
-            // l'enveloppe la tronquerait au repos.
-            style={{ maxHeight: 420 }}
+            data-glisser-ligne={l.id}
+            style={enMain ? { backgroundColor: colors.rustTint, borderRadius: 14 } : undefined}
           >
-          {sautDevant(`ligne:${l.id}`)}
+          <div
+            className="atlas-ligne -mr-5 pr-5"
+            data-glisser-carte
+            data-retiree={retraits.estRetire(l.id) ? "oui" : "non"}
+            style={{
+              // Tenue sous le doigt, rien ne se sélectionne : le téléphone
+              // ouvrirait sa loupe au lieu de laisser la ligne glisser.
+              ...(tenue ? { WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } : {}),
+              // En l'air, elle déborde de 12 px de chaque côté : le texte reste à
+              // sa place, la ligne ne colle pas au bord de son ombre.
+              ...(enMain
+                ? {
+                    overflow: "visible",
+                    zIndex: 30,
+                    marginLeft: -12,
+                    paddingLeft: 12,
+                    marginRight: -32,
+                    paddingRight: 32,
+                    borderRadius: 14,
+                    backgroundColor: colors.card,
+                    boxShadow: glisse.enLAir
+                      ? `0 22px 44px -14px ${voile(colors.ink, 0.38)}, 0 2px 8px ${voile(colors.ink, 0.08)}`
+                      : "none",
+                  }
+                : {}),
+            }}
+          >
+          {/* Le saut de page DANS la chute : l'enveloppe se referme par son
+              unique rangée de grille (`globals.css`), un second enfant y
+              ouvrirait une rangée qui ne se refermerait pas. */}
           <div className="atlas-chute">
+          {sautDevant(`ligne:${l.id}`)}
           <div
             className="grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
             style={{
@@ -1697,31 +1803,26 @@ export default function DevisCompletClient(props: Props) {
               transition: "background-color .18s, transform .18s",
             }}
             {...arrivee(`ligne:${l.id}`)}
-            {...appuiLong.pour(() => setADeplacer(l), {
-              // **Rien à proposer tant qu'il n'a qu'une TVA** : une feuille qui
-              // s'ouvrirait sur un seul choix — celui où la ligne est déjà —
-              // ferait croire à un geste cassé. Et un devis parti ne se retouche
-              // plus, comme le reste de cet écran.
-              actif: plusieursTva && !fige,
-              onEtat: (enCours) => setLigneSaisie(enCours ? l.id : null),
-            })}
           >
             {/* La ligne principale réunit plusieurs travaux, un par ligne
                 (« abattage / broyage / évacuation »). Compter les retours à la
                 ligne ne suffisait pas : un seul travail au libellé long en
-                occupe deux à l'écran. Voir `ZoneQuiGrandit`. */}
+                occupe deux à l'écran. La case grandit avec son texte, et
+                elle se met en forme comme dans Word (`DescriptionMiseEnForme`). */}
             <div className="relative pr-[42px]">
-              <ZoneQuiGrandit
-                valeur={l.libelle}
+              <DescriptionMiseEnForme
+                libelle={l.libelle}
+                miseEnForme={l.miseEnForme}
                 fige={fige}
                 aria={`Description ${i + 1}`}
                 placeholder="Ex : Élagage d'un tilleul, taille architecturée"
-                retourEnEspace
-                onChange={(v) => majLigneLocale(l.id, "libelle", v)}
-                onFini={(fraiche) => {
-                  void persisterLigne(l, { libelle: fraiche });
+                onChange={(libelle, miseEnForme) =>
+                  setLignes((cur) => cur.map((x) => (x.id === l.id ? { ...x, libelle, miseEnForme } : x)))
+                }
+                onFini={(libelle, miseEnForme) => {
+                  void persisterLigne(l, { libelle, miseEnForme });
                 }}
-                className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
+                className="block w-full border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
                 style={{ color: colors.ink, fontSize: "16px", lineHeight: 1.45 }}
               />
               <ReponsesSousLeTravail reponses={l.reponses ?? []} />
@@ -1904,6 +2005,7 @@ export default function DevisCompletClient(props: Props) {
           </div>
           </div>
           </div>
+          </div>
           );
         })}
 
@@ -1912,15 +2014,15 @@ export default function DevisCompletClient(props: Props) {
             (`appli/devis-main-d-oeuvre-par-tva.html`) : la main d'œuvre naît
             au taux de la catégorie où il a appuyé, 10 % comme 20 %. */}
         {!fige && (
-          <div className="mt-4 flex flex-wrap gap-2">
-            <PastilleAjout plus libelle="Ajouter une ligne" onClick={() => void ajouter(plusieursTva ? categorie.taux : null)} />
+          <div data-glisser-pied className="mt-4 flex flex-wrap gap-2">
+            <PastilleAjout plus libelle="Ajouter une ligne" onClick={() => void ajouter(tauxNommes ? categorie.taux : null)} />
             <PastilleAjout
               or
               icone="equipe"
               libelle="Main d’œuvre"
               repere="poser-main-doeuvre"
               onClick={() => {
-                setTauxDeLaMainOeuvre(plusieursTva ? categorie.taux : null);
+                setTauxDeLaMainOeuvre(tauxNommes ? categorie.taux : null);
                 setFeuille("mo");
               }}
             />
@@ -1930,7 +2032,7 @@ export default function DevisCompletClient(props: Props) {
         {/* **Le sous-total permet au client de refaire le calcul de SA TVA.**
             Sans lui, la ligne « TVA (10 %) » des totaux ne se vérifie qu'en
             additionnant soi-même les montants de la catégorie. */}
-        {plusieursTva && (
+        {tauxNommes && (
           <div className="mt-2 flex justify-end gap-4 text-[13px]" style={{ color: colors.muted }}>
             <span>Sous-total HT</span>
             <span style={{ color: colors.ink }}>
@@ -1944,6 +2046,7 @@ export default function DevisCompletClient(props: Props) {
         )}
         </div>
         ))}
+        </div>
 
         {/* **« Ajouter une TVA » — le geste qu'il a décrit.** Discret et sous
             le tableau, même vocabulaire que « + Ajouter une ligne ». */}
@@ -2095,7 +2198,7 @@ export default function DevisCompletClient(props: Props) {
               <span className="text-[15px]">{props.franchise}</span>
               <span className="shrink-0 text-[15px]">{enEuros(0)}</span>
             </div>
-          ) : plusieursTva ? (
+          ) : tauxNommes ? (
             totaux.parTaux.map((categorie) => (
               <div key={categorie.taux} className="flex items-center justify-between py-1.5">
                 <span className="text-[15px]">TVA ({tauxLisible(categorie.taux)} %)</span>
@@ -2106,16 +2209,15 @@ export default function DevisCompletClient(props: Props) {
             <div className="flex items-center justify-between py-1.5">
               <span className="flex items-center gap-1 text-[15px]">
                 TVA (
-                <input
-                  value={tauxTva}
+                <ChampChiffre
+                  valeur={tauxTva}
                   readOnly={fige}
-                  inputMode="decimal"
                   aria-label="Taux de TVA"
-                  onChange={(e) => setTauxTva(e.target.value)}
-                  onBlur={() => majEnTeteDevisAction(props.devisId, { tauxTva })}
+                  onChange={setTauxTva}
+                  onFini={(saisi) => majEnTeteDevisAction(props.devisId, { tauxTva: saisi })}
                   // Collé au « ( » : aligné à droite dans une boîte fixe, le taux
                   // laissait un blanc et se lisait « TVA (    20 %) ».
-                  className="w-9 border-0 bg-transparent p-0 text-left outline-none focus:bg-[var(--voile-champ)]"
+                  className="border-0 bg-transparent p-0 text-left outline-none focus:bg-[var(--voile-champ)]"
                   style={{ color: colors.ink, fontSize: "16px" }}
                 />
                 %)

@@ -44,7 +44,7 @@ export default async function OuvertParLaFormule({
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100%" }}>
-      <EnTeteEcran surtitre="Paysage" titre={titre} retour={{ href: "/paysage", libelle: "Retour à Paysage" }} />
+      <EnTeteEcran surtitre="Outils" titre={titre} retour={{ href: "/paysage", libelle: "Retour à Outils" }} />
       <FonctionReservee fonction={fonction} />
       {aussi}
     </div>

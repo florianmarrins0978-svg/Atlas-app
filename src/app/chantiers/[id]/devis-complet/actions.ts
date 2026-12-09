@@ -21,6 +21,7 @@ import {
   changerTauxCategorie,
   retirerCategorieTva,
   deplacerLigneVersCategorie,
+  glisserLigneDuDevis,
 } from "@/server/repositories/lignes-prix";
 import { noterRetenu } from "@/server/repositories/termes-metier";
 import { apprendrePrixGrille } from "@/server/services/apprendre-grille";
@@ -115,6 +116,8 @@ export async function majLigneAction(
     /** L'unité de la quantité — ml, m², m³, kg… (migration 0070). Vide : aucune. */
     unite?: string | null;
     tauxTva?: string | null;
+    /** La mise en forme de la description, relue par le dépôt (migration 0220). */
+    miseEnForme?: unknown;
   }
 ) {
   const ctx = await getCurrentCtx();
@@ -367,6 +370,29 @@ export async function deplacerLigneVersTvaAction(
   return ligne;
 }
 
+/**
+ * Poser une ligne glissée — sa demande du 7 décembre 2026 : rester appuyé,
+ * glisser plus haut ou plus bas, jusque dans l'autre TVA.
+ *
+ * **L'écran ne dit que la ligne, la TVA et sa voisine du dessous** : la place
+ * se recalcule sur les lignes de la base (`glisserLigneDuDevis`). Le taux est
+ * validé ici, comme pour la feuille : rien n'oblige un appel à venir d'elle.
+ */
+export async function glisserLigneAction(
+  chantierId: string,
+  ligneId: string,
+  taux: string,
+  avant: string | null,
+  tauxDuDevis: string
+) {
+  const ctx = await getCurrentCtx();
+  await exigerGestionDevis(ctx, "déplacer une ligne du devis");
+  const propre = tauxTvaValide(taux);
+  const duDevis = tauxTvaValide(tauxDuDevis);
+  if (propre === null || duDevis === null) return false;
+  return glisserLigneDuDevis(ctx, chantierId, ligneId, { taux: propre, avant }, duDevis);
+}
+
 /** La catégorie disparaît, ses lignes reviennent au taux du devis. */
 export async function retirerCategorieTvaAction(
   chantierId: string,
@@ -527,6 +553,9 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
       // GRATUITE, sur le document qui part chez son client. Le garde-fou de
       // l'envoi tenait encore, lui : il relit la base, pas l'écran.
       aChiffrer: l.aChiffrer,
+      // Et sa mise en forme : sans elle, l'écran recalé montrerait la ligne
+      // nue, et le premier passage dans la case l'effacerait en base.
+      miseEnForme: l.miseEnForme,
     })),
     reductionPourcent: devis?.reductionPourcent ?? null,
   };

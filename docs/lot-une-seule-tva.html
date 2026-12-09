@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Une seule TVA à 10 % garde ce qu'il y ajoute : verdict du lot</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="une-seule-tva-à-10--garde-ce-quil-y-ajoute--verdict-du-lot">Une seule TVA à 10 % garde ce qu'il y ajoute : verdict du lot</h1>
+<p>7 décembre 2026. Ta remarque : la main d'œuvre ne se mettait pas juste en dessous de ta ligne de TVA à 10 %.</p>
+<h2 id="en-bref">En bref</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Le défaut</strong></td>
+<td>reproduit : sur un devis sans ligne à 20 %, avec une seule TVA à 10 %, « Main d'œuvre » et « Ajouter une ligne » ouvraient une TVA à 20 % en dessous. Les totaux écrivaient aussi « TVA (20 %) » au-dessus d'un montant calculé à 10 %</td>
+</tr>
+<tr>
+<td><strong>La correction</strong></td>
+<td>à la racine : l'écran supposait qu'une TVA seule est toujours celle du devis. Une seule question le décide maintenant, pour le titre, les boutons, les totaux et l'appui long</td>
+</tr>
+<tr>
+<td><strong>Ce que j'attends de toi</strong></td>
+<td>rien</td>
+</tr>
+<tr>
+<td><strong>Batterie</strong></td>
+<td>jouée, verte pour ce lot. <strong>Sur <code>main</code></strong></td>
+</tr>
+</tbody></table></div>
+<h2 id="point-par-point">Point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Le fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>« Main d'œuvre » sous la TVA à 10 %</td>
+<td>fait</td>
+<td><code>DevisCompletClient.tsx</code></td>
+</tr>
+<tr>
+<td>« Ajouter une ligne » sous la TVA à 10 %</td>
+<td>fait</td>
+<td><code>DevisCompletClient.tsx</code></td>
+</tr>
+<tr>
+<td>Totaux : « TVA (10 %) »</td>
+<td>fait</td>
+<td><code>DevisCompletClient.tsx</code></td>
+</tr>
+<tr>
+<td>La TVA seule à 10 % porte son titre</td>
+<td>fait : un titre qui dit son taux, comme quand il y en a deux</td>
+<td><code>src/lib/reduction-devis.ts</code> (<code>tauxANommer</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-jai-refusé-et-pourquoi">Ce que j'ai refusé, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Corriger seulement les deux boutons. Le titre et les totaux seraient restés faux, et l'écran aurait eu deux réponses à la même question. Le papier n'a jamais eu le défaut : il écrit le taux de chaque ligne.</p>
+<h2 id="les-tests">Les tests</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-tva-seule-garde-ses-lignes-e2e.ts</code></td>
+<td>entre par tes deux boutons ; rouge sur l'ancien code (4 cas sur 4), vert sur le nouveau</td>
+</tr>
+<tr>
+<td><code>test-taux-a-nommer.ts</code></td>
+<td>la règle seule : vert</td>
+</tr>
+</tbody></table></div>
+<h2 id="la-batterie-7-décembre-2026-une-seule-pour-les-trois-lots-du-jour">La batterie (7 décembre 2026, une seule pour les trois lots du jour)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Étape</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>Types, lint, construction, mémoire du dépôt</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Suites base de données</td>
+<td>664 sur 665</td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td>233 sur 233</td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p><strong>Le seul rouge ne vient pas de ce lot</strong> : <code>test-une-seule-recherche.ts</code> refuse quatre planches d'une autre session, déjà sur <code>main</code> (<code>ajouter-au-jour.html</code> et les trois <code>duree-*.html</code>, qui dessinent leur propre barre de recherche). Rejoué sur <code>main</code> seul, il y est rouge de la même façon. Le garde-fou de <code>main</code> a ouvert la fusion.</p>
+<p><strong>Sur <code>main</code> le 7 décembre 2026</strong> (commit <code>a6249fd7f</code>), avec les deux autres lots du jour.</p>
+</main>
+</body>
+</html>

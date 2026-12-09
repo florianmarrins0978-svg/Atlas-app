@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { uniteProposee } from "./unites-tarif";
 
 /**
  * Le prix de la main d'œuvre, pris dans la grille du patron plutôt que calculé.
@@ -78,6 +79,30 @@ function reconnaitre(unite: string | null): { parHomme: boolean; parJour: boolea
 export function auJourParHomme(unite: string | null): boolean {
   const r = reconnaitre(unite);
   return r !== null && r.parHomme && r.parJour;
+}
+
+/**
+ * Un tarif qui PARLE de main d'œuvre sans en être un pour le chiffrage.
+ *
+ * **Sa question du 8 décembre 2026** : *« pourquoi il lit pas ma main
+ * d'œuvre ? »*. Son tarif « Mains d'œuvre, 400 €, par Homme » portait l'unité
+ * libre « Homme » ; seul « jour/homme » chiffre la main d'œuvre, et l'écran ne
+ * le disait nulle part. Sa ligne restait « à chiffrer » sur le devis.
+ *
+ * **Une unité CHOISIE dans la liste ne se discute pas** (heure, forfait…) :
+ * l'avis propose de passer en jour/homme d'un appui, et 45 € de l'heure
+ * devenus 45 € par jour d'homme seraient un devis faux. Ne sont signalées que
+ * l'absence d'unité et une unité libre, qu'aucune liste n'a validée. On ne
+ * traduit pas non plus « Homme » en jour/homme d'office : l'unité ne dit pas
+ * la durée, et l'artisan d'à côté vend peut-être son homme à l'heure.
+ */
+export function mainDoeuvreNonComptee(tarif: { intitule: string; unite: string | null }): boolean {
+  if (auJourParHomme(tarif.unite)) return false;
+  if (tarif.unite && uniteProposee(tarif.unite)) return false;
+  const nom = normaliser(tarif.intitule)
+    .replace(/œ/g, "oe")
+    .replace(/[^a-z]+/g, " ");
+  return /\bmains? d ?oeuvre\b/.test(nom);
 }
 
 /**

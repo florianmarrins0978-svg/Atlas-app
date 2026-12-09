@@ -31,7 +31,7 @@ const TITRES: Record<string, string> = {
   devis: "Les devis",
   facture: "Les factures et la TVA",
   planning: "Le planning et les équipes",
-  paysage: "Paysage, clients, diagnostic, arrosage",
+  paysage: "Outils, clients, diagnostic, arrosage",
   reglages: "Les réglages et l'assistant",
   anciennes: "Divers",
 };
@@ -45,7 +45,7 @@ function reponse(id: string): string {
   // qui informe (« Atlas ne voit jamais votre carte ») n'a pas d'endroit à
   // donner : seul un geste à faire en réclame un.
   const unGeste = /^(Touchez|Appuyez|Ouvrez|Glissez|Choisissez|Cochez|Dans|Sous|Sur|Depuis|À côté)/.test(f.geste);
-  const ditDejaOu = /barre du bas|Réglages|Terminés|Planning|Chantiers|Paysage/.test(f.geste);
+  const ditDejaOu = /barre du bas|Réglages|Terminés|Planning|Chantiers|Outils/.test(f.geste);
   const ou = unGeste && !ditDejaOu && f.ou.includes("«") ? `*${f.ou}.* ` : "";
   return `${ou}${f.geste}${f.reserve ? ` ${f.reserve}` : ""}`.replace(/\|/g, "/");
 }

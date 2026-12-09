@@ -20,7 +20,7 @@ import type { NomCharte } from "@/lib/chartes";
 import CouleursDuPlanning from "./CouleursDuPlanning";
 import { cleCreneau, type Creneau, type JourIso } from "@/lib/disponibilites";
 import { demiJourneesAPoser, departSansQuestion } from "@/lib/creneaux-chantier";
-import { autourDuJour, fusionnerAbsences, gesteDuJour, type MomentDuJour } from "@/lib/absences-equipe";
+import { autourDuJour, absentsParCreneau, gesteDuJour, type MomentDuJour } from "@/lib/absences-equipe";
 import { cocheRefusee, joursDeLaPastille, type ChantierPourAbsence } from "@/lib/equipe-absente";
 import { absenceDuJourAction } from "@/app/reglages/actions";
 import { masquerRappelAgendaAction } from "@/app/reglages/agenda/actions";
@@ -33,7 +33,14 @@ import {
   occupationDemi,
   type Demi,
 } from "@/lib/planning-jour";
-import { equipesMobilisees, libelleSalarie, salariesAffiches } from "@/lib/equipes";
+import {
+  effectifDe,
+  lignesACocher,
+  nomDeLaCoche,
+  patronSeCoche,
+  salariesAffiches,
+  type PatronAuPlanning,
+} from "@/lib/equipes";
 import type { DonneesDatesDuMois } from "./DatesDuMois";
 import { datesDuMois as grouperLesDatesDuMois, type EnvoiDesDates } from "@/lib/dates-du-mois";
 import PortesDuChantier from "./PortesDuChantier";
@@ -131,6 +138,8 @@ export default function PlanningClient({
   initialChantiers,
   nombreEquipes = 1,
   nombreSalaries = 0,
+  patronSurLesChantiers = false,
+  patronAuPlanning,
   equipesNommees = [],
   bandeauAgenda = null,
   absences = [],
@@ -155,6 +164,10 @@ export default function PlanningClient({
    * n'a pas.
    */
   nombreSalaries?: number;
+  /** Le patron part-il lui-même sur les chantiers (migration 0216) ? */
+  patronSurLesChantiers?: boolean;
+  /** Le nom de sa coche : celui qu'il s'est donné, sinon « Vous » ou « Le patron ». */
+  patronAuPlanning: PatronAuPlanning;
   equipesNommees?: { rang: number; nom: string | null; photo?: string | null }[];
   /**
    * Ce que le haut de l'écran dit de l'agenda, décidé par
@@ -479,12 +492,9 @@ export default function PlanningClient({
   }, [planifies]);
 
   /**
-   * Combien d'équipes manquent sur chaque demi-journée.
-   *
-   * `fusionnerAbsences` sur une carte VIDE rend exactement cela : le nombre
-   * d'équipes absentes par créneau, plafonné au nombre d'équipes. La réemployer
-   * évite d'écrire une seconde fois la règle des bornes incluses, qui vit dans
-   * `src/lib/absences-equipe.ts`.
+   * Combien de salariés manquent sur chaque demi-journée. La règle des bornes
+   * incluses vit dans `src/lib/absences-equipe.ts`, et ce qu'ils retirent dans
+   * `placesPrises`.
    */
   /**
    * ─── FERMER UN JOUR DEPUIS LE PLANNING — 6 septembre 2026 ────────────────
@@ -492,7 +502,7 @@ export default function PlanningClient({
    * **Ce qui existait déjà, et qu'on ne refait pas.** Une absence retire une
    * place ce jour-là, et les trois chemins la voient : l'écran d'envoi, l'envoi
    * lui-même, et la revérification quand le client répond
-   * (`envois-devis.ts`, `fusionnerAbsences`). Ce lot ne touche PAS à ce
+   * (`envois-devis.ts`, `absentsParCreneau`). Ce lot ne touche PAS à ce
    * calcul — il ne fait que rapprocher le geste.
    *
    * **Ce qui manquait :** pour dire « je ne suis pas là mardi », il fallait
@@ -523,8 +533,8 @@ export default function PlanningClient({
   }
 
   const absentesParCreneau = useMemo(
-    () => fusionnerAbsences(new Map(), absencesVues, nombreEquipes),
-    [absencesVues, nombreEquipes]
+    () => absentsParCreneau(absencesVues),
+    [absencesVues]
   );
 
   /** Qui n'est pas là ce jour-là — par rang, avec l'`id` pour pouvoir défaire. */
@@ -669,28 +679,32 @@ export default function PlanningClient({
       const cle = cleCreneau({ jour, moment: demi });
       return occupationDemi(
         parCreneau.get(cle) ?? [],
-        nombreEquipes,
+        effectifDe({ nombreEquipes, nombreSalaries, patronSurLesChantiers }),
         absentesParCreneau.get(cle) ?? 0,
         // **Ce que l'écran sait déjà, et qu'il ne disait pas à la charge.** Les
         // gens cochés sur la demi-journée sont sous les yeux du patron ; les
         // ignorer faisait annoncer « incomplet » un mardi où ses deux gars
         // étaient chez Mr. Eric (22 août 2026).
         //
-        // **Plafonné à la capacité depuis le 26 août** : on coche désormais des
-        // SALARIÉS, et trois gars sur un même chantier ne doivent pas fermer une
-        // journée qui accepte deux chantiers (`equipesMobilisees`).
+        // **Ce que cela prend, `placesPrises` le décide** (`src/lib/equipes.ts`,
+        // sa règle du 7 décembre 2026) : trois gars sur un chantier ne ferment
+        // pas une journée qui accepte deux chantiers, s'il reste quelqu'un.
         // **Ceux de CE jour** — depuis le 15 septembre 2026 la coche peut ne
         // valoir qu'à partir du 4e jour, et compter « au moins un jour »
         // fermerait le lundi pour un gars qui ne vient que le jeudi.
-        (c) => equipesMobilisees(equipesDuJour(c.equipes, jour)[demi].length, nombreEquipes)
+        (c) => equipesDuJour(c.equipes, jour)[demi].length
       );
     },
-    [parCreneau, absentesParCreneau, nombreEquipes]
+    [parCreneau, absentesParCreneau, nombreEquipes, nombreSalaries, patronSurLesChantiers]
   );
 
   const lignesEquipes = useMemo(
     () => salariesAffiches(equipesNommees, nombreSalaries),
     [equipesNommees, nombreSalaries]
+  );
+  const lignesCochables = useMemo(
+    () => lignesACocher(lignesEquipes, patronSeCoche({ nombreSalaries, patronSurLesChantiers })),
+    [lignesEquipes, nombreSalaries, patronSurLesChantiers]
   );
 
   /**
@@ -701,10 +715,8 @@ export default function PlanningClient({
    * troisième sans avoir touché le deuxième (`src/lib/equipes.ts`).
    */
   const nomEquipe = useCallback(
-    (rang: number) =>
-      libelleSalarie(lignesEquipes.find((e) => e.rang === rang) ?? null, nombreSalaries) ??
-      `Salarié ${rang}`,
-    [lignesEquipes, nombreSalaries]
+    (rang: number) => nomDeLaCoche(rang, lignesEquipes, nombreSalaries, patronAuPlanning),
+    [lignesEquipes, nombreSalaries, patronAuPlanning]
   );
 
   /**
@@ -1485,6 +1497,7 @@ export default function PlanningClient({
     nomEquipe,
     tetesDe,
     lignesEquipes,
+    lignesACocher: lignesCochables,
     occupationDe,
     chantiersDuJour,
     basculerEquipe,

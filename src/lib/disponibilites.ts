@@ -19,7 +19,7 @@
 // recopiée : l'écran du choix et la ligne du planning doivent dire le même mot,
 // et deux copies finissent toujours par diverger — voir `libelleDureeCourt`.
 import { DUREES } from "@/lib/durees-chantier";
-import { equipesMobilisees } from "@/lib/equipes";
+import { placesPrises, type Effectif } from "@/lib/equipes";
 
 /** Fenêtre par défaut sur laquelle un client peut proposer une date. */
 export const FENETRE_PROPOSITION_JOURS = 90;
@@ -432,7 +432,7 @@ export function salariesDuDemi(
 }
 
 /**
- * Combien de chantiers occupent chaque demi-journée.
+ * Combien de places de chantier chaque demi-journée a prises.
  *
  * Un chantier planifié avant l'arrivée des créneaux n'a ni moment ni durée : il
  * est traité comme une **journée entière à partir du matin**, exactement le
@@ -442,37 +442,42 @@ export function salariesDuDemi(
 export function compterOccupation(
   planifies: readonly ChantierPlanifie[],
   /**
-   * La capacité de l'entreprise — et **le paramètre est OBLIGATOIRE à dessein**.
-   *
-   * Avec une valeur par défaut, un appelant oublié aurait continué de compter
-   * sans plafond, en silence : le planning aurait plafonné la charge et l'écran
-   * d'envoi non, si bien qu'un jour annoncé libre au patron serait refusé au
-   * client trois secondes plus tard (`CLAUDE.md` §3). Le compilateur désigne
-   * donc chaque appelant, plutôt que la production.
+   * La capacité ET le nombre de gens — **le paramètre est OBLIGATOIRE à
+   * dessein**. Avec une valeur par défaut, un appelant oublié compterait
+   * autrement que les autres, en silence : un jour annoncé libre au patron
+   * serait refusé au client trois secondes plus tard (`CLAUDE.md` §3). Le
+   * compilateur désigne donc chaque appelant, plutôt que la production.
    */
-  nombreEquipes: number
+  effectif: Effectif,
+  /**
+   * Les salariés absents par demi-journée (`absentsParCreneau`). Obligatoire
+   * pour la même raison : un absent est une personne prise, et il doit entrer
+   * dans la règle AVANT qu'elle décide, jamais s'ajouter après.
+   */
+  absents: ReadonlyMap<string, number>
 ): Map<string, number> {
-  const compte = new Map<string, number>();
+  const parDemi = new Map<string, { chantiers: number; gensSurLesChantiers: number }>();
   for (const p of planifies) {
     // **Ses créneaux s'il en a, son bloc sinon** — la règle vit dans
     // `creneauxPoses`, jamais recopiée ici (`CLAUDE.md` §3).
     for (const c of creneauxPoses(p)) {
       const cle = cleCreneau(c);
-      // **On compte les GENS mobilisés, plus les chantiers.** Sa question du
+      const deja = parDemi.get(cle) ?? { chantiers: 0, gensSurLesChantiers: 0 };
+      // **On compte les GENS, pas seulement les chantiers.** Sa question du
       // 22 août : ses deux gars étaient chez Mr. Eric et le planning annonçait
-      // « incomplet », donc ce jour-là partait chez ses clients alors qu'il
-      // n'avait plus personne. Compter les chantiers ignorait précisément ce
-      // qu'il venait de renseigner.
-      //
-      // **Plafonné à la capacité depuis le 26 août 2026**, quand ce qu'on coche
-      // est devenu un SALARIÉ : trois gars sur un même chantier ne doivent pas
-      // fermer une journée qui accepte deux chantiers. La même fonction sert
-      // ici et aux écrans — deux implémentations divergeraient (`CLAUDE.md` §3).
-      compte.set(
-        cle,
-        (compte.get(cle) ?? 0) + equipesMobilisees(salariesDuDemi(p, c), nombreEquipes)
-      );
+      // « incomplet ». Combien de places cela prend, `placesPrises` le décide,
+      // la même pour le planning et pour l'écran d'envoi.
+      parDemi.set(cle, {
+        chantiers: deja.chantiers + 1,
+        gensSurLesChantiers: deja.gensSurLesChantiers + salariesDuDemi(p, c),
+      });
     }
+  }
+  const compte = new Map<string, number>();
+  for (const cle of new Set([...parDemi.keys(), ...absents.keys()])) {
+    const pose = parDemi.get(cle) ?? { chantiers: 0, gensSurLesChantiers: 0 };
+    const places = placesPrises({ ...pose, absents: absents.get(cle) ?? 0 }, effectif);
+    if (places > 0) compte.set(cle, places);
   }
   return compte;
 }
@@ -707,6 +712,20 @@ export function libelleDuree(demiJournees: number): string {
   if (demiJournees === 3) return "une journée et demie";
   if (demiJournees % 2 === 0) return `${demiJournees / 2} jours`;
   return `${Math.floor(demiJournees / 2)} jours et demi`;
+}
+
+/**
+ * Ce que l'écran d'envoi dit d'un jour complet qu'il touche quand même.
+ *
+ * **Vu à l'écran le 7 décembre 2026** : « 2 jours n'y tient pas ». La phrase
+ * collait un verbe au singulier derrière `libelleDuree`, juste tant que la
+ * durée tient en une journée. Le nombre se lit sur le libellé lui-même : un
+ * seuil recopié ici divergerait le jour où ses mots changent.
+ */
+export function phraseJourComplet(demiJournees: number): string {
+  const duree = libelleDuree(demiJournees);
+  const verbe = /^\d+ jours/.test(duree) ? "tiennent" : "tient";
+  return `Ce jour est complet, ${duree} n'y ${verbe} pas. Vous pouvez le proposer quand même.`;
 }
 
 /**

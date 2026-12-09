@@ -1,5 +1,6 @@
 import { getFournisseurLLM } from "../providers/llm/fabrique";
 import { METIER_ATLAS } from "../../../lib/metier-atlas";
+import { REDIGER_UN_LIBELLE } from "../../../lib/rediger-un-libelle";
 import type { FournisseurLLM } from "../providers/llm/interface";
 import { PropositionExtractionSchema, type ResultatExtraction } from "../schemas/extraction";
 import { erreurIA } from "../errors";
@@ -26,7 +27,7 @@ export const SYSTEME = `${METIER_ATLAS}
 Tu extrais des informations de chantier depuis un texte qu'il a dicté.
 Réponds UNIQUEMENT avec un objet JSON valide, sans aucun texte avant ou après, au format exact suivant :
 {
-  "prestations": { "libelle": string, "description": string | null, "quantite": string | null, "unite": string | null, "nature": string | null, "espece": string | null, "prix": string | null, "detail": string | null, "aConfirmer": boolean }[],
+  "prestations": { "libelle": string, "description": string | null, "quantite": string | null, "unite": string | null, "nature": string | null, "espece": string | null, "prix": string | null, "detail": string | null, "accompagne": string | null, "aConfirmer": boolean }[],
   "materiel": { "libelle": string, "description": string | null, "quantite": string | null, "unite": string | null, "aConfirmer": boolean }[],
   "dureePrevue": string | null,
   "tailleEquipe": string | null,
@@ -98,6 +99,17 @@ Règles absolues :
       grosses charpentières qui partent vers le voisin on les retient »
       -> "libelle": "Élagage d'un frêne",
          "detail": "Suppression du bois mort, allègement, rétention des grosses charpentières qui partent vers le voisin."
+
+${REDIGER_UN_LIBELLE}
+  "libelle" nomme le travail ; ses mesures restent dans "description", sa façon de faire dans "detail".
+
+- **"accompagne" dit quel travail un accessoire sert.** Pour une évacuation, un broyage ou un
+  billonnage qui se rapporte à UN travail précis de la dictée, recopie EXACTEMENT le "libelle" que
+  tu as écrit pour ce travail dans "prestations". Pour tout autre travail, ou quand la dictée ne
+  dit pas lequel, "accompagne" vaut null : ne devine pas.
+    « arrachage d'un olivier, et on évacue les déchets de l'arrachage »
+      -> { "libelle": "Arrachage d'un olivier", "accompagne": null },
+         { "libelle": "Évacuation des déchets", "nature": "evacuation", "accompagne": "Arrachage d'un olivier" }
 
 Règle de complétude, aussi importante que celle de non-invention :
 - **Chaque action de travail décrite dans le texte donne UNE prestation.** Ne

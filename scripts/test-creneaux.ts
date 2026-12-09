@@ -7,6 +7,7 @@ import {
   dureeDuChantier,
   dureeEnDemiJournees,
   libelleDuree,
+  phraseJourComplet,
   cleCreneau,
   fenetreProposition,
   DUREE_PAR_DEFAUT_DEMI_JOURNEES,
@@ -47,7 +48,7 @@ function cas(nom: string, verifier: () => void) {
 console.log("=== Le cas du patron : la demi-journée du 6 août ===");
 
 cas("un chantier du matin laisse l'après-midi libre", () => {
-  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 1 }], 1);
+  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 1 }], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(
     departPossible(JEU_6, 1, occupation, 1),
     "apres_midi",
@@ -59,7 +60,7 @@ cas("une journée entière démarre alors l'après-midi et déborde sur le lende
   // Ce n'est pas un défaut : deux demi-journées de travail peuvent se répartir
   // sur le 6 après-midi et le 7 matin, et c'est ainsi qu'un élagueur travaille.
   // Le client, lui, ne verra que la date de début — le 6.
-  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 1 }], 1);
+  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 1 }], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(departPossible(JEU_6, 2, occupation, 1), "apres_midi");
   assert.deepEqual(creneauxDuChantier({ jour: JEU_6, moment: "apres_midi" }, 2).map(cleCreneau), [
     `${JEU_6}:apres_midi`,
@@ -71,7 +72,7 @@ cas("mais un jour dont le lendemain est plein ne prend plus de journée entière
   const occupation = compterOccupation([
     { jour: JEU_6, moment: "matin", dureeDemiJournees: 1 },
     { jour: VEN_7, moment: "matin", dureeDemiJournees: 2 },
-  ], 1);
+  ], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(
     departPossible(JEU_6, 2, occupation, 1),
     null,
@@ -80,19 +81,19 @@ cas("mais un jour dont le lendemain est plein ne prend plus de journée entière
 });
 
 cas("une journée entière déjà posée ferme le jour", () => {
-  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 2 }], 1);
+  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 2 }], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(departPossible(JEU_6, 1, occupation, 1), null);
 });
 
 cas("un chantier de l'après-midi laisse le matin libre", () => {
-  const occupation = compterOccupation([{ jour: JEU_6, moment: "apres_midi", dureeDemiJournees: 1 }], 1);
+  const occupation = compterOccupation([{ jour: JEU_6, moment: "apres_midi", dureeDemiJournees: 1 }], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(departPossible(JEU_6, 1, occupation, 1), "matin");
 });
 
 console.log("=== Les équipes ===");
 
 cas("deux équipes tiennent deux chantiers le même jour", () => {
-  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 2 }], 1);
+  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 2 }], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(departPossible(JEU_6, 2, occupation, 2), "matin", "La seconde équipe n'a pas pu être employée.");
 });
 
@@ -100,12 +101,12 @@ cas("mais pas trois", () => {
   const occupation = compterOccupation([
     { jour: JEU_6, moment: "matin", dureeDemiJournees: 2 },
     { jour: JEU_6, moment: "matin", dureeDemiJournees: 2 },
-  ], 1);
+  ], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(departPossible(JEU_6, 2, occupation, 2), null, "Un troisième chantier est passé avec deux équipes.");
 });
 
 cas("une seule équipe reste le comportement d'avant", () => {
-  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 2 }], 1);
+  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 2 }], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(departPossible(JEU_6, 2, occupation, 1), null);
 });
 
@@ -113,7 +114,7 @@ console.log("=== La durée, qui n'était nulle part ===");
 
 cas("un chantier de deux jours occupe bien deux jours", () => {
   // Le défaut latent : le 7 restait proposable au client suivant.
-  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 4 }], 1);
+  const occupation = compterOccupation([{ jour: JEU_6, moment: "matin", dureeDemiJournees: 4 }], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(departPossible(VEN_7, 1, occupation, 1), null, "Le lendemain d'un chantier de 2 jours reste libre.");
 });
 
@@ -136,7 +137,7 @@ console.log("=== Les chantiers d'avant, qui n'ont ni moment ni durée ===");
 
 cas("un chantier hérité occupe toujours la journée entière", () => {
   // S'il ne le faisait plus, la migration libérerait des après-midis déjà pris.
-  const occupation = compterOccupation([{ jour: JEU_6, moment: null, dureeDemiJournees: null }], 1);
+  const occupation = compterOccupation([{ jour: JEU_6, moment: null, dureeDemiJournees: null }], { capacite: 1, personnes: 1 }, new Map());
   assert.equal(departPossible(JEU_6, 1, occupation, 1), null, "Un chantier hérité a libéré une demi-journée.");
 });
 
@@ -247,6 +248,17 @@ cas("les durées se disent en français", () => {
   assert.equal(libelleDuree(5), "2 jours et demi");
 });
 
+cas("un jour complet se dit avec le verbe accordé à la durée", () => {
+  // **Vu à l'écran d'envoi le 7 décembre 2026** : « Ce jour est complet, 2 jours
+  // n'y tient pas. » Il a demandé qu'on corrige la faute.
+  const suite = "Vous pouvez le proposer quand même.";
+  assert.equal(phraseJourComplet(4), `Ce jour est complet, 2 jours n'y tiennent pas. ${suite}`);
+  assert.equal(phraseJourComplet(5), `Ce jour est complet, 2 jours et demi n'y tiennent pas. ${suite}`);
+  assert.equal(phraseJourComplet(2), `Ce jour est complet, une journée n'y tient pas. ${suite}`);
+  assert.equal(phraseJourComplet(3), `Ce jour est complet, une journée et demie n'y tient pas. ${suite}`);
+  assert.equal(phraseJourComplet(1), `Ce jour est complet, une demi-journée n'y tient pas. ${suite}`);
+});
+
 console.log("\n=== Ce qu'on coche est un SALARIÉ, et la capacité reste celle des équipes ===");
 
 // **Sa consigne du 26 août 2026, celle qui borde tout ce lot :** *« les équipes
@@ -270,21 +282,37 @@ cas("tout le monde chez le même client ferme bien la demi-journée", () => {
   // Sa question du 22 août 2026 : ses deux gars étaient chez Mr. Eric et le
   // planning annonçait « incomplet ». C'est ce comportement-là qui ne doit pas
   // se perdre dans la coupure.
-  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(2), 2);
+  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(2), { capacite: 2, personnes: 2 }, new Map());
   assert.equal(occupation.get(cleCreneau({ jour: JEU_6, moment: "matin" })), 2);
   assert.equal(departPossible(JEU_6, 1, occupation, 2), "apres_midi");
 });
 
-cas("PLUS de gars que d'équipes ne ferme pas une journée qui reste ouverte", () => {
-  // Sans plafond, trois gars sur un seul chantier compteraient 3 sur une
-  // capacité de 2 : le matin passerait « au-delà », et l'écran d'envoi
-  // refuserait au client un jour où il reste pourtant une place.
-  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(3), 2);
+cas("des gars cochés deux fois ne font jamais passer « au-delà »", () => {
+  // Trois gars sur un seul chantier, dans une entreprise de deux : le matin est
+  // complet (plus personne), jamais au-delà. Seuls les chantiers débordent.
+  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(3), { capacite: 2, personnes: 2 }, new Map());
   assert.equal(occupation.get(cleCreneau({ jour: JEU_6, moment: "matin" })), 2);
 });
 
+cas("son collègue : 3 personnes à 2 chantiers, 2 sur un chantier, le jour reste ouvert", () => {
+  // Sa remontée du 7 décembre 2026 : « complet » alors qu'il restait quelqu'un,
+  // et l'écran d'envoi refusait au client un jour où l'on pouvait encore aller.
+  const deux = compterOccupation(CHEZ_UN_SEUL_CLIENT(2), { capacite: 2, personnes: 3 }, new Map());
+  assert.equal(deux.get(cleCreneau({ jour: JEU_6, moment: "matin" })), 1);
+  assert.equal(departPossible(JEU_6, 1, deux, 2), "matin");
+  // Les trois sur le même chantier : plus personne à envoyer.
+  const trois = compterOccupation(CHEZ_UN_SEUL_CLIENT(3), { capacite: 2, personnes: 3 }, new Map());
+  assert.equal(departPossible(JEU_6, 1, trois, 2), "apres_midi");
+});
+
+cas("seul à 2 chantiers par jour, un chantier laisse la place au second", () => {
+  // « même seul, il peut peut-être faire 2 chantiers dans la même journée »
+  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(1), { capacite: 2, personnes: 1 }, new Map());
+  assert.equal(departPossible(JEU_6, 1, occupation, 2), "matin");
+});
+
 cas("un seul gars laisse la place au second chantier du jour", () => {
-  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(1), 2);
+  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(1), { capacite: 2, personnes: 2 }, new Map());
   assert.equal(occupation.get(cleCreneau({ jour: JEU_6, moment: "matin" })), 1);
   assert.equal(departPossible(JEU_6, 1, occupation, 2), "matin");
 });
@@ -292,7 +320,7 @@ cas("un seul gars laisse la place au second chantier du jour", () => {
 cas("un chantier sans personne cochée occupe quand même sa place", () => {
   // Le compter zéro afficherait libre une demi-journée déjà prise — et il pose
   // ses chantiers bien avant de savoir qui y va.
-  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(0), 2);
+  const occupation = compterOccupation(CHEZ_UN_SEUL_CLIENT(0), { capacite: 2, personnes: 2 }, new Map());
   assert.equal(occupation.get(cleCreneau({ jour: JEU_6, moment: "matin" })), 1);
 });
 

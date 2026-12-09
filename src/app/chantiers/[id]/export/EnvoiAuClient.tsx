@@ -5,6 +5,7 @@ import Link from "next/link";
 import { unstable_isUnrecognizedActionError as actionInconnue } from "next/navigation";
 import { colors, font, smallCaps, texteSituation } from "@/lib/design-tokens";
 import { DUREES } from "@/lib/durees-chantier";
+import { PATRON_SANS_NOM } from "@/lib/equipes";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import ListeDesManques from "@/components/atlas/ListeDesManques";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
@@ -264,6 +265,8 @@ function Contenu({
     chantiers: preparation?.planning.chantiers ?? [],
     nombreEquipes,
     nombreSalaries,
+    patronSurLesChantiers: preparation?.planning.patronSurLesChantiers ?? false,
+    patronAuPlanning: preparation?.planning.patronAuPlanning ?? PATRON_SANS_NOM,
     absences: preparation?.planning.absences ?? [],
     equipesNommees: preparation?.planning.equipesNommees ?? [],
   });

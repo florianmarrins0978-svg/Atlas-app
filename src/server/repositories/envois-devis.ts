@@ -7,7 +7,8 @@ import { and, asc, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-or
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
 import { fusionnerOccupationExterne, type PeriodeOccupee } from "../../lib/agenda-externe";
-import { fusionnerAbsences } from "../../lib/absences-equipe";
+import { effectifDe } from "../../lib/equipes";
+import { absentsParCreneau } from "../../lib/absences-equipe";
 import {
   periodesOccupeesPourEntreprise,
 } from "./agendas-externes";
@@ -163,20 +164,23 @@ export async function contrainteDuPlanning(
     }));
 
   const [entreprise] = await tx
-    .select({ nombreEquipes: entreprises.nombreEquipes })
+    .select({
+      nombreEquipes: entreprises.nombreEquipes,
+      nombreSalaries: entreprises.nombreSalaries,
+      patronSurLesChantiers: entreprises.patronSurLesChantiers,
+    })
     .from(entreprises)
     .where(eq(entreprises.id, entrepriseId))
     .limit(1);
 
   const nombreEquipes = entreprise?.nombreEquipes ?? 1;
 
-  // **Les équipes qui ne sont pas là, retirées de la capacité.**
+  // **Les salariés qui ne sont pas là, comptés comme des personnes prises.**
   //
   // *Le patron, le 14 août 2026 : « une équipe qui doit partir en déplacement
-  // pour cinq jours ».* Une absence s'exprime comme une occupation — elle prend
-  // la place qu'un chantier aurait prise — ce qui la fait entrer ici, dans la
-  // carte que les trois chemins partagent déjà, **sans changer une seule
-  // signature** (`src/lib/absences-equipe.ts`).
+  // pour cinq jours ».* Une absence entre ici, dans la carte que les trois
+  // chemins partagent déjà, et `placesPrises` dit ce qu'elle retire
+  // (`src/lib/absences-equipe.ts`).
   //
   // Lues dans la même transaction que les chantiers : deux lectures séparées
   // pourraient tomber de part et d'autre d'une écriture, et la date proposée au
@@ -212,13 +216,21 @@ export async function contrainteDuPlanning(
   // extérieur et absences compris. Sans agenda relié ni absence notée, les deux
   // listes sont vides et la carte est exactement celle d'avant.
   //
-  // **L'ordre compte.** Les absences d'abord — elles AJOUTENT une unité par
-  // équipe partie —, l'agenda ensuite, qui pose `Math.max(…, nombreEquipes)`
-  // parce qu'il ne sait pas qui part et bloque donc tout le monde. Dans l'autre
-  // sens, l'addition dépasserait un plafond que l'agenda venait de poser.
+  // **L'ordre compte.** Les absences d'abord, dans le compte lui-même : un
+  // absent est une personne prise. L'agenda ensuite, qui pose
+  // `Math.max(…, nombreEquipes)` parce qu'il ne sait pas qui part et bloque donc
+  // tout le monde.
   return {
     occupation: fusionnerOccupationExterne(
-      fusionnerAbsences(compterOccupation(planifies, nombreEquipes), absences, nombreEquipes),
+      compterOccupation(
+        planifies,
+        effectifDe({
+          nombreEquipes,
+          nombreSalaries: entreprise?.nombreSalaries ?? 0,
+          patronSurLesChantiers: entreprise?.patronSurLesChantiers ?? false,
+        }),
+        absentsParCreneau(absences)
+      ),
       periodesExterieures,
       nombreEquipes
     ),

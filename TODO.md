@@ -4,7 +4,7 @@
 
 Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes après, ma page sur laquelle j'étais est restée ouverte, mais elle devient bloquée, inerte, je peux plus rien faire, comme si elle avait freeze »*. Ses réponses le même soir : iPhone, Cause en icône sur l'écran d'accueil, n'importe quel écran, et *« on peut pas recharger la page sur une appli donc je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*.
 
-**Codé sur `claude/practical-hopper-08qrlm`** (`ARCHITECTURE.md` §650) : après une absence d'au moins une minute, un lien resté sur sa page au bout de huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `src/lib/retour-de-veille.ts`). Prouvé sur une mini appli Next 16.4.6 à part : une requête de Next sans réponse gèle tous les liens (rouge sans la garde à douze secondes, vert avec).
+**Codé sur `claude/practical-hopper-08qrlm`** (`ARCHITECTURE.md` §665) : après une absence d'au moins une minute, un lien resté sur sa page au bout de huit secondes est rouvert par le navigateur en entier (`src/instrumentation-client.ts`, `src/lib/retour-de-veille.ts`). Prouvé sur une mini appli Next 16.4.6 à part : une requête de Next sans réponse gèle tous les liens (rouge sans la garde à douze secondes, vert avec).
 
 | la requête retenue | état local | action serveur | lien | une fois la requête coupée |
 |---|---|---|---|---|
@@ -17,13 +17,13 @@ Sa phrase : *« quand je quitte l'appli et que je reviens genre 5-6 minutes apr�
 
 ## ⏳ APRÈS AVOIR FERMÉ L'APPLI D'ÉCRAN D'ACCUEIL, IL RETAPE SON MOT DE PASSE : PARADE CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
-Sa phrase, au détour de la page figée : *« je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*. iOS 27.2.1 (sa capture du 7 décembre). **Rien dans Cause n'efface la connexion** (vérifié). **Piste suivie** : iOS 27 retient le cookie de session à l'ouverture de l'icône, puis le rend (`ARCHITECTURE.md` §651). **Parade** : à l'ouverture sans session, la page se redemande une fois (`src/middleware.ts`, `src/lib/lancement-sans-cookie.ts`), sur `claude/practical-hopper-08qrlm`, avec la page figée (même sujet : son retour sur l'iPhone). **À lui demander une fois en ligne** : retape-t-il encore son mot de passe ? Si oui, le cookie est vraiment effacé, et la piste WebKit 272325 (navigateur par défaut autre que Safari) revient : lui demander alors son navigateur par défaut et celui qui a posé l'icône. **En attendant** : Face ID (Réglages, Connexion).
+Sa phrase, au détour de la page figée : *« je la ferme et je la rouvre et il faut que je rentre mon mdp à nouveau »*. iOS 27.2.1 (sa capture du 7 décembre). **Rien dans Cause n'efface la connexion** (vérifié). **Piste suivie** : iOS 27 retient le cookie de session à l'ouverture de l'icône, puis le rend (`ARCHITECTURE.md` §666). **Parade** : à l'ouverture sans session, la page se redemande une fois (`src/middleware.ts`, `src/lib/lancement-sans-cookie.ts`), sur `claude/practical-hopper-08qrlm`, avec la page figée (même sujet : son retour sur l'iPhone). **À lui demander une fois en ligne** : retape-t-il encore son mot de passe ? Si oui, le cookie est vraiment effacé, et la piste WebKit 272325 (navigateur par défaut autre que Safari) revient : lui demander alors son navigateur par défaut et celui qui a posé l'icône. **En attendant** : Face ID (Réglages, Connexion).
 
 **Vu en passant, pas touché** : la fiche de son espace (GitHub, n° 47) n'a pas été réécrite depuis le 4 décembre 2026 à 22 h 16 UTC. Probablement parce qu'il se sert d'app.cause.fr depuis le 5 décembre et plus de son espace ; à confirmer avant de chercher une panne du veilleur.
 
 ## ⏳ L'APPLI EST LENTE : 5 À 10 S À L'OUVERTURE, UNE DEMI-SECONDE À CHAQUE ÉCRAN (trouvé le 7 décembre 2026)
 
-**CHAQUE ÉCRAN : CORRECTION CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI ».** Sur `claude/practical-hopper-08qrlm`, commit à part du lot du retour sur iPhone. `lireLEcran` et `getCurrentCtx` en `cache()` (`ARCHITECTURE.md` §652) : Terminés de 117 allers à 55 (375 à 420 ms devenus 225 à 247 ms à travers le relais), Réglages, Planning et Paysage gagnent la garde. **Reste, dans l'ordre :** son « oui », `npm run verifier:avant-livraison` (niveau 3 : `src/server/db/`), dont les suites navigateur qui n'ont pas été jouées ici (refusées sans son accord : `test-acces-salarie-e2e`, `test-onglets-termines-e2e`, `test-tva-en-tete-e2e`, `test-mon-annee-e2e`, `test-essai-e2e`, `test-garder-ses-factures-e2e`, `test-coupure-sessions-e2e`, `test-session-perimee-e2e`) ; puis `main`, puis lui demander si le passage d'un écran à l'autre a changé sur son téléphone. **Second passage, même branche, même batterie** (`ARCHITECTURE.md` §653) : la personne lue en une requête (`lirePersonne`), `auth()` une fois par rendu, le pool qui garde ses connexions cinq minutes, les dates du mois du Planning avec le reste. Onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms à travers le relais. Les suites navigateur qui le regardent en plus : `test-creer-son-compte-e2e`, `test-garde-des-pages-e2e`, `test-chartes-e2e`, `test-charte-suit-le-doigt-e2e`, `test-planning-e2e`, `test-double-verification-e2e`. **Reste ouvert, sans urgence** : Chantiers (109 allers, en parallèle, déjà mesuré plus lent en file) ; `poserLesPassagesArrives`, une écriture à chaque ouverture du Planning.
+**CHAQUE ÉCRAN : CORRECTION CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI ».** Sur `claude/practical-hopper-08qrlm`, commit à part du lot du retour sur iPhone. `lireLEcran` et `getCurrentCtx` en `cache()` (`ARCHITECTURE.md` §667) : Terminés de 117 allers à 55 (375 à 420 ms devenus 225 à 247 ms à travers le relais), Réglages, Planning et Paysage gagnent la garde. **Reste, dans l'ordre :** son « oui », `npm run verifier:avant-livraison` (niveau 3 : `src/server/db/`), dont les suites navigateur qui n'ont pas été jouées ici (refusées sans son accord : `test-acces-salarie-e2e`, `test-onglets-termines-e2e`, `test-tva-en-tete-e2e`, `test-mon-annee-e2e`, `test-essai-e2e`, `test-garder-ses-factures-e2e`, `test-coupure-sessions-e2e`, `test-session-perimee-e2e`) ; puis `main`, puis lui demander si le passage d'un écran à l'autre a changé sur son téléphone. **Second passage, même branche, même batterie** (`ARCHITECTURE.md` §668) : la personne lue en une requête (`lirePersonne`), `auth()` une fois par rendu, le pool qui garde ses connexions cinq minutes, les dates du mois du Planning avec le reste. Onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms à travers le relais. Les suites navigateur qui le regardent en plus : `test-creer-son-compte-e2e`, `test-garde-des-pages-e2e`, `test-chartes-e2e`, `test-charte-suit-le-doigt-e2e`, `test-planning-e2e`, `test-double-verification-e2e`. **Reste ouvert, sans urgence** : Chantiers (109 allers, en parallèle, déjà mesuré plus lent en file) ; `poserLesPassagesArrives`, une écriture à chaque ouverture du Planning.
 
 Sa phrase : *« quand je clique pour passer de page en page, il y a presque une demi-seconde à chaque fois. Et quand je l'ouvre, [...] 5 à près de 10 secondes pour me mettre la page de connexion »*.
 
@@ -31,13 +31,409 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 
 **Chaque écran : MESURÉ le 7 décembre 2026** (`scripts/mesurer-changement-d-ecran.mts`, version bâtie, base de démonstration, quatre tours de cinq onglets). Les liens sont bons (`<Link>`, préchargés, `loading.tsx` à la racine). **Ce qui coûte, ce sont les allers vers la base** : Chantiers 130 par toucher, Terminés 117 à 121, Planning 99, Réglages 60 à 72, Paysage 38 à 42. Base à côté, le toucher prend 80 à 120 ms ; à deux millisecondes par aller (`scripts/relais-latence-base.mjs`, le vrai trajet d'en ligne n'est pas mesurable d'ici), **150 à 370 ms**, Terminés le plus lent. S'y ajoutent en ligne le processeur (0,5 vCPU : `/bienvenue` y prend trois fois le temps d'ici) et le réseau du téléphone : la demi-seconde qu'il ressent. **D'où viennent les allers, sur Chantiers (136)** : vingt appels à `withEntreprise`, chacun ouvre sa transaction et refait la même vérification d'adhésion (`begin`, `set_config`, adhésion, la lecture, `commit` : cinq allers pour une lecture) ; la charte lue sept fois (`lireCharte`, sans `cache()`) ; `getCurrentCtx` deux fois. Après douze secondes sans toucher, jusqu'à dix connexions se rouvrent (pool de `pg`, dix secondes par défaut). **La racine** : une lecture d'écran paie quatre allers de cérémonie, et l'écran en fait vingt. **Ce qui est écarté pour l'instant** : garder en mémoire l'adhésion pour toute la requête, car une action qui change l'abonnement puis relit verrait l'ancien (lecture seule). **Prochain geste, s'il le veut** : regrouper les lectures d'un écran dans une seule transaction, Terminés et Chantiers d'abord, puis remesurer avec le même script.
 
-## ⏳ LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE (7 décembre 2026)
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : les notifications sur le téléphone
 
-**Avec elle, sur la même branche** (deux corrections du même devis, une seule batterie) : la feuille de chantier qui montrait deux traits sous sa dernière ligne (`document-commun.ts`, `test-pdf-un-seul-trait-avant-le-pied`).
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Rien n'est codé.**
 
-Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Corrigé sur la branche de session (`PiedDuDevis.tsx`, `signatureDuDevis`, `CHANGELOG.md` du 7 décembre). **Reste, dans l'ordre :** son « oui » pour la batterie (niveau 3, devis), `npm run verifier:avant-livraison` (dont `test-devis-signe-db` H, jamais joué), regarder l'écran d'un devis signé (`npm run voir -- /chantiers/<id>/devis-complet`), puis `main`.
+| | Ce que la planche montre |
+|---|---|
+| Réglages | en tête de Notifications, « Sur ce téléphone » : « Notifications », un interrupteur, « Elles arrivent même Cause fermé. », et l'aperçu « Sur l'écran verrouillé » (le même que « Sur l'accueil » des rappels) |
+| l'interrupteur | l'iPhone demande, une seule fois : « Autoriser » allume et propose « M'envoyer un essai », qui fait descendre une notification ; « Refuser » dit où le rétablir, l'iPhone ne redemandant plus |
+| sous chaque type | sa demande du 8 décembre, *« un bouton on-off pour les deux »* : « Sur le téléphone », Notification et SMS, sous chacun des quatre rappels et des deux types toujours signalés. Notification reste grisée tant que ce téléphone n'est pas autorisé ; un rappel coupé emporte ses deux canaux. La phrase du haut change de mots, pas de place : « …et sur votre téléphone si vous le choisissez. » |
+| écran verrouillé | la notification « Correction demandée », « Reprise de toiture, M. Faucher. », et le SMS de « Cause » ; les toucher mène à l'accueil, sa carte en haut |
+| dans Safari | l'interrupteur grisé : sur iPhone, une page ouverte dans Safari ne reçoit rien ; il faut Cause sur l'écran d'accueil (iOS 16.4 ou plus) |
 
-**Vu sur sa capture, pas touché (hors du lot) :** « Acompte 30.0( % » : le champ du taux (`LigneAcompte.tsx`, `w-9`) coupe la valeur de la base, « 30.00 », écrite avec un point. Un lot à part, test rouge d'abord.
+**Décidé sans lui, et dit avec la planche** : par défaut, seules les réponses de clients font une notification, et rien ne part par SMS. Les quatre réponses (accepté, correction, autre date, retourné) partagent un interrupteur, comme la page les groupe déjà. L'écran verrouillé et le SMS montrent le chantier et le client, jamais le message du client, que n'importe qui lirait. La notification se règle appareil par appareil (l'ordinateur a la sienne) ; le SMS part au portable de la fiche.
+
+**Ce que le SMS coûte, à trancher par lui** : la notification est gratuite, le SMS non. Cause passe déjà par Brevo pour les e-mails (`src/server/courriel/brevo.ts`) ; Brevo vend aussi des SMS, quelques centimes l'unité en France (confiance moyenne sur le prix exact : à lire sur leur grille avant de décider). Qui paie (Cause sur l'abonnement, ou l'artisan), et faut-il un plafond par mois. Et le SMS demande un portable : la fiche de démonstration porte un fixe (02 40 00 00 00) ; l'interrupteur doit alors demander un numéro de portable plutôt que d'envoyer dans le vide.
+
+**Ce que son choix ouvrira** (niveau 3 : une migration, et un service worker servi sur toute l'appli) : le service worker dans `public/`, des clés VAPID (la privée en variable d'environnement, sur son espace et en production), une table des abonnements par appareil sous RLS, le choix des canaux par type (une migration aussi), l'envoi là où la page du client enregistre sa réponse (le même moment qui fait naître la carte de l'accueil, `notificationsPatron`) et là où naissent les rappels, un abonnement mort effacé à son premier refus, et pour le SMS l'envoi par Brevo avec son expéditeur « Cause ». Gratuit : Apple et Google acheminent sans frais. **Pas vérifiable ICI** : la réception sur un vrai iPhone, à éprouver sur le sien.
+
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : commencer avant la fin du délai
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/accord-avant-le-delai.html`. Sa demande : *« je veux bien que tu me fasses une planche pour ta recommandation »*. Le trou : un chantier signé sans date (lot « devis sans date », branche `claude/magical-cerf-2e30xe`, pas encore sur `main`) puis posé dans les 14 jours de rétractation, ou un chantier accepté qu'on rapproche, commence sans que le client l'ait demandé. Or sans sa demande expresse, rien ne lui est dû s'il se rétracte (L221-25). Posée sur les vrais écrans figés (`appli/scripts/accord-avant-le-delai/` : `figer.mjs` envoie le devis sans date, le fait signer et pose le chantier pour de vrai ; `composer.mjs` retouche). **Rien n'est codé.**
+
+| | Ce que la planche montre |
+|---|---|
+| poser dans le délai | une feuille : « Commencer le jeudi 10 ? », « Mme Aubry a 14 jours pour se rétracter, jusqu'au mardi 22 décembre. Pour commencer les travaux avant, il vous faut son accord. » (sa correction du 8 décembre : *« c'est pas elle doit vous le demander, c'est elle doit donner son accord »* ; la page du client garde la formule de la loi, « Je demande expressément ») ; « Lui demander son accord » (le SMS part de son téléphone, comme l'envoi du devis), « Ajouter sans son accord » ou « Choisir un autre jour » |
+| ajouter sans son accord | sa demande du 8 décembre (*« suffit qu'il l'ait eu au téléphone juste avant, il doit pouvoir quand même l'ajouter au planning »*), puis son libellé, *« Change le bouton en ajouter sans son accord »* : posé sans message, sans ligne d'attente ; Cause garde le jour et l'heure du geste. Son libellé est neutre, aucune civilité à lire |
+| en attendant | posé, « Attend l'accord de Mme Aubry » sous le chantier, en rouge (sa demande du 8 décembre : *« qu'on le voie bien »*) ; la ligne s'ouvre : « Continuer sans son accord » (le même geste ; « Ajouter » mentirait sur un chantier déjà au planning, décidé sans lui) ou « Renvoyer le message » |
+| chez le client | sur sa page de devis accepté, « Votre intervention » : la case de rétractation qui existe déjà, mot pour mot, puis « Je confirme cette date » ou « Je préfère attendre » |
+| sa réponse | sa demande du 8 décembre (*« il faut que je reçoive une notification »*) : la carte de réponse de l'accueil, comme un devis signé, « Date confirmée » (vert, « Mme Aubry donne son accord pour commencer le jeudi 10 décembre. ») ou « Préfère attendre » (ambre), « Voir au planning » ; oui, la ligne d'attente s'efface ; attendre, le chantier revient dans « Sans date », « après le 22 décembre » |
+| hors délai, ou client professionnel | rien ne change |
+
+**Décidé sans lui, et dit avec la planche** : le chantier se pose tout de suite, marqué en attente ; un refus le ramène dans « Sans date » ; la même feuille pour Déplacer ; une fois sa demande notée, Déplacer ne redemande rien.
+
+**Ce que la notification n'est PAS** : rien ne part sur son téléphone. Cause n'a aucune notification hors de l'appli (ni service worker, ni envoi au patron), pas même pour un devis signé : la carte de l'accueil est la seule. Une notification sur l'écran du téléphone serait un lot à part, pour toutes les réponses de client ; sa planche du 8 décembre, « les notifications sur le téléphone », ci-dessus.
+
+**Le droit, corrigé le 8 décembre** : un devis signé par le lien de Cause est en général un contrat à distance ; la demande du client s'y recueille « par tout moyen » (L221-25), un appel compris. Seul le contrat hors établissement (signé chez le client) exige le papier ou un support durable. L'accord au téléphone est donc valable ; ce qui lui manque, c'est la preuve, et la page du client la donne. « Ajouter sans son accord » ne garde aucune trace de sa demande : si elle se rétracte, rien ne lui est dû pour le travail fait avant la fin du délai. Confiance moyenne sur la qualification d'un devis signé quelques jours après une visite chez le client.
+
+**Ce que son choix ouvrira** (niveau 3 : la page publique du client et l'accord du devis) : la demande et sa réponse horodatées en base (une migration, sous RLS), la règle pure `dansDelaiRetractation` (`src/lib/jour.ts`) lue par la feuille ET par l'action qui pose, une suite base sous `atlas_app` pour la page du client. **Avant d'écrire**, lire la branche `claude/nifty-clarke-fq1w8z` (« Ajouter dans la carte ») : elle change le geste Poser, et la feuille doit s'ouvrir sur chaque chemin qui pose ou déplace un chantier.
+
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le dossier de clôture
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-cloture.html`. Sa demande : prémâcher le bilan du comptable. L'analyse : `docs/comptable-pre-macher-le-bilan.md`.
+
+| | |
+|---|---|
+| **tranché le 8 décembre** | le prorata : Cause calcule ET montre ce qui a donné le chiffre ; un compte de vente par taux de TVA (706100, 706200, 706300, 706400 en exemple, les numéros du comptable dans Réglages) ; ce que reçoit le comptable doit s'importer dans son logiciel et s'y modifier (Cegid) |
+| **ajouté le 8 décembre** | « Les écritures, pour son logiciel » : les écritures de clôture en FEC (journal OD, datées de la clôture, `ValidDate` vide, chaque libellé dit sa page, auxiliaire seulement sur le 411), téléchargées pour de vrai ; et « Télécharger le PDF » (sa demande du soir : *« il faut pouvoir télécharger le fichier également »*), un vrai PDF tiré des pages mesurées dans le navigateur (polices standard, texte sélectionnable), le tableau du prêt joint en PDF téléchargé à côté |
+| **à lui** | les 8 pages, les 6 questions et ce fichier lui vont-ils ? |
+| **à sa comptable** | les questions du §9 de `docs/comptable-pre-macher-le-bilan.md` (logiciel et format FEC ou TRA, numéros de compte, extournes) |
+
+**Si elle répond « TRA seulement »** : mêmes écritures, autre mise en page (format Cegid). Confiance moyenne que Cegid importe un FEC : non lu dans une documentation de Cegid.
+
+**Ce que son choix ouvrira** (niveau 3 : argent et TVA) : une règle pure de clôture dans `src/lib/` (créances et TVA en attente au jour J, travaux à facturer, produits et acomptes d'avance), lue par l'écran ET le PDF ; la carte dans Pour mon comptable. **Avant tout codage**, vérifier dans la notice 2033-NOT ce que la case 374 attend sous la TVA aux encaissements.
+
+**Un trou trouvé, à corriger avec ou sans la planche** : Pour mon comptable ignore `mois_fin_exercice` (`periodeDuDossierEnCours` part du 1er janvier, `bornesDePeriode` coupe l'année civile, `src/lib/pour-mon-comptable.ts`). Pour un exercice clos au 31 mars, le dossier « année » coupe l'exercice en deux. Regarder d'abord à l'écran ce que la carte « année » dit aujourd'hui.
+
+## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule. **Rien n'est codé.**
+
+**Le rangement, ajouté le soir même** (*« qu'elle galère pas »*) : l'exercice, « Nouveau depuis votre passage », les mois, puis Ventes, Achats et frais, Banque ; recherche par numéro, nom ou montant ; les noms de fichier que l'appli donne déjà (`nomDuFichierDeLaPiece`, `nomDeLExcel`, `nomDuFecDuDossier`) ; le mois en .zip rangé. **Ses mois en cours se voient** (*« qu'elle puisse les voir même si les documents ne sont pas arrêtés »*), sans téléchargement ni validation avant l'arrêt ; un réglage chez l'artisan, « au fil des jours » par défaut ou « les mois arrêtés seulement ». Au codage : un dossier arrêté couvre une période choisie, pas forcément un mois ; il se range sous ses dates.
+
+| | |
+|---|---|
+| tranché par lui, le 8 décembre | elle voit les mois en cours ; par défaut au fil des jours |
+| à trancher par lui | un code à chaque connexion, ou un appareil reconnu 30 jours ; prévenir le comptable par e-mail quand un dossier est arrêté |
+| la porte | une ligne « Votre comptable » dans Pour mon comptable : à poser sur le vrai écran figé, **serveur à lancer, son « oui » d'abord** |
+| ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
+
+## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
+
+Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fec-import.ts` passe un encaissement client sans facture (un acompte sur devis) en 512/411, part de TVA nulle, alors que `src/lib/exigibilite-tva.ts` dit qu'un acompte sur devis porte sa propre TVA, due à l'encaissement. Peut-être comptée ailleurs (Ma TVA). Argent, donc niveau 3 : reproduire d'abord (un devis, un acompte, le FEC du mois), test rouge, puis seulement corriger.
+
+## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : Poser, et la durée, SA version, tout tranché
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/poser-et-la-duree.html`. Vu à l'écran le 8 décembre, sur le code du lot « Ajouter dans la carte » (branche `claude/nifty-clarke-fq1w8z`, pas encore sur `main`) : Matin coché, « Poser » sur un client en attente pose **une journée**. Les cases « Durée du chantier » ne servent qu'au client cherché ou nouveau (`poserUnClientAction`) ; une ligne en attente part sur SA durée (`planifierChantierAction(id, jour)`, `DUREE_PAR_DEFAUT_DEMI_JOURNEES` quand rien n'est connu). Posée sur la vraie carte du jour figée (`appli/scripts/poser-et-la-duree/` : `figer.mjs` joue les poses pour de vrai et rend la journée vide, `composer.mjs` retouche). **Rien n'est codé.**
+
+**La première planche (A : la ligne choisit puis la durée ; B : Poser lit les cases) a reçu sa réponse le soir même** : *« si le client a déjà une durée, pourquoi je peux poser seulement la demi-journée ? Ça risque d'induire en erreur »*, et sa version, seule montrée désormais :
+
+| | Ce que la planche montre |
+|---|---|
+| la liste | « Choisir » sur chaque ligne ; **la durée à côté du nom**, sa demande : *« qu'on sache, avant d'avoir cliqué dessus, combien de jours il dure »* (les mots de `libelleDuree`, « Sans durée » quand la base n'en a pas ; un nom long doit pouvoir passer à la ligne sans pousser « Choisir ») ; les cases n'apparaissent qu'une fois le client retenu |
+| M. Faucher (une journée en base) | retenu, « Changer » à droite ; « Durée du chantier : Une journée », Matin ET Après-midi déjà cochés ; Poser pose la journée |
+| une moitié décochée | « Une demi-journée reste à poser. » sous les cases ; Poser pose l'autre moitié, la demi-journée restante attend dans le tiroir (il compte toujours 3) |
+| Mme Bracquemont (durée vide en base) | rien de coché, « À choisir » : les cases disent sa durée, comme pour un client cherché |
+| Mme Bracquemont, taille de haie, 3 jours (son exemple ; une journée en base, la planche lui prête trois jours) | « 3 jours », les deux cases cochées, « 2 jours restent à poser. » ; la manœuvre entière se joue (le 15, puis **n'importe quel jour ouvré** touché au calendrier, à la suite ou non, sa demande : *« si j'ai envie de poser le 15 et le 23, il faut que ça soit possible aussi »* ; Ajouter, « Taille de haie, 2 jours à poser », Poser, puis un troisième jour : « Dernier jour à poser. », et la haie quitte le tiroir ; un jour déjà posé se refuse. Le modèle le tient déjà : les créneaux sont un ENSEMBLE, sans obligation de se suivre) ; la durée en lettre de titre, le reste dans un bandeau à l'or voilé, sa demande : *« il faut que ça soit bien visible »*. **Il se pose jour par jour**, sa décision du 8 décembre (*« on clique sur une journée, on lui met matin, après-midi, on valide, on va voir une autre journée, on clique, on valide et ainsi de suite »*) |
+
+**Ce que l'appli sait déjà, lu dans le code** : une demi-journée qui attend une place existe depuis le 10 septembre (`creneaux_chantier`, migration 0085 ; `demiJourneesAPoser`, `src/lib/creneaux-chantier.ts`) ; la liste « En attente d'un jour » la montre déjà, « ½ journée à poser », « Prendre » (`AjoutAuJour.tsx`). `dureeDemiJournees` reste ce que le chantier DEMANDE ; poser moins écrit moins de créneaux, et l'écart est le reste. **Pas de migration attendue**, à prouver au codage.
+
+**Ce qui l'empêche aujourd'hui** : `planifierDansLaTransaction` (`chantiers.ts`) écrit toujours `creneauxDuChantier(départ, durée)`, le bloc entier ; `choix.demi` ne décide que du départ. Sa décision du 10 septembre l'avait voulu (*« Matin sur un chantier d'une journée réservait une demi-journée, sans un mot »*, §308) : sa version garde la durée et DIT le reste, ce qui lève le « sans un mot ».
+
+**Tranché le 8 décembre : plusieurs jours se posent jour par jour.** Les cases ne disent que le jour touché ; le reste attend dans la liste, et son libellé dit des jours (« 2 jours à poser », pas « 4 demi-journées », `AjoutAuJour.tsx` et `TiroirDuBas.tsx` l'écrivent aujourd'hui en demi-journées). Cela change le chemin d'aujourd'hui, qui pose le bloc entier d'un coup sur les jours suivants. **Tranché le 8 décembre aussi : un chantier d'une demi-journée coche d'office la première moitié libre du jour**, le matin quand il est libre (*« l'utilisateur décochera et cochera l'après-midi si c'est l'après-midi »*). Plus rien à trancher : la planche attend son regard, puis son « oui » pour coder. **Ce que son « oui » ouvrira** : niveau 3 (planning, `planifierChantierAction` et sa revalidation) ; la règle « cases d'office selon la durée, reste = durée moins posé » une fois dans `src/lib/`, lue par l'écran et par l'action ; ce lot attend que « Ajouter dans la carte » soit sur `main`.
+
+## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : envoyer un devis sans date
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-date.html`. Sa demande : *« Problème pour le choix des dates à proposer au client, il faut pouvoir envoyer un devis sans proposer de dates »*, puis *« Maquette d'abord »*. Posée sur les vrais écrans figés (base de démonstration, sur son « oui » du 8 décembre ; `appli/scripts/devis-sans-date/` : `figer.mjs` joue le parcours pour de vrai, `composer.mjs` retouche). **Rien n'est codé.**
+
+| Écran | Ce que la planche change |
+|---|---|
+| Feuille d'envoi, aucun jour touché | le bouton dit « Envoyer sans date » ; « Il manque un jour… » devient « Aucun jour, le devis part sans date. » ; l'interrupteur dit « Votre client peut proposer une date », et éteint « Il signera sans date. » |
+| Le SMS | allumé : sans la phrase « si aucune des dates proposées… » ; éteint : « Vous pouvez le consulter et l'accepter » |
+| Devis parti, tiroir du planning | éteint : « Envoyé sans date » à la place de « Le client choisit sa date » |
+| Page du client | allumé : « Je propose une date », seul, qui ouvre le calendrier de ses jours libres ; éteint : « Votre intervention / Date à convenir. » |
+| Après la signature | le chantier arrive dans « Sans date », « en attente d'un jour » : ce que le planning montre déjà |
+
+**Décidé sans lui, et dit** : interrupteur allumé, le client peut aussi signer sans choisir de date ; sans date, la case « délai de rétractation » ne se montre pas (elle se juge sur la date).
+
+**Ce qu'aujourd'hui empêche, lu dans le code** : `confirmer()` (`EnvoiAuClient.tsx`, « Proposez au moins une date d'intervention »), `envoyerAuClientAction` et `creerEnvoi` (1 ou 2 dates), `enregistrerReponse` (`date_manquante` à l'acceptation). La contrainte `CHECK (array_length(dates_proposees, 1) BETWEEN 1 AND 2)` (0015) **laisse passer un tableau vide** (`array_length` y vaut NULL) : pas de migration, mais une suite base doit le PROUVER avant de s'y fier.
+
+**Ce que son « oui » ouvrira** (niveau 3 : devis, donc argent) : la règle « zéro, une ou deux dates » une seule fois dans `src/lib/`, lue par l'écran, l'action et le dépôt ; l'acceptation sans date écrit `acceptee` avec `date_retenue` vide et ne pose rien au planning ; tout ce qui lit `date_retenue` après un accord (notification, retour, planning, Terminés) à relire pour le vide ; `libelleAutreDate(0)` existe déjà (« Je propose une date ») ; `etat-envoi.ts` et `TiroirDuBas.tsx` pour « Envoyé sans date » ; le message : la phrase « choisir votre date d'intervention » vit dans SON modèle de message, qu'il peut avoir réécrit (`MESSAGES_PAR_DEFAUT`, `[autre-date]`) : un repère de plus, ou une variante du modèle, à trancher au codage.
+
+## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : le logo à sa place
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/logo-a-sa-place.html`. Sa demande, deux photos à l'appui (une facture d'un confrère : le logo en grand au milieu de l'en-tête, et le même, pâle, derrière le tableau) : *« le logo on doit pouvoir le déplacer au doigt et le grossir pour mettre où on veut, mais aussi pouvoir mettre un logo en fond de page comme sur la photo »*. Une seule proposition, posée sur l'écran « L'allure de mes devis » figé (visite guidée du 7 décembre) et sur la première page du vrai devis rendue par la fabrique (`appli/scripts/logo-a-sa-place/`, `fabriquer.sh` refait tout sans serveur ni base). « Mon logo » gagne « En fond de page » et « Placer sur la page » ; l'écran neuf « Placer mon logo » : glisser, tirer le coin ou pincer, aimanté au centre et aux marges ; un bloc de l'en-tête que le logo toucherait passe dessous, avec l'écart qu'il a aujourd'hui sous la marge ; le trait et le corps suivent. Au repos, la planche retombe au point près sur le devis d'aujourd'hui (contrôlé par `composer.mjs` contre `avec-logo.pdf`). Le fond : sous le texte, ne pousse rien ; un curseur règle sa force, de 3 % à 60 % (12 % au départ). **Revu le 8 décembre, sur sa demande** (*« un curseur, et plus on le déplace, plus c'est visible ; encore plus visible ; laisse-moi le zoomer encore plus »*) : le fond grandit jusqu'à trois fois la page et peut déborder, le papier le coupe (60 points en restent toujours sur la page) ; le logo d'en-tête va jusqu'aux bords et à toute la largeur, aimanté aux bords du papier. Le curseur porte son nom, « Visibilité » (sa demande du même soir : *« qu'on comprenne à quoi ça sert »*). **Et le fond prend sa propre image** (sa demande du même soir : *« un logo en haut, et en fond de page autre chose, un autre logo ; il faut pouvoir le faire »*) : sous « En fond de page », la case et les boutons de « Mon logo » (« Changer », la vraie prise du téléphone, et « Mon logo » pour y revenir), sur les deux écrans ; l'image garde son propre rapport. **À coder, cela demande une seconde image rangée pour l'entreprise**, donc une colonne neuve (étendre, `.claude/rules/deployment-safety.md`) : niveau 3. **Et il tourne** (sa demande du même soir : *« si je maintiens la photo, le zoom avec mes deux doigts, et que je les fais pivoter, que ça fasse tourner le logo »*) : le pincement grandit et tourne d'un même geste, le logo comme le fond, aimanté à l'endroit et au quart de tour (cinq degrés), l'angle affiché le temps du geste ; tourné, l'en-tête pousse ce que touche sa boîte droite. À coder : un angle de plus par image (la même colonne neuve) et `rotate` de pdf-lib, qui tourne autour du coin bas gauche, donc la place se recalcule depuis le centre. **Et le logo d'en-tête a son curseur « Visibilité »** (sa demande du même soir : *« pareil, un curseur pour la visibilité du logo »*), sous son interrupteur, de 15 % au logo plein, où il part. À coder : une intensité de plus (même colonne neuve), `opacity` de pdf-lib. **Et le doigt déplace ce qui est cerné d'or, où qu'il se pose** (sa question du même soir : *« je peux placer le fond, mais je n'arrive pas à placer mon logo, il faut que je clique dessus ? »*) : le logo fait 33 pixels sur son téléphone et le fond couvre la page, si bien que le doigt posé à côté du logo prenait le fond. On choisit « Le logo » ou « Le fond » (un rail au-dessus de la page dès que les deux sont là, ou un appui sur l'un d'eux, le logo se touchant sur 44 pixels), puis on glisse, pince et tourne n'importe où sur la page. **Et un texte, dans son encadré** (sa demande du même soir : *« un petit encadré où tu peux rajouter du texte »*, puis *« dessine l'encadré sur cette planche »*) : « Un texte » sous le logo, un champ, puis les outils de la planche « Mise en forme » (ses vingt polices, ses tailles, gras, italique, souligné, alignement, ses quatre couleurs et le nuancier du téléphone) ; la boîte épouse ce qui est écrit, se choisit au rail (« Le logo », « Le texte », « Le fond ») ou d'un appui, glisse, grandit au pincement (sa taille suit, de 6 à 60 points) et tourne ; elle pousse l'en-tête comme le logo, et l'aperçu de « L'allure » la montre. La déformation reste écartée. **Le gras, l'italique, le souligné semblaient ne rien faire, et le surligné manquait** (sa remarque du même soir) : ils s'appliquaient au texte de la page, à sept pixels et hors de l'écran quand il touche un outil ; le champ porte maintenant le style, « Surligner » (l'or de « Mise en forme ») est à côté de la couleur, et les outils habillent tout l'encadré, pas un mot. **Et le texte s'arque** (sa demande du même soir : *« pouvoir arquer le texte si j'ai envie »*), **au doigt, sur la page** (sa remarque suivante : *« on le fait sans pouvoir voir ce qui se passe »*, le premier curseur étant sous les outils et la page hors de l'écran) : « Arquer » à côté de « Un texte », dès qu'il est coché, cerné d'or et plein d'or une fois enfoncé (sa demande du 9 décembre : *« à côté d'un texte, d'une couleur qu'on le voit »*) ; enfoncé, il choisit le texte et fait remonter la page en haut de l'écran, puis le doigt (ou deux) glissé vers le haut bombe le texte en arc-en-ciel, vers le bas le creuse en sourire, aimanté au droit, le pourcentage affiché le temps du geste, sous le texte quand il est en haut de la page ; relâché, ou un autre choix, le doigt déplace de nouveau. Le texte est dessiné en SVG ligne par ligne, souligné et surligné suivent l'arc, la boîte l'épouse. À coder : l'arc dans le PDF lettre par lettre (`drawText` d'un caractère, `rotate` à l'angle de sa place sur le cercle, la largeur de chaque lettre lue dans la police), le surligné en `drawSvgPath` sous le texte ; le texte et son style à ranger (la même colonne neuve, en JSON), les polices de « Mise en forme » à embarquer dans le PDF (aujourd'hui six seulement, `src/server/pdf/polices/`), l'italique à fournir en fichier (le navigateur le dessine, pdf-lib ne le fera pas), et la règle de l'en-tête dans `src/lib/` pour plusieurs boîtes à la fois.
+
+**Décidé sans lui, et dit** : le fond est le MÊME logo (pas une seconde image), sur CHAQUE page (comme la couleur du fond de page) ; le logo d'en-tête reste dans les marges et dans le haut de la page (240 points au plus), le fond partout sur la page.
+
+**Ce que son « oui » ouvrira** (niveau 3 : migration et devis) : une colonne expand sur `entreprises` pour la place du logo et le fond (vide : le devis d'aujourd'hui, au point près) ; UNE fonction pure dans `src/lib/` pour la règle de l'en-tête, que `document-commun.ts` et l'écran appellent tous deux ; le fond posé après `poserPapier`, sur chaque page (`drawImage` avec `opacity`) ; le logo des services à la personne, qui se pose aujourd'hui à droite du sien (sa place quand le sien bouge est à trancher au codage) ; vérifier si l'allure se fige avec le devis envoyé, et y ranger la place du logo de la même façon.
+
+## ⏳ LA MISE EN FORME D'UNE LIGNE, COMME WORD : SUR `main` LE 9 DÉCEMBRE 2026, BATTERIE VERTE ; RESTE À REGARDER
+
+**Son choix, le 8 décembre 2026 :** *« je vais choisir la A »*, puis *« Parfait, code ça, pas besoin d'autres boutons ! Pas de batterie »*, sur `https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html`. Les deux outils de B (les unités, « Corriger ») ne sont pas codés, sur sa réponse : ne pas les reproposer.
+
+Codé en un seul lot sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §663, migration 0220, renumérotée depuis 0218 et 0219 que deux branches voisines prennent). Niveau 3 (devis, migration, argent). **Ce qui reste, dans cet ordre, sur son « oui »** :
+
+| | |
+|---|---|
+| la batterie | **verte, (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert)**. Son « oui » donné le 8 décembre au soir, pour une seule batterie avec la ligne longue, la description sans limite (ci-dessous) et l'accessoire lié de la session 4 ; la session 3 en est sortie. La première, coupée par un redémarrage du conteneur, a trouvé un vrai défaut (le geste « glisser une ligne » ne reconnaissait pas la case, le prix tapé ne s'enregistrait plus ; corrigé, `test-glisser-une-ligne-e2e.ts` le tient) et douze suites du devis à adapter (elles cherchaient un `<textarea>`) |
+| la migration | sur une base habitée : trois colonnes NULL, rien de lu ni de réécrit, donc rien à prouver sous FORCE RLS ; la jouer sur son espace suffit à voir qu'elle passe |
+| les écrans | `npm run voir` sur le devis (bandeau ouvert, liste de polices, couleurs, arc-en-ciel), la facture et les travaux en plus d'une ligne mise en forme ; et le PDF du devis |
+| son iPhone | le bandeau au-dessus du clavier, la sélection, annuler : **pas vérifiable ici**, Safari n'est pas dans ce conteneur |
+| Nuit et Sylve | Vert pin et Bordeaux sont des couleurs écrites : sur les deux chartes sombres, elles peuvent manquer de contraste. Noir, lui, ôte la couleur et suit la charte. À regarder, et à lui montrer s'il y a lieu |
+
+**Ce que le code tient, relevé le 8 décembre** (la description vit dans QUATRE tables, recopiée à chaque étape) :
+
+| | |
+|---|---|
+| où elle vit | `lignes_prix.libelle` (ce que l'écran édite), recopiée dans `lignes_devis` à chaque version (`devis.ts`, `getOuCreerDevisBrouillon`), puis `lignes_facture` (`factures.ts`, `lignesDuDevis`), puis le jsonb des avoirs (`src/lib/avoir.ts`) ; la forme suit, dans `mise_en_forme` |
+| la forme | jsonb **nullable**, à côté de `libelle` qui reste le texte simple. Tout ce qui lit du texte (Factur-X, l'IA, la recherche, les leçons de prix, le planning) continue de lire `libelle`. Une forme dont le texte ne redonne plus `libelle` ne s'applique pas : c'est le texte qui gagne |
+| le PDF | `description-en-lignes.ts` pose des morceaux de styles mêlés, le soulignement, le barré, le surligné, les puces et numéros ; il n'embarque que les polices qu'un devis emploie |
+| les polices | quatorze familles neuves en 400 et 700, OFL 1.1 (`src/server/pdf/polices/AUTEURS.md`), servies à l'écran par `/api/polices` ; l'italique est penché par le navigateur et par le PDF, sans fichier à part |
+| la facture | `FactureClient.tsx` et les travaux supplémentaires la montrent (`TexteMisEnForme.tsx`) ; l'avoir la reçoit et la perd s'il réécrit le texte |
+
+### La planche, telle qu'elle était posée
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html`. Sa demande, après la planche « Gras et surligné » (`devis-gras-et-surligne.html`, qui reste et raconte le chemin) : *« la même capacité que dans Word : souligner, changer la typographie, la taille de la police, un bandeau avec pas mal de petites modifications, et si tu penses à d'autres trucs, propose »*. Un bandeau posé sur le clavier. **A**, tout Word : police et taille en listes qui défilent (sa réponse du même soir), vingt polices libres dont neuf remplacent une police de Word (`appli/polices/`, celles de Word ne peuvent pas venir), tailles de 8 à 28 points (9, la taille d'une ligne sur le PDF), gras, italique, souligné, barré, couleur (les siennes, un nuancier de soixante et le spectre), surligné, puces, numéros, effacer. **B**, ce que je conseille : gras, souligné, surligné, Petit, Normal, Grand, puces, les unités (m², m³, ø, °, ×, ½) que le clavier du téléphone n'a pas, et « Corriger » (l'IA ne touche qu'à l'orthographe, Annuler remet le texte). **Rien n'est codé.**
+
+**Ce que son choix ouvrait, écrit avant le code** : la description d'une ligne était alors du texte simple (`lignes_prix.libelle`) ; garder une mise en forme demande une forme écrite en base (une migration, en deux temps), le rendu sur le PDF (une seule police et une seule taille par ligne aujourd'hui, `document-commun.ts`, l'écriture du libellé), la page publique du devis et la facture, et que la dictée et la rédaction par l'IA la laissent intacte. **Ce que A coûte en plus** : l'italique demande des fichiers de police que `src/server/pdf/polices/` n'a pas (400 et 700 seulement) ; les vingt polices demandent leurs fichiers TTF sur le serveur du PDF (quatorze de plus que l'allure), et le PDF n'embarque que celles qu'un devis emploie ; une police par mot mélange les familles sur un même devis, alors qu'elle se choisit déjà une fois dans l'allure (`src/lib/allure-documents.ts`).
+
+## ⏳ UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, RESTE À REGARDER
+
+`ARCHITECTURE.md` §661, sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert). Reste à regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil (`npm run voir`).
+
+**Dans la même batterie, sur `main` aussi** : la description sans limite sur le papier (`ARCHITECTURE.md` §662, `scripts/test-libelle-sans-limite-pdf.ts`). Reste à regarder l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
+
+## ⏳ UNE SUITE QUI ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 8 décembre 2026 à 23 h 29 UTC)
+
+`scripts/test-fermeture-compte-db.ts`, ligne 487 : la facture de douze ans est émise au jour de PARIS (`jourIso`, `src/lib/jour.ts`), le paiement est daté au jour UTC (`versJourIso`, `src/lib/disponibilites.ts`). Entre minuit et une heure à Paris (deux l'été), le paiement tombe la veille de la facture et `refusDuPaiement` le refuse, à juste titre. Le produit a raison ; c'est la suite qui se trompe de jour. Rejouée à 1 h 30, verte. **La correction, dans la suite seulement** : dater le paiement par `jourIso`. Hors du lot de la mise en forme, donc pas faite ce soir-là ; une batterie jouée dans cette heure-là la verra rougir.
+
+## ⏳ DEUX LOTS SORTIS DE LA VAGUE DU 8 DÉCEMBRE 2026 : ROUGES À CORRIGER SUR LEUR BRANCHE
+
+Sa demande : *« des sessions attendent de jouer une batterie, fusionne avec celles que tu peux et joue une batterie pour vous »*. Six lots réunis, une batterie : 234 suites navigateur sur 236. Rejoués sur `main` (`verifier-rouge-prealable.ts`), les deux rouges viennent de deux lots, sortis de la vague ; les quatre autres sont sur `main`, complément `verifier-ce-qui-a-bouge.ts` vert (122/122).
+
+| Branche | Rouge | Ce qu'il dit |
+|---|---|---|
+| `claude/nifty-clarke-fq1w8z` (Ajouter au jour) | `test-bloquer-sans-devis-e2e.ts`, **vert sur `main`, rouge avec le lot** : régression nouvelle | « un client CONNU se retrouve au nom » : « Poser » reste `aria-disabled` dans la carte du 9 décembre, le clic attend 45 s |
+| `claude/practical-hopper-08qrlm` (page figée au retour, lenteur) | `test-page-figee-au-retour-e2e.ts`, sa propre suite, absente de `main` | **lu le 8 décembre au soir, la suite ne peut pas prouver la garde**, deux raisons : (1) son `addInitScript` est une fonction, `tsx` y met un `__name` absent de la page, le script tombe sans un mot et la page ne passe jamais « cachée » (le corriger : l'écrire en chaîne, comme `scripts/e2e-browser.ts`) ; (2) une fois corrigé, après six minutes la relecture de l'accueil part en requêtes de PRÉCHARGEMENT (`next-router-prefetch`, le cache de Next est périmé), que son filtre écarte ; et les retenir ne fige rien : le planning s'ouvre en 3 s, garde ou pas (elle attend 8 s). La panne ne se reproduit donc pas ainsi dans cette appli. Sorti une seconde fois de la vague du soir pour cette raison |
+
+Chaque lot se corrige sur SA branche (test rouge déjà là), puis repart pour sa batterie. Leurs paragraphes d'`ARCHITECTURE.md` (§650 à §653 et §650) reprennent des numéros pris sur `main` : à renuméroter à partir de §665 (§661 à §664 sont pris depuis le 8 décembre au soir).
+
+## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : le micro, toujours en vue~~ TRANCHÉ LE 8 DÉCEMBRE 2026 : COMME AUJOURD'HUI
+
+**Son choix, le 8 décembre 2026 :** *« Reste comme aujourd'hui »*. Ni A ni B : la fiche ne change pas, rien à coder. La planche reste, elle raconte le chemin.
+
+Sa demande : *« Fais une maquette »*, pour le micro du devis à la voix d'un chantier neuf. **Mesuré** (base de démo, sur son « oui » du 8 décembre) : sur son iPhone, appli installée (390 × 844), le micro est entier par les deux chemins ; sur un écran de 664 px (Safari avec ses barres, un iPhone SE), il arrive coupé, par le bas de l'écran dans la feuille « Créer un devis » (micro 624 à 704), par la barre du bas sur la fiche d'un chantier de la liste (micro 564 à 644, barre à 613).
+
+**La planche**, sur la vraie fiche client figée (quatre états : les deux chemins, au repos et en dictée) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/micro-en-vue.html (`appli/scripts/micro-en-vue/` : `figer.mjs`, puis `composer.mjs`). **A** : le devis à la voix et « Je rédige à la main » passent sous l'adresse, l'envoi et les photos descendent ; ça change aussi son iPhone. **B** (recommandée) : rien ne bouge ; tant que le micro est plus bas que l'écran, il tient au bas de l'écran (au-dessus de la barre, ou au bas de la feuille), et les photos passent dessous ; sur son iPhone, rien ne change au pixel près. « Écran de 664 px » et « Ton iPhone » pour comparer. **Rien n'est codé.**
+
+**Pour le code** : dans `FormulaireNouveauChantier.tsx`, le bloc qui porte `devis-a-la-voix` et l'anneau. A : son ordre dans la colonne. B : `position: sticky`, `bottom` à la hauteur de la barre (`--atlas-barre`) hors feuille, 0 dans la feuille, un fond crème et un fondu de 18 px au-dessus ; ses marges rendent ce que le fond ajoute, pour que rien ne bouge quand il n'est pas collé. À regarder alors : la dictée (le disque d'envoi se pose à la place du micro, `test-anneau-dictee-e2e.ts`), et la zone de sécurité du bas de son iPhone dans la feuille.
+
+## ~~PAS COMPTÉ COMME MAIN D’ŒUVRE~~ LIVRÉ SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
+
+**Choisie et codée le jour même**, sur sa consigne *« Code ça pas de batterie »* : branche `claude/clever-maxwell-83miky`, commit « Dire sur Mes tarifs qu'un tarif de main d'œuvre ne compte pas ». `mainDoeuvreNonComptee` (`src/lib/tarif-main-oeuvre.ts`, suite `test-tarif-main-oeuvre.ts` rouge puis verte), l'avis `AvisMainOeuvre` dans `ReglagesClient.tsx`. Types, lint, tirets, couches, chartes : verts. Écran regardé sur la base de démo : avis replié, avis ouvert, « Passer en jour/homme » enregistre l'unité et l'avis part. **Niveau 3 (argent) : pas sur `main` tant que la batterie n’est pas jouée, sur son « oui ».** Une unité choisie dans la liste (heure, forfait) ne déclenche pas l’avis : la passer en jour/homme d’un appui fausserait le prix.
+
+
+Sa question : *« pourquoi il lit pas ma main d'œuvre ? »*. Son tarif « Mains d’œuvre, 400 €, par Homme » porte l’unité libre « Homme » ; seul « jour/homme » désigne la main d’œuvre (`auJourParHomme`, `src/lib/tarif-main-oeuvre.ts`), donc sa ligne « Main d’œuvre » du devis reste à chiffrer, sans un mot à l’écran. Son remède immédiat : passer l’unité en jour/homme.
+
+**La planche**, sur le vrai écran Mes tarifs figé (ses trois tarifs recopiés dans la base de démo, sur son « oui » du 8 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/main-oeuvre-pas-comptee.html (`appli/scripts/main-oeuvre-pas-comptee/` : `figer.mjs`, puis `npx tsx composer.mjs`). Sous le tarif replié, et au-dessus de l’unité quand il est ouvert : « Pas compté comme main d’œuvre. » et « Passer en jour/homme ». **Rien n’est codé.**
+
+**Pour le code** : la règle de « parle de main d’œuvre » est à écrire dans `src/lib/` (le nom contient « main d’œuvre », au singulier ou au pluriel, apostrophe droite ou courbe), et l’avis s’affiche seulement si `auJourParHomme(unite)` est faux. Traduire « Homme » en jour/homme d’office a été écarté : l’unité ne dit pas la durée, et un prix faux partirait sur un devis sans rien dire.
+## ~~L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS~~ LIVRÉS SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots) ; reste à LE JUGER sur son espace
+
+`lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §657, `docs/lot-accessoire-au-bon-travail.md`). Avec lui, la règle commune de rédaction des libellés (`ARCHITECTURE.md` §658). Batterie verte, sur `main`. Reste à le juger en dictant sur son espace. Le lien dit par le modèle (`accompagne_id`, migration 0218, §664) est **sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert)**, avec `test-accessoire-lie-db.ts`. Le nom répété (« Évacuation » puis « Évacuation des déchets de… ») est corrigé aussi (§659).
+## ~~JOURS TRAVAILLÉS : DE L'INSCRIPTION À AUJOURD'HUI~~ LIVRÉ SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
+
+Sa capture du 7 : Jean et Pierre à 22 jours, jamais mis au planning ; sa réponse du 8 : rien avant l'inscription. Corrigé sur `claude/relaxed-mayer-04tfi8` : le compte va de l'inscription à aujourd'hui, l'écran et le PDF disent « Du 3 au 8 décembre, 4 jours ouvrés sur 22 » (`ARCHITECTURE.md` §660). `test-jours-travailles` rouge puis vert, types et lint verts, PDF rendu et regardé. `test-jours-travailles-repo` adapté (entreprises vieillies) et pas joué : il vide la base. **Niveau 3** : la batterie, **avec son oui**, puis `main`. **Écran pas regardé ICI** : le serveur demande aussi son oui.
+
+**Restent à lui** : un jour sans chantier au planning compte travaillé (au dépôt, son choix du 5 novembre) ; s'il veut que seul le planning compte, c'est un autre calcul, à dessiner. Et la date d'entrée ou de sortie d'un salarié, toujours inconnue (plus bas, « hors du compte, à dire »).
+
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : glisser une ligne du devis
+
+## ⏳ UNE PLANCHE À CHOISIR (7 décembre 2026) : salarié absent, en cases dorées
+
+Sa demande : *« Fais-moi une planche pour salarié absent. Ne code rien pour salarié absent, je veux une planche d'abord ! »*. Elle répond à une imprécision de ma part : « Salarié absent ? » avec des salariés ouvre une feuille où chacun a sa piste Présent, Matin, Après-midi, Journée (sa planche du 27 octobre, `PisteAbsence.tsx`) ; les cases dorées n'avaient été posées que sur « Absent ? » d'un artisan seul.
+
+**La planche**, sur la vraie feuille figée (base de démo, trois salariés inventés, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/salarie-absent-cases.html (`appli/scripts/salarie-absent-cases/` : `figer.mjs`, puis `npx tsx composer.mjs`). « Aujourd'hui » rejoue la vraie piste. **A** : les deux cases dorées de la pose sous chaque nom ; rien de coché, il est là ; les deux, la journée ; « Pourquoi ? » et ses six motifs paraissent dès qu'une case est cochée, comme aujourd'hui. **B** (recommandée) : les mêmes, et à droite du nom ce qui est retenu, « Présent » ou « Absent le matin » : la piste disait « Présent », les cases seules ne le disent plus. **Rien n'est codé.**
+
+**Pour le code** : dans `PasLaCeJour.tsx`, `PisteAbsence` laisse place à `CasesDuMoment` (repère `quand-absent`, déjà employé par l'artisan seul) ; `PisteAbsence.tsx` part alors (code mort). Les suites lisent `piste-quand` et `data-quand="present"` (`test-pas-la-ce-jour-e2e.ts`) : à adapter avec elles.
+
+## ~~⏳ UN ROUGE SUR `main` (vu le 7 décembre 2026) : quatre planches et la barre de recherche~~ CORRIGÉ LE 8 DÉCEMBRE 2026
+
+**Corrigé le 8 décembre 2026, dans le contrôle.** Lu à l'écran : ce champ est `ChampRecherche`, la barre de l'appli, figée telle quelle par `figer.mjs` (les quatre planches posent le geste sur le vrai planning, `CLAUDE.md` §3 quinquies). Les planches disaient vrai ; c'est le contrôle qui ne reconnaissait que la barre du kit. Il reconnaît désormais aussi la classe `atlas-recherche`, et vérifie que `ChampRecherche.tsx` est seul à la poser. La boîte du 31 octobre reste refusée.
+
+`test-une-seule-recherche.ts` rougit sur `main` (commit `00a9bac25`, vérifié par `verifier-rouge-prealable.ts`) : `appli/soignee/ajouter-au-jour.html`, `duree-cases-dorees.html`, `duree-et-salaries.html` et `duree-sans-noir.html` portent un `<input inputmode="search" placeholder="Nom du client">` figé du vrai planning, que le contrôle des planches lit comme une barre dessinée à la main. Posées le 7 décembre par une autre session. **Pas touché** (hors du lot de la session qui l'a vu). À trancher en lisant le vrai écran d'abord : si ce champ est une recherche, l'appli et le kit doivent le dire de la même façon ; sinon, c'est le contrôle des planches qui le lit mal. Test rouge d'abord, il l'est déjà.
+
+## ~~UNE SEULE TVA À 10 %~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sa remarque : la main d'œuvre ne se posait pas sous sa ligne de TVA à 10 %. Reproduit, corrigé à la racine (`tauxANommer`, `ARCHITECTURE.md` §651). Batterie commune aux trois lots du jour (`docs/lot-une-seule-tva.md`).
+
+## ~~GLISSER UNE LIGNE DU DEVIS~~ LIVRÉE SUR `main` LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+Sa demande : *« je reste appuyé sur la ligne du milieu et hop, je peux la
+slider en bas ou en haut »*. Il a choisi la B de la planche
+(https://florianmarrins0978-svg.github.io/Atlas-app/devis-glisser-une-ligne.html)
+et a dit *« Code la B pas de batterie »*.
+
+**CODÉE LE 7 DÉCEMBRE 2026**, sur la branche de session, pas sur `main` :
+`useGlisserLesLignes` (le geste), `poserLaLigneGlissee` (la règle, écran et
+serveur), `glisserLigneAction`. `ARCHITECTURE.md` §652. Jouées seules contre un
+serveur local : `test-glisser-une-ligne-e2e.ts` (7 cas, souris et doigt),
+`test-tva-multiple-e2e.ts` (l'appui long d'avant) et les suites des lignes du
+devis. **Batterie jouée sur son « oui » le 7 décembre, sur `main`** (`docs/lot-glisser-une-ligne.md`).
+
+`reordonnerLignesPrix` (`src/server/repositories/lignes-prix.ts`) n'est
+appelée par aucun écran ; deux suites s'en servent (`test-prix-repo.ts`,
+`test-sauts-de-page-db.ts`). Laissée telle quelle : hors du lot.
+
+## ✅ SUR `main` LE 8 DÉCEMBRE 2026 : la barre du bas en lettre A gras, l'onglet « Outils »
+
+Sa remarque : *« le bandeau du menu du bas ne correspond pas à la typographie
+de l'application »*. La planche
+(`appli/soignee/barre-du-bas-les-mots.html`, `appli/scripts/barre-du-bas-les-mots/composer.mjs`)
+lui a montré A (la lettre des boutons) et B (celle des titres), puis les deux
+en gras. **Sa réponse** : *« code la A en gras, et à la place de Paysage écris
+Outils ; vérifie partout où il faut changer ça, sur le site, la visite
+guidée »*.
+
+**Codé le 7 décembre 2026**, branche `claude/great-lovelace-6w0op8` :
+`AtlasBottomNav.tsx` (13 px, 600 au repos, 700 pour l'onglet courant, ni
+capitales ni écart ; le libellé « Outils », l'adresse reste `/paysage`),
+`globals.css` (l'ordinateur ne pose plus 12 px : même lettre partout),
+l'écran `/paysage` (titre « Outils », « Paysage » au-dessus), ses sous-écrans
+(« Outils », « Retour à Outils »), la phrase de la fiche de sécurité, les
+fiches d'aide de l'assistant, les suites qui lisent l'onglet, la phrase du
+site, la visite guidée (barres figées reprises par
+`appli/scripts/barre-du-bas-les-mots/poser-sur-les-figes.mjs`), les
+démonstrations et les films de la page Outils du site.
+
+**Ce qui restait** :
+
+1. ~~la batterie (niveau 3 : la barre est dans le gabarit racine) avant `main`~~
+   **jouée le 8 décembre 2026** : un seul rouge venu du lot, le double appui
+   de `test-anneau-dictee-e2e.ts`, qui visait le centre du bouton « Envoyer »
+   désormais sous la barre d'un pixel ; il appuie où tombe le doigt
+   (`ARCHITECTURE.md` §656). **Vu en passant, non touché** : sur un écran de
+   664 px, l'anneau d'un chantier neuf arrive à moitié sous la barre (31 px
+   de ses 80, 27 avant) ; le patron défile. À lui de dire s'il le veut plus haut ;
+   **sur son iPhone, appli installée, il est entier** (mesuré le 8 décembre :
+   « sur un iPhone » était faux). Sa réponse sur planche : **comme aujourd'hui** ;
+2. ~~les images et films de l'accueil du site tournés sur l'appli
+   (`nov-creer-un-devis.jpg`, `nov-film-micro*`, `nov-tva-avant.jpg`,
+   `nov-tva-apres.jpg`, `visite-apercu.jpg`) montrent encore « PAYSAGE » en
+   capitales~~ **fait le 8 décembre 2026, sans serveur ni base** : la barre
+   neuve, rendue par l'appli, posée au cadrage de chaque image, zoom et voile
+   compris (`appli/scripts/barre-du-bas-les-mots/LISEZ-MOI.md`). Les films
+   « Créer un devis » (et sa coupe `-vif`) et « micro » sont réencodés. Six
+   images d'anciennes pages de brouillon (`defilement.html`, `chapitres*.html`,
+   `icone-de-cause-*.html`) gardent l'ancienne barre : aucune page en ligne ne
+   les montre.
+
+**Ce qui n'a pas bougé, délibérément** : « les outils de paysage » (le nom de
+l'option payante, dans les conditions publiées et la facturation), le barème
+« Paysage » des zones de déplacement (la convention MSA), les planches déjà
+montrées (elles racontent le chemin), et `docs/QUESTIONS.md`, qui est le
+sien. **À 360 px**, « Chantiers » courant prend 62 px pour une part de 66,4
+avec Inter (SF est proche, Roboto plus étroite) ; une lettre aussi large que
+DejaVu Sans déborderait, aucun téléphone ne la sert.
+
+## ⏳ AJOUTER AU JOUR : « DANS LA CARTE », CHOISI LE 7 DÉCEMBRE 2026, À CODER
+
+**Son choix** : *« je choisis les cases dorées, et dans la carte »*. Tout s'ouvre à la place d'« Ajouter », dans la carte du jour ; pas de feuille. La durée y est en cases dorées (entrée suivante). Un seul lot avec la durée et les salariés : le bas du formulaire est le même.
+
+Sa demande : *« fais-moi aussi quelque chose de mieux à partir du moment où je clique sur ajouter pour choisir un client ou autre chose »*. **La planche**, sur le vrai planning figé (base de démo, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/ajouter-au-jour.html (`appli/scripts/ajouter-au-jour/` : `figer.mjs` fige les sept vrais écrans du geste, `composer.mjs` porte le diagnostic en tête). « Aujourd'hui » rejoue le vrai geste. Commun aux deux : deux onglets « Un client » et « Autre chose » (le trait d'or de la barre du bas), on arrive directement sur « Un client » ; « Client en attente » devient une liste sous la recherche (le client, son chantier, « Poser ») ; un nom tapé donne les clients connus en lignes, ou « Nouveau client » et sa fiche ; la durée B en cases ; Annuler et Poser sur une ligne. **Dans la carte** : tout s'ouvre à la place d'« Ajouter ». **En feuille** (recommandée) : la feuille de `BottomSheet.tsx` monte du bas, Annuler et Poser restent en bas, toujours visibles. **Rien n'est codé.**
+
+**Ce sur quoi la planche revient, et c'est délibéré** : les trois voies en mots d'or (sa planche du 18 septembre) deviennent des onglets ; « Fermer » sous les voies (sa réponse C du 17 septembre) devient « Annuler », en bas, à côté de « Poser ». **Pour le code** : `AjoutAuJour.tsx` (les voies) et `AjoutDunClient.tsx` (les deux formulaires) ; les repères des suites sont gardés (`voie-client`, `voie-temps`, `voie-chantier`, `nom-du-client`, `client-trouve`, `fiche-a-creer`, `quoi-cest`, `annuler-ajout`, `poser-le-client`). **Pas montré sur la planche, à placer au code** : les demi-journées rendues (« ½ »), les devis envoyés (`CommentIlSigne`) et les devis expirés deviennent des lignes de la même liste « En attente d'un jour », avec leur mot en dessous du nom ; la base de démo n'en porte pas.
+
+## ⏳ LA DURÉE ET LES SALARIÉS AU PLANNING : TOUT EST CHOISI (B EN CASES DORÉES, A, « SALARIÉ ABSENT ? » AUSSI), À CODER (7 décembre 2026)
+
+**Ses choix, le 7 décembre au soir** : *« Je garde la B pour la durée et la A [pour les salariés] ; par contre pour la durée je veux pas les boutons noirs, propose autre chose qui va avec le style de l'appli »*. Donc : **durée B** (deux moitiés, les deux font la journée) et **salariés A** (« Valider » en bouton plein), toutes deux **retenues**. Ce qui reste ouvert : la peinture de la B, sur une seconde planche, https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-sans-noir.html (`appli/scripts/duree-sans-noir/composer.mjs`) : **Cases** (recommandée : deux cases taillées comme les champs du dessus, une coche carrée), **En or** (la même piste, l'or pâle à la place de l'encre), **Mots** (« + Matin », la grammaire des salariés qu'il a gardée). Et la question (2) ci-dessous, pas encore répondue. **Rien n'est codé** tant que la couleur n'est pas choisie.
+
+**Puis les Cases, le même soir** : *« Les cases, mets-les avec entouré en doré. Et à partir du moment où on clique dessus, le doré il devient plus gras et le petit carré à l'intérieur il se coche comme c'est déjà le cas »*. **Cases retenues, puis dorées validées le même soir** (*« Je valide les dorer »*) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-cases-dorees.html (le même composeur, `--dorees`) : au repos, un filet d'or de 1,5 px ; touchée, 2,5 px, avec le voile d'or et la coche carrée d'avant ; le petit carré au repos garde son filet gris, il ne l'a pas demandé en or. **Pour le code** : un filet d'or au repos se lit à 2,8 contre la crème, sous les 3 de la règle des contours (WCAG 1.4.11) ; le mot « Matin » en encre douce porte la lecture, l'or n'est que le cadre.
+
+**Ses deux dernières réponses, le même soir** : *« je choisis les cases dorées, et dans la carte »*. Donc la question (2) ci-dessous est tranchée : « Salarié absent ? » (`PasLaCeJour.tsx`) prend aussi les cases dorées ; et « Ajouter au jour » s'ouvre dans la carte. Plus rien n'attend sa réponse : c'est du code, en un seul lot avec « Ajouter au jour », et sa batterie avec son « oui ».
+
+
+**La planche**, sur le vrai planning figé (base de démo neuve, sur son « oui » du 7 décembre) : https://florianmarrins0978-svg.github.io/Atlas-app/soignee/duree-et-salaries.html (`appli/scripts/duree-et-salaries/` : `figer.mjs` pour le formulaire, `figer-salaries.mjs` pour les salariés, `composer.mjs`). Deux rangées d'étapes, une par sujet, chacune avec « Aujourd'hui ». **Rien n'est codé.**
+
+**1. La durée.** Sa demande, capture du formulaire « Poser » à l'appui : *« les utilisateurs ont du mal à comprendre que matin, après-midi et journée, c'est 3 durées séparées à cliquer. Souvent, ils ont envie de cliquer sur matin, puis après-midi pour que ça fasse la journée »*, « Durée du chantier » au-dessus, Annuler et Poser mieux placés, *« plus professionnel »*. Commun à A et B : « Durée du chantier » au-dessus, la durée lue à droite (« Une demi-journée », « Une journée », les mots de la carte du jour), une piste où le choix se remplit d'encre, Annuler et Poser sur une même ligne sous un filet. **A** : un seul choix parmi trois, Matin d'office comme aujourd'hui. **B** (recommandée) : deux moitiés, Matin et Après-midi ; les deux font la journée, c'est le geste que ses utilisateurs font déjà. B n'a **aucun choix d'office** : avec Matin allumé, toucher Après-midi pour l'après-midi seul donnerait une journée, l'erreur inverse ; Poser attend donc un choix.
+
+**À trancher par lui avec ce choix** : (1) la piste est une forme nouvelle sur la fiche du jour, que sa règle du 18 septembre réservait aux mots en or (`ElementsDuPlanning.tsx`, `MotAChoisir`) ; (2) « Qui n'est pas là » (`PasLaCeJour.tsx`) emploie le même `BasculeDuMoment` : le changer aussi, ou seulement la pose. **Pour le code** : `BasculeDuMoment.tsx` et le bas d'`AjoutDunClient.tsx` (les deux voies, « Un client » et « Autre chose ») ; en B, le type `QuandPoser` ne bouge pas (les deux moitiés donnent `journee`) ; les suites lisent `quand-poser`, `data-quand` et `aria-pressed` : A en radio changerait `aria-pressed` en `aria-checked`, à adapter avec elles.
+
+**2. Les salariés.** Sa demande, capture de la carte du jour à l'appui : *« le fermer à droite, déjà il n'est pas assez visible. […] ils ont envie de cliquer pour ajouter des salariés et que ça s'ajoute tout seul. Pas qu'ils aient besoin de fermer. Ou alors déjà il faudrait marquer valider plutôt que fermer »*, *« que ça fasse professionnel »*. Ce que fait l'appli aujourd'hui : chaque prénom touché est **déjà enregistré** (`basculerEquipe`), « Fermer » ne fait que replier ; c'est donc la lecture qui trompe, pas l'enregistrement. Commun à A et B : les prénoms écrits « + Jean », en or comme « + Salarié », et un prénom pris porte une coche. **A** : « Valider » en bouton plein, à droite, à la place de « Fermer ». Il replie seulement, comme « Fermer » : le mot promet un enregistrement qui a déjà eu lieu, sans faux effet. **B** (recommandée) : un prénom touché s'ajoute et la liste se referme d'elle-même ; on la rouvre pour un second salarié, ou pour retirer un prénom (coché) ; toucher ailleurs la referme. **Ce que B coûte** : un toucher de plus par salarié au-delà du premier ; A reste meilleur s'il envoie souvent trois personnes ou plus sur une demi-journée.
+
+**Pour le code** : la liste vit dans `CarteDuJour.tsx` (le bloc `Choisir` qui finit par « Fermer », `data-fini`), avec `MotAChoisir` et `PastilleEquipe` d'`ElementsDuPlanning.tsx`. `Choisir` sert aussi à quatre autres écrans du planning : ne changer que celui de la carte du jour. Ce que la planche ne montre pas et qui doit survivre : un salarié absent toute la demi-journée reste grisé et intouchable, et les jours de présence s'écrivent à côté du prénom (`cocheRefuseeDe`, `joursDeLaPastilleDe`). Le libellé de la ligne refermée suit `ditQuiPart` (« Jean », « Jean et Pierre », « Jean +2 »), inchangé. Les suites lisent `data-atlas="equipe"`, `data-choix`, `aria-pressed` et `data-fini` : B retire `data-fini` (plus de bouton), à adapter avec elles. « Salarié absent ? » (`PasLaCeJour.tsx`) n'emploie pas cette liste : il ne bouge pas.
+
+## ⏳ À REGARDER PAR LUI (7 décembre 2026) : la porte de vos clients
+
+Sa demande, au bout de deux planches de l'accueil : *« garde-moi la page comme
+aujourd'hui et modifie-moi juste la porte d'entrée pour nos clients.
+Propose-moi plusieurs styles pour vos clients en gardant le style de
+l'application, donc en doré. »*
+
+**Le chemin, pour ne pas le refaire** : `appli/soignee/accueil-professionnel.html`
+(trois habillages du même écran) refusée, *« tu m'as juste modifié vos
+chantiers »* ; `appli/soignee/accueil-refonte.html` (toute la page redessinée)
+non retenue, *« garde-moi la page comme aujourd'hui »*. **L'accueil reste tel
+qu'il est.**
+
+**La planche qui attend** : `appli/soignee/porte-vos-clients.html`, sur le vrai
+accueil figé. Seul « Vos clients » change, à sa place, en or : A pastille au
+trait, B pastille pleine (la carte ambre), C rond d'or avec le client dedans,
+D toute la largeur entre deux filets ; et, sur sa seconde demande du soir
+(*« une case où il n'y a pas le mot vos chantiers en gros en haut »*), E et F
+sans le titre, la porte montée sur la ligne de l'assistant (E en pastille, F en
+grand). « Voir en Nuit » les montre en sombre.
+**Sur son « oui » au conseil du soir**, E et F portent aussi, juste avant
+« En cours », les chantiers du jour (nom, adresse, « Ce matin » ou « Cet
+après-midi » en or ; un appui ouvre le Planning) et une ligne « À encaisser »
+(le total des factures non payées ; un appui ouvre Non payées). Données de
+démonstration : le jeu figé n'a ni planning ni facture.
+Détail dans `appli/scripts/porte-vos-clients/LISEZ-MOI.md`.
+
+| reste | qui |
+|---|---|
+| choisir A, B, C, D, E ou F | lui |
+| garder « Aujourd'hui » et « À encaisser » (posés sur E et F le 7 décembre au soir), l'un, l'autre ou aucun | lui |
+| s'ils sont gardés : les lire dans `page.tsx` (le planning du jour, le total des non payées) ; « À encaisser » touche l'argent, donc niveau 3 | une session |
+| coder le choix : le `Link href="/clients"` d'`EcranChantiers.tsx` (son chevron « › » devient un dessin, et sort de la liste de `test-aucune-fleche.ts`) ; les suites qui lisent ce lien à adapter | une session |
+
+## ~~« COMPLET » ALORS QU'IL RESTE QUELQU'UN~~ RÈGLE ET CASE PATRON : BATTERIE VERTE, ÉCRANS REGARDÉS LE 8 DÉCEMBRE 2026
+
+Sa remontée, d'un collègue qui s'inscrit : 2 chantiers par jour, 3 personnes (il s'est mis en salarié, faute de case pour lui). **Un seul chantier avec 2 personnes cochées s'affiche « complet »**, avec 1 personne « incomplet ».
+
+**Reproduit sur les fonctions pures** (capacité 2, un chantier) : 1 coché donne `dispo`, 2 cochés `plein`, 3 cochés `plein`. Aucun serveur ouvert : écran pas regardé ici.
+
+**La racine** : `equipesMobilisees(salariesCoches, nombreEquipes)` (`src/lib/equipes.ts`) convertit une personne en une place de chantier, plafonnée à la capacité. Elle ne reçoit même pas `nombreSalaries` : elle ne peut pas savoir qu'il reste quelqu'un. La règle n'est juste que si personnes = capacité, ce qui est son cas (Julien et Antoine, 2 chantiers par jour, migration 0067). Le nom du contrôle `test-creneaux.ts` « PLUS de gars que d'équipes ne ferme pas une journée » est faux : 3 gars sur capacité 2 rendent 2, donc `plein` ; le plafond n'empêche que « au-delà » (`ARCHITECTURE.md` §192 dit la même chose à tort). Les absences ont la même conversion (`fusionnerAbsences` : un absent vaut une place de chantier).
+
+**La règle proposée, qui garde ses deux arbitrages** (*« 2 équipes = 2 chantiers par jour »*, et Julien ET Antoine chez Mr Eric = complet) : une demi-journée est complète quand le nombre de CHANTIERS atteint la capacité, OU quand toutes les PERSONNES sont prises (cochées, absentes, un chantier sans personne cochée en compte une). Au-delà : plus de chantiers que la capacité. Une seule fonction, servie au planning et à l'écran d'envoi (`compterOccupation`, `occupationDemi`, `departPossible`). Niveau 3 (dates proposées au client).
+
+**La case patron** : la liste à cocher ne porte que les salariés (`salariesAffiches`, plancher zéro : un artisan seul ne se coche pas, `ARCHITECTURE.md` §192). Un patron qui travaille avec ses gars ne peut pas se cocher ; s'il se met en salarié, il compte dans « Pour mon comptable » (« Décembre, 3 salariés », `src/app/termines/comptable/page.tsx`) et dans les jours travaillés. Changement d'écran : planche d'abord (`CLAUDE.md` §3 bis).
+
+~~**Son second cas, le même soir** : 2 chantiers par jour, UNE personne, cochée matin et après-midi. Aujourd'hui : `dispo` les deux demi-journées (reproduit). Il attend « complet » ; la règle proposée le rend, puisque tout le monde est pris.~~ **Retiré par lui le soir même**, voir « Sa correction » plus bas.
+
+**Sa réponse : « Ouais, c'est bien »** (la règle). **Elle ne se code pas sans la case patron** : « tout le monde est pris » suppose de savoir si le patron va sur les chantiers. Sans la case, un patron qui travaille avec un seul salarié verrait « complet » dès que ce salarié est coché, alors qu'il reste libre pour le second chantier (aujourd'hui : « incomplet », juste par hasard). Les deux partent donc dans le même lot ; les comptes existants gardent « le patron ne compte pas » tant qu'il ne coche pas la case, ce qui laisse intact son cas de Julien et Antoine.
+
+**La planche, sur son « oui » du même soir** : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/case-patron.html`, posée sur le vrai planning et le vrai écran Équipe (`appli/scripts/case-patron/`). Dans Équipe, en tête de la liste des salariés : une ligne « Vous, Sur les chantiers » et son interrupteur (le rond de « Vous » d'Accès, l'interrupteur de « Demander une preuve »). Allumée : « Vous » en tête des noms à cocher sur le planning, et Karim et Lucas seuls laissent le matin incomplet. Éteinte : Vous quitte la liste, Karim et Lucas ferment le matin, comme aujourd'hui. La ligne n'existe pas à zéro salarié. Rien dans `src/`. **Sa réponse : « Ouais, c'est bien ».**
+
+**Sa correction, avec ce « oui »** : *« si on a coché 2 chantiers, ça veut dire qu'il estime que même seul, il peut peut-être faire 2 chantiers dans la même journée »*. Seul à 2 chantiers par jour, un chantier laisse donc le jour incomplet, et c'est le second qui le ferme. Si SEULS les chantiers comptaient, sa règle du 22 août tomberait : Julien ET Antoine chez Mr Eric (2 chantiers par jour, 2 personnes) repasseraient incomplet, et ce jour repartirait chez ses clients (`occupationDemi`, `src/lib/planning-jour.ts`). **La règle qui tient ses trois cas, proposée le 7 décembre au soir, attend son « oui »** : complet quand les chantiers atteignent la capacité ; OU quand tout le monde est pris, mais seulement s'il y a au moins autant de personnes que de chantiers par jour (chaque personne vaut alors un chantier ; moins de personnes que de chantiers, c'est qu'une personne en fait plusieurs). Seul à 2 chantiers : incomplet. Julien et Antoine : complet. Le collègue, 3 personnes à 2 chantiers, 2 cochées : incomplet. La planche reste juste telle quelle (3 personnes pour 2 chantiers).
+
+**Son autre question du même message, déjà faite** : proposer au client un jour complet. Codé le 23 août 2026 (`verifierJourPropose`, `src/server/repositories/preparation-envoi.ts`) et **regardé à l'écran le 7 décembre** : dans « Choisir la date », toucher un jour complet affiche « Ce jour est complet… Vous pouvez le proposer quand même. » et le retient. Seules les six dates proposées d'office sautent les jours complets (sa règle du 22 août). Vu au passage : « 2 jours n'y tient pas » (accord du verbe, ligne 624), entrée à part plus bas.
+
+**Ses réponses du même soir** : *« La planche me va. Les cas me vont aussi. »* **La règle est codée** sur `claude/friendly-thompson-ym49j5` (`placesPrises`, `ARCHITECTURE.md` §653), regardée à l'écran, niveau 3 : la batterie attend son « oui ». **Elle part sans la case patron, contrairement à ce qui est écrit plus haut** : avec la condition « autant de gens que de chantiers », un patron seul avec un salarié à 2 chantiers par jour reste incomplet ; sans la case, rien n'est pire qu'avant, et le cas du collègue est réparé.
+
+~~**La case patron, son propre lot** (planche choisie). **Au codage** : où ranger le réglage, comment le patron se coche, et la ligne « Vous, n° 0 » des entreprises déclarées, qui doit n'en faire qu'une avec elle.~~ **CODÉE LE 7 DÉCEMBRE 2026** sur la même branche (`ARCHITECTURE.md` §654, migration 0216) : `entreprises.patron_sur_les_chantiers`, éteint par défaut ; sa coche est une ligne d'`equipes_du_chantier` sans salarié, rang 0 à l'écran ; la ligne des Réglages est celle du n° 0 ; éteindre retire ses coches ; coché, il tape ses heures du retour du jour (n° 0). Regardée à l'écran sur la base de démonstration. `scripts/test-patron-sur-les-chantiers-db.ts` écrite, pas jouée : une suite base vide la base, elle attend la batterie.
+
+**Son nom à la place de « Vous », le même soir** : *« si l'utilisateur a envie de mettre son prénom plutôt que vous, c'est possible ? Il faut que ça le soit. »* **Codé** sur la même branche (migration 0217, `ARCHITECTURE.md` §654) : la ligne « Vous » des Réglages est un champ comme celles des salariés, et ce qu'il y tape remplace « Vous » sur le planning, chez lui et chez ses salariés. Le prénom du compte, qui signe les attestations, n'est pas touché. **Pas regardé à l'écran** : un serveur de développement attend son « oui », comme la batterie.
+
+**Ce qui reste, et qui attend** :
+
+| reste | qui |
+|---|---|
+| ~~la batterie des quatre lots (la faute, la règle, la case avec son nom et les fiches), niveau 3~~ **jouée le 7 décembre au soir, avec le zoom** : navigateur 232/232, connexion verte, base 663/664 après trois contrôles corrigés (`docs/lot-case-patron.md`) ; le seul rouge, `test-une-seule-recherche`, l'est aussi sur `main` | fait |
+| ~~le champ « Vous » regardé à l'écran, puis le planning avec le nom tapé, puis l'aperçu PDF pincé~~ **regardés le 8 décembre sur son « oui »** (`docs/lot-case-patron.md`) | fait |
+| ~~la fiche de sécurité et la fiche du chantier ne comptent que les salariés~~ **sa réponse : « oui je veux y figurer »**, codé le même soir (§654) : coché, il y est en tête, sous le nom qu'il s'est donné, sinon celui de son compte | fait, batterie verte |
+| un salarié qui lit le planning voit « Le patron » à la place de « Vous » : tenu par `test-equipes.ts`, pas regardé à l'écran (la démonstration n'a pas de compte salarié) | une session, à l'occasion |
+
+## ~~LA SIGNATURE DU CLIENT SUR L'ÉCRAN DU DEVIS : CODÉE, PAS EN LIGNE~~ SUR `main` LE 7 DÉCEMBRE 2026
+
+Sa capture : un devis accepté et signé en ligne, cadre « Bon pour accord » vide à l'écran. Avec elle, la feuille de chantier qui montrait deux traits sous sa dernière ligne. **Sur `main` le 7 décembre à 10 h 21** (heure de Paris) : la session `claude/wizardly-pascal-u7cws8` a fusionné la branche à 8 h 58 et l'a poussée 83 minutes plus tard, ce qui laisse le temps d'une batterie ; son verdict n'est lisible que sur sa machine, et le garde-fou de `main` refuse une poussée sans contrôle vert sur l'arbre poussé. **L'écran corrigé n'a pas été regardé ici** : à voir sur son espace, sur un devis signé.
+
+## ~~« 2 JOURS N'Y TIENT PAS » À L'ÉCRAN D'ENVOI~~ CORRIGÉ LE 7 DÉCEMBRE 2026, AVEC LA RÈGLE DU COMPLET
+
+**Vu à l'écran, pas touché (hors du lot)** : un jour complet touché dans « Choisir la date » affiche « Ce jour est complet, 2 jours n'y tient pas. » (`src/server/repositories/preparation-envoi.ts`, ligne 624 : le verbe reste au singulier quelle que soit `libelleDuree`). Un lot à part, test rouge d'abord (`scripts/test-preparation-envoi.ts`).
+
+
+Sur sa demande (*« je veux bien que tu corriges la faute sur l'écran »*) : `phraseJourComplet` (`src/lib/disponibilites.ts`), vue rouge puis verte ; regardée à l'écran, « 2 jours n'y tiennent pas ». Même branche et même batterie que la règle.
+
+## ⏳ LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI NE VOIT NI LES ABSENCES NI L'AGENDA (trouvé le 7 décembre 2026)
+
+`verifierJourPropose` relit l'occupation sur dix-huit mois par `contrainteSurHorizon` (`src/server/repositories/preparation-envoi.ts`) : seuls les chantiers y entrent, jamais les absences ni l'agenda extérieur, alors que le calendrier de la même feuille les compte. Un jour fermé par une absence peut donc se dire libre au toucher. Écart d'avant le lot de la règle du complet, qui passe une carte d'absents vide à cet endroit et le dit. Un lot à part, test rouge d'abord.
+## ⏳ LES CHIFFRES COUPÉS DANS LEUR CASE : SUR `main` LE 7 DÉCEMBRE 2026, LES ÉCRANS À REGARDER
+
+« Acompte 30.0( % », et trois autres cases du même défaut (`ARCHITECTURE.md` §650). **Livré** : batterie commune aux trois lots du jour, verte pour lui (`docs/lot-chiffre-dans-la-case.md`). **Reste** : les écrans touchés (devis, facture, travaux en plus, Réglages, tarifs) n'ont pas été regardés, le serveur de développement ayant été refusé dans le conteneur de la session. Leurs parcours sont joués au navigateur par la batterie ; l'image, non. `npm run voir` sur un devis avec acompte d'abord.
 
 ## ⏳ LE HAUT DE L'APPLI SOUS LE FLOU DE L'HEURE : CODÉ, PAS EN LIGNE (6 décembre 2026)
 
@@ -51,9 +447,9 @@ Les trois lots du jour, réunis sur `claude/upbeat-hawking-tapl49` sur son accor
 - **À trancher par lui** : un tarif « Camion » posé dans ses prix ne se compte plus nulle part. Sa phrase du 5 août, *« ça change le prix »*, ne dit pas où il entre.
 - **À trancher par lui** : « Plus tard » cache la carte « Vos prix » jusqu'à la fermeture du navigateur ; une appli installée sur un téléphone peut s'en souvenir plusieurs jours. S'il veut, elle revient le lendemain.
 
-## ⏳ LES FICHIERS TÉLÉCHARGÉS DISENT CAUSE : CODÉ LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+## ~~LES FICHIERS TÉLÉCHARGÉS DISENT CAUSE~~ SUR `main` LE 7 DÉCEMBRE 2026
 
-Sa capture de « Mes données » : la sauvegarde s'appelait « atlas-cause-2026-12-06.zip ». Elle devient « cause-2026-12-06.zip » (`src/lib/nom-sauvegarde.ts`, la marque une fois), et les codes de secours « cause-codes-de-secours.txt ». `scripts/test-nom-cause.ts` lit désormais les noms de fichiers téléchargés (vu rouge sur les deux). Sur `claude/upbeat-hawking-tapl49`. **Niveau 3** : aucune suite navigateur n'ouvre la double vérification. Sur son « oui » : la batterie, l'écran « Mes données » regardé (`npm run voir -- /reglages/donnees`), puis `main`.
+Sa capture de « Mes données » : la sauvegarde s'appelait « atlas-cause-2026-12-06.zip ». Elle devient « cause-2026-12-06.zip » (`src/lib/nom-sauvegarde.ts`, la marque une fois), et les codes de secours « cause-codes-de-secours.txt ». `scripts/test-nom-cause.ts` lit désormais les noms de fichiers téléchargés (vu rouge sur les deux). Sur `main` le 7 décembre 2026, emmené par une autre session à travers le garde-fou de `main` (niveau 3 : aucune suite navigateur n'ouvre la double vérification).
 
 ## ~~LA FRANCHISE DE TVA : LA A~~ LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
@@ -76,6 +472,14 @@ Le défaut est dans la suite, pas dans le produit. Elle date un règlement par `
 1. **L'assistant calcule encore un prix depuis les paramètres par défaut.** L'outil `calculer-chiffrage` (`src/server/ai/tools/calculer-chiffrage.ts`, `chiffrerChantier`) multiplie toujours les coûts que la table pose à la création d'un compte, chef d'équipe compris, et l'orchestrateur en propose une ligne « Prestation (prix calculé) » (`src/server/orchestrateur/proposition-builder.ts`, `sourcePrix = "chiffrage"`). Même défaut que §645, sur un autre chemin, à ceci près que la ligne attend son geste. L'outil doit refuser de conclure tant que ses coûts ne sont pas réglés, ou disparaître. À trancher avec lui (c'est une fonction de l'assistant).
 2. **« Élagage » avec un É majuscule n'est pas reconnu** quand l'IA ne donne pas la nature (`natureDuLibelle`, `src/lib/natures-prestation.ts` : « Élagage d'un chêne » rend `null`, « elagage d'un chêne » rend `elagage`). Le `\b` d'une expression régulière ne voit pas de frontière avant une lettre accentuée. Test rouge d'abord.
 3. **Le panneau sans prix propose « Compléter la durée et l'équipe » même quand il les a dictées** (`src/app/chantiers/[id]/DevisDepuisDictee.tsx`). Sur son compte neuf, ce qui manque est son prix du jour : le bouton utile mènerait à ses tarifs. Changement d'écran : maquette d'abord (`CLAUDE.md` §3 bis).
+
+## ~~UNE PLANCHE À REGARDER : ZOOMER SUR LA FACTURE~~ CHOISIE ET CODÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/zoom-sur-la-facture.html`. Sa capture de « Voir un exemple » : *« Dans voir un exemple je peux pas zoomer »*, puis *« Fais-moi une planche d'abord »*, et *« sur le PDF aussi, pareil, il faut pouvoir zoomer »*, puis *« Très bien. Du coup, partout où il y a des factures ou des devis ou des PDF, je veux bien que tu me mettes le zoom […] quand on rédige une facture ou un devis »*, précisé aussitôt : *« dans l'aperçu, hein, seulement. Ou sur le PDF »*. **Codé** (`ARCHITECTURE.md` §655) : la visionneuse seule, donc tous les PDF ; les écrans où il rédige ne s'agrandissent pas. **Batterie jouée le 7 décembre au soir**, commune avec la case patron (`docs/lot-case-patron.md`) : `test-zoom-du-document-e2e` 6/6 dès son premier passage. **Regardé** le 8 décembre dans le conteneur, la facture d'exemple pincée. **Reste** : sur un vrai téléphone.
+
+- **La cause** : `VIEWPORT` de `src/app/layout.tsx` porte `maximumScale: 1`, donc aucun pincement nulle part. On ne le retire pas : tout l'écran grandirait, en-tête et barre du bas compris.
+- **Ce que la planche propose** : dans la visionneuse (`src/app/documents/pdf/VisionneusePdf.tsx`), deux doigts agrandissent la page seule, de 1 à 4 fois, en gardant sous les doigts le point touché ; un doigt fait défiler la page agrandie dans les deux sens ; deux touches rapides agrandissent à 2,5 fois ou reviennent ; « Page entière » apparaît dès que la page est agrandie ; Ctrl et la molette sur l'ordinateur.
+- **À tenir en codant** : la toile se repeint à la taille agrandie, sinon le texte devient flou (la planche triche avec une image de 2 736 points) ; la visionneuse sert onze écrans (devis, factures, avoirs, fiches de sécurité, contrats…), le geste vaut pour tous ; sur l'aperçu d'un devis brouillon, les lignes à toucher pour couper la page doivent rester touchables, et deux touches rapides ne doivent pas choisir une ligne.
 
 ## ~~UNE PLANCHE À REGARDER : LES VERTS DE L'APPLI~~ TRANCHÉ LE 6 DÉCEMBRE 2026 : ON GARDE TOUT
 
@@ -115,6 +519,10 @@ Constaté pendant la batterie du lot IBAN : à la 64ᵉ minute, `node scripts/ve
 
 1. **L'accès limité à Scaleway** : `docs/A-FAIRE.md` §20. Il crée la clé de lecture, Claude ouvre `request_credential` (hôte `api.scaleway.com`), puis vérifie **d'abord** les sauvegardes automatiques de la base. La clé d'écriture, conteneurs seulement, vient après. Jamais de clé qui touche la base ou le stockage.
 2. ~~**Son icône grise**~~ **RÉGLÉ le 6 décembre 2026** (sa réponse : « Le nouveau fonctionne »). La feuille d'ajout de Safari sur iOS ne se sert pas du `<link rel="apple-touch-icon">` qui vise un sous-dossier : il lui faut le fichier à la RACINE du site. Correction sur `main` (2f1b53f), batterie complète au vert : `public/apple-touch-icon.png` et ses trois noms d'usage, le `<link>` du gabarit racine qui vise la racine, `scripts/generer-icones.mjs` qui les écrit. `ARCHITECTURE.md` §643. **Deux de mes verdicts de la nuit étaient FAUX** : « l'iPhone garde l'icône du premier ajout », puis « le défaut est sur son iPhone ou son Safari » (Essai B gris). C'est lemonde.fr, ajouté avec son logo sur le même iPhone, qui a remis la piste du fichier à la racine. **Reste** : l'ancienne icône grise peut garder une note dictée non envoyée (IndexedDB, propre à chaque icône sur iOS) ; il l'ouvre, envoie ce qui attend, puis la supprime. Les pages `appli/essai-icone-a…e.html` ont fini leur office.
+2. **Son icône grise, NON RÉSOLUE** : il l'a refait depuis app.cause.fr/bienvenue (capture du 6 décembre, 0 h 26), la feuille d'ajout de Safari montre encore le C gris. Mon explication « l'iPhone garde l'icône du premier ajout » était FAUSSE. Vu de dehors, tout est juste : le lien est dans le `<head>`, l'icône et celles du manifeste partent en 200 sans connexion, PNG valide, WhatsApp l'affiche. Deux pages d'essai pour trancher, sur son téléphone : `appli/essai-icone-a.html` (le lien pointe vers app.cause.fr) et `appli/essai-icone-b.html` (une copie sur github.io). Lecture dans le commentaire des pages. Rien n'est corrigé tant qu'on ne sait pas.
+   **Correction LIVRÉE SUR `main` LE 8 DÉCEMBRE 2026, batterie verte (vague de quatre lots) ; reste à l'essayer sur son iPhone.** L'icône d'iOS passe à la racine du site sous ses deux noms d'usage, `/apple-touch-icon.png` et `/apple-touch-icon-precomposed.png` (les deux rendaient 404 sur app.cause.fr), le `<link>` vise la racine, `public/icones/apple-touch-icon.png` est retiré, `scripts/generer-icones.mjs` écrit les deux. Fondé sur un rapport non vérifié (une feuille d'ajout iOS 26 qui irait chercher ces noms à la racine) et sur le fait qu'Essai B, sans fichier à la racine de github.io, reste gris. Essais C (icône écrite dans la page) et D (ancien nom, adresse complète) publiés pour confirmer.
+   **Suite, 6 décembre au matin :** C, D et E (adresse d'icône jamais demandée) restent gris sur l'écran d'accueil, alors que la feuille de partage de Safari montre le C point pour D et E : Safari charge l'icône, la feuille d'ajout ne s'en sert pas. **lemonde.fr, lui, s'ajoute avec son logo** sur le même iPhone : le téléphone n'est pas en cause. Le seul trait commun à tous les essais gris : aucun fichier d'icône à la racine du site. La correction sert donc aussi les noms avec la taille (`-180x180`). lemonde.fr n'a pas pu être lu d'ici (hôte refusé), donc ce qu'il sert à sa racine reste supposé.
+   **Résultat, sa capture du 6 décembre, 0 h 50 : Essai A ET Essai B sont gris.** Essai B est le cas d'école (une page statique, un `<link rel="apple-touch-icon">`, un PNG 180 opaque, alpha minimum 255, vérifié) : un iPhone ordinaire y montre l'icône. Le défaut est donc **sur son iPhone ou son Safari**, pas dans Cause. Ne rien changer au code de l'icône. Pistes, aucune vérifiée : onglet en navigation privée, Mode Isolement, bloqueur de contenu ou VPN/DNS filtrant, protection avancée contre l'empreinte réglée sur « toute la navigation ». Le test qui tranche : Essai B ajouté depuis l'iPhone de quelqu'un d'autre.
 
 ## ⏳ EN PRODUCTION, LE CODE DE CRÉATION DE COMPTE NE PART PAS (5 décembre 2026, 22 h 46)
 
@@ -4433,7 +4841,7 @@ par le lot des Réglages, qui touche l'en-tête.
 
 **~~DÉFAUT : retirer un salarié d'UN jour du planning efface TOUTE son absence~~ REPRODUIT ET CORRIGÉ LE 27 OCTOBRE 2026 sur `lot/salarie-absent-c`** (`test-absence-d-un-jour-repo.ts`, rouge sur l'ancien geste, vert sur `absenceDuJour`). Ce qui était écrit : `PasLaCeJour` (« Julien, annuler », la croix, et `poserLeMoment` qui retire puis repose) appelle `rouvrirLeJour(id)` → `retirerAbsenceAction` → `retirerAbsenceEquipe`, qui retire la ligne entière (`premier_jour` à `dernier_jour`). Une semaine notée dans Réglages, Équipe disparaît d'un appui sur un seul jour, sans le dire, et ses dates redeviennent proposables au client. À reproduire d'abord (test rouge), puis corriger à la racine : le geste d'un jour découpe la période. Niveau 3 (écriture en base). Corrigé par C si elle est retenue ; à corriger quand même avec A ou B.
 
-**« CE QUI CHANGE PARTOUT » (`appli/soignee/fondations.html`), SES RÉPONSES DU 28 OCTOBRE 2026 :** *« la barre du bas on n'y touche pas ; Ma TVA à déclarer tu le mets en doré, le même qu'avant, et le reste tu prends ta proposition ; le vert des boutons on garde l'ancien »*. Donc : `AtlasBottomNav` ne bouge pas ; le vert reste #7d9a6d ; les libellés de rubrique (`libelleCaps`, 52 fichiers avec `texteSituation`) gardent l'or ; les lignes de second rang (`texteSituation`) passent de 13 px gris à 14,5 px encre douce ; un seul bouton plein par écran ; cibles du pouce (ligne 60, bouton 56, rond 48). **Pas codé.** Le libellé, sa précision du même soir : *« seulement l'or, avec la taille proposée »*, donc 13 px à 0,12 em en capitales, dans l'or d'aujourd'hui.
+**« CE QUI CHANGE PARTOUT » (`appli/soignee/fondations.html`), SES RÉPONSES DU 28 OCTOBRE 2026 :** *« la barre du bas on n'y touche pas ; Ma TVA à déclarer tu le mets en doré, le même qu'avant, et le reste tu prends ta proposition ; le vert des boutons on garde l'ancien »*. Donc : ~~`AtlasBottomNav` ne bouge pas~~ (rouvert par lui le 7 décembre 2026 : la lettre A en gras, l'onglet « Outils », voir en tête) ; le vert reste #7d9a6d ; les libellés de rubrique (`libelleCaps`, 52 fichiers avec `texteSituation`) gardent l'or ; les lignes de second rang (`texteSituation`) passent de 13 px gris à 14,5 px encre douce ; un seul bouton plein par écran ; cibles du pouce (ligne 60, bouton 56, rond 48). **Pas codé.** Le libellé, sa précision du même soir : *« seulement l'or, avec la taille proposée »*, donc 13 px à 0,12 em en capitales, dans l'or d'aujourd'hui.
 
 **DÉFAUT VU SUR SA CAPTURE DU 28 OCTOBRE 2026, PAS ENCORE CHERCHÉ :** sur la fiche de M. Bernard, « Dernière prestation » affiche « Haie de laurier (20 ml) (20 ml) » : la quantité écrite deux fois. Vient de `fiche.derniere.comprend` (`src/server/repositories/fiche-client.ts`, `src/app/clients/[id]/page.tsx`) ; la cause n'est pas établie (l'intitulé porte-t-il déjà sa quantité, à laquelle la fiche ajoute la sienne ?). Reproduire avec un test rouge avant de corriger.
 

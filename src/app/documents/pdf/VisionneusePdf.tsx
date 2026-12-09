@@ -5,6 +5,10 @@ import { createPortal } from "react-dom";
 import { colors, spacing, surPlein, voile } from "@/lib/design-tokens";
 import PointsQuiSoufflent from "@/components/atlas/PointsQuiSoufflent";
 import IconeTrait from "@/components/atlas/IconeTrait";
+import ZoomDuDocument from "@/components/atlas/ZoomDuDocument";
+import type { PDFPageProxy } from "pdfjs-dist";
+import type { ElementTrace } from "@/server/pdf/document-commun";
+import { PIXELS_MAX_PAR_TOILE, definitionDeLaToile } from "@/lib/zoom-du-document";
 import {
   ajouterUnEspaceAction,
   basculerSautDePageAction,
@@ -62,7 +66,9 @@ import {
  * avant d'écrire, et son refus se lit à la place du bouton.
  */
 
-type ElementMisEnPage = { cle: string; page: number; haut: number; bas: number };
+// La forme que le PDF consigne, lue telle quelle : recopiée, elle ignorait la
+// suite d'une ligne coupée entre deux pages (8 décembre 2026).
+type ElementMisEnPage = ElementTrace;
 type EspaceMisEnPage = ElementMisEnPage & { n: number };
 type MiseEnPageLue = {
   modifiable: boolean;
@@ -73,6 +79,43 @@ type MiseEnPageLue = {
   espaces: EspaceMisEnPage[];
 };
 type Feuille = { avant: HTMLDivElement; feuille: HTMLDivElement };
+type ToilePeinte = { toile: HTMLCanvasElement; page: PDFPageProxy; largeur: number };
+
+/**
+ * Une page de PDF peinte à la taille où on la regarde : agrandie à deux
+ * doigts, sa toile se repeint, sinon le texte deviendrait flou.
+ */
+function vueDeLaPage(page: PDFPageProxy, largeur: number, loupe: number) {
+  const naturelle = page.getViewport({ scale: 1 });
+  const definition = definitionDeLaToile({
+    densite: window.devicePixelRatio || 1,
+    z: loupe,
+    largeur,
+    rapport: naturelle.height / naturelle.width,
+    pixelsMax: PIXELS_MAX_PAR_TOILE,
+  });
+  return page.getViewport({ scale: (largeur / naturelle.width) * definition });
+}
+
+/**
+ * **Repeinte en place, sans blanc.** La nouvelle toile se peint à côté, puis
+ * se recopie d'un coup : vidée d'abord, la page clignoterait à chaque
+ * pincement. Un geste plus récent abandonne le repeint en cours.
+ */
+async function repeindreALaLoupe(toiles: ToilePeinte[], loupe: number, toujoursVoulu: () => boolean) {
+  for (const { toile, page, largeur } of toiles) {
+    const vue = vueDeLaPage(page, largeur, loupe);
+    if (Math.ceil(vue.width) === toile.width) continue;
+    const autre = document.createElement("canvas");
+    autre.width = Math.ceil(vue.width);
+    autre.height = Math.ceil(vue.height);
+    await page.render({ canvas: autre, viewport: vue }).promise;
+    if (!toujoursVoulu() || !toile.isConnected) return;
+    toile.width = autre.width;
+    toile.height = autre.height;
+    toile.getContext("2d")?.drawImage(autre, 0, 0);
+  }
+}
 
 /**
  * La phrase ne revient plus une fois comprise : au premier saut, ou sur
@@ -122,6 +165,11 @@ export default function VisionneusePdf({
   // fois la mise en page lue, donc jamais au premier rendu du serveur.
   const [astuce, setAstuce] = useState(() => typeof window !== "undefined" && !astuceDejaComprise());
   const adresseMiseEnPage = miseEnPage?.adresse ?? null;
+  // Les toiles peintes, et la taille où la page est posée : un repeint de
+  // mise en page garde le zoom, un zoom repeint les toiles en place.
+  const toiles = useRef<ToilePeinte[]>([]);
+  const loupe = useRef(1);
+  const repeint = useRef(0);
 
   useEffect(() => {
     const conteneur = pages.current;
@@ -148,15 +196,14 @@ export default function VisionneusePdf({
       // pixel) ; sans quoi le texte d'une facture se lit flou. Sa largeur
       // affichée suit celle de l'écran en CSS, donc une rotation du téléphone
       // ne laisse pas une page étroite au milieu.
-      const definition = window.devicePixelRatio || 1;
       const largeur = conteneur.clientWidth;
       const morceaux = document.createDocumentFragment();
       const peintes: Feuille[] = [];
+      const lesToiles: ToilePeinte[] = [];
       for (let numero = 1; numero <= document_.numPages; numero++) {
         const page = await document_.getPage(numero);
         if (abandonne) return;
-        const naturelle = page.getViewport({ scale: 1 });
-        const vue = page.getViewport({ scale: (largeur / naturelle.width) * definition });
+        const vue = vueDeLaPage(page, largeur, loupe.current);
         const toile = document.createElement("canvas");
         toile.width = Math.ceil(vue.width);
         toile.height = Math.ceil(vue.height);
@@ -167,6 +214,7 @@ export default function VisionneusePdf({
         toile.setAttribute("aria-label", `Page ${numero} sur ${document_.numPages}`);
         await page.render({ canvas: toile, viewport: vue }).promise;
         if (abandonne) return;
+        lesToiles.push({ toile, page, largeur });
         // Entre deux pages, la place d'un saut posé ; sur la page, celle des
         // lignes à toucher. Les deux reçoivent ce que React y dessine.
         const avant = document.createElement("div");
@@ -185,6 +233,7 @@ export default function VisionneusePdf({
       }
       if (abandonne) return;
       conteneur.replaceChildren(morceaux);
+      toiles.current = lesToiles;
       setFeuilles(peintes);
       setMise(lue);
       setEtat("peint");
@@ -197,6 +246,12 @@ export default function VisionneusePdf({
       abandonne = true;
     };
   }, [fichier, adresseMiseEnPage, peinture]);
+
+  const aLaLoupe = (z: number) => {
+    loupe.current = z;
+    const jeton = ++repeint.current;
+    void repeindreALaLoupe(toiles.current, z, () => jeton === repeint.current);
+  };
 
   const comprendre = () => {
     setAstuce(false);
@@ -273,9 +328,12 @@ export default function VisionneusePdf({
   const premierDeLaPage = (numero: number) => mise?.elements.find((e) => e.page === numero) ?? null;
   // « Déjà en haut d'une page » : la première ligne d'une page qui n'est pas
   // la première. Sur la page 1, couper avant la première ligne envoie encore
-  // le tableau à la page 2, et c'est son droit.
+  // le tableau à la page 2, et c'est son droit. La suite d'une ligne coupée
+  // ouvre sa page sans que la ligne y commence : couper devant elle reste utile.
   const choisiEnHaut =
-    !!choisi && !!mise && mise.elements.some((e) => e.cle === choisi && e.page > 1 && premierDeLaPage(e.page)?.cle === choisi);
+    !!choisi &&
+    !!mise &&
+    mise.elements.some((e) => e.cle === choisi && !e.suite && e.page > 1 && premierDeLaPage(e.page)?.cle === choisi);
   const choisiSaute = !!choisi && !!mise?.sauts.includes(choisi);
   const choisiEspace = !!choisi && !!mise?.espaces.some((e) => e.cle === choisi);
   const refusDuChoisi = refusEspace && refusEspace.cle === choisi ? refusEspace.raison : null;
@@ -337,7 +395,19 @@ export default function VisionneusePdf({
       )}
       {/* Les pages, l'une sous l'autre, chacune avec l'ombre d'une feuille :
           le fond blanc de la toile ne suit aucune charte, c'est du papier. */}
-      <div ref={pages} className="flex flex-col gap-3" style={{ filter: `drop-shadow(0 1px 3px ${colors.line})` }} />
+      {/* Deux doigts agrandissent les pages, et elles seules (sa planche du
+          7 décembre 2026). Deux touches rapides aussi, sauf sur un devis à
+          mettre en page : là, toucher une ligne la choisit. */}
+      {/* Une ligne choisie fait monter sa barre au bas de l'écran, à la place
+          de « Page entière » : le bouton lui laisse la place. */}
+      <ZoomDuDocument
+        className="-mx-6 px-6"
+        doubleToucher={!modifiable}
+        onPose={aLaLoupe}
+        laisserLaPlace={modifiable && !!choisi}
+      >
+        <div ref={pages} className="flex flex-col gap-3" style={{ filter: `drop-shadow(0 1px 3px ${colors.line})` }} />
+      </ZoomDuDocument>
 
       {modifiable &&
         feuilles.map((f, i) => {

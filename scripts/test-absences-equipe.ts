@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import {
   creneauxOccupesParAbsence,
   croiseLaFenetre,
-  fusionnerAbsences,
+  absentsParCreneau,
   libelleAbsence,
   phraseDuRefus,
   refusDeLAbsence,
@@ -92,69 +92,82 @@ cas("une date illisible n'occupe rien non plus", () => {
 
 console.log("\n=== Ce que l'absence retire à la capacité ===\n");
 
-cas("deux équipes, une absente : il n'en reste qu'une", () => {
-  const occupation = fusionnerAbsences(new Map(), [A("2026-09-08", "2026-09-12")], 2);
+// La carte que lisent les trois chemins, absents compris : la même fonction
+// qu'au serveur. Par défaut son entreprise, 2 personnes pour 2 chantiers.
+const occupationAvec = (
+  planifies: Parameters<typeof compterOccupation>[0],
+  absences: Parameters<typeof absentsParCreneau>[0],
+  effectif = { capacite: 2, personnes: 2 }
+) => compterOccupation(planifies, effectif, absentsParCreneau(absences));
+
+cas("deux salariés, un absent : il n'en reste qu'un", () => {
+  const occupation = occupationAvec([], [A("2026-09-08", "2026-09-12")]);
   assert.equal(occupation.get(cleCreneau({ jour: "2026-09-09", moment: "matin" })), 1);
   // Une place reste : un chantier peut encore partir.
   assert.equal(departPossible("2026-09-09", 2, occupation, 2), "matin");
 });
 
-cas("deux équipes, DEUX absentes : plus aucune date ce jour-là", () => {
-  const occupation = fusionnerAbsences(
-    new Map(),
-    [A("2026-09-08", "2026-09-12", "eq-1"), A("2026-09-08", "2026-09-12", "eq-2")],
-    2
-  );
+cas("deux salariés, DEUX absents : plus aucune date ce jour-là", () => {
+  const occupation = occupationAvec([], [
+    A("2026-09-08", "2026-09-12", "eq-1"),
+    A("2026-09-08", "2026-09-12", "eq-2"),
+  ]);
   assert.equal(departPossible("2026-09-09", 2, occupation, 2), null);
 });
 
 cas("une absence S'AJOUTE à un chantier déjà posé, elle ne l'écrase pas", () => {
-  // C'est le cœur de la règle. Deux équipes, un chantier posé le 9 au matin, et
-  // l'autre équipe en déplacement : il ne reste plus rien. Écraser au lieu
+  // C'est le cœur de la règle. Deux salariés, un chantier posé le 9 au matin, et
+  // l'autre en déplacement : il ne reste plus personne. Écraser au lieu
   // d'additionner rendrait ce jour libre, et un client y retiendrait une date.
-  const chantiers = compterOccupation([
-    { jour: "2026-09-09", moment: "matin", dureeDemiJournees: 2 },
-  ], 1);
-  const occupation = fusionnerAbsences(chantiers, [A("2026-09-08", "2026-09-12")], 2);
+  const occupation = occupationAvec(
+    [{ jour: "2026-09-09", moment: "matin", dureeDemiJournees: 2 }],
+    [A("2026-09-08", "2026-09-12")]
+  );
   assert.equal(occupation.get(cleCreneau({ jour: "2026-09-09", moment: "matin" })), 2);
   assert.equal(departPossible("2026-09-09", 2, occupation, 2), null);
 });
 
-cas("le total ne dépasse jamais le nombre d'équipes", () => {
-  // Trois absences dans une entreprise qui en compte deux : inoffensif pour la
-  // comparaison, mais faux pour tout écran qui lirait cette carte pour dire
-  // « il reste combien de place ».
-  const occupation = fusionnerAbsences(
-    new Map(),
-    [A("2026-09-09", "2026-09-09", "a"), A("2026-09-09", "2026-09-09", "b"), A("2026-09-09", "2026-09-09", "c")],
-    2
+cas("un absent ne retire rien quand il reste assez de monde", () => {
+  // 4 personnes pour 2 chantiers par jour, une absente : les trois autres
+  // mènent encore les deux chantiers (sa règle du 7 décembre 2026).
+  const occupation = occupationAvec([], [A("2026-09-08", "2026-09-12")], { capacite: 2, personnes: 4 });
+  assert.equal(occupation.get(cleCreneau({ jour: "2026-09-09", moment: "matin" })), undefined);
+  // 3 personnes, un absent, un sur un chantier : le troisième prend le second.
+  const trois = occupationAvec(
+    [{ jour: "2026-09-09", moment: "matin", dureeDemiJournees: 2, equipesParDemi: { matin: 1, apres_midi: 1 } }],
+    [A("2026-09-08", "2026-09-12")],
+    { capacite: 2, personnes: 3 }
   );
+  assert.equal(trois.get(cleCreneau({ jour: "2026-09-09", moment: "matin" })), 1);
+});
+
+cas("le total ne dépasse jamais la capacité", () => {
+  // Trois absences dans une entreprise de deux : faux pour tout écran qui
+  // lirait cette carte pour dire « il reste combien de place ».
+  const occupation = occupationAvec([], [
+    A("2026-09-09", "2026-09-09", "a"),
+    A("2026-09-09", "2026-09-09", "b"),
+    A("2026-09-09", "2026-09-09", "c"),
+  ]);
   assert.equal(occupation.get(cleCreneau({ jour: "2026-09-09", moment: "matin" })), 2);
 });
 
-cas("la carte reçue n'est jamais modifiée", () => {
-  // Elle sert ailleurs, et une carte mutée à distance est un défaut qu'on ne
-  // retrouve qu'au troisième écran.
-  const origine = compterOccupation([{ jour: "2026-09-09", moment: "matin", dureeDemiJournees: 2 }], 1);
-  const avant = new Map(origine);
-  fusionnerAbsences(origine, [A("2026-09-08", "2026-09-12")], 2);
-  assert.deepEqual([...origine.entries()].sort(), [...avant.entries()].sort());
-});
-
 cas("aucune absence : la carte est exactement celle d'avant", () => {
-  const origine = compterOccupation([{ jour: "2026-09-09", moment: "matin", dureeDemiJournees: 2 }], 1);
-  assert.deepEqual([...fusionnerAbsences(origine, [], 2).entries()].sort(), [...origine.entries()].sort());
+  const planifies = [{ jour: "2026-09-09", moment: "matin" as const, dureeDemiJournees: 2 }];
+  assert.deepEqual(
+    [...occupationAvec(planifies, []).entries()].sort(),
+    [...compterOccupation(planifies, { capacite: 2, personnes: 2 }, new Map()).entries()].sort()
+  );
 });
 
 cas("un chantier de deux jours ne peut pas ENJAMBER une absence", () => {
   // Le piège que seule une durée révèle : le 7 est libre, mais un chantier de
   // deux jours posé le 7 déborde sur le 8, où l'équipe est partie. Une règle
   // qui ne regarderait que le premier jour laisserait passer celui-là.
-  const occupation = fusionnerAbsences(
-    new Map(),
-    [A("2026-09-08", "2026-09-12", "a"), A("2026-09-08", "2026-09-12", "b")],
-    2
-  );
+  const occupation = occupationAvec([], [
+    A("2026-09-08", "2026-09-12", "a"),
+    A("2026-09-08", "2026-09-12", "b"),
+  ]);
   const fenetre = { debut: "2026-09-01", fin: "2026-09-30" };
   assert.equal(jourRetenable("2026-09-07", 2, occupation, 2, fenetre), true, "le 7 seul reste tenable");
   assert.equal(
@@ -165,7 +178,7 @@ cas("un chantier de deux jours ne peut pas ENJAMBER une absence", () => {
 });
 
 cas("après l'absence, tout revient normal sans rien défaire", () => {
-  const occupation = fusionnerAbsences(new Map(), [A("2026-09-08", "2026-09-12")], 2);
+  const occupation = occupationAvec([], [A("2026-09-08", "2026-09-12")]);
   assert.equal(occupation.get(cleCreneau({ jour: "2026-09-13", moment: "matin" })), undefined);
   assert.equal(departPossible("2026-09-13", 2, occupation, 2), "matin");
 });
@@ -284,13 +297,13 @@ cas("une absence VIDE ne se déduit pas — elle retirerait zéro et s'affichera
 });
 
 cas("une demi-journée ne retire qu'une demi-journée de capacité", () => {
-  const pleine = fusionnerAbsences(new Map(), [
+  const pleine = absentsParCreneau([
     { equipeId: "e1", premierJour: "2026-09-10", dernierJour: "2026-09-10" },
-  ], 2);
-  const demie = fusionnerAbsences(new Map(), [
+  ]);
+  const demie = absentsParCreneau([
     { equipeId: "e1", premierJour: "2026-09-10", dernierJour: "2026-09-10",
       premierDemi: "matin", dernierDemi: "matin" },
-  ], 2);
+  ]);
   assert.equal(pleine.size, 2, "le décor n'est pas celui qu'on croit");
   assert.equal(demie.size, 1, "une demi-journée bloque encore la journée entière");
 });

@@ -53,6 +53,7 @@ import { peutPreparerLaPiece } from "@/lib/preparation-devis";
 import { echeanceMaxJours, lignesChorus, referenceChorusLue } from "@/lib/facture-publique";
 import { jourIso } from "@/lib/jour";
 import { libelleReduction, lignesParBloc, tauxLisible, totauxAvecReduction } from "@/lib/reduction-devis";
+import { TexteMisEnForme } from "@/components/atlas/TexteMisEnForme";
 import type { EtatDeReprise } from "@/lib/facture-face-au-devis";
 import { coordonneeDeCetEnvoi, peutTaperSaCoordonnee, type SituationDeLEnvoi } from "@/lib/coordonnee-de-cet-envoi";
 
@@ -125,6 +126,8 @@ export type FacturePourEcran = {
   lignes: {
     id: string;
     libelle: string;
+    /** Sa mise en forme, venue du devis (migration 0220). */
+    miseEnForme?: unknown;
     montant: string;
     /** Sous le nom, en petit : « 120 m² à 6,50 € » (sa planche du 2 novembre 2026). */
     quantite: string;
@@ -988,9 +991,7 @@ export default function FactureClient({
                     cacher la moitié de ce qu'il facture est exactement ce qu'il ne
                     faut pas faire. */}
                 <span className="min-w-0 flex-1 text-[16px] leading-[1.4]" style={{ color: colors.ink }}>
-                  <span data-atlas="libelle-de-ligne" className="whitespace-pre-line break-words">
-                    {l.libelle}
-                  </span>
+                  <TexteMisEnForme libelle={l.libelle} miseEnForme={l.miseEnForme} dataAtlas="libelle-de-ligne" />
                   {l.supplement && (
                     <span
                       data-atlas="en-plus"

@@ -257,6 +257,7 @@ export default async function DevisCompletPage({
         lignesInitiales={lignes.map((l) => ({
           id: l.id,
           libelle: l.libelle,
+          miseEnForme: l.miseEnForme,
           quantite: l.quantite,
           prixUnitaire: l.prixUnitaire,
           montant: l.montant,

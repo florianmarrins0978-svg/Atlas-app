@@ -24,6 +24,12 @@ import { formatEuros } from "./termines-par-mois";
 /** Une ligne telle qu'elle s'imprime sur l'avoir : en positif, le signe est une écriture. */
 export type LigneAvoirStockee = {
   libelle: string;
+  /**
+   * La forme de la description, quand la ligne revient telle quelle de la
+   * facture (migration 0220). Absente dès que l'avoir réécrit le texte : la
+   * forme habille un texte, pas une phrase faite autour de lui.
+   */
+  miseEnForme?: unknown;
   quantite: string;
   unite: string | null;
   prixUnitaire: string;
@@ -35,6 +41,7 @@ export type LigneAvoirStockee = {
 export type LigneFacturePourAvoir = {
   id: string;
   libelle: string;
+  miseEnForme?: unknown;
   quantite: string;
   unite: string | null;
   prixUnitaire: string;
@@ -230,6 +237,7 @@ export function calculerAvoir(
         total: true,
         lignes: facture.lignes.map((l) => ({
           libelle: l.libelle,
+          ...(l.miseEnForme ? { miseEnForme: l.miseEnForme } : {}),
           quantite: l.quantite,
           unite: l.unite,
           prixUnitaire: new Decimal(l.prixUnitaire).toFixed(2),

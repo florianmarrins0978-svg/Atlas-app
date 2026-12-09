@@ -8,9 +8,9 @@
 // `nom` compris, `null` inclus. Le repli « Équipe A » est un affichage, et il
 // vit dans la seule fonction qui en décide (`src/lib/equipes.ts`).
 
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { equipes } from "../db/schema";
+import { entreprises, equipes, equipesDuChantier } from "../db/schema";
 import type { Ctx } from "./context";
 import { MAX_EQUIPES } from "@/lib/equipes";
 
@@ -163,5 +163,55 @@ export async function poserPhotoSalarie(
     if (cle === null) return { avant: null };
     await tx.insert(equipes).values({ entrepriseId: ctx.entrepriseId, rang: rangBorne, photoStorageKey: cle });
     return { avant: null };
+  });
+}
+
+/**
+ * « Vous, sur les chantiers » : allumer ou éteindre (migration 0216).
+ *
+ * **Éteindre retire ses coches, dans la même transaction.** C'est ce que la
+ * planche choisie le 7 décembre 2026 fait au même geste : hors des chantiers,
+ * « Vous » quitte la liste et n'est plus coché nulle part. Les garder
+ * obligerait chaque lecture du planning, de l'occupation et des heures à
+ * relire le réglage pour les écarter : quatre lectures qui finiraient par
+ * diverger (`CLAUDE.md` §3), et un jour fermé par une coche qu'il ne voit plus.
+ *
+ * Rend ce que la base porte après coup, jamais ce qu'on a demandé.
+ */
+export async function poserPatronSurLesChantiers(ctx: Ctx, oui: boolean): Promise<boolean> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [pose] = await tx
+      .update(entreprises)
+      .set({ patronSurLesChantiers: oui, updatedAt: new Date() })
+      .where(eq(entreprises.id, ctx.entrepriseId))
+      .returning({ patronSurLesChantiers: entreprises.patronSurLesChantiers });
+    if (!oui) {
+      await tx
+        .delete(equipesDuChantier)
+        .where(and(eq(equipesDuChantier.entrepriseId, ctx.entrepriseId), isNull(equipesDuChantier.equipeId)));
+    }
+    return pose?.patronSurLesChantiers ?? false;
+  });
+}
+
+/**
+ * Le nom qu'il se donne sur la ligne « Vous » (migration 0217) : son prénom,
+ * un surnom, ce qu'il veut lire sur ses demi-journées à la place de « Vous ».
+ *
+ * **Même règle que le nom d'un salarié** (`nommerEquipe`) : rogné, et un champ
+ * vidé rend `null`, donc « Vous » revient. Le prénom du compte n'est pas
+ * touché : il signe ses attestations.
+ *
+ * Rend ce que la base porte après coup, jamais ce qu'on a demandé.
+ */
+export async function nommerLePatron(ctx: Ctx, nom: string | null): Promise<string | null> {
+  const propre = nom?.trim() ? nom.trim() : null;
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [pose] = await tx
+      .update(entreprises)
+      .set({ nomDuPatronAuPlanning: propre, updatedAt: new Date() })
+      .where(eq(entreprises.id, ctx.entrepriseId))
+      .returning({ nom: entreprises.nomDuPatronAuPlanning });
+    return pose?.nom ?? null;
   });
 }

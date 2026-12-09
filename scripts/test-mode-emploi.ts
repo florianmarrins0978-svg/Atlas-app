@@ -363,7 +363,7 @@ async function main() {
   await test("Une fiche de lieu dit par quel onglet du bas on y entre", () => {
     // Il lit sur un téléphone, souvent depuis un autre écran : « l'écran
     // Terminés » ne dit pas où il est, « Terminés, dans la barre du bas » si.
-    const onglets = ["Chantiers", "Planning", "Terminés", "Paysage", "Réglages"];
+    const onglets = ["Chantiers", "Planning", "Terminés", "Outils", "Réglages"];
     const floues = FICHES_MODE_EMPLOI.filter((f) => f.lieu && !onglets.some((o) => f.ou.includes(`« ${o} »`))).map(
       (f) => `${f.id} : « ${f.ou} »`
     );
