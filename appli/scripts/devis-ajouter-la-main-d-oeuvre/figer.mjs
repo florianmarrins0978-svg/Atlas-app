@@ -52,6 +52,33 @@ try {
       cols.map((c) => l[c])
     );
   }
+}
+
+// Le second cas, sa réponse du même jour : *« quand c'est sur une ligne main
+// d'œuvre, pourquoi il y a marqué changer ? C'est ajouter. »* Le devis porte
+// déjà sa ligne ; la feuille rouverte AJOUTE une seconde ligne. Celle-ci est
+// posée juste après la sienne le temps de figer, puis retirée.
+let seconde = null;
+try {
+  await page.goto(adresse, { waitUntil: "networkidle" });
+  await page.waitForTimeout(3000);
+  writeFileSync(`${S}/devis2.json`, JSON.stringify(await corps(page, contexte)));
+  await page.click('[data-atlas="poser-main-doeuvre"]');
+  await page.locator('[data-atlas="feuille-mo"]').waitFor();
+  await page.waitForTimeout(1200);
+  writeFileSync(`${S}/feuille2.json`, JSON.stringify(await corps(page, contexte)));
+  const { rows: poses } = await base.query(
+    `INSERT INTO lignes_prix (entreprise_id, chantier_id, libelle, quantite, unite, prix_unitaire, montant, main_doeuvre, hommes_main_doeuvre, ordre)
+       SELECT entreprise_id, chantier_id, libelle, quantite, unite, prix_unitaire, montant, true, hommes_main_doeuvre, ordre
+         FROM lignes_prix WHERE chantier_id = $1 AND main_doeuvre RETURNING id`,
+    [chantier]
+  );
+  seconde = poses[0].id;
+  await page.goto(adresse, { waitUntil: "networkidle" });
+  await page.waitForTimeout(3000);
+  writeFileSync(`${S}/apres2.json`, JSON.stringify(await corps(page, contexte)));
+} finally {
+  if (seconde) await base.query("DELETE FROM lignes_prix WHERE id = $1", [seconde]);
   await base.end();
   await nav.close();
 }
