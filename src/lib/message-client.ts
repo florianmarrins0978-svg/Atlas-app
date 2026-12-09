@@ -621,6 +621,38 @@ export function composerMessageDatesDuMois(params: {
 }
 
 /**
+ * Le message qui DEMANDE SON ACCORD pour commencer avant la fin de son délai
+ * de rétractation (sa planche du 8 décembre 2026, mot pour mot).
+ *
+ * **Même enveloppe que les autres** : le bonjour, le lien seul sur sa ligne,
+ * la signature. Pas de modèle à lui dans les Réglages : ses trois messages
+ * modifiables sont ceux qu'il a décidés le 7 septembre, et un quatrième se
+ * lui demande, comme pour le contrat (`TODO.md`).
+ *
+ * `jour` en toutes lettres, « jeudi 10 décembre » : c'est la date que sa page
+ * redira, et celle qu'elle confirme.
+ */
+export function composerMessageAccord(params: {
+  clientNom: string;
+  clientCivilite?: CiviliteChoisie;
+  entrepriseNom: string;
+  jour: string;
+  lien: string;
+}): MessageClient {
+  const { clientNom, clientCivilite, entrepriseNom, jour, lien } = params;
+  return {
+    objet: `Début de vos travaux avec ${entrepriseNom}`,
+    corps: rendreMessage(
+      enveloppe(
+        `Je peux commencer vos travaux le ${jourLisible(jour)}, avant la fin de votre délai de rétractation. ` +
+          "Si cela vous convient, confirmez-le sur cette page :"
+      ),
+      { client: nommer(clientNom, clientCivilite), document: "devis", lien, entreprise: entrepriseNom }
+    ),
+  };
+}
+
+/**
  * Adresse `mailto:` ou `sms:` ouvrant l'application du patron, message prêt.
  *
  * Le destinataire peut manquer : le message s'ouvre alors sans lui plutôt que

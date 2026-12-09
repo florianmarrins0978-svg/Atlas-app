@@ -5,6 +5,7 @@ import { ceQueFaitLeClient, VALIDITE_LIEN_JOURS } from "@/lib/etat-envoi";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
 import { jourLisibleCourt } from "@/lib/mois";
+import { jourEtMois } from "@/lib/jour";
 import { avecCivilite } from "@/lib/civilite";
 import { DatesAEnvoyer, DatesEnAttente, type DonneesDatesDuMois } from "./DatesDuMois";
 import { datesDuMois as grouperLesDatesDuMois, type EnvoiDesDates } from "@/lib/dates-du-mois";
@@ -702,8 +703,11 @@ export function TiroirDuBas({
                         >
                           {c.nom}
                         </span>
+                        {/* « Préfère attendre » : son client a répondu qu'il
+                            attend la fin de son délai (sa planche du
+                            8 décembre 2026). Le texte change, pas la place. */}
                         <span className="flex-none text-[12.5px]" style={{ color: colors.muted }}>
-                          en attente d’un jour
+                          {c.accord?.etat === "attendre" ? `après le ${jourEtMois(c.accord.fin)}` : "en attente d’un jour"}
                         </span>
                       </div>
                     )}

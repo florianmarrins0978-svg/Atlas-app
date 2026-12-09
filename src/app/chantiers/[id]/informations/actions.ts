@@ -29,6 +29,7 @@ import {
   mettreAJourAdresseChantier,
   getChantier,
 } from "@/server/repositories/chantiers";
+import { AccordADeciderError } from "@/server/repositories/accord-avant-le-delai";
 import { getClient, mettreAJourClient, trouverOuCreerClient } from "@/server/repositories/clients";
 import { listerChantiersPourAffichage } from "@/server/repositories/chantiers";
 import { nomDuChantier } from "@/lib/nom-chantier";
@@ -727,10 +728,26 @@ export async function appliquerPropositionsAction(
             break;
           }
           const choix = quandDit === null ? undefined : { demi: quandDit as Moment };
-          const pose =
-            proposition.type === "deplacer_chantier"
-              ? await deplacerChantier(ctx, cible, quandDit as Moment)
-              : await planifierChantier(ctx, cible, jour, choix);
+          // **Dans le délai de son client, la dictée s'arrête et le dit**
+          // (sa planche du 8 décembre 2026) : demander son accord ouvre sa
+          // messagerie, et « sans son accord » se décide en le voyant écrit.
+          // Les deux se font au planning, où la feuille les pose.
+          let pose;
+          try {
+            pose =
+              proposition.type === "deplacer_chantier"
+                ? await deplacerChantier(ctx, cible, quandDit as Moment)
+                : await planifierChantier(ctx, cible, jour, choix);
+          } catch (err) {
+            if (!(err instanceof AccordADeciderError)) throw err;
+            resultats.push({
+              ...base,
+              statut: "conflit",
+              categorie: "conflit_metier",
+              message: `Ce jour tombe dans le délai de rétractation de ${err.accord.qui} : posez-le depuis le planning.`,
+            });
+            break;
+          }
           if (!pose) {
             // `deplacerChantier` rend `null` quand le chantier n'est posé nulle
             // part : il n'y a pas de jour d'où le bouger, et l'inventer serait

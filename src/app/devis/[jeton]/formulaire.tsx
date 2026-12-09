@@ -3,6 +3,7 @@
 import type React from "react";
 import { useActionState, useMemo, useRef, useState } from "react";
 import { repondreAction } from "./actions";
+import CaseDemarrageAnticipe from "./CaseDemarrageAnticipe";
 import type { EnvoiPourClient } from "@/server/repositories/envois-devis";
 import { joursEnToutesLettres, joursSurDeuxLignes, dansDelaiRetractation, jourDeLettre } from "@/lib/jour";
 import { DROIT_DE_RETRACTATION } from "@/lib/retractation";
@@ -549,26 +550,7 @@ export default function FormulaireReponse({
           {DROIT_DE_RETRACTATION}
         </p>
       )}
-      {montrerRetractation && (
-        <label
-          className="mt-1.5 flex cursor-pointer items-start gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px] leading-[1.32]"
-          style={{ backgroundColor: colors.carteAmbreFond, color: colors.ink }}
-        >
-          {/* Jamais pré-cochée : c'est cette demande, et elle seule, qui
-              autorise l'artisan à intervenir avant la fin du délai légal. */}
-          <input
-            type="checkbox"
-            name="demarrageAnticipe"
-            value="oui"
-            className="mt-px h-5 w-5 shrink-0"
-            style={{ accentColor: colors.carteAmbreTexte }}
-          />
-          <span>
-            Cette date se situe dans mon délai de rétractation de 14 jours.
-            <strong className="font-semibold"> Je demande expressément que les travaux commencent avant sa fin.</strong>
-          </span>
-        </label>
-      )}
+      {montrerRetractation && <CaseDemarrageAnticipe />}
 
       {/* Le trait part avec le formulaire : la feuille « Votre signature »
           ne fait que le tracer (sa planche B du 18 novembre 2026). */}

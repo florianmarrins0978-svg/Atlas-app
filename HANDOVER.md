@@ -1,5 +1,13 @@
 # Reprendre le travail
 
+## COMMENCER AVANT LA FIN DU DÉLAI (9 décembre 2026) : CODÉ PAR-DESSUS LE SANS DATE, RIEN DE MESURÉ EN BASE
+
+Même branche, `claude/magical-cerf-2e30xe`, par-dessus le lot ci-dessous : les deux partent ensemble, une seule batterie de niveau 3 (migrations 0219 et 0221). **Rien ne se lance sans son « oui »** : ni `scripts/test-accord-avant-le-delai-db.ts` (elle vide la base), ni un serveur pour regarder les écrans, ni la batterie.
+
+La règle vit dans `src/lib/accord-avant-le-delai.ts` (pure, 36 cas) et se juge au seul écrivain des créneaux, `ecrireLesCreneaux` : un refus `AccordADeciderError`, rendu en `RefusDAccord` par `sousLeDelai`, ouvre la feuille ; l'écran rejoue le même geste avec la décision (`ARCHITECTURE.md` §666). L'état vit sur le dernier envoi accepté (`accord_*`, migration 0221). Joué ici : types, lint, la suite pure, les contrôles statiques (actions gardées, mode d'emploi, tirets, couches, code mort). Retour : `docs/lot-accord-avant-le-delai.md`.
+
+**Piège de fusion** : `claude/nifty-clarke-fq1w8z` remplace les gestes « planifier » et « reposer » par `poserLesMoitiesAction`. La règle l'arrête quand même ; sans la décision dans sa signature, l'écran rendrait une erreur au lieu de la feuille (`TODO.md`).
+
 ## UN DEVIS PART SANS DATE (8 décembre 2026) : CODÉ, BATTERIE EN ATTENTE DE SON « OUI »
 
 Sur `claude/magical-cerf-2e30xe`, pas sur `main` : niveau 3 (devis, migration 0219). Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ». Avant : refusionner `origin/main`, et vérifier qu'aucune branche voisine n'a pris 0219 (`funny-archimedes` pose 0218).

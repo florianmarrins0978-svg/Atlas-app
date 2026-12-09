@@ -588,7 +588,13 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     geste: "Si la date tombe dans ses 14 jours de rétractation, le client coche la case pour demander que les travaux commencent avant.",
     reserve: "La case n'apparaît que pour une date proche.",
     source: PUBLIC,
-    preuves: ["Je demande expressément que les travaux commencent avant sa fin.", 'name="demarrageAnticipe"'],
+    preuves: ["<CaseDemarrageAnticipe />"],
+    ailleurs: [
+      {
+        source: "src/app/devis/[jeton]/CaseDemarrageAnticipe.tsx",
+        preuves: ["Je demande expressément que les travaux commencent avant sa fin.", 'name="demarrageAnticipe"'],
+      },
+    ],
   },
   {
     id: "devis-client-lien-expire",

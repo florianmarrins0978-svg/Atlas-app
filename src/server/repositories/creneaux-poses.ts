@@ -4,6 +4,8 @@ import { creneauxOccupes, resumeDesCreneaux } from "../../lib/creneaux-chantier"
 import { reporterEquipes, type LigneEquipe } from "../../lib/equipes-par-jour";
 import type { Creneau, Moment } from "../../lib/disponibilites";
 import type { withEntreprise } from "../db/with-entreprise";
+import type { DecisionDAccord } from "../../lib/accord-avant-le-delai";
+import { trancherLAccord } from "./accord-avant-le-delai";
 
 type Tx = Parameters<Parameters<typeof withEntreprise>[2]>[0];
 
@@ -36,8 +38,19 @@ export async function ecrireLesCreneaux(
   tx: Tx,
   qui: { entrepriseId: string; utilisateurId?: string | null },
   chantierId: string,
-  poses: readonly Creneau[]
+  poses: readonly Creneau[],
+  /**
+   * Sa réponse à la feuille « Commencer le jeudi 10 ? », quand le geste la
+   * rejoue (sa planche du 8 décembre 2026). Absente, un premier jour dans le
+   * délai de son client arrête le geste (`AccordADeciderError`).
+   */
+  decision?: DecisionDAccord
 ) {
+  // **Le délai de son client se juge ICI, avant toute écriture** : c'est la
+  // seule porte par laquelle un chantier arrive sur un jour, et le geste qui
+  // s'arrête ne doit rien avoir posé (`accord-avant-le-delai.ts`).
+  await trancherLAccord(tx, qui, chantierId, poses, decision);
+
   // **Où il était AVANT** — pour que ses équipes datées le suivent (0093).
   // Un chantier jamais morcelé n'a aucune ligne et vaut son bloc : c'est le
   // repli de `creneauxOccupes`, le même que partout ailleurs.

@@ -344,6 +344,7 @@ export function CarteDuJour({
   absencesAutourDuJour,
   poserLeJour,
   retourAEnvoyer,
+  ouvrirLAttente,
 }: {
   cle: string;
   /** Deux fériés de plus en Alsace et en Moselle (`src/lib/jours-feries.ts`). */
@@ -741,6 +742,20 @@ export function CarteDuJour({
                       <path d="M5 8l5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </span>
+                </button>
+              )}
+              {/* **« Attend l'accord de Mme Aubry », en rouge** : sa planche du
+                  8 décembre 2026, et sa demande, *« mets-le en rouge qu'on le
+                  voie bien »*. Il ouvre la feuille de l'attente. */}
+              {c.accord?.etat === "attendu" && (
+                <button
+                  type="button"
+                  data-atlas="attend-accord"
+                  onClick={() => ouvrirLAttente(c)}
+                  className="mt-1.5 block cursor-pointer border-0 bg-transparent p-0 text-left text-[14.5px] font-semibold"
+                  style={{ color: colors.carteRougeTexte, fontFamily: font.body }}
+                >
+                  {`Attend l'accord de ${c.accord.qui}`}
                 </button>
               )}
 

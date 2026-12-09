@@ -1,8 +1,12 @@
 # État du projet
 
+## COMMENCER AVANT LA FIN DU DÉLAI (9 décembre 2026) : CODÉ, PAS SUR `main`
+
+Poser un chantier signé dans les 14 jours de rétractation de son client ouvre « Commencer le jeudi 10 ? » : demander son accord (SMS prêt), ajouter sans son accord (noté), ou choisir un autre jour. « Attend l'accord de Mme Aubry » en rouge sur le planning ; sur sa page, le client confirme (demande expresse) ou préfère attendre (retour dans « Sans date ») ; l'accueil reçoit sa réponse. Migration 0221 (`ARCHITECTURE.md` §666). Suite base, écrans et batterie à autoriser, avec le lot ci-dessous.
+
 ## UN DEVIS PART SANS DATE (8 décembre 2026) : CODÉ, PAS SUR `main`
 
-Aucun jour touché, la feuille dit « Envoyer sans date » ; le client signe sans date (interrupteur éteint) ou propose la sienne (allumé), et le chantier signé arrive dans « Sans date ». Migration 0219. Batterie de niveau 3 à autoriser. Ouvert : la demande expresse de rétractation quand la date est posée après la signature.
+Aucun jour touché, la feuille dit « Envoyer sans date » ; le client signe sans date (interrupteur éteint) ou propose la sienne (allumé), et le chantier signé arrive dans « Sans date ». Migration 0219. Batterie de niveau 3 à autoriser. ~~Ouvert : la demande expresse de rétractation quand la date est posée après la signature.~~ Fermé par le lot ci-dessus.
 
 ## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 

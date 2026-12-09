@@ -18,9 +18,15 @@
 
 **Ce que son choix ouvrira** (niveau 3 : une migration, et un service worker servi sur toute l'appli) : le service worker dans `public/`, des clés VAPID (la privée en variable d'environnement, sur son espace et en production), une table des abonnements par appareil sous RLS, le choix des canaux par type (une migration aussi), l'envoi là où la page du client enregistre sa réponse (le même moment qui fait naître la carte de l'accueil, `notificationsPatron`) et là où naissent les rappels, un abonnement mort effacé à son premier refus, et pour le SMS l'envoi par Brevo avec son expéditeur « Cause ». Gratuit : Apple et Google acheminent sans frais. **Pas vérifiable ICI** : la réception sur un vrai iPhone, à éprouver sur le sien.
 
-## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : commencer avant la fin du délai
+## COMMENCER AVANT LA FIN DU DÉLAI (8 décembre 2026) : CODÉ, SUITE BASE, ÉCRANS ET BATTERIE EN ATTENTE DE SON « OUI »
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/accord-avant-le-delai.html`. Sa demande : *« je veux bien que tu me fasses une planche pour ta recommandation »*. Le trou : un chantier signé sans date (lot « devis sans date », branche `claude/magical-cerf-2e30xe`, pas encore sur `main`) puis posé dans les 14 jours de rétractation, ou un chantier accepté qu'on rapproche, commence sans que le client l'ait demandé. Or sans sa demande expresse, rien ne lui est dû s'il se rétracte (L221-25). Posée sur les vrais écrans figés (`appli/scripts/accord-avant-le-delai/` : `figer.mjs` envoie le devis sans date, le fait signer et pose le chantier pour de vrai ; `composer.mjs` retouche). **Rien n'est codé.**
+**CODÉ LE 9 DÉCEMBRE** sur `claude/magical-cerf-2e30xe`, par-dessus le lot « devis sans date », sur son *« Tu peux coder la planche avant le délai, accord avant le délai »* (`ARCHITECTURE.md` §666, retour : `docs/lot-accord-avant-le-delai.md`). **Niveau 3** (migration 0221, page publique, accord du devis) : pas sur `main` tant que la batterie n'a pas tourné. **Pas joué, faute de son « oui »** : `scripts/test-accord-avant-le-delai-db.ts` (elle vide la base), les écrans (`npm run voir -- /planning`, la page `/devis/<jeton>`, l'accueil), la batterie. Avant : refusionner `origin/main`, vérifier qu'aucune branche n'a pris 0219 ni 0221.
+
+**À FAIRE PAR LA SESSION QUI ARRIVE LA SECONDE SUR `main`** : `claude/nifty-clarke-fq1w8z` remplace `planifierChantierAction` et `reposerDemiJourneeAction` par `poserLesMoitiesAction` (`poserDesMoities`). La règle l'arrête déjà (elle passe par `ecrireLesCreneaux`) ; sans `decision` dans sa signature, `sousLeDelai` autour et `arreteParLeDelai` dans `PlanningClient`, poser dans le délai rendrait une erreur au lieu d'ouvrir la feuille.
+
+**Défaut préexistant vu en route, non touché (hors périmètre)** : `poser()` dans `PlanningClient` ignore en silence un refus du serveur autre que la feuille (`if (!r.succes) return;` d'avant ce lot). Un refus de pose ne se lit nulle part.
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/accord-avant-le-delai.html`. Sa demande : *« je veux bien que tu me fasses une planche pour ta recommandation »*. Le trou : un chantier signé sans date (lot « devis sans date », branche `claude/magical-cerf-2e30xe`, pas encore sur `main`) puis posé dans les 14 jours de rétractation, ou un chantier accepté qu'on rapproche, commence sans que le client l'ait demandé. Or sans sa demande expresse, rien ne lui est dû s'il se rétracte (L221-25). Posée sur les vrais écrans figés (`appli/scripts/accord-avant-le-delai/` : `figer.mjs` envoie le devis sans date, le fait signer et pose le chantier pour de vrai ; `composer.mjs` retouche). **Codé le 9 décembre, voir ci-dessus.**
 
 | | Ce que la planche montre |
 |---|---|
@@ -99,7 +105,7 @@ Planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-d
 
 **Ce que disait cette entrée, et c'était faux** : « pas de migration ». Vrai pour l'envoi (la contrainte de 0015 laissait passer un tableau vide par accident), faux pour l'accord : `envois_devis_acceptation_a_une_date` refusait toute acceptation sans date. D'où 0219, qui desserre sans rien réécrire.
 
-**Reste ouvert, à lui de trancher (une planche)** : signé sans date, la case « délai de rétractation » (demande expresse, L221-25) ne se montre pas. S'il pose ensuite le chantier dans les 14 jours de la signature, rien ne la demande au client. Le même trou existe déjà quand il déplace un chantier accepté vers une date plus proche.
+~~**Reste ouvert, à lui de trancher (une planche)** : signé sans date, la case « délai de rétractation » (demande expresse, L221-25) ne se montre pas. S'il pose ensuite le chantier dans les 14 jours de la signature, rien ne la demande au client. Le même trou existe déjà quand il déplace un chantier accepté vers une date plus proche.~~ Fermé le 9 décembre 2026 : « Commencer avant la fin du délai », ci-dessus.
 
 ## ⏳ UNE PLANCHE À REGARDER (8 décembre 2026) : le logo à sa place
 

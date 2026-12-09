@@ -2,6 +2,7 @@ import { nomAvecForme } from "@/lib/formes-juridiques";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import type { CiviliteClient } from "../../lib/civilite";
 import { dansDelaiRetractation, jourIso } from "@/lib/jour";
+import { accordAttendu, interventionPourLeClient, type InterventionPourLeClient } from "@/lib/accord-avant-le-delai";
 import { randomBytes, createHash } from "node:crypto";
 import { and, asc, desc, eq, gte, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
@@ -29,6 +30,7 @@ import { signatureAuDoigtValable } from "../../lib/signature-au-doigt";
 import { composerLeDevisSigne } from "./devis";
 // Le seul écrivain de « où le chantier est posé » — partagé avec le planning.
 import { ecrireLesCreneaux } from "./creneaux-poses";
+import { deplanifierDansLaTransaction, DeplanificationImpossibleError } from "./chantiers";
 import {
   compterOccupation,
   departPossible,
@@ -492,6 +494,12 @@ export type EnvoiPourClient = {
    * artisan (`test-creneaux-planning.ts`).
    */
   joursFixes: JourIso[] | null;
+  /**
+   * « Votre intervention » sur la page de son devis accepté : la question des
+   * 14 jours que son artisan lui pose, ou ce qu'elle y a répondu (sa planche
+   * du 8 décembre 2026, `interventionPourLeClient`). `null` sinon.
+   */
+  intervention: InterventionPourLeClient | null;
   expire: boolean;
   devis: {
     numeroCommercial: string;
@@ -707,6 +715,16 @@ export async function lireParJeton(
        */
       joursRetenus: envoi.joursRetenus ?? null,
       joursFixes: await joursFixesDeLEnvoi(tx, envoi),
+      // **Lue au planning à chaque ouverture**, comme les jours fixés : un
+      // chantier déplacé montre son nouveau jour, et retiré, plus rien.
+      intervention:
+        envoi.reponse === "acceptee"
+          ? interventionPourLeClient(
+              { ...envoi, sousTraitance: d.autoliquidation },
+              (await joursOuLeChantierEstPose(tx, envoi.chantierId))[0] ?? null,
+              jourIso(maintenant)
+            )
+          : null,
       expire,
       devis: {
         numeroCommercial: d.numeroCommercial,
@@ -1423,6 +1441,89 @@ export async function enregistrerReponse(
     await ecrireLesCreneaux(tx, { entrepriseId: envoi.entrepriseId }, envoi.chantierId, creneaux);
 
     return { succes: true as const, dateRetenue: date, contreProposee };
+  });
+}
+
+/**
+ * SA RÉPONSE À LA QUESTION DES 14 JOURS — sa planche du 8 décembre 2026.
+ *
+ * Son artisan a posé le chantier dans son délai de rétractation et lui a
+ * demandé son accord ; elle répond depuis la page de son devis :
+ *
+ * - **« Je confirme cette date »**, la case cochée : c'est sa demande expresse
+ *   (L221-25). `demarrage_anticipe` passe à vrai, comme si elle l'avait cochée
+ *   en acceptant, et son instant et sa preuve s'écrivent à part : ceux de
+ *   l'acceptation ne changent pas ;
+ * - **« Je préfère attendre »** : le chantier revient dans « Sans date », et
+ *   son artisan lui proposera un jour après la fin de son délai.
+ *
+ * **Tout se revérifie ici**, jamais tenu pour acquis depuis l'affichage : des
+ * heures séparent l'ouverture de sa page de l'appui, et son artisan a pu
+ * déplacer le chantier, ou passer outre. Elle confirme le jour qu'elle a lu,
+ * et seulement s'il est encore celui du planning.
+ */
+export type ReponseALAccord = {
+  choix: "oui" | "attendre";
+  /** Le jour que sa page lui montrait. */
+  jour: string;
+  adresseIp: string | null;
+  agentUtilisateur: string | null;
+};
+
+export type ResultatAccordClient =
+  | { succes: true }
+  | { succes: false; motif: "introuvable" | "expire" | "plus_de_question" | "date_changee" };
+
+export async function enregistrerLAccordDuClient(
+  jeton: string,
+  reponse: ReponseALAccord,
+  maintenant: Date = new Date()
+): Promise<ResultatAccordClient> {
+  if (!jeton) return { succes: false, motif: "introuvable" };
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`SELECT set_config('app.jeton_envoi', ${jeton}, true)`);
+    // **Verrouillé** : « Continuer sans son accord » peut partir au même
+    // instant du téléphone de son artisan (`continuerSansAccordEnBase`).
+    const [envoi] = await tx.select().from(envoisDevis).where(eq(envoisDevis.jeton, jeton)).limit(1).for("update");
+    if (!envoi) return { succes: false as const, motif: "introuvable" as const };
+    if (envoi.expireAt.getTime() <= maintenant.getTime()) return { succes: false as const, motif: "expire" as const };
+
+    // Le planning et le devis se lisent dans le contexte de l'entreprise qui
+    // possède cet envoi, jamais depuis une entrée du client.
+    await tx.execute(sql`SELECT set_config('app.entreprise_id', ${envoi.entrepriseId}, true)`);
+    const premierJour = (await joursOuLeChantierEstPose(tx, envoi.chantierId))[0] ?? null;
+    const enAttente = accordAttendu(
+      { ...envoi, sousTraitance: await devisEnSousTraitance(tx, envoi.devisId) },
+      premierJour,
+      jourIso(maintenant)
+    );
+    if (!enAttente) return { succes: false as const, motif: "plus_de_question" as const };
+    if (premierJour !== reponse.jour) return { succes: false as const, motif: "date_changee" as const };
+
+    const preuve = {
+      accordReponse: reponse.choix,
+      accordReponduAt: maintenant,
+      accordAdresseIp: reponse.adresseIp,
+      accordAgentUtilisateur: reponse.agentUtilisateur,
+    };
+    if (reponse.choix === "oui") {
+      await tx
+        .update(envoisDevis)
+        .set({ ...preuve, demarrageAnticipe: true })
+        .where(eq(envoisDevis.id, envoi.id));
+      return { succes: true as const };
+    }
+
+    await tx.update(envoisDevis).set(preuve).where(eq(envoisDevis.id, envoi.id));
+    try {
+      await deplanifierDansLaTransaction(tx, { entrepriseId: envoi.entrepriseId }, envoi.chantierId);
+    } catch (e) {
+      // **Sa réponse ne se perd pas pour autant** : une facture déjà préparée
+      // garde sa date (sa décision du 21 septembre 2026). La carte « Préfère
+      // attendre » lui dit le reste, à lui de voir avec elle.
+      if (!(e instanceof DeplanificationImpossibleError)) throw e;
+    }
+    return { succes: true as const };
   });
 }
 

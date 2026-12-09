@@ -19,6 +19,7 @@ import { deOuD, ligneDuContratEnCours } from "@/lib/contrats-entretien";
 import { listerChantiersPourAffichage } from "@/server/repositories/chantiers";
 import { contratsEnCours } from "@/server/repositories/contrats-entretien";
 import { notificationsPatron, envoisCaducs } from "@/server/repositories/envois-devis";
+import { accordsNonVus } from "@/server/repositories/accord-avant-le-delai";
 import { rappelsEnCours, retoursPasRecusEnCours } from "@/server/repositories/rappels";
 import { reglesDuRetour } from "@/server/regles-du-retour";
 import { jourLisibleCourt } from "@/lib/mois";
@@ -90,13 +91,16 @@ export default async function ChantiersPage() {
   const role = await getRole(ctx);
   const recoit = (domaine: DomaineDesRappels) => role !== null && recoitLesRappels(role, domaine);
   const prixRemisAPlusTard = (await cookies()).has(TEMOIN_VOS_PRIX_PLUS_TARD);
-  const [chantiers, contrats, notifications, caducs, rappels, receptions, abonnement, fermeture, retoursManques, vehicules, virements, liaison, attestations, retours, carteVisite, carteVosPrix] = await Promise.all([
+  const [chantiers, contrats, notifications, caducs, accordsDuClient, rappels, receptions, abonnement, fermeture, retoursManques, vehicules, virements, liaison, attestations, retours, carteVisite, carteVosPrix] = await Promise.all([
     listerChantiersPourAffichage(ctx),
     // Qui ne rédige pas de contrat n'en voit pas : il ne pourrait ni les
     // reprendre, ni les retirer.
     role !== null && peutGererDevis(role) ? contratsEnCours(ctx) : [],
     recoit("devis") ? notificationsPatron(ctx) : [],
     recoit("devis") ? envoisCaducs(ctx) : [],
+    // Sa réponse à la question des 14 jours : une réponse de client sur un
+    // devis, donc à ceux qui reçoivent les cartes de devis.
+    recoit("devis") ? accordsNonVus(ctx) : [],
     rappelsEnCours(ctx, maintenant),
     // Les clients qui viennent de confirmer avoir reçu leur facture — sa
     // demande du 9 septembre 2026. Vide presque toujours, et rien ne s'affiche
@@ -273,6 +277,7 @@ export default async function ChantiersPage() {
             initiales={notifications}
             caducs={caducs}
             receptions={receptions}
+            accordsDuClient={accordsDuClient}
             virements={virements}
             attestations={attestations.map((a) => ({
               id: a.id,

@@ -4,6 +4,7 @@ import type { Demi } from "@/lib/planning-jour";
 import type { FeuilleDuChantier } from "@/server/repositories/devis";
 import type { MomentDArrivee } from "@/lib/creneaux-chantier";
 import type { EquipesDuChantier } from "@/lib/equipes-par-jour";
+import type { AccordAuPlanning } from "@/lib/accord-avant-le-delai";
 
 /**
  * Une absence, telle que le PLANNING en a besoin.
@@ -81,6 +82,12 @@ export type ChantierPlanning = {
   contratPassage?: string | null;
   /** « hivernage » : posé depuis la fiche d'un client (migration 0171). La goutte à côté de son jour. */
   nature?: "hivernage" | null;
+  /**
+   * La question des 14 jours (sa planche du 8 décembre 2026) : la ligne rouge
+   * « Attend l'accord de Mme Aubry » sous son nom, ou « après le 22 décembre »
+   * dans « Sans date ». Décidé par `accordAuPlanning`, jamais à l'écran.
+   */
+  accord?: AccordAuPlanning | null;
 };
 
 /**
@@ -140,6 +147,8 @@ export type OuvertDansLaCarte =
 export type GestesCarte = {
   /** Le retour d'aujourd'hui est-il encore attendu sur ce chantier ? */
   retourAEnvoyer: (chantierId: string, jour: JourIso) => boolean;
+  /** « Attend l'accord de Mme Aubry » : la feuille de l'attente (8 décembre 2026). */
+  ouvrirLAttente: (chantier: ChantierPlanning) => void;
   /**
    * Cette personne a-t-elle le droit de MODIFIER le planning ?
    *

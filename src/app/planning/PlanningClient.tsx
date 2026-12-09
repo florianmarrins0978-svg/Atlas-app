@@ -59,7 +59,16 @@ import {
   relireLeDevisExpireAction,
   supprimerChantierAction,
   tachesDuChantierAction,
+  continuerSansAccordAction,
+  demandeDAccordAction,
+  type DemandeAOuvrir,
 } from "./actions";
+import { FeuilleDeLAttente, FeuilleDuDelai } from "./FeuillesDeLAccord";
+import type { AccordAProposer } from "@/server/repositories/accord-avant-le-delai";
+import type { DecisionDAccord } from "@/lib/accord-avant-le-delai";
+import { composerMessageAccord, lienTransmission } from "@/lib/message-client";
+import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
+import { adressePourLeClient, ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
 import { equipesDuJour } from "@/lib/equipes-par-jour";
 import type {
   AbsenceDuPlanning,
@@ -332,7 +341,7 @@ export default function PlanningClient({
    * la première chose qu'on vient lire le matin, et elle demandait un geste.
    * Un jour touché retire toujours la liste (« la B » du 7 octobre).
    */
-  const [, enTransition] = useTransition();
+  const [geste, enTransition] = useTransition();
 
   const grilleRef = useRef<HTMLDivElement>(null);
   /**
@@ -1135,6 +1144,96 @@ export default function PlanningClient({
     );
     if (phrase) setAvisFerie(`${phrase} Le chantier y est bien posé.`);
   }
+  // ─── LA QUESTION DES 14 JOURS — sa planche du 8 décembre 2026 ──────────
+  // Le serveur arrête le geste quand le premier jour tombe dans le délai de
+  // son client ; la feuille s'ouvre, et sa décision REJOUE le même geste.
+  // Rien n'est posé tant qu'il n'a pas choisi.
+  const [questionDuDelai, setQuestionDuDelai] = useState<{
+    accord: AccordAProposer;
+    rejouer: (decision: DecisionDAccord) => void;
+  } | null>(null);
+  /** Le chantier dont la feuille « Attend l'accord » est ouverte. */
+  const [attenteDe, setAttenteDe] = useState<string | null>(null);
+  const [refusAttente, setRefusAttente] = useState<string | null>(null);
+
+  /**
+   * Ouvre sa messagerie sur la demande, prête à partir. Rend le refus en mots,
+   * ou `null`. **Après la réponse du serveur, comme les dates du mois**
+   * (`DatesDuMois`) : le lien du client n'existe qu'une fois la demande
+   * écrite. Si son téléphone refusait d'ouvrir, « Renvoyer le message » reste
+   * sur la ligne rouge.
+   */
+  function ouvrirLaDemande(demande: DemandeAOuvrir | null | undefined): string | null {
+    if (!demande) return null;
+    const adresse = adressePourLeClient(demande.origine);
+    if (!ouvrableParLeClient(adresse)) return phraseAdresseLocale("votre chantier");
+    const message = composerMessageAccord({
+      clientNom: demande.clientNom,
+      clientCivilite: demande.clientCivilite ?? undefined,
+      entrepriseNom: demande.entrepriseNom,
+      jour: demande.jour,
+      lien: `${adresse}/devis/${demande.jeton}`,
+    });
+    ouvrirAdresse(lienTransmission({ canal: demande.canal, destinataire: demande.destinataire, message }), demande.canal);
+    return null;
+  }
+
+  /** Le geste arrêté par le délai : la feuille s'ouvre, rien n'est écrit. */
+  function arreteParLeDelai(accord: AccordAProposer | undefined, rejouer: (d: DecisionDAccord) => void): boolean {
+    if (!accord) return false;
+    setQuestionDuDelai({ accord, rejouer });
+    return true;
+  }
+
+  const chantierEnAttente = attenteDe ? chantiers.find((c) => c.id === attenteDe) : undefined;
+  const attente =
+    chantierEnAttente?.accord?.etat === "attendu"
+      ? { qui: chantierEnAttente.accord.qui, fin: chantierEnAttente.accord.fin }
+      : null;
+
+  function fermerLAttente() {
+    setAttenteDe(null);
+    setRefusAttente(null);
+  }
+
+  function continuerSansAccord() {
+    if (!attenteDe) return;
+    const id = attenteDe;
+    setRefusAttente(null);
+    enTransition(async () => {
+      const r = await continuerSansAccordAction(id).catch((e) => {
+        console.error("« Sans son accord » parti dans le vide", e);
+        return { succes: false as const, erreur: PAGE_VIEILLIE };
+      });
+      if (!r.succes) {
+        setRefusAttente(r.erreur);
+        return;
+      }
+      setChantiers((liste) => liste.map((c) => (c.id === id ? { ...c, accord: null } : c)));
+      fermerLAttente();
+    });
+  }
+
+  function renvoyerLaDemande() {
+    if (!attenteDe) return;
+    const id = attenteDe;
+    setRefusAttente(null);
+    enTransition(async () => {
+      const demande = await demandeDAccordAction(id).catch((e) => {
+        console.error("Renvoi de la demande parti dans le vide", e);
+        return undefined;
+      });
+      const refusDuRenvoi =
+        demande === undefined
+          ? PAGE_VIEILLIE
+          : demande === null
+            ? "Votre client a déjà répondu. Rechargez la page."
+            : ouvrirLaDemande(demande);
+      if (refusDuRenvoi) setRefusAttente(refusDuRenvoi);
+      else fermerLAttente();
+    });
+  }
+
   /** Le chantier dont on demande s'il faut le supprimer, le temps de la question. */
   const [aSupprimer, setASupprimer] = useState<ChantierPlanning | null>(null);
   const PAGE_VIEILLIE = "Rien n'est parti. Rechargez la page.";
@@ -1154,20 +1253,23 @@ export default function PlanningClient({
     chantierId: string,
     jourSource: JourIso,
     vers: JourIso,
-    moment: MomentDArrivee
+    moment: MomentDArrivee,
+    decision?: DecisionDAccord
   ) {
     setOuvert(null);
     setRefus(null);
     enTransition(async () => {
-      const r = await deplacerCeQueLeJourPorteAction(chantierId, jourSource, vers, moment).catch(
+      const r = await deplacerCeQueLeJourPorteAction(chantierId, jourSource, vers, moment, decision).catch(
         (e) => {
           console.error("Déplacement parti dans le vide", e);
           setRefus(PAGE_VIEILLIE);
           return null;
         }
       );
+      setQuestionDuDelai(null);
       if (!r) return;
       if (!r.succes) {
+        if (arreteParLeDelai(r.accord, (d) => deplacerLeJour(chantierId, jourSource, vers, moment, d))) return;
         // **Le refus du serveur EST la phrase montrée.** Chacun dit sa cause —
         // une demi-journée posée sur une journée entière, une place déjà prise —
         // et les recopier ici ferait deux écritures d'une même règle.
@@ -1177,8 +1279,10 @@ export default function PlanningClient({
       }
       prevenirDuFerie(chantierId, etatDesCreneaux(r.creneaux));
       setChantiers((liste) =>
-        liste.map((c) => (c.id === chantierId ? { ...c, ...etatDesCreneaux(r.creneaux) } : c))
+        liste.map((c) => (c.id === chantierId ? { ...c, ...etatDesCreneaux(r.creneaux), accord: r.accord } : c))
       );
+      const refusDeLAdresse = ouvrirLaDemande(r.demande);
+      if (refusDeLAdresse) setRefus(refusDeLAdresse);
     });
   }
 
@@ -1189,23 +1293,29 @@ export default function PlanningClient({
    * Elle se pose où il veut — un autre jour, un autre moment ; le serveur
    * refuse seulement de poser plus que le chantier ne demande.
    */
-  function reposer(chantierId: string, jour: JourIso, demi: Demi) {
+  function reposer(chantierId: string, jour: JourIso, demi: Demi, decision?: DecisionDAccord) {
     setMorceauEnMain(null);
     setRefus(null);
     enTransition(async () => {
-      const r = await reposerDemiJourneeAction(chantierId, jour, demi).catch((e) => {
+      const r = await reposerDemiJourneeAction(chantierId, jour, demi, decision).catch((e) => {
         console.error("Repose partie dans le vide", e);
         setRefus(PAGE_VIEILLIE);
         return null;
       });
+      setQuestionDuDelai(null);
       if (!r) return;
       if (!r.succes) {
+        if (arreteParLeDelai(r.accord, (d) => reposer(chantierId, jour, demi, d))) return;
         setRefus("Cette demi-journée n'a pas pu être reposée.");
         console.error("Repose refusée", { chantierId, jour, demi, erreur: r.erreur });
         return;
       }
       prevenirDuFerie(chantierId, etatDesCreneaux(r.creneaux));
-      setChantiers((liste) => liste.map((c) => (c.id === chantierId ? { ...c, ...etatDesCreneaux(r.creneaux) } : c)));
+      setChantiers((liste) =>
+        liste.map((c) => (c.id === chantierId ? { ...c, ...etatDesCreneaux(r.creneaux), accord: r.accord } : c))
+      );
+      const refusDeLAdresse = ouvrirLaDemande(r.demande);
+      if (refusDeLAdresse) setRefus(refusDeLAdresse);
     });
   }
 
@@ -1284,17 +1394,23 @@ export default function PlanningClient({
     if (chantier.datePlanifiee) setDebutFenetre(chantier.datePlanifiee as JourIso);
   }
 
-  function poser(chantierId: string, jour: JourIso) {
+  function poser(chantierId: string, jour: JourIso, decision?: DecisionDAccord) {
     setOuvert(null);
     enTransition(async () => {
-      const r = await planifierChantierAction(chantierId, jour);
-      if (!r.succes) return;
+      const r = await planifierChantierAction(chantierId, jour, undefined, decision);
+      setQuestionDuDelai(null);
+      if (!r.succes) {
+        arreteParLeDelai(r.accord, (d) => poser(chantierId, jour, d));
+        return;
+      }
       prevenirDuFerie(chantierId, r.etat);
       setChantiers((liste) =>
-        liste.map((c) => (c.id === chantierId ? { ...c, ...r.etat } : c))
+        liste.map((c) => (c.id === chantierId ? { ...c, ...r.etat, accord: r.accord } : c))
       );
       setDebutFenetre(jour);
       setDernierPose({ id: chantierId, jour });
+      const refusDeLAdresse = ouvrirLaDemande(r.demande);
+      if (refusDeLAdresse) setRefus(refusDeLAdresse);
     });
   }
 
@@ -1523,6 +1639,10 @@ export default function PlanningClient({
     travauxChanges: (chantierId: string, liste: string[]) =>
       setTaches((t) => (t[chantierId] ? { ...t, [chantierId]: { ...t[chantierId], taches: liste } } : t)),
     retourAEnvoyer,
+    ouvrirLAttente: (c: ChantierPlanning) => {
+      setRefusAttente(null);
+      setAttenteDe(c.id);
+    },
   };
 
   return (
@@ -2044,6 +2164,20 @@ export default function PlanningClient({
             setFeuille(null);
             retraits.retirer(c.id, `le chantier ${c.nom}`);
           }}
+        />
+        <FeuilleDuDelai
+          accord={questionDuDelai?.accord ?? null}
+          enCours={geste}
+          onDecider={(d) => questionDuDelai?.rejouer(d)}
+          onAutreJour={() => setQuestionDuDelai(null)}
+        />
+        <FeuilleDeLAttente
+          attente={attente}
+          enCours={geste}
+          refus={refusAttente}
+          onContinuer={continuerSansAccord}
+          onRenvoyer={renvoyerLaDemande}
+          onFermer={fermerLAttente}
         />
         <TiroirDuBas
           ecriture={ouvertes.ecriture}

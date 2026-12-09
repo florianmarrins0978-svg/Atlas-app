@@ -16,6 +16,7 @@ import {
   marquerRappelVuAction,
   marquerAttestationVueAction,
   marquerRetourVuAction,
+  marquerAccordVuAction,
 } from "./actions";
 import type { GenreRappel, GenreVu } from "@/lib/rappels";
 import { couleurDuGeste, couleursDuTon, type TonCarte } from "@/lib/ton-des-cartes";
@@ -23,6 +24,7 @@ import TitreDeCarte from "@/components/atlas/TitreDeCarte";
 import type { QuestionDeVirement } from "@/lib/virement-en-mots";
 import ReponseVirement from "./ReponseVirement";
 import type { NotificationPatron, EnvoiCaduc } from "@/server/repositories/envois-devis";
+import type { AccordRecu } from "@/server/repositories/accord-avant-le-delai";
 import { MOT_DE_LA_CONCLUSION, TON_DE_LA_CONCLUSION, texteDeLaCarte, type Conclusion } from "@/lib/attestation-comptable";
 
 /** Un rappel, déjà mis en mots par le serveur — voir `src/lib/rappels.ts`. */
@@ -109,6 +111,13 @@ type Carte = {
    * délai. Le doigt, lui, fait le même geste et lit le même mot.
    */
   reception?: true;
+  /**
+   * Sa réponse à la question des 14 jours (sa planche du 8 décembre 2026).
+   * Un quatrième acquittement, qui écrit `accord_vu_par_patron_at` : la carte
+   * « Devis accepté » du même envoi s'acquitte à part, et sa clé à l'écran
+   * (`envoiId`, préfixé) ne doit pas la faire partir avec celle-ci.
+   */
+  accordDuClient?: { envoiId: string };
   chantierId: string;
   chantierNom: string;
   /**
@@ -279,6 +288,31 @@ function receptionVersCarte(r: ReceptionAffichee): Carte {
     suite: {
       href: "/termines/tva",
       libelle: "Voir les factures qui attendent",
+      reprendreAvant: false,
+    },
+  };
+}
+
+/**
+ * « Date confirmée » ou « Préfère attendre » : la réponse du client à la
+ * question des 14 jours, mise en carte (sa planche du 8 décembre 2026).
+ */
+export function accordVersCarte(a: AccordRecu): Carte {
+  const oui = a.reponse === "oui";
+  return {
+    envoiId: `accord-${a.envoiId}`,
+    accordDuClient: { envoiId: a.envoiId },
+    chantierId: a.chantierId,
+    chantierNom: a.chantierNom,
+    quand: a.reponduAt.getTime(),
+    ton: oui ? "vert" : "ambre",
+    titre: oui ? "Date confirmée" : "Préfère attendre",
+    texte: oui
+      ? `${a.qui} donne son accord pour commencer le ${jourLisible(a.jour)}.`
+      : `${a.qui} attend la fin de son délai, le ${jourLisible(a.fin)}. Le chantier revient dans « Sans date ».`,
+    suite: {
+      href: `/planning?chantier=${a.chantierId}`,
+      libelle: "Voir au planning",
       reprendreAvant: false,
     },
   };
@@ -476,6 +510,7 @@ export default function Notifications({
   caducs,
   rappels = [],
   receptions = [],
+  accordsDuClient = [],
   virements = [],
   accord = null,
   attestations = [],
@@ -487,6 +522,8 @@ export default function Notifications({
   rappels?: RappelAffiche[];
   /** Les clients qui viennent de confirmer avoir reçu leur facture. */
   receptions?: ReceptionAffichee[];
+  /** Ses réponses à la question des 14 jours, pas encore vues. */
+  accordsDuClient?: AccordRecu[];
   /** Les virements reçus qui attendent sa réponse (sa planche du 23 octobre 2026). */
   virements?: QuestionDeVirement[];
   /** La fin de l'accord bancaire, quand elle approche. */
@@ -543,6 +580,7 @@ export default function Notifications({
     ...initiales.map(versCarte),
     ...caducs.map(caducVersCarte),
     ...receptions.map(receptionVersCarte),
+    ...accordsDuClient.map(accordVersCarte),
   ].filter((n) => !masquees.includes(n.envoiId));
   // **Les virements et l'accord bancaire se rangent avec les autres, à leur
   // date** : le fil n'a qu'un ordre (`ARCHITECTURE.md` §477). C'est leur
@@ -581,6 +619,14 @@ export default function Notifications({
     setMasquees((v) => [...v, envoiId]);
     demarrer(() => {
       void marquerReceptionVueAction(envoiId);
+    });
+  }
+
+  /** « J'ai vu » sur sa réponse à la question des 14 jours. */
+  function marquerAccord(cleALEcran: string, envoiId: string) {
+    setMasquees((v) => [...v, cleALEcran]);
+    demarrer(() => {
+      void marquerAccordVuAction(envoiId);
     });
   }
 
@@ -805,7 +851,9 @@ export default function Notifications({
                 onClick={() =>
                   n.reception
                     ? marquerReception(n.envoiId)
-                    : n.repousser
+                    : n.accordDuClient
+                      ? marquerAccord(n.envoiId, n.accordDuClient.envoiId)
+                      : n.repousser
                       ? repousser(n)
                       : n.vu
                         ? marquerRappel(n)

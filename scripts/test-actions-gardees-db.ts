@@ -238,6 +238,11 @@ const EXEMPTIONS: Record<string, string> = {
   // ─── Public par jeton : le client de l'artisan n'a pas de compte ────────
   "src/app/devis/[jeton]/actions.ts#repondreAction":
     "L'écran du devis s'ouvre par un jeton, sans compte : le client de l'artisan n'a pas de rôle. Le jeton EST la garde (chemins-publics.ts).",
+  "src/app/devis/[jeton]/actions.ts#repondreALAccordAction":
+    "Sa réponse à la question des 14 jours, sur la même page et par le même jeton que " +
+    "l'acceptation (9 décembre 2026) : le client n'a pas de compte. Le jeton EST la garde, " +
+    "la cadence est celle de `repondreAction`, et le dépôt ne l'écrit que si son artisan " +
+    "attend une réponse pour CE jour-là (`enregistrerLAccordDuClient`).",
   "src/app/contrat/[jeton]/actions.ts#repondreContratAction":
     "Le contrat d'entretien s'accepte par un jeton, sans compte, comme le devis : le jeton EST la garde, " +
     "et la cadence est bornée par `verifierLimite` avant toute lecture (26 septembre 2026).",

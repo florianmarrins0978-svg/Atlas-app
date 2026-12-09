@@ -7,6 +7,9 @@ import { creneauxParChantier, equipesParChantier, RANG_DE_LA_COCHE } from "./occ
 // `envois-devis.ts` depuis le 10 septembre 2026 : deux rédactions de cette
 // écriture ont déjà divergé une fois (`ARCHITECTURE.md` §322).
 import { ecrireLesCreneaux, reporterLesEquipes } from "./creneaux-poses";
+import { accordAuPlanning, type DecisionDAccord } from "../../lib/accord-avant-le-delai";
+import { accordsDuPlanning } from "./accord-avant-le-delai";
+import { jourIso } from "../../lib/jour";
 import {
   chantiers,
   clients,
@@ -724,7 +727,8 @@ export async function reposerDemiJournee(
   ctx: Ctx,
   chantierId: string,
   jour: JourIso,
-  demi: Moment
+  demi: Moment,
+  decision?: DecisionDAccord
 ) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const pose = await lirePose(tx, ctx, chantierId);
@@ -735,7 +739,7 @@ export async function reposerDemiJournee(
     if (occupes.length >= demande) return null;
     const suivants = avecLaDemi(pose, actuels, { jour, moment: demi } as Creneau);
     if (suivants.length === occupes.length) return null; // déjà là
-    await ecrireLesCreneaux(tx, ctx, chantierId, suivants);
+    await ecrireLesCreneaux(tx, ctx, chantierId, suivants, decision);
     return { poses: suivants.length };
   });
 }
@@ -764,7 +768,8 @@ export async function deplacerCeQueLeJourPorteEnBase(
   ctx: Ctx,
   chantierId: string,
   jourSource: JourIso,
-  vers: { jour: JourIso; moment: MomentDArrivee }
+  vers: { jour: JourIso; moment: MomentDArrivee },
+  accord?: DecisionDAccord
 ): Promise<{ refus: string } | { creneaux: Creneau[] }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const pose = await lirePose(tx, ctx, chantierId);
@@ -776,7 +781,7 @@ export async function deplacerCeQueLeJourPorteEnBase(
       vers
     );
     if ("refus" in decision) return decision;
-    await ecrireLesCreneaux(tx, ctx, chantierId, decision.creneaux);
+    await ecrireLesCreneaux(tx, ctx, chantierId, decision.creneaux, accord);
     return decision;
   });
 }
@@ -837,10 +842,11 @@ export async function planifierChantier(
   ctx: Ctx,
   chantierId: string,
   datePlanifiee: string,
-  choix?: ChoixDePose
+  choix?: ChoixDePose,
+  decision?: DecisionDAccord
 ) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
-    planifierDansLaTransaction(tx, ctx, chantierId, datePlanifiee, choix)
+    planifierDansLaTransaction(tx, ctx, chantierId, datePlanifiee, choix, decision)
   );
 }
 
@@ -859,7 +865,8 @@ export async function planifierDansLaTransaction(
   ctx: Ctx,
   chantierId: string,
   datePlanifiee: string,
-  choix?: ChoixDePose
+  choix?: ChoixDePose,
+  decision?: DecisionDAccord
 ) {
   const autres = await tx
     .select({
@@ -993,7 +1000,8 @@ export async function planifierDansLaTransaction(
     tx,
     ctx,
     chantierId,
-    creneauxDuChantier({ jour: datePlanifiee, moment: creneauDebut }, duree)
+    creneauxDuChantier({ jour: datePlanifiee, moment: creneauDebut }, duree),
+    decision
   );
 
   const [row] = await tx
@@ -1054,7 +1062,11 @@ export async function deplanifierChantier(ctx: Ctx, chantierId: string) {
  */
 export async function deplanifierDansLaTransaction(
   tx: Parameters<Parameters<typeof withEntreprise>[2]>[0],
-  ctx: Ctx,
+  // **Sans utilisateur quand c'est le CLIENT qui le rend à « Sans date »** :
+  // « Je préfère attendre », depuis sa page (sa planche du 8 décembre 2026).
+  // Même règle que `ecrireLesCreneaux` : son geste ne s'attribue à personne
+  // de l'entreprise.
+  ctx: { entrepriseId: string; utilisateurId?: string | null },
   chantierId: string
 ) {
   const [facture] = await tx
@@ -1074,7 +1086,11 @@ export async function deplanifierDansLaTransaction(
   await tx.delete(creneauxChantier).where(eq(creneauxChantier.chantierId, chantierId));
   const [row] = await tx
     .update(chantiers)
-    .set({ datePlanifiee: null, updatedBy: ctx.utilisateurId, updatedAt: new Date() })
+    .set({
+      datePlanifiee: null,
+      ...(ctx.utilisateurId ? { updatedBy: ctx.utilisateurId } : {}),
+      updatedAt: new Date(),
+    })
     .where(eq(chantiers.id, chantierId))
     .returning();
   return row;
@@ -1213,11 +1229,22 @@ export async function listerChantiersPourPlanning(ctx: Ctx) {
     // moment qu'il vient de rendre (migration 0085).
     const creneauxPoses = await creneauxParChantier(tx, ctx.entrepriseId);
 
-    return lignes.map((l) => ({
-      ...l,
-      equipes: rangerParDemi(parChantier.get(l.id) ?? []),
-      creneaux: creneauxPoses.get(l.id) ?? null,
-    }));
+    // **Commencer avant la fin du délai** (sa planche du 8 décembre 2026) :
+    // « Attend l'accord de Mme Aubry » sous son nom, ou « après le
+    // 22 décembre » dans « Sans date ». Le premier jour est `date_planifiee`,
+    // que `ecrireLesCreneaux` dérive du premier créneau.
+    const accords = await accordsDuPlanning(tx, ctx.entrepriseId);
+    const aujourdHui = jourIso(new Date());
+
+    return lignes.map((l) => {
+      const envoi = accords.get(l.id);
+      return {
+        ...l,
+        equipes: rangerParDemi(parChantier.get(l.id) ?? []),
+        creneaux: creneauxPoses.get(l.id) ?? null,
+        accord: envoi ? accordAuPlanning(envoi, l.datePlanifiee, aujourdHui) : null,
+      };
+    });
   });
 }
 

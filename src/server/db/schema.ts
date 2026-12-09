@@ -2492,6 +2492,23 @@ export const envoisDevis = pgTable(
     /** Le devis recomposé avec sa signature ; celui de l'envoi ne change jamais. */
     pdfSigneCle: text("pdf_signe_cle"),
     vuParPatronAt: timestamp("vu_par_patron_at", { withTimezone: true }),
+    /**
+     * COMMENCER AVANT LA FIN DU DÉLAI (migration 0221, sa planche du
+     * 8 décembre 2026). Il a demandé son accord pour commencer le
+     * `accordDemandePour`, avant la fin de son délai ; sa réponse, son
+     * instant et sa preuve suivent. Les règles : `src/lib/accord-avant-le-delai.ts`.
+     */
+    accordDemandeLe: timestamp("accord_demande_le", { withTimezone: true }),
+    accordDemandePour: date("accord_demande_pour"),
+    accordReponse: text("accord_reponse", { enum: ["oui", "attendre"] }),
+    accordReponduAt: timestamp("accord_repondu_at", { withTimezone: true }),
+    accordAdresseIp: text("accord_adresse_ip"),
+    accordAgentUtilisateur: text("accord_agent_utilisateur"),
+    /** La carte de sa réponse, vue sur l'accueil. */
+    accordVuParPatronAt: timestamp("accord_vu_par_patron_at", { withTimezone: true }),
+    /** « Ajouter sans son accord » : le jour et l'heure de son geste, et qui. */
+    poseSansAccordLe: timestamp("pose_sans_accord_le", { withTimezone: true }),
+    poseSansAccordPar: uuid("pose_sans_accord_par"),
   },
   (t) => [
     unique("envois_devis_jeton_uk").on(t.jeton),

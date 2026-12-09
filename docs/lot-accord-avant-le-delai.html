@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Commencer avant la fin du délai : le lot</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="commencer-avant-la-fin-du-délai--le-lot">Commencer avant la fin du délai : le lot</h1>
+<p><em>9 décembre 2026. Ta demande : « Tu peux coder la planche avant le délai, accord avant le délai. »</em></p>
+<p><strong>Où il en est</strong> : codé sur la branche <code>claude/magical-cerf-2e30xe</code>, par-dessus le lot « devis sans date ». <strong>Pas sur <code>main</code></strong> : le lot touche à la page publique de ton client, à l'accord du devis et à la base (une migration). Il lui faut la batterie entière, et elle attend ton « oui ». Les deux lots partent ensemble, avec une seule batterie.</p>
+<p>La planche : <code>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/accord-avant-le-delai.html</code></p>
+<h2 id="point-par-point-ce-que-la-planche-montrait">Point par point, ce que la planche montrait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Ce qui est codé</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Tu poses, déplaces ou reposes un chantier signé dans les 14 jours de ton client</td>
+<td>la feuille « Commencer le jeudi 10 ? », avec « Mme Aubry a 14 jours pour se rétracter, jusqu'au mardi 22 décembre. Pour commencer les travaux avant, il vous faut son accord. »</td>
+<td><code>FeuillesDeLAccord.tsx</code>, <code>PlanningClient.tsx</code></td>
+</tr>
+<tr>
+<td>« Lui demander son accord »</td>
+<td>le chantier se pose, puis le SMS (ou l'e-mail) s'ouvre, prêt, avec le lien de sa page</td>
+<td><code>PlanningClient.tsx</code>, <code>message-client.ts</code></td>
+</tr>
+<tr>
+<td>« Ajouter sans son accord »</td>
+<td>le chantier se pose ; le jour, l'heure et qui l'a décidé sont notés</td>
+<td><code>accord-avant-le-delai.ts</code> (dépôt)</td>
+</tr>
+<tr>
+<td>« Choisir un autre jour »</td>
+<td>la feuille se ferme, rien n'est écrit</td>
+<td><code>FeuillesDeLAccord.tsx</code></td>
+</tr>
+<tr>
+<td>Le planning, en attendant</td>
+<td>« Attend l'accord de Mme Aubry » en rouge sous son nom</td>
+<td><code>CarteDuJour.tsx</code></td>
+</tr>
+<tr>
+<td>Toucher la ligne rouge</td>
+<td>« Mme Aubry peut se rétracter jusqu'au mardi 22 décembre. », « Continuer sans son accord » et « Renvoyer le message »</td>
+<td><code>FeuillesDeLAccord.tsx</code></td>
+</tr>
+<tr>
+<td>Sa page, la question</td>
+<td>« Votre intervention », la case de demande expresse, « Je confirme cette date » ou « Je préfère attendre » ; sans la case, « Cochez la case pour confirmer. »</td>
+<td><code>VotreIntervention.tsx</code>, <code>QuestionDeLAccord.tsx</code></td>
+</tr>
+<tr>
+<td>Sa page, elle a dit oui</td>
+<td>« Jeudi 10 décembre. » et « Vous avez demandé que les travaux commencent avant la fin de votre délai. »</td>
+<td><code>VotreIntervention.tsx</code></td>
+</tr>
+<tr>
+<td>Sa page, elle préfère attendre</td>
+<td>« Date à convenir. » et « Votre artisan vous proposera un jour après le mardi 22 décembre. »</td>
+<td><code>VotreIntervention.tsx</code></td>
+</tr>
+<tr>
+<td>L'accueil</td>
+<td>« Date confirmée » (vert) ou « Préfère attendre » (ambre), avec « Voir au planning » et « J'ai vu »</td>
+<td><code>Notifications.tsx</code></td>
+</tr>
+<tr>
+<td>« Sans date »</td>
+<td>un chantier qui attend s'y range avec « après le 22 décembre »</td>
+<td><code>TiroirDuBas.tsx</code></td>
+</tr>
+<tr>
+<td>Hors délai, client professionnel, ou question déjà réglée</td>
+<td>rien ne change</td>
+<td><code>src/lib/accord-avant-le-delai.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="comment-la-règle-tient-sans-quon-puisse-la-contourner">Comment la règle tient, sans qu'on puisse la contourner</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le délai se juge à <strong>un seul endroit</strong> : celui qui écrit les jours d'un chantier (<code>ecrireLesCreneaux</code>). Tous les gestes qui posent un chantier passent par là : poser, déplacer, reposer une demi-journée, et la dictée. Aucun ne peut donc l'oublier, y compris un geste ajouté plus tard.</p>
+<p>Sans ta décision, ce point s'arrête <strong>avant d'écrire quoi que ce soit</strong>. L'écran ouvre la feuille, puis rejoue le même geste avec ta réponse. Ta décision est écrite <strong>en même temps</strong> que le jour posé : l'un ne peut pas exister sans l'autre.</p>
+<p>Sa réponse, elle, se rejoue depuis une page publique. Le serveur refuse donc deux cas :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Le cas refusé</th>
+<th>Le message</th>
+</tr></thead><tbody>
+<tr>
+<td>un « oui » sans la case cochée</td>
+<td>« Cochez la case pour confirmer. »</td>
+</tr>
+<tr>
+<td>une réponse à une date que tu as changée ou retirée entre-temps</td>
+<td>« Votre artisan a changé la date entre-temps. Rechargez la page. »</td>
+</tr>
+</tbody></table></div>
+<p>Elle partage la même limite de fréquence que la signature du devis.</p>
+<h2 id="décidé-sans-toi">Décidé sans toi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la dictée ne pose pas dans le délai</strong></td>
+<td>dire « mets Aubry jeudi » à l'assistant s'arrête et répond : « Ce jour tombe dans le délai de rétractation de Mme Aubry : posez-le depuis le planning. » Demander son accord ouvre ta messagerie, et « sans son accord » se décide en le voyant écrit : les deux se font au planning</td>
+</tr>
+<tr>
+<td><strong>défaire l'acceptation efface la question</strong></td>
+<td>sinon sa page la poserait encore sur un devis qu'elle n'a plus accepté. Sa confirmation reste dans la trace écrite de la signature</td>
+</tr>
+<tr>
+<td><strong>le message n'a pas de modèle à lui dans les Réglages</strong></td>
+<td>tes trois messages modifiables sont ceux que tu as choisis le 7 septembre. Un quatrième se décide avec toi</td>
+</tr>
+</tbody></table></div>
+<h2 id="fait-autrement-que-la-planche-et-pourquoi">Fait autrement que la planche, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la case de sa page est la même que celle de la signature</strong></td>
+<td>la planche la peignait en ambre. La vraie case, celle qu'elle coche quand elle signe une date proche, est écrite une seule fois (<code>CaseDemarrageAnticipe</code>) et sert aux deux endroits. Deux dessins de la même phrase légale finissent par dire deux choses</td>
+</tr>
+<tr>
+<td><strong>le SMS s'ouvre après la réponse du serveur</strong></td>
+<td>le chantier est d'abord posé, puis ta messagerie s'ouvre. Si ton téléphone bloque l'ouverture, « Renvoyer le message » la rouvre depuis la ligne rouge</td>
+</tr>
+<tr>
+<td><strong>une limite de fréquence partagée</strong></td>
+<td>la signature et la réponse à l'accord comptent ensemble, par une seule fonction. Deux limites séparées se contourneraient l'une par l'autre</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-nest-pas-prouvé">Ce qui n'est PAS prouvé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la suite base</strong> <code>test-accord-avant-le-delai-db.ts</code></td>
+<td>écrite (neuf cas : sans décision rien n'est posé, hors délai il pose, demander puis oui par sa page, attendre, date changée refusée, sans accord noté, continuer sans accord, lien inconnu), <strong>jamais jouée</strong> : elle vide la base, donc elle attend ton « oui »</td>
+</tr>
+<tr>
+<td><code>test-actions-gardees-db.ts</code></td>
+<td>la nouvelle action publique y est déclarée ; pas jouée pour la même raison</td>
+</tr>
+<tr>
+<td><strong>les écrans</strong></td>
+<td>aucun regardé dans l'appli : il faut un serveur, et le port fait partie de ce que tu autorises</td>
+</tr>
+<tr>
+<td><strong>la batterie</strong></td>
+<td>pas lancée</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-chiffres-joués-ici-pas-la-batterie">Les chiffres, joués ici (pas la batterie)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td>types, lint</td>
+<td>verts (un avertissement déjà là avant le lot, dans <code>PlanningClient.tsx</code>)</td>
+</tr>
+<tr>
+<td><code>test-accord-avant-le-delai</code> (la règle, sans base)</td>
+<td>36 sur 36</td>
+</tr>
+<tr>
+<td><code>test-message-client</code></td>
+<td>29 sur 29</td>
+</tr>
+<tr>
+<td><code>test-mode-emploi</code> (fiches d'aide)</td>
+<td>32 sur 32</td>
+</tr>
+<tr>
+<td>règles d'écriture : tirets, flèches, couches, pansements, code mort, chartes, nom Cause, chiffres dans les cases, titres de <code>TODO.md</code></td>
+<td>toutes vertes</td>
+</tr>
+<tr>
+<td>niveau calculé</td>
+<td><strong>3</strong> (page publique, accord du devis, migration 0221)</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert-et-qui-peut-trancher">Ce qui reste ouvert, et qui peut trancher</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la suite base, les écrans, la batterie</strong></td>
+<td><strong>toi</strong> : un « oui », et je les joue dans cet ordre</td>
+</tr>
+<tr>
+<td><strong>la fusion avec la session « nifty-clarke »</strong></td>
+<td>sa branche remplace « planifier » et « reposer » par un seul geste « Poser ». La règle l'arrête quand même, mais sans la décision dans ce geste, l'écran montrerait une erreur au lieu de la feuille. <strong>La session qui arrive la seconde sur <code>main</code></strong> ajoute la décision (<code>TODO.md</code>)</td>
+</tr>
+<tr>
+<td><strong>la planche des notifications</strong> (interrupteurs, SMS ou notification sur le téléphone)</td>
+<td>pas codée : seule la carte de l'accueil l'est. <strong>Toi</strong> : la prendre ou non, et qui paie les SMS</td>
+</tr>
+<tr>
+<td><strong>un défaut d'avant, vu en route</strong></td>
+<td>au planning, un refus du serveur autre que cette feuille ne s'affiche nulle part quand tu poses un chantier. Pas touché, hors du lot (<code>TODO.md</code>)</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
