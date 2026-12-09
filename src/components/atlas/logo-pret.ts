@@ -65,8 +65,10 @@ async function logoDepuisUnPdf(fichier: File): Promise<LogoPret> {
     toile.height = Math.ceil(vue.height);
     const ctx = toile.getContext("2d", { willReadFrequently: true });
     if (!ctx) return { ok: false, raison: "Ce téléphone n'a pas pu lire le PDF." };
-    // Un fond transparent : pdf.js peint la page en blanc sans cela.
-    await page.render({ canvas: toile, viewport: vue, background: "rgba(0,0,0,0)" }).promise;
+    // Un fond transparent : pdf.js peint la page en blanc sans cela. Et le
+    // contexte se donne : sur la toile seule, pdf.js 5 en ouvre un OPAQUE, où
+    // ce fond devient noir (la page de « Placer mon logo », 9 décembre 2026).
+    await page.render({ canvas: toile, canvasContext: ctx, viewport: vue, background: "rgba(0,0,0,0)" }).promise;
 
     const cadre = cadreDuDessin(ctx.getImageData(0, 0, toile.width, toile.height).data, toile.width, toile.height);
     if (!cadre) return { ok: false, raison: "La première page de ce PDF est vide." };

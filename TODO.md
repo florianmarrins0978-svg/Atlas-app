@@ -1,5 +1,11 @@
 # Prochaines tâches
 
+## ⏳ « PLACER MON LOGO » SUR SON VRAI DEVIS, ET LA PAGE NOIRE (9 décembre 2026) : codé sur `claude/sleepy-thompson-80as66`, réuni le soir même au lot du logo sur `claude/epic-turing-mocctu` (son ordre), une seule batterie en attente de son « oui »
+
+**Corrigé à la fusion** (§680) : sur son vrai devis, le logo des services à la personne était peint dans la page, à la place de son logo et sous lui, et poussait le nom une seconde fois. L'écran le pose maintenant à côté des siens, comme le PDF. Le cas de `test-placer-sur-le-vrai-devis-db.ts` qui le tient est écrit, pas joué.
+
+Deux commits de code, niveau 3 (argent, rayon 69) : la page est son dernier devis envoyé (`composerLeDevisAPlacer`), et elle ne s'affiche plus noire (pdf.js reçoit un contexte transparent). Planche publiée à part : `appli/soignee/logo-sur-le-vrai-devis.html`. **Reste** : sa réponse à la planche, puis la batterie, puis `main`. **Point ouvert à lui soumettre** : le dernier devis envoyé garde l'en-tête du jour où il est parti (nom, mentions) ; s'il a changé son identité depuis, l'en-tête de la page diffère un peu de celui du prochain devis.
+
 ## ⏳ UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : sur `main` le 9 décembre, batterie verte ; restent la limite de 15 Mo et deux imports fermés au PDF
 
 Sa demande : *« pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo »*, puis le soir même *« pour le ticket Ma TVA, c'est pareil »*. Fait sur `claude/epic-turing-mocctu` : l'allure de ses devis, l'assistant, ses deux logos, et le ticket de Ma TVA (dans Ma TVA et sous une ligne du relevé) prennent un PDF (`ARCHITECTURE.md` §672 et §673). Même sujet, donc une seule vague et une seule batterie (`CLAUDE.md` §6). Niveau 3 : sur `main` le 9 décembre, batterie verte, le cas navigateur du ticket PDF (`test-coins-du-ticket-e2e.ts`, 4ᵉ cas) compris. À juger sur son téléphone : que « Fichiers » s'ouvre bien au choix du logo, du devis et du ticket.

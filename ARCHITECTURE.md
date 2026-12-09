@@ -39897,3 +39897,16 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 **Ce qui n'a pas bougé** : le texte encadré reste dans la page, lisible (`bornerTexte`) ; l'aperçu de « L'allure » reste un résumé et ne montre pas la coupe.
 
 **Tenu par** `scripts/test-places-du-papier.ts` (77 cas, dont sept rouges sur l'ancienne règle), `scripts/test-logo-a-sa-place-pdf.ts` (33, dont deux rouges sur l'ancienne règle : le logo posé coupé, le nom sous ce qui en reste ; le logo des services sur le papier), et un cas de `scripts/test-placer-mon-logo-e2e.ts` qui tire le logo au-delà du coin et lit sa place en base, **écrit et pas encore joué**.
+
+## §680 : Sur « Placer mon logo », le logo des services à la personne suit les siens, comme sur le papier
+
+**9 décembre 2026, trouvé en réunissant les deux lots** de « Placer mon logo » (son ordre : *« fusionne l'autre session »*). Le lot de `claude/sleepy-thompson-80as66` compose la page de l'écran sur son dernier devis envoyé (`composerLeDevisAPlacer`), sans ses logos ni le fond peint. Le logo des services à la personne, lui, restait dans la page.
+
+**Pourquoi c'était faux.** Sa place dépend des siens (`placeDesServices`, R7232-19) : sans eux, la fabrique le posait à la première place du jour, c'est-à-dire là où l'écran peint ensuite son logo, dessous. Et il poussait le bloc du nom dans la page de fond, que l'écran pousse une seconde fois par sa propre règle : le nom descendait deux fois. L'exemple d'avant ne le portait pas du tout, et le défaut ne se voyait donc qu'avec un vrai devis aux services à la personne. **Lu dans le code, pas vu à l'écran** : l'écran ne s'ouvre pas ici sans son accord.
+
+**La racine : ce qui se place d'après les logos se pose à l'écran, jamais dans la page de fond.** `composerLeDevisAPlacer` compose sans le logo des services (sa mention reste, elle ne dépend de rien) et le rend à part (`logoDesServices`). `papierPourPlacerLeLogo` le transmet à l'écran avec ses pixels, lus par `tailleDuLogo`, le lecteur même du PDF : une image que le PDF saute, l'écran la saute aussi. `PlacerClient` le pose par `placeDesServices` sur les boîtes de ses logos allumés, à la taille de `taillePourLogo`, et le compte dans `regleDeLEnTete` entre les logos et le texte, dans l'ordre de `document-commun.ts`. Il ne se prend pas du doigt.
+
+**`composerCeDevis` reçoit un habillage entier**, ou le lit lui-même : la retouche par-dessus l'habillage, ajoutée par le même lot, ne savait pas enlever un logo à l'intérieur de `servicesALaPersonne` sans le relire une seconde fois.
+
+**Tenu par** un cas de `scripts/test-placer-sur-le-vrai-devis-db.ts` (aucune image dans la page de fond, le logo rendu à part avec ses pixels), **écrit et pas encore joué**.
+

@@ -3,7 +3,7 @@
 import { Fragment, useCallback, useEffect, useRef, useState, useTransition, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import Interrupteur from "@/components/atlas/Interrupteur";
 import { logoPret } from "@/components/atlas/logo-pret";
-import { ACCEPT_LOGO } from "@/lib/allure-documents";
+import { ACCEPT_LOGO, taillePourLogo } from "@/lib/allure-documents";
 import { colors, voile } from "@/lib/design-tokens";
 import {
   aimanterAngle,
@@ -27,6 +27,7 @@ import {
   LARGEUR_PAGE,
   MARGE_PAGE,
   opaciteDuCurseur,
+  placeDesServices,
   placeDuJour,
   placesAEcrire,
   regleDeLEnTete,
@@ -64,10 +65,12 @@ import OutilsDuTexte from "./OutilsDuTexte";
  * page que la fabrique a composée, il ne redessine rien. Le fond, lui, passe
  * derrière tout et ne pousse rien.
  *
- * **La page vient du serveur** (`/api/reglages/papier-a-placer`) : son devis
- * d'exemple, sans logo, sans fond ni texte, et les deux blocs de l'en-tête tels
- * que la fabrique les a mesurés. pdf.js la peint ici sur une toile
- * transparente, coupée en quatre morceaux posés sur le fond de son allure.
+ * **La page vient du serveur** (`/api/reglages/papier-a-placer`) : son dernier
+ * devis envoyé (l'exemple tant qu'il n'en a envoyé aucun), sans logo, sans fond
+ * ni texte, et les deux blocs de l'en-tête tels que la fabrique les a mesurés.
+ * pdf.js la peint ici sur une toile transparente, coupée en quatre morceaux
+ * posés sur le fond de son allure : deux morceaux qui se chevauchent ne se
+ * cachent pas.
  *
  * **Il enregistre au fur et à mesure**, à la fin de chaque geste ; la page du
  * jour s'écrit `null`, comme l'allure par défaut.
@@ -100,6 +103,8 @@ type Papier = {
   pied: Morceau;
   enTete: { gauche: Bloc; droite: Bloc; trait: number };
   fond: string;
+  /** Le logo des services à la personne que son devis porte : il suit les siens. */
+  services: { url: string; largeur: number; hauteur: number } | null;
 };
 
 /** La boîte que le doigt prend : celle d'un logo, du texte ou du fond, droite et son angle. */
@@ -136,7 +141,12 @@ function couper(toile: HTMLCanvasElement, x0: number, t0: number, x1: number, t1
 async function chargerLePapier(): Promise<Papier | { refus: string }> {
   const reponse = await fetch("/api/reglages/papier-a-placer", { credentials: "same-origin", cache: "no-store" });
   if (!reponse.ok) return { refus: `La page ne s'ouvre pas (réponse ${reponse.status}).` };
-  const { pdf, enTete, fond } = (await reponse.json()) as { pdf: string; enTete: Papier["enTete"]; fond: string };
+  const { pdf, enTete, fond, services } = (await reponse.json()) as {
+    pdf: string;
+    enTete: Papier["enTete"];
+    fond: string;
+    services: { image: string; largeur: number; hauteur: number } | null;
+  };
   const octets = Uint8Array.from(atob(pdf), (c) => c.charCodeAt(0));
   const pdfjs = await import("pdfjs-dist/webpack.mjs");
   const document_ = await pdfjs.getDocument({ data: octets }).promise;
@@ -145,8 +155,14 @@ async function chargerLePapier(): Promise<Papier | { refus: string }> {
   const toile = document.createElement("canvas");
   toile.width = Math.ceil(vue.width);
   toile.height = Math.ceil(vue.height);
-  // Transparente : le fond, c'est l'écran qui le peint, sous les morceaux.
-  await page.render({ canvas: toile, viewport: vue, background: "rgba(0,0,0,0)" }).promise;
+  // **Le contexte se donne, il ne se laisse pas créer** : sur la toile seule,
+  // pdf.js 5 ouvre un contexte OPAQUE (`alpha: false`), et le fond transparent
+  // demandé devient noir. C'est la page noire que son patron a vue le
+  // 9 décembre 2026 en agrandissant le logo. Transparente, elle laisse l'écran
+  // peindre le fond sous les morceaux.
+  const contexte = toile.getContext("2d");
+  if (!contexte) return { refus: "Ce téléphone n'a pas pu peindre la page." };
+  await page.render({ canvas: toile, canvasContext: contexte, viewport: vue, background: "rgba(0,0,0,0)" }).promise;
   const coupe = enTete.trait - 3;
   const colonne = enTete.droite.x0 - 4;
   return {
@@ -156,6 +172,7 @@ async function chargerLePapier(): Promise<Papier | { refus: string }> {
     pied: couper(toile, 0, HAUT_DU_PIED, LARGEUR_PAGE, HAUTEUR_PAGE),
     enTete,
     fond,
+    services: services && { url: services.image, largeur: services.largeur, hauteur: services.hauteur },
   };
 }
 
@@ -745,9 +762,17 @@ export default function PlacerClient({
   // Le texte pousse l'en-tête s'il est écrit, comme sur le papier ; vide, il
   // ne s'y pose pas.
   const texteDuPapier = texte && ecrit && !ecrit.vide ? texteDuDocument(texte, ecrit.compose.mesure) : null;
+  // Le logo des services suit les siens, et pousse l'en-tête avec eux : la
+  // place et l'ordre de `document-commun.ts`.
+  const services = pret?.services
+    ? placeDesServices(
+        posees.map((l) => boite(l.posee)),
+        taillePourLogo(pret.services.largeur, pret.services.hauteur)
+      )
+    : null;
   const regle = pret
     ? regleDeLEnTete(
-        [...posees.map((l) => boite(l.posee)), ...(texteDuPapier ? [boite(texteDuPapier)] : [])],
+        [...posees.map((l) => boite(l.posee)), ...(services ? [services] : []), ...(texteDuPapier ? [boite(texteDuPapier)] : [])],
         pret.enTete.gauche,
         pret.enTete.droite
       )
@@ -905,6 +930,18 @@ export default function PlacerClient({
               <img alt="" src={`/api/fichiers/${cle}`} draggable={false} className="pointer-events-none block h-full w-full object-contain" />
             </div>
           ))}
+
+        {/* Il ne se prend pas du doigt : il suit les siens. */}
+        {pret?.services && services && k > 0 && (
+          <img
+            alt="Le logo des services à la personne"
+            data-atlas="placer-logo-services"
+            src={pret.services.url}
+            draggable={false}
+            className="pointer-events-none max-w-none"
+            style={aLEchelle(services.x, services.t, services.w, services.h, k)}
+          />
+        )}
 
         {/* Le texte, sur les logos : la boîte même que le PDF mesure. Vide, il
             montre « Votre texte », pâli, de quoi le prendre du doigt. */}

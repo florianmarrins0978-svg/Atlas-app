@@ -1,6 +1,6 @@
 # Reprendre le travail
 
-## LE LOGO À SA PLACE, LOTS 2 ET 3 (9 décembre 2026) : CODÉ SUR `claude/epic-turing-mocctu`, PAS EN LIGNE
+## LE LOGO À SA PLACE, LOTS 2 ET 3, ET « PLACER MON LOGO » SUR SON VRAI DEVIS (9 décembre 2026) : CODÉS ET RÉUNIS SUR `claude/epic-turing-mocctu`, PAS EN LIGNE
 
 Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-a-sa-place-lots-2-et-3.md`). Niveau 3 (`drizzle/0224`, devis et facture) : **la batterie attend son « oui »**, rien n'a été lancé. Avant d'y toucher :
 
@@ -10,7 +10,8 @@ Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-
 - **éteints, le fond et le texte se gardent** (`placesAEcrire`) : « Remettre » ne doit pas effacer ses mots ;
 - **un style de texte invalide n'est pas corrigé, il n'est pas posé** (`lireTexte`) ; seules la taille et l'arc se bornent ;
 - **dans un composant client, aucune fonction qui touche une référence ne s'appelle pendant le dessin** : un gestionnaire s'écrit en ligne (`onKeyDown={(ev) => auClavier(c, ev)}`), un morceau répété devient un composant (`Curseur`). Le contrôle de style le refuse, à raison ;
-- **la page noire de « Placer mon logo » est réparée sur une AUTRE branche** (`claude/sleepy-thompson-80as66`, `chargerLePapier`) : sans elle, le fond est caché sous des morceaux opaques. Les deux lots touchent `PlacerClient.tsx` et `test-placer-mon-logo-e2e.ts`, dans des morceaux différents : le second sur `main` refusionne, il ne fusionne jamais la branche de l'autre ;
+- **les deux lots de « Placer mon logo » sont réunis sur `claude/epic-turing-mocctu`** (son ordre du 9 décembre au soir : *« fusionne l'autre session »*) : la page noire et son dernier devis envoyé, venus de `claude/sleepy-thompson-80as66`, avec le fond, le texte et le logo hors du papier. **Une seule batterie pour tous**, et `sleepy-thompson` ne part plus seule vers `main` ;
+- **le logo des services à la personne n'est jamais peint dans la page de l'écran** (§680) : il suit les siens, et l'écran le pose par `placeDesServices`, comme le PDF. `composerLeDevisAPlacer` le rend à part (`logoDesServices`) ;
 - **pas encore joués** : `test-placer-mon-logo-e2e.ts` (ses nouveaux cas : texte, gras, Arvo, arc, fond, son image, « Mon logo », L'allure) et `test-places-du-papier-db.ts` ; les écrans n'ont pas été regardés (`npm run voir` prend le port 3000, donc son « oui » aussi).
 
 ## HUIT LOTS SUR `main` (9 décembre 2026) : TROISIÈME BATTERIE VERTE
@@ -79,7 +80,7 @@ Venu de la session 6, sur `main` le 9 décembre avec les sept autres lots (nivea
 - **la règle de l'en-tête vit dans `src/lib/places-du-papier.ts`, et nulle part ailleurs** : l'écran et le PDF l'appellent tous les deux ; une seconde écriture lui montrerait un en-tête que son client ne reçoit pas ;
 - **la place du jour s'écrit `null`**, jamais en clair, et `lirePlaces` relit tout ce qui touche `doc_places` ;
 - **sans rien placé, le PDF ne bouge pas d'un point** : `test-logo-a-sa-place-pdf.ts` le tient, et les empreintes des feuilles de chantier aussi ;
-- **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ;
+- **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ; **et cette page est son dernier devis envoyé** (`composerLeDevisAPlacer`, 9 décembre), l'exemple seulement s'il n'en a envoyé aucun ;
 - **les lots 2 (fond) et 3 (texte) écrivent dans la même colonne**, sous les clés `fond` et `texte`, relues par `lirePlaces` (voir en tête) ;
 - **plusieurs logos (même jour)** : le sien reste dans `entreprises`, les autres dans `logos_documents` (RLS `FORCE`, entreprise écrite en clair dans chaque requête) et leurs places sous `doc_places.autres[id]`. **Un logo en plus sans place n'est pas posé** : c'est ce qui fige la liste des logos d'une facture. Tout passe par `src/server/repositories/logos-documents.ts` (ajouter, changer, retirer avec promotion du suivant, `placerLesLogos`) ;
 - **joué vert dans la batterie du 9 décembre** : `test-placer-mon-logo-e2e.ts`, `test-places-du-papier-db.ts` et `test-fichiers-autorisation-db.ts`. La suite navigateur y a trouvé un vrai défaut : L'allure gardait l'ancien aperçu au retour, corrigé par `revalidatePath` dans `placerLogoAction`. L'écran n'a pas été regardé à la main.

@@ -60,6 +60,12 @@
 
 **Trouvé en le faisant** : un fond debout (une image plus haute que large), grandi au plus et monté tout en haut, aurait **disparu au rechargement**. Corrigé avec : c'est maintenant son plus grand côté qui fait trois pages, et une suite vérifie que toute place que tu peux donner se relit.
 
+## Ce soir : l'autre session réunie à celle-ci
+
+Sur ton ordre, sa branche (ton dernier devis envoyé sur « Placer mon logo », la page qui ne s'affiche plus noire) est fusionnée dans la mienne. **Une seule batterie pour tout.** Aucun conflit dans le code, seulement dans les fichiers de suivi.
+
+**Un défaut trouvé en fusionnant, et corrigé** : sur ton vrai devis, le logo des services à la personne était dessiné dans la page de fond, à la place de ton logo, caché dessous, et il faisait descendre ton nom une deuxième fois. Sur le PDF, lui, il est à droite de tes logos. Maintenant l'écran le pose comme le PDF, à côté des tiens, et il les suit quand tu les déplaces. **Lu dans le code, pas vu à l'écran**. Un contrôle le tient, écrit, joué avec la batterie.
+
 ## Ce qui a été fait autrement que la planche
 
 | | Pourquoi |
@@ -94,10 +100,15 @@ Le contrôle de style refusait trois gestes de l'écran (une façon d'écrire qu
 
 ## Ce qui reste ouvert
 
+**Rien de la planche n'est oublié** : chaque bouton de `logo-a-sa-place.html` a son code. Ce qui manque, c'est la vérification et tes décisions.
+
 | | Qui |
 |---|---|
-| **la batterie** : le lot touche la base et le devis (niveau 3) | toi, ton « oui » |
-| **la page noire** que tu as vue en agrandissant le logo est réparée par une autre session (`sleepy-thompson`), pas encore sur `main`. Sans elle, le fond est caché sous la page noire sur « Placer mon logo » (le PDF et L'allure ne sont pas touchés). Les deux lots devraient partir ensemble | toi : une seule batterie pour les deux ? |
+| **la batterie**, une seule pour les deux sessions : le lot touche la base et le devis (niveau 3), environ une heure | toi, ton « oui » |
+| **regarder « Placer mon logo » pour de vrai** (le logo coupé, le fond, le texte, ton dernier devis, le logo des services) : rien n'a été vu à l'écran | toi, ton « oui » pour l'ouvrir ici |
+| **la planche de l'autre session**, ton dernier devis sur « Placer mon logo » : `soignee/logo-sur-le-vrai-devis.html` | toi, ton avis |
+| **l'en-tête de ce dernier devis** : il garde ton nom et tes mentions du jour où il est parti ; si tu les as changés depuis, le haut de la page diffère un peu de ton prochain devis. Garder, ou mettre ceux d'aujourd'hui ? | toi |
+| **ton espace** : sa fiche n'a plus été écrite depuis ce matin (8 h 36), il était alors 332 versions derrière `main`. Ce qui part sur `main` ne t'arrive qu'en le rallumant | toi : le rallumer |
 | des mentions en bas de page aussi, ou seulement en haut comme la planche | toi |
 | l'écran où tu rédiges ton devis ne montre que ton premier logo, ni le texte ni le fond | une planche d'abord, si tu le veux |
 | l'aperçu de L'allure montre ton logo en petit : il ne montre pas la coupe (« Placer mon logo » et le PDF, si) | rien à faire, sauf si tu veux la voir là aussi |

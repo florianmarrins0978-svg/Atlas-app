@@ -183,6 +183,33 @@ async function main() {
     await attendreLaPage(page);
   });
 
+  await cas("la page n'est pas noire : ce que le devis laisse vide montre le fond", async () => {
+    // **Son patron, le 9 décembre 2026, en agrandissant le logo** : *« tout le
+    // contour du logo était devenu foncé, très noir »*. pdf.js 5 peint sur une
+    // toile OPAQUE quand on lui passe la toile seule (`alpha: false`) : le fond
+    // transparent demandé devenait noir, sur tout téléphone. Aucun cas ne
+    // regardait une couleur, et le geste marchait.
+    //
+    // On lit les morceaux eux-mêmes, pas une capture : un pixel vide du corps
+    // (le coin bas gauche, sous les notes) doit être TRANSPARENT.
+    const alphas = await page.evaluate(async () => {
+      const imgs = [...document.querySelectorAll<HTMLImageElement>('[data-atlas="placer-page"] img')].filter((i) =>
+        i.src.startsWith("data:")
+      );
+      return imgs.map((i) => {
+        const c = document.createElement("canvas");
+        c.width = i.naturalWidth;
+        c.height = i.naturalHeight;
+        const ctx = c.getContext("2d");
+        if (!ctx || c.width < 4 || c.height < 4) return -1;
+        ctx.drawImage(i, 0, 0);
+        return ctx.getImageData(1, c.height - 2, 1, 1).data[3];
+      });
+    });
+    assert.equal(alphas.length, 4, `quatre morceaux attendus, ${alphas.length} lus : rien n'est mesuré`);
+    assert.deepEqual(alphas, [0, 0, 0, 0], "un morceau de la page est opaque : elle s'affiche noire");
+  });
+
   await cas("ouvrir l'écran n'enregistre rien", async () => {
     await page.waitForTimeout(1_200);
     assert.equal(await placesEnBase(), null, "l'ouverture a écrit une place qu'il n'a pas choisie");
