@@ -80,5 +80,5 @@ Elle partage la même limite de fréquence que la signature du devis.
 |---|---|
 | **la suite base, les écrans, la batterie** | **toi** : un « oui », et je les joue dans cet ordre |
 | **la fusion avec la session « nifty-clarke »** | sa branche remplace « planifier » et « reposer » par un seul geste « Poser ». La règle l'arrête quand même, mais sans la décision dans ce geste, l'écran montrerait une erreur au lieu de la feuille. **La session qui arrive la seconde sur `main`** ajoute la décision (`TODO.md`) |
-| **la planche des notifications** (interrupteurs, SMS ou notification sur le téléphone) | pas codée : seule la carte de l'accueil l'est. **Toi** : la prendre ou non, et qui paie les SMS |
+| **la planche des notifications sur le téléphone** | pas codée : seule la carte de l'accueil l'est. Ta décision du 9 décembre est prise sur la planche : un seul interrupteur, « Notification », et **aucun SMS**. **Toi** : la faire coder ou non |
 | **un défaut d'avant, vu en route** | au planning, un refus du serveur autre que cette feuille ne s'affiche nulle part quand tu poses un chantier. Pas touché, hors du lot (`TODO.md`) |
