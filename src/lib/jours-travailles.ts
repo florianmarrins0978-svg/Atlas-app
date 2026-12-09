@@ -282,6 +282,7 @@ const LIBELLE_NATURE_EN_TETE: Record<NatureAbsence, string> = {
   deplacement: "Déplacement",
   formation: "Formation",
   autre: "Absent",
+  ecole: "École",
 };
 
 /** « Congé du 23 au 24 novembre », « Absent le 12 novembre au matin ». */

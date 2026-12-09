@@ -11,13 +11,21 @@
 // déplacement pour cinq jours » ; la compter absente aurait retiré ces jours
 // de sa paie.
 //
+// **École compte TRAVAILLÉE aussi** (migration 0224, sa planche de l'apprentie
+// du 9 décembre 2026) : le temps au CFA est du temps de travail (article
+// L6222-24 du Code du travail). Elle ne se choisit pas parmi les motifs : elle
+// naît dans la fiche de l'apprenti, d'où `NATURES_AU_CHOIX`.
+//
 // **Une absence SANS nature compte absente**, et l'écran des jours travaillés
 // demande pourquoi : un jour retiré à tort se voit et se corrige ; un jour
 // compté travaillé à tort partirait payé sans que personne le remarque.
 
-export const NATURES_ABSENCE = ["conge", "maladie", "sans_solde", "deplacement", "formation", "autre"] as const;
+export const NATURES_ABSENCE = ["conge", "maladie", "sans_solde", "deplacement", "formation", "autre", "ecole"] as const;
 
 export type NatureAbsence = (typeof NATURES_ABSENCE)[number];
+
+/** Les six motifs qu'on touche sur l'absence ; « École » se dit dans la fiche de l'apprenti. */
+export const NATURES_AU_CHOIX: readonly NatureAbsence[] = NATURES_ABSENCE.filter((n) => n !== "ecole");
 
 /** Les mots de l'écran, et du PDF du comptable. */
 export const LIBELLE_NATURE: Record<NatureAbsence, string> = {
@@ -27,6 +35,7 @@ export const LIBELLE_NATURE: Record<NatureAbsence, string> = {
   deplacement: "Déplacement",
   formation: "Formation",
   autre: "Autre",
+  ecole: "École",
 };
 
 /** Une valeur venue de l'écran ou de la base, relue : inconnue, elle ne vaut rien. */
@@ -38,7 +47,7 @@ export function natureLue(valeur: unknown): NatureAbsence | null {
 
 /** Le jour d'une absence de cette nature compte-t-il travaillé ? */
 export function compteTravaille(nature: NatureAbsence | null): boolean {
-  return nature === "deplacement" || nature === "formation";
+  return nature === "deplacement" || nature === "formation" || nature === "ecole";
 }
 
 /** « Compté travaillé. » ou « Compté absent. » sous les motifs, rien sans motif. */

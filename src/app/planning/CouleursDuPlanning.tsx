@@ -12,6 +12,8 @@ import {
 } from "@/lib/couleurs-planning";
 import { MOT_ETAT } from "@/lib/planning-jour";
 import { Couleur } from "@/components/atlas/Couleur";
+import { couleurDejaPrise, couleursDesApprentis, PALETTE_ECOLE, type Apprenti } from "@/lib/jours-d-ecole";
+import { poserCouleurEcoleAction } from "@/app/reglages/actions";
 import { majCouleurPlanningAction } from "./couleurs-actions";
 
 /**
@@ -27,10 +29,15 @@ export default function CouleursDuPlanning({
   couleurs,
   nomCharte,
   onChanger,
+  apprentis = [],
+  onChangerApprenti,
 }: {
   couleurs: CouleursPlanning;
   nomCharte: NomCharte | null;
   onChanger: (c: CouleursPlanning) => void;
+  /** Une ligne par apprenti, « école de Léa » (sa planche du 9 décembre 2026). */
+  apprentis?: readonly (Apprenti & { nom: string })[];
+  onChangerApprenti?: (rang: number, couleur: string) => void;
 }) {
   const [ouverte, setOuverte] = useState(false);
   const [refus, setRefus] = useState<string | null>(null);
@@ -45,6 +52,29 @@ export default function CouleursDuPlanning({
       // On réaffiche ce que la base porte : la couleur de l'apparence y est
       // retombée à vide, et une valeur mal formée n'y est pas entrée.
       if (r.ok) onChanger(r.couleurs);
+    });
+  }
+
+  // La couleur que chacun PORTE : la sienne, sinon celle que la palette lui
+  // donne, exactement comme le planning la peint.
+  const couleursEcole = couleursDesApprentis(apprentis);
+
+  function poserEcole(rang: number, v: string) {
+    // **Deux apprentis d'une même couleur ne se distingueraient plus** : le
+    // refus se dit avant d'écrire, et la base refuse aussi (même règle).
+    const autre = couleurDejaPrise(apprentis, rang, v);
+    if (autre !== null) {
+      const nom = apprentis.find((a) => a.rang === autre)?.nom ?? `Salarié ${autre}`;
+      setRefus(`C'est déjà la couleur de ${nom}.`);
+      return;
+    }
+    const avant = couleursEcole.get(rang) ?? null;
+    onChangerApprenti?.(rang, v);
+    demarrer(async () => {
+      const r = await poserCouleurEcoleAction(rang, v);
+      setRefus(r.ok ? null : r.raison);
+      if (r.ok) onChangerApprenti?.(rang, r.couleur);
+      else if (avant) onChangerApprenti?.(rang, avant);
     });
   }
 
@@ -100,6 +130,18 @@ export default function CouleursDuPlanning({
                 />
               );
             })}
+            {/* Sous le férié, une ligne par apprenti : ses jours d'école
+                peignent la case à cette couleur. */}
+            {apprentis.map((a) => (
+              <Couleur
+                key={`ecole-${a.rang}`}
+                titre={`école de ${a.nom}`}
+                valeur={couleursEcole.get(a.rang) ?? PALETTE_ECOLE[0].fond}
+                clef={`planning-ecole-${a.rang}`}
+                rapides={PALETTE_ECOLE.map((p) => [p.fond, p.mot] as [string, string])}
+                onChoisir={(v) => poserEcole(a.rang, v)}
+              />
+            ))}
             <p className={texteSituation} style={{ color: refus ? colors.bordeaux : colors.inkSoft }}>
               {refus ?? "Enregistré au fur et à mesure."}
             </p>

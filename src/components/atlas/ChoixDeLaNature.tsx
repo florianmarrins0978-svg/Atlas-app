@@ -1,7 +1,7 @@
 "use client";
 
 import { colors, font } from "@/lib/design-tokens";
-import { LIBELLE_NATURE, NATURES_ABSENCE, phraseDuCompte, type NatureAbsence } from "@/lib/nature-absence";
+import { LIBELLE_NATURE, NATURES_AU_CHOIX, phraseDuCompte, type NatureAbsence } from "@/lib/nature-absence";
 
 /**
  * « Pourquoi ? » : les six motifs d'une absence, d'un appui.
@@ -37,7 +37,7 @@ export default function ChoixDeLaNature({
         </p>
       )}
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Pourquoi il est absent">
-        {NATURES_ABSENCE.map((n) => (
+        {NATURES_AU_CHOIX.map((n) => (
           <button
             key={n}
             type="button"

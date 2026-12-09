@@ -39659,3 +39659,19 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 Connexions rouvertes après une pause de douze secondes : de 2 à 10 selon l'écran, avant ; aucune, après.
 
 **Écarté** : partager le verdict d'adhésion de `withEntreprise` pour toute la requête (un aller de moins par transaction ; §667 l'a déjà écarté, et l'en-tête de `withEntreprise` promet une vérification à chaque appel) ; regrouper Chantiers (mesuré plus lent, §667) ; mêler la session fermée à la personne (une autre clé) ; toucher à `poserLesPassagesArrives`, qui écrit à chaque ouverture du Planning (une écriture voulue, hors de ce lot).
+
+## §669 : Les jours d'école d'un apprenti sont des absences, et sa couleur vit sur le salarié
+
+Sa planche du 9 décembre 2026 (`appli/soignee/apprentie-ecole.html`), codée sur son « Code ça pas de batterie » : un salarié se dit « En apprentissage » sur sa ligne d'Équipe, ses jours d'école se saisissent dans sa fiche (périodes, calendrier, ou lecture d'un calendrier de CFA), et le planning les peint à sa couleur, comme le férié.
+
+**Une absence de nature `ecole`, pas une table de plus** (migration 0224). Tout ce qui sait qu'un salarié n'est pas là le sait déjà : les dates proposées au client, les cases à cocher (`cocheRefusee`), la libération des chantiers où il était posé (`reconcilierLesChantiers`), les jours travaillés. Une table à part aurait obligé chacun de ces lecteurs à en lire deux, et le premier oubli aurait proposé au client un jour où l'apprenti est au CFA. **Comptée travaillée** (`compteTravaille`), comme Formation : le temps au CFA est du temps de travail (article L6222-24 du Code du travail).
+
+**`ecole` ne se choisit pas dans les absences ordinaires** (`NATURES_AU_CHOIX`). Elle n'entre que par la fiche de l'apprenti, qui remplace d'un bloc ses jours d'école à venir (`remplacerJoursDEcole`) : le passé reste, pour ses jours travaillés. Éteindre l'apprentissage efface ses jours d'école à venir, et garde les passés.
+
+**Une couleur par apprenti, sur le salarié** (`equipes.couleur_ecole`), pas une colonne des couleurs du planning : elles sont autant que d'apprentis. La première libre de `PALETTE_ECOLE` est posée à l'allumage ; une couleur déjà portée par un autre apprenti se refuse (`couleurDejaPrise`), sans quoi deux bandes d'une même case ne se distingueraient plus. Elle arrive à l'écran par des variables CSS (`--atlas-etat-ecole-N`, `variablesDesApprentis`), posées une fois avec celles des états : le chiffre prend la teinte de la palette s'il s'y lit, sinon la couleur lisible de la charte (`texteSurLeFond`), et Nuit et Sylve détachent le fond.
+
+**Ce qui décide vit dans `src/lib/jours-d-ecole.ts`**, une seule fois pour la fiche et l'action : relire les périodes (`relirePeriodesDEcole`), passer des jours touchés aux périodes (`periodesDesJours`, qui enjambe week-ends et fériés), qui est à l'école un jour donné (`rangsALEcole` : jamais le week-end, et le férié garde sa couleur), la légende du mois (`premiersJoursDEcole`).
+
+**La lecture d'un calendrier de CFA ne garde rien** (`lireCalendrierEcoleAction`, `lire-calendrier-ecole.ts`) : le document est lu, ses périodes relues par `lireReponseCalendrierEcole`, montrées, et seules celles qu'il valide s'enregistrent. La planche gardait le document à côté de la fiche ; l'écart est dit dans `docs/apprentie-ecole-code.md`.
+
+**Écarté** : un rythme « chaque semaine » (il peignait les vacances de Noël, CFA fermé ; retiré à sa demande) ; les jours d'école sur l'écran d'envoi au client (`EnvoiAuClient`), qui ne regardent que l'entreprise : le client voit seulement les dates qu'on lui propose, et elles en tiennent déjà compte.

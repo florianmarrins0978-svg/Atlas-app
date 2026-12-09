@@ -8,11 +8,14 @@
 // `nom` compris, `null` inclus. Le repli « Équipe A » est un affichage, et il
 // vit dans la seule fonction qui en décide (`src/lib/equipes.ts`).
 
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, gte, isNull } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
-import { entreprises, equipes, equipesDuChantier } from "../db/schema";
+import { absencesEquipe, entreprises, equipes, equipesDuChantier } from "../db/schema";
 import type { Ctx } from "./context";
 import { MAX_EQUIPES } from "@/lib/equipes";
+import { couleurDejaPrise, couleursDesApprentis } from "@/lib/jours-d-ecole";
+import { couleurNettoyee } from "@/lib/allure-documents";
+import type { JourIso } from "@/lib/disponibilites";
 
 export type EquipeEnregistree = {
   id: string;
@@ -20,6 +23,10 @@ export type EquipeEnregistree = {
   nom: string | null;
   /** La clef de sa photo dans le stockage, ou `null` : l'état normal. */
   photo: string | null;
+  /** En apprentissage (migration 0224). */
+  enApprentissage: boolean;
+  /** La couleur de ses jours d'école, ou `null` : pas choisie. */
+  couleurEcole: string | null;
 };
 
 /** Ce qu'on lit d'une ligne, écrit une fois pour toutes les lectures d'ici. */
@@ -28,6 +35,8 @@ const COLONNES = {
   rang: equipes.rang,
   nom: equipes.nom,
   photo: equipes.photoStorageKey,
+  enApprentissage: equipes.enApprentissage,
+  couleurEcole: equipes.couleurEcole,
 };
 
 /**
@@ -213,5 +222,112 @@ export async function nommerLePatron(ctx: Ctx, nom: string | null): Promise<stri
       .where(eq(entreprises.id, ctx.entrepriseId))
       .returning({ nom: entreprises.nomDuPatronAuPlanning });
     return pose?.nom ?? null;
+  });
+}
+
+/**
+ * Allumer ou éteindre « En apprentissage » sur la ligne d'un salarié
+ * (migration 0224, sa planche du 9 décembre 2026).
+ *
+ * **Allumé, il reçoit sa couleur tout de suite** : la première de la palette
+ * qu'aucun autre apprenti ne porte. La laisser vide et la calculer à
+ * l'affichage ferait changer de couleur un apprenti le jour où un autre,
+ * de rang plus petit, s'allume.
+ *
+ * **Éteint, ses jours d'école à venir s'en vont, dans la même transaction.**
+ * Ce sont des absences : les garder le laisserait absent ces jours-là sans
+ * que rien ne le dise plus, puisque seul un apprenti les montre. Retirés en
+ * douceur (`deleted_at`), jamais effacés. Les jours passés restent : ils
+ * comptent dans ses jours travaillés.
+ */
+export async function poserEnApprentissage(
+  ctx: Ctx,
+  rang: number,
+  oui: boolean,
+  aujourdHui: JourIso
+): Promise<{ enApprentissage: boolean; couleurEcole: string | null }> {
+  const rangBorne = Math.min(MAX_EQUIPES, Math.max(1, Math.trunc(rang)));
+
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const toutes = await tx
+      .select({ id: equipes.id, rang: equipes.rang, enApprentissage: equipes.enApprentissage, couleurEcole: equipes.couleurEcole })
+      .from(equipes)
+      .where(eq(equipes.entrepriseId, ctx.entrepriseId));
+    let ligne = toutes.find((e) => e.rang === rangBorne);
+
+    // Éteindre une ligne qui n'existe pas : il n'y a rien à faire, et la créer
+    // écrirait en base ce que personne n'a saisi.
+    if (!ligne && !oui) return { enApprentissage: false, couleurEcole: null };
+    if (!ligne) {
+      [ligne] = await tx
+        .insert(equipes)
+        .values({ entrepriseId: ctx.entrepriseId, rang: rangBorne })
+        .returning({ id: equipes.id, rang: equipes.rang, enApprentissage: equipes.enApprentissage, couleurEcole: equipes.couleurEcole });
+    }
+
+    let couleurEcole = ligne.couleurEcole;
+    if (oui && !couleurEcole) {
+      const autres = toutes.filter((e) => e.enApprentissage && e.rang !== rangBorne).map((e) => ({ rang: e.rang, couleur: e.couleurEcole }));
+      couleurEcole = couleursDesApprentis([...autres, { rang: rangBorne, couleur: null }]).get(rangBorne) ?? null;
+    }
+
+    const [maj] = await tx
+      .update(equipes)
+      .set({ enApprentissage: oui, couleurEcole, updatedAt: new Date() })
+      .where(and(eq(equipes.entrepriseId, ctx.entrepriseId), eq(equipes.id, ligne.id)))
+      .returning({ enApprentissage: equipes.enApprentissage, couleurEcole: equipes.couleurEcole });
+
+    if (!oui) {
+      await tx
+        .update(absencesEquipe)
+        .set({ deletedAt: new Date(), updatedAt: new Date() })
+        .where(
+          and(
+            eq(absencesEquipe.entrepriseId, ctx.entrepriseId),
+            eq(absencesEquipe.equipeId, ligne.id),
+            eq(absencesEquipe.nature, "ecole"),
+            isNull(absencesEquipe.deletedAt),
+            gte(absencesEquipe.dernierJour, aujourdHui)
+          )
+        );
+    }
+    return maj;
+  });
+}
+
+/**
+ * La couleur des jours d'école d'un apprenti (« Couleurs », au planning).
+ *
+ * **Une couleur déjà portée par un autre apprenti se refuse** : deux bandes
+ * de la même couleur ne se distingueraient plus. Le refus se RENVOIE : le
+ * message d'une exception n'atteindrait jamais l'écran (`AGENTS.md`).
+ */
+export async function poserCouleurEcole(
+  ctx: Ctx,
+  rang: number,
+  couleur: string
+): Promise<{ ok: true; couleur: string } | { ok: false; raison: string }> {
+  const propre = couleurNettoyee(couleur);
+  if (!propre) return { ok: false, raison: "Cette couleur ne se lit pas." };
+  const rangBorne = Math.trunc(rang);
+
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const toutes = await tx
+      .select({ id: equipes.id, rang: equipes.rang, nom: equipes.nom, enApprentissage: equipes.enApprentissage, couleurEcole: equipes.couleurEcole })
+      .from(equipes)
+      .where(eq(equipes.entrepriseId, ctx.entrepriseId));
+    const ligne = toutes.find((e) => e.rang === rangBorne && e.enApprentissage);
+    if (!ligne) return { ok: false as const, raison: "Ce salarié n'est pas en apprentissage." };
+    const apprentis = toutes.filter((e) => e.enApprentissage).map((e) => ({ rang: e.rang, couleur: e.couleurEcole }));
+    const autre = couleurDejaPrise(apprentis, rangBorne, propre);
+    if (autre !== null) {
+      const nom = toutes.find((e) => e.rang === autre)?.nom?.trim() || `Salarié ${autre}`;
+      return { ok: false as const, raison: `C'est déjà la couleur de ${nom}.` };
+    }
+    await tx
+      .update(equipes)
+      .set({ couleurEcole: propre, updatedAt: new Date() })
+      .where(and(eq(equipes.entrepriseId, ctx.entrepriseId), eq(equipes.id, ligne.id)));
+    return { ok: true as const, couleur: propre };
   });
 }

@@ -280,6 +280,67 @@ export async function noterAbsenceEquipe(
 }
 
 /**
+ * Les jours d'école d'un apprenti, tels que sa fiche les valide (migration
+ * 0224, sa planche du 9 décembre 2026).
+ *
+ * **« Valider » remplace ses périodes à venir, d'un bloc** : la fiche les
+ * montre toutes et il les corrige ensemble, au calendrier ou ligne par ligne.
+ * Écrire la différence obligerait à rapprocher deux listes de dates sans
+ * identifiant commun ; remplacer dans une seule transaction dit exactement ce
+ * qu'il a validé. Les périodes finies restent : elles comptent dans ses jours
+ * travaillés, et la fiche ne les montre pas.
+ *
+ * **Les lignes remplacées partent en douceur** (`deleted_at`), jamais
+ * effacées. La réconciliation des chantiers suit dans la même transaction,
+ * comme pour toute absence (`noterAbsenceEquipe`) : ce qu'elle défait remonte
+ * à l'écran.
+ *
+ * Les périodes arrivent relues (`relirePeriodesDEcole`) : ce dépôt ne juge pas.
+ */
+export async function remplacerJoursDEcole(
+  ctx: Ctx,
+  rang: number,
+  periodes: readonly { premierJour: JourIso; dernierJour: JourIso }[],
+  aujourdHui: JourIso
+): Promise<{ chantiersLiberes: { id: string; nom: string }[] } | null> {
+  const r = Math.trunc(rang);
+  if (!Number.isInteger(r) || r < 1) return null;
+
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const cible = await equipeDuRang(tx, ctx, r);
+    if (!cible) return null;
+
+    await tx
+      .update(absencesEquipe)
+      .set({ deletedAt: new Date(), updatedAt: new Date() })
+      .where(
+        and(
+          eq(absencesEquipe.entrepriseId, ctx.entrepriseId),
+          eq(absencesEquipe.equipeId, cible.id),
+          eq(absencesEquipe.nature, "ecole"),
+          isNull(absencesEquipe.deletedAt),
+          gte(absencesEquipe.dernierJour, aujourdHui)
+        )
+      );
+
+    if (periodes.length) {
+      await tx.insert(absencesEquipe).values(
+        periodes.map((p) => ({
+          entrepriseId: ctx.entrepriseId,
+          equipeId: cible.id,
+          premierJour: p.premierJour,
+          dernierJour: p.dernierJour,
+          nature: "ecole" as const,
+        }))
+      );
+    }
+
+    const chantiersLiberes = await reconcilierLesChantiers(tx, ctx, cible);
+    return { chantiersLiberes };
+  });
+}
+
+/**
  * Retirer une absence — en douceur.
  *
  * **`undefined` veut dire « la RLS a filtré, ou c'était déjà retiré ».** Dans

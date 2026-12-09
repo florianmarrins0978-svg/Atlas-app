@@ -6,7 +6,7 @@ import { colors, font, voile } from "@/lib/design-tokens";
 import { enCapitale } from "@/lib/chantier-etat";
 import type { Creneau, JourIso } from "@/lib/disponibilites";
 import type { ChantierPourAbsence } from "@/lib/equipe-absente";
-import type { MomentDuJour } from "@/lib/absences-equipe";
+import { momentDuJour, type MomentDuJour } from "@/lib/absences-equipe";
 import { jourLisibleCourt } from "@/lib/mois";
 import {
   blocsDeLaJournee,
@@ -35,6 +35,7 @@ import { PasLaCeJour } from "./PasLaCeJour";
 import { AjoutAuJour } from "./AjoutAuJour";
 import { FeuilleChantier } from "./FeuilleChantier";
 import PastilleFerie from "@/components/atlas/PastilleFerie";
+import PastilleEcole from "@/components/atlas/PastilleEcole";
 import { nomDuFerie } from "@/lib/jours-feries";
 import type { NatureAbsence } from "@/lib/nature-absence";
 
@@ -339,6 +340,7 @@ export function CarteDuJour({
   taches,
   travauxChanges,
   absencesDuJour,
+  ecoleDuJour,
   cocheRefuseeDe,
   joursDeLaPastilleDe,
   absencesAutourDuJour,
@@ -351,6 +353,8 @@ export function CarteDuJour({
   jour: JourIso;
   /** Qui n'est pas là ce jour-là — voir §267. */
   absencesDuJour: (jour: JourIso) => AbsenceDuPlanning[];
+  /** Les apprentis à l'école ce jour-là, avec leur nom (9 décembre 2026). */
+  ecoleDuJour: (jour: JourIso) => readonly { rang: number; nom: string }[];
   /** Peut-on la cocher sur cette demi-journée — voir §293, et le 28 septembre. */
   cocheRefuseeDe: (rang: number, c: ChantierPourAbsence, demi: "matin" | "apres_midi") => boolean;
   /** Ce que la pastille écrit sous le nom — « ven. », ou rien. Voir §295. */
@@ -507,6 +511,9 @@ export function CarteDuJour({
       </span>
       {/* Le férié se nomme à côté de la date, comme dans la semaine. */}
       {nomDuFerie(jour, alsaceMoselle) && <PastilleFerie nom={nomDuFerie(jour, alsaceMoselle) as string} />}
+      {ecoleDuJour(jour).map((a) => (
+        <PastilleEcole key={a.rang} rang={a.rang} nom={a.nom} />
+      ))}
     </h3>
   );
   return (
@@ -834,6 +841,17 @@ export function CarteDuJour({
                           // 2026) : l'écran la recalculait sur la JOURNÉE et
                           // grisait Julien l'après-midi d'un matin d'absence.
                           const absente = cocheRefuseeDe(e.rang, c, demi);
+                          // **Grisé parce qu'à l'école** (sa planche du
+                          // 9 décembre 2026) : le mot dit pourquoi, sans
+                          // qu'il ait à ouvrir l'équipe. Seule une absence
+                          // d'école qui prend CETTE demi-journée le dit.
+                          const aLEcole =
+                            absente &&
+                            absencesDuJour(jour).some((a) => {
+                              if (a.rang !== e.rang || a.nature !== "ecole") return false;
+                              const moment = momentDuJour(a, jour);
+                              return moment === "journee" || moment === demi;
+                            });
                           // **Des mots, plus des pastilles — sa planche du
                           // 18 septembre 2026.** Le prénom retenu passe en
                           // noir, souligné d'or ; les autres restent en or. La
@@ -848,6 +866,15 @@ export function CarteDuJour({
                               onClick={() => basculerEquipe(c.id, jour, demi, e.rang)}
                             >
                               {nomEquipe(e.rang)}
+                              {aLEcole && (
+                                <span
+                                  className="ml-1 text-[12.5px]"
+                                  data-a-l-ecole="1"
+                                  style={{ color: colors.muted }}
+                                >
+                                  à l&apos;école
+                                </span>
+                              )}
                               {/* **Les jours de PRÉSENCE, pas d'absence** —
                                   « ven. » répond à « quand vient-il », là où
                                   « pas jeudi » oblige à soustraire de tête. */}

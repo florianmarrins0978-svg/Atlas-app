@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : CODÉE SUR `claude/loving-rubin-w9ivtx`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §669, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224) : la batterie attend son « oui », puis `main`. Avant d'y toucher :
+
+- **un jour d'école est une absence de nature `ecole`** : tout lecteur d'absences le voit déjà. Ne pas en faire une table à part, et ne pas l'ajouter au choix des absences ordinaires (`NATURES_AU_CHOIX`) : elle n'entre que par la fiche de l'apprenti (`remplacerJoursDEcole`, qui ne remplace que l'avenir) ;
+- **la couleur d'un apprenti est sur `equipes.couleur_ecole`**, et arrive à l'écran par `--atlas-etat-ecole-N` (`variablesDesApprentis`, posées dans `CouleursDesEtats` au planning et autour de `VosSalaries` sur Équipe). Jamais une couleur en clair dans un écran ;
+- **qui est à l'école un jour donné : `rangsALEcole`**, et rien d'autre (la case, la légende, la pastille, la fiche du jour la lisent toutes par `ecoleDuJour` dans `PlanningClient`) ;
+- **à éprouver dès son « oui »** : la batterie entière, puis `npm run voir -- /reglages/equipe` et `/planning` avec un salarié allumé ; sur son espace, l'import d'un vrai calendrier de CFA (photo et PDF) ;
+- **`FicheApprenti` passe par `FichePhoto`**, qui a gagné trois réglages facultatifs (`nomAEcrire`, `children`, `aLaPlace`) : sans eux, la fiche de la photo est celle d'avant.
+
 ## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
 
 `ARCHITECTURE.md` §668, `docs/lot-ecrans-plus-rapides.md`. Même branche que §667, niveau 3 : la batterie attend son « oui ». Avant d'y toucher :

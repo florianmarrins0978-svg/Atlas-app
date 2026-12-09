@@ -12,13 +12,21 @@ import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { mettreAJourEntreprise } from "@/server/repositories/entreprises";
 import { reglerExigibilite } from "@/server/repositories/paiements-facture";
 import type { Exigibilite } from "@/lib/exigibilite-tva";
-import { nommerEquipe, nommerLePatron, poserPatronSurLesChantiers, poserPhotoSalarie } from "@/server/repositories/equipes";
+import {
+  nommerEquipe,
+  nommerLePatron,
+  poserCouleurEcole,
+  poserEnApprentissage,
+  poserPatronSurLesChantiers,
+  poserPhotoSalarie,
+} from "@/server/repositories/equipes";
 import { enregistrerObjet, supprimerObjet } from "@/server/storage";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
 import { logger } from "@/server/logger";
 import {
   absenceDuJour,
   noterAbsenceEquipe,
+  remplacerJoursDEcole,
   retirerAbsenceEquipe,
   type AbsenceEnregistree,
 } from "@/server/repositories/absences-equipe";
@@ -27,6 +35,11 @@ import { versionExecutee } from "@/server/version-executee";
 import { issueApresMiseAJour, lireIssueMigrations } from "@/lib/issue-mise-a-jour";
 import { estBancDEssai } from "@/profil-banc";
 import { revalidatePath } from "next/cache";
+import { relirePeriodesDEcole, type PeriodeDEcole, type PeriodeSaisie } from "@/lib/jours-d-ecole";
+import { jourIso } from "@/lib/jour";
+import { refusDuPdfDepose } from "@/server/pdf/attestation-deposee";
+import { refusDuDocumentVehicule } from "@/lib/vehicules";
+import { lireCalendrierEcole } from "@/server/ai/services/lire-calendrier-ecole";
 
 /**
  * Écrire — ou effacer — le nom d'une équipe, par son RANG.
@@ -774,4 +787,124 @@ export async function derniereIssueMiseAJour(): Promise<string | null> {
 async function suffixeVersion(): Promise<string> {
   const version = await versionExecutee();
   return version ? `, version ${version}` : "";
+}
+
+// ─── L'APPRENTI DANS L'ÉQUIPE ───────────────────────────────────────────────
+//
+// Sa planche du 9 décembre 2026, choisie et codée le même soir
+// (`appli/soignee/apprentie-ecole.html`). Le patron seul, comme le nom d'un
+// salarié ; ses jours d'école sont des absences, donc un plus d'« Entreprise »
+// comme elles (`exigerFonction`). Les refus se RENDENT (`AGENTS.md`).
+
+/** L'interrupteur « En apprentissage » d'une ligne d'Équipe. */
+export async function basculerApprentissageAction(
+  rang: number,
+  oui: boolean
+): Promise<{ ok: true; enApprentissage: boolean; couleurEcole: string | null } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "dire qu'un salarié est en apprentissage");
+  await exigerFonction(ctx, "absences", "dire qu'un salarié est en apprentissage");
+  if (!Number.isInteger(rang) || rang < 1) return { ok: false, raison: "Ce salarié est introuvable." };
+  const pose = await poserEnApprentissage(ctx, rang, oui === true, jourIso(new Date()));
+  revaliderLesJoursDEquipe();
+  revalidatePath("/planning");
+  return { ok: true, ...pose };
+}
+
+/**
+ * « Valider » dans la fiche de l'apprenti : son nom, et ses périodes d'école
+ * à venir, relues par la MÊME règle que l'écran (`relirePeriodesDEcole`).
+ */
+export async function validerFicheApprentiAction(
+  rang: number,
+  nom: string,
+  periodesSaisies: PeriodeSaisie[]
+): Promise<
+  | { ok: true; nom: string | null; periodes: PeriodeDEcole[]; chantiersLiberes: { id: string; nom: string }[] }
+  | { ok: false; raison: string }
+> {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "noter les jours d'école d'un apprenti");
+  await exigerFonction(ctx, "absences", "noter les jours d'école d'un apprenti");
+  if (!Number.isInteger(rang) || rang < 1) return { ok: false, raison: "Ce salarié est introuvable." };
+  if (!Array.isArray(periodesSaisies)) return { ok: false, raison: "Les périodes ne se lisent pas." };
+  const relues = relirePeriodesDEcole(
+    periodesSaisies.map((p) => ({ premierJour: String(p?.premierJour ?? ""), dernierJour: String(p?.dernierJour ?? "") }))
+  );
+  if (!relues.ok) return relues;
+
+  const nomme = await nommerEquipe(ctx, rang, typeof nom === "string" ? nom : null);
+  const pose = await remplacerJoursDEcole(ctx, rang, relues.periodes, jourIso(new Date()));
+  if (!pose) return { ok: false, raison: "Ce salarié est introuvable." };
+  revaliderLesJoursDEquipe();
+  revalidatePath("/planning");
+  return { ok: true, nom: nomme.nom, periodes: relues.periodes, chantiersLiberes: pose.chantiersLiberes };
+}
+
+/** La couleur des jours d'école d'un apprenti, dans « Couleurs » au planning. */
+export async function poserCouleurEcoleAction(
+  rang: number,
+  couleur: string
+): Promise<{ ok: true; couleur: string } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "changer la couleur des jours d'école");
+  const r = await poserCouleurEcole(ctx, rang, typeof couleur === "string" ? couleur : "");
+  if (r.ok) revalidatePath("/planning");
+  return r;
+}
+
+/**
+ * « Importer le calendrier de l'école » : Cause lit le PDF ou la photo du
+ * calendrier d'alternance, et RENVOIE les périodes qu'il y a lues. Rien ne
+ * s'écrit ici : elles reviennent dans la fiche, il les vérifie, et seul le
+ * « Valider » de la fiche les enregistre (`validerFicheApprentiAction`).
+ *
+ * **Le document n'est pas gardé** : la planche du 9 décembre 2026 ne le
+ * garde pas, et le ranger demanderait un lieu, une durée et un retrait que
+ * personne n'a décidés. Il se relit en mémoire et s'oublie.
+ *
+ * **Les mêmes portes que les papiers de véhicule** : PDF, JPEG ou PNG, 8 Mo
+ * au plus (`refusDuDocumentVehicule`), le PDF ouvert et compté
+ * (`refusDuPdfDepose`), la photo par la porte commune qui en vérifie la
+ * signature (`preparerPhotoEntrante`), et le limiteur des téléversements.
+ * Chaque refus se RENVOIE ; une panne imprévue se journalise avant de rendre
+ * sa phrase (`AGENTS.md`).
+ */
+export async function lireCalendrierEcoleAction(
+  formData: FormData
+): Promise<{ ok: true; periodes: PeriodeDEcole[] } | { ok: false; raison: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerProprietaire(ctx, "importer le calendrier de l'école");
+  await exigerFonction(ctx, "absences", "importer le calendrier de l'école");
+  try {
+    const fichier = formData.get("fichier");
+    if (!(fichier instanceof File)) return { ok: false, raison: "Aucun fichier reçu." };
+    const mime = fichier.type.split(";")[0].trim().toLowerCase();
+    const refus = refusDuDocumentVehicule(mime, fichier.size);
+    if (refus) return { ok: false, raison: refus };
+    const limite = await verifierLimite(`televersement:${ctx.entrepriseId}`, LIMITES.televersementFichier);
+    if (!limite.autorise) return { ok: false, raison: limite.message };
+
+    let octets: Buffer;
+    let mimeLu: string;
+    if (mime === "application/pdf") {
+      const brut = new Uint8Array(await fichier.arrayBuffer());
+      const refusPdf = await refusDuPdfDepose(brut);
+      if (refusPdf) return { ok: false, raison: refusPdf };
+      octets = Buffer.from(brut);
+      mimeLu = mime;
+    } else {
+      const prete = await preparerPhotoEntrante(fichier, "calendrier de l'école");
+      if (!prete.ok) return { ok: false, raison: prete.raison };
+      octets = Buffer.from(prete.photo.octets);
+      mimeLu = prete.photo.mimeType;
+    }
+
+    return await lireCalendrierEcole(octets.toString("base64"), mimeLu);
+  } catch (err) {
+    logger.error("Lecture du calendrier de l'école impossible", {
+      erreur: err instanceof Error ? err.message : String(err),
+    });
+    return { ok: false, raison: "Le calendrier n'a pas pu être lu. Réessayez, ou saisissez les périodes à la main." };
+  }
 }

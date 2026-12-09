@@ -79,6 +79,8 @@ import { AjoutAuJour } from "./AjoutAuJour";
 import { CarteDuJour } from "./CarteDuJour";
 import { TiroirDuBas } from "./TiroirDuBas";
 import PastilleFerie, { COULEURS_DU_FERIE } from "@/components/atlas/PastilleFerie";
+import PastilleEcole from "@/components/atlas/PastilleEcole";
+import { rangsALEcole, type Apprenti } from "@/lib/jours-d-ecole";
 import { feriesNouveaux, nomDuFerie, phraseDesFeries } from "@/lib/jours-feries";
 import type { NatureAbsence } from "@/lib/nature-absence";
 
@@ -151,6 +153,7 @@ export default function PlanningClient({
   couleurs = AUCUNE_COULEUR_CHOISIE,
   nomCharte = null,
   alsaceMoselle = false,
+  apprentis = [],
 }: {
   initialChantiers: ChantierPlanning[];
   /** La CAPACITÉ : combien de chantiers tiennent dans une journée. */
@@ -240,10 +243,19 @@ export default function PlanningClient({
    * adresse (`estEnAlsaceMoselle`) : deux fériés de plus.
    */
   alsaceMoselle?: boolean;
+  /**
+   * Les apprentis et la couleur de leurs jours d'école (migration 0224, sa
+   * planche du 9 décembre 2026). Leurs jours sont dans `absences`, nature
+   * `ecole`.
+   */
+  apprentis?: Apprenti[];
 }) {
   // **L'état vit ici** : le mois, la légende et la fiche du jour se repeignent
   // pendant qu'il choisit, avant même que la base ait répondu.
   const [couleursVues, setCouleursVues] = useState(couleurs);
+  // La couleur d'un apprenti changée dans « Couleurs » repeint tout de suite,
+  // comme celles des états.
+  const [apprentisVus, setApprentisVus] = useState(apprentis);
   // Les deux portes que cet écran propose, décidées par la règle des rôles —
   // jamais par une liste écrite ici. Sans rôle (cas d'un rendu hors session),
   // on ne retire rien : l'écran est celui d'avant ce lot.
@@ -717,6 +729,23 @@ export default function PlanningClient({
   const nomEquipe = useCallback(
     (rang: number) => nomDeLaCoche(rang, lignesEquipes, nombreSalaries, patronAuPlanning),
     [lignesEquipes, nombreSalaries, patronAuPlanning]
+  );
+
+  /**
+   * Les apprentis à l'école un jour donné, avec leur nom — sa planche du
+   * 9 décembre 2026. La case du mois, sa légende, les pastilles et les
+   * salariés à cocher lisent cette seule fonction ; la règle est
+   * `rangsALEcole`, et elle suit les absences posées sous ses yeux.
+   */
+  const ecoleDuJour = useCallback(
+    (jour: JourIso) => {
+      const rangs = new Set(apprentisVus.map((a) => a.rang));
+      return rangsALEcole(absencesVues, jour, rangs, alsaceMoselle).map((rang) => ({
+        rang,
+        nom: nomEquipe(rang) ?? `Salarié ${rang}`,
+      }));
+    },
+    [apprentisVus, absencesVues, alsaceMoselle, nomEquipe]
   );
 
   /**
@@ -1485,6 +1514,7 @@ export default function PlanningClient({
     ecriture: ouvertes.ecriture,
     nombreSalaries,
     absencesDuJour,
+    ecoleDuJour,
     cocheRefuseeDe,
     joursDeLaPastilleDe,
     absencesAutourDuJour,
@@ -1526,7 +1556,7 @@ export default function PlanningClient({
   };
 
   return (
-    <CouleursDesEtats couleurs={couleursVues} nomCharte={nomCharte}>
+    <CouleursDesEtats couleurs={couleursVues} nomCharte={nomCharte} apprentis={apprentisVus}>
     <div
       style={{
         backgroundColor: colors.cream,
@@ -1621,11 +1651,22 @@ export default function PlanningClient({
             signeDuJour={(jour) =>
               porteUnHivernage(jour) ? <Goutte taille={16} libelle="Un hivernage ce jour-là" /> : null
             }
+            // **Les jours d'école peignent la case**, à la couleur de chaque
+            // apprenti (sa planche du 9 décembre 2026).
+            ecoleDuJour={ecoleDuJour}
             // **Le patron seul** : c'est un réglage de l'entreprise, sa réponse
             // du 29 septembre 2026. Ses salariés voient ses couleurs.
             sousLaLegende={
               role === "proprietaire" ? (
-                <CouleursDuPlanning couleurs={couleursVues} nomCharte={nomCharte} onChanger={setCouleursVues} />
+                <CouleursDuPlanning
+                  couleurs={couleursVues}
+                  nomCharte={nomCharte}
+                  onChanger={setCouleursVues}
+                  apprentis={apprentisVus.map((a) => ({ ...a, nom: nomEquipe(a.rang) ?? `Salarié ${a.rang}` }))}
+                  onChangerApprenti={(rang, couleur) =>
+                    setApprentisVus((liste) => liste.map((a) => (a.rang === rang ? { ...a, couleur } : a)))
+                  }
+                />
               ) : null
             }
             // ─── LA FICHE DU JOUR, DANS LE MOIS ────────────────────────────
@@ -1797,6 +1838,11 @@ export default function PlanningClient({
                   </span>
                 )}
                 {nomDuFerie(jour, alsaceMoselle) && <PastilleFerie nom={nomDuFerie(jour, alsaceMoselle) as string} />}
+                {/* « Léa à l'école » à côté de la date, comme le férié : une
+                    pastille par apprenti, à sa couleur (9 décembre 2026). */}
+                {ecoleDuJour(jour).map((a) => (
+                  <PastilleEcole key={a.rang} rang={a.rang} nom={a.nom} />
+                ))}
                 {/* La goutte d'un hivernage posé ce jour-là (sa demande du
                     6 novembre 2026), à côté du titre du jour. */}
                 {porteUnHivernage(jour) && (

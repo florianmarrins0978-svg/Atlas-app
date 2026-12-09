@@ -9,6 +9,13 @@ import { axeDuGeste, pasDuGlissement, type AxeDuGeste } from "@/lib/glissement";
 import type { JourIso } from "@/lib/disponibilites";
 import { nomDuFerie } from "@/lib/jours-feries";
 import { COULEURS_DU_FERIE } from "@/components/atlas/PastilleFerie";
+import {
+  fondDesJoursDEcole,
+  premiersJoursDEcole,
+  quiEstALEcole,
+  variableEcole,
+  variableTexteEcole,
+} from "@/lib/jours-d-ecole";
 
 /**
  * LE MOIS AVEC SA CHARGE — le calendrier du planning, extrait pour être
@@ -71,6 +78,7 @@ export default function MoisCharge({
   sousLaLegende,
   alsaceMoselle = false,
   signeDuJour,
+  ecoleDuJour,
 }: {
   curseur: Curseur;
   setCurseur: (maj: (c: Curseur) => Curseur) => void;
@@ -166,6 +174,14 @@ export default function MoisCharge({
    * l'écran le lui donne, jour par jour. Sans lui, la case est celle d'avant.
    */
   signeDuJour?: (jour: JourIso) => ReactNode;
+  /**
+   * LES APPRENTIS À L'ÉCOLE CE JOUR-LÀ — sa planche du 9 décembre 2026
+   * (`appli/soignee/apprentie-ecole.html`). La case se peint à leur couleur,
+   * comme le férié, et la légende les nomme. Le calendrier ne sait pas qui est
+   * apprenti : l'écran le lui donne, jour par jour (`rangsALEcole`). Sans lui,
+   * la case est celle d'avant.
+   */
+  ecoleDuJour?: (jour: JourIso) => readonly { rang: number; nom: string }[];
 }) {
   const retenus = useMemo(
     () => new Set([...(jourRetenus ?? []), ...(jourRetenusSeconde ?? []), ...(jourRetenu ? [jourRetenu] : [])]),
@@ -360,6 +376,7 @@ export default function MoisCharge({
                         onToucherJour,
                         alsaceMoselle,
                         signeDuJour,
+                        ecoleDuJour,
                       })
                     )}
                   </div>
@@ -412,8 +429,26 @@ export default function MoisCharge({
       reperePrefixe,
       alsaceMoselle,
       signeDuJour,
+      ecoleDuJour,
     ]
   );
+
+  // La légende de l'école ne nomme que les apprentis qui ont un jour d'école
+  // dans le mois montré : un repère sans case à désigner serait du bruit.
+  const legendeEcole = useMemo(() => {
+    if (!ecoleDuJour) return [];
+    const jours = grilleDuMois(curseur.annee, curseur.mois)
+      .filter((c) => !c.horsMois)
+      .map((c) => c.jour);
+    const noms = new Map<number, string>();
+    const premiers = premiersJoursDEcole(jours, (j) =>
+      ecoleDuJour(j).map((a) => {
+        noms.set(a.rang, a.nom);
+        return a.rang;
+      })
+    );
+    return premiers.map((p) => ({ rang: p.rang, nom: noms.get(p.rang) ?? "", premier: Number(p.premier.slice(8)) }));
+  }, [curseur, ecoleDuJour]);
 
   return (
     <div>
@@ -518,7 +553,7 @@ export default function MoisCharge({
       {/* **« Couleurs » à côté de la légende, et non plus dessous — sa planche
           du 25 octobre 2026** (`appli/soignee/planning.html`) : c'est elle
           qu'il change. */}
-      <Legende aCote={sousLaLegende} />
+      <Legende aCote={sousLaLegende} ecole={legendeEcole} />
     </div>
   );
 
@@ -546,9 +581,10 @@ function caseDuJour(
     onToucherJour: (jour: JourIso) => void;
     alsaceMoselle: boolean;
     signeDuJour?: (jour: JourIso) => ReactNode;
+    ecoleDuJour?: (jour: JourIso) => readonly { rang: number; nom: string }[];
   }
 ) {
-  const { retenus, entoures, jourTouche, aujourdHui, occupationDe, onToucherJour, alsaceMoselle, signeDuJour } = lu;
+  const { retenus, entoures, jourTouche, aujourdHui, occupationDe, onToucherJour, alsaceMoselle, signeDuJour, ecoleDuJour } = lu;
   // ─── LE FÉRIÉ, EN BLEU — sa réponse du 5 novembre 2026 ─────────────────
   // *« on doit quand même pouvoir les proposer, mais il faut une couleur
   // particulière pour qu'on les voie d'un coup d'œil »*, et le bleu choisi sur
@@ -558,6 +594,13 @@ function caseDuJour(
   // Il passe AVANT le week-end : un 1er novembre qui tombe un dimanche est
   // d'abord la Toussaint.
   const ferie = nomDuFerie(c.jour, alsaceMoselle);
+  // ─── L'ÉCOLE, À LA COULEUR DE CHAQUE APPRENTI — 9 décembre 2026 ─────────
+  // Comme le férié : seuls le fond et le chiffre changent, la case reste
+  // touchable et ses barres restent. Le férié l'emporte, le week-end n'est
+  // jamais peint (`rangsALEcole`). Plusieurs le même jour : une bande chacun,
+  // et le chiffre en encre, qu'aucune des couleurs ne revendique.
+  const ecole = c.horsMois || ferie ? [] : (ecoleDuJour?.(c.jour) ?? []);
+  const fondEcole = fondDesJoursDEcole(ecole.map((a) => a.rang));
   const signe = c.horsMois ? null : (signeDuJour?.(c.jour) ?? null);
   // « La B » : la case reste papier, le chiffre est entouré. Vert pin pour la
   // première proposition ; pour la seconde, l'or DE TEXTE de la charte
@@ -581,6 +624,7 @@ function caseDuJour(
               // Le nom du férié, à part de `data-etat` : un férié reste
               // « regardable » ou « passé », comme n'importe quel jour.
               data-ferie={ferie ?? undefined}
+              data-ecole={ecole.length ? ecole.map((a) => a.rang).join(" ") : undefined}
               // **Un voisin se regarde, il ne se touche pas.** Il n'est là que
               // pour se montrer pendant le geste : ni le doigt ni le clavier ne
               // doivent l'atteindre, sinon une journée s'ouvre par erreur.
@@ -609,7 +653,9 @@ function caseDuJour(
               // **L'état reste ANNONCÉ, même s'il ne s'écrit plus.** La planche
               // a retiré les mots de la case — c'est la couleur qui parle —,
               // mais une couleur ne se lit pas à voix haute.
-              aria-label={`${c.numero} ${MOIS_LONGS[mois]}${ferie ? `, férié, ${ferie}` : ""}, matin : ${ditLaBarre(
+              aria-label={`${c.numero} ${MOIS_LONGS[mois]}${ferie ? `, férié, ${ferie}` : ""}${
+                ecole.length ? `, ${quiEstALEcole(ecole.map((a) => a.nom))}` : ""
+              }, matin : ${ditLaBarre(
                 occupationDe(c.jour, "matin")
               )}, après-midi : ${ditLaBarre(occupationDe(c.jour, "apres_midi"))}`}
               onClick={() => onToucherJour(c.jour)}
@@ -624,9 +670,11 @@ function caseDuJour(
                     ? colors.rustTint
                     : ferie
                       ? COULEURS_DU_FERIE.fond
-                      : c.weekEnd
-                        ? voile(colors.ink, 0.035)
-                        : "transparent",
+                      : fondEcole
+                        ? fondEcole
+                        : c.weekEnd
+                          ? voile(colors.ink, 0.035)
+                          : "transparent",
                 boxShadow:
                   c.jour === jourTouche
                     ? `inset 0 0 0 1.5px ${colors.ink}`
@@ -669,10 +717,14 @@ function caseDuJour(
                       ? colors.or
                       : ferie
                         ? COULEURS_DU_FERIE.texte
-                        : c.weekEnd || passe
-                          ? voile(colors.ink, 0.42)
-                          : colors.ink,
-                  fontWeight: c.jour === aujourdHui || ferie ? 600 : 400,
+                        : ecole.length === 1
+                          ? `var(${variableTexteEcole(ecole[0].rang)})`
+                          : ecole.length > 1
+                            ? colors.ink
+                            : c.weekEnd || passe
+                              ? voile(colors.ink, 0.42)
+                              : colors.ink,
+                  fontWeight: c.jour === aujourdHui || ferie || ecole.length ? 600 : 400,
                 }}
               >
                 {c.numero}
@@ -826,7 +878,14 @@ export function Fleche({ libelle, signe, onClick }: { libelle: string; signe: st
  * l'après-midi »*. Rempli, le premier se lisait comme un cinquième état, juste
  * après « au-delà » ; il ne dit rien de la charge, seulement où est le matin.
  */
-export function Legende({ aCote }: { aCote?: ReactNode } = {}) {
+export function Legende({
+  aCote,
+  ecole = [],
+}: {
+  aCote?: ReactNode;
+  /** Un repère par apprenti à l'école dans le mois : son premier jour, son nom. */
+  ecole?: readonly { rang: number; nom: string; premier: number }[];
+} = {}) {
   const carre = (etat: EtatDemi) => (
     <i
       data-atlas="carre"
@@ -896,6 +955,32 @@ export function Legende({ aCote }: { aCote?: ReactNode } = {}) {
           férié
         </span>
       </span>
+      {/* « 14 Léa », « 16 Jean » : la case de chaque apprenti, en petit, et
+          son nom, comme le férié se nomme. Sans eux, une couleur arriverait
+          dans le mois sans que rien ne dise à qui elle est. */}
+      {ecole.map((a) => (
+        <span
+          key={a.rang}
+          data-atlas="legende-ecole"
+          data-rang={a.rang}
+          className="flex flex-shrink-0 items-center gap-[7px] whitespace-nowrap"
+        >
+          <b
+            className="flex h-[26px] w-[26px] items-center justify-center rounded-[7px] text-[14px] font-semibold"
+            style={{
+              fontFamily: font.display,
+              fontVariantNumeric: "lining-nums",
+              background: `var(${variableEcole(a.rang)})`,
+              color: `var(${variableTexteEcole(a.rang)})`,
+            }}
+          >
+            {a.premier}
+          </b>
+          <span className="text-[13px] font-semibold" style={{ color: colors.inkSoft }}>
+            {a.nom}
+          </span>
+        </span>
+      ))}
       {aCote}
     </div>
     </div>

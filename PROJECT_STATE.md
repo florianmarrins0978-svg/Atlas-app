@@ -1,5 +1,9 @@
 # État du projet
 
+## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : CODÉE SUR `claude/loving-rubin-w9ivtx`, PAS EN LIGNE
+
+Sa planche du 9 décembre, codée sur son « Code ça pas de batterie » (`ARCHITECTURE.md` §669, `docs/apprentie-ecole-code.md`, migration 0224). Un interrupteur « En apprentissage » par salarié sur Équipe, la fiche de l'apprenti (périodes, calendrier, lecture du calendrier du CFA, « Valider »), ses jours d'école en absences « École » comptées travaillées, et au planning sa couleur dans la case, la légende, les pastilles, les cases à cocher et « Couleurs ». Niveau 3 : la batterie attend son « oui ». Types, lint et les contrôles sans base sont verts ; la migration passe sur une base locale habitée. Écrans pas ouverts ici, lecture par l'IA pas éprouvée sans clé.
+
 ## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ, PAS EN LIGNE
 
 Sa demande : *« fait l'amélioration pour toute l'appli »*. `lirePersonne` pose en une transaction les cinq questions qui précédaient chaque écran, et le pool garde ses connexions cinq minutes au lieu de dix secondes (`ARCHITECTURE.md` §668). À travers le relais : onze allers de moins sur chaque écran, Planning de 203 à 238 ms à 140 à 161 ms, aucune connexion rouverte après une pause. `test-personne-db` vert, vu rouge sur deux versions cassées. Sur `claude/practical-hopper-08qrlm` ; niveau 3, la batterie attend son « oui ».

@@ -4,9 +4,12 @@ import { useState } from "react";
 import { colors, font } from "@/lib/design-tokens";
 import { MAX_SALARIES, phraseDesSalaries, salariesAffiches } from "@/lib/equipes";
 import FichePhoto from "@/components/atlas/FichePhoto";
+import FicheApprenti from "./FicheApprenti";
+import PlageTon from "@/components/atlas/reglages/PlageTon";
 import Interrupteur from "@/components/atlas/Interrupteur";
 import TeteRonde from "@/components/atlas/TeteRonde";
 import {
+  basculerApprentissageAction,
   mettreAJourNombreSalariesAction,
   nommerEquipeAction,
   nommerLePatronAction,
@@ -16,6 +19,11 @@ import {
 } from "./actions";
 import CompteurRond from "./CompteurRond";
 import { NUMERO_DU_PATRON, libelleNumeroIntervenant } from "@/lib/services-a-la-personne";
+import { phraseDesJoursDEcole, variableEcole, type PeriodeDEcole } from "@/lib/jours-d-ecole";
+import type { JourIso } from "@/lib/disponibilites";
+
+/** Un salarié en apprentissage et ses jours d'école à venir (migration 0224). */
+type Apprentissage = { oui: boolean; periodes: PeriodeDEcole[] };
 
 /**
  * « Combien de salariés ? » — combien ils sont, et comment ils s'appellent.
@@ -56,6 +64,10 @@ export default function VosSalaries({
   initialPatronSurLesChantiers,
   initialeDuPatron,
   initialNomDuPatron,
+  initialApprentis,
+  apprentissageOuvert,
+  aujourdHui,
+  alsaceMoselle,
 }: {
   initialNombreSalaries: number;
   /** Ce que la base porte, par rang. Un rang absent est un cas ordinaire. */
@@ -73,6 +85,17 @@ export default function VosSalaries({
   initialeDuPatron: string;
   /** Le nom qu'il s'est donné sur le planning (migration 0217), vide : « Vous ». */
   initialNomDuPatron: string;
+  /** Par rang : en apprentissage, et ses jours d'école à venir (migration 0224). */
+  initialApprentis: { rang: number; oui: boolean; periodes: PeriodeDEcole[] }[];
+  /**
+   * Ses jours d'école sont des absences : sans les absences (un plus
+   * d'« Entreprise »), l'interrupteur ne se montre pas, comme la garde de
+   * l'action le refuserait.
+   */
+  apprentissageOuvert: boolean;
+  aujourdHui: JourIso;
+  /** Les fériés d'Alsace-Moselle ne se touchent pas au calendrier de l'école. */
+  alsaceMoselle: boolean;
 }) {
   const [nombre, setNombre] = useState(initialNombreSalaries);
   const [patron, setPatron] = useState(initialPatronSurLesChantiers);
@@ -90,6 +113,24 @@ export default function VosSalaries({
   );
   // Le rang dont la fiche est ouverte : une seule à la fois.
   const [fiche, setFiche] = useState<number | null>(null);
+  const [apprentis, setApprentis] = useState<Record<number, Apprentissage>>(() =>
+    Object.fromEntries(initialApprentis.map((a) => [a.rang, { oui: a.oui, periodes: a.periodes }]))
+  );
+  const [basculeEnCours, setBasculeEnCours] = useState<number | null>(null);
+  /** Les chantiers d'où ses jours d'école viennent de le retirer : une nouvelle à dire. */
+  const [liberes, setLiberes] = useState<{ id: string; nom: string }[]>([]);
+
+  async function basculerApprenti(rang: number, oui: boolean) {
+    setApprentis((cur) => ({ ...cur, [rang]: { oui, periodes: oui ? (cur[rang]?.periodes ?? []) : [] } }));
+    setBasculeEnCours(rang);
+    try {
+      const r = await basculerApprentissageAction(rang, oui);
+      if (r.ok) setApprentis((cur) => ({ ...cur, [rang]: { oui: r.enApprentissage, periodes: r.enApprentissage ? (cur[rang]?.periodes ?? []) : [] } }));
+      else setApprentis((cur) => ({ ...cur, [rang]: { oui: !oui, periodes: cur[rang]?.periodes ?? [] } }));
+    } finally {
+      setBasculeEnCours(null);
+    }
+  }
 
   async function changerNombre(valeur: number) {
     // Borné ici comme au serveur. **Le plancher est zéro**, contrairement aux
@@ -226,6 +267,16 @@ export default function VosSalaries({
               <LigneNom
                 key={e.rang}
                 rang={e.rang}
+                apprenti={
+                  apprentissageOuvert
+                    ? {
+                        oui: apprentis[e.rang]?.oui ?? false,
+                        phrase: phraseDesJoursDEcole(apprentis[e.rang]?.periodes ?? [], aujourdHui),
+                        enCours: basculeEnCours === e.rang,
+                        onBasculer: (oui) => void basculerApprenti(e.rang, oui),
+                      }
+                    : null
+                }
                 numero={numeros?.[e.rang] ?? null}
                 valeur={noms[e.rang] ?? ""}
                 photo={photos[e.rang] ?? null}
@@ -259,7 +310,39 @@ export default function VosSalaries({
         </p>
       ) : null}
 
-      {fiche !== null ? (
+      {liberes.length > 0 && (
+        <div role="status" className="mt-3">
+          <PlageTon ton="or" dataAtlas="chantiers-liberes-par-l-ecole">
+            Retiré de {liberes.map((c) => c.nom).join(", ")}.
+          </PlageTon>
+        </div>
+      )}
+
+      {fiche !== null && apprentissageOuvert && apprentis[fiche]?.oui ? (
+        <FicheApprenti
+          rang={fiche}
+          nom={noms[fiche] ?? ""}
+          photo={photos[fiche] ?? null}
+          initialPeriodes={apprentis[fiche]?.periodes ?? []}
+          aujourdHui={aujourdHui}
+          alsaceMoselle={alsaceMoselle}
+          envoyer={(fichier) => {
+            const fd = new FormData();
+            fd.set("rang", String(fiche));
+            fd.set("fichier", fichier);
+            return poserPhotoSalarieAction(fd);
+          }}
+          retirer={() => retirerPhotoSalarieAction(fiche)}
+          onPhoto={(cle) => setPhotos((cur) => ({ ...cur, [fiche]: cle }))}
+          onValide={(r) => {
+            setNoms((cur) => ({ ...cur, [fiche]: r.nom ?? "" }));
+            setApprentis((cur) => ({ ...cur, [fiche]: { oui: true, periodes: r.periodes } }));
+            setLiberes(r.chantiersLiberes);
+            setFiche(null);
+          }}
+          onFermer={() => setFiche(null)}
+        />
+      ) : fiche !== null ? (
         <FichePhoto
           repli={fiche}
           nom={(noms[fiche] ?? "").trim() || `Salarié ${fiche}`}
@@ -292,6 +375,7 @@ export default function VosSalaries({
  */
 function LigneNom({
   rang,
+  apprenti,
   numero,
   valeur,
   photo,
@@ -300,6 +384,17 @@ function LigneNom({
   onPoser,
 }: {
   rang: number;
+  /**
+   * « En apprentissage » (sa planche du 9 décembre 2026) : son interrupteur
+   * au bout de la ligne, et, allumé, ses jours d'école dessous. `null` : la
+   * ligne d'avant, sans interrupteur.
+   */
+  apprenti: {
+    oui: boolean;
+    phrase: string | null;
+    enCours: boolean;
+    onBasculer: (oui: boolean) => void;
+  } | null;
   /** Son numéro d'intervenant, ou `null` : pas déclarée, ou pas encore tiré. */
   numero: number | null;
   valeur: string;
@@ -309,47 +404,106 @@ function LigneNom({
   onPoser: (v: string) => Promise<unknown>;
 }) {
   const [aLaMain, setALaMain] = useState(false);
+  // **Allumée, TOUTE la ligne ouvre la fiche** (sa demande du 9 décembre
+  // 2026 : *« une fois qu'on l'allume, il faut qu'on puisse cliquer pas que
+  // sur le rond, sur toute la ligne »*). Son nom ne se tape plus ici : il se
+  // change dans la fiche, sous le rond.
+  const ouverte = apprenti?.oui ?? false;
   // Un `div`, plus un `label` : le rond est devenu un bouton, et un `label`
   // qui contient deux commandes envoie l'appui à la PREMIÈRE, donc toucher le
   // nom aurait ouvert la fiche au lieu du champ.
   return (
-    <div className="relative flex min-h-[64px] items-center gap-3.5">
+    <div
+      className={apprenti ? "relative py-3" : "relative"}
+      onClick={ouverte ? onOuvrirFiche : undefined}
+      style={ouverte ? { cursor: "pointer" } : undefined}
+      data-atlas={apprenti ? `ligne-salarie-${rang}` : undefined}
+    >
       {/* Le filet part du nom, pas du rond (planche du 26 octobre 2026) : les
           ronds se lisent comme une colonne de numéros. **Chaque ligne a le
           sien** depuis que « Vous » les précède toujours (migration 0216). */}
       <span aria-hidden className="absolute left-[58px] right-0 top-0 h-px" style={{ backgroundColor: colors.line }} />
-      {/* **Le rond du rang ouvre la fiche** (sa réponse B du 27 septembre
-          2026). Il reste à la place du numéro : sans photo, il montre le même
-          chiffre en or qu'avant. 44 px, la taille d'un doigt. **Le champ en
-          main l'entoure d'or** : on voit quelle ligne on écrit. */}
-      <button
-        type="button"
-        data-atlas="ouvrir-fiche-salarie"
-        aria-label={`Photo du salarié ${rang}`}
-        onClick={onOuvrirFiche}
-        className="flex-none rounded-full"
-        style={{ boxShadow: aLaMain ? `0 0 0 2px ${colors.or}` : "none", transition: "box-shadow .26s" }}
-      >
-        <TeteRonde repli={rang} photo={photo} taille={44} />
-      </button>
-      <input
-        type="text"
-        value={valeur}
-        placeholder={`Salarié ${rang}`}
-        aria-label={`Nom du salarié ${rang}`}
-        autoComplete="off"
-        spellCheck={false}
-        enterKeyHint={rang >= MAX_SALARIES ? "done" : "next"}
-        onChange={(e) => onEcrire(e.target.value)}
-        onFocus={() => setALaMain(true)}
-        onBlur={(e) => {
-          setALaMain(false);
-          void onPoser(e.target.value);
-        }}
-        className="min-w-0 flex-1 border-0 bg-transparent p-0 outline-none"
-        style={{ fontFamily: font.display, fontSize: 18, lineHeight: 1.3, color: colors.ink }}
-      />
-      {numero !== null && <NumeroIntervenant numero={numero} />}
+      <div className={apprenti ? "flex min-h-[44px] items-center gap-3.5" : "flex min-h-[64px] items-center gap-3.5"}>
+        {/* **Le rond du rang ouvre la fiche** (sa réponse B du 27 septembre
+            2026). Il reste à la place du numéro : sans photo, il montre le même
+            chiffre en or qu'avant. 44 px, la taille d'un doigt. **Le champ en
+            main l'entoure d'or** : on voit quelle ligne on écrit. */}
+        <button
+          type="button"
+          data-atlas="ouvrir-fiche-salarie"
+          aria-label={`Photo du salarié ${rang}`}
+          onClick={(e) => {
+            // La ligne allumée l'ouvrirait une seconde fois.
+            e.stopPropagation();
+            onOuvrirFiche();
+          }}
+          className="flex-none rounded-full"
+          style={{ boxShadow: aLaMain ? `0 0 0 2px ${colors.or}` : "none", transition: "box-shadow .26s" }}
+        >
+          <TeteRonde repli={rang} photo={photo} taille={44} />
+        </button>
+        <span className="min-w-0 flex-1">
+          <input
+            type="text"
+            value={valeur}
+            placeholder={`Salarié ${rang}`}
+            aria-label={`Nom du salarié ${rang}`}
+            autoComplete="off"
+            spellCheck={false}
+            readOnly={ouverte}
+            enterKeyHint={rang >= MAX_SALARIES ? "done" : "next"}
+            onChange={(e) => onEcrire(e.target.value)}
+            onFocus={() => setALaMain(true)}
+            onBlur={(e) => {
+              setALaMain(false);
+              if (!ouverte) void onPoser(e.target.value);
+            }}
+            className="block w-full border-0 bg-transparent p-0 outline-none"
+            style={{
+              fontFamily: font.display,
+              fontSize: 18,
+              lineHeight: 1.3,
+              color: colors.ink,
+              pointerEvents: ouverte ? "none" : undefined,
+            }}
+          />
+          {apprenti ? (
+            <span className="mt-0.5 block text-[14px] leading-[1.4]" style={{ color: colors.inkSoft }}>
+              En apprentissage
+            </span>
+          ) : null}
+        </span>
+        {numero !== null && <NumeroIntervenant numero={numero} />}
+        {apprenti ? (
+          <span onClick={(e) => e.stopPropagation()} className="flex-none">
+            <Interrupteur
+              actif={apprenti.oui}
+              libelle={`Salarié ${rang} en apprentissage`}
+              repere={`apprenti-${rang}`}
+              enCours={apprenti.enCours}
+              onChange={apprenti.onBasculer}
+            />
+          </span>
+        ) : null}
+      </div>
+      {/* Sous l'interrupteur, pas à côté : « À l'école du 14 au 18 décembre »
+          se coupait en deux sur un téléphone (la planche). */}
+      {ouverte ? (
+        <span
+          className="mt-0.5 flex items-center gap-[7px] pl-[58px] text-[14px] leading-[1.4]"
+          data-atlas={`ecole-de-${rang}`}
+          style={apprenti?.phrase ? { color: colors.inkSoft } : { color: colors.or, fontWeight: 600 }}
+        >
+          {apprenti?.phrase ? (
+            <i
+              aria-hidden
+              className="block flex-shrink-0"
+              style={{ width: 10, height: 10, borderRadius: 3, background: `var(${variableEcole(rang)})` }}
+            />
+          ) : null}
+          {apprenti?.phrase ?? "Ajouter ses jours d’école"}
+        </span>
+      ) : null}
     </div>
   );
 }

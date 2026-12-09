@@ -633,6 +633,18 @@ export const equipes = pgTable(
      * déclarée (`numerosDesIntervenants`).
      */
     numeroIntervenant: integer("numero_intervenant"),
+    /**
+     * En apprentissage (migration 0224) : l'interrupteur de sa ligne dans
+     * Équipe. Allumé, ses jours d'école se disent dans sa fiche, et ce sont
+     * des absences de nature `ecole`.
+     */
+    enApprentissage: boolean("en_apprentissage").notNull().default(false),
+    /**
+     * La couleur de SES jours d'école au planning (migration 0224), une par
+     * apprenti. NULL : pas choisie, l'écran prend la première libre
+     * (`src/lib/jours-d-ecole.ts`).
+     */
+    couleurEcole: text("couleur_ecole"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

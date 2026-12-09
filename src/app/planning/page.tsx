@@ -71,6 +71,7 @@ export default async function PlanningPage({
       alsaceMoselle={contexte.alsaceMoselle}
       equipesNommees={contexte.equipesNommees}
       absences={contexte.absences}
+      apprentis={contexte.apprentis}
       bandeauAgenda={bandeauAgendaDuPlanning([google, apple], masque)}
       // Le rôle décide des portes que l'écran propose — la fiche d'un chantier,
       // le raccordement de l'agenda. Ce qui REFUSE les adresses, c'est

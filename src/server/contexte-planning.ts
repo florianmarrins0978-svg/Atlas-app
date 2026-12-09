@@ -111,6 +111,12 @@ export async function contextePlanning(ctx: Ctx, maintenant: Date) {
       vuParLuiMeme: !acces || acces.role === "proprietaire",
     },
     equipesNommees: equipesNommees.map((e) => ({ rang: e.rang, nom: e.nom, photo: e.photo })),
+    // **Les apprentis et leur couleur** (migration 0224, sa planche du
+    // 9 décembre 2026) : seulement ceux que le compteur de salariés montre,
+    // comme leurs noms. Leurs jours d'école sont dans `absences`, nature `ecole`.
+    apprentis: equipesNommees
+      .filter((e) => e.enApprentissage && e.rang <= (entreprise?.nombreSalaries ?? 0))
+      .map((e) => ({ rang: e.rang, couleur: e.couleurEcole })),
     absences,
     // **Les couleurs de l'entreprise ET l'apparence de la personne** (sa
     // demande du 29 septembre 2026) : la seconde décide si la couleur choisie

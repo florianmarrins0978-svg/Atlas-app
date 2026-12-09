@@ -14,6 +14,10 @@ import VosEquipes from "../VosEquipes";
 import CouleursDesEtats from "@/components/atlas/CouleursDesEtats";
 import { couleursDepuisColonnes } from "@/lib/couleurs-planning";
 import { lireCharte } from "@/server/repositories/charte-personne";
+import { charte } from "@/lib/chartes";
+import { variablesDesApprentis } from "@/lib/jours-d-ecole";
+import { estEnAlsaceMoselle } from "@/lib/jours-feries";
+import type { CSSProperties } from "react";
 import VosSalaries from "../VosSalaries";
 import QuiAAcces from "./QuiAAcces";
 import FinDeChantierReglage from "./FinDeChantierReglage";
@@ -109,6 +113,21 @@ export default async function EquipePage({
   const jours = (entreprise?.nombreSalaries ?? 0) > 0 ? await chargerJoursTravailles(ctx, (await searchParams).mois) : null;
 
   const agendaRelie = (google.relie && google.actif) || (apple.relie && apple.actif);
+  // **Les jours d'école sont des absences de nature `ecole`** (migration
+  // 0224) : ils vivent sur la ligne de l'apprenti et dans sa fiche, pas dans
+  // la liste des absences, où trois périodes par apprenti noieraient les
+  // congés qu'on vient y chercher.
+  const joursDEcole = absences.filter((a) => a.nature === "ecole");
+  const autresAbsences = absences.filter((a) => a.nature !== "ecole");
+  const apprentis = equipes.filter((e) => e.enApprentissage);
+  const nomCharte = await lireCharte();
+  const variablesEcole = {
+    display: "contents",
+    ...variablesDesApprentis(
+      apprentis.map((e) => ({ rang: e.rang, couleur: e.couleurEcole })),
+      charte(nomCharte)
+    ),
+  } as CSSProperties;
   // Le rond de « Vous » porte l'initiale que la ligne Accès lui montre déjà.
   const moi = acces.find((p) => p.utilisateurId === ctx.utilisateurId);
   const initialeDuPatron = (moi?.nom ?? moi?.email ?? "").trim().charAt(0).toUpperCase();
@@ -155,7 +174,7 @@ export default async function EquipePage({
         )}
 
         {/* Le carré « complet » prend la couleur du planning de l'entreprise. */}
-        <CouleursDesEtats couleurs={couleursDepuisColonnes(entreprise)} nomCharte={await lireCharte()}>
+        <CouleursDesEtats couleurs={couleursDepuisColonnes(entreprise)} nomCharte={nomCharte}>
           <VosEquipes initialNombreEquipes={entreprise?.nombreEquipes ?? 1} />
         </CouleursDesEtats>
 
@@ -164,14 +183,26 @@ export default async function EquipePage({
             tiennent dans une journée ; celui-ci dit qui part. Les mêler dans un
             seul bloc remettrait sous ses yeux la confusion qu'on vient de
             retirer du code. */}
-        <VosSalaries
-          initialNombreSalaries={entreprise?.nombreSalaries ?? 0}
-          initialNoms={equipes.map((e) => ({ rang: e.rang, nom: e.nom, photo: e.photo }))}
-          numeros={numeros}
-          initialPatronSurLesChantiers={entreprise?.patronSurLesChantiers ?? false}
-          initialeDuPatron={initialeDuPatron}
-          initialNomDuPatron={entreprise?.nomDuPatronAuPlanning ?? ""}
-        />
+        <div style={variablesEcole}>
+          <VosSalaries
+            initialNombreSalaries={entreprise?.nombreSalaries ?? 0}
+            initialNoms={equipes.map((e) => ({ rang: e.rang, nom: e.nom, photo: e.photo }))}
+            numeros={numeros}
+            initialPatronSurLesChantiers={entreprise?.patronSurLesChantiers ?? false}
+            initialeDuPatron={initialeDuPatron}
+            initialNomDuPatron={entreprise?.nomDuPatronAuPlanning ?? ""}
+            initialApprentis={equipes.map((e) => ({
+              rang: e.rang,
+              oui: e.enApprentissage,
+              periodes: joursDEcole
+                .filter((a) => a.rang === e.rang)
+                .map((a) => ({ premierJour: a.premierJour, dernierJour: a.dernierJour })),
+            }))}
+            apprentissageOuvert={absencesOuvertes}
+            aujourdHui={aujourdHui}
+            alsaceMoselle={estEnAlsaceMoselle(entreprise?.adresse)}
+          />
+        </div>
 
         {/* Sous « Combien de salariés ? », avant Absences : là où il l'a
             demandé. Le mois changé ici reste ici (`?mois=`). */}
@@ -191,7 +222,7 @@ export default async function EquipePage({
           <AbsencesEquipe
             nombreSalaries={entreprise?.nombreSalaries ?? 0}
             noms={equipes.map((e) => ({ rang: e.rang, nom: e.nom, photo: e.photo }))}
-            initialAbsences={absences.map((a) => ({
+            initialAbsences={autresAbsences.map((a) => ({
               id: a.id,
               rang: a.rang,
               nom: a.nom,
