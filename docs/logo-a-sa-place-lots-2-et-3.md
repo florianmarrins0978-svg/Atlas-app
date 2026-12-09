@@ -16,7 +16,7 @@
 | par défaut, ton logo | fait | `fondDuJour` |
 | « Changer » : une image à toi pour le fond | fait, une photo ou un PDF, rangée à part de ton logo | `changerFondAction`, migration 0224 |
 | « Mon logo » pour y revenir | fait, l'image du fond est alors effacée | `fondSurMonLogoAction` |
-| glisser, grandir jusqu'à trois fois la page, déborder | fait, 60 points en restent toujours sur la page | `places-du-papier.ts` |
+| glisser, grandir jusqu'à trois fois la page, déborder | fait, 60 points (ou sa moitié, s'il est petit) en restent toujours sur la page | `places-du-papier.ts` |
 | tourner à deux doigts | fait, aimanté à l'endroit et au quart de tour | `PlacerClient.tsx` |
 | « Visibilité », de 3 % à 60 % | fait, l'opacité est dans le PDF | `document-commun.ts` |
 | derrière tout, sur chaque page | fait, il ne pousse rien | `document-commun.ts` |
@@ -43,6 +43,23 @@
 
 **Sans rien allumé, ton devis reste celui d'avant, au point près.** Une suite le vérifie.
 
+## Ton logo coupé par le papier (ta demande de ce soir)
+
+*« si je veux couper mon logo en deux parce que je veux le mettre trop en haut, je dois pouvoir »*
+
+| | Avant | Maintenant |
+|---|---|---|
+| tirer au-delà du haut, de la gauche, de la droite | il s'arrêtait au bord du papier | **il sort**, le papier le coupe, à l'écran comme sur le PDF |
+| ce qui reste sur la page | tout | 60 points au moins, ou sa moitié s'il est petit : ton doigt le reprend toujours |
+| le zoom | la largeur de la page | **trois pages**, comme le fond |
+| ce qu'il garde | le haut de la page | pareil : il reste dans l'en-tête, il ne descend pas sur le tableau |
+| le nom et les références | sous le logo | sous ce qui en reste |
+| le logo des services à la personne | à côté du tien | pareil, mais toujours entier sur le papier (la loi l'exige sur la pièce) |
+
+**Une seule règle pour ton logo et pour le fond**, au lieu de deux qui se ressemblaient : c'est la même borne qui sert à l'écran, au PDF et à la relecture en base.
+
+**Trouvé en le faisant** : un fond debout (une image plus haute que large), grandi au plus et monté tout en haut, aurait **disparu au rechargement**. Corrigé avec : c'est maintenant son plus grand côté qui fait trois pages, et une suite vérifie que toute place que tu peux donner se relit.
+
 ## Ce qui a été fait autrement que la planche
 
 | | Pourquoi |
@@ -56,6 +73,7 @@
 ## Ce que j'avais écrit et qui est faux maintenant
 
 - Le document du lot 1 disait : « Placer sur la page », *le bouton n'apparaît qu'avec un logo*. Il est maintenant toujours là.
+- Le lot 1 disait que le logo d'en-tête reste dans la page. Depuis ce soir, il en sort, sur ta demande.
 
 ## Trouvé en route
 
@@ -67,11 +85,11 @@ Le contrôle de style refusait trois gestes de l'écran (une façon d'écrire qu
 |---|---|
 | types | vert |
 | style | 0 erreur |
-| la règle des places (`test-places-du-papier`) | 69 cas verts |
+| la règle des places (`test-places-du-papier`) | 77 cas verts, dont sept rouges sur l'ancienne règle du logo |
 | la composition du texte (`test-texte-de-la-page`) | 14 cas verts |
-| le PDF (`test-logo-a-sa-place-pdf`) | 31 cas verts, dont l'arc, l'angle et l'opacité relus **dans** le PDF |
+| le PDF (`test-logo-a-sa-place-pdf`) | 33 cas verts, dont l'arc, l'angle et l'opacité relus **dans** le PDF, et le logo coupé par le papier |
 | code mort, tirets, flèches, couches, pansements, nom Cause, chartes, fichiers rangés | verts |
-| suite base, suite navigateur (texte, gras, Arvo, arc, fond, ton image, « Mon logo », L'allure) | **écrites, pas jouées** |
+| suite base, suite navigateur (texte, gras, Arvo, arc, fond, ton image, « Mon logo », L'allure, le logo tiré au-delà du coin) | **écrites, pas jouées** |
 | les écrans | **pas regardés** : il faut le port 3000, donc ton « oui » |
 
 ## Ce qui reste ouvert
@@ -82,3 +100,4 @@ Le contrôle de style refusait trois gestes de l'écran (une façon d'écrire qu
 | **la page noire** que tu as vue en agrandissant le logo est réparée par une autre session (`sleepy-thompson`), pas encore sur `main`. Sans elle, le fond est caché sous la page noire sur « Placer mon logo » (le PDF et L'allure ne sont pas touchés). Les deux lots devraient partir ensemble | toi : une seule batterie pour les deux ? |
 | des mentions en bas de page aussi, ou seulement en haut comme la planche | toi |
 | l'écran où tu rédiges ton devis ne montre que ton premier logo, ni le texte ni le fond | une planche d'abord, si tu le veux |
+| l'aperçu de L'allure montre ton logo en petit : il ne montre pas la coupe (« Placer mon logo » et le PDF, si) | rien à faire, sauf si tu veux la voir là aussi |

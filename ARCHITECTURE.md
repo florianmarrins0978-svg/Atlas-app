@@ -39787,7 +39787,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **La facture fige la place** (`factures.doc_places`, à l'émission), comme l'allure (migration 0074) : `null` veut dire la place d'avant, que toute facture plus ancienne portait, donc aucune reprise de données. L'avoir reprend celle de sa facture.
 
-**Une borne ajoutée contre la planche** : elle ne bornait que la largeur, et son logo d'essai était en largeur. Un logo debout grandi au plus mesurait 2 381 points et envoyait le nom à y = −1 602. Le bas de la boîte, tournée comprise, s'arrête au milieu de la page (`BAS_MAX_EN_TETE`) ; un logo en largeur garde toute la largeur.
+**Une borne ajoutée contre la planche** : elle ne bornait que la largeur, et son logo d'essai était en largeur. Un logo debout grandi au plus mesurait 2 381 points et envoyait le nom à y = −1 602. Le bas de la boîte, tournée comprise, s'arrête au milieu de la page (`BAS_MAX_EN_TETE`) ; un logo en largeur garde toute la largeur (trois pages depuis le §679, qui le laisse sortir du papier).
 
 **Décoché « En tête de page »**, le logo quitte aussi l'écran où il rédige son devis (`devis-complet`), qui se présente comme le papier.
 
@@ -39854,7 +39854,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **Une colonne de plus seulement, pour une image (migration 0224, étendre seul).** `entreprises.fond_storage_key` et `fond_mime` rangent l'image que « Changer » donne au fond ; NULL, le fond porte son logo. Le texte n'a besoin d'aucune colonne : ses mots et son style vivent dans `doc_places.texte`, et la place du fond dans `doc_places.fond`, la même colonne que le §674.
 
-**`lirePlaces` relit les deux clés, contre une liste fermée.** Le fond se relit comme une image (jusqu'à trois largeurs de page, l'angle ramené, la visibilité bornée de 3 % à 60 %) ; au doigt, 60 points en restent toujours sur la page. Le texte, lui, **ne se corrige pas en silence** : une famille inconnue, une couleur illisible, plus de 120 signes, et c'est le texte entier qui n'est pas posé ; seules la taille (6 à 60 points) et l'arc (−100 à 100) se bornent. `fond.autre` ne se croit pas sur parole : `placerLesLogos` l'impose d'après la base (une clé d'image rangée, ou non), sans quoi un écran resté ouvert pourrait annoncer une image qui n'existe plus.
+**`lirePlaces` relit les deux clés, contre une liste fermée.** Le fond se relit comme une image (trois pages au plus par son plus grand côté, l'angle ramené, la visibilité bornée de 3 % à 60 %) ; au doigt, 60 points en restent toujours sur la page, ou sa moitié s'il est plus petit (§679). Le texte, lui, **ne se corrige pas en silence** : une famille inconnue, une couleur illisible, plus de 120 signes, et c'est le texte entier qui n'est pas posé ; seules la taille (6 à 60 points) et l'arc (−100 à 100) se bornent. `fond.autre` ne se croit pas sur parole : `placerLesLogos` l'impose d'après la base (une clé d'image rangée, ou non), sans quoi un écran resté ouvert pourrait annoncer une image qui n'existe plus.
 
 **Éteints, ils se gardent.** `placesAEcrire` ne rend `null` que s'il n'y a ni logo en plus, ni fond, ni texte, même éteints : ce qu'il a écrit et l'image qu'il a choisie l'attendent. « Remettre le logo comme aujourd'hui » éteint le fond et le texte sans effacer ses mots ; `commeAujourdhui` exige les deux éteints.
 
@@ -39875,3 +39875,25 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 **Rangée comme ses logos** : l'image du fond est servie par `api/fichiers` au seul compte de son entreprise (filtre écrit en clair, la fuite du 29 août), emportée par l'export et la fermeture du compte (`objets-stockes.ts`). « Mon logo » l'efface : rien ne la lit plus. **La facture fige la place du fond et du texte** comme celle du logo (`factures.doc_places`) ; l'image, comme les logos, ne se fige pas.
 
 **Tenu par** `scripts/test-places-du-papier.ts` (69 cas), `scripts/test-texte-de-la-page.ts` (14), `scripts/test-logo-a-sa-place-pdf.ts` (31, dont l'angle, l'arc et l'opacité relus DANS le PDF composé ; le composeur saboté six fois pour les voir rougir), et `scripts/test-placer-mon-logo-e2e.ts`, du doigt jusqu'à la base (texte, gras, police, arc, fond, son image, « Mon logo », L'allure), **écrit et pas encore joué**, comme `test-places-du-papier-db.ts`.
+
+## §679 : Le logo sort du papier, comme le fond ; une seule borne pour les deux images
+
+**9 décembre 2026, sa demande** : *« le logo, si je veux le zoomer en grand et pouvoir le monter et le coller tout en haut, tout à droite, tout à gauche du devis, je dois pouvoir, là je suis bloqué par la taille du carré. Or, des fois, l'image, elle se trouve 2-3 cm à l'intérieur du carré. Donc il faut que je puisse vraiment si je veux couper mon logo en deux parce que je veux le mettre trop en haut, je dois pouvoir. »*
+
+**Ce qui le bloquait** : `bornerTete` tenait la boîte du logo DANS le papier (bord à 0, largeur au plus celle de la page, et une réduction quand la boîte touchait les deux). Son image porte souvent un cadre vide autour du dessin : collée au bord, la boîte laissait le dessin à deux ou trois centimètres du bord, et rien ne permettait d'aller plus loin.
+
+**La racine : une seule borne pour une image posée** (`bornerImage`, `src/lib/places-du-papier.ts`). Le logo et le fond la prennent tous deux ; chacun ne dit que sa largeur la plus petite et le plus bas que son haut puisse descendre.
+
+- **Son plus grand côté fait trois pages au plus** (`COTE_MAX_IMAGE`). Borné sur sa seule largeur, un fond debout montait à douze pages de haut : sa place sortait de ce que la base relit, et il disparaissait au rechargement, sans un mot. Le même défaut attendait le logo.
+- **Elle garde un morceau sur la page, dans chaque sens : 60 points, ou sa moitié si elle est plus petite** (`morceauGarde`). Une garde fixe de 60 points empêchait un logo de 34 points de haut, celui du jour, de toucher le bord du haut : la moitié, c'est *« couper mon logo en deux »* à toutes les tailles, et le doigt le reprend toujours (l'écran le touche sur 44 pixels au moins, et sa poignée revient sur la page, `coinVisible`).
+- **Le logo reste dans l'en-tête** : le haut de sa boîte à 240 points au plus, son bas au-dessus du milieu de la page (`BAS_MAX_EN_TETE`, §674). C'est donc par le haut, la gauche et la droite qu'il sort ; la réduction qui le faisait tenir dans la page est supprimée.
+
+**Le papier coupe, des deux côtés** : la page de « Placer mon logo » est en `overflow-hidden`, et le PDF ne peint rien hors de sa page. Ce qui reste du logo pousse l'en-tête comme un logo entier : `regleDeLEnTete` lit sa boîte, coupée ou non.
+
+**La lecture suit la borne** (`horsDePortee`, partagé par `lirePlace` et `lireFond`). Les bornes tiennent toute place à moins de 2 200 points du papier ; `PORTEE` (deux fois `COTE_MAX_IMAGE`) les couvre, et `test-places-du-papier.ts` le prouve sur trente images, angles et places extrêmes : **toute place que les bornes donnent se relit**. Avant, une place de logo au-delà de deux largeurs ou d'une hauteur de page était refusée, donc une place qu'il avait donnée se serait perdue.
+
+**Le logo des services à la personne reste entier sur le papier** (R7232-19 l'exige sur la pièce) : à côté des siens, il prend leur haut, mais jamais au-dessus du papier (`placeDesServices`).
+
+**Ce qui n'a pas bougé** : le texte encadré reste dans la page, lisible (`bornerTexte`) ; l'aperçu de « L'allure » reste un résumé et ne montre pas la coupe.
+
+**Tenu par** `scripts/test-places-du-papier.ts` (77 cas, dont sept rouges sur l'ancienne règle), `scripts/test-logo-a-sa-place-pdf.ts` (33, dont deux rouges sur l'ancienne règle : le logo posé coupé, le nom sous ce qui en reste ; le logo des services sur le papier), et un cas de `scripts/test-placer-mon-logo-e2e.ts` qui tire le logo au-delà du coin et lit sa place en base, **écrit et pas encore joué**.

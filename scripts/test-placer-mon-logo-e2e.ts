@@ -376,6 +376,26 @@ async function main() {
     await page.locator('[data-atlas="allure-feuille-fond"]').waitFor({ state: "detached", timeout: 10_000 });
   });
 
+  // Sa demande du 9 décembre 2026 : *« couper mon logo en deux parce que je
+  // veux le mettre trop en haut »*. Son geste : tirer au-delà du coin du papier.
+  await cas("tiré au-delà du haut et de la gauche, il sort du papier, et la base garde sa place", async () => {
+    await page.click('[data-atlas="logo-placer"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure/placer`, { timeout: 30_000 });
+    await attendreLaPage(page);
+    const papier = await page.locator('[data-atlas="placer-page"]').boundingBox();
+    const logo = await page.locator('[data-atlas="placer-logo"]').boundingBox();
+    assert.ok(papier && logo, "la page ou le logo ne se mesure pas");
+    await glisser(page, 4 - (logo.x + logo.width / 2), Math.max(2, papier.y - 30) - (logo.y + logo.height / 2));
+    const lu = await attendreEnBase(placesEnBase, (p) => (p?.tete?.x ?? 0) < 0 && (p?.tete?.t ?? 0) < 0);
+    assert.ok((lu?.tete?.x ?? 0) < 0 && (lu?.tete?.t ?? 0) < 0, `place en base : x ${lu?.tete?.x}, t ${lu?.tete?.t}`);
+    // À l'écran aussi : il dépasse de la page, qui le coupe.
+    const coupe = await page.locator('[data-atlas="placer-logo"]').boundingBox();
+    assert.ok(coupe && coupe.x < papier.x && coupe.y < papier.y, "à l'écran, le logo est resté dans la page");
+    await page.screenshot({ path: `${CAPTURES}/placer-logo-coupe.png` });
+    await page.click('[aria-label="Retour"]');
+    await page.waitForURL(`${BASE}/reglages/documents/allure`, { timeout: 30_000 });
+  });
+
   // **Ses mots et son image se gardent** (`placesAEcrire`) : la place ne
   // s'efface plus en `null`, mais la page redevient celle d'aujourd'hui.
   await cas("« Remettre le logo comme aujourd'hui » rend la page du jour, garde ses mots, et le bouton s'en va", async () => {

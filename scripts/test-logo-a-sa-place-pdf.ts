@@ -247,6 +247,29 @@ async function main() {
     assert.equal(trace.textes.find((t) => t.contenu === "Tonte et ramassage")?.page, 1, "la première ligne est partie en page 2");
   });
 
+  // Sa demande du 9 décembre : *« couper mon logo en deux parce que je veux le
+  // mettre trop en haut »*. Le papier coupe ce qui sort ; ce qui reste pousse
+  // l'en-tête comme un logo entier.
+  await cas("collé au-delà du haut et de la gauche : posé coupé par le papier, le nom passe sous ce qui en reste", async () => {
+    // `archivable` : la pièce sans son verrou, dont le flux se relit en clair.
+    const { pdf, trace } = await composerFacturePdf(FACTURE, { logo: LOGO, places: placee({ x: -40, t: -20, w: 300 }), archivable: true });
+    const l = trace.logos[0];
+    assert.ok(Math.abs(l.x + 40) < 0.01, `le logo est revenu dans le papier (x=${l.x})`);
+    assert.ok(Math.abs(l.y + l.hauteur - (HAUTEUR_PAGE + 20)) < 0.01, `le haut du logo est revenu sur la page (y=${l.y + l.hauteur})`);
+    const [image] = await imagesDuPdf(pdf);
+    assert.ok(image, "aucune image dans le PDF");
+    assert.ok(Math.abs(image.centre.x - (-40 + 150)) < 0.01, `centre x ${image.centre.x}`);
+    assert.ok(nomDe(trace)!.y + 9 <= l.y + 0.01, `le nom (y=${nomDe(trace)!.y}) passe sur le logo (bas y=${l.y})`);
+  });
+
+  await cas("coupé par le haut, le logo des services reste entier sur le papier", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, { logo: LOGO, servicesALaPersonne: SAP, places: placee({ x: 100, t: -20, w: 300 }) });
+    const [sien, sap] = trace.logos;
+    assert.ok(sien.y + sien.hauteur > HAUTEUR_PAGE, "le sien n'est pas coupé");
+    assert.ok(sap.y + sap.hauteur <= HAUTEUR_PAGE + 0.01 && sap.y >= 0, `le logo des services sort du papier (haut y=${sap.y + sap.hauteur})`);
+    assert.ok(sap.x >= sien.x + sien.largeur + 12 - 0.01, "le logo des services touche le sien");
+  });
+
   await cas("tourné de 30 degrés : l'image est tournée DANS le PDF, autour du centre qu'il a choisi", async () => {
     const places = placee({ x: 200, t: 60, w: 160, a: 30 });
     // `archivable` : la pièce sans son verrou, dont le flux se relit en clair.

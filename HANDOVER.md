@@ -6,6 +6,7 @@ Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-
 
 - **le texte se compose dans `src/lib/texte-de-la-page.ts`, et nulle part ailleurs** : l'écran et le PDF ne diffèrent que par la mesure d'une lettre (toile ou `fontkit`, le même fichier) ; une seconde composition lui montrerait une boîte que son devis n'a pas ;
 - **`fond.autre` vient de la base** (`placerLesLogos`), jamais de l'écran ;
+- **le logo et le fond n'ont qu'une borne, `bornerImage`** (§679) : trois pages au plus par le plus grand côté, 60 points (ou la moitié) toujours sur la page, et la lecture (`horsDePortee`) couvre tout ce qu'elle donne. Une borne ajoutée ailleurs, à l'écran ou dans le PDF, l'empêcherait de couper son logo comme il l'a demandé ;
 - **éteints, le fond et le texte se gardent** (`placesAEcrire`) : « Remettre » ne doit pas effacer ses mots ;
 - **un style de texte invalide n'est pas corrigé, il n'est pas posé** (`lireTexte`) ; seules la taille et l'arc se bornent ;
 - **dans un composant client, aucune fonction qui touche une référence ne s'appelle pendant le dessin** : un gestionnaire s'écrit en ligne (`onKeyDown={(ev) => auClavier(c, ev)}`), un morceau répété devient un composant (`Curseur`). Le contrôle de style le refuse, à raison ;

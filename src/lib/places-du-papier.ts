@@ -76,13 +76,38 @@ const OPACITE_FOND_MAX = 0.6;
 export const OPACITE_FOND_DU_JOUR = 0.12;
 
 /**
- * Le fond grandit jusqu'à trois fois la page et peut en déborder : le papier
- * le coupe. Il en garde toujours un morceau (`FOND_GARDE`), pour qu'on puisse
- * le reprendre du doigt.
+ * Une image posée (le logo, le fond) grandit jusqu'à trois pages par son plus
+ * grand côté et peut sortir du papier, qui la coupe. Elle en garde toujours un
+ * morceau (`morceauGarde`), pour qu'on puisse la reprendre du doigt.
+ *
+ * Le logo en a eu besoin le 9 décembre 2026 : *« si je veux couper mon logo en
+ * deux parce que je veux le mettre trop en haut, je dois pouvoir »*. Son image
+ * porte parfois deux ou trois centimètres de vide autour du dessin ; arrêtée
+ * au bord du papier, la boîte laissait le dessin loin du bord.
+ *
+ * C'est le plus grand côté qui se borne, pas la largeur : borné sur sa
+ * largeur, un fond debout montait à douze pages de haut, et sa place sortait
+ * de ce que la base relit (`PORTEE`).
  */
+const COTE_MAX_IMAGE = 3 * LARGEUR_PAGE;
+
+/**
+ * Ce qu'une image garde sur la page, dans un sens : 60 points, ou sa moitié
+ * si elle est plus petite. Une garde fixe empêchait un logo de 34 points de
+ * haut de toucher le bord du papier ; la moitié, c'est *« couper mon logo en
+ * deux »*, à toutes les tailles.
+ */
+const morceauGarde = (cote: number) => Math.min(60, cote / 2);
+
+/**
+ * Au-delà, ce n'est pas une place qu'il a pu donner : la base a été écrite
+ * par autre chose que l'écran. Les bornes tiennent toute place à moins de
+ * 2 200 points du papier (le centre d'une boîte de trois pages au plus, qui
+ * garde un morceau sur la page) ; deux fois `COTE_MAX_IMAGE` les couvre.
+ */
+const PORTEE = 2 * COTE_MAX_IMAGE;
+
 const FOND_LARGEUR_MIN = 60;
-const FOND_LARGEUR_MAX = 3 * LARGEUR_PAGE;
-const FOND_GARDE = 60;
 
 /** Le texte grandit par sa taille, en points ; il s'écrit en 120 signes au plus. */
 export const TEXTE_TAILLE_MIN = 6;
@@ -232,26 +257,35 @@ export function placeDuJour(largeur: number, hauteur: number): PlaceDuLogo {
 }
 
 /**
- * Les bornes du logo d'en-tête. **Sa demande du 8 décembre : « je veux que le
- * logo soit vraiment sur les bords, il faut me laisser le zoomer encore
- * plus ».** Il va jusqu'au bord du papier et jusqu'à toute sa largeur ; il
- * reste en haut de la page. Le rapport de l'image ne change jamais.
+ * Les bornes d'une image posée : son plus grand côté, sa boîte (tournée
+ * comprise) qui garde un morceau sur la page, et le plus bas que son haut
+ * puisse descendre, propre à chacune. Le rapport de l'image ne change jamais.
  */
-export function bornerTete<T extends PlaceImage>(r: T, rapport: number): T {
-  let w = borne(r.w, HAUTEUR_MIN * rapport, LARGEUR_PAGE);
-  let b = boite({ ...r, w, h: w / rapport });
-  // Sa boîte, tournée comprise, tient dans la largeur et dans la moitié haute.
-  const reduction = Math.min(1, LARGEUR_PAGE / b.w, BAS_MAX_EN_TETE / b.h);
-  if (reduction < 1) {
-    w *= reduction;
-    b = boite({ ...r, w, h: w / rapport });
-  }
+function bornerImage<T extends PlaceImage>(
+  r: T,
+  rapport: number,
+  largeurMin: number,
+  hautMax: (hauteurDeLaBoite: number) => number
+): T {
+  const w = borne(r.w, largeurMin, COTE_MAX_IMAGE * Math.min(1, rapport));
+  const b = boite({ ...r, w, h: w / rapport });
   return {
     ...r,
     w,
-    x: r.x + borne(b.x, 0, LARGEUR_PAGE - b.w) - b.x,
-    t: r.t + borne(b.t, 0, Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - b.h)) - b.t,
+    x: r.x + borne(b.x, morceauGarde(b.w) - b.w, LARGEUR_PAGE - morceauGarde(b.w)) - b.x,
+    t: r.t + borne(b.t, morceauGarde(b.h) - b.h, hautMax(b.h)) - b.t,
   };
+}
+
+/**
+ * Les bornes du logo d'en-tête. **Ses demandes du 8 décembre (« je veux que
+ * le logo soit vraiment sur les bords, il faut me laisser le zoomer encore
+ * plus ») et du 9 (« couper mon logo en deux »).** Il sort du papier par le
+ * haut, la gauche ou la droite ; il reste dans l'en-tête, le bas de sa boîte
+ * au-dessus du milieu de la page.
+ */
+export function bornerTete<T extends PlaceImage>(r: T, rapport: number): T {
+  return bornerImage(r, rapport, HAUTEUR_MIN * rapport, (h) => Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - h));
 }
 
 /** Le logo d'aujourd'hui, à un demi-centième près : ni texte, ni fond, ni rien de déplacé. */
@@ -343,6 +377,11 @@ export function estUnIdentifiantDeLogo(id: unknown): id is string {
   return typeof id === "string" && IDENTIFIANT.test(id);
 }
 
+/** Une image plus grande que les bornes ne la laissent, ou plus loin du papier. */
+function horsDePortee(x: number, t: number, w: number): boolean {
+  return w <= 0 || w > COTE_MAX_IMAGE || Math.abs(x) > PORTEE || Math.abs(t) > PORTEE;
+}
+
 /** Une place de logo relue, ou `null`. Seules les clés connues passent. */
 function lirePlace(brut: unknown): PlaceDuLogo | null {
   if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
@@ -351,9 +390,7 @@ function lirePlace(brut: unknown): PlaceDuLogo | null {
   if (!nombres.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
   if (typeof visible !== "boolean") return null;
   const [nx, nt, nw, na, ni] = nombres as number[];
-  // Hors de la page, ce n'est pas une place qu'il a pu donner : la base a été
-  // écrite par autre chose que l'écran.
-  if (nw <= 0 || nw > LARGEUR_PAGE * 2 || Math.abs(nx) > LARGEUR_PAGE * 2 || Math.abs(nt) > HAUTEUR_PAGE) return null;
+  if (horsDePortee(nx, nt, nw)) return null;
   return { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_MIN, OPACITE_MAX), visible };
 }
 
@@ -365,7 +402,7 @@ function lireFond(brut: unknown): PlaceDuFond | null {
   if (!nombres.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
   if (typeof visible !== "boolean" || typeof autre !== "boolean") return null;
   const [nx, nt, nw, na, ni] = nombres as number[];
-  if (nw <= 0 || nw > FOND_LARGEUR_MAX * 1.5 || Math.abs(nx) > FOND_LARGEUR_MAX * 1.5 || Math.abs(nt) > HAUTEUR_PAGE * 4) return null;
+  if (horsDePortee(nx, nt, nw)) return null;
   return { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_FOND_MIN, OPACITE_FOND_MAX), visible, autre };
 }
 
@@ -632,10 +669,12 @@ export function placeDesServices(siens: Boite[], taille: { largeur: number; haut
   const t0 = Math.min(...siens.map((b) => b.t));
   const x1 = Math.max(...siens.map((b) => b.x + b.w));
   const t1 = Math.max(...siens.map((b) => b.t + b.h));
+  // Les siens peuvent sortir du papier par le haut ; lui reste entier dessus.
+  const t = Math.max(t0, 0);
   const aDroite = x1 + ECART_ENTRE_LOGOS;
-  if (aDroite + w <= LARGEUR_PAGE - MARGE_PAGE) return { x: aDroite, t: t0, w, h, a: 0 };
+  if (aDroite + w <= LARGEUR_PAGE - MARGE_PAGE) return { x: aDroite, t, w, h, a: 0 };
   const aGauche = x0 - ECART_ENTRE_LOGOS - w;
-  if (aGauche >= MARGE_PAGE) return { x: aGauche, t: t0, w, h, a: 0 };
+  if (aGauche >= MARGE_PAGE) return { x: aGauche, t, w, h, a: 0 };
   return { x: borne(x0, 0, LARGEUR_PAGE - w), t: t1 + ECART_ENTRE_LOGOS, w, h, a: 0 };
 }
 
@@ -784,16 +823,9 @@ export function fondDuJour(rapport: number, autre = false): PlaceDuFond {
   return { x: (LARGEUR_PAGE - w) / 2, t: 440 - h / 2, w, a: 0, intensite: OPACITE_FOND_DU_JOUR, visible: true, autre };
 }
 
-/** Les bornes du fond : de 60 points à trois pages de large, et un morceau toujours sur la page. */
+/** Les bornes du fond : de 60 points de large à trois pages, et il descend jusqu'au bas du papier. */
 export function bornerFond<T extends PlaceImage>(r: T, rapport: number): T {
-  const w = borne(r.w, FOND_LARGEUR_MIN, FOND_LARGEUR_MAX);
-  const b = boite({ ...r, w, h: w / rapport });
-  return {
-    ...r,
-    w,
-    x: r.x + borne(b.x, FOND_GARDE - b.w, LARGEUR_PAGE - FOND_GARDE) - b.x,
-    t: r.t + borne(b.t, FOND_GARDE - b.h, HAUTEUR_PAGE - FOND_GARDE) - b.t,
-  };
+  return bornerImage(r, rapport, FOND_LARGEUR_MIN, (h) => HAUTEUR_PAGE - morceauGarde(h));
 }
 
 /**

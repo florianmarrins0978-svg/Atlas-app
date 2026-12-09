@@ -109,7 +109,7 @@
 </tr>
 <tr>
 <td>glisser, grandir jusqu'à trois fois la page, déborder</td>
-<td>fait, 60 points en restent toujours sur la page</td>
+<td>fait, 60 points (ou sa moitié, s'il est petit) en restent toujours sur la page</td>
 <td><code>places-du-papier.ts</code></td>
 </tr>
 <tr>
@@ -203,6 +203,47 @@
 </tbody></table></div>
 <p><strong>Une facture partie garde le fond et le texte du jour de son envoi</strong>, comme le logo.</p>
 <p><strong>Sans rien allumé, ton devis reste celui d'avant, au point près.</strong> Une suite le vérifie.</p>
+<h2 id="ton-logo-coupé-par-le-papier-ta-demande-de-ce-soir">Ton logo coupé par le papier (ta demande de ce soir)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>« si je veux couper mon logo en deux parce que je veux le mettre trop en haut, je dois pouvoir »</em></p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Avant</th>
+<th>Maintenant</th>
+</tr></thead><tbody>
+<tr>
+<td>tirer au-delà du haut, de la gauche, de la droite</td>
+<td>il s'arrêtait au bord du papier</td>
+<td><strong>il sort</strong>, le papier le coupe, à l'écran comme sur le PDF</td>
+</tr>
+<tr>
+<td>ce qui reste sur la page</td>
+<td>tout</td>
+<td>60 points au moins, ou sa moitié s'il est petit : ton doigt le reprend toujours</td>
+</tr>
+<tr>
+<td>le zoom</td>
+<td>la largeur de la page</td>
+<td><strong>trois pages</strong>, comme le fond</td>
+</tr>
+<tr>
+<td>ce qu'il garde</td>
+<td>le haut de la page</td>
+<td>pareil : il reste dans l'en-tête, il ne descend pas sur le tableau</td>
+</tr>
+<tr>
+<td>le nom et les références</td>
+<td>sous le logo</td>
+<td>sous ce qui en reste</td>
+</tr>
+<tr>
+<td>le logo des services à la personne</td>
+<td>à côté du tien</td>
+<td>pareil, mais toujours entier sur le papier (la loi l'exige sur la pièce)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Une seule règle pour ton logo et pour le fond</strong>, au lieu de deux qui se ressemblaient : c'est la même borne qui sert à l'écran, au PDF et à la relecture en base.</p>
+<p><strong>Trouvé en le faisant</strong> : un fond debout (une image plus haute que large), grandi au plus et monté tout en haut, aurait <strong>disparu au rechargement</strong>. Corrigé avec : c'est maintenant son plus grand côté qui fait trois pages, et une suite vérifie que toute place que tu peux donner se relit.</p>
 <h2 id="ce-qui-a-été-fait-autrement-que-la-planche">Ce qui a été fait autrement que la planche</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -234,6 +275,7 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>Le document du lot 1 disait : « Placer sur la page », <em>le bouton n'apparaît qu'avec un logo</em>. Il est maintenant toujours là.</li>
+<li>Le lot 1 disait que le logo d'en-tête reste dans la page. Depuis ce soir, il en sort, sur ta demande.</li>
 </ul>
 <h2 id="trouvé-en-route">Trouvé en route</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
@@ -254,7 +296,7 @@
 </tr>
 <tr>
 <td>la règle des places (<code>test-places-du-papier</code>)</td>
-<td>69 cas verts</td>
+<td>77 cas verts, dont sept rouges sur l'ancienne règle du logo</td>
 </tr>
 <tr>
 <td>la composition du texte (<code>test-texte-de-la-page</code>)</td>
@@ -262,14 +304,14 @@
 </tr>
 <tr>
 <td>le PDF (<code>test-logo-a-sa-place-pdf</code>)</td>
-<td>31 cas verts, dont l'arc, l'angle et l'opacité relus <strong>dans</strong> le PDF</td>
+<td>33 cas verts, dont l'arc, l'angle et l'opacité relus <strong>dans</strong> le PDF, et le logo coupé par le papier</td>
 </tr>
 <tr>
 <td>code mort, tirets, flèches, couches, pansements, nom Cause, chartes, fichiers rangés</td>
 <td>verts</td>
 </tr>
 <tr>
-<td>suite base, suite navigateur (texte, gras, Arvo, arc, fond, ton image, « Mon logo », L'allure)</td>
+<td>suite base, suite navigateur (texte, gras, Arvo, arc, fond, ton image, « Mon logo », L'allure, le logo tiré au-delà du coin)</td>
 <td><strong>écrites, pas jouées</strong></td>
 </tr>
 <tr>
@@ -298,6 +340,10 @@
 <tr>
 <td>l'écran où tu rédiges ton devis ne montre que ton premier logo, ni le texte ni le fond</td>
 <td>une planche d'abord, si tu le veux</td>
+</tr>
+<tr>
+<td>l'aperçu de L'allure montre ton logo en petit : il ne montre pas la coupe (« Placer mon logo » et le PDF, si)</td>
+<td>rien à faire, sauf si tu veux la voir là aussi</td>
 </tr>
 </tbody></table></div>
 </main>
