@@ -39545,6 +39545,8 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 **Tenu par** `scripts/test-retour-de-veille.ts` (la règle) et `scripts/test-page-figee-au-retour-e2e.ts` (son geste : l'accueil, six minutes, la relecture retenue, « Planning »). La même séquence, sur la mini appli : sans la garde, toujours sur l'accueil douze secondes après le toucher ; avec, le planning.
 
+**Corrigé le 9 décembre 2026 : la suite ne mesurait rien jusque-là.** Son script de page tombait sur le `__name` de `tsx` (la page ne passait jamais « cachée »), et partie dans la foulée du chargement, la page revenait dans le repos de deux secondes de `VeilleDesNouvelles` : aucune relecture, donc rien à retenir. Elle attend désormais quatre secondes sur l'accueil (sa séquence : il regarde avant de partir), et sa patience est `DELAI_SANS_CHANGEMENT_MS` plus sept secondes. Mesuré sur la vraie appli : avec la garde, le planning à 8 s ; sans elle (version bâtie à part), toujours sur l'accueil à 18 s, et le planning à 26 s seulement. L'ancienne patience de 25 s laissait donc passer la page sans garde.
+
 **Ce qui reste ouvert** : que l'iPhone guérisse avec un chargement entier, alors qu'il ne guérissait pas d'une requête. Pas vérifiable ici : seul son téléphone le dira. Si la page se fige encore, la cause est plus bas que la page, et c'est là qu'il faudra chercher.
 
 ## §666 : À l'ouverture de l'icône sans session, la page se redemande une fois

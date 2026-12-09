@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-09
+
+- **La suite de la page figée mesure enfin la garde** (`scripts/test-page-figee-au-retour-e2e.ts`). Elle n'avait jamais rien mesuré : son script de page, écrit en fonction, tombait sur le `__name` de `tsx` et la page ne se croyait jamais cachée ; puis, partie dans la foulée du chargement, la page revenait dans les deux secondes de repos de `VeilleDesNouvelles`, et aucune relecture ne partait. Corrigée : script en chaîne, quatre secondes sur l'accueil avant de partir, et une patience bornée au délai de la garde plus sept secondes. **Vue rougir** sur une version bâtie sans la garde (toujours sur l'accueil 18 s après le toucher ; le planning n'y arrive qu'à 26 s), **verte deux fois** avec (8 s). Ce que la patience de 25 s évitait de voir : sans garde, la page finissait aussi par s'ouvrir, et le contrôle ne distinguait rien.
+
 ## 2026-12-08
 
 - **L'évacuation suit le travail que le modèle a compris, même sans un mot commun** (sa réponse du 8 décembre, *« tu peux le faire si tu veux »*, à la limite laissée par le rattachement par les mots). Le modèle, qui lit la phrase, nomme le travail qu'une évacuation, un broyage ou un billonnage sert (`accompagne`) ; la confirmation du brouillon en fait un lien en base (`prestations.accompagne_id`, migration 0218, colonne vide ajoutée, renvoi qui porte l'entreprise, `SET NULL` à la suppression du travail) ; `lignesVendables` suit ce lien d'abord, puis les mots (lecture sans modèle, prestations d'avant), puis la ligne principale. La règle du lien est pure (`src/lib/accessoire-et-son-travail.ts`) : un nom qui désigne un seul travail de la même dictée, sinon rien. `test-accessoire-et-son-travail.ts` vu rouge avant ; `test-accessoire-lie-db.ts` (dictée, lien, devis, suppression, autre entreprise) **pas encore joué** : il vide la base, il partira avec la batterie. `ARCHITECTURE.md` §664. Le rendu du vrai modèle reste à juger sur son espace.

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import type { Route } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
+import { DELAI_SANS_CHANGEMENT_MS } from "../src/lib/retour-de-veille";
 
 /**
  * LA PAGE INERTE AU RETOUR — son geste, dans un vrai navigateur.
@@ -27,8 +28,15 @@ import { ADRESSE } from "./_adresse";
 
 const BASE = ADRESSE;
 const ABSENCE_MS = 6 * 60_000;
-/** La garde rouvre au bout de huit secondes ; le reste est la page qui se charge. */
-const PATIENCE_MS = 25_000;
+/**
+ * Comptée APRÈS les trois secondes d'observation : la garde rouvre à
+ * `DELAI_SANS_CHANGEMENT_MS` du toucher, et la page entière se charge en quelques
+ * secondes. **Pas plus large** : sans la garde, le planning finit aussi par
+ * s'ouvrir, au bout de 26 s (vu le 9 décembre 2026 sur une version bâtie sans
+ * elle). Une patience de 25 s le laissait passer au vert, et le contrôle ne
+ * distinguait plus rien.
+ */
+const PATIENCE_MS = DELAI_SANS_CHANGEMENT_MS + 7_000;
 
 async function main() {
   const navigateur = await lancerNavigateur();
@@ -36,13 +44,18 @@ async function main() {
   // Le navigateur sans tête ne se cache jamais : on lui fait dire « caché »
   // puis « visible », comme un téléphone qu'on quitte et qu'on reprend. Posé
   // avant tout script de la page, la garde lit cette valeur dès son chargement.
-  await contexte.addInitScript(() => {
-    (window as unknown as { __visibilite: string }).__visibilite = "visible";
+  //
+  // **En chaîne, et non en fonction** (`e2e-browser.ts`) : `tsx` nomme le
+  // `get` par `__name`, qui n'existe pas dans la page. Écrit en fonction, le
+  // script tombait avant de poser la propriété, la page ne se croyait jamais
+  // cachée, et rien ne partait au retour : rouge le 9 décembre 2026.
+  await contexte.addInitScript(`
+    window.__visibilite = "visible";
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
-      get: () => (window as unknown as { __visibilite: string }).__visibilite,
+      get: function () { return window.__visibilite; },
     });
-  });
+  `);
   // L'horloge de la page, pour que six minutes passent sans les attendre.
   await contexte.clock.install();
   const page = await contexte.newPage();
@@ -53,6 +66,11 @@ async function main() {
   await page.click('button[type="submit"]');
   await page.waitForURL(`${BASE}/`, { timeout: 15_000 });
   await page.waitForLoadState("networkidle");
+  // **Il regarde l'accueil avant de partir.** Le chargement donne un `focus`,
+  // et la veille ne relit pas deux fois en deux secondes (`REPOS_MS`) : partie
+  // dans la foulée, la page revenait dans ce repos, rien ne partait, et le
+  // contrôle ne mesurait rien (vu le 9 décembre 2026).
+  await page.waitForTimeout(4000);
 
   // Ce que le téléphone perd : la relecture de l'accueil partie au retour.
   let armee = false;
