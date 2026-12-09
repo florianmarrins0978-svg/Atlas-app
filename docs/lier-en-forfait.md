@@ -32,13 +32,37 @@ qu'elle fonctionne, et corrige à la racine »*.
 | deux TVA différentes | un forfait n'a qu'un taux ; fondre 10 % dans 20 % changerait ce que paie le client |
 | un devis déjà parti | il ne se retouche plus, comme le reste de l'écran |
 
+## Ta question : les anciennes lignes reviennent-elles ?
+
+**Elles revenaient, et c'est corrigé.** Le défaut était plus ancien que le
+forfait : un devis sans aucune ligne, en face d'une dictée, se refabriquait
+tout seul en rouvrant la page. Tout lier en un forfait puis le supprimer
+(ou retirer chaque ligne à la croix) ramenait toute la dictée.
+
+Désormais, une dictée qui a déjà fait ton devis ne le refait plus, même s'il
+est vide : c'est ton choix. Une dictée **nouvelle** refait bien le devis.
+
+Joué dans le navigateur, sur téléphone, en vérifiant la base à chaque étape :
+
+| Geste | Lignes du devis |
+|---|---|
+| départ | 6 |
+| lier 3 lignes | le forfait + 3 |
+| recharger, puis Aperçu | le forfait + 3, rien ne revient |
+| Délier, puis Aperçu | les 6 d'origine, à leur place |
+| tout lier, supprimer le forfait | 0 |
+| recharger, puis Aperçu | **0, la dictée ne revient pas** |
+
 ## Vérifié, avec les chiffres
 
 | Contrôle | Résultat |
 |---|---|
 | `test-lier-en-forfait.ts` (la règle, sans base) | 18 cas verts |
 | `test-lier-en-forfait-db.ts` (en base, sous le rôle de l'appli, RLS comprise) | 11 cas verts ; **vu rougir** sur deux sabotages (prestations non déplacées, devis parti non refusé) |
-| `test-lier-en-forfait-e2e.ts` (par son geste, téléphone 390 × 664) | 8 cas verts |
+| `test-lier-en-forfait-e2e.ts` (par son geste, téléphone 390 × 664) | 9 cas verts ; le dernier (tout retirer, Aperçu, recharger) **vu rougir** sur l'ancienne règle |
+| `test-devis-a-preparer.ts`, `test-note-vocale-repo.ts` | verts ; le cas neuf de chacune **vu rougir** d'abord |
+| `test-migration-0226-base-habitee.ts` (la migration sur une base qui a vécu, sous RLS) | 4 cas verts ; **vu rougir** sans la levée de la RLS |
+| suites voisines de la dictée (`test-ia-01-actions`, `test-ia-04-devis-prep`, `test-proposition-prix`, `test-ia-01-repo`, `test-note-vocale-envoi-db`) | vertes |
 | PDF du client, relu | les trois tâches sur trois lignes, « 1 forfait », total HT, « dont main d'œuvre » et TVA identiques à avant |
 | types, lint, tirets, flèches, couches, code mort, pansements, chartes | verts |
 | **batterie entière** | **pas jouée** : elle attend ton « oui » |
@@ -60,6 +84,9 @@ qu'elle fonctionne, et corrige à la racine »*.
   avant livraison** : un forfait est une ligne à plusieurs travaux, et la règle
   qui décide déjà de ce cas (`prixAttribuable`) suffit. Deux règles pour la
   même question finissent par diverger.
+- En liant, l'ordre des prestations sous le forfait tenait du hasard de la
+  base (trouvé par la suite en base, qui a rougi en la rejouant). Corrigé :
+  elles suivent l'ordre des lignes.
 - Le test du bouton « Main d'œuvre » écrit plus tôt aujourd'hui faisait rougir
   les types : corrigé (une ligne), dans son propre lot.
 

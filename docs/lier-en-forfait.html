@@ -140,6 +140,40 @@
 <td>il ne se retouche plus, comme le reste de l'écran</td>
 </tr>
 </tbody></table></div>
+<h2 id="ta-question--les-anciennes-lignes-reviennent-elles-">Ta question : les anciennes lignes reviennent-elles ?</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Elles revenaient, et c'est corrigé.</strong> Le défaut était plus ancien que le forfait : un devis sans aucune ligne, en face d'une dictée, se refabriquait tout seul en rouvrant la page. Tout lier en un forfait puis le supprimer (ou retirer chaque ligne à la croix) ramenait toute la dictée.</p>
+<p>Désormais, une dictée qui a déjà fait ton devis ne le refait plus, même s'il est vide : c'est ton choix. Une dictée <strong>nouvelle</strong> refait bien le devis.</p>
+<p>Joué dans le navigateur, sur téléphone, en vérifiant la base à chaque étape :</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Geste</th>
+<th>Lignes du devis</th>
+</tr></thead><tbody>
+<tr>
+<td>départ</td>
+<td>6</td>
+</tr>
+<tr>
+<td>lier 3 lignes</td>
+<td>le forfait + 3</td>
+</tr>
+<tr>
+<td>recharger, puis Aperçu</td>
+<td>le forfait + 3, rien ne revient</td>
+</tr>
+<tr>
+<td>Délier, puis Aperçu</td>
+<td>les 6 d'origine, à leur place</td>
+</tr>
+<tr>
+<td>tout lier, supprimer le forfait</td>
+<td>0</td>
+</tr>
+<tr>
+<td>recharger, puis Aperçu</td>
+<td><strong>0, la dictée ne revient pas</strong></td>
+</tr>
+</tbody></table></div>
 <h2 id="vérifié-avec-les-chiffres">Vérifié, avec les chiffres</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -156,7 +190,19 @@
 </tr>
 <tr>
 <td><code>test-lier-en-forfait-e2e.ts</code> (par son geste, téléphone 390 × 664)</td>
-<td>8 cas verts</td>
+<td>9 cas verts ; le dernier (tout retirer, Aperçu, recharger) <strong>vu rougir</strong> sur l'ancienne règle</td>
+</tr>
+<tr>
+<td><code>test-devis-a-preparer.ts</code>, <code>test-note-vocale-repo.ts</code></td>
+<td>verts ; le cas neuf de chacune <strong>vu rougir</strong> d'abord</td>
+</tr>
+<tr>
+<td><code>test-migration-0226-base-habitee.ts</code> (la migration sur une base qui a vécu, sous RLS)</td>
+<td>4 cas verts ; <strong>vu rougir</strong> sans la levée de la RLS</td>
+</tr>
+<tr>
+<td>suites voisines de la dictée (<code>test-ia-01-actions</code>, <code>test-ia-04-devis-prep</code>, <code>test-proposition-prix</code>, <code>test-ia-01-repo</code>, <code>test-note-vocale-envoi-db</code>)</td>
+<td>vertes</td>
 </tr>
 <tr>
 <td>PDF du client, relu</td>
@@ -182,6 +228,7 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
 <li>J'avais ajouté un refus pour qu'un forfait n'apprenne aucun prix. <strong>Retiré avant livraison</strong> : un forfait est une ligne à plusieurs travaux, et la règle qui décide déjà de ce cas (<code>prixAttribuable</code>) suffit. Deux règles pour la même question finissent par diverger.</li>
+<li>En liant, l'ordre des prestations sous le forfait tenait du hasard de la base (trouvé par la suite en base, qui a rougi en la rejouant). Corrigé : elles suivent l'ordre des lignes.</li>
 <li>Le test du bouton « Main d'œuvre » écrit plus tôt aujourd'hui faisait rougir les types : corrigé (une ligne), dans son propre lot.</li>
 </ul>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>

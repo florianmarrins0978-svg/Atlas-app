@@ -99,6 +99,29 @@ async function main() {
     await assert.rejects(() => lireObjet(ancienneCle));
   });
 
+  await test("Le devis préparé se range, et une dictée NOUVELLE le remet à préparer", async () => {
+    // Sa demande du 9 décembre 2026 : un devis qu'il a vidé ne refait pas sa
+    // dictée (`devisAPreparer`). Mais une dictée qu'il vient de refaire n'a
+    // encore fait aucun devis : elle doit pouvoir le préparer.
+    await notesRepo.marquerDevisPrepare(A, chantier.id);
+    assert.notEqual((await notesRepo.getNoteVocale(A, chantier.id))?.devisPrepareLe ?? null, null);
+
+    const objet = await enregistrerObjet(`chantiers/${chantier.id}/notes`, Buffer.from("audio-v3"), ".webm");
+    await notesRepo.enregistrerNoteVocale(A, chantier.id, {
+      storageKey: objet.storageKey,
+      mimeType: "audio/webm",
+      tailleOctets: objet.tailleOctets,
+      checksum: objet.checksum,
+      dureeSecondes: 12,
+    });
+    assert.equal((await notesRepo.getNoteVocale(A, chantier.id))?.devisPrepareLe, null);
+  });
+
+  await test("Isolation : B ne peut pas marquer le devis du chantier de A", async () => {
+    await notesRepo.marquerDevisPrepare(B, chantier.id);
+    assert.equal((await notesRepo.getNoteVocale(A, chantier.id))?.devisPrepareLe, null);
+  });
+
   await test("Isolation : B ne peut pas lire la note vocale du chantier de A", async () => {
     const note = await notesRepo.getNoteVocale(B, chantier.id);
     assert.equal(note, null);

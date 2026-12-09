@@ -1146,11 +1146,21 @@ export async function lierEnForfait(
     const regle = forfaitDesLignes(choisies, tauxDuDevis, piece.sans);
     if (!regle.ok) return regle;
 
-    const liens = await tx
-      .select({ lignePrixId: lignesPrixPrestations.lignePrixId, prestationId: lignesPrixPrestations.prestationId })
-      .from(lignesPrixPrestations)
-      .where(inArray(lignesPrixPrestations.lignePrixId, voulues))
-      .orderBy(asc(lignesPrixPrestations.ordre));
+    // **Les prestations suivent l'ordre des LIGNES, puis le leur.** Trier sur
+    // le seul rang du lien mêlait deux lignes dont chacune commence à 0 : la
+    // base rendait l'une ou l'autre en premier, au hasard (vu le 9 décembre
+    // 2026, `test-lier-en-forfait-db`).
+    const rangDeLigne = new Map(choisies.map((l, i) => [l.id, i]));
+    const liens = (
+      await tx
+        .select({
+          lignePrixId: lignesPrixPrestations.lignePrixId,
+          prestationId: lignesPrixPrestations.prestationId,
+          ordre: lignesPrixPrestations.ordre,
+        })
+        .from(lignesPrixPrestations)
+        .where(inArray(lignesPrixPrestations.lignePrixId, voulues))
+    ).sort((a, b) => rangDeLigne.get(a.lignePrixId)! - rangDeLigne.get(b.lignePrixId)! || a.ordre - b.ordre);
     const gardees: LigneDuForfait[] = choisies.map((l) => ({
       libelle: l.libelle,
       miseEnForme: l.miseEnForme ?? null,

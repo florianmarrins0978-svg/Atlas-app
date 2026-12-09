@@ -52,6 +52,8 @@ Sa planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-lie
 | la base | migration `0225_lignes_du_forfait.sql` (une colonne jsonb nullable, expand seul) ; `lierEnForfait`, `delierLeForfait` dans `lignes-prix.ts` ; suite `test-lier-en-forfait-db.ts` (11 cas, vue rougir sur deux sabotages) |
 | l'écran | `DevisCompletClient.tsx` ; suite `test-lier-en-forfait-e2e.ts` (8 cas, par son geste, téléphone 390 × 664) |
 
+**Et un devis vidé ne refait plus sa dictée** (même jour, sa demande : *« que ça ne me remette pas les anciennes lignes »*) : migration 0226, `devisAPreparer`, `ARCHITECTURE.md` §679. Parcours joué au navigateur : lier, recharger, aperçu, délier, tout lier puis supprimer, recharger, aperçu ; aucune ligne ne revient.
+
 **Reste, et c'est le seul geste qui manque** : niveau 3 (argent, schéma), donc `npm run verifier:avant-livraison`, sur son « oui », puis `main`.
 
 **Ce qui n'est pas tenu, et le sait** : un forfait repris par « Dernier devis » sur un autre chantier arrive comme une ligne ordinaire, sans « Délier » (les prestations ne suivent pas non plus une reprise, `reprendreLesLignesPrix`) ; pendant qu'une ligne est liée, sa leçon de prix n'existe plus (elle revient au « Délier »).

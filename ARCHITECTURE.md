@@ -39900,3 +39900,38 @@ la ligne, il couvrait le montant sur grand écran.
 sous le forfait ; l'écran le garde, parce que la part est juste (la somme de
 celles des lignes) et que c'est ce qui explique le prix.
 
+## §679 : Une dictée qui a fait son devis ne le refait plus, même vidé
+
+**Sa demande du 9 décembre 2026** : *« si on les supprime, qu'on les lie,
+qu'on les délie et qu'on clique sur aperçu, que ça ne me remette pas les
+anciennes lignes »*. Elles revenaient, et le défaut précédait le forfait :
+`devisAPreparer` refaisait le devis depuis la dictée dès qu'il n'avait plus
+aucune ligne. Tout lier en un forfait puis le retirer, ou retirer chaque ligne
+à la croix, ramenait la dictée entière (quinze lignes sur le chantier de
+démonstration, les anciennes et des phrases brutes).
+
+**Le vide ne disait pas assez** : il confondait « la chaîne n'a pas tourné »
+(le cas du 21 août, qu'il faut garder) et « il a tout retiré ». Le premier fait
+se range donc : `notes_vocales.devis_prepare_le` (migration 0226), posé par la
+chaîne au seul endroit où ses chemins se rejoignent (étape 4 de
+`chiffrerEtPreparer`, et seulement si des lignes existent), remis à vide par
+`enregistrerNoteVocale` quand une dictée neuve remplace l'ancienne. Une chaîne
+arrêtée à ses questions n'écrit rien et ne pose rien : elle repartira.
+
+**Écarté** : déduire le fait de la transcription réussie (une chaîne arrêtée à
+ses questions l'a aussi), ou du brouillon confirmé (il survit à une dictée
+refaite). Une colonne dit exactement ce qu'on veut savoir.
+
+**La migration rattrape les notes d'avant** dont le chantier porte des lignes,
+sous `NO FORCE` le temps de la transaction (les deux tables sont sous FORCE
+RLS, modèle 0087), et refuse de conclure s'il en reste une sans marque.
+`test-migration-0226-base-habitee.ts` la joue sur des lignes posées sous
+contexte ; sans le `NO FORCE`, elle rougit. **Ce qu'on y a appris** : la
+preuve écrite dans la migration est aveugle elle aussi quand la RLS l'est ;
+seule l'épreuve sur base habitée voit le défaut.
+
+**Au passage, un défaut du forfait** : `lierEnForfait` rangeait les
+prestations sous le forfait par le seul rang de leur lien, qui recommence à 0
+sur chaque ligne ; leur ordre tenait du hasard. Elles suivent désormais
+l'ordre des lignes, puis le leur.
+

@@ -134,6 +134,7 @@ export default async function DevisCompletPage({
 
   const aPreparer = devisAPreparer({
     aUneNoteVocale: note !== null,
+    dicteeDejaAuDevis: note?.devisPrepareLe != null,
     nombreDeLignes: lignes.length,
     statutDevis: devisRow.statut,
   });

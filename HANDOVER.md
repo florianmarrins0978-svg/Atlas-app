@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## UN DEVIS VIDÉ NE REFAIT PLUS SA DICTÉE (9 décembre 2026) : CODÉ SUR `claude/sharp-cerf-32axrw`, PAS EN LIGNE
+
+Le devis se refabriquait depuis la dictée dès qu'il n'avait plus de ligne (tout lier puis supprimer le forfait, ou la croix sur chaque ligne). `notes_vocales.devis_prepare_le` (migration 0226) dit que la chaîne a fait le devis ; `devisAPreparer` ne repart plus alors ; une dictée neuve remet la marque à vide. `ARCHITECTURE.md` §679. Même lot que le forfait, même batterie sur son « oui ».
+
 ## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : CODÉ SUR `claude/sharp-cerf-32axrw`, PAS EN LIGNE
 
 Pour reprendre : la règle est `src/lib/lier-en-forfait.ts` ; le dépôt `lierEnForfait` / `delierLeForfait` (`lignes-prix.ts`) relit les lignes en base et écrit tout dans une transaction ; l'écran ne passe que des identifiants (`lierEnForfaitAction`, `delierLeForfaitAction`). Le forfait est une ligne ordinaire : rien d'autre dans l'application n'a eu à changer (§678). Suites : `test-lier-en-forfait.ts`, `test-lier-en-forfait-db.ts`, `test-lier-en-forfait-e2e.ts`. Il manque la batterie (niveau 3), sur son « oui ».

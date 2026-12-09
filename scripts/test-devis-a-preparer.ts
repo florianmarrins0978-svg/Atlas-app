@@ -24,7 +24,7 @@ console.log("=== Le devis se prépare-t-il tout seul ? ===\n");
 
 cas("SON CAS : il a dicté, fermé l'application, et le devis est vide", () => {
   assert.equal(
-    devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 0, statutDevis: "brouillon" }),
+    devisAPreparer({ aUneNoteVocale: true, dicteeDejaAuDevis: false, nombreDeLignes: 0, statutDevis: "brouillon" }),
     true,
     "sa dictée resterait lettre morte, et il tomberait sur une feuille vide"
   );
@@ -33,21 +33,31 @@ cas("SON CAS : il a dicté, fermé l'application, et le devis est vide", () => {
 cas("sans dictée, un devis vide est SON choix — on n'y touche pas", () => {
   // C'est le bouton « Je rédige mon devis » : il veut une feuille blanche, et
   // lancer une chaîne qui n'a rien à lire l'attendrait pour rien.
-  assert.equal(devisAPreparer({ aUneNoteVocale: false, nombreDeLignes: 0, statutDevis: "brouillon" }), false);
+  assert.equal(devisAPreparer({ aUneNoteVocale: false, dicteeDejaAuDevis: false, nombreDeLignes: 0, statutDevis: "brouillon" }), false);
 });
 
 cas("une seule ligne suffit à prouver que la chaîne a déjà tourné", () => {
   // La chaîne écrit toujours quelque chose quand elle aboutit — au pire les
   // prestations à 0 €, prix à poser (`devis-depuis-dictee.ts` §3 bis). Repartir
   // de la dictée écraserait alors ce qu'il vient peut-être de corriger.
-  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 1, statutDevis: "brouillon" }), false);
-  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 12, statutDevis: "brouillon" }), false);
+  assert.equal(devisAPreparer({ aUneNoteVocale: true, dicteeDejaAuDevis: false, nombreDeLignes: 1, statutDevis: "brouillon" }), false);
+  assert.equal(devisAPreparer({ aUneNoteVocale: true, dicteeDejaAuDevis: false, nombreDeLignes: 12, statutDevis: "brouillon" }), false);
 });
 
 cas("un devis PARTI ne se refabrique jamais", () => {
   // Le client a reçu ce document. Le réécrire derrière son dos donnerait deux
   // versions du même numéro — et c'est la version du client qui fait foi.
-  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 0, statutDevis: "envoye" }), false);
+  assert.equal(devisAPreparer({ aUneNoteVocale: true, dicteeDejaAuDevis: false, nombreDeLignes: 0, statutDevis: "envoye" }), false);
+});
+
+cas("une dictée déjà devenue un devis ne le refait jamais, même quand il n'y reste aucune ligne", () => {
+  // **Sa demande du 9 décembre 2026** : *« si on supprime les forfaits, qu'on
+  // les lie, qu'on les délie et qu'on clique sur aperçu, que ça ne me remette
+  // pas les anciennes lignes »*. Elles revenaient : tout lier en un forfait
+  // puis retirer ce forfait laissait zéro ligne, et la page prenait ce vide
+  // pour une dictée jamais préparée. Retirer toutes ses lignes une à une à la
+  // croix faisait la même chose. Le vide est alors SON choix.
+  assert.equal(devisAPreparer({ aUneNoteVocale: true, dicteeDejaAuDevis: true, nombreDeLignes: 0, statutDevis: "brouillon" }), false);
 });
 
 console.log(

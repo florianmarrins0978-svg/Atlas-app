@@ -1378,6 +1378,10 @@ export const notesVocales = pgTable(
     /** L'envoi qui l'a posée, identifié par le téléphone (migration 0172) :
      *  un second envoi du même son ne réécrit rien. NULL avant cette version. */
     envoiId: uuid("envoi_id"),
+    /** La chaîne de la dictée a écrit le devis (migration 0226). Vidé quand
+     *  une dictée neuve remplace celle-ci : un devis qu'il a vidé lui-même ne
+     *  se refabrique pas (`devisAPreparer`). */
+    devisPrepareLe: timestamp("devis_prepare_le", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
