@@ -59,6 +59,7 @@
 <main>
 <h1 id="trois-sessions-huit-lots-une-seule-batterie-9-décembre-2026">Trois sessions, huit lots, une seule batterie (9 décembre 2026)</h1>
 <p>Son ordre : <em>« Prends la session 5 et 6 avec toi et fusionne-les et joue une seule batterie pour vous trois. »</em></p>
+<p><strong>Verdict : sur <code>main</code> le 9 décembre</strong> (commit <code>c255e1539</code>), après une troisième batterie entièrement verte. Il en a fallu trois : la première a trouvé six contrôles faux, la seconde un vrai défaut de l'écran « Placer mon logo ».</p>
 <h2 id="ce-qui-a-été-réuni">Ce qui a été réuni</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sur <code>claude/magical-cerf-2e30xe</code> :</p>
@@ -189,6 +190,31 @@
 </tr>
 </tbody></table></div>
 <p><strong>Ce que j'avais dit et qui était faux</strong> : au premier tour, j'ai écrit que le rouge de « Placer mon logo » venait du seul contrôle. Le contrôle ouvrait bien l'écran par le mauvais chemin, mais une fois remis sur le sien, il a montré un défaut de l'écran.</p>
+<h2 id="la-troisième-batterie-sur-son--oui-">La troisième batterie, sur son « oui »</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>D'abord les deux suites corrigées, seules : vertes, 2 sur 2. Puis la batterie entière, sur la branche reposée sur <code>main</code> du jour :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>Types, style, mémoire, construction</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Suites base de données</td>
+<td><strong>692 sur 692</strong></td>
+</tr>
+<tr>
+<td>Suites navigateur</td>
+<td><strong>237 sur 237</strong></td>
+</tr>
+<tr>
+<td>Connexion derrière un proxy</td>
+<td>verte</td>
+</tr>
+</tbody></table></div>
+<p><code>main</code> n'avait pas bougé depuis : poussé tel quel, le garde-fou d'accord.</p>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -196,20 +222,16 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td><strong>Une troisième batterie entière.</strong> La correction de <code>placerLogoAction</code> touche l'application (niveau 3). D'abord les deux suites seules, puis la batterie</td>
-<td>lui, par son « oui »</td>
+<td>Les écrans touchés, regardés à la main : Réglages Notifications, planning (la feuille de l'accord), page du client, accueil, Placer mon logo. Les suites navigateur les ont ouverts, personne ne les a encore regardés</td>
+<td>une session, avec un serveur sur le port 3000</td>
 </tr>
 <tr>
-<td>Après elle : refusionner <code>main</code>, puis pousser sur <code>main</code> si le garde-fou est d'accord</td>
-<td>la session, sans lui redemander (sa permission du 21 octobre)</td>
+<td>La réception d'une notification sur un vrai iPhone : Cause posée sur l'écran d'accueil, allumer, « M'envoyer un essai »</td>
+<td><strong>pas vérifiable ICI</strong>, lui, sur son espace</td>
 </tr>
 <tr>
-<td>Les écrans touchés, regardés : Réglages Notifications, planning (la feuille de l'accord), page du client, accueil, Placer mon logo</td>
-<td>la session, après la batterie</td>
-</tr>
-<tr>
-<td>La réception d'une notification sur un vrai iPhone</td>
-<td><strong>pas vérifiable ICI</strong>, sur son espace</td>
+<td>En production : la paire de clés des notifications et la tournée horaire (<code>docs/DEPLOYMENT.md</code>)</td>
+<td>le jour du déploiement</td>
 </tr>
 </tbody></table></div>
 </main>

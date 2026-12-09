@@ -3,6 +3,11 @@
 Son ordre : *« Prends la session 5 et 6 avec toi et fusionne-les et joue une
 seule batterie pour vous trois. »*
 
+**Verdict : sur `main` le 9 décembre** (commit `c255e1539`), après une
+troisième batterie entièrement verte. Il en a fallu trois : la première a
+trouvé six contrôles faux, la seconde un vrai défaut de l'écran « Placer mon
+logo ».
+
 ## Ce qui a été réuni
 
 Sur `claude/magical-cerf-2e30xe` :
@@ -71,11 +76,24 @@ rouge de « Placer mon logo » venait du seul contrôle. Le contrôle ouvrait bi
 l'écran par le mauvais chemin, mais une fois remis sur le sien, il a montré un
 défaut de l'écran.
 
+## La troisième batterie, sur son « oui »
+
+D'abord les deux suites corrigées, seules : vertes, 2 sur 2. Puis la batterie
+entière, sur la branche reposée sur `main` du jour :
+
+| | |
+|---|---|
+| Types, style, mémoire, construction | verts |
+| Suites base de données | **692 sur 692** |
+| Suites navigateur | **237 sur 237** |
+| Connexion derrière un proxy | verte |
+
+`main` n'avait pas bougé depuis : poussé tel quel, le garde-fou d'accord.
+
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
-| **Une troisième batterie entière.** La correction de `placerLogoAction` touche l'application (niveau 3). D'abord les deux suites seules, puis la batterie | lui, par son « oui » |
-| Après elle : refusionner `main`, puis pousser sur `main` si le garde-fou est d'accord | la session, sans lui redemander (sa permission du 21 octobre) |
-| Les écrans touchés, regardés : Réglages Notifications, planning (la feuille de l'accord), page du client, accueil, Placer mon logo | la session, après la batterie |
-| La réception d'une notification sur un vrai iPhone | **pas vérifiable ICI**, sur son espace |
+| Les écrans touchés, regardés à la main : Réglages Notifications, planning (la feuille de l'accord), page du client, accueil, Placer mon logo. Les suites navigateur les ont ouverts, personne ne les a encore regardés | une session, avec un serveur sur le port 3000 |
+| La réception d'une notification sur un vrai iPhone : Cause posée sur l'écran d'accueil, allumer, « M'envoyer un essai » | **pas vérifiable ICI**, lui, sur son espace |
+| En production : la paire de clés des notifications et la tournée horaire (`docs/DEPLOYMENT.md`) | le jour du déploiement |
