@@ -7,8 +7,9 @@
 // Le geste se joue pour de vrai sur la base de démonstration : trois salariés
 // inventés (Jean, Pierre, Léa) nommés dans Réglages, Équipe ; la fiche de Léa
 // ouverte par son rond ; le planning de décembre ; et le mardi 15 décembre,
-// où M. Garnier est posé, avec la liste des salariés ouverte. La planche
-// retouche ensuite ces écrans (`composer.mjs`).
+// où M. Garnier est posé, avec la liste des salariés ouverte ; enfin la
+// feuille « Ajouter un document » des véhicules, celle qui lit déjà un papier
+// en photo ou en PDF. La planche retouche ensuite ces écrans (`composer.mjs`).
 //
 // Usage, le serveur tournant sur une base de démonstration fraîche :
 //   ATLAS_ADRESSE=http://localhost:3000 node appli/scripts/apprentie-ecole/figer.mjs <dossier>
@@ -109,6 +110,19 @@ await matin.locator("[data-choix]").first().waitFor();
 await matin.scrollIntoViewIfNeeded();
 await ecrire("jour-salaries");
 
+
+// ─── La feuille « Ajouter un document » (Réglages, Véhicules) ────────────
+// Sa demande du 9 décembre, devant la planche : « il faudrait pouvoir ajouter
+// un planning, soit en l'important avec les fichiers, soit en le prenant en
+// photo […] mettre un PDF ou le mettre manuellement ». Cause lit déjà ainsi
+// les papiers d'un véhicule (`AjoutDocument.tsx`, photo, photothèque, PDF) :
+// la planche reprend cette feuille-là, pas une autre.
+await page.goto(`${BASE}/reglages/vehicules`, { waitUntil: "domcontentloaded" });
+await page.locator('[data-atlas="ajouter-vehicule"]').waitFor({ timeout: 90000 });
+await page.waitForTimeout(1500);
+await page.locator('[data-atlas="ajouter-vehicule"]').click();
+await page.locator('[data-atlas="ajout-document-vehicule"]').waitFor();
+await ecrire("document");
 
 writeFileSync(`${S}/etats.json`, JSON.stringify(etats));
 await nav.close();
