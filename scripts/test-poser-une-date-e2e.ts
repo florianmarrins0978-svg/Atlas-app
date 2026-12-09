@@ -261,6 +261,12 @@ async function main() {
   // toucher « Journée » sur une demi-journée vendue en réservait deux, et
   // l'après-midi cessait sans un mot d'être vendable.
   await cas("un jour touché arme la pose, qui garde la durée du chantier", async () => {
+    // **Le décor retire comme le produit retire** (9 décembre 2026) :
+    // `deplanifierChantier` efface les créneaux avec la date. Effacer la date
+    // seule laissait au chantier les deux moitiés que le cas d'avant vient de
+    // poser, et la pose jour par jour répondait, à raison, « Tout est déjà
+    // posé ».
+    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [chantierId]);
     await pool.query(
       `UPDATE chantiers SET date_planifiee = NULL, duree_demi_journees = 1 WHERE id = $1`,
       [chantierId]

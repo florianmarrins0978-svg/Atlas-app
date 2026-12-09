@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { exigerProprietaire } from "@/server/autorisation";
 import { mettreAJourEntreprise, getEntreprise } from "@/server/repositories/entreprises";
@@ -608,6 +609,10 @@ export async function placerLogoAction(
   try {
     await exigerProprietaire(ctx, "placer le logo sur les documents");
     await placerLesLogos(ctx, saisie);
+    // **L'aperçu de L'allure se relit au retour** (9 décembre 2026). La flèche
+    // y ramène en reculant (`FlecheRetour`), et Next rend alors la page telle
+    // qu'il l'avait gardée : le logo y restait à son ancienne place, ou caché.
+    revalidatePath("/reglages/documents/allure");
     return { ok: true };
   } catch (err) {
     logger.error("Enregistrement de la place du logo impossible", {
