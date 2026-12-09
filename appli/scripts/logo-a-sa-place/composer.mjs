@@ -43,7 +43,8 @@
 // L'ARC, lui, est entré à sa demande (*« pouvoir arquer le texte si j'ai
 // envie »*), puis AU DOIGT (*« on le fait sans pouvoir voir ce qui se passe »*,
 // le curseur était sous les outils et la page hors de l'écran) : « Arquer »,
-// sous la page, puis le doigt glissé vers le haut bombe le texte en
+// à côté de « Un texte » et dans l'or (sa demande du 9 décembre), fait
+// remonter la page, puis le doigt glissé vers le haut bombe le texte en
 // arc-en-ciel, vers le bas le creuse en sourire, le pourcentage affiché le
 // temps du geste. Le texte est donc dessiné en SVG, ligne par ligne, et
 // le souligné et le SURLIGNÉ (l'or de « Mise en forme ») suivent son chemin. Le
@@ -259,17 +260,20 @@ const STYLE = `
 .ls-choix button:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .ls-guide-v { top: 0; bottom: 0; width: 1px; }
 .ls-guide-h { left: 0; right: 0; height: 1px; }
-.ls-sous-page { display: flex; align-items: flex-start; gap: 12px; margin: 12px 22px 0; }
-.ls-aide { flex: 1 1 auto; margin: 0; min-height: 20px; font-size: 14px; line-height: 1.45; color: var(--atlas-inkSoft, #4a4a44); transition: opacity 260ms ease; }
+.ls-aide { margin: 12px 22px 0; min-height: 20px; font-size: 14px; line-height: 1.45; color: var(--atlas-inkSoft, #4a4a44); transition: opacity 260ms ease; }
 .ls-aide.parti { opacity: 0; }
-/* « Arquer » : la pastille du rail, levée et cernée d'or une fois enfoncée. */
-.ls-arquer { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: -10px; padding: 0 16px 0 12px; border: 0; border-radius: 999px;
-  font: inherit; font-size: 15px; cursor: pointer; background: var(--atlas-rustTint, #ece9e1); color: var(--atlas-ink, #1c1c1a);
-  -webkit-tap-highlight-color: transparent; transition: background-color .2s ease-out, box-shadow .2s ease-out; }
+/* « Arquer », entre « Un texte » et son interrupteur, dans l'or du cadre qui
+   entoure le texte choisi : cerné d'or au repos, plein d'or enfoncé (l'encre
+   reste dessus, lisible sur les deux). */
+.ls-rang-un-texte > span { margin-right: auto; }
+.ls-arquer { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 999px;
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; color: var(--atlas-ink, #1c1c1a);
+  background: color-mix(in srgb, var(--atlas-or, #B98B47) 14%, transparent); box-shadow: inset 0 0 0 1.5px var(--atlas-or, #B98B47);
+  -webkit-tap-highlight-color: transparent; transition: background-color .2s ease-out; }
 .ls-arquer[hidden] { display: none; }
-.ls-arquer svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-.ls-arquer[aria-pressed="true"] { background: var(--atlas-card, #faf9f5);
-  box-shadow: 0 1px 3px color-mix(in srgb, var(--atlas-ink, #1c1c1a) 12%, transparent), inset 0 0 0 1px var(--atlas-or, #B98B47); }
+.ls-arquer svg { width: 20px; height: 20px; fill: none; stroke: var(--atlas-or, #B98B47); stroke-width: 1.8; stroke-linecap: round; }
+.ls-arquer[aria-pressed="true"] { background: var(--atlas-or, #B98B47); }
+.ls-arquer[aria-pressed="true"] svg { stroke: currentColor; }
 .ls-arquer:focus-visible { outline: 2px solid var(--atlas-or, #B98B47); outline-offset: 2px; }
 .ls-rangs { margin: 14px 22px 0; padding: 0 18px; border-radius: 6px; background: var(--atlas-card, #faf9f5); }
 .ls-rang { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; }
@@ -495,13 +499,17 @@ const retouches = async (etat, { page, geometrie: G, style, interrupteurs, image
     `<div class="ls-cadre" data-ls="cadre"></div><span class="ls-poignee" data-ls="poignee" aria-hidden="true"></span>` +
     `<span class="ls-angle" data-ls="angle" aria-live="polite" hidden></span>` +
     `</div>` +
-    `<div class="ls-sous-page"><p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir. Tournez-le à deux doigts.</p>` +
-    `<button type="button" class="ls-arquer" data-ls="arquer" aria-pressed="false" hidden>` +
-    `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c2.5-6.5 13.5-6.5 16 0"/><path d="M4 12.5c2.5-6.5 13.5-6.5 16 0" opacity="0.45"/></svg>Arquer</button></div>` +
+    `<p class="ls-aide" data-ls="aide">Glissez le logo. Tirez son coin pour l'agrandir. Tournez-le à deux doigts.</p>` +
     `<div class="ls-rangs">` +
     `<div class="ls-rang"><span>En tête de page</span>${interrupteurs.tete}</div>` +
     curseur("tete", "Visibilité du logo en tête de page") +
-    `<div class="ls-rang"><span>Un texte</span>${interrupteurs.texte}</div>` +
+    // « Arquer » à côté de « Un texte », dès qu'il est coché (sa demande du
+    // 9 décembre : *« à côté d'un texte, pour qu'on coche un texte, et tu
+    // mets arquer, d'une couleur qu'on le voit »*).
+    `<div class="ls-rang ls-rang-un-texte"><span>Un texte</span>` +
+    `<button type="button" class="ls-arquer" data-ls="arquer" aria-pressed="false" hidden>` +
+    `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17c2.5-6.5 13.5-6.5 16 0"/><path d="M4 12.5c2.5-6.5 13.5-6.5 16 0" opacity="0.5"/></svg>Arquer</button>` +
+    `${interrupteurs.texte}</div>` +
     reglagesTexte +
     `<div class="ls-rang"><span>En fond de page</span>${interrupteurs.fond}</div>` +
     imageFond.placer +
@@ -885,9 +893,9 @@ const scriptEnPlus = (logo) => `
       color: x.couleur,
     });
     champ.classList.toggle("surligne", !!x.surligne);
-    // « Arquer » se montre sous la page dès que le texte y est choisi.
+    // « Arquer » se montre dès que le texte est coché.
     const bouton = document.querySelector('[data-ls="arquer"]');
-    bouton.hidden = !(x.on && etat.choisi === "texte");
+    bouton.hidden = !x.on;
     bouton.setAttribute("aria-pressed", String(arquer));
     const nom = document.querySelector('[data-ls="nom-police"]');
     nom.textContent = x.famille || "Celle d'aujourd'hui";
@@ -1185,8 +1193,17 @@ const scriptEnPlus = (logo) => `
     if (menu) { ouvrirMenu(menu); return; }
     if (arquerB) {
       arquer = !arquer;
-      // L'aide revient dire le geste, même partie après le premier.
-      if (aide && arquer) { delete aide.dataset.erreur; aide.classList.remove("parti"); }
+      if (arquer) {
+        etat.choisi = "texte";
+        // L'aide revient dire le geste, même partie après le premier.
+        if (aide) { delete aide.dataset.erreur; aide.classList.remove("parti"); }
+        // Le bouton vit sous la page, le geste se fait dessus : elle remonte
+        // sous ses yeux, pour qu'il voie l'arc se faire. Calée en haut : au
+        // milieu, l'aide qui dit le geste passait sous la barre du bas.
+        const doux = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+        page.style.scrollMarginTop = "8px";
+        page.scrollIntoView({ behavior: doux ? "smooth" : "auto", block: "start" });
+      }
       tout();
       return;
     }
