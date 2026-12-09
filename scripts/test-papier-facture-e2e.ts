@@ -209,6 +209,51 @@ async function main() {
       assert.ok(net.includes("1 337,28"), `le net ne déduit pas l'acompte : ${net}`);
     });
 
+    // ─── « ACOMPTE 30 % » SE LIT EN ENTIER, SUR LES DEUX PAGES ──────────────
+    // Sa capture du 9 décembre 2026 : *« l'acompte de 30 %, le pourcentage il
+    // est coupé »*. La colonne fait 92 px et le mot en demande davantage : sur
+    // la feuille, le champ d'une ligne rognait le « % » ; sur la facture, le
+    // « % » partait seul à la ligne. Une boîte de zéro pixel ne conclut rien
+    // (`CLAUDE.md` §5).
+    await cas("« Acompte 30 % » n'est pas rogné sur la feuille où il remplit", async () => {
+      const mesure = await page.locator('[data-atlas="nom-acompte"]').first().evaluate((e) => ({
+        sw: e.scrollWidth,
+        cw: e.clientWidth,
+        sh: e.scrollHeight,
+        ch: e.clientHeight,
+      }));
+      assert.ok(mesure.cw > 0 && mesure.ch > 0, `le champ n'a pas de taille : ${JSON.stringify(mesure)}`);
+      assert.ok(mesure.sw <= mesure.cw && mesure.sh <= mesure.ch + 1, `le mot déborde de son champ : ${JSON.stringify(mesure)}`);
+    });
+
+    await cas("sur la facture, le « % » ne part jamais seul à la ligne", async () => {
+      await page.click('[data-atlas="revenir-a-la-facture"]');
+      await page.waitForSelector('[data-atlas="voir-facture"]', { timeout: 20_000 });
+      // Rouge ou vert, on revient à la feuille : les cas suivants y écrivent.
+      try {
+        const lignes = await page.locator('[data-atlas="nom-acompte"]').first().evaluate((e) => {
+          // Sans fonction nommée dedans : `tsx` y glisserait un `__name` que
+          // la page ne connaît pas.
+          const texte = e.firstChild;
+          const t = texte?.textContent ?? "";
+          if (!texte || !t) return null;
+          const hauts = [t.indexOf("3"), t.indexOf("%")].map((debut) => {
+            const r = document.createRange();
+            r.setStart(texte, debut);
+            r.setEnd(texte, debut + 1);
+            const boite = r.getBoundingClientRect();
+            return boite.height > 0 ? Math.round(boite.top) : null;
+          });
+          return { texte: t, chiffre: hauts[0], signe: hauts[1] };
+        });
+        assert.ok(lignes && lignes.chiffre !== null && lignes.signe !== null, `rien à mesurer : ${JSON.stringify(lignes)}`);
+        assert.equal(lignes.signe, lignes.chiffre, `« ${lignes.texte} » : le « % » est sur une autre ligne que son chiffre`);
+      } finally {
+        await page.click('[data-atlas="ajouter-travaux-supplementaires"]');
+        await page.waitForSelector('[data-atlas="reglement-recu"]', { timeout: 20_000 });
+      }
+    });
+
     await cas("le numéro du chèque part en base ; un virement n'a pas de numéro", async () => {
       const numero = page.locator('[data-atlas="numero-cheque"]').first();
       await numero.fill("1806028");

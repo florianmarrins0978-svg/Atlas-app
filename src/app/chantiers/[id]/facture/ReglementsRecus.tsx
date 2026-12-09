@@ -22,6 +22,7 @@ import {
 import type { CorrectionReglement, ReglementEnregistre } from "@/server/repositories/paiements-facture";
 import PlafondDesEspeces from "@/components/atlas/PlafondDesEspeces";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
+import { ZoneQuiGrandit } from "../devis-complet/ChampsDuDevis";
 import { chiffreLisible } from "@/lib/chiffre-saisi";
 import {
   basculerAcquitteeAction,
@@ -194,7 +195,7 @@ export default function ReglementsRecus({
               la colonne du moyen. Le `nowrap` d'avant valait pour « Acompte
               30 % », qui tenait ; il n'était juste que tant que le nom était
               déduit. */}
-          <span className="break-words leading-tight">
+          <span className="break-words leading-tight [text-wrap:balance]">
             {/* **CE QUE C'EST, ÉCRIT PAR LUI — 21 septembre 2026.** « Acompte
                 30 % » reste proposé d'office (`nomAcompte`, la même règle que
                 le papier), mais des arrhes ou un avoir ne sont pas des
@@ -203,19 +204,14 @@ export default function ReglementsRecus({
             {fige ? (
               <span data-atlas="nom-acompte">{nomAcompte(reglements, i, promesseDuDevis.acomptes)}</span>
             ) : (
-              <input
-                key={g.libelle ?? ""}
-                defaultValue={nomAcompte(reglements, i, promesseDuDevis.acomptes)}
-                aria-label="Ce que ce règlement est"
-                data-atlas="nom-acompte"
-                onFocus={(e) => e.currentTarget.select()}
-                onBlur={(e) => {
-                  const ecrit = e.currentTarget.value.trim();
-                  const propose = nomAcompte(reglements, i, promesseDuDevis.acomptes);
+              <NomDuReglement
+                // La proposition change aussi (« Solde » à l'acquittement) :
+                // elle fait partie de la clé, sans quoi le champ la garderait.
+                key={`${g.libelle ?? ""}|${nomAcompte(reglements, i, promesseDuDevis.acomptes)}`}
+                propose={nomAcompte(reglements, i, promesseDuDevis.acomptes)}
+                auFini={(ecrit, propose) => {
                   if (ecrit !== propose) corriger(g, { libelle: ecrit || null });
                 }}
-                className="w-full border-0 bg-transparent p-0 text-center text-[14px] outline-none focus:bg-[var(--voile-champ)]"
-                style={{ color: colors.ink }}
               />
             )}
             {fige ? (
@@ -449,6 +445,36 @@ export default function ReglementsRecus({
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * **LE MOT PASSE À LA LIGNE, IL NE SE ROGNE PAS — 9 décembre 2026.** Sa
+ * capture : *« l'acompte de 30 %, le pourcentage il est coupé »*. La case
+ * d'une seule ligne faisait les 92 px de la colonne, et « Acompte 30 % » en
+ * demande davantage ; la colonne ne peut pas s'élargir sans prendre la place du
+ * moyen. Le mot va donc à la ligne, comme sur la facture qui le lit, et
+ * l'équilibre des lignes garde le chiffre avec son « % » (« Acompte » puis
+ * « 30 % », jamais « Acompte 30 » puis « % »).
+ *
+ * Une zone de texte accepte un retour à la ligne : il ne veut rien dire dans
+ * un nom, il redevient une espace.
+ */
+function NomDuReglement({ propose, auFini }: { propose: string; auFini: (ecrit: string, propose: string) => void }) {
+  const [valeur, setValeur] = useState(propose);
+  return (
+    <ZoneQuiGrandit
+      valeur={valeur}
+      onChange={setValeur}
+      onFini={(tape) => auFini(tape.replace(/\s+/g, " ").trim(), propose)}
+      onTouche={(e) => e.currentTarget.select()}
+      placeholder=""
+      aria="Ce que ce règlement est"
+      repere="nom-acompte"
+      fige={false}
+      className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-center text-[14px] leading-tight outline-none [text-wrap:balance] focus:bg-[var(--voile-champ)]"
+      style={{ color: colors.ink }}
+    />
   );
 }
 
