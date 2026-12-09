@@ -132,6 +132,16 @@ const EXCLUSIONS_MOTIVEES: Record<string, string> = {
   // s'en fout. Les idées, les gens, ils s'en foutent de ça. »* Ce sont des
   // messages envoyés à l'éditeur d'Atlas, pas des données du métier.
   idees: "des messages adressés à l'éditeur d'Atlas, hors de Mes données par sa décision du 6 novembre 2026",
+  // Les notifications sur le téléphone (9 décembre 2026). Ce qu'il a choisi de
+  // faire sonner vit sur l'entreprise (`notifications_telephone`) et part avec
+  // elle. Ces deux tables-là ne sont pas son métier :
+  abonnements_notifications:
+    "l'adresse de réception d'un navigateur et ses deux clés de chiffrement : propres à cet appareil et à " +
+    "cette installation de Cause, elles ne se restaurent nulle part ailleurs, et une copie n'en ferait " +
+    "qu'un secret de plus en circulation (comme la session qui relit sa banque)",
+  notifications_poussees:
+    "le registre de ce qui a déjà sonné, pour qu'un rappel ne sonne pas deux fois : un journal de la " +
+    "tournée, aucune donnée de son métier",
 };
 
 /** Les tables qui portent une entreprise, absentes de l'export, et que rien n'excuse. */

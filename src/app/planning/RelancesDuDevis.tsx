@@ -47,7 +47,7 @@ export function RelanceDuDevisExpire({
   jour: JourIso;
   chantier: ChantierPlanning | null;
   onRenvoyer: () => void;
-  onPoser: (chantierId: string) => void;
+  onPoser: (chantier: ChantierPlanning) => void;
   relire: GestesCarte["relireLeDevisExpire"];
   onAnnuler: () => void;
 }) {
@@ -91,7 +91,7 @@ export function RelanceDuDevisExpire({
         <Petit data-atlas="renvoyer-tel-quel" onClick={onRenvoyer}>
           Le renvoyer tel quel
         </Petit>
-        <Petit data-atlas="poser-sans-renvoyer" onClick={() => onPoser(c.id)}>
+        <Petit data-atlas="poser-sans-renvoyer" onClick={() => onPoser(c)}>
           Le poser sans le renvoyer
         </Petit>
       </Choisir>

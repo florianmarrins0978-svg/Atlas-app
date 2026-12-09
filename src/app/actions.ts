@@ -11,6 +11,7 @@ import {
 import { getCurrentCtx } from "@/server/session-ctx";
 import { logger } from "@/server/logger";
 import { marquerReponseVue } from "@/server/repositories/envois-devis";
+import { marquerAccordVu } from "@/server/repositories/accord-avant-le-delai";
 import { marquerReceptionVue } from "@/server/repositories/envois-factures";
 import { marquerAttestationVue, marquerRetourVu } from "@/server/repositories/verification-comptable";
 import { getOuCreerDevisBrouillon } from "@/server/repositories/devis";
@@ -50,6 +51,18 @@ export async function marquerReceptionVueAction(envoiId: string) {
   await marquerReceptionVue(ctx, envoiId);
   revalidatePath("/");
   revalidatePath("/termines/tva");
+}
+
+/**
+ * « J'ai vu » sur « Date confirmée » ou « Préfère attendre » (sa planche du
+ * 8 décembre 2026) : la carte quitte l'accueil, la réponse du client et sa
+ * preuve restent sur l'envoi.
+ */
+export async function marquerAccordVuAction(envoiId: string) {
+  const ctx = await getCurrentCtx();
+  await exigerEcran(ctx, "/", "marquer une réponse comme vue");
+  await marquerAccordVu(ctx, envoiId);
+  revalidatePath("/");
 }
 
 /**

@@ -248,10 +248,33 @@ export function refusDuMessage(modele: string, genre: GenreDocument): string | n
  * obéissait déjà (`formulaire.tsx`). L'espace de tête est dans la phrase, comme
  * la virgule de l'échéance : absente, elle ne laisse pas deux espaces.
  */
-export function clauseAutreDate(autreDateAutorisee: boolean): string {
-  return autreDateAutorisee
+export function clauseAutreDate(autreDateAutorisee: boolean, sansDate = false): string {
+  // **Sans date proposée, « aucune des dates proposées » parle de dates qui
+  // n'existent pas** (sa planche du 8 décembre 2026) : la phrase d'avant, « et
+  // choisir votre date d'intervention », dit déjà tout ce qu'il peut faire.
+  return autreDateAutorisee && !sansDate
     ? " Et si aucune des dates proposées ne vous convient, vous pouvez en proposer une autre."
     : "";
+}
+
+/**
+ * LA PROMESSE D'UN CHOIX DE DATE, telle que le message d'Atlas l'écrit.
+ *
+ * **Un devis parti sans date, interrupteur éteint, n'a aucune date à choisir**
+ * (sa planche du 8 décembre 2026) : le message dit alors « Vous pouvez le
+ * consulter et l'accepter. ». La phrase vit dans SON modèle depuis le
+ * 7 septembre 2026 : elle ne se réécrit que si elle y est MOT POUR MOT, comme
+ * l'a fait la migration 0115 pour la phrase « autre date ». Une phrase qu'il a
+ * reformulée est à lui, et reste telle qu'il l'a écrite.
+ *
+ * Écarté : une pastille de plus (`[choix-date]`). Elle aurait figé ces mots en
+ * doré dans l'écran où il écrit son message, et réécrit son texte en base,
+ * pour un cas que cette phrase couvre déjà.
+ */
+const CHOIX_DE_LA_DATE = "et choisir votre date d'intervention.";
+
+function sansChoixDeDate(modele: string): string {
+  return modele.replace(CHOIX_DE_LA_DATE, "et l'accepter.");
 }
 
 /**
@@ -374,6 +397,12 @@ export type EnvoiDuDevis = {
   /** « AAAA-MM-JJ », le jour de `expire_at`. */
   expireLe: string;
   autreDateAutorisee: boolean;
+  /**
+   * Parti sans date proposée (`partiSansDate`, 8 décembre 2026). **Obligatoire,
+   * comme la case** : absent, le message promettrait « les dates proposées » à
+   * un client qui n'en a reçu aucune.
+   */
+  sansDate: boolean;
 };
 
 /**
@@ -402,17 +431,18 @@ export function composerMessageClient(params: {
   envoi: EnvoiDuDevis;
 }): MessageClient {
   const { clientNom, clientCivilite, entrepriseNom, numeroDevis, lien, modele, envoi } = params;
+  const sien = modele?.trim() || MESSAGES_PAR_DEFAUT.devis;
   return {
     // **L'objet ne se règle pas, et c'est délibéré.** Il ne se lit que par
     // courriel — jamais par SMS —, il doit rester reconnaissable dans une boîte
     // de réception, et un objet vide ou trompeur envoie le message aux
     // indésirables. Ce qu'il écrit, c'est le corps.
     objet: `Votre devis de ${entrepriseNom}`,
-    corps: rendreMessage(modele?.trim() || MESSAGES_PAR_DEFAUT.devis, {
+    corps: rendreMessage(envoi.sansDate && !envoi.autreDateAutorisee ? sansChoixDeDate(sien) : sien, {
       client: nommer(clientNom, clientCivilite),
       document: motDuDocument("devis"),
       numero: numeroDevis ?? "",
-      autreDate: clauseAutreDate(envoi.autreDateAutorisee),
+      autreDate: clauseAutreDate(envoi.autreDateAutorisee, envoi.sansDate),
       lien,
       validite: clauseValidite(envoi.expireLe, entrepriseNom),
       entreprise: entrepriseNom,
@@ -586,6 +616,38 @@ export function composerMessageDatesDuMois(params: {
     corps: rendreMessage(
       enveloppe(`Voici les dates de vos passages ${duMois}. Vous pouvez les valider sur cette page :`),
       { client: nommer(clientNom, clientCivilite), document: "dates de passage", lien, entreprise: entrepriseNom }
+    ),
+  };
+}
+
+/**
+ * Le message qui DEMANDE SON ACCORD pour commencer avant la fin de son délai
+ * de rétractation (sa planche du 8 décembre 2026, mot pour mot).
+ *
+ * **Même enveloppe que les autres** : le bonjour, le lien seul sur sa ligne,
+ * la signature. Pas de modèle à lui dans les Réglages : ses trois messages
+ * modifiables sont ceux qu'il a décidés le 7 septembre, et un quatrième se
+ * lui demande, comme pour le contrat (`TODO.md`).
+ *
+ * `jour` en toutes lettres, « jeudi 10 décembre » : c'est la date que sa page
+ * redira, et celle qu'elle confirme.
+ */
+export function composerMessageAccord(params: {
+  clientNom: string;
+  clientCivilite?: CiviliteChoisie;
+  entrepriseNom: string;
+  jour: string;
+  lien: string;
+}): MessageClient {
+  const { clientNom, clientCivilite, entrepriseNom, jour, lien } = params;
+  return {
+    objet: `Début de vos travaux avec ${entrepriseNom}`,
+    corps: rendreMessage(
+      enveloppe(
+        `Je peux commencer vos travaux le ${jourLisible(jour)}, avant la fin de votre délai de rétractation. ` +
+          "Si cela vous convient, confirmez-le sur cette page :"
+      ),
+      { client: nommer(clientNom, clientCivilite), document: "devis", lien, entreprise: entrepriseNom }
     ),
   };
 }

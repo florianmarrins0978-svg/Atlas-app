@@ -1,8 +1,9 @@
 import Decimal from "decimal.js";
-import { composerDocument, type DonneesDocument, type LogoDocument } from "./document-commun";
+import { composerDocument, type DonneesDocument, type LogoDocument, type OptionsDocument } from "./document-commun";
 import { jourNumerique } from "../../lib/jour";
 import { mentionFranchise, sousFranchise } from "@/lib/franchise-tva";
 import type { Allure } from "@/lib/allure-documents";
+import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import { enEuros } from "@/lib/euros";
 import type { LigneAvoirStockee } from "@/lib/avoir";
 
@@ -49,7 +50,12 @@ const negatif = (x: string) => new Decimal(x).negated().toFixed(2);
 
 export async function genererPdfAvoir(
   data: AvoirPdfData,
-  options: { allure?: Allure | null; logo?: LogoDocument | null } = {}
+  options: {
+    allure?: Allure | null;
+    logo?: LogoDocument | null;
+    places?: PlacesDuPapier | null;
+    autresLogos?: OptionsDocument["autresLogos"];
+  } = {}
 ): Promise<Uint8Array> {
   const f = data.facture;
   // La lecture de la franchise et sa phrase sont celles de la facture et du
@@ -85,6 +91,8 @@ export async function genererPdfAvoir(
   const { pdf } = await composerDocument(document, {
     allure: options.allure ?? null,
     logo: options.logo ?? null,
+    places: options.places ?? null,
+    autresLogos: options.autresLogos ?? [],
     titre: "AVOIR",
     numero: data.numero,
     titreLibre: null,

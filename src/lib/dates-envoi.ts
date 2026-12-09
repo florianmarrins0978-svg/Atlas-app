@@ -74,3 +74,44 @@ export function motifDatesRefusees(refus: readonly RefusDate[]): string {
     ? "Cette date est déjà passée : votre client ne pourra pas la retenir. Choisissez un jour à venir."
     : "Cette date dépasse dix-huit mois. Choisissez un jour plus proche.";
 }
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * **UN DEVIS PART SANS DATE — sa demande du 8 décembre 2026.**
+ *
+ * *« Problème pour le choix des dates à proposer au client, il faut pouvoir
+ * envoyer un devis sans proposer de dates »*, puis son accord sur la planche
+ * `appli/soignee/devis-sans-date.html`. Zéro, une ou deux dates : jamais trois,
+ * la règle d'avant (`docs/AGENT.md` §2.2).
+ *
+ * **Une seule règle, lue par l'écran d'envoi, l'action, le dépôt et la page du
+ * client** (`CLAUDE.md` §3). La base le dit aussi, sans compter sur une
+ * subtilité de `array_length` (migration 0219).
+ * ═══════════════════════════════════════════════════════════════════════════
+ */
+export const DATES_PROPOSEES_AU_PLUS = 2;
+
+export function nombreDeDatesRecevable(nombre: number): boolean {
+  return Number.isInteger(nombre) && nombre >= 0 && nombre <= DATES_PROPOSEES_AU_PLUS;
+}
+
+/**
+ * L'envoi n'a proposé aucune date. C'est alors, et seulement alors, que son
+ * client peut signer sans en retenir une : sur un envoi qui en propose, signer
+ * sans date reste refusé (`date_manquante`), et la base le refuse aussi.
+ */
+export function partiSansDate(datesProposees: readonly JourIso[]): boolean {
+  return datesProposees.length === 0;
+}
+
+/**
+ * Le client n'a AUCUNE date à choisir : l'envoi n'en propose pas, et
+ * l'interrupteur « Votre client peut proposer une date » était éteint. C'est ce
+ * que l'appli dit alors au patron, « Envoyé sans date », à la place de « il
+ * choisit sa date ».
+ */
+export function sansDateAChoisir(envoi: { nombreDeDates: number; autreDateAutorisee: boolean }): boolean {
+  // Un COMPTE et non la liste : le planning ne reçoit du dernier envoi que son
+  // nombre de dates, et la règle doit être la même des deux côtés.
+  return envoi.nombreDeDates === 0 && !envoi.autreDateAutorisee;
+}

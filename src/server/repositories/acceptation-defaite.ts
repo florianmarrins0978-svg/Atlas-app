@@ -103,6 +103,20 @@ export async function defaireLAcceptation(
       // signature, elle, reste dans la trace écrite juste au-dessus.
       signaturePng: null,
       pdfSigneCle: null,
+      // **La question des 14 jours part avec l'accord** (migration 0221) :
+      // gardée, sa page la poserait encore sur un devis qu'elle n'a plus
+      // accepté, et une décision « sans son accord » vaudrait pour le
+      // prochain. Sa confirmation, elle, reste dans `demarrage_anticipe` de la
+      // trace écrite juste au-dessus.
+      accordDemandeLe: null,
+      accordDemandePour: null,
+      accordReponse: null,
+      accordReponduAt: null,
+      accordAdresseIp: null,
+      accordAgentUtilisateur: null,
+      accordVuParPatronAt: null,
+      poseSansAccordLe: null,
+      poseSansAccordPar: null,
     };
     await tx
       .update(envoisDevis)

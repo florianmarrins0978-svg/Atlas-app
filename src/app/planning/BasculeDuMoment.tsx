@@ -4,7 +4,11 @@ import type { MomentEntier } from "./types-du-planning";
 import { MotAChoisir } from "./ElementsDuPlanning";
 
 /**
- * LES TROIS MOMENTS, ÉCRITS UNE FOIS — l'absence les emploie, la pose aussi.
+ * LES TROIS MOMENTS, ÉCRITS UNE FOIS — pour l'absence d'un artisan seul.
+ *
+ * **La pose les a quittés le 7 décembre 2026** pour ses deux cases dorées
+ * (`CasesDuMoment.tsx`) ; l'absence les garde, sa décision du même soir :
+ * *« je change rien pour absent, on laisse comme c'est déjà dans l'appli »*.
  *
  * **Renommés le 10 septembre 2026** : ils s'appelaient « moments d'absence », et
  * poser un client ou du temps sur une journée pose exactement la même question.
@@ -38,18 +42,10 @@ export const LES_TROIS_MOMENTS: { cle: MomentEntier; mot: string; dit: string }[
 export function BasculeDuMoment({
   retenu,
   onChoisir,
-  repere = "quand-absent",
   moments = LES_TROIS_MOMENTS,
 }: {
   retenu: MomentEntier | null;
   onChoisir: (moment: MomentEntier) => void;
-  /**
-   * **Le repère des suites, et il change avec le GESTE.** Deux gestes de cet
-   * écran posent la même question — qui n'est pas là, et quand poser — et
-   * partagent donc ce dessin. Leur donner le même repère ferait viser à une
-   * suite l'interrupteur de l'autre, ouvert dans la même carte.
-   */
-  repere?: string;
   moments?: readonly { cle: MomentEntier; mot: string }[];
 }) {
   return (
@@ -59,7 +55,7 @@ export function BasculeDuMoment({
         return (
           <MotAChoisir
             key={m.cle}
-            data-atlas={repere}
+            data-atlas="quand-absent"
             data-quand={m.cle}
             retenu={allume}
             onClick={() => onChoisir(m.cle)}

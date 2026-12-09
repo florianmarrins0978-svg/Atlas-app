@@ -28,6 +28,7 @@ import { retourDuDevis } from "@/lib/retour-du-devis";
 import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { laCaseExiste } from "@/lib/services-a-la-personne";
+import { lirePlaces } from "@/lib/places-du-papier";
 import { urssafDuDevis } from "@/server/repositories/avance-immediate";
 import PreparationDictee from "./PreparationDictee";
 import { garderLaPage } from "@/server/garde-page";
@@ -234,7 +235,9 @@ export default async function DevisCompletPage({
         // réglage, puis constaté qu'il n'apparaissait pas ici : *« j'ai rajouté
         // un logo en haut à gauche mais il n'est pas visible »*. Le PDF le
         // portait déjà — c'est cet écran-ci qui ne le montrait pas.
-        logo={entreprise?.logoStorageKey ?? null}
+        // Décoché « En tête de page » (« Placer mon logo », 9 décembre 2026),
+        // le PDF ne le porte plus : cet écran non plus.
+        logo={lirePlaces(entreprise?.docPlaces)?.tete.visible === false ? null : (entreprise?.logoStorageKey ?? null)}
         emetteur={{
           nom: entreprise?.nom ?? "",
           adresse: entreprise?.adresse ?? "",

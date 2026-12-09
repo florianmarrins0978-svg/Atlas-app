@@ -9,10 +9,12 @@ import {
   type TraceDocument,
   type AttestationDocument,
   type LogoDocument,
+  type OptionsDocument,
   type ServicesALaPersonneDocument,
 } from "./document-commun";
 import { jourNumerique } from "../../lib/jour";
 import type { Allure } from "@/lib/allure-documents";
+import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import { echeancierDevis, modeDeReglement, type AcompteDevis } from "@/lib/acomptes-devis";
 import {
@@ -110,6 +112,10 @@ function enFranchise(data: FacturePdfData): boolean {
 export type OptionsFacturePdf = {
   allure?: Allure | null;
   logo?: LogoDocument | null;
+  /** La place du logo (migration 0222) : figée sur la facture émise, comme l'allure. */
+  places?: PlacesDuPapier | null;
+  /** Ses logos en plus (migration 0222) : ceux que la place figée allume. */
+  autresLogos?: OptionsDocument["autresLogos"];
   /** L'attestation décennale figée sur cette facture, lue par le dépôt. */
   attestation?: AttestationDocument | null;
   /** Le logo et la mention des services à la personne, quand la case est retenue (migration 0178). */
@@ -187,6 +193,8 @@ export async function composerFacturePdf(
   return composerDocument(data, {
     allure: options.allure ?? null,
     logo: options.logo ?? null,
+    places: options.places ?? null,
+    autresLogos: options.autresLogos ?? [],
     attestation: options.attestation ?? null,
     servicesALaPersonne: options.servicesALaPersonne ?? null,
     titre: data.statut === "brouillon" ? "FACTURE (BROUILLON)" : "FACTURE",

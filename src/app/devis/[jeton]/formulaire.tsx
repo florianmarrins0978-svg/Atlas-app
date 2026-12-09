@@ -3,6 +3,7 @@
 import type React from "react";
 import { useActionState, useMemo, useRef, useState } from "react";
 import { repondreAction } from "./actions";
+import CaseDemarrageAnticipe from "./CaseDemarrageAnticipe";
 import type { EnvoiPourClient } from "@/server/repositories/envois-devis";
 import { joursEnToutesLettres, joursSurDeuxLignes, dansDelaiRetractation, jourDeLettre } from "@/lib/jour";
 import { DROIT_DE_RETRACTATION } from "@/lib/retractation";
@@ -13,6 +14,7 @@ import {
   refusDesJoursRetenus,
 } from "@/lib/libelle-dates";
 import { toucherUnJourDuClient } from "@/lib/propositions-de-jours";
+import { partiSansDate, sansDateAChoisir } from "@/lib/dates-envoi";
 import Calendrier from "@/components/atlas/Calendrier";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
@@ -165,10 +167,13 @@ export default function FormulaireReponse({
    * (`test-creneaux-planning.ts`). Les jours proposés, eux, sont déjà écrits
    * sous ses yeux — leur compte suffit, et il ne lui apprend rien de plus.
    */
-  const nombreDeJours = Math.max(
-    1,
-    ...envoi.datesProposees.map((d) => joursDe(d).length)
-  );
+  // **Parti sans date (8 décembre 2026), il n'y a rien à compter** : le
+  // serveur dit alors combien de jours prend le chantier, en jours et jamais en
+  // demi-journées, pour que sa date à lui en porte autant.
+  const sansDate = partiSansDate(envoi.datesProposees);
+  const nombreDeJours = sansDate
+    ? envoi.nombreDeJours
+    : Math.max(1, ...envoi.datesProposees.map((d) => joursDe(d).length));
   const plusieursJours = nombreDeJours > 1;
   const phraseDuree = phraseDureeDesTravaux(nombreDeJours);
 
@@ -270,6 +275,19 @@ export default function FormulaireReponse({
             </p>
             <input type="hidden" name="choixDate" value={envoi.joursFixes[0]} />
           </>
+        ) : sansDateAChoisir({ nombreDeDates: envoi.datesProposees.length, autreDateAutorisee: envoi.autreDateAutorisee }) ? (
+          /* **Parti sans date, et rien à proposer — sa planche du 8 décembre
+             2026.** La question disparaît : il n'a aucune date à choisir. Il
+             signe, et son artisan posera le jour. Aucun champ « choixDate » :
+             le serveur accepte sans date un envoi parti sans date, et lui seul. */
+          <>
+            <h2 id="question-date" className="text-[18px] leading-tight" style={{ fontFamily: font.display, color: colors.ink }}>
+              Votre intervention
+            </h2>
+            <p data-atlas="date-a-convenir" className="mt-0.5 text-[15px]" style={{ color: colors.ink }}>
+              Date à convenir.
+            </p>
+          </>
         ) : (
           <>
             <h2 id="question-date" className="text-[18px] leading-tight" style={{ fontFamily: font.display, color: colors.ink }}>
@@ -313,7 +331,7 @@ export default function FormulaireReponse({
                 (`joursSurDeuxLignes`) : une phrase entière par ligne prenait
                 deux lignes chacune, et la case ne se visait qu'au rond. Toute
                 la case répond, le rond reste un vrai bouton radio. */}
-            {!listeRepliee && (
+            {!listeRepliee && !sansDate && (
               <div
                 role="radiogroup"
                 aria-labelledby="question-date"
@@ -376,7 +394,7 @@ export default function FormulaireReponse({
                   className={ROND_DE_CHOIX}
                   style={styleRond}
                 />
-                <span>{libelleAutreDate(nombreDeJours)}</span>
+                <span>{libelleAutreDate(sansDate ? 0 : nombreDeJours)}</span>
               </label>
             )}
 
@@ -532,26 +550,7 @@ export default function FormulaireReponse({
           {DROIT_DE_RETRACTATION}
         </p>
       )}
-      {montrerRetractation && (
-        <label
-          className="mt-1.5 flex cursor-pointer items-start gap-2.5 rounded-[10px] px-2.5 py-2 text-[13px] leading-[1.32]"
-          style={{ backgroundColor: colors.carteAmbreFond, color: colors.ink }}
-        >
-          {/* Jamais pré-cochée : c'est cette demande, et elle seule, qui
-              autorise l'artisan à intervenir avant la fin du délai légal. */}
-          <input
-            type="checkbox"
-            name="demarrageAnticipe"
-            value="oui"
-            className="mt-px h-5 w-5 shrink-0"
-            style={{ accentColor: colors.carteAmbreTexte }}
-          />
-          <span>
-            Cette date se situe dans mon délai de rétractation de 14 jours.
-            <strong className="font-semibold"> Je demande expressément que les travaux commencent avant sa fin.</strong>
-          </span>
-        </label>
-      )}
+      {montrerRetractation && <CaseDemarrageAnticipe />}
 
       {/* Le trait part avec le formulaire : la feuille « Votre signature »
           ne fait que le tracer (sa planche B du 18 novembre 2026). */}

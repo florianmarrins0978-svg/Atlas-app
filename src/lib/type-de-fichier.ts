@@ -68,3 +68,30 @@ export function typeDepuisCle(cle: string): string {
   const extension = cle.slice(point).toLowerCase();
   return TYPES[extension] ?? "application/octet-stream";
 }
+
+/**
+ * Ce qu'est un fichier rangé : un PDF ou une photo, **lu dans sa clé**, pour
+ * la même raison que le type servi : l'extension est posée par le serveur.
+ *
+ * **Sa demande du 8 décembre 2026 :** *« si la facture nous a été envoyée en
+ * PDF, il faut pouvoir la joindre »*. Le ticket de Ma TVA peut désormais être
+ * un PDF ; il est rangé une fois, puis montré au relevé, au comptable, dans le
+ * dossier et par l'assistant. Tous lisent sa nature ICI : une colonne de plus
+ * en base dirait la même chose que la clé, et les deux pourraient diverger.
+ */
+export function natureDeLaCle(cle: string): "photo" | "pdf" {
+  return /\.pdf$/i.test(cle) ? "pdf" : "photo";
+}
+
+/**
+ * Un fichier CHOISI sur le téléphone est-il un PDF ? Au type annoncé ou, à
+ * défaut, au nom : un fichier tiré de « Fichiers » arrive parfois sans type, ou
+ * en « application/octet-stream ». Le serveur, lui, le vérifie à ses octets
+ * (`document-a-lire.ts`) : ceci ne sert qu'à choisir le chemin dans le
+ * navigateur.
+ */
+export function estUnPdf(type: string, nom: string): boolean {
+  const t = type.split(";")[0].trim().toLowerCase();
+  if (t === "application/pdf") return true;
+  return (t === "" || t === "application/octet-stream") && /\.pdf$/i.test(nom.trim());
+}

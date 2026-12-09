@@ -695,11 +695,24 @@ export function dureeDuChantier(c: {
   dureeDemiJournees: number | null;
   dureePrevue?: string | null;
 }): number {
-  return (
-    c.dureeDemiJournees ??
-    dureeEnDemiJournees(c.dureePrevue ?? null) ??
-    DUREE_PAR_DEFAUT_DEMI_JOURNEES
-  );
+  return dureeConnue(c) ?? DUREE_PAR_DEFAUT_DEMI_JOURNEES;
+}
+
+/**
+ * LA DURÉE QU'ON SAIT, ou rien : jamais la journée par défaut.
+ *
+ * **Sa planche du 8 décembre 2026** (`appli/soignee/poser-et-la-duree.html`) :
+ * à côté du client en attente, *« qu'on sache, avant d'avoir cliqué dessus,
+ * combien de jours il dure »*. Un chantier dont ni la base ni la dictée ne
+ * disent la durée l'écrit « Sans durée », et ses cases la choisissent : lui
+ * prêter la journée par défaut, c'est afficher une durée que personne n'a dite
+ * (`docs/AGENT.md` §3).
+ */
+export function dureeConnue(c: {
+  dureeDemiJournees: number | null;
+  dureePrevue?: string | null;
+}): number | null {
+  return c.dureeDemiJournees ?? dureeEnDemiJournees(c.dureePrevue ?? null);
 }
 
 /** Libellé lisible d'une durée, pour l'écran du patron. */
@@ -715,6 +728,17 @@ export function libelleDuree(demiJournees: number): string {
 }
 
 /**
+ * LE VERBE QUI SUIT UNE DURÉE : « 2 jours restent », « une journée reste ».
+ *
+ * Le nombre se lit sur le libellé lui-même : un seuil recopié à côté de
+ * `libelleDuree` divergerait le jour où ses mots changent. Lu par l'écran
+ * d'envoi et par le reste à poser du planning.
+ */
+export function accordeAuPluriel(demiJournees: number): boolean {
+  return /^\d+ jours/.test(libelleDuree(demiJournees));
+}
+
+/**
  * Ce que l'écran d'envoi dit d'un jour complet qu'il touche quand même.
  *
  * **Vu à l'écran le 7 décembre 2026** : « 2 jours n'y tient pas ». La phrase
@@ -724,7 +748,7 @@ export function libelleDuree(demiJournees: number): string {
  */
 export function phraseJourComplet(demiJournees: number): string {
   const duree = libelleDuree(demiJournees);
-  const verbe = /^\d+ jours/.test(duree) ? "tiennent" : "tient";
+  const verbe = accordeAuPluriel(demiJournees) ? "tiennent" : "tient";
   return `Ce jour est complet, ${duree} n'y ${verbe} pas. Vous pouvez le proposer quand même.`;
 }
 

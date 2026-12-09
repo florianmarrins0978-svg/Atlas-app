@@ -4,6 +4,7 @@ import { listerAchatsTva } from "../../repositories/achats-tva";
 import { NATURES_ACHAT, LIBELLE_NATURE } from "@/lib/achat-tva";
 import { jourIso } from "@/lib/jour";
 import { pieceDuTicket } from "@/lib/pieces-de-l-assistant";
+import { natureDeLaCle } from "@/lib/type-de-fichier";
 
 const JOUR = /^\d{4}-\d{2}-\d{2}$/;
 const LIMITE = 15;
@@ -63,6 +64,7 @@ export const rechercherTickets: Outil = {
               date: a.dateAchat,
               montant: a.totalTtc,
               nature: a.nature ? LIBELLE_NATURE[a.nature] : null,
+              fichier: natureDeLaCle(a.photoCle),
             })
           : null,
       })),

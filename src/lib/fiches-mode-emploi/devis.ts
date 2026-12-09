@@ -381,6 +381,19 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     preuves: ["Votre client peut proposer une autre date", "Il ne verra que vos jours libres."],
   },
   {
+    // Sa demande du 8 décembre 2026, planche `appli/soignee/devis-sans-date.html`.
+    id: "devis-sans-date",
+    ecran: "Devis",
+    ou: "après « Choisir la date », sous le calendrier",
+    intitule: "Envoyer un devis sans proposer de date",
+    motsCles: ["sans", "date", "aucune", "envoyer", "devis", "plus tard", "convenir"],
+    geste: "Ne touchez aucun jour, ou décochez celui que Cause a posé, puis « Envoyer sans date ».",
+    reserve:
+      "Éteint, votre client signe sans date. Allumez « Votre client peut proposer une date » pour qu'il choisisse la sienne parmi vos jours libres.",
+    source: ENVOI,
+    preuves: ["Envoyer sans date", "Aucun jour, le devis part sans date.", "Votre client peut proposer une date"],
+  },
+  {
     id: "devis-duree-envoi",
     ecran: "Devis",
     ou: "après « Choisir la date », en haut de la feuille",
@@ -575,7 +588,13 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     geste: "Si la date tombe dans ses 14 jours de rétractation, le client coche la case pour demander que les travaux commencent avant.",
     reserve: "La case n'apparaît que pour une date proche.",
     source: PUBLIC,
-    preuves: ["Je demande expressément que les travaux commencent avant sa fin.", 'name="demarrageAnticipe"'],
+    preuves: ["<CaseDemarrageAnticipe />"],
+    ailleurs: [
+      {
+        source: "src/app/devis/[jeton]/CaseDemarrageAnticipe.tsx",
+        preuves: ["Je demande expressément que les travaux commencent avant sa fin.", 'name="demarrageAnticipe"'],
+      },
+    ],
   },
   {
     id: "devis-client-lien-expire",

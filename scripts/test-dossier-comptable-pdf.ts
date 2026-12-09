@@ -434,6 +434,18 @@ async function main() {
     assert.match(photos[2].texte, /VIR POINT P/);
   });
 
+  await test("une facture d'achat reçue en PDF, jointe comme ticket, prend sa page, et sa ligne dit « Voir la facture »", async () => {
+    // Sa demande du 8 décembre 2026 : *« si la facture nous a été envoyée en
+    // PDF, il faut pouvoir le joindre »*. Posée dans un sixième de page comme
+    // une photo de ticket, une facture A4 ne se lirait plus.
+    const l = ligne({ jour: "2026-03-21", libelle: "CB LEROY MERLIN", sens: "sortie", montant: "86.40", cle: "materiaux", piece: ticket({ fournisseur: "Leroy Merlin", date: "2026-03-21", totalTtc: "86.40", tva: "14.40", photo: { octets: pdf, nature: "pdf" } }), ecart: { genre: "juste" } });
+    const lues = await lirePages(await dossier([l]));
+    assert.equal(liensVers(lues, /^Voir la facture, page \d+$/).length, 1, "la ligne ne dit pas « Voir la facture »");
+    const photos = lues.filter((p) => p.texte.startsWith("Les photos des justificatifs"));
+    assert.equal(photos.length, 1);
+    assert.match(photos[0].texte, /CB LEROY MERLIN/);
+  });
+
   // ─── Le ticket réécrit, sa planche B du 24 novembre 2026 ───────────────────
   const recopie = (lignesDuTicket: { gauche: string; droite: string | null }[], totalTtc: string, autour: Partial<Extract<PieceDeLaLigne, { genre: "ticket" }>> = {}): LignePourLeDossier =>
     ligne({

@@ -12,6 +12,7 @@ import {
   marquerReponseVue,
   joursOccupes,
   genererJeton,
+  dernierEnvoi,
   DatesProposeesInvalidesError,
 } from "../src/server/repositories/envois-devis";
 import {
@@ -157,17 +158,23 @@ async function main() {
     );
   });
 
-  await test("une ou deux dates, jamais zéro ni trois", async () => {
+  // **Zéro date part depuis le 8 décembre 2026** — sa demande : *« il faut
+  // pouvoir envoyer un devis sans proposer de dates »*. Trois, jamais.
+  await test("zéro, une ou deux dates ; jamais trois", async () => {
     const { ctx, chantierId, devisId } = await contexteAvecDevis(`nb-${Date.now()}@t.test`);
-    for (const dates of [[], [dans(5), dans(6), dans(7)]]) {
-      await assert.rejects(() =>
-        creerEnvoi(
-          ctx,
-          { chantierId, devisId, canal: "email", datesProposees: dates, contenuDevis: "d" },
-          MAINTENANT
-        )
-      );
-    }
+    await assert.rejects(() =>
+      creerEnvoi(
+        ctx,
+        { chantierId, devisId, canal: "email", datesProposees: [dans(5), dans(6), dans(7)], contenuDevis: "d" },
+        MAINTENANT
+      )
+    );
+    const sansDate = await creerEnvoi(
+      ctx,
+      { chantierId, devisId, canal: "email", datesProposees: [], contenuDevis: "d" },
+      MAINTENANT
+    );
+    assert.deepStrictEqual(sansDate.datesProposees, [], "un envoi sans date a reçu des dates");
   });
 
   await test("l'envoi place le chantier en attente de réponse", async () => {
@@ -410,6 +417,75 @@ async function main() {
     );
     const r = await enregistrerReponse(envoi.jeton, { decision: "accepte" as const, signature: SIGNATURE_ESSAI, demarrageAnticipe: true }, MAINTENANT);
     assert.deepStrictEqual(r, { succes: false, motif: "date_manquante" });
+  });
+
+  // ---- Parti sans date (sa planche du 8 décembre 2026)
+  await test("parti sans date, interrupteur éteint : il signe sans date, et rien ne se pose", async () => {
+    const { ctx, chantierId, devisId } = await contexteAvecDevis(`sd-eteint-${Date.now()}@t.test`);
+    const envoi = await creerEnvoi(
+      ctx,
+      { chantierId, devisId, canal: "sms", datesProposees: [], contenuDevis: "d", autreDateAutorisee: false },
+      MAINTENANT
+    );
+    const r = await enregistrerReponse(envoi.jeton, { decision: "accepte" as const, signature: SIGNATURE_ESSAI }, MAINTENANT);
+    assert.deepStrictEqual(r, { succes: true, dateRetenue: null, contreProposee: false });
+    const chantier = await chantiersRepo.getChantier(ctx, chantierId);
+    assert.strictEqual(chantier?.datePlanifiee ?? null, null, "signé sans date, le chantier s'est posé quelque part");
+    const lu = await dernierEnvoi(ctx, chantierId);
+    assert.deepStrictEqual({ reponse: lu?.reponse, dateRetenue: lu?.dateRetenue }, { reponse: "acceptee", dateRetenue: null });
+
+    // Une date postée à la main ne passe pas : il n'avait rien à proposer.
+    const autre = await creerEnvoi(
+      ctx,
+      { chantierId, devisId, canal: "sms", datesProposees: [], contenuDevis: "d", autreDateAutorisee: false },
+      MAINTENANT
+    );
+    const poste = await enregistrerReponse(
+      autre.jeton,
+      { decision: "accepte" as const, signature: SIGNATURE_ESSAI, demarrageAnticipe: true, dateRetenue: dans(20) },
+      MAINTENANT
+    );
+    assert.deepStrictEqual(poste, { succes: false, motif: "autre_date_refusee" });
+  });
+
+  await test("parti sans date, interrupteur allumé : il propose sa date, et elle se pose", async () => {
+    const { ctx, chantierId, devisId } = await contexteAvecDevis(`sd-allume-${Date.now()}@t.test`);
+    const envoi = await creerEnvoi(
+      ctx,
+      { chantierId, devisId, canal: "sms", datesProposees: [], contenuDevis: "d", autreDateAutorisee: true },
+      MAINTENANT
+    );
+    const r = await enregistrerReponse(
+      envoi.jeton,
+      { decision: "accepte" as const, signature: SIGNATURE_ESSAI, dateRetenue: dans(30) },
+      MAINTENANT
+    );
+    assert.deepStrictEqual(r, { succes: true, dateRetenue: dans(30), contreProposee: true });
+    const chantier = await chantiersRepo.getChantier(ctx, chantierId);
+    assert.strictEqual(chantier?.datePlanifiee, dans(30));
+  });
+
+  await test("parti sans date, interrupteur allumé : il peut aussi signer sans date", async () => {
+    const { ctx, chantierId, devisId } = await contexteAvecDevis(`sd-allume-rien-${Date.now()}@t.test`);
+    const envoi = await creerEnvoi(
+      ctx,
+      { chantierId, devisId, canal: "sms", datesProposees: [], contenuDevis: "d", autreDateAutorisee: true },
+      MAINTENANT
+    );
+    const r = await enregistrerReponse(envoi.jeton, { decision: "accepte" as const, signature: SIGNATURE_ESSAI }, MAINTENANT);
+    assert.deepStrictEqual(r, { succes: true, dateRetenue: null, contreProposee: false });
+  });
+
+  await test("parti sans date, la page du client sait combien de jours prend le chantier", async () => {
+    const { ctx, chantierId, devisId } = await contexteAvecDevis(`sd-jours-${Date.now()}@t.test`);
+    const envoi = await creerEnvoi(
+      ctx,
+      { chantierId, devisId, canal: "sms", datesProposees: [], contenuDevis: "d", dureeDemiJournees: 4 },
+      MAINTENANT
+    );
+    const vue = await lireParJeton(envoi.jeton, MAINTENANT);
+    assert.strictEqual(vue?.nombreDeJours, 2, "quatre demi-journées font deux jours");
+    assert.deepStrictEqual(vue?.datesProposees, []);
   });
 
   // ---- Cloisonnement
