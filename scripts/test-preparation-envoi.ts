@@ -7,6 +7,7 @@ import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { creerEnvoi, lireParJeton, enregistrerReponse } from "../src/server/repositories/envois-devis";
 import { preparerEnvoi, premiersJoursLibres, verifierJourPropose } from "../src/server/repositories/preparation-envoi";
+import * as absencesRepo from "../src/server/repositories/absences-equipe";
 import { versJourIso, ajouterJours, fenetreProposition, compterOccupation } from "../src/lib/disponibilites";
 
 // Depuis les créneaux (migration 0019), la disponibilité dépend du chantier
@@ -350,6 +351,38 @@ async function main() {
       /2 jours n'y tiennent pas/,
       `le verbe ne s'accorde pas : « ${deuxJours.raison} »`
     );
+  });
+
+  // **LE JOUR TOUCHÉ VOIT LES ABSENCES** — trouvé le 7 décembre 2026, corrigé
+  // le 8. Le calendrier de la feuille comptait une équipe absente, et le
+  // verdict du jour touché, relu sur dix-huit mois par une seconde lecture qui
+  // ne lisait que les chantiers, disait libre ce même jour. Les deux jours
+  // éprouvés sont de part et d'autre des douze mois du calendrier : le
+  // second n'est lu QUE par le verdict.
+  await test("le jour touché voit une équipe absente, à dix jours comme à treize mois", async () => {
+    const ctx = await contexte(`absente-envoi-${Date.now()}@t.test`);
+    await entreprisesRepo.mettreAJourEntreprise(ctx, { nombreEquipes: 1, nombreSalaries: 0 });
+    const client = await clientsRepo.creerClient(ctx, { nom: "M. Faucher", email: "f@ex.test" });
+    await clientsRepo.mettreAJourClient(ctx, client.id, { canalCommunication: "email" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Haie", clientId: client.id });
+    await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+
+    for (const jour of [dans(10), dans(400)]) {
+      const absence = await absencesRepo.noterAbsenceEquipe(ctx, {
+        rang: 1,
+        premierJour: jour,
+        dernierJour: jour,
+        motif: null,
+      });
+      assert.ok(absence, `l'absence du ${jour} n'a pas été notée : le montage de ce cas est faux`);
+      const v = await verifierJourPropose(ctx, chantier.id, jour, undefined, LUNDI);
+      assert.strictEqual(v.retenable, true, "le jour est refusé au lieu d'être signalé");
+      assert.match(
+        v.raison ?? "",
+        /complet/i,
+        `le ${jour} se dit libre alors que sa seule équipe est absente : « ${v.raison} »`
+      );
+    }
   });
 
   await test("et ce qu'il a proposé, son client peut le prendre", async () => {

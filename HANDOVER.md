@@ -17,7 +17,7 @@ Même branche, `claude/magical-cerf-2e30xe`, par-dessus le lot ci-dessous : les 
 
 La règle vit dans `src/lib/accord-avant-le-delai.ts` (pure, 36 cas) et se juge au seul écrivain des créneaux, `ecrireLesCreneaux` : un refus `AccordADeciderError`, rendu en `RefusDAccord` par `sousLeDelai`, ouvre la feuille ; l'écran rejoue le même geste avec la décision (`ARCHITECTURE.md` §670). L'état vit sur le dernier envoi accepté (`accord_*`, migration 0221). Joué ici : types, lint, la suite pure, les contrôles statiques (actions gardées, mode d'emploi, tirets, couches, code mort). Retour : `docs/lot-accord-avant-le-delai.md`.
 
-**Piège de fusion** : `claude/nifty-clarke-fq1w8z` remplace les gestes « planifier » et « reposer » par `poserLesMoitiesAction`. La règle l'arrête quand même ; sans la décision dans sa signature, l'écran rendrait une erreur au lieu de la feuille (`TODO.md`).
+**Piège de fusion** : `claude/nifty-clarke-fq1w8z` remplace les gestes « planifier » et « reposer » par `poserLesMoitiesAction`. La règle l'arrête quand même ; sans la décision dans sa signature, l'écran rendrait une erreur au lieu de la feuille. **Fait le 9 décembre, à la fusion des trois lots** : une seule fonction de l'écran, `poserDesMoities`, ouvre la feuille pour la carte, le tiroir et le morceau au doigt.
 
 ## UN DEVIS PART SANS DATE (8 décembre 2026) : CODÉ, BATTERIE EN ATTENTE DE SON « OUI »
 
@@ -92,6 +92,23 @@ Sur `claude/gallant-johnson-beqkt5`. `.atlas-ligne` est une grille d'une rangée
 ## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sur `claude/gallant-johnson-beqkt5`, avec la ligne longue ci-dessus : une batterie pour les deux. **Ne jamais ajouter de limite au libellé** : c'est sa règle (§662). Une ligne plus haute qu'une page continue sur la suivante (morceaux consignés sous la même clé, `suite` après le premier) ; une ligne qui tient sur une page ne se coupe toujours pas. Reste à regarder, serveur lancé sur son « oui » : l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
+
+## LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI (8 décembre 2026) : CORRIGÉ SUR `claude/nifty-clarke-fq1w8z`, COMMIT À PART
+
+- **une seule carte d'occupation** à l'écran d'envoi : `preparerSurUneCarte` (`preparation-envoi.ts`). Ne pas rouvrir une seconde lecture pour un autre horizon : passer une autre `carte` ;
+- **la carte ne sort jamais du serveur** : `preparerEnvoi` ne rend que la préparation (une `Map` ne traverse pas une action) ;
+- **le cas du défaut est écrit, pas joué** (`test-preparation-envoi.ts`, l'équipe absente à dix jours et à treize mois) : le voir rouge sur l'ancien code, puis vert, dès son « oui ». `ARCHITECTURE.md` §677.
+
+## POSER ET LA DURÉE (8 décembre 2026) : CODÉ SUR `claude/nifty-clarke-fq1w8z`, PAS SUR `main`
+
+`ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`. Avant d'y toucher :
+
+- **une seule règle décide d'une pose dans la carte** : `poserLesMoities` (`src/lib/creneaux-chantier.ts`), relue par `poserDesMoities` (`chantiers.ts`) avant `ecrireLesCreneaux`. Ne pas recopier un refus dans l'écran : il le lit dans la règle ;
+- **« inconnue » n'est pas « par défaut »** : `dureeConnue` rend `null`, `dureeDuChantier` garde la journée par défaut pour les chemins qui posent un bloc. Les cases cochées d'office lisent la première ;
+- **la durée ne rétrécit jamais** quand on pose moins : c'est l'écart avec les créneaux qui fait le reste. Elle ne s'écrit que quand elle était inconnue ;
+- **« Poser » n'a plus d'`aria-disabled`** : Playwright refuse de l'appuyer sinon, et une suite qui veut un refus le lit dans le texte ;
+- **le tiroir pose jour par jour aussi** (`poser(chantier, jour, cle)`, `PlanningClient.tsx`) ; sans durée connue, il ouvre la carte du jour sur le chantier (`ouvert.retenu`) et se referme (`IssueDeLaPose`), sans quoi il recouvrirait ses cases. Une durée inconnue ne vaut jamais la journée par défaut dans ces gestes ;
+- **rien n'est joué au navigateur** : `test-planning-e2e`, `test-poser-une-date-e2e`, `test-bloquer-sans-devis-e2e`, `test-deplacer-sur-le-calendrier-e2e` sont adaptées et non jouées ; `test-salarie-planning-lecture-seule-db` (base) nomme `poserLesMoitiesAction`, non jouée. Il a dit *« pas de batterie »* : rien sans un nouveau « oui ».
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : PLANCHES À CHOISIR
 
@@ -171,6 +188,18 @@ Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sino
 - **`largeurMinimum`** garde la place d'avant et grandit au-delà ; `null` laisse la mise en page décider (colonne du tableau, champ pleine largeur) ;
 - **une case chiffrée de largeur fixe** se déclare dans `scripts/test-chiffre-dans-la-case.ts` (`CASES_FIXES`) avec le plus long chiffre qu'elle porte ; la suite mesure s'il y tient ;
 - **le prix d'un tarif est un champ de texte** : `tarifs.ts` lit sa virgule (`prixLu`) et refuse un prix illisible.
+
+## « AJOUTER » DANS LA CARTE, LES CASES DORÉES, « VALIDER » (7 décembre 2026) : CODÉ SUR LA BRANCHE DE SESSION, NI REGARDÉ NI ÉPROUVÉ EN NAVIGATEUR
+
+`ARCHITECTURE.md` §675, `TODO.md`. Ses choix sur trois planches. Avant d'y toucher :
+
+- **le moment se lit par `quandDesMoities`** (`src/lib/planning-jour.ts`) : deux cases, les deux font `journee`. Ne pas remettre de case cochée d'office (l'après-midi seul deviendrait une journée) ;
+- **`CasesDuMoment.tsx` ne sert que la pose** (`quand-poser`). L'absence n'a pas bougé, sa décision après sa planche : la feuille des salariés garde `PisteAbsence`, « Absent ? » d'un artisan seul garde `BasculeDuMoment` (`quand-absent`). Ne pas les « harmoniser » ;
+- **deux dessins de mots en or** : `MotAChoisir` (un moment retenu parmi trois, souligné) et `PrenomACocher` (des prénoms qu'on coche, « + Jean »). Ne pas les fondre ;
+- **une seule liste d'attente** sous la recherche d'« Un client » (`en-attente`, lignes `data-qui`, `data-qui-morceau`, `data-qui-lien`, `data-qui-expire`). Les voies `voie-chantier` et `voie-expire` n'existent plus ;
+- **« Annuler » referme tout**, et « Ajouter » ne devient plus « Fermer » ;
+- **« Valider » (salariés) ne fait que replier** : les prénoms sont enregistrés à chaque toucher (`basculerEquipe`) ;
+- **joué ici** : types, lint, et les contrôles sans navigateur (planning-jour vu rouge puis vert, code mort, couches, tirets, flèches, chartes, pansement, nom, boutons arrondis, mode d'emploi). **Pas joué** : les suites navigateur adaptées (`test-bloquer-sans-devis-e2e` surtout), et les écrans n'ont pas été regardés. Niveau 3 : batterie avec son « oui ».
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

@@ -98,9 +98,11 @@ export type ChantierPlanning = {
  * composant, écrit une fois. Sans elle, deux listes s'ouvrent ensemble et l'on
  * coche dans l'une en croyant agir sur l'autre.
  *
- * **Les trois temps de « Ajouter » — 10 septembre 2026.** Sa planche
- * `appli/bloquer-sans-devis.html` : le geste propose d'abord DEUX voies, puis
- * l'une ou l'autre. « Annuler » ramène aux deux voies, à chaque étape.
+ * **« Ajouter » s'ouvre sur ses deux onglets — 7 décembre 2026.** Sa planche
+ * `appli/soignee/ajouter-au-jour.html`, « dans la carte » : « Un client »
+ * (`ajout-client`) d'office, « Autre chose » (`ajout-temps`) à côté. Les
+ * voies d'avant (`ajout-voies`, `ajout-qui`, `ajout-expire`) ont disparu : ce
+ * qui attend un jour se lit sous la recherche. « Annuler » referme tout.
  */
 export type OuvertDansLaCarte =
   | { quoi: "equipe"; cle: string; chantierId: string; demi: Demi }
@@ -130,19 +132,30 @@ export type OuvertDansLaCarte =
   // demandait « Matin, Après-midi ou Journée » après avoir touché le nom du
   // chantier. La durée étant déjà en base, la question n'ajoutait rien et
   // écrasait ce que le devis avait fixé (voir `poser`).
-  | { quoi: "ajout-voies"; cle: string }
-  | { quoi: "ajout-qui"; cle: string }
-  | { quoi: "ajout-client"; cle: string }
+  // **`retenu` : un chantier que le tiroir n'a pas su poser seul** — sa durée
+  // n'est pas connue, donc aucune moitié ne se coche d'office (8 décembre
+  // 2026). « Un client » s'ouvre sur lui, et ce sont les cases qui la disent.
+  | { quoi: "ajout-client"; cle: string; retenu?: string }
   // **Le client qui n'arrive pas à choisir ses dates** — son choix B du
   // 7 octobre 2026 : on le pose, puis l'on dit comment il signe.
   | { quoi: "ajout-signature"; cle: string; chantierId: string }
-  // **Un devis expiré qui revient** — sa demande du 7 octobre 2026 : sa porte
-  // à part, puis le choix (relire, renvoyer, poser), puis comment il signe.
-  | { quoi: "ajout-expire"; cle: string }
+  // **Un devis expiré qui revient** — sa demande du 7 octobre 2026 : le choix
+  // (relire, renvoyer, poser), puis comment il signe.
   | { quoi: "ajout-relance"; cle: string; chantierId: string; etape: "choix" | "signe" }
   // **La banque, une livraison, une formation** — sa réponse du 10 septembre
   // 2026 à la question que sa propre correction avait ouverte.
   | { quoi: "ajout-temps"; cle: string };
+
+/**
+ * Ce qu'un appui sur un chantier qui attend a fait : posé d'office, ou confié
+ * à la carte du jour pour que ses cases se cochent.
+ *
+ * **Le tiroir en a besoin, et lui seul** : ouvert, il passe devant le bas de
+ * la carte du jour (`_tiroir-planning-e2e.ts`). Confier le chantier à une
+ * carte qu'il recouvre, c'était ouvrir des cases et un « Poser » sous sa main,
+ * et lui laisser croire que l'appui n'avait rien fait.
+ */
+export type IssueDeLaPose = "posee" | "a-choisir";
 
 export type GestesCarte = {
   /** Le retour d'aujourd'hui est-il encore attendu sur ce chantier ? */
@@ -205,7 +218,12 @@ export type GestesCarte = {
   morceaux: { chantier: ChantierPlanning; combien: number }[];
   /** Le chantier dont une demi-journée attend une place, s'il en tient une. */
   morceauEnMain: string | null;
-  onPrendreMorceau: (chantierId: string) => void;
+  /**
+   * POSER LES MOITIÉS COCHÉES d'un chantier qui attend, sur ce jour — sa
+   * version du 8 décembre 2026. Rend le refus en mots, ou `null` : le geste
+   * reste ouvert tant qu'il n'est pas parti.
+   */
+  poserLesMoities: (chantierId: string, jour: JourIso, moities: Demi[]) => Promise<string | null>;
   /**
    * CE QUI N'A PAS PU PARTIR — écrit en tête de la journée, ou rien.
    *
@@ -240,7 +258,13 @@ export type GestesCarte = {
   retirerDuJour: (chantierId: string) => void;
   /** Ouvre la question avant de supprimer — la B de sa planche du 7 octobre 2026. */
   demanderSuppression: (c: ChantierPlanning) => void;
-  poser: (chantierId: string, jour: JourIso) => void;
+  /**
+   * Poser d'un seul geste un chantier qui attend : ses moitiés de CE jour,
+   * cochées d'office par sa durée (`moitiesDOffice`). Sans durée connue, rien
+   * ne se pose : la carte `cle` s'ouvre sur lui, et l'issue le dit à qui a
+   * appuyé.
+   */
+  poser: (chantier: ChantierPlanning, jour: JourIso, cle: string) => IssueDeLaPose;
   taches: Record<string, FeuilleEtRetour>;
   travauxChanges: (chantierId: string, liste: string[]) => void;
 };

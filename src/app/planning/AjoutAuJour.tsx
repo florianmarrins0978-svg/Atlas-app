@@ -1,11 +1,12 @@
 "use client";
 
+import { useId } from "react";
 import { colors } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
-import type { GestesCarte } from "./types-du-planning";
-import { Choisir, MotEnOr, Petit } from "./ElementsDuPlanning";
+import { moitiesSansPlace } from "@/lib/planning-jour";
+import type { ChantierPlanning, GestesCarte } from "./types-du-planning";
 import { CommentIlSigne, RelanceDuDevisExpire } from "./RelancesDuDevis";
-import { AjoutDeTemps, AjoutDunClient } from "./AjoutDunClient";
+import { AjoutDeTemps, AjoutDunClient, LigneAChoisir, nomDe, sousDe } from "./AjoutDunClient";
 
 /**
  * LE GESTE D'AJOUT D'UNE JOURNÉE — écrit une fois, posé à deux endroits.
@@ -18,6 +19,22 @@ import { AjoutDeTemps, AjoutDunClient } from "./AjoutDunClient";
  * Sa demande du 21 août tient toujours : *« le "+ Ajouter un chantier", tu le
  * mets en dessous, un rond avec un plus ; je ne veux pas qu'il soit affilié à
  * la case matin ou après-midi »*.
+ *
+ * ─── DEUX ONGLETS, DANS LA CARTE — sa planche du 7 décembre 2026 ──────────
+ *
+ * *« Fais-moi quelque chose de mieux à partir du moment où je clique sur
+ * ajouter »* (`appli/soignee/ajouter-au-jour.html`), puis son choix : *« dans
+ * la carte »*. « Ajouter » menait à trois mots en or, puis à un écran qui ne
+ * disait plus où l'on était, et l'on ne passait d'« Un client » à « Autre
+ * chose » qu'en revenant en arrière. Il ouvre maintenant, à sa place, deux
+ * onglets : « Un client », d'office, le cas le plus courant, et « Autre
+ * chose ». Ce qui attend un jour n'a plus sa porte : c'est une liste sous la
+ * recherche, avant même de taper. « Annuler » referme tout, à côté de
+ * « Poser ».
+ *
+ * **Ce sur quoi elle revient, et c'est délibéré** : les voies en mots d'or
+ * (sa planche du 18 septembre) et « Fermer » sous les voies (sa réponse C du
+ * 17 septembre).
  */
 export function AjoutAuJour({
   cle,
@@ -33,8 +50,8 @@ export function AjoutAuJour({
   relancerLeDevisExpire,
   relireLeDevisExpire,
   morceaux,
-  morceauEnMain,
-  onPrendreMorceau,
+  poserLesMoities,
+  occupationDe,
 }: {
   cle: string;
   jour: JourIso;
@@ -51,242 +68,171 @@ export function AjoutAuJour({
   | "relancerLeDevisExpire"
   | "relireLeDevisExpire"
   | "morceaux"
-  | "morceauEnMain"
-  | "onPrendreMorceau"
+  | "poserLesMoities"
+  | "occupationDe"
 >) {
   const ici = ouvert?.cle === cle ? ouvert.quoi : null;
+  const onglets = useId();
+  const refermer = () => setOuvert(null);
+  const surLeJour = (chantier: ChantierPlanning) => {
+    setOuvert(null);
+    poserUnClient(chantier);
+  };
+
+  if (ici === "ajout-signature" && ouvert?.quoi === "ajout-signature") {
+    return (
+      <CommentIlSigne
+        jour={jour}
+        chantier={attenteClient.find((c) => c.id === ouvert.chantierId) ?? null}
+        onAnnuler={() => setOuvert({ quoi: "ajout-client", cle })}
+        poserALaPlace={poserALaPlace}
+      />
+    );
+  }
+  if (ici === "ajout-relance" && ouvert?.quoi === "ajout-relance") {
+    /* **La même question que « Poser à sa place »**, et le même composant :
+       seul change ce qui l'écrit, un lien NEUF d'abord. */
+    return ouvert.etape === "signe" ? (
+      <CommentIlSigne
+        jour={jour}
+        chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
+        onAnnuler={() => setOuvert({ ...ouvert, etape: "choix" })}
+        poserALaPlace={relancerLeDevisExpire}
+      />
+    ) : (
+      <RelanceDuDevisExpire
+        jour={jour}
+        chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
+        onRenvoyer={() => setOuvert({ ...ouvert, etape: "signe" })}
+        onPoser={(c) => poser(c, jour, cle)}
+        relire={relireLeDevisExpire}
+        onAnnuler={() => setOuvert({ quoi: "ajout-client", cle })}
+      />
+    );
+  }
+  if (ici !== "ajout-client" && ici !== "ajout-temps") {
+    /* **Plus de filet au-dessus d'« Ajouter »** — sa demande du 23 août 2026 :
+       *« la ligne qui se trouve entre le nom et le "+ Ajouter un chantier",
+       supprime-la »*. */
+    return <GesteAjouter onClick={() => setOuvert({ quoi: "ajout-client", cle })} />;
+  }
+
   /**
    * **CE QUI ATTEND UN JOUR, ET PAS SEULEMENT « SANS DATE » — 11 sept. 2026.**
-   *
    * Sa panne, capture à l'appui : *« j'en ai que deux […] ça devait être un
-   * chantier en attente et un client »*. Une demi-journée de M. Julien
-   * attendait sous « Sans date », et la voie qui mène aux chantiers en attente
-   * avait DISPARU — parce qu'elle ne comptait que les chantiers sans date, et
-   * qu'un morceau rendu n'en est pas un : son chantier, lui, a une date.
+   * chantier en attente et un client »*. Pour lui, un chantier sans date, une
+   * demi-journée rendue, un devis envoyé ou expiré sont la même chose : du
+   * travail qui attend un jour. Ils sont donc une seule liste, chacun avec son
+   * mot dessous, et ce que le toucher fait à droite.
    *
-   * Pour lui, les deux sont la même chose — du travail qui attend un jour —, et
-   * le tiroir du bas les compte déjà ensemble depuis la veille. C'est ici que
-   * la règle manquait.
+   * **Un sans date et une part rendue se choisissent** (sa version du
+   * 8 décembre 2026) : touchés, ils se retiennent dans « Un client », leurs
+   * cases cochées selon leur durée. Ils ne se posent plus d'un coup sur le
+   * bloc entier, ni ne se prennent au doigt.
    */
-  // **Et ceux qui attendent leur lien** — son choix B du 7 octobre 2026 : un
-  // client qui n'arrive pas à choisir ses dates se pose d'ici, comme les autres.
-  const aEnAttente = sansDate.length > 0 || morceaux.length > 0 || attenteClient.length > 0;
+  const aPoser = [
+    ...sansDate.map((chantier) => ({ chantier, combien: null })),
+    ...morceaux.map((m) => ({ chantier: m.chantier, combien: m.combien })),
+  ];
+  /** Le chantier que le tiroir, ou un devis expiré posé sans renvoi, lui confie. */
+  const idRetenu = ouvert?.quoi === "ajout-client" && ouvert.cle === cle ? ouvert.retenu : undefined;
+  const retenu = idRetenu
+    ? ([...aPoser.map((a) => a.chantier), ...devisExpires].find((c) => c.id === idRetenu) ?? null)
+    : null;
+  const autresEnAttente = [
+    /* **Son devis est parti, il n'a pas choisi** : le nom ne pose pas encore,
+       il demande comment il signera. Poser ne vaut jamais accord
+       (`pose-a-sa-place.ts`). */
+    ...attenteClient.map((c) => (
+      <LigneAChoisir
+        key={`lien-${c.id}`}
+        data-qui-lien={c.id}
+        nom={nomDe(c)}
+        sous={sousDe(c, "devis envoyé")}
+        mot="Poser"
+        onClick={() => setOuvert({ quoi: "ajout-signature", cle, chantierId: c.id })}
+      />
+    )),
+    /* **Un devis expiré ne se pose pas comme les autres** — sa demande du
+       7 octobre 2026 : le client n'a plus rien où signer, on choisit d'abord
+       entre le relire, le renvoyer ou le poser. */
+    ...devisExpires.map((c) => (
+      <LigneAChoisir
+        key={`expire-${c.id}`}
+        data-qui-expire={c.id}
+        nom={nomDe(c)}
+        sous={sousDe(c, "devis expiré")}
+        mot="Relancer"
+        onClick={() => setOuvert({ quoi: "ajout-relance", cle, chantierId: c.id, etape: "choix" })}
+      />
+    )),
+  ];
 
-  // ─── LE GESTE NE DISPARAÎT PLUS, PARCE QU'IL MÈNE QUELQUE PART ───────────
-  //
-  // **Sa remarque du 23 août 2026 :** *« lorsqu'aucun chantier n'attend de
-  // jour, il ne faudrait pas que le bouton "Ajouter un chantier" apparaisse à
-  // l'écran, car il peut nous induire en erreur »*. La raison en était juste :
-  // ce geste ne CRÉAIT rien, il posait un chantier qui attendait déjà une date.
-  // Sans aucun en attente, il ne pouvait mener qu'à un cul-de-sac.
-  //
-  // **Depuis sa planche du 10 septembre, il crée.** *« Que je puisse le faire
-  // sans devoir passer par la fiche client et le devis. »* Un jour vide n'est
-  // donc plus un cul-de-sac : « Un client » y mène toujours quelque part. La
-  // règle qu'il a posée — un geste qui ne mène nulle part se retire — est
-  // exactement ce qui commande de le montrer maintenant.
-  //
-  // **Ce qui disparaît, c'est la VOIE qui ne mène nulle part**, et elle seule :
-  // « Un chantier en attente » ne s'offre pas quand aucun n'attend.
   return (
-    <>
-      {ici === "ajout-voies" ? (
-        /* ─── SES RÉPONSES DU 17 ET DU 18 SEPTEMBRE 2026 ─────────────────────
-           *« Le C, pas d'Annuler »* : les trois voies gardent leurs mots, et
-           l'on referme par où l'on est entré — « Ajouter » devenu « Fermer »,
-           à sa place, sous les voies. Puis, sur sa planche du 18 : des mots en
-           or plutôt que des capsules, et *« quand on clique sur ajouter il
-           doit y avoir marqué client en attente »*. */
-        <div className="mt-3.5 pt-3">
-          <div className="flex flex-wrap items-center gap-x-[18px]">
-            {aEnAttente && (
-              <VoieDAjout
-                data-atlas="voie-chantier"
-                onClick={() => setOuvert({ quoi: "ajout-qui", cle })}
-              >
-                Client en attente
-              </VoieDAjout>
-            )}
-            {/* **Sa porte à part** — sa demande du 7 octobre 2026 : un devis
-                expiré ne passe jamais par « Client en attente », le client n'a
-                plus rien où signer. */}
-            {devisExpires.length > 0 && (
-              <VoieDAjout
-                data-atlas="voie-expire"
-                onClick={() => setOuvert({ quoi: "ajout-expire", cle })}
-              >
-                Devis expiré
-              </VoieDAjout>
-            )}
-            <VoieDAjout
-              data-atlas="voie-client"
-              onClick={() => setOuvert({ quoi: "ajout-client", cle })}
-            >
-              Un client
-            </VoieDAjout>
-            {/* **Ce qui n'est pas un client** — sa réponse du 10 septembre :
-                un rendez-vous à la banque, une livraison, une formation
-                prennent une demi-journée comme le reste. */}
-            <VoieDAjout
-              data-atlas="voie-temps"
-              onClick={() => setOuvert({ quoi: "ajout-temps", cle })}
-            >
-              Autre chose
-            </VoieDAjout>
-          </div>
-          <GesteAjouter ouvert onClick={() => setOuvert(null)} />
-        </div>
-      ) : ici === "ajout-qui" ? (
-        <div className="mt-3.5 pt-3">
-          {/* **LE NOM POSE LE CHANTIER, ET C'EST TOUT** — sa remarque du
-              9 septembre 2026. Il y avait ici un second temps : on touchait le
-              nom, et trois boutons demandaient « Matin, Après-midi ou
-              Journée ». La durée du chantier étant déjà en base, cette
-              question-là ne comblait aucun trou — elle proposait d'écraser ce
-              que le devis avait fixé (voir `poser`). Un geste, une pose. */}
-          <Choisir>
-            {sansDate.map((s) => (
-              <Petit key={s.id} data-qui={s.id} onClick={() => poser(s.id, jour)}>
-                {s.nom}
-              </Petit>
-            ))}
-            {/* **Une demi-journée rendue se prend, elle ne se pose pas d'un
-                coup** : le jour a deux moitiés, et choisir laquelle à sa place
-                serait décider de son chantier. On la met au doigt — le geste du
-                tiroir, écrit une fois — et les « Poser ici » de la journée
-                s'allument juste au-dessus. */}
-            {morceaux.map((m) => (
-              <Petit
-                key={`morceau-${m.chantier.id}`}
-                data-qui-morceau={m.chantier.id}
-                retenue={morceauEnMain === m.chantier.id}
-                onClick={() => {
-                  onPrendreMorceau(m.chantier.id);
-                  setOuvert(null);
-                }}
-              >
-                {m.chantier.nom}, ½
-              </Petit>
-            ))}
-            {/* **Son devis est parti, il n'a pas choisi** : le nom ne pose pas
-                encore, il demande comment il signera. Poser ne vaut jamais
-                accord (`pose-a-sa-place.ts`). */}
-            {attenteClient.map((c) => (
-              <Petit
-                key={`lien-${c.id}`}
-                data-qui-lien={c.id}
-                onClick={() => setOuvert({ quoi: "ajout-signature", cle, chantierId: c.id })}
-              >
-                {c.nom}, devis envoyé
-              </Petit>
-            ))}
-          </Choisir>
-          {/* **« Annuler » ramène aux deux voies**, sa demande du 10 septembre :
-              sans lui, changer d'avis oblige à refermer le geste entier. */}
-          <div className="mt-2 flex justify-end">
-            <Petit data-atlas="annuler-ajout" onClick={() => setOuvert({ quoi: "ajout-voies", cle })}>
-              Annuler
-            </Petit>
-          </div>
-        </div>
-      ) : ici === "ajout-signature" && ouvert?.quoi === "ajout-signature" ? (
-        <CommentIlSigne
-          jour={jour}
-          chantier={attenteClient.find((c) => c.id === ouvert.chantierId) ?? null}
-          onAnnuler={() => setOuvert({ quoi: "ajout-qui", cle })}
-          poserALaPlace={poserALaPlace}
-        />
-      ) : ici === "ajout-expire" ? (
-        <div className="mt-3.5 pt-3">
-          <Choisir>
-            {devisExpires.map((c) => (
-              <Petit
-                key={`expire-${c.id}`}
-                data-qui-expire={c.id}
-                onClick={() => setOuvert({ quoi: "ajout-relance", cle, chantierId: c.id, etape: "choix" })}
-              >
-                {c.nom}
-              </Petit>
-            ))}
-          </Choisir>
-          <div className="mt-2 flex justify-end">
-            <Petit data-atlas="annuler-ajout" onClick={() => setOuvert({ quoi: "ajout-voies", cle })}>
-              Annuler
-            </Petit>
-          </div>
-        </div>
-      ) : ici === "ajout-relance" && ouvert?.quoi === "ajout-relance" ? (
-        ouvert.etape === "signe" ? (
-          /* **La même question que « Poser à sa place »**, et le même
-             composant : seul change ce qui l'écrit, un lien NEUF d'abord. */
-          <CommentIlSigne
+    <div className="mt-2.5" data-atlas="ajout-ouvert">
+      <div role="tablist" aria-label="Ajouter" className="grid grid-cols-2" style={{ boxShadow: `inset 0 -1px 0 ${colors.line}` }}>
+        <Onglet
+          id={`${onglets}-client`}
+          panneau={`${onglets}-panneau`}
+          actif={ici === "ajout-client"}
+          data-atlas="voie-client"
+          onClick={() => setOuvert({ quoi: "ajout-client", cle })}
+        >
+          Un client
+        </Onglet>
+        {/* **Ce qui n'est pas un client** — sa réponse du 10 septembre : un
+            rendez-vous à la banque, une livraison, une formation prennent une
+            demi-journée comme le reste. */}
+        <Onglet
+          id={`${onglets}-temps`}
+          panneau={`${onglets}-panneau`}
+          actif={ici === "ajout-temps"}
+          data-atlas="voie-temps"
+          onClick={() => setOuvert({ quoi: "ajout-temps", cle })}
+        >
+          Autre chose
+        </Onglet>
+      </div>
+      <div
+        id={`${onglets}-panneau`}
+        role="tabpanel"
+        aria-labelledby={`${onglets}-${ici === "ajout-client" ? "client" : "temps"}`}
+      >
+        {ici === "ajout-client" ? (
+          <AjoutDunClient
+            // **Un retenu neuf remonte le formulaire** : ses cases partent de
+            // SA durée, pas de ce qu'un autre geste avait coché.
+            key={retenu?.id ?? "aucun"}
             jour={jour}
-            chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
-            onAnnuler={() => setOuvert({ ...ouvert, etape: "choix" })}
-            poserALaPlace={relancerLeDevisExpire}
+            retenu={retenu}
+            onAnnuler={refermer}
+            onPose={surLeJour}
+            aPoser={aPoser}
+            autresEnAttente={autresEnAttente}
+            pleines={moitiesSansPlace((d) => occupationDe(jour, d))}
+            poserLesMoities={poserLesMoities}
           />
         ) : (
-          <RelanceDuDevisExpire
-            jour={jour}
-            chantier={devisExpires.find((c) => c.id === ouvert.chantierId) ?? null}
-            onRenvoyer={() => setOuvert({ ...ouvert, etape: "signe" })}
-            onPoser={(id) => poser(id, jour)}
-            relire={relireLeDevisExpire}
-            onAnnuler={() => setOuvert({ quoi: "ajout-expire", cle })}
-          />
-        )
-      ) : ici === "ajout-client" ? (
-        <AjoutDunClient
-          jour={jour}
-          onAnnuler={() => setOuvert({ quoi: "ajout-voies", cle })}
-          onPose={(chantier) => {
-            setOuvert(null);
-            poserUnClient(chantier);
-          }}
-        />
-      ) : ici === "ajout-temps" ? (
-        <AjoutDeTemps
-          jour={jour}
-          onAnnuler={() => setOuvert({ quoi: "ajout-voies", cle })}
-          onPose={(chantier) => {
-            setOuvert(null);
-            poserUnClient(chantier);
-          }}
-        />
-      ) : (
-        /* **Plus de filet au-dessus d'« Ajouter »** — sa demande du 23 août
-           2026 : *« la ligne qui se trouve entre le nom et le "+ Ajouter un
-           chantier", supprime-la »*. La planche 86 n'en porte pas : c'est
-           l'écran qui en avait ajouté un, et il refermait la journée juste
-           avant le geste qui la prolonge. */
-        <GesteAjouter ouvert={false} onClick={() => setOuvert({ quoi: "ajout-voies", cle })} />
-      )}
-    </>
+          <AjoutDeTemps jour={jour} onAnnuler={refermer} onPose={surLeJour} />
+        )}
+      </div>
+    </div>
   );
 }
 
 /**
- * « AJOUTER », ET LE MÊME MOT DEVENU « FERMER » — au milieu, en or.
+ * « AJOUTER », en or, sous les chantiers du jour.
  *
- * **C'était un rond cerné d'or avec un « + »** (sa demande du 21 août 2026 :
- * *« un rond avec un plus »*). Sa planche du 18 septembre 2026 l'a remplacé par
- * le mot seul, en or, comme tout ce qui s'appuie sur cette fiche : *« j'en ai
- * marre des gros boutons »*. Il garde sa place — sous les chantiers, en bas de
- * la fiche — et son repère `ajouter` : ouvert, il dit « Fermer » et referme,
- * c'est sa réponse C du 17 septembre (*« le C, pas d'Annuler »*).
- *
- * **À gauche, à 16 px, avec son « + » dessiné — sa planche du 25 octobre 2026**
- * (`appli/soignee/planning.html`). Centré sous chaque jour, le mot flottait
- * cinq fois au milieu de la page ; au bout de la plage du jour, il dit à quel
- * jour il ajoute.
+ * **À gauche, à 16 px, avec son « + » dessiné** (sa planche du 25 octobre
+ * 2026, `appli/soignee/planning.html`). Ouvert, il laisse sa place aux deux
+ * onglets : on referme par « Annuler », en bas, à côté de « Poser ».
  */
-function GesteAjouter({ ouvert, onClick }: { ouvert: boolean; onClick: () => void }) {
+function GesteAjouter({ onClick }: { onClick: () => void }) {
   return (
     <div className="flex justify-start">
       <button
         type="button"
         data-atlas="ajouter"
-        aria-label={ouvert ? "Fermer" : "Ajouter"}
         onClick={onClick}
         className="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold"
         style={{ color: colors.or, WebkitTapHighlightColor: "transparent" }}
@@ -300,32 +246,57 @@ function GesteAjouter({ ouvert, onClick }: { ouvert: boolean; onClick: () => voi
           strokeWidth={2.2}
           strokeLinecap="round"
         >
-          <path d={ouvert ? "M6.5 6.5l11 11M17.5 6.5l-11 11" : "M12 5v14M5 12h14"} />
+          <path d="M12 5v14M5 12h14" />
         </svg>
-        {ouvert ? "Fermer" : "Ajouter"}
+        Ajouter
       </button>
     </div>
   );
 }
 
 /**
- * L'une des voies de « Ajouter » — même dessin, trois destinations.
- *
- * **Un mot en or, plus une capsule** — sa planche du 18 septembre 2026. La
- * forme est celle de tout geste de cette fiche (`MotEnOr`) ; les repères des
- * suites (`voie-chantier`, `voie-client`, `voie-temps`) ne bougent pas.
+ * Un onglet : le trait d'or sous celui qui est pris, comme la barre du bas.
+ * Les repères des suites (`voie-client`, `voie-temps`) ne bougent pas.
  */
-function VoieDAjout({
+function Onglet({
+  id,
+  panneau,
+  actif,
   children,
   onClick,
   ...reste
 }: {
+  id: string;
+  panneau: string;
+  actif: boolean;
   children: React.ReactNode;
   onClick: () => void;
-} & React.ComponentPropsWithoutRef<"button">) {
+} & Record<string, unknown>) {
   return (
-    <MotEnOr onClick={onClick} {...reste}>
+    <button
+      type="button"
+      role="tab"
+      id={id}
+      aria-controls={panneau}
+      aria-selected={actif}
+      onClick={onClick}
+      {...reste}
+      className="relative min-h-[46px] cursor-pointer border-0 bg-transparent text-[15.5px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+      style={{
+        color: actif ? colors.ink : colors.inkSoft,
+        fontWeight: actif ? 600 : 400,
+        outlineColor: colors.or,
+        WebkitTapHighlightColor: "transparent",
+      }}
+    >
       {children}
-    </MotEnOr>
+      {actif && (
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-[24%] bottom-0 h-[2px] rounded-full"
+          style={{ backgroundColor: colors.or }}
+        />
+      )}
+    </button>
   );
 }

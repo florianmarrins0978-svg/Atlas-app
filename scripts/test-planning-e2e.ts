@@ -373,7 +373,40 @@ async function main() {
   // aucun trou — la durée est en base — et écrasaient ce que le devis avait
   // fixé. Ce qui est éprouvé ici, c'est donc les DEUX moitiés de sa phrase :
   // qu'un appui suffise, et que la durée du chantier survive au geste.
+  // **SANS DURÉE, L'APPUI NE POSE RIEN — sa réponse du 8 décembre 2026.** Le
+  // tiroir pose jour par jour, par la règle de la carte : une durée inconnue ne
+  // coche aucune moitié, et poser une journée par défaut inventerait ce qu'il a
+  // vendu. Le chantier est confié à la carte du jour, ses cases vides, et le
+  // tiroir se referme : ouvert, il recouvrirait ces cases et leur « Poser ».
+  // Le décor naît sans durée (`creerPuisFiche`) : c'est ce cas-là, d'abord.
+  await essai("sans durée, l'appui le confie à la carte du jour, cases vides, sans rien poser", async () => {
+    assert.equal((await enBase()).duree_demi_journees, null, "le décor a une durée : ce cas ne mesure rien");
+    await ouvrirLeTiroir();
+    const ligne = page.locator(`[data-atlas="sans-date"]:has-text("${nom}")`).first();
+    await ligne.locator("[data-poser]").click();
+    const carte = page.locator(`[data-atlas="carte-jour"][data-jour="${JOUR}"]`);
+    const retenu = carte.locator('[data-atlas="client-retenu"]');
+    await retenu.waitFor({ timeout: 10_000 });
+    assert.ok((await retenu.innerText()).includes(nom), "la carte du jour ne retient pas ce chantier");
+    assert.equal(
+      await carte.locator('[data-atlas="quand-poser"][aria-pressed="true"]').count(),
+      0,
+      "sans durée, une moitié s'est cochée d'office"
+    );
+    assert.equal(
+      await page.locator('[data-atlas="poignee-tiroir"]').getAttribute("aria-expanded"),
+      "false",
+      "le tiroir reste ouvert par-dessus les cases qu'il vient d'ouvrir"
+    );
+    assert.equal((await enBase()).jour, null, "l'appui a posé un chantier sans durée");
+  });
+
+  // **Le cas qui pose d'un appui : une durée en base**, celle du devis.
+  await pool.query(`UPDATE chantiers SET duree_demi_journees = 2 WHERE id = $1`, [chantierId]);
+
   await essai("un appui pose le chantier, sans demander quand", async () => {
+    await allerAuPlanning();
+    await toucherLeJour(JOUR);
     await ouvrirLeTiroir();
     const ligne = page.locator(`[data-atlas="sans-date"]:has-text("${nom}")`).first();
     const boutons = ligne.locator("[data-poser]");
@@ -781,16 +814,13 @@ async function main() {
 
   // ─── AJOUTER DEPUIS LA FICHE : ON TOUCHE LE NOM, C'EST POSÉ ─────────────
 
-  await essai("« Ajouter » demande D'ABORD la voie, puis QUI — et rien d'autre", async () => {
-    // **Un temps de plus depuis le 10 septembre 2026**, et c'est sa planche
-    // `appli/bloquer-sans-devis.html` : « Ajouter » propose un chantier qui
-    // attend une date, ou un client à écrire. Ce contrôle passe donc par la
-    // première voie — celle qui existait déjà — et vérifie qu'après elle, la
-    // liste des noms suffit à poser (`CLAUDE.md` §5 bis).
+  await essai("« Ajouter » montre QUI attend un jour, et rien d'autre à choisir", async () => {
+    // **Son choix du 7 décembre 2026** (`appli/soignee/ajouter-au-jour.html`,
+    // « dans la carte ») : « Ajouter » s'ouvre sur l'onglet « Un client », et
+    // ce qui attend un jour est listé sous la recherche. Le nom suffit à poser
+    // (`CLAUDE.md` §5 bis).
     await toucherLeJour(JOUR);
     await toucherAuCentre(page.locator('[data-atlas="carte-jour"] [data-atlas="ajouter"]'));
-    await page.waitForSelector('[data-atlas="voie-chantier"]', { timeout: 10_000 });
-    await toucherAuCentre(page.locator('[data-atlas="voie-chantier"]').first());
     await page.waitForSelector(`[data-qui="${chantierId}"]`, { timeout: 10_000 });
   });
 
@@ -801,7 +831,7 @@ async function main() {
   // aurait été verte même sur un chantier d'une journée réduit de moitié en
   // silence, ce qu'il a signalé le 9 septembre 2026. On ne touche plus qu'un
   // nom, et c'est la base qui doit avoir gardé la durée.
-  await essai("toucher le nom pose le chantier, et lui laisse sa durée", async () => {
+  await essai("toucher le nom coche sa durée, « Poser » le pose et la lui laisse", async () => {
     // **Ce que la durée vaut AVANT le geste, plutôt qu'un chiffre écrit ici.**
     // Le contrôle attendait « 1 » — un chiffre qu'il tenait du raccourcissement
     // silencieux de « Déplacer », retiré le 10 septembre 2026. Fixer le chiffre
@@ -813,12 +843,17 @@ async function main() {
     // voie « Un chantier en attente ». On ne rouvre donc rien — appuyer sur le
     // « + » la refermerait, et l'on mesurerait un écran qu'il ne voit jamais.
     await toucherAuCentre(page.locator(`[data-qui="${chantierId}"]`));
-    await attendre("le chantier est reposé", async () => (await enBase()).jour === JOUR);
+    // **Sa version du 8 décembre 2026** : le nom touché se retient, ses cases
+    // cochées par SA durée, rien à ressaisir. Une demi-journée en coche une,
+    // une journée les deux.
+    assert.ok(dureeAvant !== null, "le chantier n'a pas de durée : rien n'est mesuré");
     assert.equal(
-      await page.locator("[data-quand]").count(),
-      0,
-      "un second choix est réapparu entre le nom et la pose"
+      await page.locator('[data-atlas="quand-poser"][aria-pressed="true"]').count(),
+      Math.min(dureeAvant, 2),
+      "les cases cochées ne disent pas la durée du chantier"
     );
+    await toucherAuCentre(page.locator('[data-atlas="poser-le-client"]'));
+    await attendre("le chantier est reposé", async () => (await enBase()).jour === JOUR);
     const c = await enBase();
     assert.equal(c.jour, JOUR);
     assert.equal(c.creneau_debut, "matin");
@@ -930,9 +965,9 @@ async function main() {
       // n'est plus un cul-de-sac. Exiger l'absence du bouton reviendrait à
       // réclamer ce qu'il vient de faire ajouter (`CLAUDE.md` §5 bis).
       //
-      // **Ce qui se mesure, c'est donc la règle elle-même** : aucune voie qui
-      // ne mène nulle part. Le geste est là, et il n'offre PAS « Un chantier en
-      // attente » quand aucun n'attend.
+      // **Ce qui se mesure, c'est donc la règle elle-même** : rien qui ne
+      // mène nulle part. Le geste est là, et il ne montre PAS de liste
+      // d'attente vide quand rien n'attend.
       const boutons = await page.locator('[data-atlas="ajouter"]').count();
       assert.ok(
         boutons >= 1,
@@ -941,16 +976,16 @@ async function main() {
       await page.locator('[data-atlas="ajouter"]').first().click();
       await page.waitForTimeout(400);
       assert.equal(
-        await page.locator('[data-atlas="voie-chantier"]').count(),
+        await page.locator('[data-atlas="en-attente"]').count(),
         0,
-        "« Client en attente » s'offre alors qu'aucun n'attend : un cul-de-sac de plus"
+        "une liste d'attente s'affiche alors que rien n'attend : un cul-de-sac de plus"
       );
       assert.ok(
         (await page.locator('[data-atlas="voie-client"]').count()) >= 1,
         "« Un client » manque : le geste ne mène alors nulle part, et devrait disparaître"
       );
-      // On referme par « Ajouter » devenu « Fermer » — sa réponse C du 17 septembre.
-      await page.locator('[data-atlas="ajouter"]').first().click();
+      // « Annuler », à côté de « Poser », referme tout (son choix du 7 décembre).
+      await page.locator('[data-atlas="annuler-ajout"]').first().click();
       await page.waitForTimeout(300);
 
       // ─── ET LA SECTION ELLE-MÊME S'EFFACE ─────────────────────────────

@@ -1,4 +1,4 @@
-import { creneauxPoses, dureeDuChantier, type Creneau } from "@/lib/disponibilites";
+import { creneauxPoses, dureeConnue, type Creneau } from "@/lib/disponibilites";
 import { ditLaDuree } from "@/lib/planning-jour";
 import type { ChantierPlanning } from "./types-du-planning";
 
@@ -28,7 +28,12 @@ export function creneauxDe(c: ChantierPlanning) {
 
 export function ditCeQuIlOccupe(c: ChantierPlanning): string {
   const poses = creneauxDe(c).length;
-  return ditLaDuree(poses > 0 ? poses : dureeDuChantier(c));
+  if (poses > 0) return ditLaDuree(poses);
+  // **Une durée inconnue se dit** (8 décembre 2026) : le tiroir écrivait la
+  // journée par défaut, puis toucher le nom ouvrait des cases vides. La liste
+  // de la carte dit déjà « Sans durée » (`ditLaDureeDeLaLigne`).
+  const connue = dureeConnue(c);
+  return connue === null ? "sans durée" : ditLaDuree(connue);
 }
 
 /** « 21 septembre » : le jour où le lien est mort, comme il le dirait. */

@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import {
-  avecLaDemi,
   ceQueLeJourPorte,
+  ditCeQuiResteAPoser,
+  ditLaDureeDeLaLigne,
+  ditLeResteAPoser,
+  MANQUE_LA_DUREE,
+  moitiesDOffice,
+  poserLesMoities,
   creneauxOccupes,
   demiJourneesAPoser,
   deplacerCeQueLeJourPorte,
@@ -90,8 +95,10 @@ essai("posé plus longtemps que demandé n'attend pas « moins un »", () => {
 essai("reposer un morceau l'ajoute à sa place dans le temps", () => {
   const pose = { jour: "2026-09-14", moment: "matin", dureeDemiJournees: 3 };
   const lignes = [c("2026-09-14", "matin"), c("2026-09-14", "apres_midi")];
+  const r = poserLesMoities(pose, lignes, "2026-09-11", ["apres_midi"]);
+  assert.ok("creneaux" in r, "le morceau n'a pas pu se reposer");
   assert.deepEqual(
-    avecLaDemi(pose, lignes, c("2026-09-11", "apres_midi")).map((x) => x.jour),
+    r.creneaux.map((x) => x.jour),
     ["2026-09-11", "2026-09-14", "2026-09-14"],
     "le morceau reposé AVANT le reste doit passer devant"
   );
@@ -99,8 +106,120 @@ essai("reposer un morceau l'ajoute à sa place dans le temps", () => {
 
 essai("reposer deux fois la même demi-journée n'occupe pas deux places", () => {
   const pose = { jour: "2026-09-14", moment: "matin", dureeDemiJournees: 2 };
-  const lignes = [c("2026-09-14", "matin")];
-  assert.equal(avecLaDemi(pose, lignes, c("2026-09-14", "matin")).length, 1);
+  const r = poserLesMoities(pose, [c("2026-09-14", "matin")], "2026-09-14", ["matin"]);
+  assert.ok("refus" in r, "la même demi-journée a été posée deux fois");
+  assert.match(r.refus, /déjà posé/i);
+});
+
+// ─── SA VERSION DE LA POSE — sa planche du 8 décembre 2026 ─────────────────
+//
+// *« Si le client a déjà une durée, pourquoi je peux poser seulement la
+// demi-journée ? »* Le client touché, sa durée se coche seule ; une moitié
+// décochée reste à poser ; plusieurs jours se posent jour par jour, où il veut.
+
+const SANS_DATE = { jour: null, moment: null };
+
+essai("une journée en attente coche le matin ET l'après-midi", () => {
+  const faucher = { ...SANS_DATE, dureeDemiJournees: 2 };
+  assert.deepEqual(moitiesDOffice(faucher, [], "2026-12-09", []), ["matin", "apres_midi"]);
+});
+
+essai("trois jours en attente cochent la journée touchée, pas plus", () => {
+  const haie = { ...SANS_DATE, dureeDemiJournees: 6 };
+  assert.deepEqual(moitiesDOffice(haie, [], "2026-12-15", []), ["matin", "apres_midi"]);
+  assert.equal(ditLeResteAPoser(haie, [], "2026-12-15", ["matin", "apres_midi"]), "2 jours restent à poser.");
+});
+
+essai("une demi-journée coche la première moitié libre : le matin s'il l'est", () => {
+  const demi = { ...SANS_DATE, dureeDemiJournees: 1 };
+  assert.deepEqual(moitiesDOffice(demi, [], "2026-12-09", []), ["matin"]);
+  assert.deepEqual(moitiesDOffice(demi, [], "2026-12-09", ["matin"]), ["apres_midi"], "le matin plein, l'après-midi");
+  assert.deepEqual(moitiesDOffice(demi, [], "2026-12-09", ["matin", "apres_midi"]), ["matin"], "tout plein : le matin quand même, il le voit");
+});
+
+essai("une durée lue de la dictée vaut une durée en base", () => {
+  const dicte = { ...SANS_DATE, dureeDemiJournees: null, dureePrevue: "3 jours" };
+  assert.deepEqual(moitiesDOffice(dicte, [], "2026-12-15", []), ["matin", "apres_midi"]);
+  assert.equal(ditLaDureeDeLaLigne(dicte, []), "3 jours");
+});
+
+essai("sans durée nulle part : rien de coché, et la ligne le dit", () => {
+  const inconnue = { ...SANS_DATE, dureeDemiJournees: null };
+  assert.deepEqual(moitiesDOffice(inconnue, [], "2026-12-09", []), []);
+  assert.equal(ditLaDureeDeLaLigne(inconnue, []), "Sans durée");
+  assert.equal(ditLeResteAPoser(inconnue, [], "2026-12-09", ["matin"]), null, "sans durée, rien ne reste");
+});
+
+essai("sans durée, les cases cochées deviennent sa durée", () => {
+  const inconnue = { ...SANS_DATE, dureeDemiJournees: null };
+  const r = poserLesMoities(inconnue, [], "2026-12-09", ["matin"]);
+  assert.ok("creneaux" in r);
+  assert.equal(r.duree, 1, "un matin coché fait une demi-journée");
+  assert.deepEqual(r.creneaux, [c("2026-12-09", "matin")]);
+});
+
+essai("une moitié décochée reste à poser, et le dit", () => {
+  const faucher = { ...SANS_DATE, dureeDemiJournees: 2 };
+  assert.equal(ditLeResteAPoser(faucher, [], "2026-12-09", ["apres_midi"]), "Une demi-journée reste à poser.");
+  assert.equal(ditLeResteAPoser(faucher, [], "2026-12-09", ["matin", "apres_midi"]), null, "tout posé d'un coup : rien à dire");
+  const r = poserLesMoities(faucher, [], "2026-12-09", ["apres_midi"]);
+  assert.ok("creneaux" in r);
+  assert.deepEqual(r.creneaux, [c("2026-12-09", "apres_midi")], "seule la moitié cochée est posée");
+  assert.equal(r.duree, 2, "la durée ne fond pas : l'autre moitié attend");
+});
+
+essai("posé le 15, puis le 23, puis le 9 : n'importe quel jour, à la suite ou non", () => {
+  const haie = { ...SANS_DATE, dureeDemiJournees: 6 };
+  const premier = poserLesMoities(haie, [], "2026-12-15", ["matin", "apres_midi"]);
+  assert.ok("creneaux" in premier);
+  const apres15 = { jour: "2026-12-15", moment: "matin", dureeDemiJournees: 6 };
+  assert.deepEqual(moitiesDOffice(apres15, premier.creneaux, "2026-12-23", []), ["matin", "apres_midi"]);
+  assert.equal(ditLeResteAPoser(apres15, premier.creneaux, "2026-12-23", ["matin", "apres_midi"]), "Une journée reste à poser.");
+  const second = poserLesMoities(apres15, premier.creneaux, "2026-12-23", ["matin", "apres_midi"]);
+  assert.ok("creneaux" in second);
+  assert.equal(ditLeResteAPoser(apres15, second.creneaux, "2026-12-09", ["matin", "apres_midi"]), "Dernier jour à poser.");
+  const troisieme = poserLesMoities(apres15, second.creneaux, "2026-12-09", ["matin", "apres_midi"]);
+  assert.ok("creneaux" in troisieme);
+  assert.deepEqual(
+    troisieme.creneaux.map((x) => x.jour),
+    ["2026-12-09", "2026-12-09", "2026-12-15", "2026-12-15", "2026-12-23", "2026-12-23"],
+    "les trois jours, rangés dans le temps"
+  );
+  assert.equal(demiJourneesAPoser({ jour: "2026-12-09", moment: "matin", dureeDemiJournees: 6 }, troisieme.creneaux), 0);
+});
+
+essai("un jour déjà posé se refuse, et la moitié restante seule se coche", () => {
+  const haie = { jour: "2026-12-15", moment: "matin", dureeDemiJournees: 6 };
+  const poses = [c("2026-12-15", "matin"), c("2026-12-15", "apres_midi")];
+  assert.deepEqual(moitiesDOffice(haie, poses, "2026-12-15", []), [], "le jour posé ne se recoche pas");
+  const r = poserLesMoities(haie, poses, "2026-12-15", ["matin", "apres_midi"]);
+  assert.ok("refus" in r && /déjà posé/i.test(r.refus), "le même jour a été posé deux fois");
+  const matinSeul = [c("2026-12-15", "matin")];
+  assert.deepEqual(moitiesDOffice(haie, matinSeul, "2026-12-15", []), ["apres_midi"]);
+});
+
+essai("cocher plus que ce qui reste se refuse, en disant ce qui reste", () => {
+  const faucher = { jour: "2026-12-09", moment: "matin", dureeDemiJournees: 2 };
+  const poses = [c("2026-12-09", "matin")];
+  assert.deepEqual(moitiesDOffice(faucher, poses, "2026-12-10", []), ["matin"], "une moitié reste : une case");
+  const r = poserLesMoities(faucher, poses, "2026-12-10", ["matin", "apres_midi"]);
+  assert.ok("refus" in r);
+  assert.equal(r.refus, "Il ne reste qu’une demi-journée à poser.");
+  assert.equal(ditLeResteAPoser(faucher, poses, "2026-12-10", ["matin", "apres_midi"]), null, "un refus ne se double pas d'un reste");
+});
+
+essai("rien de coché : « Poser » dit ce qui manque", () => {
+  const r = poserLesMoities({ ...SANS_DATE, dureeDemiJournees: 2 }, [], "2026-12-09", []);
+  assert.ok("refus" in r);
+  assert.equal(r.refus, MANQUE_LA_DUREE);
+});
+
+essai("ce qui reste se dit en jours, dans les mots de la durée", () => {
+  assert.equal(ditCeQuiResteAPoser(1), "une demi-journée à poser");
+  assert.equal(ditCeQuiResteAPoser(2), "une journée à poser");
+  assert.equal(ditCeQuiResteAPoser(4), "2 jours à poser");
+  assert.equal(ditLaDureeDeLaLigne({ ...SANS_DATE, dureeDemiJournees: 2 }, []), "Une journée");
+  assert.equal(ditLeResteAPoser({ ...SANS_DATE, dureeDemiJournees: 6 }, [], "2026-12-15", ["matin"]), "2 jours et demi restent à poser.");
 });
 
 // ─── LES TROIS COLONNES D'ORIGINE, RECALCULÉES ─────────────────────────────

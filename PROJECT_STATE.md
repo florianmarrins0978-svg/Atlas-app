@@ -46,6 +46,14 @@ L'enveloppe `.atlas-ligne` se referme par sa rangée de grille au lieu d'un `max
 
 Sa règle : aucune limite de taille au libellé. Il n'y en avait pas ; le PDF (devis, facture, avoir) perdait la fin d'une description plus haute qu'une page, laissait la page 1 vide sous une description seule, et laissait un mot sans espace couvrir les prix. Corrigé dans `document-commun.ts` (`ARCHITECTURE.md` §662), éprouvé par `scripts/test-libelle-sans-limite-pdf.ts`. Même batterie que la ligne longue ci-dessus, sur sa branche.
 
+## LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI VOIT ABSENCES ET AGENDA (8 décembre 2026) : CORRIGÉ SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, COMMIT À PART
+
+Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (devis) ; sa suite base et la batterie attendent son « oui ». `ARCHITECTURE.md` §677, `docs/lot-jour-touche-a-l-envoi.md`.
+
+## POSER ET LA DURÉE, SA VERSION (8 décembre 2026) : CODÉE SUR LA BRANCHE `claude/nifty-clarke-fq1w8z`, BATTERIE À JOUER AVEC SON OUI
+
+Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Le tiroir pose de même, et une durée inconnue ouvre les cases de la carte. Niveau 3, ni batterie ni suite navigateur jouées. `ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`.
+
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES À CHOISIR, RIEN N'EST CODÉ
 
 `appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case, et ses écritures de clôture en FEC pour le logiciel du cabinet. `appli/soignee/comptable-acces.html` : l'accès permanent, deux côtés, et le rangement chez le comptable (exercice, mois, Ventes, Achats et frais, Banque, recherche, nouveautés) ; ses mois en cours se voient sans se télécharger, un réglage chez l'artisan. Tranché : prorata calculé, un compte de vente par taux. Deux trous relevés : Pour mon comptable ignore la fin d'exercice ; la TVA d'un acompte sur devis dans le FEC, à vérifier (`TODO.md`).
@@ -80,6 +88,10 @@ Sur un devis dont la seule catégorie est à 10 %, la main d'œuvre et la ligne 
 ## LES CHIFFRES QUI SE COUPAIENT DANS LEUR CASE : LIVRÉS LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 
 « Acompte 30.0( % » et trois autres cases du même défaut : la relecture et la largeur vivent dans `ChampChiffre`, et `test-chiffre-dans-la-case.ts` relève toute case chiffrée de largeur fixe (`ARCHITECTURE.md` §650). Sur `main` ; les écrans touchés restent à regarder (`TODO.md`).
+
+## « AJOUTER » DANS LA CARTE, LA DURÉE EN CASES DORÉES, « VALIDER » POUR LES SALARIÉS (7 décembre 2026) : CODÉ, PAS ENCORE SUR `main`
+
+Ses choix du soir sur trois planches. « Ajouter » s'ouvre dans la carte du jour sur deux onglets, avec une seule liste de ce qui attend un jour ; la durée se coche en deux cases dorées qui font la journée ; « Valider » remplace « Fermer » sous les salariés. L'absence ne bouge pas (sa décision après la planche). Écrans pas encore regardés, batterie pas jouée : tous deux attendent son « oui » (`ARCHITECTURE.md` §675).
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026
 

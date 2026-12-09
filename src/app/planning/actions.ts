@@ -13,14 +13,14 @@ import {
   supprimerChantier,
   SuppressionChantierRefusee,
   basculerEquipeDuChantier,
-  reposerDemiJournee,
+  poserDesMoities,
   deplacerCeQueLeJourPorteEnBase,
   creneauxDunChantier,
 } from "@/server/repositories/chantiers";
 import type { JourIso, Moment } from "@/lib/disponibilites";
-import type { MomentDArrivee } from "@/lib/creneaux-chantier";
+import { resumeDesCreneaux, type MomentDArrivee } from "@/lib/creneaux-chantier";
 import type { EquipesDuChantier } from "@/lib/equipes-par-jour";
-import { estUnJourValide } from "@/lib/planning-jour";
+import { estUnDemiValide, estUnJourValide } from "@/lib/planning-jour";
 // (le départ se dit avec le vocabulaire de la base : `Moment`)
 import { porterChantierDansAgenda } from "@/server/repositories/agenda-apple";
 import {
@@ -179,56 +179,6 @@ async function demandeAOuvrir(
 }
 
 /**
- * Poser un chantier : la date et la demi-journée.
- *
- * **L'équipe ne se choisit plus ICI, et c'est sa demande du 21 août 2026 :**
- * *« le "+ Ajouter un chantier" [...] d'abord QUI, ensuite QUAND »* — puis
- * l'équipe, sur la ligne de la demi-journée, où le matin et l'après-midi sont
- * indépendants (`basculerEquipeAction`). Tout demander d'un coup obligeait à
- * revenir en arrière dès qu'on se trompait de client.
- *
- * **Et le créneau n'est plus refusé.** Sa décision du même jour : *« il ne doit
- * pas y avoir de limite d'ajout de chantier par jour »*. Le dépassement se voit
- * — bordeaux sur le calendrier, « 150 % de vos équipes » sur la fiche du jour —
- * il ne s'interdit pas.
- *
- * Rend `{ succes: false, erreur }` plutôt que de laisser remonter une
- * exception : le message d'une exception levée par une action serveur n'arrive
- * jamais jusqu'au patron (`AGENTS.md`).
- */
-export async function planifierChantierAction(
-  chantierId: string,
-  datePlanifiee: string,
-  choix?: { demi: Moment },
-  decisionBrute?: DecisionDAccord
-): Promise<ResultatPose> {
-  const ctx = await getCurrentCtx();
-  await exigerEcritureSurLePlanning(ctx, "poser ce chantier au planning");
-  await exigerChantierDansSaPortee(ctx, chantierId, "poser ce chantier au planning");
-  const decision = decisionLue(decisionBrute);
-  const row = await sousLeDelai(() => planifierChantier(ctx, chantierId, datePlanifiee, choix, decision));
-  if (row && "succes" in row) return row;
-  // **APRÈS la transaction, jamais dedans.** Tenir une transaction PostgreSQL
-  // ouverte le temps d'un appel à Apple immobiliserait une connexion du pool
-  // pour la durée d'un service qu'on ne maîtrise pas. Et cette fonction ne
-  // jette pas : une panne d'Apple ne doit pas faire perdre au patron le geste
-  // qu'il vient de faire — elle s'inscrit dans l'écran des réglages.
-  await porterChantierDansAgenda(ctx, chantierId);
-  const creneaux = await creneauxApres(ctx, chantierId);
-  return {
-    succes: true,
-    etat: {
-      datePlanifiee: row?.datePlanifiee ?? null,
-      creneauDebut: row?.creneauDebut ?? null,
-      dureeDemiJournees: row?.dureeDemiJournees ?? null,
-      creneaux,
-    },
-    demande: await demandeAOuvrir(ctx, chantierId, decision),
-    accord: await accordApres(ctx, chantierId, creneaux),
-  };
-}
-
-/**
  * POSER UN CLIENT DONT LE DEVIS ATTEND SA RÉPONSE — son choix B du 7 octobre
  * 2026 : le client n'arrive pas à choisir ses dates sur son lien.
  *
@@ -293,7 +243,8 @@ export async function poserALaPlaceAction(
  * chemins pour envoyer un devis finiraient par diverger (`CLAUDE.md` §3).
  *
  * **Le poser sans le renvoyer** n'a pas d'action à lui : c'est la pose de
- * « Sans date » (`planifierChantierAction`), sa décision du même soir.
+ * « Sans date », jour par jour depuis le 8 décembre 2026 (`poserLesMoitiesAction`),
+ * sa décision du même soir.
  */
 async function envoiExpire(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, chantierId: string) {
   const envoi = await dernierEnvoi(ctx, chantierId);
@@ -402,29 +353,47 @@ async function creneauxApres(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, cha
 }
 
 /**
- * REPOSER LA DEMI-JOURNÉE qui attendait une place.
+ * POSER LES MOITIÉS COCHÉES SUR CE JOUR — sa version du 8 décembre 2026.
  *
- * *« La demi-journée de Mr Julien qui a été retirée peut être replacée. »* Elle
- * se pose où il veut — un autre jour, un autre moment.
+ * Le chantier qui attend, retenu dans « Ajouter », ses cases cochées
+ * d'office ; ou la demi-journée rendue qu'il repose au doigt. Seules ces
+ * moitiés-là se posent, et ce que la durée demande en plus attend dans la
+ * liste : *« un chantier de 3 jours, il faut le poser jour par jour »*.
+ *
+ * **Rend l'état entier, durée comprise** : sans durée en base, les cases la
+ * font, et l'écran doit la lire tout de suite pour dire ce qui reste.
  */
-export async function reposerDemiJourneeAction(
+export async function poserLesMoitiesAction(
   chantierId: string,
   jour: string,
-  demi: Moment,
+  moities: Moment[],
   decisionBrute?: DecisionDAccord
-): Promise<ResultatCreneaux> {
+): Promise<ResultatPose> {
   const ctx = await getCurrentCtx();
-  await exigerEcritureSurLePlanning(ctx, "reposer une demi-journée");
-  await exigerChantierDansSaPortee(ctx, chantierId, "reposer une demi-journée");
+  await exigerEcritureSurLePlanning(ctx, "poser ce chantier au planning");
+  await exigerChantierDansSaPortee(ctx, chantierId, "poser ce chantier au planning");
+  if (!estUnJourValide(jour) || !moities.every(estUnDemiValide)) {
+    return { succes: false, erreur: "Ce jour n'existe pas." };
+  }
+  // **Le délai de rétractation se juge au seul écrivain des créneaux**
+  // (`ecrireLesCreneaux`), sur le premier jour posé APRÈS le geste : poser
+  // les moitiés d'un chantier signé dans les 14 jours de son client ouvre la
+  // feuille, et l'écran rejoue ce même geste avec sa décision (§670).
   const decision = decisionLue(decisionBrute);
-  const r = await sousLeDelai(() => reposerDemiJournee(ctx, chantierId, jour as JourIso, demi, decision));
-  if (r && "succes" in r) return r;
-  if (!r) return { succes: false, erreur: "Ce chantier n'attend plus de demi-journée." };
+  const r = await sousLeDelai(() => poserDesMoities(ctx, chantierId, jour as JourIso, moities, decision));
+  if ("succes" in r) return r;
+  if ("refus" in r) return { succes: false, erreur: r.refus };
   await porterChantierDansAgenda(ctx, chantierId);
-  const creneaux = await creneauxApres(ctx, chantierId);
+  const debut = resumeDesCreneaux(r.creneaux);
+  const creneaux = r.creneaux.map((c) => ({ jour: c.jour, moment: c.moment }));
   return {
     succes: true,
-    creneaux,
+    etat: {
+      datePlanifiee: debut.jour,
+      creneauDebut: debut.moment,
+      dureeDemiJournees: r.duree,
+      creneaux,
+    },
     demande: await demandeAOuvrir(ctx, chantierId, decision),
     accord: await accordApres(ctx, chantierId, creneaux),
   };
