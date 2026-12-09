@@ -39910,3 +39910,16 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **Tenu par** un cas de `scripts/test-placer-sur-le-vrai-devis-db.ts` (aucune image dans la page de fond, le logo rendu à part avec ses pixels), **écrit et pas encore joué**.
 
+## §681 : La fiche de l'espace regarde le distant sans écrire `origin`, et la mise à jour dit sa vraie raison
+
+**La panne, du 4 au 9 décembre 2026.** Son espace a servi le code du 4 décembre au soir (`ccfbdd565`) pendant cinq jours, 332 versions derrière `main`. Sa fiche de 07 h 36 disait « Dernière m.à.j. : 07:21, impossible : le dépôt distant n'a pas pu être joint », et comptait pourtant ces 332 versions sur un distant qu'elle venait de joindre elle-même. Les deux phrases ne pouvaient pas être vraies ensemble.
+
+**La racine : deux écrivains de la même référence, à la même seconde.** À l'allumage, `demarrer.sh` lance la fiche détachée (`rapporter-espace.mjs`, donc `diagnostiquer-espace.mjs`), puis la mise à jour (`mettre-a-jour.sh`). Les deux faisaient `git fetch origin main`, qui écrit `refs/remotes/origin/main`. Git verrouille une référence le temps de l'écrire : le second trouve le verrou, ou une valeur qui a bougé sous lui, et refuse (« cannot lock ref »). Reproduit trente fois sur trente sur deux `fetch` lancés ensemble : l'un des deux perd toujours. Quand c'était la mise à jour, elle abandonnait jusqu'à l'allumage suivant, qui rejouait la même course ; et comme elle jetait l'erreur de git, elle l'appelait « distant injoignable ». **Ce qui est prouvé, et ce qui ne l'est pas** : la course est reproduite ici ; chez lui, l'erreur de git était jetée, et elle est la seule cause qui rende vraies les deux phrases de sa fiche, sans avoir été lue dans son journal. La prochaine fois, elle y sera.
+
+**La correction, là où ça part.** La fiche regarde, elle n'écrit plus ce que la mise à jour écrit : son `fetch` range la tête du distant sous `refs/atlas/regard/<branche>`, et `--refmap=` (vide) l'empêche de mettre `origin/*` à jour au passage, ce que `git fetch origin <branche>` fait de lui-même (`scripts/_regard-amont.mjs`, partagé avec la suite). Seule la mise à jour écrit `origin/<branche>`. Elle garde l'erreur de git au journal, et nomme le verrou au lieu d'accuser le réseau : « un autre programme récupérait le code au même moment ».
+
+**Ce qui a été écarté.** Retarder la fiche après la mise à jour : elle avait été avancée exprès le 27 octobre, pour parler même quand une étape bloque. Réessayer le `fetch` en boucle : la course resterait, seulement plus rare, et masquée.
+
+**L'épreuve** : `test-mise-a-jour-espace.ts`, « la fiche qui regarde le distant en même temps n'empêche plus la mise à jour ». Un crochet `reference-transaction`, posé sur le seul concurrent, garde ses verrous pendant que la mise à jour joue : la course est certaine, sans dépendre de l'horloge. Contre l'ancien regard, le cas rougit sur la phrase même de sa fiche (vu le 9 décembre 2026).
+
+**Ce qui reste vrai chez lui jusqu'à la première mise à jour réussie** : son espace porte l'ancienne fiche, et l'allumage peut encore perdre la course. Le bouton « Chercher les dernières corrections » des Réglages joue la mise à jour seule ; une fois passée, les allumages suivants ne se disputent plus rien.
