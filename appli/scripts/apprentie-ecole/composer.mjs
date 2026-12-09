@@ -10,13 +10,14 @@
 //     petit bouton on-off […] au niveau de chaque salarié ») ; allumée, une
 //     ligne de plus dit ses jours d'école, et TOUTE la ligne ouvre sa fiche ;
 //   • sa fiche (celle de la photo) porte alors ses jours d'école sous son
-//     nom, période par période (« Chaque semaine » retiré à sa demande du
-//     même jour), et l'import du calendrier du CFA
-//     (« soit en l'important avec les fichiers, soit en le prenant en photo
-//     […] un PDF ou manuellement ») : la vraie feuille d'ajout de document,
-//     « Cause lit le document », puis ce qu'il a lu, à vérifier ; un
-//     calendrier où toucher ses jours un à un ; et « Valider », sans quoi
-//     rien n'entre au planning (« Annuler » jette le brouillon) ;
+//     nom, de deux façons au choix : « Par périodes », ou « Sur le
+//     calendrier », où il touche ses jours un à un (« Chaque semaine »
+//     retiré à sa demande du même jour, et le calendrier mis à sa place) ;
+//     puis l'import du calendrier du CFA (« soit en l'important avec les
+//     fichiers, soit en le prenant en photo […] un PDF ou manuellement ») :
+//     la vraie feuille d'ajout de document, « Cause lit le document », puis
+//     ce qu'il a lu, à vérifier ; et « Valider », sans quoi rien n'entre au
+//     planning (« Annuler » jette le brouillon) ;
 //   • au planning, les jours d'école peignent la case comme le férié, dans
 //     une couleur à eux (violet pâle), nommée sous le mois et réglable dans
 //     « Couleurs » comme le férié ;
@@ -70,12 +71,20 @@ const PILOTE = `
   // « Valider » (sa demande du 9 décembre), « Annuler » le jette.
   const copie = (g) => JSON.parse(JSON.stringify(g));
   let brouillon = null;
-  const ouvrirLaFiche = (n) => { actuel = n; brouillon = Object.assign(copie(gens[n]), { nom: nom(n) }); appliquerCouleurs(); };
+  // « Par périodes » ou « Sur le calendrier » : deux façons de voir le même
+  // brouillon, et rien d'autre ; la fiche s'ouvre toujours sur les périodes.
+  let vue = "periodes";
+  const ouvrirLaFiche = (n) => {
+    actuel = n;
+    brouillon = Object.assign(copie(gens[n]), { nom: nom(n) });
+    vue = "periodes";
+    moisJours = AUJOURDHUI.slice(0, 7);
+    appliquerCouleurs();
+  };
   // Le calendrier où il touche les jours un à un.
   const FERIES = new Set(["2026-11-11", "2026-12-25", "2027-01-01", "2027-03-29", "2027-05-01", "2027-05-06", "2027-05-08", "2027-05-17", "2027-07-14", "2027-08-15"]);
   const PREMIER_MOIS = "2026-09", DERNIER_MOIS = "2027-08";
   let moisJours = "2026-12";
-  let joursChoisis = new Set();
   // Ce que Cause lirait sur le calendrier du CFA : une semaine par mois,
   // dont les trois déjà saisies à la main (elles ne se doublent pas).
   const LUES = [
@@ -137,6 +146,10 @@ const PILOTE = `
     b.setAttribute("aria-checked", String(oui));
     b.style.backgroundColor = oui ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)";
     b.firstElementChild.style.transform = oui ? "translateX(20px)" : "none";
+  };
+  const choisi = (el, oui) => {
+    el.setAttribute("aria-pressed", String(oui));
+    el.style.boxShadow = oui ? "inset 0 0 0 2px var(--atlas-rust, #2f3b2f)" : "inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))";
   };
 
   const peindre = () => {
@@ -210,7 +223,10 @@ const PILOTE = `
     });
     document.querySelectorAll("[data-apprentissage]").forEach((bloc) => {
       bloc.hidden = !g.apprentie;
+      bloc.querySelectorAll("[data-vue]").forEach((v) => choisi(v, v.dataset.vue === vue));
+      bloc.querySelectorAll("[data-panneau]").forEach((p) => { p.hidden = p.dataset.panneau !== vue; });
     });
+    dessinerJours();
 
     // Le mardi 15 : qui est à l'école ne se coche pas.
     document.querySelectorAll('[data-atlas="demi"] [data-choix]').forEach((c) => {
@@ -261,7 +277,6 @@ const PILOTE = `
 
   const dessinerJours = () => {
     const [an, mo] = moisJours.split("-").map(Number);
-    document.querySelectorAll("[data-titre-jours]").forEach((t) => { t.textContent = "Les jours d'école de " + brouillon.nom; });
     document.querySelectorAll("[data-nom-mois]").forEach((m) => { m.textContent = MOIS[mo - 1][0].toUpperCase() + MOIS[mo - 1].slice(1) + " " + an; });
     document.querySelectorAll("[data-mois-jours]").forEach((b) => {
       const bord = b.dataset.moisJours === "-1" ? moisJours <= PREMIER_MOIS : moisJours >= DERNIER_MOIS;
@@ -272,13 +287,14 @@ const PILOTE = `
     const avant = (premier.getUTCDay() + 6) % 7;
     const nbJours = new Date(Date.UTC(an, mo, 0)).getUTCDate();
     const cases = Math.ceil((avant + nbJours) / 7) * 7;
+    const choisis = joursDe(brouillon.periodes);
     document.querySelectorAll("[data-grille-jours]").forEach((grille) => {
       grille.querySelectorAll("[data-jour-cal]").forEach((c) => c.remove());
       for (let i = 0; i < cases; i++) {
         const d = new Date(Date.UTC(an, mo - 1, 1 - avant + i));
         const iso = d.toISOString().slice(0, 10);
         const duMois = d.getUTCMonth() === mo - 1;
-        const pris = joursChoisis.has(iso);
+        const pris = choisis.has(iso);
         const b = document.createElement("button");
         b.type = "button";
         b.dataset.jourCal = iso;
@@ -387,13 +403,8 @@ const PILOTE = `
       ajouter.dataset.dit = neuves.length === 0 ? "Elles y sont déjà." : neuves.length === 1 ? "1 période ajoutée." : neuves.length + " périodes ajoutées.";
       return;
     }
-    // Le calendrier : il s'ouvre sur ce que la fiche porte déjà.
-    if (t.closest("[data-choisir-jours]")) {
-      joursChoisis = joursDe(brouillon.periodes);
-      moisJours = AUJOURDHUI.slice(0, 7);
-      dessinerJours();
-      return;
-    }
+    const versVue = t.closest("[data-vue]");
+    if (versVue) { stop(); vue = versVue.dataset.vue; dessinerPeriodes(); peindre(); return; }
     const versMois = t.closest("[data-mois-jours]");
     if (versMois) {
       stop();
@@ -407,13 +418,13 @@ const PILOTE = `
     const caseJour = t.closest("[data-jour-cal]");
     if (caseJour) {
       stop();
+      // Un jour touché change les périodes elles-mêmes : les deux façons
+      // montrent le même brouillon. Une période pas encore remplie reste.
       const iso = caseJour.dataset.jourCal;
-      if (joursChoisis.has(iso)) joursChoisis.delete(iso); else joursChoisis.add(iso);
-      dessinerJours();
-      return;
-    }
-    if (t.closest("[data-valider-jours]")) {
-      brouillon.periodes = periodesDe(joursChoisis);
+      const jours = joursDe(brouillon.periodes);
+      if (jours.has(iso)) jours.delete(iso); else jours.add(iso);
+      const enCours = brouillon.periodes.filter(([a, b]) => !a || !b || b < a);
+      brouillon.periodes = [...periodesDe(jours), ...enCours];
       dessinerPeriodes();
       peindre();
       return;
@@ -475,7 +486,6 @@ const PILOTE = `
 
   ouvrirLaFiche(3);
   dessinerPeriodes();
-  dessinerJours();
   dessinerLues();
   peindre();
 })();
@@ -505,7 +515,7 @@ function retouches(etat, donnees) {
   const styleDate = "font-family:var(--font-display);font-size:18px;line-height:1.3;color:var(--atlas-ink, #1c1c1a);background:transparent;border:0;outline:none;padding:0;width:100%;font-variant-numeric:lining-nums";
   const PLUS = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>';
   const FEUILLET = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H14l4 4v13H6.5z"></path><path d="M14 3.5v4h4M9.5 12.5h5M9.5 16h5"></path></svg>';
-  const AGENDA = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"></path></svg>';
+  const choixStyle = "font-family:var(--font-body);background:var(--atlas-card, #faf9f5);color:var(--atlas-ink, #1c1c1a);transition:box-shadow 180ms ease-out;-webkit-tap-highlight-color:transparent";
   const CROIX = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
   // La case violette du mois, en petit : la même que la légende du férié.
   const carre = (taille, rayon, n) =>
@@ -577,25 +587,43 @@ function retouches(etat, donnees) {
   annuler.setAttribute("data-annuler-fiche", "");
   annuler.setAttribute("data-va", "equipe");
   fiche.querySelector('button[aria-label="Refermer"]').setAttribute("data-va", "equipe");
+  // « Sur le calendrier », à la place de « Chaque semaine » (sa demande du
+  // 9 décembre : « un bouton où on puisse ouvrir le calendrier et
+  // sélectionner les jours à la main », puis « à la place met choisir les
+  // jours sur le calendrier »). La grille est celle du calendrier de l'appli
+  // (`Calendrier.tsx`, où le client choisit ses dates) ; l'en-tête, celui du
+  // mois de « Jours travaillés » ; un jour touché prend la couleur de
+  // l'apprenti. Le week-end et le férié ne se touchent pas.
+  const chevron = equipe.querySelector('[data-atlas="mois-avant"] svg').outerHTML;
   champNom.after(
     fabriquer(`
     <div data-apprentissage class="mt-5 w-full text-left">
       <div>
         <p class="mb-2 mt-1 flex items-center gap-[7px] px-0.5 text-[15px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">${carre(10, 3)}À l'école</p>
-        <div>
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Comment choisir ses jours d'école">
+          <button type="button" data-vue="periodes" class="min-h-[50px] rounded-full border-0 px-2.5 text-[15.5px] font-semibold" style="${choixStyle}">Par périodes</button>
+          <button type="button" data-vue="calendrier" data-atlas="choisir-jours-ecole" class="min-h-[50px] rounded-full border-0 px-2.5 text-[15.5px] font-semibold" style="${choixStyle}">Sur le calendrier</button>
+        </div>
+        <div data-panneau="periodes" class="mt-3">
           <div data-liste-periodes></div>
           <div class="relative">
             <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
             <button type="button" data-ajouter-periode class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${PLUS}Ajouter une période</button>
           </div>
-          <div class="relative">
-            <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
-            <button type="button" data-va="jours" data-choisir-jours data-atlas="choisir-jours-ecole" class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${AGENDA}Choisir les jours sur le calendrier</button>
+        </div>
+        <div data-panneau="calendrier" class="mt-3 pb-3" hidden>
+          <div class="flex items-center justify-between gap-2 rounded-[22px] p-1.5" style="background-color:var(--atlas-card, #faf9f5)">
+            <button type="button" data-mois-jours="-1" aria-label="Le mois d'avant" class="grid h-14 w-14 flex-none place-items-center rounded-full">${chevron}</button>
+            <span data-nom-mois class="text-center text-[26px] leading-[1.1]" style="font-family:var(--font-display);color:var(--atlas-ink, #1c1c1a)"></span>
+            <button type="button" data-mois-jours="1" aria-label="Le mois d'après" class="grid h-14 w-14 flex-none place-items-center rounded-full"><span class="grid" style="transform:scaleX(-1)">${chevron}</span></button>
           </div>
-          <div class="relative">
-            <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
-            <button type="button" data-va="calendrier" data-atlas="importer-calendrier-ecole" class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${FEUILLET}Importer le calendrier de l'école</button>
+          <div data-grille-jours class="mt-3 grid grid-cols-7 gap-1 text-center select-none" style="color:var(--atlas-ink, #1c1c1a)">
+            ${["L", "M", "M", "J", "V", "S", "D"].map((i) => `<span aria-hidden="true" class="pb-1 text-[11px] uppercase opacity-45">${i}</span>`).join("")}
           </div>
+        </div>
+        <div class="relative">
+          <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
+          <button type="button" data-va="calendrier" data-atlas="importer-calendrier-ecole" class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${FEUILLET}Importer le calendrier de l'école</button>
         </div>
       </div>
       <button type="button" data-valider-fiche data-va="equipe" class="atlas-plein mt-5 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
@@ -665,30 +693,6 @@ function retouches(etat, donnees) {
       <p class="mb-3.5 mt-2 text-[15px] leading-[1.45]" style="color:var(--atlas-inkSoft, #4a4a44)">Vérifiez-les avant de valider.</p>
       <div data-liste-lues class="overflow-hidden rounded-[6px] px-[18px]" style="background-color:var(--atlas-card, #faf9f5)"></div>
       <button type="button" data-ajouter-lues data-va="fiche" class="atlas-plein mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
-      <button type="button" data-va="fiche" class="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full text-[16px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Annuler</button>
-    </div>`)
-  );
-
-  // ─── Les jours sur le calendrier ─────────────────────────────────────────
-  // Sa demande du 9 décembre : « un bouton où on puisse ouvrir le calendrier
-  // et sélectionner les jours à la main ». La grille est celle du calendrier
-  // de l'appli (`Calendrier.tsx`, où le client choisit ses dates) ; l'en-tête,
-  // celui du mois de « Jours travaillés » juste au-dessus ; un jour touché
-  // prend le violet de l'école. Le week-end et le férié ne se touchent pas.
-  const chevron = equipe.querySelector('[data-atlas="mois-avant"] svg').outerHTML;
-  surLaFiche(
-    "jours",
-    fabriquer(`<div data-atlas="jours-ecole-au-calendrier">
-      <p data-titre-jours class="mt-1.5 text-[26px] leading-[1.15]" style="font-family:var(--font-display);color:var(--atlas-ink, #1c1c1a)"></p>
-      <div class="mt-4 flex items-center justify-between gap-2 rounded-[22px] p-1.5" style="background-color:var(--atlas-card, #faf9f5)">
-        <button type="button" data-mois-jours="-1" aria-label="Le mois d'avant" class="grid h-14 w-14 flex-none place-items-center rounded-full">${chevron}</button>
-        <span data-nom-mois class="text-center text-[26px] leading-[1.1]" style="font-family:var(--font-display)"></span>
-        <button type="button" data-mois-jours="1" aria-label="Le mois d'après" class="grid h-14 w-14 flex-none place-items-center rounded-full"><span class="grid" style="transform:scaleX(-1)">${chevron}</span></button>
-      </div>
-      <div data-grille-jours class="mt-3 grid grid-cols-7 gap-1 text-center select-none">
-        ${["L", "M", "M", "J", "V", "S", "D"].map((i) => `<span aria-hidden="true" class="pb-1 text-[11px] uppercase opacity-45">${i}</span>`).join("")}
-      </div>
-      <button type="button" data-valider-jours data-va="fiche" class="atlas-plein mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
       <button type="button" data-va="fiche" class="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full text-[16px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Annuler</button>
     </div>`)
   );
@@ -822,7 +826,6 @@ const taille = await composer({
     { nom: "calendrier", etape: "equipe", corps: etats.fiche },
     { nom: "lecture", etape: "equipe", corps: etats.fiche },
     { nom: "relu", etape: "equipe", corps: etats.fiche },
-    { nom: "jours", etape: "equipe", corps: etats.fiche },
   ],
   retouches,
   donnees: { document: etats.document.html },
