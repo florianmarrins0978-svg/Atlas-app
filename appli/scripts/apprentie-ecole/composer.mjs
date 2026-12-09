@@ -13,7 +13,9 @@
 //     nom, par périodes ou chaque semaine, et l'import du calendrier du CFA
 //     (« soit en l'important avec les fichiers, soit en le prenant en photo
 //     […] un PDF ou manuellement ») : la vraie feuille d'ajout de document,
-//     « Cause lit le document », puis ce qu'il a lu, à vérifier ;
+//     « Cause lit le document », puis ce qu'il a lu, à vérifier ; un
+//     calendrier où toucher ses jours un à un ; et « Valider », sans quoi
+//     rien n'entre au planning (« Annuler » jette le brouillon) ;
 //   • au planning, les jours d'école peignent la case comme le férié, dans
 //     une couleur à eux (violet pâle), nommée sous le mois et réglable dans
 //     « Couleurs » comme le férié ;
@@ -56,6 +58,16 @@ const PILOTE = `
   };
   let actuel = 3;
   let lues = [];
+  // La fiche travaille sur un BROUILLON : rien n'entre au planning avant
+  // « Valider » (sa demande du 9 décembre), « Annuler » le jette.
+  const copie = (g) => JSON.parse(JSON.stringify(g));
+  let brouillon = null;
+  const ouvrirLaFiche = (n) => { actuel = n; brouillon = Object.assign(copie(gens[n]), { nom: nom(n) }); };
+  // Le calendrier où il touche les jours un à un.
+  const FERIES = new Set(["2026-11-11", "2026-12-25", "2027-01-01", "2027-03-29", "2027-05-01", "2027-05-06", "2027-05-08", "2027-05-17", "2027-07-14", "2027-08-15"]);
+  const PREMIER_MOIS = "2026-09", DERNIER_MOIS = "2027-08";
+  let moisJours = "2026-12";
+  let joursChoisis = new Set();
   // Ce que Cause lirait sur le calendrier du CFA : une semaine par mois,
   // dont les trois déjà saisies à la main (elles ne se doublent pas).
   const LUES = [
@@ -71,6 +83,29 @@ const PILOTE = `
     if (js === 0 || js === 6) return false;
     if (g.mode === "periodes") return g.periodes.some(([a, b]) => a && b && a <= iso && iso <= b);
     return g.du <= iso && iso <= g.au && g.jours.includes(js);
+  };
+  const ouvre = (iso) => { const js = jourDeSemaine(iso); return js !== 0 && js !== 6 && !FERIES.has(iso); };
+  const lendemain = (iso) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+  const joursDe = (periodes) => {
+    const tous = new Set();
+    periodes.forEach(([a, b]) => { if (!a || !b || b < a) return; for (let j = a; j <= b; j = lendemain(j)) if (ouvre(j)) tous.add(j); });
+    return tous;
+  };
+  // Des jours touchés aux périodes : deux jours ne font qu'une période quand
+  // rien d'ouvré ne les sépare (le vendredi et le lundi suivant).
+  const periodesDe = (jours) => {
+    const tries = [...jours].sort();
+    const sortie = [];
+    tries.forEach((j) => {
+      const derniere = sortie[sortie.length - 1];
+      if (derniere) {
+        let k = lendemain(derniere[1]);
+        while (k < j && !ouvre(k)) k = lendemain(k);
+        if (k === j) { derniere[1] = j; return; }
+      }
+      sortie.push([j, j]);
+    });
+    return sortie;
   };
   const ensemble = (mots) => mots.length < 2 ? mots.join("") : mots.slice(0, -1).join(", ") + " et " + mots[mots.length - 1];
   const quiALEcole = (iso) => { const qui = [1, 2, 3].filter((n) => aLEcole(n, iso)).map(nom); return qui.length ? ensemble(qui) + " à l'école" : ""; };
@@ -147,14 +182,13 @@ const PILOTE = `
     });
 
     // La fiche ouverte : celle du salarié touché.
-    const g = gens[actuel];
+    const g = brouillon;
     document.querySelectorAll("[data-fiche-numero]").forEach((r) => { r.textContent = actuel; });
     document.querySelectorAll("[data-nom-fiche]").forEach((c) => {
-      if (document.activeElement !== c) c.value = nom(actuel);
+      if (document.activeElement !== c) c.value = g.nom;
       c.readOnly = !g.apprentie;
       c.style.pointerEvents = g.apprentie ? "" : "none";
     });
-    document.querySelectorAll("[data-annuler-fiche]").forEach((b) => { b.textContent = g.apprentie ? "Fermer" : "Annuler"; });
     document.querySelectorAll("[data-apprentissage]").forEach((bloc) => {
       bloc.hidden = !g.apprentie;
       bloc.querySelectorAll("[data-mode]").forEach((m) => choisi(m, m.dataset.mode === g.mode));
@@ -181,7 +215,7 @@ const PILOTE = `
   const dessinerPeriodes = () => {
     document.querySelectorAll("[data-liste-periodes]").forEach((liste) => {
       liste.replaceChildren();
-      gens[actuel].periodes.forEach(([a, b], i) => {
+      brouillon.periodes.forEach(([a, b], i) => {
         const l = LIGNE.content.firstElementChild.cloneNode(true);
         l.dataset.index = i;
         const [du, au] = l.querySelectorAll("input");
@@ -210,6 +244,44 @@ const PILOTE = `
     });
   };
 
+  const dessinerJours = () => {
+    const [an, mo] = moisJours.split("-").map(Number);
+    document.querySelectorAll("[data-titre-jours]").forEach((t) => { t.textContent = "Les jours d'école de " + brouillon.nom; });
+    document.querySelectorAll("[data-nom-mois]").forEach((m) => { m.textContent = MOIS[mo - 1][0].toUpperCase() + MOIS[mo - 1].slice(1) + " " + an; });
+    document.querySelectorAll("[data-mois-jours]").forEach((b) => {
+      const bord = b.dataset.moisJours === "-1" ? moisJours <= PREMIER_MOIS : moisJours >= DERNIER_MOIS;
+      b.style.color = bord ? "color-mix(in srgb, var(--atlas-or, #B98B47) 28%, transparent)" : "var(--atlas-or, #B98B47)";
+      b.dataset.bord = bord ? "1" : "";
+    });
+    const premier = new Date(Date.UTC(an, mo - 1, 1));
+    const avant = (premier.getUTCDay() + 6) % 7;
+    const nbJours = new Date(Date.UTC(an, mo, 0)).getUTCDate();
+    const cases = Math.ceil((avant + nbJours) / 7) * 7;
+    document.querySelectorAll("[data-grille-jours]").forEach((grille) => {
+      grille.querySelectorAll("[data-jour-cal]").forEach((c) => c.remove());
+      for (let i = 0; i < cases; i++) {
+        const d = new Date(Date.UTC(an, mo - 1, 1 - avant + i));
+        const iso = d.toISOString().slice(0, 10);
+        const duMois = d.getUTCMonth() === mo - 1;
+        const pris = joursChoisis.has(iso);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.jourCal = iso;
+        b.textContent = String(d.getUTCDate());
+        b.className = "flex h-11 items-center justify-center rounded-full text-[15px] transition-colors";
+        b.disabled = !duMois || !ouvre(iso);
+        b.setAttribute("aria-pressed", String(pris));
+        if (!duMois) b.setAttribute("aria-hidden", "true");
+        b.style.cssText = !duMois ? "opacity:0.18"
+          : !ouvre(iso) ? "opacity:0.22"
+          : pris ? "background-color:var(--atlas-etat-ecole);color:var(--atlas-etat-ecole-texte);font-weight:600"
+          : iso === AUJOURDHUI ? "box-shadow:inset 0 0 0 1.5px var(--atlas-or, #B98B47);font-weight:600"
+          : "background-color:color-mix(in srgb, var(--atlas-ink, #1c1c1a) 3.5%, transparent)";
+        grille.appendChild(b);
+      }
+    });
+  };
+
   const couleur = (fond, texte) => {
     const r = document.documentElement.style;
     r.setProperty("--atlas-etat-ecole", fond);
@@ -226,6 +298,23 @@ const PILOTE = `
   document.addEventListener("click", (ev) => {
     const t = ev.target;
     const stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
+    // « Valider » : le brouillon se relit, puis entre pour de bon.
+    const valider = t.closest("[data-valider-fiche]");
+    if (valider) {
+      const b = brouillon;
+      const gardees = b.periodes.filter(([a, z]) => a || z);
+      const refus = b.mode === "periodes"
+        ? (gardees.some(([a, z]) => !a || !z) ? "Une période n'a pas ses deux dates." : gardees.some(([a, z]) => z < a) ? "Une période finit avant de commencer." : "")
+        : (!b.jours.length ? "Choisissez au moins un jour." : b.au < b.du ? "La fin vient avant le début." : "");
+      if (refus) { stop(); dire(refus); return; }
+      b.periodes = gardees.sort((x, y) => (x[0] < y[0] ? -1 : 1));
+      document.querySelectorAll('input[aria-label="Nom du salarié ' + actuel + '"]').forEach((c) => { c.value = b.nom; });
+      gens[actuel] = copie(b);
+      delete gens[actuel].nom;
+      dessinerPeriodes();
+      peindre();
+      valider.dataset.dit = "Jours d'école validés.";
+    }
     // Vers Équipe : l'écran s'ouvre sur ses salariés.
     const va = t.closest("[data-va]");
     if (va && va.dataset.va === "equipe") {
@@ -243,7 +332,7 @@ const PILOTE = `
     // La ligne allumée, ou le rond : la fiche de CE salarié.
     const ligne = t.closest("[data-ligne-salarie]");
     if (ligne && (ligne.dataset.va || t.closest('[data-atlas="ouvrir-fiche-salarie"]'))) {
-      actuel = Number(ligne.dataset.ligneSalarie);
+      ouvrirLaFiche(Number(ligne.dataset.ligneSalarie));
       dessinerPeriodes();
       peindre();
       return;
@@ -262,7 +351,7 @@ const PILOTE = `
     const ajouter = t.closest("[data-ajouter-lues]");
     if (ajouter) {
       if (!lues.length) { stop(); dire("Aucune période à ajouter."); return; }
-      const g = gens[actuel];
+      const g = brouillon;
       const deja = new Set(g.periodes.map(([a, b]) => a + b));
       const neuves = lues.filter(([a, b]) => !deja.has(a + b));
       g.periodes = [...g.periodes, ...neuves.map((p) => [...p])].sort((x, y) => ((x[0] || "9") < (y[0] || "9") ? -1 : 1));
@@ -272,19 +361,51 @@ const PILOTE = `
       ajouter.dataset.dit = neuves.length === 0 ? "Elles y sont déjà." : neuves.length === 1 ? "1 période ajoutée." : neuves.length + " périodes ajoutées.";
       return;
     }
+    // Le calendrier : il s'ouvre sur ce que la fiche porte déjà.
+    if (t.closest("[data-choisir-jours]")) {
+      joursChoisis = joursDe(brouillon.periodes);
+      moisJours = AUJOURDHUI.slice(0, 7);
+      dessinerJours();
+      return;
+    }
+    const versMois = t.closest("[data-mois-jours]");
+    if (versMois) {
+      stop();
+      if (versMois.dataset.bord) return;
+      const [an, mo] = moisJours.split("-").map(Number);
+      const d = new Date(Date.UTC(an, mo - 1 + Number(versMois.dataset.moisJours), 1));
+      moisJours = d.toISOString().slice(0, 7);
+      dessinerJours();
+      return;
+    }
+    const caseJour = t.closest("[data-jour-cal]");
+    if (caseJour) {
+      stop();
+      const iso = caseJour.dataset.jourCal;
+      if (joursChoisis.has(iso)) joursChoisis.delete(iso); else joursChoisis.add(iso);
+      dessinerJours();
+      return;
+    }
+    if (t.closest("[data-valider-jours]")) {
+      brouillon.periodes = periodesDe(joursChoisis);
+      brouillon.mode = "periodes";
+      dessinerPeriodes();
+      peindre();
+      return;
+    }
     const mode = t.closest("[data-mode]");
-    if (mode) { stop(); gens[actuel].mode = mode.dataset.mode; peindre(); return; }
+    if (mode) { stop(); brouillon.mode = mode.dataset.mode; peindre(); return; }
     const jour = t.closest("[data-jour-ecole]");
     if (jour) {
       stop();
-      const g = gens[actuel], n = Number(jour.dataset.jourEcole);
+      const g = brouillon, n = Number(jour.dataset.jourEcole);
       g.jours = g.jours.includes(n) ? g.jours.filter((j) => j !== n) : [...g.jours, n];
       peindre();
       return;
     }
-    if (t.closest("[data-ajouter-periode]")) { stop(); gens[actuel].periodes.push(["", ""]); dessinerPeriodes(); peindre(); return; }
+    if (t.closest("[data-ajouter-periode]")) { stop(); brouillon.periodes.push(["", ""]); dessinerPeriodes(); peindre(); return; }
     const retirer = t.closest("[data-retirer-periode]");
-    if (retirer) { stop(); gens[actuel].periodes.splice(Number(retirer.closest("[data-index]").dataset.index), 1); dessinerPeriodes(); peindre(); return; }
+    if (retirer) { stop(); brouillon.periodes.splice(Number(retirer.closest("[data-index]").dataset.index), 1); dessinerPeriodes(); peindre(); return; }
     const raccourci = t.closest("[data-raccourci-ecole]");
     if (raccourci) { stop(); couleur(raccourci.dataset.raccourciEcole, raccourci.dataset.texte); return; }
     const choix = t.closest('[data-atlas="demi"] [data-choix]');
@@ -307,7 +428,7 @@ const PILOTE = `
   // Les dates se tapent pour de vrai : le mois suit.
   document.addEventListener("change", (ev) => {
     const t = ev.target;
-    const g = gens[actuel];
+    const g = brouillon;
     const ligne = t.closest("[data-index]");
     if (ligne) {
       const [du, au] = ligne.querySelectorAll("input");
@@ -318,18 +439,21 @@ const PILOTE = `
     } else return;
     peindre();
   }, true);
-  // Un nom changé, sur la ligne ou dans la fiche, suit partout.
+  // Un nom changé sur la ligne suit partout ; dans la fiche, il attend « Valider ».
   document.addEventListener("input", (ev) => {
     const t = ev.target;
     if (t.matches('[data-atlas="couleur-planning-ecole"]')) { couleur(t.value); return; }
-    const etiquette = t.matches("[data-nom-fiche]") ? "Nom du salarié " + actuel : t.getAttribute("aria-label") || "";
+    if (t.matches("[data-nom-fiche]")) { brouillon.nom = t.value; return; }
+    const etiquette = t.getAttribute("aria-label") || "";
     if (!etiquette.startsWith("Nom du salarié ")) return;
     document.querySelectorAll('input[aria-label="' + etiquette + '"]').forEach((c) => { if (c !== t) c.value = t.value; });
     peindre();
   }, true);
 
   couleur("#e1cdf0", "#6a4a8c");
+  ouvrirLaFiche(3);
   dessinerPeriodes();
+  dessinerJours();
   dessinerLues();
   peindre();
 })();
@@ -360,6 +484,7 @@ function retouches(etat, donnees) {
   const styleDate = "font-family:var(--font-display);font-size:18px;line-height:1.3;color:var(--atlas-ink, #1c1c1a);background:transparent;border:0;outline:none;padding:0;width:100%;font-variant-numeric:lining-nums";
   const PLUS = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>';
   const FEUILLET = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H14l4 4v13H6.5z"></path><path d="M14 3.5v4h4M9.5 12.5h5M9.5 16h5"></path></svg>';
+  const AGENDA = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"></path></svg>';
   const CROIX = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
   // La case violette du mois, en petit : la même que la légende du férié.
   const carre = (taille, rayon) =>
@@ -426,9 +551,8 @@ function retouches(etat, donnees) {
     `<input type="text" data-nom-fiche aria-label="Nom" autocomplete="off" spellcheck="false" class="${nomFiche.className} block w-full border-0 bg-transparent p-0 text-center outline-none" style="${nomFiche.getAttribute("style")}">`
   );
   nomFiche.replaceWith(champNom);
+  // « Annuler » garde son mot et sa place : il jette ce qui n'est pas validé.
   const annuler = fiche.querySelector('[data-atlas="annuler-photo"]');
-  // Tout s'enregistre au fur et à mesure, comme « Couleurs » : « Annuler »
-  // mentirait. Le mot change, la ligne reste à sa place.
   annuler.setAttribute("data-annuler-fiche", "");
   annuler.setAttribute("data-va", "equipe");
   fiche.querySelector('button[aria-label="Refermer"]').setAttribute("data-va", "equipe");
@@ -450,6 +574,10 @@ function retouches(etat, donnees) {
           </div>
           <div class="relative">
             <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
+            <button type="button" data-va="jours" data-choisir-jours data-atlas="choisir-jours-ecole" class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${AGENDA}Choisir les jours sur le calendrier</button>
+          </div>
+          <div class="relative">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
             <button type="button" data-va="calendrier" data-atlas="importer-calendrier-ecole" class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${FEUILLET}Importer le calendrier de l'école</button>
           </div>
         </div>
@@ -466,6 +594,8 @@ function retouches(etat, donnees) {
           </div>
         </div>
       </div>
+      <button type="button" data-valider-fiche data-va="equipe" class="atlas-plein mt-5 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
+      <span aria-hidden="true" class="mt-6 block h-px w-full" style="background-color:${LIGNE}"></span>
     </div>`)
   );
   commeAujourdhui(fiche);
@@ -528,9 +658,33 @@ function retouches(etat, donnees) {
     "relu",
     fabriquer(`<div data-atlas="relu-calendrier-ecole">
       <p data-titre-lues class="mt-1.5 text-[26px] leading-[1.15]" style="font-family:var(--font-display);color:var(--atlas-ink, #1c1c1a)"></p>
-      <p class="mb-3.5 mt-2 text-[15px] leading-[1.45]" style="color:var(--atlas-inkSoft, #4a4a44)">Vérifiez-les avant de les ajouter.</p>
+      <p class="mb-3.5 mt-2 text-[15px] leading-[1.45]" style="color:var(--atlas-inkSoft, #4a4a44)">Vérifiez-les avant de valider.</p>
       <div data-liste-lues class="overflow-hidden rounded-[6px] px-[18px]" style="background-color:var(--atlas-card, #faf9f5)"></div>
-      <button type="button" data-ajouter-lues data-va="fiche" class="atlas-plein mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Les ajouter</button>
+      <button type="button" data-ajouter-lues data-va="fiche" class="atlas-plein mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
+      <button type="button" data-va="fiche" class="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full text-[16px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Annuler</button>
+    </div>`)
+  );
+
+  // ─── Les jours sur le calendrier ─────────────────────────────────────────
+  // Sa demande du 9 décembre : « un bouton où on puisse ouvrir le calendrier
+  // et sélectionner les jours à la main ». La grille est celle du calendrier
+  // de l'appli (`Calendrier.tsx`, où le client choisit ses dates) ; l'en-tête,
+  // celui du mois de « Jours travaillés » juste au-dessus ; un jour touché
+  // prend le violet de l'école. Le week-end et le férié ne se touchent pas.
+  const chevron = equipe.querySelector('[data-atlas="mois-avant"] svg').outerHTML;
+  surLaFiche(
+    "jours",
+    fabriquer(`<div data-atlas="jours-ecole-au-calendrier">
+      <p data-titre-jours class="mt-1.5 text-[26px] leading-[1.15]" style="font-family:var(--font-display);color:var(--atlas-ink, #1c1c1a)"></p>
+      <div class="mt-4 flex items-center justify-between gap-2 rounded-[22px] p-1.5" style="background-color:var(--atlas-card, #faf9f5)">
+        <button type="button" data-mois-jours="-1" aria-label="Le mois d'avant" class="grid h-14 w-14 flex-none place-items-center rounded-full">${chevron}</button>
+        <span data-nom-mois class="text-center text-[26px] leading-[1.1]" style="font-family:var(--font-display)"></span>
+        <button type="button" data-mois-jours="1" aria-label="Le mois d'après" class="grid h-14 w-14 flex-none place-items-center rounded-full"><span class="grid" style="transform:scaleX(-1)">${chevron}</span></button>
+      </div>
+      <div data-grille-jours class="mt-3 grid grid-cols-7 gap-1 text-center select-none">
+        ${["L", "M", "M", "J", "V", "S", "D"].map((i) => `<span aria-hidden="true" class="pb-1 text-[11px] uppercase opacity-45">${i}</span>`).join("")}
+      </div>
+      <button type="button" data-valider-jours data-va="fiche" class="atlas-plein mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
       <button type="button" data-va="fiche" class="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full text-[16px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Annuler</button>
     </div>`)
   );
@@ -643,6 +797,7 @@ const taille = await composer({
     { nom: "calendrier", etape: "equipe", corps: etats.fiche },
     { nom: "lecture", etape: "equipe", corps: etats.fiche },
     { nom: "relu", etape: "equipe", corps: etats.fiche },
+    { nom: "jours", etape: "equipe", corps: etats.fiche },
   ],
   retouches,
   donnees: { document: etats.document.html },
