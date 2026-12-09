@@ -463,6 +463,8 @@ function lignesAPoser(entrepriseId: string, factureId: string, lignes: LigneDeLa
 function lignesDuDevis(lignes: (typeof lignesDevis.$inferSelect)[]): LigneDeLaFactureNeuve[] {
   return lignes.map((l) => ({
     libelle: l.libelle,
+    // Sa forme suit son texte, du devis à la facture (migration 0220).
+    miseEnForme: l.miseEnForme,
     quantite: l.quantite,
     prixUnitaire: l.prixUnitaire,
     montant: l.montant,
@@ -2055,7 +2057,10 @@ export type FactureAImprimer = Pick<
 export type LigneAImprimer = Pick<
   typeof lignesFacture.$inferSelect,
   "libelle" | "quantite" | "prixUnitaire" | "montant" | "tauxTva" | "unite" | "supplement" | "ordre"
->;
+> & {
+  /** La forme de la description (migration 0220) ; absente, elle s'écrit en texte simple. */
+  miseEnForme?: unknown;
+};
 
 export function donneesFacture(
   f: FactureAImprimer,
@@ -2133,6 +2138,7 @@ export function donneesFacture(
       .sort((a, b) => a.ordre - b.ordre)
       .map((l) => ({
         libelle: l.libelle,
+        miseEnForme: l.miseEnForme,
         quantite: l.quantite,
         prixUnitaire: l.prixUnitaire,
         montant: l.montant,

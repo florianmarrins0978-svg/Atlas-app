@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { TYPOGRAPHIES } from "@/lib/allure-documents";
+import { FAMILLES_MISE_EN_FORME } from "@/lib/mise-en-forme";
 
 /**
  * LES POLICES DES DOCUMENTS, SERVIES À L'ÉCRAN.
@@ -21,9 +22,12 @@ import { TYPOGRAPHIES } from "@/lib/allure-documents";
  * liste des typographies : tout ce qui n'y figure pas repart en 404, et aucun
  * `../` ne peut remonter dans le dépôt.
  */
-const AUTORISES = new Set(
-  TYPOGRAPHIES.flatMap((t) => (t.fichiers ? [t.fichiers.normal, t.fichiers.gras] : []))
-);
+const AUTORISES = new Set([
+  ...TYPOGRAPHIES.flatMap((t) => (t.fichiers ? [t.fichiers.normal, t.fichiers.gras] : [])),
+  // Et celles que le bandeau de mise en forme propose (8 décembre 2026) : la
+  // case du devis les montre telles que le PDF les écrira.
+  ...FAMILLES_MISE_EN_FORME.flatMap((f) => [`${f.fichier}-400.ttf`, `${f.fichier}-700.ttf`]),
+]);
 
 export async function GET(_req: Request, { params }: { params: Promise<{ fichier: string }> }) {
   const { fichier } = await params;

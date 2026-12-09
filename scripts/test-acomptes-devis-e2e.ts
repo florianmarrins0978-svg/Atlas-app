@@ -72,7 +72,7 @@ async function main() {
     ["Évacuation des déchets verts", "4", "m³", "80"],
   ];
   for (const [rang, [libelle, qte, unite, prix]] of lignesVoulues.entries()) {
-    const zones = page.locator('textarea[aria-label*="escription"]');
+    const zones = page.locator('[role="textbox"][aria-label*="escription"]');
     // La feuille s'ouvre déjà avec sa PREMIÈRE ligne (20 septembre 2026) :
     // on n'ajoute que celles qui manquent.
     if ((await zones.count()) <= rang) await page.click('button:has-text("Ajouter une ligne")');

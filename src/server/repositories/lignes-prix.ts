@@ -18,6 +18,7 @@ import { ActionRefuseeError } from "../garde-action";
 import type { LienDeLaLigne } from "../../lib/reponses-sous-le-travail";
 import { sousFranchise } from "../../lib/franchise-tva";
 import { poserLaLigneGlissee, type PlaceDansLeDevis } from "../../lib/glisser-une-ligne";
+import { formeDuLibelle } from "../../lib/mise-en-forme";
 
 /** Refuse avant toute écriture un nombre qu'aucun écran n'envoie (`nombreDeLigneAdmis`). */
 function exigerNombresDeLigne(...nombres: (string | undefined)[]): void {
@@ -102,6 +103,8 @@ type OptionsDeLigneNeuve = {
     hommesMainDoeuvre?: number | null;
     /** Le prix d'achat qui la chiffre, en mots (migration 0188), pour lui seul : le serveur seul le pose. */
     achatRetenu?: string | null;
+    /** Sa mise en forme (migration 0220), relue contre son texte avant d'être posée. */
+    miseEnForme?: unknown;
 };
 
 export async function ajouterLignePrix(
@@ -159,6 +162,7 @@ async function insererLigne(
       partGrille: options?.partGrille ?? null,
       hommesMainDoeuvre: options?.hommesMainDoeuvre ?? null,
       achatRetenu: options?.achatRetenu ?? null,
+      miseEnForme: options?.miseEnForme === undefined ? null : formeDuLibelle(libelle, options.miseEnForme),
       ordre: existantes.length,
     })
     .returning();
@@ -180,6 +184,12 @@ type DonneesDeLigne = {
      * catégorie, plutôt que de supprimer les lignes qu'elle portait.
      */
     tauxTva?: string | null;
+    /**
+     * La mise en forme de la description (migration 0220), telle que l'écran
+     * l'envoie : relue ici contre la liste fermée, et gardée seulement si son
+     * texte est celui du libellé. `null` la retire.
+     */
+    miseEnForme?: unknown;
 };
 
 /**
@@ -235,6 +245,15 @@ async function reecrireLigne(
   ]);
   if (data.unite !== undefined) patch.unite = uniteAdmise(data.unite);
   const [avant] = await tx.select().from(lignesPrix).where(eq(lignesPrix.id, id)).limit(1);
+  // **La forme ne s'écrit qu'avec son texte, et relue ici** : l'action est
+  // appelable avec l'objet qu'on veut, et ce qui part en base n'est jamais
+  // que des morceaux de la liste fermée (`lireMiseEnForme`), jamais du HTML.
+  // Une forme dont le texte n'est pas le libellé ne s'enregistre pas : elle
+  // ne s'appliquerait de toute façon pas (`formeDuLibelle`).
+  if (data.miseEnForme !== undefined) {
+    const libelle = data.libelle ?? avant?.libelle;
+    patch.miseEnForme = libelle === undefined ? null : formeDuLibelle(libelle, data.miseEnForme);
+  }
   if (data.tauxTva !== undefined && avant && (await sansTvaSurLeChantier(tx, avant.chantierId))) {
     delete patch.tauxTva;
   }
@@ -704,6 +723,7 @@ export async function reprendreLesLignesPrix(
   const reprises = reprendreLesLignes(
     anciennes.map((l) => ({
       libelle: l.libelle,
+      miseEnForme: l.miseEnForme,
       quantite: l.quantite,
       prixUnitaire: l.prixUnitaire,
       unite: l.unite,
@@ -724,6 +744,7 @@ export async function reprendreLesLignesPrix(
   // qu'à l'écran.
   for (const l of reprises) {
     await ajouterLignePrix(ctx, versChantierId, l.libelle, l.montant, {
+      miseEnForme: l.miseEnForme,
       quantite: l.quantite,
       prixUnitaire: l.prixUnitaire,
       unite: l.unite,

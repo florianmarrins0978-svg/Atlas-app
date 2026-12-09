@@ -73,14 +73,30 @@ async function main() {
   await cas("effacer devant le détail le remonte sur la ligne du nom, avec un espace", async () => {
     await champ.click();
     // Le curseur devant le détail, au début de la seconde ligne.
-    await champ.evaluate((el: HTMLTextAreaElement) => {
-      const i = el.value.indexOf("\n") + 1;
-      el.setSelectionRange(i, i);
+    // La case est mise en forme depuis le 8 décembre 2026 : une ligne par
+    // bloc, et le détail est le second texte qu'elle porte.
+    await champ.evaluate((el: HTMLElement) => {
+      const marcheur = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      marcheur.nextNode();
+      const detail = marcheur.nextNode();
+      if (!detail) throw new Error(`la case ne porte pas deux lignes : « ${el.innerText} »`);
+      const r = document.createRange();
+      r.setStart(detail, 0);
+      r.collapse(true);
+      getSelection()?.removeAllRanges();
+      getSelection()?.addRange(r);
     });
     await page.keyboard.press("Backspace");
-    assert.equal(await champ.inputValue(), `${NOM} ${DETAIL}`);
+    assert.equal(await champ.innerText(), `${NOM} ${DETAIL}`);
     // Le curseur reste là où il était : on peut taper juste après le nom.
-    const curseur = await champ.evaluate((el: HTMLTextAreaElement) => el.selectionStart);
+    const curseur = await champ.evaluate((el: HTMLElement) => {
+      const s = getSelection();
+      if (!s?.anchorNode) return -1;
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      r.setEnd(s.anchorNode, s.anchorOffset);
+      return r.toString().length;
+    });
     assert.equal(curseur, NOM.length + 1, "le curseur est parti au bout du texte");
     await page.getByLabel("Prix unitaire 1").click();
     assert.equal(await libelleEnBase(chantierId, `${NOM} ${DETAIL}`), `${NOM} ${DETAIL}`);
@@ -90,9 +106,15 @@ async function main() {
     await champ.click();
     // Au bout du TEXTE : « Fin » mènerait au bout de la ligne affichée, et sur
     // un téléphone le texte en occupe deux.
-    await champ.evaluate((el: HTMLTextAreaElement) => el.setSelectionRange(el.value.length, el.value.length));
+    await champ.evaluate((el: HTMLElement) => {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      r.collapse(false);
+      getSelection()?.removeAllRanges();
+      getSelection()?.addRange(r);
+    });
     await page.keyboard.press("Backspace");
-    assert.equal(await champ.inputValue(), `${NOM} ${DETAIL.slice(0, -1)}`);
+    assert.equal(await champ.innerText(), `${NOM} ${DETAIL.slice(0, -1)}`);
   });
 
   await navigateur.close();

@@ -1263,6 +1263,12 @@ export const prestations = pgTable(
      */
     detail: text("detail"),
     /**
+     * Le travail que cet accessoire (évacuation, broyage) sert, tel que le
+     * modèle l'a lu dans la dictée (migration 0218). Le renvoi, avec
+     * l'entreprise et `ON DELETE SET NULL`, est écrit dans la migration.
+     */
+    accompagneId: uuid("accompagne_id"),
+    /**
      * L'artisan a posé lui-même ces valeurs (migration 0070).
      *
      * **Le dépôt n'avait aucune provenance**, et il en fallait une : sans elle,
@@ -1413,6 +1419,12 @@ export const lignesPrix = pgTable(
     entrepriseId: uuid("entreprise_id").notNull(),
     chantierId: uuid("chantier_id").notNull(),
     libelle: text("libelle").notNull().default(""),
+    /**
+     * La mise en forme de la description (migration 0220) : des morceaux de
+     * texte et leurs drapeaux, jamais du HTML. Ne s'applique que si son texte
+     * redonne `libelle` (`formeDuLibelle`, `src/lib/mise-en-forme.ts`).
+     */
+    miseEnForme: jsonb("mise_en_forme"),
     quantite: numeric("quantite", { precision: 10, scale: 2 }).notNull().default("1"),
     prixUnitaire: numeric("prix_unitaire", { precision: 10, scale: 2 }).notNull().default("0"),
     unite: text("unite"),
@@ -1791,6 +1803,12 @@ export const lignesDevis = pgTable(
     entrepriseId: uuid("entreprise_id").notNull(),
     devisId: uuid("devis_id").notNull(),
     libelle: text("libelle").notNull(),
+    /**
+     * La mise en forme de la description (migration 0220) : des morceaux de
+     * texte et leurs drapeaux, jamais du HTML. Ne s'applique que si son texte
+     * redonne `libelle` (`formeDuLibelle`, `src/lib/mise-en-forme.ts`).
+     */
+    miseEnForme: jsonb("mise_en_forme"),
     quantite: numeric("quantite", { precision: 10, scale: 2 }).notNull().default("1"),
     prixUnitaire: numeric("prix_unitaire", { precision: 10, scale: 2 }).notNull(),
     montant: numeric("montant", { precision: 10, scale: 2 }).notNull(),
@@ -3023,6 +3041,12 @@ export const lignesFacture = pgTable(
     entrepriseId: uuid("entreprise_id").notNull(),
     factureId: uuid("facture_id").notNull(),
     libelle: text("libelle").notNull(),
+    /**
+     * La mise en forme de la description (migration 0220) : des morceaux de
+     * texte et leurs drapeaux, jamais du HTML. Ne s'applique que si son texte
+     * redonne `libelle` (`formeDuLibelle`, `src/lib/mise-en-forme.ts`).
+     */
+    miseEnForme: jsonb("mise_en_forme"),
     quantite: numeric("quantite", { precision: 10, scale: 2 }).notNull().default("1"),
     prixUnitaire: numeric("prix_unitaire", { precision: 10, scale: 2 }).notNull(),
     montant: numeric("montant", { precision: 10, scale: 2 }).notNull(),

@@ -37,10 +37,27 @@ import { ADRESSE } from "./_adresse";
  * devis**, la croix assez loin du texte et entière (une zone coupée par
  * l'enveloppe ne se touche plus), le doigt posé sur le prix tombe sur le
  * prix, et la croix retire toujours, avec « Annuler ».
+ *
+ * **Et une description longue ne cache plus le prix** (sa capture du
+ * 8 décembre 2026) : l'enveloppe se refermait depuis une hauteur écrite en
+ * dur, 420 px, et masquait le reste. Elle vaut désormais la hauteur de la
+ * ligne, quelle qu'elle soit.
  */
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
+
+// Sa description du 8 décembre 2026, mot pour mot.
+const SA_DESCRIPTION = `Saule pleureur coté fossé
+Taille de sélection interne, suppression du bois mort.
+Cohabitation  et reduction de certaines branches avec la maison voisine
+
+Saule devant maison:
+Taile de sélection interne et suppression bois mort.
+Cohabitation avec la maison et la rue.
+
+Eŕable:
+Réhausse des couronnes et reduction des branches côté maison`;
 
 let echecs = 0;
 async function cas(nom: string, fn: () => Promise<void>) {
@@ -72,7 +89,7 @@ async function main() {
   await page.goto(`${url}/devis-complet`, { waitUntil: "networkidle" });
 
   // Sa ligne de la capture : une tonte, une quantité, AUCUN prix.
-  await page.locator('textarea[aria-label="Description 1"]').fill("Tonte de pelouse");
+  await page.locator('[role="textbox"][aria-label="Description 1"]').fill("Tonte de pelouse");
   const quantite = page.getByLabel("Quantité 1", { exact: true });
   await quantite.click();
   await quantite.fill("500");
@@ -109,7 +126,7 @@ async function main() {
       // `elementFromPoint` ne voit que l'écran : hors de lui, il ne rend rien.
       b.scrollIntoView({ block: "center" });
       const c = b.getBoundingClientRect();
-      const t = b.closest(".atlas-ligne")!.querySelector("textarea")!.getBoundingClientRect();
+      const t = b.closest(".atlas-ligne")!.querySelector("[data-fs-zone]")!.getBoundingClientRect();
       const e = b.closest(".atlas-ligne")!.getBoundingClientRect();
       const dessous = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
       return {
@@ -162,6 +179,35 @@ async function main() {
     const { rows } = await pool.query(`SELECT 1 FROM lignes_prix WHERE chantier_id = $1`, [chantierId]);
     assert.equal(rows.length, 1, "« Annuler » n'a pas rendu la ligne");
     assert.equal(await etat(), "non", "la ligne n'est pas revenue à l'écran");
+  });
+
+  await cas("une description de douze lignes garde son prix sous les yeux", async () => {
+    // Sa capture du 8 décembre 2026 : trois arbres décrits, la quantité
+    // encore visible, l'unité, le prix et le montant passés sous le bord de
+    // l'enveloppe (420 px écrits en dur). `test-ligne-retirable-entiere.ts`
+    // tient la même règle sur les autres écrans.
+    await page.locator('[role="textbox"][aria-label="Description 1"]').fill(SA_DESCRIPTION);
+    await page.keyboard.press("Tab");
+    await page.waitForTimeout(800);
+    const m = await page.getByLabel("Prix unitaire 1", { exact: true }).evaluate((champ) => {
+      champ.scrollIntoView({ block: "center" });
+      const enveloppe = champ.closest<HTMLElement>(".atlas-ligne")!;
+      const e = enveloppe.getBoundingClientRect();
+      const p = champ.getBoundingClientRect();
+      const dessous = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
+      return {
+        texte: enveloppe.querySelector("[data-fs-zone]")!.getBoundingClientRect().height,
+        largeur: p.width,
+        depasse: p.bottom - e.bottom,
+        cache: enveloppe.scrollHeight - enveloppe.clientHeight,
+        touche: dessous === champ,
+      };
+    });
+    assert.ok(m.texte > 300, `la description ne mesure que ${m.texte} px : rien à conclure`);
+    assert.ok(m.largeur > 0, "le champ du prix ne se mesure pas : rien à conclure");
+    assert.ok(m.depasse <= 1, `le prix dépasse de ${m.depasse} px sous le bord de la ligne : il est caché`);
+    assert.ok(m.cache <= 1, `l'enveloppe de la ligne cache ${m.cache} px`);
+    assert.ok(m.touche, "le doigt posé sur le prix ne tombe pas sur lui");
   });
 
   await contexte.close();

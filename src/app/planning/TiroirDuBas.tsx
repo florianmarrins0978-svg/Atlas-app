@@ -635,7 +635,6 @@ export function TiroirDuBas({
                   libelle={`le chantier ${c.nom}`}
                   retiree={retraits.estRetire(c.id)}
                   onRetirer={() => demanderSuppression(c)}
-                  hauteurMax={64}
                   className="flex"
                 >
                   <div
@@ -842,7 +841,6 @@ export function TiroirDuBas({
                   libelle={`le chantier ${c.nom}`}
                   retiree={retraits.estRetire(c.id)}
                   onRetirer={() => demanderSuppression(c)}
-                  hauteurMax={64}
                   className="flex"
                 >
                   <div

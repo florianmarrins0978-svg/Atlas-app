@@ -116,6 +116,8 @@ export async function majLigneAction(
     /** L'unité de la quantité — ml, m², m³, kg… (migration 0070). Vide : aucune. */
     unite?: string | null;
     tauxTva?: string | null;
+    /** La mise en forme de la description, relue par le dépôt (migration 0220). */
+    miseEnForme?: unknown;
   }
 ) {
   const ctx = await getCurrentCtx();
@@ -551,6 +553,9 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
       // GRATUITE, sur le document qui part chez son client. Le garde-fou de
       // l'envoi tenait encore, lui : il relit la base, pas l'écran.
       aChiffrer: l.aChiffrer,
+      // Et sa mise en forme : sans elle, l'écran recalé montrerait la ligne
+      // nue, et le premier passage dans la case l'effacerait en base.
+      miseEnForme: l.miseEnForme,
     })),
     reductionPourcent: devis?.reductionPourcent ?? null,
   };

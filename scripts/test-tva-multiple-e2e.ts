@@ -71,7 +71,7 @@ async function main() {
 
   /** Écrit une ligne dans le rang donné — l'attente vaut mieux qu'un délai fixe. */
   async function ecrireLigne(rang: number, libelle: string, prix: string) {
-    const zones = page.locator('textarea[aria-label*="escription"]');
+    const zones = page.locator('[role="textbox"][aria-label*="escription"]');
     for (const essai of [1, 2, 3, 4, 5]) {
       if ((await zones.count()) > rang) break;
       await page.waitForTimeout(essai * 300);
@@ -90,7 +90,7 @@ async function main() {
   ].entries()) {
     // La feuille s'ouvre déjà avec sa PREMIÈRE ligne (20 septembre 2026) :
     // on n'ajoute que celles qui manquent.
-    const zones = page.locator('textarea[aria-label*="escription"]');
+    const zones = page.locator('[role="textbox"][aria-label*="escription"]');
     if ((await zones.count()) <= rang) await page.click('button:has-text("Ajouter une ligne")');
     await ecrireLigne(rang, libelle!, prix!);
   }
@@ -107,14 +107,14 @@ async function main() {
    * Les libellés tels qu'ils sont RÉELLEMENT à l'écran.
    *
    * **`innerText` de la page ne les contient pas**, et c'est ce qui a fait
-   * rougir ce contrôle sur du code juste : une description est une `<textarea>`,
-   * dont le contenu vit dans `value` et jamais dans le texte rendu. Chercher le
-   * libellé dans le corps de la page revenait à chercher ce qui ne s'y trouve
-   * par construction pas.
+   * rougir ce contrôle sur du code juste : une description était une
+   * `<textarea>`, dont le contenu vivait dans `value`. Elle est aujourd'hui une
+   * case mise en forme (`DescriptionMiseEnForme`), lue par son `innerText` :
+   * on la lit à elle, jamais dans le corps de la page.
    */
   const libellesAffiches = () =>
-    page.locator('textarea[aria-label*="escription"]').evaluateAll((zones) =>
-      zones.map((z) => (z as HTMLTextAreaElement).value)
+    page.locator('[role="textbox"][aria-label*="escription"]').evaluateAll((zones) =>
+      zones.map((z) => (z as HTMLElement).innerText)
     );
 
   await cas("sans son geste, l'écran est EXACTEMENT celui d'avant", async () => {
@@ -231,7 +231,7 @@ async function main() {
     // ont été livrés verts et aucun atteignable parce que les contrôles
     // entraient par une porte de service (`CLAUDE.md` §5 quater). Ici on presse
     // vraiment, on tient, et on regarde si la feuille monte.
-    const cible = page.locator('textarea[aria-label*="escription"]').nth(2);
+    const cible = page.locator('[role="textbox"][aria-label*="escription"]').nth(2);
     await cible.scrollIntoViewIfNeeded();
     const boite = (await cible.boundingBox())!;
     // Sous le champ : l'appui long épargne délibérément les zones de saisie,
@@ -275,8 +275,8 @@ async function main() {
 
     // On remet la ligne où elle était, pour que le cas suivant retrouve ses deux
     // catégories — un contrôle ne doit pas laisser l'état d'un autre en ruine.
-    await page.locator('textarea[aria-label*="escription"]').nth(2).scrollIntoViewIfNeeded();
-    const b2 = (await page.locator('textarea[aria-label*="escription"]').nth(2).boundingBox())!;
+    await page.locator('[role="textbox"][aria-label*="escription"]').nth(2).scrollIntoViewIfNeeded();
+    const b2 = (await page.locator('[role="textbox"][aria-label*="escription"]').nth(2).boundingBox())!;
     await page.mouse.move(b2.x + b2.width / 2, b2.y + b2.height + 26);
     await page.mouse.down();
     await page.waitForTimeout(800);
@@ -310,7 +310,7 @@ async function main() {
     // de retrouver le même chantier, et c'est la seconde qui a vieilli.
     const id2 = await creerPuisFiche(p2);
     await p2.goto(`${BASE}/chantiers/${id2}/devis-complet`, { waitUntil: "networkidle" });
-    const z = p2.locator('textarea[aria-label*="escription"]').first();
+    const z = p2.locator('[role="textbox"][aria-label*="escription"]').first();
     await z.fill("Élagage");
     await p2.keyboard.press("Tab");
     await p2.waitForTimeout(600);

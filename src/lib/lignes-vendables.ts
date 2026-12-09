@@ -82,6 +82,12 @@ export type PrestationAGrouper = {
    * suit, « évacuation des déchets de l'arrachage de l'olivier ».
    */
   detail?: string | null;
+  /**
+   * Le travail que cet accessoire sert, tel que le modèle l'a compris en lisant
+   * la dictée (migration 0218, `accessoire-et-son-travail.ts`). NULL : il ne l'a
+   * pas dit, ou une prestation d'avant.
+   */
+  accompagneId?: string | null;
 };
 
 /**
@@ -319,14 +325,20 @@ export function lignesVendables(entrees: readonly (string | PrestationAGrouper)[
 
   // --- Passe 2 : les accessoires rejoignent le travail qu'ils servent -------
   //
-  // **Celui qu'ils NOMMENT d'abord** (sa capture du 8 décembre 2026 :
-  // « Évacuation des déchets de l'arrachage de l'olivier » rangée sous la haie
-  // de cyprès, dictée la première). La ligne principale ne reçoit que ce qui
-  // ne désigne aucun travail, ou en désigne deux à égalité.
+  // Sa capture du 8 décembre 2026 : « Évacuation des déchets de l'arrachage de
+  // l'olivier » rangée sous la haie de cyprès, dictée la première. Dans cet
+  // ordre, comme la nature (la colonne d'abord, le texte ensuite) :
+  //   1. le travail que le modèle a désigné en lisant la phrase (`accompagneId`) ;
+  //   2. sinon celui que ses mots nomment : la lecture mot à mot, sans modèle,
+  //      et les prestations d'avant la colonne ;
+  //   3. sinon la ligne principale, et une égalité y renvoie aussi.
   const porteurs = [...groupes];
   for (const p of enAttente) {
     const n = nature(p.nature)!;
-    const cible = travailNomme(p, porteurs) ?? principal;
+    const cible =
+      (p.accompagneId ? porteurs.find((g) => g.membres.some((m) => m.id === p.accompagneId)) : undefined) ??
+      travailNomme(p, porteurs) ??
+      principal;
     if (cible && cible.cle !== n.cle) {
       cible.membres.push(p);
       continue;

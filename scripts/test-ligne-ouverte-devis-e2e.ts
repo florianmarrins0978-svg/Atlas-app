@@ -72,7 +72,7 @@ async function main() {
     1,
     "Le devis s'ouvre sans case à écrire : il faut encore appuyer sur « + Ajouter une ligne »."
   );
-  assert.equal(await description.inputValue(), "", "La case ouverte d'avance porte déjà quelque chose.");
+  assert.equal(await description.innerText(), "", "La case ouverte d'avance porte déjà quelque chose.");
   const feuille = await page.locator("body").innerText();
   assert.ok(
     !/Aucune ligne pour l'instant/i.test(feuille),
@@ -121,7 +121,7 @@ async function main() {
   await page.goto(`${BASE}/chantiers/${chantierId}/devis-complet`, { waitUntil: "networkidle" });
   await page.waitForSelector("text=Choisir la date", { timeout: 15000 });
   assert.match(
-    await page.getByLabel("Description 1").inputValue(),
+    await page.getByLabel("Description 1").innerText(),
     /chêne mort/i,
     "La ligne écrite ne se retrouve pas au rechargement."
   );

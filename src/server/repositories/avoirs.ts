@@ -96,6 +96,7 @@ export async function faireUnAvoir(
         lignes: lignes.map((l) => ({
           id: l.id,
           libelle: l.libelle,
+          miseEnForme: l.miseEnForme,
           quantite: l.quantite,
           unite: l.unite,
           prixUnitaire: l.prixUnitaire,
@@ -240,6 +241,7 @@ export async function preparerAvoir(ctx: Ctx, chantierId: string) {
         lignes: lignes.map((l) => ({
           id: l.id,
           libelle: l.libelle,
+          miseEnForme: l.miseEnForme,
           quantite: l.quantite,
           unite: l.unite,
           prixUnitaire: l.prixUnitaire,

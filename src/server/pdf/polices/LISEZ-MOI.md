@@ -38,6 +38,21 @@ redistribution avec le logiciel. Elle est reproduite dans `OFL.txt`.
 
 **Et cinq jumelles pour la Factur-X** (5 novembre 2026) : `atlas-archive-sans-*` et `atlas-archive-serif-*`, réduites de Liberation Sans et Serif 2.1 avec la commande ci-dessous, puis **renommées** (la licence réserve le nom « Liberation »). Elles ne s'emploient que pour une facture d'entreprise en typographie d'origine (`POLICES_ARCHIVABLES`), parce qu'une Factur-X doit embarquer toutes ses polices.
 
+**Et quatorze de plus pour la mise en forme des descriptions** (8 décembre
+2026) : le bandeau du devis propose dix-neuf familles, comme Word
+(`FAMILLES_MISE_EN_FORME`, `src/lib/mise-en-forme.ts`). Cinq étaient déjà
+ici ; Arimo, Arvo, Caladea, Carlito, Comic Neue, Cousine, Gelasio, Jost, Libre
+Franklin, Lora, Montserrat, Open Sans, Roboto et Tinos s'ajoutent, en `-400` et
+`-700`. Récupérées avec le sous-ensemble `latin-ext` de Google Fonts (sans lui,
+le fichier servi n'a que le latin de base), puis réduites avec la commande
+ci-dessous, **sauf Lora**, dont le nom est réservé (`AUTEURS.md`).
+
+Un devis n'embarque que les familles que ses descriptions emploient
+(`policesDesFormes`), et un caractère qu'une famille ne dessine pas s'écrit
+dans la police du document : **Arvo n'a ni « € » ni « œ »**, Comic Neue ni
+« Ÿ » ni « Ł ». L'écran reçoit les mêmes fichiers par `/api/polices`, jamais
+une copie dans `public/`.
+
 **La dixième n'est pas ici**, et c'est voulu : « celle d'aujourd'hui » reste
 Times et Helvetica, servies par le format lui-même. C'est son réglage par
 défaut — *« les réglages actuels doivent être par défaut »*.
