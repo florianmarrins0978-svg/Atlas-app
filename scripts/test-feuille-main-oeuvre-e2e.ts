@@ -303,7 +303,7 @@ async function main() {
       await page.setViewportSize({ width: 390, height: 664 });
       try {
         await page.locator('[data-atlas="feuille-mo"]').evaluate((f) => {
-          for (let e: HTMLElement | null = f; e; e = e.parentElement) e.scrollTop = 0;
+          for (let e: Element | null = f; e; e = e.parentElement) e.scrollTop = 0;
         });
         await page.waitForTimeout(300);
         const vu = await page.locator('[data-atlas="mo-valider"]').evaluate((b) => {
