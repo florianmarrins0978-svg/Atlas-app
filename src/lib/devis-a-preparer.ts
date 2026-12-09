@@ -37,6 +37,11 @@ export function devisAPreparer(chantier: {
   nombreDeLignes: number;
   /** `"envoye"` : le devis est parti, il est immuable. */
   statutDevis: string;
+  /**
+   * La chaîne est déjà allée jusqu'au chiffrage de cette dictée : son
+   * brouillon est confirmé et plus aucune question n'attend sa réponse.
+   */
+  dejaChiffree: boolean;
 }): boolean {
   // Sans dictée, il n'y a rien à reprendre — et le devis vide est alors un
   // choix, le sien : c'est le bouton « Je rédige mon devis ».
@@ -46,10 +51,14 @@ export function devisAPreparer(chantier: {
   // réécrire derrière son dos donnerait deux versions du même numéro.
   if (chantier.statutDevis === "envoye") return false;
 
-  // **La présence d'une ligne suffit, et c'est délibéré.** La chaîne écrit
-  // toujours quelque chose quand elle aboutit — les prestations à 0 € quand
-  // elle refuse de deviner un prix (`devis-depuis-dictee.ts` §3 bis). Une
-  // feuille vide en face d'une dictée ne peut donc signifier qu'une chose :
-  // la chaîne n'a pas tourné.
+  // **Une feuille vide ne prouve pas que la chaîne n'a pas tourné** — sa panne
+  // du 9 décembre 2026. On le croyait : la chaîne écrit toujours quelque chose
+  // quand elle aboutit (`devis-depuis-dictee.ts` §3 bis). Mais il peut retirer
+  // toutes ces lignes lui-même, et la feuille vidée se rechiffrait alors à la
+  // relecture suivante de l'écran : ses lignes d'origine revenaient par-dessus
+  // ce qu'il avait retiré. Ce qui dit que la chaîne a tourné, c'est la chaîne.
+  if (chantier.dejaChiffree) return false;
+
+  // Une ligne en place : il a écrit lui-même, on ne repart pas de la dictée.
   return chantier.nombreDeLignes === 0;
 }

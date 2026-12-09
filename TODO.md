@@ -2,15 +2,20 @@
 
 ## ⏳ LA DURÉE PAR DEMI-JOURNÉE : CODÉE LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
-Sa demande : *« on peut choisir qu'une demi-journée ou 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou 2,5 journée »*. Codé sur `claude/bold-davinci-ak7p4u` : la molette `DUREES` propose chaque demi-journée, `ditLaDuree` dit « 2 jours et demi ». Suites pures vertes, `tsc` vert. **Reste :** son « oui », `npm run verifier:avant-livraison` (niveau 3, rayon de 165 points d'entrée), regarder l'écran d'envoi (`npm run voir`), puis `main`. **Pas touché, à lui demander** : le compteur de la feuille « Main d'œuvre » du devis (`DUREES_MAIN_OEUVRE`) va aussi de ½ journée à 1, 2, 3 jours.
+Sa demande : *« on peut choisir qu'une demi-journée ou 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou 2,5 journée »*. Codé sur `claude/bold-davinci-ak7p4u` : la molette `DUREES` propose chaque demi-journée, `ditLaDuree` dit « 2 jours et demi », et le compteur de la feuille « Main d'œuvre » (`DUREES_MAIN_OEUVRE`) n'est plus une recopie : il se déduit de `DUREES` (sa réponse « Corrige tout »). Suites pures vertes, `tsc` vert. **Reste :** son « oui », `npm run verifier:avant-livraison` (niveau 3), regarder l'écran d'envoi et la feuille (`npm run voir`), puis `main`.
 
 ## ⏳ APERÇU PUIS RETOUR : LE DEVIS REVIENT TEL QU'IL ÉTAIT AVANT SES RETOUCHES (signalé le 9 décembre 2026)
 
-Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*.
+Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*, puis, refait : *« ça a re supprimé »*.
 
-**Piste, lue dans le code, PAS reproduite** (confiance moyenne) : la flèche de la visionneuse recule par `router.back()` (`FlecheRetour.tsx`), et Next rend alors l'écran du devis depuis son cache du routeur, c'est-à-dire tel qu'il était à l'ouverture. Aucune action qui écrit une ligne (`majLigneAction`, `ajouterLigneAction`, `retirerLigneAction`… dans `devis-complet/actions.ts`) n'appelle `revalidatePath` : rien n'invalide cette copie. Si c'est bien ça, **la base porte ses retouches** et seul l'écran ment ; un rechargement le montrerait. Le précédent du dépôt : `marquerRappelVuAction` (`src/app/actions.ts`), qui revalide pour cette raison exacte.
+**Deux mécanismes lus dans le code. Aucun n'a été reproduit** : le serveur local a été refusé tant qu'il n'a pas dit oui.
 
-**Reste, dans l'ordre :** son « oui » pour un serveur et une suite navigateur ; reproduire (retirer une ligne, en écrire une, Aperçu, flèche) en test rouge ; vérifier en base que ses retouches y sont ; corriger à la racine (les écritures de lignes invalident l'écran du devis) ; test vert. Niveau 3 (gravité argent : devis).
+| | |
+|---|---|
+| **corrigé, test pur rouge puis vert** | un devis de dictée VIDÉ par lui passait pour un devis jamais préparé (`devisAPreparer` lisait « zéro ligne »). À la relecture suivante de l'écran, la dictée se rechiffrait et ses lignes d'origine revenaient. Désormais : brouillon confirmé et aucune question ouverte, on ne relance pas (`devis-complet/page.tsx`). **Ce que ça coûte** : une chaîne coupée entre la confirmation et le chiffrage ne se relance plus seule à l'ouverture du devis. |
+| **pas corrigé, à mesurer d'abord** | la flèche de la visionneuse recule par `router.back()` (`FlecheRetour.tsx`), et Next rend alors l'écran du devis depuis son cache du routeur. Aucune écriture de ligne (`devis-complet/actions.ts`) n'appelle `revalidatePath`. La correction envisagée (revalider à chaque écriture de ligne) fait recalculer la page entière à chaque sortie de champ : pas posée à l'aveugle. |
+
+**Reste, dans l'ordre :** son « oui » ; jouer `npm run test:e2e -- --seulement "devis-apercu-retour"` (suite écrite, jamais jouée) sur ce lot, puis sur le commit d'avant pour la voir rouge ; si le retour rend encore l'ancien écran, corriger le cache (piste ci-dessus), puis la batterie, puis `main`.
 
 ## ⏳ LA PAGE INERTE AU RETOUR APRÈS CINQ MINUTES : CODÉE LE 7 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
 
