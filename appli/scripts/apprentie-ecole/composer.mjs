@@ -10,7 +10,8 @@
 //     petit bouton on-off […] au niveau de chaque salarié ») ; allumée, une
 //     ligne de plus dit ses jours d'école, et TOUTE la ligne ouvre sa fiche ;
 //   • sa fiche (celle de la photo) porte alors ses jours d'école sous son
-//     nom, par périodes ou chaque semaine, et l'import du calendrier du CFA
+//     nom, période par période (« Chaque semaine » retiré à sa demande du
+//     même jour), et l'import du calendrier du CFA
 //     (« soit en l'important avec les fichiers, soit en le prenant en photo
 //     […] un PDF ou manuellement ») : la vraie feuille d'ajout de document,
 //     « Cause lit le document », puis ce qu'il a lu, à vérifier ; un
@@ -22,7 +23,7 @@
 //   • la fiche du jour et la liste de la semaine les nomment (« Léa à
 //     l'école »), et le prénom se grise dans les salariés à cocher.
 //
-// Tout est VIVANT, pour chacun des trois salariés : allumer, changer de mode,
+// Tout est VIVANT, pour chacun des trois salariés : allumer,
 // toucher un jour, modifier une date, ajouter ou retirer une période, importer,
 // choisir une autre couleur repeint le mois, la pastille, la liste et les
 // lignes d'Équipe (`CLAUDE.md` §3 bis, 2 quater).
@@ -48,12 +49,11 @@ const PILOTE = `
   const AUJOURDHUI = "2026-12-09";
   const LE_15 = "2026-12-15";
   const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-  const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
   // Chaque salarié a son interrupteur et ses jours d'école ; Léa est allumée.
   // Sa demande du 9 décembre : « plusieurs apprentis, une couleur par
   // apprenti ». Allumé, un salarié prend la première couleur libre.
   const PALETTE = [["#e1cdf0", "#6a4a8c", "Violet pâle"], ["#f1e3b5", "#76581a", "Jaune pâle"], ["#cfe6df", "#2f6a5c", "Vert d'eau"], ["#f3d3d8", "#8a3b4a", "Rose pâle"]];
-  const vierge = () => ({ apprentie: false, mode: "periodes", jours: [1, 2], du: "2026-09-01", au: "2027-08-31", periodes: [], couleur: null });
+  const vierge = () => ({ apprentie: false, periodes: [], couleur: null });
   const gens = {
     1: Object.assign(vierge(), { apprentie: true, periodes: [["2026-12-16", "2026-12-18"], ["2027-01-11", "2027-01-15"]], couleur: { fond: "#f1e3b5", texte: "#76581a" } }),
     2: vierge(),
@@ -89,8 +89,7 @@ const PILOTE = `
     if (!g.apprentie) return false;
     const js = jourDeSemaine(iso);
     if (js === 0 || js === 6) return false;
-    if (g.mode === "periodes") return g.periodes.some(([a, b]) => a && b && a <= iso && iso <= b);
-    return g.du <= iso && iso <= g.au && g.jours.includes(js);
+    return g.periodes.some(([a, b]) => a && b && a <= iso && iso <= b);
   };
   const ouvre = (iso) => { const js = jourDeSemaine(iso); return js !== 0 && js !== 6 && !FERIES.has(iso); };
   const lendemain = (iso) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
@@ -124,12 +123,8 @@ const PILOTE = `
   const jourMois = (iso) => { const [, m, j] = iso.split("-").map(Number); return (j === 1 ? "1er" : j) + " " + MOIS[m - 1]; };
   const duAu = ([a, b]) => "Du " + (a.slice(0, 7) === b.slice(0, 7) ? (Number(a.slice(8)) === 1 ? "1er" : Number(a.slice(8))) : jourMois(a)) + " au " + jourMois(b);
   const phrase = (n) => {
-    const g = gens[n];
-    if (g.mode === "periodes") {
-      const prochaine = g.periodes.filter(([a, b]) => a && b && b >= AUJOURDHUI).sort((x, y) => (x[0] < y[0] ? -1 : 1))[0];
-      return prochaine ? "À l'école d" + duAu(prochaine).slice(1) : "";
-    }
-    return g.jours.length ? "À l'école " + ensemble([...g.jours].sort().map((j) => "le " + JOURS[j])) : "";
+    const prochaine = gens[n].periodes.filter(([a, b]) => a && b && b >= AUJOURDHUI).sort((x, y) => (x[0] < y[0] ? -1 : 1))[0];
+    return prochaine ? "À l'école d" + duAu(prochaine).slice(1) : "";
   };
   const dire = (texte) => {
     const d = document.querySelector(".planche-dit");
@@ -142,10 +137,6 @@ const PILOTE = `
     b.setAttribute("aria-checked", String(oui));
     b.style.backgroundColor = oui ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)";
     b.firstElementChild.style.transform = oui ? "translateX(20px)" : "none";
-  };
-  const choisi = (el, oui) => {
-    el.setAttribute("aria-pressed", String(oui));
-    el.style.boxShadow = oui ? "inset 0 0 0 2px var(--atlas-rust, #2f3b2f)" : "inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))";
   };
 
   const peindre = () => {
@@ -219,10 +210,6 @@ const PILOTE = `
     });
     document.querySelectorAll("[data-apprentissage]").forEach((bloc) => {
       bloc.hidden = !g.apprentie;
-      bloc.querySelectorAll("[data-mode]").forEach((m) => choisi(m, m.dataset.mode === g.mode));
-      bloc.querySelectorAll("[data-panneau]").forEach((p) => { p.hidden = p.dataset.panneau !== g.mode; });
-      bloc.querySelectorAll("[data-jour-ecole]").forEach((j) => choisi(j, g.jours.includes(Number(j.dataset.jourEcole))));
-      bloc.querySelectorAll("[data-borne]").forEach((i) => { i.value = g[i.dataset.borne]; });
     });
 
     // Le mardi 15 : qui est à l'école ne se coche pas.
@@ -341,9 +328,7 @@ const PILOTE = `
     if (valider) {
       const b = brouillon;
       const gardees = b.periodes.filter(([a, z]) => a || z);
-      const refus = b.mode === "periodes"
-        ? (gardees.some(([a, z]) => !a || !z) ? "Une période n'a pas ses deux dates." : gardees.some(([a, z]) => z < a) ? "Une période finit avant de commencer." : "")
-        : (!b.jours.length ? "Choisissez au moins un jour." : b.au < b.du ? "La fin vient avant le début." : "");
+      const refus = gardees.some(([a, z]) => !a || !z) ? "Une période n'a pas ses deux dates." : gardees.some(([a, z]) => z < a) ? "Une période finit avant de commencer." : "";
       if (refus) { stop(); dire(refus); return; }
       b.periodes = gardees.sort((x, y) => (x[0] < y[0] ? -1 : 1));
       document.querySelectorAll('input[aria-label="Nom du salarié ' + actuel + '"]').forEach((c) => { c.value = b.nom; });
@@ -397,7 +382,6 @@ const PILOTE = `
       const deja = new Set(g.periodes.map(([a, b]) => a + b));
       const neuves = lues.filter(([a, b]) => !deja.has(a + b));
       g.periodes = [...g.periodes, ...neuves.map((p) => [...p])].sort((x, y) => ((x[0] || "9") < (y[0] || "9") ? -1 : 1));
-      g.mode = "periodes";
       dessinerPeriodes();
       peindre();
       ajouter.dataset.dit = neuves.length === 0 ? "Elles y sont déjà." : neuves.length === 1 ? "1 période ajoutée." : neuves.length + " périodes ajoutées.";
@@ -430,18 +414,7 @@ const PILOTE = `
     }
     if (t.closest("[data-valider-jours]")) {
       brouillon.periodes = periodesDe(joursChoisis);
-      brouillon.mode = "periodes";
       dessinerPeriodes();
-      peindre();
-      return;
-    }
-    const mode = t.closest("[data-mode]");
-    if (mode) { stop(); brouillon.mode = mode.dataset.mode; peindre(); return; }
-    const jour = t.closest("[data-jour-ecole]");
-    if (jour) {
-      stop();
-      const g = brouillon, n = Number(jour.dataset.jourEcole);
-      g.jours = g.jours.includes(n) ? g.jours.filter((j) => j !== n) : [...g.jours, n];
       peindre();
       return;
     }
@@ -486,8 +459,6 @@ const PILOTE = `
       const [du, au] = ligne.querySelectorAll("input");
       g.periodes[Number(ligne.dataset.index)] = [du.value, au.value];
       au.min = du.value;
-    } else if (t.matches("[data-borne]")) {
-      g[t.dataset.borne] = t.value;
     } else return;
     peindre();
   }, true);
@@ -530,7 +501,6 @@ function retouches(etat, donnees) {
       if (!b.dataset.va && !b.dataset.dit && !b.hidden) b.setAttribute("data-dit", "Comme aujourd'hui.");
     });
   const LIGNE = "var(--atlas-line, rgba(28,28,26,0.12))";
-  const choixStyle = "font-family:var(--font-body);background:var(--atlas-card, #faf9f5);color:var(--atlas-ink, #1c1c1a);transition:box-shadow 180ms ease-out;-webkit-tap-highlight-color:transparent";
   // `styleValeurReglage` (`LigneReglage.tsx`), celui des dates d'une absence.
   const styleDate = "font-family:var(--font-display);font-size:18px;line-height:1.3;color:var(--atlas-ink, #1c1c1a);background:transparent;border:0;outline:none;padding:0;width:100%;font-variant-numeric:lining-nums";
   const PLUS = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>';
@@ -607,17 +577,12 @@ function retouches(etat, donnees) {
   annuler.setAttribute("data-annuler-fiche", "");
   annuler.setAttribute("data-va", "equipe");
   fiche.querySelector('button[aria-label="Refermer"]').setAttribute("data-va", "equipe");
-  const JOURS = [["Lun", 1], ["Mar", 2], ["Mer", 3], ["Jeu", 4], ["Ven", 5]];
   champNom.after(
     fabriquer(`
     <div data-apprentissage class="mt-5 w-full text-left">
       <div>
         <p class="mb-2 mt-1 flex items-center gap-[7px] px-0.5 text-[15px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">${carre(10, 3)}À l'école</p>
-        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Comment il ou elle va à l'école">
-          <button type="button" data-mode="periodes" class="min-h-[50px] rounded-full border-0 px-2.5 text-[15.5px] font-semibold" style="${choixStyle}">Par périodes</button>
-          <button type="button" data-mode="semaine" class="min-h-[50px] rounded-full border-0 px-2.5 text-[15.5px] font-semibold" style="${choixStyle}">Chaque semaine</button>
-        </div>
-        <div data-panneau="periodes" class="mt-3">
+        <div>
           <div data-liste-periodes></div>
           <div class="relative">
             <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
@@ -630,18 +595,6 @@ function retouches(etat, donnees) {
           <div class="relative">
             <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
             <button type="button" data-va="calendrier" data-atlas="importer-calendrier-ecole" class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${FEUILLET}Importer le calendrier de l'école</button>
-          </div>
-        </div>
-        <div data-panneau="semaine" class="mt-3" hidden>
-          <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Ses jours d'école">
-            ${JOURS.map(([mot, n]) => `<button type="button" data-jour-ecole="${n}" class="min-h-[46px] rounded-full border-0 px-1 text-[15px] font-semibold" style="${choixStyle}">${mot}</button>`).join("")}
-          </div>
-          <div class="relative mt-3 grid grid-cols-2 gap-[18px] py-3.5">
-            <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
-            <label class="block min-w-0"><span class="block text-[14px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Du</span>
-              <input type="date" data-borne="du" value="2026-09-01" aria-label="Début de l'apprentissage" class="mt-[3px] block" style="${styleDate}"></label>
-            <label class="block min-w-0"><span class="block text-[14px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Au</span>
-              <input type="date" data-borne="au" value="2027-08-31" aria-label="Fin de l'apprentissage" class="mt-[3px] block" style="${styleDate}"></label>
           </div>
         </div>
       </div>
