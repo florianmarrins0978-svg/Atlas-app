@@ -10,17 +10,20 @@
 //     petit bouton on-off […] au niveau de chaque salarié ») ; allumée, une
 //     ligne de plus dit ses jours d'école, et TOUTE la ligne ouvre sa fiche ;
 //   • sa fiche (celle de la photo) porte alors ses jours d'école sous son
-//     nom, par périodes ou chaque semaine, et l'import du calendrier du CFA
+//     nom, période par période (« Chaque semaine » retiré à sa demande du
+//     même jour), et l'import du calendrier du CFA
 //     (« soit en l'important avec les fichiers, soit en le prenant en photo
 //     […] un PDF ou manuellement ») : la vraie feuille d'ajout de document,
-//     « Cause lit le document », puis ce qu'il a lu, à vérifier ;
+//     « Cause lit le document », puis ce qu'il a lu, à vérifier ; un
+//     calendrier où toucher ses jours un à un ; et « Valider », sans quoi
+//     rien n'entre au planning (« Annuler » jette le brouillon) ;
 //   • au planning, les jours d'école peignent la case comme le férié, dans
 //     une couleur à eux (violet pâle), nommée sous le mois et réglable dans
 //     « Couleurs » comme le férié ;
 //   • la fiche du jour et la liste de la semaine les nomment (« Léa à
 //     l'école »), et le prénom se grise dans les salariés à cocher.
 //
-// Tout est VIVANT, pour chacun des trois salariés : allumer, changer de mode,
+// Tout est VIVANT, pour chacun des trois salariés : allumer,
 // toucher un jour, modifier une date, ajouter ou retirer une période, importer,
 // choisir une autre couleur repeint le mois, la pastille, la liste et les
 // lignes d'Équipe (`CLAUDE.md` §3 bis, 2 quater).
@@ -46,16 +49,33 @@ const PILOTE = `
   const AUJOURDHUI = "2026-12-09";
   const LE_15 = "2026-12-15";
   const MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
-  const JOURS = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
   // Chaque salarié a son interrupteur et ses jours d'école ; Léa est allumée.
-  const vierge = () => ({ apprentie: false, mode: "periodes", jours: [1, 2], du: "2026-09-01", au: "2027-08-31", periodes: [] });
+  // Sa demande du 9 décembre : « plusieurs apprentis, une couleur par
+  // apprenti ». Allumé, un salarié prend la première couleur libre.
+  const PALETTE = [["#e1cdf0", "#6a4a8c", "Violet pâle"], ["#f1e3b5", "#76581a", "Jaune pâle"], ["#cfe6df", "#2f6a5c", "Vert d'eau"], ["#f3d3d8", "#8a3b4a", "Rose pâle"]];
+  const vierge = () => ({ apprentie: false, periodes: [], couleur: null });
   const gens = {
-    1: vierge(),
+    1: Object.assign(vierge(), { apprentie: true, periodes: [["2026-12-16", "2026-12-18"], ["2027-01-11", "2027-01-15"]], couleur: { fond: "#f1e3b5", texte: "#76581a" } }),
     2: vierge(),
-    3: Object.assign(vierge(), { apprentie: true, periodes: [["2026-12-14", "2026-12-18"], ["2027-01-11", "2027-01-15"], ["2027-02-01", "2027-02-05"]] }),
+    3: Object.assign(vierge(), { apprentie: true, periodes: [["2026-12-14", "2026-12-18"], ["2027-01-11", "2027-01-15"], ["2027-02-01", "2027-02-05"]], couleur: { fond: "#e1cdf0", texte: "#6a4a8c" } }),
+  };
+  const couleurLibre = () => {
+    const prises = new Set([1, 2, 3].map((n) => gens[n].apprentie && gens[n].couleur && gens[n].couleur.fond).filter(Boolean));
+    const libre = PALETTE.find(([f]) => !prises.has(f)) || PALETTE[0];
+    return { fond: libre[0], texte: libre[1] };
   };
   let actuel = 3;
   let lues = [];
+  // La fiche travaille sur un BROUILLON : rien n'entre au planning avant
+  // « Valider » (sa demande du 9 décembre), « Annuler » le jette.
+  const copie = (g) => JSON.parse(JSON.stringify(g));
+  let brouillon = null;
+  const ouvrirLaFiche = (n) => { actuel = n; brouillon = Object.assign(copie(gens[n]), { nom: nom(n) }); appliquerCouleurs(); };
+  // Le calendrier où il touche les jours un à un.
+  const FERIES = new Set(["2026-11-11", "2026-12-25", "2027-01-01", "2027-03-29", "2027-05-01", "2027-05-06", "2027-05-08", "2027-05-17", "2027-07-14", "2027-08-15"]);
+  const PREMIER_MOIS = "2026-09", DERNIER_MOIS = "2027-08";
+  let moisJours = "2026-12";
+  let joursChoisis = new Set();
   // Ce que Cause lirait sur le calendrier du CFA : une semaine par mois,
   // dont les trois déjà saisies à la main (elles ne se doublent pas).
   const LUES = [
@@ -69,20 +89,42 @@ const PILOTE = `
     if (!g.apprentie) return false;
     const js = jourDeSemaine(iso);
     if (js === 0 || js === 6) return false;
-    if (g.mode === "periodes") return g.periodes.some(([a, b]) => a && b && a <= iso && iso <= b);
-    return g.du <= iso && iso <= g.au && g.jours.includes(js);
+    return g.periodes.some(([a, b]) => a && b && a <= iso && iso <= b);
+  };
+  const ouvre = (iso) => { const js = jourDeSemaine(iso); return js !== 0 && js !== 6 && !FERIES.has(iso); };
+  const lendemain = (iso) => { const d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+  const joursDe = (periodes) => {
+    const tous = new Set();
+    periodes.forEach(([a, b]) => { if (!a || !b || b < a) return; for (let j = a; j <= b; j = lendemain(j)) if (ouvre(j)) tous.add(j); });
+    return tous;
+  };
+  // Des jours touchés aux périodes : deux jours ne font qu'une période quand
+  // rien d'ouvré ne les sépare (le vendredi et le lundi suivant).
+  const periodesDe = (jours) => {
+    const tries = [...jours].sort();
+    const sortie = [];
+    tries.forEach((j) => {
+      const derniere = sortie[sortie.length - 1];
+      if (derniere) {
+        let k = lendemain(derniere[1]);
+        while (k < j && !ouvre(k)) k = lendemain(k);
+        if (k === j) { derniere[1] = j; return; }
+      }
+      sortie.push([j, j]);
+    });
+    return sortie;
   };
   const ensemble = (mots) => mots.length < 2 ? mots.join("") : mots.slice(0, -1).join(", ") + " et " + mots[mots.length - 1];
   const quiALEcole = (iso) => { const qui = [1, 2, 3].filter((n) => aLEcole(n, iso)).map(nom); return qui.length ? ensemble(qui) + " à l'école" : ""; };
+  const fondDe = (n) => "var(--atlas-etat-ecole-" + n + ")";
+  // Plusieurs à l'école le même jour : la case se partage, une bande chacun.
+  const fondDuJour = (qui) => qui.length === 1 ? fondDe(qui[0])
+    : "linear-gradient(90deg, " + qui.map((n, k) => fondDe(n) + " " + (k * 100 / qui.length) + "% " + ((k + 1) * 100 / qui.length) + "%").join(", ") + ")";
   const jourMois = (iso) => { const [, m, j] = iso.split("-").map(Number); return (j === 1 ? "1er" : j) + " " + MOIS[m - 1]; };
   const duAu = ([a, b]) => "Du " + (a.slice(0, 7) === b.slice(0, 7) ? (Number(a.slice(8)) === 1 ? "1er" : Number(a.slice(8))) : jourMois(a)) + " au " + jourMois(b);
   const phrase = (n) => {
-    const g = gens[n];
-    if (g.mode === "periodes") {
-      const prochaine = g.periodes.filter(([a, b]) => a && b && b >= AUJOURDHUI).sort((x, y) => (x[0] < y[0] ? -1 : 1))[0];
-      return prochaine ? "À l'école d" + duAu(prochaine).slice(1) : "";
-    }
-    return g.jours.length ? "À l'école " + ensemble([...g.jours].sort().map((j) => "le " + JOURS[j])) : "";
+    const prochaine = gens[n].periodes.filter(([a, b]) => a && b && b >= AUJOURDHUI).sort((x, y) => (x[0] < y[0] ? -1 : 1))[0];
+    return prochaine ? "À l'école d" + duAu(prochaine).slice(1) : "";
   };
   const dire = (texte) => {
     const d = document.querySelector(".planche-dit");
@@ -96,10 +138,6 @@ const PILOTE = `
     b.style.backgroundColor = oui ? "var(--atlas-plein, #7d9a6d)" : "color-mix(in srgb, var(--atlas-ink, #1c1c1a) 18%, transparent)";
     b.firstElementChild.style.transform = oui ? "translateX(20px)" : "none";
   };
-  const choisi = (el, oui) => {
-    el.setAttribute("aria-pressed", String(oui));
-    el.style.boxShadow = oui ? "inset 0 0 0 2px var(--atlas-rust, #2f3b2f)" : "inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))";
-  };
 
   const peindre = () => {
     document.querySelectorAll('[data-atlas="grille-mois"] button[data-jour]').forEach((b) => {
@@ -110,23 +148,39 @@ const PILOTE = `
         if (num) { b.dataset.numCouleur = num.style.color; b.dataset.numPoids = num.style.fontWeight; }
       }
       const iso = b.dataset.jour;
+      const lesquels = [1, 2, 3].filter((n) => aLEcole(n, iso));
       const qui = quiALEcole(iso);
       const ecole = !!qui && !b.dataset.ferie && b.getAttribute("aria-pressed") !== "true";
       b.toggleAttribute("data-ecole", ecole);
-      b.style.background = ecole ? "var(--atlas-etat-ecole)" : b.dataset.fondInitial;
+      b.style.background = ecole ? fondDuJour(lesquels) : b.dataset.fondInitial;
       b.setAttribute("aria-label", b.dataset.labelInitial.replace(/(décembre)/, ecole ? "$1, " + qui : "$1"));
       if (num && iso !== AUJOURDHUI) {
-        num.style.color = ecole ? "var(--atlas-etat-ecole-texte)" : b.dataset.numCouleur;
+        num.style.color = ecole ? (lesquels.length === 1 ? "var(--atlas-etat-ecole-texte-" + lesquels[0] + ")" : "var(--atlas-ink, #1c1c1a)") : b.dataset.numCouleur;
         num.style.fontWeight = ecole ? "600" : b.dataset.numPoids;
       }
     });
+    // Une pastille par apprenti à l'école ce jour-là, chacune à sa couleur.
     document.querySelectorAll("[data-pastille-ecole]").forEach((p) => {
-      const qui = quiALEcole(p.dataset.pastilleEcole);
-      p.textContent = qui;
-      p.hidden = !qui;
+      const n = Number(p.dataset.de);
+      p.textContent = nom(n) + " à l'école";
+      p.hidden = !aLEcole(n, p.dataset.pastilleEcole);
     });
-    const personne = ![1, 2, 3].some((n) => gens[n].apprentie);
-    document.querySelectorAll("[data-legende-ecole]").forEach((l) => { l.hidden = personne; });
+    // La légende nomme chaque apprenti par sa couleur, avec son premier jour
+    // d'école du mois : « 14 Léa », « 16 Jean ».
+    document.querySelectorAll("[data-legende-ecole]").forEach((l) => {
+      const n = Number(l.dataset.legendeEcole);
+      let premier = "";
+      for (let j = 1; j <= 31 && !premier; j++) { const iso = "2026-12-" + String(j).padStart(2, "0"); if (aLEcole(n, iso)) premier = String(j); }
+      l.hidden = !premier;
+      l.querySelector("b").textContent = premier;
+      l.querySelector("span").textContent = nom(n);
+    });
+    // « Couleurs » : une ligne par apprenti.
+    document.querySelectorAll("[data-couleur-de]").forEach((r) => {
+      const n = Number(r.dataset.couleurDe);
+      r.hidden = !gens[n].apprentie;
+      r.querySelector("p").textContent = "école de " + nom(n);
+    });
 
     // Les lignes d'Équipe : allumée, toute la ligne ouvre la fiche.
     document.querySelectorAll("[data-ligne-salarie]").forEach((l) => {
@@ -147,20 +201,15 @@ const PILOTE = `
     });
 
     // La fiche ouverte : celle du salarié touché.
-    const g = gens[actuel];
+    const g = brouillon;
     document.querySelectorAll("[data-fiche-numero]").forEach((r) => { r.textContent = actuel; });
     document.querySelectorAll("[data-nom-fiche]").forEach((c) => {
-      if (document.activeElement !== c) c.value = nom(actuel);
+      if (document.activeElement !== c) c.value = g.nom;
       c.readOnly = !g.apprentie;
       c.style.pointerEvents = g.apprentie ? "" : "none";
     });
-    document.querySelectorAll("[data-annuler-fiche]").forEach((b) => { b.textContent = g.apprentie ? "Fermer" : "Annuler"; });
     document.querySelectorAll("[data-apprentissage]").forEach((bloc) => {
       bloc.hidden = !g.apprentie;
-      bloc.querySelectorAll("[data-mode]").forEach((m) => choisi(m, m.dataset.mode === g.mode));
-      bloc.querySelectorAll("[data-panneau]").forEach((p) => { p.hidden = p.dataset.panneau !== g.mode; });
-      bloc.querySelectorAll("[data-jour-ecole]").forEach((j) => choisi(j, g.jours.includes(Number(j.dataset.jourEcole))));
-      bloc.querySelectorAll("[data-borne]").forEach((i) => { i.value = g[i.dataset.borne]; });
     });
 
     // Le mardi 15 : qui est à l'école ne se coche pas.
@@ -181,7 +230,7 @@ const PILOTE = `
   const dessinerPeriodes = () => {
     document.querySelectorAll("[data-liste-periodes]").forEach((liste) => {
       liste.replaceChildren();
-      gens[actuel].periodes.forEach(([a, b], i) => {
+      brouillon.periodes.forEach(([a, b], i) => {
         const l = LIGNE.content.firstElementChild.cloneNode(true);
         l.dataset.index = i;
         const [du, au] = l.querySelectorAll("input");
@@ -210,22 +259,87 @@ const PILOTE = `
     });
   };
 
-  const couleur = (fond, texte) => {
+  const dessinerJours = () => {
+    const [an, mo] = moisJours.split("-").map(Number);
+    document.querySelectorAll("[data-titre-jours]").forEach((t) => { t.textContent = "Les jours d'école de " + brouillon.nom; });
+    document.querySelectorAll("[data-nom-mois]").forEach((m) => { m.textContent = MOIS[mo - 1][0].toUpperCase() + MOIS[mo - 1].slice(1) + " " + an; });
+    document.querySelectorAll("[data-mois-jours]").forEach((b) => {
+      const bord = b.dataset.moisJours === "-1" ? moisJours <= PREMIER_MOIS : moisJours >= DERNIER_MOIS;
+      b.style.color = bord ? "color-mix(in srgb, var(--atlas-or, #B98B47) 28%, transparent)" : "var(--atlas-or, #B98B47)";
+      b.dataset.bord = bord ? "1" : "";
+    });
+    const premier = new Date(Date.UTC(an, mo - 1, 1));
+    const avant = (premier.getUTCDay() + 6) % 7;
+    const nbJours = new Date(Date.UTC(an, mo, 0)).getUTCDate();
+    const cases = Math.ceil((avant + nbJours) / 7) * 7;
+    document.querySelectorAll("[data-grille-jours]").forEach((grille) => {
+      grille.querySelectorAll("[data-jour-cal]").forEach((c) => c.remove());
+      for (let i = 0; i < cases; i++) {
+        const d = new Date(Date.UTC(an, mo - 1, 1 - avant + i));
+        const iso = d.toISOString().slice(0, 10);
+        const duMois = d.getUTCMonth() === mo - 1;
+        const pris = joursChoisis.has(iso);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.jourCal = iso;
+        b.textContent = String(d.getUTCDate());
+        b.className = "flex h-11 items-center justify-center rounded-full text-[15px] transition-colors";
+        b.disabled = !duMois || !ouvre(iso);
+        b.setAttribute("aria-pressed", String(pris));
+        if (!duMois) b.setAttribute("aria-hidden", "true");
+        b.style.cssText = !duMois ? "opacity:0.18"
+          : !ouvre(iso) ? "opacity:0.22"
+          : pris ? "background-color:var(--atlas-etat-ecole);color:var(--atlas-etat-ecole-texte);font-weight:600"
+          : iso === AUJOURDHUI ? "box-shadow:inset 0 0 0 1.5px var(--atlas-or, #B98B47);font-weight:600"
+          : "background-color:color-mix(in srgb, var(--atlas-ink, #1c1c1a) 3.5%, transparent)";
+        grille.appendChild(b);
+      }
+    });
+  };
+
+  // Chaque apprenti a ses deux variables ; la fiche, le calendrier et ce que
+  // Cause a lu prennent celles du salarié ouvert.
+  const appliquerCouleurs = () => {
     const r = document.documentElement.style;
-    r.setProperty("--atlas-etat-ecole", fond);
-    r.setProperty("--atlas-etat-ecole-texte", texte || "color-mix(in srgb, " + fond + " 38%, #1c1c1a)");
-    document.querySelectorAll('[data-atlas="couleur-planning-ecole-valeur"]').forEach((v) => (v.textContent = fond.toUpperCase()));
-    document.querySelectorAll('[data-atlas="couleur-planning-ecole"]').forEach((v) => (v.value = fond));
-    document.querySelectorAll("[data-raccourci-ecole]").forEach((b) => {
-      const oui = b.dataset.raccourciEcole === fond.toLowerCase();
-      b.setAttribute("aria-pressed", String(oui));
-      b.style.boxShadow = oui ? "0 0 0 2px var(--atlas-cream, #f5f3ee), 0 0 0 4px var(--atlas-or, #B98B47)" : "inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))";
+    [1, 2, 3].forEach((n) => {
+      const c = gens[n].couleur;
+      if (!c) return;
+      const texte = c.texte || "color-mix(in srgb, " + c.fond + " 38%, #1c1c1a)";
+      r.setProperty("--atlas-etat-ecole-" + n, c.fond);
+      r.setProperty("--atlas-etat-ecole-texte-" + n, texte);
+      if (n === actuel) { r.setProperty("--atlas-etat-ecole", c.fond); r.setProperty("--atlas-etat-ecole-texte", texte); }
+      document.querySelectorAll('[data-couleur-de="' + n + '"]').forEach((ligne) => {
+        ligne.querySelector("input").value = c.fond;
+        ligne.querySelector("[data-valeur]").textContent = c.fond.toUpperCase();
+        ligne.querySelectorAll("[data-raccourci-ecole]").forEach((b) => {
+          const oui = b.dataset.raccourciEcole === c.fond.toLowerCase();
+          b.setAttribute("aria-pressed", String(oui));
+          b.style.boxShadow = oui ? "0 0 0 2px var(--atlas-cream, #f5f3ee), 0 0 0 4px var(--atlas-or, #B98B47)" : "inset 0 0 0 1px var(--atlas-line, rgba(28,28,26,0.12))";
+        });
+      });
     });
   };
 
   document.addEventListener("click", (ev) => {
     const t = ev.target;
     const stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
+    // « Valider » : le brouillon se relit, puis entre pour de bon.
+    const valider = t.closest("[data-valider-fiche]");
+    if (valider) {
+      const b = brouillon;
+      const gardees = b.periodes.filter(([a, z]) => a || z);
+      const refus = gardees.some(([a, z]) => !a || !z) ? "Une période n'a pas ses deux dates." : gardees.some(([a, z]) => z < a) ? "Une période finit avant de commencer." : "";
+      if (refus) { stop(); dire(refus); return; }
+      b.periodes = gardees.sort((x, y) => (x[0] < y[0] ? -1 : 1));
+      document.querySelectorAll('input[aria-label="Nom du salarié ' + actuel + '"]').forEach((c) => { c.value = b.nom; });
+      // L'interrupteur et la couleur se règlent ailleurs : la fiche ne les écrase pas.
+      const { apprentie, couleur } = gens[actuel];
+      gens[actuel] = Object.assign(copie(b), { apprentie, couleur });
+      delete gens[actuel].nom;
+      dessinerPeriodes();
+      peindre();
+      valider.dataset.dit = "Jours d'école validés.";
+    }
     // Vers Équipe : l'écran s'ouvre sur ses salariés.
     const va = t.closest("[data-va]");
     if (va && va.dataset.va === "equipe") {
@@ -237,13 +351,15 @@ const PILOTE = `
       stop();
       const n = Number(interrupteur.dataset.basculeApprentie);
       gens[n].apprentie = !gens[n].apprentie;
+      if (gens[n].apprentie && !gens[n].couleur) gens[n].couleur = couleurLibre();
+      appliquerCouleurs();
       peindre();
       return;
     }
     // La ligne allumée, ou le rond : la fiche de CE salarié.
     const ligne = t.closest("[data-ligne-salarie]");
     if (ligne && (ligne.dataset.va || t.closest('[data-atlas="ouvrir-fiche-salarie"]'))) {
-      actuel = Number(ligne.dataset.ligneSalarie);
+      ouvrirLaFiche(Number(ligne.dataset.ligneSalarie));
       dessinerPeriodes();
       peindre();
       return;
@@ -262,31 +378,61 @@ const PILOTE = `
     const ajouter = t.closest("[data-ajouter-lues]");
     if (ajouter) {
       if (!lues.length) { stop(); dire("Aucune période à ajouter."); return; }
-      const g = gens[actuel];
+      const g = brouillon;
       const deja = new Set(g.periodes.map(([a, b]) => a + b));
       const neuves = lues.filter(([a, b]) => !deja.has(a + b));
       g.periodes = [...g.periodes, ...neuves.map((p) => [...p])].sort((x, y) => ((x[0] || "9") < (y[0] || "9") ? -1 : 1));
-      g.mode = "periodes";
       dessinerPeriodes();
       peindre();
       ajouter.dataset.dit = neuves.length === 0 ? "Elles y sont déjà." : neuves.length === 1 ? "1 période ajoutée." : neuves.length + " périodes ajoutées.";
       return;
     }
-    const mode = t.closest("[data-mode]");
-    if (mode) { stop(); gens[actuel].mode = mode.dataset.mode; peindre(); return; }
-    const jour = t.closest("[data-jour-ecole]");
-    if (jour) {
+    // Le calendrier : il s'ouvre sur ce que la fiche porte déjà.
+    if (t.closest("[data-choisir-jours]")) {
+      joursChoisis = joursDe(brouillon.periodes);
+      moisJours = AUJOURDHUI.slice(0, 7);
+      dessinerJours();
+      return;
+    }
+    const versMois = t.closest("[data-mois-jours]");
+    if (versMois) {
       stop();
-      const g = gens[actuel], n = Number(jour.dataset.jourEcole);
-      g.jours = g.jours.includes(n) ? g.jours.filter((j) => j !== n) : [...g.jours, n];
+      if (versMois.dataset.bord) return;
+      const [an, mo] = moisJours.split("-").map(Number);
+      const d = new Date(Date.UTC(an, mo - 1 + Number(versMois.dataset.moisJours), 1));
+      moisJours = d.toISOString().slice(0, 7);
+      dessinerJours();
+      return;
+    }
+    const caseJour = t.closest("[data-jour-cal]");
+    if (caseJour) {
+      stop();
+      const iso = caseJour.dataset.jourCal;
+      if (joursChoisis.has(iso)) joursChoisis.delete(iso); else joursChoisis.add(iso);
+      dessinerJours();
+      return;
+    }
+    if (t.closest("[data-valider-jours]")) {
+      brouillon.periodes = periodesDe(joursChoisis);
+      dessinerPeriodes();
       peindre();
       return;
     }
-    if (t.closest("[data-ajouter-periode]")) { stop(); gens[actuel].periodes.push(["", ""]); dessinerPeriodes(); peindre(); return; }
+    if (t.closest("[data-ajouter-periode]")) { stop(); brouillon.periodes.push(["", ""]); dessinerPeriodes(); peindre(); return; }
     const retirer = t.closest("[data-retirer-periode]");
-    if (retirer) { stop(); gens[actuel].periodes.splice(Number(retirer.closest("[data-index]").dataset.index), 1); dessinerPeriodes(); peindre(); return; }
+    if (retirer) { stop(); brouillon.periodes.splice(Number(retirer.closest("[data-index]").dataset.index), 1); dessinerPeriodes(); peindre(); return; }
     const raccourci = t.closest("[data-raccourci-ecole]");
-    if (raccourci) { stop(); couleur(raccourci.dataset.raccourciEcole, raccourci.dataset.texte); return; }
+    if (raccourci) {
+      stop();
+      const n = Number(raccourci.closest("[data-couleur-de]").dataset.couleurDe);
+      const fond = raccourci.dataset.raccourciEcole;
+      // Deux apprentis d'une même couleur ne se distingueraient plus au planning.
+      const autre = [1, 2, 3].find((m) => m !== n && gens[m].apprentie && gens[m].couleur && gens[m].couleur.fond === fond);
+      if (autre) { dire("C'est déjà la couleur de " + nom(autre) + "."); return; }
+      gens[n].couleur = { fond, texte: raccourci.dataset.texte };
+      appliquerCouleurs();
+      return;
+    }
     const choix = t.closest('[data-atlas="demi"] [data-choix]');
     if (choix && gens[choix.dataset.choix]) {
       stop();
@@ -307,29 +453,29 @@ const PILOTE = `
   // Les dates se tapent pour de vrai : le mois suit.
   document.addEventListener("change", (ev) => {
     const t = ev.target;
-    const g = gens[actuel];
+    const g = brouillon;
     const ligne = t.closest("[data-index]");
     if (ligne) {
       const [du, au] = ligne.querySelectorAll("input");
       g.periodes[Number(ligne.dataset.index)] = [du.value, au.value];
       au.min = du.value;
-    } else if (t.matches("[data-borne]")) {
-      g[t.dataset.borne] = t.value;
     } else return;
     peindre();
   }, true);
-  // Un nom changé, sur la ligne ou dans la fiche, suit partout.
+  // Un nom changé sur la ligne suit partout ; dans la fiche, il attend « Valider ».
   document.addEventListener("input", (ev) => {
     const t = ev.target;
-    if (t.matches('[data-atlas="couleur-planning-ecole"]')) { couleur(t.value); return; }
-    const etiquette = t.matches("[data-nom-fiche]") ? "Nom du salarié " + actuel : t.getAttribute("aria-label") || "";
+    if (t.matches("[data-nuancier]")) { gens[Number(t.dataset.nuancier)].couleur = { fond: t.value, texte: null }; appliquerCouleurs(); return; }
+    if (t.matches("[data-nom-fiche]")) { brouillon.nom = t.value; return; }
+    const etiquette = t.getAttribute("aria-label") || "";
     if (!etiquette.startsWith("Nom du salarié ")) return;
     document.querySelectorAll('input[aria-label="' + etiquette + '"]').forEach((c) => { if (c !== t) c.value = t.value; });
     peindre();
   }, true);
 
-  couleur("#e1cdf0", "#6a4a8c");
+  ouvrirLaFiche(3);
   dessinerPeriodes();
+  dessinerJours();
   dessinerLues();
   peindre();
 })();
@@ -355,15 +501,15 @@ function retouches(etat, donnees) {
       if (!b.dataset.va && !b.dataset.dit && !b.hidden) b.setAttribute("data-dit", "Comme aujourd'hui.");
     });
   const LIGNE = "var(--atlas-line, rgba(28,28,26,0.12))";
-  const choixStyle = "font-family:var(--font-body);background:var(--atlas-card, #faf9f5);color:var(--atlas-ink, #1c1c1a);transition:box-shadow 180ms ease-out;-webkit-tap-highlight-color:transparent";
   // `styleValeurReglage` (`LigneReglage.tsx`), celui des dates d'une absence.
   const styleDate = "font-family:var(--font-display);font-size:18px;line-height:1.3;color:var(--atlas-ink, #1c1c1a);background:transparent;border:0;outline:none;padding:0;width:100%;font-variant-numeric:lining-nums";
   const PLUS = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>';
   const FEUILLET = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 3.5H14l4 4v13H6.5z"></path><path d="M14 3.5v4h4M9.5 12.5h5M9.5 16h5"></path></svg>';
+  const AGENDA = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2"></rect><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"></path></svg>';
   const CROIX = '<svg aria-hidden="true" viewBox="0 0 24 24" class="h-5 w-5 flex-none" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>';
   // La case violette du mois, en petit : la même que la légende du férié.
-  const carre = (taille, rayon) =>
-    `<i aria-hidden="true" class="block flex-shrink-0" style="width:${taille}px;height:${taille}px;border-radius:${rayon}px;background:var(--atlas-etat-ecole)"></i>`;
+  const carre = (taille, rayon, n) =>
+    `<i aria-hidden="true" class="block flex-shrink-0" style="width:${taille}px;height:${taille}px;border-radius:${rayon}px;background:var(--atlas-etat-ecole${n ? "-" + n : ""})"></i>`;
 
   // Le modèle d'une période, que le pilote recopie : « Du », « Au », et la
   // croix qui la retire. Les dates d'une absence, au pixel près.
@@ -406,7 +552,7 @@ function retouches(etat, donnees) {
       ligne.style.gridTemplateColumns = "44px minmax(0, 1fr) 52px";
       ligne.style.rowGap = "2px";
       ligne.appendChild(
-        fabriquer(`<span data-ecole-de="${n}" class="flex items-center gap-[7px] text-[14px] leading-[1.4]" style="grid-column:2 / 4;grid-row:2;color:var(--atlas-inkSoft, #4a4a44)">${carre(10, 3)}<span data-phrase></span></span>`)
+        fabriquer(`<span data-ecole-de="${n}" class="flex items-center gap-[7px] text-[14px] leading-[1.4]" style="grid-column:2 / 4;grid-row:2;color:var(--atlas-inkSoft, #4a4a44)">${carre(10, 3, n)}<span data-phrase></span></span>`)
       );
     });
   const equipe = etat("equipe");
@@ -426,23 +572,17 @@ function retouches(etat, donnees) {
     `<input type="text" data-nom-fiche aria-label="Nom" autocomplete="off" spellcheck="false" class="${nomFiche.className} block w-full border-0 bg-transparent p-0 text-center outline-none" style="${nomFiche.getAttribute("style")}">`
   );
   nomFiche.replaceWith(champNom);
+  // « Annuler » garde son mot et sa place : il jette ce qui n'est pas validé.
   const annuler = fiche.querySelector('[data-atlas="annuler-photo"]');
-  // Tout s'enregistre au fur et à mesure, comme « Couleurs » : « Annuler »
-  // mentirait. Le mot change, la ligne reste à sa place.
   annuler.setAttribute("data-annuler-fiche", "");
   annuler.setAttribute("data-va", "equipe");
   fiche.querySelector('button[aria-label="Refermer"]').setAttribute("data-va", "equipe");
-  const JOURS = [["Lun", 1], ["Mar", 2], ["Mer", 3], ["Jeu", 4], ["Ven", 5]];
   champNom.after(
     fabriquer(`
     <div data-apprentissage class="mt-5 w-full text-left">
       <div>
         <p class="mb-2 mt-1 flex items-center gap-[7px] px-0.5 text-[15px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">${carre(10, 3)}À l'école</p>
-        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Comment il ou elle va à l'école">
-          <button type="button" data-mode="periodes" class="min-h-[50px] rounded-full border-0 px-2.5 text-[15.5px] font-semibold" style="${choixStyle}">Par périodes</button>
-          <button type="button" data-mode="semaine" class="min-h-[50px] rounded-full border-0 px-2.5 text-[15.5px] font-semibold" style="${choixStyle}">Chaque semaine</button>
-        </div>
-        <div data-panneau="periodes" class="mt-3">
+        <div>
           <div data-liste-periodes></div>
           <div class="relative">
             <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
@@ -450,22 +590,16 @@ function retouches(etat, donnees) {
           </div>
           <div class="relative">
             <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
+            <button type="button" data-va="jours" data-choisir-jours data-atlas="choisir-jours-ecole" class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${AGENDA}Choisir les jours sur le calendrier</button>
+          </div>
+          <div class="relative">
+            <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
             <button type="button" data-va="calendrier" data-atlas="importer-calendrier-ecole" class="inline-flex min-h-[52px] cursor-pointer items-center gap-2 border-0 bg-transparent px-0.5 text-[16px] font-semibold" style="color:var(--atlas-or, #B98B47)">${FEUILLET}Importer le calendrier de l'école</button>
           </div>
         </div>
-        <div data-panneau="semaine" class="mt-3" hidden>
-          <div class="grid grid-cols-5 gap-1.5" role="group" aria-label="Ses jours d'école">
-            ${JOURS.map(([mot, n]) => `<button type="button" data-jour-ecole="${n}" class="min-h-[46px] rounded-full border-0 px-1 text-[15px] font-semibold" style="${choixStyle}">${mot}</button>`).join("")}
-          </div>
-          <div class="relative mt-3 grid grid-cols-2 gap-[18px] py-3.5">
-            <span aria-hidden="true" class="absolute inset-x-0 top-0 h-px" style="background-color:${LIGNE}"></span>
-            <label class="block min-w-0"><span class="block text-[14px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Du</span>
-              <input type="date" data-borne="du" value="2026-09-01" aria-label="Début de l'apprentissage" class="mt-[3px] block" style="${styleDate}"></label>
-            <label class="block min-w-0"><span class="block text-[14px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Au</span>
-              <input type="date" data-borne="au" value="2027-08-31" aria-label="Fin de l'apprentissage" class="mt-[3px] block" style="${styleDate}"></label>
-          </div>
-        </div>
       </div>
+      <button type="button" data-valider-fiche data-va="equipe" class="atlas-plein mt-5 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
+      <span aria-hidden="true" class="mt-6 block h-px w-full" style="background-color:${LIGNE}"></span>
     </div>`)
   );
   commeAujourdhui(fiche);
@@ -528,40 +662,70 @@ function retouches(etat, donnees) {
     "relu",
     fabriquer(`<div data-atlas="relu-calendrier-ecole">
       <p data-titre-lues class="mt-1.5 text-[26px] leading-[1.15]" style="font-family:var(--font-display);color:var(--atlas-ink, #1c1c1a)"></p>
-      <p class="mb-3.5 mt-2 text-[15px] leading-[1.45]" style="color:var(--atlas-inkSoft, #4a4a44)">Vérifiez-les avant de les ajouter.</p>
+      <p class="mb-3.5 mt-2 text-[15px] leading-[1.45]" style="color:var(--atlas-inkSoft, #4a4a44)">Vérifiez-les avant de valider.</p>
       <div data-liste-lues class="overflow-hidden rounded-[6px] px-[18px]" style="background-color:var(--atlas-card, #faf9f5)"></div>
-      <button type="button" data-ajouter-lues data-va="fiche" class="atlas-plein mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Les ajouter</button>
+      <button type="button" data-ajouter-lues data-va="fiche" class="atlas-plein mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
+      <button type="button" data-va="fiche" class="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full text-[16px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Annuler</button>
+    </div>`)
+  );
+
+  // ─── Les jours sur le calendrier ─────────────────────────────────────────
+  // Sa demande du 9 décembre : « un bouton où on puisse ouvrir le calendrier
+  // et sélectionner les jours à la main ». La grille est celle du calendrier
+  // de l'appli (`Calendrier.tsx`, où le client choisit ses dates) ; l'en-tête,
+  // celui du mois de « Jours travaillés » juste au-dessus ; un jour touché
+  // prend le violet de l'école. Le week-end et le férié ne se touchent pas.
+  const chevron = equipe.querySelector('[data-atlas="mois-avant"] svg').outerHTML;
+  surLaFiche(
+    "jours",
+    fabriquer(`<div data-atlas="jours-ecole-au-calendrier">
+      <p data-titre-jours class="mt-1.5 text-[26px] leading-[1.15]" style="font-family:var(--font-display);color:var(--atlas-ink, #1c1c1a)"></p>
+      <div class="mt-4 flex items-center justify-between gap-2 rounded-[22px] p-1.5" style="background-color:var(--atlas-card, #faf9f5)">
+        <button type="button" data-mois-jours="-1" aria-label="Le mois d'avant" class="grid h-14 w-14 flex-none place-items-center rounded-full">${chevron}</button>
+        <span data-nom-mois class="text-center text-[26px] leading-[1.1]" style="font-family:var(--font-display)"></span>
+        <button type="button" data-mois-jours="1" aria-label="Le mois d'après" class="grid h-14 w-14 flex-none place-items-center rounded-full"><span class="grid" style="transform:scaleX(-1)">${chevron}</span></button>
+      </div>
+      <div data-grille-jours class="mt-3 grid grid-cols-7 gap-1 text-center select-none">
+        ${["L", "M", "M", "J", "V", "S", "D"].map((i) => `<span aria-hidden="true" class="pb-1 text-[11px] uppercase opacity-45">${i}</span>`).join("")}
+      </div>
+      <button type="button" data-valider-jours data-va="fiche" class="atlas-plein mt-6 flex min-h-[56px] w-full items-center justify-center rounded-full text-[17px] font-semibold" style="background-color:var(--atlas-plein, #7d9a6d);color:var(--atlas-card, #faf9f5)">Valider</button>
       <button type="button" data-va="fiche" class="mt-2 flex min-h-[48px] w-full items-center justify-center rounded-full text-[16px] font-semibold" style="color:var(--atlas-inkSoft, #4a4a44)">Annuler</button>
     </div>`)
   );
 
   // ─── Le planning ─────────────────────────────────────────────────────────
-  // La légende nomme la couleur à côté du férié, comme le férié se nomme
-  // (`MoisCharge.tsx`, « 11 férié ») : sans elle, un violet arriverait dans le
-  // mois sans que rien ne le dise.
+  // La légende nomme chaque apprenti à côté du férié, comme le férié se nomme
+  // (`MoisCharge.tsx`, « 11 férié ») : sans elle, une couleur arriverait dans
+  // le mois sans que rien ne dise à qui elle est.
   const legendes = (racine) =>
     racine.querySelectorAll('[data-atlas="legende-ferie"]').forEach((f) => {
-      const l = f.cloneNode(true);
-      l.removeAttribute("data-atlas");
-      l.setAttribute("data-legende-ecole", "");
-      const b = l.querySelector("b");
-      b.textContent = "14";
-      b.style.background = "var(--atlas-etat-ecole)";
-      b.style.color = "var(--atlas-etat-ecole-texte)";
-      l.querySelector("span").textContent = "école";
-      f.after(l);
+      [3, 2, 1].forEach((n) => {
+        const l = f.cloneNode(true);
+        l.removeAttribute("data-atlas");
+        l.setAttribute("data-legende-ecole", String(n));
+        const b = l.querySelector("b");
+        b.style.background = `var(--atlas-etat-ecole-${n})`;
+        b.style.color = `var(--atlas-etat-ecole-texte-${n})`;
+        f.after(l);
+      });
     });
   // « Léa à l'école », à côté de la date, comme « Férié, Noël »
-  // (`PastilleFerie.tsx`), dans la fiche du jour et dans la liste de la semaine.
-  const pastille = (jour) =>
+  // (`PastilleFerie.tsx`), dans la fiche du jour et dans la liste de la
+  // semaine : une pastille par apprenti, chacune à sa couleur.
+  const pastillesDu = (jour) =>
     fabriquer(
-      `<span data-pastille-ecole="${jour}" class="inline-flex min-h-[28px] items-center whitespace-nowrap rounded-full px-[11px] text-[13.5px] font-semibold leading-none" style="background:var(--atlas-etat-ecole);color:var(--atlas-etat-ecole-texte);font-family:var(--font-body)">Léa à l'école</span>`
+      `<span class="inline-flex flex-wrap gap-1.5">${[1, 2, 3]
+        .map(
+          (n) =>
+            `<span data-pastille-ecole="${jour}" data-de="${n}" class="inline-flex min-h-[28px] items-center whitespace-nowrap rounded-full px-[11px] text-[13.5px] font-semibold leading-none" style="background:var(--atlas-etat-ecole-${n});color:var(--atlas-etat-ecole-texte-${n});font-family:var(--font-body)"></span>`
+        )
+        .join("")}</span>`
     );
   const pastilles = (racine) => {
     racine.querySelectorAll('[data-atlas="date-planifiee"]').forEach((d) => {
-      if (/15 décembre/.test(d.textContent)) d.after(pastille("2026-12-15"));
+      if (/15 décembre/.test(d.textContent)) d.after(pastillesDu("2026-12-15"));
     });
-    racine.querySelectorAll('[data-atlas="carte-jour"] h3').forEach((h) => h.appendChild(pastille(h.closest("[data-jour]").dataset.jour)));
+    racine.querySelectorAll('[data-atlas="carte-jour"] h3').forEach((h) => h.appendChild(pastillesDu(h.closest("[data-jour]").dataset.jour)));
   };
   const versLePlanning = (racine) => {
     racine.querySelector('[data-atlas="grille-mois"] button[data-jour="2026-12-15"]')?.setAttribute("data-va", "jour");
@@ -580,29 +744,36 @@ function retouches(etat, donnees) {
     etat(nom).querySelector('[data-atlas="grille-mois"] button[data-jour="2026-12-15"]').setAttribute("data-va", "planning");
   }
 
-  // « Couleurs » : une ligne « école » sous « férié », la même ligne.
+  // « Couleurs » : sous « férié », une ligne par apprenti, la même ligne que
+  // celle du férié ; quatre couleurs d'un geste, le nuancier pour les autres.
   const couleurs = etat("couleurs");
   const ligneFerie = couleurs.querySelector('[data-atlas="couleur-planning-ferie"]').closest(".mb-5");
-  const ligneEcole = ligneFerie.cloneNode(true);
-  ligneEcole.querySelector("p").textContent = "école";
-  const nuancier = ligneEcole.querySelector("input");
-  nuancier.setAttribute("data-atlas", "couleur-planning-ecole");
-  nuancier.setAttribute("aria-label", "école");
-  nuancier.setAttribute("value", "#e1cdf0");
-  ligneEcole.querySelector('[data-atlas="couleur-planning-ferie-valeur"]').setAttribute("data-atlas", "couleur-planning-ecole-valeur");
-  const rangee = ligneEcole.querySelector("span.ml-auto");
-  rangee.replaceChildren(
-    ...[
-      ["#e1cdf0", "#6a4a8c", "Celle d'aujourd'hui"],
-      ["#f1e3b5", "#76581a", "Jaune pâle"],
-      ["#cfe6df", "#2f6a5c", "Vert d'eau"],
-    ].map(([fond, texte, mot]) =>
-      fabriquer(
-        `<button type="button" aria-label="${mot}" data-raccourci-ecole="${fond}" data-texte="${texte}" class="h-[34px] w-[34px] rounded-full" style="background-color:${fond}"></button>`
+  let apres = ligneFerie;
+  [1, 2, 3].forEach((n) => {
+    const ligne = ligneFerie.cloneNode(true);
+    ligne.setAttribute("data-couleur-de", String(n));
+    const nuancier = ligne.querySelector("input");
+    nuancier.removeAttribute("data-atlas");
+    nuancier.setAttribute("data-nuancier", String(n));
+    nuancier.setAttribute("aria-label", `Couleur du salarié ${n}`);
+    const valeur = ligne.querySelector('[data-atlas="couleur-planning-ferie-valeur"]');
+    valeur.removeAttribute("data-atlas");
+    valeur.setAttribute("data-valeur", "");
+    ligne.querySelector("span.ml-auto").replaceChildren(
+      ...[
+        ["#e1cdf0", "#6a4a8c", "Violet pâle"],
+        ["#f1e3b5", "#76581a", "Jaune pâle"],
+        ["#cfe6df", "#2f6a5c", "Vert d'eau"],
+        ["#f3d3d8", "#8a3b4a", "Rose pâle"],
+      ].map(([fond, texte, mot]) =>
+        fabriquer(
+          `<button type="button" aria-label="${mot}" data-raccourci-ecole="${fond}" data-texte="${texte}" class="h-[34px] w-[34px] rounded-full" style="background-color:${fond}"></button>`
+        )
       )
-    )
-  );
-  ligneFerie.after(ligneEcole);
+    );
+    apres.after(ligne);
+    apres = ligne;
+  });
   couleurs.querySelector('[data-atlas="feuille-couleurs"] button[aria-label="Fermer"]').setAttribute("data-va", "planning");
   couleurs.querySelector('[data-atlas="feuille-couleurs"]').previousElementSibling.setAttribute("data-va", "planning");
 
@@ -617,6 +788,14 @@ function retouches(etat, donnees) {
   salaries.querySelector('[data-atlas="demi"][data-bloc="matin"] [data-fini="1"]').setAttribute("data-va", "jour");
 
   for (const nom of ["planning", "couleurs", "jour", "jour-salaries"]) commeAujourdhui(etat(nom));
+
+  // Les feuilles s'arrêtent sous l'en-tête de la planche, qui n'existe pas
+  // dans l'appli : sans quoi « Fermer », en haut de « Couleurs », passe dessous.
+  document.querySelectorAll(".atlas-feuille").forEach((f) => { f.style.maxHeight = "calc(100svh - 128px)"; });
+  document.querySelectorAll('[data-atlas="feuille-couleurs"]').forEach((f) => {
+    f.style.maxHeight = "calc(100svh - 128px - var(--atlas-barre, 0px))";
+    f.style.overflowY = "auto";
+  });
 
   // Les liens et les formulaires de l'appli ne mènent nulle part ici.
   document.querySelectorAll("a[href]").forEach((a) => a.removeAttribute("href"));
@@ -643,6 +822,7 @@ const taille = await composer({
     { nom: "calendrier", etape: "equipe", corps: etats.fiche },
     { nom: "lecture", etape: "equipe", corps: etats.fiche },
     { nom: "relu", etape: "equipe", corps: etats.fiche },
+    { nom: "jours", etape: "equipe", corps: etats.fiche },
   ],
   retouches,
   donnees: { document: etats.document.html },
