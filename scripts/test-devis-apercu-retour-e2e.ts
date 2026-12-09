@@ -46,16 +46,26 @@ async function main() {
   const db = new Client({ connectionString: process.env.DATABASE_URL });
   await db.connect();
 
-  // Un devis brouillon d'au moins deux lignes : une à retoucher, une à retirer.
+  // Un devis brouillon de deux lignes, posé ici : le jeu de démonstration n'en
+  // porte aucun (son seul devis est parti). Un chantier sans devis ni dictée :
+  // l'écran crée le brouillon en s'ouvrant, et aucune préparation ne s'en mêle.
   const { rows } = await db.query(
     `SELECT c.id FROM chantiers c
-       JOIN devis d ON d.chantier_id = c.id AND d.statut = 'brouillon'
       WHERE c.deleted_at IS NULL
-        AND (SELECT count(*) FROM lignes_prix l WHERE l.chantier_id = c.id) >= 2
+        AND NOT EXISTS (SELECT 1 FROM devis d WHERE d.chantier_id = c.id)
+        AND NOT EXISTS (SELECT 1 FROM notes_vocales n WHERE n.chantier_id = c.id)
       ORDER BY c.created_at LIMIT 1`
   );
-  assert.ok(rows[0], "aucun devis brouillon de deux lignes : la base n'est pas amorcée");
+  assert.ok(rows[0], "aucun chantier sans devis : la base n'est pas amorcée");
   const chantier = rows[0].id as string;
+  await db.query(`DELETE FROM lignes_prix WHERE chantier_id = $1`, [chantier]);
+  for (const [ordre, libelle] of ["Taille de la haie de charmille", "Évacuation des déchets verts"].entries()) {
+    await db.query(
+      `INSERT INTO lignes_prix (entreprise_id, chantier_id, libelle, montant, quantite, prix_unitaire, ordre)
+       SELECT entreprise_id, id, $2, 100, 1, 100, $3 FROM chantiers WHERE id = $1`,
+      [chantier, libelle, ordre]
+    );
+  }
   const lignes = async () =>
     (await db.query(`SELECT id, libelle FROM lignes_prix WHERE chantier_id = $1 ORDER BY rang, created_at`, [chantier]))
       .rows as { id: string; libelle: string }[];
