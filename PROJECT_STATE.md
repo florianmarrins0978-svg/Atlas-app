@@ -1,8 +1,8 @@
 # État du projet
 
-## SON ESPACE NE RESTE PLUS EN RETARD (9 décembre 2026) : CODÉ, NIVEAU 2, PAS ENCORE SUR `main`
+## SON ESPACE NE RESTE PLUS EN RETARD (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, NIVEAU 2 VERT
 
-La fiche de l'allumage et la mise à jour ne se disputent plus `origin/main` : la fiche regarde le distant sous une référence à elle, et la mise à jour dit sa vraie raison quand elle refuse (`ARCHITECTURE.md` §681). Suite de la mise à jour rouge puis verte. `verifier:avant-fusion` attend son « oui » (il joue les suites base).
+La fiche de l'allumage et la mise à jour ne se disputent plus `origin/main` : la fiche regarde le distant sous une référence à elle, et la mise à jour dit sa vraie raison quand elle refuse (`ARCHITECTURE.md` §681). Suite de la mise à jour rouge puis verte. `verifier:avant-fusion` vert sur son « oui » : 692 suites sur 692.
 
 ## HUIT LOTS RÉUNIS POUR UNE SEULE BATTERIE (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, TROISIÈME BATTERIE VERTE
 
