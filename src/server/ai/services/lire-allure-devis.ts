@@ -52,7 +52,7 @@ export type ResultatAllure =
   | { ok: true; allure: AllureLue }
   | { ok: false; raison: string };
 
-const SYSTEME = `Tu regardes la photo d'un devis ou d'une facture d'artisan français, et tu en décris l'ALLURE, pas le contenu.
+const SYSTEME = `Tu regardes un devis ou une facture d'artisan français, en photo ou en PDF, et tu en décris l'ALLURE, pas le contenu.
 Tu réponds UNIQUEMENT par un objet JSON, sans phrase avant ni après, sans balises de code.
 Champs attendus :
 - fond (string|null) : la couleur de fond de la page, au format "#rrggbb". Le blanc pur vaut "#ffffff".

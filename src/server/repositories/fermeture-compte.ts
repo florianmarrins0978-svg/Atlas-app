@@ -258,6 +258,7 @@ export const FICHIERS_PAR_TABLE: Record<string, readonly string[]> = {
   envois_factures: ["pdf_storage_key"],
   equipes: ["photo_storage_key"],
   factures: ["pdf_storage_key"],
+  logos_documents: ["storage_key"],
   mouvements_bancaires: ["piece_cle"],
   notes_vocales: ["storage_key"],
   photos: ["storage_key"],

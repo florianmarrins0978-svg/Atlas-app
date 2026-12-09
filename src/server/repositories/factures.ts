@@ -27,6 +27,8 @@ import type { Ctx } from "./context";
 import { lireDevisQuiFaitFoi } from "./devis";
 import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
+import { composerDevisPdf } from "../pdf/devis-pdf";
+import type { TraceDocument } from "../pdf/document-commun";
 import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
 import type { Refus as RefusDeLaPlateforme } from "../plateformes/api-commune";
@@ -36,6 +38,7 @@ import { factureDExemple } from "../../lib/facture-d-exemple";
 import { echeanceFacture } from "../../lib/rappels";
 import { datesDeLaFactureQuiPart, validerEcheance } from "../../lib/echeance-facture";
 import { ALLURE_PAR_DEFAUT, allureDepuisColonnes } from "../../lib/allure-documents";
+import { lirePlaces } from "../../lib/places-du-papier";
 import { repriseDuDevis } from "../../lib/facture-face-au-devis";
 import { factureNeeSansDevis } from "../../lib/lignes-corrigeables";
 import { pourcentValide, tauxTvaValide, totauxAvecReduction, type LigneRemisable } from "../../lib/reduction-devis";
@@ -2214,7 +2217,9 @@ export async function genererPdfFacturePourApercu(ctx: Ctx, factureId: string): 
  * Réglages : un accent changé depuis rendrait une facture qui ne ressemble
  * plus à celle que le client a déjà. Une facture antérieure à 0074 n'en a pas
  * gardé ; elle prend l'allure du jour, faute de mieux. Le logo, lui, n'a
- * jamais été figé.
+ * jamais été figé ; **sa place, si** (migration 0222) : celle du jour de
+ * l'émission, `null` voulant dire la place d'avant, que toute facture plus
+ * ancienne portait.
  */
 export async function pdfExemplaireAcquitte(
   tx: DbOrTx,
@@ -2228,6 +2233,7 @@ export async function pdfExemplaireAcquitte(
   return genererPdfFacture(donneesFacture({ ...f, statut: "emise" }, lignes, complements), {
     ...habillage,
     allure: allure ?? habillage.allure,
+    places: lirePlaces(f.docPlaces),
   });
 }
 
@@ -2248,46 +2254,96 @@ export async function pdfExemplaireAcquitte(
  */
 export async function genererPdfFactureExemple(ctx: Ctx, maintenant: Date = new Date()): Promise<Uint8Array> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [e] = await tx
-      .select(COLONNES_EMETTEUR)
-      .from(entreprises)
-      .where(eq(entreprises.id, ctx.entrepriseId))
-      .limit(1);
-    const identite = identiteDeLEmetteur(e);
-    const exemple = factureDExemple(identite.entrepriseRegimeTva);
-    const jour = jourIso(maintenant);
-    const f: FactureAImprimer = {
-      ...identite,
-      ...exemple.client,
-      numeroCommercial: await numeroSansLePrendre(tx, ctx.entrepriseId, maintenant),
-      // Le statut qui titre « FACTURE », comme la pièce que le client reçoit ;
-      // le mot EXEMPLE est posé par la fabrique, pas par un faux statut.
-      statut: "emise",
-      dateEmission: jour,
-      dateEcheance: null,
-      dateTravaux: jour,
-      autoliquidation: false,
-      clientNumeroTva: null,
-      clientSiret: null,
-      clientNumeroEngagement: null,
-      clientCodeService: null,
-      mainDoeuvreHt: null,
-      titre: null,
-      conditionsPaiement: null,
-      devise: "EUR",
-      tauxTva: exemple.tauxDuDocument,
-      reductionPourcent: null,
-    };
-    const complements: ComplementsDeLaFacture = {
-      numeroDevis: null,
-      acomptesDuDevis: [],
-      reglements: [],
-      conditionsReglees: await conditionsDesReglages(tx, ctx.entrepriseId),
-    };
-    // L'attestation des Réglages, comme le reste de l'identité : l'exemple
-    // montre ce qu'une facture créée maintenant emporterait.
-    const habillage = await habillageDeLaFacture(tx, ctx.entrepriseId, identite);
-    return genererPdfFacture(donneesFacture(f, exemple.lignes, complements), { ...habillage, exemple: true });
+    const { donnees, habillage } = await exempleAImprimer(tx, ctx.entrepriseId, maintenant);
+    return genererPdfFacture(donnees, { ...habillage, exemple: true });
+  });
+}
+
+/**
+ * Le papier de l'exemple : l'identité, les conditions et l'habillage que les
+ * Réglages portent en ce moment, un client et trois lignes factices. Lu sans
+ * rien écrire, ni numéro pris (`numeroSansLePrendre`).
+ */
+async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Date) {
+  const [e] = await tx
+    .select(COLONNES_EMETTEUR)
+    .from(entreprises)
+    .where(eq(entreprises.id, entrepriseId))
+    .limit(1);
+  const identite = identiteDeLEmetteur(e);
+  const exemple = factureDExemple(identite.entrepriseRegimeTva);
+  const jour = jourIso(maintenant);
+  const f: FactureAImprimer = {
+    ...identite,
+    ...exemple.client,
+    numeroCommercial: await numeroSansLePrendre(tx, entrepriseId, maintenant),
+    // Le statut qui titre « FACTURE », comme la pièce que le client reçoit ;
+    // le mot EXEMPLE est posé par la fabrique, pas par un faux statut.
+    statut: "emise",
+    dateEmission: jour,
+    dateEcheance: null,
+    dateTravaux: jour,
+    autoliquidation: false,
+    clientNumeroTva: null,
+    clientSiret: null,
+    clientNumeroEngagement: null,
+    clientCodeService: null,
+    mainDoeuvreHt: null,
+    titre: null,
+    conditionsPaiement: null,
+    devise: "EUR",
+    tauxTva: exemple.tauxDuDocument,
+    reductionPourcent: null,
+  };
+  const complements: ComplementsDeLaFacture = {
+    numeroDevis: null,
+    acomptesDuDevis: [],
+    reglements: [],
+    conditionsReglees: await conditionsDesReglages(tx, entrepriseId),
+  };
+  // L'attestation des Réglages, comme le reste de l'identité : l'exemple
+  // montre ce qu'une facture créée maintenant emporterait.
+  const habillage = await habillageDeLaFacture(tx, entrepriseId, identite);
+  return { donnees: donneesFacture(f, exemple.lignes, complements), habillage, complements };
+}
+
+/**
+ * LA PAGE DE L'ÉCRAN « PLACER MON LOGO » — sa planche du 8 décembre 2026.
+ *
+ * **Le vrai devis, jamais un dessin à part** (`CLAUDE.md` §3 bis, *« mets-le
+ * moi sur la vraie page »*) : son en-tête, ses conditions et son allure, les
+ * lignes de l'exemple. Composé SANS logo et SANS le fond peint : l'écran
+ * découpe la page en morceaux, les déplace avec la règle de l'en-tête, et
+ * peint lui-même le fond et le logo dessous et dessus.
+ *
+ * Rend aussi les deux blocs de l'en-tête et son trait, tels que la fabrique
+ * les a mesurés (`trace.enTete`) : l'écran ne remesure rien.
+ */
+export async function papierPourPlacerLeLogo(
+  ctx: Ctx,
+  maintenant: Date = new Date()
+): Promise<{ pdf: Uint8Array; enTete: NonNullable<TraceDocument["enTete"]>; fond: string }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const { donnees, habillage, complements } = await exempleAImprimer(tx, ctx.entrepriseId, maintenant);
+    const format = await formatNumeroDe(tx, ctx.entrepriseId);
+    const { pdf, trace } = await composerDevisPdf(
+      {
+        ...donnees,
+        // Le numéro qu'il verrait sur un devis, à son format : la page est celle
+        // d'un devis, pas d'une facture rebaptisée.
+        numeroCommercial: ecrireNumero(format, "devis", {
+          annee: maintenant.getFullYear(),
+          mois: maintenant.getMonth() + 1,
+          numero: 12,
+        }),
+        numeroVersion: 1,
+        statut: "envoye",
+        validiteJours: complements.conditionsReglees.validiteJours,
+      },
+      { allure: habillage.allure, sansPapier: true }
+    );
+    if (!trace.enTete) throw new Error("La fabrique n'a pas tracé l'en-tête du devis d'exemple.");
+    return { pdf, enTete: trace.enTete, fond: (habillage.allure ?? ALLURE_PAR_DEFAUT).fond };
   });
 }
 
@@ -2510,6 +2566,10 @@ async function emettreDansLaBase(ctx: Ctx, factureId: string, maintenant: Date, 
         docTypographie: allureFigee.typographie,
         docFond: allureFigee.fond,
         docAccent: allureFigee.accent,
+        // **La place du logo part avec elle, la même que son PDF** (migration
+        // 0222). `null` : comme aujourd'hui, et c'est aussi ce que toute
+        // facture émise avant ce lot portait. Rien à écrire en clair ici.
+        docPlaces: habillage2.places,
         totalHt: totalHt.toFixed(2),
         totalTva: totalTva.toFixed(2),
         totalTtc: totalTtc.toFixed(2),

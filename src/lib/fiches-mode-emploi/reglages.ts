@@ -448,12 +448,12 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     id: "reglages-logo",
     ecran: "L'allure de mes devis",
     ou: `${R}, puis Devis & factures, puis L'allure de mes devis`,
-    intitule: "Mettre, changer ou retirer son logo sur les devis et factures",
-    motsCles: ["logo", "image", "marque", "entete", "mettre", "changer", "retirer", "ajouter"],
-    geste: "Touchez « Choisir une image ». Un logo déjà posé se remplace par « Changer » ou s'enlève par « Retirer ».",
-    reserve: "PNG ou JPEG, 1,5 Mo au plus.",
+    intitule: "Mettre, changer ou retirer ses logos sur les devis et factures",
+    motsCles: ["logo", "logos", "plusieurs", "image", "marque", "entete", "mettre", "changer", "retirer", "ajouter"],
+    geste: "Touchez « Ajouter un logo ». Chacun se remplace par « Changer » ou s'enlève par « Retirer ».",
+    reserve: "Quatre logos au plus. PNG ou JPEG, 1,5 Mo au plus.",
     source: "src/app/reglages/documents/allure/AllureClient.tsx",
-    preuves: ["Choisir une image", '"Changer"', "Retirer", "PNG ou JPEG, 1,5 Mo au plus."],
+    preuves: ['libelle="Ajouter un logo"', "Changer", "Retirer", "Quatre logos au plus.", "PNG ou JPEG, 1,5 Mo au plus."],
   },
   {
     id: "reglages-allure-couleurs",
@@ -603,6 +603,22 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     reserve: "La réponse d'un client à un devis et le lien de devis expiré sont toujours signalés.",
     source: "src/app/reglages/notifications/NotificationsClient.tsx",
     preuves: ["Chantier sans devis", "Devis sans réponse", "Chantier fini, pas facturé", 'role="switch"'],
+  },
+  {
+    id: "reglages-notifications-telephone",
+    ecran: "Notifications",
+    ou: `${R}, puis Notifications, en haut`,
+    intitule: "Recevoir les notifications sur le téléphone, même Cause fermé",
+    motsCles: ["notification", "notifications", "telephone", "sonner", "ferme", "iphone", "android", "verrouille", "essai", "push"],
+    geste:
+      "Dans « Sur ce téléphone », allumez « Notifications » puis touchez Autoriser. " +
+      "Sous chaque rappel, allumez « Notification » pour ce qui doit sonner, et touchez « M'envoyer un essai » pour voir.",
+    reserve: "Sur iPhone, ajoutez d'abord Cause à l'écran d'accueil. Par défaut, seules les réponses de clients sonnent.",
+    source: "src/app/reglages/notifications/SurCeTelephone.tsx",
+    preuves: ["Sur ce téléphone", "Sur le téléphone", "M&apos;envoyer un essai"],
+    ailleurs: [
+      { source: "src/lib/notifications-telephone.ts", preuves: ["Ajoutez d'abord Cause à l'écran d'accueil", '["reponse-devis"]'] },
+    ],
   },
   // --- Mon agenda -------------------------------------------------------------
   // Réécrit le 26 septembre 2026 avec l'écran : une ligne par agenda, un bouton,

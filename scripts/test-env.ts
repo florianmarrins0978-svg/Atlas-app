@@ -594,6 +594,27 @@ function main() {
     }
   });
 
+  // **Les clés des notifications sur le téléphone** (9 décembre 2026). Une clé
+  // seule ne vaut rien : le navigateur s'abonnerait avec la publique, et le
+  // serveur ne saurait pas signer. Absentes, l'application démarre quand même,
+  // en production aussi : l'interrupteur dit alors « Pas encore en service ».
+
+  test("VAPID : les deux clés ou rien, et jamais un refus de démarrer", () => {
+    avecEnv({ ...BANC_COMPLET, VAPID_PUBLIC_KEY: undefined, VAPID_PRIVATE_KEY: undefined }, () => {
+      assert.equal(getEnv().vapid, undefined);
+    });
+    avecEnv({ ...BANC_COMPLET, VAPID_PUBLIC_KEY: "publique", VAPID_PRIVATE_KEY: undefined }, () => {
+      assert.equal(getEnv().vapid, undefined, "une clé publique seule a été prise pour une paire");
+    });
+    avecEnv({ ...BANC_COMPLET, VAPID_PUBLIC_KEY: "publique", VAPID_PRIVATE_KEY: "privee" }, () => {
+      assert.deepEqual(getEnv().vapid, {
+        publique: "publique",
+        privee: "privee",
+        sujet: "mailto:contact@cause.fr",
+      });
+    });
+  });
+
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
   if (failed > 0) process.exit(1);
 }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ligneEtatChantier, statutLabel } from "../src/lib/chantier-etat";
+import { getStatutAffiche, ligneEtatChantier, retireDeLaListe, statutLabel } from "../src/lib/chantier-etat";
 import type { ChantierStatut } from "../src/lib/chantier-etat";
 
 /**
@@ -145,6 +145,34 @@ cas("INVARIANT — la date affichée est celle qu'on lui a donnée", () => {
     const l = ligneEtatChantier({ statut: "en_attente_client", photosCount: 0, envoyeLe: iso, aujourdHui: AUJOURDHUI });
     assert.equal(l.precision, attendu);
   }
+});
+
+// **Un devis signé SANS DATE n'est pas un devis sans réponse** (8 décembre
+// 2026, vu sur l'accueil figé de la planche « Commencer avant la fin du
+// délai »). `getStatutAffiche` tenait qu'un devis accepté porte toujours sa
+// date : signé sans date, il retombait sur « Devis envoyé, sans réponse », et
+// une ligne glissée hors de la liste pendant l'attente ne revenait plus à la
+// signature.
+cas("un devis signé sans date se dit accepté, et revient dans la liste", () => {
+  const parti = new Date(Date.UTC(2026, 7, 10, 9));
+  const statut = getStatutAffiche(
+    {
+      photosCount: 2,
+      aUneNoteVocale: false,
+      informationsVerifieesAt: parti,
+      devisGenereAt: parti,
+      devisEnvoyeAt: parti,
+      datePlanifiee: null,
+      envoiEnvoyeAt: parti,
+      envoiExpireAt: new Date(Date.UTC(2026, 8, 10)),
+      envoiReponse: "acceptee",
+    },
+    AUJOURDHUI
+  );
+  const l = ligneEtatChantier({ statut, photosCount: 2, envoyeLe: "2026-08-10", aujourdHui: AUJOURDHUI });
+  assert.equal(l.etat, "Devis accepté, sans date");
+  assert.equal(l.precision, null);
+  assert.equal(retireDeLaListe({ statut, retireDeLaListeAt: new Date(Date.UTC(2026, 7, 11)), envoiEnvoyeAt: parti }), false);
 });
 
 console.log(`\n${reussis} réussi(s), ${echecs.length} échoué(s).`);

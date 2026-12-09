@@ -89,6 +89,7 @@ import {
   facturesAtlas,
   objectifsAnnee,
   offresPrises,
+  logosDocuments,
   mouvementsBancaires,
   dossiersComptables,
   bilansComptables,
@@ -278,6 +279,7 @@ export async function exporterEntreprise(
       sesPlansArrosage,
       sesDossiersAPurger,
       sesOffresPrises,
+      sesLogos,
     ] = await Promise.all([
       tx.select().from(entreprises).where(eq(entreprises.id, e)),
       tx.select().from(entrepriseCompteurs).where(eq(entrepriseCompteurs.entrepriseId, e)),
@@ -573,6 +575,9 @@ export async function exporterEntreprise(
       // Le plan d'arrosage et le diagnostic offerts qu'il a déjà pris (0198) :
       // une reprise qui les perdrait les lui offrirait une seconde fois.
       tx.select().from(offresPrises).where(eq(offresPrises.entrepriseId, e)),
+      // Les logos qu'il a ajoutés à côté du sien (0222) : les lignes, et leurs
+      // images plus bas, rangées avec le sien.
+      tx.select().from(logosDocuments).where(eq(logosDocuments.entrepriseId, e)),
     ]);
 
     // Ordre volontaire : parents avant enfants. Une reprise qui rejouerait ce
@@ -711,6 +716,7 @@ export async function exporterEntreprise(
       plans_arrosage: sesPlansArrosage,
       dossiers_arrosage_a_purger: sesDossiersAPurger,
       offres_prises: sesOffresPrises,
+      logos_documents: sesLogos,
     };
 
     const compte: Record<string, number> = {};
@@ -777,6 +783,7 @@ export async function exporterEntreprise(
      */
     for (const a of lesAchatsTva) ajouter(a.photoCle, "ticket-tva", null, a.fournisseur, jourDe(a.dateAchat));
     for (const ent of entreprise) ajouter(ent.logoStorageKey, "logo");
+    for (const l of sesLogos) ajouter(l.storageKey, "logo");
     // Ses plans d'arrosage : le PDF archivé et la photo du croquis, au nom du dossier.
     const nomDuDossier = new Map(sesDossiersArrosage.map((d) => [d.id, d.nom ?? ""]));
     for (const p of sesPlansArrosage) {

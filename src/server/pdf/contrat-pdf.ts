@@ -1,5 +1,6 @@
-import { composerDocument, type DonneesDocument, type LogoDocument, type TraceDocument } from "./document-commun";
+import { composerDocument, type DonneesDocument, type LogoDocument, type OptionsDocument, type TraceDocument } from "./document-commun";
 import type { Allure } from "@/lib/allure-documents";
+import type { PlacesDuPapier } from "@/lib/places-du-papier";
 import {
   designationSurLePapier,
   mensualites,
@@ -85,7 +86,12 @@ function conditionsDuContrat(d: DonneesContratPdf, ttc: string): string {
  */
 export async function composerContratPdf(
   d: DonneesContratPdf,
-  habillage: { allure?: Allure | null; logo?: LogoDocument | null } = {}
+  habillage: {
+    allure?: Allure | null;
+    logo?: LogoDocument | null;
+    places?: PlacesDuPapier | null;
+    autresLogos?: OptionsDocument["autresLogos"];
+  } = {}
 ): Promise<{ pdf: Uint8Array; trace: TraceDocument }> {
   const totaux = totauxDuContrat(d.prestations, d.periode, d.tauxTva);
   return composerDocument(
@@ -112,6 +118,8 @@ export async function composerContratPdf(
     {
       allure: habillage.allure,
       logo: habillage.logo,
+      places: habillage.places,
+      autresLogos: habillage.autresLogos ?? [],
       // Le brouillon le dit, comme un devis : un document non envoyé qui ne le
       // signale pas peut partir par erreur.
       titre: d.statut === "brouillon" ? "CONTRAT D'ENTRETIEN (BROUILLON)" : "CONTRAT D'ENTRETIEN",

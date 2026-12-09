@@ -14,7 +14,7 @@ import { getEntreprise } from "@/server/repositories/entreprises";
 import { jourIso } from "@/lib/jour";
 import type { EnvoiDuDevis } from "@/lib/message-client";
 import { MOTIF_DEVIS_VIDE } from "@/lib/devis-envoyable";
-import { datesHorsFenetre, motifDatesRefusees } from "@/lib/dates-envoi";
+import { datesHorsFenetre, motifDatesRefusees, nombreDeDatesRecevable, partiSansDate } from "@/lib/dates-envoi";
 import { fenetrePatron } from "@/lib/disponibilites";
 import { defaireLAcceptation, AcceptationNonDefaite } from "@/server/repositories/acceptation-defaite";
 import { porterChantierDansAgenda } from "@/server/repositories/agenda-apple";
@@ -290,8 +290,10 @@ export async function envoyerAuClientAction(
     return { succes: false, erreur: "Impossible de préparer l'envoi pour ce chantier." };
   }
 
-  if (datesProposees.length < 1 || datesProposees.length > 2) {
-    return { succes: false, erreur: "Proposez une date, ou deux au choix du client." };
+  // Aucune date depuis sa demande du 8 décembre 2026 : le devis part sans
+  // date. Trois, jamais.
+  if (!nombreDeDatesRecevable(datesProposees.length)) {
+    return { succes: false, erreur: "Proposez deux dates au plus." };
   }
 
   /**
@@ -359,7 +361,11 @@ export async function envoyerAuClientAction(
       canal: preparation.canal,
       destinataire: preparation.destinataire,
       modeleMessage: (await getEntreprise(ctx))?.messageClient ?? null,
-      envoiDuDevis: { expireLe: jourIso(envoi.expireAt), autreDateAutorisee: envoi.autreDateAutorisee },
+      envoiDuDevis: {
+        expireLe: jourIso(envoi.expireAt),
+        autreDateAutorisee: envoi.autreDateAutorisee,
+        sansDate: partiSansDate(envoi.datesProposees),
+      },
     };
   } catch (err) {
     if (err instanceof DatesProposeesInvalidesError) {

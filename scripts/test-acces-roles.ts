@@ -225,6 +225,9 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     // sert à voir — une adresse neuve qui hérite d'un refus en SILENCE serait le
     // jour où l'on en pose une qui ne devait pas l'hériter.
     "/reglages/documents/allure",
+    // Placer son logo sur la page (9 décembre 2026) vit sous L'allure, et en
+    // hérite la fermeture : le commercial ne règle pas les papiers de l'entreprise.
+    "/reglages/documents/allure/placer",
     "/reglages/documents/conditions",
     "/reglages/documents/message",
     "/reglages/documents/numero",
@@ -290,6 +293,9 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     // La photo d'un ticket, que l'assistant joint à sa réponse (28 octobre
     // 2026) : c'est une dépense, fermée comme le reste de la TVA.
     "/termines/tva/ticket/xxxx",
+    // Le même ticket quand c'est une facture reçue en PDF (9 décembre 2026) :
+    // une dépense encore, fermée comme sa photo.
+    "/termines/tva/ticket/xxxx/pdf",
   ]);
 });
 

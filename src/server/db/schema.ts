@@ -287,6 +287,12 @@ export const entreprises = pgTable("entreprises", {
   docFond: text("doc_fond"),
   docAccent: text("doc_accent"),
   /**
+   * Le logo à sa place (migration 0222). `null` : comme aujourd'hui. Relu
+   * contre une liste fermée par `lirePlaces` (`src/lib/places-du-papier.ts`),
+   * jamais lu tel quel. Les logos en plus y ont la leur, sous leur identifiant.
+   */
+  docPlaces: jsonb("doc_places"),
+  /**
    * Les quatre couleurs du planning (migration 0113). `null` : celle de
    * l'apparence. Les règles vivent dans `src/lib/couleurs-planning.ts`.
    */
@@ -321,6 +327,13 @@ export const entreprises = pgTable("entreprises", {
    */
   rappelFactureImpayeeJours: integer("rappel_facture_impayee_jours"),
   rappelFactureRythmeJours: integer("rappel_facture_rythme_jours").notNull().default(7),
+  // Les types qui sonnent sur le téléphone (migration 0223, sa planche du
+  // 8 décembre 2026) : `TYPES_TELEPHONE`, et par défaut les seules réponses de
+  // clients. Aucun SMS (sa décision du 9 décembre).
+  notificationsTelephone: text("notifications_telephone")
+    .array()
+    .notNull()
+    .default(sql`ARRAY['reponse-devis']::text[]`),
   // Combien de chantiers menés de front. 1 par défaut — le comportement d'avant
   // la migration 0019, où une seule équipe était supposée sans le dire.
   //
@@ -833,6 +846,27 @@ export const joursTravaillesCorriges = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("jours_travailles_corriges_uk").on(t.entrepriseId, t.rang, t.mois)]
+);
+
+/**
+ * LES LOGOS EN PLUS (migration 0222) : sa demande du 9 décembre 2026, *« faut
+ * aussi la possibilité d'ajouter plusieurs logo »*. Le sien reste
+ * `entreprises.logo_storage_key`, le premier ; ceux-ci le suivent, dans l'ordre
+ * où il les a ajoutés, trois au plus (`LOGOS_AU_PLUS`). Leur place vit dans
+ * `entreprises.doc_places`, sous leur identifiant.
+ */
+export const logosDocuments = pgTable(
+  "logos_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull(),
+    mime: text("mime").notNull(),
+    creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("logos_documents_entreprise_idx").on(t.entrepriseId, t.creeLe)]
 );
 
 // Correction v2.1 §3 : "prochain_numero_devis" représente le PROCHAIN numéro
@@ -2221,6 +2255,42 @@ export const rappelsVus = pgTable(
   (t) => [unique("rappels_vus_cible_idx").on(t.entrepriseId, t.genre, t.chantierId)]
 );
 
+/**
+ * Les appareils qui reçoivent les notifications de Cause (migration 0223).
+ * Une ligne par appareil qui a dit oui : l'adresse de son service (Apple,
+ * Google…) et les deux clés que son navigateur a rendues en s'abonnant.
+ */
+export const abonnementsNotifications = pgTable(
+  "abonnements_notifications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    utilisateurId: uuid("utilisateur_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text("endpoint").notNull(),
+    cleP256dh: text("cle_p256dh").notNull(),
+    cleAuth: text("cle_auth").notNull(),
+    creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("abonnements_notifications_appareil_unique").on(t.entrepriseId, t.endpoint)]
+);
+
+/** La mémoire de la tournée des rappels : ce qui a déjà sonné (migration 0223). */
+export const notificationsPoussees = pgTable(
+  "notifications_poussees",
+  {
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    cle: text("cle").notNull(),
+    pousseeLe: timestamp("poussee_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.entrepriseId, t.cle] })]
+);
+
 // --- Documents légaux et preuve de leur acceptation (voir docs/RGPD.md §8) ---
 
 // Une version publiée est immuable : corriger un texte, c'est publier une
@@ -2492,6 +2562,23 @@ export const envoisDevis = pgTable(
     /** Le devis recomposé avec sa signature ; celui de l'envoi ne change jamais. */
     pdfSigneCle: text("pdf_signe_cle"),
     vuParPatronAt: timestamp("vu_par_patron_at", { withTimezone: true }),
+    /**
+     * COMMENCER AVANT LA FIN DU DÉLAI (migration 0221, sa planche du
+     * 8 décembre 2026). Il a demandé son accord pour commencer le
+     * `accordDemandePour`, avant la fin de son délai ; sa réponse, son
+     * instant et sa preuve suivent. Les règles : `src/lib/accord-avant-le-delai.ts`.
+     */
+    accordDemandeLe: timestamp("accord_demande_le", { withTimezone: true }),
+    accordDemandePour: date("accord_demande_pour"),
+    accordReponse: text("accord_reponse", { enum: ["oui", "attendre"] }),
+    accordReponduAt: timestamp("accord_repondu_at", { withTimezone: true }),
+    accordAdresseIp: text("accord_adresse_ip"),
+    accordAgentUtilisateur: text("accord_agent_utilisateur"),
+    /** La carte de sa réponse, vue sur l'accueil. */
+    accordVuParPatronAt: timestamp("accord_vu_par_patron_at", { withTimezone: true }),
+    /** « Ajouter sans son accord » : le jour et l'heure de son geste, et qui. */
+    poseSansAccordLe: timestamp("pose_sans_accord_le", { withTimezone: true }),
+    poseSansAccordPar: uuid("pose_sans_accord_par"),
   },
   (t) => [
     unique("envois_devis_jeton_uk").on(t.jeton),
@@ -2787,6 +2874,11 @@ export const factures = pgTable(
     docTypographie: text("doc_typographie"),
     docFond: text("doc_fond"),
     docAccent: text("doc_accent"),
+    /**
+     * La place du logo le jour de l'émission (migration 0222). `null` : celle
+     * d'aujourd'hui, que toute facture émise avant ce lot portait.
+     */
+    docPlaces: jsonb("doc_places"),
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     createdBy: uuid("created_by").references(() => users.id),

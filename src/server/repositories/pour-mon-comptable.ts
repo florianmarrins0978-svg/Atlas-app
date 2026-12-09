@@ -6,6 +6,7 @@ import type { NatureAchat } from "@/lib/achat-tva";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
 import { checkUp, ecartDeMontant, estMotif, type Ecart, type Justification, type Motif, type Verdict } from "@/lib/pour-mon-comptable";
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
+import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
 
 /**
@@ -80,7 +81,8 @@ export function ligneAJustifier(l: Pick<LigneDuReleve, "sens" | "justification" 
  * deux lectures finiraient par montrer deux pièces différentes.
  */
 export function pieceDeLaLigne(l: LigneDuReleve): { cle: string; nature: "photo" | "pdf" } | null {
-  if (l.justification === "ticket" && l.ticket?.photoCle) return { cle: l.ticket.photoCle, nature: "photo" };
+  // Un ticket peut être une facture reçue en PDF (8 décembre 2026) : sa clé le dit.
+  if (l.justification === "ticket" && l.ticket?.photoCle) return { cle: l.ticket.photoCle, nature: natureDeLaCle(l.ticket.photoCle) };
   if (l.justification === "facture" && l.factureRecue && l.factureRecue.nature !== "tableur") {
     return { cle: l.factureRecue.fichierCle, nature: l.factureRecue.nature };
   }

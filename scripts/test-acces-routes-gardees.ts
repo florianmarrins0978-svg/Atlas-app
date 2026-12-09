@@ -44,6 +44,9 @@ const EXEMPTEES: Record<string, string> = {
   "auth/[...nextauth]": "Auth.js lui-même : c'est la porte, elle précède tout rôle.",
   "session-perimee": "Efface un cookie mort et renvoie à la connexion. Aucune donnée.",
   "cron/purge-fichiers": "Appelée par la planification, avec son propre secret — jamais par un compte.",
+  "cron/notifications":
+    "La tournée des notifications sur le téléphone (9 décembre 2026) : appelée par la planification, " +
+    "avec son propre secret (`refusDuPlanificateur`), jamais par un compte.",
   "health/live": "Sonde de santé, aucune donnée d'entreprise.",
   "health/ready": "Sonde de santé, aucune donnée d'entreprise.",
   "health/purge":

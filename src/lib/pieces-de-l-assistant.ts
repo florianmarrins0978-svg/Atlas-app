@@ -173,21 +173,27 @@ export function piecesCitees(texte: string, registre: RegistreDesPieces): { text
   return { texte: texte.replace(CITATION, "").trim(), pieces: simples };
 }
 
-/** La photo d'un ticket de caisse, ouverte par l'identifiant de l'achat. */
+/** Le ticket de caisse, en photo ou en PDF, ouvert par l'identifiant de l'achat. */
 export function pieceDuTicket(ticket: {
   achatId: string;
   fournisseur: string;
   date: string;
   montant: string | null;
   nature: string | null;
+  /** Une photo, ou une facture reçue en PDF (8 décembre 2026) : `natureDeLaCle`. */
+  fichier: "photo" | "pdf";
 }): PieceJointe {
+  const fichier = `/termines/tva/ticket/${ticket.achatId}`;
+  const titre = ticket.fournisseur || "Ticket";
   return creerPiece({
     genre: "ticket",
-    adresse: `/termines/tva/ticket/${ticket.achatId}`,
-    titre: ticket.fournisseur || "Ticket",
+    // Un PDF s'ouvre dans la visionneuse, qui n'accepte qu'une adresse en
+    // `/pdf` : la route d'à côté, mêmes contrôles.
+    adresse: ticket.fichier === "pdf" ? adresseDeLaVisionneuse(`${fichier}/pdf`, { surtitre: "Facture", titre }) : fichier,
+    titre,
     montant: ticket.montant,
     detail: avecLeJour(ticket.nature ? `Ticket ${ticket.nature.toLowerCase()}` : "Ticket", ticket.date),
-    format: "photo",
+    format: ticket.fichier,
   });
 }
 

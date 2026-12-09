@@ -47,7 +47,7 @@ export async function majServicesALaPersonneAction(
 /**
  * Dépose le logo des services à la personne, téléchargé sur NOVA.
  *
- * **Le même chemin que son logo** (`poserLogoAction`) : le format se refuse
+ * **Le même chemin que son logo** (`changerLogoAction`) : le format se refuse
  * d'abord par la règle du papier (`refusDuLogo`, PNG ou JPEG), puis la porte
  * commune retire les métadonnées, puisqu'il part chez chaque client. L'ancien
  * fichier s'efface APRÈS que le nouveau soit écrit en base.

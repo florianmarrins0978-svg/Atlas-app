@@ -4,6 +4,7 @@
 // repli silencieux vers un comportement de développement en production.
 
 import { estBancDEssai } from "../profil-banc";
+import { COURRIEL_DE_CAUSE } from "../lib/contact-cause";
 
 export type FournisseurStockage = "local" | "s3";
 
@@ -89,6 +90,16 @@ export type Env = {
 
   redisUrl?: string;
   cronSecret?: string;
+
+  /**
+   * LES CLÉS DES NOTIFICATIONS SUR LE TÉLÉPHONE (Web Push, 9 décembre 2026).
+   * Une paire par installation : le navigateur s'abonne avec la publique, et
+   * n'accepte que les messages signés par la privée. Absentes, l'écran le dit
+   * (« Indisponible ») et rien ne part : aucune clé ne s'invente ici, une clé
+   * changée en cours de route rendrait muets tous les téléphones abonnés.
+   * Sur son espace, `scripts/banc.mjs` les crée une fois et les garde.
+   */
+  vapid?: { publique: string; privee: string; sujet: string };
 
   /**
    * QUI ENVOIE LES E-MAILS — le code de vérification d'une adresse, pour
@@ -234,6 +245,18 @@ export class ErreurConfiguration extends Error {
 function optionnel(nom: string): string | undefined {
   const valeur = process.env[nom]?.trim();
   return valeur ? valeur : undefined;
+}
+
+/**
+ * Les deux clés ensemble, ou aucune : une moitié seule ne signerait rien que
+ * le navigateur accepte, et l'écran dirait « Activé » sur un téléphone muet.
+ * Le contact exigé par les services (RFC 8292) est l'adresse de Cause.
+ */
+function clesVapid(): Env["vapid"] {
+  const publique = optionnel("VAPID_PUBLIC_KEY");
+  const privee = optionnel("VAPID_PRIVATE_KEY");
+  if (!publique || !privee) return undefined;
+  return { publique, privee, sujet: `mailto:${COURRIEL_DE_CAUSE}` };
 }
 
 function requis(nom: string): string {
@@ -696,6 +719,7 @@ function construireEnv(): Env {
     appleClientSecret: optionnel("AUTH_APPLE_SECRET"),
     redisUrl: optionnel("REDIS_URL"),
     cronSecret,
+    vapid: clesVapid(),
     courrielProvider,
     brevoApiKey,
     courrielExpediteur,

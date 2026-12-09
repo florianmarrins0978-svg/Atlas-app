@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { VALIDITE_LIEN_JOURS } from "@/lib/etat-envoi";
+import { ceQueFaitLeClient, VALIDITE_LIEN_JOURS } from "@/lib/etat-envoi";
 import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import type { JourIso } from "@/lib/disponibilites";
+import { ditCeQuiResteAPoser } from "@/lib/creneaux-chantier";
 import { jourLisibleCourt } from "@/lib/mois";
+import { jourEtMois } from "@/lib/jour";
 import { avecCivilite } from "@/lib/civilite";
 import { DatesAEnvoyer, DatesEnAttente, type DonneesDatesDuMois } from "./DatesDuMois";
 import { datesDuMois as grouperLesDatesDuMois, type EnvoiDesDates } from "@/lib/dates-du-mois";
 import LigneRetirable from "@/components/atlas/LigneRetirable";
 import TiroirDesRetires from "@/components/atlas/TiroirDesRetires";
 import { useRetraits } from "@/components/atlas/useRetraits";
-import type { ChantierPlanning } from "./types-du-planning";
+import type { ChantierPlanning, IssueDeLaPose } from "./types-du-planning";
 import { ditCeQuIlOccupe, jourEnLettres } from "./outils-du-planning";
 import { ChevronDesPortes, MotEnOr } from "./ElementsDuPlanning";
 
@@ -179,7 +181,8 @@ export function TiroirDuBas({
   attenteClient: ChantierPlanning[];
   devisExpires: ChantierPlanning[];
   jourTouche: JourIso | null;
-  poser: (chantierId: string, jour: JourIso) => void;
+  /** Pose les moitiés de CE jour que sa durée coche ; sans durée connue, ouvre la carte du jour sur lui. */
+  poser: (chantier: ChantierPlanning, jour: JourIso) => IssueDeLaPose;
   /** Le dernier client posé d'ici, tant qu'il est encore sur ce jour — voir `dernierPose`. */
   poseADefaire: { chantier: ChantierPlanning; jour: JourIso } | null;
   defairePose: (chantierId: string) => void;
@@ -675,12 +678,24 @@ export function TiroirDuBas({
                          fixée (voir `poser`). Les laisser dans ce tiroir après
                          les avoir retirés de la carte du jour aurait fait deux
                          façons de poser un chantier, et c'est exactement ce que
-                         `CLAUDE.md` §3 interdit : elles auraient divergé. */
+                         `CLAUDE.md` §3 interdit : elles auraient divergé.
+
+                         **Et il pose JOUR PAR JOUR, comme la carte** — sa
+                         réponse du 8 décembre 2026. Il posait le bloc entier
+                         d'un coup sur les jours suivants ; il pose les moitiés
+                         de ce jour que sa durée coche, et le reste attend dans
+                         la liste. Sans durée connue, la carte du jour s'ouvre
+                         sur lui, ses cases à cocher. */
                       <button
                         type="button"
                         data-poser="1"
                         aria-label={`Poser ${c.nom} sur ${jourLisibleCourt(jourTouche)}`}
-                        onClick={() => poser(c.id, jourTouche)}
+                        onClick={() => {
+                          // **Confié à la carte, il se referme** : ouvert, il
+                          // recouvrirait les cases et le « Poser » qu'il vient
+                          // d'ouvrir. Posé d'office, il reste : « Défaire » y vit.
+                          if (poser(c, jourTouche) === "a-choisir") setOuvert(false);
+                        }}
                         className="flex min-h-[50px] min-w-0 flex-1 cursor-pointer items-center justify-between gap-2.5 border-0 bg-transparent px-0 py-[11px] text-left"
                         style={{ color: colors.ink, WebkitTapHighlightColor: "transparent" }}
                       >
@@ -702,8 +717,11 @@ export function TiroirDuBas({
                         >
                           {c.nom}
                         </span>
+                        {/* « Préfère attendre » : son client a répondu qu'il
+                            attend la fin de son délai (sa planche du
+                            8 décembre 2026). Le texte change, pas la place. */}
                         <span className="flex-none text-[12.5px]" style={{ color: colors.muted }}>
-                          en attente d’un jour
+                          {c.accord?.etat === "attendre" ? `après le ${jourEtMois(c.accord.fin)}` : "en attente d’un jour"}
                         </span>
                       </div>
                     )}
@@ -748,11 +766,9 @@ export function TiroirDuBas({
                       {m.chantier.nom}
                     </span>
                     <span className="flex-none text-[12.5px]" style={{ color: colors.muted }}>
-                      {tenu
-                        ? "touchez une demi-journée"
-                        : m.combien === 1
-                          ? "½ journée à poser"
-                          : `${m.combien} demi-journées à poser`}
+                      {/* **En jours**, sa décision du 8 décembre 2026 : « 2 jours
+                          à poser », les mots de la durée (`ditCeQuiResteAPoser`). */}
+                      {tenu ? "touchez une demi-journée" : ditCeQuiResteAPoser(m.combien)}
                     </span>
                   </button>
                 );
@@ -801,7 +817,7 @@ export function TiroirDuBas({
                     className="flex-shrink-0 text-right text-[12.5px]"
                     style={{ color: colors.muted }}
                   >
-                    Il choisit sa date
+                    {ceQueFaitLeClient(c)}
                   </span>
                   {portesOuvertes && <ChevronDesPortes chantier={c} onPortes={onPortes} />}
                 </div>

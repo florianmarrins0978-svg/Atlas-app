@@ -25,10 +25,13 @@ import {
   ditLaDuree,
   ditQuiPart,
   etatDemi,
+  moitiesSansPlace,
   occupationDemi,
   partDeLaBarre,
   rangDeLaFiche,
   ficheOuverteDOffice,
+  moitiesDe,
+  quandDesMoities,
   type Demi,
 } from "../src/lib/planning-jour";
 
@@ -378,6 +381,50 @@ essai("deux ou trois chantiers : aucune fiche d'office", () => {
 });
 essai("aucun chantier : aucune fiche", () => {
   assert.equal(ficheOuverteDOffice([]), null);
+});
+
+// ─── LA DURÉE EN DEUX MOITIÉS — sa planche B du 7 décembre 2026 ────────────
+//
+// *« Les utilisateurs ont du mal à comprendre que matin, après-midi et journée,
+// c'est 3 durées séparées. Souvent, ils ont envie de cliquer sur matin, puis
+// après-midi pour que ça fasse la journée. »* Il a pris la B : deux cases, et
+// les deux font la journée. Aucune case d'office : avec « Matin » déjà coché,
+// toucher « Après-midi » pour l'après-midi seul donnerait une journée, l'erreur
+// inverse ; « Poser » attend donc un choix.
+essai("aucune moitié cochée : rien à poser", () => {
+  assert.equal(quandDesMoities({ matin: false, apres_midi: false }), null);
+});
+essai("le matin seul, l'après-midi seul", () => {
+  assert.equal(quandDesMoities({ matin: true, apres_midi: false }), "matin");
+  assert.equal(quandDesMoities({ matin: false, apres_midi: true }), "apres_midi");
+});
+essai("les deux moitiés font la journée", () => {
+  assert.equal(quandDesMoities({ matin: true, apres_midi: true }), "journee");
+});
+essai("une journée se relit en deux cases cochées, rien en aucune", () => {
+  assert.deepEqual(moitiesDe("journee"), { matin: true, apres_midi: true });
+  assert.deepEqual(moitiesDe("matin"), { matin: true, apres_midi: false });
+  assert.deepEqual(moitiesDe("apres_midi"), { matin: false, apres_midi: true });
+  assert.deepEqual(moitiesDe(null), { matin: false, apres_midi: false });
+});
+essai("cocher une case puis la relire rend le même moment", () => {
+  for (const q of ["matin", "apres_midi", "journee", null] as const) {
+    assert.equal(quandDesMoities(moitiesDe(q)), q);
+  }
+});
+
+// **LES MOITIÉS SANS PLACE, lues par la carte ET par le tiroir** (8 décembre
+// 2026) : une demi-journée « complète » ou « au-delà » ne reçoit pas d'office
+// un chantier d'une demi-journée. Une seule lecture, pour que les deux gestes
+// cochent la même moitié.
+essai("une moitié complète ou au-delà n'a plus de place, une incomplète si", () => {
+  const effectif = { capacite: 1, personnes: 1 };
+  const parMoitie = { matin: chantiers(1), apres_midi: chantiers(0) };
+  assert.deepEqual(moitiesSansPlace((d) => occupationDemi(parMoitie[d], effectif)), ["matin"]);
+  const deux = { capacite: 2, personnes: 2 };
+  assert.deepEqual(moitiesSansPlace((d) => occupationDemi(parMoitie[d], deux)), []);
+  const debordent = { matin: chantiers(2), apres_midi: chantiers(1) };
+  assert.deepEqual(moitiesSansPlace((d) => occupationDemi(debordent[d], effectif)), ["matin", "apres_midi"]);
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Règles de la journée — ${echecs} échec(s).`);

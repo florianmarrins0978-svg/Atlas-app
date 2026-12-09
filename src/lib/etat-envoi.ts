@@ -8,6 +8,8 @@
 // Voir docs/AGENT.md §2.2 : tant que le client n'a pas répondu, le chantier est
 // BLOQUÉ. Ni planifié, ni facturable, ni à planifier soi-même.
 
+import { sansDateAChoisir } from "./dates-envoi";
+
 /**
  * Durée de vie du lien d'un devis. Au-delà, la page ne répond plus. Elle vit
  * ici, avec les autres règles de l'envoi, parce que le MESSAGE la dit au client
@@ -35,7 +37,7 @@ export type EtatEnvoi =
    * Le confondre avec un refus décourageait le patron pour une faute de frappe.
    */
   | "a_corriger"
-  /** Le client a dit oui : le chantier porte sa date. */
+  /** Le client a dit oui : le chantier porte sa date, ou l'attend s'il a signé sans date. */
   | "accepte";
 
 export const etatEnvoiLabel: Record<EtatEnvoi, string> = {
@@ -63,6 +65,60 @@ export const etatEnvoiExplication: Record<EtatEnvoi, string> = {
   a_corriger: "Le client a signalé quelque chose à corriger. Son message est ci-dessous.",
   accepte: "Le client a accepté. La date est retenue.",
 };
+
+/** Signé sans date : l'écran du devis et la carte de la cloche le disent avec les mêmes mots. */
+export const ACCEPTE_SANS_DATE = "Le client a accepté. La date reste à poser au planning.";
+
+/**
+ * Signé sans date, PUIS posé au planning. La date n'est plus « à poser » :
+ * la carte de l'accueil et l'écran du devis le disaient encore une fois le
+ * chantier posé, tant que la carte n'était pas acquittée (8 décembre 2026).
+ * C'est le jour du CHANTIER qui décide, l'envoi n'en porte aucun.
+ */
+export function accepteSansDate(datePlanifiee: string | null): string {
+  return datePlanifiee ? "Le client a accepté. La date est posée au planning." : ACCEPTE_SANS_DATE;
+}
+
+/**
+ * LA PHRASE DE L'ÉTAT, quand l'envoi est parti SANS DATE — sa planche du
+ * 8 décembre 2026, `appli/soignee/devis-sans-date.html`.
+ *
+ * Seuls deux états mentent alors, et seuls deux changent de MOTS (jamais de
+ * place, `CLAUDE.md` §3) : « Le client choisit sa date » quand il n'a rien à
+ * choisir, et « La date est retenue » quand il a signé sans en retenir une.
+ * Sans envoi lu, la phrase d'avant.
+ */
+export function explicationDeLEnvoi(
+  etat: EtatEnvoi,
+  envoi: { datesProposees: readonly string[]; autreDateAutorisee: boolean; dateRetenue: string | null } | null,
+  /** Le jour posé au planning pour ce chantier, ou `null`. */
+  datePlanifiee: string | null = null
+): string {
+  if (
+    envoi &&
+    etat === "en_attente" &&
+    sansDateAChoisir({ nombreDeDates: envoi.datesProposees.length, autreDateAutorisee: envoi.autreDateAutorisee })
+  ) {
+    return "Envoyé sans date. Le chantier attend sa réponse.";
+  }
+  if (envoi && etat === "accepte" && !envoi.dateRetenue) return accepteSansDate(datePlanifiee);
+  return etatEnvoiExplication[etat];
+}
+
+/**
+ * Ce que le planning dit sous le nom d'un chantier « En attente du client » —
+ * la même règle que la phrase ci-dessus, lue sur ce que le planning reçoit du
+ * dernier envoi. Sans ces champs, ce qu'il disait toujours.
+ */
+export function ceQueFaitLeClient(c: {
+  envoiNombreDeDates?: number | null;
+  envoiAutreDateAutorisee?: boolean | null;
+}): string {
+  const { envoiNombreDeDates: nombre, envoiAutreDateAutorisee: autre } = c;
+  return nombre != null && autre != null && sansDateAChoisir({ nombreDeDates: nombre, autreDateAutorisee: autre })
+    ? "Envoyé sans date"
+    : "Il choisit sa date";
+}
 
 export type EnvoiPourEtat = {
   /** `null` si aucun envoi n'existe pour ce chantier. */

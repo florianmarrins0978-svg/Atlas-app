@@ -1,5 +1,7 @@
 import assert from "node:assert";
+import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { PDFDocument, rgb } from "pdf-lib";
 import type { BrowserContext, Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
@@ -18,7 +20,9 @@ import { COINS_DU_TICKET, HAUTEUR_PHOTO, HAUTEUR_TICKET, LARGEUR_PHOTO, LARGEUR_
  *      papiers ;
  *   2. une photo floue s'arrête à la prise de vue, et « Reprendre la photo »
  *      rouvre l'appareil ;
- *   3. sûr de lui, le téléphone ne demande rien.
+ *   3. sûr de lui, le téléphone ne demande rien ;
+ *   4. une facture reçue en PDF (sa demande du 8 décembre 2026) part telle
+ *      quelle, sans feuille des coins, et l'achat la garde en « .pdf ».
  *
  * Des photos FABRIQUÉES : elles disent exactement où est le ticket. **La
  * lecture par l'IA n'est pas éprouvée ici** (aucune clé sur ce poste,
@@ -131,6 +135,38 @@ async function main() {
     await page.locator('[data-atlas="ajouter-aux-achats"]').waitFor({ timeout: 60_000 });
     assert.equal(await page.locator('[data-atlas="feuille-coins-du-ticket"]').count(), 0, "la feuille des coins s'est ouverte sur une photo nette");
     assert.equal(await page.locator('[data-atlas="feuille-photo-floue"]').count(), 0);
+  });
+
+  await test("une facture en PDF, tirée de « Fichiers », part telle quelle, et l'achat la garde", async () => {
+    const doc = await PDFDocument.create();
+    doc.addPage([595, 842]).drawRectangle({ x: 40, y: 700, width: 300, height: 60, color: rgb(0.2, 0.2, 0.2) });
+    const facture = Buffer.from(await doc.save());
+    await ouvrirMaTva();
+    // Sans type : c'est ainsi qu'arrive parfois un fichier tiré de « Fichiers ».
+    await entree().setInputFiles({ name: "Facture Point P.pdf", mimeType: "", buffer: facture });
+    await page.locator('[data-atlas="ajouter-aux-achats"]').waitFor({ timeout: 60_000 });
+    assert.equal(await page.locator('[data-atlas="feuille-coins-du-ticket"]').count(), 0, "la feuille des coins s'est ouverte sur un PDF");
+    const feuille = page.locator('[data-atlas="ajouter-aux-achats"]').locator("xpath=..");
+    const texte = await page.locator("body").innerText();
+    // **Sans tenir compte de la casse** (9 décembre 2026) : le titre de la
+    // feuille est en capitales par son style (`libelleCaps`), et `innerText`
+    // rend le texte comme il est peint, « FACTURE EN PDF ».
+    assert.match(texte, /Facture en PDF/i, "la feuille annonce un ticket photographié");
+    assert.doesNotMatch(texte, /Gardez le papier/i, "une facture en PDF n'a pas de papier à garder");
+    await feuille.locator('input[placeholder="Station, magasin…"]').fill(`${MARQUE} POINT P`);
+    await feuille.locator('[data-nature="materiel"]').click();
+    await feuille.locator('input[placeholder="0,00 €"]').fill("86,40");
+    await page.click('[data-atlas="ajouter-aux-achats"]');
+    let ligne: { photo_cle: string | null; photo_nette_cle: string | null } | undefined;
+    for (let essai = 0; essai < 40 && !ligne; essai++) {
+      const { rows } = await pool.query(`SELECT photo_cle, photo_nette_cle FROM achats_tva WHERE fournisseur = $1`, [`${MARQUE} POINT P`]);
+      ligne = rows[0];
+      if (!ligne) await page.waitForTimeout(250);
+    }
+    assert.ok(ligne?.photo_cle, "l'achat n'a gardé aucun fichier");
+    assert.ok(ligne.photo_cle.endsWith(".pdf"), `l'achat ne garde pas la facture en PDF : ${ligne.photo_cle}`);
+    assert.equal(ligne.photo_nette_cle, null, "un PDF n'a pas de photo nettoyée");
+    assert.ok(readFileSync(`${process.cwd()}/.storage/${ligne.photo_cle}`).equals(facture), "la facture rangée n'est pas celle qu'il a choisie");
   });
 
   await nettoyer();

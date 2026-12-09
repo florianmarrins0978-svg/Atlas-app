@@ -173,18 +173,26 @@ export async function photoEnPdf(octets: Uint8Array, mimeType: string): Promise<
  * sur six, au premier essai du 22 octobre 2026. pdfjs les ouvre, et ne lève
  * `PasswordException` que pour un vrai mot de passe d'ouverture.
  */
-export async function refusDuPdfImporte(octets: Uint8Array): Promise<string | null> {
+export async function refusDuPdfImporte(octets: Uint8Array, pagesMax?: number): Promise<string | null> {
   if (new TextDecoder().decode(octets.slice(0, 5)) !== "%PDF-") return "Ce fichier n'est pas un PDF lisible.";
-  return unAUn(() => refusDuPdfSeul(octets));
+  return unAUn(() => refusDuPdfSeul(octets, pagesMax));
 }
 
-async function refusDuPdfSeul(octets: Uint8Array): Promise<string | null> {
+/**
+ * `pagesMax` borne un PDF que l'IA lit EN ENTIER (`document-a-lire.ts`) :
+ * chaque page s'y paie. L'import des pièces n'en a pas, il ne lit que le texte
+ * des trois premières.
+ */
+async function refusDuPdfSeul(octets: Uint8Array, pagesMax?: number): Promise<string | null> {
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   try {
     const doc = await pdfjs.getDocument({ data: octets.slice(), disableFontFace: true, isEvalSupported: false }).promise;
     const pages = doc.numPages;
     await doc.destroy();
     if (pages === 0) return "Ce PDF n'a aucune page.";
+    if (pagesMax !== undefined && pages > pagesMax) {
+      return `Ce PDF compte ${pages} pages. Choisissez-en un de ${pagesMax} pages au plus.`;
+    }
   } catch (err) {
     return err instanceof Error && err.name === "PasswordException"
       ? "Ce PDF est protégé par un mot de passe."
