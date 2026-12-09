@@ -96,8 +96,14 @@ async function chargerLePapier(): Promise<Papier | { refus: string }> {
   const toile = document.createElement("canvas");
   toile.width = Math.ceil(vue.width);
   toile.height = Math.ceil(vue.height);
-  // Transparente : le fond, c'est l'écran qui le peint, sous les morceaux.
-  await page.render({ canvas: toile, viewport: vue, background: "rgba(0,0,0,0)" }).promise;
+  // **Le contexte se donne, il ne se laisse pas créer** : sur la toile seule,
+  // pdf.js 5 ouvre un contexte OPAQUE (`alpha: false`), et le fond transparent
+  // demandé devient noir. C'est la page noire que son patron a vue le
+  // 9 décembre 2026 en agrandissant le logo. Transparente, elle laisse l'écran
+  // peindre le fond sous les morceaux.
+  const contexte = toile.getContext("2d");
+  if (!contexte) return { refus: "Ce téléphone n'a pas pu peindre la page." };
+  await page.render({ canvas: toile, canvasContext: contexte, viewport: vue, background: "rgba(0,0,0,0)" }).promise;
   const coupe = enTete.trait - 3;
   const colonne = enTete.droite.x0 - 4;
   return {
