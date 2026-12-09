@@ -71,9 +71,10 @@ const lireAcces = cache(async function lireAcces(
 
 export async function accesDeLaPersonne(ctx: Ctx): Promise<AccesPersonne | null> {
   // **Deux chaînes, jamais l'objet.** `cache()` de React compare ses arguments
-  // par IDENTITÉ : `getCurrentCtx` rend un objet neuf à chaque appel, si bien
-  // qu'un `cache()` posé sur `ctx` n'aurait JAMAIS servi — une optimisation qui
-  // n'optimise rien, et que rien n'aurait signalé.
+  // par IDENTITÉ : un `ctx` bâti ailleurs que par `getCurrentCtx` (une action,
+  // une suite, un dépôt) est un objet neuf, si bien qu'un `cache()` posé sur
+  // `ctx` n'y aurait jamais servi — une optimisation qui n'optimise rien, et
+  // que rien n'aurait signalé.
   return lireAcces(ctx.utilisateurId, ctx.entrepriseId);
 }
 

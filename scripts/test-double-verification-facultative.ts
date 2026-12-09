@@ -42,7 +42,12 @@ console.log("=== La double vérification est facultative ===\n");
 
 essai("le contexte de session ne force aucune activation", () => {
   const source = sansCommentaires(lire("src/server/session-ctx.ts"));
-  assert.ok(/export async function getCurrentCtx\s*\(/.test(source), "getCurrentCtx introuvable : la suite ne mesure plus rien");
+  // Mémorisée par requête depuis le 7 décembre 2026 (`cache()` de React) :
+  // la fonction se déclare alors dans l'appel, sous le même nom.
+  assert.ok(
+    /export const getCurrentCtx\s*=\s*cache\(async function getCurrentCtx\s*\(/.test(source),
+    "getCurrentCtx introuvable : la suite ne mesure plus rien"
+  );
   assert.equal(/double-verification/.test(source), false, "session-ctx.ts parle encore de double vérification : un compte neuf y serait renvoyé");
 });
 

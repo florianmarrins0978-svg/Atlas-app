@@ -181,6 +181,15 @@ cas("AUTH, sessions, RLS, isolation → niveau 3", () => {
   }
 });
 
+cas("le crochet du navigateur → niveau 3, alors que personne ne l'importe", () => {
+  // `src/instrumentation-client.ts` s'exécute avant chaque écran (7 décembre
+  // 2026, la page inerte au retour). Le graphe d'imports le voit comme un point
+  // d'entrée isolé, donc de rayon 1 : sans le plancher, il valait 2.
+  const lot = evaluer(["src/instrumentation-client.ts"]);
+  assert.equal(lot.niveau, 3, "le crochet de chaque écran est passé en dessous de 3");
+  assert.match(lot.raison, /chaque écran/);
+});
+
 cas("FACTURATION, TVA, règlements → niveau 3 même à rayon 1", () => {
   const lot = evaluer(["src/app/chantiers/[id]/facture/actions.ts"]);
   assert.equal(lot.rayonMaximal, 1, "ce fichier n'atteint qu'un écran…");

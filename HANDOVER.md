@@ -4,7 +4,7 @@
 
 Même branche, `claude/magical-cerf-2e30xe`, par-dessus le lot ci-dessous : les deux partent ensemble, une seule batterie de niveau 3 (migrations 0219 et 0221). **Rien ne se lance sans son « oui »** : ni `scripts/test-accord-avant-le-delai-db.ts` (elle vide la base), ni un serveur pour regarder les écrans, ni la batterie.
 
-La règle vit dans `src/lib/accord-avant-le-delai.ts` (pure, 36 cas) et se juge au seul écrivain des créneaux, `ecrireLesCreneaux` : un refus `AccordADeciderError`, rendu en `RefusDAccord` par `sousLeDelai`, ouvre la feuille ; l'écran rejoue le même geste avec la décision (`ARCHITECTURE.md` §666). L'état vit sur le dernier envoi accepté (`accord_*`, migration 0221). Joué ici : types, lint, la suite pure, les contrôles statiques (actions gardées, mode d'emploi, tirets, couches, code mort). Retour : `docs/lot-accord-avant-le-delai.md`.
+La règle vit dans `src/lib/accord-avant-le-delai.ts` (pure, 36 cas) et se juge au seul écrivain des créneaux, `ecrireLesCreneaux` : un refus `AccordADeciderError`, rendu en `RefusDAccord` par `sousLeDelai`, ouvre la feuille ; l'écran rejoue le même geste avec la décision (`ARCHITECTURE.md` §670). L'état vit sur le dernier envoi accepté (`accord_*`, migration 0221). Joué ici : types, lint, la suite pure, les contrôles statiques (actions gardées, mode d'emploi, tirets, couches, code mort). Retour : `docs/lot-accord-avant-le-delai.md`.
 
 **Piège de fusion** : `claude/nifty-clarke-fq1w8z` remplace les gestes « planifier » et « reposer » par `poserLesMoitiesAction`. La règle l'arrête quand même ; sans la décision dans sa signature, l'écran rendrait une erreur au lieu de la feuille (`TODO.md`).
 
@@ -12,7 +12,37 @@ La règle vit dans `src/lib/accord-avant-le-delai.ts` (pure, 36 cas) et se juge 
 
 Sur `claude/magical-cerf-2e30xe`, pas sur `main` : niveau 3 (devis, migration 0219). Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ». Avant : refusionner `origin/main`, et vérifier qu'aucune branche voisine n'a pris 0219 (`funny-archimedes` pose 0218).
 
-Tout part de quatre règles pures : `nombreDeDatesRecevable`, `partiSansDate`, `sansDateAChoisir` (`dates-envoi.ts`) et `aucunJourPropose` (`propositions-de-jours.ts`) ; le reste les lit (`ARCHITECTURE.md` §665). Joué ici, hors batterie : types, lint, `test-devis-sans-date` (16), `test-envois-devis` (43), `test-etat-envoi` (25), `test-migration-0219-base-habitee` (6), `test-mode-emploi` (32), les suites du message, des jours et des règles d'écriture, trois suites navigateur de l'envoi avec date et de la page du client, et le parcours sans date dans un navigateur, écrans regardés. Ces suites base ont vidé la base de démonstration de CE conteneur (sur son « oui » du 8 décembre). Le document de retour : `docs/lot-devis-sans-date.md`.
+Tout part de quatre règles pures : `nombreDeDatesRecevable`, `partiSansDate`, `sansDateAChoisir` (`dates-envoi.ts`) et `aucunJourPropose` (`propositions-de-jours.ts`) ; le reste les lit (`ARCHITECTURE.md` §669). Joué ici, hors batterie : types, lint, `test-devis-sans-date` (16), `test-envois-devis` (43), `test-etat-envoi` (25), `test-migration-0219-base-habitee` (6), `test-mode-emploi` (32), les suites du message, des jours et des règles d'écriture, trois suites navigateur de l'envoi avec date et de la page du client, et le parcours sans date dans un navigateur, écrans regardés. Ces suites base ont vidé la base de démonstration de CE conteneur (sur son « oui » du 8 décembre). Le document de retour : `docs/lot-devis-sans-date.md`.
+
+## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §668, `docs/lot-ecrans-plus-rapides.md`. Même branche que §667, niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+
+- **une question sur la personne connectée se pose à `lirePersonne`** (`src/server/repositories/personne.ts`), jamais par une lecture à côté : code e-mail, compte, conditions acceptées, coupure des jetons, première adhésion, charte. Une colonne neuve s'y ajoute, et `test-personne-db` la compare à la base ;
+- **une colonne dans une sous-requête s'écrit avec `qualifiee()`** : drizzle omet la table, et la comparaison se fait alors dans la mauvaise ;
+- **`app.utilisateur_id` n'est posé que dans des transactions que leur fonction ouvre elle-même** (`lirePersonne`, et les écritures d'avant) : `test-lecture-d-ecran-db` cas 20 le relit ;
+- **le pool garde ses connexions cinq minutes** : un script qui oublie `pool.end()` rend quand même la main (`allowExitOnIdle`). Ne pas remettre le réglage par défaut sans remesurer l'accueil après une pause ;
+- **remesurer** : `scripts/mesurer-changement-d-ecran.mts` (colonne « connexions » : celles rouvertes pendant l'écran), servi à travers `scripts/relais-latence-base.mjs`.
+
+## UN ÉCRAN LIT LA BASE DANS UNE SEULE TRANSACTION (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §667, `docs/lot-ecrans-plus-rapides.md`. Niveau 3 : la batterie attend son « oui ». Avant d'y toucher :
+
+- **`lireLEcran(ctx, fn)` ne change aucun dépôt** : `withEntreprise` regarde s'il est appelé dans un écran ouvert pour la même personne et la même entreprise, sans option, et y lit ; sinon il ouvre sa transaction comme avant ;
+- **n'y mettre que des lectures** : un appel extérieur tiendrait la connexion, une écriture serait refusée puis rejouée (juste, mais deux fois plus long). Dans Terminés, la relève de l'Urssaf reste dehors ;
+- **un écran qui lit en parallèle n'y gagne pas** : Chantiers essayé, plus lent (mesuré). Le regroupement sert les écrans qui lisent en file ;
+- **la connexion se lit par `tx._.session.client`** (drizzle ne l'expose pas) : une montée de drizzle qui la cache éteint le partage et fait rougir `test-lecture-d-ecran-db` ;
+- **`getCurrentCtx` est en `cache()`** : une fois par rendu, jamais d'une requête à l'autre, et pas dans une action serveur (React ne mémorise que pendant un rendu) ;
+- **remesurer** : `scripts/mesurer-changement-d-ecran.mts`, servi à travers `scripts/relais-latence-base.mjs`.
+
+## LA PAGE FIGÉE AU RETOUR ET LE MOT DE PASSE À RETAPER (7 décembre 2026) : CODÉS SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
+
+`ARCHITECTURE.md` §665 et §666. Niveau 3 (plancher) : la batterie attend son « oui ». Avant d'y toucher :
+
+- **la garde regarde le GESTE** (`onRouterTransitionStart` dans `src/instrumentation-client.ts`), pas une requête : ce qui retient un lien change d'un écran à l'autre. Ne pas la remplacer par une enveloppe de `fetch`, qui toucherait l'envoi des photos ;
+- **elle ne vaut qu'après une longue absence** (une minute, puis deux minutes de fenêtre, huit secondes de patience : `src/lib/retour-de-veille.ts`). L'étendre à toute heure rechargerait des pages lentes de chantier ;
+- **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §665. Une page figée sans absence n'est pas ce cas-là ;
+- **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§666) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
 
 ## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 

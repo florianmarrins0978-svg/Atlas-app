@@ -5,7 +5,7 @@ import { estCheminPublic } from "@/lib/chemins-publics";
 import { accesDeLaPersonne } from "@/server/autorisation";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { garderLAdresseVerifiee, garderLesDocumentsLegaux } from "@/server/garde-etapes-du-compte";
-import { CompteFermeError } from "@/server/db/with-entreprise";
+import { CompteFermeError, lireLEcran } from "@/server/db/with-entreprise";
 import { carteAPoser } from "@/server/repositories/abonnements";
 import type { Ctx } from "@/server/repositories/context";
 import { logger } from "@/server/logger";
@@ -76,11 +76,19 @@ export async function garderLaPage(): Promise<void> {
   // seconde liste que ce dépôt a déjà payée deux fois (`chemins-publics.ts`).
   if (estCheminPublic(chemin)) return;
 
-  let ctx;
+  // Savoir si la carte compte pour ce chemin ne demande que le chemin : sa
+  // lecture part donc dans la même transaction que l'accès (`lireLEcran`),
+  // au lieu d'en ouvrir une seconde après lui.
+  const ouvertSansCarte = OUVERTS_SANS_CARTE.some((p) => chemin === p || chemin.startsWith(`${p}/`));
+
   let acces;
+  let carteManquante;
   try {
-    ctx = await getCurrentCtx();
-    acces = await accesDeLaPersonne(ctx);
+    const ctx = await getCurrentCtx();
+    ({ acces, carteManquante } = await lireLEcran(ctx, async () => {
+      const acces = await accesDeLaPersonne(ctx);
+      return { acces, carteManquante: acces && !ouvertSansCarte ? await laCarteResteAPoser(ctx) : false };
+    }));
   } catch (err) {
     /**
      * **UNE REDIRECTION N'EST PAS UNE PANNE, et l'avaler en serait une.**
@@ -117,8 +125,7 @@ export async function garderLaPage(): Promise<void> {
   // **La carte avant tout le reste**, et pour tous les rôles : c'est
   // l'entreprise qui n'est pas ouverte, pas l'écran qui est refusé. L'écran de
   // la carte, lui, s'ouvre à tous (un salarié y lit qu'il attend le patron).
-  const ouvertSansCarte = OUVERTS_SANS_CARTE.some((p) => chemin === p || chemin.startsWith(`${p}/`));
-  if (!ouvertSansCarte && (await laCarteResteAPoser(ctx))) redirect(CHEMIN_DE_LA_CARTE);
+  if (carteManquante) redirect(CHEMIN_DE_LA_CARTE);
   if (chemin === CHEMIN_DE_LA_CARTE) return;
 
   if (!cheminAutorise(acces.role, chemin)) {
