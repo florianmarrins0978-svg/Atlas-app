@@ -1007,7 +1007,8 @@ try {
     // rangées au même endroit : créées au premier allumage, gardées ensuite,
     // car une paire changée rendrait muets les téléphones abonnés. Une valeur
     // déjà posée dans l'environnement l'emporte. Un fichier abîmé se dit par
-    // son nom et laisse partir le serveur : l'écran dira « Indisponible ».
+    // son nom et laisse partir le serveur : l'écran dira « Pas encore en service
+    // sur Cause. ».
     if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
       try {
         const cles = clesDeLEspace(path.dirname(chemin));

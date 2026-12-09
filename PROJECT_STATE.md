@@ -1,5 +1,9 @@
 # État du projet
 
+## LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (9 décembre 2026) : CODÉ, PAS SUR `main`
+
+Réglages, Notifications : « Sur ce téléphone » allume les notifications de l'appareil (essai, aperçu de l'écran verrouillé, Safari et refus expliqués) ; sous chaque type, « Notification ». Par défaut, seules les réponses de clients sonnent, dès qu'elles arrivent ; les rappels, par une tournée horaire entre 8 h et 20 h. Web Push sans dépendance, migration 0223 (`ARCHITECTURE.md` §671). Suite base, écran et batterie à autoriser ; l'iPhone se vérifie sur son espace.
+
 ## COMMENCER AVANT LA FIN DU DÉLAI (9 décembre 2026) : CODÉ, PAS SUR `main`
 
 Poser un chantier signé dans les 14 jours de rétractation de son client ouvre « Commencer le jeudi 10 ? » : demander son accord (SMS prêt), ajouter sans son accord (noté), ou choisir un autre jour. « Attend l'accord de Mme Aubry » en rouge sur le planning ; sur sa page, le client confirme (demande expresse) ou préfère attendre (retour dans « Sans date ») ; l'accueil reçoit sa réponse. Migration 0221 (`ARCHITECTURE.md` §670). Suite base, écrans et batterie à autoriser, avec le lot ci-dessous.

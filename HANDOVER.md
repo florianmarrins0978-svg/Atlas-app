@@ -1,5 +1,16 @@
 # Reprendre le travail
 
+## LES NOTIFICATIONS SUR LE TÉLÉPHONE (9 décembre 2026) : CODÉ PAR-DESSUS L'ACCORD, RIEN DE MESURÉ EN BASE
+
+Même branche, `claude/magical-cerf-2e30xe`, par-dessus les deux lots ci-dessous : les trois partent ensemble, une seule batterie de niveau 3 (migrations 0219, 0221, 0223). **Rien ne se lance sans son « oui »** : ni `scripts/test-notifications-telephone-db.ts` (elle vide la base), ni l'écran, ni la batterie. `ARCHITECTURE.md` §671, retour : `docs/lot-notifications-telephone.md`. Avant d'y toucher :
+
+- **AUCUN SMS** : sa décision du 9 décembre. Ne pas en rajouter, ne pas lui reposer la question du prix ;
+- **une réponse de client sonne par `after()`** dans `src/app/devis/[jeton]/actions.ts` ; `pousserLaReponseDuClient` et `pousserLAccordDuClient` ne lèvent jamais. Une réponse neuve sur cette page appelle l'une des deux, sinon elle ne sonne pas ;
+- **un rappel neuf sur l'accueil sonne tout seul** s'il passe par `rappelsEnCours` ou `envoisCaducs` : la tournée les lit, et `rappelAffiche` (`src/lib/cartes-de-l-accueil.ts`) donne les mots. Un type de rappel neuf demande une ligne dans `TYPES_TELEPHONE` ET dans le `CHECK` de la migration : `test-notifications-telephone` compare les deux ;
+- **la paire VAPID ne se régénère jamais** : un fichier `cles-notifications.json` abîmé sur son espace se regarde, il ne se remplace pas (les téléphones abonnés deviendraient muets) ;
+- **aucun réseau dans une transaction** : lire, fermer, envoyer, puis nettoyer dans une transaction neuve ;
+- **l'écran Réglages n'a pas été regardé** (`npm run voir -- /reglages/notifications` prend le port 3000) ; la réception sur un vrai iPhone n'est **pas vérifiable ICI**.
+
 ## COMMENCER AVANT LA FIN DU DÉLAI (9 décembre 2026) : CODÉ PAR-DESSUS LE SANS DATE, RIEN DE MESURÉ EN BASE
 
 Même branche, `claude/magical-cerf-2e30xe`, par-dessus le lot ci-dessous : les deux partent ensemble, une seule batterie de niveau 3 (migrations 0219 et 0221). **Rien ne se lance sans son « oui »** : ni `scripts/test-accord-avant-le-delai-db.ts` (elle vide la base), ni un serveur pour regarder les écrans, ni la batterie.

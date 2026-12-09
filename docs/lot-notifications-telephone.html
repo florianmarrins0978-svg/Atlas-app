@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Les notifications sur le téléphone : le lot</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="les-notifications-sur-le-téléphone--le-lot">Les notifications sur le téléphone : le lot</h1>
+<p><em>9 décembre 2026. Ta demande : « Très bien, tu peux coder ça, ne lance pas de batterie. » Et ta décision du même jour : « il faut mettre qu'un bouton pour notification, pas pour SMS. Je veux pas qu'ils reçoivent des SMS. »</em></p>
+<p><strong>Où il en est</strong> : codé sur la branche <code>claude/magical-cerf-2e30xe</code>, par-dessus les lots « devis sans date » et « accord avant le délai ». <strong>Pas sur <code>main</code></strong> : le lot touche à la base (migration 0223), à la page publique de ton client, et ajoute un service worker. C'est le niveau 3, donc une batterie, et tu as dit de ne pas la lancer. Une seule batterie suffira pour les trois lots.</p>
+<p>La planche : <code>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html</code></p>
+<p><strong>Aucun SMS, nulle part.</strong> Ni interrupteur, ni envoi, ni frais. Un contrôle refuse le mot à l'écran et dans les types.</p>
+<h2 id="point-par-point-ce-que-la-planche-montrait">Point par point, ce que la planche montrait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Écran</th>
+<th>Ce qui est codé</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Réglages, Notifications, la phrase du haut</td>
+<td>« Ces rappels s'affichent sur votre écran d'accueil, et sur votre téléphone si vous le choisissez. » Les mots changent, la place reste</td>
+<td><code>NotificationsClient.tsx</code></td>
+</tr>
+<tr>
+<td>« Sur ce téléphone », avant « Ce que vous réglez »</td>
+<td>la cloche, « Notifications », un interrupteur, « Elles arrivent même Cause fermé. »</td>
+<td><code>SurCeTelephone.tsx</code></td>
+</tr>
+<tr>
+<td>Tu allumes</td>
+<td>l'iPhone pose sa question, une seule fois. « Autoriser » : « Activé sur ce téléphone. » et « M'envoyer un essai »</td>
+<td><code>SurCeTelephone.tsx</code></td>
+</tr>
+<tr>
+<td>« M'envoyer un essai »</td>
+<td>la notification « Essai », « Les réponses de vos clients arriveront ainsi. » ; à l'écran, « Envoyé. »</td>
+<td><code>notifications-telephone.ts</code> (règle)</td>
+</tr>
+<tr>
+<td>Tu refuses</td>
+<td>« Refusé sur ce téléphone. Pour le rétablir : Réglages de l'iPhone, Notifications, Cause. » L'iPhone ne redemande jamais</td>
+<td><code>notifications-telephone.ts</code> (règle)</td>
+</tr>
+<tr>
+<td>Dans Safari, sur iPhone</td>
+<td>l'interrupteur grisé, et « Ajoutez d'abord Cause à l'écran d'accueil : dans Safari, Partager, puis Sur l'écran d'accueil. »</td>
+<td><code>notifications-telephone.ts</code> (règle)</td>
+</tr>
+<tr>
+<td>« Sur l'écran verrouillé »</td>
+<td>l'aperçu : « Correction demandée », le chantier et le client</td>
+<td><code>SurCeTelephone.tsx</code></td>
+</tr>
+<tr>
+<td>Sous chaque type, « Sur le téléphone »</td>
+<td>un seul interrupteur, « Notification ». Grisé tant que ce téléphone n'a pas dit oui, caché quand le rappel est coupé</td>
+<td><code>SurCeTelephone.tsx</code></td>
+</tr>
+<tr>
+<td>Par défaut</td>
+<td>seule « Réponse à un devis » est allumée</td>
+<td>migration 0223</td>
+</tr>
+<tr>
+<td>La notification d'un client</td>
+<td>le titre de la carte de l'accueil, puis le chantier et le client. <strong>Jamais le message du client</strong></td>
+<td><code>notifications-telephone.ts</code> (règle)</td>
+</tr>
+<tr>
+<td>Tu la touches</td>
+<td>l'accueil s'ouvre, la carte en haut</td>
+<td><code>public/sw.js</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-sonne-et-quand">Ce qui sonne, et quand</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Quand</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>une réponse de client</strong> : accepté, correction, autre date, retourné</td>
+<td>dès qu'il répond sur sa page, sans le faire attendre</td>
+</tr>
+<tr>
+<td><strong>sa réponse à l'accord avant le délai</strong> : « Date confirmée », « Préfère attendre »</td>
+<td>pareil, sous « Réponse à un devis »</td>
+</tr>
+<tr>
+<td><strong>les rappels</strong> que tu allumes (devis sans réponse, chantier sans devis, non facturé, facture impayée, devis caduc)</td>
+<td>une tournée passe toutes les heures, <strong>entre 8 h et 20 h</strong>. Chaque rappel sonne <strong>une fois</strong>, quand il apparaît. La facture impayée se redit au rythme que tu as réglé. Plusieurs rappels à la fois font <strong>une</strong> notification : « 3 rappels », puis les deux premiers chantiers</td>
+</tr>
+</tbody></table></div>
+<p>Le réglage « ce téléphone dit oui » vaut pour l'appareil (ton ordinateur a le sien). Le choix des types vaut pour l'entreprise.</p>
+<h2 id="décidé-sans-toi">Décidé sans toi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la réponse à l'accord sonne sous « Réponse à un devis »</strong></td>
+<td>c'est une réponse de ton client sur sa page, comme les quatre autres. Un interrupteur de plus aurait coupé l'écran en deux pour rien</td>
+</tr>
+<tr>
+<td><strong>« Retour pas reçu » ne sonne pas</strong></td>
+<td>il n'était pas sur la planche, et il se règle avec les envois</td>
+</tr>
+<tr>
+<td><strong>dix appareils au plus par entreprise</strong></td>
+<td>les plus anciens partent. Un téléphone remplacé ne laisse pas une adresse morte pour toujours</td>
+</tr>
+<tr>
+<td><strong>rien la nuit</strong></td>
+<td>un rappel né à 23 h sonne à la première tournée après 8 h. Les réponses de clients, elles, sonnent à toute heure : c'est toi qui attends</td>
+</tr>
+</tbody></table></div>
+<h2 id="fait-autrement-que-la-planche-et-pourquoi">Fait autrement que la planche, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>l'aperçu dit « Le chantier » et « le client »</strong></td>
+<td>la planche montrait « Reprise de toiture, M. Faucher. », pris dans les données d'essai. À l'écran, ce serait inventer un client que tu n'as pas. Le titre, lui, est le vrai : « Correction demandée »</td>
+</tr>
+<tr>
+<td><strong>la question de l'iPhone part avant tout le reste</strong></td>
+<td>l'iPhone n'accepte la question que pendant le toucher même. Posée une seconde plus tard, il la refuse sans rien montrer</td>
+</tr>
+<tr>
+<td><strong>un téléphone déjà autorisé se réinscrit tout seul</strong> en ouvrant Réglages</td>
+<td>s'il a été oublié côté serveur (abonnement expiré chez Apple, onzième appareil), tu n'as pas à couper puis rallumer</td>
+</tr>
+</tbody></table></div>
+<h2 id="un-défaut-trouvé-en-route-avant-quil-te-coûte">Un défaut trouvé en route, avant qu'il te coûte</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La tournée lisait l'heure de Paris écrite en français, « 08 h ». Transformée en nombre, elle ne valait rien, et <strong>la tournée se serait crue hors des heures à toute heure : aucun rappel n'aurait jamais sonné</strong>, sans une erreur nulle part. Le contrôle neuf l'a vu rougir ; l'heure se lit maintenant autrement, et le contrôle reste.</p>
+<h2 id="ce-qui-protège-tes-clients-et-toi">Ce qui protège tes clients et toi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>l'écran verrouillé ne montre jamais le message du client</td>
+<td>il se lit par-dessus ton épaule</td>
+</tr>
+<tr>
+<td>le serveur n'envoie qu'aux services d'Apple, Google, Mozilla et Windows</td>
+<td>l'adresse vient du téléphone, donc de n'importe qui : sans cette liste, Cause enverrait des requêtes où on lui dit</td>
+</tr>
+<tr>
+<td>chaque appareil est rangé sous l'isolation des entreprises</td>
+<td>un artisan ne peut ni voir ni faire sonner le téléphone d'un autre</td>
+</tr>
+<tr>
+<td>ta page de client n'attend jamais Apple</td>
+<td>la notification part après sa réponse ; si elle échoue, la carte de l'accueil est là quand même</td>
+</tr>
+<tr>
+<td>sans clés, Cause démarre quand même</td>
+<td>l'interrupteur dit « Pas encore en service sur Cause. »</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-à-faire-en-dehors-du-code">Ce qui reste à faire en dehors du code</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>sur ton espace</strong> : rien à régler. Les clés se créent au premier allumage, à côté de ta clé de session, et la tournée part avec le serveur</td>
+<td>personne</td>
+</tr>
+<tr>
+<td><strong>en production</strong> : une paire de clés faite une fois (<code>node scripts/cles-notifications.mjs</code>) et gardée, et un appel toutes les heures sur <code>/api/cron/notifications</code>. Écrit dans <code>docs/DEPLOYMENT.md</code></td>
+<td>le jour du déploiement</td>
+</tr>
+</tbody></table></div>
+<p><strong>Ne jamais refaire la paire de clés</strong> : tous les téléphones déjà abonnés deviendraient muets, sans un message.</p>
+<h2 id="ce-qui-nest-pas-prouvé">Ce qui n'est PAS prouvé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>la réception sur un vrai iPhone</strong></td>
+<td>pas vérifiable ICI. À essayer sur ton espace une fois sur <code>main</code> : Cause posée sur l'écran d'accueil, allumer, « M'envoyer un essai », puis une vraie réponse de client, Cause fermé</td>
+</tr>
+<tr>
+<td><strong>l'écran Réglages, regardé</strong></td>
+<td>le regarder prend le port 3000 et un serveur ; tu as dit de ne rien lancer</td>
+</tr>
+<tr>
+<td><strong>la suite base</strong> <code>test-notifications-telephone-db.ts</code></td>
+<td>écrite, pas jouée : elle vide la base. Elle couvre l'abonnement sous le rôle de l'appli, l'isolation, le plafond de dix, une réponse poussée puis déchiffrée comme le ferait le téléphone, l'appareil effacé chez Apple oublié, la tournée de nuit, du matin, et sans répétition</td>
+</tr>
+<tr>
+<td><strong>la batterie</strong></td>
+<td>pas lancée, à ta demande</td>
+</tr>
+</tbody></table></div>
+<h2 id="joué-ici-sans-batterie">Joué ici, sans batterie</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-notifications-telephone.ts</code></td>
+<td>14 sur 14 (l'heure vue rouge d'abord)</td>
+</tr>
+<tr>
+<td><code>test-web-push.ts</code></td>
+<td>7 sur 7 (chiffré par Cause, déchiffré comme le téléphone)</td>
+</tr>
+<tr>
+<td><code>test-env.ts</code></td>
+<td>39 sur 39 (la paire de clés ou rien, vue rouge d'abord)</td>
+</tr>
+<tr>
+<td><code>test-mode-emploi.ts</code></td>
+<td>32 sur 32 (une fiche et une question neuves)</td>
+</tr>
+<tr>
+<td>types, lint</td>
+<td>verts (0 erreur)</td>
+</tr>
+<tr>
+<td>couches, code mort, pansement, tirets, flèches, chartes, couleurs, nom Cause, chiffre dans la case, recherche, TODO</td>
+<td>verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-jaimerais-faire-ensuite-avec-ton--oui-">Ce que j'aimerais faire ensuite, avec ton « oui »</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li>jouer les trois suites base des lots en attente (<code>test-notifications-telephone-db</code>, <code>test-accord-avant-le-delai-db</code>, <code>test-actions-gardees-db</code>) ;</li>
+<li>regarder les écrans touchés (Réglages, Notifications ; le planning ; la page du client ; l'accueil) ;</li>
+<li>une seule batterie pour les trois lots, puis <code>main</code>.</li>
+</ol>
+</main>
+</body>
+</html>

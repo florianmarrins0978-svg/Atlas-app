@@ -49,9 +49,18 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 
 **Ce que son choix ouvrira** (niveau 3 : migrations) : l'apprentissage sur le salarié (table `equipes`, sous RLS) ; ses jours d'école, soit des absences d'une nature neuve « École » **comptée travaillée** (le temps au CFA est du temps de travail, article L6222-24 du Code du travail ; même règle que Formation, `nature-absence.ts`), soit le rythme hebdomadaire et ses bornes ; une colonne « école » aux couleurs du planning (comme le férié, migration 0113) et son jeton dans les huit chartes, Nuit et Sylve comprises ; la case du mois (`MoisCharge.tsx`), la pastille (`PastilleFerie.tsx` en sert de modèle), la légende, la fiche du jour, les cases à cocher (`cocheRefusee`, `equipe-absente.ts`). L'import : un service de lecture sur le modèle de `lire-document-vehicule.ts` (le fournisseur Anthropic lit déjà le PDF comme « document »), une règle pure qui relit sa réponse en périodes et refuse une date impossible, le document gardé à côté de la fiche de Léa ; **pas vérifiable ICI** sans clé ni vrai calendrier de CFA : à éprouver sur son espace, avec le sien.
 
-## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : les notifications sur le téléphone, SANS SMS
+## LES NOTIFICATIONS SUR LE TÉLÉPHONE, SANS SMS (8 décembre 2026) : CODÉ, SUITE BASE, ÉCRAN ET BATTERIE EN ATTENTE DE SON « OUI »
 
-`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Rien n'est codé.**
+**CODÉ LE 9 DÉCEMBRE** sur `claude/magical-cerf-2e30xe`, par-dessus les lots « devis sans date » et « accord avant le délai », sur son *« Très bien, tu peux coder ça, ne lance pas de batterie »* (`ARCHITECTURE.md` §671, retour : `docs/lot-notifications-telephone.md`). **Niveau 3** (migration 0223, un service worker servi à toute l'appli, la page publique du devis) : pas sur `main` tant que la batterie n'a pas tourné. **Pas joué, faute de son « oui »** : `scripts/test-notifications-telephone-db.ts` (elle vide la base), l'écran (`npm run voir -- /reglages/notifications`), la batterie. Avant : refusionner `origin/main`, vérifier qu'aucune branche n'a pris 0223.
+
+**Reste à faire, une fois sur `main`** :
+
+| | Qui |
+|---|---|
+| essayer sur son iPhone : Cause posée sur l'écran d'accueil, allumer, « M'envoyer un essai », puis une vraie réponse de client, Cause fermé. **Pas vérifiable ICI** | lui, sur son espace (les clés s'y créent seules au premier allumage) |
+| en production : la paire VAPID (`node scripts/cles-notifications.mjs`, une fois, gardée) et un travail planifié toutes les heures sur `/api/cron/notifications` (`docs/DEPLOYMENT.md`) | le jour du déploiement |
+
+`https://florianmarrins0978-svg.github.io/Atlas-app/soignee/notifications-telephone.html`. Sa demande : *« c'est possible de recevoir une notification sur mon téléphone ? Comment on ferait ? »*, puis *« je veux bien la planche des notifications »*. Aujourd'hui Cause ne signale rien hors de l'appli : la carte de l'accueil est la seule. Posée sur les vrais écrans figés (`appli/scripts/notifications-telephone/` : `figer.mjs` fige Réglages, Notifications et l'accueil portant la correction demandée par M. Faucher ; `composer.mjs` retouche). Ce qui est dessiné à la main appartient à l'iPhone : sa demande d'autorisation, l'écran verrouillé, la bannière. **Codé le 9 décembre, voir ci-dessus.**
 
 | | Ce que la planche montre |
 |---|---|
@@ -65,7 +74,7 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 
 **Décidé sans lui, et dit avec la planche** : par défaut, seules les réponses de clients font une notification. Les quatre réponses (accepté, correction, autre date, retourné) partagent un interrupteur, comme la page les groupe déjà. L'écran verrouillé montre le chantier et le client, jamais le message du client, que n'importe qui lirait. La notification se règle appareil par appareil (l'ordinateur a la sienne).
 
-**Ce que son choix ouvrira** (niveau 3 : une migration, et un service worker servi sur toute l'appli) : le service worker dans `public/`, des clés VAPID (la privée en variable d'environnement, sur son espace et en production), une table des abonnements par appareil sous RLS, le choix par type (une migration aussi), l'envoi là où la page du client enregistre sa réponse (le même moment qui fait naître la carte de l'accueil, `notificationsPatron`) et là où naissent les rappels, un abonnement mort effacé à son premier refus. Gratuit : Apple et Google acheminent sans frais. **Pas vérifiable ICI** : la réception sur un vrai iPhone, à éprouver sur le sien.
+**Ce que son choix a ouvert, et qui est codé** (niveau 3 : une migration, et un service worker servi sur toute l'appli) : le service worker dans `public/`, des clés VAPID (la privée en variable d'environnement, sur son espace et en production), une table des abonnements par appareil sous RLS, le choix par type (une migration aussi), l'envoi là où la page du client enregistre sa réponse (le même moment qui fait naître la carte de l'accueil, `notificationsPatron`) et là où naissent les rappels, un abonnement mort effacé à son premier refus. Gratuit : Apple et Google acheminent sans frais. **Pas vérifiable ICI** : la réception sur un vrai iPhone, à éprouver sur le sien.
 
 ## COMMENCER AVANT LA FIN DU DÉLAI (8 décembre 2026) : CODÉ, SUITE BASE, ÉCRANS ET BATTERIE EN ATTENTE DE SON « OUI »
 
@@ -88,7 +97,7 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 
 **Décidé sans lui, et dit avec la planche** : le chantier se pose tout de suite, marqué en attente ; un refus le ramène dans « Sans date » ; la même feuille pour Déplacer ; une fois sa demande notée, Déplacer ne redemande rien.
 
-**Ce que la notification n'est PAS** : rien ne part sur son téléphone. Cause n'a aucune notification hors de l'appli (ni service worker, ni envoi au patron), pas même pour un devis signé : la carte de l'accueil est la seule. Une notification sur l'écran du téléphone serait un lot à part, pour toutes les réponses de client ; sa planche du 8 décembre, « les notifications sur le téléphone », ci-dessus.
+**Ce que la notification est** : la carte de l'accueil, et depuis le lot du 9 décembre « les notifications sur le téléphone » (ci-dessus), une notification sur son téléphone quand « Réponse à un devis » y est allumé : la réponse à l'accord en est une (`pousserLAccordDuClient`).
 
 **Le droit, corrigé le 8 décembre** : un devis signé par le lien de Cause est en général un contrat à distance ; la demande du client s'y recueille « par tout moyen » (L221-25), un appel compris. Seul le contrat hors établissement (signé chez le client) exige le papier ou un support durable. L'accord au téléphone est donc valable ; ce qui lui manque, c'est la preuve, et la page du client la donne. « Ajouter sans son accord » ne garde aucune trace de sa demande : si elle se rétracte, rien ne lui est dû pour le travail fait avant la fin du délai. Confiance moyenne sur la qualification d'un devis signé quelques jours après une visite chez le client.
 
