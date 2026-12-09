@@ -65,7 +65,7 @@ async function main() {
     ["Terrasse bois", "5600"],
     ["Taille de haie de laurier", "750"],
   ].entries()) {
-    const zones = page.locator('textarea[aria-label*="escription"]');
+    const zones = page.locator('[role="textbox"][aria-label*="escription"]');
     // La feuille s'ouvre déjà avec sa PREMIÈRE ligne (20 septembre 2026) :
     // on n'ajoute que celles qui manquent.
     if ((await zones.count()) <= rang) await page.click('button:has-text("Ajouter une ligne")');
@@ -145,7 +145,7 @@ async function main() {
     await page.getByRole("button", { name: /Ajouter une TVA/ }).click();
     await page.locator('[data-atlas="feuille-tva-valider"]').click();
     await page.waitForTimeout(1000);
-    const zones = page.locator('textarea[aria-label*="escription"]');
+    const zones = page.locator('[role="textbox"][aria-label*="escription"]');
     const rang = (await zones.count()) - 1;
     await zones.nth(rang).fill("Fleurs de saison");
     // .last() : la ligne de main d'œuvre n'a ni quantité ni prix unitaire,

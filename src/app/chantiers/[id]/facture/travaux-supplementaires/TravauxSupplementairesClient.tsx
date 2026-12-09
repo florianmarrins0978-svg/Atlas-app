@@ -39,6 +39,7 @@ import {
 import { FeuilleDeLaRemise, LigneRemise } from "@/components/atlas/Remise";
 import FeuilleDeLaTva from "@/components/atlas/FeuilleDeLaTva";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
+import { TexteMisEnForme } from "@/components/atlas/TexteMisEnForme";
 import FeuilleMainDoeuvre from "@/components/atlas/FeuilleMainDoeuvre";
 import type { ChoixDeMainOeuvre, DonneesMainOeuvre } from "@/lib/feuille-main-oeuvre";
 import { useEcrituresALaSuite } from "@/components/atlas/useEcrituresALaSuite";
@@ -89,6 +90,8 @@ import type { ReglementEnregistre } from "@/server/repositories/paiements-factur
 type LigneEcran = {
   id: string;
   libelle: string;
+  /** Sa mise en forme, venue du devis (migration 0220) : elle se relit, elle ne s'écrit pas ici. */
+  miseEnForme?: unknown;
   quantite: string;
   /** Après Qté, comme sur le devis et sur le papier (0092) — « ml », « m³ »… */
   unite: string | null;
@@ -645,7 +648,7 @@ export default function TravauxSupplementairesClient({
               style={i > 0 ? { boxShadow: `inset 0 1px 0 ${colors.lineSoft}` } : undefined}
             >
               <span className="min-w-0 flex-1 text-[16px] leading-[1.4]" style={{ color: colors.ink }}>
-                <span className="whitespace-pre-line break-words">{l.libelle}</span>
+                <TexteMisEnForme libelle={l.libelle} miseEnForme={l.miseEnForme} />
                 <small className="mt-0.5 block text-[14px] tabular-nums" style={{ color: colors.inkSoft }}>
                   {detailDeLaLigne(l, { prixToujours: true })}
                 </small>

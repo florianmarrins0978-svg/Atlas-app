@@ -50,6 +50,8 @@ export type StructurePrestation = {
   prixDicte?: string | null;
   /** La façon de faire dictée, écrite sous la ligne du devis (migration 0162). */
   detail?: string | null;
+  /** Le travail que cet accessoire sert (migration 0218). */
+  accompagneId?: string | null;
 };
 
 export async function ajouterPrestation(

@@ -220,8 +220,12 @@ export function useGlisserLesLignes(conteneur: RefObject<HTMLElement | null>, op
 
     const commencer = (cible: EventTarget | null, x: number, y: number) => {
       if (!rappels.current.actif || memoire.leve || !(cible instanceof Element)) return false;
-      // Le geste du téléphone reste au téléphone dans les champs de saisie.
-      if (cible.closest("input, textarea, select, button, a")) return false;
+      // Le geste du téléphone reste au téléphone dans les champs de saisie,
+      // et la description en est un : une case mise en forme, sans `<textarea>`
+      // (`DescriptionMiseEnForme`). Oubliée, la souris n'y entrait plus (le
+      // prix tapé juste avant ne partait jamais) et un appui long pour choisir
+      // des mots soulevait la ligne.
+      if (cible.closest("input, textarea, select, button, a, [contenteditable]")) return false;
       const place = cible.closest<HTMLElement>("[data-glisser-ligne]");
       if (!place || !racine.contains(place)) return false;
       finPression();

@@ -2,15 +2,41 @@
 
 ## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : SUR `claude/epic-turing-mocctu`, BATTERIE EN ATTENTE
 
-Une seule porte pour ce qu'une IA lit sans le ranger : `preparerDocumentALire` (`src/server/document-a-lire.ts`), photo nettoyée ou PDF tel quel, dix pages au plus. Le logo en PDF ne touche pas le serveur : `logoPret` (`src/components/atlas/logo-pret.ts`) le peint en PNG avec pdf.js sur le téléphone, et `test-logo-pdf-au-navigateur.ts` le prouve dans une vraie toile, sans serveur. À juger chez lui : que « Fichiers » s'ouvre au choix (le PDF dans `accept` en est la cause supposée sur Android, d'après son constat ; pas vérifiable ICI). Niveau 3 : ne pas lancer la batterie sans son « oui ». §661.
+Une seule porte pour ce qu'une IA lit sans le ranger : `preparerDocumentALire` (`src/server/document-a-lire.ts`), photo nettoyée ou PDF tel quel, dix pages au plus. Le logo en PDF ne touche pas le serveur : `logoPret` (`src/components/atlas/logo-pret.ts`) le peint en PNG avec pdf.js sur le téléphone, et `test-logo-pdf-au-navigateur.ts` le prouve dans une vraie toile, sans serveur. À juger chez lui : que « Fichiers » s'ouvre au choix (le PDF dans `accept` en est la cause supposée sur Android, d'après son constat ; pas vérifiable ICI). Niveau 3 : ne pas lancer la batterie sans son « oui ». §665.
 
-Le ticket de Ma TVA en PDF (§662) : **ce qu'est un ticket se lit dans sa clé**, `natureDeLaCle` (`src/lib/type-de-fichier.ts`), jamais deviné ailleurs ; `pieceDeLaLigne` le dit au relevé, au comptable et au dossier. Un écran neuf qui montre un ticket lit la nature là. Le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF rangée octet pour octet) n'a pas été joué ici : il se joue dans la batterie.
+Le ticket de Ma TVA en PDF (§666) : **ce qu'est un ticket se lit dans sa clé**, `natureDeLaCle` (`src/lib/type-de-fichier.ts`), jamais deviné ailleurs ; `pieceDeLaLigne` le dit au relevé, au comptable et au dossier. Un écran neuf qui montre un ticket lit la nature là. Le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF rangée octet pour octet) n'a pas été joué ici : il se joue dans la batterie.
 
-## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
+## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
-La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658).
+Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous, et que l'accessoire lié de la session 4 (`claude/funny-archimedes-npxr6r`, fusionnée ici sur sa demande : *« fusionne-les et joue une seule batterie pour vous trois »*). Le lot de la session 3 (la page figée au retour) est sorti de la vague : sa suite ne sait pas rougir (`TODO.md`, « DEUX LOTS SORTIS DE LA VAGUE »). `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :
 
-Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sinon la ligne principale (`lignesVendables`, `ARCHITECTURE.md` §657). Sur `main` le 8 décembre, batterie verte (vague de quatre lots).
+- **`libelle` reste le texte simple, toujours** ; la forme ne s'applique que si son texte le redonne (`formeDuLibelle`). Ne jamais écrire du HTML dans `mise_en_forme`, ni la lire sans `lireMiseEnForme` ;
+- **`undefined` veut dire « pas touché »** côté dépôt : une case qui n'est pas la description n'envoie pas `miseEnForme`, sinon elle l'efface ;
+- **toute action qui rend des lignes à l'écran du devis rend aussi `miseEnForme`** : l'écran se recale sur elle (`appliquerRetouchesAction`) ;
+- **le bandeau ne fait rien par `innerHTML`** et ne pose aucune minuterie : la sortie de la case se lit au `pointerdown` et au `relatedTarget` ;
+- **Noir est l'encre** : il ôte la couleur ; Vert pin et Bordeaux restent à regarder sur Nuit et Sylve ;
+- **les suites navigateur du devis lisent la case par `[role="textbox"]` et `innerText`** : la description n'est plus un `<textarea>` ;
+- **une case `contenteditable` neuve est un champ pour le geste « glisser une ligne »** (`useGlisserLesLignes.ts`, `aLaSouris`) : oubliée, la souris n'y entre plus, et le prix tapé juste avant ne s'enregistre pas. C'est le seul vrai défaut que la batterie du 8 décembre au soir a trouvé.
+
+## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Sur `claude/gallant-johnson-beqkt5`. `.atlas-ligne` est une grille d'une rangée (`1fr`, `0fr` retirée), `.atlas-chute` en `min-height: 0` ; `LigneRetirable` n'a plus de `hauteurMax`, le devis plus de `maxHeight: 420`, et son saut de page vit dans `.atlas-chute` (un second enfant de l'enveloppe ne se refermerait pas). Ce qui reste : regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil. `ARCHITECTURE.md` §661.
+
+## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Sur `claude/gallant-johnson-beqkt5`, avec la ligne longue ci-dessus : une batterie pour les deux. **Ne jamais ajouter de limite au libellé** : c'est sa règle (§662). Une ligne plus haute qu'une page continue sur la suivante (morceaux consignés sous la même clé, `suite` après le premier) ; une ligne qui tient sur une page ne se coupe toujours pas. Reste à regarder, serveur lancé sur son « oui » : l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
+
+## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : PLANCHES À CHOISIR
+
+Tout est dans `docs/comptable-pre-macher-le-bilan.md` : la plaquette page par page, les cases 2033 relues sur les formulaires 2025, ce qui reste au comptable, ce qu'il a tranché le 8 décembre (prorata calculé et montré, un compte de vente par taux, un fichier qui s'importe dans Cegid et s'y modifie) et les questions à poser à sa comptable (§9). Sa comptable est « elle » dans ses mots ; le cabinet travaille sous Cegid. L'accès permanent : `appli/soignee/comptable-acces.html`, rangé comme le logiciel du cabinet (§5.4 du document) ; il veut qu'elle voie ses mois en cours, en lecture, sans téléchargement avant l'arrêt. Au codage, un dossier arrêté couvre une période choisie, pas forcément un mois. **La plaquette qu'il a envoyée appartient à une autre entreprise : ni son nom, ni ses chiffres n'entrent jamais dans le dépôt, qui est public.** Un acompte, dans Cause, est un paiement sur devis : à la clôture, c'est une avance du client (case 164), jamais un produit constaté d'avance.
+
+## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+**Suite codée, pas sur `main`** : le modèle nomme le travail qu'un accessoire sert, le lien se garde (`prestations.accompagne_id`, migration 0218, §664). Branche `claude/funny-archimedes-npxr6r`, fusionnée dans `claude/gallant-johnson-beqkt5` le 8 décembre au soir, sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert).
+
+La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».
+
+Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sinon la ligne principale (`lignesVendables`, `ARCHITECTURE.md` §657). Sur `main` le 8 décembre, dans une vague de quatre lots à batterie verte. Suites base de `test-devis-grilles` et `test-dictee-devis-identite` non jouées ici (elles vident la base, donc sous la même autorisation).
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE JOUÉE
 
@@ -43,7 +69,7 @@ Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sino
 - **« Page entière » s'efface devant la barre d'une ligne choisie** (`laisserLaPlace`) : sur l'aperçu d'un brouillon, les deux vivent au bas de l'écran ;
 - **la toile de PDF se repeint** à la taille posée (`repeindreALaLoupe`), plafonnée par `definitionDeLaToile` ;
 - **ce qui l'éprouve** : `test-zoom-du-document.ts` (sans base) et `test-zoom-du-document-e2e.ts` (6/6 dans la batterie du 7 décembre).
-## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
+## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `claude/relaxed-mayer-04tfi8`, BATTERIE À JOUER
 
 `ARCHITECTURE.md` §660. Avant d'y toucher :
 

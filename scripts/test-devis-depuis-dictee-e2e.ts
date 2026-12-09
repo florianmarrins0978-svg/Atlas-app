@@ -125,7 +125,8 @@ async function main() {
   for (let i = 1; i <= 6; i++) {
     const champ = page.getByLabel(`Description ${i}`);
     if ((await champ.count()) === 0) break;
-    lignesEcrites.push(await champ.inputValue());
+    // Une case mise en forme (8 décembre 2026) : son texte se lit.
+    lignesEcrites.push(await champ.innerText());
   }
   assert.ok(lignesEcrites.length > 0, "Le devis ne porte aucune ligne : c'est le devis vide d'avant.");
   const laHaie = lignesEcrites.find((l) => /haie/i.test(l));

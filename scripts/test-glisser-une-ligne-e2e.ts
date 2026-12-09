@@ -88,7 +88,7 @@ async function attendreLaBase(chantierId: string, attendu: string) {
 async function prise(page: Page, libelle: string) {
   const places = page.locator("[data-glisser-ligne]");
   const rang = await places.evaluateAll(
-    (toutes, debut) => toutes.findIndex((p) => (p.querySelector("textarea") as HTMLTextAreaElement | null)?.value.startsWith(debut)),
+    (toutes, debut) => toutes.findIndex((p) => (p.querySelector("[data-fs-zone]") as HTMLElement | null)?.innerText.startsWith(debut)),
     libelle
   );
   assert.ok(rang >= 0, `la ligne « ${libelle} » n'est pas à l'écran`);
@@ -111,7 +111,7 @@ async function trajet(page: Page, de: string, vers: string, cote: "dessus" | "de
   const places = page.locator("[data-glisser-ligne]");
   const rangDe = (debut: string) =>
     places.evaluateAll(
-      (toutes, d) => toutes.findIndex((p) => (p.querySelector("textarea") as HTMLTextAreaElement | null)?.value.startsWith(d)),
+      (toutes, d) => toutes.findIndex((p) => (p.querySelector("[data-fs-zone]") as HTMLElement | null)?.innerText.startsWith(d)),
       debut
     );
   const [a, b] = [await rangDe(de), await rangDe(vers)];
@@ -177,6 +177,31 @@ async function main() {
     assert.equal(ordre(await enBase(chantierId)), "Débroussaillage Taille Évacuation Charmilles");
   });
 
+  // **La description est une case mise en forme, pas une `<textarea>`**
+  // (8 décembre 2026, `DescriptionMiseEnForme`). Le geste ne la reconnaissait
+  // pas comme un champ : à la souris il retenait l'appui, la case ne prenait
+  // pas la main et le prix qu'on venait de taper ne partait jamais ; au doigt,
+  // un appui long pour choisir des mots soulevait la ligne.
+  await cas("tenue DANS la description, la ligne ne se soulève pas et la case prend la main", async () => {
+    const zone = page.locator('[role="textbox"][aria-label^="Description"]').nth(1);
+    await zone.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await page.waitForTimeout(200);
+    const b = (await zone.boundingBox())!;
+    await page.mouse.move(Math.round(b.x + 20), Math.round(b.y + b.height / 2));
+    await page.mouse.down();
+    await page.waitForTimeout(700);
+    const levees = await soulevees(page);
+    await page.mouse.up();
+    assert.equal(levees, 0, "un appui long dans la description soulève la ligne");
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.getAttribute("aria-label")),
+      await zone.getAttribute("aria-label"),
+      "la description ne prend pas la main sous le doigt"
+    );
+    await zone.evaluate((e) => (e as HTMLElement).blur());
+    await page.waitForTimeout(600);
+  });
+
   await cas("LA B : glissée jusque dans la TVA à 10 %, elle en prend le taux, et les totaux suivent", async () => {
     const t = await trajet(page, "Évacuation", "Charmilles", "dessous");
     await page.mouse.move(t.x, t.y);
@@ -197,7 +222,7 @@ async function main() {
     const eclat = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>("[data-arrivee^='ligne:']")]
         .filter((e) => e.getAnimations().length > 0)
-        .map((e) => (e.closest("[data-glisser-ligne]")?.querySelector("textarea") as HTMLTextAreaElement | null)?.value.split(" ")[0])
+        .map((e) => (e.closest("[data-glisser-ligne]")?.querySelector("[data-fs-zone]") as HTMLElement | null)?.innerText.split(" ")[0])
     );
     assert.deepEqual(eclat, ["Évacuation"], "la ligne passée dans l'autre TVA ne s'est pas éclairée");
     assert.equal(await page.evaluate(() => scrollY), defile, "la page a bougé sous la ligne posée");
@@ -212,7 +237,7 @@ async function main() {
 
   await cas("au rechargement, tout est où il l'a lâché", async () => {
     await page.goto(url, { waitUntil: "networkidle" });
-    const affiches = await page.locator('textarea[aria-label^="Description"]').evaluateAll((t) => t.map((e) => (e as HTMLTextAreaElement).value.split(" ")[0]).join(" "));
+    const affiches = await page.locator('[role="textbox"][aria-label^="Description"]').evaluateAll((t) => t.map((e) => (e as HTMLElement).innerText.split(" ")[0]).join(" "));
     assert.equal(affiches, "Débroussaillage Taille Charmilles Évacuation");
   });
 

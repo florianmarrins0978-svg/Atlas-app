@@ -193,7 +193,7 @@ async function main() {
     const chantierId = await creerPuisFiche(page, BASE);
 
     await page.goto(`${BASE}/chantiers/${chantierId}/devis-complet`, { waitUntil: "networkidle" });
-    const zones = page.locator('textarea[aria-label*="escription"]');
+    const zones = page.locator('[role="textbox"][aria-label*="escription"]');
     for (const essai of [1, 2, 3, 4, 5]) {
       if ((await zones.count()) > 0) break;
       await page.waitForTimeout(essai * 300);

@@ -52,6 +52,16 @@ export const LigneExtraiteSchema = z.object({
    * `.optional()` pour les brouillons enregistrés avant cette date.
    */
   detail: z.string().nullable().optional(),
+  /**
+   * Pour un accessoire (évacuation, broyage, billonnage) : le libellé du
+   * travail de cette dictée qu'il sert, recopié tel que le modèle l'a écrit
+   * (sa capture du 8 décembre 2026, `accessoire-et-son-travail.ts`). Sans lui,
+   * « l'évacuation des déchets de l'arrachage de l'olivier » allait sous le
+   * premier travail dicté.
+   *
+   * `.optional()` pour les brouillons enregistrés avant cette date.
+   */
+  accompagne: z.string().nullable().optional(),
   aConfirmer: z.boolean().default(false),
 });
 

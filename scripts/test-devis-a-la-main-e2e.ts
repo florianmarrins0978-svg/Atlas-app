@@ -122,7 +122,9 @@ async function main() {
   // un écran parfaitement juste.
   await page.goto(`${chantierUrl}/devis-complet`, { waitUntil: "networkidle" });
   await page.waitForSelector("text=Choisir la date", { timeout: 15000 });
-  const libelle = await page.getByLabel("Description 1").inputValue();
+  // La description est une case mise en forme (8 décembre 2026), plus un
+  // champ : son texte se lit, sa valeur n'existe plus.
+  const libelle = await page.getByLabel("Description 1").innerText();
   assert.ok(
     /chêne mort/i.test(libelle),
     `Le devis ne porte pas la ligne écrite à la main : le champ dit « ${libelle} ».`

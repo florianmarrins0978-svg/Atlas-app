@@ -2,11 +2,27 @@
 
 ## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : CODÉS, PAS SUR `main`
 
-L'allure de ses devis et l'assistant lisent un PDF (`preparerDocumentALire`) ; ses deux logos acceptent un PDF, peint en PNG sur le téléphone (`logoPret`). Le PDF dans le choix ouvre « Fichiers » (§661). Le ticket de Ma TVA prend aussi une facture reçue en PDF, rangée telle quelle et montrée comme une facture au relevé, au comptable, dans le dossier et par l'assistant (§662). Sur `claude/epic-turing-mocctu`, une seule batterie de niveau 3 à autoriser pour les deux. Le croquis d'arrosage et le fond de la fiche de sécurité restent fermés au PDF (`TODO.md`).
+L'allure de ses devis et l'assistant lisent un PDF (`preparerDocumentALire`) ; ses deux logos acceptent un PDF, peint en PNG sur le téléphone (`logoPret`). Le PDF dans le choix ouvre « Fichiers » (§665). Le ticket de Ma TVA prend aussi une facture reçue en PDF, rangée telle quelle et montrée comme une facture au relevé, au comptable, dans le dossier et par l'assistant (§666). Sur `claude/epic-turing-mocctu`, une seule batterie de niveau 3 à autoriser pour les deux. Le croquis d'arrosage et le fond de la fiche de sécurité restent fermés au PDF (`TODO.md`).
 
-## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
+## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
-`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune.
+Sa variante A, sans les outils de B : sur le devis, la description se met en forme depuis un bandeau posé au-dessus du clavier (police, taille, gras, italique, souligné, barré, couleur et arc-en-ciel, surligné, puces, numéros, effacer, annuler, rétablir). La forme vit à côté du texte (`mise_en_forme`, migration 0220) et suit la ligne jusqu'au PDF, à la facture et aux travaux en plus (`ARCHITECTURE.md` §663). Sur `main` le 9 décembre avec les deux lots ci-dessous et l'accessoire lié, une seule batterie verte. Écrans et iPhone pas regardés.
+
+## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+L'enveloppe `.atlas-ligne` se referme par sa rangée de grille au lieu d'un `max-height` écrit en dur ; ses plafonds sont retirés partout (`ARCHITECTURE.md` §661). Sur `main` le 9 décembre, batterie verte. Écrans à regarder : le devis avec une description longue, le retrait d'une ligne (devis, planning, tarifs, accueil).
+
+## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Sa règle : aucune limite de taille au libellé. Il n'y en avait pas ; le PDF (devis, facture, avoir) perdait la fin d'une description plus haute qu'une page, laissait la page 1 vide sous une description seule, et laissait un mot sans espace couvrir les prix. Corrigé dans `document-commun.ts` (`ARCHITECTURE.md` §662), éprouvé par `scripts/test-libelle-sans-limite-pdf.ts`. Même batterie que la ligne longue ci-dessus, sur sa branche.
+
+## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES À CHOISIR, RIEN N'EST CODÉ
+
+`appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case, et ses écritures de clôture en FEC pour le logiciel du cabinet. `appli/soignee/comptable-acces.html` : l'accès permanent, deux côtés, et le rangement chez le comptable (exercice, mois, Ventes, Achats et frais, Banque, recherche, nouveautés) ; ses mois en cours se voient sans se télécharger, un réglage chez l'artisan. Tranché : prorata calculé, un compte de vente par taux. Deux trous relevés : Pour mon comptable ignore la fin d'exercice ; la TVA d'un acompte sur devis dans le FEC, à vérifier (`TODO.md`).
+
+## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Sur `main`, batterie verte ; à juger en dictant. Suite (le lien dit par le modèle, migration 0218) sur `main` le 9 décembre, batterie verte.
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026
 
@@ -19,7 +35,7 @@ Une demi-journée est complète par ses chantiers, ou quand tout le monde est pr
 ## LE ZOOM À DEUX DOIGTS (7 décembre 2026) : BATTERIE VERTE, ÉCRAN REGARDÉ LE 8 DÉCEMBRE
 
 Sa planche choisie : la visionneuse, donc tous les PDF (« Aperçu du PDF » compris), s'agrandit à deux doigts, jusqu'à quatre fois ; l'en-tête et la barre du bas gardent leur taille. Les écrans où il rédige ne s'agrandissent pas, à sa demande (`ARCHITECTURE.md` §655). Batterie commune avec la case patron, verte (`docs/lot-case-patron.md`) ; aperçu pincé regardé le 8 décembre.
-## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
+## LES JOURS TRAVAILLÉS, DE L'INSCRIPTION À AUJOURD'HUI (8 décembre 2026) : SUR SA BRANCHE, BATTERIE À JOUER
 
 Le 7 décembre, décembre comptait 22 jours par salarié, dont dix-sept à venir et les jours d'avant l'inscription. Le compte couvre désormais ce que Cause a vu, et l'écran comme le PDF disent la période. Niveau 3 ; batterie avec son oui. `ARCHITECTURE.md` §660.
 

@@ -35,6 +35,8 @@ import { protegerContreModification } from "./proteger-pdf";
 import { sansAnnotations } from "./attestation-deposee";
 import { annoncerLaLongueurDesPolices, POLICES_ARCHIVABLES } from "./polices-embarquees";
 import { pourLePapier } from "@/lib/texte-pdf";
+import { familleDe, formeDuLibelle, SURLIGNEUR } from "@/lib/mise-en-forme";
+import { descriptionEnLignes, type Graisses, type LignePosee, type PolicesDeLaDescription } from "./description-en-lignes";
 
 // Le moteur commun des pièces que le client reçoit : devis et facture.
 //
@@ -241,12 +243,33 @@ function surLePapier(contenu: string): string {
   return texte;
 }
 
+/**
+ * Un mot plus large que `largeur`, en bouts qui y tiennent. Entier, une adresse
+ * ou un trait de séparation sortait de sa colonne et couvrait la quantité et
+ * les prix (8 décembre 2026).
+ */
+function enBouts(mot: string, police: PDFFont, taille: number, largeur: number): string[] {
+  if (police.widthOfTextAtSize(mot, taille) <= largeur) return [mot];
+  const bouts: string[] = [];
+  let bout = "";
+  for (const lettre of mot) {
+    if (bout && police.widthOfTextAtSize(bout + lettre, taille) > largeur) {
+      bouts.push(bout);
+      bout = lettre;
+    } else {
+      bout += lettre;
+    }
+  }
+  bouts.push(bout);
+  return bouts;
+}
+
 /** Découpe un texte pour qu'aucune ligne ne dépasse `largeur`. */
 function enLignes(texte: string, police: PDFFont, taille: number, largeur: number): string[] {
   const lignes: string[] = [];
   for (const paragraphe of surLePapier(texte).split("\n")) {
     let courante = "";
-    for (const mot of paragraphe.split(/\s+/)) {
+    for (const mot of paragraphe.split(/\s+/).flatMap((m) => enBouts(m, police, taille, largeur))) {
       const essai = courante ? `${courante} ${mot}` : mot;
       if (police.widthOfTextAtSize(essai, taille) > largeur && courante) {
         lignes.push(courante);
@@ -284,7 +307,12 @@ export type TexteTrace = {
   gras: boolean;
 };
 export type TraitTrace = { y: number; de: number; a: number; epaisseur: number; page: number };
-export type ElementTrace = { cle: string; page: number; haut: number; bas: number };
+/**
+ * `suite` : la place d'une ligne plus haute que ce que sa page tenait, sur
+ * une page d'après la sienne. Elle ne commence pas là : un saut « devant »
+ * elle se pose avant son premier morceau.
+ */
+export type ElementTrace = { cle: string; page: number; haut: number; bas: number; suite?: true };
 /** Les espaces posés devant un élément : combien, et la place blanche qu'ils prennent. */
 export type EspaceTrace = { cle: string; n: number; page: number; haut: number; bas: number };
 export type CadreTrace = { x: number; y: number; largeur: number; hauteur: number; page: number };
@@ -318,6 +346,8 @@ export type TraceDocument = {
   elements: ElementTrace[];
   /** Les espaces vraiment posés : l'aperçu y pose leur puce, pour les retirer. */
   espaces: EspaceTrace[];
+  /** Le surligné d'une description : un fond ne laisse pas de texte. */
+  surlignes: CadreTrace[];
   /** Le pied posé : sa page, son haut (cadre de signature compris), son bas. */
   pied: { page: number; haut: number; bas: number } | null;
 };
@@ -336,7 +366,18 @@ type Contexte = {
   teintes: Teintes;
   trace: TraceDocument;
 };
-type Style = { taille?: number; police?: PDFFont; couleur?: RGB };
+type Style = {
+  taille?: number;
+  police?: PDFFont;
+  couleur?: RGB;
+  /** Penché comme le fait le navigateur : aucune police n'a son italique ici. */
+  italique?: boolean;
+  /** Le gras d'une famille de la mise en forme, que `police` seule ne dit pas. */
+  gras?: boolean;
+};
+
+/** La pente de l'italique, celle que Chrome et Safari donnent à une police qui n'en a pas. */
+const PENTE_ITALIQUE = degrees(14);
 
 /** Retrouve le nom hexadécimal d'une couleur posée, pour la consigner. */
 function enHexa(couleur: RGB): string {
@@ -352,6 +393,7 @@ function poser(ctx: Contexte, contenu: string, x: number, y: number, style: Styl
     size: style.taille ?? 9.5,
     font: style.police ?? ctx.sans,
     color: style.couleur ?? ctx.teintes.encre,
+    ...(style.italique ? { ySkew: PENTE_ITALIQUE } : {}),
   });
 }
 
@@ -365,7 +407,7 @@ function ecrire(ctx: Contexte, contenu: string, x: number, y: number, style: Sty
     taille: style.taille ?? 9.5,
     page: ctx.numeroPage,
     couleur: enHexa(style.couleur ?? ctx.teintes.encre),
-    gras: style.police === ctx.sansGras || style.police === ctx.serifGras,
+    gras: style.gras ?? (style.police === ctx.sansGras || style.police === ctx.serifGras),
   });
 }
 
@@ -380,6 +422,89 @@ function ecrireADroite(ctx: Contexte, contenu: string, droite: number, y: number
 function trait(ctx: Contexte, y: number, epaisseur: number, couleur: RGB, de = MARGE, a = DROITE) {
   ctx.page.drawLine({ start: { x: de, y }, end: { x: a, y }, thickness: epaisseur, color: couleur });
   ctx.trace.traits.push({ y, de, a, epaisseur, page: ctx.numeroPage });
+}
+
+// ─── La description d'une ligne, avec sa mise en forme ──────────────────────
+//
+// Sa variante A du 8 décembre 2026 (`src/lib/mise-en-forme.ts`). Le découpage
+// vit dans `description-en-lignes.ts` ; ici, l'encre.
+
+/** Une ligne de description sans forme : un morceau, 9 points, comme avant. */
+function ligneSimple(ctx: Contexte, texte: string): LignePosee {
+  const style = { police: ctx.sans, taille: 9, couleur: null, gras: false, italique: false, souligne: false, barre: false, surligne: false };
+  return { morceaux: [{ texte, style, largeur: 0 }], hauteur: 11, taille: 9, retrait: 0, marque: null };
+}
+
+/** Le surligneur fondu dans le papier : une Factur-X n'a pas droit à la transparence. */
+function teinteDuSurligneur(papier: RGB): RGB {
+  const or = couleurHexa(SURLIGNEUR.hexa);
+  const a = SURLIGNEUR.opacite;
+  return rgb(papier.red * (1 - a) + or.red * a, papier.green * (1 - a) + or.green * a, papier.blue * (1 - a) + or.blue * a);
+}
+
+/** Pose une ligne de description, sa ligne de base en `y`. */
+function poserLaLigne(ctx: Contexte, ligne: LignePosee, gauche: number, y: number) {
+  if (ligne.marque) {
+    const m = ligne.marque;
+    ecrire(ctx, m.texte, gauche + 1, y, { taille: m.style.taille, police: m.style.police, ...(m.style.couleur ? { couleur: couleurHexa(m.style.couleur) } : {}) });
+  }
+  let x = gauche + ligne.retrait;
+  for (const m of ligne.morceaux) {
+    const { style } = m;
+    const encre = style.couleur ? couleurHexa(style.couleur) : ctx.teintes.encre;
+    if (style.surligne) {
+      const cadre = { x, y: y - style.taille * 0.24, largeur: m.largeur, hauteur: style.taille * 1.08, page: ctx.numeroPage };
+      ctx.page.drawRectangle({ x: cadre.x, y: cadre.y, width: cadre.largeur, height: cadre.hauteur, color: teinteDuSurligneur(ctx.teintes.papier) });
+      ctx.trace.surlignes.push(cadre);
+    }
+    // Une ligne sans forme s'écrit exactement comme avant : `{ taille: 9 }`.
+    const forme: Style = { taille: style.taille };
+    if (style.police !== ctx.sans) forme.police = style.police;
+    if (style.couleur) forme.couleur = encre;
+    if (style.italique) forme.italique = true;
+    if (style.gras) forme.gras = true;
+    ecrire(ctx, m.texte, x, y, forme);
+    const epaisseur = Math.max(0.5, style.taille * 0.06);
+    if (style.souligne) trait(ctx, y - style.taille * 0.13, epaisseur, encre, x, x + m.largeur);
+    if (style.barre) trait(ctx, y + style.taille * 0.27, epaisseur, encre, x, x + m.largeur);
+    x += m.largeur;
+  }
+}
+
+/**
+ * Les familles qu'emploient les descriptions de CE document, et elles seules :
+ * un devis en Carlito embarque Carlito, pas les dix-neuf.
+ *
+ * **Un fichier qui manque ne bloque pas le devis** (la règle de `policesDu`) :
+ * ses morceaux s'écrivent dans la police du document, et c'est journalisé.
+ */
+async function policesDesFormes(
+  pdfDoc: PDFDocument,
+  lignes: readonly LigneDocument[],
+  document: { sans: PDFFont; sansGras: PDFFont }
+): Promise<PolicesDeLaDescription> {
+  const cles = new Set<string>();
+  for (const l of lignes) {
+    const forme = formeDuLibelle(l.libelle, l.miseEnForme);
+    for (const b of forme?.blocs ?? []) for (const x of b.bouts) if (x.police) cles.add(x.police);
+  }
+  const dossier = path.join(process.cwd(), "src/server/pdf/polices");
+  const familles = new Map<string, Graisses>();
+  for (const cle of cles) {
+    const famille = familleDe(cle)!;
+    try {
+      const [normal, gras] = await Promise.all(
+        [400, 700].map(async (g) => pdfDoc.embedFont(await readFile(path.join(dossier, `${famille.fichier}-${g}.ttf`)), { subset: false }))
+      );
+      familles.set(cle, { normal, gras });
+    } catch (err) {
+      logger.error("Police d'une description introuvable, écrite dans celle du document", {
+        police: cle,
+        erreur: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
+  return { document: { normal: document.sans, gras: document.sansGras }, familles };
 }
 
 // ─── Petites capitales espacées ─────────────────────────────────────────────
@@ -460,13 +585,19 @@ function poserPapier(ctx: Contexte) {
   ctx.trace.fonds.push({ page: ctx.numeroPage, couleur: ctx.teintes.papierEcrit });
 }
 
+/** L'ordonnée où reprend le contenu d'une page ouverte en cours de route. */
+const Y_PAGE_SUIVANTE = HAUTEUR - MARGE - 20;
+/** Ce que prennent, en haut d'une page, l'en-tête des colonnes et le titre des suppléments. */
+const HAUTEUR_EN_TETE_TABLEAU = 26;
+const HAUTEUR_TITRE_BLOC = 15;
+
 /** Ouvre une page de plus et rend l'ordonnée où reprendre le contenu. */
 function pageSuivante(ctx: Contexte): number {
   ctx.page = ctx.pdfDoc.addPage([LARGEUR, HAUTEUR]);
   ctx.numeroPage += 1;
   ctx.trace.pages = ctx.numeroPage;
   poserPapier(ctx);
-  return HAUTEUR - MARGE - 20;
+  return Y_PAGE_SUIVANTE;
 }
 
 // ─── Ce que toute pièce porte, et ce qui la distingue ───────────────────────
@@ -515,6 +646,12 @@ export type LigneDocument = {
    * documents d'avant, et d'un devis, qui n'a qu'un bloc par construction.
    */
   supplement?: boolean | null;
+  /**
+   * La mise en forme de la description (migration 0204), telle que la base la
+   * garde. Elle ne s'applique que si son texte redonne `libelle`
+   * (`formeDuLibelle`) : sinon la description s'écrit en texte simple.
+   */
+  miseEnForme?: unknown;
 };
 
 export type DonneesDocument = {
@@ -1047,13 +1184,14 @@ async function composerUneFois(
   // une, c'est-à-dire chez lui et pas ici.
   pdfDoc.registerFontkit(fontkit);
   const polices = await policesDu(pdfDoc, options.allure, options.archivable);
+  const policesDescription = await policesDesFormes(pdfDoc, data.lignes, polices);
   const ctx: Contexte = {
     pdfDoc,
     page: pdfDoc.addPage([LARGEUR, HAUTEUR]),
     numeroPage: 1,
     ...polices,
     teintes: teintesDe(options.allure),
-    trace: { pages: 1, textes: [], traits: [], cadres: [], fonds: [], logos: [], signatures: [], elements: [], espaces: [], pied: null },
+    trace: { pages: 1, textes: [], traits: [], cadres: [], fonds: [], logos: [], signatures: [], elements: [], espaces: [], surlignes: [], pied: null },
   };
   poserPapier(ctx);
 
@@ -1100,8 +1238,8 @@ async function composerUneFois(
   };
 
   /** Ce que l'aperçu lira : la place d'un élément, à 11 points au-dessus de sa ligne de base. */
-  const consigner = (cle: string, yDebut: number) => {
-    ctx.trace.elements.push({ cle, page: ctx.numeroPage, haut: yDebut + 11, bas: y + 11 });
+  const consigner = (cle: string, yDebut: number, suite = false) => {
+    ctx.trace.elements.push({ cle, page: ctx.numeroPage, haut: yDebut + 11, bas: y + 11, ...(suite ? { suite: true as const } : {}) });
     enHautDePage = false;
   };
 
@@ -1374,9 +1512,8 @@ async function composerUneFois(
         ecrireEspaceADroite(ctx, "TOTAL TTC", xTtc, y, APPROCHE_ETIQUETTE, enTeteColonne);
       }
     }
-    y -= 9;
-    trait(ctx, y, 1.2, ctx.teintes.encre);
-    y -= 17;
+    trait(ctx, y - 9, 1.2, ctx.teintes.encre);
+    y -= HAUTEUR_EN_TETE_TABLEAU;
   };
   enTeteTableau();
 
@@ -1394,6 +1531,8 @@ async function composerUneFois(
   ].filter((b) => b.lignes.length > 0);
   const montrerBlocs = blocs.length > 1 && !options.sansChiffrage;
   let rangDeLaLigne = 0;
+  /** La page de la dernière ligne posée : une ligne qui en change ouvre le tableau de sa page. */
+  let pageDeLaLignePrecedente = 0;
 
   for (const bloc of blocs) {
     // Le titre du bloc des suppléments se REDESSINE à chaque nouvelle page :
@@ -1405,7 +1544,7 @@ async function composerUneFois(
         police: ctx.sansGras,
         couleur: ctx.teintes.titrePartie,
       });
-      y -= 15;
+      y -= HAUTEUR_TITRE_BLOC;
     };
     if (montrerBlocs && bloc.supplement) {
       if (y - 34 < PLANCHER) {
@@ -1422,51 +1561,91 @@ async function composerUneFois(
       rangDeLaLigne += 1;
       // Sans colonnes de prix, le libellé dispose de toute la feuille.
       const largeurLibelle = options.sansChiffrage ? DROITE - MARGE : largeurLibelleChiffree;
-      const lignesLibelle = enLignes(ligne.libelle, ctx.sans, 9, largeurLibelle);
-      const hauteurLigne = Math.max(lignesLibelle.length, 1) * 11 + 19;
-      // Une ligne ne se coupe jamais en deux : elle passe entière à la page
+      const forme = formeDuLibelle(ligne.libelle, ligne.miseEnForme);
+      const lignesLibelle: LignePosee[] = forme
+        ? descriptionEnLignes(forme, policesDescription, largeurLibelle, surLePapier)
+        : enLignes(ligne.libelle, ctx.sans, 9, largeurLibelle).map((texte) => ligneSimple(ctx, texte));
+      const hauteurLigne = lignesLibelle.reduce((h, l) => h + l.hauteur, 0) + 19;
+      const tableauDeLaPage = () => {
+        y = pageSuivante(ctx);
+        enHautDePage = true;
+        enTeteTableau();
+        titreBloc(true);
+      };
+      // Une ligne qui ne tient plus en bas de page passe entière à la
       // suivante, en-tête de colonnes redessiné pour qu'on sache encore ce
-      // qu'on lit.
+      // qu'on lit, quand elle y tiendrait. Plus haute qu'une page, elle se
+      // coupe de toute façon : passer ne laisserait qu'un blanc, ou un
+      // tableau vide si elle ouvre celui de sa page. Elle ne passe alors que
+      // si son premier texte n'a plus la place.
+      const placeDUnePageNeuve =
+        Y_PAGE_SUIVANTE - HAUTEUR_EN_TETE_TABLEAU - (montrerBlocs && bloc.supplement ? HAUTEUR_TITRE_BLOC : 0) - PLANCHER;
+      const entiereAilleurs = hauteurLigne <= placeDUnePageNeuve && pageDeLaLignePrecedente === ctx.numeroPage;
       if (sauterSiDemande(cle)) {
         enTeteTableau();
         titreBloc(true);
       } else {
         espacerSiDemande(cle, hauteurLigne);
-        if (y - hauteurLigne < PLANCHER) {
-          y = pageSuivante(ctx);
-          enHautDePage = true;
-          enTeteTableau();
-          titreBloc(true);
-        }
+        if (y - hauteurLigne < PLANCHER && (entiereAilleurs || y - 30 < PLANCHER)) tableauDeLaPage();
       }
       const yDebutLigne = y;
-      lignesLibelle.forEach((l, i) => ecrire(ctx, l, MARGE, y - i * 11, { taille: 9 }));
-      if (!options.sansChiffrage) {
-        // « 3 », jamais « 3.00 » ; l'unité dans SA colonne, centrée — et « u »
-        // quand il n'en a posé aucune (sa demande du 15 septembre 2026).
-        ecrireADroite(ctx, quantiteLisible(ligne.quantite), xQte, y, { taille: 9 });
-        ecrireCentre(uniteDeLaLigne(ligne.unite), xUnite, y, { taille: 9 });
-        // **« À chiffrer » ne se lit plus sur le seul drapeau** — sa capture du
-        // 31 août 2026 : ce qui est imprimé fait toujours le total imprimé.
-        if (ligneAttendSonPrix({ libelle: ligne.libelle, montant: ligne.montant, aChiffrer: ligne.aChiffrer })) {
-          // Ni prix, ni total : il n'y en a pas. Écrire « 0,00 € » serait
-          // annoncer un travail gratuit (26 août 2026).
-          ecrireADroite(ctx, "à chiffrer", xNet, y, { taille: 9, police: ctx.sansGras });
-        } else {
-          ecrireADroite(ctx, formatMontant(ligne.prixUnitaire, data.devise), xPrix, y, { taille: 9 });
-          // Un travail ajouté sur la facture n'a pas reçu la remise du devis.
-          if (remiseCourte && recoitLaRemise(ligne)) ecrireCentre(remiseCourte, xRem, y, { taille: 9 });
-          ecrireADroite(ctx, formatMontant(p.net, data.devise), xNet, y, { taille: 9 });
-          if (colonnesDeTva) {
-            ecrireCentre(tauxCourt(p.taux), xTaux, y, { taille: 9 });
-            ecrireADroite(ctx, formatMontant(p.ttc, data.devise), xTtc, y, { taille: 9, police: ctx.sansGras });
+      // Les montants se posent en face du premier mot, sur sa page, et après
+      // ses textes : une ligne qui tient sur sa page s'écrit au point près
+      // comme avant (`test-fiche-chantier-pdf.ts`). Sur la ligne de base du
+      // premier mot : plus grand que 9 points, il descend, et eux avec lui.
+      const yMontants = yDebutLigne - (lignesLibelle[0].hauteur - 11);
+      const poserLesMontants = () => {
+        if (!options.sansChiffrage) {
+          // « 3 », jamais « 3.00 » ; l'unité dans SA colonne, centrée — et « u »
+          // quand il n'en a posé aucune (sa demande du 15 septembre 2026).
+          ecrireADroite(ctx, quantiteLisible(ligne.quantite), xQte, yMontants, { taille: 9 });
+          ecrireCentre(uniteDeLaLigne(ligne.unite), xUnite, yMontants, { taille: 9 });
+          // **« À chiffrer » ne se lit plus sur le seul drapeau** — sa capture du
+          // 31 août 2026 : ce qui est imprimé fait toujours le total imprimé.
+          if (ligneAttendSonPrix({ libelle: ligne.libelle, montant: ligne.montant, aChiffrer: ligne.aChiffrer })) {
+            // Ni prix, ni total : il n'y en a pas. Écrire « 0,00 € » serait
+            // annoncer un travail gratuit (26 août 2026).
+            ecrireADroite(ctx, "à chiffrer", xNet, yMontants, { taille: 9, police: ctx.sansGras });
+          } else {
+            ecrireADroite(ctx, formatMontant(ligne.prixUnitaire, data.devise), xPrix, yMontants, { taille: 9 });
+            // Un travail ajouté sur la facture n'a pas reçu la remise du devis.
+            if (remiseCourte && recoitLaRemise(ligne)) ecrireCentre(remiseCourte, xRem, yMontants, { taille: 9 });
+            ecrireADroite(ctx, formatMontant(p.net, data.devise), xNet, yMontants, { taille: 9 });
+            if (colonnesDeTva) {
+              ecrireCentre(tauxCourt(p.taux), xTaux, yMontants, { taille: 9 });
+              ecrireADroite(ctx, formatMontant(p.ttc, data.devise), xTtc, yMontants, { taille: 9, police: ctx.sansGras });
+            }
           }
         }
-      }
-      y -= Math.max(lignesLibelle.length, 1) * 11 + 7;
+      };
+      // **La description n'a pas de limite** (sa demande du 8 décembre 2026 :
+      // « des patrons vont tout écrire dans une seule case »). Plus haute que
+      // ce que la page tient, elle continue sur la suivante ; elle sortait
+      // sinon du bas de la feuille, et sa fin était perdue. Le trait ne se
+      // pose qu'à sa fin : une ligne sans trait en bas de page continue.
+      let yDuMorceau = yDebutLigne;
+      let suite = false;
+      lignesLibelle.forEach((ligneDePapier, i) => {
+        // Sous le dernier texte, la place de son trait ; sous les autres, de
+        // quoi ne pas toucher le numéro de page.
+        const dessous = i === lignesLibelle.length - 1 ? 30 : 8;
+        const plusBas = ligneDePapier.hauteur - 11;
+        if (i > 0 && y - plusBas - dessous < PLANCHER) {
+          if (!suite) poserLesMontants();
+          consigner(cle, yDuMorceau, suite);
+          tableauDeLaPage();
+          yDuMorceau = y;
+          suite = true;
+        }
+        poserLaLigne(ctx, ligneDePapier, MARGE, y - plusBas);
+        y -= ligneDePapier.hauteur;
+      });
+      if (!suite) poserLesMontants();
+      y -= 7;
       trait(ctx, y, 0.7, ctx.teintes.traitClair);
       y -= 12;
-      consigner(cle, yDebutLigne);
+      consigner(cle, yDuMorceau, suite);
+      pageDeLaLignePrecedente = ctx.numeroPage;
     }
   }
 

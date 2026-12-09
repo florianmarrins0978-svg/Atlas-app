@@ -7,6 +7,7 @@ import PointsQuiSoufflent from "@/components/atlas/PointsQuiSoufflent";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import ZoomDuDocument from "@/components/atlas/ZoomDuDocument";
 import type { PDFPageProxy } from "pdfjs-dist";
+import type { ElementTrace } from "@/server/pdf/document-commun";
 import { PIXELS_MAX_PAR_TOILE, definitionDeLaToile } from "@/lib/zoom-du-document";
 import {
   ajouterUnEspaceAction,
@@ -65,7 +66,9 @@ import {
  * avant d'écrire, et son refus se lit à la place du bouton.
  */
 
-type ElementMisEnPage = { cle: string; page: number; haut: number; bas: number };
+// La forme que le PDF consigne, lue telle quelle : recopiée, elle ignorait la
+// suite d'une ligne coupée entre deux pages (8 décembre 2026).
+type ElementMisEnPage = ElementTrace;
 type EspaceMisEnPage = ElementMisEnPage & { n: number };
 type MiseEnPageLue = {
   modifiable: boolean;
@@ -325,9 +328,12 @@ export default function VisionneusePdf({
   const premierDeLaPage = (numero: number) => mise?.elements.find((e) => e.page === numero) ?? null;
   // « Déjà en haut d'une page » : la première ligne d'une page qui n'est pas
   // la première. Sur la page 1, couper avant la première ligne envoie encore
-  // le tableau à la page 2, et c'est son droit.
+  // le tableau à la page 2, et c'est son droit. La suite d'une ligne coupée
+  // ouvre sa page sans que la ligne y commence : couper devant elle reste utile.
   const choisiEnHaut =
-    !!choisi && !!mise && mise.elements.some((e) => e.cle === choisi && e.page > 1 && premierDeLaPage(e.page)?.cle === choisi);
+    !!choisi &&
+    !!mise &&
+    mise.elements.some((e) => e.cle === choisi && !e.suite && e.page > 1 && premierDeLaPage(e.page)?.cle === choisi);
   const choisiSaute = !!choisi && !!mise?.sauts.includes(choisi);
   const choisiEspace = !!choisi && !!mise?.espaces.some((e) => e.cle === choisi);
   const refusDuChoisi = refusEspace && refusEspace.cle === choisi ? refusEspace.raison : null;

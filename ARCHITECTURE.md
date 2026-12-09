@@ -39450,7 +39450,79 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 
 **Ce qui reste ouvert** : le planning ne compte pas (un jour au dépôt est travaillé, sa règle du 5 novembre). Éprouvé par `scripts/test-jours-travailles.ts` (vu rouge : 22 au lieu de 5, puis 22 au lieu de 4) et `scripts/test-jours-travailles-repo.ts` (ses entreprises vieillies avant novembre, plus une inscrite le 18 novembre : neuf jours).
 
-## §661 : Un document à lire entre en photo ou en PDF ; un logo en PDF devient un PNG sur le téléphone
+## §661 : L'enveloppe d'une ligne qu'on retire se referme par sa rangée de grille, sans plafond écrit
+
+**Sa capture du 8 décembre 2026** : *« quand j'écris dans une ligne avec beaucoup de mots, la ligne pour marquer le prix disparaît »*. Trois arbres décrits en douze lignes sur une ligne du devis : la quantité se voyait, l'unité, le prix et le montant non.
+
+**La racine.** `.atlas-ligne` se refermait en animant `max-height` jusqu'à zéro, avec `overflow: hidden`. Une transition de `max-height` doit partir d'un nombre : chaque écran en écrivait un (`LigneRetirable` 170 px d'office, 70 pour les tarifs et les informations, 64 pour le planning, 420 sur la ligne du devis), et tout ce qui dépassait était masqué au repos. Aucun nombre ne pouvait être juste, puisque c'est lui qui écrit la description.
+
+| Décision | Pourquoi |
+|---|---|
+| **l'enveloppe est une grille d'une rangée, `1fr` au repos, `0fr` retirée**, et c'est `grid-template-rows` qui se transitionne | `1fr` vaut la hauteur du contenu, quelle qu'elle soit : plus aucun plafond à deviner. Chrome 107, Safari 16 et Firefox 66 animent la rangée |
+| **`.atlas-chute` porte `min-height: 0`** | sans lui, la rangée ne descend pas sous la hauteur de son contenu, et la ligne retirée garderait sa place |
+| **`overflow: hidden` reste sur l'enveloppe, qui ne bouge pas** | c'est elle qui coupe le contenu qui tombe (`translateY(46px)`) ; posé sur la chute, il descendrait avec elle |
+| **`grid-template-columns: minmax(0, 1fr)`** | une colonne de grille `auto` grandirait à la largeur minimale du contenu (la colonne qui glisse de `LigneRetirable`) ; celle-ci reste la largeur de l'enveloppe, comme le bloc d'avant |
+| **`hauteurMax` retiré de `LigneRetirable`** et de ses quatre appelants, `maxHeight: 420` retiré du devis, `!important` retiré de `[data-retiree="oui"]` | il n'écrasait plus qu'un style en ligne qui n'existe plus |
+| **le saut de page du devis passe dans `.atlas-chute`** | un second enfant de l'enveloppe ouvrirait une rangée implicite qui ne se refermerait pas ; il tombe désormais avec sa ligne |
+
+Éprouvé par `scripts/test-ligne-retirable-entiere.ts` (sa description, la vraie feuille compilée, 390 px : vu rouge, 199 px cachés ; le retrait vu rouge quand la transition est retirée) et, sur le devis, par le cas ajouté à `scripts/test-saisie-ne-retire-pas-la-ligne-e2e.ts`.
+
+## §662 : La description d'une ligne n'a pas de limite, et le papier la tient entière
+
+**Sa demande du 8 décembre 2026** : *« je ne veux pas de limite de taille pour le libellé, parce qu'il y a des patrons qui vont tout écrire dans une seule case ; et il faut aussi aller vérifier que sur la facture, ça ne crée pas un défaut »*. **Aucune limite ne s'ajoute donc au libellé**, ni à la saisie, ni en base, ni à l'envoi : ce n'est pas un oubli, c'est sa règle.
+
+**Ce qui était déjà vrai** : `lignes_prix`, `lignes_devis` et `lignes_facture` portent `libelle` en `text` sans contrainte de longueur ; aucune action ni aucun dépôt ne la borne ; l'écran de la facture l'écrit entière (`whitespace-pre-line break-words`) ; Factur-X la normalise sans la couper ; l'Urssaf ne la reçoit pas.
+
+**Le défaut était sur le papier**, que le devis, la facture, l'avoir et le contrat partagent (`document-commun.ts`), et il en avait trois formes :
+
+| Ce qu'il voyait | La racine | Ce qui la remplace |
+|---|---|---|
+| au-delà d'une page de texte (≈ 5 800 caractères), la fin de la description sortait du bas de la feuille, perdue | « une ligne ne se coupe jamais » : elle passait entière à la page suivante, puis s'y écrivait quelle que soit sa hauteur | elle **continue** sur la page suivante, en-tête des colonnes redessiné ; le trait ne se pose qu'à sa fin |
+| seule dans son tableau (≈ 3 600 caractères), la page 1 n'avait qu'un tableau vide | la même règle, appliquée à la ligne qui ouvre le tableau de sa page | une ligne ne passe entière que si elle **tiendrait** sur une page neuve **et** qu'une autre ligne est déjà posée sur sa page ; sinon elle commence où elle arrive |
+| un mot sans espace (une adresse, un trait de séparation) couvrait la quantité et les prix | `enLignes` ne coupait qu'aux espaces | `enBouts` coupe un mot plus large que la colonne, lettre à lettre |
+
+| Décision | Pourquoi |
+|---|---|
+| **une ligne qui tient sur une page ne se coupe toujours pas** | la règle d'avant tient pour tout ce qu'elle savait tenir ; une facture ordinaire sort au point près comme avant (`test-fiche-chantier-pdf.ts`, empreinte inchangée) |
+| **les montants se posent en face du premier mot, après les textes de sa page** | sur la première page de la ligne, et dans l'ordre d'avant, d'où l'empreinte inchangée |
+| **chaque morceau se consigne sur sa page, sous la même clé ; ceux d'après le premier portent `suite`** | l'aperçu de la mise en page dessine la place de la ligne sur chaque page ; un morceau `suite` en haut d'une page n'est pas « déjà en haut » : couper devant la ligne reste utile (`VisionneusePdf.tsx` lit désormais `ElementTrace` au lieu d'en recopier la forme) |
+| **la place d'une page neuve se calcule sur les mêmes constantes que la page** | `Y_PAGE_SUIVANTE`, `HAUTEUR_EN_TETE_TABLEAU`, `HAUTEUR_TITRE_BLOC` : celles que `pageSuivante`, l'en-tête des colonnes et le titre des suppléments emploient, et non une copie |
+
+Éprouvé par `scripts/test-libelle-sans-limite-pdf.ts` (facture et devis, vu rouge sur les quatre défauts avant la correction), et regardé : la facture rendue page par page (pdftoppm), une description de 6 000 caractères entre deux lignes courtes. **Pas regardé ici** : l'écran de la facture et celui des travaux en plus avec une telle description, qui demandent un serveur (son « oui »).
+
+## §663 : La description mise en forme vit à côté de son texte, jamais à sa place
+
+**Sa réponse du 8 décembre 2026**, sur la planche `appli/devis-mise-en-forme.html` : *« Parfait, code ça, pas besoin d'autres boutons ! »* C'est la variante A, celle de Word : police, taille, gras, italique, souligné, barré, couleur (quatre, trois récentes, et l'arc-en-ciel), surligné, puces, numéros, effacer, annuler et rétablir. Rien de la variante B (unités, « Corriger »).
+
+| Décision | Pourquoi |
+|---|---|
+| **`libelle` reste du texte simple ; la forme vit dans `mise_en_forme` (jsonb, NULL), sur `lignes_prix`, `lignes_devis`, `lignes_facture`** (migration 0220), et dans le jsonb de l'avoir | la Factur-X, l'IA, la recherche, les leçons de prix et le planning lisent `libelle` tel qu'avant ; aucun d'eux n'a à apprendre une forme |
+| **une liste de morceaux et de drapeaux, jamais du HTML**, relue par `lireMiseEnForme` contre une liste fermée (familles, tailles, couleur `#rrggbb`) | du HTML se peindrait à l'écran du client et au PDF : c'est une porte d'injection, et le PDF ne sait pas le lire |
+| **le texte gagne** : `formeDuLibelle(libelle, brut)` ne rend la forme que si son texte redonne exactement `libelle` | l'IA, la dictée ou la reprise des prix réécrivent le libellé sans connaître sa forme ; une forme périmée habillerait des mots qui ne sont plus les siens. La ligne retombe alors en texte simple, sans erreur, et aucune contrainte en base ne l'impose (une réécriture ne doit pas échouer à cause de sa forme) |
+| **`undefined` veut dire « pas touché »** dans `reecrireLigne` et `insererLigne`, et l'écran n'envoie la forme que depuis la fin de saisie de la description | les autres cases (quantité, prix) s'enregistrent sans elle ; un `null` envoyé par elles effacerait la mise en forme |
+| **`appliquerRetouchesAction` rend `miseEnForme` avec ses lignes** | l'écran du devis se recale sur ce que l'action rend ; sans elle, la forme disparaissait de l'écran, et la saisie suivante l'effaçait en base |
+| **l'édition passe par `execCommand` sur une case `contenteditable`, puis se RELIT** (`lireLaZone`) en morceaux | c'est le seul moteur d'édition riche que Safari sur iPhone tient avec son clavier, sa loupe et sa sélection ; le DOM n'est jamais enregistré, seule sa relecture l'est, et la case se repeint depuis le modèle par `createElement` et `textContent`, jamais `innerHTML` |
+| **Noir et « Celle d'aujourd'hui » posent une valeur de passage** (`VALEUR_DE_PASSAGE`, `#010203` et `cause-sans-police`), aussitôt retirée par `retirerLePassage` | `execCommand` ne sait pas retirer une couleur ou une police, seulement en poser une. Noir est donc l'**encre** (`encre: true`) : il ôte la couleur, et le texte suit la charte, lisible sur Nuit et Sylve où un noir écrit serait invisible |
+| **la sortie de la case se décide sans minuterie** : le bandeau marque `pointerdown`, le `blur` lit `relatedTarget`, et un `pointerdown` hors de la case et du bandeau le referme | un `setTimeout` qui attend le bandeau fermait trop tôt sur un téléphone lent (§4 quater) |
+| **annuler et rétablir ont leur propre pile** (instantanés du modèle et du curseur), qui intercepte `historyUndo` et `historyRedo` | la pile du navigateur perd les gestes de taille et de police que le bandeau reconstruit ; deux piles divergeraient |
+| **Retour arrière sur un saut de ligne le change en espace** (la règle `apresEffacement` du détail de ligne, rejouée par `insertText`) ; **coller ne colle que du texte** | la règle d'avant tenait sur un `<textarea>` ; une forme collée depuis un site apporterait des styles hors de la liste fermée |
+| **les polices de la mise en forme sont servies par `/api/polices`**, depuis `src/server/pdf/polices/`, la même liste que le PDF embarque (`FAMILLES_MISE_EN_FORME`) | la case montre la police que le PDF écrira, sans copie dans `public/` qui pourrait diverger. Quatorze familles neuves, toutes OFL 1.1, réduites au latin étendu sauf Lora (nom de police réservé) : `src/server/pdf/polices/AUTEURS.md` |
+| **le geste « glisser une ligne » reconnaît la case comme un champ** (`[contenteditable]` dans `useGlisserLesLignes.ts`, comme `GesteRetour.tsx`) | il ne laissait passer que `input` et `textarea` : à la souris, il retenait l'appui sur la description, la case ne prenait pas la main, et le prix tapé juste avant ne partait jamais (la facture sortait à 0 €, « Envoyer » éteint) ; au doigt, un appui long pour choisir des mots aurait soulevé la ligne. Trouvé par la batterie du 8 décembre au soir ; `test-glisser-une-ligne-e2e.ts` le tient, vu rouge avant |
+| **le PDF, la facture et les travaux en plus lisent la forme** (`description-en-lignes.ts`, `TexteMisEnForme.tsx`) ; l'avoir la reçoit avec ses lignes et la perd dès qu'il réécrit le texte | le client lit ce que l'artisan a écrit, sur l'écran comme sur le papier |
+
+Éprouvé ici par `scripts/test-mise-en-forme.ts` (la relecture, le texte qui gagne, le spectre aller et retour, Noir et la valeur de passage refusée en base) et `scripts/test-mise-en-forme-pdf.ts`. **Pas éprouvé ici, sur sa consigne « pas de batterie »** : la migration sur une base, les écrans, les suites navigateur adaptées (`innerText` au lieu de `inputValue`), et Safari sur iPhone.
+
+## §664 : Le modèle dit quel travail un accessoire sert, et le lien se garde en base
+
+**8 décembre 2026.** Le rattachement par les mots (§657) laissait retomber sur la première ligne une évacuation qui ne nommait pas son travail. Le modèle, lui, comprend la phrase : l'information existait à la lecture et se perdait à l'écriture.
+
+**Trois étages, chacun à sa place** : l'extraction rend `accompagne`, le libellé du travail tel qu'il l'a écrit ; `liensDAccompagnement` (`src/lib/accessoire-et-son-travail.ts`, pure) le change en identifiant, seulement s'il désigne UN travail non accessoire de la même dictée ; `confirmerBrouillon` le pose (`prestations.accompagne_id`, migration 0218), sans jamais remplacer un lien déjà là ni toucher une prestation qu'il a corrigée. `lignesVendables` lit la colonne d'abord, comme pour la nature ; les mots ne servent plus qu'à la lecture sans modèle et aux prestations d'avant.
+
+**La migration est un EXPAND seul** : colonne vide, renvoi composite `(accompagne_id, entreprise_id)` vers `prestations(id, entreprise_id)` avec `ON DELETE SET NULL ("accompagne_id")` (le piège de 0056), et une contrainte qui refuse le lien vers soi. Toutes les lignes existantes valent NULL : rien à prouver sur une base habitée, rien sous FORCE RLS.
+
+**Écarté** : un rang dans la dictée plutôt que le libellé (un modèle se trompe plus souvent d'un rang que d'un nom qu'il vient d'écrire), et une fusion approximative des noms (une ressemblance rangerait au hasard).
+
+## §665 : Un document à lire entre en photo ou en PDF ; un logo en PDF devient un PNG sur le téléphone
 
 *8 décembre 2026, sa demande : « au moment d'apporter un devis, ce qu'il faudrait, c'est pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo, là on peut juste importer des photos ».* Son devis d'un autre logiciel est un PDF reçu par courriel ; pour que Cause en reprenne l'allure, il devait l'imprimer puis le photographier.
 
@@ -39466,17 +39538,17 @@ Pas de planche pour ce geste, et c'est une décision : il recopie à l'identique
 | **le PDF dans `accept`** (`ACCEPT_PHOTOS_OU_PDF`, `ACCEPT_LOGO`) | c'est aussi ce qui ouvre « Fichiers » sur son Android : une liste d'images seules n'ouvrait que les photos (son constat). Le HEIC reste hors liste, l'iPhone convertit alors en JPEG |
 | **les boutons gardent leur nom** (« Photographier mon devis ») | une demande de capacité ne change pas le texte d'un écran sans qu'il l'ait vu |
 
-**Restent fermés au PDF, délibérément** (`TODO.md`) : ~~le ticket de Ma TVA~~ (ouvert le soir même, §662), le croquis d'arrosage (`.claude/rules/arrosage.md`), le fond du croquis de la fiche de sécurité (la même peinture que le logo le permettrait). Éprouvé par `test-document-a-lire.ts`, `test-logo-depuis-un-pdf.ts` et `test-logo-pdf-au-navigateur.ts`.
+**Restent fermés au PDF, délibérément** (`TODO.md`) : ~~le ticket de Ma TVA~~ (ouvert le soir même, §666), le croquis d'arrosage (`.claude/rules/arrosage.md`), le fond du croquis de la fiche de sécurité (la même peinture que le logo le permettrait). Éprouvé par `test-document-a-lire.ts`, `test-logo-depuis-un-pdf.ts` et `test-logo-pdf-au-navigateur.ts`.
 
-## §662 : Le ticket de Ma TVA peut être une facture reçue en PDF ; sa nature se lit dans sa clé
+## §666 : Le ticket de Ma TVA peut être une facture reçue en PDF ; sa nature se lit dans sa clé
 
-*Sa demande du 8 décembre 2026, le soir du §661 : « pour le ticket Ma TVA, c'est pareil. Il faut qu'on puisse y mettre un PDF si besoin. Car si la facture nous a été envoyée en PDF, il faut pouvoir le joindre. »*
+*Sa demande du 8 décembre 2026, le soir du §665 : « pour le ticket Ma TVA, c'est pareil. Il faut qu'on puisse y mettre un PDF si besoin. Car si la facture nous a été envoyée en PDF, il faut pouvoir le joindre. »*
 
 Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la page du comptable, le dossier PDF, l'assistant, l'export. Tous supposaient une photo.
 
 | Décision | Pourquoi |
 |---|---|
-| **le ticket passe la porte des documents** (`preparerDocumentALire`), qui rend désormais octets, extension et nature | une seule porte pour « photo ou PDF » ; la photo y passe toujours par `preparerPhotoEntrante`. Le §661 disait « rien n'est rangé » : c'était vrai pour l'allure et l'assistant, le ticket, lui, est lu ET rangé |
+| **le ticket passe la porte des documents** (`preparerDocumentALire`), qui rend désormais octets, extension et nature | une seule porte pour « photo ou PDF » ; la photo y passe toujours par `preparerPhotoEntrante`. Le §665 disait « rien n'est rangé » : c'était vrai pour l'allure et l'assistant, le ticket, lui, est lu ET rangé |
 | **un PDF est rangé tel quel, en « .pdf »**, et n'a jamais de ticket nettoyé (`ticketNet` ignoré) | Cause ne réécrit pas un PDF ; une facture reçue par courriel est déjà nette |
 | **sa nature se lit dans sa clé** (`natureDeLaCle`, `src/lib/type-de-fichier.ts`), pas dans une colonne neuve | l'extension est posée par le serveur depuis une liste écrite dans le code (même raison que `typeDepuisCle`). Une colonne dirait la même chose que la clé, et les deux pourraient diverger ; et pas de migration, donc rien à transiter |
 | **`pieceDeLaLigne` rend « pdf » pour un ticket PDF** ; la page du comptable lit la nature au même endroit | le relevé, la page du comptable et le dossier savaient déjà montrer une facture PDF (« Ouvrir la facture », « Facture d'origine ») : il suffisait de leur dire ce qu'est le ticket |
@@ -39484,7 +39556,6 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 | **l'assistant l'ouvre dans la visionneuse**, par `/termines/tva/ticket/[id]/pdf` (la route d'à côté, réexportée) | la visionneuse n'accepte qu'une adresse en `/pdf` ; c'est le modèle de `reglages/fournisseurs/devis/[id]/pdf` |
 | **la prise du ticket laisse passer un PDF tout droit** (`estUnPdf`, déplacé dans `type-de-fichier.ts`) | ni coins ni flou sur un PDF ; le serveur le reconnaît à ses octets |
 | **la feuille de l'achat dit « Facture en PDF » et ne demande plus de « garder le papier »** | une facture reçue en PDF n'a pas de papier : le PDF est l'original, rangé tel quel. Seuls les mots changent, aux mêmes places |
-| **« Scanner un ticket » garde son nom** | une demande de capacité ne change pas le texte d'un bouton sans qu'il l'ait vu (comme au §661) |
+| **« Scanner un ticket » garde son nom** | une demande de capacité ne change pas le texte d'un bouton sans qu'il l'ait vu (comme au §665) |
 
 Éprouvé par `test-ticket-en-pdf.ts`, `test-document-a-lire.ts`, `test-dossier-comptable-pdf.ts` (un ticket PDF prend sa page), et au navigateur par le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF sans type, tirée de « Fichiers », rangée octet pour octet). Le contrôle `test-photos-acceptees.ts` accepte `ACCEPT_PHOTOS_OU_PDF`, bâtie sur `ACCEPT_PHOTOS` : il exige toujours la constante partagée.
-

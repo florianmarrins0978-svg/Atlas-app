@@ -63,6 +63,12 @@ const SURVEILLES = [
   // La barre de la main d'œuvre (27 octobre 2026) : ses cinq pastels sont des
   // jetons fixes (`pastelsMainOeuvre`), ses ombres des voiles d'encre.
   "src/components/atlas/RepartirLaMainOeuvre.tsx",
+  // La mise en forme des descriptions (8 décembre 2026) : ses couleurs sont
+  // celles qu'il choisit (`SES_COULEURS`, l'arc-en-ciel calculé), jamais
+  // écrites dans l'écran ; le bandeau se peint sur les jetons.
+  "src/app/chantiers/[id]/devis-complet/BandeauMiseEnForme.tsx",
+  "src/app/chantiers/[id]/devis-complet/DescriptionMiseEnForme.tsx",
+  "src/components/atlas/TexteMisEnForme.tsx",
 ];
 
 /**
