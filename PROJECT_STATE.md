@@ -1,14 +1,14 @@
 # État du projet
 
-## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
-Sa variante A, sans les outils de B : sur le devis, la description se met en forme depuis un bandeau posé au-dessus du clavier (police, taille, gras, italique, souligné, barré, couleur et arc-en-ciel, surligné, puces, numéros, effacer, annuler, rétablir). La forme vit à côté du texte (`mise_en_forme`, migration 0220) et suit la ligne jusqu'au PDF, à la facture et aux travaux en plus (`ARCHITECTURE.md` §663). Sur `claude/gallant-johnson-beqkt5`, avec les deux lots ci-dessous : une batterie pour les trois, sur son « oui ». Écrans et iPhone pas regardés.
+Sa variante A, sans les outils de B : sur le devis, la description se met en forme depuis un bandeau posé au-dessus du clavier (police, taille, gras, italique, souligné, barré, couleur et arc-en-ciel, surligné, puces, numéros, effacer, annuler, rétablir). La forme vit à côté du texte (`mise_en_forme`, migration 0220) et suit la ligne jusqu'au PDF, à la facture et aux travaux en plus (`ARCHITECTURE.md` §663). Sur `main` le 9 décembre avec les deux lots ci-dessous et l'accessoire lié, une seule batterie verte. Écrans et iPhone pas regardés.
 
-## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
-L'enveloppe `.atlas-ligne` se referme par sa rangée de grille au lieu d'un `max-height` écrit en dur ; ses plafonds sont retirés partout (`ARCHITECTURE.md` §661). Sur `claude/gallant-johnson-beqkt5`. Niveau 3 : la batterie attend son « oui », puis `main`. Écrans à regarder : le devis avec une description longue, le retrait d'une ligne (devis, planning, tarifs, accueil).
+L'enveloppe `.atlas-ligne` se referme par sa rangée de grille au lieu d'un `max-height` écrit en dur ; ses plafonds sont retirés partout (`ARCHITECTURE.md` §661). Sur `main` le 9 décembre, batterie verte. Écrans à regarder : le devis avec une description longue, le retrait d'une ligne (devis, planning, tarifs, accueil).
 
-## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sa règle : aucune limite de taille au libellé. Il n'y en avait pas ; le PDF (devis, facture, avoir) perdait la fin d'une description plus haute qu'une page, laissait la page 1 vide sous une description seule, et laissait un mot sans espace couvrir les prix. Corrigé dans `document-commun.ts` (`ARCHITECTURE.md` §662), éprouvé par `scripts/test-libelle-sans-limite-pdf.ts`. Même batterie que la ligne longue ci-dessus, sur sa branche.
 
@@ -18,7 +18,7 @@ Sa règle : aucune limite de taille au libellé. Il n'y en avait pas ; le PDF (d
 
 ## L'ÉVACUATION AU BON TRAVAIL (8 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Sur `main`, batterie verte ; à juger en dictant. Suite (le lien dit par le modèle, migration 0218) codée, pas sur `main`.
+`lignesVendables` range un accessoire sous le travail qu'il nomme, et les deux dictées rédigent leurs libellés par une règle commune. Sur `main`, batterie verte ; à juger en dictant. Suite (le lien dit par le modèle, migration 0218) sur `main` le 9 décembre, batterie verte.
 
 ## LA BARRE DU BAS EN LETTRE A GRAS, L'ONGLET « OUTILS » : SUR `main` LE 8 DÉCEMBRE 2026
 

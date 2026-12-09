@@ -1,6 +1,6 @@
 # Reprendre le travail
 
-## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : CODÉE, BATTERIE DE LA VAGUE
+## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous, et que l'accessoire lié de la session 4 (`claude/funny-archimedes-npxr6r`, fusionnée ici sur sa demande : *« fusionne-les et joue une seule batterie pour vous trois »*). Le lot de la session 3 (la page figée au retour) est sorti de la vague : sa suite ne sait pas rougir (`TODO.md`, « DEUX LOTS SORTIS DE LA VAGUE »). `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :
 
@@ -12,11 +12,11 @@ Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous
 - **les suites navigateur du devis lisent la case par `[role="textbox"]` et `innerText`** : la description n'est plus un `<textarea>` ;
 - **une case `contenteditable` neuve est un champ pour le geste « glisser une ligne »** (`useGlisserLesLignes.ts`, `aLaSouris`) : oubliée, la souris n'y entre plus, et le prix tapé juste avant ne s'enregistre pas. C'est le seul vrai défaut que la batterie du 8 décembre au soir a trouvé.
 
-## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+## UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
-Sur `claude/gallant-johnson-beqkt5`. `.atlas-ligne` est une grille d'une rangée (`1fr`, `0fr` retirée), `.atlas-chute` en `min-height: 0` ; `LigneRetirable` n'a plus de `hauteurMax`, le devis plus de `maxHeight: 420`, et son saut de page vit dans `.atlas-chute` (un second enfant de l'enveloppe ne se refermerait pas). Ce qui reste : la batterie (niveau 3, son « oui »), puis regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil. `ARCHITECTURE.md` §661.
+Sur `claude/gallant-johnson-beqkt5`. `.atlas-ligne` est une grille d'une rangée (`1fr`, `0fr` retirée), `.atlas-chute` en `min-height: 0` ; `LigneRetirable` n'a plus de `hauteurMax`, le devis plus de `maxHeight: 420`, et son saut de page vit dans `.atlas-chute` (un second enfant de l'enveloppe ne se refermerait pas). Ce qui reste : regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil. `ARCHITECTURE.md` §661.
 
-## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : CODÉE, BATTERIE EN ATTENTE
+## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sur `claude/gallant-johnson-beqkt5`, avec la ligne longue ci-dessus : une batterie pour les deux. **Ne jamais ajouter de limite au libellé** : c'est sa règle (§662). Une ligne plus haute qu'une page continue sur la suivante (morceaux consignés sous la même clé, `suite` après le premier) ; une ligne qui tient sur une page ne se coupe toujours pas. Reste à regarder, serveur lancé sur son « oui » : l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
 
@@ -26,7 +26,7 @@ Tout est dans `docs/comptable-pre-macher-le-bilan.md` : la plaquette page par pa
 
 ## L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS (8 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-**Suite codée, pas sur `main`** : le modèle nomme le travail qu'un accessoire sert, le lien se garde (`prestations.accompagne_id`, migration 0218, §664). Branche `claude/funny-archimedes-npxr6r`, fusionnée dans `claude/gallant-johnson-beqkt5` le 8 décembre au soir pour une seule batterie (voir la mise en forme, en tête).
+**Suite codée, pas sur `main`** : le modèle nomme le travail qu'un accessoire sert, le lien se garde (`prestations.accompagne_id`, migration 0218, §664). Branche `claude/funny-archimedes-npxr6r`, fusionnée dans `claude/gallant-johnson-beqkt5` le 8 décembre au soir, sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert).
 
 La rédaction d'un libellé de devis vit dans `src/lib/rediger-un-libelle.ts`, lue par les deux dictées (§658). `test-transcription-simulee` (base) non joué ici. Il a dit *« ne lance pas de batterie »* : ne pas la lancer sans un nouveau « oui ».
 

@@ -119,7 +119,7 @@ Trouvé en écrivant les écritures de clôture, **pas vérifié** : `src/lib/fe
 
 **Ce que son « oui » ouvrira** (niveau 3 : migration et devis) : une colonne expand sur `entreprises` pour la place du logo et le fond (vide : le devis d'aujourd'hui, au point près) ; UNE fonction pure dans `src/lib/` pour la règle de l'en-tête, que `document-commun.ts` et l'écran appellent tous deux ; le fond posé après `poserPapier`, sur chaque page (`drawImage` avec `opacity`) ; le logo des services à la personne, qui se pose aujourd'hui à droite du sien (sa place quand le sien bouge est à trancher au codage) ; vérifier si l'allure se fige avec le devis envoyé, et y ranger la place du logo de la même façon.
 
-## ⏳ LA MISE EN FORME D'UNE LIGNE, COMME WORD : CODÉE LE 8 DÉCEMBRE 2026, BATTERIE SUR SON « OUI »
+## ⏳ LA MISE EN FORME D'UNE LIGNE, COMME WORD : SUR `main` LE 9 DÉCEMBRE 2026, BATTERIE VERTE ; RESTE À REGARDER
 
 **Son choix, le 8 décembre 2026 :** *« je vais choisir la A »*, puis *« Parfait, code ça, pas besoin d'autres boutons ! Pas de batterie »*, sur `https://florianmarrins0978-svg.github.io/Atlas-app/devis-mise-en-forme.html`. Les deux outils de B (les unités, « Corriger ») ne sont pas codés, sur sa réponse : ne pas les reproposer.
 
@@ -127,7 +127,7 @@ Codé en un seul lot sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §66
 
 | | |
 |---|---|
-| la batterie | **son « oui » donné le 8 décembre au soir**, pour une seule batterie avec la ligne longue, la description sans limite (ci-dessous) et l'accessoire lié de la session 4 ; la session 3 en est sortie. La première, coupée par un redémarrage du conteneur, a trouvé un vrai défaut (le geste « glisser une ligne » ne reconnaissait pas la case, le prix tapé ne s'enregistrait plus ; corrigé, `test-glisser-une-ligne-e2e.ts` le tient) et douze suites du devis à adapter (elles cherchaient un `<textarea>`) |
+| la batterie | **verte, (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert)**. Son « oui » donné le 8 décembre au soir, pour une seule batterie avec la ligne longue, la description sans limite (ci-dessous) et l'accessoire lié de la session 4 ; la session 3 en est sortie. La première, coupée par un redémarrage du conteneur, a trouvé un vrai défaut (le geste « glisser une ligne » ne reconnaissait pas la case, le prix tapé ne s'enregistrait plus ; corrigé, `test-glisser-une-ligne-e2e.ts` le tient) et douze suites du devis à adapter (elles cherchaient un `<textarea>`) |
 | la migration | sur une base habitée : trois colonnes NULL, rien de lu ni de réécrit, donc rien à prouver sous FORCE RLS ; la jouer sur son espace suffit à voir qu'elle passe |
 | les écrans | `npm run voir` sur le devis (bandeau ouvert, liste de polices, couleurs, arc-en-ciel), la facture et les travaux en plus d'une ligne mise en forme ; et le PDF du devis |
 | son iPhone | le bandeau au-dessus du clavier, la sélection, annuler : **pas vérifiable ici**, Safari n'est pas dans ce conteneur |
@@ -149,11 +149,15 @@ Codé en un seul lot sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §66
 
 **Ce que son choix ouvrait, écrit avant le code** : la description d'une ligne était alors du texte simple (`lignes_prix.libelle`) ; garder une mise en forme demande une forme écrite en base (une migration, en deux temps), le rendu sur le PDF (une seule police et une seule taille par ligne aujourd'hui, `document-commun.ts`, l'écriture du libellé), la page publique du devis et la facture, et que la dictée et la rédaction par l'IA la laissent intacte. **Ce que A coûte en plus** : l'italique demande des fichiers de police que `src/server/pdf/polices/` n'a pas (400 et 700 seulement) ; les vingt polices demandent leurs fichiers TTF sur le serveur du PDF (quatorze de plus que l'allure), et le PDF n'embarque que celles qu'un devis emploie ; une police par mot mélange les familles sur un même devis, alors qu'elle se choisit déjà une fois dans l'allure (`src/lib/allure-documents.ts`).
 
-## ⏳ UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : BATTERIE À JOUER SUR SON « OUI »
+## ⏳ UNE LIGNE LONGUE NE CACHE PLUS SON PRIX (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, RESTE À REGARDER
 
-Codé sur `claude/gallant-johnson-beqkt5` (`ARCHITECTURE.md` §661). Niveau 3 (devis, `globals.css`) : `npm run verifier:avant-livraison`, puis `main`. Ensuite regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil (`npm run voir`).
+`ARCHITECTURE.md` §661, sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert). Reste à regarder le retrait d'une ligne sur le devis, le planning, les tarifs et l'accueil (`npm run voir`).
 
-**Dans la même batterie** : la description sans limite sur le papier (`ARCHITECTURE.md` §662, `scripts/test-libelle-sans-limite-pdf.ts`). Après le vert, regarder l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
+**Dans la même batterie, sur `main` aussi** : la description sans limite sur le papier (`ARCHITECTURE.md` §662, `scripts/test-libelle-sans-limite-pdf.ts`). Reste à regarder l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
+
+## ⏳ UNE SUITE QUI ROUGIT ENTRE MINUIT ET UNE HEURE À PARIS (vu le 8 décembre 2026 à 23 h 29 UTC)
+
+`scripts/test-fermeture-compte-db.ts`, ligne 487 : la facture de douze ans est émise au jour de PARIS (`jourIso`, `src/lib/jour.ts`), le paiement est daté au jour UTC (`versJourIso`, `src/lib/disponibilites.ts`). Entre minuit et une heure à Paris (deux l'été), le paiement tombe la veille de la facture et `refusDuPaiement` le refuse, à juste titre. Le produit a raison ; c'est la suite qui se trompe de jour. Rejouée à 1 h 30, verte. **La correction, dans la suite seulement** : dater le paiement par `jourIso`. Hors du lot de la mise en forme, donc pas faite ce soir-là ; une batterie jouée dans cette heure-là la verra rougir.
 
 ## ⏳ DEUX LOTS SORTIS DE LA VAGUE DU 8 DÉCEMBRE 2026 : ROUGES À CORRIGER SUR LEUR BRANCHE
 
@@ -188,7 +192,7 @@ Sa question : *« pourquoi il lit pas ma main d'œuvre ? »*. Son tarif « Mains
 **Pour le code** : la règle de « parle de main d’œuvre » est à écrire dans `src/lib/` (le nom contient « main d’œuvre », au singulier ou au pluriel, apostrophe droite ou courbe), et l’avis s’affiche seulement si `auJourParHomme(unite)` est faux. Traduire « Homme » en jour/homme d’office a été écarté : l’unité ne dit pas la durée, et un prix faux partirait sur un devis sans rien dire.
 ## ~~L'ÉVACUATION AU BON TRAVAIL ET LES LIBELLÉS RÉDIGÉS~~ LIVRÉS SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots) ; reste à LE JUGER sur son espace
 
-`lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §657, `docs/lot-accessoire-au-bon-travail.md`). Avec lui, la règle commune de rédaction des libellés (`ARCHITECTURE.md` §658). Batterie verte, sur `main`. Reste à le juger en dictant sur son espace. Le lien dit par le modèle (`accompagne_id`, migration 0218, §664) est **codé sur `claude/funny-archimedes-npxr6r`, pas sur `main`** : niveau 3, batterie sur son « oui », dont `test-accessoire-lie-db.ts` jamais joué. Le nom répété (« Évacuation » puis « Évacuation des déchets de… ») est corrigé aussi (§659).
+`lignesVendables` range un accessoire sous le travail qu'il nomme (`ARCHITECTURE.md` §657, `docs/lot-accessoire-au-bon-travail.md`). Avec lui, la règle commune de rédaction des libellés (`ARCHITECTURE.md` §658). Batterie verte, sur `main`. Reste à le juger en dictant sur son espace. Le lien dit par le modèle (`accompagne_id`, migration 0218, §664) est **sur `main` le 9 décembre 2026, batterie verte (674 suites base, 234 navigateur, la connexion derrière un proxy ; le seul rouge, la fermeture de compte, tenait à l'heure et s'est rejoué vert)**, avec `test-accessoire-lie-db.ts`. Le nom répété (« Évacuation » puis « Évacuation des déchets de… ») est corrigé aussi (§659).
 ## ~~JOURS TRAVAILLÉS : DE L'INSCRIPTION À AUJOURD'HUI~~ LIVRÉ SUR `main` LE 8 DÉCEMBRE 2026, BATTERIE VERTE (vague de quatre lots)
 
 Sa capture du 7 : Jean et Pierre à 22 jours, jamais mis au planning ; sa réponse du 8 : rien avant l'inscription. Corrigé sur `claude/relaxed-mayer-04tfi8` : le compte va de l'inscription à aujourd'hui, l'écran et le PDF disent « Du 3 au 8 décembre, 4 jours ouvrés sur 22 » (`ARCHITECTURE.md` §660). `test-jours-travailles` rouge puis vert, types et lint verts, PDF rendu et regardé. `test-jours-travailles-repo` adapté (entreprises vieillies) et pas joué : il vide la base. **Niveau 3** : la batterie, **avec son oui**, puis `main`. **Écran pas regardé ICI** : le serveur demande aussi son oui.
