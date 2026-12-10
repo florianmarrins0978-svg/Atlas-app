@@ -17,6 +17,7 @@ import {
   quiEstALEcole,
   rangsALEcole,
   relirePeriodesDEcole,
+  sansLesJoursDEcole,
   variablesDesApprentis,
   type AbsenceAuPlanning,
 } from "../src/lib/jours-d-ecole";
@@ -186,6 +187,15 @@ essai("la légende nomme le premier jour de chacun, et rien de plus", () => {
     premiersJoursDEcole(["2026-11-02"], (j) => rangsALEcole(absencesDuPlanning, j, apprentisDuPlanning)),
     []
   );
+});
+
+essai("les absences qu'on règle à la main laissent l'école à sa fiche", () => {
+  const reglables = sansLesJoursDEcole(absencesDuPlanning);
+  assert.deepEqual(
+    reglables.map((a) => a.nature),
+    ["conge"]
+  );
+  assert.equal(sansLesJoursDEcole([{ nature: null }, { nature: undefined }]).length, 2);
 });
 
 if (echecs) {

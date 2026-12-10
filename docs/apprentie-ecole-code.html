@@ -59,7 +59,7 @@
 <main>
 <h1 id="une-apprentie-dans-léquipe--la-planche-codée">Une apprentie dans l'équipe : la planche codée</h1>
 <p>9 décembre 2026. Ta demande : <em>« Code ça pas de batterie »</em>, sur la planche <code>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/apprentie-ecole.html</code>.</p>
-<p><strong>Où c'est</strong> : sur la branche <code>claude/loving-rubin-w9ivtx</code>, <strong>pas sur <code>main</code></strong>. Le lot touche la base (migration 0224) : il est de niveau 3, et rien ne part sur <code>main</code> sans la batterie. Elle attend ton « oui ».</p>
+<p><strong>Où c'est</strong> : sur <code>main</code> le 10 décembre 2026, après la batterie. Elle a tourné seule, dans le conteneur de cette session : ni ta machine ni les autres batteries n'avaient rien en commun avec elle.</p>
 <h2 id="ce-que-la-planche-montrait-et-ce-qui-est-codé">Ce que la planche montrait, et ce qui est codé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -146,6 +146,10 @@
 <li><strong>Éteindre l'apprentissage efface ses jours d'école à venir</strong> et garde les passés, pour ses jours travaillés.</li>
 <li><strong>« École » ne se choisit pas dans les absences ordinaires</strong> : elle n'entre que par la fiche de l'apprenti, sans quoi une absence d'école existerait sans couleur.</li>
 </ul>
+<h2 id="ce-qui-a-été-trouvé-en-regardant-et-corrigé">Ce qui a été trouvé en regardant, et corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>La batterie était verte, mais elle n'ouvrait aucun apprenti. En regardant le planning avant de pousser, la fiche du jour disait <strong>« Absent Léa, journée », avec sa croix, juste sous la pastille « Léa à l'école »</strong>. Ses jours d'école sont des absences, et la liste des absents les prenait pour des congés. Ta planche n'en montrait aucune.</p>
+<p>Corrigé : la liste des absences d'Équipe et la feuille « Salarié absent ? » du planning ne montrent plus l'école, qui se règle dans la fiche de l'apprenti. Une suite navigateur neuve (<code>test-apprentie-ecole-e2e</code>) l'a vu rouge avant la correction, et verte après ; elle tient aussi la ligne d'Équipe, la case partagée et les pastilles.</p>
 <h2 id="ce-qui-a-été-vérifié-et-ce-qui-ne-la-pas-été">Ce qui a été vérifié, et ce qui ne l'a pas été</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -170,11 +174,15 @@
 </tr>
 <tr>
 <td>La batterie</td>
-<td><strong>pas jouée</strong>, à ta demande</td>
+<td>jouée deux fois (<code>main</code> a bougé entre les deux) : 696 suites base sur 696, 238 suites navigateur sur 239, types, lint, construction et connexion verts</td>
+</tr>
+<tr>
+<td>Le seul rouge</td>
+<td><code>test-main-oeuvre-sur-une-ligne-e2e</code>, sur le devis : rouge dans l'ordre de la batterie, vert rejoué seul sur <code>main</code> comme sur le lot. Pas une régression de ce lot ; noté dans <code>TODO.md</code></td>
 </tr>
 <tr>
 <td>Les écrans</td>
-<td><strong>pas ouverts ici</strong> : il fallait un serveur, donc ton accord</td>
+<td>regardés avant <code>main</code> : Équipe, la fiche de l'apprentie (périodes, calendrier, import), le planning et la fiche du jour</td>
 </tr>
 <tr>
 <td>La lecture d'un calendrier par l'IA</td>
@@ -184,9 +192,8 @@
 <h2 id="ce-qui-reste-et-qui-décide">Ce qui reste, et qui décide</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
-<li><strong>La batterie</strong>, puis <code>main</code> : ton « oui ».</li>
-<li><strong>Regarder les deux écrans</strong> (Équipe et Planning) avec un salarié allumé, juste après la batterie : moi.</li>
-<li><strong>Importer un vrai calendrier de CFA</strong>, en photo et en PDF : toi, sur ton espace, une fois sur <code>main</code>.</li>
+<li><strong>Importer un vrai calendrier de CFA</strong>, en photo et en PDF : toi, sur ton espace.</li>
+<li><strong>La suite du devis qui tombe dans la batterie</strong> : à chercher dans la suite qui la précède, un lot à part.</li>
 </ol>
 </main>
 </body>

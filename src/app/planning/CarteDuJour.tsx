@@ -35,6 +35,7 @@ import { AjoutAuJour } from "./AjoutAuJour";
 import { FeuilleChantier } from "./FeuilleChantier";
 import PastilleFerie from "@/components/atlas/PastilleFerie";
 import PastilleEcole from "@/components/atlas/PastilleEcole";
+import { sansLesJoursDEcole } from "@/lib/jours-d-ecole";
 import { nomDuFerie } from "@/lib/jours-feries";
 import type { NatureAbsence } from "@/lib/nature-absence";
 
@@ -627,8 +628,10 @@ export function CarteDuJour({
           <PasLaCeJour
             titre={titreDuJour}
             jour={jour}
-            absences={absencesDuJour(jour)}
-            autour={absencesAutourDuJour(jour)}
+            // **L'école ne se règle pas ici** : sa pastille la dit, sa fiche la
+            // règle (`sansLesJoursDEcole`). Le geste du jour, lui, voit tout.
+            absences={sansLesJoursDEcole(absencesDuJour(jour))}
+            autour={sansLesJoursDEcole(absencesAutourDuJour(jour))}
             lignesEquipes={lignesEquipes}
             nombreSalaries={nombreSalaries}
             nomEquipe={nomEquipe}

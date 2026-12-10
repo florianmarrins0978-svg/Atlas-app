@@ -15,7 +15,7 @@ import CouleursDesEtats from "@/components/atlas/CouleursDesEtats";
 import { couleursDepuisColonnes } from "@/lib/couleurs-planning";
 import { lireCharte } from "@/server/repositories/charte-personne";
 import { charte } from "@/lib/chartes";
-import { variablesDesApprentis } from "@/lib/jours-d-ecole";
+import { sansLesJoursDEcole, variablesDesApprentis } from "@/lib/jours-d-ecole";
 import { estEnAlsaceMoselle } from "@/lib/jours-feries";
 import type { CSSProperties } from "react";
 import VosSalaries from "../VosSalaries";
@@ -118,7 +118,7 @@ export default async function EquipePage({
   // la liste des absences, où trois périodes par apprenti noieraient les
   // congés qu'on vient y chercher.
   const joursDEcole = absences.filter((a) => a.nature === "ecole");
-  const autresAbsences = absences.filter((a) => a.nature !== "ecole");
+  const autresAbsences = sansLesJoursDEcole(absences);
   const apprentis = equipes.filter((e) => e.enApprentissage);
   const nomCharte = await lireCharte();
   const variablesEcole = {

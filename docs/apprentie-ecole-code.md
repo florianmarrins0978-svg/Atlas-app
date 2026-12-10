@@ -3,9 +3,9 @@
 9 décembre 2026. Ta demande : *« Code ça pas de batterie »*, sur la planche
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/apprentie-ecole.html`.
 
-**Où c'est** : sur la branche `claude/loving-rubin-w9ivtx`, **pas sur `main`**.
-Le lot touche la base (migration 0224) : il est de niveau 3, et rien ne part sur
-`main` sans la batterie. Elle attend ton « oui ».
+**Où c'est** : sur `main` le 10 décembre 2026, après la batterie. Elle a tourné
+seule, dans le conteneur de cette session : ni ta machine ni les autres
+batteries n'avaient rien en commun avec elle.
 
 ## Ce que la planche montrait, et ce qui est codé
 
@@ -46,6 +46,20 @@ Le lot touche la base (migration 0224) : il est de niveau 3, et rien ne part sur
   que par la fiche de l'apprenti, sans quoi une absence d'école existerait sans
   couleur.
 
+## Ce qui a été trouvé en regardant, et corrigé
+
+La batterie était verte, mais elle n'ouvrait aucun apprenti. En regardant le
+planning avant de pousser, la fiche du jour disait **« Absent Léa, journée »,
+avec sa croix, juste sous la pastille « Léa à l'école »**. Ses jours d'école
+sont des absences, et la liste des absents les prenait pour des congés. Ta
+planche n'en montrait aucune.
+
+Corrigé : la liste des absences d'Équipe et la feuille « Salarié absent ? » du
+planning ne montrent plus l'école, qui se règle dans la fiche de l'apprenti.
+Une suite navigateur neuve (`test-apprentie-ecole-e2e`) l'a vu rouge avant la
+correction, et verte après ; elle tient aussi la ligne d'Équipe, la case
+partagée et les pastilles.
+
 ## Ce qui a été vérifié, et ce qui ne l'a pas été
 
 | | |
@@ -54,14 +68,14 @@ Le lot touche la base (migration 0224) : il est de niveau 3, et rien ne part sur
 | Lint, sur les fichiers du lot | vert (un avertissement, déjà là avant le lot) |
 | Contrôles sans base | 21 verts, dont les jours d'école (14 cas ; celui du week-end vu rougir quand on retire sa règle), la nature des absences, la lecture du calendrier, les tirets, les flèches, le nom Cause, les couches, le code mort, les chartes |
 | La migration 0224 | appliquée sur une base locale déjà remplie : les colonnes et les deux contraintes sont là, une couleur mal écrite est refusée |
-| La batterie | **pas jouée**, à ta demande |
-| Les écrans | **pas ouverts ici** : il fallait un serveur, donc ton accord |
+| La batterie | jouée deux fois (`main` a bougé entre les deux) : 696 suites base sur 696, 238 suites navigateur sur 239, types, lint, construction et connexion verts |
+| Le seul rouge | `test-main-oeuvre-sur-une-ligne-e2e`, sur le devis : rouge dans l'ordre de la batterie, vert rejoué seul sur `main` comme sur le lot. Pas une régression de ce lot ; noté dans `TODO.md` |
+| Les écrans | regardés avant `main` : Équipe, la fiche de l'apprentie (périodes, calendrier, import), le planning et la fiche du jour |
 | La lecture d'un calendrier par l'IA | **pas vérifiable ICI** (aucune clé sur ce poste) : à essayer sur ton espace, avec le calendrier de ton CFA |
 
 ## Ce qui reste, et qui décide
 
-1. **La batterie**, puis `main` : ton « oui ».
-2. **Regarder les deux écrans** (Équipe et Planning) avec un salarié allumé,
-   juste après la batterie : moi.
-3. **Importer un vrai calendrier de CFA**, en photo et en PDF : toi, sur ton
-   espace, une fois sur `main`.
+1. **Importer un vrai calendrier de CFA**, en photo et en PDF : toi, sur ton
+   espace.
+2. **La suite du devis qui tombe dans la batterie** : à chercher dans la suite
+   qui la précède, un lot à part.
