@@ -17,6 +17,7 @@ import { getOuCreerDevisBrouillon, chargerDevisPourEcran, getAcomptesDevis } fro
 import { getBrouillon } from "@/server/repositories/brouillons-informations";
 import { getNoteVocale } from "@/server/repositories/notes-vocales";
 import { devisAPreparer } from "@/lib/devis-a-preparer";
+import { questionsRestantes } from "@/server/services/devis-depuis-dictee";
 import { signatureDuDevis, unLienExistePourLeDevis } from "@/server/repositories/envois-devis";
 import { leconsComparables } from "@/server/repositories/lecons-prix";
 import { rappelDePrix } from "@/lib/lecons-prix";
@@ -131,10 +132,20 @@ export default async function DevisCompletPage({
       }))
     : null;
 
+  // La chaîne a-t-elle déjà chiffré cette dictée ? Lu seulement devant une
+  // feuille vide : c'est le seul cas où la réponse décide de quelque chose.
+  // Une question encore ouverte veut dire que non : relancer la chaîne la
+  // repose, sans écrire de ligne.
+  const dejaChiffree =
+    lignes.length === 0 &&
+    note !== null &&
+    brouillon?.statut === "confirme" &&
+    (await questionsRestantes(ctx, id, [])).length === 0;
   const aPreparer = devisAPreparer({
     aUneNoteVocale: note !== null,
     nombreDeLignes: lignes.length,
     statutDevis: devisRow.statut,
+    dejaChiffree,
   });
 
   // **Ce que l'agent a retenu de ses devis passés.**

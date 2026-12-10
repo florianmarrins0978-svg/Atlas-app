@@ -1,4 +1,4 @@
-// Les durées qu'un chantier peut prendre : la demi-journée, puis 1 à 100 jours.
+// Les durées qu'un chantier peut prendre : de la demi-journée à 200 jours, par demi-journée.
 //
 // **Pourquoi une liste déroulante et non des boutons.** Quatre boutons
 // couvraient jusqu'à trois jours ; au-delà il aurait fallu en ajouter, et un
@@ -33,13 +33,27 @@ export const DUREE_MAX_JOURS = 200;
 
 export type ChoixDuree = { demiJournees: number; libelle: string };
 
+/**
+ * **Par demi-journée, depuis le 9 décembre 2026.** Sa demande : *« on peut
+ * choisir qu'une demi-journée ou 1 journée, faut pouvoir choisir par
+ * demi-journée pour avoir 1,5 journée ou 2,5 journée »*. La durée se comptait
+ * déjà en demi-journées partout (réservation, planning, dictée) ; seule la
+ * molette sautait les crans impairs. « 1 journée ½ » est le mot que les lignes
+ * du planning écrivaient déjà pour une durée dictée (`libelleDureeCourt`).
+ */
 export const DUREES: ChoixDuree[] = [
   { demiJournees: 1, libelle: "½ journée" },
-  ...Array.from({ length: DUREE_MAX_JOURS }, (_, i) => ({
-    demiJournees: (i + 1) * 2,
-    // « 1 journée », pas « 1 jour » : c'est ainsi qu'on dit la durée d'un
-    // chantier — « ça prend une journée », jamais « ça prend un jour ».
-    // Correction demandée par le patron le 2026-08-04, sur capture.
-    libelle: i === 0 ? "1 journée" : `${i + 1} jours`,
-  })),
+  ...Array.from({ length: DUREE_MAX_JOURS }, (_, i) => [
+    {
+      demiJournees: (i + 1) * 2,
+      // « 1 journée », pas « 1 jour » : c'est ainsi qu'on dit la durée d'un
+      // chantier — « ça prend une journée », jamais « ça prend un jour ».
+      // Correction demandée par le patron le 2026-08-04, sur capture.
+      libelle: i === 0 ? "1 journée" : `${i + 1} jours`,
+    },
+    // La dernière entrée reste 200 jours : rien au-delà de la limite.
+    ...(i + 1 < DUREE_MAX_JOURS
+      ? [{ demiJournees: (i + 1) * 2 + 1, libelle: i === 0 ? "1 journée ½" : `${i + 1} jours ½` }]
+      : []),
+  ]).flat(),
 ];

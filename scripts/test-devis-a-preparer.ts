@@ -24,7 +24,7 @@ console.log("=== Le devis se prépare-t-il tout seul ? ===\n");
 
 cas("SON CAS : il a dicté, fermé l'application, et le devis est vide", () => {
   assert.equal(
-    devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 0, statutDevis: "brouillon" }),
+    devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 0, statutDevis: "brouillon", dejaChiffree: false }),
     true,
     "sa dictée resterait lettre morte, et il tomberait sur une feuille vide"
   );
@@ -33,21 +33,34 @@ cas("SON CAS : il a dicté, fermé l'application, et le devis est vide", () => {
 cas("sans dictée, un devis vide est SON choix — on n'y touche pas", () => {
   // C'est le bouton « Je rédige mon devis » : il veut une feuille blanche, et
   // lancer une chaîne qui n'a rien à lire l'attendrait pour rien.
-  assert.equal(devisAPreparer({ aUneNoteVocale: false, nombreDeLignes: 0, statutDevis: "brouillon" }), false);
+  assert.equal(devisAPreparer({ aUneNoteVocale: false, nombreDeLignes: 0, statutDevis: "brouillon", dejaChiffree: false }), false);
 });
 
 cas("une seule ligne suffit à prouver que la chaîne a déjà tourné", () => {
   // La chaîne écrit toujours quelque chose quand elle aboutit — au pire les
   // prestations à 0 €, prix à poser (`devis-depuis-dictee.ts` §3 bis). Repartir
   // de la dictée écraserait alors ce qu'il vient peut-être de corriger.
-  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 1, statutDevis: "brouillon" }), false);
-  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 12, statutDevis: "brouillon" }), false);
+  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 1, statutDevis: "brouillon", dejaChiffree: true }), false);
+  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 12, statutDevis: "brouillon", dejaChiffree: true }), false);
 });
 
 cas("un devis PARTI ne se refabrique jamais", () => {
   // Le client a reçu ce document. Le réécrire derrière son dos donnerait deux
   // versions du même numéro — et c'est la version du client qui fait foi.
-  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 0, statutDevis: "envoye" }), false);
+  assert.equal(devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 0, statutDevis: "envoye", dejaChiffree: true }), false);
+});
+
+// **Sa panne du 9 décembre 2026 :** *« j'ai écrit un devis par la dictée, j'ai
+// supprimé des cases, j'en ai écrit des nouvelles [...] ça m'a remis mes
+// anciennes lignes »*. Un devis VIDÉ par lui ressemblait à un devis jamais
+// préparé : dès que l'écran se relisait (le retrait écrit, l'aperçu, le
+// retour), la dictée se rechiffrait et ses lignes d'origine revenaient.
+cas("SA PANNE DU 9 DÉCEMBRE : un devis qu'il a vidé ne se remplit pas tout seul", () => {
+  assert.equal(
+    devisAPreparer({ aUneNoteVocale: true, nombreDeLignes: 0, statutDevis: "brouillon", dejaChiffree: true }),
+    false,
+    "les lignes de la dictée reviendraient par-dessus ce qu'il a retiré"
+  );
 });
 
 console.log(

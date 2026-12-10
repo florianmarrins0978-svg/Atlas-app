@@ -6,6 +6,23 @@
 
 Deux commits de code, niveau 3 (argent, rayon 69) : la page est son dernier devis envoyé (`composerLeDevisAPlacer`), et elle ne s'affiche plus noire (pdf.js reçoit un contexte transparent). Planche publiée à part : `appli/soignee/logo-sur-le-vrai-devis.html`. **Reste** : sa réponse à la planche, puis la batterie, puis `main`. **Point ouvert à lui soumettre** : le dernier devis envoyé garde l'en-tête du jour où il est parti (nom, mentions) ; s'il a changé son identité depuis, l'en-tête de la page diffère un peu de celui du prochain devis.
 
+## ⏳ LA DURÉE PAR DEMI-JOURNÉE : CODÉE LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+
+Sa demande : *« on peut choisir qu'une demi-journée ou 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou 2,5 journée »*. Codé sur `claude/bold-davinci-ak7p4u` : la molette `DUREES` propose chaque demi-journée, `ditLaDuree` dit « 2 jours et demi », et le compteur de la feuille « Main d'œuvre » (`DUREES_MAIN_OEUVRE`) n'est plus une recopie : il se déduit de `DUREES` (sa réponse « Corrige tout »). Suites pures vertes, `tsc` vert. **Reste :** son « oui », `npm run verifier:avant-livraison` (niveau 3), regarder l'écran d'envoi et la feuille (`npm run voir`), puis `main`.
+
+## ⏳ LE DEVIS DE DICTÉE VIDÉ SE REMPLISSAIT TOUT SEUL : CORRIGÉ ET PROUVÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+
+Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*, puis : *« ça a re supprimé »*.
+
+**La cause, prouvée** : `devisAPreparer` prenait « zéro ligne » pour « dictée jamais chiffrée ». Un devis qu'il vidait se rechiffrait donc à la relecture suivante de l'écran. Corrigé : brouillon confirmé et aucune question ouverte, on ne relance pas (`src/app/chantiers/[id]/devis-complet/page.tsx`). `test-devis-dictee-videe-e2e` : **rouge sur le code d'avant** (« les lignes de la dictée sont revenues en base »), **vert sur le correctif**. Joué avec son « oui » du 9 décembre (étape 1 seulement).
+
+**Écartée, mesurée** : la piste du cache au retour de l'aperçu. `test-devis-apercu-retour-e2e` est vert sans correctif : sans dictée, retouche et retrait tiennent, à l'écran comme en base. Rien à corriger là.
+
+**Ce que ça coûte** : une chaîne coupée entre la confirmation et le chiffrage ne se relance plus seule à l'ouverture du devis.
+
+**Mesuré le 9 décembre 2026, sur ce lot (dictée vidée et demi-journées ensemble)** : 35 suites sans navigateur qui touchent les fichiers changés, toutes vertes ; 27 suites navigateur ciblées (devis, dictée, main d'œuvre, choix des dates, planning, visionneuse, dont `test-madame-lucie-e2e`), 26 vertes. La rouge, `test-main-oeuvre-sur-une-ligne-e2e` (la carte de la main d'œuvre n'est pas venue en 60 s), est verte rejouée seule deux fois sur ce lot et une fois sur `main` : capricieuse sous la charge, pas une régression du lot. À surveiller dans la batterie.
+
+**Reste :** son « oui » pour `npm run verifier:avant-livraison` (niveau 3, devis), puis `main`, puis lui demander si ses lignes tiennent.
 ## ⏳ UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : sur `main` le 9 décembre, batterie verte ; restent la limite de 15 Mo et deux imports fermés au PDF
 
 Sa demande : *« pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo »*, puis le soir même *« pour le ticket Ma TVA, c'est pareil »*. Fait sur `claude/epic-turing-mocctu` : l'allure de ses devis, l'assistant, ses deux logos, et le ticket de Ma TVA (dans Ma TVA et sous une ligne du relevé) prennent un PDF (`ARCHITECTURE.md` §672 et §673). Même sujet, donc une seule vague et une seule batterie (`CLAUDE.md` §6). Niveau 3 : sur `main` le 9 décembre, batterie verte, le cas navigateur du ticket PDF (`test-coins-du-ticket-e2e.ts`, 4ᵉ cas) compris. À juger sur son téléphone : que « Fichiers » s'ouvre bien au choix du logo, du devis et du ticket.
