@@ -59,7 +59,7 @@
 <main>
 <h1 id="une-apprentie-dans-léquipe--la-planche-codée">Une apprentie dans l'équipe : la planche codée</h1>
 <p>9 décembre 2026. Ta demande : <em>« Code ça pas de batterie »</em>, sur la planche <code>https://florianmarrins0978-svg.github.io/Atlas-app/soignee/apprentie-ecole.html</code>.</p>
-<p><strong>Où c'est</strong> : sur <code>main</code> le 10 décembre 2026, après la batterie. Elle a tourné seule, dans le conteneur de cette session : ni ta machine ni les autres batteries n'avaient rien en commun avec elle.</p>
+<p><strong>Où c'est</strong> : <strong>pas encore sur <code>main</code></strong>. Le lot attend sur sa branche, <code>claude/loving-rubin-w9ivtx</code>. Le garde-fou de <code>main</code> le retient à cause d'une suite du devis qui tombe aussi sans lui (plus bas). Les batteries ont tourné seules, dans le conteneur de cette session : ni ta machine ni les autres batteries n'avaient rien en commun avec elles.</p>
 <h2 id="ce-que-la-planche-montrait-et-ce-qui-est-codé">Ce que la planche montrait, et ce qui est codé</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -174,11 +174,15 @@
 </tr>
 <tr>
 <td>La batterie</td>
-<td>jouée deux fois (<code>main</code> a bougé entre les deux) : 696 suites base sur 696, 238 suites navigateur sur 239, types, lint, construction et connexion verts</td>
+<td>jouée trois fois (<code>main</code> a bougé, puis la fiche du jour a été corrigée) : 696 suites base sur 696, types, lint, construction et connexion verts ; à la troisième, 238 suites navigateur sur 240, dont <code>test-apprentie-ecole-e2e</code> verte</td>
 </tr>
 <tr>
-<td>Le seul rouge</td>
-<td><code>test-main-oeuvre-sur-une-ligne-e2e</code>, sur le devis : rouge dans l'ordre de la batterie, vert rejoué seul sur <code>main</code> comme sur le lot. Pas une régression de ce lot ; noté dans <code>TODO.md</code></td>
+<td>Rouge 1</td>
+<td><code>test-main-oeuvre-sur-une-ligne-e2e</code>, sur le devis : rouge les trois fois dans l'ordre de la batterie, même sort sur <code>main</code>. Pas une régression de ce lot</td>
+</tr>
+<tr>
+<td>Rouge 2, celui qui retient le lot</td>
+<td><code>test-devis-dictee-videe-e2e</code> : le garde-fou l'a vue verte sur <code>main</code> en une seule comparaison, donc « régression nouvelle ». Rejouée seule trois fois de chaque côté : sur <code>main</code> sans le lot, verte, verte, <strong>rouge</strong> ; avec le lot, verte, rouge, rouge. Chaque fois une seule ligne reste après qu'on les a toutes retirées. Elle tombe donc sans ce lot, et aucun fichier du lot n'est sur le chemin du devis</td>
 </tr>
 <tr>
 <td>Les écrans</td>
@@ -193,7 +197,8 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ol>
 <li><strong>Importer un vrai calendrier de CFA</strong>, en photo et en PDF : toi, sur ton espace.</li>
-<li><strong>La suite du devis qui tombe dans la batterie</strong> : à chercher dans la suite qui la précède, un lot à part.</li>
+<li><strong>Mettre le lot sur <code>main</code></strong> : le garde-fou ne s'ouvrira pas tant que <code>test-devis-dictee-videe-e2e</code> tombe à pile ou face. La réparer est un lot à part (sa suite, ou une croix réellement perdue sous un doigt rapide) : toi, pour le « oui » de son contrôle. Je ne force pas le garde-fou.</li>
+<li><strong>La suite de la main d'œuvre qui tombe dans la batterie</strong> : à chercher dans la suite qui la précède, un lot à part.</li>
 </ol>
 </main>
 </body>

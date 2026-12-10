@@ -1,8 +1,8 @@
 # État du projet
 
-## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE
+## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : EN ATTENTE DE `main` : LE GARDE-FOU REFUSE, À CAUSE D'UNE SUITE DU DEVIS CAPRICIEUSE SUR `main` AUSSI
 
-Sa planche du 9 décembre, codée sur son « Code ça pas de batterie » (`ARCHITECTURE.md` §684, `docs/apprentie-ecole-code.md`, migration 0224). Un interrupteur « En apprentissage » par salarié sur Équipe, la fiche de l'apprenti (périodes, calendrier, lecture du calendrier du CFA, « Valider »), ses jours d'école en absences « École » comptées travaillées, et au planning sa couleur dans la case, la légende, les pastilles, les cases à cocher et « Couleurs ». Batterie jouée (tout vert sauf une suite capricieuse du devis, verte seule sur `main` comme sur le lot), écrans regardés, et la fiche du jour corrigée (elle listait l'école parmi les absents). Reste chez lui : la lecture d'un vrai calendrier de CFA, avec une clé.
+Sa planche du 9 décembre, codée sur son « Code ça pas de batterie » (`ARCHITECTURE.md` §684, `docs/apprentie-ecole-code.md`, migration 0224). Un interrupteur « En apprentissage » par salarié sur Équipe, la fiche de l'apprenti (périodes, calendrier, lecture du calendrier du CFA, « Valider »), ses jours d'école en absences « École » comptées travaillées, et au planning sa couleur dans la case, la légende, les pastilles, les cases à cocher et « Couleurs ». Trois batteries, écrans regardés, et la fiche du jour corrigée (elle listait l'école parmi les absents). **Pas sur `main`** : à la troisième batterie, `test-devis-dictee-videe-e2e` est tombée, et le garde-fou l'a trouvée verte sur `main` une fois, donc « régression nouvelle ». Rejouée trois fois de chaque côté, elle tombe aussi sur `main` seul (une fois sur trois, deux fois sur trois avec le lot, la même ligne restée : « 1 !== 0 »). Le lot attend sur sa branche (`claude/loving-rubin-w9ivtx`) ; voir `TODO.md`. Reste chez lui : la lecture d'un vrai calendrier de CFA, avec une clé.
 
 ## SON ESPACE NE RESTE PLUS EN RETARD (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, NIVEAU 2 VERT
 

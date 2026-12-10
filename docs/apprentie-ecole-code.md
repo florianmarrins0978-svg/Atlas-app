@@ -3,9 +3,11 @@
 9 décembre 2026. Ta demande : *« Code ça pas de batterie »*, sur la planche
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/apprentie-ecole.html`.
 
-**Où c'est** : sur `main` le 10 décembre 2026, après la batterie. Elle a tourné
-seule, dans le conteneur de cette session : ni ta machine ni les autres
-batteries n'avaient rien en commun avec elle.
+**Où c'est** : **pas encore sur `main`**. Le lot attend sur sa branche,
+`claude/loving-rubin-w9ivtx`. Le garde-fou de `main` le retient à cause d'une
+suite du devis qui tombe aussi sans lui (plus bas). Les batteries ont tourné
+seules, dans le conteneur de cette session : ni ta machine ni les autres
+batteries n'avaient rien en commun avec elles.
 
 ## Ce que la planche montrait, et ce qui est codé
 
@@ -68,8 +70,9 @@ partagée et les pastilles.
 | Lint, sur les fichiers du lot | vert (un avertissement, déjà là avant le lot) |
 | Contrôles sans base | 21 verts, dont les jours d'école (14 cas ; celui du week-end vu rougir quand on retire sa règle), la nature des absences, la lecture du calendrier, les tirets, les flèches, le nom Cause, les couches, le code mort, les chartes |
 | La migration 0224 | appliquée sur une base locale déjà remplie : les colonnes et les deux contraintes sont là, une couleur mal écrite est refusée |
-| La batterie | jouée deux fois (`main` a bougé entre les deux) : 696 suites base sur 696, 238 suites navigateur sur 239, types, lint, construction et connexion verts |
-| Le seul rouge | `test-main-oeuvre-sur-une-ligne-e2e`, sur le devis : rouge dans l'ordre de la batterie, vert rejoué seul sur `main` comme sur le lot. Pas une régression de ce lot ; noté dans `TODO.md` |
+| La batterie | jouée trois fois (`main` a bougé, puis la fiche du jour a été corrigée) : 696 suites base sur 696, types, lint, construction et connexion verts ; à la troisième, 238 suites navigateur sur 240, dont `test-apprentie-ecole-e2e` verte |
+| Rouge 1 | `test-main-oeuvre-sur-une-ligne-e2e`, sur le devis : rouge les trois fois dans l'ordre de la batterie, même sort sur `main`. Pas une régression de ce lot |
+| Rouge 2, celui qui retient le lot | `test-devis-dictee-videe-e2e` : le garde-fou l'a vue verte sur `main` en une seule comparaison, donc « régression nouvelle ». Rejouée seule trois fois de chaque côté : sur `main` sans le lot, verte, verte, **rouge** ; avec le lot, verte, rouge, rouge. Chaque fois une seule ligne reste après qu'on les a toutes retirées. Elle tombe donc sans ce lot, et aucun fichier du lot n'est sur le chemin du devis |
 | Les écrans | regardés avant `main` : Équipe, la fiche de l'apprentie (périodes, calendrier, import), le planning et la fiche du jour |
 | La lecture d'un calendrier par l'IA | **pas vérifiable ICI** (aucune clé sur ce poste) : à essayer sur ton espace, avec le calendrier de ton CFA |
 
@@ -77,5 +80,9 @@ partagée et les pastilles.
 
 1. **Importer un vrai calendrier de CFA**, en photo et en PDF : toi, sur ton
    espace.
-2. **La suite du devis qui tombe dans la batterie** : à chercher dans la suite
-   qui la précède, un lot à part.
+2. **Mettre le lot sur `main`** : le garde-fou ne s'ouvrira pas tant que
+   `test-devis-dictee-videe-e2e` tombe à pile ou face. La réparer est un lot à
+   part (sa suite, ou une croix réellement perdue sous un doigt rapide) : toi,
+   pour le « oui » de son contrôle. Je ne force pas le garde-fou.
+3. **La suite de la main d'œuvre qui tombe dans la batterie** : à chercher
+   dans la suite qui la précède, un lot à part.
