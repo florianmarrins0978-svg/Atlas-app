@@ -31,8 +31,25 @@ import {
   placesAEcrire,
   regleDeLEnTete,
   teteDuDocument,
+  aimanterFond,
+  bornerFond,
+  bornerTexte,
+  fondAvecUneAutreImage,
+  fondDuDocument,
+  fondDuJour,
+  grandirTexte,
+  OPACITE_FOND_DU_JOUR,
+  restylerTexte,
+  STYLE_DU_TEXTE_DU_JOUR,
+  texteDuDocument,
+  texteNeuf,
+  TEXTE_TAILLE_MAX,
+  TEXTE_TAILLE_MIN,
   type Bloc,
+  type Mesure,
+  type PlaceDuFond,
   type PlaceDuLogo,
+  type PlaceDuTexte,
 } from "../src/lib/places-du-papier";
 
 /**
@@ -112,14 +129,14 @@ cas("rien, du vide, du faux : null, c'est-à-dire aujourd'hui", () => {
 });
 
 cas("une place lisible se relit, l'intensité et l'angle bornés", () => {
-  const p = lirePlaces({ tete: { x: 200, t: 20, w: 120, a: 400, intensite: 7, visible: true } });
+  const p = lirePlaces({ tete: { x: 200, t: 20, w: 120, a: 400, intensite: 7, visible: true } })?.tete;
   assert.ok(p);
-  assert.equal(p.tete.x, 200);
-  assert.equal(p.tete.w, 120);
-  assert.equal(p.tete.a, 40);
-  assert.equal(p.tete.intensite, 1);
+  assert.equal(p.x, 200);
+  assert.equal(p.w, 120);
+  assert.equal(p.a, 40);
+  assert.equal(p.intensite, 1);
   const pale = lirePlaces({ tete: { x: 200, t: 20, w: 120, a: 0, intensite: 0, visible: true } });
-  assert.equal(pale?.tete.intensite, opaciteDuCurseur(0));
+  assert.equal(pale?.tete?.intensite, opaciteDuCurseur(0));
 });
 
 cas("une clé inconnue ne passe pas dans la base", () => {
@@ -127,43 +144,111 @@ cas("une clé inconnue ne passe pas dans la base", () => {
   assert.deepEqual(p, { tete: { x: 1, t: 2, w: 50, a: 0, intensite: 1, visible: false } });
 });
 
+cas("une place hors du papier, qu'il a pu donner, se relit telle quelle", () => {
+  const tete = { x: -300, t: -900, w: 1700, a: 0, intensite: 1, visible: true };
+  assert.deepEqual(lirePlaces({ tete })?.tete, tete);
+  // Plus loin que tout ce que l'écran laisse faire : la base a été écrite par
+  // autre chose que lui.
+  assert.equal(lirePlaces({ tete: { ...tete, w: 99999 } }), null);
+  assert.equal(lirePlaces({ tete: { ...tete, t: -99999 } }), null);
+});
+
+// Une place que l'écran a donnée et que la base ne relit pas, c'est un logo
+// ou un fond qui disparaît au rechargement, sans un mot.
+cas("toute place que les bornes donnent se relit, logo comme fond, quelle que soit l'image", () => {
+  let plusLoin = 0;
+  for (const rapport of [0.05, 0.25, 1, 4, 20])
+    for (const a of [0, 30, 45, 90, 135, -60])
+      for (const w of [1, 300, 99999])
+        for (const [x, t] of [[-99999, -99999], [99999, 99999], [-99999, 99999], [99999, -99999], [200, 100]]) {
+          const tete = bornerTete({ x, t, w, a, intensite: 1, visible: true }, rapport);
+          const fond = bornerFond({ x, t, w, a, intensite: 0.2, visible: true, autre: false }, rapport);
+          assert.deepEqual(lirePlaces({ tete, fond }), { tete, fond }, `${rapport}, ${a}°, ${w}, ${x}, ${t}`);
+          plusLoin = Math.max(plusLoin, Math.abs(tete.x), Math.abs(tete.t), Math.abs(fond.x), Math.abs(fond.t));
+        }
+  assert.ok(plusLoin < 2200, `la plus loin : ${plusLoin}`);
+});
+
 cas("placesAEcrire : la place du jour s'écrit null, comme l'allure par défaut", () => {
-  assert.equal(placesAEcrire({ tete: placeDuJour(400, 100) }, 400, 100), null);
+  const taille = { largeur: 400, hauteur: 100 };
+  assert.equal(placesAEcrire({ tete: placeDuJour(400, 100) }, taille), null);
   const ailleurs = { tete: { ...placeDuJour(400, 100), x: 300 } };
-  assert.deepEqual(placesAEcrire(ailleurs, 400, 100), ailleurs);
+  assert.deepEqual(placesAEcrire(ailleurs, taille), ailleurs);
+  // Sans la taille du sien (illisible), on ne sait pas dire si c'est celle
+  // du jour : elle se garde plutôt que de se perdre.
+  assert.deepEqual(placesAEcrire(ailleurs, null), ailleurs);
 });
 
 console.log("Les bornes");
 
-cas("le logo ne sort pas de la largeur du papier, et reste dans l'en-tête", () => {
-  const r = bornerTete({ ...placeDuJour(400, 100), x: 900, t: 600, w: 2000 }, RAPPORT);
-  const b = boite({ ...r, h: r.w / RAPPORT });
-  assert.ok(r.w <= LARGEUR_PAGE + 1e-9);
-  assert.ok(b.x >= -1e-9 && b.x + b.w <= LARGEUR_PAGE + 1e-9, `x ${b.x}, w ${b.w}`);
-  assert.ok(b.t >= -1e-9 && b.t <= 240 + 1e-9, `t ${b.t}`);
+// Sa demande du 9 décembre 2026 : *« si je veux couper mon logo en deux parce
+// que je veux le mettre trop en haut, je dois pouvoir »*. Son image porte
+// parfois deux ou trois centimètres de vide autour du dessin : collée au bord
+// du papier, la boîte laissait le dessin loin du bord. Le papier coupe ce qui
+// sort, comme pour le fond.
+cas("collé au-delà du haut, de la gauche ou de la droite, il garde sa place : le papier le coupe", () => {
+  const r0 = { ...placeDuJour(400, 100), w: 300 };
+  for (const [x, t] of [[-50, -20], [LARGEUR_PAGE - 100, 10], [-120, -35]] as const) {
+    const r = bornerTete({ ...r0, x, t }, RAPPORT);
+    proche(r.x, x, `x ${x}`);
+    proche(r.t, t, `t ${t}`);
+    proche(r.w, 300, "largeur");
+  }
 });
 
-cas("tourné d'un quart, il garde sa boîte dans la page", () => {
-  const r = bornerTete({ ...placeDuJour(400, 100), w: LARGEUR_PAGE, a: 90 }, RAPPORT);
+cas("aux extrêmes, il garde un morceau sur la page, et reste dans l'en-tête", () => {
+  for (const [x, t] of [[5000, -5000], [-5000, 600], [-5000, -5000], [5000, 5000]] as const) {
+    const r = bornerTete({ ...placeDuJour(400, 100), x, t, w: 300 }, RAPPORT);
+    const b = boite({ ...r, h: r.w / RAPPORT });
+    assert.ok(b.x <= LARGEUR_PAGE - 60 + 1e-9 && b.x + b.w >= 60 - 1e-9, `${x}, ${t} : x ${b.x}, w ${b.w}`);
+    // 75 points de haut : il en garde la moitié.
+    assert.ok(b.t + b.h >= 37.5 - 1e-9, `${x}, ${t} : bas ${b.t + b.h}`);
+    assert.ok(b.t <= 240 + 1e-9, `${x}, ${t} : haut ${b.t}`);
+  }
+});
+
+cas("petit, il touche le bord du papier, et se coupe jusqu'à sa moitié", () => {
+  // 136 × 34 points, la taille du jour.
+  const r0 = placeDuJour(400, 100);
+  proche(bornerTete({ ...r0, x: 0, t: 0 }, RAPPORT).t, 0, "au bord");
+  proche(bornerTete({ ...r0, t: -30 }, RAPPORT).t, -17, "à moitié coupé");
+  // Sur sa largeur, la moitié passe 60 points : il en garde 60.
+  proche(bornerTete({ ...r0, x: -100 }, RAPPORT).x, 60 - 136, "à gauche");
+});
+
+cas("il grandit jusqu'à trois pages de large, comme le fond", () => {
+  const r = bornerTete({ ...placeDuJour(400, 100), w: 99999 }, RAPPORT);
+  proche(r.w, 3 * LARGEUR_PAGE, "trois pages");
+});
+
+cas("tourné d'un quart, c'est sa boîte qui garde un morceau sur la page", () => {
+  const r = bornerTete({ ...placeDuJour(400, 100), x: -2000, w: LARGEUR_PAGE, a: 90 }, RAPPORT);
   const b = boite({ ...r, h: r.w / RAPPORT });
-  assert.ok(b.w <= LARGEUR_PAGE + 1e-9 && b.x >= -1e-9);
+  assert.ok(b.x + b.w >= 60 - 1e-9, `x ${b.x}, w ${b.w}`);
+});
+
+cas("glissé au-delà du bord, le geste de l'écran le laisse là", () => {
+  // Le chemin de `PlacerClient` : borné, aimanté, borné.
+  const r0 = { ...placeDuJour(400, 100), x: -40, t: -25, w: 300 };
+  const a = aimanterTete(bornerTete(r0, RAPPORT), RAPPORT, 8);
+  const r = bornerTete(a.place, RAPPORT);
+  proche(r.x, -40, "x");
+  proche(r.t, -25, "t");
 });
 
 // Trouvé en composant le PDF le 9 décembre : un logo en hauteur, grandi à
 // toute la largeur, mesurait 2 381 points et envoyait le nom à y = −1 602,
 // hors du papier. La planche ne bornait que la largeur : son logo d'essai était
-// en largeur, et un logo carré ou debout ne s'y était jamais posé.
+// en largeur, et un logo carré ou debout ne s'y était jamais posé. Le bas de
+// sa boîte reste donc au-dessus du milieu ; c'est le haut qui sort du papier.
 cas("un logo debout, grandi au plus, ne passe pas la moitié de la page", () => {
   for (const [l, h, a] of [[100, 400, 0], [100, 100, 0], [400, 100, 90], [100, 400, 45]] as const) {
     const rapport = l / h;
     const r = bornerTete({ ...placeDuJour(l, h), t: 240, w: 9999, a }, rapport);
     const b = boite({ ...r, h: r.w / rapport });
-    assert.ok(b.t >= -1e-9 && b.t + b.h <= HAUTEUR_PAGE / 2 + 1e-9, `${l}×${h} à ${a}° : du haut ${b.t} au bas ${b.t + b.h}`);
-    assert.ok(b.x >= -1e-9 && b.x + b.w <= LARGEUR_PAGE + 1e-9, `${l}×${h} à ${a}° : x ${b.x}, w ${b.w}`);
+    assert.ok(b.t + b.h <= HAUTEUR_PAGE / 2 + 1e-9 && b.t + b.h >= 60 - 1e-9, `${l}×${h} à ${a}° : du haut ${b.t} au bas ${b.t + b.h}`);
+    assert.ok(b.x <= LARGEUR_PAGE - 60 + 1e-9 && b.x + b.w >= 60 - 1e-9, `${l}×${h} à ${a}° : x ${b.x}, w ${b.w}`);
   }
-  // Le logo en largeur de la planche garde tout ce qu'elle lui laissait.
-  const large = bornerTete({ ...placeDuJour(400, 100), w: 9999 }, RAPPORT);
-  proche(large.w, LARGEUR_PAGE, "toute la largeur");
 });
 
 cas("il ne rapetisse pas sous 16 points de haut", () => {
@@ -260,6 +345,17 @@ cas("le sien sur toute la largeur : le logo des services passe dessous", () => {
   assert.ok(s.x >= 0 && s.x + s.w <= LARGEUR_PAGE);
 });
 
+// R7232-19 exige le logo des services sur la pièce : le sien peut sortir du
+// papier, lui jamais.
+cas("le sien coupé par le haut ou plus large que la page : le logo des services reste entier sur le papier", () => {
+  const coupe = placeDesServices([{ x: 100, t: -80, w: 200, h: 130 }], { largeur: 100, hauteur: 34 });
+  proche(coupe.x, 312, "à sa droite");
+  proche(coupe.t, 0, "au haut du papier");
+  const geant = placeDesServices([{ x: -400, t: -300, w: 1400, h: 700 }], { largeur: 100, hauteur: 34 });
+  assert.ok(geant.x >= 0 && geant.x + geant.w <= LARGEUR_PAGE, `x ${geant.x}`);
+  proche(geant.t, 400 + 12, "dessous");
+});
+
 console.log("Les gestes");
 
 cas("pincé, il grandit autour de son centre", () => {
@@ -284,9 +380,9 @@ cas("centré sur la page, il le reste en grandissant, et garde son haut", () => 
   proche(r.t, 50, "haut");
 });
 
-cas("il ne grandit pas au-delà du papier, même pincé", () => {
+cas("pincé, il grandit jusqu'à trois pages, pas au-delà", () => {
   const r = grandirTete({ ...placeDuJour(400, 100), x: 100, t: 50 }, 5000, RAPPORT, true);
-  assert.ok(r.w <= LARGEUR_PAGE + 1e-9);
+  proche(r.w, 3 * LARGEUR_PAGE, "trois pages");
 });
 
 cas("près de la marge, il s'y colle et le repère s'allume", () => {
@@ -362,7 +458,7 @@ cas("le sien à sa place et les autres éteints : la page d'aujourd'hui, mais el
   const p = { tete: placeDuJour(400, 100), autres: { [DEUX]: ailleurs(300, false) } };
   assert.equal(commeAujourdhui(p, 400, 100), true);
   // Éteints, ils restent dans « Mon logo » : leur place se garde.
-  assert.deepEqual(placesAEcrire(p, 400, 100), p);
+  assert.deepEqual(placesAEcrire(p, { largeur: 400, hauteur: 100 }), p);
   assert.equal(commeAujourdhui({ ...p, autres: { [DEUX]: ailleurs(300) } }, 400, 100), false);
   assert.equal(commeAujourdhui(null, 400, 100), true);
 });
@@ -440,7 +536,7 @@ cas("changé, le bon logo garde sa hauteur ; la page du jour le reste", () => {
   const p = { tete: { ...placeDuJour(400, 100), x: 90 }, autres: { [DEUX]: ailleurs(300) } };
   const carre = { largeur: 100, hauteur: 100 };
   const t = apresLeChangementDe(p, null, { largeur: 400, hauteur: 100 }, carre);
-  proche(t?.tete.w ?? 0, 34, "le sien");
+  proche(t?.tete?.w ?? 0, 34, "le sien");
   assert.deepEqual(t?.autres, p.autres);
   const a = apresLeChangementDe(p, DEUX, { largeur: 200, hauteur: 100 }, carre);
   proche(a?.autres?.[DEUX].w ?? 0, 40, "un en plus");
@@ -475,6 +571,171 @@ cas("le curseur va du très pâle au logo plein, et se relit", () => {
   proche(opaciteDuCurseur(0), 0.15, "0");
   proche(opaciteDuCurseur(100), 1, "100");
   assert.equal(curseurDeLOpacite(opaciteDuCurseur(37)), 37);
+});
+
+console.log("Le fond de page");
+
+cas("sa première pose : au milieu de la largeur, en filigrane", () => {
+  const f = fondDuJour(2);
+  proche(f.x + f.w / 2, LARGEUR_PAGE / 2, "centré");
+  proche(f.t + f.w / 2 / 2, 440, "à hauteur du tableau");
+  assert.equal(f.intensite, OPACITE_FOND_DU_JOUR);
+  assert.equal(f.visible, true);
+  assert.equal(f.autre, false);
+});
+
+cas("il peut déborder du papier, mais en garde toujours un morceau", () => {
+  const f = bornerFond({ ...fondDuJour(1), x: 5000, t: -5000 }, 1);
+  const b = boite({ ...f, h: f.w });
+  assert.ok(b.x <= LARGEUR_PAGE - 60 + 1e-6, "à droite");
+  assert.ok(b.t + b.h >= 60 - 1e-6, "en haut");
+  const geant = bornerFond({ ...fondDuJour(1), w: 99999 }, 1);
+  proche(geant.w, 3 * LARGEUR_PAGE, "trois pages au plus");
+});
+
+// Borné sur sa seule largeur, un fond debout grandissait jusqu'à douze pages
+// de haut : monté au plus haut, sa place sortait de ce que la base relit, et
+// il disparaissait au rechargement.
+cas("debout, c'est son plus grand côté qui fait trois pages ; monté au plus haut, il se relit", () => {
+  const f = bornerFond({ ...fondDuJour(0.25), w: 99999, t: -99999 }, 0.25);
+  proche(f.w / 0.25, 3 * LARGEUR_PAGE, "la hauteur");
+  assert.deepEqual(lirePlaces({ fond: f })?.fond, f);
+});
+
+cas("le curseur du fond va du presque invisible au franchement marqué", () => {
+  proche(opaciteDuCurseur(0, "fond"), 0.03, "0");
+  proche(opaciteDuCurseur(100, "fond"), 0.6, "100");
+  assert.equal(curseurDeLOpacite(opaciteDuCurseur(42, "fond"), "fond"), 42);
+});
+
+cas("l'aimant du fond : le milieu des deux sens, et les bords du papier", () => {
+  const f = { ...fondDuJour(2), x: (LARGEUR_PAGE - 360) / 2 + 3, t: HAUTEUR_PAGE / 2 - 90 - 2 };
+  const { place, guides } = aimanterFond(f, 2, 8);
+  proche(place.x, (LARGEUR_PAGE - 360) / 2, "centre");
+  proche(place.t, HAUTEUR_PAGE / 2 - 90, "milieu");
+  assert.equal(guides.centre && guides.milieu, true);
+  const bas = aimanterFond({ ...f, t: HAUTEUR_PAGE - 180 + 4 }, 2, 8);
+  proche(bas.place.t, HAUTEUR_PAGE - 180, "le bas du papier");
+});
+
+cas("une autre image : même largeur, même centre, son propre rapport", () => {
+  const f: PlaceDuFond = { ...fondDuJour(2), a: 20 };
+  const g = fondAvecUneAutreImage(f, 2, 1, true);
+  proche(g.w, f.w, "largeur");
+  proche(g.x + g.w / 2, f.x + f.w / 2, "centre x");
+  proche(g.t + g.w / 2, f.t + f.w / 2 / 2, "centre y");
+  assert.equal(g.autre, true);
+  assert.equal(g.a, 20);
+});
+
+cas("éteint, il n'est pas sur le papier ; allumé, il prend la hauteur de son image", () => {
+  assert.equal(fondDuDocument(undefined, 400, 200), null);
+  assert.equal(fondDuDocument({ ...fondDuJour(2), visible: false }, 400, 200), null);
+  proche(fondDuDocument(fondDuJour(2), 400, 200)?.h ?? 0, 180, "h");
+});
+
+cas("le fond se relit de la base, borné", () => {
+  const p = lirePlaces({ fond: { ...fondDuJour(2), intensite: 9, autre: true, script: 1 } });
+  assert.ok(p?.fond);
+  assert.equal(p.fond.intensite, 0.6);
+  assert.equal(p.fond.autre, true);
+  assert.equal(p.tete, undefined);
+  assert.equal(lirePlaces({ fond: { ...fondDuJour(2), visible: "oui" } }), null);
+});
+
+cas("un fond allumé n'est plus la page d'aujourd'hui, et s'écrit", () => {
+  const p = { tete: placeDuJour(400, 100), fond: fondDuJour(4) };
+  assert.equal(commeAujourdhui(p, 400, 100), false);
+  assert.deepEqual(placesAEcrire(p, { largeur: 400, hauteur: 100 }), p);
+  assert.equal(commeAujourdhui({ ...p, fond: { ...p.fond, visible: false } }, 400, 100), true);
+});
+
+cas("le logo changé, le fond qui le porte suit son image ; un fond à lui ne bouge pas", () => {
+  const p = { tete: placeDuJour(400, 100), fond: fondDuJour(4) };
+  const t = apresLeChangementDe(p, null, { largeur: 400, hauteur: 100 }, { largeur: 100, hauteur: 100 });
+  proche(t?.fond?.w ?? 0, 360, "même largeur");
+  proche((t?.fond?.t ?? 0) + 180, p.fond.t + 45, "même centre");
+  const sien = { ...p, fond: { ...p.fond, autre: true } };
+  assert.deepEqual(apresLeChangementDe(sien, null, { largeur: 400, hauteur: 100 }, { largeur: 100, hauteur: 100 })?.fond, sien.fond);
+});
+
+cas("le sien retiré sans suivant : le fond et le texte restent", () => {
+  const texte: PlaceDuTexte = { ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Jardins", x: 100, t: 40, a: 0, visible: true };
+  const p = { tete: placeDuJour(400, 100), fond: fondDuJour(4), texte };
+  assert.deepEqual(apresLeRetrait(p, null, null), { fond: p.fond, texte });
+});
+
+console.log("Le texte encadré");
+
+/** Une composition de 6 cadratins sur 1,2 : ce que mesurerait « Jardins » à peu près. */
+const U: Mesure = { x0: -0.04, y0: -0.88, w: 6, h: 1.2 };
+const texte = (r: Partial<PlaceDuTexte> = {}): PlaceDuTexte => ({ ...STYLE_DU_TEXTE_DU_JOUR, valeur: "Jardins", x: 100, t: 40, a: 0, visible: true, ...r });
+
+cas("sa taille reste entre 6 et 60 points, et il tient dans la largeur du papier", () => {
+  assert.equal(bornerTexte(texte({ taille: 2 }), U).taille, TEXTE_TAILLE_MIN);
+  assert.equal(bornerTexte(texte({ taille: 600 }), U).taille <= TEXTE_TAILLE_MAX, true);
+  const large = bornerTexte(texte({ taille: 60 }), { ...U, w: 30 });
+  assert.ok(large.taille * 30 <= LARGEUR_PAGE + 1e-6, "dans la largeur");
+  const r = bornerTexte(texte({ x: 900, t: 900 }), U);
+  assert.ok(r.x + U.w * r.taille <= LARGEUR_PAGE + 1e-6, "à droite");
+  assert.ok(r.t <= 240, "dans l'en-tête");
+});
+
+cas("vide ou éteint, il n'est pas sur le papier", () => {
+  assert.equal(texteDuDocument(undefined, U), null);
+  assert.equal(texteDuDocument(texte({ valeur: "  \n " }), U), null);
+  assert.equal(texteDuDocument(texte({ visible: false }), U), null);
+  const d = texteDuDocument(texte(), U);
+  proche(d?.w ?? 0, 66, "largeur");
+  proche(d?.h ?? 0, 13.2, "hauteur");
+});
+
+cas("sa première place : à droite du premier logo, à mi-hauteur de lui, éteint", () => {
+  const logo = { x: 31.2, t: 31.2, w: 80, h: 34 };
+  const r = texteNeuf(STYLE_DU_TEXTE_DU_JOUR, U, logo);
+  proche(r.x, 31.2 + 80 + 12, "x");
+  proche(r.t + (U.h * r.taille) / 2, 31.2 + 17, "mi-hauteur");
+  assert.equal(r.visible, false);
+  const seul = texteNeuf(STYLE_DU_TEXTE_DU_JOUR, U, null);
+  proche(seul.x, MARGE_PAGE, "sans logo, la marge");
+});
+
+cas("un mot ajouté allonge la ligne du côté de son alignement, sans faire sauter la boîte", () => {
+  const r0 = texte({ x: 200, t: 50 });
+  const plus = { ...U, w: 9 };
+  const g = restylerTexte(r0, U, r0, plus, "gauche");
+  proche(g.x, 200, "à gauche, le bord gauche reste");
+  proche(g.t, 50, "le haut reste");
+  const d = restylerTexte(r0, U, r0, plus, "droite");
+  proche(d.x + 9 * d.taille, 200 + 6 * r0.taille, "à droite, le bord droit reste");
+  const c = restylerTexte(r0, U, r0, plus, "centre");
+  proche(c.x + (9 * c.taille) / 2, 200 + (6 * r0.taille) / 2, "centré, le milieu reste");
+  const arc = restylerTexte(r0, U, r0, { ...U, h: 3 }, "milieu");
+  proche(arc.t + (3 * arc.taille) / 2, 50 + (1.2 * r0.taille) / 2, "l'arc garde le milieu");
+});
+
+cas("le texte grandit par sa taille, comme un logo par sa largeur", () => {
+  const r0 = texte({ x: 200, t: 50 });
+  const g = grandirTexte(r0, U, 6 * 22, false);
+  proche(g.taille, 22, "taille");
+  proche(g.x, 200, "le coin haut gauche tient");
+});
+
+cas("le texte se relit de la base : la famille connue, la couleur en hexa, l'arc borné", () => {
+  const p = lirePlaces({ texte: { ...texte(), famille: "lora", couleur: "#ABC", arc: 340, aligne: "centre", taille: 2 } })?.texte;
+  assert.ok(p);
+  assert.equal(p.famille, "lora");
+  assert.equal(p.couleur, "#aabbcc");
+  assert.equal(p.arc, 100);
+  assert.equal(p.taille, TEXTE_TAILLE_MIN);
+  for (const faux of [{ famille: "Comic<script>" }, { aligne: "justifie" }, { couleur: "url(x)" }, { valeur: "x".repeat(121) }, { gras: "oui" }]) {
+    assert.equal(lirePlaces({ texte: { ...texte(), ...faux } }), null, JSON.stringify(faux));
+  }
+});
+
+cas("un texte allumé n'est plus la page d'aujourd'hui", () => {
+  assert.equal(commeAujourdhui({ texte: texte() }, 400, 100), false);
+  assert.equal(commeAujourdhui({ texte: texte({ visible: false }) }, 400, 100), true);
 });
 
 cas("la page est un A4, et sa marge celle du modèle", () => {

@@ -170,6 +170,8 @@ export type OptionsDevisPdf = {
   places?: PlacesDuPapier | null;
   /** Ses logos en plus (migration 0222). Suivent le logo. */
   autresLogos?: OptionsDocument["autresLogos"];
+  /** L'image propre du fond de page (migration 0227). Suit le logo. */
+  imageDuFond?: LogoDocument | null;
   /**
    * La page sans son fond peint : l'écran « Placer mon logo » seul
    * (`OptionsDocument.sansPapier`). Aucun devis qui part ne s'en sert.
@@ -367,6 +369,7 @@ export async function composerDevisPdf(
     logo: sansPrix ? null : options.logo,
     places: sansPrix ? null : options.places,
     autresLogos: sansPrix ? [] : options.autresLogos,
+    imageDuFond: sansPrix ? null : options.imageDuFond,
     sansPapier: options.sansPapier,
     // La feuille de chantier ne s'envoie pas au client : rien à y prouver.
     attestation: sansPrix ? null : options.attestation,

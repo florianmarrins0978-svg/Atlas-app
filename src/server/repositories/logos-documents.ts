@@ -47,10 +47,12 @@ export async function logosEnPlusDe(ctx: Ctx): Promise<LogoEnPlus[]> {
  * Ses logos tels que les écrans les montrent, le sien d'abord, et leurs
  * places : **relus en base**, jamais ce que l'écran croit avoir envoyé.
  */
-export async function sesLogos(ctx: Ctx): Promise<{ logos: LogoPose[]; places: PlacesDuPapier | null }> {
+export async function sesLogos(
+  ctx: Ctx
+): Promise<{ logos: LogoPose[]; places: PlacesDuPapier | null; fond: string | null }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [e] = await tx
-      .select({ cle: entreprises.logoStorageKey, places: entreprises.docPlaces })
+      .select({ cle: entreprises.logoStorageKey, places: entreprises.docPlaces, fond: entreprises.fondStorageKey })
       .from(entreprises)
       .where(eq(entreprises.id, ctx.entrepriseId))
       .limit(1);
@@ -59,7 +61,8 @@ export async function sesLogos(ctx: Ctx): Promise<{ logos: LogoPose[]; places: P
       ...(e?.cle ? [{ id: null, cle: e.cle }] : []),
       ...enPlus.map((l) => ({ id: l.id, cle: l.storageKey })),
     ];
-    return { logos, places: lirePlaces(e?.places) };
+    // L'image propre du fond (migration 0227), ou rien : il porte alors son logo.
+    return { logos, places: lirePlaces(e?.places), fond: e?.fond ?? null };
   });
 }
 
@@ -164,12 +167,60 @@ export async function retirerUnLogo(ctx: Ctx, id: string | null): Promise<string
 export async function placerLesLogos(ctx: Ctx, saisie: PlacesDuPapier | null): Promise<void> {
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const existants = new Set((await logosEnPlusDans(tx, ctx.entrepriseId)).map((l) => l.id));
+    const [e] = await tx
+      .select({ fond: entreprises.fondStorageKey })
+      .from(entreprises)
+      .where(eq(entreprises.id, ctx.entrepriseId))
+      .limit(1);
     await reecrireLesPlaces(tx, ctx.entrepriseId, () => {
-      if (!saisie?.autres) return saisie;
-      const autres = Object.fromEntries(Object.entries(saisie.autres).filter(([id]) => existants.has(id)));
-      return Object.keys(autres).length > 0 ? { tete: saisie.tete, autres } : { tete: saisie.tete };
+      if (!saisie) return null;
+      // **Quelle image porte le fond, c'est la base qui le sait** : un écran
+      // resté ouvert pendant que l'image changeait ailleurs renverrait l'ancien
+      // choix. Le reste du fond et le texte passent, relus par `lirePlaces`.
+      const avecSonImage = saisie.fond ? { ...saisie, fond: { ...saisie.fond, autre: !!e?.fond } } : saisie;
+      if (!avecSonImage.autres) return avecSonImage;
+      const { autres: envoyes, ...reste } = avecSonImage;
+      const autres = Object.fromEntries(Object.entries(envoyes).filter(([id]) => existants.has(id)));
+      return Object.keys(autres).length > 0 ? { ...reste, autres } : reste;
     });
   });
+}
+
+/**
+ * L'image propre du fond (migration 0227) et sa place, écrites ENSEMBLE :
+ * `image` à `null` le rend à son logo. Rend la clé de l'image qu'il portait,
+ * que l'action efface APRÈS (la règle du logo : jamais une ligne qui pointe
+ * vers un fichier parti).
+ */
+export async function poserLImageDuFond(
+  ctx: Ctx,
+  image: { storageKey: string; mime: string } | null,
+  transformer: (places: PlacesDuPapier | null) => PlacesDuPapier | null
+): Promise<string | null> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [e] = await tx
+      .select({ cle: entreprises.fondStorageKey })
+      .from(entreprises)
+      .where(eq(entreprises.id, ctx.entrepriseId))
+      .limit(1);
+    await tx
+      .update(entreprises)
+      .set({ fondStorageKey: image?.storageKey ?? null, fondMime: image?.mime ?? null })
+      .where(eq(entreprises.id, ctx.entrepriseId));
+    await reecrireLesPlaces(tx, ctx.entrepriseId, transformer);
+    return e?.cle ?? null;
+  });
+}
+
+/**
+ * Ses places transformées d'un geste qui n'envoie pas de places entières
+ * (l'interrupteur du fond, sur L'allure) : relues, changées, relues encore.
+ */
+export async function changerLesPlaces(
+  ctx: Ctx,
+  transformer: (places: PlacesDuPapier | null) => PlacesDuPapier | null
+): Promise<void> {
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => reecrireLesPlaces(tx, ctx.entrepriseId, transformer));
 }
 
 /** Les places relues, transformées, relues encore : rien n'est écrit tel quel. */

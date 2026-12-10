@@ -1,4 +1,5 @@
 import { taillePourLogo } from "./allure-documents";
+import { enHexa, familleDe, SES_COULEURS } from "./mise-en-forme";
 
 /**
  * LES PLACES DU PAPIER : le logo à sa place, sa planche du 8 décembre 2026
@@ -66,6 +67,73 @@ const OPACITE_MIN = 0.15;
 const OPACITE_MAX = 1;
 
 /**
+ * Celle du fond va du presque invisible au franchement marqué (sa demande du
+ * 8 décembre : *« encore plus visible »* que les trois intensités d'avant, dont
+ * la plus forte valait 0,2). Il part en filigrane.
+ */
+const OPACITE_FOND_MIN = 0.03;
+const OPACITE_FOND_MAX = 0.6;
+export const OPACITE_FOND_DU_JOUR = 0.12;
+
+/**
+ * Une image posée (le logo, le fond) grandit jusqu'à trois pages par son plus
+ * grand côté et peut sortir du papier, qui la coupe. Elle en garde toujours un
+ * morceau (`morceauGarde`), pour qu'on puisse la reprendre du doigt.
+ *
+ * Le logo en a eu besoin le 9 décembre 2026 : *« si je veux couper mon logo en
+ * deux parce que je veux le mettre trop en haut, je dois pouvoir »*. Son image
+ * porte parfois deux ou trois centimètres de vide autour du dessin ; arrêtée
+ * au bord du papier, la boîte laissait le dessin loin du bord.
+ *
+ * C'est le plus grand côté qui se borne, pas la largeur : borné sur sa
+ * largeur, un fond debout montait à douze pages de haut, et sa place sortait
+ * de ce que la base relit (`PORTEE`).
+ */
+const COTE_MAX_IMAGE = 3 * LARGEUR_PAGE;
+
+/**
+ * Ce qu'une image garde sur la page, dans un sens : 60 points, ou sa moitié
+ * si elle est plus petite. Une garde fixe empêchait un logo de 34 points de
+ * haut de toucher le bord du papier ; la moitié, c'est *« couper mon logo en
+ * deux »*, à toutes les tailles.
+ */
+const morceauGarde = (cote: number) => Math.min(60, cote / 2);
+
+/**
+ * Au-delà, ce n'est pas une place qu'il a pu donner : la base a été écrite
+ * par autre chose que l'écran. Les bornes tiennent toute place à moins de
+ * 2 200 points du papier (le centre d'une boîte de trois pages au plus, qui
+ * garde un morceau sur la page) ; deux fois `COTE_MAX_IMAGE` les couvre.
+ */
+const PORTEE = 2 * COTE_MAX_IMAGE;
+
+const FOND_LARGEUR_MIN = 60;
+
+/** Le texte grandit par sa taille, en points ; il s'écrit en 120 signes au plus. */
+export const TEXTE_TAILLE_MIN = 6;
+export const TEXTE_TAILLE_MAX = 60;
+export const TEXTE_LONGUEUR_MAX = 120;
+
+/**
+ * Le texte qu'il n'a pas encore réglé : la police du document, à 11 points,
+ * dans l'encre. **Aucun mot d'exemple** : la planche en montrait deux lignes,
+ * mais un texte inventé partirait sur ses devis (`docs/AGENT.md` §3). Vide, il
+ * ne se pose pas sur le papier.
+ */
+export const STYLE_DU_TEXTE_DU_JOUR: StyleDuTexte = {
+  valeur: "",
+  famille: "",
+  taille: 11,
+  gras: false,
+  italique: false,
+  souligne: false,
+  surligne: false,
+  aligne: "gauche",
+  couleur: SES_COULEURS[0].hexa,
+  arc: 0,
+};
+
+/**
  * La place d'une image : son coin haut gauche, sa largeur et son angle, comme
  * si elle était droite. Elle tourne autour de son centre ; sa hauteur suit
  * toujours son rapport (`largeur / hauteur` du fichier).
@@ -76,17 +144,58 @@ export type PlaceImage = { x: number; t: number; w: number; a: number; intensite
 export type PlaceDuLogo = PlaceImage & { visible: boolean };
 
 /**
- * Ce qui s'enregistre (`entreprises.doc_places`, figé sur la facture émise).
- * Le fond de page et le texte encadré s'y ajouteront, chacun sous sa clé.
- *
- * `tete` est le sien, le premier (`entreprises.logo_storage_key`) ; `autres`,
- * ceux qu'il a ajoutés (`logos_documents`), sous l'identifiant de leur ligne.
- * **Un logo en plus n'est posé que s'il a sa place ici et qu'elle est
- * allumée** : la facture émise fige donc aussi QUELS logos elle portait, et un
- * logo ajouté après son envoi n'y entre pas. Leur ordre est celui de la table,
- * jamais celui des clés.
+ * LE FOND DE PAGE (sa planche du 8 décembre, lot 2) : une image derrière tout
+ * le document, sur chaque page. `autre` dit laquelle : `false`, son logo (le
+ * premier, celui qu'il a aujourd'hui) ; `true`, l'image qu'il a prise pour le
+ * fond (`entreprises.fond_storage_key`).
  */
-export type PlacesDuPapier = { tete: PlaceDuLogo; autres?: Record<string, PlaceDuLogo> };
+export type PlaceDuFond = PlaceImage & { visible: boolean; autre: boolean };
+
+export type Alignement = "gauche" | "centre" | "droite";
+
+/**
+ * LE TEXTE ENCADRÉ (lot 3) : ce qu'il écrit, et comment. `famille` est la clé
+ * d'une famille de la mise en forme (`FAMILLES_MISE_EN_FORME`), ou `""` pour
+ * celle du document ; `taille` en points ; `arc` de -100 (creusé) à 100
+ * (bombé), 0 droit.
+ */
+export type StyleDuTexte = {
+  valeur: string;
+  famille: string;
+  taille: number;
+  gras: boolean;
+  italique: boolean;
+  souligne: boolean;
+  surligne: boolean;
+  aligne: Alignement;
+  couleur: string;
+  arc: number;
+};
+
+/**
+ * Sa place : le coin haut gauche de sa boîte droite et son angle. Sa largeur
+ * et sa hauteur ne s'enregistrent pas : elles se MESURENT sur ce qu'il a écrit
+ * (`texte-de-la-page.ts`), la même mesure pour l'écran et pour le papier.
+ */
+export type PlaceDuTexte = StyleDuTexte & { x: number; t: number; a: number; visible: boolean };
+
+/**
+ * Ce qui s'enregistre (`entreprises.doc_places`, figé sur la facture émise).
+ *
+ * `tete` est le sien, le premier (`entreprises.logo_storage_key`), absent tant
+ * qu'il n'a pas de logo ; `autres`, ceux qu'il a ajoutés (`logos_documents`),
+ * sous l'identifiant de leur ligne. **Un logo en plus n'est posé que s'il a sa
+ * place ici et qu'elle est allumée** : la facture émise fige donc aussi QUELS
+ * logos elle portait, et un logo ajouté après son envoi n'y entre pas. Leur
+ * ordre est celui de la table, jamais celui des clés. `fond` et `texte`, le
+ * fond de page et le texte encadré : absents, il n'y en a pas.
+ */
+export type PlacesDuPapier = {
+  tete?: PlaceDuLogo;
+  autres?: Record<string, PlaceDuLogo>;
+  fond?: PlaceDuFond;
+  texte?: PlaceDuTexte;
+};
 
 /** La taille d'une image en pixels, telle que le PDF la lit. */
 export type TailleImage = { largeur: number; hauteur: number };
@@ -148,26 +257,35 @@ export function placeDuJour(largeur: number, hauteur: number): PlaceDuLogo {
 }
 
 /**
- * Les bornes du logo d'en-tête. **Sa demande du 8 décembre : « je veux que le
- * logo soit vraiment sur les bords, il faut me laisser le zoomer encore
- * plus ».** Il va jusqu'au bord du papier et jusqu'à toute sa largeur ; il
- * reste en haut de la page. Le rapport de l'image ne change jamais.
+ * Les bornes d'une image posée : son plus grand côté, sa boîte (tournée
+ * comprise) qui garde un morceau sur la page, et le plus bas que son haut
+ * puisse descendre, propre à chacune. Le rapport de l'image ne change jamais.
  */
-export function bornerTete<T extends PlaceImage>(r: T, rapport: number): T {
-  let w = borne(r.w, HAUTEUR_MIN * rapport, LARGEUR_PAGE);
-  let b = boite({ ...r, w, h: w / rapport });
-  // Sa boîte, tournée comprise, tient dans la largeur et dans la moitié haute.
-  const reduction = Math.min(1, LARGEUR_PAGE / b.w, BAS_MAX_EN_TETE / b.h);
-  if (reduction < 1) {
-    w *= reduction;
-    b = boite({ ...r, w, h: w / rapport });
-  }
+function bornerImage<T extends PlaceImage>(
+  r: T,
+  rapport: number,
+  largeurMin: number,
+  hautMax: (hauteurDeLaBoite: number) => number
+): T {
+  const w = borne(r.w, largeurMin, COTE_MAX_IMAGE * Math.min(1, rapport));
+  const b = boite({ ...r, w, h: w / rapport });
   return {
     ...r,
     w,
-    x: r.x + borne(b.x, 0, LARGEUR_PAGE - b.w) - b.x,
-    t: r.t + borne(b.t, 0, Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - b.h)) - b.t,
+    x: r.x + borne(b.x, morceauGarde(b.w) - b.w, LARGEUR_PAGE - morceauGarde(b.w)) - b.x,
+    t: r.t + borne(b.t, morceauGarde(b.h) - b.h, hautMax(b.h)) - b.t,
   };
+}
+
+/**
+ * Les bornes du logo d'en-tête. **Ses demandes du 8 décembre (« je veux que
+ * le logo soit vraiment sur les bords, il faut me laisser le zoomer encore
+ * plus ») et du 9 (« couper mon logo en deux »).** Il sort du papier par le
+ * haut, la gauche ou la droite ; il reste dans l'en-tête, le bas de sa boîte
+ * au-dessus du milieu de la page.
+ */
+export function bornerTete<T extends PlaceImage>(r: T, rapport: number): T {
+  return bornerImage(r, rapport, HAUTEUR_MIN * rapport, (h) => Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - h));
 }
 
 /** Le logo d'aujourd'hui, à un demi-centième près : ni texte, ni fond, ni rien de déplacé. */
@@ -189,7 +307,7 @@ export function teteDuDocument(
   largeur: number,
   hauteur: number
 ): PlaceDuLogo & { h: number } {
-  if (!places) {
+  if (!places?.tete) {
     const jour = placeDuJour(largeur, hauteur);
     // La hauteur de `taillePourLogo`, au bit près : c'est elle qui pousse le nom
     // aujourd'hui.
@@ -227,7 +345,6 @@ export function autreDuDocument(
 export function lirePlaces(brut: unknown): PlacesDuPapier | null {
   if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
   const tete = lirePlace((brut as { tete?: unknown }).tete);
-  if (!tete) return null;
   // Les logos en plus : chacun se relit seul, et celui qui ne se relit pas
   // tombe sans emporter les autres (il ne sera simplement pas posé).
   const brutes = (brut as { autres?: unknown }).autres;
@@ -239,7 +356,17 @@ export function lirePlaces(brut: unknown): PlacesDuPapier | null {
       if (lue) autres[id] = lue;
     }
   }
-  return Object.keys(autres).length ? { tete, autres } : { tete };
+  // Le fond et le texte, chacun seul aussi : abîmé, il n'est pas posé, et les
+  // logos restent où il les a mis.
+  const fond = lireFond((brut as { fond?: unknown }).fond);
+  const texte = lireTexte((brut as { texte?: unknown }).texte);
+  const lues: PlacesDuPapier = {
+    ...(tete ? { tete } : {}),
+    ...(Object.keys(autres).length ? { autres } : {}),
+    ...(fond ? { fond } : {}),
+    ...(texte ? { texte } : {}),
+  };
+  return Object.keys(lues).length ? lues : null;
 }
 
 /** L'identifiant d'une ligne de `logos_documents` : rien d'autre ne sert de clé. */
@@ -250,6 +377,11 @@ export function estUnIdentifiantDeLogo(id: unknown): id is string {
   return typeof id === "string" && IDENTIFIANT.test(id);
 }
 
+/** Une image plus grande que les bornes ne la laissent, ou plus loin du papier. */
+function horsDePortee(x: number, t: number, w: number): boolean {
+  return w <= 0 || w > COTE_MAX_IMAGE || Math.abs(x) > PORTEE || Math.abs(t) > PORTEE;
+}
+
 /** Une place de logo relue, ou `null`. Seules les clés connues passent. */
 function lirePlace(brut: unknown): PlaceDuLogo | null {
   if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
@@ -258,19 +390,76 @@ function lirePlace(brut: unknown): PlaceDuLogo | null {
   if (!nombres.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
   if (typeof visible !== "boolean") return null;
   const [nx, nt, nw, na, ni] = nombres as number[];
-  // Hors de la page, ce n'est pas une place qu'il a pu donner : la base a été
-  // écrite par autre chose que l'écran.
-  if (nw <= 0 || nw > LARGEUR_PAGE * 2 || Math.abs(nx) > LARGEUR_PAGE * 2 || Math.abs(nt) > HAUTEUR_PAGE) return null;
+  if (horsDePortee(nx, nt, nw)) return null;
   return { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_MIN, OPACITE_MAX), visible };
 }
 
+/** Le fond, relu : comme un logo, avec sa visibilité à lui et l'image qu'il porte. */
+function lireFond(brut: unknown): PlaceDuFond | null {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
+  const { x, t, w, a, intensite, visible, autre } = brut as Record<string, unknown>;
+  const nombres = [x, t, w, a, intensite];
+  if (!nombres.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
+  if (typeof visible !== "boolean" || typeof autre !== "boolean") return null;
+  const [nx, nt, nw, na, ni] = nombres as number[];
+  if (horsDePortee(nx, nt, nw)) return null;
+  return { x: nx, t: nt, w: nw, a: angleRamene(na), intensite: borne(ni, OPACITE_FOND_MIN, OPACITE_FOND_MAX), visible, autre };
+}
+
+const ALIGNEMENTS: readonly Alignement[] = ["gauche", "centre", "droite"];
+
 /**
- * La page d'aujourd'hui : le sien à la place du jour, et aucun autre allumé.
- * C'est ce que « Remettre le logo comme aujourd'hui » rend, et ce qui le cache.
+ * Le texte, relu. **Rien de ce qu'il a écrit ne se corrige en silence** : une
+ * valeur qui n'est pas un texte, une famille inconnue, une couleur illisible,
+ * et c'est le texte entier qui n'est pas posé. Seule la taille et l'arc se
+ * bornent, comme le doigt les borne.
+ */
+function lireTexte(brut: unknown): PlaceDuTexte | null {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return null;
+  const o = brut as Record<string, unknown>;
+  const nombres = [o.x, o.t, o.a, o.taille, o.arc];
+  if (!nombres.every((n) => typeof n === "number" && Number.isFinite(n))) return null;
+  const [x, t, a, taille, arc] = nombres as number[];
+  if (Math.abs(x) > LARGEUR_PAGE * 2 || Math.abs(t) > HAUTEUR_PAGE) return null;
+  if (typeof o.valeur !== "string" || o.valeur.length > TEXTE_LONGUEUR_MAX) return null;
+  if (typeof o.famille !== "string" || (o.famille !== "" && !familleDe(o.famille))) return null;
+  const couleur = typeof o.couleur === "string" ? enHexa(o.couleur) : undefined;
+  if (!couleur) return null;
+  if (!ALIGNEMENTS.includes(o.aligne as Alignement)) return null;
+  const drapeaux = [o.visible, o.gras, o.italique, o.souligne, o.surligne];
+  if (!drapeaux.every((d) => typeof d === "boolean")) return null;
+  const [visible, gras, italique, souligne, surligne] = drapeaux as boolean[];
+  return {
+    x,
+    t,
+    a: angleRamene(a),
+    visible,
+    valeur: o.valeur,
+    famille: o.famille,
+    taille: borne(taille, TEXTE_TAILLE_MIN, TEXTE_TAILLE_MAX),
+    gras,
+    italique,
+    souligne,
+    surligne,
+    aligne: o.aligne as Alignement,
+    couleur,
+    arc: Math.round(borne(arc, -100, 100)),
+  };
+}
+
+/**
+ * La page d'aujourd'hui : le sien à la place du jour, aucun autre allumé, ni
+ * fond ni texte. C'est ce que « Remettre le logo comme aujourd'hui » rend, et
+ * ce qui le cache.
  */
 export function commeAujourdhui(places: PlacesDuPapier | null, largeur: number, hauteur: number): boolean {
   if (!places) return true;
-  return estDuJour(places.tete, largeur, hauteur) && Object.values(places.autres ?? {}).every((p) => !p.visible);
+  return (
+    (!places.tete || estDuJour(places.tete, largeur, hauteur)) &&
+    Object.values(places.autres ?? {}).every((p) => !p.visible) &&
+    !places.fond?.visible &&
+    !places.texte?.visible
+  );
 }
 
 /**
@@ -281,10 +470,14 @@ export function commeAujourdhui(places: PlacesDuPapier | null, largeur: number, 
  * **Sauf s'il a des logos en plus, même éteints** : éteints, ils restent dans
  * « Mon logo », et leur place se garde pour le jour où il les rallume.
  */
-export function placesAEcrire(places: PlacesDuPapier | null, largeur: number, hauteur: number): PlacesDuPapier | null {
+export function placesAEcrire(places: PlacesDuPapier | null, taille: TailleImage | null): PlacesDuPapier | null {
   const lues = lirePlaces(places);
   if (!lues) return null;
-  return !lues.autres && estDuJour(lues.tete, largeur, hauteur) ? null : lues;
+  // **Un fond ou un texte, même éteints, se gardent** : ce qu'il a écrit et
+  // l'image qu'il a choisie l'attendent pour le jour où il les rallume.
+  if (lues.autres || lues.fond || lues.texte) return lues;
+  if (!lues.tete) return null;
+  return taille && estDuJour(lues.tete, taille.largeur, taille.hauteur) ? null : lues;
 }
 
 /**
@@ -317,7 +510,7 @@ export function boitesAllumees(
     if (!taille) continue;
     const pose =
       id === null
-        ? (places?.tete.visible ?? true)
+        ? (places?.tete?.visible ?? true)
           ? teteDuDocument(places, taille.largeur, taille.hauteur)
           : null
         : autreDuDocument(places?.autres?.[id], taille.largeur, taille.hauteur);
@@ -337,7 +530,7 @@ export function avecUnLogoEnPlus(
   id: string,
   place: PlaceDuLogo
 ): PlacesDuPapier {
-  return { tete: places?.tete ?? teteSiAucune, autres: { ...places?.autres, [id]: place } };
+  return { ...places, tete: places?.tete ?? teteSiAucune, autres: { ...places?.autres, [id]: place } };
 }
 
 /**
@@ -363,7 +556,18 @@ export function apresLeChangementDe(
   apres: TailleImage
 ): PlacesDuPapier | null {
   if (!places) return null;
-  if (id === null) return { ...places, tete: apresLeChangement(places.tete, avant, apres) };
+  if (id === null) {
+    // Le fond qui porte son logo change d'image avec lui : même largeur, même centre.
+    const fond =
+      places.fond && !places.fond.autre
+        ? fondAvecUneAutreImage(places.fond, avant.largeur / avant.hauteur, apres.largeur / apres.hauteur, false)
+        : places.fond;
+    return {
+      ...places,
+      ...(places.tete ? { tete: apresLeChangement(places.tete, avant, apres) } : {}),
+      ...(fond ? { fond } : {}),
+    };
+  }
   const place = places.autres?.[id];
   return place ? { ...places, autres: { ...places.autres, [id]: apresLeChangement(place, avant, apres) } } : places;
 }
@@ -373,7 +577,8 @@ export function apresLeChangementDe(
  *
  * - un logo en plus (`retire`, son identifiant) : sa place part avec lui ;
  * - le sien (`retire` à `null`) : le suivant (`promu`) devient le premier, là
- *   où il était. Sans suivant, c'est la page d'aujourd'hui (`null`).
+ *   où il était. Sans suivant, c'est la page d'aujourd'hui (`null`), au fond
+ *   et au texte près : ils ne dépendent d'aucun logo, et restent.
  *
  * Un suivant sans place (une base écrite par autre chose que l'écran) n'en a
  * pas à donner : tout revient à aujourd'hui, et les autres s'éteignent.
@@ -384,15 +589,21 @@ export function apresLeRetrait(
   promu: string | null
 ): PlacesDuPapier | null {
   const lues = lirePlaces(places);
+  if (!lues) return null;
+  // Le fond et le texte ne dépendent d'aucun logo : ils restent.
+  const autour: PlacesDuPapier = {
+    ...(lues.fond ? { fond: lues.fond } : {}),
+    ...(lues.texte ? { texte: lues.texte } : {}),
+  };
   if (retire !== null) {
-    if (!lues?.autres) return lues;
-    const reste = sauf(lues.autres, retire);
-    return Object.keys(reste).length ? { tete: lues.tete, autres: reste } : { tete: lues.tete };
+    if (!lues.autres) return lues;
+    const autres = sauf(lues.autres, retire);
+    return { ...autour, ...(lues.tete ? { tete: lues.tete } : {}), ...(Object.keys(autres).length ? { autres } : {}) };
   }
-  const tete = promu ? lues?.autres?.[promu] : undefined;
-  if (!promu || !tete || !lues?.autres) return null;
-  const reste = sauf(lues.autres, promu);
-  return Object.keys(reste).length ? { tete, autres: reste } : { tete };
+  const tete = promu ? lues.autres?.[promu] : undefined;
+  if (!promu || !tete || !lues.autres) return Object.keys(autour).length ? autour : null;
+  const autres = sauf(lues.autres, promu);
+  return { ...autour, tete, ...(Object.keys(autres).length ? { autres } : {}) };
 }
 
 /** Les places des autres, sans celle-là. */
@@ -458,10 +669,12 @@ export function placeDesServices(siens: Boite[], taille: { largeur: number; haut
   const t0 = Math.min(...siens.map((b) => b.t));
   const x1 = Math.max(...siens.map((b) => b.x + b.w));
   const t1 = Math.max(...siens.map((b) => b.t + b.h));
+  // Les siens peuvent sortir du papier par le haut ; lui reste entier dessus.
+  const t = Math.max(t0, 0);
   const aDroite = x1 + ECART_ENTRE_LOGOS;
-  if (aDroite + w <= LARGEUR_PAGE - MARGE_PAGE) return { x: aDroite, t: t0, w, h, a: 0 };
+  if (aDroite + w <= LARGEUR_PAGE - MARGE_PAGE) return { x: aDroite, t, w, h, a: 0 };
   const aGauche = x0 - ECART_ENTRE_LOGOS - w;
-  if (aGauche >= MARGE_PAGE) return { x: aGauche, t: t0, w, h, a: 0 };
+  if (aGauche >= MARGE_PAGE) return { x: aGauche, t, w, h, a: 0 };
   return { x: borne(x0, 0, LARGEUR_PAGE - w), t: t1 + ECART_ENTRE_LOGOS, w, h, a: 0 };
 }
 
@@ -512,7 +725,22 @@ function estCentre(r: { x: number; w: number }): boolean {
  * son plafond se décentrait (vu en jouant la planche).
  */
 export function grandirTete<T extends PlaceImage>(r0: T, voulue: number, rapport: number, pince: boolean): T {
-  const w = bornerTete({ ...r0, w: voulue }, rapport).w;
+  return grandir(r0, voulue, rapport, pince, bornerTete);
+}
+
+/** Le fond, agrandi comme un logo, dans ses bornes à lui. */
+export function grandirFond<T extends PlaceImage>(r0: T, voulue: number, rapport: number, pince: boolean): T {
+  return grandir(r0, voulue, rapport, pince, bornerFond);
+}
+
+function grandir<T extends PlaceImage>(
+  r0: T,
+  voulue: number,
+  rapport: number,
+  pince: boolean,
+  borner: (r: T, rapport: number) => T
+): T {
+  const w = borner({ ...r0, w: voulue }, rapport).w;
   const h = w / rapport;
   const h0 = r0.w / rapport;
   const m0 = centreDe({ ...r0, h: h0 });
@@ -525,11 +753,14 @@ export function grandirTete<T extends PlaceImage>(r0: T, voulue: number, rapport
     const d = tourner(w / 2, h / 2, r0.a);
     m = { x: m0.x + d0.x + d.x, y: m0.y + d0.y + d.y };
   }
-  return bornerTete({ ...r0, w, x: m.x - w / 2, t: m.y - h / 2 }, rapport);
+  return borner({ ...r0, w, x: m.x - w / 2, t: m.y - h / 2 }, rapport);
 }
 
-/** Les repères que l'aimant allume : le milieu de la page, et les deux marges. */
-export type Guides = { centre?: boolean; gauche?: boolean; droite?: boolean };
+/**
+ * Les repères que l'aimant allume : le milieu de la largeur, les deux marges,
+ * et pour le fond le milieu de la hauteur.
+ */
+export type Guides = { centre?: boolean; gauche?: boolean; droite?: boolean; milieu?: boolean };
 
 /**
  * Ce qui s'aimante, c'est la boîte qu'occupe le logo : tourné, c'est elle qui
@@ -561,12 +792,193 @@ export function aimanterTete<T extends PlaceImage>(r: T, rapport: number, seuil:
   return { place: { ...r, x: r.x + dx, t: r.t + dt }, guides };
 }
 
+/** Ce que règle un curseur de visibilité : un logo, ou le fond. */
+export type Gamme = "logo" | "fond";
+const GAMMES: Record<Gamme, [number, number]> = {
+  logo: [OPACITE_MIN, OPACITE_MAX],
+  fond: [OPACITE_FOND_MIN, OPACITE_FOND_MAX],
+};
+
 /** La visibilité que donne le curseur, de 0 à 100. */
-export function opaciteDuCurseur(v: number): number {
-  return OPACITE_MIN + ((OPACITE_MAX - OPACITE_MIN) * borne(v, 0, 100)) / 100;
+export function opaciteDuCurseur(v: number, gamme: Gamme = "logo"): number {
+  const [a, b] = GAMMES[gamme];
+  return a + ((b - a) * borne(v, 0, 100)) / 100;
 }
 
 /** Où se pose le curseur pour une visibilité. */
-export function curseurDeLOpacite(o: number): number {
-  return Math.round(((o - OPACITE_MIN) / (OPACITE_MAX - OPACITE_MIN)) * 100);
+export function curseurDeLOpacite(o: number, gamme: Gamme = "logo"): number {
+  const [a, b] = GAMMES[gamme];
+  return Math.round(((o - a) / (b - a)) * 100);
+}
+
+// ─── Le fond de page (lot 2) ───────────────────────────────────────────────
+
+/**
+ * Le fond, à sa première pose : au milieu de la largeur, derrière le tableau,
+ * en filigrane. Il porte son logo, sauf s'il a pris une image pour lui.
+ */
+export function fondDuJour(rapport: number, autre = false): PlaceDuFond {
+  const w = 360;
+  const h = w / rapport;
+  return { x: (LARGEUR_PAGE - w) / 2, t: 440 - h / 2, w, a: 0, intensite: OPACITE_FOND_DU_JOUR, visible: true, autre };
+}
+
+/** Les bornes du fond : de 60 points de large à trois pages, et il descend jusqu'au bas du papier. */
+export function bornerFond<T extends PlaceImage>(r: T, rapport: number): T {
+  return bornerImage(r, rapport, FOND_LARGEUR_MIN, (h) => HAUTEUR_PAGE - morceauGarde(h));
+}
+
+/**
+ * Le fond tel que le document le pose, borné au rapport de l'image qu'il
+ * porte aujourd'hui, ou `null` : éteint, il n'est pas sur le papier.
+ */
+export function fondDuDocument(
+  place: PlaceDuFond | undefined,
+  largeur: number,
+  hauteur: number
+): (PlaceDuFond & { h: number }) | null {
+  if (!place?.visible) return null;
+  const rapport = largeur / hauteur;
+  const f = bornerFond(place, rapport);
+  return { ...f, h: f.w / rapport };
+}
+
+/**
+ * **Une autre image pour le fond : même largeur, même centre, son propre
+ * rapport** (la planche). C'est aussi ce que fait « Mon logo », qui le
+ * rend à son logo.
+ */
+export function fondAvecUneAutreImage(place: PlaceDuFond, rapportAvant: number, rapportApres: number, autre: boolean): PlaceDuFond {
+  const c = centreDe({ ...place, h: place.w / rapportAvant });
+  const h = place.w / rapportApres;
+  return bornerFond({ ...place, autre, x: c.x - place.w / 2, t: c.y - h / 2 }, rapportApres);
+}
+
+/**
+ * L'aimant du fond : le milieu de la largeur et celui de la hauteur, et les
+ * quatre bords du papier. Les marges ne l'attirent pas : c'est l'en-tête
+ * qu'elles bordent, pas lui.
+ */
+export function aimanterFond<T extends PlaceImage>(r: T, rapport: number, seuil: number): { place: T; guides: Guides } {
+  const guides: Guides = {};
+  const b = boite({ ...r, h: r.w / rapport });
+  let dx = 0;
+  let dt = 0;
+  if (Math.abs(b.x + b.w / 2 - LARGEUR_PAGE / 2) < seuil) {
+    dx = LARGEUR_PAGE / 2 - b.w / 2 - b.x;
+    guides.centre = true;
+  }
+  if (Math.abs(b.t + b.h / 2 - HAUTEUR_PAGE / 2) < seuil) {
+    dt = HAUTEUR_PAGE / 2 - b.h / 2 - b.t;
+    guides.milieu = true;
+  }
+  if (Math.abs(b.x) < seuil) dx = -b.x;
+  if (Math.abs(b.x + b.w - LARGEUR_PAGE) < seuil) dx = LARGEUR_PAGE - b.w - b.x;
+  if (Math.abs(b.t) < seuil) dt = -b.t;
+  if (Math.abs(b.t + b.h - HAUTEUR_PAGE) < seuil) dt = HAUTEUR_PAGE - b.h - b.t;
+  return { place: { ...r, x: r.x + dx, t: r.t + dt }, guides };
+}
+
+// ─── Le texte encadré (lot 3) ──────────────────────────────────────────────
+
+/**
+ * Ce que mesure le texte composé à un point de taille (`texte-de-la-page.ts`) :
+ * sa boîte vaut `w × h` fois la taille, et `(x0, y0)` est son coin dans la
+ * composition. Une seule mesure, pour l'écran et pour le papier.
+ */
+export type Mesure = { x0: number; y0: number; w: number; h: number };
+
+/** Sa boîte droite, à sa taille : celle qui touche l'en-tête, se borne et s'aimante. */
+export function boiteDuTexte(r: PlaceDuTexte, u: Mesure): { x: number; t: number; w: number; h: number; a: number } {
+  return { x: r.x, t: r.t, w: u.w * r.taille, h: u.h * r.taille, a: r.a };
+}
+
+/**
+ * Les bornes du texte : de 6 à 60 points, et il reste dans l'en-tête comme
+ * le logo (en haut de la page, sur sa largeur).
+ */
+export function bornerTexte(r: PlaceDuTexte, u: Mesure): PlaceDuTexte {
+  const rapport = u.w / u.h;
+  let taille = borne(r.taille, TEXTE_TAILLE_MIN, TEXTE_TAILLE_MAX);
+  let b = boite({ ...r, w: u.w * taille, h: (u.w * taille) / rapport });
+  const reduction = Math.min(1, LARGEUR_PAGE / b.w, BAS_MAX_EN_TETE / b.h);
+  if (reduction < 1) {
+    taille *= reduction;
+    b = boite({ ...r, w: u.w * taille, h: (u.w * taille) / rapport });
+  }
+  return {
+    ...r,
+    taille,
+    x: r.x + borne(b.x, 0, LARGEUR_PAGE - b.w) - b.x,
+    t: r.t + borne(b.t, 0, Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - b.h)) - b.t,
+  };
+}
+
+/** Ce qui se pose sur le papier : allumé ET écrit. Un texte vide ne pousse rien. */
+export function texteDuDocument(
+  place: PlaceDuTexte | undefined,
+  u: Mesure
+): (PlaceDuTexte & { w: number; h: number }) | null {
+  if (!place?.visible || !place.valeur.trim()) return null;
+  const r = bornerTexte(place, u);
+  return { ...r, w: u.w * r.taille, h: u.h * r.taille };
+}
+
+/**
+ * Sa première place : à droite du premier logo posé, à mi-hauteur de lui ;
+ * sans logo, sur les marges. Éteint : il s'allume par son interrupteur.
+ */
+export function texteNeuf(style: StyleDuTexte, u: Mesure, premier: Boite | null): PlaceDuTexte {
+  const h = u.h * style.taille;
+  const x = premier ? premier.x + premier.w + ECART_ENTRE_LOGOS : MARGE_PAGE;
+  const t = premier ? premier.t + premier.h / 2 - h / 2 : MARGE_PAGE;
+  return bornerTexte({ ...style, x, t, a: 0, visible: false }, u);
+}
+
+/**
+ * **Ce qui change l'écrit garde son ancre** : le bord qu'il suit (gauche,
+ * milieu ou droite de son alignement), en haut, tourné avec lui. Un mot ajouté
+ * allonge la ligne de ce côté-là, sans faire sauter la boîte. L'arc, lui, se
+ * courbe autour du milieu de la boîte (`"milieu"`).
+ */
+export function restylerTexte(
+  r0: PlaceDuTexte,
+  u0: Mesure,
+  r1: PlaceDuTexte,
+  u1: Mesure,
+  ancrage: Alignement | "milieu"
+): PlaceDuTexte {
+  const w0 = u0.w * r0.taille;
+  const h0 = u0.h * r0.taille;
+  const w1 = u1.w * r1.taille;
+  const h1 = u1.h * r1.taille;
+  const ancre = (w: number, h: number) =>
+    tourner({ gauche: -w / 2, centre: 0, droite: w / 2, milieu: 0 }[ancrage], ancrage === "milieu" ? 0 : -h / 2, r0.a);
+  const c0 = centreDe({ x: r0.x, t: r0.t, w: w0, h: h0 });
+  const d0 = ancre(w0, h0);
+  const d1 = ancre(w1, h1);
+  return bornerTexte({ ...r1, a: r0.a, x: c0.x + d0.x - d1.x - w1 / 2, t: c0.y + d0.y - d1.y - h1 / 2 }, u1);
+}
+
+/** Le texte vu comme une image : sa largeur, et le rapport de sa boîte. */
+function enImage(r: PlaceDuTexte, u: Mesure): PlaceImage {
+  return { x: r.x, t: r.t, w: u.w * r.taille, a: r.a, intensite: 1 };
+}
+
+/** Le texte agrandi : sa taille suit la largeur voulue, comme un logo. */
+export function grandirTexte(r0: PlaceDuTexte, u: Mesure, voulue: number, pince: boolean): PlaceDuTexte {
+  const borner = (i: PlaceImage) => enImage(bornerTexte({ ...r0, x: i.x, t: i.t, a: i.a, taille: i.w / u.w }, u), u);
+  const i = grandir(enImage(r0, u), voulue, u.w / u.h, pince, borner);
+  return { ...r0, x: i.x, t: i.t, a: i.a, taille: i.w / u.w };
+}
+
+/**
+ * L'aimant du texte : le milieu de la largeur et les bords du papier, comme
+ * le fond (la planche). Les marges, elles, n'attirent que les logos. Le
+ * milieu de la hauteur et le bas ne se rencontrent pas : il reste dans
+ * l'en-tête.
+ */
+export function aimanterTexte(r: PlaceDuTexte, u: Mesure, seuil: number): { place: PlaceDuTexte; guides: Guides } {
+  const { place, guides } = aimanterFond(enImage(r, u), u.w / u.h, seuil);
+  return { place: { ...r, x: place.x, t: place.t }, guides };
 }

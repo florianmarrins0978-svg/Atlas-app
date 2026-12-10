@@ -783,6 +783,8 @@ export async function exporterEntreprise(
      */
     for (const a of lesAchatsTva) ajouter(a.photoCle, "ticket-tva", null, a.fournisseur, jourDe(a.dateAchat));
     for (const ent of entreprise) ajouter(ent.logoStorageKey, "logo");
+    // L'image propre du fond de page, rangée avec ses logos : c'est sa sœur.
+    for (const ent of entreprise) ajouter(ent.fondStorageKey, "logo");
     for (const l of sesLogos) ajouter(l.storageKey, "logo");
     // Ses plans d'arrosage : le PDF archivé et la photo du croquis, au nom du dossier.
     const nomDuDossier = new Map(sesDossiersArrosage.map((d) => [d.id, d.nom ?? ""]));
