@@ -395,7 +395,14 @@ export async function ajouterLigneDeFactureAction(
 export async function majLigneDeFactureAction(
   factureId: string,
   ligneId: string,
-  champs: { libelle?: string; quantite?: string; prixUnitaire?: string; unite?: string | null; tauxTva?: string | null }
+  champs: {
+    libelle?: string;
+    quantite?: string;
+    prixUnitaire?: string;
+    unite?: string | null;
+    tauxTva?: string | null;
+    miseEnForme?: unknown;
+  }
 ): Promise<ResultatTravaux> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "corriger une ligne de facture");

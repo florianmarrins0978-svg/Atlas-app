@@ -329,8 +329,8 @@ async function main() {
     // « + Ajouter une ligne » qui était ici poserait aujourd'hui une SECONDE
     // ligne, vide, et elle s'imprimerait sur la facture du client. On adapte le
     // contrôle, on ne remet pas le geste (`CLAUDE.md` §5 bis).
-    const description = page.locator('[data-atlas="ligne-supplement"] textarea').first();
-    await page.waitForSelector('[data-atlas="ligne-supplement"] textarea', { timeout: 15000 });
+    const description = page.locator('[data-atlas="ligne-supplement"] [role="textbox"]').first();
+    await page.waitForSelector('[data-atlas="ligne-supplement"] [role="textbox"]', { timeout: 15000 });
     await description.fill("Dépannage arrosage — remplacement électrovanne");
     await description.blur();
     // **Le prix se cherche par son NOM, jamais par son rang** : la colonne Unité
@@ -426,8 +426,8 @@ async function main() {
       "",
       "le champ du prix porte un zéro : ce qu'il tape se colle derrière"
     );
-    await neuve.locator("textarea").fill("Végétaux");
-    await neuve.locator("textarea").blur();
+    await neuve.locator('[role="textbox"]').fill("Végétaux");
+    await neuve.locator('[role="textbox"]').blur();
     await neuve.locator('input[aria-label^="Prix unitaire"]').fill("80");
     await neuve.locator('input[aria-label^="Prix unitaire"]').blur();
     await page.waitForTimeout(900);
@@ -439,8 +439,8 @@ async function main() {
     await page.click('[data-atlas="feuille-tva-valider"]');
     await page.waitForTimeout(900);
     const derniere = page.locator('[data-atlas="ligne-supplement"]').last();
-    await derniere.locator("textarea").fill("Terreau");
-    await derniere.locator("textarea").blur();
+    await derniere.locator('[role="textbox"]').fill("Terreau");
+    await derniere.locator('[role="textbox"]').blur();
     await derniere.locator('input[aria-label^="Prix unitaire"]').fill("30");
     await derniere.locator('input[aria-label^="Prix unitaire"]').blur();
     await page.waitForTimeout(1200);

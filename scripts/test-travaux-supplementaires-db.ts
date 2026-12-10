@@ -102,6 +102,7 @@ async function lignesDe(ctx: Ctx, factureId: string) {
         quantite: lignesFacture.quantite,
         prixUnitaire: lignesFacture.prixUnitaire,
         unite: lignesFacture.unite,
+        miseEnForme: lignesFacture.miseEnForme,
       })
       .from(lignesFacture)
       .where(eq(lignesFacture.factureId, factureId))
@@ -226,6 +227,29 @@ async function main() {
       lignes.some((l) => !l.supplement && l.libelle.includes("Évacuation")),
       "la reprise n'a pas apporté la nouvelle ligne du devis"
     );
+  });
+
+  // Sa demande du 9 décembre 2026 : *« quand j'ajoute des travaux en plus
+  // sur la facture, il faut que j'aie la même possibilité »* que le bandeau du
+  // devis. La forme se relit ici, contre la liste fermée, et ne s'enregistre
+  // que si son texte redonne le libellé, comme sur le devis.
+  await test("un travail en plus garde sa mise en forme, relue ; une forme qui ment ne passe pas", async () => {
+    const { facture } = await factureEnBrouillon(ctx);
+    const a = await ajouterLigneDeFacture(ctx, facture.id);
+    assert.ok(a.ok);
+    const forme = { blocs: [{ bouts: [{ texte: "Dessouchage", gras: true }] }, { bouts: [{ texte: "de la haie" }] }] };
+    const maj = await majLigneDeFacture(ctx, facture.id, a.ligne.id, { libelle: "Dessouchage\nde la haie", miseEnForme: forme });
+    assert.ok(maj.ok);
+    const [ecrite] = (await lignesDe(ctx, facture.id)).filter((l) => l.supplement);
+    assert.deepEqual(ecrite.miseEnForme, forme, "la forme n'est pas arrivée en base");
+
+    const ment = await majLigneDeFacture(ctx, facture.id, a.ligne.id, {
+      libelle: "Autre chose",
+      miseEnForme: { blocs: [{ bouts: [{ texte: "<script>", gras: true }] }] },
+    });
+    assert.ok(ment.ok);
+    const [relue] = (await lignesDe(ctx, facture.id)).filter((l) => l.supplement);
+    assert.equal(relue.miseEnForme, null, "une forme dont le texte n'est pas le libellé s'est enregistrée");
   });
 
   await test("LE DEVIS NE SE RÉÉCRIT PAS : une ligne du devis refuse d'être corrigée", async () => {
