@@ -1,6 +1,12 @@
 # Prochaines tâches
 
-## ⏳ « PLACER MON LOGO » SUR SON VRAI DEVIS, ET LA PAGE NOIRE (9 décembre 2026) : codé sur `claude/sleepy-thompson-80as66`, réuni le soir même au lot du logo sur `claude/epic-turing-mocctu` (son ordre), une seule batterie en attente de son « oui »
+## ⏳ TROIS CHOSES VUES PENDANT LA BATTERIE DU LOGO (10 décembre 2026)
+
+- **`test-devis-dictee-videe-e2e` est rouge sur `main`** (comparé par `verifier-rouge-prealable.ts`, base bb54949f0) : « les lignes de la dictée sont revenues en base ». La suite vient du lot de la dictée vidée d'une autre session ; tant qu'elle reste rouge, chaque lot la voit comparer. À reprendre par ce lot-là.
+- **`verifier:avant-fusion` ne monte pas la base de son atelier** : sur un poste redémarré, l'atelier 1 n'avait pas `atlas_test_a1`, et 246 suites base sont tombées sur « database does not exist ». La batterie entière a son étape « Atelier » (`preparer-atelier.ts`) ; le contrôle de niveau 2 ne l'a pas.
+- **Deux mesures en même temps ne sont pas sûres sur un même poste** : `test-connexion-service-en-panne-e2e` arrête PostgreSQL pour toute la machine, donc pour tous les ateliers. Pendant qu'un contrôle tournait à côté, le serveur de la batterie s'est arrêté (code 143) juste après, et 186 suites navigateur n'ont pas été jouées. La cause exacte de l'arrêt n'est pas établie.
+
+## ⏳ « PLACER MON LOGO » SUR SON VRAI DEVIS, ET LA PAGE NOIRE (9 décembre 2026) : sur `main` le 10 décembre avec le lot du logo ; restent ses réponses
 
 **Corrigé à la fusion** (§680) : sur son vrai devis, le logo des services à la personne était peint dans la page, à la place de son logo et sous lui, et poussait le nom une seconde fois. L'écran le pose maintenant à côté des siens, comme le PDF. Le cas de `test-placer-sur-le-vrai-devis-db.ts` qui le tient est écrit, pas joué.
 
@@ -222,7 +228,7 @@ Planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-sans-d
 
 ~~**Reste ouvert, à lui de trancher (une planche)** : signé sans date, la case « délai de rétractation » (demande expresse, L221-25) ne se montre pas. S'il pose ensuite le chantier dans les 14 jours de la signature, rien ne la demande au client. Le même trou existe déjà quand il déplace un chantier accepté vers une date plus proche.~~ Fermé le 9 décembre 2026 : « Commencer avant la fin du délai », ci-dessus.
 
-## ⏳ LE LOGO À SA PLACE (planche du 8 décembre 2026) : LOT 1 SUR `main` LE 9 DÉCEMBRE ; LOTS 2 ET 3 CODÉS, BATTERIE EN ATTENTE DE SON « OUI »
+## ⏳ LE LOGO À SA PLACE (planche du 8 décembre 2026) : LOT 1 SUR `main` LE 9 DÉCEMBRE ; LOTS 2 ET 3 SUR `main` LE 10 DÉCEMBRE ; RESTENT SES RÉPONSES
 
 **Son ordre du 9 décembre :** *« coder cette planche-là »*, puis *« N'oubliez rien. Code tout ce qu'on a vu dans la planche. »* Trois lots, chacun de niveau 3 et chacun sa batterie (`docs/logo-a-sa-place-lot-1.md`) :
 

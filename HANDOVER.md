@@ -1,8 +1,8 @@
 # Reprendre le travail
 
-## LE LOGO À SA PLACE, LOTS 2 ET 3, ET « PLACER MON LOGO » SUR SON VRAI DEVIS (9 décembre 2026) : CODÉS ET RÉUNIS SUR `claude/epic-turing-mocctu`, PAS EN LIGNE
+## LE LOGO À SA PLACE, LOTS 2 ET 3, ET « PLACER MON LOGO » SUR SON VRAI DEVIS (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE SANS RÉGRESSION
 
-Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-a-sa-place-lots-2-et-3.md`). Niveau 3 (`drizzle/0227`, devis et facture) : **la batterie attend son « oui »**, rien n'a été lancé. Avant d'y toucher :
+Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-a-sa-place-lots-2-et-3.md`). Niveau 3 (`drizzle/0227`, devis et facture) : batterie jouée le 10 décembre (base 694 sur 694, navigateur 237 sur 239, les deux rouges venus d'ailleurs, comparés sur `main`). Avant d'y toucher :
 
 - **le texte se compose dans `src/lib/texte-de-la-page.ts`, et nulle part ailleurs** : l'écran et le PDF ne diffèrent que par la mesure d'une lettre (toile ou `fontkit`, le même fichier) ; une seconde composition lui montrerait une boîte que son devis n'a pas ;
 - **`fond.autre` vient de la base** (`placerLesLogos`), jamais de l'écran ;
@@ -14,7 +14,7 @@ Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-
 - **les deux lots de « Placer mon logo » sont réunis sur `claude/epic-turing-mocctu`** (son ordre du 9 décembre au soir : *« fusionne l'autre session »*) : la page noire et son dernier devis envoyé, venus de `claude/sleepy-thompson-80as66`, avec le fond, le texte et le logo hors du papier. **Une seule batterie pour tous**, et `sleepy-thompson` ne part plus seule vers `main` ;
 - **ce que « Placer mon logo » reçoit du serveur l'amorce une fois** (§683) : chaque enregistrement fait relire la page, et un effet qui en reprenait les logos enregistrait en boucle et lâchait « Arquer ». Un effet neuf qui lit `logos` ou `placesInitiales` ne doit rien remettre à zéro ;
 - **le logo des services à la personne n'est jamais peint dans la page de l'écran** (§680) : il suit les siens, et l'écran le pose par `placeDesServices`, comme le PDF. `composerLeDevisAPlacer` le rend à part (`logoDesServices`) ;
-- **pas encore joués** : `test-placer-mon-logo-e2e.ts` (ses nouveaux cas : texte, gras, Arvo, arc, fond, son image, « Mon logo », L'allure) et `test-places-du-papier-db.ts` ; les écrans n'ont pas été regardés (`npm run voir` prend le port 3000, donc son « oui » aussi).
+- **joués le 10 décembre** : `test-placer-mon-logo-e2e.ts` (25 cas) et `test-places-du-papier-db.ts`, verts ; les écrans ont été parcourus par les suites, pas regardés à la main.
 
 ## SON ESPACE RESTAIT EN RETARD (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, NIVEAU 2 VERT (692 SUITES SUR 692)
 

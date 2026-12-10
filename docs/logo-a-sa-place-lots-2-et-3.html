@@ -72,12 +72,12 @@
 <tr>
 <td><strong>2, le fond de page</strong></td>
 <td>« En fond de page », ton logo ou une image à toi, place, angle, visibilité, sur chaque page</td>
-<td><strong>codé</strong>, batterie sur ton « oui »</td>
+<td><strong>sur <code>main</code></strong> le 10 décembre</td>
 </tr>
 <tr>
 <td><strong>3, le texte</strong></td>
 <td>vingt polices, taille, couleur, gras, italique, souligné, surligné, alignement, « Arquer » au doigt</td>
-<td><strong>codé</strong>, même batterie</td>
+<td><strong>sur <code>main</code></strong> le 10 décembre</td>
 </tr>
 </tbody></table></div>
 <h2 id="le-fond-de-page-point-par-point">Le fond de page, point par point</h2>
@@ -100,7 +100,7 @@
 <tr>
 <td>« Changer » : une image à toi pour le fond</td>
 <td>fait, une photo ou un PDF, rangée à part de ton logo</td>
-<td><code>changerFondAction</code>, migration 0224</td>
+<td><code>changerFondAction</code>, migration 0227</td>
 </tr>
 <tr>
 <td>« Mon logo » pour y revenir</td>
@@ -298,6 +298,11 @@
 <td>le texte s'écrit dans celle du document, et le journal le dit</td>
 </tr>
 </tbody></table></div>
+<h2 id="trouvé-par-la-batterie-et-corrigé">Trouvé par la batterie, et corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>« Placer mon logo » enregistrait en boucle.</strong> Chaque enregistrement fait relire la page (pour que L'allure montre ton logo à jour au retour). L'écran reprenait alors ses logos à leur place de départ, ce qui enregistrait de nouveau : six fois en 2,5 secondes sans que tu touches rien, tant que l'écran restait ouvert après ton premier geste. Et ce que tu avais choisi (le texte, « Arquer ») revenait au premier logo. <strong>Ce défaut était déjà sur <code>main</code> depuis le lot 1.</strong> Maintenant l'écran ne reprend rien quand la page se relit. Vu rouge (six envois), vert après.</p>
+<p><strong>Le contrôle d'« Arquer » mesurait mal</strong> : il voulait que le coin du texte ne bouge pas. Arqué, le texte change de hauteur, donc son coin bouge ; son milieu, lui, reste en place, comme la planche le veut. Il mesure maintenant le milieu.</p>
+<p><strong>Une suite d'un autre coin, corrigée à part et déjà sur <code>main</code></strong> : celle du veilleur de ton espace prenait parfois un port déjà occupé et tombait au hasard.</p>
 <h2 id="ce-que-javais-écrit-et-qui-est-faux-maintenant">Ce que j'avais écrit et qui est faux maintenant</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <ul>
@@ -338,28 +343,32 @@
 <td>verts</td>
 </tr>
 <tr>
-<td>suite base, suite navigateur (texte, gras, Arvo, arc, fond, ton image, « Mon logo », L'allure, le logo tiré au-delà du coin)</td>
-<td><strong>écrites, pas jouées</strong></td>
+<td>suites base</td>
+<td><strong>694 sur 694</strong></td>
+</tr>
+<tr>
+<td>suites navigateur (dont texte, gras, Arvo, arc, fond, ton image, « Mon logo », L'allure, le logo tiré au-delà du coin)</td>
+<td><strong>237 sur 239</strong> ; les deux rouges ne viennent pas du logo : la dictée vidée est rouge aussi sur <code>main</code> (une autre session), la main-d'œuvre repasse au vert des deux côtés</td>
+</tr>
+<tr>
+<td>connexion derrière un proxy</td>
+<td>verte</td>
 </tr>
 <tr>
 <td>les écrans</td>
-<td><strong>pas regardés</strong> : il faut le port 3000, donc ton « oui »</td>
+<td>parcourus par les suites navigateur ; pas regardés à la main</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Rien de la planche n'est oublié</strong> : chaque bouton de <code>logo-a-sa-place.html</code> a son code. Ce qui manque, c'est la vérification et tes décisions.</p>
+<p><strong>Rien de la planche n'est oublié</strong> : chaque bouton de <code>logo-a-sa-place.html</code> a son code, et le tout est sur <code>main</code>. Ce qui reste, ce sont tes décisions.</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td><strong>la batterie</strong>, une seule pour les deux sessions : le lot touche la base et le devis (niveau 3), environ une heure</td>
-<td>toi, ton « oui »</td>
-</tr>
-<tr>
-<td><strong>regarder « Placer mon logo » pour de vrai</strong> (le logo coupé, le fond, le texte, ton dernier devis ou ton brouillon, le logo des services) : rien n'a été vu à l'écran</td>
-<td>toi, ton « oui » pour l'ouvrir ici</td>
+<td><strong>essayer « Placer mon logo » sur ton espace</strong> (le logo coupé, le fond, le texte, ton dernier devis ou ton brouillon, le logo des services), une fois ton espace rallumé</td>
+<td>toi</td>
 </tr>
 <tr>
 <td><strong>la planche de l'autre session</strong>, ton dernier devis sur « Placer mon logo » : <code>soignee/logo-sur-le-vrai-devis.html</code></td>

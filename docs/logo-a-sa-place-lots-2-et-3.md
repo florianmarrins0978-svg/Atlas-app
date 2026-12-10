@@ -5,8 +5,8 @@
 | Lot | Ce qu'il porte | État |
 |---|---|---|
 | 1, le logo d'en-tête | glisser, coin, deux doigts, « Visibilité », « En tête de page », « Remettre », plusieurs logos | sur `main` |
-| **2, le fond de page** | « En fond de page », ton logo ou une image à toi, place, angle, visibilité, sur chaque page | **codé**, batterie sur ton « oui » |
-| **3, le texte** | vingt polices, taille, couleur, gras, italique, souligné, surligné, alignement, « Arquer » au doigt | **codé**, même batterie |
+| **2, le fond de page** | « En fond de page », ton logo ou une image à toi, place, angle, visibilité, sur chaque page | **sur `main`** le 10 décembre |
+| **3, le texte** | vingt polices, taille, couleur, gras, italique, souligné, surligné, alignement, « Arquer » au doigt | **sur `main`** le 10 décembre |
 
 ## Le fond de page, point par point
 
@@ -90,6 +90,14 @@ Sur ton ordre, sa branche (ton dernier devis envoyé sur « Placer mon logo », 
 | **« Remettre le logo comme aujourd'hui » éteint le texte et le fond**, sans effacer tes mots | tu les retrouves en les rallumant |
 | **une police qui manque ne bloque pas le devis** | le texte s'écrit dans celle du document, et le journal le dit |
 
+## Trouvé par la batterie, et corrigé
+
+**« Placer mon logo » enregistrait en boucle.** Chaque enregistrement fait relire la page (pour que L'allure montre ton logo à jour au retour). L'écran reprenait alors ses logos à leur place de départ, ce qui enregistrait de nouveau : six fois en 2,5 secondes sans que tu touches rien, tant que l'écran restait ouvert après ton premier geste. Et ce que tu avais choisi (le texte, « Arquer ») revenait au premier logo. **Ce défaut était déjà sur `main` depuis le lot 1.** Maintenant l'écran ne reprend rien quand la page se relit. Vu rouge (six envois), vert après.
+
+**Le contrôle d'« Arquer » mesurait mal** : il voulait que le coin du texte ne bouge pas. Arqué, le texte change de hauteur, donc son coin bouge ; son milieu, lui, reste en place, comme la planche le veut. Il mesure maintenant le milieu.
+
+**Une suite d'un autre coin, corrigée à part et déjà sur `main`** : celle du veilleur de ton espace prenait parfois un port déjà occupé et tombait au hasard.
+
 ## Ce que j'avais écrit et qui est faux maintenant
 
 - Le document du lot 1 disait : « Placer sur la page », *le bouton n'apparaît qu'avec un logo*. Il est maintenant toujours là.
@@ -109,17 +117,18 @@ Le contrôle de style refusait trois gestes de l'écran (une façon d'écrire qu
 | la composition du texte (`test-texte-de-la-page`) | 14 cas verts |
 | le PDF (`test-logo-a-sa-place-pdf`) | 33 cas verts, dont l'arc, l'angle et l'opacité relus **dans** le PDF, et le logo coupé par le papier |
 | code mort, tirets, flèches, couches, pansements, nom Cause, chartes, fichiers rangés | verts |
-| suite base, suite navigateur (texte, gras, Arvo, arc, fond, ton image, « Mon logo », L'allure, le logo tiré au-delà du coin) | **écrites, pas jouées** |
-| les écrans | **pas regardés** : il faut le port 3000, donc ton « oui » |
+| suites base | **694 sur 694** |
+| suites navigateur (dont texte, gras, Arvo, arc, fond, ton image, « Mon logo », L'allure, le logo tiré au-delà du coin) | **237 sur 239** ; les deux rouges ne viennent pas du logo : la dictée vidée est rouge aussi sur `main` (une autre session), la main-d'œuvre repasse au vert des deux côtés |
+| connexion derrière un proxy | verte |
+| les écrans | parcourus par les suites navigateur ; pas regardés à la main |
 
 ## Ce qui reste ouvert
 
-**Rien de la planche n'est oublié** : chaque bouton de `logo-a-sa-place.html` a son code. Ce qui manque, c'est la vérification et tes décisions.
+**Rien de la planche n'est oublié** : chaque bouton de `logo-a-sa-place.html` a son code, et le tout est sur `main`. Ce qui reste, ce sont tes décisions.
 
 | | Qui |
 |---|---|
-| **la batterie**, une seule pour les deux sessions : le lot touche la base et le devis (niveau 3), environ une heure | toi, ton « oui » |
-| **regarder « Placer mon logo » pour de vrai** (le logo coupé, le fond, le texte, ton dernier devis ou ton brouillon, le logo des services) : rien n'a été vu à l'écran | toi, ton « oui » pour l'ouvrir ici |
+| **essayer « Placer mon logo » sur ton espace** (le logo coupé, le fond, le texte, ton dernier devis ou ton brouillon, le logo des services), une fois ton espace rallumé | toi |
 | **la planche de l'autre session**, ton dernier devis sur « Placer mon logo » : `soignee/logo-sur-le-vrai-devis.html` | toi, ton avis |
 | **l'en-tête de ce dernier devis** : il garde ton nom et tes mentions du jour où il est parti ; si tu les as changés depuis, le haut de la page diffère un peu de ton prochain devis. Garder, ou mettre ceux d'aujourd'hui ? | toi |
 | **ton espace** : il servait le code du 4 décembre. Rallume-le ; si la fiche dit encore du retard, touche « Chercher les dernières corrections » dans Réglages (`docs/espace-en-retard.md`) | toi |
