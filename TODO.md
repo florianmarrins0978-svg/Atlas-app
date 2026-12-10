@@ -2,7 +2,7 @@
 
 ## ⏳ TROIS CHOSES VUES PENDANT LA BATTERIE DU LOGO (10 décembre 2026)
 
-- **`test-devis-dictee-videe-e2e` est rouge sur `main`** (comparé par `verifier-rouge-prealable.ts`, base bb54949f0) : « les lignes de la dictée sont revenues en base ». La suite vient du lot de la dictée vidée d'une autre session ; tant qu'elle reste rouge, chaque lot la voit comparer. À reprendre par ce lot-là.
+- **`test-devis-dictee-videe-e2e` est rouge sur `main`** (comparé par `verifier-rouge-prealable.ts`, base bb54949f0) : « les lignes de la dictée sont revenues en base ». La suite vient du lot de la dictée vidée d'une autre session ; tant qu'elle reste rouge, chaque lot la voit comparer. À reprendre par ce lot-là. **Elle est intermittente** (10 décembre 2026) : verte dans une batterie, rouge dans la suivante et dans trois rejeux, puis verte des deux côtés à la comparaison suivante (base d39268afb). Toujours « 1 ligne » restante : un appui sur une croix qui se perd, ou une ligne qui revient ; pas tranché.
 - **`verifier:avant-fusion` ne monte pas la base de son atelier** : sur un poste redémarré, l'atelier 1 n'avait pas `atlas_test_a1`, et 246 suites base sont tombées sur « database does not exist ». La batterie entière a son étape « Atelier » (`preparer-atelier.ts`) ; le contrôle de niveau 2 ne l'a pas.
 - **Deux mesures en même temps ne sont pas sûres sur un même poste** : `test-connexion-service-en-panne-e2e` arrête PostgreSQL pour toute la machine, donc pour tous les ateliers. Pendant qu'un contrôle tournait à côté, le serveur de la batterie s'est arrêté (code 143) juste après, et 186 suites navigateur n'ont pas été jouées. La cause exacte de l'arrêt n'est pas établie.
 
