@@ -63,16 +63,6 @@ async function main() {
     await poser("Évacuation des déchets", "1", "180", 1, { part: "80" });
     await poser("Main d’œuvre", "1", "560", 2, { mo: true });
     await poser("Fourniture de végétaux", "1", "300", 3, { taux: "10.00" });
-    // Et la dictée d'où ces lignes viennent, déjà devenue ce devis : c'est elle
-    // qui revenait quand il retirait tout (sa demande du 9 décembre 2026).
-    await pool.query(
-      `INSERT INTO notes_vocales (entreprise_id, chantier_id, mime_type, taille_octets, checksum, transcription, transcription_statut, devis_prepare_le)
-         VALUES ($1, $2, 'audio/webm', 1, 'epreuve', $3, 'reussie', now())`,
-      [ent, chantierId, // Celle du jeu de démonstration : la chaîne de développement sait en
-        // tirer des lignes, sans quoi ce cas ne pourrait pas rougir.
-        "Alors pour la salle de bain, on va devoir déposer l'ancien carrelage complètement, poser la nouvelle faïence sur les murs, et changer la robinetterie qui est vraiment vétuste. Je pense deux jours de travail avec deux gars sur le chantier. Le client fournit son carrelage, nous on prend la colle flex et le joint gris anthracite."]
-    );
-
     const lignes = async () =>
       (
         await pool.query(
@@ -178,11 +168,12 @@ async function main() {
       assert.equal((await lignes()).length, 4);
     });
 
-    await cas("tout retirer, aperçu, rechargement : la dictée ne remet PAS les anciennes lignes", async () => {
+    await cas("lier, tout retirer, aperçu, rechargement : rien ne revient", async () => {
       // Sa demande du 9 décembre 2026 : *« si on les supprime, qu'on les lie,
       // qu'on les délie et qu'on clique sur aperçu, que ça ne me remette pas
-      // les anciennes lignes »*. Elles revenaient : un devis vide en face d'une
-      // dictée se refabriquait (`devisAPreparer`).
+      // les anciennes lignes »*. Le devis d'une DICTÉE vidé qui se rechiffrait
+      // est tenu par `test-devis-dictee-videe-e2e.ts` ; ici, le forfait : ni
+      // lui ni ses lignes liées ne reviennent.
       await page.click('[data-atlas="choisir-un-forfait"]');
       for (const l of ["Taille de la haie", "Évacuation des déchets", "Main d’œuvre"]) await ligneDe(l).click();
       await bouton.click();
@@ -197,13 +188,8 @@ async function main() {
       await page.click('[data-atlas="apercu-pdf"]');
       await page.waitForTimeout(3000);
       await page.goto(`${url}/devis-complet`, { waitUntil: "networkidle" });
-      // La chaîne de la dictée, quand elle part, écrit en quelques secondes.
-      await page.waitForTimeout(8000);
+      await page.waitForLoadState("networkidle");
       assert.deepEqual((await lignes()).map((l) => l.libelle), [], "les anciennes lignes sont revenues");
-      // Le signe le plus sûr : la préparation ne repart même pas. Sur ce
-      // chantier d'épreuve, la chaîne de développement s'arrête à ses
-      // questions sans rien écrire ; seule cette absence prouve la règle.
-      assert.equal(await page.locator('[data-atlas="preparation-dictee"]').count(), 0, "la page refait le devis depuis la dictée");
     });
   } finally {
     await navigateur.close();

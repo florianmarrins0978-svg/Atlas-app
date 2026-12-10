@@ -142,8 +142,7 @@
 </tbody></table></div>
 <h2 id="ta-question--les-anciennes-lignes-reviennent-elles-">Ta question : les anciennes lignes reviennent-elles ?</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
-<p><strong>Elles revenaient, et c'est corrigé.</strong> Le défaut était plus ancien que le forfait : un devis sans aucune ligne, en face d'une dictée, se refabriquait tout seul en rouvrant la page. Tout lier en un forfait puis le supprimer (ou retirer chaque ligne à la croix) ramenait toute la dictée.</p>
-<p>Désormais, une dictée qui a déjà fait ton devis ne le refait plus, même s'il est vide : c'est ton choix. Une dictée <strong>nouvelle</strong> refait bien le devis.</p>
+<p><strong>Elles revenaient, et c'est corrigé, mais pas par moi.</strong> Le défaut était plus ancien que le forfait : un devis de dictée vidé se refabriquait tout seul en rouvrant la page. Je l'avais corrigé de mon côté ; une autre session l'avait corrigé la veille au soir, autrement et sans migration, et c'est sa correction qui est sur <code>main</code> (<code>devisAPreparer</code>, <code>dejaChiffree</code>, tenue par <code>test-devis-dictee-videe-e2e.ts</code>). Garder les deux aurait fait deux règles pour une seule question : <strong>la mienne est retirée</strong> (migration 0226 comprise, jamais partie chez toi).</p>
 <p>Joué dans le navigateur, sur téléphone, en vérifiant la base à chaque étape :</p>
 <div class="tablewrap"><table><thead><tr>
 <th>Geste</th>
@@ -190,15 +189,7 @@
 </tr>
 <tr>
 <td><code>test-lier-en-forfait-e2e.ts</code> (par son geste, téléphone 390 × 664)</td>
-<td>9 cas verts ; le dernier (tout retirer, Aperçu, recharger) <strong>vu rougir</strong> sur l'ancienne règle</td>
-</tr>
-<tr>
-<td><code>test-devis-a-preparer.ts</code>, <code>test-note-vocale-repo.ts</code></td>
-<td>verts ; le cas neuf de chacune <strong>vu rougir</strong> d'abord</td>
-</tr>
-<tr>
-<td><code>test-migration-0226-base-habitee.ts</code> (la migration sur une base qui a vécu, sous RLS)</td>
-<td>4 cas verts ; <strong>vu rougir</strong> sans la levée de la RLS</td>
+<td>9 cas verts ; le dernier : lier, tout retirer, Aperçu, recharger, rien ne revient</td>
 </tr>
 <tr>
 <td>suites voisines de la dictée (<code>test-ia-01-actions</code>, <code>test-ia-04-devis-prep</code>, <code>test-proposition-prix</code>, <code>test-ia-01-repo</code>, <code>test-note-vocale-envoi-db</code>)</td>
@@ -214,7 +205,7 @@
 </tr>
 <tr>
 <td><strong>batterie entière</strong></td>
-<td><strong>pas jouée</strong> : elle attend ton « oui »</td>
+<td><strong>verte</strong> le 10 décembre : 695 suites base, 238 navigateur, connexion derrière un proxy</td>
 </tr>
 </tbody></table></div>
 <h2 id="fait-autrement-que-la-planche-et-pourquoi">Fait autrement que la planche, et pourquoi</h2>

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { exigerLesOutils } from "./_outil-requis";
+import { refDuRegard, regarderLAmont } from "./_regard-amont.mjs";
 
 // **Sans ces outils, cette suite ne mesure RIEN** — elle le dit et sort du
 // compte, au lieu de rougir sur une machine qui n'y est pour rien
@@ -280,6 +281,77 @@ cas("un dossier qui n'est pas un dépôt ne fait pas planter non plus", () => {
   aNettoyer.push(racine);
   const issue = lancer(racine);
   assert.ok(issue.startsWith("impossible"), `Attendu un refus explicite, reçu « ${issue} ».`);
+});
+
+console.log("=== La fiche de l'allumage ne prend plus la mise à jour de vitesse ===");
+
+// **Sa panne du 4 au 9 décembre 2026** : son espace a servi le code du
+// 4 décembre au soir pendant cinq jours, 332 versions derrière `main`. La fiche
+// disait « impossible : le dépôt distant n'a pas pu être joint », et dans la
+// même fiche qu'elle l'avait joint elle-même. À l'allumage, `demarrer.sh` lance
+// la fiche puis la mise à jour dans la même seconde : deux `git fetch` qui
+// écrivaient tous deux `origin/main`. Git verrouille la référence le temps de
+// l'écrire, et le second refuse (« cannot lock ref »).
+//
+// La course est rendue certaine, sans dépendre de l'horloge : un crochet
+// `reference-transaction`, posé sur le seul concurrent, garde ses verrous
+// jusqu'à ce que la mise à jour ait fini. Contre l'ancien regard de la fiche
+// (`git fetch origin <branche>`), le second cas rougissait à chaque fois, sur
+// la phrase même de sa fiche (vu le 9 décembre 2026).
+
+/** La mise à jour, jouée pendant qu'un autre `git` (args) tient ses verrous. */
+function pendantUnAutreFetch(racine: string, espace: string, args: string[]): string {
+  const crochets = path.join(racine, "crochets");
+  mkdirSync(crochets, { recursive: true });
+  const pris = path.join(racine, "pris");
+  const relache = path.join(racine, "relache");
+  writeFileSync(
+    path.join(crochets, "reference-transaction"),
+    [
+      "#!/bin/sh",
+      '[ "$1" = prepared ] || exit 0',
+      `touch '${pris}'`,
+      `i=0; while [ ! -f '${relache}' ] && [ $i -lt 200 ]; do sleep 0.05; i=$((i+1)); done`,
+      "",
+    ].join("\n"),
+    { mode: 0o755 }
+  );
+  const course = [
+    `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0='${crochets}' git -C '${espace}' "$@" > /dev/null 2>&1 &`,
+    "AUTRE=$!",
+    `i=0; while [ ! -f '${pris}' ] && [ $i -lt 200 ]; do sleep 0.05; i=$((i+1)); done`,
+    `[ -f '${pris}' ] || { echo "l'autre fetch n'a jamais pris ses verrous"; kill $AUTRE; exit 0; }`,
+    `ISSUE="$(bash '${SCRIPT}' '${espace}' 2> /dev/null)"`,
+    `touch '${relache}'`,
+    "wait $AUTRE",
+    'echo "$ISSUE"',
+  ].join("\n");
+  return execFileSync("bash", ["-c", course, "--", ...args], {
+    encoding: "utf8",
+    env: { ...process.env, ATLAS_ISSUE_MISE_A_JOUR: ISSUE },
+  }).trim();
+}
+
+cas("un autre programme qui écrit « origin » au même moment est NOMMÉ, jamais pris pour un distant injoignable", () => {
+  const { espace, racine } = monterEspace();
+  aNettoyer.push(racine);
+  livrer(racine, "version 2\n");
+  const issue = pendantUnAutreFetch(racine, espace, ["fetch", "--quiet", "origin", "principale"]);
+  assert.equal(issue, "impossible : un autre programme récupérait le code au même moment");
+});
+
+cas("LA FICHE QUI REGARDE LE DISTANT EN MÊME TEMPS N'EMPÊCHE PLUS LA MISE À JOUR, sa panne du 9 décembre", () => {
+  const { espace, racine } = monterEspace();
+  aNettoyer.push(racine);
+  livrer(racine, "version 2\n");
+  const issue = pendantUnAutreFetch(racine, espace, regarderLAmont("principale"));
+  assert.equal(issue, "faite", `La mise à jour a perdu la course contre la fiche : « ${issue} ».`);
+  assert.equal(readFileSync(path.join(espace, "fichier.txt"), "utf8"), "version 2\n", "Le code livré n'est pas arrivé.");
+  assert.equal(
+    git(espace, "rev-parse", refDuRegard("principale")).trim(),
+    git(espace, "rev-parse", "HEAD").trim(),
+    "La fiche n'a pas rangé ce qu'elle a vu du distant là où elle le relit."
+  );
 });
 
 console.log("=== Un espace resté sur une branche de session finie rejoint main ===");

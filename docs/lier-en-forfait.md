@@ -34,13 +34,14 @@ qu'elle fonctionne, et corrige à la racine »*.
 
 ## Ta question : les anciennes lignes reviennent-elles ?
 
-**Elles revenaient, et c'est corrigé.** Le défaut était plus ancien que le
-forfait : un devis sans aucune ligne, en face d'une dictée, se refabriquait
-tout seul en rouvrant la page. Tout lier en un forfait puis le supprimer
-(ou retirer chaque ligne à la croix) ramenait toute la dictée.
-
-Désormais, une dictée qui a déjà fait ton devis ne le refait plus, même s'il
-est vide : c'est ton choix. Une dictée **nouvelle** refait bien le devis.
+**Elles revenaient, et c'est corrigé, mais pas par moi.** Le défaut était
+plus ancien que le forfait : un devis de dictée vidé se refabriquait tout seul
+en rouvrant la page. Je l'avais corrigé de mon côté ; une autre session l'avait
+corrigé la veille au soir, autrement et sans migration, et c'est sa correction
+qui est sur `main` (`devisAPreparer`, `dejaChiffree`, tenue par
+`test-devis-dictee-videe-e2e.ts`). Garder les deux aurait fait deux règles pour
+une seule question : **la mienne est retirée** (migration 0226 comprise, jamais
+partie chez toi).
 
 Joué dans le navigateur, sur téléphone, en vérifiant la base à chaque étape :
 
@@ -59,13 +60,11 @@ Joué dans le navigateur, sur téléphone, en vérifiant la base à chaque étap
 |---|---|
 | `test-lier-en-forfait.ts` (la règle, sans base) | 18 cas verts |
 | `test-lier-en-forfait-db.ts` (en base, sous le rôle de l'appli, RLS comprise) | 11 cas verts ; **vu rougir** sur deux sabotages (prestations non déplacées, devis parti non refusé) |
-| `test-lier-en-forfait-e2e.ts` (par son geste, téléphone 390 × 664) | 9 cas verts ; le dernier (tout retirer, Aperçu, recharger) **vu rougir** sur l'ancienne règle |
-| `test-devis-a-preparer.ts`, `test-note-vocale-repo.ts` | verts ; le cas neuf de chacune **vu rougir** d'abord |
-| `test-migration-0226-base-habitee.ts` (la migration sur une base qui a vécu, sous RLS) | 4 cas verts ; **vu rougir** sans la levée de la RLS |
+| `test-lier-en-forfait-e2e.ts` (par son geste, téléphone 390 × 664) | 9 cas verts ; le dernier : lier, tout retirer, Aperçu, recharger, rien ne revient |
 | suites voisines de la dictée (`test-ia-01-actions`, `test-ia-04-devis-prep`, `test-proposition-prix`, `test-ia-01-repo`, `test-note-vocale-envoi-db`) | vertes |
 | PDF du client, relu | les trois tâches sur trois lignes, « 1 forfait », total HT, « dont main d'œuvre » et TVA identiques à avant |
 | types, lint, tirets, flèches, couches, code mort, pansements, chartes | verts |
-| **batterie entière** | **pas jouée** : elle attend ton « oui » |
+| **batterie entière** | **verte** le 10 décembre : 695 suites base, 238 navigateur, connexion derrière un proxy |
 
 ## Fait autrement que la planche, et pourquoi
 

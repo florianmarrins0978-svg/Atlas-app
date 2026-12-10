@@ -1,12 +1,11 @@
 # Reprendre le travail
 
-## UN DEVIS VIDÉ NE REFAIT PLUS SA DICTÉE (9 décembre 2026) : CODÉ SUR `claude/sharp-cerf-32axrw`, PAS EN LIGNE
-
-Le devis se refabriquait depuis la dictée dès qu'il n'avait plus de ligne (tout lier puis supprimer le forfait, ou la croix sur chaque ligne). `notes_vocales.devis_prepare_le` (migration 0226) dit que la chaîne a fait le devis ; `devisAPreparer` ne repart plus alors ; une dictée neuve remet la marque à vide. `ARCHITECTURE.md` §679. Même lot que le forfait, même batterie sur son « oui ».
-
-## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : CODÉ SUR `claude/sharp-cerf-32axrw`, PAS EN LIGNE
+## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE VERTE
 
 Pour reprendre : la règle est `src/lib/lier-en-forfait.ts` ; le dépôt `lierEnForfait` / `delierLeForfait` (`lignes-prix.ts`) relit les lignes en base et écrit tout dans une transaction ; l'écran ne passe que des identifiants (`lierEnForfaitAction`, `delierLeForfaitAction`). Le forfait est une ligne ordinaire : rien d'autre dans l'application n'a eu à changer (§678). Suites : `test-lier-en-forfait.ts`, `test-lier-en-forfait-db.ts`, `test-lier-en-forfait-e2e.ts`. Il manque la batterie (niveau 3), sur son « oui ».
+## SON ESPACE RESTAIT EN RETARD (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, NIVEAU 2 VERT (692 SUITES SUR 692)
+
+À l'allumage, la fiche et la mise à jour faisaient chacune `git fetch origin main` à la même seconde : l'une perdait, et quand c'était la mise à jour, l'espace gardait son code jusqu'à l'allumage suivant. Le sien a servi le code du 4 décembre cinq jours durant. La fiche range maintenant ce qu'elle voit sous `refs/atlas/regard/<branche>` (`scripts/_regard-amont.mjs`) ; `mettre-a-jour.sh` nomme le verrou et garde l'erreur de git au journal (`ARCHITECTURE.md` §681, retour `docs/espace-en-retard.md`). `test-mise-a-jour-espace.ts` vu rouge puis vert. **Chez lui, l'ancienne fiche tourne jusqu'à la première mise à jour réussie** : si un allumage perd encore, « Chercher les dernières corrections » dans Réglages la joue seule. **Devant une fiche qui dit « impossible : un autre programme récupérait le code au même moment »**, c'est une collision, pas le réseau ; son journal porte la phrase de git.
 
 ## HUIT LOTS SUR `main` (9 décembre 2026) : TROISIÈME BATTERIE VERTE
 

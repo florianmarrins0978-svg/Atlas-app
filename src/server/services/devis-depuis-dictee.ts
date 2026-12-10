@@ -10,7 +10,7 @@ import {
   prestationsDuLibelle,
 } from "../repositories/lignes-prix";
 import { noterPropositionDictee } from "../repositories/termes-metier";
-import { getNoteVocale, marquerDevisPrepare } from "../repositories/notes-vocales";
+import { getNoteVocale } from "../repositories/notes-vocales";
 import { getOuCreerDevisBrouillon } from "../repositories/devis";
 import { preparerPropositionPrix, questionMainOeuvre, type OriginePrix } from "../chiffrage/proposition-prix";
 import { appliquerPropositionPrix } from "../chiffrage/appliquer-proposition";
@@ -509,12 +509,6 @@ async function chiffrerEtPreparer(
 
   // --- 4. Le devis ---------------------------------------------------------
   const lignes = await listerLignesPrix(ctx, chantierId);
-  // **Cette dictée a fait son devis.** S'il en retire ensuite toutes les
-  // lignes (un forfait tout lié puis retiré, la croix sur chacune), c'est son
-  // choix : la page ne la refabrique plus (`devisAPreparer`, sa demande du
-  // 9 décembre 2026). Posé ici, au seul endroit où tous les chemins de la
-  // chaîne se rejoignent, et seulement si des lignes existent.
-  if (lignes.length > 0) await marquerDevisPrepare(ctx, chantierId);
   // La même fonction que l'écran Prix : un devis sans ligne exploitable ne se
   // déclare pas « prêt », et son jalon de prix n'est pas posé.
   if (peutPreparerLaPiece(lignes).possible) {

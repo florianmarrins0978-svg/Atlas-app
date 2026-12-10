@@ -1,12 +1,11 @@
 # État du projet
 
-## UN DEVIS VIDÉ NE REFAIT PLUS SA DICTÉE (9 décembre 2026) : CODÉ SUR `claude/sharp-cerf-32axrw`, PAS EN LIGNE
-
-Le devis se refabriquait depuis la dictée dès qu'il n'avait plus de ligne (tout lier puis supprimer le forfait, ou la croix sur chaque ligne). `notes_vocales.devis_prepare_le` (migration 0226) dit que la chaîne a fait le devis ; `devisAPreparer` ne repart plus alors ; une dictée neuve remet la marque à vide. `ARCHITECTURE.md` §679. Même lot que le forfait, même batterie sur son « oui ».
-
-## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : CODÉ SUR `claude/sharp-cerf-32axrw`, PAS EN LIGNE
+## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE VERTE
 
 Sa planche choisie le jour même. « Forfait » sous les lignes, un rond à la place de la croix, « Lier N lignes en un forfait » ; une ligne, 1 forfait, au prix de la somme ; « Délier » rend les lignes. Migration 0225. Trois suites vertes (règle, base sous `atlas_app`, navigateur par son geste) ; écran regardé sur téléphone et ordinateur ; PDF relu. Niveau 3 : la batterie attend son « oui ». `ARCHITECTURE.md` §678, `docs/lier-en-forfait.md`.
+## SON ESPACE NE RESTE PLUS EN RETARD (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, NIVEAU 2 VERT
+
+La fiche de l'allumage et la mise à jour ne se disputent plus `origin/main` : la fiche regarde le distant sous une référence à elle, et la mise à jour dit sa vraie raison quand elle refuse (`ARCHITECTURE.md` §681). Suite de la mise à jour rouge puis verte. `verifier:avant-fusion` vert sur son « oui » : 692 suites sur 692.
 
 ## HUIT LOTS RÉUNIS POUR UNE SEULE BATTERIE (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, TROISIÈME BATTERIE VERTE
 

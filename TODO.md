@@ -1,5 +1,22 @@
 # Prochaines tâches
 
+## ⏳ LA DURÉE PAR DEMI-JOURNÉE : CODÉE LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+
+Sa demande : *« on peut choisir qu'une demi-journée ou 1 journée, faut pouvoir choisir par demi-journée pour avoir 1,5 journée ou 2,5 journée »*. Codé sur `claude/bold-davinci-ak7p4u` : la molette `DUREES` propose chaque demi-journée, `ditLaDuree` dit « 2 jours et demi », et le compteur de la feuille « Main d'œuvre » (`DUREES_MAIN_OEUVRE`) n'est plus une recopie : il se déduit de `DUREES` (sa réponse « Corrige tout »). Suites pures vertes, `tsc` vert. **Reste :** son « oui », `npm run verifier:avant-livraison` (niveau 3), regarder l'écran d'envoi et la feuille (`npm run voir`), puis `main`.
+
+## ⏳ LE DEVIS DE DICTÉE VIDÉ SE REMPLISSAIT TOUT SEUL : CORRIGÉ ET PROUVÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+
+Sa phrase : *« j'ai écrit un devis par la dictée, j'ai supprimé des cases, j'en ai écrit des nouvelles et lorsque j'ai cliqué sur aperçu puis retour ça m'a remis mes anciennes lignes et supprimé mes nouvelles »*, puis : *« ça a re supprimé »*.
+
+**La cause, prouvée** : `devisAPreparer` prenait « zéro ligne » pour « dictée jamais chiffrée ». Un devis qu'il vidait se rechiffrait donc à la relecture suivante de l'écran. Corrigé : brouillon confirmé et aucune question ouverte, on ne relance pas (`src/app/chantiers/[id]/devis-complet/page.tsx`). `test-devis-dictee-videe-e2e` : **rouge sur le code d'avant** (« les lignes de la dictée sont revenues en base »), **vert sur le correctif**. Joué avec son « oui » du 9 décembre (étape 1 seulement).
+
+**Écartée, mesurée** : la piste du cache au retour de l'aperçu. `test-devis-apercu-retour-e2e` est vert sans correctif : sans dictée, retouche et retrait tiennent, à l'écran comme en base. Rien à corriger là.
+
+**Ce que ça coûte** : une chaîne coupée entre la confirmation et le chiffrage ne se relance plus seule à l'ouverture du devis.
+
+**Mesuré le 9 décembre 2026, sur ce lot (dictée vidée et demi-journées ensemble)** : 35 suites sans navigateur qui touchent les fichiers changés, toutes vertes ; 27 suites navigateur ciblées (devis, dictée, main d'œuvre, choix des dates, planning, visionneuse, dont `test-madame-lucie-e2e`), 26 vertes. La rouge, `test-main-oeuvre-sur-une-ligne-e2e` (la carte de la main d'œuvre n'est pas venue en 60 s), est verte rejouée seule deux fois sur ce lot et une fois sur `main` : capricieuse sous la charge, pas une régression du lot. À surveiller dans la batterie.
+
+**Reste :** son « oui » pour `npm run verifier:avant-livraison` (niveau 3, devis), puis `main`, puis lui demander si ses lignes tiennent.
 ## ⏳ UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : sur `main` le 9 décembre, batterie verte ; restent la limite de 15 Mo et deux imports fermés au PDF
 
 Sa demande : *« pouvoir importer en PDF et pouvoir aller dans Fichiers, même pour le logo »*, puis le soir même *« pour le ticket Ma TVA, c'est pareil »*. Fait sur `claude/epic-turing-mocctu` : l'allure de ses devis, l'assistant, ses deux logos, et le ticket de Ma TVA (dans Ma TVA et sous une ligne du relevé) prennent un PDF (`ARCHITECTURE.md` §672 et §673). Même sujet, donc une seule vague et une seule batterie (`CLAUDE.md` §6). Niveau 3 : sur `main` le 9 décembre, batterie verte, le cas navigateur du ticket PDF (`test-coins-du-ticket-e2e.ts`, 4ᵉ cas) compris. À juger sur son téléphone : que « Fichiers » s'ouvre bien au choix du logo, du devis et du ticket.
@@ -42,7 +59,7 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 
 **Chaque écran : MESURÉ le 7 décembre 2026** (`scripts/mesurer-changement-d-ecran.mts`, version bâtie, base de démonstration, quatre tours de cinq onglets). Les liens sont bons (`<Link>`, préchargés, `loading.tsx` à la racine). **Ce qui coûte, ce sont les allers vers la base** : Chantiers 130 par toucher, Terminés 117 à 121, Planning 99, Réglages 60 à 72, Paysage 38 à 42. Base à côté, le toucher prend 80 à 120 ms ; à deux millisecondes par aller (`scripts/relais-latence-base.mjs`, le vrai trajet d'en ligne n'est pas mesurable d'ici), **150 à 370 ms**, Terminés le plus lent. S'y ajoutent en ligne le processeur (0,5 vCPU : `/bienvenue` y prend trois fois le temps d'ici) et le réseau du téléphone : la demi-seconde qu'il ressent. **D'où viennent les allers, sur Chantiers (136)** : vingt appels à `withEntreprise`, chacun ouvre sa transaction et refait la même vérification d'adhésion (`begin`, `set_config`, adhésion, la lecture, `commit` : cinq allers pour une lecture) ; la charte lue sept fois (`lireCharte`, sans `cache()`) ; `getCurrentCtx` deux fois. Après douze secondes sans toucher, jusqu'à dix connexions se rouvrent (pool de `pg`, dix secondes par défaut). **La racine** : une lecture d'écran paie quatre allers de cérémonie, et l'écran en fait vingt. **Ce qui est écarté pour l'instant** : garder en mémoire l'adhésion pour toute la requête, car une action qui change l'abonnement puis relit verrait l'ancien (lecture seule). **Prochain geste, s'il le veut** : regrouper les lectures d'un écran dans une seule transaction, Terminés et Chantiers d'abord, puis remesurer avec le même script.
 
-## ⏳ LIER DES LIGNES DU DEVIS EN UN FORFAIT : CODÉ LE 9 DÉCEMBRE 2026, LA BATTERIE ATTEND SON « OUI »
+## ✅ LIER DES LIGNES DU DEVIS EN UN FORFAIT : SUR `main` LE 10 DÉCEMBRE 2026, BATTERIE VERTE
 
 Sa planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-lier-en-forfait.html`, et son *« ta planche me va, ne me fais pas d'erreur en la codant »*. Codée sur la branche `claude/sharp-cerf-32axrw` ; le détail, ce qui a été fait autrement que la planche et pourquoi, est dans `docs/lier-en-forfait.md` et `ARCHITECTURE.md` §678.
 
@@ -52,9 +69,9 @@ Sa planche `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/devis-lie
 | la base | migration `0225_lignes_du_forfait.sql` (une colonne jsonb nullable, expand seul) ; `lierEnForfait`, `delierLeForfait` dans `lignes-prix.ts` ; suite `test-lier-en-forfait-db.ts` (11 cas, vue rougir sur deux sabotages) |
 | l'écran | `DevisCompletClient.tsx` ; suite `test-lier-en-forfait-e2e.ts` (8 cas, par son geste, téléphone 390 × 664) |
 
-**Et un devis vidé ne refait plus sa dictée** (même jour, sa demande : *« que ça ne me remette pas les anciennes lignes »*) : migration 0226, `devisAPreparer`, `ARCHITECTURE.md` §679. Parcours joué au navigateur : lier, recharger, aperçu, délier, tout lier puis supprimer, recharger, aperçu ; aucune ligne ne revient.
+**Le devis de dictée vidé qui se refaisait** : corrigé sur `main` par une autre session (`devisAPreparer`, `dejaChiffree`) ; ma correction en double (migration 0226) est retirée.
 
-**Reste, et c'est le seul geste qui manque** : niveau 3 (argent, schéma), donc `npm run verifier:avant-livraison`, sur son « oui », puis `main`.
+**Batterie verte le 10 décembre 2026**, poussé sur `main`.
 
 **Ce qui n'est pas tenu, et le sait** : un forfait repris par « Dernier devis » sur un autre chantier arrive comme une ligne ordinaire, sans « Délier » (les prestations ne suivent pas non plus une reprise, `reprendreLesLignesPrix`) ; pendant qu'une ligne est liée, sa leçon de prix n'existe plus (elle revient au « Délier »).
 

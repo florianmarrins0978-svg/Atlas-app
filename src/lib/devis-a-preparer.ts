@@ -33,12 +33,15 @@
 export function devisAPreparer(chantier: {
   /** Une note vocale est enregistrée sur ce chantier. */
   aUneNoteVocale: boolean;
-  /** Cette dictée a déjà écrit le devis (`notes_vocales.devis_prepare_le`). */
-  dicteeDejaAuDevis: boolean;
   /** Ce que porte déjà le devis. Une seule ligne suffit à dire que la chaîne a tourné. */
   nombreDeLignes: number;
   /** `"envoye"` : le devis est parti, il est immuable. */
   statutDevis: string;
+  /**
+   * La chaîne est déjà allée jusqu'au chiffrage de cette dictée : son
+   * brouillon est confirmé et plus aucune question n'attend sa réponse.
+   */
+  dejaChiffree: boolean;
 }): boolean {
   // Sans dictée, il n'y a rien à reprendre — et le devis vide est alors un
   // choix, le sien : c'est le bouton « Je rédige mon devis ».
@@ -48,17 +51,14 @@ export function devisAPreparer(chantier: {
   // réécrire derrière son dos donnerait deux versions du même numéro.
   if (chantier.statutDevis === "envoye") return false;
 
-  // **Une dictée qui a déjà fait son devis ne le refait jamais.** Sa demande du
-  // 9 décembre 2026 : *« que ça ne me remette pas les anciennes lignes »*. Tout
-  // lier en un forfait puis retirer ce forfait, ou retirer chaque ligne à la
-  // croix, laissait zéro ligne : la page prenait ce vide pour une dictée jamais
-  // préparée, et la dictée entière revenait. Le vide est alors SON choix.
-  if (chantier.dicteeDejaAuDevis) return false;
+  // **Une feuille vide ne prouve pas que la chaîne n'a pas tourné** — sa panne
+  // du 9 décembre 2026. On le croyait : la chaîne écrit toujours quelque chose
+  // quand elle aboutit (`devis-depuis-dictee.ts` §3 bis). Mais il peut retirer
+  // toutes ces lignes lui-même, et la feuille vidée se rechiffrait alors à la
+  // relecture suivante de l'écran : ses lignes d'origine revenaient par-dessus
+  // ce qu'il avait retiré. Ce qui dit que la chaîne a tourné, c'est la chaîne.
+  if (chantier.dejaChiffree) return false;
 
-  // **La présence d'une ligne suffit aussi, et c'est délibéré.** La chaîne écrit
-  // toujours quelque chose quand elle aboutit — les prestations à 0 € quand
-  // elle refuse de deviner un prix (`devis-depuis-dictee.ts` §3 bis). Une
-  // feuille vide en face d'une dictée ne peut donc signifier qu'une chose :
-  // la chaîne n'a pas tourné.
+  // Une ligne en place : il a écrit lui-même, on ne repart pas de la dictée.
   return chantier.nombreDeLignes === 0;
 }

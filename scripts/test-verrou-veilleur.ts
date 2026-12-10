@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -48,9 +49,12 @@ async function veillerAvecUnVerrou(
   writeFileSync(verrou, `${numero}\n`);
   if (opts.banc) writeFileSync(path.join(dossier, "banc.pid"), `${opts.banc}\n`);
   // Un serveur qui répond à la santé, pour le témoin : c'est un banc qui SERT.
-  const port = 39500 + (process.pid % 400);
+  // Son port, c'est le système qui le donne : un port choisi par la suite peut
+  // être déjà pris, et c'est ce qui la faisait tomber.
   const sante = opts.santeRepond ? createServer((_q, r) => r.end("ok")) : null;
-  if (sante) await new Promise<void>((r) => sante.listen(port, "127.0.0.1", () => r()));
+  const port = sante
+    ? await new Promise<number>((r) => sante.listen(0, "127.0.0.1", () => r((sante.address() as AddressInfo).port)))
+    : 0;
 
   const veilleur = spawn("bash", [VEILLEUR, dossier], {
     env: {
@@ -144,11 +148,19 @@ async function principal() {
 
   await cas("TÉMOIN — un banc qui SERT n'est jamais arrêté", async () => {
     const banc = fauxBanc();
+    // **9 décembre 2026 : la suite tombait sur EADDRINUSE, une fois sur
+    // quelques centaines.** Elle écoutait sur 39500 + son numéro modulo 400,
+    // dans la plage où Linux prend le port de chaque connexion sortante
+    // (32768 à 60999) : pendant la batterie, une connexion à la base l'avait
+    // pris. Ce port-là, tenu par quelqu'un d'autre, ne doit plus la faire tomber.
+    const occupant = createServer();
+    await new Promise<void>((r) => occupant.once("error", () => r()).listen(39500 + (process.pid % 400), "127.0.0.1", () => r()));
     try {
       await attendre(200);
       const { bancVivant } = await veillerAvecUnVerrou(999999, { banc: banc.pid!, santeRepond: true });
       assert.equal(bancVivant, true, "un banc qui servait a été arrêté : coupure pour rien");
     } finally {
+      occupant.close();
       tuer(banc.pid!);
     }
   });

@@ -234,6 +234,14 @@ essai("une journée et demie s'écrit comme telle", () => {
   assert.equal(ditLaDuree(3), "une journée et demie");
 });
 
+// **Et au-delà non plus** (9 décembre 2026) : la molette propose désormais
+// deux jours et demi ; l'annoncer « 3 jours » au planning réserverait dans sa
+// tête une demi-journée qu'il n'a pas vendue.
+essai("deux jours et demi ne deviennent pas trois jours", () => {
+  assert.equal(ditLaDuree(5), "2 jours et demi");
+  assert.equal(ditLaDuree(7), "3 jours et demi");
+});
+
 // **Le libellé ne compte JAMAIS ce qui est visible ce jour-là.** Un chantier de
 // trois jours n'occupe que deux demi-journées sur la journée qu'on regarde :
 // s'il comptait celles-là, il annoncerait « une journée » — le malentendu même
