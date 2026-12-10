@@ -13,14 +13,14 @@ import {
   supprimerChantier,
   SuppressionChantierRefusee,
   basculerEquipeDuChantier,
-  reposerDemiJournee,
+  poserDesMoities,
   deplacerCeQueLeJourPorteEnBase,
   creneauxDunChantier,
 } from "@/server/repositories/chantiers";
 import type { JourIso, Moment } from "@/lib/disponibilites";
-import type { MomentDArrivee } from "@/lib/creneaux-chantier";
+import { resumeDesCreneaux, type MomentDArrivee } from "@/lib/creneaux-chantier";
 import type { EquipesDuChantier } from "@/lib/equipes-par-jour";
-import { estUnJourValide } from "@/lib/planning-jour";
+import { estUnDemiValide, estUnJourValide } from "@/lib/planning-jour";
 // (le départ se dit avec le vocabulaire de la base : `Moment`)
 import { porterChantierDansAgenda } from "@/server/repositories/agenda-apple";
 import {
@@ -42,6 +42,17 @@ import { refusDuTravail } from "@/lib/taches-du-devis";
 import { getOuCreerDevisBrouillon } from "@/server/repositories/devis";
 import { proposerLaGrilleDuJour } from "@/server/repositories/lignes-prix";
 import { envoyerAuClientAction } from "@/app/chantiers/[id]/export/actions";
+import {
+  AccordADeciderError,
+  accordAuPlanningDuChantier,
+  continuerSansAccord,
+  demandeDAccordDuChantier,
+  type AccordAProposer,
+  type DemandeDAccord,
+} from "@/server/repositories/accord-avant-le-delai";
+import type { AccordAuPlanning, DecisionDAccord } from "@/lib/accord-avant-le-delai";
+import { originePublique } from "@/server/origine-publique";
+import { headers } from "next/headers";
 
 /**
  * LES ACTIONS DU PLANNING.
@@ -107,52 +118,64 @@ export type EtatPose = {
   creneaux: { jour: string; moment: Moment }[];
 };
 
-export type ResultatPose =
-  | { succes: true; etat: EtatPose }
-  | { succes: false; erreur: string };
-
 /**
- * Poser un chantier : la date et la demi-journée.
+ * COMMENCER AVANT LA FIN DU DÉLAI — sa planche du 8 décembre 2026.
  *
- * **L'équipe ne se choisit plus ICI, et c'est sa demande du 21 août 2026 :**
- * *« le "+ Ajouter un chantier" [...] d'abord QUI, ensuite QUAND »* — puis
- * l'équipe, sur la ligne de la demi-journée, où le matin et l'après-midi sont
- * indépendants (`basculerEquipeAction`). Tout demander d'un coup obligeait à
- * revenir en arrière dès qu'on se trompait de client.
+ * `accord` : le premier jour tombe dans le délai de rétractation de son client,
+ * et rien ne l'y autorise encore. L'écran ouvre la feuille « Commencer le
+ * jeudi 10 ? » et rejoue le MÊME geste avec sa décision. Le refus est levé au
+ * seul écrivain des créneaux (`accord-avant-le-delai.ts`) et rendu ici en
+ * valeur : une exception d'action serveur n'arrive jamais jusqu'à lui.
  *
- * **Et le créneau n'est plus refusé.** Sa décision du même jour : *« il ne doit
- * pas y avoir de limite d'ajout de chantier par jour »*. Le dépassement se voit
- * — bordeaux sur le calendrier, « 150 % de vos équipes » sur la fiche du jour —
- * il ne s'interdit pas.
- *
- * Rend `{ succes: false, erreur }` plutôt que de laisser remonter une
- * exception : le message d'une exception levée par une action serveur n'arrive
- * jamais jusqu'au patron (`AGENTS.md`).
+ * `demande` : il a choisi « Lui demander son accord ». De quoi écrire le
+ * message, que l'écran ouvre dans sa messagerie, et l'adresse publique du lien.
  */
-export async function planifierChantierAction(
+export type RefusDAccord = { succes: false; erreur: string; accord?: AccordAProposer };
+export type DemandeAOuvrir = DemandeDAccord & { origine: string };
+
+/** `accord` : la ligne rouge sous son nom après le geste, relue en base. */
+export type ResultatPose =
+  | { succes: true; etat: EtatPose; demande?: DemandeAOuvrir | null; accord: AccordAuPlanning | null }
+  | RefusDAccord;
+
+/** Ce qui arrive du navigateur se relit : deux décisions existent, et rien d'autre. */
+function decisionLue(d: unknown): DecisionDAccord | undefined {
+  return d === "demander" || d === "sans_accord" ? d : undefined;
+}
+
+/** Le geste, ou la feuille à ouvrir quand le délai de son client l'arrête. */
+async function sousLeDelai<T>(geste: () => Promise<T>): Promise<T | RefusDAccord> {
+  try {
+    return await geste();
+  } catch (e) {
+    if (!(e instanceof AccordADeciderError)) throw e;
+    return {
+      succes: false,
+      erreur: `Ce jour tombe dans le délai de rétractation de ${e.accord.qui}. Rechargez la page.`,
+      accord: e.accord,
+    };
+  }
+}
+
+/** Ce que la question des 14 jours devient sur le planning après le geste. */
+async function accordApres(
+  ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
   chantierId: string,
-  datePlanifiee: string,
-  choix?: { demi: Moment }
-): Promise<ResultatPose> {
-  const ctx = await getCurrentCtx();
-  await exigerEcritureSurLePlanning(ctx, "poser ce chantier au planning");
-  await exigerChantierDansSaPortee(ctx, chantierId, "poser ce chantier au planning");
-  const row = await planifierChantier(ctx, chantierId, datePlanifiee, choix);
-  // **APRÈS la transaction, jamais dedans.** Tenir une transaction PostgreSQL
-  // ouverte le temps d'un appel à Apple immobiliserait une connexion du pool
-  // pour la durée d'un service qu'on ne maîtrise pas. Et cette fonction ne
-  // jette pas : une panne d'Apple ne doit pas faire perdre au patron le geste
-  // qu'il vient de faire — elle s'inscrit dans l'écran des réglages.
-  await porterChantierDansAgenda(ctx, chantierId);
-  return {
-    succes: true,
-    etat: {
-      datePlanifiee: row?.datePlanifiee ?? null,
-      creneauDebut: row?.creneauDebut ?? null,
-      dureeDemiJournees: row?.dureeDemiJournees ?? null,
-      creneaux: await creneauxApres(ctx, chantierId),
-    },
-  };
+  creneaux: readonly { jour: string }[]
+): Promise<AccordAuPlanning | null> {
+  const premierJour = creneaux.map((c) => c.jour).sort()[0] ?? null;
+  return accordAuPlanningDuChantier(ctx, chantierId, premierJour);
+}
+
+/** Le message à ouvrir, quand il vient de demander son accord. */
+async function demandeAOuvrir(
+  ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
+  chantierId: string,
+  decision: DecisionDAccord | undefined
+): Promise<DemandeAOuvrir | null> {
+  if (decision !== "demander") return null;
+  const demande = await demandeDAccordDuChantier(ctx, chantierId);
+  return demande ? { ...demande, origine: originePublique(await headers()) } : null;
 }
 
 /**
@@ -220,7 +243,8 @@ export async function poserALaPlaceAction(
  * chemins pour envoyer un devis finiraient par diverger (`CLAUDE.md` §3).
  *
  * **Le poser sans le renvoyer** n'a pas d'action à lui : c'est la pose de
- * « Sans date » (`planifierChantierAction`), sa décision du même soir.
+ * « Sans date », jour par jour depuis le 8 décembre 2026 (`poserLesMoitiesAction`),
+ * sa décision du même soir.
  */
 async function envoiExpire(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, chantierId: string) {
   const envoi = await dernierEnvoi(ctx, chantierId);
@@ -315,8 +339,13 @@ export async function basculerEquipeAction(
 
 /** Ce qu'un chantier occupe après le geste — l'écran repeint avec ça. */
 export type ResultatCreneaux =
-  | { succes: true; creneaux: { jour: string; moment: Moment }[] }
-  | { succes: false; erreur: string };
+  | {
+      succes: true;
+      creneaux: { jour: string; moment: Moment }[];
+      demande?: DemandeAOuvrir | null;
+      accord: AccordAuPlanning | null;
+    }
+  | RefusDAccord;
 
 async function creneauxApres(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, chantierId: string) {
   const poses = await creneauxDunChantier(ctx, chantierId);
@@ -324,23 +353,50 @@ async function creneauxApres(ctx: Awaited<ReturnType<typeof getCurrentCtx>>, cha
 }
 
 /**
- * REPOSER LA DEMI-JOURNÉE qui attendait une place.
+ * POSER LES MOITIÉS COCHÉES SUR CE JOUR — sa version du 8 décembre 2026.
  *
- * *« La demi-journée de Mr Julien qui a été retirée peut être replacée. »* Elle
- * se pose où il veut — un autre jour, un autre moment.
+ * Le chantier qui attend, retenu dans « Ajouter », ses cases cochées
+ * d'office ; ou la demi-journée rendue qu'il repose au doigt. Seules ces
+ * moitiés-là se posent, et ce que la durée demande en plus attend dans la
+ * liste : *« un chantier de 3 jours, il faut le poser jour par jour »*.
+ *
+ * **Rend l'état entier, durée comprise** : sans durée en base, les cases la
+ * font, et l'écran doit la lire tout de suite pour dire ce qui reste.
  */
-export async function reposerDemiJourneeAction(
+export async function poserLesMoitiesAction(
   chantierId: string,
   jour: string,
-  demi: Moment
-): Promise<ResultatCreneaux> {
+  moities: Moment[],
+  decisionBrute?: DecisionDAccord
+): Promise<ResultatPose> {
   const ctx = await getCurrentCtx();
-  await exigerEcritureSurLePlanning(ctx, "reposer une demi-journée");
-  await exigerChantierDansSaPortee(ctx, chantierId, "reposer une demi-journée");
-  const r = await reposerDemiJournee(ctx, chantierId, jour as JourIso, demi);
-  if (!r) return { succes: false, erreur: "Ce chantier n'attend plus de demi-journée." };
+  await exigerEcritureSurLePlanning(ctx, "poser ce chantier au planning");
+  await exigerChantierDansSaPortee(ctx, chantierId, "poser ce chantier au planning");
+  if (!estUnJourValide(jour) || !moities.every(estUnDemiValide)) {
+    return { succes: false, erreur: "Ce jour n'existe pas." };
+  }
+  // **Le délai de rétractation se juge au seul écrivain des créneaux**
+  // (`ecrireLesCreneaux`), sur le premier jour posé APRÈS le geste : poser
+  // les moitiés d'un chantier signé dans les 14 jours de son client ouvre la
+  // feuille, et l'écran rejoue ce même geste avec sa décision (§670).
+  const decision = decisionLue(decisionBrute);
+  const r = await sousLeDelai(() => poserDesMoities(ctx, chantierId, jour as JourIso, moities, decision));
+  if ("succes" in r) return r;
+  if ("refus" in r) return { succes: false, erreur: r.refus };
   await porterChantierDansAgenda(ctx, chantierId);
-  return { succes: true, creneaux: await creneauxApres(ctx, chantierId) };
+  const debut = resumeDesCreneaux(r.creneaux);
+  const creneaux = r.creneaux.map((c) => ({ jour: c.jour, moment: c.moment }));
+  return {
+    succes: true,
+    etat: {
+      datePlanifiee: debut.jour,
+      creneauDebut: debut.moment,
+      dureeDemiJournees: r.duree,
+      creneaux,
+    },
+    demande: await demandeAOuvrir(ctx, chantierId, decision),
+    accord: await accordApres(ctx, chantierId, creneaux),
+  };
 }
 
 /**
@@ -362,7 +418,8 @@ export async function deplacerCeQueLeJourPorteAction(
   chantierId: string,
   jourSource: string,
   versJour: string,
-  versMoment: MomentDArrivee
+  versMoment: MomentDArrivee,
+  decisionBrute?: DecisionDAccord
 ): Promise<ResultatCreneaux> {
   const ctx = await getCurrentCtx();
   await exigerEcritureSurLePlanning(ctx, "déplacer une demi-journée");
@@ -373,17 +430,55 @@ export async function deplacerCeQueLeJourPorteAction(
   if (!["matin", "apres_midi", "journee"].includes(versMoment)) {
     return { succes: false, erreur: "Ce moment n'existe pas." };
   }
-  const r = await deplacerCeQueLeJourPorteEnBase(
-    ctx,
-    chantierId,
-    jourSource as JourIso,
-    { jour: versJour as JourIso, moment: versMoment }
+  const decision = decisionLue(decisionBrute);
+  const r = await sousLeDelai(() =>
+    deplacerCeQueLeJourPorteEnBase(
+      ctx,
+      chantierId,
+      jourSource as JourIso,
+      { jour: versJour as JourIso, moment: versMoment },
+      decision
+    )
   );
+  if ("succes" in r) return r;
   // **Chaque refus porte SA phrase** — un « réessayez » pour trois causes
   // envoie chercher au mauvais endroit (`AGENTS.md`).
   if ("refus" in r) return { succes: false, erreur: r.refus };
   await porterChantierDansAgenda(ctx, chantierId);
-  return { succes: true, creneaux: await creneauxApres(ctx, chantierId) };
+  const creneaux = await creneauxApres(ctx, chantierId);
+  return {
+    succes: true,
+    creneaux,
+    demande: await demandeAOuvrir(ctx, chantierId, decision),
+    accord: await accordApres(ctx, chantierId, creneaux),
+  };
+}
+
+/**
+ * « Renvoyer le message », depuis la feuille de l'attente : rien ne s'écrit,
+ * l'écran rouvre sa messagerie sur la même demande. `null` : plus rien
+ * n'attend (elle a répondu, ou il est passé outre).
+ */
+export async function demandeDAccordAction(chantierId: string): Promise<DemandeAOuvrir | null> {
+  const ctx = await getCurrentCtx();
+  await exigerEcritureSurLePlanning(ctx, "demander l'accord de ce client");
+  await exigerChantierDansSaPortee(ctx, chantierId, "demander l'accord de ce client");
+  return demandeAOuvrir(ctx, chantierId, "demander");
+}
+
+/**
+ * « Continuer sans son accord », depuis la feuille de l'attente : le chantier
+ * reste où il est, et Cause note le jour et l'heure de son geste.
+ */
+export async function continuerSansAccordAction(
+  chantierId: string
+): Promise<{ succes: true } | { succes: false; erreur: string }> {
+  const ctx = await getCurrentCtx();
+  await exigerEcritureSurLePlanning(ctx, "poser ce chantier sans l'accord du client");
+  await exigerChantierDansSaPortee(ctx, chantierId, "poser ce chantier sans l'accord du client");
+  return (await continuerSansAccord(ctx, chantierId))
+    ? { succes: true }
+    : { succes: false, erreur: "Votre client a déjà répondu. Rechargez la page." };
 }
 
 /**

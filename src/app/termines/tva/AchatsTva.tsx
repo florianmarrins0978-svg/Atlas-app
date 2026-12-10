@@ -13,7 +13,7 @@ import {
   periodeTva,
   type PeriodiciteTva,
 } from "@/server/periode-tva";
-import { ACCEPT_PHOTOS } from "@/lib/exif";
+import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 
 /**
  * Les deux façons d'ajouter un achat, et la feuille qui le saisit.
@@ -157,11 +157,12 @@ export default function AchatsTva({
       {/* **Sans `capture`.** L'attribut forcerait l'appareil photo et retirerait
           l'accès à la photothèque : un ticket déjà photographié la veille
           deviendrait inatteignable. Sans lui, le téléphone propose les deux —
-          même arbitrage que la pellicule des chantiers (`ARCHITECTURE.md` §60). */}
+          même arbitrage que la pellicule des chantiers (`ARCHITECTURE.md` §60).
+          Et « Fichiers » pour une facture reçue en PDF (8 décembre 2026). */}
       <input
         ref={objectif}
         type="file"
-        accept={ACCEPT_PHOTOS}
+        accept={ACCEPT_PHOTOS_OU_PDF}
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];

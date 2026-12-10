@@ -8,6 +8,7 @@ import { colors, font, surPlein } from "@/lib/design-tokens";
 import { EcranDeRetour, TeteDeLettre } from "@/components/atlas/LettreDuClient";
 import IconeTrait from "@/components/atlas/IconeTrait";
 import BoutonTelechargerDevis from "./BoutonTelechargerDevis";
+import VotreIntervention from "./VotreIntervention";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import { garderLaPage } from "@/server/garde-page";
 
@@ -105,7 +106,12 @@ export default async function PageDevisClient({ params }: { params: Promise<{ je
            Cet écran ne portait aucun geste : le lien reçu par SMS devenait un
            cul-de-sac le jour même de l'accord, et il fallait rappeler
            l'artisan pour obtenir la pièce qu'on venait de signer. */
-        enDessous={<BoutonTelechargerDevis jeton={envoi.jeton} />}
+        enDessous={
+          <>
+            {envoi.intervention && <VotreIntervention jeton={envoi.jeton} intervention={envoi.intervention} />}
+            <BoutonTelechargerDevis jeton={envoi.jeton} />
+          </>
+        }
       />
     );
   }

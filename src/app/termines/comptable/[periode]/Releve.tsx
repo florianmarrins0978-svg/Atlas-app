@@ -205,7 +205,7 @@ export default function Releve({
 
       <BottomSheet open={ouverte !== null && ouverte.piece !== null} onBackdropClick={() => setOuverte(null)}>
         {ouverte?.piece && (
-          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={ouverte.piece.quoi === "ticket" ? "Photo du ticket" : "La facture"} data-atlas="photo-du-ticket">
+          <div onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={ouverte.piece.quoi === "ticket" && ouverte.piece.nature === "photo" ? "Photo du ticket" : "La facture"} data-atlas="photo-du-ticket">
             <p className="text-[22px] leading-[1.25]" style={{ fontFamily: font.display }}>
               {ouverte.libelle}
             </p>

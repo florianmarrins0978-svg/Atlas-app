@@ -9,6 +9,9 @@ import type { FicheModeEmploi } from "../mode-emploi";
 const ACCUEIL = "src/app/EcranChantiers.tsx";
 const LISTE = "src/app/ListeChantiers.tsx";
 const NOTIFS = "src/app/Notifications.tsx";
+// Les mots des cartes vivent ici depuis le 9 décembre 2026 : le téléphone les
+// dit aussi, et le serveur qui l'envoie ne lit pas un module d'écran.
+const CARTES = "src/lib/cartes-de-l-accueil.ts";
 const SUITE = "src/lib/suite-de-la-reponse.ts";
 const FICHE = "src/app/chantiers/nouveau/FormulaireNouveauChantier.tsx";
 const DICTER = "src/app/chantiers/nouveau/DicterCoordonnees.tsx";
@@ -96,8 +99,11 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
     motsCles: ["correction", "corriger", "demandee", "client", "modifier", "devis", "revient", "message"],
     geste: "Sur la carte « Correction demandée », lisez le message du client puis touchez « Corriger le devis ».",
     source: NOTIFS,
-    preuves: ['"Correction demandée"', "n.messageClient"],
-    ailleurs: [{ source: SUITE, preuves: ['"Corriger le devis"'] }],
+    preuves: ["n.messageClient"],
+    ailleurs: [
+      { source: CARTES, preuves: ['"Correction demandée"'] },
+      { source: SUITE, preuves: ['"Corriger le devis"'] },
+    ],
   },
   {
     id: "chantiers-carte-accepte",
@@ -106,7 +112,7 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
     intitule: "Le client a accepté le devis, ou proposé une autre date",
     motsCles: ["accepte", "accepter", "valide", "signe", "date", "proposee", "client", "oui"],
     geste: "Sur la carte « Devis accepté » ou « Autre date proposée », touchez « Ouvrir le devis validé ».",
-    source: NOTIFS,
+    source: CARTES,
     preuves: ['"Devis accepté"', '"Autre date proposée"'],
     ailleurs: [{ source: SUITE, preuves: ['"Ouvrir le devis validé"'] }],
   },
@@ -117,7 +123,7 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
     intitule: "Le devis est retourné ou caduc, sans réponse du client",
     motsCles: ["retourne", "refuse", "refus", "caduc", "expire", "reponse", "renvoyer", "reprendre"],
     geste: "Sur la carte « Devis retourné » ou « Devis caduc », touchez « Reprendre le devis » pour le renvoyer.",
-    source: NOTIFS,
+    source: CARTES,
     preuves: ['"Devis retourné"', '"Devis caduc"'],
     ailleurs: [{ source: SUITE, preuves: ['"Reprendre le devis"'] }],
   },
@@ -142,7 +148,8 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
       "« J'ai vu » repousse seulement le rappel.",
     reserve: "Ce rappel n'apparaît que s'il est allumé dans Réglages, Notifications.",
     source: NOTIFS,
-    preuves: ['"Facture impayée"', "J'ai reçu le paiement", "J'ai reçu une partie", "repousserRappelFactureAction"],
+    preuves: ["repousserRappelFactureAction"],
+    ailleurs: [{ source: CARTES, preuves: ['"Facture impayée"', "J'ai reçu le paiement", "J'ai reçu une partie"] }],
   },
   {
     id: "chantiers-carte-rappels",
@@ -154,7 +161,7 @@ export const FICHES_CHANTIER: FicheModeEmploi[] = [
       "Touchez le lien de la carte : « Faire le devis » sur « Devis en attente », « Ouvrir le chantier » " +
       "sur « Devis sans réponse », « Créer la facture » sur « À facturer ».",
     reserve: "Ces rappels se règlent dans Réglages, Notifications.",
-    source: NOTIFS,
+    source: CARTES,
     preuves: ["Devis en attente depuis", '"Devis sans réponse"', '"À facturer"', '"Faire le devis"', '"Ouvrir le chantier"', '"Créer la facture"'],
   },
   {

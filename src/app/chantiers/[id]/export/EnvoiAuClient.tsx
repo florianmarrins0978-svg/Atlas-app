@@ -19,6 +19,7 @@ import CouleursDesEtats from "@/components/atlas/CouleursDesEtats";
 import { AUCUNE_COULEUR_CHOISIE } from "@/lib/couleurs-planning";
 import { feriesParmi, phraseDesFeries } from "@/lib/jours-feries";
 import {
+  aucunJourPropose,
   basculerLaSeconde,
   gesteSurUnJour,
   joursManquants,
@@ -192,6 +193,10 @@ function Contenu({
    */
   const [etat, setEtat] = useState<EtatDesPropositions>(AUCUNE_PROPOSITION);
   const selection = etat.propositions.flat();
+  // **Aucun jour touché, le devis part sans date** (sa planche du 8 décembre
+  // 2026, `appli/soignee/devis-sans-date.html`). Ce n'est plus un refus : la
+  // même règle nomme le bouton, la phrase, l'interrupteur et l'envoi.
+  const sansDate = aucunJourPropose(etat);
   // **Un férié proposé se dit, il ne se refuse pas** (sa règle du 6 novembre
   // 2026 : « ça doit nous prévenir mais jamais nous bloquer »).
   const feriesProposes = feriesParmi(selection, preparation?.planning.alsaceMoselle ?? false);
@@ -421,12 +426,10 @@ function Contenu({
   }
 
   async function confirmer() {
-    if (selection.length === 0) {
-      setErreur("Proposez au moins une date d'intervention.");
-      return;
-    }
     const duree = preparation?.dureeDemiJournees ?? DUREE_PAR_DEFAUT_DEMI_JOURNEES;
-    if (etat.propositions.some((p) => joursManquants(p, duree) > 0)) {
+    // Sa seule date décochée laisse une proposition vide : c'est un envoi sans
+    // date, pas un jour qui manque.
+    if (!sansDate && etat.propositions.some((p) => joursManquants(p, duree) > 0)) {
       setErreur("Il manque un jour au chantier : touchez celui que vous voulez.");
       return;
     }
@@ -437,7 +440,9 @@ function Contenu({
     setEnCours(true);
     setErreur(null);
     try {
-      const propositions = etat.propositions.map((p) => [...p].sort());
+      // Sans date, aucune proposition ne part, pas même la vide qu'il a
+      // laissée en décochant son seul jour.
+      const propositions = sansDate ? [] : etat.propositions.map((p) => [...p].sort());
       const r = await envoyerAuClientAction(
         chantierId,
         devisId,
@@ -1008,7 +1013,9 @@ function Contenu({
                         className="rounded-full px-4 py-3 text-center text-[14px]"
                         style={{ color: colors.muted, boxShadow: `inset 0 0 0 1.5px ${colors.rustTint}` }}
                       >
-                        {joursManquants(proposition, dureeEnCours) === 1
+                        {sansDate
+                          ? "Aucun jour, le devis part sans date."
+                          : joursManquants(proposition, dureeEnCours) === 1
                           ? "Il manque un jour, touchez celui que vous voulez"
                           : `Il manque ${joursManquants(proposition, dureeEnCours)} jours, touchez ceux que vous voulez`}
                       </p>
@@ -1084,12 +1091,17 @@ function Contenu({
             style={{ backgroundColor: colors.card, border: `1px solid ${colors.lineSoft}` }}
           >
             <span className="min-w-0 flex-1">
+              {/* Sans date, il n'y a pas d'« autre » date : le titre perd son
+                  mot, et éteint dit qu'il signera sans date (sa planche du
+                  8 décembre 2026). Mêmes places, autres mots. */}
               <span className="block text-[15px]" style={{ color: colors.ink }}>
-                Votre client peut proposer une autre date
+                {sansDate ? "Votre client peut proposer une date" : "Votre client peut proposer une autre date"}
               </span>
               <span className="mt-0.5 block text-[12px] leading-[1.45]" style={{ color: colors.inkSoft }}>
                 {autreDateAutorisee
                   ? "Il ne verra que vos jours libres."
+                  : sansDate
+                  ? "Il signera sans date."
                   : "Il choisira uniquement parmi vos dates, ou demandera une correction."}
               </span>
             </span>
@@ -1097,7 +1109,7 @@ function Contenu({
               type="button"
               role="switch"
               aria-checked={autreDateAutorisee}
-              aria-label="Votre client peut proposer une autre date"
+              aria-label={sansDate ? "Votre client peut proposer une date" : "Votre client peut proposer une autre date"}
               onClick={() => setAutreDateAutorisee((ouvert) => !ouvert)}
               // 28 × 48, comme partout ailleurs : la pièce se reconnaît d'un
               // écran à l'autre, et le pouce la trouve sans regarder.
@@ -1230,6 +1242,11 @@ function Contenu({
             Cela arrive pour de bon : agenda plein ou chantier long — aucun jour
             n'est présélectionné —, ou quand il décoche sa seule date.
 
+            **Depuis le 8 décembre 2026, ce n'est plus un refus du tout** : sa
+            demande, *« il faut pouvoir envoyer un devis sans proposer de
+            dates »*. Le bouton dit alors « Envoyer sans date », et la phrase
+            ci-dessus a disparu avec le refus.
+
             `blocage` reste éteignant, et lui porte déjà sa phrase au-dessus
             (`MESSAGES_BLOCAGE`) : il n'y a alors rien à envoyer, et le dire
             deux fois serait du bruit.
@@ -1257,7 +1274,7 @@ function Contenu({
 
               Le libellé d'attente fait donc la même largeur, à huit pixels
               près, et rien n'est ajouté à la page. */}
-          {enCours ? "Envoi du devis…" : "Envoyer le devis"}
+          {enCours ? "Envoi du devis…" : sansDate ? "Envoyer sans date" : "Envoyer le devis"}
         </PrimaryButton>
         {/* **Un nom qui le distingue, depuis que la feuille vit sur le devis**
             (20 août 2026). L'écran du devis porte déjà un « Annuler » — celui

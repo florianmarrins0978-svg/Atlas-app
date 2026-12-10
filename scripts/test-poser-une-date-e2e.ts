@@ -94,8 +94,13 @@ async function main() {
   const idChantier = await creerPuisFiche(page);
   await page.waitForURL(/\/chantiers\/[0-9a-f-]{36}/, { timeout: 30_000 });
   const chantierId = idChantier;
+  // **Et une durée connue, une journée** (9 décembre 2026). Créé par son nom
+  // seul, le chantier n'en porte aucune : depuis sa planche du 8 décembre il
+  // s'écrit alors « Sans durée » et ses cases ne se cochent pas
+  // (`dureeConnue`). Ce contrôle défend « sa durée se coche seule », donc il
+  // lui en faut une, comme un devis qui la dit.
   const marque = await pool.query(
-    `UPDATE chantiers SET devis_envoye_at = now() WHERE id = $1`,
+    `UPDATE chantiers SET devis_envoye_at = now(), duree_demi_journees = 2 WHERE id = $1`,
     [chantierId]
   );
   if (marque.rowCount !== 1) {
@@ -210,20 +215,23 @@ async function main() {
 
     const carte = page.locator(`[data-atlas="carte-jour"][data-jour="${libre.jour}"]`);
     await carte.locator('[data-atlas="ajouter"]').click();
-    // **Un temps de plus depuis le 10 septembre 2026** : « Ajouter » demande
-    // d'abord la voie — un chantier en attente, un client, ou autre chose
-    // (`appli/bloquer-sans-devis.html`). On prend celle que ce contrôle vise.
-    await carte.locator('[data-atlas="voie-chantier"]').click();
-    // **QUI, et c'est tout** — sa remarque du 9 septembre 2026 : *« si Claudette
-    // c'est un chantier 1 journée, deux, ou une demi, ça doit se mettre tout
-    // seul »*. Le moment se déduit de la durée que porte le chantier ; le
-    // second temps qui la faisait ressaisir a disparu.
+    // **Depuis le 7 décembre 2026, la liste d'attente est sous la recherche**
+    // de l'onglet « Un client », ouvert d'office (`appli/soignee/ajouter-au-jour.html`).
+    // **QUI, et sa durée se coche seule** — sa remarque du 9 septembre 2026 :
+    // *« si Claudette c'est un chantier 1 journée, deux, ou une demi, ça doit
+    // se mettre tout seul »*, puis sa version du 8 décembre : le nom touché se
+    // retient, ses cases cochées par sa durée, et « Poser » pose. Rien n'est à
+    // ressaisir : une case vide ici ferait redemander la durée.
     await page.waitForSelector(`[data-qui="${chantierId}"]`, { timeout: 10_000 });
     await page.locator(`[data-qui="${chantierId}"]`).click();
-    await page.waitForTimeout(1500);
-    if ((await page.locator("[data-quand]").count()) !== 0) {
-      throw new Error("un second choix s'est glissé entre le nom du chantier et sa pose");
+    await page.waitForTimeout(400);
+    if ((await carte.locator('[data-atlas="quand-poser"][aria-pressed="true"]').count()) === 0) {
+      throw new Error("le chantier retenu n'a aucune case cochée : sa durée est à ressaisir");
     }
+    const poser = carte.locator('[data-atlas="poser-le-client"]');
+    await poser.evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await poser.click();
+    await page.waitForTimeout(1500);
 
     const { rows } = await pool.query(
       `SELECT date_planifiee AS jour, creneau_debut AS moment FROM chantiers WHERE id = $1`,
@@ -253,6 +261,12 @@ async function main() {
   // toucher « Journée » sur une demi-journée vendue en réservait deux, et
   // l'après-midi cessait sans un mot d'être vendable.
   await cas("un jour touché arme la pose, qui garde la durée du chantier", async () => {
+    // **Le décor retire comme le produit retire** (9 décembre 2026) :
+    // `deplanifierChantier` efface les créneaux avec la date. Effacer la date
+    // seule laissait au chantier les deux moitiés que le cas d'avant vient de
+    // poser, et la pose jour par jour répondait, à raison, « Tout est déjà
+    // posé ».
+    await pool.query(`DELETE FROM creneaux_chantier WHERE chantier_id = $1`, [chantierId]);
     await pool.query(
       `UPDATE chantiers SET date_planifiee = NULL, duree_demi_journees = 1 WHERE id = $1`,
       [chantierId]

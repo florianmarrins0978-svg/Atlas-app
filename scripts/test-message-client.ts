@@ -33,7 +33,7 @@ function test(nom: string, fn: () => void) {
 
 const LIEN = "https://exemple.test/devis/jeton-abc";
 /** Un envoi ordinaire : le lien meurt le vendredi 13 novembre 2026, la case « autre date » cochée. */
-const ENVOI = { expireLe: "2026-11-13", autreDateAutorisee: true };
+const ENVOI = { expireLe: "2026-11-13", autreDateAutorisee: true, sansDate: false };
 
 test("Le message porte le lien du devis, en entier", () => {
   const m = composerMessageClient({ clientNom: "M. Bernard", entrepriseNom: "Eden Nature", lien: LIEN, envoi: ENVOI });

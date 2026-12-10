@@ -1,6 +1,9 @@
 import {
+  accordeAuPluriel,
   creneauxPoses,
+  dureeConnue,
   DUREE_PAR_DEFAUT_DEMI_JOURNEES,
+  libelleDuree,
   type Creneau,
   type JourIso,
   type Moment,
@@ -116,21 +119,180 @@ export function comparerCreneaux(a: Creneau, b: Creneau): number {
 }
 
 /**
- * AJOUTER UNE DEMI-JOURNÉE là où il la repose.
+ * ═══════════════════════════════════════════════════════════════════════════
+ * POSER LES MOITIÉS COCHÉES D'UN JOUR — sa version du 8 décembre 2026
+ * ═══════════════════════════════════════════════════════════════════════════
  *
- * **Deux fois la même n'ajoute rien** : un double appui ou un onglet resté
- * ouvert ferait occuper deux places avec une seule demi-journée, et le
- * calendrier compterait une charge que personne ne fait.
+ * **Sa remarque, devant la planche `appli/soignee/poser-et-la-duree.html`** :
+ * *« si le client a déjà une durée, pourquoi je peux poser seulement la
+ * demi-journée ? Ça risque d'induire en erreur »*. Puis sa version : le client
+ * touché, sa durée se coche seule ; une moitié décochée reste à poser, et
+ * l'écran le dit. Et *« un chantier de 3 jours, il faut le poser jour par
+ * jour »*, *« pas forcément que des jours à la suite »*.
+ *
+ * **Ce qui change, et ce qui ne change pas.** La durée reste ce que le chantier
+ * DEMANDE (§308, sa décision du 10 septembre) ; ce qui change, c'est qu'on ne
+ * pose plus le bloc entier d'un coup : seules les moitiés cochées de CE jour
+ * rejoignent ses créneaux, et l'écart attend dans la liste. Le « sans un mot »
+ * que le 10 septembre reprochait au matin coché n'existe plus : le reste se
+ * DIT (`ditLeResteAPoser`).
+ *
+ * **Une seule règle pour l'écran et pour le serveur** (`CLAUDE.md` §3) : les
+ * cases cochées d'office, le bandeau du reste et le refus de « Poser » se
+ * lisent ici, et le dépôt écrit ce que `poserLesMoities` rend. Elle remplace
+ * `avecLaDemi`, qui reposait une moitié à la fois : reposer un morceau, c'est
+ * poser une moitié cochée.
  */
-export function avecLaDemi(
-  chantier: ChantierPose,
+
+/** Le chantier qui attend, tel que les règles de la pose le lisent. */
+export type ChantierAPoser = Omit<ChantierPose, "dureeDemiJournees"> & {
+  dureeDemiJournees: number | null;
+  /** La durée dictée (« 3 jours »), quand la base n'en porte pas encore. */
+  dureePrevue?: string | null;
+};
+
+/** Ce que « Poser » répond quand aucune case n'est cochée. */
+export const MANQUE_LA_DUREE = "Il manque la durée : le matin, l’après-midi, ou les deux.";
+
+const MOITIES: readonly Moment[] = ["matin", "apres_midi"];
+
+/**
+ * LA DURÉE AVEC LAQUELLE ON POSE, ou rien.
+ *
+ * Celle de la base ou de sa dictée (`dureeConnue`). Rien du tout : `null`, et
+ * les cases la choisissent, comme pour un client cherché. **Sauf un chantier
+ * déjà posé** : il occupe son bloc d'un seul tenant au repli
+ * (`creneauxOccupes`), donc la journée par défaut ; lui ôter cette durée-là
+ * ferait poser sans fin.
+ */
+function dureeDeLaPose(chantier: ChantierAPoser, occupes: readonly Creneau[]): number | null {
+  return dureeConnue(chantier) ?? (occupes.length > 0 ? DUREE_PAR_DEFAUT_DEMI_JOURNEES : null);
+}
+
+function occupesDe(chantier: ChantierAPoser, poses: readonly Creneau[]): Creneau[] {
+  return creneauxOccupes(
+    { ...chantier, dureeDemiJournees: dureeConnue(chantier) },
+    poses
+  );
+}
+
+/**
+ * LES CASES COCHÉES D'OFFICE quand il retient un chantier qui attend.
+ *
+ * Une journée ou plus à poser : les deux moitiés du jour touché, *« on lui met
+ * matin, après-midi, on valide »*. Une demi-journée : la première moitié libre,
+ * sa décision du 8 décembre, *« le matin, par exemple ; l'utilisateur décochera
+ * et cochera l'après-midi »*. Ce que le chantier occupe déjà ce jour-là ne se
+ * recoche pas ; sans durée connue, rien ne se coche : les cases la diront.
+ *
+ * `pleines` : les moitiés du jour où il n'y a plus de place. **Toutes pleines,
+ * le matin quand même** : poser au-delà se fait (sa décision du 21 août 2026),
+ * et une case vide ferait croire que la durée manque.
+ */
+export function moitiesDOffice(
+  chantier: ChantierAPoser,
   poses: readonly Creneau[],
-  cible: Creneau
-): Creneau[] {
-  const actuels = creneauxOccupes(chantier, poses);
-  const clef = cleDuCreneau(cible);
-  if (actuels.some((c) => cleDuCreneau(c) === clef)) return actuels;
-  return [...actuels, cible].sort(comparerCreneaux);
+  jour: JourIso,
+  pleines: readonly Moment[]
+): Moment[] {
+  const occupes = occupesDe(chantier, poses);
+  const duree = dureeDeLaPose(chantier, occupes);
+  if (duree === null) return [];
+  const reste = Math.max(0, duree - occupes.length);
+  const ouvertes = MOITIES.filter((m) => !occupes.some((c) => c.jour === jour && c.moment === m));
+  if (reste >= 2) return ouvertes;
+  if (reste === 0 || ouvertes.length === 0) return [];
+  return [ouvertes.find((m) => !pleines.includes(m)) ?? ouvertes[0]];
+}
+
+/**
+ * CE QUE « POSER » ÉCRIT, ou pourquoi il refuse.
+ *
+ * **Le refus se rend en mots** : l'écran l'affiche sous « Poser », et le
+ * serveur, qui relit la même règle, rend le même. Trois refus, et pas un de
+ * plus : rien de coché, une moitié qu'il occupe déjà ce jour-là (un double
+ * appui ou un onglet resté ouvert ne doit pas occuper deux places), et plus
+ * de moitiés que la durée n'en laisse (le calendrier compterait une charge que
+ * personne ne fait).
+ *
+ * `duree` : celle qu'il faut écrire sur le chantier. Sans durée connue, les
+ * cases cochées la font, comme pour un client posé sans devis.
+ */
+export function poserLesMoities(
+  chantier: ChantierAPoser,
+  poses: readonly Creneau[],
+  jour: JourIso,
+  moities: readonly Moment[]
+): { refus: string } | { creneaux: Creneau[]; duree: number } {
+  if (moities.length === 0) return { refus: MANQUE_LA_DUREE };
+  const occupes = occupesDe(chantier, poses);
+  const deja = moities.filter((m) => occupes.some((c) => c.jour === jour && c.moment === m));
+  if (deja.length === moities.length) return { refus: "Déjà posé ce jour-là : touchez un autre jour." };
+  if (deja.length > 0) {
+    return { refus: `${deja[0] === "matin" ? "Le matin" : "L’après-midi"} est déjà posé ce jour-là.` };
+  }
+  const duree = dureeDeLaPose(chantier, occupes);
+  const reste = duree === null ? moities.length : duree - occupes.length;
+  if (moities.length > reste) {
+    if (reste <= 0) return { refus: "Tout est déjà posé." };
+    const l = libelleDuree(reste);
+    return { refus: `Il ne reste ${/^u/.test(l) ? "qu’" : "que "}${l} à poser.` };
+  }
+  const creneaux = [...occupes, ...moities.map((moment) => ({ jour, moment }) as Creneau)].sort(
+    comparerCreneaux
+  );
+  return { creneaux, duree: duree ?? moities.length };
+}
+
+/**
+ * LE RESTE, SOUS LES CASES — *« il faut que ça soit bien visible »*.
+ *
+ * « 2 jours restent à poser. », « Une demi-journée reste à poser. », et
+ * « Dernier jour à poser. » quand les cases finissent un chantier déjà
+ * commencé. Rien quand tout se pose d'un coup, quand la durée n'est pas
+ * connue, ou quand « Poser » refuserait : le refus parle alors à sa place.
+ */
+export function ditLeResteAPoser(
+  chantier: ChantierAPoser,
+  poses: readonly Creneau[],
+  jour: JourIso,
+  moities: readonly Moment[]
+): string | null {
+  if (dureeConnue(chantier) === null && occupesDe(chantier, poses).length === 0) return null;
+  const pose = poserLesMoities(chantier, poses, jour, moities);
+  if ("refus" in pose) return null;
+  const reste = pose.duree - pose.creneaux.length;
+  if (reste > 0) {
+    const l = libelleDuree(reste);
+    return `${l.charAt(0).toUpperCase()}${l.slice(1)} ${accordeAuPluriel(reste) ? "restent" : "reste"} à poser.`;
+  }
+  if (pose.creneaux.length === moities.length) return null;
+  return moities.length === 2 ? "Dernier jour à poser." : "Dernière demi-journée à poser.";
+}
+
+/** Sous le nom d'une ligne qui attend : « 2 jours à poser ». */
+export function ditCeQuiResteAPoser(demiJournees: number): string {
+  return `${libelleDuree(demiJournees)} à poser`;
+}
+
+/**
+ * LA DURÉE DU CHANTIER QUI ATTEND, telle qu'elle se lit : « 3 jours », ou
+ * rien quand personne ne l'a dite (les cases la diront).
+ */
+export function dureeLue(chantier: ChantierAPoser, poses: readonly Creneau[]): string | null {
+  const duree = dureeDeLaPose(chantier, occupesDe(chantier, poses));
+  if (duree === null) return null;
+  const l = libelleDuree(duree);
+  return `${l.charAt(0).toUpperCase()}${l.slice(1)}`;
+}
+
+/**
+ * LA DURÉE À CÔTÉ DU NOM — *« qu'on sache, avant d'avoir cliqué dessus,
+ * combien de jours il dure »*. Ce que la base ne dit pas s'écrit « Sans
+ * durée », jamais la journée par défaut (`docs/AGENT.md` §3).
+ */
+export function ditLaDureeDeLaLigne(chantier: ChantierAPoser, poses: readonly Creneau[]): string {
+  return dureeLue(chantier, poses) ?? "Sans durée";
 }
 
 /**

@@ -17,6 +17,7 @@ import { getOuCreerDevisBrouillon, chargerDevisPourEcran, getAcomptesDevis } fro
 import { getBrouillon } from "@/server/repositories/brouillons-informations";
 import { getNoteVocale } from "@/server/repositories/notes-vocales";
 import { devisAPreparer } from "@/lib/devis-a-preparer";
+import { questionsRestantes } from "@/server/services/devis-depuis-dictee";
 import { signatureDuDevis, unLienExistePourLeDevis } from "@/server/repositories/envois-devis";
 import { leconsComparables } from "@/server/repositories/lecons-prix";
 import { rappelDePrix } from "@/lib/lecons-prix";
@@ -27,6 +28,7 @@ import { retourDuDevis } from "@/lib/retour-du-devis";
 import { avecCivilite, estUneEntreprise } from "@/lib/civilite";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import { laCaseExiste } from "@/lib/services-a-la-personne";
+import { lirePlaces } from "@/lib/places-du-papier";
 import { urssafDuDevis } from "@/server/repositories/avance-immediate";
 import PreparationDictee from "./PreparationDictee";
 import { garderLaPage } from "@/server/garde-page";
@@ -130,10 +132,20 @@ export default async function DevisCompletPage({
       }))
     : null;
 
+  // La chaîne a-t-elle déjà chiffré cette dictée ? Lu seulement devant une
+  // feuille vide : c'est le seul cas où la réponse décide de quelque chose.
+  // Une question encore ouverte veut dire que non : relancer la chaîne la
+  // repose, sans écrire de ligne.
+  const dejaChiffree =
+    lignes.length === 0 &&
+    note !== null &&
+    brouillon?.statut === "confirme" &&
+    (await questionsRestantes(ctx, id, [])).length === 0;
   const aPreparer = devisAPreparer({
     aUneNoteVocale: note !== null,
     nombreDeLignes: lignes.length,
     statutDevis: devisRow.statut,
+    dejaChiffree,
   });
 
   // **Ce que l'agent a retenu de ses devis passés.**
@@ -223,7 +235,9 @@ export default async function DevisCompletPage({
         // réglage, puis constaté qu'il n'apparaissait pas ici : *« j'ai rajouté
         // un logo en haut à gauche mais il n'est pas visible »*. Le PDF le
         // portait déjà — c'est cet écran-ci qui ne le montrait pas.
-        logo={entreprise?.logoStorageKey ?? null}
+        // Décoché « En tête de page » (« Placer mon logo », 9 décembre 2026),
+        // le PDF ne le porte plus : cet écran non plus.
+        logo={lirePlaces(entreprise?.docPlaces)?.tete.visible === false ? null : (entreprise?.logoStorageKey ?? null)}
         emetteur={{
           nom: entreprise?.nom ?? "",
           adresse: entreprise?.adresse ?? "",

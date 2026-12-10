@@ -40,6 +40,7 @@ import { ajouterPhoto } from "../src/server/repositories/photos";
 import { enregistrerObjet } from "../src/server/storage";
 import { autoriseLectureDuFichier } from "../src/app/api/fichiers/[...key]/route";
 import type { Ctx } from "../src/server/repositories/context";
+import { ajouterUnLogoEnPlus } from "../src/server/repositories/logos-documents";
 
 let echecs = 0;
 async function essai(nom: string, fn: () => Promise<void>) {
@@ -81,6 +82,21 @@ async function main() {
   await essai("B, lui, peut lire SA photo (sinon le refus ci-dessus ne prouve rien)", async () => {
     const r = await autoriseLectureDuFichier(ctxB, octets.storageKey);
     assert.equal(r, true, "B n'a pas été autorisé sur sa propre photo");
+  });
+
+  // Ses logos en plus (migration 0222) : la même porte, la même étanchéité.
+  const logoB = await enregistrerObjet("entreprises/logos", Buffer.from("REDTEAM_LOGO_B"), ".png");
+  const pose = await ajouterUnLogoEnPlus(ctxB, { storageKey: logoB.storageKey, mime: "image/png" }, (p) => p);
+  assert.equal(pose, true, "le montage n'a pas posé le logo en plus de B");
+
+  await essai("A ne peut PAS lire un logo en plus de B", async () => {
+    const r = await autoriseLectureDuFichier(ctxA, logoB.storageKey);
+    assert.equal(r, false, "FUITE : A a été autorisé sur un logo de B, sous atlas_app");
+  });
+
+  await essai("B, lui, lit son logo en plus", async () => {
+    const r = await autoriseLectureDuFichier(ctxB, logoB.storageKey);
+    assert.equal(r, true, "B n'a pas été autorisé sur son propre logo");
   });
 
   console.log(`\nAutorisation des fichiers — ${echecs} échec(s).`);

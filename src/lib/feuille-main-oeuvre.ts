@@ -3,6 +3,7 @@ import { LIBELLE_LIGNE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import { margeEnMots, margeQuiVaut, prixDepuisAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
 import { montantDeLaLigne } from "@/lib/montant-de-ligne";
 import { enEuros } from "@/lib/euros";
+import { DUREES } from "@/lib/durees-chantier";
 
 /**
  * ─── LA FEUILLE « MAIN D'ŒUVRE » DU DEVIS — sa planche du 1er novembre 2026 ───
@@ -18,12 +19,16 @@ import { enEuros } from "@/lib/euros";
  * chiffrer », jamais avec un prix plausible.
  */
 
-/** Les durées que le compteur propose : la demi-journée, puis jour par jour. */
-export const DUREES_MAIN_OEUVRE: readonly { libelle: string; jours: number }[] = [
-  { libelle: "½ journée", jours: 0.5 },
-  { libelle: "1 journée", jours: 1 },
-  ...Array.from({ length: 199 }, (_, i) => ({ libelle: `${i + 2} jours`, jours: i + 2 })),
-];
+/**
+ * Les durées que le compteur propose : celles de la molette du chantier
+ * (`DUREES`), par demi-journée, avec ses mots. Elle en était une recopie, et la
+ * recopie n'a pas suivi quand la molette est passée aux demi-journées
+ * (9 décembre 2026) : 1 journée ½ se choisissait sur le chantier, pas ici.
+ */
+export const DUREES_MAIN_OEUVRE: readonly { libelle: string; jours: number }[] = DUREES.map((d) => ({
+  libelle: d.libelle,
+  jours: d.demiJournees / 2,
+}));
 
 /** Le cran du compteur le plus proche de la durée dictée ; une journée sans dictée. */
 export function rangDeLaDuree(jours: number | null): number {

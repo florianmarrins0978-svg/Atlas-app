@@ -64,7 +64,7 @@ await page.getByRole("button", { name: /Envoyer le devis/i }).click();
 await page.waitForTimeout(3500);
 
 const { rows } = await pool.query(
-  `SELECT e.jeton, e.expire_at, e.autre_date_autorisee FROM envois_devis e JOIN devis d ON d.id = e.devis_id WHERE d.chantier_id = $1`,
+  `SELECT e.jeton, e.expire_at, e.autre_date_autorisee, cardinality(e.dates_proposees) = 0 AS sans_date FROM envois_devis e JOIN devis d ON d.id = e.devis_id WHERE d.chantier_id = $1`,
   [chantierId]
 );
 if (!rows[0]) {
@@ -107,7 +107,7 @@ const message = composerMessageClient({
   clientNom: CLIENT,
   entrepriseNom: "Atelier Démo",
   lien: `${BASE}/devis/${rows[0].jeton}`,
-  envoi: { expireLe: jourIso(new Date(rows[0].expire_at)), autreDateAutorisee: rows[0].autre_date_autorisee },
+  envoi: { expireLe: jourIso(new Date(rows[0].expire_at)), autreDateAutorisee: rows[0].autre_date_autorisee, sansDate: rows[0].sans_date },
 });
 console.log("\n─── Le message tout prêt ───────────────────────────────────────");
 console.log(message.corps);

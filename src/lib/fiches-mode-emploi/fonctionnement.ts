@@ -116,8 +116,10 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
       { source: "src/app/chantiers/[id]/AnneauNoteVocale.tsx", preuves: ["Gardée", "envoyerLaNoteGardee"] },
       { source: "src/lib/diagnostic-liaison.ts", preuves: ["Envoyez-la quand le réseau revient."] },
     ],
-    // Un mode hors ligne passerait par un service worker.
-    absences: ["serviceWorker"],
+    // Un mode hors ligne passerait par le cache d'un service worker. Celui des
+    // notifications sur le téléphone (9 décembre 2026, `public/sw.js`) n'en
+    // garde aucun : c'est le cache qui ferait mentir cette fiche, pas lui.
+    absences: ["caches.open"],
   },
   {
     id: "atlas-ordinateur-telephone",

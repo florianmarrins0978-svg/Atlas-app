@@ -5,7 +5,7 @@ import { and, desc, eq, gte, isNull, lte, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import { fusionnerOccupationExterne } from "../../lib/agenda-externe";
 import { absentsParCreneau } from "../../lib/absences-equipe";
-import { effectifDe, type Effectif } from "../../lib/equipes";
+import { effectifDe } from "../../lib/equipes";
 import { periodesOccupeesExterieures } from "./agendas-externes";
 import { reconfirmerLeSiret } from "./entreprises";
 import {
@@ -136,6 +136,47 @@ export async function preparerEnvoi(
    */
   dureeImposee?: number
 ): Promise<PreparationEnvoi> {
+  const { preparation } = await preparerSurUneCarte(
+    ctx,
+    chantierId,
+    maintenant,
+    dureeImposee,
+    fenetreDuCalendrier(maintenant)
+  );
+  return preparation;
+}
+
+/**
+ * Ce que son calendrier barre : de la fenêtre du client à douze mois — son
+ * chiffre, le 9 août 2026.
+ */
+function fenetreDuCalendrier(maintenant: Date): FenetreProposition {
+  return {
+    debut: fenetreProposition(maintenant).debut,
+    fin: versJourIso(ajouterJours(maintenant, HORIZON_OCCUPATION_PATRON_JOURS)),
+  };
+}
+
+/**
+ * LA PRÉPARATION, ET LA CARTE D'OCCUPATION D'OÙ ELLE EST TIRÉE.
+ *
+ * `carte` dit jusqu'où l'on lit le planning, les absences et l'agenda. Le
+ * calendrier lit douze mois ; le jour touché, dix-huit (`verifierJourPropose`).
+ *
+ * **Une seule carte pour les deux, et c'est le défaut du 7 décembre 2026.** Le
+ * jour touché relisait les dix-huit mois par une seconde fonction, qui ne
+ * comptait que les chantiers : une équipe absente ou un rendez-vous de
+ * l'agenda fermait le jour au calendrier, et le verdict le disait libre. Deux
+ * lectures d'une même règle avaient divergé (`CLAUDE.md` §3) ; il n'en reste
+ * qu'une, et seule sa fenêtre change.
+ */
+async function preparerSurUneCarte(
+  ctx: Ctx,
+  chantierId: string,
+  maintenant: Date,
+  dureeImposee: number | undefined,
+  carte: FenetreProposition
+): Promise<{ preparation: PreparationEnvoi; occupation: ReadonlyMap<string, number> }> {
   // Avant de dire ce qui manque : le registre a peut-être confirmé depuis.
   await reconfirmerLeSiret(ctx);
   const fenetre = fenetreProposition(maintenant);
@@ -143,11 +184,8 @@ export async function preparerEnvoi(
   // **Deux fenêtres, et les confondre ouvrirait le planning.** `fenetre` est
   // celle du client : elle borne ce qu'on lui montrera, et les jours suggérés.
   // `fenetreOccupationPatron` ne sert QU'À l'écran du patron, pour barrer ses
-  // journées complètes sur douze mois — son chiffre, le 9 août 2026.
-  const fenetreOccupationPatron: FenetreProposition = {
-    debut: fenetre.debut,
-    fin: versJourIso(ajouterJours(maintenant, HORIZON_OCCUPATION_PATRON_JOURS)),
-  };
+  // journées complètes sur douze mois.
+  const fenetreOccupationPatron = fenetreDuCalendrier(maintenant);
 
   // **L'agenda extérieur, s'il y en a un.** Lu AVANT d'ouvrir la transaction :
   // il part sur le réseau, et tenir une transaction PostgreSQL ouverte pendant
@@ -160,8 +198,8 @@ export async function preparerEnvoi(
   // montre (`periodesOccupeesExterieures`).
   const periodesExterieures = await periodesOccupeesExterieures(
     ctx,
-    new Date(`${fenetre.debut}T00:00:00Z`),
-    new Date(`${fenetreOccupationPatron.fin}T23:59:59Z`)
+    new Date(`${carte.debut}T00:00:00Z`),
+    new Date(`${carte.fin}T23:59:59Z`)
   );
 
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -230,15 +268,14 @@ export async function preparerEnvoi(
         and(
           eq(chantiers.entrepriseId, ctx.entrepriseId),
           isNull(chantiers.deletedAt),
-          // Bornée sur la fenêtre LA PLUS LARGE des deux : une occupation
-          // absente ne se voit pas — le jour s'affiche simplement libre, et le
-          // patron le propose. C'est exactement le défaut qu'on répare.
+          // Bornée sur la carte entière : une occupation absente ne se voit
+          // pas — le jour s'affiche simplement libre, et le patron le propose.
           //
           // **Et pas sur la date de DÉPART.** Un chantier commencé avant la
           // fenêtre peut encore l'occuper ; borner sur son premier jour le
           // rendait invisible (`encoreEnCoursDepuis`).
-          encoreEnCoursDepuis(fenetre.debut),
-          lte(chantiers.datePlanifiee, fenetreOccupationPatron.fin)
+          encoreEnCoursDepuis(carte.debut),
+          lte(chantiers.datePlanifiee, carte.fin)
         )
       );
     const equipesPosees = await equipesParChantier(tx, ctx.entrepriseId);
@@ -315,8 +352,8 @@ export async function preparerEnvoi(
         and(
           eq(absencesEquipe.entrepriseId, ctx.entrepriseId),
           isNull(absencesEquipe.deletedAt),
-          lte(absencesEquipe.premierJour, fenetreOccupationPatron.fin),
-          gte(absencesEquipe.dernierJour, fenetre.debut)
+          lte(absencesEquipe.premierJour, carte.fin),
+          gte(absencesEquipe.dernierJour, carte.debut)
         )
       );
 
@@ -390,7 +427,7 @@ export async function preparerEnvoi(
             ? "coordonnee_absente"
             : null;
 
-    return {
+    const preparation: PreparationEnvoi = {
       canal,
       clientNom: client?.nom ?? null,
       clientId: client?.id ?? null,
@@ -426,6 +463,7 @@ export async function preparerEnvoi(
       rappels,
       blocage,
     };
+    return { preparation, occupation };
   });
 }
 
@@ -533,10 +571,11 @@ export type VerdictJour = {
 /**
  * Ce jour-là peut-il accueillir ce chantier ?
  *
- * Réutilise `preparerEnvoi` : la même occupation, la même durée, les mêmes
- * règles. Une seconde lecture du planning finirait par diverger de celle qui
- * décide vraiment (`CLAUDE.md` §3) — et le patron proposerait une date que
- * l'envoi refuserait ensuite.
+ * Lit la même carte que la préparation (`preparerSurUneCarte`) : la même
+ * occupation, chantiers, absences et agenda, la même durée, les mêmes règles,
+ * sur dix-huit mois au lieu de douze. Une seconde lecture du planning finirait
+ * par diverger de celle qui décide vraiment (`CLAUDE.md` §3) ; c'est arrivé,
+ * et elle ne voyait ni les absences ni l'agenda (7 décembre 2026).
  */
 export async function verifierJourPropose(
   ctx: Ctx,
@@ -546,7 +585,16 @@ export async function verifierJourPropose(
   maintenant: Date = new Date()
 ): Promise<VerdictJour> {
   const horizon = fenetrePatron(maintenant);
-  const preparation = await preparerEnvoi(ctx, chantierId, maintenant, dureeImposee);
+  // **La carte couvre l'horizon entier** : celle du calendrier s'arrête à douze
+  // mois, et un jour au-delà y serait vu libre à tort, faute de savoir ce qui
+  // s'y trouve.
+  const { preparation, occupation } = await preparerSurUneCarte(
+    ctx,
+    chantierId,
+    maintenant,
+    dureeImposee,
+    horizon
+  );
 
   if (!/^\d{4}-\d{2}-\d{2}$/.test(jour)) {
     return { jour, retenable: false, raison: "Cette date n'est pas lisible.", alternative: null };
@@ -565,11 +613,6 @@ export async function verifierJourPropose(
       alternative: null,
     };
   }
-
-  // L'occupation est relue sur l'horizon entier : celle de `preparerEnvoi` ne
-  // porte que sur trois mois, et un jour à six mois y serait vu libre à tort —
-  // faute de savoir ce qui s'y trouve, pas parce qu'il l'est.
-  const contrainte = await contrainteSurHorizon(ctx, chantierId, horizon, effectifDe(preparation));
 
   // ═══════════════════════════════════════════════════════════════════════
   // **UN JOUR TRÈS PROCHE SE PRÉVIENT, IL NE SE REFUSE PLUS.**
@@ -597,7 +640,7 @@ export async function verifierJourPropose(
     ? "C'est dans moins de deux jours, votre client aura peu de temps pour répondre."
     : null;
 
-  const libre = (j: JourIso) => jourRetenable(j, preparation.dureeDemiJournees, contrainte, preparation.nombreEquipes, horizon);
+  const libre = (j: JourIso) => jourRetenable(j, preparation.dureeDemiJournees, occupation, preparation.nombreEquipes, horizon);
   if (libre(jour)) {
     const weekEnd = [0, 6].includes(new Date(`${jour}T12:00:00Z`).getUTCDay());
     return {
@@ -675,59 +718,4 @@ function jourLibreLePlusProche(
     }
   }
   return null;
-}
-
-/** L'occupation du planning sur tout l'horizon du patron, chantier courant exclu. */
-async function contrainteSurHorizon(
-  ctx: Ctx,
-  chantierId: string,
-  horizon: FenetreProposition,
-  /**
-   * La capacité et les gens, pour compter exactement comme `preparerEnvoi`.
-   * Sans eux, cette relecture sur dix-huit mois compterait autrement et
-   * refuserait un jour que l'écran venait d'annoncer libre.
-   */
-  effectif: Effectif
-): Promise<ReadonlyMap<string, number>> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const rows = await tx
-      .select({
-        id: chantiers.id,
-        jour: chantiers.datePlanifiee,
-        moment: chantiers.creneauDebut,
-        duree: chantiers.dureeDemiJournees,
-      })
-      .from(chantiers)
-      .where(
-        and(
-          eq(chantiers.entrepriseId, ctx.entrepriseId),
-          isNull(chantiers.deletedAt),
-          // Même règle que l'écran d'envoi, et surtout la même fonction :
-          // c'est ici qu'on valide la date que le patron choisit au
-          // calendrier. Deux bornes différentes lui feraient accepter un jour
-          // que l'écran refuse, ou l'inverse.
-          encoreEnCoursDepuis(horizon.debut),
-          lte(chantiers.datePlanifiee, horizon.fin)
-        )
-      );
-    const equipesPosees = await equipesParChantier(tx, ctx.entrepriseId);
-    // **Où chacun est POSÉ** — un chantier morcelé n'occupe plus son bloc.
-    const creneauxPoses = await creneauxParChantier(tx, ctx.entrepriseId);
-    return compterOccupation(
-      rows
-        .filter((r) => r.jour !== null && r.id !== chantierId)
-        .map((r) => ({
-          jour: r.jour as JourIso,
-          moment: r.moment === "matin" || r.moment === "apres_midi" ? r.moment : null,
-          dureeDemiJournees: r.duree,
-          ...(equipesPosees.get(r.id) ?? {}),
-          creneaux: creneauxPoses.get(r.id) ?? null,
-        })),
-      effectif,
-      // **Les absences n'entrent pas dans cette relecture, comme avant ce
-      // lot** : ni elles ni l'agenda extérieur n'y ont jamais été lus. Écart
-      // inscrit dans `TODO.md` (7 décembre 2026), hors du lot de la règle.
-      new Map()
-    );
-  });
 }

@@ -154,8 +154,17 @@ if branche_finie; then
   exit 0
 fi
 
-if ! git fetch --quiet origin "$BRANCHE" 2>/dev/null; then
-  echo "impossible : le dépôt distant n'a pas pu être joint"
+# **Le refus dit SA raison, et git la sienne au journal — 9 décembre 2026.**
+# Toute erreur se disait « le dépôt distant n'a pas pu être joint », et git se
+# taisait. Son espace a servi cinq jours le code du 4 décembre sous ce faux
+# motif : la vraie raison était un second `git fetch`, celui de la fiche, qui
+# écrivait `origin/main` à la même seconde (`scripts/_regard-amont.mjs`).
+if ! ERREUR="$(git fetch --quiet origin "$BRANCHE" 2>&1 > /dev/null)"; then
+  echo "mise à jour : $ERREUR" >&2
+  case "$ERREUR" in
+    *"cannot lock ref"*) echo "impossible : un autre programme récupérait le code au même moment" ;;
+    *) echo "impossible : le dépôt distant n'a pas pu être joint" ;;
+  esac
   exit 0
 fi
 

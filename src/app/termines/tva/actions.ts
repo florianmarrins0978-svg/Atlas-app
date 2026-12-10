@@ -21,6 +21,7 @@ import {
   type ResultatPaiement,
 } from "@/server/repositories/paiements-facture";
 import { preparerPhotoEntrante } from "@/server/photo-entrante";
+import { preparerDocumentALire } from "@/server/document-a-lire";
 import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
 import { appliquerCheckUp, ecartAvecLaLigne, relierTicket } from "@/server/repositories/pour-mon-comptable";
 import { lignesImprimees } from "@/lib/ticket-imprime";
@@ -256,7 +257,14 @@ export async function rangerTicketAction(formData: FormData): Promise<ResultatTi
    * façon : le refus lui dit quoi faire, et sa photo est encore à l'écran. Ce
    * que l'ancienne version ne sauvait pas, c'était la donnée.
    */
-  const prete = await preparerPhotoEntrante(formData.get("ticket"), "ticket de TVA");
+  //
+  // **Ou une facture reçue en PDF, rangée telle quelle** — sa demande du
+  // 8 décembre 2026 : *« si la facture nous a été envoyée en PDF, il faut
+  // pouvoir le joindre »*. Elle passe la porte des documents
+  // (`document-a-lire.ts`) : une photo y est toujours nettoyée par la porte
+  // des images, un PDF y est reconnu à ses octets, et refusé s'il ne s'ouvre
+  // pas ou compte trop de pages.
+  const prete = await preparerDocumentALire(formData.get("ticket"), "ticket de TVA");
   if (!prete.ok) return { ok: false, raison: prete.raison };
 
   // **La photo nettoyée au téléphone part À CÔTÉ de l'originale** (sa planche
@@ -264,17 +272,17 @@ export async function rangerTicketAction(formData: FormData): Promise<ResultatTi
   // nettoyée est celle qui se lit dans le dossier. Elle passe par le même
   // nettoyage d'entrée : rien de ce que le navigateur envoie ne se croit.
   // Absente (le téléphone n'a pas trouvé le ticket avec assurance), la photo
-  // part seule, comme avant.
-  const nette = formData.get("ticketNet");
+  // part seule, comme avant. Un PDF n'en a jamais : il est déjà net.
+  const nette = prete.document.nature === "photo" ? formData.get("ticketNet") : null;
   const preteNette = nette instanceof File && nette.size > 0 ? await preparerPhotoEntrante(nette, "ticket de TVA") : null;
   if (preteNette && !preteNette.ok) return { ok: false, raison: preteNette.raison };
 
   const dossier = `entreprises/${ctx.entrepriseId}/tickets`;
-  const objet = await enregistrerObjet(dossier, prete.photo.octets, prete.photo.extension);
+  const objet = await enregistrerObjet(dossier, prete.document.octets, prete.document.extension);
   const objetNet = preteNette?.ok ? await enregistrerObjet(dossier, preteNette.photo.octets, preteNette.photo.extension) : null;
   // L'IA lit la photo nettoyée quand il y en a une : le ticket seul, droit,
   // sans le genou ni l'ombre. Une seule lecture, comme avant.
-  const lue = preteNette?.ok ? preteNette.photo : prete.photo;
+  const lue = preteNette?.ok ? preteNette.photo : prete.document;
 
   // **La photo est rangée AVANT la lecture, et le reste quoi qu'elle donne.**
   // Si le fournisseur d'IA est absent, refuse ou se trompe, le patron garde sa

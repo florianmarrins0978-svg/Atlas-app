@@ -17,10 +17,12 @@ import TitreDeCarte from "@/components/atlas/TitreDeCarte";
 import Paquet from "@/components/atlas/reglages/Paquet";
 import PlageTon from "@/components/atlas/reglages/PlageTon";
 import PastilleIcone from "@/components/atlas/reglages/PastilleIcone";
-import { caducVersCarte, rappelVersCarte, versCarte } from "@/app/Notifications";
+import { caducVersCarte, rappelVersCarte, versCarte } from "@/lib/cartes-de-l-accueil";
 import type { NotificationPatron } from "@/server/repositories/envois-devis";
 import Trace from "@/components/atlas/reglages/Trace";
 import { ecrireRappelsAction } from "./actions";
+import type { TypeTelephone } from "@/lib/notifications-telephone";
+import { NotificationDuType, SectionTelephone, useCeTelephone, type CeTelephone } from "./SurCeTelephone";
 
 /**
  * « Notifications » — `maquettes/atlas-reglages-notifications.html`, puis sa
@@ -48,8 +50,16 @@ import { ecrireRappelsAction } from "./actions";
  * le nombre de jours qu'on vient de régler. Les quatre phrases grises qui
  * décrivaient chaque rappel sont parties, puisque la carte dit la même chose.
  */
-export default function NotificationsClient({ initial }: { initial: ReglagesRappels }) {
+export default function NotificationsClient({
+  initial,
+  telephone: telephoneInitial,
+}: {
+  initial: ReglagesRappels;
+  /** La clé publique des notifications (absente : pas en service) et ce qui sonne. */
+  telephone: { clePublique: string | null; choix: TypeTelephone[] };
+}) {
   const [reglages, setReglages] = useState<ReglagesRappels>(initial);
+  const telephone = useCeTelephone(telephoneInitial.clePublique, telephoneInitial.choix);
   /**
    * **Le dernier délai de chaque rappel, que le rallumage reprend** — la règle
    * vit dans `derniersDelais` (`src/lib/rappels.ts`) : l'écran ne fait que
@@ -86,13 +96,14 @@ export default function NotificationsClient({ initial }: { initial: ReglagesRapp
     enCours,
     onChange: (v: number | null) => ecrire(seulement(cle, v)),
     onRallumer: () => ecrire(seulement(cle, derniers[cle])),
+    telephone,
   });
 
   return (
     <div className="pb-24">
-      {refus && (
+      {(refus ?? telephone.refus) && (
         <div role="alert" className="mx-[22px] mt-4">
-          <PlageTon ton="rouge">{refus}</PlageTon>
+          <PlageTon ton="rouge">{refus ?? telephone.refus}</PlageTon>
         </div>
       )}
 
@@ -103,8 +114,16 @@ export default function NotificationsClient({ initial }: { initial: ReglagesRapp
           que LUI reçoit et ce que ses CLIENTS reçoivent ; sur cet écran, ses
           clients n'ont rien à faire. */}
       <p className="mx-[24px] mt-[18px] text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Ces rappels s&apos;affichent sur votre écran d&apos;accueil, quand vous ouvrez Cause.
+        {/* **Le mot change, la ligne reste à sa place** (sa règle du
+            11 septembre 2026) : avec les notifications sur le téléphone (sa
+            planche du 8 décembre 2026), « quand vous ouvrez Cause » mentirait. */}
+        Ces rappels s&apos;affichent sur votre écran d&apos;accueil, et sur votre téléphone si vous le choisissez.
       </p>
+
+      {/* **SUR CE TÉLÉPHONE, EN TÊTE** — sa planche du 8 décembre 2026 : c'est
+          l'appareil qui dit oui, et sans ce oui aucun interrupteur
+          « Notification » plus bas ne fait rien. */}
+      <SectionTelephone telephone={telephone} />
 
       {/* **CE QU'IL RÈGLE D'ABORD — sa proposition B, retenue le 9 septembre 2026.**
           On ouvre cet écran pour changer quelque chose. Il s'ouvrait sur deux
@@ -179,8 +198,12 @@ export default function NotificationsClient({ initial }: { initial: ReglagesRapp
           la planche soignée : les cartes elles-mêmes, chacune dans sa couleur,
           disent ce qui arrive. */}
       <Paquet titre="Ce qui vous est toujours signalé">
-        <Fixe nom="Réponse à un devis" icone={TRACE_BULLE} cartes={CARTES_REPONSE} />
-        <Fixe nom="Lien de devis expiré" icone={TRACE_HORLOGE} cartes={CARTES_CADUC} />
+        <Fixe nom="Réponse à un devis" icone={TRACE_BULLE} cartes={CARTES_REPONSE}>
+          <NotificationDuType telephone={telephone} type="reponse-devis" nom="Réponse à un devis" enLigne />
+        </Fixe>
+        <Fixe nom="Lien de devis expiré" icone={TRACE_HORLOGE} cartes={CARTES_CADUC}>
+          <NotificationDuType telephone={telephone} type="devis-caduc" nom="Lien de devis expiré" enLigne />
+        </Fixe>
       </Paquet>
     </div>
   );
@@ -211,9 +234,10 @@ function Rappel({
   onRallumer,
   apres,
   rythme,
+  telephone,
 }: {
   nom: string;
-  genre: GenreRappel;
+  genre: Exclude<GenreRappel, "retour-pas-recu">;
   icone: React.ReactNode;
   valeur: number | null;
   bornes: { min: number; max: number };
@@ -231,6 +255,8 @@ function Rappel({
    * la notification tous les jours »*.
    */
   rythme?: { valeur: number; onChange: (v: number) => void };
+  /** Sa notification sur le téléphone : repliée avec le reste quand le rappel est éteint. */
+  telephone: CeTelephone;
 }) {
   const allume = valeur !== null;
   const unite = "jours";
@@ -406,6 +432,7 @@ function Rappel({
             Sur l&apos;accueil
           </p>
           <ApercuCarte genre={genre} jours={valeur} />
+          <NotificationDuType telephone={telephone} type={genre} nom={nom} />
         </>
       )}
     </div>
@@ -507,10 +534,13 @@ function Fixe({
   nom,
   icone,
   cartes,
+  children,
 }: {
   nom: string;
   icone: React.ReactNode;
   cartes: { titre: string; ton: TonCarte }[];
+  /** Sa notification sur le téléphone, sous les cartes. */
+  children: React.ReactNode;
 }) {
   return (
     <div className="relative flex flex-wrap items-center gap-x-3.5 gap-y-2.5 py-3">
@@ -541,6 +571,7 @@ function Fixe({
           );
         })}
       </span>
+      {children}
     </div>
   );
 }
@@ -569,6 +600,7 @@ const CARTES_REPONSE = (
     dateContreProposee,
     precisionClient: null,
     joursSouhaites: null,
+    datePlanifiee: null,
   };
   const { titre, ton } = versCarte(exemple);
   return { titre, ton };

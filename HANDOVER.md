@@ -2,13 +2,46 @@
 
 ## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : CODÉE SUR `claude/loving-rubin-w9ivtx`, PAS EN LIGNE
 
-`ARCHITECTURE.md` §669, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224) : la batterie attend son « oui », puis `main`. Avant d'y toucher :
+`ARCHITECTURE.md` §682, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224) : la batterie attend son « oui », puis `main`. Avant d'y toucher :
 
 - **un jour d'école est une absence de nature `ecole`** : tout lecteur d'absences le voit déjà. Ne pas en faire une table à part, et ne pas l'ajouter au choix des absences ordinaires (`NATURES_AU_CHOIX`) : elle n'entre que par la fiche de l'apprenti (`remplacerJoursDEcole`, qui ne remplace que l'avenir) ;
 - **la couleur d'un apprenti est sur `equipes.couleur_ecole`**, et arrive à l'écran par `--atlas-etat-ecole-N` (`variablesDesApprentis`, posées dans `CouleursDesEtats` au planning et autour de `VosSalaries` sur Équipe). Jamais une couleur en clair dans un écran ;
 - **qui est à l'école un jour donné : `rangsALEcole`**, et rien d'autre (la case, la légende, la pastille, la fiche du jour la lisent toutes par `ecoleDuJour` dans `PlanningClient`) ;
 - **à éprouver dès son « oui »** : la batterie entière, puis `npm run voir -- /reglages/equipe` et `/planning` avec un salarié allumé ; sur son espace, l'import d'un vrai calendrier de CFA (photo et PDF) ;
 - **`FicheApprenti` passe par `FichePhoto`**, qui a gagné trois réglages facultatifs (`nomAEcrire`, `children`, `aLaPlace`) : sans eux, la fiche de la photo est celle d'avant.
+
+## SON ESPACE RESTAIT EN RETARD (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, NIVEAU 2 VERT (692 SUITES SUR 692)
+
+À l'allumage, la fiche et la mise à jour faisaient chacune `git fetch origin main` à la même seconde : l'une perdait, et quand c'était la mise à jour, l'espace gardait son code jusqu'à l'allumage suivant. Le sien a servi le code du 4 décembre cinq jours durant. La fiche range maintenant ce qu'elle voit sous `refs/atlas/regard/<branche>` (`scripts/_regard-amont.mjs`) ; `mettre-a-jour.sh` nomme le verrou et garde l'erreur de git au journal (`ARCHITECTURE.md` §681, retour `docs/espace-en-retard.md`). `test-mise-a-jour-espace.ts` vu rouge puis vert. **Chez lui, l'ancienne fiche tourne jusqu'à la première mise à jour réussie** : si un allumage perd encore, « Chercher les dernières corrections » dans Réglages la joue seule. **Devant une fiche qui dit « impossible : un autre programme récupérait le code au même moment »**, c'est une collision, pas le réseau ; son journal porte la phrase de git.
+
+## HUIT LOTS SUR `main` (9 décembre 2026) : TROISIÈME BATTERIE VERTE
+
+Les trois lots ci-dessous, ceux de la session 5 (`nifty-clarke-fq1w8z`) et de la session 6 (`epic-turing-mocctu`) sont fusionnés ici, sur son ordre ; ces deux branches ne portent plus rien à fusionner. La batterie du 9 décembre a rendu six rouges, tous dans les contrôles, corrigés au commit `1844131ca` (`docs/lot-trois-sessions-une-batterie.md`). `verifier-ce-qui-a-bouge.ts` refuse le rattrapage : `test-acces-roles.ts` porte une gravité sécurité par son nom, donc niveau 3. La seconde, sur son « oui », a rendu 692 base sur 692 et 235 navigateur sur 237 ; corrigés au commit `d48fc65aa`, dont un vrai défaut (`placerLogoAction` ne faisait pas relire L'allure, que la flèche rend en reculant). **Si PostgreSQL ne répond plus après une pause du poste** (« La base d'essai est INJOIGNABLE »), `source scripts/monter-base-locale.sh` le rallume sans rien effacer. **La troisième, sur son « oui », est verte** (692 base sur 692, 237 navigateur sur 237, connexion derrière un proxy) : poussée sur `main` le 9 décembre, commit `c255e1539`. **Reste** : regarder les écrans touchés (Réglages, Notifications ; la feuille d'accord du planning ; la page du client ; l'accueil ; Placer mon logo), et la notification sur un vrai iPhone, pas vérifiable ICI. Les suites base des trois lots (`test-accord-avant-le-delai-db`, `test-notifications-telephone-db`, celles des sessions 5 et 6) ont tourné dans cette batterie.
+
+## LES NOTIFICATIONS SUR LE TÉLÉPHONE (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Même branche, `claude/magical-cerf-2e30xe`, par-dessus les deux lots ci-dessous : les trois partent ensemble, une seule batterie de niveau 3 (migrations 0219, 0221, 0223). **Rien ne se lance sans son « oui »** : ni `scripts/test-notifications-telephone-db.ts` (elle vide la base), ni l'écran, ni la batterie. `ARCHITECTURE.md` §671, retour : `docs/lot-notifications-telephone.md`. Avant d'y toucher :
+
+- **AUCUN SMS** : sa décision du 9 décembre. Ne pas en rajouter, ne pas lui reposer la question du prix ;
+- **une réponse de client sonne par `after()`** dans `src/app/devis/[jeton]/actions.ts` ; `pousserLaReponseDuClient` et `pousserLAccordDuClient` ne lèvent jamais. Une réponse neuve sur cette page appelle l'une des deux, sinon elle ne sonne pas ;
+- **un rappel neuf sur l'accueil sonne tout seul** s'il passe par `rappelsEnCours` ou `envoisCaducs` : la tournée les lit, et `rappelAffiche` (`src/lib/cartes-de-l-accueil.ts`) donne les mots. Un type de rappel neuf demande une ligne dans `TYPES_TELEPHONE` ET dans le `CHECK` de la migration : `test-notifications-telephone` compare les deux ;
+- **la paire VAPID ne se régénère jamais** : un fichier `cles-notifications.json` abîmé sur son espace se regarde, il ne se remplace pas (les téléphones abonnés deviendraient muets) ;
+- **aucun réseau dans une transaction** : lire, fermer, envoyer, puis nettoyer dans une transaction neuve ;
+- **l'écran Réglages n'a pas été regardé** (`npm run voir -- /reglages/notifications` prend le port 3000) ; la réception sur un vrai iPhone n'est **pas vérifiable ICI**.
+
+## COMMENCER AVANT LA FIN DU DÉLAI (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Même branche, `claude/magical-cerf-2e30xe`, par-dessus le lot ci-dessous : les deux partent ensemble, une seule batterie de niveau 3 (migrations 0219 et 0221). **Rien ne se lance sans son « oui »** : ni `scripts/test-accord-avant-le-delai-db.ts` (elle vide la base), ni un serveur pour regarder les écrans, ni la batterie.
+
+La règle vit dans `src/lib/accord-avant-le-delai.ts` (pure, 36 cas) et se juge au seul écrivain des créneaux, `ecrireLesCreneaux` : un refus `AccordADeciderError`, rendu en `RefusDAccord` par `sousLeDelai`, ouvre la feuille ; l'écran rejoue le même geste avec la décision (`ARCHITECTURE.md` §670). L'état vit sur le dernier envoi accepté (`accord_*`, migration 0221). Joué ici : types, lint, la suite pure, les contrôles statiques (actions gardées, mode d'emploi, tirets, couches, code mort). Retour : `docs/lot-accord-avant-le-delai.md`.
+
+**Piège de fusion** : `claude/nifty-clarke-fq1w8z` remplace les gestes « planifier » et « reposer » par `poserLesMoitiesAction`. La règle l'arrête quand même ; sans la décision dans sa signature, l'écran rendrait une erreur au lieu de la feuille. **Fait le 9 décembre, à la fusion des trois lots** : une seule fonction de l'écran, `poserDesMoities`, ouvre la feuille pour la carte, le tiroir et le morceau au doigt.
+
+## UN DEVIS PART SANS DATE (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Sur `main` le 9 décembre, avec les sept autres lots (voir en tête) : niveau 3 (devis, migration 0219).
+
+Tout part de quatre règles pures : `nombreDeDatesRecevable`, `partiSansDate`, `sansDateAChoisir` (`dates-envoi.ts`) et `aucunJourPropose` (`propositions-de-jours.ts`) ; le reste les lit (`ARCHITECTURE.md` §669). Joué ici, hors batterie : types, lint, `test-devis-sans-date` (16), `test-envois-devis` (43), `test-etat-envoi` (25), `test-migration-0219-base-habitee` (6), `test-mode-emploi` (32), les suites du message, des jours et des règles d'écriture, trois suites navigateur de l'envoi avec date et de la page du client, et le parcours sans date dans un navigateur, écrans regardés. Ces suites base ont vidé la base de démonstration de CE conteneur (sur son « oui » du 8 décembre). Le document de retour : `docs/lot-devis-sans-date.md`.
 
 ## LA PERSONNE SE LIT EN UNE REQUÊTE, LA CONNEXION SE GARDE (7 décembre 2026) : CODÉ SUR `claude/practical-hopper-08qrlm`, PAS EN LIGNE
 
@@ -40,6 +73,24 @@
 - **devant « ma page est figée » : demander d'abord s'il l'avait quittée**, puis lire §665. Une page figée sans absence n'est pas ce cas-là ;
 - **le second défaut, sur la même branche** : après avoir fermé l'appli d'écran d'accueil, il retape son mot de passe. Parade codée (§666) : à l'ouverture sans session, la page se redemande une fois, car iOS 27 retiendrait le cookie au premier aller. **Une fois en ligne, lui demander s'il retape encore** : si oui, la piste est fausse et le cookie vraiment effacé (`TODO.md`).
 
+## LE LOGO À SA PLACE, LOT 1 (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Venu de la session 6, sur `main` le 9 décembre avec les sept autres lots (niveau 3 : `drizzle/`, devis et facture). Ce qu'il faut savoir avant d'y toucher (§674, `docs/logo-a-sa-place-lot-1.md`) :
+
+- **la règle de l'en-tête vit dans `src/lib/places-du-papier.ts`, et nulle part ailleurs** : l'écran et le PDF l'appellent tous les deux ; une seconde écriture lui montrerait un en-tête que son client ne reçoit pas ;
+- **la place du jour s'écrit `null`**, jamais en clair, et `lirePlaces` relit tout ce qui touche `doc_places` ;
+- **sans rien placé, le PDF ne bouge pas d'un point** : `test-logo-a-sa-place-pdf.ts` le tient, et les empreintes des feuilles de chantier aussi ;
+- **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ;
+- **les lots 2 (fond) et 3 (texte) écriront dans la même colonne**, sous les clés `fond` et `texte` : `lirePlaces` les ignore aujourd'hui, il faudra les y ajouter ;
+- **plusieurs logos (même jour)** : le sien reste dans `entreprises`, les autres dans `logos_documents` (RLS `FORCE`, entreprise écrite en clair dans chaque requête) et leurs places sous `doc_places.autres[id]`. **Un logo en plus sans place n'est pas posé** : c'est ce qui fige la liste des logos d'une facture. Tout passe par `src/server/repositories/logos-documents.ts` (ajouter, changer, retirer avec promotion du suivant, `placerLesLogos`) ;
+- **joué vert dans la batterie du 9 décembre** : `test-placer-mon-logo-e2e.ts`, `test-places-du-papier-db.ts` et `test-fichiers-autorisation-db.ts`. La suite navigateur y a trouvé un vrai défaut : L'allure gardait l'ancien aperçu au retour, corrigé par `revalidatePath` dans `placerLogoAction`. L'écran n'a pas été regardé à la main.
+
+## UN DEVIS, UN LOGO ET UN TICKET EN PDF (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
+
+Une seule porte pour ce qu'une IA lit sans le ranger : `preparerDocumentALire` (`src/server/document-a-lire.ts`), photo nettoyée ou PDF tel quel, dix pages au plus. Le logo en PDF ne touche pas le serveur : `logoPret` (`src/components/atlas/logo-pret.ts`) le peint en PNG avec pdf.js sur le téléphone, et `test-logo-pdf-au-navigateur.ts` le prouve dans une vraie toile, sans serveur. À juger chez lui : que « Fichiers » s'ouvre au choix (le PDF dans `accept` en est la cause supposée sur Android, d'après son constat ; pas vérifiable ICI). Niveau 3 : ne pas lancer la batterie sans son « oui ». §672.
+
+Le ticket de Ma TVA en PDF (§673) : **ce qu'est un ticket se lit dans sa clé**, `natureDeLaCle` (`src/lib/type-de-fichier.ts`), jamais deviné ailleurs ; `pieceDeLaLigne` le dit au relevé, au comptable et au dossier. Un écran neuf qui montre un ticket lit la nature là. Le 4ᵉ cas de `test-coins-du-ticket-e2e.ts` (une facture PDF rangée octet pour octet) a été joué vert dans la batterie du 9 décembre.
+
 ## LA DESCRIPTION MISE EN FORME, COMME WORD (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sur `claude/gallant-johnson-beqkt5`, même batterie que les deux lots ci-dessous, et que l'accessoire lié de la session 4 (`claude/funny-archimedes-npxr6r`, fusionnée ici sur sa demande : *« fusionne-les et joue une seule batterie pour vous trois »*). Le lot de la session 3 (la page figée au retour) est sorti de la vague : sa suite ne sait pas rougir (`TODO.md`, « DEUX LOTS SORTIS DE LA VAGUE »). `ARCHITECTURE.md` §663 et `TODO.md` disent tout ; avant d'y toucher :
@@ -59,6 +110,23 @@ Sur `claude/gallant-johnson-beqkt5`. `.atlas-ligne` est une grille d'une rangée
 ## UNE DESCRIPTION SANS LIMITE, SUR LE PAPIER (8 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, BATTERIE VERTE
 
 Sur `claude/gallant-johnson-beqkt5`, avec la ligne longue ci-dessus : une batterie pour les deux. **Ne jamais ajouter de limite au libellé** : c'est sa règle (§662). Une ligne plus haute qu'une page continue sur la suivante (morceaux consignés sous la même clé, `suite` après le premier) ; une ligne qui tient sur une page ne se coupe toujours pas. Reste à regarder, serveur lancé sur son « oui » : l'écran de la facture et celui des travaux en plus avec une description de plusieurs milliers de caractères.
+
+## LE JOUR TOUCHÉ À L'ÉCRAN D'ENVOI (8 décembre 2026) : CORRIGÉ SUR `claude/nifty-clarke-fq1w8z`, COMMIT À PART
+
+- **une seule carte d'occupation** à l'écran d'envoi : `preparerSurUneCarte` (`preparation-envoi.ts`). Ne pas rouvrir une seconde lecture pour un autre horizon : passer une autre `carte` ;
+- **la carte ne sort jamais du serveur** : `preparerEnvoi` ne rend que la préparation (une `Map` ne traverse pas une action) ;
+- **le cas du défaut est écrit, pas joué** (`test-preparation-envoi.ts`, l'équipe absente à dix jours et à treize mois) : le voir rouge sur l'ancien code, puis vert, dès son « oui ». `ARCHITECTURE.md` §677.
+
+## POSER ET LA DURÉE (8 décembre 2026) : CODÉ SUR `claude/nifty-clarke-fq1w8z`, PAS SUR `main`
+
+`ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`. Avant d'y toucher :
+
+- **une seule règle décide d'une pose dans la carte** : `poserLesMoities` (`src/lib/creneaux-chantier.ts`), relue par `poserDesMoities` (`chantiers.ts`) avant `ecrireLesCreneaux`. Ne pas recopier un refus dans l'écran : il le lit dans la règle ;
+- **« inconnue » n'est pas « par défaut »** : `dureeConnue` rend `null`, `dureeDuChantier` garde la journée par défaut pour les chemins qui posent un bloc. Les cases cochées d'office lisent la première ;
+- **la durée ne rétrécit jamais** quand on pose moins : c'est l'écart avec les créneaux qui fait le reste. Elle ne s'écrit que quand elle était inconnue ;
+- **« Poser » n'a plus d'`aria-disabled`** : Playwright refuse de l'appuyer sinon, et une suite qui veut un refus le lit dans le texte ;
+- **le tiroir pose jour par jour aussi** (`poser(chantier, jour, cle)`, `PlanningClient.tsx`) ; sans durée connue, il ouvre la carte du jour sur le chantier (`ouvert.retenu`) et se referme (`IssueDeLaPose`), sans quoi il recouvrirait ses cases. Une durée inconnue ne vaut jamais la journée par défaut dans ces gestes ;
+- **rien n'est joué au navigateur** : `test-planning-e2e`, `test-poser-une-date-e2e`, `test-bloquer-sans-devis-e2e`, `test-deplacer-sur-le-calendrier-e2e` sont adaptées et non jouées ; `test-salarie-planning-lecture-seule-db` (base) nomme `poserLesMoitiesAction`, non jouée. Il a dit *« pas de batterie »* : rien sans un nouveau « oui ».
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : PLANCHES À CHOISIR
 
@@ -138,6 +206,18 @@ Un accessoire dicté (évacuation, broyage) rejoint le travail qu'il nomme, sino
 - **`largeurMinimum`** garde la place d'avant et grandit au-delà ; `null` laisse la mise en page décider (colonne du tableau, champ pleine largeur) ;
 - **une case chiffrée de largeur fixe** se déclare dans `scripts/test-chiffre-dans-la-case.ts` (`CASES_FIXES`) avec le plus long chiffre qu'elle porte ; la suite mesure s'il y tient ;
 - **le prix d'un tarif est un champ de texte** : `tarifs.ts` lit sa virgule (`prixLu`) et refuse un prix illisible.
+
+## « AJOUTER » DANS LA CARTE, LES CASES DORÉES, « VALIDER » (7 décembre 2026) : CODÉ SUR LA BRANCHE DE SESSION, NI REGARDÉ NI ÉPROUVÉ EN NAVIGATEUR
+
+`ARCHITECTURE.md` §675, `TODO.md`. Ses choix sur trois planches. Avant d'y toucher :
+
+- **le moment se lit par `quandDesMoities`** (`src/lib/planning-jour.ts`) : deux cases, les deux font `journee`. Ne pas remettre de case cochée d'office (l'après-midi seul deviendrait une journée) ;
+- **`CasesDuMoment.tsx` ne sert que la pose** (`quand-poser`). L'absence n'a pas bougé, sa décision après sa planche : la feuille des salariés garde `PisteAbsence`, « Absent ? » d'un artisan seul garde `BasculeDuMoment` (`quand-absent`). Ne pas les « harmoniser » ;
+- **deux dessins de mots en or** : `MotAChoisir` (un moment retenu parmi trois, souligné) et `PrenomACocher` (des prénoms qu'on coche, « + Jean »). Ne pas les fondre ;
+- **une seule liste d'attente** sous la recherche d'« Un client » (`en-attente`, lignes `data-qui`, `data-qui-morceau`, `data-qui-lien`, `data-qui-expire`). Les voies `voie-chantier` et `voie-expire` n'existent plus ;
+- **« Annuler » referme tout**, et « Ajouter » ne devient plus « Fermer » ;
+- **« Valider » (salariés) ne fait que replier** : les prénoms sont enregistrés à chaque toucher (`basculerEquipe`) ;
+- **joué ici** : types, lint, et les contrôles sans navigateur (planning-jour vu rouge puis vert, code mort, couches, tirets, flèches, chartes, pansement, nom, boutons arrondis, mode d'emploi). **Pas joué** : les suites navigateur adaptées (`test-bloquer-sans-devis-e2e` surtout), et les écrans n'ont pas été regardés. Niveau 3 : batterie avec son « oui ».
 
 ## LA FRANCHISE DE TVA SANS TVA : LIVRÉE LE 7 DÉCEMBRE 2026, BATTERIE VERTE
 

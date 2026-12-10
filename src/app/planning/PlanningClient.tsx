@@ -30,6 +30,7 @@ import {
   ficheOuverteDOffice,
   DEMIS,
   ditQuiPart,
+  moitiesSansPlace,
   occupationDemi,
   type Demi,
 } from "@/lib/planning-jour";
@@ -50,21 +51,30 @@ import { useRetraits } from "@/components/atlas/useRetraits";
 import type { MomentDArrivee } from "@/lib/creneaux-chantier";
 import {
   basculerEquipeAction,
-  reposerDemiJourneeAction,
+  poserLesMoitiesAction,
   deplacerCeQueLeJourPorteAction,
   deplanifierChantierAction,
-  planifierChantierAction,
   poserALaPlaceAction,
   relancerLeDevisExpireAction,
   relireLeDevisExpireAction,
   supprimerChantierAction,
   tachesDuChantierAction,
+  continuerSansAccordAction,
+  demandeDAccordAction,
+  type DemandeAOuvrir,
 } from "./actions";
+import { FeuilleDeLAttente, FeuilleDuDelai } from "./FeuillesDeLAccord";
+import type { AccordAProposer } from "@/server/repositories/accord-avant-le-delai";
+import type { DecisionDAccord } from "@/lib/accord-avant-le-delai";
+import { composerMessageAccord, lienTransmission } from "@/lib/message-client";
+import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
+import { adressePourLeClient, ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
 import { equipesDuJour } from "@/lib/equipes-par-jour";
 import type {
   AbsenceDuPlanning,
   ChantierPlanning,
   FeuilleEtRetour,
+  IssueDeLaPose,
   OuvertDansLaCarte,
 } from "./types-du-planning";
 import { creneauxDe, ditCeQuIlOccupe } from "./outils-du-planning";
@@ -76,6 +86,7 @@ import {
   RetourAEnvoyer,
 } from "./ElementsDuPlanning";
 import { AjoutAuJour } from "./AjoutAuJour";
+import { moitiesDOfficeDe } from "./AjoutDunClient";
 import { CarteDuJour } from "./CarteDuJour";
 import { TiroirDuBas } from "./TiroirDuBas";
 import PastilleFerie, { COULEURS_DU_FERIE } from "@/components/atlas/PastilleFerie";
@@ -129,6 +140,13 @@ function lundiDe(iso: JourIso): JourIso {
  * suivante. A six, le lundi ne voit jamais le lundi.
  */
 const JOURS_DE_LA_FENETRE = 7;
+
+/**
+ * Une pose arrêtée par le délai de rétractation de son client : la feuille de
+ * l'accord est ouverte, rien n'est écrit. Un symbole, et pas une phrase, pour
+ * qu'aucun refus du serveur ne puisse jamais lui ressembler.
+ */
+const ARRETE_PAR_LE_DELAI = Symbol("arrêté par le délai");
 
 function plusDeJours(iso: JourIso, n: number): JourIso {
   const d = enDate(iso);
@@ -344,7 +362,7 @@ export default function PlanningClient({
    * la première chose qu'on vient lire le matin, et elle demandait un geste.
    * Un jour touché retire toujours la liste (« la B » du 7 octobre).
    */
-  const [, enTransition] = useTransition();
+  const [geste, enTransition] = useTransition();
 
   const grilleRef = useRef<HTMLDivElement>(null);
   /**
@@ -1164,6 +1182,96 @@ export default function PlanningClient({
     );
     if (phrase) setAvisFerie(`${phrase} Le chantier y est bien posé.`);
   }
+  // ─── LA QUESTION DES 14 JOURS — sa planche du 8 décembre 2026 ──────────
+  // Le serveur arrête le geste quand le premier jour tombe dans le délai de
+  // son client ; la feuille s'ouvre, et sa décision REJOUE le même geste.
+  // Rien n'est posé tant qu'il n'a pas choisi.
+  const [questionDuDelai, setQuestionDuDelai] = useState<{
+    accord: AccordAProposer;
+    rejouer: (decision: DecisionDAccord) => void;
+  } | null>(null);
+  /** Le chantier dont la feuille « Attend l'accord » est ouverte. */
+  const [attenteDe, setAttenteDe] = useState<string | null>(null);
+  const [refusAttente, setRefusAttente] = useState<string | null>(null);
+
+  /**
+   * Ouvre sa messagerie sur la demande, prête à partir. Rend le refus en mots,
+   * ou `null`. **Après la réponse du serveur, comme les dates du mois**
+   * (`DatesDuMois`) : le lien du client n'existe qu'une fois la demande
+   * écrite. Si son téléphone refusait d'ouvrir, « Renvoyer le message » reste
+   * sur la ligne rouge.
+   */
+  function ouvrirLaDemande(demande: DemandeAOuvrir | null | undefined): string | null {
+    if (!demande) return null;
+    const adresse = adressePourLeClient(demande.origine);
+    if (!ouvrableParLeClient(adresse)) return phraseAdresseLocale("votre chantier");
+    const message = composerMessageAccord({
+      clientNom: demande.clientNom,
+      clientCivilite: demande.clientCivilite ?? undefined,
+      entrepriseNom: demande.entrepriseNom,
+      jour: demande.jour,
+      lien: `${adresse}/devis/${demande.jeton}`,
+    });
+    ouvrirAdresse(lienTransmission({ canal: demande.canal, destinataire: demande.destinataire, message }), demande.canal);
+    return null;
+  }
+
+  /** Le geste arrêté par le délai : la feuille s'ouvre, rien n'est écrit. */
+  function arreteParLeDelai(accord: AccordAProposer | undefined, rejouer: (d: DecisionDAccord) => void): boolean {
+    if (!accord) return false;
+    setQuestionDuDelai({ accord, rejouer });
+    return true;
+  }
+
+  const chantierEnAttente = attenteDe ? chantiers.find((c) => c.id === attenteDe) : undefined;
+  const attente =
+    chantierEnAttente?.accord?.etat === "attendu"
+      ? { qui: chantierEnAttente.accord.qui, fin: chantierEnAttente.accord.fin }
+      : null;
+
+  function fermerLAttente() {
+    setAttenteDe(null);
+    setRefusAttente(null);
+  }
+
+  function continuerSansAccord() {
+    if (!attenteDe) return;
+    const id = attenteDe;
+    setRefusAttente(null);
+    enTransition(async () => {
+      const r = await continuerSansAccordAction(id).catch((e) => {
+        console.error("« Sans son accord » parti dans le vide", e);
+        return { succes: false as const, erreur: PAGE_VIEILLIE };
+      });
+      if (!r.succes) {
+        setRefusAttente(r.erreur);
+        return;
+      }
+      setChantiers((liste) => liste.map((c) => (c.id === id ? { ...c, accord: null } : c)));
+      fermerLAttente();
+    });
+  }
+
+  function renvoyerLaDemande() {
+    if (!attenteDe) return;
+    const id = attenteDe;
+    setRefusAttente(null);
+    enTransition(async () => {
+      const demande = await demandeDAccordAction(id).catch((e) => {
+        console.error("Renvoi de la demande parti dans le vide", e);
+        return undefined;
+      });
+      const refusDuRenvoi =
+        demande === undefined
+          ? PAGE_VIEILLIE
+          : demande === null
+            ? "Votre client a déjà répondu. Rechargez la page."
+            : ouvrirLaDemande(demande);
+      if (refusDuRenvoi) setRefusAttente(refusDuRenvoi);
+      else fermerLAttente();
+    });
+  }
+
   /** Le chantier dont on demande s'il faut le supprimer, le temps de la question. */
   const [aSupprimer, setASupprimer] = useState<ChantierPlanning | null>(null);
   const PAGE_VIEILLIE = "Rien n'est parti. Rechargez la page.";
@@ -1183,20 +1291,23 @@ export default function PlanningClient({
     chantierId: string,
     jourSource: JourIso,
     vers: JourIso,
-    moment: MomentDArrivee
+    moment: MomentDArrivee,
+    decision?: DecisionDAccord
   ) {
     setOuvert(null);
     setRefus(null);
     enTransition(async () => {
-      const r = await deplacerCeQueLeJourPorteAction(chantierId, jourSource, vers, moment).catch(
+      const r = await deplacerCeQueLeJourPorteAction(chantierId, jourSource, vers, moment, decision).catch(
         (e) => {
           console.error("Déplacement parti dans le vide", e);
           setRefus(PAGE_VIEILLIE);
           return null;
         }
       );
+      setQuestionDuDelai(null);
       if (!r) return;
       if (!r.succes) {
+        if (arreteParLeDelai(r.accord, (d) => deplacerLeJour(chantierId, jourSource, vers, moment, d))) return;
         // **Le refus du serveur EST la phrase montrée.** Chacun dit sa cause —
         // une demi-journée posée sur une journée entière, une place déjà prise —
         // et les recopier ici ferait deux écritures d'une même règle.
@@ -1206,9 +1317,82 @@ export default function PlanningClient({
       }
       prevenirDuFerie(chantierId, etatDesCreneaux(r.creneaux));
       setChantiers((liste) =>
-        liste.map((c) => (c.id === chantierId ? { ...c, ...etatDesCreneaux(r.creneaux) } : c))
+        liste.map((c) => (c.id === chantierId ? { ...c, ...etatDesCreneaux(r.creneaux), accord: r.accord } : c))
       );
+      const refusDeLAdresse = ouvrirLaDemande(r.demande);
+      if (refusDeLAdresse) setRefus(refusDeLAdresse);
     });
+  }
+
+  /**
+   * POSER DES MOITIÉS D'UN JOUR — la seule écriture, pour deux gestes.
+   *
+   * Le chantier retenu dans « Ajouter », ses cases cochées (sa version du
+   * 8 décembre 2026), et le morceau tenu au doigt qu'on repose sur une
+   * demi-journée touchée : c'est la même pose, une moitié cochée de plus. Le
+   * serveur refuse ce que la règle refuse (`poserLesMoities`), et sa phrase est
+   * celle qu'on montre.
+   *
+   * Rend le refus en mots, ou `null` une fois posé. Ne rejette jamais : une
+   * page qui a survécu à son serveur poste dans le vide, et ce vide se dit.
+   *
+   * **Le délai de rétractation l'arrête ici, pour les trois façons de poser**
+   * (la carte, le tiroir, le morceau au doigt ; `ARCHITECTURE.md` §670) : la
+   * feuille « Commencer le jeudi 10 ? » s'ouvre, rien n'est écrit, et sa
+   * décision rejoue le geste qui l'a appelée (`rejouer`). Rend alors
+   * `ARRETE_PAR_LE_DELAI` : l'appelant n'a ni refus à dire ni pose à suivre.
+   */
+  async function poserDesMoities(
+    chantierId: string,
+    jour: JourIso,
+    moities: Demi[],
+    rejouer: (decision: DecisionDAccord) => void,
+    decision?: DecisionDAccord
+  ): Promise<string | null | typeof ARRETE_PAR_LE_DELAI> {
+    const r = await poserLesMoitiesAction(chantierId, jour, moities, decision).catch((e) => {
+      console.error("Pose partie dans le vide", e);
+      return null;
+    });
+    setQuestionDuDelai(null);
+    if (!r) return PAGE_VIEILLIE;
+    if (!r.succes) {
+      if (arreteParLeDelai(r.accord, rejouer)) return ARRETE_PAR_LE_DELAI;
+      console.error("Pose refusée", { chantierId, jour, moities, erreur: r.erreur });
+      return r.erreur;
+    }
+    prevenirDuFerie(chantierId, r.etat);
+    setChantiers((liste) => liste.map((c) => (c.id === chantierId ? { ...c, ...r.etat, accord: r.accord } : c)));
+    const refusDeLAdresse = ouvrirLaDemande(r.demande);
+    if (refusDeLAdresse) setRefus(refusDeLAdresse);
+    return null;
+  }
+
+  /**
+   * Le chantier retenu dans « Ajouter » : posé, le geste se referme. Arrêté
+   * par le délai, il se referme aussi, et la feuille prend la place ; sa
+   * décision rejoue la pose, dont un refus se dit alors en haut de l'écran.
+   */
+  async function poserLesMoities(
+    chantierId: string,
+    jour: JourIso,
+    moities: Demi[],
+    decision?: DecisionDAccord
+  ): Promise<string | null> {
+    const rejouer = (d: DecisionDAccord) =>
+      enTransition(async () => {
+        const refusApres = await poserLesMoities(chantierId, jour, moities, d);
+        if (refusApres) setRefus(refusApres);
+      });
+    const issue = await poserDesMoities(chantierId, jour, moities, rejouer, decision);
+    if (issue === ARRETE_PAR_LE_DELAI) {
+      setOuvert(null);
+      return null;
+    }
+    if (issue === null) {
+      setOuvert(null);
+      setDernierPose({ id: chantierId, jour });
+    }
+    return issue;
   }
 
   /**
@@ -1218,23 +1402,12 @@ export default function PlanningClient({
    * Elle se pose où il veut — un autre jour, un autre moment ; le serveur
    * refuse seulement de poser plus que le chantier ne demande.
    */
-  function reposer(chantierId: string, jour: JourIso, demi: Demi) {
+  function reposer(chantierId: string, jour: JourIso, demi: Demi, decision?: DecisionDAccord) {
     setMorceauEnMain(null);
     setRefus(null);
     enTransition(async () => {
-      const r = await reposerDemiJourneeAction(chantierId, jour, demi).catch((e) => {
-        console.error("Repose partie dans le vide", e);
-        setRefus(PAGE_VIEILLIE);
-        return null;
-      });
-      if (!r) return;
-      if (!r.succes) {
-        setRefus("Cette demi-journée n'a pas pu être reposée.");
-        console.error("Repose refusée", { chantierId, jour, demi, erreur: r.erreur });
-        return;
-      }
-      prevenirDuFerie(chantierId, etatDesCreneaux(r.creneaux));
-      setChantiers((liste) => liste.map((c) => (c.id === chantierId ? { ...c, ...etatDesCreneaux(r.creneaux) } : c)));
+      const issue = await poserDesMoities(chantierId, jour, [demi], (d) => reposer(chantierId, jour, demi, d), decision);
+      if (typeof issue === "string") setRefus(issue);
     });
   }
 
@@ -1274,33 +1447,6 @@ export default function PlanningClient({
   }
 
   /**
-   * Poser un chantier sur un jour — SANS lui demander quand.
-   *
-   * ───────────────────────────────────────────────────────────────────────────
-   * **Sa remarque du 9 septembre 2026 :** *« quand je clique sur Claudette il me
-   * propose 3 choix, alors que si Claudette c'est un chantier 1 journée, deux,
-   * ou une demi, ça doit se mettre tout seul — je dois pas avoir à choisir »*.
-   *
-   * **Et les trois boutons ne demandaient rien qui manquait.** La durée est déjà
-   * en base : elle vient du devis, ou de sa dictée — « 3 jours » fait six
-   * demi-journées. Ce qu'ils proposaient, c'était d'ÉCRASER cette durée-là :
-   * « Matin » sur un chantier d'une journée le raccourcissait à une
-   * demi-journée, en silence, et l'après-midi repartait à la vente.
-   *
-   * Sans choix, `planifierChantier` garde la durée du chantier et cherche la
-   * demi-journée où elle tient (`departPossible`) — la même règle que le jour
-   * proposé au client, jamais une seconde (`CLAUDE.md` §3).
-   *
-   * **La moitié de journée se rattrape, la durée ne se voyait pas.** Un chantier
-   * posé le matin qu'il voulait l'après-midi se déplace d'un appui — « Déplacer »
-   * est là pour ça, et n'a pas bougé. Une journée devenue demi-journée, elle, ne
-   * se lisait nulle part avant le jour du chantier.
-   * ───────────────────────────────────────────────────────────────────────────
-   *
-   * On repeint avec ce que la base rend, jamais avec ce que l'écran a supposé
-   * (voir `deplacer`).
-   */
-  /**
    * UN CLIENT POSÉ SUR UN JOUR — le chantier n'existait pas avant le geste.
    *
    * `poser` met à jour une ligne que la liste porte déjà ; ici on l'AJOUTE, et
@@ -1313,18 +1459,53 @@ export default function PlanningClient({
     if (chantier.datePlanifiee) setDebutFenetre(chantier.datePlanifiee as JourIso);
   }
 
-  function poser(chantierId: string, jour: JourIso) {
+  /**
+   * POSER D'UN SEUL GESTE un chantier qui attend : le nom touché dans le
+   * tiroir, ou un devis expiré posé sans le renvoyer.
+   *
+   * ───────────────────────────────────────────────────────────────────────────
+   * **Sa remarque du 9 septembre 2026 :** *« si Claudette c'est un chantier
+   * 1 journée, deux, ou une demi, ça doit se mettre tout seul — je dois pas
+   * avoir à choisir »*. La durée vient du devis ou de sa dictée, et rien ne
+   * l'écrase.
+   *
+   * **Et depuis le 8 décembre 2026, jour par jour, comme la carte** (sa réponse
+   * sur le tiroir). Il posait le bloc entier d'un coup sur les jours suivants ;
+   * il pose les moitiés de CE jour que sa durée coche (`moitiesDOfficeDe`, la
+   * règle de la carte), et ce qui reste attend dans la liste, en jours. Deux
+   * façons de poser un chantier auraient divergé (`CLAUDE.md` §3).
+   *
+   * **Sans durée connue, rien ne se pose** : aucune moitié ne se coche, et
+   * poser une journée par défaut serait inventer ce qu'il a vendu. La carte du
+   * jour s'ouvre sur lui, retenu, et ce sont ses cases qui la disent.
+   * ───────────────────────────────────────────────────────────────────────────
+   *
+   * On repeint avec ce que la base rend (`poserDesMoities`), et un refus se
+   * dit au lieu de se taire.
+   */
+  function poser(chantier: ChantierPlanning, jour: JourIso, cle: string, decision?: DecisionDAccord): IssueDeLaPose {
+    const moities = moitiesDOfficeDe(
+      chantier,
+      jour,
+      moitiesSansPlace((d) => occupationDe(jour, d))
+    );
+    if (moities.length === 0) {
+      setOuvert({ quoi: "ajout-client", cle, retenu: chantier.id });
+      return "a-choisir";
+    }
     setOuvert(null);
+    setRefus(null);
     enTransition(async () => {
-      const r = await planifierChantierAction(chantierId, jour);
-      if (!r.succes) return;
-      prevenirDuFerie(chantierId, r.etat);
-      setChantiers((liste) =>
-        liste.map((c) => (c.id === chantierId ? { ...c, ...r.etat } : c))
-      );
+      const issue = await poserDesMoities(chantier.id, jour, moities, (d) => poser(chantier, jour, cle, d), decision);
+      if (issue === ARRETE_PAR_LE_DELAI) return;
+      if (issue) {
+        setRefus(issue);
+        return;
+      }
       setDebutFenetre(jour);
-      setDernierPose({ id: chantierId, jour });
+      setDernierPose({ id: chantier.id, jour });
     });
+    return "posee";
   }
 
   /**
@@ -1544,7 +1725,7 @@ export default function PlanningClient({
     relancerLeDevisExpire,
     relireLeDevisExpire,
     morceaux,
-    onPrendreMorceau: (id: string) => setMorceauEnMain((tenu) => (tenu === id ? null : id)),
+    poserLesMoities,
     refus,
     taches,
     // **Les travaux écrits à la main remontent dans le cache de la feuille** :
@@ -1553,6 +1734,10 @@ export default function PlanningClient({
     travauxChanges: (chantierId: string, liste: string[]) =>
       setTaches((t) => (t[chantierId] ? { ...t, [chantierId]: { ...t[chantierId], taches: liste } } : t)),
     retourAEnvoyer,
+    ouvrirLAttente: (c: ChantierPlanning) => {
+      setRefusAttente(null);
+      setAttenteDe(c.id);
+    },
   };
 
   return (
@@ -2027,10 +2212,8 @@ export default function PlanningClient({
                 relancerLeDevisExpire={relancerLeDevisExpire}
                 relireLeDevisExpire={relireLeDevisExpire}
                 morceaux={morceaux}
-                morceauEnMain={morceauEnMain}
-                onPrendreMorceau={(id) =>
-                  setMorceauEnMain((tenu) => (tenu === id ? null : id))
-                }
+                poserLesMoities={poserLesMoities}
+                occupationDe={occupationDe}
               />
               )}
               </div>
@@ -2091,6 +2274,20 @@ export default function PlanningClient({
             retraits.retirer(c.id, `le chantier ${c.nom}`);
           }}
         />
+        <FeuilleDuDelai
+          accord={questionDuDelai?.accord ?? null}
+          enCours={geste}
+          onDecider={(d) => questionDuDelai?.rejouer(d)}
+          onAutreJour={() => setQuestionDuDelai(null)}
+        />
+        <FeuilleDeLAttente
+          attente={attente}
+          enCours={geste}
+          refus={refusAttente}
+          onContinuer={continuerSansAccord}
+          onRenvoyer={renvoyerLaDemande}
+          onFermer={fermerLAttente}
+        />
         <TiroirDuBas
           ecriture={ouvertes.ecriture}
           sansDate={sansDate}
@@ -2100,7 +2297,7 @@ export default function PlanningClient({
           attenteClient={attenteClient}
           devisExpires={devisExpires}
           jourTouche={jourTouche}
-          poser={poser}
+          poser={(c, jour) => poser(c, jour, "jour")}
           poseADefaire={poseADefaire}
           defairePose={(id) => {
             setDernierPose(null);

@@ -277,6 +277,24 @@ export const pastelsMainOeuvre = {
 } as const;
 
 /**
+ * L'ÉCRAN VERROUILLÉ DE L'IPHONE, dans l'aperçu de « Réglages › Notifications »
+ * (sa planche du 8 décembre 2026, codée le 9).
+ *
+ * **Fixes, et c'est délibéré** : ce que l'aperçu montre n'appartient pas à
+ * Cause, c'est le téléphone. Sur Nuit comme sur Origine, son écran verrouillé
+ * reste sombre et la bulle d'une notification reste claire ; dérivées d'une
+ * charte, elles montreraient un téléphone qui n'existe pas. `texte` s'écrit
+ * sur `bulle`, et `heure` aussi, avec 4,5 de contraste au moins.
+ */
+export const ecranVerrouille = {
+  fond: "radial-gradient(120% 80% at 70% 15%, #3d4a37 0%, #1f2a1f 45%, #0c110d 100%)",
+  bulle: "#f3f3f0",
+  texte: "#111111",
+  heure: "#66666b",
+  police: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+} as const;
+
+/**
  * Un voile d'encre qui SUIT la charte — ce que `rgba(28,28,26,…)` ne faisait
  * pas.
  *

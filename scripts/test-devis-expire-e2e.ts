@@ -155,16 +155,13 @@ async function main() {
     assert.match(await tiroir.innerText(), /n.est valable que 45 jours/);
   });
 
-  await cas("« Client en attente » ne le propose pas ; « Devis expiré » si", async () => {
+  // **Une seule liste d'attente depuis le 7 décembre 2026**, sous la recherche
+  // de « Un client » : le devis expiré y est, avec « Relancer », jamais « Poser ».
+  await cas("la liste d'attente le propose en « Relancer », jamais en « Poser »", async () => {
     const carte = await ouvrirLeJour(jour);
     await carte.locator('[data-atlas="ajouter"]').click();
-    if ((await carte.locator('[data-atlas="voie-chantier"]').count()) > 0) {
-      await carte.locator('[data-atlas="voie-chantier"]').click();
-      assert.equal(await carte.locator(`[data-qui="${ferrand.chantierId}"]`).count(), 0, "il se pose encore depuis « Client en attente »");
-      await carte.locator('[data-atlas="annuler-ajout"]').click();
-    }
-    await carte.locator('[data-atlas="voie-expire"]').click();
-    assert.equal(await carte.locator(`[data-qui-expire="${ferrand.chantierId}"]`).count(), 1, "la porte « Devis expiré » ne le propose pas");
+    assert.equal(await carte.locator(`[data-qui="${ferrand.chantierId}"]`).count(), 0, "il se pose encore d'un appui, comme un chantier sans date");
+    assert.equal(await carte.locator(`[data-qui-expire="${ferrand.chantierId}"]`).count(), 1, "la liste d'attente ne le propose pas");
   });
 
   await cas("« Le poser sans le renvoyer » le pose, sans « Pas encore signé »", async () => {
@@ -189,7 +186,6 @@ async function main() {
   await cas("« Le renvoyer tel quel », par son lien : un lien neuf sur ce seul jour, et l'écran d'envoi", async () => {
     const carte = await ouvrirLeJour(jourB);
     await carte.locator('[data-atlas="ajouter"]').click();
-    await carte.locator('[data-atlas="voie-expire"]').click();
     await carte.locator(`[data-qui-expire="${bastide.chantierId}"]`).click();
     await carte.locator('[data-atlas="renvoyer-tel-quel"]').click();
     await carte.locator('[data-atlas="signe-sur-son-lien"]').click();
@@ -220,7 +216,6 @@ async function main() {
   await cas("« Relire le devis » ouvre le devis, et « Continuer » ramène à sa signature, sur ce jour", async () => {
     const carte = await ouvrirLeJour(jourB);
     await carte.locator('[data-atlas="ajouter"]').click();
-    await carte.locator('[data-atlas="voie-expire"]').click();
     await carte.locator(`[data-qui-expire="${morel.chantierId}"]`).click();
     await carte.locator('[data-atlas="relire-le-devis"]').click();
     await page.waitForURL(new RegExp(`/chantiers/${morel.chantierId}/devis-complet\\?relance=${jourB}`), { timeout: 30_000 });

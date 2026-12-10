@@ -1,7 +1,10 @@
 "use server";
 
 import { headers } from "next/headers";
-import { deposerLeDevisSigne, enregistrerReponse } from "@/server/repositories/envois-devis";
+import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { deposerLeDevisSigne, enregistrerLAccordDuClient, enregistrerReponse } from "@/server/repositories/envois-devis";
+import { pousserLAccordDuClient, pousserLaReponseDuClient } from "@/server/repositories/notifications-telephone";
 import { logger } from "@/server/logger";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { horsProductionReelle, sourceDuVisiteur } from "@/server/source-visiteur";
@@ -40,6 +43,103 @@ const MESSAGES: Record<string, string> = {
   signature_manquante: SIGNEZ_AVANT_D_ACCEPTER,
 };
 
+/**
+ * La cadence de sa page, la même pour ses deux gestes : accepter le devis, puis
+ * répondre à la question des 14 jours. Rend la phrase à montrer, ou `null`.
+ *
+ * **LA SEULE ÉCRITURE D'ATLAS OUVERTE SANS SESSION, constat F9.**
+ *
+ * Partout ailleurs, une cadence se compte par entreprise ou par utilisateur,
+ * parce qu'il y a quelqu'un de nommé. Ici, personne ne s'est nommé : c'est un
+ * client qui ouvre le lien reçu par courriel.
+ *
+ * **Ce n'est PAS un secret qu'on défend ici.** Le jeton fait 256 bits tirés au
+ * sort : il ne se devine pas, et compter les essais n'y ajouterait rien. Ce
+ * qu'on borne, c'est le coût : une lecture, une écriture, et parfois une date
+ * de chantier posée, à chaque appel, gratuitement.
+ *
+ * **Le mécanisme est le CENTRAL, jamais un second.** Les seuils vivent dans
+ * `LIMITES` avec tous les autres (`src/server/rate-limit/types.ts`). Les deux
+ * gestes partagent le même seau : deux seaux doubleraient ce qu'un formulaire
+ * rejoué en boucle peut coûter.
+ *
+ * **La borne vient AVANT toute lecture en base**, sinon elle ne bornerait que
+ * ce qui a déjà coûté. Le seuil par source ne vaut que pour une source établie,
+ * sans quoi tous les clients partageraient un seau : la règle et son pourquoi
+ * vivent dans `seuilsDeLaReponseAuDevis`.
+ */
+async function cadenceDepassee(jeton: string): Promise<string | null> {
+  const source = await sourceDuVisiteur(horsProductionReelle());
+  const seuils = seuilsDeLaReponseAuDevis(jeton, source).map(
+    ({ cle, quel }) => [cle, quel === "jeton" ? LIMITES.reponseDevis : LIMITES.reponseDevisParSource] as const
+  );
+  for (const [cle, limite] of seuils) {
+    const cadence = await verifierLimite(cle, limite);
+    if (!cadence.autorise) {
+      // **Le message ne dit pas « vous êtes bloqué », il dit quoi faire.** Le
+      // client n'a rien à se reprocher, et il n'a aucun recours sur cet écran :
+      // la seule chose utile est de lui dire d'attendre, et que son devis
+      // l'attend toujours. C'est la leçon du 6 août 2026 : un refus muet fait
+      // conclure que l'application est cassée.
+      const minutes = Math.max(1, Math.ceil(cadence.retryAfterSecondes / 60));
+      logger.warn("Cadence atteinte sur la réponse à un devis");
+      return (
+        `Trop de tentatives en peu de temps. Patientez ${minutes} minute${minutes > 1 ? "s" : ""}, ` +
+        `puis recommencez : votre devis reste valable.`
+      );
+    }
+  }
+  return null;
+}
+
+const MESSAGES_ACCORD: Record<string, string> = {
+  introuvable: MESSAGES.introuvable,
+  expire: MESSAGES.expire,
+  plus_de_question: "Votre artisan a changé la date entre-temps. Rechargez la page.",
+  date_changee: "Votre artisan a changé la date entre-temps. Rechargez la page.",
+};
+
+/**
+ * SA RÉPONSE À LA QUESTION DES 14 JOURS — sa planche du 8 décembre 2026.
+ *
+ * Son artisan a posé le chantier dans son délai et lui demande son accord.
+ * **La case est exigée ici ET au dépôt** : l'écran la vérifie pour lui dire
+ * tout de suite ; le serveur pour qu'un formulaire rejoué ne vaille pas
+ * demande expresse.
+ */
+export async function repondreALAccordAction(
+  _etatPrecedent: EtatReponse,
+  formData: FormData
+): Promise<EtatReponse> {
+  const jeton = String(formData.get("jeton") ?? "");
+  const choix = String(formData.get("choix") ?? "");
+  const jour = String(formData.get("jour") ?? "");
+  if (choix !== "oui" && choix !== "attendre") return { erreur: "Indiquez votre choix." };
+  if (choix === "oui" && formData.get("demarrageAnticipe") !== "oui") {
+    return { erreur: "Cochez la case pour confirmer." };
+  }
+
+  const trop = await cadenceDepassee(jeton);
+  if (trop) return { erreur: trop };
+
+  const entetes = await headers();
+  const r = await enregistrerLAccordDuClient(jeton, {
+    choix,
+    jour,
+    adresseIp: adresseClient(entetes),
+    agentUtilisateur: entetes.get("user-agent"),
+  });
+  if (!r.succes) return { erreur: MESSAGES_ACCORD[r.motif] ?? "Impossible d'enregistrer votre réponse." };
+  logger.info("Réponse du client à la question des 14 jours", { choix });
+  // Son téléphone sonne APRÈS la réponse : le client n'attend pas Apple.
+  after(() => pousserLAccordDuClient(jeton));
+  // La page se redessine depuis la base : ce qu'elle montre ensuite (« Jeudi
+  // 10 décembre. », « Date à convenir. ») est ce que Cause a écrit, et ce que
+  // le client relira en rouvrant son SMS.
+  revalidatePath(`/devis/${jeton}`);
+  return undefined;
+}
+
 export async function repondreAction(
   _etatPrecedent: EtatReponse,
   formData: FormData
@@ -51,53 +151,9 @@ export async function repondreAction(
     return { erreur: "Indiquez si vous acceptez ce devis." };
   }
 
-  /**
-   * **LA SEULE ÉCRITURE D'ATLAS OUVERTE SANS SESSION — constat F9.**
-   *
-   * Partout ailleurs, une cadence se compte par entreprise ou par utilisateur,
-   * parce qu'il y a quelqu'un de nommé. Ici, personne ne s'est nommé : c'est
-   * un client qui ouvre le lien reçu par courriel. Cette action était donc la
-   * seule à n'avoir aucune borne — non par oubli de principe, mais parce
-   * qu'elle ne rentrait dans aucun des deux moules existants.
-   *
-   * **Ce n'est PAS un secret qu'on défend ici.** Le jeton fait 256 bits tirés
-   * au sort : il ne se devine pas, et compter les essais n'y ajouterait rien.
-   * Ce qu'on borne, c'est le coût — une lecture, une écriture, et parfois une
-   * date de chantier posée, à chaque appel, gratuitement.
-   *
-   * **Le mécanisme est le CENTRAL, jamais un second.** Les seuils vivent dans
-   * `LIMITES` avec tous les autres (`src/server/rate-limit/types.ts`) : un
-   * compteur écrit ici serait invisible le jour où l'on cherche pourquoi une
-   * cadence bloque.
-   *
-   * **La borne vient AVANT toute lecture en base**, sinon elle ne bornerait
-   * que ce qui a déjà coûté.
-   */
-  // Le seuil par source ne vaut que pour une source établie, sans quoi tous les
-  // clients partageraient un seau : la règle et son pourquoi vivent dans
-  // `seuilsDeLaReponseAuDevis`.
-  const source = await sourceDuVisiteur(horsProductionReelle());
-  const seuils = seuilsDeLaReponseAuDevis(jeton, source).map(
-    ({ cle, quel }) => [cle, quel === "jeton" ? LIMITES.reponseDevis : LIMITES.reponseDevisParSource] as const
-  );
-
-  for (const [cle, limite] of seuils) {
-    const cadence = await verifierLimite(cle, limite);
-    if (!cadence.autorise) {
-      // **Le message ne dit pas « vous êtes bloqué », il dit quoi faire.** Le
-      // client n'a rien à se reprocher, et il n'a aucun recours sur cet écran
-      // : la seule chose utile est de lui dire d'attendre, et que son devis
-      // l'attend toujours. C'est la leçon du 6 août 2026 — un refus muet fait
-      // conclure que l'application est cassée.
-      const minutes = Math.max(1, Math.ceil(cadence.retryAfterSecondes / 60));
-      logger.warn("Cadence atteinte sur la réponse à un devis");
-      return {
-        erreur:
-          `Trop de tentatives en peu de temps. Patientez ${minutes} minute${minutes > 1 ? "s" : ""}, ` +
-          `puis recommencez : votre devis reste valable.`,
-      };
-    }
-  }
+  // La borne vient AVANT toute lecture en base : `cadenceDepassee` dit pourquoi.
+  const trop = await cadenceDepassee(jeton);
+  if (trop) return { erreur: trop };
 
   const entetes = await headers();
   const preuve = {
@@ -149,6 +205,7 @@ export async function repondreAction(
     });
     if (!r.succes) return { erreur: MESSAGES[r.motif] ?? "Impossible d'enregistrer votre demande." };
     logger.info("Correction demandée par le client");
+    after(() => pousserLaReponseDuClient(jeton));
     return {
       succes: "Votre demande est transmise. Votre artisan corrigera le devis et vous le renverra.",
     };
@@ -158,6 +215,7 @@ export async function repondreAction(
     const r = await enregistrerReponse(jeton, { decision: "refuse" as const, precision, ...preuve });
     if (!r.succes) return { erreur: MESSAGES[r.motif] ?? "Impossible d'enregistrer votre réponse." };
     logger.info("Devis refusé par le client");
+    after(() => pousserLaReponseDuClient(jeton));
     // Pas de revalidatePath ici : re-rendre la page la ferait basculer sur
     // l'écran « déjà répondu » et remplacerait le formulaire AVANT que le
     // client ait vu sa confirmation. Il la verra au prochain chargement, s'il
@@ -165,11 +223,12 @@ export async function repondreAction(
     return { succes: "Votre réponse a bien été transmise." };
   }
 
-  if (!dateRetenue) return { erreur: MESSAGES.date_manquante };
-
+  // **Sans date, c'est le dépôt qui tranche**, plus cette action (8 décembre
+  // 2026) : un envoi parti sans date se signe sans date, les autres non
+  // (`date_manquante`). Deux refus pour une règle finiraient par diverger.
   const r = await enregistrerReponse(jeton, {
     decision: "accepte" as const,
-    dateRetenue,
+    dateRetenue: dateRetenue || undefined,
     joursRetenus: joursAutres.length > 0 ? joursAutres : undefined,
     precision,
     demarrageAnticipe: formData.get("demarrageAnticipe") === "oui",
@@ -195,5 +254,8 @@ export async function repondreAction(
   }
 
   logger.info("Devis accepté par le client", { contreProposee: r.contreProposee });
+  // Son téléphone sonne APRÈS la réponse, comme pour les deux autres : la
+  // page du client n'attend pas le service de notification.
+  after(() => pousserLaReponseDuClient(jeton));
   return { succes: "C'est noté. Votre artisan est prévenu.", accepte: true };
 }

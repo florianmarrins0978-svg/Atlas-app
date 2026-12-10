@@ -55,10 +55,21 @@ const candidat = (c: Partial<PrixAchatCandidat>): PrixAchatCandidat => ({
 
 console.log("La feuille de la main d'œuvre");
 
-cas("le compteur commence à la demi-journée, puis va jour par jour", () => {
+// Par demi-journée depuis le 9 décembre 2026 (sa demande : « 1,5 journée ou
+// 2,5 journée »), et avec les mots de la molette du chantier.
+cas("le compteur avance par demi-journée", () => {
   assert.equal(DUREES_MAIN_OEUVRE[0].jours, 0.5);
   assert.equal(DUREES_MAIN_OEUVRE[1].libelle, "1 journée");
-  assert.equal(DUREES_MAIN_OEUVRE[2].libelle, "2 jours");
+  assert.equal(DUREES_MAIN_OEUVRE[2].jours, 1.5);
+  assert.equal(DUREES_MAIN_OEUVRE[2].libelle, "1 journée ½");
+  assert.equal(DUREES_MAIN_OEUVRE[3].libelle, "2 jours");
+  assert.equal(DUREES_MAIN_OEUVRE[4].jours, 2.5);
+});
+
+cas("une journée et demie dictée tombe sur son cran, sans arrondi", () => {
+  assert.equal(DUREES_MAIN_OEUVRE[rangDeLaDuree(1.5)].jours, 1.5);
+  const l = ligneDeSonEquipe(2, 1.5, "280");
+  assert.equal(l.quantite, "3");
 });
 
 cas("la durée dictée trouve son cran, et sans dictée c'est une journée", () => {
@@ -297,9 +308,17 @@ cas("après « 3 hommes », sa ligne garde ses hommes : la feuille se rouvre sur
   );
 });
 
-cas("5 jour/homme tapés à la main, dictés 2 hommes : 1 homme × 5 jours, le total ne bouge pas", () => {
-  const e = equipeDeSaLigne({ quantite: "5", prixUnitaire: "400", aChiffrer: false, hommesMainDoeuvre: null }, { hommes: 2 });
+cas("5 jour/homme tapés à la main, dictés 3 hommes : 1 homme × 5 jours, le total ne bouge pas", () => {
+  const e = equipeDeSaLigne({ quantite: "5", prixUnitaire: "400", aChiffrer: false, hommesMainDoeuvre: null }, { hommes: 3 });
   assert.deepEqual(e, { hommes: 1, jours: 5, tarif: "400.00" });
+  assert.equal(ligneDeSonEquipe(e.hommes, e.jours, e.tarif).quantite, "5");
+});
+
+// Depuis les demi-journées (9 décembre 2026), 2 hommes dictés tombent sur un
+// cran : 2 × 2 jours ½, et toujours 5 jour/homme.
+cas("5 jour/homme, dictés 2 hommes : 2 hommes × 2 jours ½, le total ne bouge pas", () => {
+  const e = equipeDeSaLigne({ quantite: "5", prixUnitaire: "400", aChiffrer: false, hommesMainDoeuvre: null }, { hommes: 2 });
+  assert.deepEqual(e, { hommes: 2, jours: 2.5, tarif: "400.00" });
   assert.equal(ligneDeSonEquipe(e.hommes, e.jours, e.tarif).quantite, "5");
 });
 
