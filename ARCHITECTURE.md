@@ -39777,7 +39777,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **La règle vit dans `src/lib/places-du-papier.ts`, pure, et deux étages la lisent.** `document-commun.ts` compose l'en-tête avec `regleDeLEnTete` (le bloc du nom et celui des références descendent sous la boîte du logo, à dix points, le trait sous le plus bas) ; l'écran « Placer mon logo » déplace les morceaux de la VRAIE page avec la même fonction. Deux écritures de la règle finiraient par lui montrer un en-tête que son client ne reçoit pas (§3).
 
-**L'écran ne redessine pas la page : il la reçoit.** `/api/reglages/papier-a-placer` compose son devis d'exemple sans logo et sans fond peint (`sansPapier`), et rend avec lui les deux blocs de l'en-tête tels que la fabrique les a mesurés (`trace.enTete`). pdf.js la peint sur une toile transparente, coupée en quatre morceaux (gauche, droite, corps, pied) posés sur la couleur de son allure : deux morceaux qui se chevauchent ne se cachent pas, et le fond d'image du lot 2 passera dessous.
+**L'écran ne redessine pas la page : il la reçoit.** `/api/reglages/papier-a-placer` compose son vrai devis (§682 ; au lot 1, c'était un devis d'exemple) sans logo et sans fond peint (`sansPapier`), et rend avec lui les deux blocs de l'en-tête tels que la fabrique les a mesurés (`trace.enTete`). pdf.js la peint sur une toile transparente, coupée en quatre morceaux (gauche, droite, corps, pied) posés sur la couleur de son allure : deux morceaux qui se chevauchent ne se cachent pas, et le fond d'image du lot 2 passera dessous.
 
 **La place s'écrit `null` tant qu'elle est celle d'aujourd'hui**, comme l'allure dont le défaut s'écrit vide : un logo changé demain reprend sa taille du jour au lieu d'une largeur figée. `lirePlaces` relit tout ce qui entre et sort de `doc_places` : une clé inconnue ne passe pas, l'angle se ramène, l'intensité se borne de 0,15 à 1, et ce qui ne se relit pas retombe sur aujourd'hui sans lever. **Sans rien placé, le PDF est identique au point près** : `boite()` rend le rectangle lui-même sans angle, et `rotate` et `opacity` ne sont passés à pdf-lib que hors défaut.
 
@@ -39787,7 +39787,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **La facture fige la place** (`factures.doc_places`, à l'émission), comme l'allure (migration 0074) : `null` veut dire la place d'avant, que toute facture plus ancienne portait, donc aucune reprise de données. L'avoir reprend celle de sa facture.
 
-**Une borne ajoutée contre la planche** : elle ne bornait que la largeur, et son logo d'essai était en largeur. Un logo debout grandi au plus mesurait 2 381 points et envoyait le nom à y = −1 602. Le bas de la boîte, tournée comprise, s'arrête au milieu de la page (`BAS_MAX_EN_TETE`) ; un logo en largeur garde toute la largeur.
+**Une borne ajoutée contre la planche** : elle ne bornait que la largeur, et son logo d'essai était en largeur. Un logo debout grandi au plus mesurait 2 381 points et envoyait le nom à y = −1 602. Le bas de la boîte, tournée comprise, s'arrête au milieu de la page (`BAS_MAX_EN_TETE`) ; un logo en largeur garde toute la largeur (trois pages depuis le §679, qui le laisse sortir du papier).
 
 **Décoché « En tête de page »**, le logo quitte aussi l'écran où il rédige son devis (`devis-complet`), qui se présente comme le papier.
 
@@ -39848,6 +39848,67 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **L'épreuve** : `test-preparation-envoi.ts`, « le jour touché voit une équipe absente, à dix jours comme à treize mois ». Le second jour n'est lu QUE par le verdict : il prouve que la carte couvre les dix-huit mois. Écrit le 8 décembre, pas joué (suite base, elle vide la base) : son rouge sur l'ancien code reste à voir. L'agenda extérieur passe par le même chemin et ne s'éprouve pas sans identifiants.
 
+## §678 : Le fond de page et le texte encadré, la même règle pour l'écran et le papier
+
+**9 décembre 2026, lots 2 et 3 de sa planche du 8** (`appli/logo-a-sa-place.html`), sur son rappel du même jour : *« je t'avais demandé de me coder entièrement la page »*. Le §674 portait le seul logo d'en-tête ; tout le reste de la planche est ici.
+
+**Une colonne de plus seulement, pour une image (migration 0227, étendre seul).** `entreprises.fond_storage_key` et `fond_mime` rangent l'image que « Changer » donne au fond ; NULL, le fond porte son logo. Le texte n'a besoin d'aucune colonne : ses mots et son style vivent dans `doc_places.texte`, et la place du fond dans `doc_places.fond`, la même colonne que le §674.
+
+**`lirePlaces` relit les deux clés, contre une liste fermée.** Le fond se relit comme une image (trois pages au plus par son plus grand côté, l'angle ramené, la visibilité bornée de 3 % à 60 %) ; au doigt, 60 points en restent toujours sur la page, ou sa moitié s'il est plus petit (§679). Le texte, lui, **ne se corrige pas en silence** : une famille inconnue, une couleur illisible, plus de 120 signes, et c'est le texte entier qui n'est pas posé ; seules la taille (6 à 60 points) et l'arc (−100 à 100) se bornent. `fond.autre` ne se croit pas sur parole : `placerLesLogos` l'impose d'après la base (une clé d'image rangée, ou non), sans quoi un écran resté ouvert pourrait annoncer une image qui n'existe plus.
+
+**Éteints, ils se gardent.** `placesAEcrire` ne rend `null` que s'il n'y a ni logo en plus, ni fond, ni texte, même éteints : ce qu'il a écrit et l'image qu'il a choisie l'attendent. « Remettre le logo comme aujourd'hui » éteint le fond et le texte sans effacer ses mots ; `commeAujourdhui` exige les deux éteints.
+
+**Le texte se compose une seule fois, lettre par lettre** (`src/lib/texte-de-la-page.ts`, pure). `composerLeTexte` reçoit la mesure d'une lettre et rend chaque lettre à sa place et à son angle, droite ou sur l'arc, avec le surligné et le souligné qui suivent la courbe. À l'écran, la mesure se lit sur une toile (`measureText`) dans le fichier de police servi par `/api/polices` ; dans le PDF, `widthOfTextAtSize` dans le MÊME fichier. La boîte que le doigt prend à l'écran est donc celle qui pousse l'en-tête du devis : `boite(texteDuDocument(...))` entre dans `regleDeLEnTete` des deux côtés. **Un texte vide ne pousse rien ; le fond ne pousse jamais** (il est derrière).
+
+**Dans le PDF, chaque lettre dans son propre repère** (`concatTransformationMatrix`), tourné de son angle sur l'arc plus celui de la boîte. Le `rotate` de pdf-lib, combiné au `ySkew` de l'italique, écrasait la lettre dès qu'elle tournait. **L'italique est une pente de 14°**, celle que Chrome et Safari donnent à une police qui n'a pas le sien : aucun des vingt fichiers de « Mise en forme » n'en a, et l'écran penche de la même façon. Le surligné se pose en `drawSvgPath` sous les lettres. Le texte va sur la page 1, le fond sur chaque page, juste après le papier. **Une police qui manque ne bloque pas le devis** : le texte s'écrit dans celle du document, et le journal le dit.
+
+**La famille vide est la typographie du document.** Sans typographie choisie, le papier écrit en Helvetica, que l'écran n'a pas : il mesure et dessine avec Arimo, de la même chasse lettre pour lettre (`fichierDuTexte`).
+
+**L'écran « Placer mon logo » reste ouvert sans logo** : le texte et le fond s'y posent, et « Placer sur la page » ne disparaît plus de « Mon logo ». Le rail montre ce qui est allumé (les logos, « Le texte », « Le fond ») ; au doigt, l'ordre est le coin de ce qui est choisi, puis le texte, puis les logos du dernier au premier, puis le fond.
+
+**« Arquer » est un mode, pas un curseur** (sa remarque : *« on le fait sans pouvoir voir ce qui se passe »*). Enfoncé, il choisit le texte et remonte la page sous ses yeux ; le doigt (ou le milieu de deux doigts) qui monte bombe le texte, celui qui descend le creuse, 140 pixels pour aller de droit à plein, aimanté au droit à 4 près ; ↑ et ↓ au clavier font cinq. **L'arc tourne autour du milieu** (`restylerTexte`, ancrage « milieu ») ; un autre style garde le bord qu'il suit (gauche, centre, droite), et une police changée attend son fichier (`quandPret`) avant de remesurer.
+
+**Les outils du texte n'appellent pas de fonction pendant le dessin** (`OutilsDuTexte.tsx`, `Curseur`) : le compilateur de React refuse une fonction qui touche une référence appelée pendant le rendu. Les menus se retrouvent par `data-tx-menu` et `data-tx-liste` dans leur cadre, et `useFichierPret` ne pose plus d'état dans son effet : ce qui est prêt se lit dans l'ensemble des fichiers chargés, l'état ne sert qu'à redessiner.
+
+**L'aperçu de « L'allure » montre les deux** : le texte à l'échelle du premier logo (`apercuDUnAutre`), le fond en part de la page, derrière (`zIndex: -1` dans une feuille `isolation: isolate`). « En fond de page » s'y allume aussi, avec « Changer » et « Mon logo ».
+
+**Rangée comme ses logos** : l'image du fond est servie par `api/fichiers` au seul compte de son entreprise (filtre écrit en clair, la fuite du 29 août), emportée par l'export et la fermeture du compte (`objets-stockes.ts`). « Mon logo » l'efface : rien ne la lit plus. **La facture fige la place du fond et du texte** comme celle du logo (`factures.doc_places`) ; l'image, comme les logos, ne se fige pas.
+
+**Tenu par** `scripts/test-places-du-papier.ts` (69 cas), `scripts/test-texte-de-la-page.ts` (14), `scripts/test-logo-a-sa-place-pdf.ts` (31, dont l'angle, l'arc et l'opacité relus DANS le PDF composé ; le composeur saboté six fois pour les voir rougir), et `scripts/test-placer-mon-logo-e2e.ts`, du doigt jusqu'à la base (texte, gras, police, arc, fond, son image, « Mon logo », L'allure), **écrit et pas encore joué**, comme `test-places-du-papier-db.ts`.
+
+## §679 : Le logo sort du papier, comme le fond ; une seule borne pour les deux images
+
+**9 décembre 2026, sa demande** : *« le logo, si je veux le zoomer en grand et pouvoir le monter et le coller tout en haut, tout à droite, tout à gauche du devis, je dois pouvoir, là je suis bloqué par la taille du carré. Or, des fois, l'image, elle se trouve 2-3 cm à l'intérieur du carré. Donc il faut que je puisse vraiment si je veux couper mon logo en deux parce que je veux le mettre trop en haut, je dois pouvoir. »*
+
+**Ce qui le bloquait** : `bornerTete` tenait la boîte du logo DANS le papier (bord à 0, largeur au plus celle de la page, et une réduction quand la boîte touchait les deux). Son image porte souvent un cadre vide autour du dessin : collée au bord, la boîte laissait le dessin à deux ou trois centimètres du bord, et rien ne permettait d'aller plus loin.
+
+**La racine : une seule borne pour une image posée** (`bornerImage`, `src/lib/places-du-papier.ts`). Le logo et le fond la prennent tous deux ; chacun ne dit que sa largeur la plus petite et le plus bas que son haut puisse descendre.
+
+- **Son plus grand côté fait trois pages au plus** (`COTE_MAX_IMAGE`). Borné sur sa seule largeur, un fond debout montait à douze pages de haut : sa place sortait de ce que la base relit, et il disparaissait au rechargement, sans un mot. Le même défaut attendait le logo.
+- **Elle garde un morceau sur la page, dans chaque sens : 60 points, ou sa moitié si elle est plus petite** (`morceauGarde`). Une garde fixe de 60 points empêchait un logo de 34 points de haut, celui du jour, de toucher le bord du haut : la moitié, c'est *« couper mon logo en deux »* à toutes les tailles, et le doigt le reprend toujours (l'écran le touche sur 44 pixels au moins, et sa poignée revient sur la page, `coinVisible`).
+- **Le logo reste dans l'en-tête** : le haut de sa boîte à 240 points au plus, son bas au-dessus du milieu de la page (`BAS_MAX_EN_TETE`, §674). C'est donc par le haut, la gauche et la droite qu'il sort ; la réduction qui le faisait tenir dans la page est supprimée.
+
+**Le papier coupe, des deux côtés** : la page de « Placer mon logo » est en `overflow-hidden`, et le PDF ne peint rien hors de sa page. Ce qui reste du logo pousse l'en-tête comme un logo entier : `regleDeLEnTete` lit sa boîte, coupée ou non.
+
+**La lecture suit la borne** (`horsDePortee`, partagé par `lirePlace` et `lireFond`). Les bornes tiennent toute place à moins de 2 200 points du papier ; `PORTEE` (deux fois `COTE_MAX_IMAGE`) les couvre, et `test-places-du-papier.ts` le prouve sur trente images, angles et places extrêmes : **toute place que les bornes donnent se relit**. Avant, une place de logo au-delà de deux largeurs ou d'une hauteur de page était refusée, donc une place qu'il avait donnée se serait perdue.
+
+**Le logo des services à la personne reste entier sur le papier** (R7232-19 l'exige sur la pièce) : à côté des siens, il prend leur haut, mais jamais au-dessus du papier (`placeDesServices`).
+
+**Ce qui n'a pas bougé** : le texte encadré reste dans la page, lisible (`bornerTexte`) ; l'aperçu de « L'allure » reste un résumé et ne montre pas la coupe.
+
+**Tenu par** `scripts/test-places-du-papier.ts` (77 cas, dont sept rouges sur l'ancienne règle), `scripts/test-logo-a-sa-place-pdf.ts` (33, dont deux rouges sur l'ancienne règle : le logo posé coupé, le nom sous ce qui en reste ; le logo des services sur le papier), et un cas de `scripts/test-placer-mon-logo-e2e.ts` qui tire le logo au-delà du coin et lit sa place en base, **écrit et pas encore joué**.
+
+## §680 : Sur « Placer mon logo », le logo des services à la personne suit les siens, comme sur le papier
+
+**9 décembre 2026, trouvé en réunissant les deux lots** de « Placer mon logo » (son ordre : *« fusionne l'autre session »*). Le lot de `claude/sleepy-thompson-80as66` compose la page de l'écran sur son dernier devis envoyé (`composerLeDevisAPlacer`), sans ses logos ni le fond peint. Le logo des services à la personne, lui, restait dans la page.
+
+**Pourquoi c'était faux.** Sa place dépend des siens (`placeDesServices`, R7232-19) : sans eux, la fabrique le posait à la première place du jour, c'est-à-dire là où l'écran peint ensuite son logo, dessous. Et il poussait le bloc du nom dans la page de fond, que l'écran pousse une seconde fois par sa propre règle : le nom descendait deux fois. L'exemple d'avant ne le portait pas du tout, et le défaut ne se voyait donc qu'avec un vrai devis aux services à la personne. **Lu dans le code, pas vu à l'écran** : l'écran ne s'ouvre pas ici sans son accord.
+
+**La racine : ce qui se place d'après les logos se pose à l'écran, jamais dans la page de fond.** `composerLeDevisAPlacer` compose sans le logo des services (sa mention reste, elle ne dépend de rien) et le rend à part (`logoDesServices`). `papierPourPlacerLeLogo` le transmet à l'écran avec ses pixels, lus par `tailleDuLogo`, le lecteur même du PDF : une image que le PDF saute, l'écran la saute aussi. `PlacerClient` le pose par `placeDesServices` sur les boîtes de ses logos allumés, à la taille de `taillePourLogo`, et le compte dans `regleDeLEnTete` entre les logos et le texte, dans l'ordre de `document-commun.ts`. Il ne se prend pas du doigt.
+
+**`composerCeDevis` reçoit un habillage entier**, ou le lit lui-même : la retouche par-dessus l'habillage, ajoutée par le même lot, ne savait pas enlever un logo à l'intérieur de `servicesALaPersonne` sans le relire une seconde fois.
+
+**Tenu par** un cas de `scripts/test-placer-sur-le-vrai-devis-db.ts` (aucune image dans la page de fond, le logo rendu à part avec ses pixels), **écrit et pas encore joué**.
 
 ## §681 : La fiche de l'espace regarde le distant sans écrire `origin`, et la mise à jour dit sa vraie raison
 
@@ -39863,7 +39924,28 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **Ce qui reste vrai chez lui jusqu'à la première mise à jour réussie** : son espace porte l'ancienne fiche, et l'allumage peut encore perdre la course. Le bouton « Chercher les dernières corrections » des Réglages joue la mise à jour seule ; une fois passée, les allumages suivants ne se disputent plus rien.
 
-## §682 : Les jours d'école d'un apprenti sont des absences, et sa couleur vit sur le salarié
+## §682 : « Placer mon logo » se joue sur son vrai devis, et jamais sur un exemple
+
+**Sa demande du 9 décembre 2026 au soir** : *« je veux pas un devis d'exemple, je veux le vrai »*. Le lot de `sleepy-thompson` avait posé son dernier devis envoyé, et gardé le devis d'exemple (client inventé, trois lignes factices) pour qui n'en avait envoyé aucun ; un brouillon ne comptait pas.
+
+**La règle, une seule requête** (`papierPourPlacerLeLogo`, `src/server/repositories/devis.ts`) : son dernier devis envoyé ; sans devis envoyé, son dernier brouillon, avec son vrai client et ses lignes, sous le titre « DEVIS (BROUILLON) » qu'il porte ; sans aucun devis, `null`. Un brouillon plus récent ne passe pas devant l'envoyé : l'envoyé est ce que son client a reçu, et un brouillon du matin peut n'avoir encore aucune ligne. **Sans devis, l'écran le dit** (« Faites d'abord un devis : le logo se place sur le vôtre. ») dans la ligne qui disait déjà qu'une page ne s'ouvre pas : un client inventé est ce que `CLAUDE.md` §4 refuse.
+
+**La racine était la place du code.** La page vivait dans `factures.ts` pour la seule raison qu'elle composait l'exemple à partir de la facture d'exemple ; le vrai devis passait par `devis.ts` (`composerLeDevisAPlacer`), appelé de là. L'exemple retiré, la page rejoint le dépôt des devis, en une fonction ; `composerLeDevisAPlacer`, la branche de l'exemple, l'import de `composerDevisPdf` et le `complements` que `exempleAImprimer` ne rendait plus que pour elle disparaissent. « Voir un exemple » (Devis et factures) garde sa facture d'exemple : ce n'est pas l'écran où il place son logo.
+
+**L'épreuve** : `scripts/test-placer-sur-le-vrai-devis-db.ts` (sept cas, sous `atlas_app`) : aucune page sans devis, son brouillon sans devis envoyé, l'envoyé devant un brouillon plus récent, une autre entreprise sans devis n'en voit aucun. Écrite le 9 décembre, pas jouée : la suite vide la base, et attend son « oui » avec la batterie.
+
+
+## §683 : Une page relue par une action ne reprend pas l'état de l'écran
+
+**Trouvé par la batterie du logo, le 9 décembre 2026.** « Arquer » se lâchait avant le geste, et l'écran enregistrait six fois en 2,5 secondes sans qu'on le touche.
+
+**La chaîne.** `placerLogoAction` fait relire L'allure (`revalidatePath`, pour que la flèche y ramène l'aperçu à jour). Next relit alors aussi la page d'où part l'action : « Placer mon logo » reçoit ses logos et ses places en objets neufs. L'effet qui lit la taille des logos dépendait de ces objets : il remettait chaque logo à sa place de départ et le doigt sur le premier logo. Les places changées repartaient à l'enregistrement, qui faisait relire la page, et ainsi de suite tant que l'écran restait ouvert après le premier geste.
+
+**La règle.** Ce que l'écran reçoit du serveur l'amorce une fois. Les logos ne se relisent que s'ils ne sont plus les mêmes (leur clé et leur image, `logosLus` dans `PlacerClient.tsx`). Retirer `revalidatePath` aurait rendu à L'allure son aperçu périmé au retour : la page relue reste, et l'écran n'en reprend rien.
+
+**L'épreuve** : `test-placer-mon-logo-e2e.ts`, cas « Arquer ». Sans un geste, aucun envoi en 2,5 secondes, et « Arquer » tient. Vu rouge (six envois), vert après. Le même cas comparait le coin du texte arqué, qui bouge forcément quand la boîte change de hauteur ; il mesure maintenant son milieu, ce que `restylerTexte` garde.
+
+## §684 : Les jours d'école d'un apprenti sont des absences, et sa couleur vit sur le salarié
 
 Sa planche du 9 décembre 2026 (`appli/soignee/apprentie-ecole.html`), codée sur son « Code ça pas de batterie » : un salarié se dit « En apprentissage » sur sa ligne d'Équipe, ses jours d'école se saisissent dans sa fiche (périodes, calendrier, ou lecture d'un calendrier de CFA), et le planning les peint à sa couleur, comme le férié.
 

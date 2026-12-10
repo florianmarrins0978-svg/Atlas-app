@@ -18,9 +18,13 @@ import { ecrireNumero } from "@/lib/numero-documents";
 import { ACCEPT_PHOTOS_OU_PDF } from "@/lib/exif";
 import { logoPret } from "@/components/atlas/logo-pret";
 import { LOGOS_AU_PLUS, type LogoPose, type PlacesDuPapier } from "@/lib/places-du-papier";
+import Interrupteur from "@/components/atlas/Interrupteur";
 import {
   ajouterLogoAction,
+  basculerFondAction,
+  changerFondAction,
   changerLogoAction,
+  fondSurMonLogoAction,
   majAllureAction,
   reprendreAllurePhotoAction,
   retirerLogoAction,
@@ -83,6 +87,7 @@ export default function AllureClient({
   allureInitiale,
   logosInitiaux,
   placesInitiales,
+  fondInitial,
   entrepriseNom,
   formatNumero,
 }: {
@@ -91,6 +96,8 @@ export default function AllureClient({
   logosInitiaux: LogoPose[];
   /** Où il les a placés, sur l'écran « Placer mon logo ». */
   placesInitiales: PlacesDuPapier | null;
+  /** L'image propre du fond de page, ou `null` : il porte son logo. */
+  fondInitial: string | null;
   entrepriseNom: string;
   /** Le format de ses numéros : l'aperçu le montre à droite du titre. */
   formatNumero: string | null;
@@ -99,9 +106,12 @@ export default function AllureClient({
   // Ses logos et leurs places, tels que chaque geste les rend RELUS en base.
   const [logos, setLogos] = useState<LogoPose[]>(logosInitiaux);
   const [places, setPlaces] = useState<PlacesDuPapier | null>(placesInitiales);
+  const [fondCle, setFondCle] = useState<string | null>(fondInitial);
   // Un seul champ de fichier pour tous les gestes : celui qui l'ouvre dit ce
   // que l'image deviendra. Par défaut, un logo de plus.
-  const cible = useRef<{ geste: "ajouter" } | { geste: "changer"; id: string | null }>({ geste: "ajouter" });
+  const cible = useRef<{ geste: "ajouter" } | { geste: "changer"; id: string | null } | { geste: "fond" }>({
+    geste: "ajouter",
+  });
   const [refus, setRefus] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   const choixImage = useRef<HTMLInputElement | null>(null);
@@ -140,6 +150,9 @@ export default function AllureClient({
     });
   }
 
+  // Le fond porte l'image qu'il lui a donnée, sinon son logo.
+  const imageDuFond = fondCle ?? logos.find((l) => l.id === null)?.cle ?? null;
+
   function suivreLesLogos(r: EtatDesLogos) {
     if (!r.ok) {
       setRefus(r.raison);
@@ -148,6 +161,7 @@ export default function AllureClient({
     setRefus(null);
     setLogos(r.logos);
     setPlaces(r.places);
+    setFondCle(r.fond);
   }
 
   function ouvrirLeChoix(voulu: typeof cible.current) {
@@ -296,6 +310,7 @@ export default function AllureClient({
           allure={allure}
           logos={logos}
           places={places}
+          fond={fondCle}
           nom={entrepriseNom}
           numero={ecrireNumero(formatNumero, "devis", EXEMPLE_NUMERO)}
         />
@@ -330,7 +345,11 @@ export default function AllureClient({
                 formulaire.append("fichier", pret.logo);
                 if (voulu.geste === "changer" && voulu.id) formulaire.append("logo", voulu.id);
                 suivreLesLogos(
-                  voulu.geste === "changer" ? await changerLogoAction(formulaire) : await ajouterLogoAction(formulaire)
+                  voulu.geste === "fond"
+                    ? await changerFondAction(formulaire)
+                    : voulu.geste === "changer"
+                      ? await changerLogoAction(formulaire)
+                      : await ajouterLogoAction(formulaire)
                 );
               });
             }}
@@ -396,18 +415,77 @@ export default function AllureClient({
               Quatre logos au plus.
             </p>
           )}
-          {/* Sa planche du 8 décembre 2026 : il le place lui-même, sur la vraie
-              page. « En haut à gauche » n'est donc plus une règle à lui dire. */}
-          {logos.length > 0 && (
-            <Link
-              href="/reglages/documents/allure/placer"
-              data-atlas="logo-placer"
-              className="mt-3 flex min-h-[48px] w-full items-center justify-center rounded-full text-[15px] font-semibold"
-              style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
-            >
-              Placer sur la page
-            </Link>
+          {/* « En fond de page » (sa planche du 8 décembre 2026) : son logo
+              derrière tout le document, ou une image à lui. */}
+          <div
+            className="mt-3 flex min-h-[60px] items-center justify-between gap-3.5"
+            style={{ boxShadow: `inset 0 1px 0 ${colors.lineSoft}` }}
+          >
+            <span className="text-[16px]">En fond de page</span>
+            <Interrupteur
+              actif={!!places?.fond?.visible}
+              libelle="Le fond de page"
+              repere="fond-de-page"
+              enCours={enCours}
+              onChange={(visible) => demarrer(async () => suivreLesLogos(await basculerFondAction(visible)))}
+            />
+          </div>
+          {places?.fond?.visible && (
+            <div className="flex flex-wrap items-center gap-3 pb-3">
+              <span
+                className="grid h-16 w-16 flex-none place-items-center overflow-hidden rounded-[10px]"
+                style={{ backgroundColor: colors.cream, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
+              >
+                {imageDuFond && (
+                  <Image
+                    src={`/api/fichiers/${imageDuFond}`}
+                    alt="L'image du fond"
+                    width={64}
+                    height={64}
+                    unoptimized
+                    className="h-full w-full object-contain"
+                  />
+                )}
+              </span>
+              <span className="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  data-atlas="fond-changer"
+                  aria-label="Changer l'image du fond"
+                  disabled={enCours}
+                  onClick={() => ouvrirLeChoix({ geste: "fond" })}
+                  className="min-h-[44px] rounded-full px-4 text-[15px] font-semibold"
+                  style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
+                >
+                  Changer
+                </button>
+                {fondCle && logos.some((l) => l.id === null) && (
+                  <button
+                    type="button"
+                    data-atlas="fond-mon-logo"
+                    aria-label="Reprendre mon logo pour le fond"
+                    disabled={enCours}
+                    onClick={() => demarrer(async () => suivreLesLogos(await fondSurMonLogoAction()))}
+                    className="min-h-[44px] rounded-full px-3 text-[16px] font-semibold"
+                    style={{ color: colors.ink }}
+                  >
+                    Mon logo
+                  </button>
+                )}
+              </span>
+            </div>
           )}
+          {/* Sa planche du 8 décembre 2026 : il le place lui-même, sur la vraie
+              page, avec son texte et son fond. « En haut à gauche » n'est donc
+              plus une règle à lui dire. */}
+          <Link
+            href="/reglages/documents/allure/placer"
+            data-atlas="logo-placer"
+            className="mt-1.5 flex min-h-[48px] w-full items-center justify-center rounded-full text-[15px] font-semibold"
+            style={{ color: colors.or, boxShadow: `inset 0 0 0 1.5px ${voile(colors.or, 0.7)}` }}
+          >
+            Placer sur la page
+          </Link>
           <p className="mt-2.5 text-[14px] leading-[1.45]" style={{ color: colors.inkSoft }}>
             PNG ou JPEG, 1,5 Mo au plus.
           </p>

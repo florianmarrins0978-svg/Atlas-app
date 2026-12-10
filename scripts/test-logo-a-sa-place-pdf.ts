@@ -4,7 +4,19 @@ import { decodePDFRawStream, PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber,
 import { composerDevisPdf, type DevisPdfData } from "../src/server/pdf/devis-pdf";
 import { composerFacturePdf, type FacturePdfData } from "../src/server/pdf/facture-pdf";
 import type { TraceDocument } from "../src/server/pdf/document-commun";
-import { boite, HAUTEUR_PAGE, LARGEUR_PAGE, MARGE_PAGE, placeDuJour, type PlacesDuPapier } from "../src/lib/places-du-papier";
+import {
+  boite,
+  fondDuJour,
+  HAUTEUR_PAGE,
+  LARGEUR_PAGE,
+  MARGE_PAGE,
+  placeDuJour,
+  STYLE_DU_TEXTE_DU_JOUR,
+  type PlaceDuLogo,
+  type PlaceDuTexte,
+  type PlacesDuPapier,
+} from "../src/lib/places-du-papier";
+import { SURLIGNEUR } from "../src/lib/mise-en-forme";
 import { mentionServicesALaPersonne } from "../src/lib/services-a-la-personne";
 
 /**
@@ -100,7 +112,18 @@ const FACTURE: FacturePdfData = {
   lignes: [{ libelle: "Taille des haies", quantite: "40", prixUnitaire: "6.00", montant: "240.00" }],
 };
 
-const placee = (tete: Partial<PlacesDuPapier["tete"]>): PlacesDuPapier => ({ tete: { ...placeDuJour(400, 100), ...tete } });
+const placee = (tete: Partial<PlaceDuLogo>): PlacesDuPapier => ({ tete: { ...placeDuJour(400, 100), ...tete } });
+/** Le texte encadré, écrit et allumé, en haut à gauche, sur les marges. */
+const ecrit = (r: Partial<PlaceDuTexte>): PlaceDuTexte => ({
+  ...STYLE_DU_TEXTE_DU_JOUR,
+  valeur: "Paysagiste depuis 1998",
+  taille: 14,
+  x: MARGE_PAGE,
+  t: MARGE_PAGE,
+  a: 0,
+  visible: true,
+  ...r,
+});
 const nomDe = (trace: TraceDocument) => trace.textes.find((t) => t.contenu === "Jardins Démo");
 const referenceDe = (trace: TraceDocument) => trace.textes.find((t) => t.contenu === "Date");
 const traitDeLEnTete = (trace: TraceDocument) => trace.traits.find((t) => t.page === 1 && t.epaisseur === 1.6);
@@ -123,13 +146,7 @@ async function opacitesDuPdf(pdf: Uint8Array): Promise<number[]> {
  * composées : où son coin (0, 0) et son coin (1, 1) tombent sur la page.
  */
 async function imagesDuPdf(pdf: Uint8Array): Promise<{ centre: { x: number; y: number }; angle: number }[]> {
-  const doc = await PDFDocument.load(pdf, { ignoreEncryption: true });
-  const page = doc.getPage(0).node;
-  const contenus = page.Contents();
-  const flux = contenus instanceof PDFArray ? contenus.asArray().map((r) => doc.context.lookup(r)) : [contenus];
-  const texte = flux
-    .map((f) => (f instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(f).decode()).toString("latin1") : ""))
-    .join("\n");
+  const texte = await fluxDeLaPage(pdf, 0);
   const images: { centre: { x: number; y: number }; angle: number }[] = [];
   // Chaque image se pose dans son propre q … Q.
   for (const bloc of texte.split(/\nQ\n|^Q$/m)) {
@@ -143,6 +160,41 @@ async function imagesDuPdf(pdf: Uint8Array): Promise<{ centre: { x: number; y: n
     images.push({ centre, angle: (Math.atan2(m[1], m[0]) * 180) / Math.PI });
   }
   return images;
+}
+
+/** Le flux de dessin d'une page, décodé : sur une pièce `archivable`, il se relit en clair. */
+async function fluxDeLaPage(pdf: Uint8Array, rang: number): Promise<string> {
+  const doc = await PDFDocument.load(pdf, { ignoreEncryption: true });
+  const contenus = doc.getPage(rang).node.Contents();
+  const flux = contenus instanceof PDFArray ? contenus.asArray().map((r) => doc.context.lookup(r)) : [contenus];
+  return flux
+    .map((f) => (f instanceof PDFRawStream ? Buffer.from(decodePDFRawStream(f).decode()).toString("latin1") : ""))
+    .join("\n");
+}
+
+/**
+ * L'angle de chaque lettre posée dans son propre repère (`q … cm q BT`), en
+ * degrés dans le repère du PDF : c'est ce que `poserLeTexte` écrit, et
+ * l'en-tête du document n'en pose aucune ainsi.
+ */
+async function anglesDesLettres(pdf: Uint8Array): Promise<number[]> {
+  const n = "(-?[\\d.]+(?:e[+-]?\\d+)?)";
+  const motif = new RegExp(`${n} ${n} ${n} ${n} ${n} ${n} cm\\s+q\\s+BT`, "g");
+  return [...(await fluxDeLaPage(pdf, 0)).matchAll(motif)].map((m) => (Math.atan2(Number(m[2]), Number(m[1])) * 180) / Math.PI);
+}
+
+/** Le nom des polices que la première page emploie. */
+async function policesDuPdf(pdf: Uint8Array): Promise<string[]> {
+  const doc = await PDFDocument.load(pdf, { ignoreEncryption: true });
+  const polices = doc.getPage(0).node.Resources()?.lookupMaybe(PDFName.of("Font"), PDFDict);
+  if (!polices) return [];
+  return polices.entries().map(([, ref]) => doc.context.lookup(ref, PDFDict).lookup(PDFName.of("BaseFont"))?.toString() ?? "");
+}
+
+/** Combien d'objets le PDF porte : une image ou une police embarquée de trop s'y compte. */
+async function objetsDuPdf(pdf: Uint8Array): Promise<number> {
+  const doc = await PDFDocument.load(pdf, { ignoreEncryption: true });
+  return doc.context.enumerateIndirectObjects().length;
 }
 
 let echecs = 0;
@@ -195,6 +247,29 @@ async function main() {
     assert.equal(trace.textes.find((t) => t.contenu === "Tonte et ramassage")?.page, 1, "la première ligne est partie en page 2");
   });
 
+  // Sa demande du 9 décembre : *« couper mon logo en deux parce que je veux le
+  // mettre trop en haut »*. Le papier coupe ce qui sort ; ce qui reste pousse
+  // l'en-tête comme un logo entier.
+  await cas("collé au-delà du haut et de la gauche : posé coupé par le papier, le nom passe sous ce qui en reste", async () => {
+    // `archivable` : la pièce sans son verrou, dont le flux se relit en clair.
+    const { pdf, trace } = await composerFacturePdf(FACTURE, { logo: LOGO, places: placee({ x: -40, t: -20, w: 300 }), archivable: true });
+    const l = trace.logos[0];
+    assert.ok(Math.abs(l.x + 40) < 0.01, `le logo est revenu dans le papier (x=${l.x})`);
+    assert.ok(Math.abs(l.y + l.hauteur - (HAUTEUR_PAGE + 20)) < 0.01, `le haut du logo est revenu sur la page (y=${l.y + l.hauteur})`);
+    const [image] = await imagesDuPdf(pdf);
+    assert.ok(image, "aucune image dans le PDF");
+    assert.ok(Math.abs(image.centre.x - (-40 + 150)) < 0.01, `centre x ${image.centre.x}`);
+    assert.ok(nomDe(trace)!.y + 9 <= l.y + 0.01, `le nom (y=${nomDe(trace)!.y}) passe sur le logo (bas y=${l.y})`);
+  });
+
+  await cas("coupé par le haut, le logo des services reste entier sur le papier", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, { logo: LOGO, servicesALaPersonne: SAP, places: placee({ x: 100, t: -20, w: 300 }) });
+    const [sien, sap] = trace.logos;
+    assert.ok(sien.y + sien.hauteur > HAUTEUR_PAGE, "le sien n'est pas coupé");
+    assert.ok(sap.y + sap.hauteur <= HAUTEUR_PAGE + 0.01 && sap.y >= 0, `le logo des services sort du papier (haut y=${sap.y + sap.hauteur})`);
+    assert.ok(sap.x >= sien.x + sien.largeur + 12 - 0.01, "le logo des services touche le sien");
+  });
+
   await cas("tourné de 30 degrés : l'image est tournée DANS le PDF, autour du centre qu'il a choisi", async () => {
     const places = placee({ x: 200, t: 60, w: 160, a: 30 });
     // `archivable` : la pièce sans son verrou, dont le flux se relit en clair.
@@ -239,7 +314,7 @@ async function main() {
     const l = trace.logos[0];
     assert.equal(nomDe(trace)!.y, nomDe(sansLogo.trace)!.y);
     // 60 × 15 points : il ne descend pas plus bas que les blocs. On l'agrandit.
-    const grand = await composerDevisPdf(DEVIS, { logo: LOGO, places: { tete: { ...placee({ x: 250, t: 40, w: 100, a: 90 }).tete } } });
+    const grand = await composerDevisPdf(DEVIS, { logo: LOGO, places: placee({ x: 250, t: 40, w: 100, a: 90 }) });
     const lg = grand.trace.logos[0];
     const boiteG = boite({ x: lg.x, t: HAUTEUR_PAGE - lg.y - lg.hauteur, w: lg.largeur, h: lg.hauteur, a: 90 });
     assert.ok(traitDeLEnTete(grand.trace)!.y <= HAUTEUR_PAGE - (boiteG.t + boiteG.h) - 10 - 8 + 0.01, "le trait coupe le logo");
@@ -293,7 +368,7 @@ async function main() {
   // ── Plusieurs logos, sa demande du 9 décembre 2026 ──────────────────────
   const DEUX = "2b7c3e1a-5d4f-4c8b-9a6e-0f1d2c3b4a59";
   const LOGO_DEUX = { octets: pngRouge(200, 100), mime: "image/png" };
-  const avecDeux = (deux: Partial<PlacesDuPapier["tete"]>): PlacesDuPapier => ({
+  const avecDeux = (deux: Partial<PlaceDuLogo>): PlacesDuPapier => ({
     tete: placeDuJour(400, 100),
     autres: { [DEUX]: { ...placeDuJour(200, 100), x: MARGE_PAGE + 148, ...deux } },
   });
@@ -362,6 +437,144 @@ async function main() {
     });
     assert.equal(trace.logos.length, 2);
     assert.ok(Math.abs(trace.logos[1].x - 400) < 0.01);
+  });
+
+  // ── Le fond de page (lot 2) ──────────────────────────────────────────────
+  const LONGUE: FacturePdfData = {
+    ...FACTURE,
+    lignes: Array.from({ length: 70 }, (_, i) => ({ libelle: `Taille ${i + 1}`, quantite: "1", prixUnitaire: "6.00", montant: "6.00" })),
+  };
+  const avecFond = (fond: PlacesDuPapier["fond"]): PlacesDuPapier => ({ ...placee({}), fond });
+
+  await cas("le fond de page est sur chaque page, derrière tout ce qui s'écrit", async () => {
+    const { pdf, trace } = await composerFacturePdf(LONGUE, { logo: LOGO, places: avecFond(fondDuJour(RAPPORT)), archivable: true });
+    assert.ok(trace.pages >= 2, "la facture longue tient sur une page : le cas ne prouve rien");
+    assert.deepEqual(
+      trace.imagesDeFond.map((f) => f.page),
+      Array.from({ length: trace.pages }, (_, i) => i + 1),
+      "une page n'a pas son fond"
+    );
+    for (const f of trace.imagesDeFond) {
+      assert.ok(Math.abs(f.largeur - 360) < 0.01 && Math.abs(f.hauteur - 360 / RAPPORT) < 0.01, "le fond n'a pas sa taille");
+      assert.equal(f.opacite, 0.12);
+    }
+    assert.ok((await opacitesDuPdf(pdf)).some((o) => Math.abs(o - 0.12) < 1e-6), "le fond n'est pas pâli dans le PDF");
+    for (const rang of [0, 1]) {
+      const flux = await fluxDeLaPage(pdf, rang);
+      assert.ok(flux.indexOf(" Do") >= 0 && flux.indexOf(" Do") < flux.indexOf("BT"), `page ${rang + 1} : le fond passe sur le texte`);
+    }
+  });
+
+  await cas("le fond éteint, sans logo, ou sur une image qu'il n'a pas : rien sur le papier", async () => {
+    const eteint = await composerFacturePdf(FACTURE, { logo: LOGO, places: avecFond({ ...fondDuJour(RAPPORT), visible: false }) });
+    assert.equal(eteint.trace.imagesDeFond.length, 0, "le fond éteint est sur le papier");
+    const sansLogo = await composerFacturePdf(FACTURE, { places: { fond: fondDuJour(RAPPORT) } });
+    assert.equal(sansLogo.trace.imagesDeFond.length, 0, "un fond sans image est sur le papier");
+    const sansSonImage = await composerFacturePdf(FACTURE, { logo: LOGO, places: avecFond(fondDuJour(2, true)) });
+    assert.equal(sansSonImage.trace.imagesDeFond.length, 0, "le fond a pris son logo à la place de son image");
+    assert.equal(sansSonImage.trace.logos.length, 1, "le logo est tombé avec le fond");
+  });
+
+  await cas("le fond sur son autre image prend le rapport de celle-ci, et le logo reste le sien", async () => {
+    const autre = { octets: pngRouge(200, 100), mime: "image/png" };
+    const { trace } = await composerFacturePdf(FACTURE, { logo: LOGO, imageDuFond: autre, places: avecFond(fondDuJour(2, true)) });
+    const [f] = trace.imagesDeFond;
+    assert.ok(f, "le fond sur son image n'est pas posé");
+    assert.ok(Math.abs(f.hauteur - 180) < 0.01, `hauteur ${f.hauteur}`);
+    assert.ok(Math.abs(trace.logos[0].hauteur - 136 / RAPPORT) < 0.01, "le logo a pris l'image du fond");
+  });
+
+  await cas("fond éteint et texte vide : la pièce est celle d'avant, au flux et à l'objet près", async () => {
+    const avant = await composerFacturePdf(FACTURE, { logo: LOGO, places: placee({}), archivable: true });
+    const apres = await composerFacturePdf(FACTURE, {
+      logo: LOGO,
+      imageDuFond: LOGO,
+      // Éteint sur son autre image : une image embarquée pour rien se compterait.
+      places: { ...avecFond({ ...fondDuJour(RAPPORT, true), visible: false }), texte: { ...ecrit({}), valeur: "  \n " } },
+      archivable: true,
+    });
+    assert.equal(await fluxDeLaPage(apres.pdf, 0), await fluxDeLaPage(avant.pdf, 0), "le dessin de la page a changé");
+    assert.equal(await objetsDuPdf(apres.pdf), await objetsDuPdf(avant.pdf), "une image ou une police de plus est embarquée");
+    assert.deepEqual(apres.trace, avant.trace);
+  });
+
+  await cas("la feuille de chantier ne porte pas le fond", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, { sansChiffrage: true, logo: LOGO, places: avecFond(fondDuJour(RAPPORT)) });
+    assert.equal(trace.imagesDeFond.length, 0);
+  });
+
+  // ── Le texte encadré (lot 3) ─────────────────────────────────────────────
+  const ECRIT = "Paysagiste depuis 1998";
+  const LETTRES = Array.from(ECRIT).filter((c) => c.trim()).length;
+  const ligneDe = (trace: TraceDocument) => trace.textes.filter((t) => t.contenu === ECRIT);
+
+  await cas("le texte est sur la première page, et le nom passe dessous", async () => {
+    const sans = await composerDevisPdf(DEVIS);
+    const long = await composerFacturePdf(LONGUE, { places: { texte: ecrit({ gras: true }) } });
+    const [ligne, ...deTrop] = ligneDe(long.trace);
+    assert.ok(ligne, "le texte n'est pas sur le papier");
+    assert.equal(deTrop.length, 0, "le texte s'écrit sur plusieurs pages");
+    assert.equal(ligne.page, 1);
+    assert.equal(ligne.gras, true);
+    const { trace } = await composerDevisPdf(DEVIS, { places: { texte: ecrit({}) } });
+    const [enTete] = ligneDe(trace);
+    assert.ok(nomDe(trace)!.y + 22 <= enTete.y - 10 + 0.01, `le nom (y=${nomDe(trace)!.y}) passe sur le texte (y=${enTete.y})`);
+    assert.ok(nomDe(trace)!.y < nomDe(sans.trace)!.y, "le nom n'a pas bougé");
+    assert.ok(traitDeLEnTete(trace)!.y < traitDeLEnTete(sans.trace)!.y, "le trait n'est pas descendu");
+  });
+
+  await cas("le texte éteint, ou allumé sans rien d'écrit : l'en-tête ne bouge pas", async () => {
+    const sans = await composerDevisPdf(DEVIS, { logo: LOGO, places: placee({}) });
+    for (const texte of [ecrit({ visible: false }), ecrit({ valeur: "   " }), ecrit({ valeur: "\n\n" })]) {
+      const { trace } = await composerDevisPdf(DEVIS, { logo: LOGO, places: { ...placee({}), texte } });
+      assert.equal(trace.textes.length, sans.trace.textes.length, `« ${texte.valeur} » a laissé une ligne`);
+      assert.equal(nomDe(trace)!.y, nomDe(sans.trace)!.y, `« ${texte.valeur} » a poussé le nom`);
+      assert.deepEqual(trace.enTete, sans.trace.enTete);
+    }
+  });
+
+  await cas("droit, chaque lettre suit l'angle de sa boîte ; arqué, elles tournent le long de l'arc", async () => {
+    const droit = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { texte: ecrit({}) }, archivable: true })).pdf);
+    assert.equal(droit.length, LETTRES, `${droit.length} lettres posées sur ${LETTRES}`);
+    assert.ok(droit.every((a) => Math.abs(a) < 1e-6), "une lettre d'un texte droit est tournée");
+    const penche = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { texte: ecrit({ a: 20 }) }, archivable: true })).pdf);
+    // Dans le sens des aiguilles à l'écran, donc -20 degrés dans le repère du PDF.
+    assert.ok(penche.every((a) => Math.abs(a + 20) < 1e-6), `angles ${penche.slice(0, 3).join(", ")}`);
+    for (const arc of [60, -60]) {
+      const angles = await anglesDesLettres((await composerFacturePdf(FACTURE, { places: { texte: ecrit({ arc }) }, archivable: true })).pdf);
+      assert.equal(angles.length, LETTRES);
+      const [premiere, derniere] = [angles[0], angles[angles.length - 1]];
+      assert.ok(Math.abs(premiere) > 1 && premiere * derniere < 0, `arc ${arc} : les deux bouts ne penchent pas chacun de son côté (${premiere}, ${derniere})`);
+      assert.ok(Math.sign(premiere) === Math.sign(arc), `arc ${arc} : la première lettre penche du mauvais côté (${premiere})`);
+    }
+  });
+
+  await cas("la police de la mise en forme est embarquée ; inconnue, le texte s'écrit dans celle du document", async () => {
+    const lora = await composerFacturePdf(FACTURE, { places: { texte: ecrit({ famille: "lora" }) } });
+    assert.ok((await policesDuPdf(lora.pdf)).some((n) => /lora/i.test(n)), "Lora n'est pas dans le PDF");
+    assert.equal(ligneDe(lora.trace).length, 1);
+    const sans = await composerFacturePdf(FACTURE, { places: { texte: ecrit({}) } });
+    assert.ok(!(await policesDuPdf(sans.pdf)).some((n) => /lora/i.test(n)), "Lora est embarquée sans avoir été choisie");
+    const inconnue = await composerFacturePdf(FACTURE, { places: { texte: ecrit({ famille: "pas-une-famille" }) } });
+    assert.deepEqual(await policesDuPdf(inconnue.pdf), await policesDuPdf(sans.pdf));
+    assert.equal(ligneDe(inconnue.trace).length, 1);
+  });
+
+  await cas("souligné et surligné sont sur le papier, et seulement quand ils sont choisis", async () => {
+    const taille = 25;
+    const orne = await composerFacturePdf(FACTURE, { places: { texte: ecrit({ taille, souligne: true, surligne: true }) }, archivable: true });
+    assert.ok((await opacitesDuPdf(orne.pdf)).some((o) => Math.abs(o - SURLIGNEUR.opacite) < 1e-6), "le surligné n'est pas dans le PDF");
+    const epaisseurs = [...(await fluxDeLaPage(orne.pdf, 0)).matchAll(/([\d.]+) w\b/g)].map((m) => Number(m[1]));
+    assert.ok(epaisseurs.some((e) => Math.abs(e - 0.06 * taille) < 1e-6), `aucun trait du souligné (${epaisseurs.join(", ")})`);
+    const nu = await composerFacturePdf(FACTURE, { places: { texte: ecrit({ taille }) }, archivable: true });
+    assert.ok(!(await opacitesDuPdf(nu.pdf)).some((o) => Math.abs(o - SURLIGNEUR.opacite) < 1e-6), "un surligné non choisi");
+    const nus = [...(await fluxDeLaPage(nu.pdf, 0)).matchAll(/([\d.]+) w\b/g)].map((m) => Number(m[1]));
+    assert.ok(!nus.some((e) => Math.abs(e - 0.06 * taille) < 1e-6), "un souligné non choisi");
+  });
+
+  await cas("la feuille de chantier ne porte pas le texte", async () => {
+    const { trace } = await composerDevisPdf(DEVIS, { sansChiffrage: true, places: { texte: ecrit({}) } });
+    assert.equal(ligneDe(trace).length, 0);
   });
 
   console.log(echecs ? `\n${echecs} échec(s).` : "\nLe logo arrive à sa place sur le papier.");

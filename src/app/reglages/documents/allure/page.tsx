@@ -48,6 +48,7 @@ export default async function AllurePage() {
         }
         logosInitiaux={logos.logos}
         placesInitiales={logos.places}
+        fondInitial={logos.fond}
         entrepriseNom={entreprise?.nom ?? ""}
         // L'aperçu porte le numéro à droite du titre, comme le PDF, et au
         // format qu'il a choisi.

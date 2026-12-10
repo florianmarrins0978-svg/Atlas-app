@@ -237,7 +237,7 @@ export default async function DevisCompletPage({
         // portait déjà — c'est cet écran-ci qui ne le montrait pas.
         // Décoché « En tête de page » (« Placer mon logo », 9 décembre 2026),
         // le PDF ne le porte plus : cet écran non plus.
-        logo={lirePlaces(entreprise?.docPlaces)?.tete.visible === false ? null : (entreprise?.logoStorageKey ?? null)}
+        logo={lirePlaces(entreprise?.docPlaces)?.tete?.visible === false ? null : (entreprise?.logoStorageKey ?? null)}
         emetteur={{
           nom: entreprise?.nom ?? "",
           adresse: entreprise?.adresse ?? "",

@@ -27,8 +27,6 @@ import type { Ctx } from "./context";
 import { lireDevisQuiFaitFoi } from "./devis";
 import { genererPdfFacture, type FacturePdfData } from "../pdf/facture-pdf";
 import { fabriquerFactureX, pieceDeLaFacture } from "../pdf/facture-x-pdf";
-import { composerDevisPdf } from "../pdf/devis-pdf";
-import type { TraceDocument } from "../pdf/document-commun";
 import { deposerDansLaTransaction, marquerLaPlateformeCoupee, plateformePourDeposer } from "./plateforme-facture";
 import { transmettreALUrssafDansLaTransaction } from "./avance-immediate";
 import type { Refus as RefusDeLaPlateforme } from "../plateformes/api-commune";
@@ -2304,47 +2302,7 @@ async function exempleAImprimer(tx: DbOrTx, entrepriseId: string, maintenant: Da
   // L'attestation des Réglages, comme le reste de l'identité : l'exemple
   // montre ce qu'une facture créée maintenant emporterait.
   const habillage = await habillageDeLaFacture(tx, entrepriseId, identite);
-  return { donnees: donneesFacture(f, exemple.lignes, complements), habillage, complements };
-}
-
-/**
- * LA PAGE DE L'ÉCRAN « PLACER MON LOGO » — sa planche du 8 décembre 2026.
- *
- * **Le vrai devis, jamais un dessin à part** (`CLAUDE.md` §3 bis, *« mets-le
- * moi sur la vraie page »*) : son en-tête, ses conditions et son allure, les
- * lignes de l'exemple. Composé SANS logo et SANS le fond peint : l'écran
- * découpe la page en morceaux, les déplace avec la règle de l'en-tête, et
- * peint lui-même le fond et le logo dessous et dessus.
- *
- * Rend aussi les deux blocs de l'en-tête et son trait, tels que la fabrique
- * les a mesurés (`trace.enTete`) : l'écran ne remesure rien.
- */
-export async function papierPourPlacerLeLogo(
-  ctx: Ctx,
-  maintenant: Date = new Date()
-): Promise<{ pdf: Uint8Array; enTete: NonNullable<TraceDocument["enTete"]>; fond: string }> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const { donnees, habillage, complements } = await exempleAImprimer(tx, ctx.entrepriseId, maintenant);
-    const format = await formatNumeroDe(tx, ctx.entrepriseId);
-    const { pdf, trace } = await composerDevisPdf(
-      {
-        ...donnees,
-        // Le numéro qu'il verrait sur un devis, à son format : la page est celle
-        // d'un devis, pas d'une facture rebaptisée.
-        numeroCommercial: ecrireNumero(format, "devis", {
-          annee: maintenant.getFullYear(),
-          mois: maintenant.getMonth() + 1,
-          numero: 12,
-        }),
-        numeroVersion: 1,
-        statut: "envoye",
-        validiteJours: complements.conditionsReglees.validiteJours,
-      },
-      { allure: habillage.allure, sansPapier: true }
-    );
-    if (!trace.enTete) throw new Error("La fabrique n'a pas tracé l'en-tête du devis d'exemple.");
-    return { pdf, enTete: trace.enTete, fond: (habillage.allure ?? ALLURE_PAR_DEFAUT).fond };
-  });
+  return { donnees: donneesFacture(f, exemple.lignes, complements), habillage };
 }
 
 /**

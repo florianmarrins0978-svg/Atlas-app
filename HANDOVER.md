@@ -2,13 +2,29 @@
 
 ## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : CODÉE SUR `claude/loving-rubin-w9ivtx`, PAS EN LIGNE
 
-`ARCHITECTURE.md` §682, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224) : la batterie attend son « oui », puis `main`. Avant d'y toucher :
+`ARCHITECTURE.md` §684, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224) : la batterie attend son « oui », puis `main`. Avant d'y toucher :
 
 - **un jour d'école est une absence de nature `ecole`** : tout lecteur d'absences le voit déjà. Ne pas en faire une table à part, et ne pas l'ajouter au choix des absences ordinaires (`NATURES_AU_CHOIX`) : elle n'entre que par la fiche de l'apprenti (`remplacerJoursDEcole`, qui ne remplace que l'avenir) ;
 - **la couleur d'un apprenti est sur `equipes.couleur_ecole`**, et arrive à l'écran par `--atlas-etat-ecole-N` (`variablesDesApprentis`, posées dans `CouleursDesEtats` au planning et autour de `VosSalaries` sur Équipe). Jamais une couleur en clair dans un écran ;
 - **qui est à l'école un jour donné : `rangsALEcole`**, et rien d'autre (la case, la légende, la pastille, la fiche du jour la lisent toutes par `ecoleDuJour` dans `PlanningClient`) ;
 - **à éprouver dès son « oui »** : la batterie entière, puis `npm run voir -- /reglages/equipe` et `/planning` avec un salarié allumé ; sur son espace, l'import d'un vrai calendrier de CFA (photo et PDF) ;
 - **`FicheApprenti` passe par `FichePhoto`**, qui a gagné trois réglages facultatifs (`nomAEcrire`, `children`, `aLaPlace`) : sans eux, la fiche de la photo est celle d'avant.
+
+## LE LOGO À SA PLACE, LOTS 2 ET 3, ET « PLACER MON LOGO » SUR SON VRAI DEVIS (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE SANS RÉGRESSION
+
+Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-a-sa-place-lots-2-et-3.md`). Niveau 3 (`drizzle/0227`, devis et facture) : batterie jouée le 10 décembre (base 694 sur 694, navigateur 237 sur 239, les deux rouges venus d'ailleurs, comparés sur `main`). Avant d'y toucher :
+
+- **le texte se compose dans `src/lib/texte-de-la-page.ts`, et nulle part ailleurs** : l'écran et le PDF ne diffèrent que par la mesure d'une lettre (toile ou `fontkit`, le même fichier) ; une seconde composition lui montrerait une boîte que son devis n'a pas ;
+- **`fond.autre` vient de la base** (`placerLesLogos`), jamais de l'écran ;
+- **le logo et le fond n'ont qu'une borne, `bornerImage`** (§679) : trois pages au plus par le plus grand côté, 60 points (ou la moitié) toujours sur la page, et la lecture (`horsDePortee`) couvre tout ce qu'elle donne. Une borne ajoutée ailleurs, à l'écran ou dans le PDF, l'empêcherait de couper son logo comme il l'a demandé ;
+- **éteints, le fond et le texte se gardent** (`placesAEcrire`) : « Remettre » ne doit pas effacer ses mots ;
+- **un style de texte invalide n'est pas corrigé, il n'est pas posé** (`lireTexte`) ; seules la taille et l'arc se bornent ;
+- **dans un composant client, aucune fonction qui touche une référence ne s'appelle pendant le dessin** : un gestionnaire s'écrit en ligne (`onKeyDown={(ev) => auClavier(c, ev)}`), un morceau répété devient un composant (`Curseur`). Le contrôle de style le refuse, à raison ;
+- **« Placer mon logo » n'a plus de devis d'exemple** (§682) : son dernier envoyé, sinon son dernier brouillon, sinon l'écran dit de faire un devis. La page vit dans `devis.ts` (`papierPourPlacerLeLogo`), plus dans `factures.ts` ;
+- **les deux lots de « Placer mon logo » sont réunis sur `claude/epic-turing-mocctu`** (son ordre du 9 décembre au soir : *« fusionne l'autre session »*) : la page noire et son dernier devis envoyé, venus de `claude/sleepy-thompson-80as66`, avec le fond, le texte et le logo hors du papier. **Une seule batterie pour tous**, et `sleepy-thompson` ne part plus seule vers `main` ;
+- **ce que « Placer mon logo » reçoit du serveur l'amorce une fois** (§683) : chaque enregistrement fait relire la page, et un effet qui en reprenait les logos enregistrait en boucle et lâchait « Arquer ». Un effet neuf qui lit `logos` ou `placesInitiales` ne doit rien remettre à zéro ;
+- **le logo des services à la personne n'est jamais peint dans la page de l'écran** (§680) : il suit les siens, et l'écran le pose par `placeDesServices`, comme le PDF. `composerLeDevisAPlacer` le rend à part (`logoDesServices`) ;
+- **joués le 10 décembre** : `test-placer-mon-logo-e2e.ts` (25 cas) et `test-places-du-papier-db.ts`, verts ; les écrans ont été parcourus par les suites, pas regardés à la main.
 
 ## SON ESPACE RESTAIT EN RETARD (9 décembre 2026) : SUR `main` LE 9 DÉCEMBRE, NIVEAU 2 VERT (692 SUITES SUR 692)
 
@@ -80,8 +96,8 @@ Venu de la session 6, sur `main` le 9 décembre avec les sept autres lots (nivea
 - **la règle de l'en-tête vit dans `src/lib/places-du-papier.ts`, et nulle part ailleurs** : l'écran et le PDF l'appellent tous les deux ; une seconde écriture lui montrerait un en-tête que son client ne reçoit pas ;
 - **la place du jour s'écrit `null`**, jamais en clair, et `lirePlaces` relit tout ce qui touche `doc_places` ;
 - **sans rien placé, le PDF ne bouge pas d'un point** : `test-logo-a-sa-place-pdf.ts` le tient, et les empreintes des feuilles de chantier aussi ;
-- **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ;
-- **les lots 2 (fond) et 3 (texte) écriront dans la même colonne**, sous les clés `fond` et `texte` : `lirePlaces` les ignore aujourd'hui, il faudra les y ajouter ;
+- **l'écran reçoit la page, il ne la dessine pas** (`/api/reglages/papier-a-placer`, `sansPapier`, `trace.enTete`) : un changement de l'en-tête du PDF se voit donc tout seul sur « Placer mon logo » ; **et cette page est son dernier devis envoyé** (`composerLeDevisAPlacer`, 9 décembre), l'exemple seulement s'il n'en a envoyé aucun ;
+- **les lots 2 (fond) et 3 (texte) écrivent dans la même colonne**, sous les clés `fond` et `texte`, relues par `lirePlaces` (voir en tête) ;
 - **plusieurs logos (même jour)** : le sien reste dans `entreprises`, les autres dans `logos_documents` (RLS `FORCE`, entreprise écrite en clair dans chaque requête) et leurs places sous `doc_places.autres[id]`. **Un logo en plus sans place n'est pas posé** : c'est ce qui fige la liste des logos d'une facture. Tout passe par `src/server/repositories/logos-documents.ts` (ajouter, changer, retirer avec promotion du suivant, `placerLesLogos`) ;
 - **joué vert dans la batterie du 9 décembre** : `test-placer-mon-logo-e2e.ts`, `test-places-du-papier-db.ts` et `test-fichiers-autorisation-db.ts`. La suite navigateur y a trouvé un vrai défaut : L'allure gardait l'ancien aperçu au retour, corrigé par `revalidatePath` dans `placerLogoAction`. L'écran n'a pas été regardé à la main.
 

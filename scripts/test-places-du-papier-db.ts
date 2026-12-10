@@ -98,6 +98,7 @@ async function main() {
     const brute = { tete: { ...PLACEE.tete, intensite: 7, a: 370, pirate: "x" }, autre: 1 } as unknown as PlacesDuPapier;
     await entreprisesRepo.mettreAJourEntreprise(ctx, { places: brute });
     const lu = (await placesEnBase(ctx)) as PlacesDuPapier;
+    assert.ok(lu.tete, "la place bornée n'est pas en base");
     assert.equal(lu.tete.intensite, 1);
     assert.equal(lu.tete.a, 10);
     assert.deepEqual(Object.keys(lu), ["tete"]);
