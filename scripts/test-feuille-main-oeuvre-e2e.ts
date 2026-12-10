@@ -144,7 +144,11 @@ async function main() {
       assert.equal(await texte('[data-atlas="mo-duree"]'), "2 jours");
       assert.equal(await page.locator('[data-atlas="mo-tarif"]').inputValue(), "280");
       assert.ok((await texte('[data-atlas="feuille-mo"]')).includes("Repris de votre ligne"), "la feuille ne dit pas qu'elle repart de sa ligne");
-      assert.equal(await texte('[data-atlas="mo-valider"]'), "Changer la main d’œuvre");
+      // Sa réponse du 9 décembre 2026 : *« quand c'est sur une ligne main
+      // d'œuvre, pourquoi il y a marqué changer ? C'est ajouter. »* Le mot
+      // change ; le geste, lui, change toujours sa ligne (son choix du
+      // 10 décembre, « Garder le changement »).
+      assert.equal(await texte('[data-atlas="mo-valider"]'), "Ajouter la main d’œuvre");
       await page.click('[data-atlas="mo-hommes-plus"]');
       assert.equal(await texte('[data-atlas="mo-calcul"]'), "3 hommes × 2 jours × 280 €");
       await page.click('[data-atlas="mo-valider"]');

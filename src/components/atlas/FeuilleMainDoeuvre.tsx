@@ -49,7 +49,7 @@ type Props = {
   donnees: DonneesMainOeuvre;
   /**
    * La ligne de son équipe déjà sur la pièce (sa planche du 18 novembre 2026) :
-   * la feuille s'ouvre sur elle, et « Changer la main d’œuvre » la change au
+   * la feuille s'ouvre sur elle, et « Ajouter la main d’œuvre » la change au
    * lieu d'en poser une seconde. Absente (la facture, un devis sans elle) : la
    * feuille repart de la dictée, et la ligne s'ajoute.
    */
@@ -381,13 +381,15 @@ function Contenu({ donnees, saLigne, sesParts, repartition, onValider, onFermer 
                 }
               }}
             >
+              {/* Sur sa ligne, le geste la change, mais le mot reste
+                  « Ajouter » : sa réponse du 9 décembre 2026, *« quand c'est
+                  sur une ligne main d'œuvre, pourquoi il y a marqué changer ?
+                  C'est ajouter »*. */}
               {deSesParts && qui === null
                 ? "Changer la main d’œuvre"
                 : reparti
                   ? "Répartir la main d’œuvre"
-                  : depart && qui === null
-                    ? "Changer la main d’œuvre"
-                    : "Ajouter la main d’œuvre"}
+                  : "Ajouter la main d’œuvre"}
             </PrimaryButton>
             <button
               type="button"
