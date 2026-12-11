@@ -4,6 +4,10 @@
 
 Sa planche du 9 décembre, codée sur son « Code ça pas de batterie » (`ARCHITECTURE.md` §686, `docs/apprentie-ecole-code.md`, migration 0224). Un interrupteur « En apprentissage » par salarié sur Équipe, la fiche de l'apprenti (périodes, calendrier, lecture du calendrier du CFA, « Valider »), ses jours d'école en absences « École » comptées travaillées, et au planning sa couleur dans la case, la légende, les pastilles, les cases à cocher et « Couleurs ». Trois batteries, écrans regardés, et la fiche du jour corrigée (elle listait l'école parmi les absents). **Pas sur `main`** : à la troisième batterie, `test-devis-dictee-videe-e2e` est tombée, et le garde-fou l'a trouvée verte sur `main` une fois, donc « régression nouvelle ». Rejouée trois fois de chaque côté, elle tombe aussi sur `main` seul (une fois sur trois, deux fois sur trois avec le lot, la même ligne restée : « 1 !== 0 »). Le lot attend sur sa branche (`claude/loving-rubin-w9ivtx`) ; voir `TODO.md`. Reste chez lui : la lecture d'un vrai calendrier de CFA, avec une clé.
 
+## LE DEVIS VIDÉ NE RELANCE PLUS SA DICTÉE (11 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS RÉGRESSION
+
+Sa panne du 9 décembre restait vivante quand il passait les questions : vidé, le devis relançait sa dictée, et « Continuer » remettait les lignes. La chaîne range maintenant qu'elle a fait le devis (`notes_vocales.devis_prepare_le`, migration 0228) ; l'indice deviné part. La suite qui tombait une fois sur trois visait deux fois la même croix : corrigée aussi. `ARCHITECTURE.md` §685, `docs/devis-vide-sans-dictee-relancee.md`.
+
 ## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE VERTE
 
 Sa planche choisie le jour même. « Forfait » sous les lignes, un rond à la place de la croix, « Lier N lignes en un forfait » ; une ligne, 1 forfait, au prix de la somme ; « Délier » rend les lignes. Migration 0225. Trois suites vertes (règle, base sous `atlas_app`, navigateur par son geste) ; écran regardé sur téléphone et ordinateur ; PDF relu. Niveau 3 : batterie verte, sur `main` le 10 décembre. `ARCHITECTURE.md` §684, `docs/lier-en-forfait.md`.

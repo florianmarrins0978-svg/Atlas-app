@@ -794,6 +794,7 @@ export default function TravauxSupplementairesClient({
                     <ChiffreSaisi
                       valeur={l.prixUnitaire}
                       aria={`${sansDevis ? "Prix unitaire de la ligne" : "Prix unitaire du travail supplémentaire"} ${i + 1}`}
+                      prix
                       fige={false}
                       placeholder="0,00"
                       onChange={(v) => majLocale(l.id, "prixUnitaire", v)}

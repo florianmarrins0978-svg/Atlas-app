@@ -11,6 +11,15 @@
 - **reste à éprouver sur son espace** : l'import d'un vrai calendrier de CFA (photo et PDF) ;
 - **`FicheApprenti` passe par `FichePhoto`**, qui a gagné trois réglages facultatifs (`nomAEcrire`, `children`, `aLaPlace`) : sans eux, la fiche de la photo est celle d'avant.
 
+## LE DEVIS VIDÉ NE RELANCE PLUS SA DICTÉE (11 décembre 2026)
+
+`ARCHITECTURE.md` §685. Avant d'y toucher :
+
+- **« la dictée a fait son devis » est un FAIT rangé** : `notes_vocales.devis_prepare_le`, posé par `chiffrerEtPreparer` (seulement si des lignes existent), remis à vide par `enregistrerNoteVocale`. `devisAPreparer` le lit ; ne jamais le redéduire des questions ouvertes, qui se recalculent sur le devis ;
+- **une suite qui retire des lignes vise chaque croix par sa ligne** (`[data-glisser-ligne="<id>"]`), jamais `croix.first()` : la ligne retirée reste dans la page tant que le tiroir est ouvert ;
+- **un devis vide dont la dictée ne se relance pas montre la ligne pour écrire** (`LIGNE_OUVERTE`), avec sa croix : ce n'est pas une ligne revenue ;
+- **sans clé, la dictée d'essai pose ses questions** : relancée, elle s'arrête à elles. Un contrôle qui attend des lignes réécrites ne voit donc rien ici ; regarder si la dictée se RELANCE.
+
 ## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE VERTE
 
 Pour reprendre : la règle est `src/lib/lier-en-forfait.ts` ; le dépôt `lierEnForfait` / `delierLeForfait` (`lignes-prix.ts`) relit les lignes en base et écrit tout dans une transaction ; l'écran ne passe que des identifiants (`lierEnForfaitAction`, `delierLeForfaitAction`). Le forfait est une ligne ordinaire : rien d'autre dans l'application n'a eu à changer (§684). Suites : `test-lier-en-forfait.ts`, `test-lier-en-forfait-db.ts`, `test-lier-en-forfait-e2e.ts`. Il manque la batterie (niveau 3), sur son « oui ».

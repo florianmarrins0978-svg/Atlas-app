@@ -2021,6 +2021,7 @@ export default function DevisCompletClient(props: Props) {
                     fige={fige}
                     marqueLigne={l.id}
                     aria={`Montant de la main d’œuvre ${i + 1}`}
+                    prix
                     placeholder="0,00"
                     onChange={(v) => majLigneLocale(l.id, "prixUnitaire", v)}
                     onFini={(fraiche) => {
@@ -2062,6 +2063,7 @@ export default function DevisCompletClient(props: Props) {
                 fige={fige}
                 marqueLigne={l.id}
                 aria={`Prix unitaire ${i + 1}`}
+                prix
                 placeholder="0,00"
                 onChange={(v) => {
                   majLigneLocale(l.id, "prixUnitaire", v);
