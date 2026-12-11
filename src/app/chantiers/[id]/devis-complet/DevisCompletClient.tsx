@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { basculerSautDePageAction } from "@/app/documents/pdf/actions";
 import SautDuDevis from "./SautDuDevis";
 import PiedDuDevis, { type SignatureDuDevis } from "./PiedDuDevis";
-import { colors, font, voile } from "@/lib/design-tokens";
+import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import {
   Cellule,
   ChampNu,
@@ -116,6 +116,9 @@ import {
   changerTauxAcompteAction,
   retirerAcompteAction,
   choisirUnPrixDAchatAction,
+  lierEnForfaitAction,
+  delierLeForfaitAction,
+  type LignesDuDevisApresLeForfait,
 } from "./actions";
 import PrixDAchatDeLaLigne from "./PrixDAchatDeLaLigne";
 import { achatRetenuEnMots, prixDepuisAchat, type PrixAchatCandidat } from "@/lib/prix-achat";
@@ -181,6 +184,8 @@ type Ligne = {
   reponses?: string[];
   /** Le prix d'achat qui l'a chiffrée, en mots, pour lui seul (migration 0188). */
   achatRetenu?: string | null;
+  /** Un forfait qui se délie (migration 0225) : « Délier » s'écrit sous sa description. */
+  forfait?: boolean;
 };
 
 /**
@@ -409,6 +414,14 @@ export default function DevisCompletClient(props: Props) {
    * soulevée est relâchée sans avoir bougé, et c'est elle qui ouvre la feuille.
    */
   const [ligneSaisie, setLigneSaisie] = useState<string | null>(null);
+  /**
+   * LIER DES LIGNES EN UN FORFAIT — sa planche du 9 décembre 2026
+   * (`appli/soignee/devis-lier-en-forfait.html`). `null` : il ne choisit pas ;
+   * sinon les lignes qu'il a touchées, dans l'ordre de ses doigts (le serveur
+   * les remet dans celui du devis, `lierEnForfait`).
+   */
+  const [choixDuForfait, setChoixDuForfait] = useState<string[] | null>(null);
+  const [refusDuForfait, setRefusDuForfait] = useState<string | null>(null);
   // La ligne dont il a rouvert la liste de ses prix d'achat, en touchant le
   // fournisseur écrit dessous ; et ce qui a été refusé, sous la ligne en cause.
   const [achatOuvert, setAchatOuvert] = useState<string | null>(null);
@@ -841,7 +854,9 @@ export default function DevisCompletClient(props: Props) {
   const categoriesAffichees = glisse ? categoriesPendantLeGlisse(categories, glisse.id, glisse.place) : categories;
   const recalerLeGlisse = useGlisserLesLignes(tableauDesLignes, {
     // Un devis parti ne se retouche plus, comme le reste de cet écran.
-    actif: !fige,
+    // Pendant qu'il choisit les lignes d'un forfait, un appui les coche : il
+    // ne doit pas, en plus, les soulever.
+    actif: !fige && choixDuForfait === null,
     onSaisie: setLigneSaisie,
     onSoulever: (id, place) => setGlisse({ id, place, enLAir: true }),
     onPlacer: (place) => setGlisse((g) => (g ? { ...g, place } : g)),
@@ -1292,6 +1307,61 @@ export default function DevisCompletClient(props: Props) {
 
 
   /**
+   * Le forfait lié, ou les lignes déliées : l'écran se recale sur ce que la
+   * base rend, comme pour les retouches dictées. Les lignes viennent du
+   * serveur entières, réponses à sa grille comprises (`versLEcran`).
+   */
+  function poserLesLignesDuServeur(fait: Extract<LignesDuDevisApresLeForfait, { ok: true }>) {
+    setLignes(
+      fait.lignes.map((l) => ({
+        ...l,
+        quantite: chiffreLisible(l.quantite),
+        prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
+      }))
+    );
+  }
+
+  /** Une ligne qui peut entrer dans un forfait : la ligne ouverte d'avance, vide, n'existe pas encore. */
+  const seLie = (l: Ligne) => !estLigneOuverte(l.id) || ligneOuverteAEcrire(l);
+
+  function toucherPourLeForfait(id: string) {
+    setRefusDuForfait(null);
+    setChoixDuForfait((c) => (c === null ? c : c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  }
+
+  /**
+   * « Lier N lignes en un forfait ». **À la suite des écritures en cours** : la
+   * description ou le prix qu'il vient de quitter part d'abord, sans quoi le
+   * forfait additionnerait un prix que la base n'a pas encore reçu.
+   */
+  async function lierLeForfait() {
+    const choisies = lignes.filter((l) => choixDuForfait?.includes(l.id));
+    if (choisies.length < 2) return;
+    const fait = await aLaSuite(async () => {
+      const ids: string[] = [];
+      for (const l of choisies) ids.push(await idEnBase(l));
+      return lierEnForfaitAction(props.chantierId, ids, tauxDuDevis);
+    });
+    if (!fait.ok) {
+      setRefusDuForfait(fait.raison);
+      return;
+    }
+    poserLesLignesDuServeur(fait);
+    setChoixDuForfait(null);
+  }
+
+  const [refusDuDelier, setRefusDuDelier] = useState<{ id: string; raison: string } | null>(null);
+  async function delierLeForfait(id: string) {
+    setRefusDuDelier(null);
+    const fait = await aLaSuite(() => delierLeForfaitAction(props.chantierId, id));
+    if (!fait.ok) {
+      setRefusDuDelier({ id, raison: fait.raison });
+      return;
+    }
+    poserLesLignesDuServeur(fait);
+  }
+
+  /**
    * Les changements dictés, appliqués d'un seul geste.
    *
    * L'écran se recale sur **ce que la base rend**, pas sur ce qu'il espérait :
@@ -1739,6 +1809,10 @@ export default function DevisCompletClient(props: Props) {
           const nomDeLaLigne = l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`;
           const enMain = glisse?.id === l.id;
           const tenue = enMain || ligneSaisie === l.id;
+          const enChoix = choixDuForfait !== null && seLie(l);
+          const choisie = enChoix && choixDuForfait.includes(l.id);
+          // Saisie pour glisser, ou cochée pour un forfait : le même retour sous le doigt.
+          const marquee = ligneSaisie === l.id || choisie;
           return (
           // **Plus de glissement sur le devis** : sa demande du 16 octobre 2026,
           // « il faut totalement retirer le slide pour supprimer une ligne pour
@@ -1791,19 +1865,35 @@ export default function DevisCompletClient(props: Props) {
           <div className="atlas-chute">
           {sautDevant(`ligne:${l.id}`)}
           <div
-            className="grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
+            className="relative grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
             style={{
               borderBottom: `1px solid ${colors.lineSoft}`,
               // Le retour du geste : la ligne se soulève PENDANT l'appui, avant
               // que la feuille s'ouvre. Sans lui, on ne sait pas que l'appui a
               // été compris, et on relâche trop tôt.
-              backgroundColor: ligneSaisie === l.id ? colors.rustTint : undefined,
-              transform: ligneSaisie === l.id ? "scale(0.99)" : undefined,
-              borderRadius: ligneSaisie === l.id ? 6 : undefined,
+              backgroundColor: marquee ? colors.rustTint : undefined,
+              transform: marquee ? "scale(0.99)" : undefined,
+              borderRadius: marquee ? 6 : undefined,
               transition: "background-color .18s, transform .18s",
             }}
             {...arrivee(`ligne:${l.id}`)}
           >
+            {/* **Pendant le choix d'un forfait, toute la ligne se touche** (sa
+                planche du 9 décembre 2026) : un voile transparent la couvre, et
+                le doigt coche au lieu d'ouvrir un champ. Le rond prend la place
+                de la croix, qui ne doit pas retirer une ligne qu'il voulait
+                cocher. */}
+            {enChoix && (
+              <button
+                type="button"
+                role="checkbox"
+                aria-checked={choisie}
+                aria-label={`Lier ${nomDeLaLigne}`}
+                data-atlas="choisir-pour-le-forfait"
+                onClick={() => toucherPourLeForfait(l.id)}
+                className="absolute inset-0 z-10"
+              />
+            )}
             {/* La ligne principale réunit plusieurs travaux, un par ligne
                 (« abattage / broyage / évacuation »). Compter les retours à la
                 ligne ne suffisait pas : un seul travail au libellé long en
@@ -1825,6 +1915,24 @@ export default function DevisCompletClient(props: Props) {
                 className="block w-full border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
                 style={{ color: colors.ink, fontSize: "16px", lineHeight: 1.45 }}
               />
+              {/* « Délier » sous la description du forfait : les lignes reviennent
+                  telles qu'elles étaient (sa planche du 9 décembre 2026). */}
+              {!fige && l.forfait && choixDuForfait === null && (
+                <button
+                  type="button"
+                  data-atlas="delier-le-forfait"
+                  onClick={() => void delierLeForfait(l.id)}
+                  className="mt-1.5 min-h-[32px] text-[13px] font-semibold underline"
+                  style={{ color: colors.rust }}
+                >
+                  Délier
+                </button>
+              )}
+              {refusDuDelier?.id === l.id && (
+                <p role="alert" className="mt-1 text-[13px] leading-[1.45]" style={{ color: colors.alert }}>
+                  {refusDuDelier.raison}
+                </p>
+              )}
               <ReponsesSousLeTravail reponses={l.reponses ?? []} />
               {/* Ses prix d'achat sous la ligne, pour lui seul (planche du
                   20 novembre 2026) : sous la description, là où il tape le
@@ -1856,7 +1964,29 @@ export default function DevisCompletClient(props: Props) {
                   doigt. Sur grand écran, la ligne devient un tableau : 20 px
                   la poseraient sur la colonne Qté, elle s'arrête donc au bord
                   de l'espace entre les deux (`sm:-right-3`, le `sm:gap-3`). */}
-              {!fige && (
+              {/* Le rond, à la place exacte de la croix : sur grand écran, posé
+                  au bout de la ligne, il couvrait le montant. */}
+              {enChoix && (
+                <span
+                  aria-hidden="true"
+                  data-atlas="rond-du-forfait"
+                  className="pointer-events-none absolute -right-5 top-[-3px] z-20 flex w-11 justify-center sm:-right-3"
+                >
+                  <span
+                    className="grid h-[26px] w-[26px] place-items-center rounded-full"
+                    style={
+                      choisie
+                        ? { backgroundColor: colors.plein, color: surPlein }
+                        : { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: "transparent" }
+                    }
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  </span>
+                </span>
+              )}
+              {!fige && choixDuForfait === null && (
                 <button
                   type="button"
                   aria-label={`Retirer ${nomDeLaLigne}`}
@@ -2024,6 +2154,19 @@ export default function DevisCompletClient(props: Props) {
               onClick={() => {
                 setTauxDeLaMainOeuvre(tauxNommes ? categorie.taux : null);
                 setFeuille("mo");
+              }}
+            />
+            {/* « Forfait » à côté de « Main d'œuvre », la même pastille dorée
+                (sa planche du 9 décembre 2026) : un appui, et il touche les
+                lignes à lier. */}
+            <PastilleAjout
+              or
+              icone="lien"
+              libelle="Forfait"
+              repere="choisir-un-forfait"
+              onClick={() => {
+                setRefusDuForfait(null);
+                setChoixDuForfait((c) => (c === null ? [] : null));
               }}
             />
           </div>
@@ -2589,7 +2732,35 @@ export default function DevisCompletClient(props: Props) {
               dessus. Le bouton revient de lui-même dès que le prix est posé.
 
               **Sans flèche**, il l'a dit en toutes lettres. */}
-          {refusDePrix ? (
+          {/* **Pendant le choix d'un forfait, sa barre prend la place de ce
+              bouton**, dans ce même pied (sa planche du 9 décembre 2026) : il
+              réserve déjà la barre d'onglets de son téléphone et s'aligne sur
+              la feuille. Fixée à la fenêtre, elle passait sous les onglets,
+              et sur ordinateur « Choisir la date » dépassait de chaque côté. */}
+          {choixDuForfait !== null ? (
+            <div data-atlas="barre-du-forfait" className="flex flex-col gap-1.5">
+              {refusDuForfait && (
+                <p role="alert" data-atlas="refus-du-forfait" className="text-center text-[13px] leading-[1.45]" style={{ color: colors.alert }}>
+                  {refusDuForfait}
+                </p>
+              )}
+              {/* Le bouton dit combien de lignes partent ensemble ; sous deux, il dit quoi faire. */}
+              <PrimaryButton pleineLargeur repere="lier-le-forfait" disabled={choixDuForfait.length < 2} onClick={() => void lierLeForfait()}>
+                {choixDuForfait.length < 2 ? "Touchez les lignes à lier" : `Lier ${choixDuForfait.length} lignes en un forfait`}
+              </PrimaryButton>
+              <button
+                type="button"
+                onClick={() => {
+                  setChoixDuForfait(null);
+                  setRefusDuForfait(null);
+                }}
+                className="min-h-[36px] text-[13px]"
+                style={{ color: colors.muted }}
+              >
+                Annuler
+              </button>
+            </div>
+          ) : refusDePrix ? (
             <div className="rounded-lg px-4 py-3" style={{ backgroundColor: colors.rustTint }}>
               <p className="text-[13px]" style={{ color: colors.rust }}>
                 {refusDePrix}

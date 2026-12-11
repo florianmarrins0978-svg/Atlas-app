@@ -2,7 +2,7 @@
 
 ## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : EN ATTENTE DE `main` : LE GARDE-FOU REFUSE, À CAUSE D'UNE SUITE DU DEVIS CAPRICIEUSE SUR `main` AUSSI
 
-`ARCHITECTURE.md` §684, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224). **Sur la branche `claude/loving-rubin-w9ivtx`, pas sur `main`** : le garde-fou refuse à cause de `test-devis-dictee-videe-e2e`, capricieuse sur `main` aussi (`TODO.md`, en tête). Avant d'y toucher :
+`ARCHITECTURE.md` §686, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224). **Sur la branche `claude/loving-rubin-w9ivtx`, pas sur `main`** : le garde-fou refuse à cause de `test-devis-dictee-videe-e2e`, capricieuse sur `main` aussi (`TODO.md`, en tête). Avant d'y toucher :
 
 - **un jour d'école est une absence de nature `ecole`** : tout lecteur d'absences le voit déjà. Ne pas en faire une table à part, et ne pas l'ajouter au choix des absences ordinaires (`NATURES_AU_CHOIX`) : elle n'entre que par la fiche de l'apprenti (`remplacerJoursDEcole`, qui ne remplace que l'avenir) ;
 - **la couleur d'un apprenti est sur `equipes.couleur_ecole`**, et arrive à l'écran par `--atlas-etat-ecole-N` (`variablesDesApprentis`, posées dans `CouleursDesEtats` au planning et autour de `VosSalaries` sur Équipe). Jamais une couleur en clair dans un écran ;
@@ -11,6 +11,9 @@
 - **reste à éprouver sur son espace** : l'import d'un vrai calendrier de CFA (photo et PDF) ;
 - **`FicheApprenti` passe par `FichePhoto`**, qui a gagné trois réglages facultatifs (`nomAEcrire`, `children`, `aLaPlace`) : sans eux, la fiche de la photo est celle d'avant.
 
+## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE VERTE
+
+Pour reprendre : la règle est `src/lib/lier-en-forfait.ts` ; le dépôt `lierEnForfait` / `delierLeForfait` (`lignes-prix.ts`) relit les lignes en base et écrit tout dans une transaction ; l'écran ne passe que des identifiants (`lierEnForfaitAction`, `delierLeForfaitAction`). Le forfait est une ligne ordinaire : rien d'autre dans l'application n'a eu à changer (§684). Suites : `test-lier-en-forfait.ts`, `test-lier-en-forfait-db.ts`, `test-lier-en-forfait-e2e.ts`. Il manque la batterie (niveau 3), sur son « oui ».
 ## LE LOGO À SA PLACE, LOTS 2 ET 3, ET « PLACER MON LOGO » SUR SON VRAI DEVIS (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE SANS RÉGRESSION
 
 Le fond de page et le texte encadré, le reste de sa planche (§678, `docs/logo-a-sa-place-lots-2-et-3.md`). Niveau 3 (`drizzle/0227`, devis et facture) : batterie jouée le 10 décembre (base 694 sur 694, navigateur 237 sur 239, les deux rouges venus d'ailleurs, comparés sur `main`). Avant d'y toucher :

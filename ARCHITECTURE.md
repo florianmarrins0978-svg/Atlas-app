@@ -39945,7 +39945,59 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **L'épreuve** : `test-placer-mon-logo-e2e.ts`, cas « Arquer ». Sans un geste, aucun envoi en 2,5 secondes, et « Arquer » tient. Vu rouge (six envois), vert après. Le même cas comparait le coin du texte arqué, qui bouge forcément quand la boîte change de hauteur ; il mesure maintenant son milieu, ce que `restylerTexte` garde.
 
-## §684 : Les jours d'école d'un apprenti sont des absences, et sa couleur vit sur le salarié
+## §684 : Un forfait est une ligne du devis qui garde celles qu'elle remplace
+
+Sa planche du 9 décembre 2026 (`appli/soignee/devis-lier-en-forfait.html`) :
+la dictée pose une ligne par tâche, il touche celles qu'il vend ensemble, et
+elles deviennent UNE ligne, 1 forfait, au prix de leur somme. « Délier » les
+rend.
+
+**Le forfait est une ligne ordinaire de `lignes_prix`**, et c'est ce qui rend
+le geste sûr : le devis du client, son PDF, ses totaux, la facture, l'export
+lisent tous `lignes_prix`, et aucun n'a eu à apprendre ce qu'est un forfait.
+L'autre voie, garder les lignes liées en base et les cacher, aurait obligé
+chacun de ces lecteurs à les écarter, et le premier qui l'oublie compte le
+travail deux fois.
+
+**Les lignes remplacées vivent sur le forfait** (`lignes_du_forfait`, jsonb,
+migration 0225), entières : prix, parts de main d'œuvre, prix repris, prix
+d'achat, mise en forme, prestations dictées, et un forfait lié dans un forfait.
+Une colonne et non une table : elle meurt avec sa ligne, et la RLS de
+`lignes_prix` la couvre. Ce qui ne se relit pas entier ne se délie pas
+(`lireLesLignesDuForfait`) : on ne pose pas sur un devis des prix à moitié lus.
+
+**Ce que la règle tient** (`src/lib/lier-en-forfait.ts`) : la somme exacte en
+`Decimal` ; la part de main d'œuvre du forfait est celle que ses lignes
+portaient (`mainDoeuvreDeLaLigne`), donc « dont main d'œuvre » et le crédit
+d'impôt n'y perdent rien ; une ligne à chiffrer se refuse ; deux TVA se
+refusent ; sans TVA (franchise, sous-traitance), les taux restés sur les
+lignes ne comptent pas.
+
+**Un seul geste ou rien** : le forfait, ses lignes gardées, le déplacement des
+prestations dictées, le retrait des lignes et le nouvel ordre s'écrivent dans
+la même transaction. Les prestations SUIVENT le forfait puis reviennent
+(`lignes_prix_prestations` est unique par prestation, et le retrait d'une
+ligne les aurait emportées en cascade, avec les réponses sous le travail).
+Les lignes rendues prennent un identifiant neuf : un forfait copié ailleurs
+ne peut pas rendre deux fois le même.
+
+**La leçon de prix** : le retrait d'une ligne emporte sa leçon
+(`lecons_prix`, en cascade, 0023). Le forfait et les lignes rendues
+réapprennent par `retenirLecon`, comme un prix tapé ; un forfait est une
+ligne à plusieurs travaux, et `prixAttribuable` décide déjà de ce cas. Un
+refus propre aux forfaits a été écrit, puis retiré : il dupliquait cette règle.
+
+**La barre du choix prend la place de « Choisir la date »**, dans le même pied
+collant. Fixée à la fenêtre, la première version passait sous la barre
+d'onglets de son téléphone et laissait dépasser le bouton vert sur ordinateur
+(vu à la capture). Le rond se pose à la place exacte de la croix : au bout de
+la ligne, il couvrait le montant sur grand écran.
+
+**Écart à la planche, assumé** : la planche effaçait « dont … de main d'œuvre »
+sous le forfait ; l'écran le garde, parce que la part est juste (la somme de
+celles des lignes) et que c'est ce qui explique le prix.
+
+## §686 : Les jours d'école d'un apprenti sont des absences, et sa couleur vit sur le salarié
 
 Sa planche du 9 décembre 2026 (`appli/soignee/apprentie-ecole.html`), codée sur son « Code ça pas de batterie » : un salarié se dit « En apprentissage » sur sa ligne d'Équipe, ses jours d'école se saisissent dans sa fiche (périodes, calendrier, ou lecture d'un calendrier de CFA), et le planning les peint à sa couleur, comme le férié.
 

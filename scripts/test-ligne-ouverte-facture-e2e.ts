@@ -86,13 +86,13 @@ async function main() {
 
   await test("la feuille s'ouvre avec sa première ligne, sans un geste de plus", async () => {
     await ouvrirLaFeuille(page);
-    const cases = page.locator('[data-atlas="ligne-supplement"] textarea');
+    const cases = page.locator('[data-atlas="ligne-supplement"] [role="textbox"]');
     assert.strictEqual(
       await cases.count(),
       1,
       "la facture s'ouvre sans case à écrire : il faut encore appuyer sur « + Ajouter une ligne »"
     );
-    assert.strictEqual(await cases.first().inputValue(), "", "la case ouverte d'avance porte déjà quelque chose");
+    assert.strictEqual(await cases.first().innerText(), "", "la case ouverte d'avance porte déjà quelque chose");
     // **Une boîte de zéro pixel ne prouve rien** : la case doit être là ET
     // visible, sinon ce contrôle rend un vert sur un écran qu'il n'a pas vu.
     const boite = await cases.first().boundingBox();
@@ -108,7 +108,7 @@ async function main() {
     const avant = await lignesEnBase();
     assert.strictEqual(avant.rowCount, 0, `la facture porte déjà ${avant.rowCount} ligne(s), sans un mot écrit`);
 
-    const description = page.locator('[data-atlas="ligne-supplement"] textarea').first();
+    const description = page.locator('[data-atlas="ligne-supplement"] [role="textbox"]').first();
     const prix = page.locator('[data-atlas="ligne-supplement"] input[aria-label^="Prix unitaire"]').first();
     await description.click();
     await prix.click();
@@ -124,7 +124,7 @@ async function main() {
   });
 
   await test("son premier mot fait naître la ligne, une seule fois", async () => {
-    const description = page.locator('[data-atlas="ligne-supplement"] textarea').first();
+    const description = page.locator('[data-atlas="ligne-supplement"] [role="textbox"]').first();
     const prix = page.locator('[data-atlas="ligne-supplement"] input[aria-label^="Prix unitaire"]').first();
     await description.fill("Dépannage arrosage — remplacement électrovanne");
     await description.blur();
@@ -151,13 +151,13 @@ async function main() {
 
   await test("au rechargement, sa ligne — et pas une case de plus", async () => {
     await page.reload({ waitUntil: "networkidle" });
-    const cases = page.locator('[data-atlas="ligne-supplement"] textarea');
+    const cases = page.locator('[data-atlas="ligne-supplement"] [role="textbox"]');
     assert.strictEqual(
       await cases.count(),
       1,
       "une case vide s'ajoute sous son travail : la ligne ouverte revient sur une facture déjà remplie"
     );
-    assert.match(await cases.first().inputValue(), /électrovanne/i, "la ligne écrite ne se retrouve pas au rechargement");
+    assert.match(await cases.first().innerText(), /électrovanne/i, "la ligne écrite ne se retrouve pas au rechargement");
   });
 
   // **CE QUE CETTE SUITE NE MESURE PAS ICI, et il faut le dire.** Qu'une

@@ -27,8 +27,8 @@ import {
   Cellule,
   ChiffreSaisi,
   Colonne,
-  ZoneQuiGrandit,
 } from "../../devis-complet/ChampsDuDevis";
+import { DescriptionMiseEnForme } from "../../devis-complet/DescriptionMiseEnForme";
 import ChampUnite from "../../devis-complet/ChampUnite";
 import {
   ajouterLigneDeFactureAction,
@@ -90,7 +90,7 @@ import type { ReglementEnregistre } from "@/server/repositories/paiements-factur
 type LigneEcran = {
   id: string;
   libelle: string;
-  /** Sa mise en forme, venue du devis (migration 0220) : elle se relit, elle ne s'écrit pas ici. */
+  /** Sa mise en forme (migration 0220) : venue du devis, ou posée ici au bandeau sur un travail en plus. */
   miseEnForme?: unknown;
   quantite: string;
   /** Après Qté, comme sur le devis et sur le papier (0092) — « ml », « m³ »… */
@@ -457,7 +457,7 @@ export default function TravauxSupplementairesClient({
   }
 
   /** La saisie vit à l'écran, la base se met à jour quand le doigt quitte. */
-  function majLocale(id: string, champ: "libelle" | "quantite" | "unite" | "prixUnitaire", valeur: string) {
+  function majLocale(id: string, champ: "quantite" | "unite" | "prixUnitaire", valeur: string) {
     setLignes((liste) =>
       liste.map((l) => {
         if (l.id !== id) return l;
@@ -754,14 +754,21 @@ export default function TravauxSupplementairesClient({
                   className="grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
                   style={{ borderBottom: `1px solid ${colors.lineSoft}` }}
                 >
-                  <ZoneQuiGrandit
-                    valeur={l.libelle}
+                  {/* **LE BANDEAU DU DEVIS, ICI AUSSI — 9 décembre 2026.** Sa
+                      demande : *« quand j'ajoute des travaux en plus sur la
+                      facture, il faut que j'aie la même possibilité »*. La même
+                      case que le devis, et la forme part avec le texte. */}
+                  <DescriptionMiseEnForme
+                    libelle={l.libelle}
+                    miseEnForme={l.miseEnForme}
                     aria={`${sansDevis ? "Description de la ligne" : "Description du travail supplémentaire"} ${i + 1}`}
                     fige={false}
                     placeholder="Ex : dessouchage de la haie"
-                    onChange={(v) => majLocale(l.id, "libelle", v)}
-                    onFini={(fraiche) => persisterLigne(l, { libelle: fraiche })}
-                    className="block w-full resize-none overflow-hidden border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
+                    onChange={(libelle, miseEnForme) =>
+                      setLignes((liste) => liste.map((x) => (x.id === l.id ? { ...x, libelle, miseEnForme } : x)))
+                    }
+                    onFini={(libelle, miseEnForme) => persisterLigne(l, { libelle, miseEnForme })}
+                    className="block w-full border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
                     style={{ color: colors.ink, fontSize: "16px", lineHeight: 1.45 }}
                   />
                   <Cellule libelle="Qté">

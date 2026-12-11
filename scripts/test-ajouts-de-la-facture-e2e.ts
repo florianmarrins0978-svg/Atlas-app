@@ -99,7 +99,7 @@ async function main() {
     const chantierId = page.url().split("/").slice(-2)[0];
     await page.click('[data-atlas="ajouter-travaux-supplementaires"]');
     await page.waitForURL(/travaux-supplementaires/, { timeout: 15_000 });
-    await page.waitForSelector('[data-atlas="ligne-supplement"] textarea', { timeout: 15_000 });
+    await page.waitForSelector('[data-atlas="ligne-supplement"] [role="textbox"]', { timeout: 15_000 });
 
     const lignes = async () =>
       (
@@ -119,13 +119,39 @@ async function main() {
       ).rows[0] as { mo: string | null; remise: string | null };
 
     // La première ligne, celle qui l'attend ouverte : 400 € de taille.
-    const description = page.locator('[data-atlas="ligne-supplement"] textarea').first();
+    const description = page.locator('[data-atlas="ligne-supplement"] [role="textbox"]').first();
     await description.fill("Taille de la haie");
     await description.blur();
     const prix = page.locator('[data-atlas="ligne-supplement"] input[aria-label^="Prix unitaire"]').first();
     await prix.fill("400");
     await prix.blur();
     await quandLaBase(lignes, (l) => l.some((x) => Number(x.montant) === 400));
+
+    // Sa demande du 9 décembre 2026 : *« quand j'ajoute des travaux en plus
+    // sur la facture, il faut que j'aie la même possibilité »* que le bandeau
+    // du devis. On le touche comme lui : la case, tout choisir, « Gras ».
+    await cas("le bandeau du devis s'ouvre sur un travail en plus, et le gras part en base", async () => {
+      await description.click();
+      const bandeau = page.locator("[data-fs-bandeau]");
+      await bandeau.waitFor({ state: "visible", timeout: 10_000 });
+      await page.keyboard.press("ControlOrMeta+A");
+      await bandeau.locator('button[aria-label="Gras"]').click();
+      await prix.click();
+      const forme = async () =>
+        (
+          await pool.query(
+            `SELECT lf.mise_en_forme FROM lignes_facture lf JOIN factures f ON f.id = lf.facture_id
+              WHERE f.chantier_id = $1 AND lf.libelle = 'Taille de la haie'`,
+            [chantierId]
+          )
+        ).rows[0]?.mise_en_forme as { blocs: { bouts: { texte: string; gras?: true }[] }[] } | null | undefined;
+      let lue = await forme();
+      for (let essai = 0; essai < 20 && !JSON.stringify(lue ?? null).includes('"gras":true'); essai++) {
+        await page.waitForTimeout(300);
+        lue = await forme();
+      }
+      assert.deepEqual(lue, { blocs: [{ bouts: [{ texte: "Taille de la haie", gras: true }] }] }, "le gras n'est pas arrivé en base");
+    });
 
     await cas("les ajouts du devis sont des pastilles, et plus des liens dorés", async () => {
       assert.equal(await page.locator('[data-atlas="poser-main-doeuvre"]').count(), 1, "« Main d’œuvre » manque");

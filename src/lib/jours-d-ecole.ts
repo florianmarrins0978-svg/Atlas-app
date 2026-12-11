@@ -259,7 +259,7 @@ export function quiEstALEcole(noms: readonly string[]): string | null {
  * Les absences qu'on règle comme des absences : toutes, sauf l'école.
  *
  * **Les jours d'école se règlent dans la fiche de l'apprenti, et nulle part
- * ailleurs** (`ARCHITECTURE.md` §684). Ils restent des absences pour tout ce qui
+ * ailleurs** (`ARCHITECTURE.md` §686). Ils restent des absences pour tout ce qui
  * compte qui est là ; mais la liste des absences d'Équipe et la feuille
  * « Salarié absent ? » du planning ne les montrent pas. Le 10 décembre 2026, la
  * fiche du jour disait « Absent Léa, journée », croix comprise, juste sous la

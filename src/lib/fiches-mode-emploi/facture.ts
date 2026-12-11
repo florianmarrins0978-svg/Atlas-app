@@ -193,7 +193,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     geste: "Touchez le nom à gauche de la ligne, par exemple « Acompte 30 % », et écrivez ce que c'est.",
     reserve: "Vidé, il reprend le nom proposé.",
     source: R,
-    preuves: ['aria-label="Ce que ce règlement est"'],
+    preuves: ['aria="Ce que ce règlement est"'],
   },
   {
     id: "facture-reglement-retirer",

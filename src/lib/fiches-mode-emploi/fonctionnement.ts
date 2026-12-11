@@ -320,7 +320,7 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
       "sur le devis : la facture le reprend dans ses règlements reçus.",
     source: "src/app/chantiers/[id]/devis-complet/DevisCompletClient.tsx",
     preuves: ['libelle="Ajouter un acompte"'],
-    ailleurs: [{ source: "src/app/chantiers/[id]/facture/ReglementsRecus.tsx", preuves: ['aria-label="Ce que ce règlement est"'] }],
+    ailleurs: [{ source: "src/app/chantiers/[id]/facture/ReglementsRecus.tsx", preuves: ['aria="Ce que ce règlement est"'] }],
     absences: ["factureDeSituation", "facture de situation"],
   },
 

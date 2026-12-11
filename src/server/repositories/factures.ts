@@ -4,6 +4,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
 import { ecrireNumero, numeroDuDevisSurLePapier, repartChaqueAnnee } from "@/lib/numero-documents";
 import { lignesDuDocument } from "@/lib/preparation-devis";
+import { formeDuLibelle } from "@/lib/mise-en-forme";
 import type { DbOrTx } from "../db/client";
 import {
   chantiers,
@@ -1363,6 +1364,8 @@ export async function majLigneDeFacture(
     /** « ml », « m³ »… — vide : aucune. Même colonne que le devis (0092). */
     unite?: string | null;
     tauxTva?: string | null;
+    /** La forme de la description, posée au bandeau comme sur le devis (migration 0220). */
+    miseEnForme?: unknown;
   }
 ): Promise<{ ok: true; montant: string } | Refus> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
@@ -1416,6 +1419,13 @@ export async function majLigneDeFacture(
         prixUnitaire: prixUnitaire.valeur,
         montant,
         ...(champs.unite !== undefined ? { unite: uniteAdmise(champs.unite) } : {}),
+        // **La forme se relit ici, jamais telle qu'elle arrive** : l'action
+        // s'appelle avec l'objet qu'on veut. Seuls les morceaux de la liste
+        // fermée passent, et seulement si leur texte redonne le libellé
+        // (`formeDuLibelle`, la même règle que les lignes du devis).
+        ...(champs.miseEnForme !== undefined
+          ? { miseEnForme: formeDuLibelle(champs.libelle ?? avant.libelle, champs.miseEnForme) }
+          : {}),
         // `undefined` : on ne touche pas au taux. `null` : on le RETIRE, et la
         // ligne retombe sur celui de la facture. Les confondre effacerait le
         // taux à chaque correction de libellé.

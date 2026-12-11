@@ -1,0 +1,208 @@
+import { Decimal } from "decimal.js";
+import { montantDeLaLigne } from "./montant-de-ligne";
+import { mainDoeuvreDeLaLigne } from "./main-doeuvre-devis";
+import { tauxTvaValide } from "./reduction-devis";
+
+/**
+ * LIER DES LIGNES DU DEVIS EN UN FORFAIT — sa planche du 9 décembre 2026
+ * (`appli/soignee/devis-lier-en-forfait.html`), et son « ta planche me va ».
+ *
+ * La dictée pose une ligne par tâche ; il touche celles qu'il veut vendre
+ * ensemble, et elles deviennent UNE ligne : 1 forfait, au prix de leur somme,
+ * chaque tâche sur sa ligne dans la description. « Délier » les rend.
+ *
+ * **Ce que la règle tient, et que rien d'autre ne tient à sa place :**
+ *
+ * | | |
+ * |---|---|
+ * | le total | la somme exacte des montants, en `Decimal` (`montantDeLaLigne`), donc ni le HT ni la TVA ne bougent d'un centime |
+ * | « dont main d'œuvre » | la part du forfait est celle que ses lignes portaient (`mainDoeuvreDeLaLigne`) : le crédit d'impôt de son client n'y perd rien |
+ * | une ligne à chiffrer | refusée : son prix n'existe pas, le forfait en inventerait un (`docs/AGENT.md` §3) |
+ * | deux TVA | refusées : un forfait n'a qu'un taux, et fondre 10 % dans 20 % changerait ce que paie le client |
+ *
+ * Une seule fonction décide, et le serveur la rejoue sur les lignes qu'il lit
+ * en base : l'écran n'envoie que des identifiants (`CLAUDE.md` §3).
+ */
+
+export type LigneALier = {
+  id: string;
+  libelle: string;
+  quantite: string;
+  prixUnitaire: string;
+  aChiffrer?: boolean | null;
+  tauxTva?: string | null;
+  mainDoeuvre?: boolean | null;
+  partMainDoeuvre?: string | null;
+};
+
+export type ForfaitNeuf = {
+  libelle: string;
+  quantite: "1";
+  prixUnitaire: string;
+  unite: "forfait";
+  /** Le taux tel que la première ligne le portait : `null` suit toujours le devis. */
+  tauxTva: string | null;
+  partMainDoeuvre: string | null;
+};
+
+export type ForfaitOuRefus = { ok: true; forfait: ForfaitNeuf } | { ok: false; raison: string };
+
+const NOM_DE_LA_MAIN_DOEUVRE = "Main d’œuvre";
+
+export function forfaitDesLignes(lignes: readonly LigneALier[], tauxDuDevis: string, sansTva = false): ForfaitOuRefus {
+  if (lignes.length < 2) return { ok: false, raison: "Touchez au moins deux lignes à lier." };
+
+  for (const l of lignes) {
+    const montant = new Decimal(montantDeLaLigne(l.quantite, l.prixUnitaire));
+    // La même lecture que l'écran et l'envoi (`ligneAttendSonPrix`) : le
+    // drapeau tombe dès qu'un montant est posé.
+    if (l.aChiffrer && !montant.greaterThan(0)) {
+      return { ok: false, raison: `${nomDeLaTache(l) || "Une ligne"} attend son prix : chiffrez-la avant de la lier.` };
+    }
+  }
+
+  // **Sans TVA (franchise, sous-traitance)**, les taux restés sur les lignes ne
+  // comptent pas : l'écran les montre toutes ensemble, et le devis à zéro.
+  if (!sansTva) {
+    const taux = new Set(lignes.map((l) => tauxTvaValide(l.tauxTva ?? tauxDuDevis) ?? tauxTvaValide(tauxDuDevis)));
+    if (taux.size > 1) {
+      return { ok: false, raison: "Ces lignes ne sont pas à la même TVA : un forfait n'a qu'un taux." };
+    }
+  }
+
+  const total = lignes.reduce((s, l) => s.plus(montantDeLaLigne(l.quantite, l.prixUnitaire)), new Decimal(0));
+  const part = lignes.reduce(
+    (s, l) =>
+      s.plus(
+        mainDoeuvreDeLaLigne({
+          mainDoeuvre: l.mainDoeuvre,
+          montant: montantDeLaLigne(l.quantite, l.prixUnitaire),
+          partMainDoeuvre: l.partMainDoeuvre,
+        })
+      ),
+    new Decimal(0)
+  );
+  const taches = lignes.map(nomDeLaTache).filter((t) => t !== "");
+
+  return {
+    ok: true,
+    forfait: {
+      libelle: taches.length > 0 ? taches.join("\n") : "Forfait",
+      quantite: "1",
+      prixUnitaire: total.toFixed(2),
+      unite: "forfait",
+      tauxTva: sansTva ? null : (lignes[0].tauxTva ?? null),
+      partMainDoeuvre: part.greaterThan(0) ? part.toFixed(2) : null,
+    },
+  };
+}
+
+/** Le texte d'une tâche dans le forfait : sa description, ou « Main d'œuvre » pour la ligne de son équipe laissée vide. */
+function nomDeLaTache(l: LigneALier): string {
+  const dit = l.libelle.trim();
+  if (dit !== "") return dit;
+  return l.mainDoeuvre ? NOM_DE_LA_MAIN_DOEUVRE : "";
+}
+
+/** Le nouvel ordre : le forfait à la place de la première ligne choisie, les autres retirées. */
+export function ordreApresLeForfait(idsEnOrdre: readonly string[], liees: readonly string[], forfaitId: string): string[] {
+  const choisies = new Set(liees);
+  const premiere = idsEnOrdre.findIndex((id) => choisies.has(id));
+  return idsEnOrdre.flatMap((id, i) => (i === premiere ? [forfaitId] : choisies.has(id) ? [] : [id]));
+}
+
+/** Le nouvel ordre après « Délier » : les lignes rendues à la place du forfait. */
+export function ordreApresDelier(idsEnOrdre: readonly string[], forfaitId: string, rendues: readonly string[]): string[] {
+  return idsEnOrdre.flatMap((id) => (id === forfaitId ? [...rendues] : [id]));
+}
+
+/**
+ * UNE LIGNE GARDÉE DANS SON FORFAIT, pour que « Délier » la rende telle
+ * qu'elle était (migration 0225, `lignes_prix.lignes_du_forfait`).
+ *
+ * **Tout ce qui la décrivait, pas seulement son prix** : ses parts de main
+ * d'œuvre, ses prix repris, son prix d'achat, sa mise en forme, et les
+ * prestations dictées qui lui étaient rattachées. Un forfait lié dans un
+ * forfait se garde aussi, et se délie à son tour.
+ */
+export type LigneDuForfait = {
+  libelle: string;
+  miseEnForme: unknown;
+  quantite: string;
+  prixUnitaire: string;
+  unite: string | null;
+  aChiffrer: boolean;
+  tauxTva: string | null;
+  prixAncien: string | null;
+  prixGrille: string | null;
+  mainDoeuvre: boolean;
+  partMainDoeuvre: string | null;
+  joursMainDoeuvre: string | null;
+  partAncienne: string | null;
+  partGrille: string | null;
+  hommesMainDoeuvre: number | null;
+  achatRetenu: string | null;
+  lignesDuForfait: LigneDuForfait[] | null;
+  /** Les prestations dictées rattachées à la ligne, dans leur ordre. */
+  prestations: string[];
+};
+
+/** Une ligne qui porte des lignes lisibles se délie : c'est ce qui montre « Délier » sous elle. */
+export function seDelie(lignesDuForfait: unknown): boolean {
+  return lireLesLignesDuForfait(lignesDuForfait) !== null;
+}
+
+/**
+ * Relit ce que la base garde. **Un contenu qui ne se relit pas entier ne se
+ * délie pas** : rendre des lignes à moitié lues poserait sur son devis des
+ * prix que personne n'a écrits.
+ */
+export function lireLesLignesDuForfait(brut: unknown): LigneDuForfait[] | null {
+  if (!Array.isArray(brut) || brut.length < 2) return null;
+  const lues: LigneDuForfait[] = [];
+  for (const x of brut) {
+    const l = lireUneLigne(x);
+    if (!l) return null;
+    lues.push(l);
+  }
+  return lues;
+}
+
+function lireUneLigne(x: unknown): LigneDuForfait | null {
+  if (typeof x !== "object" || x === null) return null;
+  const o = x as Record<string, unknown>;
+  const texte = (v: unknown) => typeof v === "string";
+  const texteOuNul = (v: unknown) => v === null || typeof v === "string";
+  if (!texte(o.libelle) || !texte(o.quantite) || !texte(o.prixUnitaire)) return null;
+  for (const c of ["unite", "tauxTva", "prixAncien", "prixGrille", "partMainDoeuvre", "joursMainDoeuvre", "partAncienne", "partGrille", "achatRetenu"]) {
+    if (!texteOuNul(o[c])) return null;
+  }
+  if (typeof o.aChiffrer !== "boolean" || typeof o.mainDoeuvre !== "boolean") return null;
+  if (!(o.hommesMainDoeuvre === null || (typeof o.hommesMainDoeuvre === "number" && Number.isInteger(o.hommesMainDoeuvre)))) return null;
+  if (!Array.isArray(o.prestations) || !o.prestations.every(texte)) return null;
+  let dedans: LigneDuForfait[] | null = null;
+  if (o.lignesDuForfait !== null) {
+    dedans = lireLesLignesDuForfait(o.lignesDuForfait);
+    if (!dedans) return null;
+  }
+  return {
+    libelle: o.libelle as string,
+    miseEnForme: o.miseEnForme ?? null,
+    quantite: o.quantite as string,
+    prixUnitaire: o.prixUnitaire as string,
+    unite: o.unite as string | null,
+    aChiffrer: o.aChiffrer,
+    tauxTva: o.tauxTva as string | null,
+    prixAncien: o.prixAncien as string | null,
+    prixGrille: o.prixGrille as string | null,
+    mainDoeuvre: o.mainDoeuvre,
+    partMainDoeuvre: o.partMainDoeuvre as string | null,
+    joursMainDoeuvre: o.joursMainDoeuvre as string | null,
+    partAncienne: o.partAncienne as string | null,
+    partGrille: o.partGrille as string | null,
+    hommesMainDoeuvre: o.hommesMainDoeuvre as number | null,
+    achatRetenu: o.achatRetenu as string | null,
+    lignesDuForfait: dedans,
+    prestations: o.prestations as string[],
+  };
+}

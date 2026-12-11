@@ -79,6 +79,7 @@ export function ZoneQuiGrandit({
   onTouche,
   placeholder,
   aria,
+  repere,
   fige,
   className,
   style,
@@ -88,9 +89,11 @@ export function ZoneQuiGrandit({
   /** Reçoit ce que le CHAMP porte — voir `persisterLigne`, jamais un rendu. */
   onFini: (valeurDuChamp: string) => void;
   /** Le champ prend la main : la note du devis y montre où le client la lira (0163). */
-  onTouche?: () => void;
+  onTouche?: (e: React.FocusEvent<HTMLTextAreaElement>) => void;
   placeholder: string;
   aria: string;
+  /** Le `data-atlas` du champ, quand une suite doit le retrouver. */
+  repere?: string;
   fige: boolean;
   className: string;
   style: React.CSSProperties;
@@ -116,6 +119,7 @@ export function ZoneQuiGrandit({
       readOnly={fige}
       placeholder={placeholder}
       aria-label={aria}
+      data-atlas={repere}
       rows={1}
       onChange={(e) => onChange(e.target.value)}
       onBlur={(e) => onFini(e.currentTarget.value)}

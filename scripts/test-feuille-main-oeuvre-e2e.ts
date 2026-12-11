@@ -144,7 +144,11 @@ async function main() {
       assert.equal(await texte('[data-atlas="mo-duree"]'), "2 jours");
       assert.equal(await page.locator('[data-atlas="mo-tarif"]').inputValue(), "280");
       assert.ok((await texte('[data-atlas="feuille-mo"]')).includes("Repris de votre ligne"), "la feuille ne dit pas qu'elle repart de sa ligne");
-      assert.equal(await texte('[data-atlas="mo-valider"]'), "Changer la main d’œuvre");
+      // Sa réponse du 9 décembre 2026 : *« quand c'est sur une ligne main
+      // d'œuvre, pourquoi il y a marqué changer ? C'est ajouter. »* Le mot
+      // change ; le geste, lui, change toujours sa ligne (son choix du
+      // 10 décembre, « Garder le changement »).
+      assert.equal(await texte('[data-atlas="mo-valider"]'), "Ajouter la main d’œuvre");
       await page.click('[data-atlas="mo-hommes-plus"]');
       assert.equal(await texte('[data-atlas="mo-calcul"]'), "3 hommes × 2 jours × 280 €");
       await page.click('[data-atlas="mo-valider"]');
@@ -292,6 +296,32 @@ async function main() {
         [null, null],
         "une part posée avant l'appui"
       );
+    });
+
+    // **Sa plainte du 9 décembre 2026** : *« la main d'œuvre s'affiche avec
+    // les journées, mais je ne peux pas l'ajouter ; avant c'était possible »*.
+    // Le bouton vivait sous la liste des travaux, hors de l'écran d'un
+    // téléphone : il fallait savoir faire défiler la feuille. Les autres cas
+    // n'y voient rien, `page.click` fait défiler tout seul.
+    await cas("sur un téléphone, le bouton qui ajoute se voit dès l'ouverture, sans faire défiler la feuille", async () => {
+      await page.setViewportSize({ width: 390, height: 664 });
+      try {
+        await page.locator('[data-atlas="feuille-mo"]').evaluate((f) => {
+          for (let e: Element | null = f; e; e = e.parentElement) e.scrollTop = 0;
+        });
+        await page.waitForTimeout(300);
+        const vu = await page.locator('[data-atlas="mo-valider"]').evaluate((b) => {
+          const r = b.getBoundingClientRect();
+          const dessus = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { haut: r.top, bas: r.bottom, hauteur: r.height, ecran: innerHeight, aLui: !!dessus && b.contains(dessus) };
+        });
+        // Une boîte de zéro pixel ne prouve rien (`CLAUDE.md` §5).
+        assert.ok(vu.hauteur > 0, "le bouton n'a pas de hauteur : rien n'est mesuré");
+        assert.ok(vu.bas <= vu.ecran && vu.haut >= 0, `le bouton est hors de l'écran (${Math.round(vu.haut)} à ${Math.round(vu.bas)} px, écran de ${vu.ecran})`);
+        assert.ok(vu.aLui, "le bouton est à l'écran, mais quelque chose le couvre");
+      } finally {
+        await page.setViewportSize({ width: 390, height: 900 });
+      }
     });
 
     await cas("chaque travail reçoit sa part DANS son prix, la quantité ne bouge pas, et la base la garde", async () => {
