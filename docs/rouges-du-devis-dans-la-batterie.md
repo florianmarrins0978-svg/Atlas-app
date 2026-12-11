@@ -34,8 +34,8 @@ jouées seules. Les deux causes sont trouvées et corrigées à la racine.
 | Le devis, processeur saturé | 5 passages sur 5 |
 | Le devis, envois ralentis | 5 sur 5 à 800 ms, 3 sur 3 à 1,5 s |
 | La main d'œuvre, mémoire pleine | « barre » 4 sur 4, « sur une ligne » et « partenaires » verts |
-| Le contrôle du lot | voir plus bas |
+| La batterie complète | **699 suites base sur 699, 242 navigateur sur 242**, types, lint, construction et connexion verts. Zéro erreur. Après la fusion de `main` (le forfait sur la facture), le rejeu de la rencontre : 700 sur 700, vert |
 
 ## Ce qui reste
 
-Rien sur ces deux suites. Le produit n'a pas changé : rien à essayer chez toi.
+Rien sur ces deux suites, sur `main` depuis le 11 décembre. Le produit n'a pas changé : rien à essayer chez toi.
