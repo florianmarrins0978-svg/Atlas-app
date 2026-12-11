@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Lier en un forfait, sur la facture : ce qui a été codé</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="lier-en-un-forfait-sur-la-facture--ce-qui-a-été-codé">Lier en un forfait, sur la facture : ce qui a été codé</h1>
+<p>11 décembre 2026. Sa demande : <em>« on a fait une planche pour ajouter un bouton forfait pour le devis. Et il faudrait aussi qu'il soit pour les factures »</em>. Sa planche <code>soignee/facture-lier-en-forfait.html</code>, et sa réponse : <em>« Oui ça me vas »</em>.</p>
+<h2 id="où-en-est-le-lot">Où en est le lot</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>codé</td>
+<td>oui, sur la branche <code>claude/forfait-sur-la-facture</code></td>
+</tr>
+<tr>
+<td>éprouvé ici</td>
+<td>trois suites vertes, écran regardé sur téléphone et sur ordinateur</td>
+</tr>
+<tr>
+<td>batterie</td>
+<td>700/700 suites base, 242/243 suites navigateur ; le rouge (<code>test-main-oeuvre-sur-une-ligne-e2e.ts</code>) est sans rapport, et vert deux fois rejoué seul</td>
+</tr>
+<tr>
+<td>sur <code>main</code></td>
+<td>oui, poussé après la batterie</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-fait-lécran-point-par-point-de-la-planche">Ce que fait l'écran, point par point de la planche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>La planche</th>
+<th>L'écran</th>
+<th>Fichier</th>
+</tr></thead><tbody>
+<tr>
+<td>« Forfait », pastille dorée à côté de « Main d'œuvre »</td>
+<td>fait, dans chaque TVA</td>
+<td><code>TravauxSupplementairesClient.tsx</code></td>
+</tr>
+<tr>
+<td>un rond par travail en plus, toucher coche</td>
+<td>fait ; pendant le choix, toucher une ligne la coche et n'ouvre aucun champ</td>
+<td><code>ChoixDuForfait.tsx</code></td>
+</tr>
+<tr>
+<td>« Lier N lignes en un forfait », « Annuler »</td>
+<td>fait, au bas de l'écran, au-dessus des onglets</td>
+<td><code>ChoixDuForfait.tsx</code></td>
+</tr>
+<tr>
+<td>une ligne, 1 forfait, au prix de la somme, chaque tâche sur sa ligne</td>
+<td>fait, au centime : la règle du devis, la même fonction</td>
+<td><code>src/lib/lier-en-forfait.ts</code></td>
+</tr>
+<tr>
+<td>« Délier » sous la description</td>
+<td>fait ; les lignes reviennent telles qu'elles étaient, à leur place</td>
+<td><code>factures.ts</code></td>
+</tr>
+<tr>
+<td>la facture faite sans devis</td>
+<td>fait : toutes ses lignes se lient</td>
+<td><code>factures.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-est-refusé">Ce qui est refusé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Le cas</th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>une ligne du devis d'origine</td>
+<td>le client l'a acceptée : elle ne se fond dans rien, même si l'écran l'envoyait</td>
+</tr>
+<tr>
+<td>deux TVA différentes</td>
+<td>un forfait n'a qu'un taux</td>
+</tr>
+<tr>
+<td>une facture déjà partie</td>
+<td>elle ne se retouche plus</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-que-la-planche-et-pourquoi">Ce qui a été fait autrement que la planche, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>le rond</td>
+<td>sur ordinateur, au bout de la ligne, il cachait le montant. Il se pose au bout de la description, comme sur le devis</td>
+</tr>
+<tr>
+<td>l'ordre des lignes</td>
+<td>le devis renumérote tout ; la facture ne touche pas au rang des lignes du devis, pour qu'une reprise du devis ne mélange pas l'ordre du papier</td>
+</tr>
+<tr>
+<td>le rond et la barre</td>
+<td>une seule pièce pour le devis et la facture : un réglage futur ne vaudra plus que pour l'un des deux</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-dit-et-qui-était-faux">Ce qui a été dit et qui était faux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le cas « un prix tapé juste avant de lier entre dans le forfait » devait prouver que le forfait attend l'écriture du prix. <strong>Il ne le prouve pas</strong> : il est resté vert quand la file d'attente était retirée, le serveur d'ici répondant trop vite pour que le défaut se produise. Il prouve le résultat, pas la protection. La protection est en place (<code>aLaSuite</code>), comme sur le devis.</p>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rien qui attende une décision. Le numéro de migration a été pris sur <code>main</code> pendant le travail : la mienne est la 0229.</p>
+</main>
+</body>
+</html>

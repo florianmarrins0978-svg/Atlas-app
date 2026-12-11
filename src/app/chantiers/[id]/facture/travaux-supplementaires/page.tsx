@@ -5,6 +5,7 @@ import { getFacturePourChantier } from "@/server/repositories/factures";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { ligneDeTvaFranchise } from "@/lib/franchise-tva";
 import { jourIso } from "@/lib/jour";
+import { seDelieSurLaFacture } from "@/lib/lier-en-forfait";
 import { getPromesseDuDevis } from "@/server/repositories/devis";
 import { reglementsRecus } from "@/server/repositories/paiements-facture";
 import { donneesDeLaMainOeuvre } from "@/server/chiffrage/main-oeuvre-choisie";
@@ -103,6 +104,7 @@ export default async function TravauxSupplementairesPage({
         montant: l.montant,
         tauxTva: l.tauxTva,
         supplement: l.supplement,
+        forfait: seDelieSurLaFacture(l.lignesDuForfait),
       }))}
     />
   );

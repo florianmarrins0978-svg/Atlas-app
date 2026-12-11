@@ -3178,6 +3178,11 @@ export const lignesFacture = pgTable(
      */
     tauxTva: numeric("taux_tva", { precision: 5, scale: 2 }),
     /** Recopiée du devis (migration 0092) : « 3 ml », pas « 3 ». */
+    /**
+     * Sur la ligne d'un forfait lié ici, les lignes qu'elle a remplacées
+     * (migration 0229, `LigneDeFactureDuForfait`) : « Délier » les rend.
+     */
+    lignesDuForfait: jsonb("lignes_du_forfait"),
     unite: text("unite"),
     ordre: integer("ordre").notNull().default(0),
     /**

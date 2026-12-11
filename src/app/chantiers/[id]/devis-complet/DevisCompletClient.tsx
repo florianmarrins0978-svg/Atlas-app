@@ -14,7 +14,8 @@ import { useRouter } from "next/navigation";
 import { basculerSautDePageAction } from "@/app/documents/pdf/actions";
 import SautDuDevis from "./SautDuDevis";
 import PiedDuDevis, { type SignatureDuDevis } from "./PiedDuDevis";
-import { colors, font, surPlein, voile } from "@/lib/design-tokens";
+import { colors, font, voile } from "@/lib/design-tokens";
+import { BarreDuForfait, RondDuForfait } from "@/components/atlas/ChoixDuForfait";
 import {
   Cellule,
   ChampNu,
@@ -1967,24 +1968,10 @@ export default function DevisCompletClient(props: Props) {
               {/* Le rond, à la place exacte de la croix : sur grand écran, posé
                   au bout de la ligne, il couvrait le montant. */}
               {enChoix && (
-                <span
-                  aria-hidden="true"
-                  data-atlas="rond-du-forfait"
+                <RondDuForfait
+                  choisie={choisie}
                   className="pointer-events-none absolute -right-5 top-[-3px] z-20 flex w-11 justify-center sm:-right-3"
-                >
-                  <span
-                    className="grid h-[26px] w-[26px] place-items-center rounded-full"
-                    style={
-                      choisie
-                        ? { backgroundColor: colors.plein, color: surPlein }
-                        : { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: "transparent" }
-                    }
-                  >
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12.5l4.5 4.5L19 7.5" />
-                    </svg>
-                  </span>
-                </span>
+                />
               )}
               {!fige && choixDuForfait === null && (
                 <button
@@ -2740,28 +2727,15 @@ export default function DevisCompletClient(props: Props) {
               la feuille. Fixée à la fenêtre, elle passait sous les onglets,
               et sur ordinateur « Choisir la date » dépassait de chaque côté. */}
           {choixDuForfait !== null ? (
-            <div data-atlas="barre-du-forfait" className="flex flex-col gap-1.5">
-              {refusDuForfait && (
-                <p role="alert" data-atlas="refus-du-forfait" className="text-center text-[13px] leading-[1.45]" style={{ color: colors.alert }}>
-                  {refusDuForfait}
-                </p>
-              )}
-              {/* Le bouton dit combien de lignes partent ensemble ; sous deux, il dit quoi faire. */}
-              <PrimaryButton pleineLargeur repere="lier-le-forfait" disabled={choixDuForfait.length < 2} onClick={() => void lierLeForfait()}>
-                {choixDuForfait.length < 2 ? "Touchez les lignes à lier" : `Lier ${choixDuForfait.length} lignes en un forfait`}
-              </PrimaryButton>
-              <button
-                type="button"
-                onClick={() => {
-                  setChoixDuForfait(null);
-                  setRefusDuForfait(null);
-                }}
-                className="min-h-[36px] text-[13px]"
-                style={{ color: colors.muted }}
-              >
-                Annuler
-              </button>
-            </div>
+            <BarreDuForfait
+              nombre={choixDuForfait.length}
+              refus={refusDuForfait}
+              onLier={() => void lierLeForfait()}
+              onAnnuler={() => {
+                setChoixDuForfait(null);
+                setRefusDuForfait(null);
+              }}
+            />
           ) : refusDePrix ? (
             <div className="rounded-lg px-4 py-3" style={{ backgroundColor: colors.rustTint }}>
               <p className="text-[13px]" style={{ color: colors.rust }}>

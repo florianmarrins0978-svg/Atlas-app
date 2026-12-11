@@ -40061,3 +40061,37 @@ Sa planche du 9 décembre 2026 (`appli/soignee/apprentie-ecole.html`), codée su
 **La lecture d'un calendrier de CFA ne garde rien** (`lireCalendrierEcoleAction`, `lire-calendrier-ecole.ts`) : le document est lu, ses périodes relues par `lireReponseCalendrierEcole`, montrées, et seules celles qu'il valide s'enregistrent. La planche gardait le document à côté de la fiche ; l'écart est dit dans `docs/apprentie-ecole-code.md`.
 
 **Écarté** : un rythme « chaque semaine » (il peignait les vacances de Noël, CFA fermé ; retiré à sa demande) ; les jours d'école sur l'écran d'envoi au client (`EnvoiAuClient`), qui ne regardent que l'entreprise : le client voit seulement les dates qu'on lui propose, et elles en tiennent déjà compte.
+
+## §687 : Le forfait de la facture reprend la règle du devis, et ne renumérote pas la facture
+
+Sa planche du 11 décembre 2026 (`appli/soignee/facture-lier-en-forfait.html`).
+Le geste du §684 sur l'écran « Travaux en plus ».
+
+**Une règle, deux dépôts.** `forfaitDesLignes` décide du total, du libellé et
+des refus sur les deux pièces. Ce qu'une ligne de facture garde dans son
+forfait est plus court (`LigneDeFactureDuForfait` : ni part de main d'œuvre,
+ni prix d'achat, ni prestation dictée), d'où un second lecteur et une seconde
+colonne (`lignes_facture.lignes_du_forfait`, migration 0229). « dont main
+d'œuvre » est un montant de la facture, et le total ne bouge pas : il n'est
+pas touché.
+
+**Ce qui se lie est ce que `seulesLesLignesCorrigeables` désigne**, la garde
+des autres gestes de la facture : les travaux en plus, ou toutes les lignes
+d'une facture sans devis. Une ligne du devis envoyée par l'écran fait refuser
+le geste entier.
+
+**Le rang des autres lignes ne bouge pas**, contrairement au devis : le
+forfait prend le rang de la première ligne liée, et « Délier » ne fait que
+décaler ce qui suit. Renuméroter toute la facture aurait réécrit le rang des
+lignes du devis, que la reprise du devis recopie avec les siens : deux lignes
+auraient pu partager un rang, et l'ordre du papier aurait tenu au hasard.
+
+**Les écritures des lignes passent par la file** (`aLaSuite`) sur cet écran :
+le doigt qui quitte la case du prix en touchant « Forfait » envoie le prix,
+et le forfait doit l'additionner, pas l'ancien.
+
+**Le rond et la barre sont une seule pièce** (`ChoixDuForfait.tsx`), montée
+par les deux écrans ; seule leur place diffère. Sur la facture, la barre se
+pose dans la colonne fixe au-dessus des onglets : « Revenir à la facture » est
+sous les totaux, hors de l'écran du téléphone quand il touche ses lignes.
+

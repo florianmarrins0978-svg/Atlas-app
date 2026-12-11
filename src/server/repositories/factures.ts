@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, or, sql } from "drizzle-orm";
 import Decimal from "decimal.js";
 import { withEntreprise } from "../db/with-entreprise";
 import { allureDesDocuments, attestationLue, formatNumeroDe, reconfirmerLeSiret } from "./entreprises";
@@ -42,6 +42,11 @@ import { repriseDuDevis } from "../../lib/facture-face-au-devis";
 import { factureNeeSansDevis } from "../../lib/lignes-corrigeables";
 import { pourcentValide, tauxTvaValide, totauxAvecReduction, type LigneRemisable } from "../../lib/reduction-devis";
 import { montantDeLaLigne } from "../../lib/montant-de-ligne";
+import {
+  forfaitDesLignes,
+  lireLesLignesDeFactureDuForfait,
+  type LigneDeFactureDuForfait,
+} from "../../lib/lier-en-forfait";
 import { chiffreCanonique } from "../../lib/chiffre-saisi";
 import { mainDoeuvreApresUnAjout, montantMainDoeuvreValide } from "../../lib/main-doeuvre-devis";
 import { montantDeLaMainOeuvre, type LigneDeMainOeuvre } from "../../lib/feuille-main-oeuvre";
@@ -1469,6 +1474,146 @@ export async function retirerLignesDeFacture(
 
     return { ok: true, retirees: retirees.length };
   });
+}
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * LIER DES TRAVAUX EN PLUS EN UN FORFAIT, ET LES DÉLIER — sa planche du
+ * 11 décembre 2026 (`appli/soignee/facture-lier-en-forfait.html`).
+ *
+ * Le geste du devis (`lierEnForfait`, `lignes-prix.ts`), sur la facture :
+ *
+ * | | |
+ * |---|---|
+ * | ce qui se lie | les lignes que `seulesLesLignesCorrigeables` désigne, et elles seules : ce que le client a accepté sur le devis ne se fond dans rien |
+ * | la règle | `forfaitDesLignes`, rejouée sur les lignes lues ICI : l'écran n'envoie que des identifiants |
+ * | un seul geste | le forfait, ses lignes gardées et le retrait des lignes liées dans la même transaction |
+ * | « dont main d'œuvre » | inchangé : le total ne bouge pas d'un centime, et c'est un montant de la facture, pas des lignes |
+ *
+ * **Le rang des autres lignes ne bouge pas** : le forfait prend celui de la
+ * première ligne liée, et « Délier » décale seulement ce qui suit. Renuméroter
+ * toute la facture aurait réécrit les rangs des lignes du devis, que la
+ * reprise du devis recopie avec les siens.
+ */
+export type LignesDeFactureApresLeForfait =
+  | { ok: true; lignes: (typeof lignesFacture.$inferSelect)[]; ecrites: string[] }
+  | Refus;
+
+export async function lierEnForfaitSurLaFacture(
+  ctx: Ctx,
+  factureId: string,
+  ids: readonly string[]
+): Promise<LignesDeFactureApresLeForfait> {
+  const voulues = [...new Set(ids)];
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const garde = await factureEncoreEnBrouillon(tx, factureId);
+    if (!garde.ok) return garde;
+    const choisies = await tx
+      .select()
+      .from(lignesFacture)
+      .where(
+        and(
+          eq(lignesFacture.factureId, factureId),
+          inArray(lignesFacture.id, voulues),
+          ...seulesLesLignesCorrigeables(garde)
+        )
+      )
+      .orderBy(asc(lignesFacture.ordre), asc(lignesFacture.id));
+    if (choisies.length !== voulues.length) {
+      return { ok: false, raison: "Une de ces lignes n'est plus dans les travaux en plus : rechargez la page." };
+    }
+    const [f] = await tx.select({ tauxTva: factures.tauxTva }).from(factures).where(eq(factures.id, factureId)).limit(1);
+    // Une ligne de facture n'a pas de drapeau « à chiffrer » : son prix est
+    // celui qu'il a tapé, zéro compris, comme l'écran l'affiche.
+    const regle = forfaitDesLignes(choisies, f.tauxTva, garde.sansTva);
+    if (!regle.ok) return regle;
+
+    const gardees: LigneDeFactureDuForfait[] = choisies.map((l) => ({
+      libelle: l.libelle,
+      miseEnForme: l.miseEnForme ?? null,
+      quantite: l.quantite,
+      prixUnitaire: l.prixUnitaire,
+      unite: l.unite,
+      tauxTva: l.tauxTva,
+      lignesDuForfait: lireLesLignesDeFactureDuForfait(l.lignesDuForfait),
+    }));
+    const forfait = regle.forfait;
+    const [pose] = await tx
+      .insert(lignesFacture)
+      .values({
+        entrepriseId: ctx.entrepriseId,
+        factureId,
+        libelle: forfait.libelle,
+        quantite: forfait.quantite,
+        prixUnitaire: forfait.prixUnitaire,
+        montant: montantDeLaLigne(forfait.quantite, forfait.prixUnitaire),
+        unite: forfait.unite,
+        tauxTva: garde.sansTva ? TAUX_SANS_TVA : forfait.tauxTva,
+        ordre: choisies[0].ordre,
+        supplement: !factureNeeSansDevis(garde),
+        lignesDuForfait: gardees,
+      })
+      .returning({ id: lignesFacture.id });
+    await tx.delete(lignesFacture).where(and(eq(lignesFacture.factureId, factureId), inArray(lignesFacture.id, voulues)));
+    return { ok: true, lignes: await lignesDeLaFacture(tx, factureId), ecrites: [pose.id] };
+  });
+}
+
+export async function delierLeForfaitDeLaFacture(
+  ctx: Ctx,
+  factureId: string,
+  forfaitId: string
+): Promise<LignesDeFactureApresLeForfait> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const garde = await factureEncoreEnBrouillon(tx, factureId);
+    if (!garde.ok) return garde;
+    const [forfait] = await tx
+      .select()
+      .from(lignesFacture)
+      .where(
+        and(eq(lignesFacture.factureId, factureId), eq(lignesFacture.id, forfaitId), ...seulesLesLignesCorrigeables(garde))
+      )
+      .limit(1);
+    if (!forfait) return { ok: false, raison: "Ce forfait n'est plus sur la facture : rechargez la page." };
+    const gardees = lireLesLignesDeFactureDuForfait(forfait.lignesDuForfait);
+    if (!gardees) return { ok: false, raison: "Les lignes de ce forfait ne sont plus lisibles : il ne se délie pas." };
+
+    // Ce qui suit le forfait recule d'autant de rangs qu'il rend de lignes en
+    // plus : l'ordre relatif de toute la facture est gardé.
+    await tx
+      .update(lignesFacture)
+      .set({ ordre: sql`${lignesFacture.ordre} + ${gardees.length - 1}` })
+      .where(and(eq(lignesFacture.factureId, factureId), gt(lignesFacture.ordre, forfait.ordre)));
+    const rendues = await tx
+      .insert(lignesFacture)
+      .values(
+        gardees.map((g, rang) => ({
+          entrepriseId: ctx.entrepriseId,
+          factureId,
+          libelle: g.libelle,
+          miseEnForme: g.miseEnForme ?? undefined,
+          quantite: g.quantite,
+          prixUnitaire: g.prixUnitaire,
+          montant: montantDeLaLigne(g.quantite, g.prixUnitaire),
+          unite: g.unite,
+          tauxTva: garde.sansTva ? TAUX_SANS_TVA : g.tauxTva,
+          ordre: forfait.ordre + rang,
+          supplement: forfait.supplement,
+          lignesDuForfait: g.lignesDuForfait,
+        }))
+      )
+      .returning({ id: lignesFacture.id });
+    await tx.delete(lignesFacture).where(and(eq(lignesFacture.id, forfaitId), eq(lignesFacture.factureId, factureId)));
+    return { ok: true, lignes: await lignesDeLaFacture(tx, factureId), ecrites: rendues.map((r) => r.id) };
+  });
+}
+
+async function lignesDeLaFacture(tx: DbOrTx, factureId: string) {
+  return tx
+    .select()
+    .from(lignesFacture)
+    .where(eq(lignesFacture.factureId, factureId))
+    .orderBy(asc(lignesFacture.ordre), asc(lignesFacture.id));
 }
 
 export async function majEcheanceFacture(
