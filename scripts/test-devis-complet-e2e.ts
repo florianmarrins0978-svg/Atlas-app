@@ -154,7 +154,7 @@ async function main() {
 
   const lireEntreprise = () =>
     pool.query(
-      `SELECT e.iban, e.siret FROM entreprises e
+      `SELECT e.iban, e.siret, e.siret_a_confirmer FROM entreprises e
        JOIN chantiers c ON c.entreprise_id = e.id WHERE c.id = $1`,
       [chantierId]
     );
@@ -180,31 +180,33 @@ async function main() {
   const siret = page.getByLabel("SIREN / SIRET");
   await siret.fill("123 456 782 00010");
   await siret.blur();
-  await page.waitForTimeout(800);
 
-  // **On RELIT la base jusqu'à ce qu'elle ait reçu, au lieu d'attendre 800 ms.**
-  // Le champ rend la main dès le doigt levé et laisse l'enregistrement partir
-  // derrière lui. Huit cents millisecondes suffisent quand cette suite est jouée
-  // seule ; sous la batterie, la lecture arrivait avant l'écriture et trouvait
-  // l'IBAN du jeu de démonstration — le contrôle accusait alors l'en-tête de
-  // l'entreprise, qui n'y était pour rien. Attendre ce qu'on affirme, jamais une
-  // durée (`test-prix-e2e.ts`, même remède).
-  let entreprise = await lireEntreprise();
-  for (const essai of [1, 2, 3, 4]) {
-    if (entreprise.rows[0]?.iban === "FR76 3000 1000 0100 0000 0000 123") break;
-    await page.waitForTimeout(essai * 400);
-    entreprise = await lireEntreprise();
-  }
+  // **On RELIT la base jusqu'à ce qu'elle ait reçu, au lieu d'attendre une
+  // durée.** Le champ rend la main dès le doigt levé et laisse l'enregistrement
+  // partir derrière lui. Sous la batterie, la lecture arrivait avant l'écriture
+  // et accusait l'en-tête de l'entreprise, qui n'y était pour rien
+  // (`test-prix-e2e.ts`, même remède). **Et l'attente couvre tout ce qui est
+  // affirmé** : elle ne guettait que l'IBAN, et le SIRET, écrit par une autre
+  // case juste après, était lu dans la foulée. Ralentis de 800 ms par envoi,
+  // les deux arrivent, le SIRET 0,6 s plus tard : la suite tombait sur lui
+  // (11 décembre 2026).
+  const entreprise = await attendreEnBase(
+    lireEntreprise,
+    (r) =>
+      r.rows[0]?.iban === "FR76 3000 1000 0100 0000 0000 123" &&
+      r.rows[0]?.siret === "123 456 782 00010" &&
+      r.rows[0]?.siret_a_confirmer === true
+  );
   assert.equal(entreprise.rows[0].iban, "FR76 3000 1000 0100 0000 0000 123", "L'IBAN n'a pas été enregistré.");
   assert.equal(entreprise.rows[0].siret, "123 456 782 00010", "Le SIRET n'a pas été enregistré.");
   // Un SIRET neuf attend le registre (migration 0196), qui ne connaît pas ce
   // numéro d'essai : le drapeau se lève. On le rabat ensuite, sans quoi les
   // suites qui envoient un devis depuis ce compte s'arrêteraient sur lui.
-  const drapeau = await pool.query(
-    `SELECT e.siret_a_confirmer AS a FROM entreprises e JOIN chantiers c ON c.entreprise_id = e.id WHERE c.id = $1`,
-    [chantierId]
+  assert.equal(
+    entreprise.rows[0].siret_a_confirmer,
+    true,
+    "Le SIRET neuf n'attend pas le registre : ses devis partiraient sans lui."
   );
-  assert.equal(drapeau.rows[0]?.a, true, "Le SIRET neuf n'attend pas le registre : ses devis partiraient sans lui.");
   await pool.query(
     `UPDATE entreprises SET siret_a_confirmer = false WHERE id = (SELECT entreprise_id FROM chantiers WHERE id = $1)`,
     [chantierId]
@@ -220,7 +222,6 @@ async function main() {
   await page.getByLabel("Quantité 1").blur();
   await remplacer(page.getByLabel("Prix unitaire 1"), "250");
   await page.getByLabel("Prix unitaire 1").blur();
-  await page.waitForTimeout(900);
 
   // Le total de la ligne se calcule sous ses yeux : 3 × 250 = 750.
   assert.ok(
@@ -228,9 +229,23 @@ async function main() {
     "Le total de la ligne (3 × 250 €) ne s'affiche pas : le patron ne voit pas ce qu'il écrit."
   );
 
-  const ligne = await pool.query(
-    `SELECT libelle, quantite, prix_unitaire, montant FROM lignes_prix WHERE chantier_id = $1`,
-    [chantierId]
+  // **La base reçoit les trois cases À LA SUITE, pas en même temps** : la
+  // création de la ligne, puis la quantité, puis le prix, chacune après la
+  // précédente (`aLaSuite`, `DevisCompletClient.tsx`). Le total, lui, s'affiche
+  // à l'instant. Lue 900 ms après le prix, la base n'avait encore rien sous la
+  // batterie du 11 décembre 2026 (« 0 !== 1 »). Ralentie à 800 ms par envoi, la
+  // ligne arrive entière en 3,5 s, et aucune case ne se perd : c'était la
+  // lecture qui tombait trop tôt, pas l'écriture.
+  const ligne = await attendreEnBase(
+    () =>
+      pool.query(`SELECT libelle, quantite, prix_unitaire, montant FROM lignes_prix WHERE chantier_id = $1`, [
+        chantierId,
+      ]),
+    (r) =>
+      r.rowCount === 1 &&
+      r.rows[0].quantite === "3.00" &&
+      r.rows[0].prix_unitaire === "250.00" &&
+      r.rows[0].montant === "750.00"
   );
   assert.equal(ligne.rowCount, 1, "La ligne n'a pas été enregistrée.");
   assert.equal(ligne.rows[0].quantite, "3.00", `Quantité enregistrée : ${ligne.rows[0].quantite}`);
@@ -257,7 +272,18 @@ async function main() {
   const conditions = page.getByLabel("Notes et conditions");
   await conditions.fill("Acompte de 30 % à la signature, solde à réception des travaux.");
   await conditions.blur();
-  await page.waitForTimeout(900);
+  // **Reçues AVANT de quitter la page.** La page est rechargée juste après :
+  // une écriture encore en route serait coupée par le rechargement, et le
+  // contrôle du bas accuserait la régénération du devis, qui n'y serait pour
+  // rien.
+  const conditionsRecues = await attendreEnBase(
+    () => pool.query(`SELECT conditions_paiement FROM devis WHERE chantier_id = $1`, [chantierId]),
+    (r) => /Acompte de 30 %/.test(r.rows[0]?.conditions_paiement ?? "")
+  );
+  assert.ok(
+    /Acompte de 30 %/.test(conditionsRecues.rows[0]?.conditions_paiement ?? ""),
+    "Les conditions écrites ne sont pas arrivées en base."
+  );
 
   // --- 3. Le devis reste dans Atlas : la chaîne tient ---------------------
   // C'est la raison d'être de cet écran plutôt que du fichier d'origine, qui

@@ -18,6 +18,7 @@ import assert from "node:assert/strict";
 import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
+import { oublierLeChoixDeMainOeuvre } from "./_main-oeuvre-e2e";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
@@ -46,10 +47,7 @@ async function main() {
   ).rows[0]?.entreprise_id as string | undefined;
   assert.ok(ent, "Le compte de démonstration est absent : la base n'est pas amorcée.");
 
-  // **La question ne se pose plus après trois fois le même choix** (`modeRetenu`) :
-  // les suites d'avant y répondent toutes. Sa mémoire, pour le compte de
-  // démonstration seulement, repart à zéro, sinon la carte ne s'ouvrirait pas.
-  await pool.query(`DELETE FROM precisions_chantier WHERE entreprise_id = $1 AND sujet = 'main-oeuvre'`, [ent]);
+  await oublierLeChoixDeMainOeuvre(pool, ent);
 
   // Deux partenaires à lui : l'un a sa marge, l'autre suit celle de la main
   // d'œuvre. La marge générale est posée pour l'essai, puis rendue.

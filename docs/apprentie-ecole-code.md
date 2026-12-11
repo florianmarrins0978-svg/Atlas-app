@@ -80,8 +80,5 @@ partagée et les pastilles.
 
 1. **Importer un vrai calendrier de CFA**, en photo et en PDF : toi, sur ton
    espace.
-2. **La suite de la main d'œuvre qui tombe dans la batterie** : à chercher
-   dans la suite qui la précède, un lot à part.
-3. **`test-devis-complet-e2e`, tombée une fois** : elle lit la base 900 ms
-   après la saisie au lieu d'attendre l'écriture. Un lot à part, inscrit dans
-   `TODO.md`.
+2. ~~Les deux suites du devis qui tombaient dans la batterie~~ : réglées le
+   11 décembre, à part (`docs/rouges-du-devis-dans-la-batterie.md`).

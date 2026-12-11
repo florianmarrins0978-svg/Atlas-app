@@ -2,6 +2,7 @@ import assert from "node:assert";
 import { Client } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { ADRESSE } from "./_adresse";
+import { oublierLeChoixDeMainOeuvre } from "./_main-oeuvre-e2e";
 
 const BASE = ADRESSE;
 
@@ -31,6 +32,8 @@ async function preparerChantier(): Promise<string> {
     assert.ok(e[0], "Aucune entreprise en base : le jeu de démonstration n'a pas été semé.");
     const entrepriseId = e[0].id as string;
     await client.query(`SELECT set_config('app.entreprise_id', $1, false)`, [entrepriseId]);
+    // Les suites d'avant ont pu lui faire retenir un choix : la carte ne s'ouvrirait pas.
+    await oublierLeChoixDeMainOeuvre(client, entrepriseId);
     const { rows: ch } = await client.query(
       `INSERT INTO chantiers (entreprise_id, nom) VALUES ($1, $2) RETURNING id`,
       [entrepriseId, `Essai barre main d'œuvre ${process.pid}`]

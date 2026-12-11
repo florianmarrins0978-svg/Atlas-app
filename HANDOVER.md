@@ -1,5 +1,12 @@
 # Reprendre le travail
 
+## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026)
+
+Deux règles pour les suites du devis (`docs/rouges-du-devis-dans-la-batterie.md`) :
+
+- **le devis écrit ses cases à la suite** (`aLaSuite`, `DevisCompletClient.tsx`) : une suite lit la base avec `attendreEnBase` sur TOUT ce qu'elle affirme, jamais après un `waitForTimeout` ;
+- **une suite qui a besoin de la carte « main d'œuvre » de la dictée appelle `oublierLeChoixDeMainOeuvre`** : après trois fois le même choix, la question ne se pose plus (`modeRetenu`), et les suites d'avant y répondent sur le même compte.
+
 ## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS RÉGRESSION
 
 `ARCHITECTURE.md` §686, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224). Sur `main` le 11 décembre. Avant d'y toucher :

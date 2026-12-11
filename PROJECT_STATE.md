@@ -1,5 +1,9 @@
 # État du projet
 
+## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026) : CORRIGÉS DANS LES SUITES, LE PRODUIT N'AVAIT RIEN
+
+Sa demande : *« Faut 0 erreur ! »*. `test-devis-complet-e2e` lisait la base à heure fixe pendant que le devis enregistre ses cases l'une après l'autre : elle attend désormais en base ce qu'elle affirme (reproduit en ralentissant les envois, aucune case perdue). `test-main-oeuvre-sur-une-ligne-e2e` attendait une carte que sa règle des trois choix retenus ne montrait plus : `oublierLeChoixDeMainOeuvre` (`scripts/_main-oeuvre-e2e.ts`). `docs/rouges-du-devis-dans-la-batterie.md`.
+
 ## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS RÉGRESSION
 
 Sa planche du 9 décembre, codée sur son « Code ça pas de batterie » (`ARCHITECTURE.md` §686, `docs/apprentie-ecole-code.md`, migration 0224). Un interrupteur « En apprentissage » par salarié sur Équipe, la fiche de l'apprenti (périodes, calendrier, lecture du calendrier du CFA, « Valider »), ses jours d'école en absences « École » comptées travaillées, et au planning sa couleur dans la case, la légende, les pastilles, les cases à cocher et « Couleurs ». Écrans regardés, et la fiche du jour corrigée (elle listait l'école parmi les absents). Retenu deux jours par `test-devis-dictee-videe-e2e`, qui tombait aussi sans lui : la suite et le devis réparés à part (§685), le lot est passé. Quatrième batterie : 699 suites base sur 699, 240 navigateur sur 242 ; les deux rouges, sur le devis, rejoués par le garde-fou, verts sur `main` comme sur le lot. Sur `main` le 11 décembre. Reste chez lui : la lecture d'un vrai calendrier de CFA, avec une clé.
