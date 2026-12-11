@@ -59,6 +59,9 @@ export async function enregistrerNoteVocale(ctx: Ctx, chantierId: string, fichie
           transcription: null,
           transcriptionStatut: "non_demandee",
           transcriptionErreur: null,
+          // Une dictée neuve n'a encore fait aucun devis : la page le
+          // préparera depuis elle si les lignes sont vides.
+          devisPrepareLe: null,
           updatedAt: new Date(),
         })
         .where(eq(notesVocales.id, existante.id))
@@ -77,6 +80,20 @@ export async function enregistrerNoteVocale(ctx: Ctx, chantierId: string, fichie
       .values({ entrepriseId: ctx.entrepriseId, chantierId, ...fichier })
       .returning();
     return row;
+  });
+}
+
+/**
+ * La chaîne de la dictée a écrit le devis de ce chantier. Retirer ensuite
+ * toutes ses lignes est SON choix : la page ne relance plus cette dictée
+ * (`devisAPreparer`, sa panne du 9 décembre 2026).
+ */
+export async function marquerDevisPrepare(ctx: Ctx, chantierId: string) {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    await tx
+      .update(notesVocales)
+      .set({ devisPrepareLe: new Date() })
+      .where(eq(notesVocales.chantierId, chantierId));
   });
 }
 

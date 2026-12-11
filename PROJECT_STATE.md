@@ -1,5 +1,9 @@
 # État du projet
 
+## LE DEVIS VIDÉ NE RELANCE PLUS SA DICTÉE (11 décembre 2026) : BATTERIE À JOUER, PUIS `main`
+
+Sa panne du 9 décembre restait vivante quand il passait les questions : vidé, le devis relançait sa dictée, et « Continuer » remettait les lignes. La chaîne range maintenant qu'elle a fait le devis (`notes_vocales.devis_prepare_le`, migration 0228) ; l'indice deviné part. La suite qui tombait une fois sur trois visait deux fois la même croix : corrigée aussi. `ARCHITECTURE.md` §685, `docs/devis-vide-sans-dictee-relancee.md`.
+
 ## LIER DES LIGNES DU DEVIS EN UN FORFAIT (9 décembre 2026) : SUR `main` LE 10 DÉCEMBRE, BATTERIE VERTE
 
 Sa planche choisie le jour même. « Forfait » sous les lignes, un rond à la place de la croix, « Lier N lignes en un forfait » ; une ligne, 1 forfait, au prix de la somme ; « Délier » rend les lignes. Migration 0225. Trois suites vertes (règle, base sous `atlas_app`, navigateur par son geste) ; écran regardé sur téléphone et ordinateur ; PDF relu. Niveau 3 : batterie verte, sur `main` le 10 décembre. `ARCHITECTURE.md` §684, `docs/lier-en-forfait.md`.

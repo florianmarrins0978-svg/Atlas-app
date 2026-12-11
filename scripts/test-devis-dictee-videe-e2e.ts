@@ -3,6 +3,7 @@ import { Pool } from "pg";
 import { lancerNavigateur } from "./e2e-browser";
 import { creerPuisFiche } from "./_creer-chantier-e2e";
 import { ADRESSE } from "./_adresse";
+import { LIGNE_OUVERTE } from "../src/lib/ligne-ouverte-devis";
 
 // UN DEVIS DE DICTÉE QU'IL A VIDÉ NE SE REMPLIT PAS TOUT SEUL.
 //
@@ -16,9 +17,10 @@ import { ADRESSE } from "./_adresse";
 // et ses lignes d'origine revenaient. Sans dictée, le même geste ne perd rien
 // (`test-devis-apercu-retour-e2e.ts`) : c'est la dictée qui fait la panne.
 //
-// Le geste rejoué : dicter, arriver sur le devis, retirer toutes ses lignes,
-// « Aperçu du PDF », la flèche. Puis attendre : la chaîne relancée met
-// quelques secondes à réécrire.
+// Le geste rejoué : dicter, passer ses questions (« Continuer sans répondre à
+// tout »), arriver sur le devis, retirer toutes ses lignes, « Aperçu du PDF »,
+// la flèche. Puis attendre : la chaîne relancée met quelques secondes à
+// réécrire.
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const BASE = ADRESSE;
@@ -81,7 +83,8 @@ async function main() {
     page.waitForURL(/\/devis-complet$/, { timeout: 60000 }),
     arret.first().waitFor({ timeout: 60000 }),
   ]);
-  if (await arret.count()) await page.locator("button", { hasText: /^Continuer/ }).first().click();
+  const questionsPassees = (await arret.count()) > 0;
+  if (questionsPassees) await page.locator("button", { hasText: /^Continuer/ }).first().click();
   await page.waitForURL(/\/devis-complet$/, { timeout: 60000 });
   await page.waitForSelector("text=Total TTC", { timeout: 20000 });
   await page.waitForLoadState("networkidle");
@@ -94,7 +97,30 @@ async function main() {
   });
 
   // Il retire tout, puis touche l'aperçu, le tiroir encore ouvert.
-  for (let i = 0; i < auDepart; i++) await croix.first().click();
+  //
+  // **Chaque croix se vise par SA ligne, jamais par `croix.first()`** — payé
+  // le 10 décembre 2026 : la suite tombait une fois sur trois, sur `main`
+  // comme ailleurs, avec « 1 !== 0 ». Une ligne retirée reste dans la page tant
+  // que le tiroir est ouvert (`useRetraits` la masque, il ne l'enlève pas), et
+  // sa fermeture attend 0,2 s avant de commencer (`.atlas-ligne`,
+  // `globals.css`). `croix.first()` désignait donc encore la ligne qu'on venait
+  // de retirer : deux touches tombaient sur elle à 31 ms d'écart, la dernière
+  // ligne n'était jamais touchée, et elle restait. Le devis, lui, avait écrit
+  // tout ce qu'on lui demandait. Et quand la touche suivante attendait que la
+  // ligne masquée parte, chaque ligne s'écrivait seule au bout de six
+  // secondes : le geste du patron, tout retirer puis l'aperçu tiroir ouvert,
+  // n'était pas joué.
+  const lignesALEcran = await page
+    .locator("[data-glisser-ligne]")
+    .evaluateAll((els) => els.map((e) => e.getAttribute("data-glisser-ligne")));
+  for (const id of lignesALEcran) {
+    await page.locator(`[data-glisser-ligne="${id}"] [data-atlas="croix-ligne"]`).click();
+  }
+  await cas("TOUTES SES LIGNES SONT RETIRÉES AVANT L'APERÇU, sinon le geste n'est pas le sien", async () => {
+    assert.equal(lignesALEcran.length, auDepart, "les lignes de l'écran ne sont pas celles des croix");
+    assert.equal(await page.locator('.atlas-ligne[data-retiree="non"]').count(), 0, "une ligne n'a pas été retirée");
+    assert.equal(await enBase(), auDepart, "le tiroir a écrit avant l'aperçu : il n'est plus ouvert");
+  });
   await page.locator('[data-atlas="apercu-pdf"]').click();
   await page.waitForURL((u) => u.pathname.startsWith("/documents/pdf"), { timeout: 30_000 });
   await page.waitForLoadState("networkidle");
@@ -109,12 +135,34 @@ async function main() {
     assert.equal(await enBase(), 0, "les lignes de la dictée sont revenues en base");
   });
 
+  // **La dictée ne se relance pas sur le devis qu'il a vidé** (11 décembre
+  // 2026). Ses questions passées par « Continuer sans répondre à tout »
+  // restent ouvertes : la page prenait donc la dictée pour jamais chiffrée, la
+  // relançait, et « Avant de chiffrer » revenait au-dessus de son devis vide.
+  // Un « Continuer » de plus, le geste qu'on fait sans lire, remettait les six
+  // lignes. Vu au retour de l'aperçu ; les deux cas d'au-dessus ne le voyaient
+  // pas, puisque rien n'est réécrit tant qu'il n'a pas touché le bouton.
+  await cas("LA DICTÉE NE SE RELANCE PAS SUR LE DEVIS QU'IL A VIDÉ", async () => {
+    assert.ok(questionsPassees, "la dictée n'a posé aucune question : ce cas n'est pas mesuré");
+    assert.equal(
+      await page.locator('[data-atlas="preparation-dictee"]').count(),
+      0,
+      "la dictée s'est relancée : « Continuer » remettrait ses lignes"
+    );
+  });
+
   await cas("À L'ÉCRAN, AUCUNE LIGNE NE REVIENT", async () => {
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForSelector("text=Total TTC", { timeout: 60_000 });
     await page.waitForTimeout(8000);
     await page.reload({ waitUntil: "networkidle" });
-    assert.equal(await croix.count(), 0, "le devis s'est rempli de nouveau");
+    // **La case vide pour écrire n'est pas une ligne revenue** (11 décembre
+    // 2026). Un devis vide dont la dictée ne se relance plus ouvre sa ligne
+    // d'avance (`ligneOuverteAPoser`), avec sa croix : c'est la feuille de
+    // « Je rédige mon devis ». Compter toutes les croix la prenait pour une
+    // ligne de la dictée revenue.
+    const revenues = page.locator(`[data-glisser-ligne]:not([data-glisser-ligne="${LIGNE_OUVERTE}"])`);
+    assert.equal(await revenues.count(), 0, "le devis s'est rempli de nouveau");
     assert.equal(await enBase(), 0, "les lignes de la dictée sont revenues en base");
   });
 

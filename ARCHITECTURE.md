@@ -39996,3 +39996,53 @@ la ligne, il couvrait le montant sur grand écran.
 **Écart à la planche, assumé** : la planche effaçait « dont … de main d'œuvre »
 sous le forfait ; l'écran le garde, parce que la part est juste (la somme de
 celles des lignes) et que c'est ce qui explique le prix.
+
+## §685 : Le devis vidé ne relance pas sa dictée : le fait est rangé, pas deviné
+
+**Le 11 décembre 2026, en cherchant pourquoi `test-devis-dictee-videe-e2e`
+tombait une fois sur trois.** Deux défauts, l'un dans la suite, l'autre dans
+le produit, et le second était sa panne du 9 décembre encore vivante.
+
+**La suite.** Elle touchait `croix.first()` autant de fois qu'il y avait de
+lignes. Une ligne retirée reste dans la page tant que le tiroir est ouvert
+(`useRetraits` la masque), et sa fermeture attend 0,2 s (`.atlas-ligne`) :
+deux touches tombaient sur la même ligne à 31 ms d'écart, la dernière n'était
+jamais touchée, et elle restait. Rendue bavarde, la suite a montré cinq
+effacements pour six lignes ; le devis avait écrit tout ce qu'on lui demandait.
+Chaque croix se vise désormais par sa ligne (`data-glisser-ligne`), et le geste
+devient enfin le sien : six lignes retirées en deux secondes, l'aperçu tiroir
+ouvert, les six effacements partis au départ (six fois sur six).
+
+**Le produit.** La page relance la dictée devant un devis sans ligne
+(`devisAPreparer`). Pour savoir si la dictée avait déjà fait son devis, la
+version du 10 décembre devinait : « brouillon confirmé et plus aucune question
+ouverte ». Une question passée par « Continuer sans répondre à tout » reste
+ouverte pour toujours, et les questions se recalculent sur l'état du devis :
+il vidait son devis, revenait de l'aperçu, « Avant de chiffrer » se rouvrait
+au-dessus de la feuille vide, et un « Continuer » remettait les six lignes.
+
+**La correction range le fait** : `notes_vocales.devis_prepare_le`
+(migration 0228, expand seul), posé par la chaîne quand elle écrit le devis
+(`chiffrerEtPreparer`, où tous ses chemins se rejoignent, questions répondues
+ou passées), remis à vide par une dictée neuve (`enregistrerNoteVocale`).
+L'indice part avec son appel à `questionsRestantes` dans la page : une seule
+règle. C'était la correction d'une autre session le 9 décembre (sa 0226),
+écartée à la fusion pour ne pas garder deux règles ; elle revient à la place
+de l'autre.
+
+**Le rattrapage marque les notes dont le chantier porte des lignes**, en
+bouclant sur les entreprises (FORCE RLS, `test-migration-0228-base-habitee`,
+vu rouge sans le contexte). **Il ne marque pas une note dont le devis est déjà
+vide** : rien ne dit si la chaîne l'a chiffrée puis qu'il l'a vidée, ou si
+elle s'est arrêtée à ses questions sans rien écrire, et la marquer cacherait
+ses questions pour toujours. Une telle note se relance comme avant.
+
+**Ce que la suite ne mesurait pas, et qu'il faut savoir** : sans clé, la
+dictée d'essai pose ses questions ; relancée sur un devis vide, elle s'arrête
+à elles sans rien réécrire. La suite était donc verte sur le code sans aucune
+correction : ses rouges venaient tous de la double touche. Le cas qui la tient
+maintenant regarde si la dictée se RELANCE (`preparation-dictee`), ce qui est
+la cause, et il est rouge sur le code du 10 décembre. Une ligne vide pour
+écrire (`LIGNE_OUVERTE`) apparaît alors sur le devis vide : c'est la feuille
+de « Je rédige mon devis », pas une ligne revenue.
+

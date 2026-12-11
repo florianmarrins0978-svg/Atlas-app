@@ -6,6 +6,11 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-11
+
+- **Un devis de dictée qu'il a vidé ne relance plus sa dictée** (`ARCHITECTURE.md` §685, migration 0228). Ses questions passées par « Continuer sans répondre à tout » restaient ouvertes : vidé, le devis passait pour jamais chiffré, « Avant de chiffrer » se rouvrait au retour de l'aperçu, et un « Continuer » remettait toutes les lignes. La chaîne range maintenant qu'elle a fait le devis (`notes_vocales.devis_prepare_le`), une dictée neuve le remet à vide, et l'indice deviné (`dejaChiffree`) part. **Ce que ça évite** : sa panne du 9 décembre, dans le cas où il passe les questions. Trouvé en cherchant pourquoi `test-devis-dictee-videe-e2e` tombait une fois sur trois : deux touches sur la même croix, défaut de la suite, corrigé aussi. Vu rouge d'abord : la suite navigateur (la dictée se relance), la règle, la migration sur base habitée (sans le contexte d'entreprise).
+
+---
 ## 2026-12-09
 
 - **Le bandeau de mise en forme sur « Travaux en plus »** (sa demande : *« quand j'ajoute des travaux en plus sur la facture, il faut que j'aie la même possibilité »*). La description d'un travail en plus prend la case du devis (`DescriptionMiseEnForme`) ; `majLigneDeFacture` relit la forme contre la liste fermée et ne la garde que si son texte redonne le libellé (`formeDuLibelle`, la règle du devis). Le PDF la montrait déjà (migration 0220). Vu rouge d'abord : `test-travaux-supplementaires-db.ts`, `test-ajouts-de-la-facture-e2e.ts` ; trois suites suivent la case devenue éditable.
