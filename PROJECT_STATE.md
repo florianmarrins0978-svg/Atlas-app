@@ -1,6 +1,6 @@
 # État du projet
 
-## LE DEVIS VIDÉ NE RELANCE PLUS SA DICTÉE (11 décembre 2026) : BATTERIE À JOUER, PUIS `main`
+## LE DEVIS VIDÉ NE RELANCE PLUS SA DICTÉE (11 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS RÉGRESSION
 
 Sa panne du 9 décembre restait vivante quand il passait les questions : vidé, le devis relançait sa dictée, et « Continuer » remettait les lignes. La chaîne range maintenant qu'elle a fait le devis (`notes_vocales.devis_prepare_le`, migration 0228) ; l'indice deviné part. La suite qui tombait une fois sur trois visait deux fois la même croix : corrigée aussi. `ARCHITECTURE.md` §685, `docs/devis-vide-sans-dictee-relancee.md`.
 

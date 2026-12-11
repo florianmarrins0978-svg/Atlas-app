@@ -48,7 +48,7 @@ devis.
 | La note vocale en base | 8 cas, dont : une nouvelle dictée remet la note à zéro, et une autre entreprise ne peut pas la poser |
 | Les suites voisines | Madame Lucie, devis depuis la dictée, aperçu et retour, forfait, attente, réessayer : toutes vertes |
 | L'écran | regardé après le retour de l'aperçu : plus de questions, et la ligne vide pour écrire, comme avec « Je rédige mon devis » |
-| La batterie | voir plus bas |
+| La batterie | **697 sur 697** en base, **239 sur 240** au navigateur. Le rouge, `test-main-oeuvre-sur-une-ligne-e2e`, a été rejoué par le garde-fou : vert sur `main`, vert sur le lot, donc il ne vient pas de ce lot |
 
 ## Ce qui s'est révélé faux
 
