@@ -4,7 +4,10 @@ import {
   lireLesLignesDuForfait,
   ordreApresLeForfait,
   ordreApresDelier,
+  lireLesLignesDeFactureDuForfait,
+  seDelieSurLaFacture,
   type LigneDuForfait,
+  type LigneDeFactureDuForfait,
 } from "../src/lib/lier-en-forfait";
 import { mainDoeuvreDesLignes } from "../src/lib/main-doeuvre-devis";
 
@@ -166,6 +169,54 @@ cas("un forfait dans un forfait se garde, et se relit", () => {
   const lues = lireLesLignesDuForfait([dedans, gardee]);
   assert.ok(lues);
   assert.deepEqual(lues[0].lignesDuForfait, [gardee, gardee]);
+});
+
+// ─── SUR LA FACTURE — sa planche du 11 décembre 2026 ─────────────────────────
+
+const deFacture: LigneDeFactureDuForfait = {
+  libelle: "Remplacement de tuiles",
+  miseEnForme: null,
+  quantite: "12.00",
+  prixUnitaire: "15.00",
+  unite: "u",
+  tauxTva: "10.00",
+  lignesDuForfait: null,
+};
+
+cas("facture : les lignes gardées se relisent telles quelles", () => {
+  const lues = lireLesLignesDeFactureDuForfait(JSON.parse(JSON.stringify([deFacture, { ...deFacture, libelle: "Gouttière" }])));
+  assert.ok(lues);
+  assert.deepEqual(lues[0], deFacture);
+  assert.equal(lues[1].libelle, "Gouttière");
+  assert.ok(seDelieSurLaFacture([deFacture, deFacture]));
+});
+
+cas("facture : un contenu abîmé ne se délie pas", () => {
+  assert.equal(lireLesLignesDeFactureDuForfait(null), null);
+  assert.equal(lireLesLignesDeFactureDuForfait([deFacture]), null);
+  assert.equal(lireLesLignesDeFactureDuForfait([deFacture, { ...deFacture, prixUnitaire: 15 }]), null);
+  assert.equal(lireLesLignesDeFactureDuForfait([deFacture, { ...deFacture, tauxTva: 10 }]), null);
+  assert.equal(seDelieSurLaFacture(undefined), false);
+});
+
+cas("facture : un forfait dans un forfait se garde, et se relit", () => {
+  const lues = lireLesLignesDeFactureDuForfait([{ ...deFacture, lignesDuForfait: [deFacture, deFacture] }, deFacture]);
+  assert.ok(lues);
+  assert.deepEqual(lues[0].lignesDuForfait, [deFacture, deFacture]);
+});
+
+cas("facture : la même règle donne le même total, au centime", () => {
+  const r = forfaitDesLignes(
+    [
+      { id: "t", libelle: "Tuiles", quantite: "12", prixUnitaire: "15", tauxTva: "10.00" },
+      { id: "g", libelle: "Gouttière", quantite: "1", prixUnitaire: "120", tauxTva: "10.00" },
+      { id: "e", libelle: "Gravats", quantite: "1", prixUnitaire: "90", tauxTva: "10.00" },
+    ],
+    "10.00"
+  );
+  assert.ok(r.ok);
+  assert.equal(r.forfait.prixUnitaire, "390.00");
+  assert.equal(r.forfait.libelle, "Tuiles\nGouttière\nGravats");
 });
 
 if (echecs > 0) {

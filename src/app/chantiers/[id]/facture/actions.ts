@@ -11,6 +11,9 @@ import {
   majLigneDeFacture,
   majReductionDeFacture,
   retirerLignesDeFacture,
+  lierEnForfaitSurLaFacture,
+  delierLeForfaitDeLaFacture,
+  type LignesDeFactureApresLeForfait,
   majTitreDeFacture,
   majReferencesChorusFacture,
   majMainDoeuvreDeFacture,
@@ -431,6 +434,40 @@ export async function retirerLignesDeFactureAction(
       erreur: err instanceof Error ? err.message : String(err),
     });
     return { succes: false, erreur: "Le retrait n'a pas pu être enregistré. Réessayez." };
+  }
+}
+
+// ─── LIER DES TRAVAUX EN PLUS EN UN FORFAIT — sa planche du 11 décembre 2026
+// L'écran n'envoie que des identifiants ; le dépôt relit les lignes et rejoue
+// la règle du devis (`lierEnForfaitSurLaFacture`). Une panne imprévue se
+// journalise et revient en mots : son message ne lui parviendrait pas.
+
+export async function lierEnForfaitFactureAction(
+  factureId: string,
+  ids: readonly string[]
+): Promise<LignesDeFactureApresLeForfait> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "lier des travaux en plus en un forfait");
+  const voulus = Array.isArray(ids) ? ids.filter((x): x is string => typeof x === "string").slice(0, 500) : [];
+  try {
+    return await lierEnForfaitSurLaFacture(ctx, factureId, voulus);
+  } catch (err) {
+    logger.error("Forfait de facture non lié", { erreur: err instanceof Error ? err.message : String(err) });
+    return { ok: false, raison: "Le forfait n'a pas pu être enregistré. Réessayez." };
+  }
+}
+
+export async function delierLeForfaitFactureAction(
+  factureId: string,
+  forfaitId: string
+): Promise<LignesDeFactureApresLeForfait> {
+  const ctx = await getCurrentCtx();
+  await exigerFacturation(ctx, "délier un forfait de la facture");
+  try {
+    return await delierLeForfaitDeLaFacture(ctx, factureId, forfaitId);
+  } catch (err) {
+    logger.error("Forfait de facture non délié", { erreur: err instanceof Error ? err.message : String(err) });
+    return { ok: false, raison: "Le forfait n'a pas pu être délié. Réessayez." };
   }
 }
 

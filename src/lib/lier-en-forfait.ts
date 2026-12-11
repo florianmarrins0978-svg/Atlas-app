@@ -206,3 +206,64 @@ function lireUneLigne(x: unknown): LigneDuForfait | null {
     prestations: o.prestations as string[],
   };
 }
+
+/**
+ * ═══════════════════════════════════════════════════════════════════════════
+ * SUR LA FACTURE — sa planche du 11 décembre 2026
+ * (`appli/soignee/facture-lier-en-forfait.html`), et son « oui ça me va ».
+ *
+ * **La même règle, pas une seconde** : `forfaitDesLignes` décide du total, du
+ * libellé et du refus des deux TVA, sur la facture comme sur le devis. Seul ce
+ * qu'une ligne de facture porte change, et c'est tout ce qui suit : une ligne
+ * de facture n'a ni part de main d'œuvre, ni prix d'achat, ni prestation
+ * dictée (« dont main d'œuvre » vit sur la facture elle-même, et un forfait ne
+ * change pas le total, donc il ne le touche pas).
+ */
+export type LigneDeFactureDuForfait = {
+  libelle: string;
+  miseEnForme: unknown;
+  quantite: string;
+  prixUnitaire: string;
+  unite: string | null;
+  tauxTva: string | null;
+  lignesDuForfait: LigneDeFactureDuForfait[] | null;
+};
+
+/** Une ligne de facture qui porte des lignes lisibles se délie. */
+export function seDelieSurLaFacture(lignesDuForfait: unknown): boolean {
+  return lireLesLignesDeFactureDuForfait(lignesDuForfait) !== null;
+}
+
+/** Comme sur le devis : un contenu qui ne se relit pas entier ne se délie pas. */
+export function lireLesLignesDeFactureDuForfait(brut: unknown): LigneDeFactureDuForfait[] | null {
+  if (!Array.isArray(brut) || brut.length < 2) return null;
+  const lues: LigneDeFactureDuForfait[] = [];
+  for (const x of brut) {
+    const l = lireUneLigneDeFacture(x);
+    if (!l) return null;
+    lues.push(l);
+  }
+  return lues;
+}
+
+function lireUneLigneDeFacture(x: unknown): LigneDeFactureDuForfait | null {
+  if (typeof x !== "object" || x === null) return null;
+  const o = x as Record<string, unknown>;
+  const texteOuNul = (v: unknown) => v === null || typeof v === "string";
+  if (typeof o.libelle !== "string" || typeof o.quantite !== "string" || typeof o.prixUnitaire !== "string") return null;
+  if (!texteOuNul(o.unite) || !texteOuNul(o.tauxTva)) return null;
+  let dedans: LigneDeFactureDuForfait[] | null = null;
+  if (o.lignesDuForfait !== null && o.lignesDuForfait !== undefined) {
+    dedans = lireLesLignesDeFactureDuForfait(o.lignesDuForfait);
+    if (!dedans) return null;
+  }
+  return {
+    libelle: o.libelle,
+    miseEnForme: o.miseEnForme ?? null,
+    quantite: o.quantite,
+    prixUnitaire: o.prixUnitaire,
+    unite: o.unite as string | null,
+    tauxTva: o.tauxTva as string | null,
+    lignesDuForfait: dedans,
+  };
+}

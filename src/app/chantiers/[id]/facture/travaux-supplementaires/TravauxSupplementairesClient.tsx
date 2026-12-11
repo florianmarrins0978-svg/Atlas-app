@@ -6,7 +6,7 @@ import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import PastilleAjout from "@/components/atlas/PastilleAjout";
 import NumeroDeDocument from "@/components/atlas/NumeroDeDocument";
-import { colors, font, smallCaps } from "@/lib/design-tokens";
+import { colors, font, smallCaps, voile } from "@/lib/design-tokens";
 import { avecCivilite, type CiviliteClient } from "@/lib/civilite";
 import { ligneAttendSonPrix, prixAEcrire } from "@/lib/preparation-devis";
 import {
@@ -35,7 +35,12 @@ import {
   majLigneDeFactureAction,
   majReductionFactureAction,
   retirerLignesDeFactureAction,
+  lierEnForfaitFactureAction,
+  delierLeForfaitFactureAction,
 } from "../actions";
+import { BarreDuForfait, RondDuForfait } from "@/components/atlas/ChoixDuForfait";
+import { seDelieSurLaFacture } from "@/lib/lier-en-forfait";
+import type { LignesDeFactureApresLeForfait } from "@/server/repositories/factures";
 import { FeuilleDeLaRemise, LigneRemise } from "@/components/atlas/Remise";
 import FeuilleDeLaTva from "@/components/atlas/FeuilleDeLaTva";
 import ChampChiffre from "@/components/atlas/ChampChiffre";
@@ -99,6 +104,8 @@ type LigneEcran = {
   montant: string;
   tauxTva: string | null;
   supplement: boolean;
+  /** Un forfait qui se délie (migration 0229) : « Délier » s'écrit sous sa description. */
+  forfait?: boolean;
 };
 
 /**
@@ -203,16 +210,16 @@ export default function TravauxSupplementairesClient({
    * de la base ; `ligneSeCorrige` dit laquelle est une case, la même règle que
    * l'écriture (`scripts/test-detail-de-ligne.ts`).
    */
+  const enCases = (l: LigneEcran): LigneEcran =>
+    ligneSeCorrige({ devisId }, l)
+      ? {
+          ...l,
+          quantite: chiffreLisible(l.quantite),
+          prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
+        }
+      : l;
   const [lignes, setLignes] = useState<LigneEcran[]>(() => {
-    const ecrites = lignesInitiales.map((l) =>
-      ligneSeCorrige({ devisId }, l)
-        ? {
-            ...l,
-            quantite: chiffreLisible(l.quantite),
-            prixUnitaire: prixAEcrire(chiffreLisible(l.prixUnitaire)),
-          }
-        : l
-    );
+    const ecrites = lignesInitiales.map(enCases);
     // **LA FEUILLE S'OUVRE AVEC SA PREMIÈRE LIGNE — sa demande du 22 septembre
     // 2026 :** *« quand je crée une facture il devrait déjà avoir une ligne
     // d'ouverte ; je ne dois pas avoir besoin d'ajouter une ligne au début »*.
@@ -484,7 +491,10 @@ export default function TravauxSupplementairesClient({
     if (estLigneOuverte(ligne.id) && !ligneOuverteAEcrire(ligne)) return;
     enTransition(async () => {
       try {
-        porter(await majLigneDeFactureAction(factureId, await idEnBase(ligne), frais));
+        // **Dans la file** (`aLaSuite`) : « Lier en un forfait » attend que
+        // le prix qu'il vient de quitter soit en base, sans quoi le forfait
+        // additionnerait l'ancien.
+        porter(await aLaSuite(async () => majLigneDeFactureAction(factureId, await idEnBase(ligne), frais)));
       } catch {
         porter({ succes: false, erreur: "La ligne n'a pas pu être enregistrée. Réessayez." });
       }
@@ -593,6 +603,85 @@ export default function TravauxSupplementairesClient({
         porter(await retirerLignesDeFactureAction(factureId, id));
       }
     });
+  }
+
+  /**
+   * ─── LIER DES TRAVAUX EN UN FORFAIT — sa planche du 11 décembre 2026 ─────
+   *
+   * `appli/soignee/facture-lier-en-forfait.html`, et son « oui ça me va » : le
+   * geste du devis, avec ses pièces (`ChoixDuForfait`). « Forfait » ouvre le
+   * choix, il touche les lignes, « Lier N lignes » les fond en une seule au
+   * prix de leur somme ; « Délier » les rend. Seules les lignes qu'il saisit
+   * ici se lient : ce que le client a accepté sur le devis reste du texte.
+   * `null` : il ne choisit pas.
+   */
+  const [choixDuForfait, setChoixDuForfait] = useState<string[] | null>(null);
+  const [refusDuForfait, setRefusDuForfait] = useState<string | null>(null);
+  const [refusDuDelier, setRefusDuDelier] = useState<{ id: string; raison: string } | null>(null);
+
+  /** La ligne ouverte d'avance, vide, n'existe pas encore : elle ne se lie pas. */
+  const seLie = (l: LigneEcran) => !estLigneOuverte(l.id) || ligneOuverteAEcrire(l);
+
+  function toucherPourLeForfait(id: string) {
+    setRefusDuForfait(null);
+    setChoixDuForfait((c) => (c === null ? c : c.includes(id) ? c.filter((x) => x !== id) : [...c, id]));
+  }
+
+  /**
+   * L'écran se recale sur ce que la BASE rend. La ligne ouverte encore vide
+   * reste au bout ; écrite, elle est déjà dans ce que le serveur rend.
+   */
+  function poserLesLignesDuServeur(fait: Extract<LignesDeFactureApresLeForfait, { ok: true }>) {
+    const duServeur = fait.lignes.map((l) =>
+      enCases({
+        id: l.id,
+        libelle: l.libelle,
+        miseEnForme: l.miseEnForme,
+        quantite: l.quantite,
+        unite: l.unite,
+        prixUnitaire: l.prixUnitaire,
+        montant: l.montant,
+        tauxTva: l.tauxTva,
+        supplement: l.supplement,
+        forfait: seDelieSurLaFacture(l.lignesDuForfait),
+      })
+    );
+    setLignes((cur) => {
+      const ouverte = ecritureDeLaLigneOuverte.current ? undefined : cur.find((l) => estLigneOuverte(l.id));
+      return ouverte ? [...duServeur, ouverte] : duServeur;
+    });
+  }
+
+  /** **À la suite des écritures en cours** : le prix qu'il vient de quitter part d'abord. */
+  async function lierLeForfait() {
+    const choisies = lignes.filter((l) => choixDuForfait?.includes(l.id));
+    if (choisies.length < 2) return;
+    let fait: LignesDeFactureApresLeForfait;
+    try {
+      fait = await aLaSuite(async () => {
+        const ids: string[] = [];
+        for (const l of choisies) ids.push(await idEnBase(l));
+        return lierEnForfaitFactureAction(factureId, ids);
+      });
+    } catch {
+      fait = { ok: false, raison: "La première ligne n'a pas pu être enregistrée. Réessayez." };
+    }
+    if (!fait.ok) {
+      setRefusDuForfait(fait.raison);
+      return;
+    }
+    poserLesLignesDuServeur(fait);
+    setChoixDuForfait(null);
+  }
+
+  async function delierLeForfait(id: string) {
+    setRefusDuDelier(null);
+    const fait = await aLaSuite(() => delierLeForfaitFactureAction(factureId, id));
+    if (!fait.ok) {
+      setRefusDuDelier({ id, raison: fait.raison });
+      return;
+    }
+    poserLesLignesDuServeur(fait);
   }
 
   /**
@@ -747,13 +836,44 @@ export default function TravauxSupplementairesClient({
                 </div>
               )}
 
-              {categorie.lignes.map((l, i) => (
+              {categorie.lignes.map((l, i) => {
+                const enChoix = choixDuForfait !== null && seLie(l);
+                const choisie = enChoix && choixDuForfait.includes(l.id);
+                return (
                 <div
                   key={l.id}
                   data-atlas="ligne-supplement"
-                  className="grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
-                  style={{ borderBottom: `1px solid ${colors.lineSoft}` }}
+                  className="relative grid w-full gap-2 py-3 sm:grid-cols-[1fr_70px_84px_130px_130px] sm:items-start sm:gap-3"
+                  style={{
+                    borderBottom: `1px solid ${colors.lineSoft}`,
+                    // Cochée pour un forfait : le retour du devis, sous le doigt.
+                    backgroundColor: choisie ? colors.rustTint : undefined,
+                    transform: choisie ? "scale(0.99)" : undefined,
+                    borderRadius: choisie ? 6 : undefined,
+                    transition: "background-color .18s, transform .18s",
+                  }}
                 >
+                  {/* **Pendant le choix, toute la ligne se touche** : un voile
+                      transparent la couvre, et le doigt coche au lieu d'ouvrir
+                      un champ (la planche du devis, reprise telle quelle). */}
+                  {enChoix && (
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={choisie}
+                      aria-label={`Lier ${l.libelle ? `« ${l.libelle.split("\n")[0]} »` : `la ligne ${i + 1}`}`}
+                      data-atlas="choisir-pour-le-forfait"
+                      onClick={() => toucherPourLeForfait(l.id)}
+                      className="absolute inset-0 z-10"
+                    />
+                  )}
+                  {enChoix && (
+                    <RondDuForfait
+                      choisie={choisie}
+                      className="pointer-events-none absolute -right-1 top-[9px] z-20 flex"
+                    />
+                  )}
+                  <div className={enChoix ? "min-w-0 pr-[34px] sm:pr-0" : "min-w-0"}>
                   {/* **LE BANDEAU DU DEVIS, ICI AUSSI — 9 décembre 2026.** Sa
                       demande : *« quand j'ajoute des travaux en plus sur la
                       facture, il faut que j'aie la même possibilité »*. La même
@@ -771,6 +891,25 @@ export default function TravauxSupplementairesClient({
                     className="block w-full border-0 bg-transparent p-0 outline-none focus:bg-[var(--voile-champ)]"
                     style={{ color: colors.ink, fontSize: "16px", lineHeight: 1.45 }}
                   />
+                  {/* « Délier » sous la description du forfait : les lignes
+                      reviennent telles qu'elles étaient. */}
+                  {l.forfait && choixDuForfait === null && (
+                    <button
+                      type="button"
+                      data-atlas="delier-le-forfait"
+                      onClick={() => void delierLeForfait(l.id)}
+                      className="mt-1.5 min-h-[32px] text-[13px] font-semibold underline"
+                      style={{ color: colors.rust }}
+                    >
+                      Délier
+                    </button>
+                  )}
+                  {refusDuDelier?.id === l.id && (
+                    <p role="alert" className="mt-1 text-[13px] leading-[1.45]" style={{ color: colors.alert }}>
+                      {refusDuDelier.raison}
+                    </p>
+                  )}
+                  </div>
                   <Cellule libelle="Qté">
                     <ChiffreSaisi
                       valeur={l.quantite}
@@ -814,7 +953,8 @@ export default function TravauxSupplementairesClient({
                     )}
                   </Cellule>
                 </div>
-              ))}
+                );
+              })}
 
               {/* **Le geste dit CE QU'IL AJOUTE, pas « une ligne »** (sa
                   correction du 9 septembre 2026, puis sa planche du 2 novembre :
@@ -853,6 +993,18 @@ export default function TravauxSupplementairesClient({
                     setFeuille("mo");
                   }}
                   repere="poser-main-doeuvre"
+                />
+                {/* « Forfait » à côté de « Main d'œuvre », comme sur le devis
+                    (sa planche du 11 décembre 2026). */}
+                <PastilleAjout
+                  libelle="Forfait"
+                  icone="lien"
+                  or
+                  onClick={() => {
+                    setRefusDuForfait(null);
+                    setChoixDuForfait((c) => (c === null ? [] : null));
+                  }}
+                  repere="choisir-un-forfait"
                 />
                 {rang === categories.length - 1 && franchise === null && (
                   <PastilleAjout
@@ -1004,6 +1156,33 @@ export default function TravauxSupplementairesClient({
           </p>
         )}
       </div>
+
+      {/* **Pendant le choix, la barre du devis se pose au bas de l'écran**, au-
+          dessus des onglets de son téléphone (sa planche du 11 décembre 2026) :
+          ici, « Revenir à la facture » est sous les totaux, loin des lignes
+          qu'il touche. La cale lui laisse lire la dernière ligne. */}
+      {choixDuForfait !== null && (
+        <>
+          <div aria-hidden style={{ height: 140 }} />
+          <div
+            className="atlas-colonne-fixe z-30 px-[22px] pb-3 pt-3"
+            style={{
+              bottom: "var(--atlas-barre)",
+              background: `linear-gradient(to top, ${colors.cream} 78%, ${voile(colors.cream, 0)})`,
+            }}
+          >
+            <BarreDuForfait
+              nombre={choixDuForfait.length}
+              refus={refusDuForfait}
+              onLier={() => void lierLeForfait()}
+              onAnnuler={() => {
+                setChoixDuForfait(null);
+                setRefusDuForfait(null);
+              }}
+            />
+          </div>
+        </>
+      )}
 
       {/* ─── LES FEUILLES DU DEVIS, MONTÉES TELLES QUELLES ─────────────────
           Les mêmes pièces que le devis (`src/components/atlas/`) : la case,
