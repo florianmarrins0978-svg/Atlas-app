@@ -867,13 +867,15 @@ export default function TravauxSupplementairesClient({
                       className="absolute inset-0 z-10"
                     />
                   )}
+                  {/* Le rond au bout de la description, comme sur le devis : au
+                      bout de la rangée, sur grand écran, il couvrait le montant. */}
+                  <div className={enChoix ? "relative min-w-0 pr-[34px]" : "min-w-0"}>
                   {enChoix && (
                     <RondDuForfait
                       choisie={choisie}
-                      className="pointer-events-none absolute -right-1 top-[9px] z-20 flex"
+                      className="pointer-events-none absolute -right-1 top-[-3px] z-20 flex"
                     />
                   )}
-                  <div className={enChoix ? "min-w-0 pr-[34px] sm:pr-0" : "min-w-0"}>
                   {/* **LE BANDEAU DU DEVIS, ICI AUSSI — 9 décembre 2026.** Sa
                       demande : *« quand j'ajoute des travaux en plus sur la
                       facture, il faut que j'aie la même possibilité »*. La même

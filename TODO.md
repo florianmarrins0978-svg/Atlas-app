@@ -82,7 +82,7 @@ Sa phrase : *« quand je clique pour passer de page en page, il y a presque une 
 | la base | migration `0229_lignes_de_facture_du_forfait.sql` (une colonne jsonb nullable, expand seul) ; `lierEnForfaitSurLaFacture`, `delierLeForfaitDeLaFacture` dans `factures.ts` ; suite `test-lier-en-forfait-facture-db.ts` |
 | l'écran | `TravauxSupplementairesClient.tsx`, pièces partagées avec le devis (`src/components/atlas/ChoixDuForfait.tsx`) ; suite `test-lier-en-forfait-facture-e2e.ts` |
 
-Seules les lignes qu'il saisit se lient (les travaux en plus ; toutes sur une facture sans devis), jamais celles du devis. **Niveau 3 (facturation) : les suites base et navigateur, puis la batterie, attendent son « oui ».**
+Seules les lignes qu'il saisit se lient (les travaux en plus ; toutes sur une facture sans devis), jamais celles du devis. Suite base verte, vue rougir sur deux sabotages (une ligne du devis liée, « Délier » sans décaler la suite). Suites navigateur vertes (facture 7/7, devis 9/9). **Ce qui n'a pas su rougir** : le cas « un prix tapé juste avant de lier » est resté vert sans la file (`aLaSuite`), le serveur local répond trop vite pour que la course arrive ; il tient le résultat, pas la file. Écran regardé au téléphone et sur ordinateur : sur ordinateur le rond couvrait le montant, il se pose au bout de la description comme sur le devis. **Niveau 3 : batterie lancée sur son « oui » du 11 décembre.**
 
 ## ✅ LA CASE DU PRIX PLEINE (10 décembre 2026) : CHOISIE (« la B »), SUR `main` LE 11 DÉCEMBRE, BATTERIE VERTE
 
