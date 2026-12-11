@@ -1,8 +1,8 @@
 # Reprendre le travail
 
-## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : EN ATTENTE DE `main` : LE GARDE-FOU REFUSE, À CAUSE D'UNE SUITE DU DEVIS CAPRICIEUSE SUR `main` AUSSI
+## UNE APPRENTIE DANS L'ÉQUIPE (9 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS RÉGRESSION
 
-`ARCHITECTURE.md` §686, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224). **Sur la branche `claude/loving-rubin-w9ivtx`, pas sur `main`** : le garde-fou refuse à cause de `test-devis-dictee-videe-e2e`, capricieuse sur `main` aussi (`TODO.md`, en tête). Avant d'y toucher :
+`ARCHITECTURE.md` §686, `docs/apprentie-ecole-code.md`, planche `appli/soignee/apprentie-ecole.html`. Niveau 3 (migration 0224). Sur `main` le 11 décembre. Avant d'y toucher :
 
 - **un jour d'école est une absence de nature `ecole`** : tout lecteur d'absences le voit déjà. Ne pas en faire une table à part, et ne pas l'ajouter au choix des absences ordinaires (`NATURES_AU_CHOIX`) : elle n'entre que par la fiche de l'apprenti (`remplacerJoursDEcole`, qui ne remplace que l'avenir) ;
 - **la couleur d'un apprenti est sur `equipes.couleur_ecole`**, et arrive à l'écran par `--atlas-etat-ecole-N` (`variablesDesApprentis`, posées dans `CouleursDesEtats` au planning et autour de `VosSalaries` sur Équipe). Jamais une couleur en clair dans un écran ;
