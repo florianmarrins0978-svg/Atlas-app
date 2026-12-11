@@ -1193,6 +1193,22 @@ body:not(:has(.atlas-nav-basse)) .atlas-contenu {
 .atlas-case:focus {
   box-shadow: inset 0 0 0 1.5px var(--atlas-or, #B98B47);
 }
+/* **La case du PRIX d'une ligne, sur le devis et la facture : la même case.**
+ * Sa remarque du 10 décembre 2026 : les artisans appuyaient sur le Montant HT,
+ * à l'encre, au lieu du prix unitaire, un « 0,00 » pâle sur un trait fin. Sa
+ * planche (`appli/soignee/devis-prix-encadre.html`), puis « Je veux la B » :
+ * la case pleine des formulaires. Seules la largeur et l'alignement changent,
+ * parce qu'elle vit dans la colonne d'un tableau : sur le téléphone, à côté de
+ * son libellé ; au-delà, toute la colonne. */
+.atlas-case.atlas-case-prix {
+  width: 8.5rem;
+  text-align: right;
+}
+@media (min-width: 640px) {
+  .atlas-case.atlas-case-prix {
+    width: 100%;
+  }
+}
 
 /* ─── Le mot gris des champs de recherche : celui du navigateur n'est d'aucune
  * charte ───────────────────────────────────────────────────────────────────
