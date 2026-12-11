@@ -295,6 +295,7 @@ export function ChiffreSaisi({
   aria,
   fige,
   marqueLigne,
+  prix = false,
 }: {
   valeur: string;
   onChange: (v: string) => void;
@@ -312,8 +313,16 @@ export function ChiffreSaisi({
    * lui, porte déjà la réponse au moment où l'on appuie.
    */
   marqueLigne?: string;
+  /**
+   * La case où il tape le PRIX de la ligne : une case pleine (`.atlas-case`),
+   * pour qu'on ne la confonde plus avec le Montant HT à l'encre dessous (sa
+   * remarque du 10 décembre 2026, son choix « la B »). La quantité garde son
+   * trait : seul le prix était demandé. Figée, elle redevient du texte.
+   */
+  prix?: boolean;
 }) {
   const vide = valeur.trim() === "";
+  const enCase = prix && !fige;
   /**
    * ─── ENTRER DANS LA CASE SÉLECTIONNE TOUT : UN APPUI REMPLACE ────────────
    *
@@ -371,13 +380,21 @@ export function ChiffreSaisi({
       // La colonne du tableau décide de la largeur ; la case, elle, relit le
       // chiffre de la base (« 45.00 » rendu par une action s'y lit « 45 »).
       largeurMinimum={null}
-      className="w-24 border-0 bg-transparent px-1 text-right outline-none focus:bg-[var(--voile-champ)] sm:w-full"
-      style={{
-        color: colors.ink,
-        fontSize: "16px",
-        minHeight: 44,
-        borderBottom: vide && !fige ? `1px solid ${colors.lineSoft}` : "1px solid transparent",
-      }}
+      className={
+        enCase
+          ? "atlas-case atlas-case-prix"
+          : "w-24 border-0 bg-transparent px-1 text-right outline-none focus:bg-[var(--voile-champ)] sm:w-full"
+      }
+      style={
+        enCase
+          ? undefined
+          : {
+              color: colors.ink,
+              fontSize: "16px",
+              minHeight: 44,
+              borderBottom: vide && !fige ? `1px solid ${colors.lineSoft}` : "1px solid transparent",
+            }
+      }
     />
   );
 }

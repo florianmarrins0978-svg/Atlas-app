@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-11
+
+- **La case du prix devient une case pleine, sur le devis et la facture** (sa remarque du 10 décembre : les artisans appuyaient sur le Montant HT, à l'encre, au lieu du prix unitaire, pâle ; sa planche `appli/soignee/devis-prix-encadre.html`, son choix « la B »). `ChiffreSaisi` prend `prix` et pose `.atlas-case` (`.atlas-case-prix` n'ajoute que la largeur). Prix d'une ligne du devis, montant de la main d'œuvre au forfait, prix des travaux en plus. La quantité ne change pas. Suite `test-case-du-prix-pleine-e2e.ts`. **Niveau 3 : attend la batterie, sur son « oui ».**
+
 ## 2026-12-09
 
 - **Le bandeau de mise en forme sur « Travaux en plus »** (sa demande : *« quand j'ajoute des travaux en plus sur la facture, il faut que j'aie la même possibilité »*). La description d'un travail en plus prend la case du devis (`DescriptionMiseEnForme`) ; `majLigneDeFacture` relit la forme contre la liste fermée et ne la garde que si son texte redonne le libellé (`formeDuLibelle`, la règle du devis). Le PDF la montrait déjà (migration 0220). Vu rouge d'abord : `test-travaux-supplementaires-db.ts`, `test-ajouts-de-la-facture-e2e.ts` ; trois suites suivent la case devenue éditable.
