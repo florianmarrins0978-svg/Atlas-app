@@ -578,7 +578,9 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
         await majLigneAction(c.ligneId, { quantite: c.quantite });
         break;
       case "libelle":
-        await majLigneAction(c.ligneId, { libelle: c.libelle });
+        // Sa forme part avec son texte, et `null` efface l'ancienne : un
+        // libellé redicté ne garde pas l'habit de celui qu'il remplace.
+        await majLigneAction(c.ligneId, { libelle: c.libelle, miseEnForme: c.miseEnForme ?? null });
         break;
       case "retirer":
         await retirerLigneAction(c.ligneId);
@@ -596,6 +598,9 @@ export async function appliquerRetouchesAction(chantierId: string, changements: 
           // mètres linéaires » écrit sans elle donnerait une ligne « 20 × … »
           // qui ne dit pas vingt de quoi — et c'est le client qui la lit.
           unite: c.unite ?? undefined,
+          // Ce qu'il a dicté de gras ou de taille, relu par le dépôt contre
+          // son texte (`formeDuLibelle`) : l'écran ne fait que le transmettre.
+          miseEnForme: c.miseEnForme ?? undefined,
           // Le fournisseur sous la ligne, pour lui seul : relu par le serveur,
           // jamais pris de l'écran (`achatQuiChiffreLAjout`).
           achatRetenu: c.prixUnitaire === null ? null : await achatQuiChiffreLAjout(ctx, { libelle: c.libelle, quantite, unite: c.unite, prixUnitaire: prix }),

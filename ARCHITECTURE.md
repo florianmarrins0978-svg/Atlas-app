@@ -40095,3 +40095,33 @@ par les deux écrans ; seule leur place diffère. Sur la facture, la barre se
 pose dans la colonne fixe au-dessus des onglets : « Revenir à la facture » est
 sous les totaux, hors de l'écran du téléphone quand il touche ses lignes.
 
+
+## §688 : La mise en forme dictée passe par des balises fermées, relues une fois
+
+Sa demande du 12 décembre 2026 : « deux points », « à la ligne », « tiret »,
+« en gras », « surligné », « police 20 » sont des ORDRES, jamais du texte. Sa
+capture : « Remise en état de point », puis une ligne de devis par travail.
+
+**Le modèle n'écrit jamais une forme JSON** (blocs, morceaux, drapeaux) : trop
+longue pour sortir juste à chaque fois. Il écrit des balises fermées dans le
+libellé, `[gras]…[/gras]`, `[taille=20]…[/taille]`, `[puce]` en tête de ligne,
+et `lireLaFormeDictee` (`src/lib/forme-dictee.ts`, pure) les relit en texte
+simple et en forme, au format des lignes du devis (§ de la mise en forme du
+8 décembre). Une balise qu'il écrit mal reste du texte : rien de dit ne se
+jette, et le texte gagne toujours (`formeDuLibelle`).
+
+**Une seule règle pour les deux dictées** : `DICTER_LA_FORME`, lue à travers
+`REDIGER_UN_LIBELLE`. Les balises sortent du texte à un seul endroit par
+chemin : `lireRetouchesDuModele` pour la dictée faite depuis le devis,
+`sansBalises` (`extraction-service.ts`) pour celle d'un chantier. En aval, rien
+ne voit une balise.
+
+**La dictée de chantier passe par ses prestations** : la forme y est gardée
+(`prestations.mise_en_forme`, migration 0230, expand seul), puis
+`habillerLeLibelle` la recompose sur le libellé de la ligne de devis, ligne
+par ligne, même quand la ligne réunit plusieurs prestations ou ajoute dessous
+leur détail ou leur quantité. Une prestation déjà là n'en reçoit pas : la
+forme ne s'ajoute qu'à ce que la dictée crée.
+
+Couleurs : les siennes seulement (doré, vert pin, bordeaux ; le noir est
+l'encre). Polices : la liste du bandeau, dites par leur nom connu (« Arial »).

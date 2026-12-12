@@ -9,6 +9,7 @@ Format : le plus récent en tête.
 ## 2026-12-12
 
 - **« Deux points » dicté devient « : » et la suite va à la ligne, dans la même case** (sa capture du 12 décembre). « remise en état deux points, fauchage du terrain, nettoyage des murs, arrachage du lierre » donnait « Remise en état de point » et une ligne de devis par travail. La règle vit dans `REDIGER_UN_LIBELLE`, lue par les deux dictées (chantier neuf et devis) ; leur « un travail = une ligne » en fait l'exception. « Deux points d'eau » reste une quantité. Vu rouge d'abord (`test-rediger-un-libelle.ts`). Le comportement du modèle reste à éprouver sur son espace, avec les clés.
+- **La mise en forme se dicte aussi** (sa demande du 12 décembre) : « à la ligne », « saute une ligne », « tiret », « puce », la ponctuation dite, « en gras », « souligné », « surligné », « barré », « italique », « police 20 », ses couleurs et les polices du bandeau. Le modèle écrit des balises fermées que `lireLaFormeDictee` relit en texte et en forme, au format des lignes du devis ; les deux dictées les comprennent. La dictée de chantier garde la forme sur ses prestations (migration 0230, expand seul) et la ligne du devis la reprend (`habillerLeLibelle`). `ARCHITECTURE.md` §688, `test-forme-dictee.ts`. Le comportement du modèle reste à éprouver sur son espace.
 
 ## 2026-12-11
 

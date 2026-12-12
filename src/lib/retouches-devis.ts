@@ -30,6 +30,8 @@
 
 import { LIBELLE_REDUCTION, libelleReduction, pourcentValide } from "./reduction-devis";
 import { uniteDictee } from "./unites-tarif";
+import { lireLaFormeDictee } from "./forme-dictee";
+import type { MiseEnForme } from "./mise-en-forme";
 
 /** Une ligne du devis, telle que l'écran la tient. */
 export type LigneDevis = {
@@ -58,7 +60,7 @@ export type Retouche =
   | { type: "prix"; cible: Cible; prixUnitaire: string }
   | { type: "quantite"; cible: Cible; quantite: string }
   /** Renommer, corriger une faute, remplacer un mot par un autre. */
-  | { type: "libelle"; cible: Cible; libelle: string }
+  | { type: "libelle"; cible: Cible; libelle: string; miseEnForme?: MiseEnForme }
   | { type: "retirer"; cible: Cible }
   /**
    * Une ligne qui n'existe pas encore — qu'il l'ajoute à un devis déjà écrit,
@@ -72,6 +74,8 @@ export type Retouche =
   | {
       type: "ajouter";
       libelle: string;
+      /** Ce qu'il a dicté de gras, de souligné, de taille (`forme-dictee.ts`) ; absente sans forme. */
+      miseEnForme?: MiseEnForme;
       quantite: string | null;
       unite: string | null;
       prixUnitaire: string | null;
@@ -308,8 +312,10 @@ export function lireRetouchesDuModele(brut: unknown): Retouche[] {
         break;
       }
       case "libelle": {
-        const libelle = texte("libelle");
-        if (libelle) retouches.push({ type: "libelle", cible, libelle });
+        // Les balises de sa mise en forme dictée sortent du texte ici, et
+        // nulle part ailleurs : ce qui suit ne voit qu'un libellé et sa forme.
+        const lu = lireLaFormeDictee(texte("libelle") ?? "");
+        if (lu.texte) retouches.push({ type: "libelle", cible, libelle: lu.texte, ...(lu.forme ? { miseEnForme: lu.forme } : {}) });
         break;
       }
       case "retirer":
@@ -331,12 +337,13 @@ export function lireRetouchesDuModele(brut: unknown): Retouche[] {
         break;
       }
       case "ajouter": {
-        const libelle = texte("libelle");
-        if (libelle) {
+        const lu = lireLaFormeDictee(texte("libelle") ?? "");
+        if (lu.texte) {
           const quantite = montantDicte(e.quantite);
           retouches.push({
             type: "ajouter",
-            libelle,
+            libelle: lu.texte,
+            ...(lu.forme ? { miseEnForme: lu.forme } : {}),
             quantite,
             // **L'unité tombe avec la quantité, jamais seule.** « des mètres
             // linéaires » sans nombre ne dit pas combien : la porter quand
@@ -390,11 +397,12 @@ export type Changement =
   | { type: "reduction"; pourcent: string | null }
   | { type: "prix"; ligneId: string; prixUnitaire: string }
   | { type: "quantite"; ligneId: string; quantite: string }
-  | { type: "libelle"; ligneId: string; libelle: string }
+  | { type: "libelle"; ligneId: string; libelle: string; miseEnForme?: MiseEnForme }
   | { type: "retirer"; ligneId: string }
   | {
       type: "ajouter";
       libelle: string;
+      miseEnForme?: MiseEnForme;
       quantite: string | null;
       unite: string | null;
       prixUnitaire: string | null;
@@ -413,8 +421,8 @@ export function changementApplicable(r: RetoucheResolue): Changement | null {
   // La réduction ne tombe sur aucune ligne : elle vise le devis entier.
   if (r.retouche.type === "reduction") return { type: "reduction", pourcent: r.retouche.pourcent };
   if (r.retouche.type === "ajouter") {
-    const { libelle, quantite, unite, prixUnitaire } = r.retouche;
-    return { type: "ajouter", libelle, quantite, unite, prixUnitaire };
+    const { libelle, miseEnForme, quantite, unite, prixUnitaire } = r.retouche;
+    return { type: "ajouter", libelle, ...(miseEnForme ? { miseEnForme } : {}), quantite, unite, prixUnitaire };
   }
   if (r.etat !== "ok" || !r.ligne) return null;
 
@@ -425,7 +433,12 @@ export function changementApplicable(r: RetoucheResolue): Changement | null {
     case "quantite":
       return { type: "quantite", ligneId, quantite: r.retouche.quantite };
     case "libelle":
-      return { type: "libelle", ligneId, libelle: r.retouche.libelle };
+      return {
+        type: "libelle",
+        ligneId,
+        libelle: r.retouche.libelle,
+        ...(r.retouche.miseEnForme ? { miseEnForme: r.retouche.miseEnForme } : {}),
+      };
     case "retirer":
       return { type: "retirer", ligneId };
   }

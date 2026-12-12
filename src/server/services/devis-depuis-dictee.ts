@@ -1,3 +1,4 @@
+import { habillerLeLibelle } from "../../lib/forme-dictee";
 import type { Ctx } from "../repositories/context";
 import { genererBrouillon, confirmerBrouillon } from "../ai/services/brouillon-service";
 import { lancerTranscription } from "../ai/services/transcription-service";
@@ -450,6 +451,7 @@ async function chiffrerEtPreparer(
     // maison » sous son pin ne passait que parce qu'un prix inventé envoyait le
     // devis par l'autre chemin.
     const detailDe = new Map(prestations.map((p) => [p.id, p.detail]));
+    const formeDe = new Map(prestations.map((p) => [p.id, p.miseEnForme]));
     for (const vendable of aEcrire) {
       // La quantité PHYSIQUE survit même sans prix : une haie de 800 ml qu'on
       // ne sait pas chiffrer reste une haie de 800 ml, et c'est ce qu'il
@@ -464,6 +466,11 @@ async function chiffrerEtPreparer(
         unite: q.unite,
         prixUnitaire: "0",
         aChiffrer: true,
+        // La forme qu'il a dictée (gras, taille) habille la ligne qui vend ses prestations.
+        miseEnForme: habillerLeLibelle(
+          libelle,
+          vendable.prestations.map((p) => (p.id ? formeDe.get(p.id) : null))
+        ),
       });
       // Le même lien que sur une ligne chiffrée : ces prestations-là sont bien
       // vendues par cette ligne, même si son prix reste à poser. Les

@@ -1315,6 +1315,12 @@ export const prestations = pgTable(
      */
     detail: text("detail"),
     /**
+     * La forme de son libellé, telle qu'il l'a dictée : gras, taille, surligné
+     * (migration 0230, `src/lib/forme-dictee.ts`). Elle habille la ligne du
+     * devis qui vend ce travail. NULL : aucune forme dictée.
+     */
+    miseEnForme: jsonb("mise_en_forme"),
+    /**
      * Le travail que cet accessoire (évacuation, broyage) sert, tel que le
      * modèle l'a lu dans la dictée (migration 0218). Le renvoi, avec
      * l'entreprise et `ON DELETE SET NULL`, est écrit dans la migration.

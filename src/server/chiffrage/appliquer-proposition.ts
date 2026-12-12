@@ -9,6 +9,7 @@ import { getTarif } from "../repositories/tarifs";
 import { preparerPropositionPrix } from "./proposition-prix";
 import { ligneDejaAuDetail, type LigneVisee } from "../../lib/proposition-au-detail";
 import { libelleAvecDetail } from "../../lib/detail-de-la-ligne";
+import { habillerLeLibelle } from "../../lib/forme-dictee";
 import { listerPrestations } from "../repositories/prestations";
 
 export type LigneEcrite = { id: string; libelle: string; montant: string };
@@ -75,7 +76,9 @@ export async function appliquerPropositionPrix(
   // du 4 novembre 2026, `src/lib/detail-de-la-ligne.ts`) : la ligne porte le
   // nom du tarif, et le détail des travaux qu'elle vend descend dessous. Le
   // doublon se cherche sur ce libellé-là : rejouer la dictée rebâtit le même.
-  const detailDe = new Map((await listerPrestations(ctx, chantierId)).map((p) => [p.id, p.detail]));
+  const lesPrestations = await listerPrestations(ctx, chantierId);
+  const detailDe = new Map(lesPrestations.map((p) => [p.id, p.detail]));
+  const formeDe = new Map(lesPrestations.map((p) => [p.id, p.miseEnForme]));
 
   // Cas ambigu : le patron a tranché en désignant un tarif. On relit le prix
   // ACTUEL de ce tarif en base, et on vérifie qu'il faisait bien partie des
@@ -141,6 +144,11 @@ export async function appliquerPropositionPrix(
       joursMainDoeuvre: proposee.joursMainDoeuvre,
       hommesMainDoeuvre: proposee.hommesMainDoeuvre,
       achatRetenu: proposee.achatRetenu,
+      // La forme qu'il a dictée sur ses prestations habille la ligne qui les vend.
+      miseEnForme: habillerLeLibelle(
+        libelle,
+        proposee.prestationIds.map((id) => formeDe.get(id))
+      ),
     });
 
     // **On note quelles prestations cette ligne vend.** Sans ce lien, une ligne

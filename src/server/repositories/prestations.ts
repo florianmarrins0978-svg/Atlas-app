@@ -52,6 +52,8 @@ export type StructurePrestation = {
   detail?: string | null;
   /** Le travail que cet accessoire sert (migration 0218). */
   accompagneId?: string | null;
+  /** La forme dictée de son libellé (migration 0230), dans le format des lignes du devis. */
+  miseEnForme?: unknown;
 };
 
 export async function ajouterPrestation(

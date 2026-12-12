@@ -62,6 +62,13 @@ export const LigneExtraiteSchema = z.object({
    * `.optional()` pour les brouillons enregistrés avant cette date.
    */
   accompagne: z.string().nullable().optional(),
+  /**
+   * La forme de son libellé, telle qu'il l'a dictée (« en gras », « police
+   * 20 ») : posée par `extraction-service.ts` en relisant les balises du
+   * modèle (`forme-dictee.ts`), jamais rendue par le modèle lui-même. Relue
+   * contre la liste fermée à chaque usage.
+   */
+  miseEnForme: z.unknown().optional(),
   aConfirmer: z.boolean().default(false),
 });
 

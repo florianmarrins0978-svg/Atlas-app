@@ -22,6 +22,7 @@ import {
   type PrestationExistante,
 } from "../../../lib/correspondance-prestation";
 import { liensDAccompagnement } from "../../../lib/accessoire-et-son-travail";
+import { habillerLeLibelle } from "../../../lib/forme-dictee";
 import { logger } from "../../logger";
 
 export type ResultatGeneration =
@@ -208,7 +209,12 @@ export async function confirmerBrouillon(ctx: Ctx, chantierId: string): Promise<
     // encore pour retrouver une mesure, et le leur retirer aujourd'hui ferait
     // perdre à une haie son prix au mètre linéaire, sur un devis qui part chez
     // un client. Les deux cohabitent le temps que les lecteurs migrent.
-    const creee = await ajouterPrestation(ctx, chantierId, libelle, structureDeLaPrestation(ligne));
+    // Le gras ou la taille qu'il a dictés suivent le libellé, même allongé
+    // de sa quantité : la forme se recompose sur le texte écrit.
+    const creee = await ajouterPrestation(ctx, chantierId, libelle, {
+      ...structureDeLaPrestation(ligne),
+      miseEnForme: habillerLeLibelle(libelle, [ligne.miseEnForme]),
+    });
     idsDeLaDictee[idsDeLaDictee.length - 1] = creee.id;
     prestationsCreees.push(creee);
   }

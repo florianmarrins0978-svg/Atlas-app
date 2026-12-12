@@ -8,6 +8,8 @@ import { estJsonTronque, lireObjetJson } from "../../../lib/json-du-modele";
 import { lireLitteralement } from "../lecture-litterale";
 import { logger } from "../../logger";
 import { NATURES } from "../../../lib/natures-prestation";
+import { lireLaFormeDictee } from "../../../lib/forme-dictee";
+import type { LigneExtraite, PropositionExtraction } from "../schemas/extraction";
 
 /**
  * **Exportée pour être éprouvée, jamais pour être appelée d'ailleurs.**
@@ -300,5 +302,27 @@ export async function extraire(
     return replier(`Réponse hors schéma : ${analyse.error.message.slice(0, 200)}`, resultat.texte);
   }
 
-  return { succes: true, proposition: analyse.data, lecture: "modele" };
+  return { succes: true, proposition: sansBalises(analyse.data), lecture: "modele" };
+}
+
+/**
+ * Les balises de sa mise en forme dictée sortent du texte ICI, une fois : le
+ * libellé redevient du texte simple, sa forme part dans `miseEnForme`, et les
+ * autres champs (que le modèle ne doit pas baliser) en sont nettoyés quand il
+ * l'a fait quand même. Rien en aval ne voit jamais une balise.
+ */
+function sansBalises(proposition: PropositionExtraction): PropositionExtraction {
+  const texteSeul = (v: string | null | undefined) => (v ? lireLaFormeDictee(v).texte || null : (v ?? null));
+  const ligne = (l: LigneExtraite): LigneExtraite => {
+    const lu = lireLaFormeDictee(l.libelle);
+    return {
+      ...l,
+      libelle: lu.texte || l.libelle,
+      ...(lu.forme ? { miseEnForme: lu.forme } : {}),
+      description: texteSeul(l.description),
+      ...(l.detail !== undefined ? { detail: texteSeul(l.detail) } : {}),
+      ...(l.accompagne !== undefined ? { accompagne: texteSeul(l.accompagne) } : {}),
+    };
+  };
+  return { ...proposition, prestations: proposition.prestations.map(ligne), materiel: proposition.materiel.map(ligne) };
 }
