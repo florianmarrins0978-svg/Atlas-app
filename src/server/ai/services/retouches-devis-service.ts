@@ -107,7 +107,8 @@ Règles absolues :
 - Rien à changer, ou dictée incompréhensible : rends { "retouches": [] }. Ne comble jamais.
 
 ${REDIGER_UN_LIBELLE}
-- Un travail = une ligne. Ne fonds pas deux travaux dans un même libellé, n'en découpe pas un en deux.
+- Un travail = une ligne, sauf la liste qu'il ouvre en dictant « deux points », qui reste dans sa
+  ligne. Ne fonds pas deux travaux dans un même libellé, n'en découpe pas un en deux.
 - Une ligne du devis porte DÉJÀ ce travail à l'identique ? Ne l'ajoute pas une seconde fois. S'il en
   précise la mesure ou le prix, c'est une "quantite" ou un "prix" sur cette ligne-là.
 - Ce qui n'est pas un travail ne devient aucune ligne, et ne se recopie nulle part : ses hésitations

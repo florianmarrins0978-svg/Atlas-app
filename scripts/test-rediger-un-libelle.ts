@@ -54,5 +54,20 @@ cas("rédiger n'est pas inventer", () => {
   assert.match(REDIGER_UN_LIBELLE, /N'ajoute rien/);
 });
 
+cas("« deux points » dicté met la suite à la ligne, dans la même case", () => {
+  // Sa capture du 12 décembre 2026 : « remise en état deux points, fauchage
+  // de l'ensemble du terrain, nettoyage des murs… » a donné « Remise en état
+  // de point » puis une ligne par travail. Il dictait la PONCTUATION : un
+  // libellé « Remise en état : » et, dessous, chaque travail à la ligne.
+  assert.match(REDIGER_UN_LIBELLE, /« deux points »/, "la règle ne dit pas que « deux points » se dicte");
+  assert.match(REDIGER_UN_LIBELLE, /« 2 points »/, "la règle ignore la forme que la transcription écrit");
+  assert.match(REDIGER_UN_LIBELLE, /\\n/, "la règle ne dit pas d'aller à la ligne dans le libellé");
+});
+
+cas("« un travail = une ligne » laisse passer les deux points, dans les deux dictées", () => {
+  assert.match(systemeExtraction, /Ne\s+regroupe jamais[^.]*deux points/, "l'extraction découpe encore la liste");
+  assert.match(systemeRetouches(), /Un travail = une ligne[^.]*deux points/, "les retouches découpent encore la liste");
+});
+
 console.log(`\n${echecs === 0 ? "✅ Toutes les vérifications passent." : `❌ ${echecs} échec(s).`}`);
 process.exit(echecs === 0 ? 0 : 1);

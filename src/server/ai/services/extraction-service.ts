@@ -113,9 +113,10 @@ ${REDIGER_UN_LIBELLE}
 
 Règle de complétude, aussi importante que celle de non-invention :
 - **Chaque action de travail décrite dans le texte donne UNE prestation.** Ne
-  regroupe jamais deux actions distinctes en une seule ligne (hors les deux
-  exceptions ci-dessous), et n'en omets aucune, même énoncée en passant, au
-  milieu d'une phrase ou sans verbe d'action explicite.
+  regroupe jamais deux actions distinctes en une seule ligne (hors la liste qu'il
+  ouvre en dictant « deux points », et les deux exceptions ci-dessous), et n'en
+  omets aucune, même énoncée en passant, au milieu d'une phrase ou sans verbe
+  d'action explicite.
 - Une action qui produit un résultat sur le chantier (abattre, tailler, broyer,
   évacuer, fendre, ranger, dessoucher, protéger…) est une prestation, même si
   l'artisan la mentionne comme une évidence.

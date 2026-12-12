@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-12
+
+- **« Deux points » dicté devient « : » et la suite va à la ligne, dans la même case** (sa capture du 12 décembre). « remise en état deux points, fauchage du terrain, nettoyage des murs, arrachage du lierre » donnait « Remise en état de point » et une ligne de devis par travail. La règle vit dans `REDIGER_UN_LIBELLE`, lue par les deux dictées (chantier neuf et devis) ; leur « un travail = une ligne » en fait l'exception. « Deux points d'eau » reste une quantité. Vu rouge d'abord (`test-rediger-un-libelle.ts`). Le comportement du modèle reste à éprouver sur son espace, avec les clés.
+
 ## 2026-12-11
 
 - **Lier des travaux en plus en un forfait, sur la facture** (sa planche du 11 décembre, *« oui ça me va »*). Le geste du devis sur l'écran « Travaux en plus » et sur la facture sans devis : « Forfait » à côté de « Main d'œuvre », un rond par ligne, « Lier N lignes en un forfait », « Délier ». La règle est celle du devis (`forfaitDesLignes`) ; seules les lignes qu'il saisit se lient, celles du devis jamais. Le total ne bouge pas d'un centime, donc « dont main d'œuvre » non plus. Le rang des autres lignes est gardé. Migration 0229 (une colonne jsonb, expand seul). Le rond et la barre sont désormais une seule pièce pour les deux écrans (`ChoixDuForfait.tsx`). Un prix tapé juste avant de lier entre dans le forfait : les écritures des lignes passent par la file (`aLaSuite`). `ARCHITECTURE.md` §687, `docs/lier-en-forfait-facture.md`. Batterie verte le 11 décembre (le seul rouge, sans rapport, vert deux fois rejoué seul).
