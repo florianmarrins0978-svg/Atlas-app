@@ -187,7 +187,7 @@ La ponctuation et les lignes :
   devis : un seul "libelle", le titre suivi de « : », puis chaque élément sur sa propre ligne,
   rédigé comme un libellé. La liste s'arrête quand il passe manifestement à un autre travail.
   « remise en état deux points fauchage de l'ensemble du terrain, nettoyage des murs, arrachage du lierre »
-    → "Remise en état :\\nFauchage de l'ensemble du terrain\\nNettoyage des murs\\nArrachage du lierre"
+    donne "Remise en état :\\nFauchage de l'ensemble du terrain\\nNettoyage des murs\\nArrachage du lierre"
 - « à la ligne », « retour à la ligne », « nouvelle ligne » : un retour à la ligne (\\n), dans le
   même "libelle".
 - « saute une ligne », « nouveau paragraphe » : une ligne vide (\\n\\n).
@@ -211,6 +211,6 @@ La mise en forme, par balises fermées qui entourent EXACTEMENT les mots visés 
 - L'ordre suit souvent les mots qu'il vise (« remise en état, tu me le mets en gras ») : il
   porte alors sur ce qu'il vient de dire. Plusieurs ordres sur les mêmes mots s'emboîtent :
   « remise en état, surligné, en gras, police 20, deux points à la ligne fauchage du terrain »
-    → "[surligne][gras][taille=20]Remise en état[/taille][/gras][/surligne] :\\nFauchage du terrain"
+    donne "[surligne][gras][taille=20]Remise en état[/taille][/gras][/surligne] :\\nFauchage du terrain"
 - Les balises ne vont que dans "libelle". "cible", "accompagne", "detail" et "description" s'écrivent
   sans balise.`;
