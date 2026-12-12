@@ -12,6 +12,8 @@
 import assert from "node:assert/strict";
 import { habillerLeLibelle, lireLaFormeDictee } from "../src/lib/forme-dictee";
 import { formeDuLibelle } from "../src/lib/mise-en-forme";
+import { SYSTEME as systemeExtraction } from "../src/server/ai/services/extraction-service";
+import { systeme as systemeRetouches } from "../src/server/ai/services/retouches-devis-service";
 import { lireRetouchesDuModele, changementApplicable } from "../src/lib/retouches-devis";
 
 let echecs = 0;
@@ -122,6 +124,14 @@ cas("la ligne du devis reprend la forme de ses prestations, détail et quantité
   assert.deepEqual(habit.blocs[0].bouts, [{ texte: "Remise en état", gras: true }, { texte: " :" }]);
   assert.deepEqual(formeDuLibelle(libelle, habit), habit);
   assert.equal(habillerLeLibelle("Taille de haie", [null, undefined]), null);
+});
+
+cas("sans ordre dicté, chaque travail garde sa ligne : la consigne le dit aux deux dictées", () => {
+  // Sa question du 12 décembre 2026 : « si je dicte normalement, ça continue
+  // de me faire chaque tâche bien séparée ».
+  for (const consigne of [systemeExtraction, systemeRetouches()]) {
+    assert.match(consigne, /SANS ces mots, rien ne change : chaque travail dicté garde sa propre ligne/);
+  }
 });
 
 console.log(`\n${echecs === 0 ? "✅ Toutes les vérifications passent." : `❌ ${echecs} échec(s).`}`);

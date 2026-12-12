@@ -178,6 +178,8 @@ export function habillerLeLibelle(libelle: string, formes: readonly (unknown | n
 export const DICTER_LA_FORME = `Il dicte aussi la ponctuation et la mise en forme, comme à une secrétaire. Ces mots sont des
 ORDRES, jamais du texte : ils ne s'écrivent pas, ils s'appliquent, et seulement dans "libelle".
 La transcription les écrit souvent de travers : « 2 points », « de point », « à la 6 ».
+SANS ces mots, rien ne change : chaque travail dicté garde sa propre ligne de devis, comme avant.
+Seuls « deux points » et « à la ligne » réunissent des éléments dans un même "libelle".
 
 La ponctuation et les lignes :
 - « deux points » : le signe « : ». Quand rien de compté ne suit (pas « deux points d'eau », pas
