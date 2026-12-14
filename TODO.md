@@ -7017,6 +7017,22 @@ n'est plus un préalable.
 foi (celui d'Atlas ou celui de l'outil), quel PDF part chez le client, que fait
 l'envoi quand la connexion est coupée ou révoquée.
 
+**Le 14 décembre 2026, il demande le message à Pennylane pour l'accès API.**
+Appris par recherche web (la doc OAuth de Pennylane et deux intégrateurs
+tiers ; leurs pages restent refusées par le réseau d'ici) : pas de portail
+en libre service ; l'application OAuth 2.0 d'un éditeur s'obtient par le
+formulaire de leur équipe Partenariats,
+`https://www.pennylane.com/fr/contact-demande-de-partenariat/`, qui rend
+`client_id`, `client_secret` et un bac à sable après validation. **Le point
+qui décide tout, non tranché** : un intégrateur tiers écrit que l'artisan
+connecté doit avoir une formule qui ouvre l'API ; si c'est vrai, la liaison
+par bouton (2 B) coûte Essentiel à chaque artisan, comme la clé collée (2 A),
+et la voie C (Super PDP, `ARCHITECTURE.md` §610) reste la seule pour la
+facture électronique. Le message pose cette question en premier, et celle de
+la Factur-X importée par l'API (transmise par leur plateforme agréée, ou
+seulement « informative »). **Sa réponse se lit avant de coder quoi que ce
+soit.**
+
 ## La photo de chaque personne : CODÉE le 27 septembre 2026, reste à livrer
 
 Planche `appli/photo-des-salaries.html` (B), puis chacun pose la sienne dans
