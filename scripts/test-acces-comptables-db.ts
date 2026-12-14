@@ -185,7 +185,7 @@ async function main() {
   });
 
   await test("la session voit son client, et seulement lui", async () => {
-    const moi = await comptableDeLaSession(jeton, plus(61));
+    const moi = await comptableDeLaSession(jeton);
     assert.ok(moi);
     assert.equal(moi.email, CLAIRE);
     assert.deepEqual(moi.clients.map((c) => [c.entreprise, c.dossiers, c.dernierAu]), [["Atelier Démo", 1, "2026-11-30"]]);
@@ -193,17 +193,17 @@ async function main() {
 
   await test("un second artisan l'invite : son client apparaît dans la même session", async () => {
     assert.ok((await inviterUnComptable(b, { email: CLAIRE, nom: "Claire Martin" }, PORTE)).ok);
-    const moi = (await comptableDeLaSession(jeton, plus(62)))!;
+    const moi = (await comptableDeLaSession(jeton))!;
     assert.deepEqual(moi.clients.map((c) => c.entreprise), ["Atelier Démo", "Bâti Sud"]);
   });
 
   await test("chaque client montre ses dossiers, jamais ceux d'un autre", async () => {
-    const moi = (await comptableDeLaSession(jeton, plus(62)))!;
+    const moi = (await comptableDeLaSession(jeton))!;
     const [accesA, accesB] = moi.clients.map((c) => c.accesId);
-    const chezA = (await clientDuComptable(jeton, accesA, plus(62)))!;
+    const chezA = (await clientDuComptable(jeton, accesA))!;
     assert.equal(chezA.entreprise, "Atelier Démo");
     assert.deepEqual(chezA.dossiers.map((d) => d.id), [idA]);
-    const chezB = (await clientDuComptable(jeton, accesB, plus(62)))!;
+    const chezB = (await clientDuComptable(jeton, accesB))!;
     assert.deepEqual(chezB.dossiers.map((d) => d.id), [idB]);
     // Le dossier de B ne se télécharge pas par l'accès de A.
     assert.equal(await fichierPourLeComptable(jeton, accesA, idB, "pdf", plus(62)), null);
@@ -211,12 +211,12 @@ async function main() {
 
   await test("l'accès d'un autre comptable du même client ne s'ouvre pas avec sa session", async () => {
     const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
-    assert.equal(await clientDuComptable(jeton, expert.id, plus(62)), null);
+    assert.equal(await clientDuComptable(jeton, expert.id), null);
     assert.equal(await fichierPourLeComptable(jeton, expert.id, idA, "pdf", plus(62)), null);
   });
 
   await test("un dossier se télécharge, et le patron le lit au journal ; un FEC absent ne rend rien", async () => {
-    const accesA = (await comptableDeLaSession(jeton, plus(63)))!.clients[0].accesId;
+    const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
     const f = (await fichierPourLeComptable(jeton, accesA, idA, "pdf", plus(63)))!;
     assert.equal(Buffer.from(f.contenu).toString(), "%PDF A novembre");
     assert.equal(f.nom, "Dossier justifié du 2026-11-01 au 2026-11-30.pdf");
@@ -228,17 +228,17 @@ async function main() {
   });
 
   await test("un jeton inventé ou mal formé n'ouvre rien", async () => {
-    assert.equal(await comptableDeLaSession("x".repeat(43), plus(63)), null);
-    assert.equal(await comptableDeLaSession("court", plus(63)), null);
-    assert.equal(await comptableDeLaSession(`${jeton}'--`, plus(63)), null);
+    assert.equal(await comptableDeLaSession("x".repeat(43)), null);
+    assert.equal(await comptableDeLaSession("court"), null);
+    assert.equal(await comptableDeLaSession(`${jeton}'--`), null);
   });
 
   await test("retirer coupe à l'instant ; le journal garde ce qui a été téléchargé", async () => {
     const claire = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === CLAIRE)!;
-    const accesA = (await comptableDeLaSession(jeton, plus(64)))!.clients[0].accesId;
+    const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
     assert.deepEqual(await retirerUnComptable(a, claire.id, plus(64)), { ok: true });
-    assert.deepEqual((await comptableDeLaSession(jeton, plus(64)))!.clients.map((c) => c.entreprise), ["Bâti Sud"]);
-    assert.equal(await clientDuComptable(jeton, accesA, plus(64)), null);
+    assert.deepEqual((await comptableDeLaSession(jeton))!.clients.map((c) => c.entreprise), ["Bâti Sud"]);
+    assert.equal(await clientDuComptable(jeton, accesA), null);
     assert.equal(await fichierPourLeComptable(jeton, accesA, idA, "pdf", plus(64)), null);
     const apres = await accesDeLEntreprise(a);
     assert.equal(apres.personnes.some((p) => p.email === CLAIRE), false);
@@ -248,7 +248,7 @@ async function main() {
 
   await test("se déconnecter ferme la session ; la suivante fait le ménage des sessions finies", async () => {
     await fermerLaSessionComptable(jeton, plus(70));
-    assert.equal(await comptableDeLaSession(jeton, plus(70)), null);
+    assert.equal(await comptableDeLaSession(jeton), null);
     const finies = async () => {
       const r = await sousLAdresse(CLAIRE, (tx) => tx.execute<{ n: number }>(sql`SELECT count(*)::int AS n FROM sessions_comptables`));
       return (r as unknown as { rows: { n: number }[] }).rows[0].n;
@@ -257,13 +257,19 @@ async function main() {
     assert.equal(await finies(), 1);
     const nouveau = await entrer(CLAIRE, plus(80));
     assert.equal(await finies(), 0);
-    assert.ok(await comptableDeLaSession(nouveau, plus(81)));
+    assert.ok(await comptableDeLaSession(nouveau));
   });
 
-  await test("une session expire au bout de douze heures", async () => {
+  // **Sa décision du 14 décembre 2026 : « tout le temps, sans limite ».** Une
+  // session ne finit qu'à la déconnexion, ou quand plus aucun accès ne s'ouvre.
+  await test("une session ne finit pas d'elle-même : rien ne la borne dans le temps", async () => {
     const nouveau = await entrer(CLAIRE, plus(90));
-    assert.ok(await comptableDeLaSession(nouveau, plus(90 + 11 * 60)));
-    assert.equal(await comptableDeLaSession(nouveau, plus(90 + 12 * 60 + 1)), null);
+    assert.ok(await comptableDeLaSession(nouveau));
+    // Aucune échéance en base : seules la déconnexion et le retrait la ferment.
+    const { rows } = await pool.query(
+      `SELECT column_name FROM information_schema.columns WHERE table_name = 'sessions_comptables' ORDER BY column_name`
+    );
+    assert.deepEqual(rows.map((r: { column_name: string }) => r.column_name), ["email", "fermee_le", "id", "jeton_empreinte", "ouverte_le"]);
   });
 
   await test("une adresse dont tous les accès sont retirés n'entre plus", async () => {

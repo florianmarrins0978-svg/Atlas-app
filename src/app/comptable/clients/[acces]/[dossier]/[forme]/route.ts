@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { estFormeDuDossier, type FormeDuDossier } from "@/lib/acces-comptable";
 import { enTetesDeRemise } from "@/lib/remise-de-fichier";
 import { fichierPourLeComptable } from "@/server/repositories/acces-comptables";
-import { jetonDeLaSessionComptable } from "@/server/session-comptable";
+import { jetonDeLaSessionComptable, poserLaSessionComptable } from "@/server/session-comptable";
 
 /**
  * UN FICHIER D'UN DOSSIER ARRÊTÉ, POUR LE COMPTABLE INVITÉ.
@@ -14,7 +14,9 @@ import { jetonDeLaSessionComptable } from "@/server/session-comptable";
  * route ne dit pas ce qui existe chez les autres.
  *
  * Chaque fichier remis s'écrit au journal du patron, dans la transaction qui
- * le lit.
+ * le lit. **Et le cookie se renouvelle** pour 400 jours : sa connexion n'a pas
+ * de fin (sa décision du 14 décembre 2026), mais un navigateur n'en garde pas
+ * davantage ; tant qu'elle vient chercher ses fichiers, elle ne retape rien.
  */
 const TYPE: Record<FormeDuDossier, string> = {
   pdf: "application/pdf",
@@ -28,8 +30,10 @@ const INTROUVABLE = () => NextResponse.json({ error: "Introuvable" }, { status: 
 export async function GET(_req: Request, { params }: { params: Promise<{ acces: string; dossier: string; forme: string }> }) {
   const { acces, dossier, forme } = await params;
   if (!estFormeDuDossier(forme)) return INTROUVABLE();
-  const fichier = await fichierPourLeComptable(await jetonDeLaSessionComptable(), acces, dossier, forme);
+  const jeton = await jetonDeLaSessionComptable();
+  const fichier = await fichierPourLeComptable(jeton, acces, dossier, forme);
   if (!fichier) return INTROUVABLE();
+  await poserLaSessionComptable(jeton);
   return new NextResponse(new Uint8Array(fichier.contenu), {
     headers: {
       ...enTetesDeRemise({ telecharger: true, nom: fichier.nom, type: TYPE[forme] }),

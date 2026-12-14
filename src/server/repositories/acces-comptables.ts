@@ -9,7 +9,6 @@ import { lireObjet } from "../storage";
 import { empreinteDeLaSaisie, empreinteDuCode, empreinteDuJeton, tirerUnCode, tirerUnJeton } from "../empreinte-du-code";
 import { VALIDITE_CODE_MS, verdictDeRenvoi, verdictDuCode } from "@/lib/code-verification";
 import {
-  DUREE_SESSION_COMPTABLE_MS,
   adresseDeConnexion,
   courrielDInvitation,
   courrielDuCodeComptable,
@@ -240,7 +239,6 @@ export async function entrerAvecLeCode(saisieEmail: unknown, saisieCode: string,
       email,
       jetonEmpreinte: empreinteDuJeton(jeton),
       ouverteLe: maintenant,
-      expireLe: new Date(maintenant.getTime() + DUREE_SESSION_COMPTABLE_MS),
     });
     for (const a of acces) {
       await tx.execute(sql`SELECT set_config('app.entreprise_id', ${a.entrepriseId}, true)`);
@@ -267,12 +265,12 @@ export async function fermerLaSessionComptable(jeton: string, maintenant: Date):
 /** 32 octets en base64url : 43 caractères. Toute autre forme n'est pas un jeton. */
 const JETON = /^[A-Za-z0-9_-]{43}$/;
 
-/** Ouvre la session du jeton : son adresse, ou rien (inconnue, fermée, expirée). */
-async function ouvrirLaSession(tx: DbOrTx, jeton: string, maintenant: Date): Promise<string | null> {
+/** Ouvre la session du jeton : son adresse, ou rien (inconnue ou fermée). Elle n'a pas d'échéance. */
+async function ouvrirLaSession(tx: DbOrTx, jeton: string): Promise<string | null> {
   if (!JETON.test(jeton)) return null;
   await tx.execute(sql`SELECT set_config('app.session_comptable', ${empreinteDuJeton(jeton)}, true)`);
   const [s] = await tx.select().from(sessionsComptables).where(eq(sessionsComptables.jetonEmpreinte, empreinteDuJeton(jeton))).limit(1);
-  if (!s || s.fermeeLe || s.expireLe.getTime() <= maintenant.getTime()) return null;
+  if (!s || s.fermeeLe) return null;
   await poserAdresse(tx, s.email);
   return s.email;
 }
@@ -302,10 +300,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export type ClientDuComptable = { accesId: string; entreprise: string; dossiers: number; dernierAu: string | null };
 
 /** Qui est connecté, et ses clients : tous les artisans qui l'ont invitée. */
-export async function comptableDeLaSession(jeton: string, maintenant: Date = new Date()): Promise<{ email: string; clients: ClientDuComptable[] } | null> {
+export async function comptableDeLaSession(jeton: string): Promise<{ email: string; clients: ClientDuComptable[] } | null> {
   return db.transaction(
     async (tx) => {
-      const email = await ouvrirLaSession(tx, jeton, maintenant);
+      const email = await ouvrirLaSession(tx, jeton);
       if (!email) return null;
       const acces = await tx.select({ id: accesComptables.id }).from(accesComptables);
       const clients: ClientDuComptable[] = [];
@@ -327,12 +325,11 @@ export type DossierPourLeCabinet = { id: string; du: string; au: string; excel: 
 /** Un client : ses dossiers arrêtés, du plus récent au plus ancien. */
 export async function clientDuComptable(
   jeton: string,
-  accesId: string,
-  maintenant: Date = new Date()
+  accesId: string
 ): Promise<{ email: string; entreprise: string; dossiers: DossierPourLeCabinet[] } | null> {
   return db.transaction(
     async (tx) => {
-      const email = await ouvrirLaSession(tx, jeton, maintenant);
+      const email = await ouvrirLaSession(tx, jeton);
       if (!email) return null;
       const ouvert = await ouvrirLeClient(tx, email, accesId);
       if (!ouvert) return null;
@@ -366,7 +363,7 @@ export async function fichierPourLeComptable(
 ): Promise<FichierPourLeCabinet | null> {
   if (!UUID.test(dossierId)) return null;
   return db.transaction(async (tx) => {
-    const email = await ouvrirLaSession(tx, jeton, maintenant);
+    const email = await ouvrirLaSession(tx, jeton);
     if (!email) return null;
     const ouvert = await ouvrirLeClient(tx, email, accesId);
     if (!ouvert) return null;

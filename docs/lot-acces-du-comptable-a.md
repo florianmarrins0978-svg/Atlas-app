@@ -11,7 +11,7 @@
 | Renvoyer, annuler l'invitation | codé | idem |
 | Retirer l'accès, avec sa feuille de confirmation | codé, coupe tout de suite | idem |
 | Ce qui a été téléchargé | codé : chaque fichier, qui, quel jour | `journal_comptable` |
-| La connexion du comptable | codée : un code par e-mail à chaque fois, session de douze heures | `src/app/comptable/connexion/` |
+| La connexion du comptable | codée : un code par e-mail la première fois, puis **connectée sans limite** (votre décision du 14 décembre) | `src/app/comptable/connexion/` |
 | Ses clients, sous une seule connexion | codé | `src/app/comptable/clients/` |
 | Les dossiers arrêtés en PDF, Excel, FEC | codé | `src/app/comptable/clients/[acces]/` |
 | La base | quatre tables, toutes sous FORCE RLS | `drizzle/0231_acces_du_comptable.sql` |
@@ -23,8 +23,9 @@
 | **La page de connexion prend la porte sombre de Cause**, celle de la connexion et du mot de passe oublié, au lieu du crème de la planche | la saisie du code existe déjà (six cases, le code lu dans Mail sur un iPhone) ; la redessiner en ferait deux |
 | **La recherche d'un client ne paraît qu'à partir de six clients** | en dessous, la liste tient dans l'écran |
 | **La porte ne dit jamais si une adresse a été invitée**. La planche disait « Aucun artisan n'a invité cette adresse » | cette phrase aurait permis à n'importe qui de tester des adresses. Une adresse non invitée ne reçoit simplement aucun code ; la page le dit d'avance : « Pour les comptables qu'un artisan a invités. » |
-| **Inviter demande votre mot de passe**, si vous ne l'avez pas tapé depuis dix minutes | une session volée qui inviterait sa propre adresse garderait une porte ouverte même après un changement de mot de passe. Retirer, non : c'est le geste qu'on fait vite |
+| **Inviter demande votre mot de passe une seule fois**, au moment d'inviter, et seulement si vous ne l'avez pas tapé depuis dix minutes ; ensuite plus rien | une session volée qui inviterait sa propre adresse garderait une porte ouverte même après un changement de mot de passe. Retirer, non : c'est le geste qu'on fait vite |
 | **« Ce que l'accès ouvre » ne cite que les dossiers arrêtés** | les mois en cours viennent au lot B ; l'écran ne promet que ce qui marche |
+| **Elle reste connectée sans limite**, votre réponse du 14 décembre | sa session n'a pas de fin ; son navigateur garde la connexion 400 jours au plus, et chaque fichier téléchargé la prolonge. Elle ne retape un code que si elle se déconnecte ou change d'ordinateur. Ce qui protège : retirer l'accès coupe tout de suite |
 
 ## Ce qui n'est pas dans le lot A (lot B)
 
@@ -56,4 +57,3 @@ Les mois en cours et le réglage « Ce que votre comptable voit », le rangement
 | Lancer ici un serveur et le jeu de démonstration, pour regarder les écrans et jouer la suite navigateur | votre « oui » |
 | La batterie, puis `main` | votre « oui » |
 | Prévenir le comptable par e-mail quand un dossier est arrêté | vous : pas codé |
-| Un appareil reconnu trente jours au lieu d'un code à chaque fois | vous, si un jour elle le demande |

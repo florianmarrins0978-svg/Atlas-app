@@ -5425,7 +5425,7 @@ export const sessionsComptables = pgTable("sessions_comptables", {
   email: text("email").notNull(),
   jetonEmpreinte: text("jeton_empreinte").notNull().unique(),
   ouverteLe: timestamp("ouverte_le", { withTimezone: true }).notNull().defaultNow(),
-  expireLe: timestamp("expire_le", { withTimezone: true }).notNull(),
+  /** Aucune échéance (sa décision du 14 décembre 2026) : seule la déconnexion la ferme. */
   fermeeLe: timestamp("fermee_le", { withTimezone: true }),
 });
 

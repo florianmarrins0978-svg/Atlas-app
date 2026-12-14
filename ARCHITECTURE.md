@@ -40179,7 +40179,14 @@ rien : c'est le geste qu'on fait vite. Trois personnes au plus.
 `SaisieDuCode`) et non le crème de la planche : la saisie du code existe déjà,
 la redessiner en ferait deux.
 
+**Sa session n'a pas de fin** (sa décision du 14 décembre 2026, *« tout le
+temps sans limite »*, après qu'on lui a proposé 12 heures, 7 ou 30 jours).
+Aucune échéance en base : seule la déconnexion la ferme, et le retrait d'un
+accès coupe à l'instant ce qu'il ouvrait. Le navigateur, lui, ne garde pas un
+cookie plus de 400 jours : la route d'un fichier le renouvelle à chaque
+téléchargement. Le risque accepté : un ordinateur volé lit les dossiers
+arrêtés jusqu'au retrait, sans rien pouvoir modifier.
+
 Écarté : un lien magique dans l'e-mail (un e-mail transféré ouvrirait tout) ;
-un appareil reconnu trente jours (à sa demande seulement) ; un mot de passe
-(un cabinet le noterait). Suites : `test-acces-comptable.ts`,
+un mot de passe (un cabinet le noterait). Suites : `test-acces-comptable.ts`,
 `test-acces-comptables-db.ts` (sous `atlas_app`), `test-acces-comptable-e2e.ts`.

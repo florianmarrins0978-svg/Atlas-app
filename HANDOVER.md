@@ -169,9 +169,10 @@ Sur `claude/gallant-johnson-beqkt5`, avec la ligne longue ci-dessus : une batter
 - **Le comptable n'est pas un membre** : ni `users`, ni `membres_entreprise`. Sa chaîne : le cookie `cause-comptable` (chemin `/comptable`, jeton de 43 caractères) → `app.session_comptable` (son empreinte) → la session → `app.comptable_email` → ses accès vivants → `app.entreprise_id` posé DEPUIS l'accès. Rien ne vient du navigateur sinon le jeton et l'identifiant d'un accès, revérifié avec l'adresse (`ouvrirLeClient`, `src/server/repositories/acces-comptables.ts`) ;
 - **ses lectures sont en transaction `read only`** : Postgres, pas la vigilance du code, garantit que rien ne se modifie. Seul le téléchargement écrit, sa ligne de journal ;
 - **un `DELETE` sous RLS passe aussi par les politiques SELECT** : le ménage des sessions finies a sa propre politique de lecture (`sessions_comptables_finies_par_adresse`), sans laquelle il ne toucherait rien, en silence ;
+- **sa session n'a pas de fin** (sa décision du 14 décembre, *« tout le temps sans limite »*) : pas d'échéance en base, le cookie (400 jours, le plafond des navigateurs) se renouvelle à chaque téléchargement. Ne pas lui remettre une durée sans lui demander ;
 - **la porte ne dit jamais qui a été invité** : « Recevoir un code » répond pareil à toute adresse ; une adresse sans code lit « Code incorrect. ». Ne pas « améliorer » ces phrases ;
 - **la porte reprend la porte de nuit de Cause** (`PorteDeNuit`, `SaisieDuCode`), pas le crème de la planche : une seule saisie du code ;
-- **`test-acces-comptable-e2e.ts` n'a pas été jouée** : un serveur et le seed attendent son « oui ».
+- **`test-acces-comptable-e2e.ts`** : le repère de la feuille du mot de passe est sur son TITRE ; la case se trouve par son nom (« Votre mot de passe »).
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : PLANCHES À CHOISIR
 

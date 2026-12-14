@@ -22,11 +22,13 @@ import { jourComplet, jourEnMots } from "@/lib/pour-mon-comptable";
 export const ACCES_COMPTABLES_MAX = 3;
 
 /**
- * Une session dure une journée de travail, puis le code se redemande. C'est le
- * choix le plus sûr de la planche (« un code à chaque connexion ») : un
- * ordinateur de cabinet partagé ne reste pas ouvert sur les comptes d'un client.
+ * **Sa décision du 14 décembre 2026 : elle reste connectée « tout le temps,
+ * sans limite ».** La session n'a pas d'échéance en base ; c'est le navigateur
+ * qui en pose une, 400 jours au plus pour un cookie. Il se renouvelle à chaque
+ * fichier qu'elle télécharge : tant qu'elle vient, elle ne retape rien.
+ * Retirer l'accès coupe à l'instant, et c'est cela qui protège.
  */
-export const DUREE_SESSION_COMPTABLE_MS = 12 * 60 * 60 * 1000;
+export const DUREE_DU_COOKIE_COMPTABLE_S = 400 * 24 * 60 * 60;
 
 export const NOM_COMPTABLE_MAX = 120;
 

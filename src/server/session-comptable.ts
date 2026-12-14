@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { DUREE_SESSION_COMPTABLE_MS } from "@/lib/acces-comptable";
+import { DUREE_DU_COOKIE_COMPTABLE_S } from "@/lib/acces-comptable";
 import { protocoleSur } from "./double-verification-connexion";
 
 /**
@@ -15,13 +15,14 @@ import { protocoleSur } from "./double-verification-connexion";
  */
 export const COOKIE_COMPTABLE = "cause-comptable";
 
+/** Pose le cookie, ou le renouvelle pour 400 jours (le plus long qu'un navigateur garde). */
 export async function poserLaSessionComptable(jeton: string): Promise<void> {
   (await cookies()).set(COOKIE_COMPTABLE, jeton, {
     httpOnly: true,
     sameSite: "lax",
     secure: await protocoleSur(),
     path: "/comptable",
-    maxAge: DUREE_SESSION_COMPTABLE_MS / 1000,
+    maxAge: DUREE_DU_COOKIE_COMPTABLE_S,
   });
 }
 

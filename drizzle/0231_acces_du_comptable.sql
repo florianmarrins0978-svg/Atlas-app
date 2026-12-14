@@ -85,7 +85,9 @@ CREATE TABLE IF NOT EXISTS "sessions_comptables" (
   "email" text NOT NULL CHECK ("email" = lower("email")),
   "jeton_empreinte" text NOT NULL UNIQUE CHECK (length("jeton_empreinte") = 64),
   "ouverte_le" timestamptz NOT NULL DEFAULT now(),
-  "expire_le" timestamptz NOT NULL,
+  -- **Aucune échéance** : sa décision du 14 décembre 2026, « tout le temps,
+  -- sans limite ». Une session ne finit qu'à la déconnexion ; le retrait d'un
+  -- accès, lui, coupe à l'instant par la politique des accès.
   "fermee_le" timestamptz
 );
 CREATE INDEX IF NOT EXISTS "sessions_comptables_email_idx" ON "sessions_comptables" ("email");
@@ -109,10 +111,10 @@ CREATE POLICY "sessions_comptables_fermeture" ON "sessions_comptables"
 -- seconde lecture, il ne toucherait aucune ligne, sans une erreur.
 CREATE POLICY "sessions_comptables_finies_par_adresse" ON "sessions_comptables"
   FOR SELECT
-  USING ("email" = NULLIF(current_setting('app.comptable_email', true), '') AND ("fermee_le" IS NOT NULL OR "expire_le" < now()));
+  USING ("email" = NULLIF(current_setting('app.comptable_email', true), '') AND "fermee_le" IS NOT NULL);
 CREATE POLICY "sessions_comptables_menage" ON "sessions_comptables"
   FOR DELETE
-  USING ("email" = NULLIF(current_setting('app.comptable_email', true), '') AND ("fermee_le" IS NOT NULL OR "expire_le" < now()));
+  USING ("email" = NULLIF(current_setting('app.comptable_email', true), '') AND "fermee_le" IS NOT NULL);
 GRANT SELECT, INSERT, DELETE ON "sessions_comptables" TO atlas_app;
 REVOKE UPDATE ON "sessions_comptables" FROM atlas_app;
 GRANT UPDATE ("fermee_le") ON "sessions_comptables" TO atlas_app;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import {
   ACCES_COMPTABLES_MAX,
-  DUREE_SESSION_COMPTABLE_MS,
+  DUREE_DU_COOKIE_COMPTABLE_S,
   adresseDeConnexion,
   clientsTrouves,
   courrielDInvitation,
@@ -92,8 +92,8 @@ test("trois formes se téléchargent, pas une de plus", () => {
   assert.equal(estFormeDuDossier("../pdf"), false);
 });
 
-test("une session dure une journée de travail", () => {
-  assert.equal(DUREE_SESSION_COMPTABLE_MS, 12 * 3600 * 1000);
+test("le cookie du comptable dure ce qu'un navigateur garde de plus long : 400 jours", () => {
+  assert.equal(DUREE_DU_COOKIE_COMPTABLE_S, 400 * 86_400);
 });
 
 test("le nom d'un dossier, comme dans Mes dossiers justifiés", () => {

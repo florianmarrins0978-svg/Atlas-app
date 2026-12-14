@@ -111,7 +111,8 @@ async function main() {
       await p.click('[data-atlas="inviter-bouton"]');
       const preuve = p.locator('[data-atlas="demander-preuve"]');
       await preuve.waitFor({ timeout: 15_000 });
-      await preuve.locator('input[type="password"]').fill("demo1234");
+      // Le repère est sur le titre de la feuille ; la case se trouve par son nom.
+      await p.getByLabel("Votre mot de passe").fill("demo1234");
       await p.click('[data-atlas="prouver-identite"]');
       await p.locator('[data-atlas="note-acces"]').waitFor({ timeout: 15_000 });
       assert.equal((await p.locator('[data-atlas="note-acces"]').innerText()).trim(), `Invitation envoyée à ${EMAIL}.`);
