@@ -207,6 +207,12 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 
 **Un trou trouvé, à corriger avec ou sans la planche** : Pour mon comptable ignore `mois_fin_exercice` (`periodeDuDossierEnCours` part du 1er janvier, `bornesDePeriode` coupe l'année civile, `src/lib/pour-mon-comptable.ts`). Pour un exercice clos au 31 mars, le dossier « année » coupe l'exercice en deux. Regarder d'abord à l'écran ce que la carte « année » dit aujourd'hui.
 
+## ⏳ L'e-mail d'invitation du comptable corrigé (14 décembre 2026) : sur la branche, batterie en attente de son « oui »
+
+Sa capture : le lien en noir, « Tapez cette adresse e-mail », « : rien » seul à la ligne. Corrigé sur la branche (`ARCHITECTURE.md` §690) : partie HTML tirée du texte quand il porte un lien, texte réécrit, espaces insécables. Niveau 3 (`brevo.ts` atteint 30 écrans) : `npm run verifier:avant-livraison` attend son « oui », puis `main`.
+
+**Trou connu, à corriger** : l'invitation n'applique pas `ouvrableParLeClient` comme le devis. Cause ouvert par la redirection de port (`localhost`) enverrait au comptable un lien mort, et l'invitation serait quand même posée. À faire : refuser avant de poser l'invitation, avec une phrase pour le comptable (celle du devis parle du client) ; la suite navigateur tourne sur `127.0.0.1`, il lui faudra `ATLAS_URL_PUBLIQUE`.
+
 ## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B à faire
 
 **CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B, à faire** : les mois en cours et le réglage « Ce que votre comptable voit », le rangement par exercice et par mois, la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture.

@@ -95,22 +95,26 @@ export function etatDeLaPersonne(p: Pick<PersonneInvitee, "inviteLe" | "premiere
  * L'e-mail d'invitation. **Aucun lien qui ouvre quoi que ce soit** : il mène à
  * la page de connexion, où il faut encore le code. Un e-mail transféré ou lu
  * par-dessus l'épaule ne donne donc rien.
+ *
+ * Une espace insécable avant « : » et « ? » : sa capture du 14 décembre
+ * montrait « : rien » seul en début de ligne. Et rien à taper : le lien porte
+ * déjà son adresse jusque dans la case de la page.
  */
 export function courrielDInvitation(d: { entreprise: string; adresse: string }): { objet: string; texte: string } {
   return {
     objet: `${d.entreprise} vous donne accès à ses dossiers sur Cause`,
     texte:
-      `${d.entreprise} vous invite à lire ses dossiers comptables sur Cause : ses dossiers arrêtés, en PDF, Excel et FEC.\n\n` +
-      `Pour entrer : ${d.adresse}\n` +
-      `Tapez cette adresse e-mail, puis le code que vous recevrez. Aucun mot de passe.\n\n` +
-      `Vous ne connaissez pas ${d.entreprise} ? Ignorez ce message : rien ne s'ouvre sans le code.`,
+      `${d.entreprise} vous invite à lire ses dossiers comptables sur Cause\u00a0: ses dossiers arrêtés, en PDF, Excel et FEC.\n\n` +
+      `Pour entrer\u00a0: ${d.adresse}\n` +
+      `Appuyez sur «\u00a0Recevoir un code\u00a0», il arrive par e-mail. Aucun mot de passe.\n\n` +
+      `Vous ne connaissez pas ${d.entreprise}\u00a0? Ignorez ce message\u00a0: rien ne s'ouvre sans le code.`,
   };
 }
 
 export function courrielDuCodeComptable(code: string): { objet: string; texte: string } {
   return {
-    objet: `Votre code Cause : ${code}`,
-    texte: `Votre code : ${code}\n\nIl vaut un quart d'heure. Si vous n'avez pas demandé à entrer sur Cause, ignorez ce message.`,
+    objet: `Votre code Cause\u00a0: ${code}`,
+    texte: `Votre code\u00a0: ${code}\n\nIl vaut un quart d'heure. Si vous n'avez pas demandé à entrer sur Cause, ignorez ce message.`,
   };
 }
 

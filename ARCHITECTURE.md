@@ -40194,3 +40194,28 @@ arrêtés jusqu'au retrait, sans rien pouvoir modifier.
 Écarté : un lien magique dans l'e-mail (un e-mail transféré ouvrirait tout) ;
 un mot de passe (un cabinet le noterait). Suites : `test-acces-comptable.ts`,
 `test-acces-comptables-db.ts` (sous `atlas_app`), `test-acces-comptable-e2e.ts`.
+
+## §690 : Un lien dans un e-mail de Cause part aussi en HTML, tiré du texte
+
+**Sa capture du 14 décembre 2026** : l'invitation du comptable est arrivée
+avec son adresse en noir. Cause n'envoyait que du texte brut, et c'est alors la
+messagerie qui décide d'en faire un lien ; la sienne ne l'a pas fait. C'était
+le premier e-mail de Cause qui porte un lien.
+
+`brevo.ts` joint donc une partie HTML **quand le texte porte un lien**, et
+seulement alors (`htmlDuCourriel`, `src/lib/courriel-html.ts`). Le HTML est le
+texte lui-même, échappé, ses lignes gardées, ses adresses en `<a href>` ;
+aucun style. Écarté : écrire un HTML à côté du texte dans chaque e-mail (deux
+textes qui finiraient par diverger, `CLAUDE.md` §3). Les e-mails sans lien
+(les codes, les avis) partent exactement comme avant.
+
+Dans le même lot, l'invitation ne dit plus « Tapez cette adresse e-mail » (le
+lien la pose déjà dans la case) et ses « : » et « ? » prennent une espace
+insécable : « : rien » passait seul à la ligne. Suites :
+`test-courriel-lien.ts` (vue rouge sans la partie HTML), `test-acces-comptable.ts`.
+
+**Un trou connu, pas corrigé ici** : l'invitation ne vérifie pas que
+l'adresse de la porte s'ouvre ailleurs que sur sa machine
+(`ouvrableParLeClient`, comme le devis). Ouvert par la redirection de port,
+Cause enverrait un lien `localhost` au comptable (`TODO.md`).
+

@@ -5,6 +5,7 @@ import {
   adresseDeConnexion,
   clientsTrouves,
   courrielDInvitation,
+  courrielDuCodeComptable,
   estFormeDuDossier,
   etatDeLaPersonne,
   lireLInvitation,
@@ -84,6 +85,19 @@ test("l'invitation ne porte aucun lien qui ouvre : la porte, et le code", () => 
   assert.equal(c.objet, "Eden Nature vous donne accès à ses dossiers sur Cause");
   assert.ok(c.texte.includes("https://cause.fr/comptable/connexion"));
   assert.ok(!/[—–·]/.test(c.texte + c.objet), "ni tiret ni point médian dans un texte qu'il lit");
+  // Sa capture du 14 décembre : le lien remplit déjà son adresse sur la page.
+  assert.ok(!/Tapez/.test(c.texte), "rien à taper : le lien porte déjà son adresse");
+});
+
+test("un deux-points ou un point d'interrogation ne passe jamais seul à la ligne (sa capture du 14 décembre)", () => {
+  const courriels = [
+    courrielDInvitation({ entreprise: "Eden Nature", adresse: "https://cause.fr/comptable/connexion?email=c%40x.fr" }),
+    courrielDuCodeComptable("123456"),
+  ];
+  for (const c of courriels) {
+    const tout = `${c.objet}\n${c.texte}`;
+    assert.ok(!/ [:?!;]/.test(tout), `une espace ordinaire avant la ponctuation se coupe : ${JSON.stringify(tout.match(/.{0,12} [:?!;]/)?.[0])}`);
+  }
 });
 
 test("trois formes se téléchargent, pas une de plus", () => {
