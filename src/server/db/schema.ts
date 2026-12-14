@@ -5386,3 +5386,68 @@ export const dossiersArrosageAPurger = pgTable(
     }).onDelete("cascade"),
   ]
 );
+
+/**
+ * L'accès permanent du comptable (migration 0231) : un par comptable et par
+ * entreprise, par son e-mail. Retirer pose `retireLe`, qui coupe tout.
+ */
+export const accesComptables = pgTable(
+  "acces_comptables",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    email: text("email").notNull(),
+    nom: text("nom").notNull(),
+    invitePar: uuid("invite_par").references(() => users.id, { onDelete: "set null" }),
+    inviteLe: timestamp("invite_le", { withTimezone: true }).notNull().defaultNow(),
+    retireLe: timestamp("retire_le", { withTimezone: true }),
+    retirePar: uuid("retire_par").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [unique("acces_comptables_id_entreprise_uk").on(t.id, t.entrepriseId)]
+);
+
+/** Le code de connexion du comptable, par empreinte HMAC (migration 0231). */
+export const codesComptables = pgTable("codes_comptables", {
+  email: text("email").primaryKey(),
+  empreinte: text("empreinte").notNull(),
+  expireLe: timestamp("expire_le", { withTimezone: true }).notNull(),
+  essais: integer("essais").notNull().default(0),
+  envois: integer("envois").notNull().default(1),
+  dernierEnvoi: timestamp("dernier_envoi", { withTimezone: true }).notNull().defaultNow(),
+  creeLe: timestamp("cree_le", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Les sessions du comptable, par empreinte de jeton (migration 0231). */
+export const sessionsComptables = pgTable("sessions_comptables", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  email: text("email").notNull(),
+  jetonEmpreinte: text("jeton_empreinte").notNull().unique(),
+  ouverteLe: timestamp("ouverte_le", { withTimezone: true }).notNull().defaultNow(),
+  expireLe: timestamp("expire_le", { withTimezone: true }).notNull(),
+  fermeeLe: timestamp("fermee_le", { withTimezone: true }),
+});
+
+/** Chaque connexion et chaque fichier téléchargé par le comptable (migration 0231). */
+export const journalComptable = pgTable(
+  "journal_comptable",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entrepriseId: uuid("entreprise_id")
+      .notNull()
+      .references(() => entreprises.id, { onDelete: "cascade" }),
+    accesId: uuid("acces_id").notNull(),
+    quoi: text("quoi", { enum: ["connexion", "telechargement"] }).notNull(),
+    fichier: text("fichier"),
+    le: timestamp("le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("journal_comptable_entreprise_idx").on(t.entrepriseId, t.le),
+    foreignKey({
+      columns: [t.accesId, t.entrepriseId],
+      foreignColumns: [accesComptables.id, accesComptables.entrepriseId],
+      name: "journal_comptable_acces_fk",
+    }).onDelete("cascade"),
+  ]
+);

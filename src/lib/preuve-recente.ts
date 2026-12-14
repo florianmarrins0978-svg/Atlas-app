@@ -80,6 +80,12 @@ export const GESTES_SENSIBLES = {
    * couperait l'accès de toute l'équipe et lancerait l'effacement du reste.
    */
   fermerLeCompte: "fermer-le-compte",
+  /**
+   * Inviter un comptable (14 décembre 2026) : une session volée qui invite sa
+   * propre adresse lit la banque et les dossiers de l'entreprise, et cette
+   * porte survit au changement de mot de passe, comme un accès (E11).
+   */
+  accesDuComptable: "acces-du-comptable",
 } as const;
 
 export type GesteSensible = (typeof GESTES_SENSIBLES)[keyof typeof GESTES_SENSIBLES];
@@ -104,5 +110,7 @@ export function messagePreuveExigee(geste: GesteSensible): string {
       return "Les accès ouvrent votre entreprise : vérifiez que c'est bien vous.";
     case GESTES_SENSIBLES.fermerLeCompte:
       return "Vos salariés n'auront plus accès à Cause : vérifiez que c'est bien vous.";
+    case GESTES_SENSIBLES.accesDuComptable:
+      return "Votre comptable lira vos dossiers : vérifiez que c'est bien vous.";
   }
 }

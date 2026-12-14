@@ -205,6 +205,18 @@ export const LIMITES = {
    * partagent la même source (même raisonnement que `cleAppareil`).
    */
   motDePasseOublie: { max: 30, fenetreMs: 15 * 60 * 1000 },
+  /**
+   * LA PORTE DU COMPTABLE (14 décembre 2026) : « Recevoir un code » et le code
+   * tapé, comptés par SOURCE. Chaque adresse est déjà bornée en base (trois
+   * codes, cinq essais) ; ce seuil borne qui frappe à beaucoup d'adresses.
+   * Large pour la même raison que `motDePasseOublie`.
+   */
+  porteDuComptable: { max: 60, fenetreMs: 15 * 60 * 1000 },
+  /**
+   * Inviter un comptable, ou renvoyer l'invitation, compté PAR ENTREPRISE :
+   * chaque appui envoie un e-mail vers une adresse que Cause ne connaît pas.
+   */
+  invitationComptable: { max: 6, fenetreMs: 10 * 60 * 1000 },
 } as const;
 
 export type ResultatLimite = { autorise: true } | { autorise: false; retryAfterMs: number };
