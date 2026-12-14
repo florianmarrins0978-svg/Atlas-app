@@ -375,8 +375,30 @@ async function main() {
     assert.ok(apres, "le texte arqué ne se mesure plus");
     const ecart = Math.hypot(apres.x + apres.width / 2 - x, apres.y + apres.height / 2 - y);
     assert.ok(ecart < 1.5, `arquer a déplacé le milieu du texte de ${ecart.toFixed(1)} px`);
-    await page.click('[data-atlas="placer-arquer"]');
-    assert.equal(await page.getAttribute('[data-atlas="placer-arquer"]', "aria-pressed"), "false");
+    // **Il se relâche avec le doigt** (sa demande du 14 décembre 2026). Resté
+    // enfoncé, son bouton sous la page, hors de sa vue : le doigt suivant
+    // courbait encore le texte, et il croyait qu'on ne pouvait pas le déplacer.
+    assert.equal(
+      await page.getAttribute('[data-atlas="placer-arquer"]', "aria-pressed"),
+      "false",
+      "« Arquer » est resté enfoncé : le doigt suivant courberait encore le texte"
+    );
+  });
+
+  await cas("l'arc fait, le doigt suivant déplace le texte sans le courber", async () => {
+    const avant = (await placesEnBase())?.texte;
+    assert.ok(avant, "pas de texte en base à déplacer");
+    const b = await page.locator('[data-atlas="placer-texte"]').boundingBox();
+    assert.ok(b && b.width > 4, "le texte ne se mesure pas : rien à glisser");
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(x - 4 * i, y);
+    await page.mouse.up();
+    const lu = await attendreEnBase(placesEnBase, (p) => Math.abs((p?.texte?.x ?? avant.x) - avant.x) > 5);
+    assert.ok(Math.abs((lu?.texte?.x ?? avant.x) - avant.x) > 5, `le texte n'a pas bougé : x ${avant.x} puis ${lu?.texte?.x}`);
+    assert.equal(lu?.texte?.arc, avant.arc, "le doigt a courbé le texte au lieu de le déplacer");
   });
 
   await cas("« En fond de page » allumé : son logo, derrière tout, et la base le porte", async () => {
@@ -400,8 +422,27 @@ async function main() {
     assert.ok(Math.abs(opacite - voulue) < 0.005, `opacité du fond à l'écran : ${opacite}`);
   });
 
+  /**
+   * LE REFUS SOUS « CHANGER » (sa plainte du 14 décembre 2026 : *« je clique
+   * sur changer, ajouter le fichier, et il n'y a rien qui se passe »*). Il
+   * s'écrivait au bas de l'écran, sous « Remettre le logo comme aujourd'hui »,
+   * loin du bouton qu'il venait de toucher.
+   */
+  await cas("une image que le devis n'embarque pas : le refus s'écrit sous « Changer »", async () => {
+    await page.setInputFiles('[data-atlas="placer-fond-fichier"]', { name: "fond.webp", mimeType: "image/webp", buffer: Buffer.from("RIFF0000WEBPVP8 ") });
+    const refus = page.locator('[data-atlas="placer-fond-refus"]');
+    await refus.waitFor({ timeout: 10_000 });
+    assert.match(await refus.innerText(), /PNG ou un JPEG/);
+    const bouton = await page.locator('[data-atlas="placer-fond-changer"]').boundingBox();
+    const ecrit = await refus.boundingBox();
+    assert.ok(bouton && ecrit, "le bouton ou le refus ne se mesure pas");
+    const ecart = ecrit.y - (bouton.y + bouton.height);
+    assert.ok(ecart >= 0 && ecart < 40, `le refus s'écrit à ${Math.round(ecart)} px sous « Changer »`);
+  });
+
   await cas("« Changer » range une image à lui pour le fond ; « Mon logo » la rend", async () => {
     await page.setInputFiles('[data-atlas="placer-fond-fichier"]', { name: "fond.png", mimeType: "image/png", buffer: pngEnLargeur() });
+    await page.locator('[data-atlas="placer-fond-refus"]').waitFor({ state: "detached", timeout: 10_000 });
     const lu = await attendreEnBase(placesEnBase, (p) => p?.fond?.autre === true);
     assert.equal(lu?.fond?.autre, true, "le fond ne dit pas qu'il porte une autre image");
     const cle = await fondEnBase();
