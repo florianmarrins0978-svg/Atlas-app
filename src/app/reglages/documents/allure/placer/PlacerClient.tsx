@@ -313,6 +313,9 @@ export default function PlacerClient({
   const [pastille, setPastille] = useState<"angle" | "arc" | null>(null);
   const [aideVue, setAideVue] = useState(true);
   const [refus, setRefus] = useState<string | null>(null);
+  // Le refus d'une image du fond s'écrit sous « Changer », là où il vient de
+  // toucher ; au bas de l'écran, il ne le voyait pas (14 décembre 2026).
+  const [refusDuFond, setRefusDuFond] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
 
   const pageRef = useRef<HTMLDivElement | null>(null);
@@ -514,6 +517,7 @@ export default function PlacerClient({
   };
 
   const basculerFond = (visible: boolean) => {
+    setRefusDuFond(null);
     if (fond) poserFond({ ...fond, visible });
     else if (visible) poserFond(fondDuJour(rapportFond ?? 1, !!fondCle));
     apresLaBascule(FOND, visible);
@@ -522,10 +526,10 @@ export default function PlacerClient({
   /** Les gestes sur l'image du fond rendent le fond relu en base, et son image. */
   const suivreLeFond = (r: EtatDesLogos) => {
     if (!r.ok) {
-      setRefus(r.raison);
+      setRefusDuFond(r.raison);
       return;
     }
-    setRefus(null);
+    setRefusDuFond(null);
     setFondCle(r.fond);
     setFond(r.places?.fond ?? null);
     choisir(FOND);
@@ -725,6 +729,12 @@ export default function PlacerClient({
       return;
     }
     if (doigts.current.size === 0 || g?.sorte === "pincer") {
+      // **« Arquer » se relâche avec le doigt** (sa demande du 14 décembre
+      // 2026). Resté enfoncé, son bouton sous la page et hors de sa vue, il
+      // faisait courber le texte au doigt suivant : il croyait qu'on ne
+      // pouvait ni le déplacer, ni le grossir. Un appui sans glisser ne le
+      // relâche pas : l'arc n'est pas encore fait.
+      if (g?.sorte === "arquer" && g.glisse) setArquer(false);
       geste.current = null;
       doigts.current.clear();
       setGuides({});
@@ -1176,6 +1186,11 @@ export default function PlacerClient({
                   )}
                 </span>
               </div>
+              {refusDuFond && (
+                <p role="alert" data-atlas="placer-fond-refus" className="pb-3 text-[14.5px] leading-[1.4]" style={{ color: colors.alert }}>
+                  {refusDuFond}
+                </p>
+              )}
               <Curseur
                 repere="placer-visibilite-fond"
                 nom="fond de page"
@@ -1195,14 +1210,14 @@ export default function PlacerClient({
               const f = e.target.files?.[0];
               e.target.value = "";
               if (!f) return;
-              setRefus(null);
+              setRefusDuFond(null);
               demarrer(async () => {
                 // Refusée ici par la même fonction que le logo (`logoPret`, qui
                 // peint aussi un PDF en PNG) : la laisser partir pour se la voir
                 // refuser après le téléversement le ferait attendre pour rien.
                 const prete = await logoPret(f);
                 if (!prete.ok) {
-                  setRefus(prete.raison);
+                  setRefusDuFond(prete.raison);
                   return;
                 }
                 const formulaire = new FormData();
