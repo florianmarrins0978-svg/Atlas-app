@@ -49,7 +49,8 @@ Les mois en cours et le réglage « Ce que votre comptable voit », le rangement
 | Aucun tiret, aucune flèche, une seule recherche, pas de code mort, les couches, pas de pansement, chartes, nom Cause, chiffres dans la case | verts |
 | `test-acces-comptable-e2e.ts` (le parcours des deux côtés, dans un navigateur) | 7 réussis, 0 échec, après deux rouges (ci-dessous) |
 | Les écrans regardés | treize, des deux côtés, sur le téléphone et sur un ordinateur : ils suivent la planche, rien à reprendre |
-| Batterie (niveau 3 : migration, sécurité) | navigateur 244 sur 244, connexion derrière un proxy verte ; suites base 700 sur 703, les trois rouges venaient du lot, corrigés et rejoués verts |
+| Batterie (niveau 3 : migration, sécurité), première | navigateur 244 sur 244, connexion derrière un proxy verte ; suites base 700 sur 703, les trois rouges venaient du lot, corrigés |
+| Batterie rejouée après correction | suites base 703 sur 703, navigateur 244 sur 244, connexion derrière un proxy verte, aucun rouge. Sur `main` le 14 décembre |
 
 ## Ce que les contrôles ont trouvé
 
