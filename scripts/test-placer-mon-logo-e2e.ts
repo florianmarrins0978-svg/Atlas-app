@@ -438,6 +438,8 @@ async function main() {
     assert.ok(bouton && ecrit, "le bouton ou le refus ne se mesure pas");
     const ecart = ecrit.y - (bouton.y + bouton.height);
     assert.ok(ecart >= 0 && ecart < 40, `le refus s'écrit à ${Math.round(ecart)} px sous « Changer »`);
+    await page.locator('[data-atlas="placer-fond-changer"]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${CAPTURES}/placer-fond-refus.png` });
   });
 
   await cas("« Changer » range une image à lui pour le fond ; « Mon logo » la rend", async () => {
