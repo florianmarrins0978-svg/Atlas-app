@@ -158,6 +158,11 @@ async function poserAdresse(tx: DbOrTx, email: string) {
   await tx.execute(sql`SELECT set_config('app.comptable_email', ${email}, true)`);
 }
 
+/** Les accès vivants de cette adresse, dits en clair : la politique n'est que le mur de derrière. */
+function invitationsVivantes(email: string) {
+  return and(eq(accesComptables.email, email), isNull(accesComptables.retireLe));
+}
+
 function secret(): string {
   return getEnv().authSecret;
 }
@@ -175,7 +180,10 @@ export async function demanderUnCodeComptable(saisie: unknown, maintenant: Date)
   const empreinte = empreinteDuCode(code, email, secret());
   const aEnvoyer = await db.transaction(async (tx) => {
     await poserAdresse(tx, email);
-    const [invitee] = await tx.select({ id: accesComptables.id }).from(accesComptables).limit(1);
+    // L'adresse et le retrait se disent dans la requête, en plus de la
+    // politique : sous un rôle qui traverse la RLS (le serveur des suites
+    // navigateur), la politique seule aurait envoyé un code à n'importe qui.
+    const [invitee] = await tx.select({ id: accesComptables.id }).from(accesComptables).where(invitationsVivantes(email)).limit(1);
     if (!invitee) return false;
     const [ligne] = await tx.select().from(codesComptables).where(eq(codesComptables.email, email)).for("update").limit(1);
     const expireLe = new Date(maintenant.getTime() + VALIDITE_CODE_MS);
@@ -230,7 +238,10 @@ export async function entrerAvecLeCode(saisieEmail: unknown, saisieCode: string,
     await tx.delete(codesComptables).where(eq(codesComptables.email, email));
 
     // L'accès a pu être retiré entre le code demandé et le code tapé.
-    const acces = await tx.select({ id: accesComptables.id, entrepriseId: accesComptables.entrepriseId }).from(accesComptables);
+    const acces = await tx
+      .select({ id: accesComptables.id, entrepriseId: accesComptables.entrepriseId })
+      .from(accesComptables)
+      .where(invitationsVivantes(email));
     if (!acces.length) return { ok: false, raison: "Aucun accès n’est ouvert à cette adresse.", codeMort: true };
 
     await tx.delete(sessionsComptables).where(eq(sessionsComptables.email, email));
@@ -305,7 +316,7 @@ export async function comptableDeLaSession(jeton: string): Promise<{ email: stri
     async (tx) => {
       const email = await ouvrirLaSession(tx, jeton);
       if (!email) return null;
-      const acces = await tx.select({ id: accesComptables.id }).from(accesComptables);
+      const acces = await tx.select({ id: accesComptables.id }).from(accesComptables).where(invitationsVivantes(email));
       const clients: ClientDuComptable[] = [];
       for (const a of acces) {
         const ouvert = await ouvrirLeClient(tx, email, a.id);

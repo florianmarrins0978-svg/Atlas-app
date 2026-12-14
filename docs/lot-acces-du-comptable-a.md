@@ -36,6 +36,7 @@ Les mois en cours et le réglage « Ce que votre comptable voit », le rangement
 - Le comptable n'est pas un membre de votre entreprise : il ne voit ni devis, ni chantiers, ni clients. Il ne lit que les dossiers que vous avez arrêtés.
 - Tout ce qu'il lit passe par une transaction en lecture seule : la base refuse toute écriture.
 - L'entreprise qu'il lit se déduit de son accès, jamais de ce que son navigateur envoie. Un identifiant d'un autre cabinet rend une page introuvable.
+- Chaque lecture de ses accès redit son adresse et le retrait dans la requête, en plus du mur de la base. **Trouvé par le parcours dans le navigateur** : son serveur d'essai traverse ce mur, et une adresse jamais invitée y recevait un code. Chez vous le mur tenait (la suite base le prouve) ; la règle ne dépend plus de lui seul.
 - Un code : six chiffres, un quart d'heure, cinq essais, trois envois par quart d'heure, et une limite par machine à la porte.
 
 ## Les chiffres

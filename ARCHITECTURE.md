@@ -40153,7 +40153,11 @@ qui, retiré ou non), `codes_comptables`, `sessions_comptables`,
 Rien ne vient du navigateur sinon le jeton et l'identifiant d'un accès, que
 `ouvrirLeClient` relit avec l'adresse et le retrait : une entreprise déjà
 posée dans la même transaction ouvrirait sinon les accès des autres cabinets
-de ce client. **Ses lectures sont en transaction `read only`** : Postgres
+de ce client. **Chaque lecture des accès redit l'adresse et le retrait dans sa
+requête** (`invitationsVivantes`) : la politique est le mur de derrière, pas
+la règle. La suite navigateur l'a montré, son serveur traversant la RLS : une
+adresse jamais invitée y recevait un code, et sa connexion aurait écrit au
+journal de toutes les entreprises. **Ses lectures sont en transaction `read only`** : Postgres
 refuse toute écriture, quel que soit le code. Seul le téléchargement écrit, et
 seulement sa ligne au journal, dans la transaction qui lit le fichier : un
 stockage qui refuse annule la ligne.

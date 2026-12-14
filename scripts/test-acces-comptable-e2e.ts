@@ -34,6 +34,7 @@ import { enregistrerObjet } from "../src/server/storage";
 
 const BASE = ADRESSE;
 const EMAIL = "e2e.cabinet@exemple.fr";
+const INCONNUE = "inconnu.e2e@exemple.fr";
 const NOM = "Claire Essai";
 const CODE = "482913";
 
@@ -64,7 +65,7 @@ async function main() {
 
   const nettoyer = async () => {
     await pool.query(`DELETE FROM acces_comptables WHERE entreprise_id = $1`, [entreprise]);
-    await pool.query(`DELETE FROM codes_comptables WHERE email = $1`, [EMAIL]);
+    await pool.query(`DELETE FROM codes_comptables WHERE email = ANY($1)`, [[EMAIL, INCONNUE]]);
     await pool.query(`DELETE FROM sessions_comptables WHERE email = $1`, [EMAIL]);
     await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1 AND du = '2019-01-01'`, [entreprise]);
   };
@@ -144,10 +145,10 @@ async function main() {
       const autre = await browser.newContext();
       const page = await autre.newPage();
       await page.goto(`${BASE}/comptable/connexion`, { waitUntil: "networkidle" });
-      await page.fill('[data-atlas="connexion-email"]', "inconnu.e2e@exemple.fr");
+      await page.fill('[data-atlas="connexion-email"]', INCONNUE);
       await page.click('[data-atlas="recevoir-un-code"]');
       await page.locator('input[autocomplete="one-time-code"]').waitFor({ timeout: 15_000 });
-      const { rows: codes } = await pool.query(`SELECT 1 FROM codes_comptables WHERE email = 'inconnu.e2e@exemple.fr'`);
+      const { rows: codes } = await pool.query(`SELECT 1 FROM codes_comptables WHERE email = $1`, [INCONNUE]);
       assert.equal(codes.length, 0);
       await autre.close();
     });
