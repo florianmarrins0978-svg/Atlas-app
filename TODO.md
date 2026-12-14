@@ -7034,8 +7034,11 @@ du 23 novembre montrait un onglet « Intégrations » sur sa formule. La voie C
 électronique ; Pennylane ne sert que l'artisan qui paie déjà Essentiel.
 **Leur contrat API** (`pennylane.readme.io/page/api-contract-terms`) :
 accès retirable à tout moment sans motif, responsabilité de Pennylane
-plafonnée à 50 €, aucun support dû. Rien n'est codé ; leur réponse au
-message se lit avant.
+plafonnée à 50 €, aucun support dû. **Message envoyé par lui le 14 décembre
+2026 à `partnerships@pennylane.com`**, quatre questions (application OAuth
+et bac à sable, formule exigée de l'artisan, Factur-X transmise ou
+« informative », conditions). Rien n'est codé ; leur réponse se lit avant,
+et rien d'autre ne l'attend : Super PDP continue.
 
 ## La photo de chaque personne : CODÉE le 27 septembre 2026, reste à livrer
 
