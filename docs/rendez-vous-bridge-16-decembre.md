@@ -6,18 +6,60 @@ Ce que ce rendez-vous tranche : `docs/A-FAIRE.md` §13, « Choisir le prestatair
 qui lit vos virements ». C'est le dernier point qui sépare l'essai actuel (sur
 ta seule banque, par Enable Banking) de la banque reliée pour tes artisans.
 
-## Ce que tu leur dis de Cause, en une minute
+**La langue : en français.** Bridge est une entreprise française, installée à
+Paris, qui vend aux éditeurs français. Les mails de Rayane sont en français, la
+réservation aussi. Si jamais il commence en anglais, une phrase suffit :
+« On peut faire l'échange en français ? »
 
-- Cause est un logiciel de gestion par abonnement pour les artisans : devis,
-  chantiers, factures, TVA, dossier du comptable.
-- Ce qu'on veut de la banque : **lire seulement**. Les virements reçus, pour
-  proposer « cette facture est payée », et les sorties, pour le bénéfice et le
-  dossier du comptable. Aucun virement émis.
-- Un artisan relie son propre compte professionnel, depuis son téléphone. Un
-  seul compte par artisan, le plus souvent.
-- La lecture marche déjà, sur ta banque, chez un autre prestataire. Changer de
-  prestataire touche un seul fichier : rien n'est bloqué par un choix technique.
-- Tes volumes : ceux que tu leur as écrits par mail. Garde le même chiffre.
+**C'est une visio, pas un appel** : le lien Meet ci-dessus. Ouvre-le depuis un
+ordinateur si tu peux, il voudra peut-être te montrer un écran.
+
+## Ton argumentaire, à dire tel quel
+
+**1. Qui tu es (30 secondes)**
+
+> « Je suis artisan paysagiste, et j'ai créé Cause, un logiciel de gestion pour
+> les artisans : devis, chantiers, factures, TVA, et le dossier pour le
+> comptable. L'entreprise est immatriculée depuis novembre. Je teste
+> l'application sur ma propre entreprise de paysage avant de l'ouvrir aux
+> autres artisans. »
+
+**2. Ce que tu attends de Bridge (30 secondes)**
+
+> « Ce qui manque à un artisan, c'est de savoir qui l'a payé sans éplucher son
+> relevé. Je veux que Cause lise les virements reçus et propose : cette
+> facture est payée. Et lire les dépenses, pour le bénéfice et le comptable.
+> C'est de la lecture seule : on n'envoie aucun virement. »
+
+**3. L'architecture (sa question de mercredi, 30 secondes)**
+
+> « Chaque artisan relie lui même son compte professionnel, une fois, depuis
+> l'application. Cause lit ses opérations plusieurs fois par jour, et rapproche
+> chaque virement d'une facture par le montant et le nom du client. L'artisan
+> confirme. La lecture tourne déjà chez moi, sur mon propre compte, avec un
+> autre prestataire en mode essai. »
+
+**4. Ce que tu demandes (le cœur de l'échange)**
+
+> « Je démarre : quelques artisans les premiers mois, puis une montée
+> progressive. Il me faut un tarif qui suit le nombre d'artisans reliés, sans
+> minimum mensuel qui me coûterait plus que ce que je facture au début. Qu'est
+> ce que vous pouvez proposer pour un éditeur qui démarre ? »
+
+**Ton levier, et il est vrai** : tu as déjà un prestataire qui marche en essai,
+et tu compares. Le dire calmement suffit : « Je regarde aussi d'autres
+prestataires, je déciderai sur une proposition écrite. »
+
+## Ce qu'il va sûrement te demander, et ta réponse
+
+| Sa question | Ta réponse |
+|---|---|
+| Combien d'utilisateurs ? | Le chiffre que tu leur as écrit par mail, le même. Et : « au début, quelques uns ; je vous donne un chiffre sur un an si vous voulez » |
+| Quand voulez vous lancer ? | « Dès que le contrat est signé : la lecture est déjà codée, il ne reste qu'à brancher » |
+| Quel budget ? | Ne donne pas de chiffre le premier. « Dites moi votre grille, et je vous dis si ça passe dans mon abonnement » |
+| Avez vous un agrément ? | « Non, c'est pour ça que je passe par un prestataire agréé comme vous » |
+| Qui développe ? | « Moi, avec l'IA. L'intégration est prête à recevoir votre API » |
+| Vous voulez aussi le paiement ? | « Pas pour l'instant. Ça m'intéresse de savoir ce que ça coûterait, pour plus tard » |
 
 ## Les questions à poser, dans cet ordre
 
