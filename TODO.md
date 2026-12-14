@@ -1,5 +1,27 @@
 # Prochaines tâches
 
+## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
+
+Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a
+payé », chèque, aucune banque reliée. Le registre des ventes (PDF, onglet
+Ventes de l'Excel) la dit payée, reste dû 0. **Le FEC n'a que l'écriture VT** :
+le 411 reste débiteur de 1 440 €, la TVA reste au 44574 alors que Ma TVA
+compte 240 € à payer en décembre, et la première page du PDF écrit
+« Encaissé 0,00 € » à côté de « Reste dû 0,00 € ». La cause est dans
+`src/lib/fec-import.ts` : un paiement ne s'écrit que depuis une ligne de
+banque (BQ) ou des espèces (CA, `ARCHITECTURE.md` §622). Or relier une banque
+n'est ouvert qu'au propriétaire de l'application tant que le contrat Enable
+Banking manque (`docs/A-FAIRE.md` §13) : **tous les autres comptes sont
+touchés.** Sa question 36 (`docs/QUESTIONS.md`) le lui dit.
+
+**À trancher par lui, planche d'abord** (le FEC a eu la sienne,
+`appli/soignee/fec-deux-cas.html`). Une piste, à vérifier dans le plan
+comptable de 2026 avant tout code : le chèque reçu au 5112 « chèques à
+encaisser » contre 411, puis 512 contre 5112 à la remise ; le virement noté
+sans banque au 512 contre 411, sans le réécrire quand la banque est reliée
+plus tard. Niveau 3 (argent). Le test rouge d'abord : un chèque noté, sans
+banque, doit solder le 411 et passer sa TVA au 44571.
+
 ## ⏳ VU PENDANT LES BATTERIES DU LOGO (10 décembre 2026) ET DE L'APPRENTIE (11 décembre 2026)
 
 - ~~**`test-devis-dictee-videe-e2e` est rouge sur `main`**, intermittente, « 1 ligne » restante.~~ **Réglé le 11 décembre 2026** (§685) : deux touches tombaient sur la même croix (la ligne retirée reste masquée dans la page) ; chaque croix se vise par sa ligne. En la rendant bavarde, un vrai défaut est sorti : le devis vidé relançait sa dictée quand ses questions avaient été passées, et « Continuer » remettait les lignes. Corrigé à la racine (migration 0228).

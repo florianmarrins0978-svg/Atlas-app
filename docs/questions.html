@@ -107,6 +107,7 @@
 <li><a href="#33-si-un-artisan-supprime-son-compte-atlas-peut-il-garder-ses-factures-">Si un artisan supprime son compte, Atlas peut-il garder ses factures ?</a></li>
 <li><a href="#34-que-se-passe-t-il-quand-je-rattache-un-diagnostic-à-un-chantier-">Que se passe-t-il quand je rattache un diagnostic à un chantier ?</a></li>
 <li><a href="#35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-">Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?</a></li>
+<li><a href="#36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-">Quand un client me paie, faut-il photographier un justificatif ?</a></li>
 </ol>
 <hr>
 <h2 id="1-le-compte-développeur-apple--qui-paie-et-combien-de-temps-">1. Le compte développeur Apple : qui paie, et combien de temps ?</h2>
@@ -1838,6 +1839,49 @@
 <h3 id="ce-qui-reste-incertain">Ce qui reste incertain</h3>
 <p>Aucune règle d'Apple ne décrit ce cas mot pour mot. Les concurrents directs ont été acceptés ainsi, donc la confiance est bonne (environ 85 %), sans être une garantie : Apple décide à la soumission, et s'il refuse, il dit quelle règle bloque.</p>
 <p><strong>Sources :</strong> les règles de l'App Store (developer.apple.com/app-store/review/guidelines, règles 3.1.1 et 3.1.3), la page d'Apple sur les paiements en Europe (developer.apple.com/support/payment-options-on-the-app-store-in-the-eu) et l'annonce d'Apple du 18 août 2026.</p>
+<hr>
+<h2 id="36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-">36. Quand un client me paie, faut-il photographier un justificatif ?</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><em>Votre question du 14 décembre 2026, pendant que votre patron se sert de Cause : « une fois qu'un client l'a payé, comment il peut faire pour prendre le justificatif en photo et qu'il s'ajoute au dossier comptable ? »</em> Vérifié le soir même à l'écran, sur la version de <code>main</code>, avec une facture de démonstration de 1 440 € payée par chèque.</p>
+<h3 id="la-réponse-courte">La réponse courte</h3>
+<p><strong>Rien à photographier.</strong> Pour une facture faite dans Cause, la pièce que le comptable attend, c'est la facture elle-même, et elle est déjà dans le dossier. Le paiement se note sur la facture, et il part dans le dossier tout seul.</p>
+<h3 id="le-geste">Le geste</h3>
+<ol>
+<li>Le chantier, puis la facture.</li>
+<li>« Il m'a payé ».</li>
+<li>Virement, Chèque, Espèces ou Carte ; le numéro du chèque (facultatif) ; la date ; le montant ; « C'est noté ».</li>
+</ol>
+<p>L'écran ne prend pas de photo. Le comptable s'appuie sur le relevé de la banque, et pour un chèque sur le bordereau de remise que donne la banque. Une photo de chèque montre le numéro de compte et la signature du client : mieux vaut ne pas la garder.</p>
+<h3 id="où-le-paiement-arrive">Où le paiement arrive</h3>
+<div class="tablewrap"><table><thead><tr>
+<th>Où</th>
+<th>Ce qu'on y lit</th>
+</tr></thead><tbody>
+<tr>
+<td>Ma TVA</td>
+<td>« Règlement encaissé », et sa TVA comptée dans la TVA à payer du mois</td>
+</tr>
+<tr>
+<td>le PDF du dossier, registre des ventes</td>
+<td>payée le 14/12, reste dû 0,00 €</td>
+</tr>
+<tr>
+<td>l'Excel du dossier, onglet Ventes</td>
+<td>payée le 14/12/2026, reste dû 0,00</td>
+</tr>
+<tr>
+<td>le FEC, et l'onglet Comptes de l'Excel</td>
+<td><strong>rien</strong>, sauf pour des espèces (voir plus bas)</td>
+</tr>
+</tbody></table></div>
+<h3 id="ce-qui-nest-pas-encore-tenu">Ce qui n'est pas encore tenu</h3>
+<p><strong>Un chèque ou un virement noté à la main n'entre pas dans le FEC tant que la banque n'est pas reliée.</strong> Le FEC n'écrit un paiement que depuis deux sources : une ligne de la banque, ou des espèces notées (elles passent par la caisse, lu dans le code et non rejoué ce soir-là). Sans banque reliée, la facture payée de l'essai donnait :</p>
+<ul>
+<li>le client toujours débiteur de 1 440 € au compte 411 ;</li>
+<li>la TVA toujours « en attente » au 44574, alors que Ma TVA la compte à payer ce mois-ci ;</li>
+<li>en première page du PDF, « Encaissé 0,00 € » à côté de « Reste dû 0,00 € ».</li>
+</ul>
+<p>Aujourd'hui, seul vous pouvez relier une banque : pour les autres artisans, il faut d'abord le contrat avec le prestataire bancaire (<code>A-FAIRE.md</code> §13). Ce trou touche donc tous les autres comptes, celui de votre patron compris. La correction demande votre choix sur la façon d'écrire ces paiements dans le FEC ; elle est notée dans <code>TODO.md</code>.</p>
 </main>
 </body>
 </html>
