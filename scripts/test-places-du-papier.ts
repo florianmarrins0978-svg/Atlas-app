@@ -677,8 +677,26 @@ cas("sa taille reste entre 6 et 60 points, et il tient dans la largeur du papier
   const large = bornerTexte(texte({ taille: 60 }), { ...U, w: 30 });
   assert.ok(large.taille * 30 <= LARGEUR_PAGE + 1e-6, "dans la largeur");
   const r = bornerTexte(texte({ x: 900, t: 900 }), U);
-  assert.ok(r.x + U.w * r.taille <= LARGEUR_PAGE + 1e-6, "à droite");
+  assert.ok(r.x < LARGEUR_PAGE, "à droite, un morceau reste sur la page");
   assert.ok(r.t <= 240, "dans l'en-tête");
+});
+
+/**
+ * SA DEMANDE DU 14 DÉCEMBRE 2026 : *« le texte, quand je l'arque, je veux
+ * pouvoir le déplacer et même le sortir du cadre s'il faut, pour n'en voir que
+ * la moitié »*. La règle du logo (`bornerTete`) : il sort par le haut, la
+ * gauche ou la droite, et garde un morceau sur la page pour qu'on le reprenne.
+ */
+cas("il sort du papier par le haut, la gauche ou la droite, comme un logo, et garde un morceau dessus", () => {
+  const w = U.w * texte().taille;
+  const h = U.h * texte().taille;
+  const enHautAGauche = bornerTexte(texte({ x: -1000, t: -1000 }), U);
+  proche(enHautAGauche.x, -w / 2, "à gauche, sa moitié dehors");
+  proche(enHautAGauche.t, -h / 2, "en haut, sa moitié dehors");
+  const aDroite = bornerTexte(texte({ x: 1000, t: 40 }), U);
+  proche(aDroite.x, LARGEUR_PAGE - w / 2, "à droite, sa moitié dehors");
+  const grand = bornerTexte(texte({ taille: 60, x: -1000, t: 40 }), U);
+  proche(grand.x + U.w * grand.taille, 60, "grand, il garde 60 points sur la page");
 });
 
 cas("vide ou éteint, il n'est pas sur le papier", () => {

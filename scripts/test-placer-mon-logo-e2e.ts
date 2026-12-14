@@ -401,6 +401,30 @@ async function main() {
     assert.equal(lu?.texte?.arc, avant.arc, "le doigt a courbé le texte au lieu de le déplacer");
   });
 
+  // Sa demande du 14 décembre 2026 : *« le sortir du cadre s'il faut, pour
+  // n'en voir que la moitié »*. La règle du logo (`garderUnMorceau`).
+  await cas("arqué, le texte se tire hors du papier par la gauche, et la base garde sa place", async () => {
+    const avant = (await placesEnBase())?.texte;
+    assert.ok(avant, "pas de texte en base à déplacer");
+    const papier = await page.locator('[data-atlas="placer-page"]').boundingBox();
+    const b = await page.locator('[data-atlas="placer-texte"]').boundingBox();
+    assert.ok(papier && b && b.width > 4, "la page ou le texte ne se mesure pas");
+    const x = b.x + b.width / 2;
+    const y = b.y + b.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    for (let i = 1; i <= 10; i++) await page.mouse.move(x + ((papier.x - x) * i) / 10, y);
+    await page.mouse.up();
+    const lu = await attendreEnBase(placesEnBase, (p) => (p?.texte?.x ?? 0) < 0);
+    assert.ok((lu?.texte?.x ?? 0) < 0, `le texte est resté dans le papier : x ${lu?.texte?.x}`);
+    assert.equal(lu?.texte?.arc, avant.arc, "le doigt a courbé le texte au lieu de le déplacer");
+    // À l'écran aussi : il dépasse de la page, qui le coupe.
+    const coupe = await page.locator('[data-atlas="placer-texte"]').boundingBox();
+    assert.ok(coupe && coupe.x < papier.x, "à l'écran, le texte est resté dans la page");
+    await page.locator('[data-atlas="placer-page"]').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${CAPTURES}/placer-texte-coupe.png` });
+  });
+
   await cas("« En fond de page » allumé : son logo, derrière tout, et la base le porte", async () => {
     await page.click('[data-atlas="bascule-placer-fond"]');
     await page.locator('[data-atlas="placer-fond"] img').waitFor({ timeout: 10_000 });
