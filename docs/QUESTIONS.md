@@ -58,6 +58,7 @@ relues à chaque session) :
 33. [Si un artisan supprime son compte, Atlas peut-il garder ses factures ?](#33-si-un-artisan-supprime-son-compte-atlas-peut-il-garder-ses-factures-)
 34. [Que se passe-t-il quand je rattache un diagnostic à un chantier ?](#34-que-se-passe-t-il-quand-je-rattache-un-diagnostic-à-un-chantier-)
 35. [Si l'abonnement se prend dans l'appli iPhone, combien Apple prend-il ?](#35-si-labonnement-se-prend-dans-lappli-iphone-combien-apple-prend-il-)
+36. [Quand un client me paie, faut-il photographier un justificatif ?](#36-quand-un-client-me-paie-faut-il-photographier-un-justificatif-)
 
 ---
 
@@ -2345,3 +2346,60 @@ bloque.
 page d'Apple sur les paiements en Europe
 (developer.apple.com/support/payment-options-on-the-app-store-in-the-eu) et
 l'annonce d'Apple du 18 août 2026.
+
+---
+
+## 36. Quand un client me paie, faut-il photographier un justificatif ?
+
+*Votre question du 14 décembre 2026, pendant que votre patron se sert de
+Cause : « une fois qu'un client l'a payé, comment il peut faire pour prendre
+le justificatif en photo et qu'il s'ajoute au dossier comptable ? »* Vérifié
+le soir même à l'écran, sur la version de `main`, avec une facture de
+démonstration de 1 440 € payée par chèque.
+
+### La réponse courte
+
+**Rien à photographier.** Pour une facture faite dans Cause, la pièce que le
+comptable attend, c'est la facture elle-même, et elle est déjà dans le
+dossier. Le paiement se note sur la facture, et il part dans le dossier tout
+seul.
+
+### Le geste
+
+1. Le chantier, puis la facture.
+2. « Il m'a payé ».
+3. Virement, Chèque, Espèces ou Carte ; le numéro du chèque (facultatif) ; la
+   date ; le montant ; « C'est noté ».
+
+L'écran ne prend pas de photo. Le comptable s'appuie sur le relevé de la
+banque, et pour un chèque sur le bordereau de remise que donne la banque. Une
+photo de chèque montre le numéro de compte et la signature du client : mieux
+vaut ne pas la garder.
+
+### Où le paiement arrive
+
+| Où | Ce qu'on y lit |
+|---|---|
+| Ma TVA | « Règlement encaissé », et sa TVA comptée dans la TVA à payer du mois |
+| le PDF du dossier, registre des ventes | payée le 14/12, reste dû 0,00 € |
+| l'Excel du dossier, onglet Ventes | payée le 14/12/2026, reste dû 0,00 |
+| le FEC, et l'onglet Comptes de l'Excel | **rien**, sauf pour des espèces (voir plus bas) |
+
+### Ce qui n'est pas encore tenu
+
+**Un chèque ou un virement noté à la main n'entre pas dans le FEC tant que la
+banque n'est pas reliée.** Le FEC n'écrit un paiement que depuis deux
+sources : une ligne de la banque, ou des espèces notées (elles passent par la
+caisse, lu dans le code et non rejoué ce soir-là). Sans banque reliée, la
+facture payée de l'essai donnait :
+
+- le client toujours débiteur de 1 440 € au compte 411 ;
+- la TVA toujours « en attente » au 44574, alors que Ma TVA la compte à payer
+  ce mois-ci ;
+- en première page du PDF, « Encaissé 0,00 € » à côté de « Reste dû 0,00 € ».
+
+Aujourd'hui, seul vous pouvez relier une banque : pour les autres artisans, il
+faut d'abord le contrat avec le prestataire bancaire (`A-FAIRE.md` §13). Ce
+trou touche donc tous les autres comptes, celui de votre patron compris. La
+correction demande votre choix sur la façon d'écrire ces paiements dans le
+FEC ; elle est notée dans `TODO.md`.

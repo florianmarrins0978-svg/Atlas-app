@@ -1,5 +1,27 @@
 # Prochaines tâches
 
+## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
+
+Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a
+payé », chèque, aucune banque reliée. Le registre des ventes (PDF, onglet
+Ventes de l'Excel) la dit payée, reste dû 0. **Le FEC n'a que l'écriture VT** :
+le 411 reste débiteur de 1 440 €, la TVA reste au 44574 alors que Ma TVA
+compte 240 € à payer en décembre, et la première page du PDF écrit
+« Encaissé 0,00 € » à côté de « Reste dû 0,00 € ». La cause est dans
+`src/lib/fec-import.ts` : un paiement ne s'écrit que depuis une ligne de
+banque (BQ) ou des espèces (CA, `ARCHITECTURE.md` §622). Or relier une banque
+n'est ouvert qu'au propriétaire de l'application tant que le contrat Enable
+Banking manque (`docs/A-FAIRE.md` §13) : **tous les autres comptes sont
+touchés.** Sa question 36 (`docs/QUESTIONS.md`) le lui dit.
+
+**À trancher par lui, planche d'abord** (le FEC a eu la sienne,
+`appli/soignee/fec-deux-cas.html`). Une piste, à vérifier dans le plan
+comptable de 2026 avant tout code : le chèque reçu au 5112 « chèques à
+encaisser » contre 411, puis 512 contre 5112 à la remise ; le virement noté
+sans banque au 512 contre 411, sans le réécrire quand la banque est reliée
+plus tard. Niveau 3 (argent). Le test rouge d'abord : un chèque noté, sans
+banque, doit solder le 411 et passer sa TVA au 44571.
+
 ## ⏳ VU PENDANT LES BATTERIES DU LOGO (10 décembre 2026) ET DE L'APPRENTIE (11 décembre 2026)
 
 - ~~**`test-devis-dictee-videe-e2e` est rouge sur `main`**, intermittente, « 1 ligne » restante.~~ **Réglé le 11 décembre 2026** (§685) : deux touches tombaient sur la même croix (la ligne retirée reste masquée dans la page) ; chaque croix se vise par sa ligne. En la rendant bavarde, un vrai défaut est sorti : le devis vidé relançait sa dictée quand ses questions avaient été passées, et « Continuer » remettait les lignes. Corrigé à la racine (migration 0228).
@@ -5306,6 +5328,8 @@ Ce que l'essai a appris, et qui servira au parcours de ses clients :
 
 **Ce qui reste, et qui n'est pas du code** : le contrat pour ses clients (`docs/A-FAIRE.md` §13) ; sans lui, Enable Banking ne relie que les comptes du propriétaire de l'application. **Ce que la suite ne fait pas** : une vraie notification poussée quand Atlas est fermé (la banque se lit quand quelqu'un ouvre l'accueil, Ma TVA ou Ma banque, une fois par demi-heure au plus) ; un virement qui paie deux factures se note à la main (aucune proposition) ; un paiement retiré depuis Ma TVA laisse son virement « confirmé ».
 
+**Devis Powens, reçu le 14 décembre 2026** (Anass Bennis, par mail à contact@cause.fr, sa capture) : abonnement fixe, « quelques centaines d'euros par mois » au démarrage, environ 10 000 € HT par an en vitesse de croisière ; il couvre la technologie, les banques, l'infrastructure et une enveloppe de consommation. Rapporté aux prix de Cause (Artisan 39 € HT par mois), 300 € par mois demandent huit abonnés entiers pour payer la seule lecture des virements, qui reste un confort : « Noter un paiement » marche sans elle. Proposé à lui : décliner pour l'instant, et demander à Enable Banking, déjà branché (`src/server/banque/enable-banking.ts`), son prix de production. Leur base de connaissances le dit au compte relié par mois, sans grille publique ; un minimum mensuel est cité par des tiers, non vérifié. Bridge : « à partir de 499 € par mois » selon un article de 2026, non vérifié.
+
 ## ARROSAGE : LES PLANCHES DES 21 ET 22 OCTOBRE, CODÉES ET SUR `main`
 
 - `appli/arrosage-plan-lu-a-verifier.html` : la photo ouvre le plan lu dans
@@ -7030,6 +7054,29 @@ n'est plus un préalable.
 **Trois questions à lui poser au moment de coder**, pas avant : quel numéro fait
 foi (celui d'Atlas ou celui de l'outil), quel PDF part chez le client, que fait
 l'envoi quand la connexion est coupée ou révoquée.
+
+**Le 14 décembre 2026, il demande le message à Pennylane pour l'accès API.**
+Lu le même jour sur les pages de Pennylane elles-mêmes (readme.io et leur
+centre d'aide, joignables par WebFetch) : pas de portail en libre service ;
+l'application OAuth 2.0 d'un éditeur s'obtient par `partnerships@pennylane.com`
+ou un formulaire Partenariats, accordée « at its discretion », puis
+`client_id`, `client_secret` et un bac à sable. Pas de frais publiés.
+**La formule de l'artisan** : leur tableau des API écrit, pour l'API
+Entreprise, jeton **ou** OAuth, « Default for all accounts with an Essential
+plan or higher », et leur aide refuse l'API en Collaboratif, Starter et
+Basique. Donc, confiance haute (80 %) : la liaison par bouton (2 B) coûte
+Essentiel à chaque artisan, comme la clé collée (2 A). Ce qui retient la
+confiance : la phrase n'est pas écrite pour OAuth en propre, et sa capture
+du 23 novembre montrait un onglet « Intégrations » sur sa formule. La voie C
+(Super PDP, `ARCHITECTURE.md` §610) reste la seule pour la facture
+électronique ; Pennylane ne sert que l'artisan qui paie déjà Essentiel.
+**Leur contrat API** (`pennylane.readme.io/page/api-contract-terms`) :
+accès retirable à tout moment sans motif, responsabilité de Pennylane
+plafonnée à 50 €, aucun support dû. **Message envoyé par lui le 14 décembre
+2026 à `partnerships@pennylane.com`**, quatre questions (application OAuth
+et bac à sable, formule exigée de l'artisan, Factur-X transmise ou
+« informative », conditions). Rien n'est codé ; leur réponse se lit avant,
+et rien d'autre ne l'attend : Super PDP continue.
 
 ## La photo de chaque personne : CODÉE le 27 septembre 2026, reste à livrer
 
