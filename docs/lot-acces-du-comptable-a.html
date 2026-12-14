@@ -93,7 +93,7 @@
 </tr>
 <tr>
 <td>La connexion du comptable</td>
-<td>codée : un code par e-mail à chaque fois, session de douze heures</td>
+<td>codée : un code par e-mail la première fois, puis <strong>connectée sans limite</strong> (votre décision du 14 décembre)</td>
 <td><code>src/app/comptable/connexion/</code></td>
 </tr>
 <tr>
@@ -131,12 +131,16 @@
 <td>cette phrase aurait permis à n'importe qui de tester des adresses. Une adresse non invitée ne reçoit simplement aucun code ; la page le dit d'avance : « Pour les comptables qu'un artisan a invités. »</td>
 </tr>
 <tr>
-<td><strong>Inviter demande votre mot de passe</strong>, si vous ne l'avez pas tapé depuis dix minutes</td>
+<td><strong>Inviter demande votre mot de passe une seule fois</strong>, au moment d'inviter, et seulement si vous ne l'avez pas tapé depuis dix minutes ; ensuite plus rien</td>
 <td>une session volée qui inviterait sa propre adresse garderait une porte ouverte même après un changement de mot de passe. Retirer, non : c'est le geste qu'on fait vite</td>
 </tr>
 <tr>
 <td><strong>« Ce que l'accès ouvre » ne cite que les dossiers arrêtés</strong></td>
 <td>les mois en cours viennent au lot B ; l'écran ne promet que ce qui marche</td>
+</tr>
+<tr>
+<td><strong>Elle reste connectée sans limite</strong>, votre réponse du 14 décembre</td>
+<td>sa session n'a pas de fin ; son navigateur garde la connexion 400 jours au plus, et chaque fichier téléchargé la prolonge. Elle ne retape un code que si elle se déconnecte ou change d'ordinateur. Ce qui protège : retirer l'accès coupe tout de suite</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-nest-pas-dans-le-lot-a-lot-b">Ce qui n'est pas dans le lot A (lot B)</h2>
@@ -148,6 +152,7 @@
 <li>Le comptable n'est pas un membre de votre entreprise : il ne voit ni devis, ni chantiers, ni clients. Il ne lit que les dossiers que vous avez arrêtés.</li>
 <li>Tout ce qu'il lit passe par une transaction en lecture seule : la base refuse toute écriture.</li>
 <li>L'entreprise qu'il lit se déduit de son accès, jamais de ce que son navigateur envoie. Un identifiant d'un autre cabinet rend une page introuvable.</li>
+<li>Chaque lecture de ses accès redit son adresse et le retrait dans la requête, en plus du mur de la base. <strong>Trouvé par le parcours dans le navigateur</strong> : son serveur d'essai traverse ce mur, et une adresse jamais invitée y recevait un code. Chez vous le mur tenait (la suite base le prouve) ; la règle ne dépend plus de lui seul.</li>
 <li>Un code : six chiffres, un quart d'heure, cinq essais, trois envois par quart d'heure, et une limite par machine à la porte.</li>
 </ul>
 <h2 id="les-chiffres">Les chiffres</h2>
@@ -174,15 +179,48 @@
 </tr>
 <tr>
 <td><code>test-acces-comptable-e2e.ts</code> (le parcours des deux côtés, dans un navigateur)</td>
-<td><strong>écrite, pas jouée</strong></td>
+<td>7 réussis, 0 échec, après deux rouges (ci-dessous)</td>
 </tr>
 <tr>
 <td>Les écrans regardés</td>
-<td><strong>pas encore</strong></td>
+<td>treize, des deux côtés, sur le téléphone et sur un ordinateur : ils suivent la planche, rien à reprendre</td>
 </tr>
 <tr>
 <td>Batterie (niveau 3 : migration, sécurité)</td>
-<td><strong>pas jouée</strong></td>
+<td>navigateur 244 sur 244, connexion derrière un proxy verte ; suites base 700 sur 703, les trois rouges venaient du lot, corrigés et rejoués verts</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-les-contrôles-ont-trouvé">Ce que les contrôles ont trouvé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Le rouge</th>
+<th>Ce que c'était</th>
+<th>La correction</th>
+</tr></thead><tbody>
+<tr>
+<td>Le parcours dans le navigateur, première fois</td>
+<td>la suite cherchait la case du mot de passe au mauvais endroit</td>
+<td>la suite, pas l'appli</td>
+</tr>
+<tr>
+<td>Le parcours, deuxième fois</td>
+<td><strong>un vrai défaut</strong> : une adresse jamais invitée recevait un code sur le serveur d'essai</td>
+<td>chaque lecture redit l'adresse et le retrait (plus haut, « Ce qui protège »)</td>
+</tr>
+<tr>
+<td>« Mes données »</td>
+<td>la sauvegarde que vous téléchargez oubliait les personnes invitées et ce qu'elles ont ouvert</td>
+<td>elles y sont</td>
+</tr>
+<tr>
+<td>Les actions sans rôle</td>
+<td>les trois gestes de la porte du comptable n'avaient pas de garde de rôle, et c'est voulu : elle n'a pas de compte Cause</td>
+<td>écrit noir sur blanc, avec la raison, là où le contrôle le demande</td>
+</tr>
+<tr>
+<td>Qui atteint quoi</td>
+<td>la page « Votre comptable » est fermée au commercial, et la liste ne le disait pas</td>
+<td>ajoutée à la liste</td>
 </tr>
 </tbody></table></div>
 <h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
@@ -192,20 +230,16 @@
 <th>Qui</th>
 </tr></thead><tbody>
 <tr>
-<td>Lancer ici un serveur et le jeu de démonstration, pour regarder les écrans et jouer la suite navigateur</td>
-<td>votre « oui »</td>
-</tr>
-<tr>
-<td>La batterie, puis <code>main</code></td>
-<td>votre « oui »</td>
+<td>Le lot B : les mois en cours, le rangement par exercice et par mois, la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture</td>
+<td>à coder, sur votre « oui »</td>
 </tr>
 <tr>
 <td>Prévenir le comptable par e-mail quand un dossier est arrêté</td>
 <td>vous : pas codé</td>
 </tr>
 <tr>
-<td>Un appareil reconnu trente jours au lieu d'un code à chaque fois</td>
-<td>vous, si un jour elle le demande</td>
+<td>L'essai pour de vrai, avec votre comptable</td>
+<td>sur votre espace, une fois mis à jour : Pour mon comptable, puis Votre comptable</td>
 </tr>
 </tbody></table></div>
 </main>

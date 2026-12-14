@@ -290,6 +290,17 @@ const EXEMPTIONS: Record<string, string> = {
     "Même porte et même serrure (27 octobre 2026) : le comptable renvoie SON dossier à corriger, sans compte. " +
     "Le jeton n'ouvre que ce dossier, le renvoi est refusé sans ligne rejetée, il ne touche à aucune ligne " +
     "(il note un geste, jamais réécrit, migration 0152), et la cadence est étroite (LIMITES.retourComptable).",
+  "src/app/comptable/connexion/actions.ts#recevoirUnCodeComptableAction":
+    "Le comptable invité n'a pas de compte Cause (14 décembre 2026, ARCHITECTURE.md §689) : aucun rôle n'existe " +
+    "pour lui. C'est la porte d'avant la session, comme le code de connexion. Elle répond pareil à toute adresse, " +
+    "n'envoie un code qu'à une adresse invitée et vivante, et se borne par source (LIMITES.porteDuComptable) " +
+    "comme par adresse (trois envois par quart d'heure).",
+  "src/app/comptable/connexion/actions.ts#entrerComptableAction":
+    "Même porte : c'est elle qui CRÉE la session du comptable. Le code (six chiffres, un quart d'heure, cinq " +
+    "essais comptés avant la comparaison) est la garde, et la cadence se borne par source (LIMITES.porteDuComptable).",
+  "src/app/comptable/connexion/actions.ts#seDeconnecterComptableAction":
+    "Se déconnecter est ouvert à qui porte une session de comptable : elle ne ferme que la session de SON jeton " +
+    "(la politique par empreinte), et refuser retiendrait quelqu'un dedans.",
   "src/app/factures/[jeton]/actions.ts#accuserReceptionAction":
     "Même raison, et même serrure. Un porteur du jeton ne peut poser QUE la confirmation " +
     "de SA facture, une seule fois : le garde IS NULL en base refuse d'écraser la première date.",

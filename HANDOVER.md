@@ -173,6 +173,8 @@ Sur `claude/gallant-johnson-beqkt5`, avec la ligne longue ci-dessus : une batter
 - **la porte ne dit jamais qui a été invité** : « Recevoir un code » répond pareil à toute adresse ; une adresse sans code lit « Code incorrect. ». Ne pas « améliorer » ces phrases ;
 - **la porte reprend la porte de nuit de Cause** (`PorteDeNuit`, `SaisieDuCode`), pas le crème de la planche : une seule saisie du code ;
 - **`test-acces-comptable-e2e.ts`** : le repère de la feuille du mot de passe est sur son TITRE ; la case se trouve par son nom (« Votre mot de passe »).
+- **chaque lecture des accès redit l'adresse et le retrait** (`invitationsVivantes`) : sous le serveur des suites navigateur, qui traverse la RLS, la politique seule envoyait un code à une adresse jamais invitée. Ne pas retirer ce filtre en le croyant redondant ;
+- **une table neuve portant `entreprise_id` entre dans « Mes données »** (`export-entreprise.ts`) ou dans `EXCLUSIONS_MOTIVEES` avec sa raison : la batterie l'a rappelé pour `acces_comptables` et `journal_comptable`, qui y sont. Une action serveur sans rôle (la porte du comptable) s'écrit dans les `EXEMPTIONS` de `test-actions-gardees-db.ts`, une adresse fermée au commercial dans `test-acces-roles.ts`.
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : PLANCHES À CHOISIR
 

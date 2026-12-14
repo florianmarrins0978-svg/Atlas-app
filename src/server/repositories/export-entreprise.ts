@@ -90,6 +90,8 @@ import {
   objectifsAnnee,
   offresPrises,
   logosDocuments,
+  accesComptables,
+  journalComptable,
   mouvementsBancaires,
   dossiersComptables,
   bilansComptables,
@@ -280,6 +282,8 @@ export async function exporterEntreprise(
       sesDossiersAPurger,
       sesOffresPrises,
       sesLogos,
+      sesAccesComptables,
+      sonJournalComptable,
     ] = await Promise.all([
       tx.select().from(entreprises).where(eq(entreprises.id, e)),
       tx.select().from(entrepriseCompteurs).where(eq(entrepriseCompteurs.entrepriseId, e)),
@@ -578,6 +582,11 @@ export async function exporterEntreprise(
       // Les logos qu'il a ajoutés à côté du sien (0222) : les lignes, et leurs
       // images plus bas, rangées avec le sien.
       tx.select().from(logosDocuments).where(eq(logosDocuments.entrepriseId, e)),
+      // Qui il a invité à lire ses dossiers, retiré ou non (0231), et ce que
+      // ces personnes ont ouvert : ses dossiers sont partis chez elles, la
+      // trace aussi lui appartient.
+      tx.select().from(accesComptables).where(eq(accesComptables.entrepriseId, e)),
+      tx.select().from(journalComptable).where(eq(journalComptable.entrepriseId, e)),
     ]);
 
     // Ordre volontaire : parents avant enfants. Une reprise qui rejouerait ce
@@ -717,6 +726,9 @@ export async function exporterEntreprise(
       dossiers_arrosage_a_purger: sesDossiersAPurger,
       offres_prises: sesOffresPrises,
       logos_documents: sesLogos,
+      // Parent avant enfants : l'accès, puis ce qu'il a ouvert.
+      acces_comptables: sesAccesComptables,
+      journal_comptable: sonJournalComptable,
     };
 
     const compte: Record<string, number> = {};

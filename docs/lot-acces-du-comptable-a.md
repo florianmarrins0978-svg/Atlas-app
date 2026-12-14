@@ -47,14 +47,24 @@ Les mois en cours et le réglage « Ce que votre comptable voit », le rangement
 | `test-acces-comptables-db.ts` (base, sous le rôle de l'appli) | 20 réussis, 0 échec ; rouge avant la migration ; une politique affaiblie exprès (sans le retrait) l'a fait rougir |
 | Types, lint du lot | verts |
 | Aucun tiret, aucune flèche, une seule recherche, pas de code mort, les couches, pas de pansement, chartes, nom Cause, chiffres dans la case | verts |
-| `test-acces-comptable-e2e.ts` (le parcours des deux côtés, dans un navigateur) | **écrite, pas jouée** |
-| Les écrans regardés | **pas encore** |
-| Batterie (niveau 3 : migration, sécurité) | **pas jouée** |
+| `test-acces-comptable-e2e.ts` (le parcours des deux côtés, dans un navigateur) | 7 réussis, 0 échec, après deux rouges (ci-dessous) |
+| Les écrans regardés | treize, des deux côtés, sur le téléphone et sur un ordinateur : ils suivent la planche, rien à reprendre |
+| Batterie (niveau 3 : migration, sécurité) | navigateur 244 sur 244, connexion derrière un proxy verte ; suites base 700 sur 703, les trois rouges venaient du lot, corrigés et rejoués verts |
+
+## Ce que les contrôles ont trouvé
+
+| Le rouge | Ce que c'était | La correction |
+|---|---|---|
+| Le parcours dans le navigateur, première fois | la suite cherchait la case du mot de passe au mauvais endroit | la suite, pas l'appli |
+| Le parcours, deuxième fois | **un vrai défaut** : une adresse jamais invitée recevait un code sur le serveur d'essai | chaque lecture redit l'adresse et le retrait (plus haut, « Ce qui protège ») |
+| « Mes données » | la sauvegarde que vous téléchargez oubliait les personnes invitées et ce qu'elles ont ouvert | elles y sont |
+| Les actions sans rôle | les trois gestes de la porte du comptable n'avaient pas de garde de rôle, et c'est voulu : elle n'a pas de compte Cause | écrit noir sur blanc, avec la raison, là où le contrôle le demande |
+| Qui atteint quoi | la page « Votre comptable » est fermée au commercial, et la liste ne le disait pas | ajoutée à la liste |
 
 ## Ce qui reste ouvert
 
 | | Qui |
 |---|---|
-| Lancer ici un serveur et le jeu de démonstration, pour regarder les écrans et jouer la suite navigateur | votre « oui » |
-| La batterie, puis `main` | votre « oui » |
+| Le lot B : les mois en cours, le rangement par exercice et par mois, la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture | à coder, sur votre « oui » |
 | Prévenir le comptable par e-mail quand un dossier est arrêté | vous : pas codé |
+| L'essai pour de vrai, avec votre comptable | sur votre espace, une fois mis à jour : Pour mon comptable, puis Votre comptable |
