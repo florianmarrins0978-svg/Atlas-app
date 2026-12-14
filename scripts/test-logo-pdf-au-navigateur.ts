@@ -86,7 +86,28 @@ function jouer(page: Page, octets: Uint8Array, nom: string, type: string): Promi
 async function eprouver() {
   const paquet = await build({
     stdin: {
-      contents: `import { logoPret } from "@/components/atlas/logo-pret"; window.logoPret = logoPret;`,
+      // `photoDeTelephone` : une image qui se compresse comme une photo (des
+      // dégradés et du grain), et non comme un aplat qui tiendrait en 50 Ko.
+      contents: `import { logoPret } from "@/components/atlas/logo-pret"; window.logoPret = logoPret;
+        window.photoDeTelephone = (largeur, hauteur, type) => {
+          const toile = document.createElement("canvas");
+          toile.width = largeur;
+          toile.height = hauteur;
+          const ctx = toile.getContext("2d");
+          const pixels = ctx.createImageData(largeur, hauteur);
+          let graine = 7;
+          for (let i = 0; i < pixels.data.length; i += 4) {
+            const x = (i / 4) % largeur, y = Math.floor(i / 4 / largeur);
+            graine = (graine * 1103515245 + 12345) & 0x7fffffff;
+            const grain = (graine % 48) - 24;
+            pixels.data[i] = 90 + (x / largeur) * 120 + grain;
+            pixels.data[i + 1] = 110 + (y / hauteur) * 90 + grain;
+            pixels.data[i + 2] = 70 + grain;
+            pixels.data[i + 3] = 255;
+          }
+          ctx.putImageData(pixels, 0, 0);
+          return new Promise((resolve) => toile.toBlob((b) => resolve(new File([b], type === "image/png" ? "logo.png" : "IMG_5485.jpeg", { type })), type, 0.95));
+        };`,
       loader: "ts",
       resolveDir: RACINE,
     },
@@ -173,6 +194,45 @@ async function eprouver() {
       const r = await jouer(page, new TextEncoder().encode("%PDF-1.7 abîmé"), "Logo.pdf", "application/pdf");
       assert.equal(r.ok, false);
       if (!r.ok) assert.match(r.raison, /ne s'ouvre pas/);
+    });
+
+    /**
+     * SA PHOTO EN FOND DE PAGE (14 décembre 2026) : *« j'ai essayé de mettre
+     * cette photo et plusieurs photos que j'avais dans mes fichiers en fond de
+     * page, et il veut pas »*. Une photo de téléphone pèse deux à cinq Mo ;
+     * `logoPret` la laissait partir telle quelle vers `refusDuLogo`, qui la
+     * refuse au-delà de 1,5 Mo. Un artisan ne sait pas réduire une photo sur
+     * son téléphone : c'est au téléphone de le faire, comme pour un PDF.
+     */
+    await cas("une photo de téléphone de plus de 1,5 Mo part réduite, en JPEG, sous 1,5 Mo", async () => {
+      const r = await page.evaluate(async () => {
+        const photo = await (window as unknown as { photoDeTelephone: (l: number, h: number, type: string) => Promise<File> }).photoDeTelephone(4032, 3024, "image/jpeg");
+        const sortie = await (window as unknown as { logoPret: (f: File) => Promise<{ ok: true; logo: File } | { ok: false; raison: string }> }).logoPret(photo);
+        if (!sortie.ok) return { ok: false as const, raison: sortie.raison, avant: photo.size };
+        const image = await createImageBitmap(sortie.logo);
+        return { ok: true as const, avant: photo.size, type: sortie.logo.type, octets: sortie.logo.size, largeur: image.width, hauteur: image.height };
+      });
+      assert.ok(r.avant > 1_500_000, `la photo d'essai pèse ${r.avant} octets : elle ne reproduit pas sa photo`);
+      assert.ok(r.ok, r.ok ? "" : r.raison);
+      if (!r.ok) return;
+      assert.equal(r.type, "image/jpeg", "une photo réencodée en PNG pèserait cinq fois plus");
+      assert.ok(r.octets <= 1_500_000, `${r.octets} octets : le serveur la refuserait`);
+      assert.ok(Math.abs(r.largeur / r.hauteur - 4 / 3) < 0.01, `déformée : ${r.largeur} × ${r.hauteur}`);
+      assert.ok(r.largeur === 2000, `${r.largeur} pixels de large : 2 000, la finesse d'un logo tiré d'un PDF`);
+    });
+
+    await cas("un PNG trop lourd part réduit, et reste un PNG (sa transparence)", async () => {
+      const r = await page.evaluate(async () => {
+        const png = await (window as unknown as { photoDeTelephone: (l: number, h: number, type: string) => Promise<File> }).photoDeTelephone(2400, 2400, "image/png");
+        const sortie = await (window as unknown as { logoPret: (f: File) => Promise<{ ok: true; logo: File } | { ok: false; raison: string }> }).logoPret(png);
+        if (!sortie.ok) return { ok: false as const, raison: sortie.raison, avant: png.size };
+        return { ok: true as const, avant: png.size, type: sortie.logo.type, octets: sortie.logo.size };
+      });
+      assert.ok(r.avant > 1_500_000, `le PNG d'essai pèse ${r.avant} octets`);
+      assert.ok(r.ok, r.ok ? "" : r.raison);
+      if (!r.ok) return;
+      assert.equal(r.type, "image/png");
+      assert.ok(r.octets <= 1_500_000, `${r.octets} octets : le serveur le refuserait`);
     });
 
     await cas("un PNG part tel quel, et un WebP reste refusé comme avant", async () => {

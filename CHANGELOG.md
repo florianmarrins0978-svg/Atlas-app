@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-14
+
+- **Une photo de téléphone se pose en fond de page** (sa plainte du 14 décembre : *« j'ai essayé de mettre cette photo en fond de page et il veut pas, je clique sur changer et il n'y a rien qui se passe »*). Une photo pèse deux à cinq Mo ; `logoPret` la laissait partir telle quelle et `refusDuLogo` la refusait au-delà de 1,5 Mo, en lui demandant de la réduire lui-même. Le téléphone la réduit désormais, comme il le faisait déjà pour un logo en PDF : 2 000 pixels au plus, en JPEG pour une photo, en PNG pour un PNG (sa transparence), et plus petit encore s'il le faut. Une seule boucle de réduction sert le PDF et la photo (`src/components/atlas/logo-pret.ts`) ; elle vaut aussi pour le logo de l'allure et celui des services à la personne, qui passent par le même chemin. Éprouvé au navigateur, rouge avant, vert après (`scripts/test-logo-pdf-au-navigateur.ts`). **Non vérifié ici** : sur son écran, le refus s'écrit sous « Remettre le logo comme aujourd'hui », loin du bouton « Changer » ; qu'il l'ait vu ou non n'est pas mesuré.
+
 ## 2026-12-12
 
 - **« Deux points » dicté devient « : » et la suite va à la ligne, dans la même case** (sa capture du 12 décembre). « remise en état deux points, fauchage du terrain, nettoyage des murs, arrachage du lierre » donnait « Remise en état de point » et une ligne de devis par travail. La règle vit dans `REDIGER_UN_LIBELLE`, lue par les deux dictées (chantier neuf et devis) ; leur « un travail = une ligne » en fait l'exception. « Deux points d'eau » reste une quantité. Vu rouge d'abord (`test-rediger-un-libelle.ts`). Le comportement du modèle reste à éprouver sur son espace, avec les clés.
