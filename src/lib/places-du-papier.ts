@@ -257,9 +257,24 @@ export function placeDuJour(largeur: number, hauteur: number): PlaceDuLogo {
 }
 
 /**
- * Les bornes d'une image posée : son plus grand côté, sa boîte (tournée
- * comprise) qui garde un morceau sur la page, et le plus bas que son haut
- * puisse descendre, propre à chacune. Le rapport de l'image ne change jamais.
+ * Ce qui est posé, déplacé pour que sa boîte `b` (tournée comprise) garde un
+ * morceau sur la page : il sort par le haut, la gauche ou la droite, et son
+ * haut ne descend pas sous `hautMax`. **Une seule règle pour les images et le
+ * texte** : le texte l'a prise le 14 décembre 2026, quand il a voulu le sortir
+ * du papier comme son logo.
+ */
+function garderUnMorceau<T extends { x: number; t: number }>(r: T, b: Boite, hautMax: number): T {
+  return {
+    ...r,
+    x: r.x + borne(b.x, morceauGarde(b.w) - b.w, LARGEUR_PAGE - morceauGarde(b.w)) - b.x,
+    t: r.t + borne(b.t, morceauGarde(b.h) - b.h, hautMax) - b.t,
+  };
+}
+
+/**
+ * Les bornes d'une image posée : son plus grand côté, sa boîte qui garde un
+ * morceau sur la page, et le plus bas que son haut puisse descendre, propre à
+ * chacune. Le rapport de l'image ne change jamais.
  */
 function bornerImage<T extends PlaceImage>(
   r: T,
@@ -269,12 +284,7 @@ function bornerImage<T extends PlaceImage>(
 ): T {
   const w = borne(r.w, largeurMin, COTE_MAX_IMAGE * Math.min(1, rapport));
   const b = boite({ ...r, w, h: w / rapport });
-  return {
-    ...r,
-    w,
-    x: r.x + borne(b.x, morceauGarde(b.w) - b.w, LARGEUR_PAGE - morceauGarde(b.w)) - b.x,
-    t: r.t + borne(b.t, morceauGarde(b.h) - b.h, hautMax(b.h)) - b.t,
-  };
+  return garderUnMorceau({ ...r, w }, b, hautMax(b.h));
 }
 
 /**
@@ -894,8 +904,10 @@ export function boiteDuTexte(r: PlaceDuTexte, u: Mesure): { x: number; t: number
 }
 
 /**
- * Les bornes du texte : de 6 à 60 points, et il reste dans l'en-tête comme
- * le logo (en haut de la page, sur sa largeur).
+ * Les bornes du texte : de 6 à 60 points, jamais plus large que le papier, et
+ * il se pose comme le logo (`garderUnMorceau`) : dans l'en-tête, et hors du
+ * papier par le haut, la gauche ou la droite s'il le veut (*« le sortir du
+ * cadre s'il faut, pour n'en voir que la moitié »*, 14 décembre 2026).
  */
 export function bornerTexte(r: PlaceDuTexte, u: Mesure): PlaceDuTexte {
   const rapport = u.w / u.h;
@@ -906,12 +918,7 @@ export function bornerTexte(r: PlaceDuTexte, u: Mesure): PlaceDuTexte {
     taille *= reduction;
     b = boite({ ...r, w: u.w * taille, h: (u.w * taille) / rapport });
   }
-  return {
-    ...r,
-    taille,
-    x: r.x + borne(b.x, 0, LARGEUR_PAGE - b.w) - b.x,
-    t: r.t + borne(b.t, 0, Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - b.h)) - b.t,
-  };
+  return garderUnMorceau({ ...r, taille }, b, Math.min(HAUT_MAX_EN_TETE, BAS_MAX_EN_TETE - b.h));
 }
 
 /** Ce qui se pose sur le papier : allumé ET écrit. Un texte vide ne pousse rien. */
