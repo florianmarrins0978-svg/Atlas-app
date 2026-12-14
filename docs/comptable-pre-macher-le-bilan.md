@@ -244,7 +244,7 @@ trois fichiers à télécharger) lui servirait chaque mois. C'est un chantier de
 poser : lecture seule, invité par toi, retiré par toi d'un geste, limité à ton
 entreprise, chaque consultation tracée.
 
-**Tu as dit oui le 8 décembre** : sa planche est `appli/soignee/comptable-acces.html`.
+**Tu as dit oui le 8 décembre** : sa planche est `appli/soignee/comptable-acces.html`. Sa porte, une ligne « Votre comptable » sous « Mes dossiers justifiés », est posée sur le vrai écran figé le 14 décembre : `appli/soignee/comptable-acces-porte.html`.
 
 **Où elle va, et comment c'est rangé** (ta demande du 8 décembre au soir : *« qu'elle
 galère pas »*). Rangé comme son logiciel travaille, pour qu'elle ne cherche rien :

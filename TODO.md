@@ -217,7 +217,7 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 |---|---|
 | tranché par lui, le 8 décembre | elle voit les mois en cours ; par défaut au fil des jours |
 | à trancher par lui | un code à chaque connexion, ou un appareil reconnu 30 jours ; prévenir le comptable par e-mail quand un dossier est arrêté |
-| la porte | une ligne « Votre comptable » dans Pour mon comptable : à poser sur le vrai écran figé, **serveur à lancer, son « oui » d'abord** |
+| la porte | une ligne « Votre comptable » sous « Mes dossiers justifiés », **posée sur le vrai écran figé le 14 décembre** (son « oui ») : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces-porte.html`, refigée par `appli/scripts/comptable-acces/` (`figer.mts` crée un compte d'essai et ses lignes de banque, rien ne se vide ; `composer.mjs` pose la ligne) |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
 
 ## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
