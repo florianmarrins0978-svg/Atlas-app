@@ -211,6 +211,10 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 
 Sa capture : le lien en noir, « Tapez cette adresse e-mail », « : rien » seul à la ligne. Corrigé sur la branche (`ARCHITECTURE.md` §690) : partie HTML tirée du texte quand il porte un lien, texte réécrit, espaces insécables. Niveau 3 (`brevo.ts` atteint 30 écrans) : `npm run verifier:avant-livraison` attend son « oui », puis `main`.
 
+**Le code n'est pas arrivé chez lui (14 décembre, 23 h 30), NON ÉLUCIDÉ.** Vérifié ici : sur app.cause.fr, « Recevoir un code » répond (adresse jamais invitée, POST 200, l'étape « Le code reçu » s'affiche) ; le chemin d'une adresse invitée est éprouvé sous `atlas_app` (`test-acces-comptables-db.ts`). Pas vérifiable ICI : sa boîte (indésirables ?), les journaux Scaleway et Brevo, qu'il est seul à lire. L'ancien texte (« le code que vous recevrez ») pouvait aussi laisser croire que le code arrive sans appuyer sur « Recevoir un code ». Attendre sa réponse avant de chercher dans le code. Si rien n'explique : rendre l'envoi visible chez le patron (le journal « Votre comptable » dirait « code envoyé » ou « refusé ») plutôt que deviner.
+
+**Le devis et la facture ne passent pas par cet envoi** : Cause ouvre sa messagerie (`mailto:`, `message-client.ts`) et c'est elle qui envoie, donc elle qui fait le lien. Pas vérifiable ici ; l'essai : s'envoyer un devis sur son adresse laposte, dont l'appli n'a pas fait de lien du texte brut de Cause.
+
 **Trou connu, à corriger** : l'invitation n'applique pas `ouvrableParLeClient` comme le devis. Cause ouvert par la redirection de port (`localhost`) enverrait au comptable un lien mort, et l'invitation serait quand même posée. À faire : refuser avant de poser l'invitation, avec une phrase pour le comptable (celle du devis parle du client) ; la suite navigateur tourne sur `127.0.0.1`, il lui faudra `ATLAS_URL_PUBLIQUE`.
 
 ## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B à faire
