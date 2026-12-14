@@ -5292,6 +5292,8 @@ Ce que l'essai a appris, et qui servira au parcours de ses clients :
 
 **Ce qui reste, et qui n'est pas du code** : le contrat pour ses clients (`docs/A-FAIRE.md` §13) ; sans lui, Enable Banking ne relie que les comptes du propriétaire de l'application. **Ce que la suite ne fait pas** : une vraie notification poussée quand Atlas est fermé (la banque se lit quand quelqu'un ouvre l'accueil, Ma TVA ou Ma banque, une fois par demi-heure au plus) ; un virement qui paie deux factures se note à la main (aucune proposition) ; un paiement retiré depuis Ma TVA laisse son virement « confirmé ».
 
+**Devis Powens, reçu le 14 décembre 2026** (Anass Bennis, par mail à contact@cause.fr, sa capture) : abonnement fixe, « quelques centaines d'euros par mois » au démarrage, environ 10 000 € HT par an en vitesse de croisière ; il couvre la technologie, les banques, l'infrastructure et une enveloppe de consommation. Rapporté aux prix de Cause (Artisan 39 € HT par mois), 300 € par mois demandent huit abonnés entiers pour payer la seule lecture des virements, qui reste un confort : « Noter un paiement » marche sans elle. Proposé à lui : décliner pour l'instant, et demander à Enable Banking, déjà branché (`src/server/banque/enable-banking.ts`), son prix de production. Leur base de connaissances le dit au compte relié par mois, sans grille publique ; un minimum mensuel est cité par des tiers, non vérifié. Bridge : « à partir de 499 € par mois » selon un article de 2026, non vérifié.
+
 ## ARROSAGE : LES PLANCHES DES 21 ET 22 OCTOBRE, CODÉES ET SUR `main`
 
 - `appli/arrosage-plan-lu-a-verifier.html` : la photo ouvre le plan lu dans
