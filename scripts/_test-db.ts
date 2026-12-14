@@ -61,6 +61,10 @@ const TABLES = [
   // Les compteurs du limiteur de production (0214) : sans elle ici, les essais
   // d'une suite compteraient dans la suivante.
   "limites_debit",
+  // Le code et les sessions du comptable (0231) sont rangés par ADRESSE, pas
+  // par entreprise : `CASCADE` ne les atteint pas.
+  "codes_comptables",
+  "sessions_comptables",
 ];
 
 // Connexion courte et dédiée : les suites terminent par pool.end() sur le pool

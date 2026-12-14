@@ -276,6 +276,9 @@ essai("le commercial atteint l'application, sauf les adresses nommées", () => {
     "/termines/comptable/jours-travailles",
     "/termines/comptable/jours-travailles/pdf",
     "/termines/comptable/piece/xxxx",
+    // L'accès de son comptable (14 décembre 2026) : sous Pour mon comptable, il
+    // en hérite la fermeture, et l'écran ne s'ouvre de toute façon qu'au patron.
+    "/termines/comptable/votre-comptable",
     "/termines/comptable/xxxx",
     // La catégorie « Non payées » (24 septembre 2026), fermée comme Terminés.
     "/termines/non-payees",

@@ -40125,3 +40125,72 @@ forme ne s'ajoute qu'à ce que la dictée crée.
 
 Couleurs : les siennes seulement (doré, vert pin, bordeaux ; le noir est
 l'encre). Polices : la liste du bandeau, dites par leur nom connu (« Arial »).
+
+
+## §689 : Le comptable invité entre par son adresse, et l'entreprise se déduit de l'accès
+
+Son « tu peux coder la planche aussi » du 14 décembre 2026, sur
+`appli/soignee/comptable-acces.html` (lot A : invitation, connexion, ses
+clients, les dossiers arrêtés, le journal, le retrait).
+
+**Le comptable n'est pas un membre de l'entreprise.** Il n'a ni compte
+`users`, ni ligne `membres_entreprise`, ni mot de passe : le rendre membre lui
+aurait ouvert, par la RLS ordinaire, tout ce qu'un membre lit (devis,
+chantiers, clients), et un rôle de plus à exclure de chaque écran. Il a ses
+quatre tables (migration 0231) : `acces_comptables` (qui a été invité, par
+qui, retiré ou non), `codes_comptables`, `sessions_comptables`,
+`journal_comptable`.
+
+**La chaîne de contexte, et chaque maillon vient du maillon d'avant** :
+
+| | |
+|---|---|
+| le navigateur | le cookie `cause-comptable` (chemin `/comptable`, `httpOnly`), un jeton tiré au hasard ; la base n'en garde que l'empreinte |
+| `app.session_comptable` | l'empreinte du jeton : seule la ligne de SA session se lit |
+| `app.comptable_email` | l'adresse de la session : seuls SES accès vivants se lisent (`retire_le IS NULL` est dans la politique) |
+| `app.entreprise_id` | posé depuis l'accès retenu ; l'isolation ordinaire fait le reste |
+
+Rien ne vient du navigateur sinon le jeton et l'identifiant d'un accès, que
+`ouvrirLeClient` relit avec l'adresse et le retrait : une entreprise déjà
+posée dans la même transaction ouvrirait sinon les accès des autres cabinets
+de ce client. **Chaque lecture des accès redit l'adresse et le retrait dans sa
+requête** (`invitationsVivantes`) : la politique est le mur de derrière, pas
+la règle. La suite navigateur l'a montré, son serveur traversant la RLS : une
+adresse jamais invitée y recevait un code, et sa connexion aurait écrit au
+journal de toutes les entreprises. **Ses lectures sont en transaction `read only`** : Postgres
+refuse toute écriture, quel que soit le code. Seul le téléchargement écrit, et
+seulement sa ligne au journal, dans la transaction qui lit le fichier : un
+stockage qui refuse annule la ligne.
+
+**La porte ne dit jamais qui a été invité.** « Recevoir un code » répond
+pareil à toute adresse bien formée ; une adresse inconnue ne reçoit rien, une
+adresse invitée qui redemande trop vite non plus, en silence. Le code tapé
+pour une adresse sans code lit « Code incorrect. ». Les bornes sont celles de
+`code-verification.ts` (six chiffres, un quart d'heure, cinq essais, trois
+envois), plus une borne par source à la porte.
+
+**Un `DELETE` sous RLS lit aussi par les politiques SELECT.** Le ménage des
+sessions finies d'une adresse ne touchait rien avec la seule politique « par
+jeton » : il a sa politique de lecture, bornée aux sessions finies de
+l'adresse posée.
+
+**Le patron seul donne l'accès, avec une preuve récente** (comme donner un
+compte, E11) : une session volée qui inviterait sa propre adresse garderait
+une porte que le changement de mot de passe ne ferme pas. Retirer ne demande
+rien : c'est le geste qu'on fait vite. Trois personnes au plus.
+
+**La porte prend le dessin de la porte de Cause** (`PorteDeNuit`,
+`SaisieDuCode`) et non le crème de la planche : la saisie du code existe déjà,
+la redessiner en ferait deux.
+
+**Sa session n'a pas de fin** (sa décision du 14 décembre 2026, *« tout le
+temps sans limite »*, après qu'on lui a proposé 12 heures, 7 ou 30 jours).
+Aucune échéance en base : seule la déconnexion la ferme, et le retrait d'un
+accès coupe à l'instant ce qu'il ouvrait. Le navigateur, lui, ne garde pas un
+cookie plus de 400 jours : la route d'un fichier le renouvelle à chaque
+téléchargement. Le risque accepté : un ordinateur volé lit les dossiers
+arrêtés jusqu'au retrait, sans rien pouvoir modifier.
+
+Écarté : un lien magique dans l'e-mail (un e-mail transféré ouvrirait tout) ;
+un mot de passe (un cabinet le noterait). Suites : `test-acces-comptable.ts`,
+`test-acces-comptables-db.ts` (sous `atlas_app`), `test-acces-comptable-e2e.ts`.

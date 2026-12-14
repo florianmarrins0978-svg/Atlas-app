@@ -49,9 +49,10 @@ export class AttenteExpiree extends CredentialsSignin {
 
 /**
  * `Secure` suit le protocole que le navigateur emploie vraiment : posé sur du
- * HTTP clair, le cookie serait jeté et la connexion tournerait en rond.
+ * HTTP clair, le cookie serait jeté et la connexion tournerait en rond. La
+ * session du comptable la reprend (`session-comptable.ts`).
  */
-async function protocoleSur(): Promise<boolean> {
+export async function protocoleSur(): Promise<boolean> {
   const h = await headers();
   const proto = h.get("x-forwarded-proto")?.split(",")[0]?.trim();
   return proto === "https" || (h.get("origin") ?? "").startsWith("https://");

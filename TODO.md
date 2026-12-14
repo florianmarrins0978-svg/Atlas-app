@@ -207,7 +207,10 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 
 **Un trou trouvé, à corriger avec ou sans la planche** : Pour mon comptable ignore `mois_fin_exercice` (`periodeDuDossierEnCours` part du 1er janvier, `bornesDePeriode` coupe l'année civile, `src/lib/pour-mon-comptable.ts`). Pour un exercice clos au 31 mars, le dossier « année » coupe l'exercice en deux. Regarder d'abord à l'écran ce que la carte « année » dit aujourd'hui.
 
-## ⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable
+## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B à faire
+
+**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B, à faire** : les mois en cours et le réglage « Ce que votre comptable voit », le rangement par exercice et par mois, la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture.
+
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule. **Rien n'est codé.**
 
@@ -216,7 +219,8 @@ Sa plainte, précisée le même jour : *« quand je clique sur Main d'œuvre, la
 | | |
 |---|---|
 | tranché par lui, le 8 décembre | elle voit les mois en cours ; par défaut au fil des jours |
-| à trancher par lui | un code à chaque connexion, ou un appareil reconnu 30 jours ; prévenir le comptable par e-mail quand un dossier est arrêté |
+| à trancher par lui | prévenir le comptable par e-mail quand un dossier est arrêté (pas codé) |
+| tranché par lui, le 14 décembre | elle reste connectée **sans limite** (*« tout le temps sans limite »*) : un code à la première entrée, puis seulement si elle se déconnecte ou change de navigateur |
 | la porte | une ligne « Votre comptable » sous « Mes dossiers justifiés », **posée sur le vrai écran figé le 14 décembre** (son « oui ») : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces-porte.html`, refigée par `appli/scripts/comptable-acces/` (`figer.mts` crée un compte d'essai et ses lignes de banque, rien ne se vide ; `composer.mjs` pose la ligne) |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
 

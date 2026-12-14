@@ -77,7 +77,11 @@ Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (de
 
 Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Le tiroir pose de même, et une durée inconnue ouvre les cases de la carte. Niveau 3 ; batterie jouée avec les sept autres (voir en tête), où sa suite « Poser une date » a rougi sur un chantier sans durée, corrigé dans le contrôle. `ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`.
 
-## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES À CHOISIR, RIEN N'EST CODÉ
+## L'ACCÈS DU COMPTABLE, LOT A (14 décembre 2026) : SUR `main`
+
+La porte « Votre comptable » sous « Mes dossiers justifiés » (patron seul) ; inviter (preuve récente), renvoyer, annuler, retirer, le journal des téléchargements. Chez le comptable, un code e-mail la première fois, puis connectée sans limite (sa décision), tous ses clients, les dossiers arrêtés en PDF, Excel et FEC. Migration 0231 (quatre tables sous FORCE RLS), `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Niveau 3 : suites pure, base et navigateur vertes, treize écrans regardés, batterie jouée (ses trois rouges, tous du lot, corrigés et rejoués). Lot B (mois en cours, rangement, recherche, zip, dossier de clôture) à faire.
+
+## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES, L'ACCÈS CODÉ EN PARTIE (ci-dessus)
 
 `appli/soignee/comptable-cloture.html` et son analyse `docs/comptable-pre-macher-le-bilan.md` : ce que Cause peut préparer pour le bilan du comptable, case par case, et ses écritures de clôture en FEC pour le logiciel du cabinet. `appli/soignee/comptable-acces.html` : l'accès permanent, deux côtés, et le rangement chez le comptable (exercice, mois, Ventes, Achats et frais, Banque, recherche, nouveautés) ; ses mois en cours se voient sans se télécharger, un réglage chez l'artisan. Tranché : prorata calculé, un compte de vente par taux. Deux trous relevés : Pour mon comptable ignore la fin d'exercice ; la TVA d'un acompte sur devis dans le FEC, à vérifier (`TODO.md`).
 

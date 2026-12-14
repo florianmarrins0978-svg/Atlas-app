@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — L'accès de votre comptable, lot A</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="laccès-de-votre-comptable-lot-a">L'accès de votre comptable, lot A</h1>
+<p>14 décembre 2026. Sa demande : <em>« Tu peux coder la planche aussi. »</em> La planche : <code>appli/soignee/comptable-acces.html</code>.</p>
+<h2 id="ce-qui-est-codé">Ce qui est codé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>La porte « Votre comptable », sous « Mes dossiers justifiés »</td>
+<td>codée, au patron seul</td>
+<td><code>src/app/termines/comptable/DossierEnCours.tsx</code>, <code>page.tsx</code></td>
+</tr>
+<tr>
+<td>Inviter : son e-mail, son nom</td>
+<td>codé, trois personnes au plus</td>
+<td><code>src/app/termines/comptable/votre-comptable/</code></td>
+</tr>
+<tr>
+<td>Renvoyer, annuler l'invitation</td>
+<td>codé</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Retirer l'accès, avec sa feuille de confirmation</td>
+<td>codé, coupe tout de suite</td>
+<td>idem</td>
+</tr>
+<tr>
+<td>Ce qui a été téléchargé</td>
+<td>codé : chaque fichier, qui, quel jour</td>
+<td><code>journal_comptable</code></td>
+</tr>
+<tr>
+<td>La connexion du comptable</td>
+<td>codée : un code par e-mail la première fois, puis <strong>connectée sans limite</strong> (votre décision du 14 décembre)</td>
+<td><code>src/app/comptable/connexion/</code></td>
+</tr>
+<tr>
+<td>Ses clients, sous une seule connexion</td>
+<td>codé</td>
+<td><code>src/app/comptable/clients/</code></td>
+</tr>
+<tr>
+<td>Les dossiers arrêtés en PDF, Excel, FEC</td>
+<td>codé</td>
+<td><code>src/app/comptable/clients/[acces]/</code></td>
+</tr>
+<tr>
+<td>La base</td>
+<td>quatre tables, toutes sous FORCE RLS</td>
+<td><code>drizzle/0231_acces_du_comptable.sql</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-que-la-planche-et-pourquoi">Ce qui a été fait autrement que la planche, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>La page de connexion prend la porte sombre de Cause</strong>, celle de la connexion et du mot de passe oublié, au lieu du crème de la planche</td>
+<td>la saisie du code existe déjà (six cases, le code lu dans Mail sur un iPhone) ; la redessiner en ferait deux</td>
+</tr>
+<tr>
+<td><strong>La recherche d'un client ne paraît qu'à partir de six clients</strong></td>
+<td>en dessous, la liste tient dans l'écran</td>
+</tr>
+<tr>
+<td><strong>La porte ne dit jamais si une adresse a été invitée</strong>. La planche disait « Aucun artisan n'a invité cette adresse »</td>
+<td>cette phrase aurait permis à n'importe qui de tester des adresses. Une adresse non invitée ne reçoit simplement aucun code ; la page le dit d'avance : « Pour les comptables qu'un artisan a invités. »</td>
+</tr>
+<tr>
+<td><strong>Inviter demande votre mot de passe une seule fois</strong>, au moment d'inviter, et seulement si vous ne l'avez pas tapé depuis dix minutes ; ensuite plus rien</td>
+<td>une session volée qui inviterait sa propre adresse garderait une porte ouverte même après un changement de mot de passe. Retirer, non : c'est le geste qu'on fait vite</td>
+</tr>
+<tr>
+<td><strong>« Ce que l'accès ouvre » ne cite que les dossiers arrêtés</strong></td>
+<td>les mois en cours viennent au lot B ; l'écran ne promet que ce qui marche</td>
+</tr>
+<tr>
+<td><strong>Elle reste connectée sans limite</strong>, votre réponse du 14 décembre</td>
+<td>sa session n'a pas de fin ; son navigateur garde la connexion 400 jours au plus, et chaque fichier téléchargé la prolonge. Elle ne retape un code que si elle se déconnecte ou change d'ordinateur. Ce qui protège : retirer l'accès coupe tout de suite</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-nest-pas-dans-le-lot-a-lot-b">Ce qui n'est pas dans le lot A (lot B)</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Les mois en cours et le réglage « Ce que votre comptable voit », le rangement par exercice et par mois (Ventes, Achats et frais, Banque), la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture.</p>
+<h2 id="ce-qui-protège">Ce qui protège</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>Le comptable n'est pas un membre de votre entreprise : il ne voit ni devis, ni chantiers, ni clients. Il ne lit que les dossiers que vous avez arrêtés.</li>
+<li>Tout ce qu'il lit passe par une transaction en lecture seule : la base refuse toute écriture.</li>
+<li>L'entreprise qu'il lit se déduit de son accès, jamais de ce que son navigateur envoie. Un identifiant d'un autre cabinet rend une page introuvable.</li>
+<li>Chaque lecture de ses accès redit son adresse et le retrait dans la requête, en plus du mur de la base. <strong>Trouvé par le parcours dans le navigateur</strong> : son serveur d'essai traverse ce mur, et une adresse jamais invitée y recevait un code. Chez vous le mur tenait (la suite base le prouve) ; la règle ne dépend plus de lui seul.</li>
+<li>Un code : six chiffres, un quart d'heure, cinq essais, trois envois par quart d'heure, et une limite par machine à la porte.</li>
+</ul>
+<h2 id="les-chiffres">Les chiffres</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Contrôle</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-acces-comptable.ts</code> (règles, sans base)</td>
+<td>12 réussis, 0 échec</td>
+</tr>
+<tr>
+<td><code>test-acces-comptables-db.ts</code> (base, sous le rôle de l'appli)</td>
+<td>20 réussis, 0 échec ; rouge avant la migration ; une politique affaiblie exprès (sans le retrait) l'a fait rougir</td>
+</tr>
+<tr>
+<td>Types, lint du lot</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>Aucun tiret, aucune flèche, une seule recherche, pas de code mort, les couches, pas de pansement, chartes, nom Cause, chiffres dans la case</td>
+<td>verts</td>
+</tr>
+<tr>
+<td><code>test-acces-comptable-e2e.ts</code> (le parcours des deux côtés, dans un navigateur)</td>
+<td>7 réussis, 0 échec, après deux rouges (ci-dessous)</td>
+</tr>
+<tr>
+<td>Les écrans regardés</td>
+<td>treize, des deux côtés, sur le téléphone et sur un ordinateur : ils suivent la planche, rien à reprendre</td>
+</tr>
+<tr>
+<td>Batterie (niveau 3 : migration, sécurité), première</td>
+<td>navigateur 244 sur 244, connexion derrière un proxy verte ; suites base 700 sur 703, les trois rouges venaient du lot, corrigés</td>
+</tr>
+<tr>
+<td>Batterie rejouée après correction</td>
+<td>suites base 703 sur 703, navigateur 244 sur 244, connexion derrière un proxy verte, aucun rouge. Sur <code>main</code> le 14 décembre</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-les-contrôles-ont-trouvé">Ce que les contrôles ont trouvé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Le rouge</th>
+<th>Ce que c'était</th>
+<th>La correction</th>
+</tr></thead><tbody>
+<tr>
+<td>Le parcours dans le navigateur, première fois</td>
+<td>la suite cherchait la case du mot de passe au mauvais endroit</td>
+<td>la suite, pas l'appli</td>
+</tr>
+<tr>
+<td>Le parcours, deuxième fois</td>
+<td><strong>un vrai défaut</strong> : une adresse jamais invitée recevait un code sur le serveur d'essai</td>
+<td>chaque lecture redit l'adresse et le retrait (plus haut, « Ce qui protège »)</td>
+</tr>
+<tr>
+<td>« Mes données »</td>
+<td>la sauvegarde que vous téléchargez oubliait les personnes invitées et ce qu'elles ont ouvert</td>
+<td>elles y sont</td>
+</tr>
+<tr>
+<td>Les actions sans rôle</td>
+<td>les trois gestes de la porte du comptable n'avaient pas de garde de rôle, et c'est voulu : elle n'a pas de compte Cause</td>
+<td>écrit noir sur blanc, avec la raison, là où le contrôle le demande</td>
+</tr>
+<tr>
+<td>Qui atteint quoi</td>
+<td>la page « Votre comptable » est fermée au commercial, et la liste ne le disait pas</td>
+<td>ajoutée à la liste</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>Le lot B : les mois en cours, le rangement par exercice et par mois, la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture</td>
+<td>à coder, sur votre « oui »</td>
+</tr>
+<tr>
+<td>Prévenir le comptable par e-mail quand un dossier est arrêté</td>
+<td>vous : pas codé</td>
+</tr>
+<tr>
+<td>L'essai pour de vrai, avec votre comptable</td>
+<td>sur votre espace, une fois mis à jour : Pour mon comptable, puis Votre comptable</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

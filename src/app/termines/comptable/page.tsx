@@ -36,6 +36,9 @@ import { garderLaPage } from "@/server/garde-page";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { MAX_SALARIES } from "@/lib/equipes";
 import { moisDuJour, nomDuMois } from "@/lib/jours-travailles";
+import { estProprietaire } from "@/server/autorisation";
+import { accesDeLEntreprise } from "@/server/repositories/acces-comptables";
+import { porteDuComptable } from "@/lib/acces-comptable";
 
 export const dynamic = "force-dynamic";
 
@@ -70,14 +73,18 @@ export default async function PageDossierEnCours() {
   // année comptée sur 90 jours ne se dit pas « l'année ».
   const annee = au.slice(0, 4);
   const debutAnnee = debutCouvert(`${annee}-01-01`, await premierJourDuReleve(ctx));
-  const [lignes, lignesAnnee, tickets, factures, enAttente, entreprise] = await Promise.all([
+  const [lignes, lignesAnnee, tickets, factures, enAttente, entreprise, patron] = await Promise.all([
     lignesDuReleve(ctx, du, au),
     lignesDuReleve(ctx, debutAnnee, au),
     ticketsLibres(ctx, debutTickets.toISOString().slice(0, 10), au),
     facturesRecuesLibres(ctx),
     facturesARapprocher(ctx),
     getEntreprise(ctx),
+    estProprietaire(ctx),
   ]);
+  // **Ouvrir ses comptes au-dehors est un geste de patron** : la facturation,
+  // qui voit cet écran, ne voit pas la porte (`votre-comptable/actions.ts`).
+  const votreComptable = patron ? porteDuComptable((await accesDeLEntreprise(ctx)).personnes) : null;
   // La ligne des jours travaillés : un artisan seul n'a personne à compter.
   const salaries = Math.min(MAX_SALARIES, entreprise?.nombreSalaries ?? 0);
   const mois = nomDuMois(moisDuJour(jourIso(maintenant))).split(" ")[0];
@@ -175,6 +182,7 @@ export default async function PageDossierEnCours() {
           aRegarder={aRegarder}
           factures={facturesAffichees(factures)}
           joursTravailles={joursTravailles}
+          votreComptable={votreComptable}
         />
       </div>
     </div>

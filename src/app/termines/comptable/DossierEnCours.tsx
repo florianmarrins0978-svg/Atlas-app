@@ -55,6 +55,7 @@ export default function DossierEnCours({
   aRegarder,
   factures,
   joursTravailles,
+  votreComptable,
 }: {
   dossier: { du: string; premier: boolean; aujourdhui: string };
   banque: { nom: string; lue: string | null } | null;
@@ -69,6 +70,8 @@ export default function DossierEnCours({
   factures: Facture[];
   /** « Novembre, 3 salariés » ; `null` pour un artisan seul : la ligne ne paraît pas. */
   joursTravailles: string | null;
+  /** « Aucun accès », « Claire Martin a accès » ; `null` hors du patron : la ligne ne paraît pas. */
+  votreComptable: string | null;
 }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
@@ -307,6 +310,27 @@ export default function DossierEnCours({
           <Icone nom="suivant" taille={20} epaisseur={2} />
         </span>
       </Link>
+      {/* **La porte de l'accès du comptable**, sous ses dossiers, au même dessin
+          (planche `appli/soignee/comptable-acces-porte.html`, son « oui » du
+          14 décembre 2026). Au patron seul : la page le refuse aux autres. */}
+      {votreComptable && (
+        <Link href="/termines/comptable/votre-comptable" className="mx-6 mt-2.5 flex min-h-[64px] items-center gap-3.5 py-2" data-atlas="votre-comptable">
+          <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full" style={{ boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.or }}>
+            <Icone nom="personne" taille={21} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[18px] leading-[1.25]" style={{ fontFamily: font.display }}>
+              Votre comptable
+            </span>
+            <span className="mt-0.5 block text-[14px]" style={{ color: colors.inkSoft }}>
+              {votreComptable}
+            </span>
+          </span>
+          <span style={{ color: colors.chevron }}>
+            <Icone nom="suivant" taille={20} epaisseur={2} />
+          </span>
+        </Link>
+      )}
 
       {joursTravailles && (
         <>
