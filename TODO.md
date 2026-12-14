@@ -7018,20 +7018,24 @@ foi (celui d'Atlas ou celui de l'outil), quel PDF part chez le client, que fait
 l'envoi quand la connexion est coupée ou révoquée.
 
 **Le 14 décembre 2026, il demande le message à Pennylane pour l'accès API.**
-Appris par recherche web (la doc OAuth de Pennylane et deux intégrateurs
-tiers ; leurs pages restent refusées par le réseau d'ici) : pas de portail
-en libre service ; l'application OAuth 2.0 d'un éditeur s'obtient par le
-formulaire de leur équipe Partenariats,
-`https://www.pennylane.com/fr/contact-demande-de-partenariat/`, qui rend
-`client_id`, `client_secret` et un bac à sable après validation. **Le point
-qui décide tout, non tranché** : un intégrateur tiers écrit que l'artisan
-connecté doit avoir une formule qui ouvre l'API ; si c'est vrai, la liaison
-par bouton (2 B) coûte Essentiel à chaque artisan, comme la clé collée (2 A),
-et la voie C (Super PDP, `ARCHITECTURE.md` §610) reste la seule pour la
-facture électronique. Le message pose cette question en premier, et celle de
-la Factur-X importée par l'API (transmise par leur plateforme agréée, ou
-seulement « informative »). **Sa réponse se lit avant de coder quoi que ce
-soit.**
+Lu le même jour sur les pages de Pennylane elles-mêmes (readme.io et leur
+centre d'aide, joignables par WebFetch) : pas de portail en libre service ;
+l'application OAuth 2.0 d'un éditeur s'obtient par `partnerships@pennylane.com`
+ou un formulaire Partenariats, accordée « at its discretion », puis
+`client_id`, `client_secret` et un bac à sable. Pas de frais publiés.
+**La formule de l'artisan** : leur tableau des API écrit, pour l'API
+Entreprise, jeton **ou** OAuth, « Default for all accounts with an Essential
+plan or higher », et leur aide refuse l'API en Collaboratif, Starter et
+Basique. Donc, confiance haute (80 %) : la liaison par bouton (2 B) coûte
+Essentiel à chaque artisan, comme la clé collée (2 A). Ce qui retient la
+confiance : la phrase n'est pas écrite pour OAuth en propre, et sa capture
+du 23 novembre montrait un onglet « Intégrations » sur sa formule. La voie C
+(Super PDP, `ARCHITECTURE.md` §610) reste la seule pour la facture
+électronique ; Pennylane ne sert que l'artisan qui paie déjà Essentiel.
+**Leur contrat API** (`pennylane.readme.io/page/api-contract-terms`) :
+accès retirable à tout moment sans motif, responsabilité de Pennylane
+plafonnée à 50 €, aucun support dû. Rien n'est codé ; leur réponse au
+message se lit avant.
 
 ## La photo de chaque personne : CODÉE le 27 septembre 2026, reste à livrer
 
