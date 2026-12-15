@@ -29,6 +29,7 @@ import { nettoyerBase } from "./_test-db";
 //   · la base ne garde que l'empreinte du jeton ;
 //   · valider, rejeter (avec sa raison), changer d'avis, enlever ;
 //   · le patron lit les rejets ; une ligne qu'il re-justifie revient au comptable ;
+//   · dans un dossier arrêté, seule une ligne rejetée se reprend ;
 //   · un lien expiré, inconnu ou d'une autre entreprise ne rend rien.
 
 let passed = 0;
@@ -167,6 +168,17 @@ async function main() {
     assert.ok((await poserVerdictParJeton(jeton, id("POSTE"), null, null, MAINTENANT)).ok);
     const d = (await dossierParJeton(jeton, MAINTENANT))!;
     assert.equal(d.lignes.find((l) => l.id === id("POSTE"))!.verification.etat, "a_verifier");
+  });
+
+  // Le 15 décembre 2026 : une ligne d'un dossier arrêté ne se retouche plus,
+  // et seul le rejet du comptable la rouvre. Celle qu'il n'a pas encore
+  // regardée, ou qu'il a validée, reste ce que son PDF dit.
+  await test("dans le dossier arrêté, seule la ligne rejetée se reprend", async () => {
+    const refus = await delier(ctx, id("POSTE"));
+    assert.equal(refus.ok, false, "une ligne sans verdict d'un dossier arrêté s'est retouchée");
+    assert.ok((await poserVerdictParJeton(jeton, id("POSTE"), "valide", null, MAINTENANT)).ok);
+    assert.equal((await delier(ctx, id("POSTE"))).ok, false, "une ligne validée d'un dossier arrêté s'est retouchée");
+    assert.ok((await poserVerdictParJeton(jeton, id("POSTE"), null, null, MAINTENANT)).ok);
   });
 
   await test("la pièce d'une ligne se sert par le jeton, jamais celle d'une ligne hors du dossier", async () => {

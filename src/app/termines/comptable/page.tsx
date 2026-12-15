@@ -18,7 +18,9 @@ import {
   totauxDuReleve,
   type Decoupage,
   type ResumePeriode,
+  finProposee,
 } from "@/lib/pour-mon-comptable";
+import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { lireLaBanque } from "@/server/banque/lecture";
 import { liaisonDeLEntreprise } from "@/server/repositories/banque";
@@ -176,7 +178,7 @@ export default async function PageDossierEnCours() {
           titre="Pour mon comptable"
         />
         <DossierEnCours
-          dossier={{ du, premier, aujourdhui: au }}
+          dossier={{ du, premier, aujourdhui: au, finProposee: finProposee({ du, aujourdhui: au, moisFin: entreprise?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT }) }}
           banque={liaison ? { nom: liaison.banque || "Banque reliée", lue: liaison.luLe ? jourLisible(jourIso(liaison.luLe)) : null } : null}
           perdus={ticketsPerdusEnMots(perdus)}
           periodes={periodes}

@@ -11,7 +11,8 @@ import Icone from "@/components/atlas/IconeTrait";
  * « ARRÊTER MON DOSSIER ICI » — sa règle du 24 octobre 2026 : *« l'utilisateur
  * décide quand il veut l'arrêter, avec une touche »*.
  *
- * La date d'arrêt se choisit (aujourd'hui par défaut) ; celle du début ne se
+ * La date d'arrêt se choisit (aujourd'hui par défaut, ou la fin de l'exercice
+ * s'il est passé : `finProposee`) ; celle du début ne se
  * choisit qu'au tout premier dossier. **Tant qu'une ligne attend sa pièce, le
  * bouton le dit d'avance** (planche du 25 octobre) : il s'ouvrait sur un refus,
  * c'est-à-dire après qu'il avait déjà touché. Le serveur refuse de toute façon
@@ -32,6 +33,7 @@ export default function ArretDuDossier({
   du,
   premier,
   aujourdhui,
+  finProposee,
   aJustifier,
   ouvert,
   onOuvert,
@@ -40,6 +42,8 @@ export default function ArretDuDossier({
   du: string;
   premier: boolean;
   aujourdhui: string;
+  /** Aujourd'hui, ou la fin de l'exercice si le dossier la passerait : le serveur refuse un dossier qui la passe. */
+  finProposee: string;
   aJustifier: number;
   /** Ouvert, le Check up du bas se retire : un seul bouton plein à la fois. */
   ouvert: boolean;
@@ -47,7 +51,7 @@ export default function ArretDuDossier({
   onPasse: (texte: string) => void;
 }) {
   const [debut, setDebut] = useState(du);
-  const [fin, setFin] = useState(aujourdhui);
+  const [fin, setFin] = useState(finProposee);
 
   const champ = { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.cream, color: colors.ink };
   // Plus de jour à fermer passe avant les lignes : il n'y en a aucune dans un
@@ -85,7 +89,7 @@ export default function ArretDuDossier({
                   tout justifié. L'aperçu se compose sans les lignes qui
                   attendent et le dit ; l'arrêt, lui, attend toujours. */}
               <Link
-                href={adresseDeLApercu({ du: premier ? du : null, au: aujourdhui })}
+                href={adresseDeLApercu({ du: premier ? du : null, au: finProposee })}
                 className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium"
                 style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
                 data-atlas="voir-le-dossier"

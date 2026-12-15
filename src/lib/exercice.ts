@@ -25,6 +25,11 @@ export function bornesDeLExercice(exercice: number, moisFin: number): { du: stri
   return { du: debut, au: fin };
 }
 
+/** Le dernier jour de l'exercice qui contient ce jour. */
+export function finDeLExercice(jour: string, moisFin: number): string {
+  return bornesDeLExercice(exerciceDuJour(jour, moisFin), moisFin).au;
+}
+
 /** Les douze fins de mois, telles que la ligne d'Identité les dit (sa planche du 1er décembre 2026). */
 export const FINS_DE_MOIS = [
   "31 janvier", "28 février", "31 mars", "30 avril", "31 mai", "30 juin",

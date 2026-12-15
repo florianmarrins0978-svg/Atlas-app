@@ -2,6 +2,8 @@ import type { NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
 import { jourIso } from "./jour";
+import { COURRIEL_DE_CAUSE } from "./contact-cause";
+import { finDeLExercice } from "./exercice";
 
 /**
  * POUR MON COMPTABLE — les règles pures du dossier : quelle pièce justifie
@@ -561,6 +563,35 @@ export function fenetreDuDossierRange(d: Arret, arrets: readonly Arret[]): Fenet
 }
 
 /**
+ * Quand un règlement entre en comptabilité : à sa saisie, ou à l'émission de
+ * sa facture s'il a été noté sur le brouillon (un acompte reçu avant elle).
+ * Avant son émission, la facture n'est dans aucun dossier : à l'heure de sa
+ * seule saisie, l'acompte tombait dans un dossier arrêté qui ne la lisait pas,
+ * et manquait aux deux FEC (le 15 décembre 2026).
+ */
+export function reglementSaisiLe(saisiLe: Date, factureEmiseLe: Date | null): Date {
+  return factureEmiseLe !== null && factureEmiseLe > saisiLe ? factureEmiseLe : saisiLe;
+}
+
+/**
+ * Le dossier arrêté qui a reçu cette ligne à son arrêt, ou rien. Ce qui est
+ * arrivé après, même daté d'un jour arrêté, appartient au suivant.
+ */
+export function arretQuiRange<A extends Arret>(arrets: readonly A[], jour: string, saisiLe: Date | null): A | null {
+  return arrets.find((d) => dansLeDossier(fenetreDuDossierRange(d, arrets), jour, saisiLe)) ?? null;
+}
+
+/**
+ * Une ligne d'un dossier arrêté ne se retouche plus (le 15 décembre 2026) : son
+ * comptable a le PDF, et la relecture du dossier doit rester ce PDF. Sauf celle
+ * qu'il a rejetée : c'est lui qui demande la correction, et elle lui revient
+ * « corrigée » (`etatDeVerification`) tant qu'il ne l'a pas revue.
+ */
+export function ligneFigee(rangee: boolean, verdict: VerdictDuComptable | null): boolean {
+  return rangee && verdict !== "rejete";
+}
+
+/**
  * D'où se cherchent les tickets d'un dossier : cinq jours avant sa ligne la
  * plus ancienne. Un achat du 30 septembre peut passer à la banque le
  * 2 octobre ; une ligne arrivée en retard porte un jour d'avant le dossier.
@@ -581,6 +612,42 @@ export function refusDArret(a: { du: string; au: string; aujourdhui: string }): 
   if (!jour.test(a.du) || !jour.test(a.au)) return "La date n'est pas lisible.";
   if (a.au < a.du) return "La date d'arrêt est avant le début du dossier.";
   if (a.au > a.aujourdhui) return "Un dossier ne s'arrête pas à une date qui n'est pas encore passée.";
+  return null;
+}
+
+/**
+ * Un dossier ne passe pas la fin de l'exercice (le 15 décembre 2026). Rien ne
+ * l'empêchait : arrêté le 15 janvier depuis le 1er décembre, son FEC mêlait
+ * deux exercices, que le comptable clôt séparément, et aucun rangement par
+ * exercice ne pouvait plus le tenir. Écrit à part de `refusDArret`, que
+ * `rienAArreter` lit au jour même : passer la fin d'exercice ne grise pas le
+ * bouton, la date proposée s'y arrête (`finProposee`).
+ */
+export function refusDExercice(a: { du: string; au: string; moisFin: number }): string | null {
+  const fin = finDeLExercice(a.du, a.moisFin);
+  return a.au > fin ? `Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au ${jourComplet(fin)}.` : null;
+}
+
+/** La date d'arrêt que l'écran propose : aujourd'hui, ou la fin de l'exercice s'il est passé. Le serveur l'accepte toujours. */
+export function finProposee(a: { du: string; aujourdhui: string; moisFin: number }): string {
+  const fin = finDeLExercice(a.du, a.moisFin);
+  return a.aujourdhui > fin ? fin : a.aujourdhui;
+}
+
+/**
+ * Pourquoi un dossier composé ne se range pas, ou `null`. Une ligne qui
+ * attend sa pièce se règle au Check up. Un FEC qui ne tombe pas juste
+ * (`ecrituresEquilibrees`) ne se range jamais (le 15 décembre 2026) : le
+ * dossier arrêté ne change plus, et son comptable l'importerait tel quel.
+ * C'est une erreur de Cause, pas la sienne, et la phrase le dit.
+ */
+export function refusDuDossierCompose(d: { enAttente: number; desequilibrees: readonly string[] }): string | null {
+  if (d.enAttente > 0) {
+    return `${d.enAttente} ${d.enAttente > 1 ? "lignes attendent" : "ligne attend"} encore un justificatif avant cette date. Réglez-les d'abord au Check up.`;
+  }
+  if (d.desequilibrees.length > 0) {
+    return `Le FEC de ce dossier ne tombe pas juste (écriture ${d.desequilibrees[0]}). C'est une erreur de Cause : le dossier n'est pas arrêté. Écrivez-nous à ${COURRIEL_DE_CAUSE}.`;
+  }
   return null;
 }
 

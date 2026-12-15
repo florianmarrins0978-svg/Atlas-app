@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Un dossier arrêté ne change plus</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="un-dossier-arrêté-ne-change-plus">Un dossier arrêté ne change plus</h1>
+<p>15 décembre 2026, le soir. Votre consigne : <em>« eh bien continue de faire ce qu'il reste à faire »</em>, à la suite de <em>« il faut qu'on n'ait aucun problème sur l'aspect comptable »</em>. Trois défauts, tous invisibles à l'écran, tous faux chez votre comptable. Aucun écran ne change.</p>
+<h2 id="ce-qui-est-corrigé">Ce qui est corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui se passait</th>
+<th>Ce qui se passe</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Une ligne de banque d'un dossier arrêté</strong></td>
+<td>elle se déliait, changeait de catégorie ou de justificatif après l'arrêt. Le lien de votre comptable aurait montré autre chose que le PDF qu'il a reçu, et rien n'entrait au dossier suivant</td>
+<td>refusé : « Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette. »</td>
+<td><code>ligneFigee</code>, <code>src/lib/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td><strong>L'arrêt d'un FEC qui ne tombe pas juste</strong></td>
+<td>rien ne le vérifiait au moment d'arrêter. 1 500 dossiers tirés au hasard n'en trouvent aucun, mais un dossier arrêté ne change plus</td>
+<td>l'arrêt refuse, dit que l'erreur est celle de Cause et donne contact@cause.fr ; le journal du serveur garde l'écriture fautive</td>
+<td><code>refusDuDossierCompose</code></td>
+</tr>
+<tr>
+<td><strong>Un acompte noté sur une facture encore en brouillon</strong></td>
+<td>noté avant un arrêt, la facture émise après : il n'entrait dans <strong>aucun</strong> FEC, ni sa TVA due à l'encaissement. Votre client restait débiteur de tout chez votre comptable</td>
+<td>il entre au dossier où la facture est émise</td>
+<td><code>reglementSaisiLe</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-que-prévu-et-pourquoi">Ce qui a été fait autrement que prévu, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>La ligne rejetée par votre comptable reste modifiable</strong></td>
+<td>ma première version figeait tout. Elle cassait la boucle voulue du lien privé : votre comptable rejette une ligne, vous la reprenez depuis Mes dossiers, elle lui revient « corrigée ». Deux suites l'ont attrapé avant la livraison. Vous pouvez la reprendre tant qu'il ne l'a pas revalidée</td>
+</tr>
+<tr>
+<td><strong>L'acompte du brouillon n'était pas dans la liste</strong></td>
+<td>trouvé en lisant les chemins qui retirent un règlement. Reproduit en base avant d'être corrigé</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-dit-et-qui-était-faux">Ce qui a été dit et qui était faux</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ul>
+<li>Dans <code>TODO.md</code>, j'avais écrit qu'<strong>aucun écran ne montre</strong> une ligne d'un dossier arrêté. Faux : les cartes de rejet de Mes dossiers la montrent, et c'est voulu.</li>
+<li>J'avais rangé <strong>la correction d'un acompte</strong> (<code>majReglementRecu</code>) parmi les gestes dangereux après un arrêt. Faux : elle ne touche qu'un acompte de brouillon, et le troisième point ci-dessus le range désormais au bon dossier.</li>
+</ul>
+<h2 id="ce-qui-nest-pas-gardé-faute-de-chemin">Ce qui n'est pas gardé, faute de chemin</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Effacer un ticket délierait la ligne qu'il justifie. Aucun écran n'appelle ce geste aujourd'hui : rien à garder.</p>
+<h2 id="comment-cest-éprouvé">Comment c'est éprouvé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Ce qu'elle tient</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-dossiers-comptables-db.ts</code></td>
+<td>la ligne figée (délier, catégorie, motif refusés ; une ligne arrivée après l'arrêt se règle encore) ; l'acompte du brouillon au FEC du bon dossier. Les deux <strong>rouges avant</strong>, verts après</td>
+</tr>
+<tr>
+<td><code>test-verification-comptable-db.ts</code></td>
+<td>seule la ligne rejetée se reprend ; une ligne validée ou pas regardée reste figée. Vue rouge en faussant la règle</td>
+</tr>
+<tr>
+<td><code>test-retour-comptable-db.ts</code></td>
+<td>la correction demandée par votre comptable passe toujours</td>
+</tr>
+<tr>
+<td><code>test-pour-mon-comptable.ts</code></td>
+<td>les trois règles pures, dont le refus du FEC faux (rouge avant)</td>
+</tr>
+<tr>
+<td><code>test-fec-au-hasard.ts</code></td>
+<td>1 500 dossiers, 0 écart</td>
+</tr>
+</tbody></table></div>
+<p><strong>La batterie entière</strong> (niveau 3, argent), le 15 décembre : types, lint, construction, mémoire du dépôt, <strong>709 sur 709 suites base</strong>, <strong>244 sur 244 suites navigateur</strong>, connexion réelle derrière un proxy, au vert. Puis la rencontre avec <code>main</code>, qui avait apporté le retrait de « (BROUILLON) » sur le papier, rejouée à part.</p>
+<h2 id="ce-qui-reste-et-qui-le-tranche">Ce qui reste, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Un règlement retiré après l'arrêt du dossier qui l'a rangé</strong> (la ligne barrée de Ma TVA, ou un « oui » défait sur un virement). Le FEC arrêté le garde, le suivant n'en sait rien. Deux voies : une écriture d'annulation au dossier suivant, datée du jour du retrait ; ou un refus qui dit pourquoi. <strong>Ma recommandation : l'annulation.</strong> Le refus vous empêcherait de corriger un « oui » donné à la mauvaise facture, et Cause continuerait de la croire payée</td>
+<td><strong>vous</strong></td>
+</tr>
+<tr>
+<td>~~<strong>Un dossier peut passer la fin de votre exercice</strong>~~ (par exemple du 1er décembre au 15 janvier) : son FEC mélange alors deux exercices. Réglé le 15 décembre, <code>docs/lot-dossier-fin-d-exercice.md</code></td>
+<td>Cause, fait</td>
+</tr>
+<tr>
+<td>Une écriture commencée une seconde avant l'arrêt et validée juste après peut manquer aux deux dossiers. Fenêtre de quelques secondes ; la parade est connue (<code>TODO.md</code>)</td>
+<td>Cause, plus tard</td>
+</tr>
+<tr>
+<td>Le reste du lot B chez votre comptable (rangement par exercice et par mois, recherche, « Nouveau depuis votre passage », le mois en .zip, ouvrir une pièce depuis l'en cours)</td>
+<td>Cause, votre planche du 8 décembre est déjà validée</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

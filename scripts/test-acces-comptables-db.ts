@@ -235,6 +235,16 @@ async function main() {
     assert.equal(await fichierPourLeComptable(jeton, accesA, idB, "pdf", plus(62)), null);
   });
 
+  // Sa planche du 8 décembre 2026 : les dossiers se rangent par exercice, et
+  // la ligne sous le nom dit quand il se clôt. Chaque client a le sien.
+  await test("chaque client donne sa forme et sa clôture, pour ranger ses dossiers", async () => {
+    await entreprisesRepo.mettreAJourEntreprise(b, { moisFinExercice: 3, formeJuridique: "SARL" });
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const chezB = (await clientDuComptable(jeton, accesB))!;
+    assert.deepEqual({ forme: chezB.forme, moisFin: chezB.moisFin }, { forme: "SARL", moisFin: 3 });
+    assert.equal((await clientDuComptable(jeton, accesA))!.moisFin, 12);
+  });
+
   await test("l'accès d'un autre comptable du même client ne s'ouvre pas avec sa session", async () => {
     const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
     assert.equal(await clientDuComptable(jeton, expert.id), null);

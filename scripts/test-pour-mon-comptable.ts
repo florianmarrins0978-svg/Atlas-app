@@ -36,9 +36,16 @@ import {
   justesDAbord,
   ticketsPerdusEnMots,
   totalSigne,
+  arretQuiRange,
+  ligneFigee,
+  refusDExercice,
+  finProposee,
+  refusDuDossierCompose,
+  reglementSaisiLe,
   type LigneDuDossier,
 } from "../src/lib/pour-mon-comptable";
 import { CHARTES, contraste } from "../src/lib/chartes";
+import { ecrituresEquilibrees, type EcritureFec } from "../src/lib/fec-import";
 import { enEuros as enEurosAttendu } from "../src/lib/euros";
 
 // POUR MON COMPTABLE, LOT 2 — les règles du dossier, avec les chiffres de la
@@ -278,6 +285,35 @@ test("un arrêt dans le futur, avant le début, ou illisible est refusé", () =>
   assert.match(refusDArret({ du: "2026-01-01", au: "2026-10-24x", aujourdhui }) ?? "", /pas lisible/);
 });
 
+// Trouvé le 15 décembre 2026, en vérifiant l'aspect comptable : rien
+// n'empêchait un dossier de passer la fin d'exercice. Arrêté le 15 janvier
+// depuis le 1er décembre, son FEC mêlait deux exercices, et le comptable ne
+// pouvait plus le ranger dans l'un ou l'autre.
+test("un dossier ne passe pas la fin de l'exercice, et la phrase dit la date", () => {
+  assert.equal(refusDExercice({ du: "2026-01-01", au: "2026-12-31", moisFin: 12 }), null);
+  assert.equal(refusDExercice({ du: "2026-12-31", au: "2026-12-31", moisFin: 12 }), null);
+  assert.equal(
+    refusDExercice({ du: "2026-12-01", au: "2027-01-15", moisFin: 12 }),
+    "Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au 31 décembre 2026."
+  );
+  // Une société qui finit au 30 juin : juin et juillet ne vont pas ensemble.
+  assert.match(refusDExercice({ du: "2026-06-01", au: "2026-07-15", moisFin: 6 }) ?? "", /au 30 juin 2026\.$/);
+  assert.equal(refusDExercice({ du: "2026-07-01", au: "2027-06-30", moisFin: 6 }), null);
+  // Février d'une année bissextile, pour un exercice clos fin février.
+  assert.match(refusDExercice({ du: "2028-02-01", au: "2028-03-01", moisFin: 2 }) ?? "", /au 29 février 2028\.$/);
+});
+
+test("l'écran propose d'arrêter au plus tard à la fin de l'exercice", () => {
+  assert.equal(finProposee({ du: "2026-12-01", aujourdhui: "2026-12-15", moisFin: 12 }), "2026-12-15");
+  assert.equal(finProposee({ du: "2026-12-01", aujourdhui: "2027-01-15", moisFin: 12 }), "2026-12-31");
+  // Le premier dossier part du 1er janvier : une société close au 30 juin s'arrête d'abord là.
+  assert.equal(finProposee({ du: "2026-01-01", aujourdhui: "2026-12-15", moisFin: 6 }), "2026-06-30");
+  // Ce qui est proposé, le serveur l'accepte.
+  for (const [du, aujourdhui, moisFin] of [["2026-12-01", "2027-01-15", 12], ["2026-01-01", "2026-12-15", 6], ["2025-03-01", "2026-12-15", 3]] as const) {
+    assert.equal(refusDExercice({ du, au: finProposee({ du, aujourdhui, moisFin }), moisFin }), null);
+  }
+});
+
 // Sa capture du 15 décembre 2026 : arrêté au jour même, l'écran proposait
 // « Le dossier ira du 16 décembre 2026 au 15 décembre 2026 », puis l'aperçu
 // refusait. Le lendemain du dernier arrêt est demain : rien à arrêter avant.
@@ -501,6 +537,47 @@ test("les totaux d'un relevé se comptent en centimes, entrées et sorties à pa
     { montant: "500.00", sens: "entree" },
   ]);
   assert.deepEqual(t, { entrees: 50000, sorties: 6270 });
+});
+
+// Le 15 décembre 2026 : ce qu'un dossier arrêté a reçu ne se retouche plus,
+// sauf la ligne que son comptable a rejetée.
+test("le dossier qui range une ligne : celui qui l'a reçue à son arrêt, jamais le suivant", () => {
+  const janvier = { id: "jan", du: "2026-01-01", au: "2026-01-31", arreteLe: new Date("2026-02-05T10:00:00Z") };
+  const fevrier = { id: "fev", du: "2026-02-01", au: "2026-02-28", arreteLe: new Date("2026-03-04T10:00:00Z") };
+  const arrets = [janvier, fevrier];
+  assert.equal(arretQuiRange(arrets, "2026-01-20", new Date("2026-01-21T08:00:00Z"))?.id, "jan");
+  // Datée de janvier, saisie après son arrêt : elle va au dossier de février.
+  assert.equal(arretQuiRange(arrets, "2026-01-20", new Date("2026-02-10T08:00:00Z"))?.id, "fev");
+  // Saisie après le dernier arrêt : elle est dans l'en cours, aucun ne la range.
+  assert.equal(arretQuiRange(arrets, "2026-02-20", new Date("2026-03-05T08:00:00Z")), null);
+  assert.equal(arretQuiRange([], "2026-01-20", new Date("2026-01-21T08:00:00Z")), null);
+});
+
+test("une ligne rangée est figée, sauf si le comptable l'a rejetée", () => {
+  assert.equal(ligneFigee(false, null), false);
+  assert.equal(ligneFigee(true, null), true);
+  assert.equal(ligneFigee(true, "valide"), true);
+  assert.equal(ligneFigee(true, "rejete"), false);
+});
+
+// Le 15 décembre 2026 : `ecrituresEquilibrees` ne tournait qu'en suite.
+// Un FEC qui ne tombe pas juste se rangerait, et ne changerait plus.
+test("un dossier dont le FEC ne tombe pas juste ne s'arrête pas", () => {
+  const ecriture = (num: string, debit: number, credit: number) => ({ num, debit, credit }) as EcritureFec;
+  const juste = ecrituresEquilibrees([ecriture("VT202601010001", 1200, 0), ecriture("VT202601010001", 0, 1200)]);
+  assert.equal(refusDuDossierCompose({ enAttente: 0, desequilibrees: juste.desequilibrees }), null);
+  const faux = ecrituresEquilibrees([ecriture("BQ202601010002", 1200, 0), ecriture("BQ202601010002", 0, 1199)]);
+  assert.match(refusDuDossierCompose({ enAttente: 0, desequilibrees: faux.desequilibrees }) ?? "", /^Le FEC de ce dossier ne tombe pas juste \(écriture BQ202601010002\)\. C'est une erreur de Cause/);
+  assert.match(refusDuDossierCompose({ enAttente: 2, desequilibrees: [] }) ?? "", /^2 lignes attendent encore un justificatif/);
+  assert.match(refusDuDossierCompose({ enAttente: 1, desequilibrees: [] }) ?? "", /^1 ligne attend encore un justificatif/);
+});
+
+test("un règlement entre en comptabilité à sa saisie, ou à l'émission de sa facture si elle est plus tardive", () => {
+  const saisi = new Date("2026-11-03T09:00:00Z");
+  const emise = new Date("2026-12-05T10:00:00Z");
+  assert.equal(reglementSaisiLe(saisi, emise).getTime(), emise.getTime());
+  assert.equal(reglementSaisiLe(emise, saisi).getTime(), emise.getTime());
+  assert.equal(reglementSaisiLe(saisi, null).getTime(), saisi.getTime());
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

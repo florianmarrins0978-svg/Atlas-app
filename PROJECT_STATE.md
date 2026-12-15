@@ -1,8 +1,16 @@
 # État du projet
 
-## LE CANAL WHATSAPP (15 décembre 2026) : CODÉ, BATTERIE EN ATTENTE DE SON « OUI »
+## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Sa planche `appli/envoyer-par-whatsapp.html` : WhatsApp est un canal comme le SMS et l'e-mail, partout où l'on en choisit un, tracé en base, et le devis parti par WhatsApp se range dans la fiche du client. Liste unique des canaux : `src/lib/canal-client.ts`. Lien `whatsapp://send`, numéro en international (`numeroInternational`). Migration 0234 (extension seule). `ARCHITECTURE.md` §699, `docs/lot-whatsapp.md`. Reste : la batterie (niveau 3), puis `main` ; ensuite le lot « Envoyer en PDF » (`TODO.md`).
+Sa planche `appli/envoyer-par-whatsapp.html` : WhatsApp est un canal comme le SMS et l'e-mail, partout où l'on en choisit un, tracé en base, et le devis parti par WhatsApp se range dans la fiche du client. Liste unique des canaux : `src/lib/canal-client.ts`. Lien `whatsapp://send`, numéro en international (`numeroInternational`). Migration 0234 (extension seule). `ARCHITECTURE.md` §699, `docs/lot-whatsapp.md`. Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy, au vert. Reste : l'ouverture réelle de WhatsApp sur son iPhone, à jouer chez lui ; ensuite le lot « Envoyer en PDF » (`TODO.md`).
+
+## UN DOSSIER NE PASSE PLUS LA FIN DE L'EXERCICE, ET LA COMPTABLE RANGE PAR EXERCICE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Trouvé en poursuivant la vérification comptable. Arrêté en janvier depuis décembre, un dossier mêlait deux exercices dans un même FEC. L'aperçu et l'arrêt le refusent avec la date où l'arrêter (`refusDExercice`) ; l'écran propose cette date d'office (`finProposee`). Une société close au 30 juin arrête d'abord au 30 juin. `ARCHITECTURE.md` §697, `docs/lot-dossier-fin-d-exercice.md`. Dans la même vague, sa planche du 8 décembre : chez la comptable, les dossiers d'un client se rangent par exercice (`ARCHITECTURE.md` §698). Niveau 3 (argent, accès du comptable) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Sur `main` le 15 décembre.
+
+## CE QU'UN DOSSIER ARRÊTÉ A REÇU NE CHANGE PLUS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Sa consigne : « continue de faire ce qu'il reste à faire ». Trois défauts comptables invisibles à l'écran, corrigés à la racine, tests rouges d'abord. Une ligne de banque d'un dossier arrêté ne se retouche plus, sauf celle que le comptable a rejetée (`ligneFigee`). L'arrêt refuse un FEC dont une écriture ne tombe pas juste (`refusDuDossierCompose`). Un acompte noté sur le brouillon avant un arrêt, la facture émise après, entre au dossier où la facture est émise (`reglementSaisiLe` ; il manquait aux deux FEC). `ARCHITECTURE.md` §696, `docs/lot-dossier-arrete-fige.md`. Niveau 3 (argent) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Reste à trancher par lui : le règlement retiré après un arrêt (`TODO.md`).
 
 ## PLUS DE « (BROUILLON) » SUR LE PAPIER (15 décembre 2026) : BATTERIE VERTE, REJOUÉE APRÈS LA FUSION DE `main`
 

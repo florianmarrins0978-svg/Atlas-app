@@ -13,6 +13,7 @@ import {
 } from "../../lib/exigibilite-tva";
 import { estUnMoyenDePaiement, netAPayer, refusDuReglementRecu, type MoyenDePaiement, type ReglementRecu } from "../../lib/acomptes-facture";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
+import { reglementSaisiLe } from "../../lib/pour-mon-comptable";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
 import { avoirsDesFactures, type AvoirEnregistre } from "./avoirs";
@@ -37,7 +38,10 @@ export type PaiementEnregistre = Paiement & {
   note: string | null;
   /** `reprise` : supposé par la migration 0045, et l'écran doit le dire. */
   origine: "saisi" | "reprise" | "banque";
-  /** Quand il a été noté : un paiement noté après un arrêt va au dossier suivant (`dansLeDossier`). */
+  /**
+   * Quand la comptabilité l'apprend (`reglementSaisiLe`) : noté, et sa facture
+   * émise. Un paiement appris après un arrêt va au dossier suivant (`dansLeDossier`).
+   */
   saisiLe: Date;
 };
 
@@ -171,6 +175,7 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
     retiresParFacture.set(factureId, [...(retiresParFacture.get(factureId) ?? []), r]);
   }
 
+  const emiseLe = new Map(lignes.map((f) => [f.id, f.emiseLe]));
   const parFacture = new Map<string, PaiementEnregistre[]>();
   for (const p of regles) {
     const liste = parFacture.get(p.factureId) ?? [];
@@ -181,7 +186,7 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
       moyen: p.moyen,
       note: p.note,
       origine: p.origine,
-      saisiLe: p.createdAt,
+      saisiLe: reglementSaisiLe(p.createdAt, emiseLe.get(p.factureId) ?? null),
     });
     parFacture.set(p.factureId, liste);
   }

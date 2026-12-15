@@ -68,6 +68,7 @@ WhatsApp passe déjà. Retiré.
 | `test-envoi-whatsapp-e2e.ts`, ton chemin entier, du chantier à l'ancien IBAN | 9 sur 9 |
 | 17 suites navigateur des écrans touchés | 16 du premier coup ; la dix-septième comptait une seule bascule « Plutôt par », il y en a deux désormais : corrigée, verte |
 | les écrans, regardés à la largeur d'un iPhone | nouveau chantier, date du devis, facture, fiche du client, contrat, fiche de chantier, « Prévenir » |
+| la batterie complète (niveau 3), sur ton « oui » | 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy, au vert |
 
 ## Pas vérifiable ici
 
@@ -82,5 +83,5 @@ conversation, le message prêt, puis la fiche du client doit porter le devis.
 
 | | Qui |
 |---|---|
-| la batterie complète (migration, argent : niveau 3) | ton « oui » |
+| l'essai sur ton iPhone (plus haut) | toi |
 | « Envoyer en PDF » : une facture pas encore envoyée s'envoie avant de sortir | lot suivant |

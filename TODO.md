@@ -4,7 +4,7 @@
 
 `ARCHITECTURE.md` §691 et §692, migration 0233. Une seule batterie pour les deux lots, sur son « oui » : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125). Écrans regardés : son geste joué au navigateur (« Pose de pavé, 30 m² à 50 € » crée le tarif à 50 € le m², visible dans Mes tarifs) ; Mes prix montre les essences sous le prix général.
 
-## ⏳ LE CANAL WHATSAPP (15 décembre 2026) : CODÉ, BATTERIE EN ATTENTE DE SON « OUI »
+## ✅ LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Sa planche `appli/envoyer-par-whatsapp.html`, et sa consigne : *« Comme avec
 le SMS ou le mail envoyé. »* WhatsApp est un canal partout où l'on en choisit
@@ -14,8 +14,8 @@ envoyé par WhatsApp se range dans la fiche du client. Migration 0234 (extension
 seule). `ARCHITECTURE.md` §699, `docs/lot-whatsapp.md`. Le lien est
 `whatsapp://send`, pas `wa.me` (qui remplacerait la page de Cause).
 
-**Reste** : la batterie (niveau 3 : migration, argent), sur son « oui » ; puis
-`main`. **Pas vérifiable ici** : l'ouverture réelle de WhatsApp sur son iPhone
+Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy, au vert.
+**Pas vérifiable ici** : l'ouverture réelle de WhatsApp sur son iPhone
 (à jouer chez lui : un client « WhatsApp », « Envoyer le devis »).
 
 ## ⏳ « ENVOYER EN PDF » : UNE FACTURE NON ÉMISE S'ÉMET AVANT DE SORTIR (15 décembre 2026)
@@ -283,7 +283,7 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 
 ## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B1 sur `main` le 15 décembre ; le reste du lot B à faire
 
-**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B1, sur `main` le 15 décembre** (entrée juste au-dessus) : le dossier en cours et le réglage « Ce que votre comptable voit ». **Le reste du lot B, à faire** : le rangement par exercice et par mois, la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture.
+**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B1, sur `main` le 15 décembre** (entrée juste au-dessus) : le dossier en cours et le réglage « Ce que votre comptable voit ». **Le rangement par exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §698, sur `main` le 15 décembre, batterie verte) : la ligne « exercice clos le … » sous le nom du client, ses exercices au-dessus de ses dossiers. Le mot « mois » de la planche reste « dossier » (B1). **Le reste du lot B, à faire** : la recherche d'une pièce, « Nouveau depuis votre passage », le dossier en .zip, le dossier de clôture.
 
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule. **Rien n'est codé.**
@@ -298,17 +298,19 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 | la porte | une ligne « Votre comptable » sous « Mes dossiers justifiés », **posée sur le vrai écran figé le 14 décembre** (son « oui ») : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces-porte.html`, refigée par `appli/scripts/comptable-acces/` (`figer.mts` crée un compte d'essai et ses lignes de banque, rien ne se vide ; `composer.mjs` pose la ligne) |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
 
-## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : à trancher par lui
+## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : le règlement retiré, à trancher par lui
 
 Trouvé en vérifiant l'aspect comptable à sa demande. Rien n'est faux tant que
 rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
-(argent), le test rouge d'abord, et une planche pour le premier point.
+(argent), le test rouge d'abord. Trois lignes réglées le 15 décembre au soir
+(`ARCHITECTURE.md` §696) ; une attend son choix.
 
 | | ce qui se passe | piste |
 |---|---|---|
-| retirer ou corriger un règlement d'une facture déjà rangée (`retirerPaiement`, `majReglementRecu`) | le FEC arrêté le garde, le suivant n'en sait rien ; une date déplacée dans l'en cours le compte deux fois. `remettrePaiement` garde son ancien `created_at` : retiré avant un arrêt et remis après, il manque aux deux | une contre-passation au dossier suivant (l'écriture qui annule, datée du jour du retrait), ou un refus qui dit pourquoi. **Son choix** |
-| retoucher une ligne d'un dossier arrêté (délier, catégorie, justificatif, motif) | aucun écran ne la montre, mais aucune action serveur ne la refuse ; la relecture du lien privé divergerait de son PDF | refuser côté serveur une ligne qu'un dossier arrêté contient (`connuALaFin` d'un dossier rangé) |
-| l'arrêt ne vérifie pas que le FEC est équilibré | `ecrituresEquilibrees` ne tourne qu'en suite ; 1 500 dossiers au hasard n'en trouvent aucun déséquilibré | refuser l'arrêt, avec une phrase, si une écriture ne tombe pas juste |
+| retirer un règlement d'une facture déjà rangée (`retirerPaiementDans` : la ligne barrée de Ma TVA, ou un « oui » défait) | le FEC arrêté le garde, le suivant n'en sait rien. `remettrePaiement` garde son ancien `created_at` : retiré avant un arrêt et remis après, il manque aux deux. (`majReglementRecu` n'en est pas : il ne corrige qu'un acompte de brouillon) | une écriture d'annulation au dossier suivant (datée du jour du retrait), ou un refus qui dit pourquoi. **Son choix**. Recommandé : l'annulation, qui laisse corriger un « oui » donné à la mauvaise facture |
+| ~~retoucher une ligne d'un dossier arrêté (délier, catégorie, justificatif, motif)~~ | ~~aucune action serveur ne la refuse~~ | **FAIT le 15 décembre 2026** : `ligneFigee`, sauf la ligne que le comptable a rejetée |
+| ~~l'arrêt ne vérifie pas que le FEC est équilibré~~ | ~~`ecrituresEquilibrees` ne tourne qu'en suite~~ | **FAIT le 15 décembre 2026** : `refusDuDossierCompose` |
+| ~~un acompte noté sur le brouillon avant un arrêt, la facture émise après~~ | ~~il manque aux deux FEC~~ | **FAIT le 15 décembre 2026** : `reglementSaisiLe` |
 | une écriture commencée avant l'instant de l'arrêt et validée après ses lectures (`ARCHITECTURE.md` §694) | elle porte une heure d'avant l'arrêt sans avoir été lue : elle manque aux deux dossiers. Fenêtre de quelques secondes | ranger à l'arrêt CE QUE le dossier a pris (une table d'appartenance) plutôt que de le déduire des heures |
 
 ## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
