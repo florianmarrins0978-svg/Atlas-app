@@ -11,7 +11,7 @@ le SMS ou le mail envoyé. »* WhatsApp est un canal partout où l'on en choisit
 un (chantier neuf, devis, facture, avoir, contrat, dates du mois, fiche de
 chantier, ancien IBAN, attestations), tracé comme les deux autres ; le devis
 envoyé par WhatsApp se range dans la fiche du client. Migration 0234 (extension
-seule). `ARCHITECTURE.md` §696, `docs/lot-whatsapp.md`. Le lien est
+seule). `ARCHITECTURE.md` §699, `docs/lot-whatsapp.md`. Le lien est
 `whatsapp://send`, pas `wa.me` (qui remplacerait la page de Cause).
 
 **Reste** : la batterie (niveau 3 : migration, argent), sur son « oui » ; puis

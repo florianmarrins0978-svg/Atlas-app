@@ -2,7 +2,7 @@
 
 ## LE CANAL WHATSAPP (15 décembre 2026) : CODÉ, BATTERIE EN ATTENTE
 
-`ARCHITECTURE.md` §696. Avant d'y toucher :
+`ARCHITECTURE.md` §699. Avant d'y toucher :
 
 - **un canal se lit dans `src/lib/canal-client.ts`, jamais en dur** : `CANAUX` pour les capsules, `coordonneeDuCanal` pour le destinataire, `parTelephone` pour ce qui prend un numéro. Un `canal === "sms" ? téléphone : e-mail` envoie un WhatsApp à l'adresse e-mail ;
 - **une action serveur qui reçoit un canal le revérifie** (`estUnCanal`, refus `CANAL_INCONNU` en valeur) ;

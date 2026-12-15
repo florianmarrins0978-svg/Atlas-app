@@ -2,7 +2,7 @@
 
 ## LE CANAL WHATSAPP (15 décembre 2026) : CODÉ, BATTERIE EN ATTENTE DE SON « OUI »
 
-Sa planche `appli/envoyer-par-whatsapp.html` : WhatsApp est un canal comme le SMS et l'e-mail, partout où l'on en choisit un, tracé en base, et le devis parti par WhatsApp se range dans la fiche du client. Liste unique des canaux : `src/lib/canal-client.ts`. Lien `whatsapp://send`, numéro en international (`numeroInternational`). Migration 0234 (extension seule). `ARCHITECTURE.md` §696, `docs/lot-whatsapp.md`. Reste : la batterie (niveau 3), puis `main` ; ensuite le lot « Envoyer en PDF » (`TODO.md`).
+Sa planche `appli/envoyer-par-whatsapp.html` : WhatsApp est un canal comme le SMS et l'e-mail, partout où l'on en choisit un, tracé en base, et le devis parti par WhatsApp se range dans la fiche du client. Liste unique des canaux : `src/lib/canal-client.ts`. Lien `whatsapp://send`, numéro en international (`numeroInternational`). Migration 0234 (extension seule). `ARCHITECTURE.md` §699, `docs/lot-whatsapp.md`. Reste : la batterie (niveau 3), puis `main` ; ensuite le lot « Envoyer en PDF » (`TODO.md`).
 
 ## PLUS DE « (BROUILLON) » SUR LE PAPIER (15 décembre 2026) : BATTERIE VERTE, REJOUÉE APRÈS LA FUSION DE `main`
 

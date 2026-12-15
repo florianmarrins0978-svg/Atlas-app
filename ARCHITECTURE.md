@@ -40514,7 +40514,7 @@ Les contrôles visent l'état là où il existe encore : `test-devis-pdf.ts`
 (composeur, vu rouge avant le retrait), `test-papier-facture-db.ts` et
 `test-contrats-entretien-db.ts` (un vrai brouillon en base, son PDF lu).
 
-## §696 : WhatsApp est un canal comme le SMS et l'e-mail, et la liste des canaux vit à un seul endroit
+## §699 : WhatsApp est un canal comme le SMS et l'e-mail, et la liste des canaux vit à un seul endroit
 
 **Sa demande du 15 décembre 2026**, après sa planche
 (`appli/envoyer-par-whatsapp.html`) : *« si l'utilisateur envoie le devis via
