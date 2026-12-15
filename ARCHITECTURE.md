@@ -40680,3 +40680,59 @@ si elle attend sa pièce (`aJustifier`) : la règle reste à un seul endroit.
 
 **Le réglage « les dossiers arrêtés seulement » ferme aussi les pièces** : la
 route rend le même 404 que pour une pièce qui n'existe pas.
+
+
+## §700 : Les types d'une autre construction ne font plus tomber la nôtre
+
+Trouvé le 15 décembre 2026 en livrant la recherche de la comptable, qui
+déplaçait une route. La construction est tombée sur « Cannot find module
+…/en-cours/piece/[rang]/route.js » dans `.next-batie/types/validator.ts` :
+le validateur d'une AUTRE construction, bâtie avant le déplacement.
+
+**Le piège.** Chaque construction écrit `<son dossier>/types/validator.ts`, qui
+fait `import("../../src/app/…/page.js")` pour chaque écran du code d'où elle a
+été bâtie. `tsconfig.json` inclut les types de tous les dossiers de
+construction, et Next y remet seul ceux qu'on retire. Un écran supprimé ou
+déplacé fait donc échouer le contrôle de types de TOUTE construction suivante,
+et de `tsc --noEmit`, sur du code intact.
+
+**Chez lui, l'échec se répète pour toujours.** Son banc bâtit dans
+`.next-batie-neuve` pendant que `.next-batie`, la version servie, garde ses
+types d'avant. La construction échoue, la bascule n'a pas lieu, `.next-batie`
+reste l'ancienne, et l'allumage suivant échoue de la même façon. Sa fiche du
+10 décembre dit « Code SERVI : ccfbdd5 » (4 décembre) et « LA CONSTRUCTION A
+ÉCHOUÉ » ; un écran a été supprimé le 6 (`double-verification`). Confiance de
+l'ordre de 85 % que ce soit la même panne : sa fin de journal est celle de
+notre échec, mais son journal entier ne se lit que chez lui.
+
+**La racine, et ce qui la répare.** Un validateur qui nomme un fichier disparu
+décrit un code qui n'existe plus : il ne peut plus rien prouver.
+`scripts/_types-perimes.ts` écarte un tel dossier de types, et lui seul. Deux
+portes, et seulement deux, mènent à un contrôle de types : `next.config.ts`
+(toute commande `next`, avant son contrôle) et `npm run typecheck` (par
+`scripts/effacer-types-perimes.ts`, avant `tsc`). Une ligne du journal dit ce
+qui a été écarté et quel fichier manquait.
+
+**Ce qui a été écarté, et pourquoi.**
+
+| | |
+|---|---|
+| exclure ces dossiers de `tsconfig.json` | exclurait aussi ceux de la construction en cours : Next ne vérifierait plus les écrans, sans un mot |
+| effacer tous les types sauf les siens | les types d'une construction voisine, dans le même dossier, décrivent l'arbre d'aujourd'hui : on les lui retirerait en pleine mesure |
+| retirer les entrées d'`include` | Next les remet à la construction suivante (`test-tsconfig-sans-restes-dev.ts`) |
+
+**Pourquoi effacer est sans risque** : `next start` ne lit pas ces dossiers, et
+chaque construction réécrit les siens. Une lecture qui échoue dans
+`next.config.ts` se dit au journal et laisse la construction continuer : un
+outil de ménage ne doit jamais empêcher l'application de démarrer.
+
+**Ce qui reste, plus large et pour une autre raison** : le banc efface toujours
+`.next/types` (personne n'y bâtit chez lui) et la batterie son propre dossier
+avant de le rebâtir (le 5 septembre, un validateur périmé y rendait
+`Type 'Route' does not satisfy the constraint 'never'`, sans fichier manquant).
+
+Éprouvé le 15 décembre : `tsc --noEmit` rouge sur `main` intact avec le
+`.next/types` d'une autre branche, vert avec l'outil ; `next build` dans
+`.next-batie-neuve`, la configuration de son banc, avec un validateur périmé
+dans `.next-batie` : l'outil l'écarte et la construction passe.
+`scripts/test-types-perimes.ts` tient l'outil et ses deux portes.

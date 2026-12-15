@@ -1,5 +1,9 @@
 # État du projet
 
+## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026) : BATTERIE À JOUER
+
+Trouvé en livrant la recherche de la comptable : un écran supprimé ou déplacé faisait échouer toute construction suivante, et `tsc --noEmit`, sur « Cannot find module » dans le validateur de types d'une AUTRE construction. Chez lui, le banc garde les types de la version servie : sa fiche du 10 décembre servait le code du 4 et disait « LA CONSTRUCTION A ÉCHOUÉ » (un écran supprimé le 6). `scripts/_types-perimes.ts` écarte un dossier de types qui nomme un fichier disparu, à `next.config.ts` (toute commande `next`) et à `npm run typecheck`. `ARCHITECTURE.md` §700, `docs/types-perimes.md`. Rouge d'abord : `tsc --noEmit` sur `main` intact, et `test-types-perimes.ts`. Chez lui : rallumer l'espace, puis lire « Code SERVI » sur sa fiche.
+
 ## CHEZ LA COMPTABLE, CHAQUE PIÈCE DU DOSSIER EN COURS S'OUVRE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Suite du lot B (sa planche du 8 décembre), sur sa consigne « continue de faire ce qu'il reste à faire ». Un rang du dossier en cours qui a sa pièce (ticket photographié, facture reçue en PDF, facture émise ou avoir de Cause) l'ouvre dans un onglet à côté ; un rang sans pièce reste une ligne. La route ne sert que ce que la liste montre (`pieceDuRang`, la même règle que l'écran), relue à chaque appel sous la session de la comptable, le réglage « en cours » et la RLS du client. `ARCHITECTURE.md` §699, `docs/lot-ouvrir-une-piece-en-cours.md`. Rouge d'abord : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`. Niveau 3 (accès du comptable) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Sur `main` le 15 décembre. Reste du lot B : la recherche, « Nouveau depuis votre passage », le .zip, le dossier de clôture.
