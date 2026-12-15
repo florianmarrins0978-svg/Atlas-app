@@ -256,11 +256,14 @@ async function main() {
     );
   });
 
-  await cas("un brouillon le dit sur le papier", async () => {
+  // Sa décision du 15 décembre 2026 : « il faut enlever la mention brouillon,
+  // l'utilisateur sait que c'est un brouillon, il ne l'a pas envoyé encore ».
+  await cas("un brouillon porte le titre du devis envoyé, sans « brouillon »", async () => {
     const { trace } = await composerDevisPdf({ ...DEVIS, statut: "brouillon" });
+    assert.ok(contenus(trace).includes("DEVIS"), "Le titre « DEVIS » manque au brouillon.");
     assert.ok(
-      contenus(trace).includes("DEVIS (BROUILLON)"),
-      "Un devis non envoyé peut être transmis par erreur s'il ne se signale pas."
+      !contenus(trace).some((t) => /brouillon/i.test(t)),
+      "Le brouillon porte encore la mention qu'il a fait retirer."
     );
   });
 

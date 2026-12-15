@@ -1,6 +1,8 @@
 import { CLES_COMPTA, FAMILLES, familleDe, tvaDe, type CleCompta } from "./categories-comptables";
 import { enEuros } from "./euros";
+import { partsDesReglements } from "./exigibilite-tva";
 import { jourNumerique } from "./jour";
+import { connuALaFin, dansLeDossier, type FenetreDuDossier } from "./pour-mon-comptable";
 
 /**
  * LE DOSSIER DU COMPTABLE EN TROIS FICHIERS : ce que le PDF, l'Excel et le FEC
@@ -159,43 +161,71 @@ export type FactureDuDossier = {
   ht: number;
   tva: number;
   ttc: number;
-  avoirs: { numero: string; date: string; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number }[];
+  /**
+   * Quand elle a été émise, avoirs et règlements quand ils ont été saisis :
+   * c'est ce qui range une saisie faite après un arrêt dans le dossier suivant
+   * (`dansLeDossier`). `null` : une facture d'avant les horodatages, que sa
+   * date seule range.
+   */
+  emiseLe: Date | null;
+  avoirs: { numero: string; date: string; saisiLe: Date | null; parTaux: PartDeTaux[]; ht: number; tva: number; ttc: number }[];
   /** Tous ses règlements, banque ou non : un chèque déposé, des espèces. */
-  paiements: { date: string; montant: number; especes: boolean }[];
+  paiements: { id: string; date: string; saisiLe: Date | null; montant: number; especes: boolean }[];
 };
 
-/** Ce que vaut une facture après TOUS ses avoirs : c'est sur ce total que se compte la part de TVA d'un paiement. */
-export type FactureApresAvoirs = { numero: string; client: string; tva: number; ttc: number };
+/**
+ * La facture de Cause qu'un règlement paie, et la TVA que CE règlement rend
+ * due aux encaissements, en centimes. Elle vient de la règle de l'écran TVA
+ * (`partsDesReglements`) : la comptable reçoit au centime la TVA que le patron
+ * déclare, reliquat du dernier acompte compris.
+ */
+export type ReglementDeFacture = { numero: string; client: string; tvaDue: number };
 
-export function factureApresAvoirs(f: FactureDuDossier): FactureApresAvoirs {
-  return {
-    numero: f.numero,
-    client: f.client,
-    tva: f.tva - f.avoirs.reduce((s, a) => s + a.tva, 0),
-    ttc: f.ttc - f.avoirs.reduce((s, a) => s + a.ttc, 0),
+const enTexte = (centimes: number) => (centimes / 100).toFixed(2);
+
+/**
+ * La TVA que chaque règlement de la facture rend due, par règlement. Tous ses
+ * règlements y entrent, ceux d'autres dossiers aussi : c'est de leur ordre que
+ * dépend le reliquat du dernier, comme à l'écran TVA.
+ */
+function tvaDueParReglement(f: FactureDuDossier): Map<string, number> {
+  const pourTva = {
+    dateEmission: f.date,
+    totalHt: enTexte(f.ht),
+    totalTva: enTexte(f.tva),
+    totalTtc: enTexte(f.ttc),
+    avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: enTexte(a.ht), tva: enTexte(a.tva), ttc: enTexte(a.ttc) })),
   };
+  const reglements = f.paiements.map((p) => ({ id: p.id, date: p.date, montant: enTexte(p.montant) }));
+  return new Map(partsDesReglements(pourTva, reglements).map((r) => [r.reglement.id, enCentimes(r.tva)]));
 }
 
 /**
- * La part de TVA qu'un paiement rend due, aux encaissements : la TVA de la
- * facture au prorata de ce qu'il paie. La même pour un virement et pour des
- * espèces : deux calculs finiraient par donner au comptable deux TVA.
+ * Ce qu'un règlement paie : la facture, et la TVA que CE règlement rend due.
+ * Pour une ligne de la banque, c'est le règlement que son « oui » a noté,
+ * jamais le montant viré : un client qui vire 1 000 € sur 900 € dus n'a payé
+ * que 900 € de prix, les 100 € restent à son crédit.
+ *
+ * Sans règlement (`paiementId` nul : il a été retiré de la facture), ou sur une
+ * facture qu'un avoir a ramenée à zéro, l'écran TVA ne compte rien pour lui :
+ * le FEC non plus.
  */
-export function tvaDuPaiement(montant: number, f: { tva: number; ttc: number }): number {
-  return f.ttc > 0 ? Math.round((montant * f.tva) / f.ttc) : 0;
+export function reglementDe(f: FactureDuDossier, paiementId: string | null): ReglementDeFacture {
+  const tvaDue = paiementId === null ? 0 : (tvaDueParReglement(f).get(paiementId) ?? 0);
+  return { numero: f.numero, client: f.client, tvaDue };
 }
 
 /** Un paiement reçu en espèces : il entre en caisse, jamais par la banque. */
-export type EncaissementEnEspeces = { jour: string; montant: number; facture: FactureApresAvoirs };
+export type EncaissementEnEspeces = { jour: string; montant: number; facture: ReglementDeFacture };
 
 /**
  * LES ESPÈCES DE LA PÉRIODE : les paiements notés « espèces » sur les
  * factures, par jour (sa planche « Le FEC, deux cas », validée le 29 novembre
  * 2026). Un paiement que la banque voit n'en est jamais un.
  */
-export function encaissementsEnEspeces(factures: readonly FactureDuDossier[], du: string, au: string): EncaissementEnEspeces[] {
+export function encaissementsEnEspeces(factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): EncaissementEnEspeces[] {
   return factures
-    .flatMap((f) => f.paiements.filter((p) => p.especes && p.date >= du && p.date <= au).map((p) => ({ jour: p.date, montant: p.montant, facture: factureApresAvoirs(f) })))
+    .flatMap((f) => f.paiements.filter((p) => p.especes && dansLeDossier(fenetre, p.date, p.saisiLe)).map((p) => ({ jour: p.date, montant: p.montant, facture: reglementDe(f, p.id) })))
     .sort((a, b) => a.jour.localeCompare(b.jour) || a.facture.numero.localeCompare(b.facture.numero));
 }
 
@@ -246,35 +276,38 @@ export type RangDuRegistre = {
   reste: number;
 };
 
-const dansLaPeriode = (j: string, du: string, au: string) => j >= du && j <= au;
-
-/** Ce que la facture doit encore au dernier jour du dossier, avoirs et règlements de ce jour compris. */
-function etatAu(f: FactureDuDossier, au: string): { payeeLe: string | null; reste: number } {
-  const regles = f.paiements.filter((p) => p.date <= au);
-  const corrige = f.avoirs.filter((a) => a.date <= au).reduce((s, a) => s + a.ttc, 0);
+/**
+ * Ce que la facture doit encore à la fin du dossier : avoirs et règlements
+ * datés au plus tard de son dernier jour, et saisis au plus tard à son arrêt.
+ */
+function etatAu(f: FactureDuDossier, fenetre: FenetreDuDossier): { payeeLe: string | null; reste: number } {
+  const regles = f.paiements.filter((p) => connuALaFin(fenetre, p.date, p.saisiLe));
+  const corrige = f.avoirs.filter((a) => connuALaFin(fenetre, a.date, a.saisiLe)).reduce((s, a) => s + a.ttc, 0);
   const paye = regles.reduce((s, p) => s + p.montant, 0);
   const payeeLe = regles.length > 0 ? regles.map((p) => p.date).sort().at(-1)! : null;
   return { payeeLe, reste: Math.max(0, f.ttc - corrige - paye) };
 }
 
 /**
- * Le registre des ventes du dossier (son choix 1) : chaque facture de la
- * période, chaque avoir de la période en négatif, puis les factures d'avant
- * qu'un client a payées pendant la période.
+ * Le registre des ventes du dossier (son choix 1) : chaque facture du dossier,
+ * chaque avoir du dossier en négatif, puis les factures d'avant qu'un client a
+ * payées pendant lui. « Du dossier » se lit dans `dansLeDossier` : une facture
+ * faite après l'arrêt d'avant, datée d'un jour déjà arrêté, en est.
  */
-export function registreDesVentes(factures: readonly FactureDuDossier[], du: string, au: string): { periode: RangDuRegistre[]; avant: RangDuRegistre[] } {
+export function registreDesVentes(factures: readonly FactureDuDossier[], fenetre: FenetreDuDossier): { periode: RangDuRegistre[]; avant: RangDuRegistre[] } {
   const periode: RangDuRegistre[] = [];
   const avant: RangDuRegistre[] = [];
+  const dedans = (jour: string, saisiLe: Date | null) => dansLeDossier(fenetre, jour, saisiLe);
   for (const f of factures) {
-    const etat = etatAu(f, au);
+    const etat = etatAu(f, fenetre);
     const commun = { facture: f.numero, client: f.client, chantier: f.chantier };
-    if (dansLaPeriode(f.date, du, au)) {
+    if (dedans(f.date, f.emiseLe)) {
       periode.push({ ...commun, numero: f.numero, genre: "facture", date: f.date, parTaux: f.parTaux, ht: f.ht, tva: f.tva, ttc: f.ttc, payeeLe: etat.payeeLe, enPartie: etat.payeeLe !== null && etat.reste > 0, reste: etat.reste });
-    } else if (f.date < du && f.paiements.some((p) => dansLaPeriode(p.date, du, au))) {
-      const dernier = f.paiements.filter((p) => dansLaPeriode(p.date, du, au)).map((p) => p.date).sort().at(-1)!;
+    } else if (f.date < fenetre.du && f.paiements.some((p) => dedans(p.date, p.saisiLe))) {
+      const dernier = f.paiements.filter((p) => dedans(p.date, p.saisiLe)).map((p) => p.date).sort().at(-1)!;
       avant.push({ ...commun, numero: f.numero, genre: "facture", date: f.date, parTaux: f.parTaux, ht: f.ht, tva: f.tva, ttc: f.ttc, payeeLe: dernier, enPartie: etat.reste > 0, reste: etat.reste });
     }
-    for (const a of f.avoirs.filter((x) => dansLaPeriode(x.date, du, au))) {
+    for (const a of f.avoirs.filter((x) => dedans(x.date, x.saisiLe))) {
       periode.push({
         ...commun,
         numero: a.numero,
@@ -354,8 +387,8 @@ export type LigneComptable = {
   pieceDate: string | null;
   /** Une facture de fournisseur : elle passe au journal des achats, puis se paie en banque. */
   achat: boolean;
-  /** La facture de Cause que la ligne paie, ce qu'elle vaut après ses avoirs : sa part de TVA devient due. */
-  facture: FactureApresAvoirs | null;
+  /** La facture de Cause que la ligne paie, et la TVA que son règlement rend due. */
+  facture: ReglementDeFacture | null;
   justificatif: Justificatif;
   /** Les mots du justificatif, pour l'onglet Achats : « Facture 2026-418 », « Par sa nature : un loyer ». */
   pieceEnMots: string;

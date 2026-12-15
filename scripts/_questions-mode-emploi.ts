@@ -497,6 +497,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["inviter mon comptable", "comptable-inviter"],
     ["enlever l'accès de mon ancien comptable", "comptable-acces-retirer"],
     ["qu'est-ce que mon comptable voit", "comptable-ce-qu-il-voit"],
+    ["mon comptable peut voir le dossier en cours avant que je l'arrête", "comptable-ce-qu-il-voit"],
     ["envoyer les jours travaillés de mes salariés au comptable", "comptable-jours-travailles"],
     ["relier mon compte bancaire", "banque-relier"],
     ["est-ce que cause peut payer avec ma banque", "banque-securite"],

@@ -4,15 +4,26 @@ import { db, pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { rangerDossier } from "../src/server/repositories/dossiers-comptables";
+import { ajouterMouvements } from "../src/server/repositories/banque";
+import { creerAchatTva } from "../src/server/repositories/achats-tva";
+import { lignesDuReleve, relierTicket } from "../src/server/repositories/pour-mon-comptable";
+import * as chantiersRepo from "../src/server/repositories/chantiers";
+import * as clientsRepo from "../src/server/repositories/clients";
+import * as devisRepo from "../src/server/repositories/devis";
+import * as prixRepo from "../src/server/repositories/lignes-prix";
+import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
+import { jourIso } from "../src/lib/jour";
 import {
   accesDeLEntreprise,
   clientDuComptable,
   comptableDeLaSession,
   demanderUnCodeComptable,
+  dossierEnCoursDuClient,
   entrerAvecLeCode,
   fermerLaSessionComptable,
   fichierPourLeComptable,
   inviterUnComptable,
+  reglerCeQueLeComptableVoit,
   retirerUnComptable,
 } from "../src/server/repositories/acces-comptables";
 import { empreinteDuCode, empreinteDuJeton } from "../src/server/empreinte-du-code";
@@ -35,7 +46,9 @@ import { nettoyerBase } from "./_test-db";
 //   · le code juste ouvre une session, dont la base ne garde que l'empreinte ;
 //   · la session voit TOUS ses clients, et rien d'autre ;
 //   · un dossier se télécharge, et le patron le lit au journal ;
-//   · retirer coupe à l'instant ; se déconnecter et expirer aussi.
+//   · retirer coupe à l'instant ; se déconnecter et expirer aussi ;
+//   · le dossier en cours (lot B1) : celui de SON client, depuis le dernier
+//     arrêt, ses ventes et ses lignes ; rien quand le patron ne le montre pas.
 
 let passed = 0;
 let failed = 0;
@@ -88,6 +101,16 @@ async function poserLeCode(email: string, code: string) {
   );
 }
 
+/** Une facture émise aujourd'hui : le chemin du patron, du devis à l'émission. */
+async function factureEmise(ctx: Ctx, client: string, ht: string) {
+  const c = await clientsRepo.creerClient(ctx, { nom: client, telephone: "0612345678" });
+  const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Taille", clientId: c.id });
+  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de haie", ht);
+  const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+  await devisRepo.envoyerDevis(ctx, devis.id);
+  return emettreFacture(ctx, (await terminerChantier(ctx, chantier.id, MAINTENANT)).id, MAINTENANT);
+}
+
 async function entrer(email: string, quand: Date): Promise<string> {
   assert.deepEqual(await demanderUnCodeComptable(email, quand), { ok: true });
   await poserLeCode(email, "424242");
@@ -101,13 +124,16 @@ async function main() {
   const a = await contexte("Atelier Démo");
   const b = await contexte("Bâti Sud");
 
-  // Un dossier chez chacun, avec son PDF rangé pour de vrai.
+  // Un dossier chez chacun, avec son PDF rangé pour de vrai, arrêté une fois
+  // sa ligne de novembre arrivée.
+  const sortie = (libelle: string, date: string, montant: string) => ({ cle: `${libelle}-${date}`, date, montant, sens: "sortie" as const, contrepartie: null, libelle });
+  await ajouterMouvements(a, [sortie("CB NOVEMBRE", "2026-11-20", "10.00")]);
   const pdfA = await enregistrerObjet(`entreprises/${a.entrepriseId}/dossiers`, Buffer.from("%PDF A novembre"), ".pdf", "application/pdf");
-  const dossierA = await rangerDossier(a, { du: "2026-11-01", au: "2026-11-30", fichierCle: pdfA.storageKey, tailleOctets: pdfA.tailleOctets, empreinte: "a".repeat(64), gardeJusquAu: "2036-11-30", excelCle: null, fecCle: null });
+  const dossierA = await rangerDossier(a, { du: "2026-11-01", au: "2026-11-30", fichierCle: pdfA.storageKey, tailleOctets: pdfA.tailleOctets, empreinte: "a".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-11-30", excelCle: null, fecCle: null });
   assert.ok(dossierA.ok);
   const idA = (dossierA as { id: string }).id;
   const pdfB = await enregistrerObjet(`entreprises/${b.entrepriseId}/dossiers`, Buffer.from("%PDF B octobre"), ".pdf", "application/pdf");
-  const dossierB = await rangerDossier(b, { du: "2026-10-01", au: "2026-10-31", fichierCle: pdfB.storageKey, tailleOctets: pdfB.tailleOctets, empreinte: "b".repeat(64), gardeJusquAu: "2036-10-31", excelCle: null, fecCle: null });
+  const dossierB = await rangerDossier(b, { du: "2026-10-01", au: "2026-10-31", fichierCle: pdfB.storageKey, tailleOctets: pdfB.tailleOctets, empreinte: "b".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-10-31", excelCle: null, fecCle: null });
   const idB = (dossierB as { id: string }).id;
 
   await test("le patron invite : l'adresse entre en minuscules, la personne attend sa première connexion", async () => {
@@ -225,6 +251,59 @@ async function main() {
     assert.deepEqual(journal.map((j) => [j.fichier, j.nom]), [["Dossier justifié du 2026-11-01 au 2026-11-30.pdf", "Claire Martin"]]);
     // Le journal de B ne voit rien de ce que A a donné.
     assert.equal((await accesDeLEntreprise(b)).journal.length, 0);
+  });
+
+  // Le dossier en cours : celui de décembre, après le dossier de novembre de A.
+  const AUJOURDHUI = jourIso(MAINTENANT);
+  // Une ligne de novembre que la banque donne après l'arrêt de novembre : elle
+  // va au dossier en cours, et son comptable la voit là.
+  await ajouterMouvements(a, [sortie("CB EN RETARD", "2026-11-28", "7.90"), sortie("CB LEROY", "2026-12-02", "48.11"), sortie("CB POSTE", "2026-12-03", "12.55")]);
+  await ajouterMouvements(b, [sortie("CB DE BATI SUD", "2026-12-02", "99.00")]);
+  const ticketA = await creerAchatTva(a, { dateAchat: "2026-12-02", fournisseur: "LEROY MERLIN", totalTtc: 48.11, tauxTva: 20, tvaTicket: 8.02, nature: "materiel", saisie: "main" });
+  const leroy = (await lignesDuReleve(a, "2026-12-01", AUJOURDHUI)).find((l) => l.libelle === "CB LEROY")!;
+  assert.equal((await relierTicket(a, leroy.id, ticketA.id, "patron")).ok, true);
+  const venteA = await factureEmise(a, "Mme Durand", "150.00");
+  await factureEmise(b, "M. Petit", "80.00");
+
+  await test("le dossier en cours de son client : depuis le lendemain du dernier arrêt, ses lignes et ses ventes", async () => {
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    assert.deepEqual((await clientDuComptable(jeton, accesA, MAINTENANT))!.enCours, { du: "2026-12-01", au: AUJOURDHUI });
+    const enCours = await dossierEnCoursDuClient(jeton, accesA, MAINTENANT);
+    assert.ok(enCours && enCours !== "cache");
+    assert.deepEqual([enCours.du, enCours.au], ["2026-12-01", AUJOURDHUI]);
+    // Novembre est arrêté : sa ligne n'y est plus, celle arrivée après l'arrêt
+    // si. Bâti Sud n'y entre jamais.
+    assert.deepEqual(enCours.lignes.map((l) => [l.libelle, l.aJustifier]), [["CB EN RETARD", true], ["CB LEROY", false], ["CB POSTE", true]]);
+    assert.equal(enCours.lignes[1].ticket?.fournisseur, "LEROY MERLIN");
+    assert.deepEqual(enCours.ventes.map((v) => [v.numero, v.client, v.ttc]), [[venteA.numeroCommercial, "Mme Durand", 18000]]);
+    const chezB = await dossierEnCoursDuClient(jeton, accesB, MAINTENANT);
+    assert.ok(chezB && chezB !== "cache");
+    assert.equal(chezB.du, "2026-11-01");
+    assert.deepEqual(chezB.lignes.map((l) => l.libelle), ["CB DE BATI SUD"]);
+    assert.deepEqual(chezB.ventes.map((v) => v.client), ["M. Petit"]);
+  });
+
+  await test("« les dossiers arrêtés seulement » : le dossier en cours ne s'ouvre plus, les dossiers arrêtés si", async () => {
+    const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
+    assert.equal((await accesDeLEntreprise(a)).voitEnCours, true);
+    await reglerCeQueLeComptableVoit(a, false);
+    assert.equal((await accesDeLEntreprise(a)).voitEnCours, false);
+    assert.equal(await dossierEnCoursDuClient(jeton, accesA, MAINTENANT), "cache");
+    const chezA = (await clientDuComptable(jeton, accesA, MAINTENANT))!;
+    assert.equal(chezA.enCours, null);
+    assert.deepEqual(chezA.dossiers.map((d) => d.id), [idA]);
+    // Le réglage de A ne touche pas Bâti Sud.
+    assert.equal((await accesDeLEntreprise(b)).voitEnCours, true);
+    await reglerCeQueLeComptableVoit(a, true);
+    assert.ok(await dossierEnCoursDuClient(jeton, accesA, MAINTENANT));
+  });
+
+  await test("le dossier en cours ne s'ouvre ni par l'accès d'un autre comptable, ni sans session", async () => {
+    const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
+    assert.equal(await dossierEnCoursDuClient(jeton, expert.id, MAINTENANT), null);
+    const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
+    assert.equal(await dossierEnCoursDuClient("x".repeat(43), accesA, MAINTENANT), null);
+    assert.equal(await dossierEnCoursDuClient(jeton, "00000000-0000-4000-8000-000000000000", MAINTENANT), null);
   });
 
   await test("un jeton inventé ou mal formé n'ouvre rien", async () => {

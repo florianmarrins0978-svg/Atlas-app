@@ -147,11 +147,14 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     intitule: "Voir ses relevés de banque par mois, trimestre ou année",
     motsCles: ["releves", "releve", "mois", "trimestre", "annee", "periode", "entrees", "sorties", "depenses", "categories"],
     geste:
-      "Sous « Mes relevés », touchez « Dossier en cours » ou la case de l'année, choisissez « Mois », « Trimestre » " +
+      "Sous « Mes relevés », touchez « Dossier en cours » (« Prochain dossier » juste après un arrêt) ou la case de l'année, choisissez « Mois », « Trimestre » " +
       "ou « Année », puis touchez une période : ses lignes, avec « Tout », « À justifier » et une pastille par catégorie.",
     source: DOSSIER,
-    preuves: ["Mes relevés", '"Dossier en cours"', 'nom: "Mois"', 'nom: "Trimestre"', 'nom: "Année"', "/termines/comptable/${p.cle}"],
-    ailleurs: [{ source: RELEVE, preuves: ['nom: "Tout"', 'nom: "À justifier"'] }],
+    preuves: ["Mes relevés", '["dossier", enMots.titre', 'nom: "Mois"', 'nom: "Trimestre"', 'nom: "Année"', "/termines/comptable/${p.cle}"],
+    ailleurs: [
+      { source: RELEVE, preuves: ['nom: "Tout"', 'nom: "À justifier"'] },
+      { source: "src/lib/pour-mon-comptable.ts", preuves: ['titre: "Prochain dossier"', 'titre: "Dossier en cours"'] },
+    ],
   },
   {
     id: "comptable-categorie-ligne",
@@ -309,11 +312,12 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
     id: "comptable-ce-qu-il-voit",
     ecran: "Votre comptable",
     ou: `${OU}, puis « Votre comptable »`,
-    intitule: "Comment mon comptable entre, et ce qu'il voit",
-    motsCles: ["comptable", "voit", "entre", "connecte", "code", "telecharge", "journal", "lire"],
+    intitule: "Comment mon comptable entre, ce qu'il voit, et s'il voit le dossier en cours",
+    motsCles: ["comptable", "voit", "entre", "connecte", "code", "telecharge", "journal", "lire", "cours", "reel", "fil"],
     geste:
       "Il reçoit un e-mail, l'ouvre, puis touche « Recevoir un code » : le code arrive par e-mail, sans mot de passe. " +
-      "Il lit vos dossiers arrêtés en PDF, Excel et FEC, sans rien modifier.",
+      "Il lit vos dossiers arrêtés en PDF, Excel et FEC, sans rien modifier. Sous « Ce que votre comptable voit », " +
+      "« Tout, au fil des jours » lui montre aussi le dossier en cours ; « Les dossiers arrêtés seulement », rien avant l'arrêt.",
     reserve:
       "Ni vos devis, ni vos chantiers, ni vos fiches clients. « Ce qui a été téléchargé », dans « Votre comptable », " +
       "dit qui a pris quel fichier.",
@@ -327,6 +331,9 @@ export const FICHES_COMPTABLE: FicheModeEmploi[] = [
           "Ni vos devis, ni vos chantiers, ni vos fiches clients",
           "Rien ne se modifie, rien ne s’envoie",
           "Ce qui a été téléchargé",
+          "Ce que votre comptable voit",
+          'titre="Tout, au fil des jours"',
+          'titre="Les dossiers arrêtés seulement"',
         ],
       },
       { source: "src/app/comptable/connexion/Connexion.tsx", preuves: ["Recevoir un code"] },

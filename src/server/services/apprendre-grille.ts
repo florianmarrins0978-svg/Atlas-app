@@ -2,12 +2,13 @@ import type { Ctx } from "../repositories/context";
 import { listerPrecisions } from "../repositories/precisions-chantier";
 import { listerPrestations } from "../repositories/prestations";
 import { getBrouillon } from "../repositories/brouillons-informations";
-import { poserPrixGrille } from "../repositories/grille-prix";
+import { poserPrixGrille, prixConnusDe } from "../repositories/grille-prix";
 import { lireGrilles } from "../repositories/grilles-reglables";
 import {
   CELLULE_GRUMES,
-  CELLULE_HAIE,
+  casesDeHaieAApprendre,
   celluleAbattage,
+  essenceDesPrestations,
   celluleDessouchage,
   celluleFendage,
 } from "../../lib/grille-prix";
@@ -158,10 +159,20 @@ export async function apprendrePrixGrille(
   // sa case ferait facturer 350 € la prochaine haie, quelle que soit sa
   // longueur. C'est le prix unitaire qu'on retient — et seulement si la longueur
   // est connue, faute de quoi on ne retient rien.
+  //
+  // **Et chez SON essence, quand il l'a dite** (sa demande du 15 décembre
+  // 2026 : *« Photinia, 15 € du mètre linéaire »*). L'essence se lit dans les
+  // seuls travaux de CETTE ligne : le chantier entier pourrait porter une autre
+  // haie. Une ligne d'avant la 0069, qui ne les connaît pas, n'apprend que le
+  // prix général, comme avant.
   if (nature === "haie") {
     const longueur = mesures.longueurMl.valeur;
     if (!longueur || longueur <= 0) return;
-    await poserPrixGrille(ctx, "haie", CELLULE_HAIE, (montant / longueur).toFixed(2), "devis");
+    const espece = essenceDesPrestations(vendues);
+    const rangees = espece ? (await prixConnusDe(ctx, "haie")).keys() : [];
+    for (const cle of casesDeHaieAApprendre(espece, rangees)) {
+      await poserPrixGrille(ctx, "haie", cle, (montant / longueur).toFixed(2), "devis");
+    }
     return;
   }
 

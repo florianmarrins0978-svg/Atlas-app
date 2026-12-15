@@ -8,7 +8,7 @@ import { exigerPreuveRecente, PreuveRecenteExigeeError } from "@/server/preuve-r
 import { GESTES_SENSIBLES } from "@/lib/preuve-recente";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { originePublique } from "@/server/origine-publique";
-import { inviterUnComptable, renvoyerLInvitation, retirerUnComptable } from "@/server/repositories/acces-comptables";
+import { inviterUnComptable, reglerCeQueLeComptableVoit, renvoyerLInvitation, retirerUnComptable } from "@/server/repositories/acces-comptables";
 
 /**
  * VOTRE COMPTABLE — les trois gestes du patron (planche
@@ -84,4 +84,18 @@ export async function retirerUnComptableAction(accesId: string): Promise<Resulta
   if (!r.ok) return { ok: false, message: r.raison };
   revalidatePath("/termines/comptable", "layout");
   return { ok: true, message: "Accès retiré. Plus rien ne s’ouvre pour cette personne." };
+}
+
+/**
+ * « Ce que votre comptable voit » : le dossier en cours aussi, ou les dossiers
+ * arrêtés seulement (lot B1). Pas de preuve récente : montrer plus ne sert
+ * qu'à une adresse déjà invitée, et l'invitation, elle, en exige une.
+ */
+export async function reglerCeQueLeComptableVoitAction(voitEnCours: boolean): Promise<ResultatDuGeste> {
+  const ctx = await contexteDuPatron();
+  if (!ctx) return REFUS_ROLE;
+  if (typeof voitEnCours !== "boolean") return { ok: false, message: "Ce choix n’existe pas." };
+  await reglerCeQueLeComptableVoit(ctx, voitEnCours);
+  revalidatePath("/termines/comptable", "layout");
+  return { ok: true, message: voitEnCours ? "Votre comptable voit aussi le dossier en cours." : "Votre comptable ne voit plus que vos dossiers arrêtés." };
 }

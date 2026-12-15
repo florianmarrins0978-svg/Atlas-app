@@ -24,11 +24,14 @@ import { enregistrerObjet, lireObjet } from "../storage";
  * S'appelle DANS la transaction de l'appelant (`withEntreprise`) : la RLS de
  * `avoirs` n'y laisse voir que ceux de l'entreprise.
  */
+/** Un avoir tel que la base le garde : ses chiffres, et quand il a été fait (le dossier du comptable le range par là). */
+export type AvoirEnregistre = AvoirPourTva & { saisiLe: Date };
+
 export async function avoirsDesFactures(
   tx: DbOrTx,
   factureIds: readonly string[]
-): Promise<Map<string, AvoirPourTva[]>> {
-  const parFacture = new Map<string, AvoirPourTva[]>();
+): Promise<Map<string, AvoirEnregistre[]>> {
+  const parFacture = new Map<string, AvoirEnregistre[]>();
   if (factureIds.length === 0) return parFacture;
   const lignes = await tx
     .select({
@@ -38,6 +41,7 @@ export async function avoirsDesFactures(
       ht: avoirs.totalHt,
       tva: avoirs.totalTva,
       ttc: avoirs.totalTtc,
+      saisiLe: avoirs.createdAt,
     })
     .from(avoirs)
     .where(inArray(avoirs.factureId, [...factureIds]));

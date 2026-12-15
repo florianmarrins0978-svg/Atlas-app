@@ -17,7 +17,7 @@ mort.
 | Fiches | 359 | **459** |
 | Écrans sans aucune fiche | **19** | 0 (3 exceptions déclarées) |
 | Fiches qui décrivaient un écran disparu ou changé | 16 | 0 connue |
-| Questions éprouvées | 421 | **554** |
+| Questions éprouvées | 421 | **555** |
 
 ## Ce qu'il a appris : 100 fiches
 
@@ -110,10 +110,18 @@ La même ligne perd aussi son « Téléphone à compléter » dans les mentions
 légales du site de vente. Il ne reste qu'un [À COMPLÉTER] : le contrat de
 sous-traitance des données.
 
+## Ce que `main` a apporté pendant ce temps
+
+En reprenant `main` avant la batterie, le contrôle des fiches a rougi tout
+seul : « Dossier en cours » devient « Prochain dossier » juste après un arrêt.
+La fiche des relevés le dit maintenant. Et `main` a ajouté un réglage à
+« Votre comptable » : « Tout, au fil des jours » lui montre aussi le dossier en
+cours. La fiche de ce qu'il voit le dit aussi, avec une question de plus.
+
 ## Les fichiers
 
 `src/lib/fiches-mode-emploi/` (comptable, entreprise, crédit d'impôt, devis,
 facture, planning, paysage, chantier, réglages, fonctionnement) ;
 `scripts/test-mode-emploi.ts` ; `scripts/_questions-mode-emploi.ts` ;
-`docs/assistant-questions-reponses.md` (la liste des 554 questions et de ses
-réponses) ; `ARCHITECTURE.md` §691.
+`docs/assistant-questions-reponses.md` (la liste des 555 questions et de ses
+réponses) ; `ARCHITECTURE.md` §697.

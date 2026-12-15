@@ -1189,6 +1189,7 @@ export async function lierEnForfait(
       unite: f.unite,
       tauxTva: f.tauxTva,
       partMainDoeuvre: f.partMainDoeuvre,
+      miseEnForme: f.miseEnForme,
       lignesDuForfait: gardees,
     });
     for (const [rang, lien] of liens.entries()) {

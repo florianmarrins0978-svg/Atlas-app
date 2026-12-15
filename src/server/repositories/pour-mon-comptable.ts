@@ -1,13 +1,14 @@
-import { and, asc, eq, gte, inArray, isNull, lte, min } from "drizzle-orm";
+import { and, asc, eq, gt, gte, inArray, isNull, lte, min, or } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, virementsRecus } from "../db/schema";
+import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, verdictsComptable, virementsRecus } from "../db/schema";
 import type { NatureAchat } from "@/lib/achat-tva";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
-import { checkUp, ecartDeMontant, estMotif, type Ecart, type Justification, type Motif, type Verdict } from "@/lib/pour-mon-comptable";
+import { checkUp, dansLeDossier, debutDesTickets, ecartDeMontant, estMotif, ligneFigee, type Ecart, type FenetreDuDossier, type Justification, type Motif, type Verdict } from "@/lib/pour-mon-comptable";
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
+import { dossierQuiRange } from "./dossiers-comptables";
 
 /**
  * POUR MON COMPTABLE — les lignes du relevé et ce qui les justifie
@@ -51,8 +52,12 @@ export type LigneDuReleve = {
   motif: Motif | null;
   ticket: TicketDeLaLigne | null;
   factureRecue: { id: string; nom: string; societe: string; totalHt: string | null; totalTtc: string | null; fichierCle: string; nature: "photo" | "pdf" | "tableur" } | null;
-  /** Pour une entrée : la facture d'Atlas qu'il a confirmée, sur l'accueil ou dans sa carte. */
-  factureEmise: { numero: string; totalTtc: string } | null;
+  /**
+   * Pour une entrée : la facture d'Atlas qu'il a confirmée, sur l'accueil ou
+   * dans sa carte, et le règlement que ce « oui » y a noté (`null` s'il en a
+   * été retiré depuis) : c'est sa TVA que le FEC rend due (`reglementDe`).
+   */
+  factureEmise: { numero: string; totalTtc: string; paiementId: string | null } | null;
   /** Pour une entrée : la facture faite hors d'Atlas qu'il a jointe (migration 0150). */
   pieceJointe: { cle: string; nature: "photo" | "pdf"; total: string | null } | null;
   /**
@@ -65,6 +70,8 @@ export type LigneDuReleve = {
   justifieLe: Date | null;
   /** La catégorie du comptable que le patron a choisie (migration 0200), `null` s'il n'a rien choisi. */
   categorieChoisie: CleCompta | null;
+  /** Quand la banque l'a donnée : arrivée après un arrêt, elle va au dossier suivant (`dansLeDossier`). */
+  saisiLe: Date;
 };
 
 /**
@@ -110,29 +117,35 @@ export async function lignesDuReleve(ctx: Ctx, du: string, au: string): Promise<
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesLignes(tx, du, au));
 }
 
-/**
- * Les lignes d'un dossier : les mouvements du relevé entre deux jours compris.
- * **Une seule définition**, lue par la page du comptable (`lireLesLignes`) et
- * par le compte de « Mes dossiers » (`listerDossiers`) : le « 60 lignes » de la
- * ligne du fichier et le « 0 sur 60 » de sa vérification ne doivent jamais
- * diverger.
- */
-export function lignesDeLaPeriode(du: string, au: string) {
-  return and(gte(mouvementsBancaires.jour, du), lte(mouvementsBancaires.jour, au));
+/** Les lignes d'un dossier, avec leurs pièces : celles de ses jours, et celles arrivées en retard (`dansLeDossier`). */
+export async function lignesDuDossier(ctx: Ctx, fenetre: FenetreDuDossier): Promise<LigneDuReleve[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireLesLignesDuDossier(tx, fenetre));
+}
+
+/** Les lignes entre deux jours, dans une transaction dont l'entreprise est DÉJÀ posée. Un dossier se lit par `lireLesLignesDuDossier`. */
+async function lireLesLignes(tx: DbOrTx, du: string, au: string): Promise<LigneDuReleve[]> {
+  return completer(tx, await tx.select().from(mouvementsBancaires).where(and(gte(mouvementsBancaires.jour, du), lte(mouvementsBancaires.jour, au))).orderBy(...ORDRE_DU_RELEVE));
 }
 
 /**
- * La lecture elle-même, dans une transaction dont l'entreprise est DÉJÀ posée :
- * par `withEntreprise` pour le patron, par le jeton pour la page du comptable
- * (`verification-comptable.ts`). Une seule lecture : le comptable voit
- * exactement ce que le patron a justifié.
+ * Les lignes d'un dossier, dans une transaction dont l'entreprise est DÉJÀ
+ * posée : par `withEntreprise` pour le patron, par le jeton pour la page du
+ * comptable (`verification-comptable.ts`). **Une seule règle,
+ * `dansLeDossier`**, lue par l'arrêt, par la page du comptable et par le
+ * « 60 lignes » de « Mes dossiers » : ces trois-là ne doivent jamais diverger,
+ * et le comptable voit exactement ce que le patron a justifié. La requête ne fait qu'écrémer ce qui ne peut pas en
+ * être (daté après lui, ou d'avant lui et saisi avant l'arrêt d'avant).
  */
-export async function lireLesLignes(tx: DbOrTx, du: string, au: string): Promise<LigneDuReleve[]> {
-  const lignes = await tx
-    .select()
-    .from(mouvementsBancaires)
-    .where(lignesDeLaPeriode(du, au))
-    .orderBy(asc(mouvementsBancaires.jour), asc(mouvementsBancaires.createdAt));
+export async function lireLesLignesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier): Promise<LigneDuReleve[]> {
+  const peutEnEtre = fenetre.apres ? or(gte(mouvementsBancaires.jour, fenetre.du), gt(mouvementsBancaires.createdAt, fenetre.apres)) : gte(mouvementsBancaires.jour, fenetre.du);
+  const brutes = await tx.select().from(mouvementsBancaires).where(and(lte(mouvementsBancaires.jour, fenetre.au), peutEnEtre)).orderBy(...ORDRE_DU_RELEVE);
+  return completer(tx, brutes.filter((l) => dansLeDossier(fenetre, l.jour, l.createdAt)));
+}
+
+const ORDRE_DU_RELEVE = [asc(mouvementsBancaires.jour), asc(mouvementsBancaires.createdAt)] as const;
+
+/** Chaque ligne avec ce qui la justifie : son ticket, sa facture reçue, la facture de Cause qu'elle paie. */
+async function completer(tx: DbOrTx, lignes: (typeof mouvementsBancaires.$inferSelect)[]): Promise<LigneDuReleve[]> {
   if (lignes.length === 0) return [];
 
   const idsAchats = lignes.flatMap((l) => (l.achatId ? [l.achatId] : []));
@@ -154,12 +167,12 @@ export async function lireLesLignes(tx: DbOrTx, du: string, au: string): Promise
   const cles = lignes.filter((l) => l.sens === "entree").map((l) => l.cle);
   const confirmes = cles.length
     ? await tx
-        .select({ cle: virementsRecus.cle, numero: factures.numeroCommercial, totalTtc: factures.totalTtc })
+        .select({ cle: virementsRecus.cle, numero: factures.numeroCommercial, totalTtc: factures.totalTtc, paiementId: virementsRecus.paiementId })
         .from(virementsRecus)
         .innerJoin(factures, eq(factures.id, virementsRecus.factureId))
         .where(and(inArray(virementsRecus.cle, cles), eq(virementsRecus.etat, "confirme")))
     : [];
-  const parCle = new Map(confirmes.map((c) => [c.cle, { numero: c.numero, totalTtc: c.totalTtc }]));
+  const parCle = new Map(confirmes.map((c) => [c.cle, { numero: c.numero, totalTtc: c.totalTtc, paiementId: c.paiementId }]));
 
   return lignes.map((l) => {
     const t = l.achatId ? parTicket.get(l.achatId) : undefined;
@@ -206,6 +219,7 @@ export async function lireLesLignes(tx: DbOrTx, du: string, au: string): Promise
       ecart: totalDeLaPiece === null ? { genre: "inconnu" as const } : ecartDeMontant(l.montant, totalDeLaPiece),
       justifieLe: tient ? l.justifieLe : null,
       categorieChoisie: estCleCompta(l.categorieComptable) ? l.categorieComptable : null,
+      saisiLe: l.createdAt,
     };
   });
 }
@@ -273,6 +287,24 @@ function codeDeLErreur(err: unknown): string | undefined {
 
 type LigneEnBase = typeof mouvementsBancaires.$inferSelect;
 
+const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette.";
+
+/**
+ * `ligneFigee`, lue en base, là où passe chaque geste sur une ligne : le
+ * dossier arrêté qui l'a reçue, et le verdict qu'y a posé son comptable.
+ */
+async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt: Date }): Promise<boolean> {
+  const dossierId = await dossierQuiRange(tx, ligne.jour, ligne.createdAt);
+  const [verdict] =
+    dossierId === null
+      ? []
+      : await tx
+          .select({ verdict: verdictsComptable.verdict })
+          .from(verdictsComptable)
+          .where(and(eq(verdictsComptable.dossierId, dossierId), eq(verdictsComptable.mouvementId, ligne.id)));
+  return ligneFigee(dossierId !== null, verdict?.verdict ?? null);
+}
+
 /**
  * Pose une justification. `controle` lit la ligne, VERROUILLÉE, dans la même
  * transaction que l'écriture : entre les deux, rien ne peut changer le montant
@@ -290,6 +322,7 @@ async function poser(
       if (!ligne || (options.seulementSiLibre && ligne.justification !== null)) {
         return { ok: false as const, raison: "Cette ligne n'existe plus, ou elle est déjà justifiée." };
       }
+      if (await estFigee(tx, ligne)) return { ok: false as const, raison: LIGNE_ARRETEE };
       const refus = options.controle ? await options.controle(ligne, tx) : null;
       if (refus) return refus;
       await tx.update(mouvementsBancaires).set(valeurs).where(eq(mouvementsBancaires.id, mouvementId));
@@ -433,8 +466,13 @@ async function factureConfirmee(tx: DbOrTx, cle: string): Promise<boolean> {
  */
 export async function poserCategorie(ctx: Ctx, mouvementId: string, cle: CleCompta | null): Promise<Fait> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [ligne] = await tx.select({ sens: mouvementsBancaires.sens }).from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).limit(1);
+    const [ligne] = await tx
+      .select({ id: mouvementsBancaires.id, sens: mouvementsBancaires.sens, jour: mouvementsBancaires.jour, createdAt: mouvementsBancaires.createdAt })
+      .from(mouvementsBancaires)
+      .where(eq(mouvementsBancaires.id, mouvementId))
+      .for("update");
     if (!ligne) return { ok: false, raison: "Cette ligne n'existe pas." };
+    if (await estFigee(tx, ligne)) return { ok: false, raison: LIGNE_ARRETEE };
     if (cle !== null && !categoriesDuSens(ligne.sens).includes(cle)) {
       return { ok: false, raison: ligne.sens === "sortie" ? "Cette catégorie va à l'argent qui entre." : "Cette catégorie va à l'argent qui sort." };
     }
@@ -475,17 +513,13 @@ export type BilanCheckUp = {
 };
 
 /**
- * Le Check up : chaque sortie qui attend sa pièce, contre les tickets libres.
- *
- * Les tickets se cherchent jusqu'à cinq jours AVANT le début de la période :
- * un achat du 30 septembre peut passer à la banque le 2 octobre. Ce qui est
- * relié seul l'est par Atlas, et se défait d'un appui.
+ * Le Check up : chaque sortie du dossier qui attend sa pièce, contre les
+ * tickets libres achetés depuis cinq jours avant elle (`debutDesTickets`). Ce
+ * qui est relié seul l'est par Cause, et se défait d'un appui.
  */
-export async function appliquerCheckUp(ctx: Ctx, du: string, au: string): Promise<BilanCheckUp> {
-  const lignes = (await lignesDuReleve(ctx, du, au)).filter((l) => l.sens === "sortie" && l.justification === null);
-  const debutTickets = new Date(`${du}T12:00:00Z`);
-  debutTickets.setUTCDate(debutTickets.getUTCDate() - 5);
-  const tickets = await ticketsLibres(ctx, debutTickets.toISOString().slice(0, 10), au);
+export async function appliquerCheckUp(ctx: Ctx, fenetre: FenetreDuDossier): Promise<BilanCheckUp> {
+  const lignes = (await lignesDuDossier(ctx, fenetre)).filter((l) => l.sens === "sortie" && l.justification === null);
+  const tickets = await ticketsLibres(ctx, debutDesTickets(fenetre.du, lignes), fenetre.au);
   const verdicts: Map<string, Verdict> = checkUp(
     lignes.map((l) => ({ id: l.id, jour: l.jour, montant: l.montant })),
     tickets.map((t) => ({ id: t.id, dateAchat: t.dateAchat, totalTtc: t.totalTtc }))

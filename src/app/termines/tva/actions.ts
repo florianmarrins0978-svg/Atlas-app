@@ -178,8 +178,7 @@ export async function ajouterAchatAction(formData: FormData): Promise<ResultatAc
   // tombe juste et seul, et le lien se défait d'un appui. Le faire ICI, à
   // l'arrivée de la donnée, et non à l'ouverture d'un écran : deux écrans
   // diraient sinon deux comptes différents.
-  const dossier = await dossierEnCours(ctx, new Date());
-  await appliquerCheckUp(ctx, dossier.du, dossier.au);
+  await appliquerCheckUp(ctx, await dossierEnCours(ctx, new Date()));
   return { ok: true, id: ligne.id };
 }
 

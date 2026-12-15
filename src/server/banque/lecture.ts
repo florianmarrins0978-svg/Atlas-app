@@ -77,8 +77,7 @@ export async function lireLaBanque(
   await ajouterMouvements(ctx, r.mouvements);
   // Les lignes nouvelles retrouvent leur ticket dès qu'elles arrivent : c'est
   // ici, à l'arrivée de la donnée, que le Check up silencieux a sa place.
-  const dossier = await dossierEnCours(ctx, maintenant);
-  await appliquerCheckUp(ctx, dossier.du, dossier.au);
+  await appliquerCheckUp(ctx, await dossierEnCours(ctx, maintenant));
   const nouveaux = await ajouterVirements(
     ctx,
     virementsDesMouvements(r.mouvements).filter((v) => v.date >= fenetreDeVirements(maintenant))

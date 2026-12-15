@@ -32746,8 +32746,9 @@ retenu plutôt qu'une colonne « échéance choisie ».
 
 Les factures déjà émises ne bougent pas : une pièce partie est immuable, et
 réécrire la date de celle que son client a reçue serait pire que le défaut.
-Le brouillon garde, lui, une date provisoire — la colonne est `NOT NULL`, et le
-PDF d'aperçu porte « FACTURE (BROUILLON) » en titre.
+Le brouillon garde, lui, une date provisoire — la colonne est `NOT NULL`. Son
+PDF d'aperçu portait « FACTURE (BROUILLON) » en titre jusqu'au 15 décembre
+2026 ; depuis, le même titre que l'émise (§695).
 
 **Aucune couche n'a été retirée** : le défaut n'était pas recouvert, il était
 silencieux. Rien ne lisait `emise_le` pour compenser `date_emission`
@@ -39928,7 +39929,7 @@ Un ticket est rangé une fois, puis montré à cinq endroits : le relevé, la pa
 
 **Sa demande du 9 décembre 2026 au soir** : *« je veux pas un devis d'exemple, je veux le vrai »*. Le lot de `sleepy-thompson` avait posé son dernier devis envoyé, et gardé le devis d'exemple (client inventé, trois lignes factices) pour qui n'en avait envoyé aucun ; un brouillon ne comptait pas.
 
-**La règle, une seule requête** (`papierPourPlacerLeLogo`, `src/server/repositories/devis.ts`) : son dernier devis envoyé ; sans devis envoyé, son dernier brouillon, avec son vrai client et ses lignes, sous le titre « DEVIS (BROUILLON) » qu'il porte ; sans aucun devis, `null`. Un brouillon plus récent ne passe pas devant l'envoyé : l'envoyé est ce que son client a reçu, et un brouillon du matin peut n'avoir encore aucune ligne. **Sans devis, l'écran le dit** (« Faites d'abord un devis : le logo se place sur le vôtre. ») dans la ligne qui disait déjà qu'une page ne s'ouvre pas : un client inventé est ce que `CLAUDE.md` §4 refuse.
+**La règle, une seule requête** (`papierPourPlacerLeLogo`, `src/server/repositories/devis.ts`) : son dernier devis envoyé ; sans devis envoyé, son dernier brouillon, avec son vrai client et ses lignes (sous le titre « DEVIS » depuis le §695) ; sans aucun devis, `null`. Un brouillon plus récent ne passe pas devant l'envoyé : l'envoyé est ce que son client a reçu, et un brouillon du matin peut n'avoir encore aucune ligne. **Sans devis, l'écran le dit** (« Faites d'abord un devis : le logo se place sur le vôtre. ») dans la ligne qui disait déjà qu'une page ne s'ouvre pas : un client inventé est ce que `CLAUDE.md` §4 refuse.
 
 **La racine était la place du code.** La page vivait dans `factures.ts` pour la seule raison qu'elle composait l'exemple à partir de la facture d'exemple ; le vrai devis passait par `devis.ts` (`composerLeDevisAPlacer`), appelé de là. L'exemple retiré, la page rejoint le dépôt des devis, en une fonction ; `composerLeDevisAPlacer`, la branche de l'exemple, l'import de `composerDevisPdf` et le `complements` que `exempleAImprimer` ne rendait plus que pour elle disparaissent. « Voir un exemple » (Devis et factures) garde sa facture d'exemple : ce n'est pas l'écran où il place son logo.
 
@@ -40219,7 +40220,369 @@ l'adresse de la porte s'ouvre ailleurs que sur sa machine
 (`ouvrableParLeClient`, comme le devis). Ouvert par la redirection de port,
 Cause enverrait un lien `localhost` au comptable (`TODO.md`).
 
-## §691 : Chaque écran a sa fiche, et c'est le contrôle qui le tient
+## §691 : Un prix de haie par essence, et le général pour ce qui n'en a pas
+
+**Sa demande du 15 décembre 2026**, devant « Tailler une haie, 15,00 € d'un
+devis » pris sur son devis de photinia : *« une taille de haie de Photinia et
+une taille de haie de cyprès ou de thuya ou de laurier ne sera sûrement pas le
+même prix. Donc ce qui serait bien, c'est qu'à chaque fois, il crée une
+catégorie. Photinia, 15 € du mètre linéaire. Et puis si un jour je fais un
+devis avec une haie de thuya, il peut me proposer le prix de Photinia. Mais si
+moi je change et que je mets 20 €, il recréera une catégorie. »*
+
+| case | ce qu'elle porte |
+|---|---|
+| `ml|Photinia` | le prix de SON essence, né du premier prix de haie qu'il écrit sur un devis qui la nomme |
+| `ml` | le général : le dernier prix de haie écrit sur un devis, ou celui qu'il a posé à la main |
+
+**Le devis propose** le prix de l'essence, sinon le général, et dit lequel
+(« de la catégorie Photinia », « Thuya n'a pas encore le sien »). Une essence
+sans prix n'emprunte **jamais** celui d'une autre : choisir laquelle lui
+ressemble serait deviner. **Un devis apprend** dans la case de l'essence et
+dans le général ; un général posé à la main ne bouge pas (`setWhere` de
+`poserPrixGrille`, inchangé).
+
+**L'essence vient de `prestations.espece`**, que la dictée remplit quand il la
+prononce, lue dans les seuls travaux de la ligne (`prestationsDeLaLigne`), et
+parmi eux ceux de nature haie. Deux essences sur une ligne : aucune. Jamais une
+lecture du libellé (`comparabilite-prix.ts`, même règle). « Thuyas » et
+« thuya » sont la même catégorie (`cleEssence` : accents, casse, pluriel par
+mot) ; la case garde le mot du premier devis.
+
+**Pourquoi l'essence vit dans la clé de la case**, sans colonne ni axe : une
+catégorie n'existe que par son prix. L'effacer dans les réglages efface la
+ligne, donc la catégorie. Pas de migration, donc rien à étendre puis
+contracter. `celluleDeNature` reconnaît une clé `ml|…` sous la seule grille de
+la haie, et seulement si elle est exactement celle que `celluleEssence`
+fabrique : une clé forgée (« ml|photinia », « ml|A|B », 200 caractères)
+n'écrit nulle part.
+
+**Écarté** : une liste fermée d'essences dans le code (elle manquerait
+l'éléagnus de quelqu'un, et l'appli sert tous les artisans) ; un axe « essence »
+dans `tranches_grille` (une migration et toutes les signatures des axes pour un
+mot que la clé porte déjà) ; retrouver après coup l'essence de ses devis passés
+(rien n'est réécrit dans sa base : la catégorie naît au prochain prix touché).
+
+À l'écran, les catégories se lisent sous « Prix du mètre linéaire », au même
+dessin que les autres cases, par ordre alphabétique ; la ligne générale garde
+sa place et son texte. Suites : `test-haie-par-essence.ts` (vue rouge avant la
+règle), `test-haie-par-essence-db.ts` (son exemple dans l'ordre, par la ligne
+du devis).
+
+## §692 : Une tâche que Cause ne connaît pas devient un tarif, à son prix
+
+**Sa demande du 15 décembre 2026**, après les haies (§691) : *« Je fais un
+devis, pose de pavé, et je mets 50 € du mètre carré. Ça serait bien qu'elle
+crée des catégories à chaque fois. À chaque fois qu'il y a une tâche qu'elle ne
+connaît pas, elle crée une catégorie avec un prix. »*
+
+**La catégorie est un tarif de « Mes tarifs »**, pas une case de grille : les
+tarifs portent déjà un nom, un prix et une unité, se lisent par leur nom sur la
+dictée suivante (`tarifsCorrespondants`), et s'éditent dans l'écran qu'il
+connaît. Le prix qu'il écrit sur une ligne du devis (`modifierLigne`, à côté de
+`apprendrePrixGrille`) passe par `tarifDepuisLaLigne` (`src/lib/tarif-depuis-devis.ts`) :
+
+| la ligne | ce qui se passe |
+|---|---|
+| une tâche sans tarif à ce nom | **un tarif naît**, au prix à l'unité de la ligne (50 € le m², jamais le total) ; une chose sans unité, un forfait ; des choses comptées sans unité, « unité » |
+| un tarif né d'un devis, au même nom | il **suit** le dernier prix écrit |
+| un tarif qu'il a posé, ou retouché, lui-même | **rien** : sa décision ne se réécrit pas |
+| un tarif qu'il a retiré | **rien** : il ne revient pas |
+| une nature de grille (haie, abattage…), de la main d'œuvre, un prix d'achat, un forfait de lignes, plusieurs travaux, un libellé en liste | **rien** : chacun a déjà sa place |
+| un devis écrit par un commercial ou un salarié | **pareil** : sa réponse du même jour, *« si c'est un devis qui a été créé, il faut quand même que ça crée un tarif »*. Mes tarifs, dans Réglages, reste au patron |
+
+**Ce qui distingue « né d'un devis » de « posé par lui »** : la colonne
+`tarifs.origine` (migration 0233, expand seul : nullable, `NULL` pour tout ce
+qui existe). `modifierTarif` la remet à `NULL` : un tarif qu'il touche devient
+le sien. `corrigerTarifAppris` ne touche que `origine = 'devis'` et non
+supprimé, dans sa clause même : la règle pure décide, la requête l'interdit
+encore. Le nom se compare par `normaliserPourRecherche` (« Pose de pavés »
+retrouve « Pose de pavé »), et la parenthèse de quantité tombe (« Pose de pavé
+(20 m²) »).
+
+**Le plus précis l'emporte** (`tarifsLesPlusPrecis`). « Pose de pavé granit »,
+né d'un prix changé, répond aussi à la ligne « Pose de pavé », et inversement :
+
+| la ligne | ce qu'elle prend |
+|---|---|
+| « Pose de pavé granit » | le granit, qui contient l'autre |
+| « Pose de pavé », « Pose de pavé béton » | « Pose de pavé » : le granit dit un mot que la ligne n'a pas dit |
+| « pavé » | rien, il choisit : aucun tarif n'est nommé en entier |
+
+C'est la règle des haies, le même jour : l'essence qui a son prix le prend, les
+autres prennent le général. **Elle ne fait qu'ôter une hésitation, jamais
+changer un prix** : une ligne à laquelle un seul tarif répondait garde le même.
+La règle prudente (ne trancher que si la ligne nomme TOUS les tarifs) a été
+écrite puis écartée : chaque variante apprise (« Évacuation des déchets verts »)
+rendait « à chiffrer » la ligne générique (« Évacuation ») qui avait son prix.
+Elle ne tranche **jamais** entre un engin seul et l'engin avec son homme : ce
+choix reste à sa règle des hommes (sa règle du 21 octobre 2026, `prixDUneLigneDictee`).
+
+**La garde « plusieurs tarifs » du devis dicté juge travail par travail**
+(`tarifsDUneLigne`, `propositionDeVente`). Elle comptait tous les tarifs du
+devis ensemble : pavé et bordures, chacun le sien, passaient pour deux tarifs
+en concurrence, et le devis restait sans une ligne. Le lot rendait ce cas
+courant ; seuls des tarifs qui répondent au même travail se disputent
+désormais. Le bilan de l'année (`vos-prix.ts`) lit la même fonction.
+
+**Changé dans les suites existantes, et pourquoi** : `test-prix-achat`
+(« ciment » face à « Ciment » et « Ciment colle ») et `test-proposition-prix`
+(« Élagage » face à « Élagage » et « Élagage haute tige ») défendaient
+l'hésitation avec un exemple que la règle tranche désormais. Elles la
+défendent avec deux tarifs qu'aucune ligne ne nomme en entier, et la première
+vérifie aussi le choix nouveau.
+
+**Écarté** : une table de catégories à part (un second « Mes tarifs », et deux
+règles de rapprochement) ; faire revenir un tarif retiré (il l'a retiré). La
+première version n'apprenait que des devis du patron ; il l'a corrigée le
+jour même, et la suite base l'a vue rouge avant le retrait de la condition.
+
+Suites : `test-tarif-depuis-devis.ts` (rouge avant la règle, puis rouge sur la
+règle prudente pour la ligne générique), `test-tarif-depuis-devis-db.ts` (son
+exemple dans l'ordre, par la ligne du devis ; le devis à deux tâches, vu rouge
+contre l'ancienne garde ; le commercial, vu rouge avant le retrait). Mise à jour
+de `docs/QUESTIONS.md` §16 sur son accord du 15 décembre 2026.
+
+## §693 : Le comptable regarde le dossier en cours avec les lectures de l'arrêt
+
+**Sa demande du 15 décembre 2026** : *« ce qui serait bien, c'est qu'il puisse
+avoir accès en temps réel au dossier comptable et voir l'évolution, pas
+seulement au dossier arrêté »*. Sa planche du 8 décembre le dessinait déjà
+(« Les mois en cours », `appli/soignee/comptable-acces.html`) : regardé au fil
+des jours, « peut encore changer », rangé en Ventes, Achats et frais, Banque,
+et rien à télécharger avant l'arrêt (une copie prise avant deviendrait fausse
+chez lui sans qu'il le sache, et un FEC importé deux fois double les écritures).
+
+**Ce qu'il lit est ce que l'arrêt rangera, par les MÊMES lectures.** Quatre
+lectures du dossier du patron prenaient un `Ctx`, donc une adhésion que le
+comptable n'a pas. Elles ont gardé leur corps et sont descendues d'un cran, au
+niveau de la transaction dont l'entreprise est déjà posée, comme
+`lireLesLignes` l'était déjà pour le lien privé :
+
+| lecture | sert à |
+|---|---|
+| `lireDossierEnCours(tx, maintenant)` | la fenêtre : du lendemain du dernier arrêt à aujourd'hui, et ce qui a été saisi depuis lui (§694) |
+| `lireLesLignesDuDossier(tx, fenetre)` | la banque et les pièces de chaque ligne |
+| `lireFacturesAvecPaiements(tx)`, `lireFacturesDuDossier(tx, …)` | les ventes, puis `registreDesVentes` (la fenêtre seule) |
+
+Leur forme `Ctx` les enveloppe dans `withEntreprise` et ne fait rien d'autre :
+le patron lit exactement ce qu'il lisait. `dossierEnCoursDuClient` les appelle
+dans la transaction de la session du comptable, **en lecture seule**, après
+`ouvrirLaSession` et `ouvrirLeClient` (§689) : l'entreprise vient de l'accès,
+jamais du navigateur.
+
+**Écarté : composer en se faisant passer pour le patron** (`composerLeDossier`
+sous l'identité de celui qui a invité). Cela aurait montré le PDF, l'Excel et
+le FEC tels quels, mais avec les droits entiers du patron derrière une session
+de comptable, et un `invite_par` qui peut devenir nul. Écarté aussi :
+recopier les requêtes pour le comptable (deux lectures qui divergeraient,
+`CLAUDE.md` §3).
+
+**Le mot de la pièce d'une ligne est descendu dans `src/lib/`**
+(`motDeLaPiece`, `fournisseurDeLaPiece`) : la page du lien privé l'écrivait
+dans son propre fichier, et le dossier en cours en avait besoin. Une seule
+règle : la même ligne ne porte pas deux noms selon la porte.
+
+**« Ce que votre comptable voit »** (migration 0232,
+`entreprises.comptable_voit_en_cours`, vrai par défaut : son choix du
+8 décembre) : faux, la ligne « En cours » disparaît chez le comptable et son
+adresse répond « Votre client montre ses dossiers une fois arrêtés. ». Pas de
+preuve récente pour le régler : montrer plus ne sert qu'à une adresse déjà
+invitée, et l'invitation en exige une. La planche disait « les mois » ; l'appli
+arrête des dossiers, l'écran dit donc « le dossier en cours ».
+
+**Pas encore** : ouvrir une pièce depuis le dossier en cours (ses rangs ne
+s'ouvrent pas, plutôt que d'avoir l'air de s'ouvrir), le rangement par
+exercice et par mois, la recherche, « Nouveau depuis votre passage » (lot B).
+Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts` (sous
+`atlas_app`, vues rouges sur deux mutations : le réglage ignoré, la période
+prise au 1er janvier), `test-acces-comptable-e2e.ts`.
+
+## §694 : Ce qui est saisi après un arrêt entre au dossier suivant, et la TVA d'un règlement est celle de l'écran TVA
+
+**Trouvé le 15 décembre 2026, en vérifiant l'aspect comptable à sa demande** :
+*« il faut qu'on n'ait aucun problème sur l'aspect comptable »*. Deux défauts,
+tous deux invisibles à l'écran et faux chez la comptable.
+
+### 1. La date seule décidait de ce qu'un dossier contient
+
+Un dossier arrêté au 15 décembre, le 15 au matin. Le soir, il émet une facture
+datée du 15, note 50 € d'espèces reçues le 14, fait un avoir, et la banque
+livre une ligne du 14. Le dossier arrêté ne les avait pas (elles n'existaient
+pas encore) ; le suivant commence au 16 et les écartait par leur date. **Elles
+n'entraient dans AUCUN dossier**, donc dans aucun FEC : un chiffre d'affaires
+jamais déclaré à la comptable.
+
+**La règle** (`src/lib/pour-mon-comptable.ts`, fonctions pures) :
+`FenetreDuDossier = { du, au, debut, apres, jusqua }`.
+
+| | |
+|---|---|
+| `dansLeDossier` | daté entre `du` et `au`, **ou** saisi après l'arrêt d'avant (`apres`) en étant daté d'un jour d'avant `du`, mais pas d'avant le tout premier dossier (`debut`) |
+| `connuALaFin` | daté au plus tard `au`, et pas saisi après SON arrêt (`jusqua`) |
+| `avantLeDossier` | ce qui appartient aux dossiers d'avant : la caisse de départ, les numéros de pièces déjà donnés |
+
+**Les moments de saisie** : `mouvements_bancaires.created_at`,
+`avoirs.created_at`, `paiements_facture.created_at` (horloge de la base),
+`factures.emise_le` (celle de l'appli). Nul : la date seule décide, comme
+avant (une facture d'avant les horodatages).
+
+**L'instant de l'arrêt** est pris à la base (`instantDeLaBase`,
+`clock_timestamp()`) AVANT toute lecture, et rangé dans
+`dossiers_comptables.arrete_le` : ce qui est saisi pendant la composition passe
+au suivant, jamais aux deux. Une seule lecture des lignes pour tous les
+lecteurs (`lireLesLignesDuDossier`) : le patron, le comptable du dossier en
+cours (§693), la relecture d'un dossier rangé par le lien privé.
+
+**Limite connue, écrite dans `TODO.md`** : `now()` est l'heure du DÉBUT d'une
+transaction. Une écriture commencée avant l'instant de l'arrêt et validée après
+ses lectures (une synchronisation bancaire, une facture qui fabrique son PDF)
+porte une heure d'avant l'arrêt sans avoir été lue : elle manquerait aux deux.
+La fenêtre se compte en secondes, au moment précis où il appuie. La parade
+entière est de ranger, à l'arrêt, CE QUE le dossier a pris (une table
+d'appartenance) plutôt que de le déduire des heures ; elle n'est pas faite.
+
+**Écarté** : dater une saisie tardive au premier jour du dossier suivant. Ce
+serait réécrire la date d'une pièce (une facture du 15 émise le 15 doit rester
+du 15) ; le FEC porte sa vraie date, et la comptable la voit hors de la période,
+ce qui est exactement l'information.
+
+### 2. Le FEC rendait due une autre TVA que l'écran TVA
+
+Aux encaissements, la TVA d'un règlement devient due au prorata de la facture.
+Deux règles le calculaient : `entreesDuReleve` pour l'écran TVA (le règlement
+qui solde porte le reliquat d'arrondi) et `tvaDuPaiement` pour le FEC (chaque
+part arrondie seule, sur le MONTANT VIRÉ). Deux écarts en sortaient :
+
+| | écran TVA | FEC d'avant |
+|---|---|---|
+| 1 000 € payés en trois fois, 166,67 € de TVA | 166,67 € | 166,68 €, et 0,01 € qui reste en attente pour toujours |
+| 1 000 € virés sur 900 € dus (900 € notés) | 150,00 € | 166,67 € : de la TVA sur un trop perçu qui n'est pas un prix |
+
+**Une seule règle** : `partsDesReglements` (`src/lib/exigibilite-tva.ts`) rend
+la part de HT et de TVA de chaque règlement AVEC son règlement ; l'écran TVA en
+fait ses lignes, le dossier la TVA de chacun (`reglementDe`,
+`src/lib/dossier-du-comptable.ts`). Une ligne de banque porte le règlement que
+son « oui » a noté (`virements_recus.paiement_id`) : c'est sa TVA, jamais celle
+du montant viré, et un règlement retiré de la facture n'en rend aucune.
+`tvaDuPaiement` et `factureApresAvoirs` sont partis.
+
+**Ce qui le tient** : `scripts/test-fec-au-hasard.ts`, 1 500 dossiers tirés au
+hasard (graine fixe) : écritures équilibrées, aucun montant négatif, la TVA
+collectée du FEC égale celle de l'écran TVA, le 44574 égal à la TVA de ce qui
+n'est pas payé, la banque, la caisse et le client justes. Avec l'ancienne
+règle, 584 dossiers sur 2 000 tombaient faux. Et, en base, le chemin entier
+d'un virement confirmé (`test-dossiers-comptables-db.ts`).
+
+**Réserve qui reste, la même qu'à l'écran TVA** : un avoir émis APRÈS un
+acompte, sur un taux autre que le reste de la facture, déplace la part de cet
+acompte déjà déclaré. Les deux lecteurs se trompent désormais ensemble, de la
+même façon, et `TODO.md` le porte.
+
+## §695 : Un brouillon porte le même titre que la pièce partie
+
+**Sa décision du 15 décembre 2026**, devant « FACTURE (BROUILLON) » sur sa
+facture : *« il faut enlever la mention brouillon, que ce soit pour la facture
+ou pour le devis ou pour n'importe quel autre truc ; l'utilisateur sait que
+c'est un brouillon, il ne l'a pas envoyé encore »*.
+
+Le devis, la facture et le contrat d'entretien prennent donc le même titre
+brouillon ou non (« DEVIS », « FACTURE », « CONTRAT D'ENTRETIEN »).
+
+**Le risque lui a été montré avant, et il l'a pris.** Une facture pas encore
+émise porte un bouton « Télécharger » (`FactureClient.tsx`, la feuille de
+partage de l'iPhone) : le PDF du brouillon peut partir par WhatsApp ou par mail
+sans passer par l'émission. Sans la mention, le client reçoit une pièce qui a
+l'air définitive, alors que l'application la garde modifiable (date provisoire,
+lignes, montants) et ne la suit ni ne la relance. Proposé à côté : retirer
+« Télécharger » d'un brouillon, pour qu'une facture ne sorte qu'émise. Il a
+choisi la mention seule ; c'est à rouvrir s'il veut fermer cette porte.
+
+**Ce qui reste et dit l'état** : le nom du fichier téléchargé
+(`F2026-000002-brouillon.pdf`, `nomDuFichier` et la route
+`api/factures/[id]/pdf`), qui sert ses archives à lui.
+
+**Retiré avec la mention, pas laissé dormir** (`CLAUDE.md` §4 quinquies) : le
+champ `statut` des données du papier de la facture (`FacturePdfData`,
+`FactureAImprimer`) et du contrat (`DonneesContratPdf`) ne servait qu'au
+titre. Le composeur ne connaît plus l'état de la pièce, donc ne peut plus
+l'écrire ; les `statut: "emise"` forcés pour titrer l'exemplaire acquitté,
+l'émission et la facture d'exemple sont partis avec. Le devis garde le sien :
+il sert aux phrases d'acompte.
+
+Les contrôles visent l'état là où il existe encore : `test-devis-pdf.ts`
+(composeur, vu rouge avant le retrait), `test-papier-facture-db.ts` et
+`test-contrats-entretien-db.ts` (un vrai brouillon en base, son PDF lu).
+
+## §696 : Ce qu'un dossier arrêté a reçu ne change plus, et un règlement entre en comptabilité quand sa facture existe
+
+**Trouvé le 15 décembre 2026, en poursuivant la vérification comptable** (*« eh
+bien continue de faire ce qu'il reste à faire »*). Trois défauts, tous
+invisibles à l'écran.
+
+### 1. Une ligne d'un dossier arrêté se retouchait
+
+Aucune action serveur ne refusait de délier, recatégoriser ou rejustifier une
+ligne de banque qu'un dossier arrêté avait reçue. Sa relecture par le lien
+privé du comptable aurait divergé du PDF qu'il a reçu, sans que rien n'entre
+au dossier suivant.
+
+**La règle** (`src/lib/pour-mon-comptable.ts`) : `arretQuiRange` dit quel
+dossier arrêté a reçu la ligne (la même fenêtre que sa relecture,
+`fenetreDuDossierRange`) ; `ligneFigee` la fige, **sauf si le comptable l'a
+rejetée**. Le rejet est la boucle voulue du lot 4 : il demande la correction,
+le patron reprend la ligne depuis Mes dossiers, elle revient « corrigée »
+(`etatDeVerification`), et il peut la reprendre tant que le verdict reste un
+rejet. Lue là où passe chaque geste sur une ligne (`poser`, `poserCategorie`,
+`estFigee` dans `src/server/repositories/pour-mon-comptable.ts`) : ce sont les
+deux seuls écrivains de `mouvements_bancaires`.
+
+**Corrigé en chemin** : la première version figeait tout, et cassait cette
+boucle. `test-verification-comptable-db` et `test-retour-comptable-db` l'ont
+attrapée ; `TODO.md` disait « aucun écran ne la montre », c'était faux (les
+cartes de rejet de Mes dossiers).
+
+**Ce qui n'est pas gardé, faute de chemin** : `supprimerAchatTva` délierait la
+ligne d'un ticket effacé, mais aucun écran n'appelle `supprimerAchatAction`.
+
+### 2. L'arrêt ne vérifiait pas que le FEC tombe juste
+
+`ecrituresEquilibrees` ne tournait qu'en suite. `refusDuDossierCompose` porte
+désormais les deux refus d'un dossier composé (une ligne qui attend sa pièce,
+une écriture qui ne tombe pas juste) ; l'arrêt le lit, journalise le second, et
+dit au patron que l'erreur est celle de Cause, avec `COURRIEL_DE_CAUSE`. 1 500
+dossiers tirés au hasard n'en trouvent aucun : c'est un garde, jamais un chemin
+attendu.
+
+### 3. Un acompte noté sur le brouillon manquait aux deux FEC
+
+Un acompte reçu se note sur la facture encore en brouillon
+(`poserReglementRecu`). Son heure de saisie était son `created_at`. Noté avant
+un arrêt, facture émise après : le dossier arrêté ne lisait pas la facture
+(seules les émises le sont), le suivant croyait l'acompte déjà rangé
+(`dansLeDossier`, saisi avant `apres`). **Il n'entrait dans aucun FEC**, ni sa
+TVA due à l'encaissement, et le client restait débiteur de tout chez le
+comptable. Reproduit en base avant d'être corrigé.
+
+**La règle** : `reglementSaisiLe` (`src/lib/pour-mon-comptable.ts`), la plus
+tardive de sa saisie et de l'émission de sa facture. Posée là où l'heure de
+saisie d'un règlement naît (`lireFacturesAvecPaiements`) ; seul le dossier la
+lit.
+
+**Écarté** : réécrire `created_at` à l'émission. Ce serait effacer quand
+l'argent a été noté, et la trace du règlement retiré (`reglements_retires`) le
+recopie.
+
+### Ce qui reste à trancher, par lui
+
+Un règlement retiré APRÈS l'arrêt du dossier qui l'a rangé
+(`retirerPaiementDans`, depuis Ma TVA ou en défaisant un « oui ») : le FEC
+arrêté le garde, le suivant n'en sait rien. Deux voies, écrites dans
+`TODO.md` : une écriture d'annulation au dossier suivant, ou un refus.
+`majReglementRecu` n'en fait pas partie : il ne corrige qu'un acompte de
+brouillon, que le point 3 ci-dessus range désormais à l’émission.
+
+## §697 : Chaque écran a sa fiche, et c'est le contrôle qui le tient
 
 **Sa demande du 15 décembre 2026** : *« je pense que l'assistant n'est pas au
 fait de toutes les nouvelles tâches qu'un utilisateur peut faire »*. Il avait

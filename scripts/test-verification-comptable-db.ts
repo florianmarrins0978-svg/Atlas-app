@@ -29,6 +29,7 @@ import { nettoyerBase } from "./_test-db";
 //   · la base ne garde que l'empreinte du jeton ;
 //   · valider, rejeter (avec sa raison), changer d'avis, enlever ;
 //   · le patron lit les rejets ; une ligne qu'il re-justifie revient au comptable ;
+//   · dans un dossier arrêté, seule une ligne rejetée se reprend ;
 //   · un lien expiré, inconnu ou d'une autre entreprise ne rend rien.
 
 let passed = 0;
@@ -90,7 +91,7 @@ async function main() {
   const id = (lib: string) => lignes.find((l) => l.libelle === `CB ${lib}`)!.id;
   assert.equal((await relierTicket(ctx, id("GASOIL"), ticket.id, "patron")).ok, true);
   assert.equal((await marquerTicketPerdu(ctx, id("POSTE"))).ok, true);
-  const range = await rangerDossier(ctx, { du: "2026-01-01", au: "2026-01-31", fichierCle: "entreprises/x/dossiers/janvier.pdf", tailleOctets: 4000, empreinte: "a".repeat(64), gardeJusquAu: "2036-01-31", excelCle: null, fecCle: null });
+  const range = await rangerDossier(ctx, { du: "2026-01-01", au: "2026-01-31", fichierCle: "entreprises/x/dossiers/janvier.pdf", tailleOctets: 4000, empreinte: "a".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-01-31", excelCle: null, fecCle: null });
   assert.ok(range.ok);
   const dossierId = (range as { id: string }).id;
 
@@ -169,6 +170,17 @@ async function main() {
     assert.equal(d.lignes.find((l) => l.id === id("POSTE"))!.verification.etat, "a_verifier");
   });
 
+  // Le 15 décembre 2026 : une ligne d'un dossier arrêté ne se retouche plus,
+  // et seul le rejet du comptable la rouvre. Celle qu'il n'a pas encore
+  // regardée, ou qu'il a validée, reste ce que son PDF dit.
+  await test("dans le dossier arrêté, seule la ligne rejetée se reprend", async () => {
+    const refus = await delier(ctx, id("POSTE"));
+    assert.equal(refus.ok, false, "une ligne sans verdict d'un dossier arrêté s'est retouchée");
+    assert.ok((await poserVerdictParJeton(jeton, id("POSTE"), "valide", null, MAINTENANT)).ok);
+    assert.equal((await delier(ctx, id("POSTE"))).ok, false, "une ligne validée d'un dossier arrêté s'est retouchée");
+    assert.ok((await poserVerdictParJeton(jeton, id("POSTE"), null, null, MAINTENANT)).ok);
+  });
+
   await test("la pièce d'une ligne se sert par le jeton, jamais celle d'une ligne hors du dossier", async () => {
     // GASOIL porte désormais le ticket ESSO, sans photo.
     assert.equal(await pieceParJeton(jeton, id("GASOIL"), MAINTENANT), null);
@@ -182,7 +194,7 @@ async function main() {
   await test("une autre entreprise ne crée pas de lien sur ce dossier, et son lien n'atteint pas ces lignes", async () => {
     assert.deepEqual(await creerLienComptable(autre, dossierId, MAINTENANT), { ok: false, raison: "Ce dossier n'existe pas." });
     await ajouterMouvements(autre, [sortie("AUTRE", "2026-01-05", "9.00")]);
-    const sien = await rangerDossier(autre, { du: "2026-01-01", au: "2026-01-31", fichierCle: "b", tailleOctets: 1, empreinte: "b".repeat(64), gardeJusquAu: "2036-01-31", excelCle: null, fecCle: null });
+    const sien = await rangerDossier(autre, { du: "2026-01-01", au: "2026-01-31", fichierCle: "b", tailleOctets: 1, empreinte: "b".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-01-31", excelCle: null, fecCle: null });
     const lien = await creerLienComptable(autre, (sien as { id: string }).id, MAINTENANT);
     const jetonB = (lien as { jeton: string }).jeton;
     const d = (await dossierParJeton(jetonB, MAINTENANT))!;
@@ -195,17 +207,25 @@ async function main() {
   await test("une facture faite hors d'Atlas se lit et se sert par le jeton, son écart avec", async () => {
     // Un virement reçu de 864 € qui paie la moitié d'une facture de 1 728 €
     // faite hors d'Atlas (migration 0150) : le comptable doit la voir, l'ouvrir,
-    // et lire qu'elle n'est payée qu'en partie.
+    // et lire qu'elle n'est payée qu'en partie. La banque le donne après
+    // l'arrêt de janvier : il va au dossier de février, pas à celui de janvier.
     await ajouterMouvements(ctx, [{ cle: "DURAND", date: "2026-01-15", montant: "864.00", sens: "entree", contrepartie: null, libelle: "VIR DURAND" }]);
     const recu = (await lignesDuReleve(ctx, "2026-01-15", "2026-01-15")).find((l) => l.libelle === "VIR DURAND")!;
     const joint = await joindreFactureHorsAtlas(ctx, recu.id, { cle: "entreprises/x/hors-atlas/durand.jpg", nature: "photo", total: "1728.00" }, true);
     assert.ok(joint.ok, JSON.stringify(joint));
-    const d = (await dossierParJeton(jeton, MAINTENANT))!;
+    assert.equal(await pieceParJeton(jeton, recu.id, MAINTENANT), null, "le lien de janvier sert une ligne arrivée après son arrêt");
+    const fevrier = await rangerDossier(ctx, { du: "2026-02-01", au: "2026-02-28", fichierCle: "entreprises/x/dossiers/fevrier.pdf", tailleOctets: 4000, empreinte: "c".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-02-28", excelCle: null, fecCle: null });
+    assert.ok(fevrier.ok);
+    const lienFevrier = await creerLienComptable(ctx, (fevrier as { id: string }).id, MAINTENANT);
+    assert.ok(lienFevrier.ok);
+    const jetonFevrier = (lienFevrier as { jeton: string }).jeton;
+    const d = (await dossierParJeton(jetonFevrier, MAINTENANT))!;
+    assert.deepEqual(d.lignes.map((x) => x.libelle), ["VIR DURAND", "CB FEVRIER"]);
     const l = d.lignes.find((x) => x.id === recu.id)!;
     assert.equal(l.justification, "facture_hors_atlas");
     assert.deepEqual(l.pieceJointe, { cle: "entreprises/x/hors-atlas/durand.jpg", nature: "photo", total: "1728.00" });
     assert.deepEqual(l.ecart, { genre: "ecart", ligne: 86400, piece: 172800 });
-    assert.deepEqual(await pieceParJeton(jeton, recu.id, MAINTENANT), { cle: "entreprises/x/hors-atlas/durand.jpg", nature: "photo" });
+    assert.deepEqual(await pieceParJeton(jetonFevrier, recu.id, MAINTENANT), { cle: "entreprises/x/hors-atlas/durand.jpg", nature: "photo" });
     // Le lien d'une autre entreprise n'atteint ni la ligne, ni son fichier.
     const [sien] = await verificationsDesDossiers(autre);
     const lienB = await creerLienComptable(autre, sien.dossierId, MAINTENANT);
