@@ -67,7 +67,7 @@ fiches. Celui-là reste à la session qui l'ajoute.
 | Contrôle des fiches | 39 sur 39 : chaque preuve trouvée dans le code, chacune de tes questions ramène la bonne fiche en tête |
 | Types, lint, tirets, nom Cause, flèches, code mort, couches, pansement | verts |
 | `test-assistant-explique-l-appli` | verte, dans la batterie |
-| La batterie | **verte**, sur ton « oui » : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy |
+| La batterie | **verte**, sur ton « oui » : 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy |
 | Les écrans | **pas regardés** : les fiches sont vérifiées contre le code, pas contre l'écran peint |
 | Les vraies réponses de l'assistant | pas vérifiable ICI (pas de clé) ; à essayer sur ton espace |
 
@@ -134,10 +134,16 @@ connexion derrière un proxy. Entre les deux, `main` a ajouté la fin
 d'exercice : un dossier ne la passe plus, et la date proposée s'y arrête. La
 fiche « arrêter le dossier » le dit, avec une question de plus (556).
 
+**La troisième aussi** : 711 sur 711 suites base, 245 sur 245 navigateur,
+connexion derrière un proxy. Elle a été rejouée parce que le lot WhatsApp
+avait touché les mêmes fiches (devis, facture) ; dans ce cas, le contrôle
+exige la batterie entière, et il a raison : deux lots écrivaient le même
+fichier.
+
 ## Les fichiers
 
 `src/lib/fiches-mode-emploi/` (comptable, entreprise, crédit d'impôt, devis,
 facture, planning, paysage, chantier, réglages, fonctionnement) ;
 `scripts/test-mode-emploi.ts` ; `scripts/_questions-mode-emploi.ts` ;
 `docs/assistant-questions-reponses.md` (la liste des 556 questions et de ses
-réponses) ; `ARCHITECTURE.md` §701.
+réponses) ; `ARCHITECTURE.md` §702.

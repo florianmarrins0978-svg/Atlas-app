@@ -2,7 +2,7 @@
 
 ## L'ASSISTANT ET LES ÉCRANS NEUFS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-`ARCHITECTURE.md` §701, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
+`ARCHITECTURE.md` §702, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
 
 - **un écran neuf demande sa fiche dans le même lot** : `test-mode-emploi.ts` rougit sur tout `src/app/**/page.tsx` qu'aucune fiche ne couvre (sa `source`, un `ailleurs`, ou un fichier que la page importe). Une page sans geste à expliquer (redirection, maquette, écran de l'éditeur) s'écrit dans `ECRANS_SANS_FICHE`, avec sa raison ;
 - **le classement est fragile** : les mots-clés pèsent selon leur rareté, et une fiche neuve aux mots-clés communs (« facture », « client », « payé ») chasse une réponse ancienne. Devant un rouge des ATTENDUS, on change les mots-clés de la fiche neuve, jamais la question ;
@@ -10,6 +10,9 @@
 - **une preuve n'est pas un libellé visible** : `aria-label` et le `libelle` d'`Interrupteur` ne s'affichent pas. La fiche cite ce qu'il LIT (« Sur les chantiers »), la preuve peut viser l'attribut ;
 - les zones neuves : `comptable.ts`, `entreprise.ts`, `credit-d-impot.ts`, et leurs questions sous `comptable`, `entreprise`, `redaction`, `terrain` dans `scripts/_questions-mode-emploi.ts`.
 
+## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026)
+
+**Devant « Failed to type check » et un « Cannot find module » dans un `.next*/types/validator.ts`**, ce n'est pas le lot : c'est le validateur d'une autre construction, bâtie avant qu'un écran disparaisse. `scripts/_types-perimes.ts` l'écarte désormais à `next.config.ts` et à `npm run typecheck`, et le journal dit « Types périmés écartés : … ». **Les pièges :** ne pas exclure ces dossiers de `tsconfig.json` (la construction en cours perdrait le contrôle de ses écrans) ; ne pas effacer tous les types (une construction voisine du même dossier perdrait les siens en pleine mesure) ; l'outil est en `.ts` parce que `next.config.ts` se charge aussi sous Node 20 (la CI), qui ne `require` pas un `.mjs`. **Chez lui** : sa fiche du 10 décembre servait le code du 4 (« LA CONSTRUCTION A ÉCHOUÉ ») ; après ce lot, rallumer l'espace doit rebâtir. À vérifier sur sa fiche (« Code SERVI » égal au « Code récupéré »). `ARCHITECTURE.md` §701.
 ## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`
 
 `ARCHITECTURE.md` §700. Avant d'y toucher :

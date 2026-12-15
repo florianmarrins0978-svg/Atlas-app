@@ -2,13 +2,17 @@
 
 ## ✅ L'ASSISTANT : CENT FICHES NEUVES (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Batterie complète verte le 15 décembre, sur son « oui » : 709 sur 709 suites base (dont `test-assistant-explique-l-appli`), 244 sur 244 navigateur, connexion derrière un proxy. Une première batterie avait rendu 708 sur 709 : la fiche de la franchise recopiait « TVA non applicable, art. 293 B du CGI », que `test-mention-franchise` réserve à `franchise-tva.ts` (la phrase change le 1er janvier 2027) ; la fiche dit désormais ce que la ligne fait, sans la recopier. Reste à faire, sur son espace : regarder sur son espace trois réponses de l'assistant (« comment je relie ma banque », « comment j'envoie mon dossier au comptable », « comment je mets le crédit d'impôt sur un devis »), avec la clé.
+Batterie complète verte le 15 décembre, sur son « oui » : 711 sur 711 suites base (dont `test-assistant-explique-l-appli`), 245 sur 245 navigateur, connexion derrière un proxy, jouée une dernière fois après la fusion du canal WhatsApp, qui touchait les mêmes fiches. Une première batterie avait rendu 708 sur 709 : la fiche de la franchise recopiait « TVA non applicable, art. 293 B du CGI », que `test-mention-franchise` réserve à `franchise-tva.ts` (la phrase change le 1er janvier 2027) ; la fiche dit désormais ce que la ligne fait, sans la recopier. Reste à faire, sur son espace : regarder sur son espace trois réponses de l'assistant (« comment je relie ma banque », « comment j'envoie mon dossier au comptable », « comment je mets le crédit d'impôt sur un devis »), avec la clé.
 
 Restés ouverts, hors de ce lot :
 
 - ~~**le téléphone de l'hébergeur** dans les conditions générales (« [À COMPLÉTER] », version 6).~~ **Fait le 15 décembre 2026**, sur sa décision : version 7, la ligne telle que Scaleway la publie (nom, adresse, RCS), Scaleway ne publiant aucun téléphone. En vigueur le 15 janvier 2027 ;
 - **le contrat de sous-traitance des données** reste à faire rédiger : la fiche `atlas-securite` ne dit que ce qui est écrit ;
 - ~~**« Ajouter sans son accord »** : la fiche ne disait pas ce que la loi en dit.~~ **Écrit le 15 décembre 2026**, sur son « oui » : article L221-25, relu sur service-public.gouv.fr (F10485).
+
+## ⏳ CHEZ LUI : SA CONSTRUCTION REPASSE-T-ELLE ? (15 décembre 2026)
+
+Le correctif des types périmés (`ARCHITECTURE.md` §701) est éprouvé ici, pas chez lui. Après le premier allumage qui le récupère, lire sa fiche (la fiche GitHub au titre fixe de `scripts/rapporter-espace.mjs`) : « Code SERVI » doit rejoindre « Code récupéré », sans « LA CONSTRUCTION A ÉCHOUÉ ». Si elle échoue encore, la fin de son journal dit pourquoi, et ce n'était pas (ou pas seulement) cette panne.
 
 ## ✅ UN PRIX DE HAIE PAR ESSENCE, ET UNE TÂCHE INCONNUE DEVENUE TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { originesAutoriseesPourLesActions } from "./src/profil-banc";
+import { effacerLesTypesPerimes, phraseDesTypesEcartes } from "./scripts/_types-perimes";
 
 // En-têtes de sécurité — appliqués à toutes les routes. Next.js exige encore
 // 'unsafe-inline' pour script-src (scripts d'hydratation générés par le
@@ -50,6 +51,20 @@ const CSP = [
 // développement garde `.next`, la construction écrit ailleurs. Sans cela les
 // deux se marchent dessus, et le remède casserait ce qu'il répare.
 const DIST = process.env.ATLAS_DIST_DIR;
+
+// **Les types d'une autre construction ne font plus tomber celle-ci** (15
+// décembre 2026). Un écran supprimé le 6 a fait échouer toutes les
+// constructions de son banc pendant neuf jours : le validateur de la version
+// servie le nommait encore (`scripts/_types-perimes.ts`). Toute commande `next`
+// passe par ici avant son contrôle de types.
+//
+// Une lecture qui échoue ne doit jamais empêcher l'application de démarrer :
+// elle se dit, et la construction continue comme avant ce correctif.
+try {
+  for (const ecarte of effacerLesTypesPerimes(process.cwd())) console.log(`  ${phraseDesTypesEcartes(ecarte)}`);
+} catch (erreur) {
+  console.warn(`  Types périmés : la recherche a échoué (${(erreur as Error).message}). Un « Cannot find module » dans .next*/types viendrait de là.`);
+}
 
 const nextConfig: NextConfig = {
   ...(DIST ? { distDir: DIST } : {}),
