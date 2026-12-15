@@ -14,13 +14,35 @@ n'est ouvert qu'au propriétaire de l'application tant que le contrat Enable
 Banking manque (`docs/A-FAIRE.md` §13) : **tous les autres comptes sont
 touchés.** Sa question 36 (`docs/QUESTIONS.md`) le lui dit.
 
-**À trancher par lui, planche d'abord** (le FEC a eu la sienne,
-`appli/soignee/fec-deux-cas.html`). Une piste, à vérifier dans le plan
-comptable de 2026 avant tout code : le chèque reçu au 5112 « chèques à
-encaisser » contre 411, puis 512 contre 5112 à la remise ; le virement noté
-sans banque au 512 contre 411, sans le réécrire quand la banque est reliée
-plus tard. Niveau 3 (argent). Le test rouge d'abord : un chèque noté, sans
-banque, doit solder le 411 et passer sa TVA au 44571.
+**Planche publiée le 15 décembre 2026, sa réponse attendue** :
+`appli/soignee/un-paiement-note-va-partout.html`, posée sur le vrai aperçu du
+dossier, aujourd'hui et corrigé, pour le chèque, le virement, la carte et les
+espèces, banque reliée ou non. Ses chiffres corrigés sortent d'un brouillon de
+la correction (FEC et PDF), passé par les vraies fonctions de l'Excel :
+les huit cas sont équilibrés, le 411 soldé, la TVA au 44571.
+
+**Deux défauts de plus, trouvés en la préparant, et prouvés dans le code** :
+la première page du PDF compte « Encaissé » sur les seules lignes de banque
+des clients (`dossier-comptable-pdf.ts`), donc **0 € aussi pour des espèces** ;
+et, banque reliée, la ligne qui apporte un chèque, une carte ou un virement
+déjà notés est refusée au Check up (`confirmerLaLigneRecue`, puis
+`refusDuPaiement` : « Il ne reste que 0.00 € à recevoir sur cette facture »),
+reste à justifier, et **le dossier ne s'arrête plus**.
+
+**La correction, vérifiée aux sources** (règlement ANC 2022-06, art. 1215-51
+et 1215-53 ; BOFiP BOI-TVA-BASE-20-20, § 40 et 50) : **un paiement noté est la
+seule source** d'un encaissement, et chaque document le lit. Chèque au 5112
+« chèques à encaisser » le jour où il est remis (c'est ce jour-là que la TVA
+est due, § 40), puis 512 contre 5112 au dépôt ; carte au 5115 (d'usage, hors
+de la liste officielle : un numéro que son comptable peut changer) jusqu'à la
+remise ; virement au 512 ; espèces au 530 comme aujourd'hui ; moyen non noté
+au 471. Banque reliée, la ligne qui apporte un paiement déjà noté se rattache
+à lui au lieu d'en créer un second, et ne crédite plus le 411. « Encaissé »
+compte tous les paiements de la période. Niveau 3 (argent). Le test rouge
+d'abord : un chèque noté, sans banque, doit solder le 411 et passer sa TVA
+au 44571. **Restera à régler dans le lot** : une remise de plusieurs chèques
+en une ligne de banque (le Check up ne choisit qu'une facture), et la
+commission d'une remise de carte (627).
 
 ## ⏳ VU PENDANT LES BATTERIES DU LOGO (10 décembre 2026) ET DE L'APPRENTIE (11 décembre 2026)
 
