@@ -16,7 +16,7 @@ import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
 import * as prixRepo from "../src/server/repositories/lignes-prix";
 import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
-import { noterPaiement, reglerExigibilite } from "../src/server/repositories/paiements-facture";
+import { noterPaiement, poserReglementRecu, reglerExigibilite } from "../src/server/repositories/paiements-facture";
 import { faireUnAvoir } from "../src/server/repositories/avoirs";
 import { lireObjet } from "../src/server/storage";
 import { fermerLimiteur } from "../src/server/rate-limit";
@@ -386,6 +386,36 @@ async function main() {
     assert.deepEqual(tvaRendueDue, [Number(f.totalTva).toFixed(2).replace(".", ",")], "le FEC rend due la TVA du montant viré");
     const auClient = duVirement.find((r) => r[4]!.startsWith("411"));
     assert.equal(auClient?.[12], (ttc + 10).toFixed(2).replace(".", ","), "le client n'est pas crédité de tout ce qu'il a viré");
+  });
+
+  // Trouvé le 15 décembre 2026 : un acompte noté sur la facture encore en
+  // brouillon prenait l'heure de sa saisie. Saisi avant un arrêt, facture émise
+  // après : le dossier arrêté ne lisait pas la facture, le suivant croyait
+  // l'acompte déjà rangé. Il manquait aux deux FEC, et le client restait
+  // débiteur de tout chez son comptable.
+  await test("un acompte noté sur le brouillon entre au dossier où la facture est émise", async () => {
+    const acompte = await contexte("acompte");
+    await reglerExigibilite(acompte, "encaissements");
+    const ilYa = (n: number) => {
+      const d = new Date();
+      d.setUTCDate(d.getUTCDate() - n);
+      return jourIso(d);
+    };
+    const c = await clientsRepo.creerClient(acompte, { nom: "M. Avance", telephone: "0612345678" });
+    const chantier = await chantiersRepo.creerChantier(acompte, { nom: "Taille", clientId: c.id });
+    await prixRepo.ajouterLignePrix(acompte, chantier.id, "Taille de haie", "100");
+    await devisRepo.envoyerDevis(acompte, (await devisRepo.getOuCreerDevisBrouillon(acompte, chantier.id)).id);
+    const brouillon = await terminerChantier(acompte, chantier.id, new Date());
+    assert.equal((await poserReglementRecu(acompte, brouillon.id, { date: ilYa(3), montant: "50", moyen: "especes", numero: null })).ok, true);
+    const arret = await arreterLeDossier(acompte, { du: ilYa(3), au: ilYa(2), maintenant: new Date() });
+    assert.equal(arret.ok, true, JSON.stringify(arret));
+    await emettreFacture(acompte, brouillon.id, new Date());
+
+    const suivant = await composerLeDossier(acompte, { du: null, au: jourIso(new Date()), maintenant: new Date() });
+    assert.equal(suivant.ok, true, JSON.stringify(suivant).slice(0, 200));
+    const rangees = (suivant as { dossier: DossierCompose }).dossier.fec.split("\r\n").map((r) => r.split("\t"));
+    const caisse = rangees.filter((r) => r[0] === "CA");
+    assert.ok(caisse.some((r) => r[4]!.startsWith("411") && r[12] === "50,00"), "l'acompte en espèces manque au FEC du dossier où la facture est émise");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

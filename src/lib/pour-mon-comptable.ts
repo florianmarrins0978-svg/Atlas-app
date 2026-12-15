@@ -562,6 +562,17 @@ export function fenetreDuDossierRange(d: Arret, arrets: readonly Arret[]): Fenet
 }
 
 /**
+ * Quand un règlement entre en comptabilité : à sa saisie, ou à l'émission de
+ * sa facture s'il a été noté sur le brouillon (un acompte reçu avant elle).
+ * Avant son émission, la facture n'est dans aucun dossier : à l'heure de sa
+ * seule saisie, l'acompte tombait dans un dossier arrêté qui ne la lisait pas,
+ * et manquait aux deux FEC (le 15 décembre 2026).
+ */
+export function reglementSaisiLe(saisiLe: Date, factureEmiseLe: Date | null): Date {
+  return factureEmiseLe !== null && factureEmiseLe > saisiLe ? factureEmiseLe : saisiLe;
+}
+
+/**
  * Le dossier arrêté qui a reçu cette ligne à son arrêt, ou rien. Ce qui est
  * arrivé après, même daté d'un jour arrêté, appartient au suivant.
  */

@@ -39,6 +39,7 @@ import {
   arretQuiRange,
   ligneFigee,
   refusDuDossierCompose,
+  reglementSaisiLe,
   type LigneDuDossier,
 } from "../src/lib/pour-mon-comptable";
 import { CHARTES, contraste } from "../src/lib/chartes";
@@ -538,6 +539,14 @@ test("un dossier dont le FEC ne tombe pas juste ne s'arrête pas", () => {
   assert.match(refusDuDossierCompose({ enAttente: 0, desequilibrees: faux.desequilibrees }) ?? "", /^Le FEC de ce dossier ne tombe pas juste \(écriture BQ202601010002\)\. C'est une erreur de Cause/);
   assert.match(refusDuDossierCompose({ enAttente: 2, desequilibrees: [] }) ?? "", /^2 lignes attendent encore un justificatif/);
   assert.match(refusDuDossierCompose({ enAttente: 1, desequilibrees: [] }) ?? "", /^1 ligne attend encore un justificatif/);
+});
+
+test("un règlement entre en comptabilité à sa saisie, ou à l'émission de sa facture si elle est plus tardive", () => {
+  const saisi = new Date("2026-11-03T09:00:00Z");
+  const emise = new Date("2026-12-05T10:00:00Z");
+  assert.equal(reglementSaisiLe(saisi, emise).getTime(), emise.getTime());
+  assert.equal(reglementSaisiLe(emise, saisi).getTime(), emise.getTime());
+  assert.equal(reglementSaisiLe(saisi, null).getTime(), saisi.getTime());
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);
