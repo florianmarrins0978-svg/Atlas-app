@@ -56,12 +56,22 @@ son premier appui envoie la facture, ce qui fait passer le chantier dans
 « Terminés » : neuf autres tests empruntent ces chantiers et seraient tombés
 dans la batterie. Il prend maintenant son propre chantier.
 
+## L'écran, regardé
+
+| Largeur | Avant l'appui | Après |
+|---|---|---|
+| 390 px (ton iPhone) | « Voir le PDF » et « Envoyer en PDF » sur une ligne, comme la planche | « Envoyée le 15 décembre », « Télécharger », « Il m'a payé », le renvoi replié |
+| 360 px (petit Android) | « Envoyer en PDF » passe sous « Voir le PDF », centré, entier | les deux sur une ligne |
+
+À 360 px, la rangée passe à la ligne : elle est faite pour ça, et rien n'est
+coupé. Laissé tel quel : le mot et l'icône sont ceux de ta planche.
+
 ## Les tests
 
 | Test | Ce qu'il tient | Résultat |
 |---|---|---|
-| `test-envoyer-en-pdf-e2e` (neuf) | « Envoyer en PDF », la facture arrêtée, son PDF sous son numéro, « Envoyée le » avant et après rechargement, aucun canal inventé, la fiche du client, la mairie qui garde « Télécharger » | à jouer sur ton « oui » : rouge sur le code d'avant, puis vert |
-| `test-telecharger-document-e2e` | le fichier descend, et l'écran dit quand il ne descend pas | à jouer |
+| `test-envoyer-en-pdf-e2e` (neuf) | « Envoyer en PDF », la facture arrêtée, son PDF sous son numéro, « Envoyée le » avant et après rechargement, aucun canal inventé, la fiche du client, la mairie qui garde « Télécharger » | rouge sur le code d'avant (5 cas sur 7 : « Télécharger », « -brouillon.pdf », « Brouillon », absente de la fiche du client), puis 7 sur 7 |
+| `test-telecharger-document-e2e` | le fichier descend, et l'écran dit quand il ne descend pas | 4 sur 4 |
 | Types, style, fiches d'aide, contrôles rapides | | au vert |
 | Batterie (niveau 3, argent) | | à jouer sur ton « oui » |
 

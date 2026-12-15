@@ -163,6 +163,25 @@
 <h2 id="ce-qui-a-été-trouvé-en-route">Ce qui a été trouvé en route</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Le test de téléchargement prenait un chantier de démonstration. Depuis ce lot, son premier appui envoie la facture, ce qui fait passer le chantier dans « Terminés » : neuf autres tests empruntent ces chantiers et seraient tombés dans la batterie. Il prend maintenant son propre chantier.</p>
+<h2 id="lécran-regardé">L'écran, regardé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Largeur</th>
+<th>Avant l'appui</th>
+<th>Après</th>
+</tr></thead><tbody>
+<tr>
+<td>390 px (ton iPhone)</td>
+<td>« Voir le PDF » et « Envoyer en PDF » sur une ligne, comme la planche</td>
+<td>« Envoyée le 15 décembre », « Télécharger », « Il m'a payé », le renvoi replié</td>
+</tr>
+<tr>
+<td>360 px (petit Android)</td>
+<td>« Envoyer en PDF » passe sous « Voir le PDF », centré, entier</td>
+<td>les deux sur une ligne</td>
+</tr>
+</tbody></table></div>
+<p>À 360 px, la rangée passe à la ligne : elle est faite pour ça, et rien n'est coupé. Laissé tel quel : le mot et l'icône sont ceux de ta planche.</p>
 <h2 id="les-tests">Les tests</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -173,12 +192,12 @@
 <tr>
 <td><code>test-envoyer-en-pdf-e2e</code> (neuf)</td>
 <td>« Envoyer en PDF », la facture arrêtée, son PDF sous son numéro, « Envoyée le » avant et après rechargement, aucun canal inventé, la fiche du client, la mairie qui garde « Télécharger »</td>
-<td>à jouer sur ton « oui » : rouge sur le code d'avant, puis vert</td>
+<td>rouge sur le code d'avant (5 cas sur 7 : « Télécharger », « -brouillon.pdf », « Brouillon », absente de la fiche du client), puis 7 sur 7</td>
 </tr>
 <tr>
 <td><code>test-telecharger-document-e2e</code></td>
 <td>le fichier descend, et l'écran dit quand il ne descend pas</td>
-<td>à jouer</td>
+<td>4 sur 4</td>
 </tr>
 <tr>
 <td>Types, style, fiches d'aide, contrôles rapides</td>
