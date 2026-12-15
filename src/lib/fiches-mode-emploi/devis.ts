@@ -914,7 +914,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     intitule: "Pourquoi mon devis ou ma facture n'a pas de TVA",
     motsCles: ["tva", "non", "applicable", "293", "cgi", "cibs", "franchise", "disparu", "absente", "total"],
     geste:
-      "Votre entreprise est en franchise de TVA : la ligne « TVA non applicable, art. 293 B du CGI » remplace la TVA, et le total s'appelle « Total à payer ». " +
+      "Votre entreprise est en franchise de TVA : à la place de la TVA, une ligne cite l'article 293 B du CGI, et le total s'appelle « Total à payer ». " +
       "Si vous n'êtes plus en franchise, touchez « Assujettie » dans Réglages, Mon entreprise, « Votre TVA ».",
     reserve:
       "Un devis garde le régime qu'il avait en partant : parti avec de la TVA, il la garde. Daté de 2027 ou après, la ligne cite l'article L. 233-3 du CIBS. " +
@@ -922,7 +922,9 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     source: DC,
     preuves: ['data-atlas="tva-franchise"', '"Total à payer"'],
     ailleurs: [
-      { source: "src/lib/franchise-tva.ts", preuves: ["TVA non applicable, art. 293 B du CGI", "TVA non applicable, art. L. 233-3 du CIBS", 'PASSAGE_AU_CIBS = "2027-01-01"'] },
+      // La phrase entière ne vit que dans franchise-tva.ts (test-mention-franchise) : recopiée ici,
+      // elle resterait l'ancienne le 1er janvier 2027. La fiche la prouve par l'article qu'elle cite.
+      { source: "src/lib/franchise-tva.ts", preuves: ["art. 293 B du CGI", "L. 233-3", 'PASSAGE_AU_CIBS = "2027-01-01"'] },
       { source: "src/app/chantiers/[id]/devis-complet/page.tsx", preuves: ["sousFranchise(devisRow.entrepriseRegimeTva, devisRow.tauxTva)"] },
       { source: "src/app/chantiers/[id]/facture/travaux-supplementaires/TravauxSupplementairesClient.tsx", preuves: ['data-atlas="tva-franchise"'] },
       { source: "src/app/reglages/identite/IdentiteClient.tsx", preuves: ["Votre TVA", "Assujettie"] },
