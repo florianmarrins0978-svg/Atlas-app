@@ -98,8 +98,8 @@
 <td>« Envoyé par » SMS, E-mail ou WhatsApp, puis « Envoyer par WhatsApp »</td>
 </tr>
 <tr>
-<td>Ancien IBAN</td>
-<td>« Par WhatsApp » à côté de « Envoyer par SMS »</td>
+<td>Ancien IBAN, « Prévenir »</td>
+<td>« Par SMS », « Par WhatsApp », « Par e-mail »</td>
 </tr>
 <tr>
 <td>Attestation fiscale</td>
@@ -111,6 +111,25 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>Sans ce lot, WhatsApp serait parti <strong>vers l'adresse e-mail</strong> du client à trois endroits : la préparation de l'envoi du devis, la demande d'accord du planning, et le devis complet. Le code disait « SMS, sinon e-mail ». Les deux premiers ont chacun un test, vu rouge sur l'ancien code (« WhatsApp part vers lemaire@exemple.fr »), vert sur le nouveau.</p>
 <p>Et la capsule WhatsApp aurait porté le repère de l'e-mail : son repère se devinait sur son libellé. Il se lit maintenant sur son canal.</p>
+<h2 id="trouvé-en-regardant-les-écrans">Trouvé en regardant les écrans</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Corrigé</th>
+</tr></thead><tbody>
+<tr>
+<td>« Prévenir » (ancien IBAN) : avec trois boutons, « Envoyer par SMS » passait sur deux lignes</td>
+<td>le bouton dit « Par SMS », comme ses voisins, et aucun libellé ne se coupe plus. Un test mesure la rangée à 390 px (rouge avant, 72 px) et à 360 px, un petit Android (rouge encore sur « Par SMS », 69 px, puis vert)</td>
+</tr>
+<tr>
+<td>quatre fiches d'aide ne citaient que SMS et e-mail (ancien IBAN, avoir, client sans coordonnée)</td>
+<td>elles citent WhatsApp</td>
+</tr>
+<tr>
+<td>fiche de chantier, « Envoyé par » : sur un iPhone, WhatsApp passe à la ligne sous SMS et E-mail</td>
+<td>laissé : la rangée était faite pour aller à la ligne, et SMS et E-mail restent à leur place</td>
+</tr>
+</tbody></table></div>
 <h2 id="fait-autrement-que-prévu-et-pourquoi">Fait autrement que prévu, et pourquoi</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <div class="tablewrap"><table><thead><tr>
@@ -162,12 +181,16 @@
 <td>verte, et rouge quand une table est oubliée</td>
 </tr>
 <tr>
-<td><code>test-envoi-whatsapp-e2e.ts</code>, ton chemin entier</td>
-<td>voir plus bas</td>
+<td><code>test-envoi-whatsapp-e2e.ts</code>, ton chemin entier, du chantier à l'ancien IBAN</td>
+<td>9 sur 9</td>
 </tr>
 <tr>
-<td>suites navigateur des écrans touchés</td>
-<td>voir plus bas</td>
+<td>17 suites navigateur des écrans touchés</td>
+<td>16 du premier coup ; la dix-septième comptait une seule bascule « Plutôt par », il y en a deux désormais : corrigée, verte</td>
+</tr>
+<tr>
+<td>les écrans, regardés à la largeur d'un iPhone</td>
+<td>nouveau chantier, date du devis, facture, fiche du client, contrat, fiche de chantier, « Prévenir »</td>
 </tr>
 </tbody></table></div>
 <h2 id="pas-vérifiable-ici">Pas vérifiable ici</h2>

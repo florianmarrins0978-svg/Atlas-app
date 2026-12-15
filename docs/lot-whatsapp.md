@@ -16,7 +16,7 @@ envoyé. »*
 | Contrat d'entretien | « Par WhatsApp » au pied de l'envoi |
 | Dates du mois (planning) | « Par WhatsApp » au pied de l'envoi |
 | Fiche de chantier | « Envoyé par » SMS, E-mail ou WhatsApp, puis « Envoyer par WhatsApp » |
-| Ancien IBAN | « Par WhatsApp » à côté de « Envoyer par SMS » |
+| Ancien IBAN, « Prévenir » | « Par SMS », « Par WhatsApp », « Par e-mail » |
 | Attestation fiscale | « Par WhatsApp, comme ses factures. » |
 
 Chaque envoi est noté en base avec le canal WhatsApp, comme les deux autres.
@@ -31,6 +31,14 @@ lemaire@exemple.fr »), vert sur le nouveau.
 
 Et la capsule WhatsApp aurait porté le repère de l'e-mail : son repère se
 devinait sur son libellé. Il se lit maintenant sur son canal.
+
+## Trouvé en regardant les écrans
+
+| | Corrigé |
+|---|---|
+| « Prévenir » (ancien IBAN) : avec trois boutons, « Envoyer par SMS » passait sur deux lignes | le bouton dit « Par SMS », comme ses voisins, et aucun libellé ne se coupe plus. Un test mesure la rangée à 390 px (rouge avant, 72 px) et à 360 px, un petit Android (rouge encore sur « Par SMS », 69 px, puis vert) |
+| quatre fiches d'aide ne citaient que SMS et e-mail (ancien IBAN, avoir, client sans coordonnée) | elles citent WhatsApp |
+| fiche de chantier, « Envoyé par » : sur un iPhone, WhatsApp passe à la ligne sous SMS et E-mail | laissé : la rangée était faite pour aller à la ligne, et SMS et E-mail restent à leur place |
 
 ## Fait autrement que prévu, et pourquoi
 
@@ -57,8 +65,9 @@ WhatsApp passe déjà. Retiré.
 | suites pures (canal, numéro, message, coordonnée, fiches d'aide) | vertes |
 | suites base des envois, du contrat, des dates du mois, des attestations, de la fiche client | vertes |
 | migration 0234 sur une base habitée sous RLS | verte, et rouge quand une table est oubliée |
-| `test-envoi-whatsapp-e2e.ts`, ton chemin entier | voir plus bas |
-| suites navigateur des écrans touchés | voir plus bas |
+| `test-envoi-whatsapp-e2e.ts`, ton chemin entier, du chantier à l'ancien IBAN | 9 sur 9 |
+| 17 suites navigateur des écrans touchés | 16 du premier coup ; la dix-septième comptait une seule bascule « Plutôt par », il y en a deux désormais : corrigée, verte |
+| les écrans, regardés à la largeur d'un iPhone | nouveau chantier, date du devis, facture, fiche du client, contrat, fiche de chantier, « Prévenir » |
 
 ## Pas vérifiable ici
 

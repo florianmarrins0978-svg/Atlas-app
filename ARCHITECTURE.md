@@ -40573,3 +40573,10 @@ RLS habitées par deux entreprises, et rougit quand une table est oubliée.
 iPhone depuis Cause. Aucun navigateur d'ici n'a l'application ;
 `test-envoi-whatsapp-e2e.ts` lit l'adresse touchée pour lui, la trace en base
 et la fiche du client.
+
+**Trois canaux côte à côte se disent « Par X ».** La feuille « Prévenir » de
+l'ancien IBAN pose un bouton par canal joignable, chacun d'un tiers de la
+largeur : 108 px sur un iPhone. « Envoyer par SMS » y passait sur deux lignes,
+vu sur la capture et jamais par un test. Le bouton dit « Par SMS », comme
+« Par WhatsApp » et « Par e-mail » : le mot change, la place reste.
+`test-envoi-whatsapp-e2e.ts` mesure la rangée à 390 et à 360 px.

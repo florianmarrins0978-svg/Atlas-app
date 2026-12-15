@@ -431,9 +431,9 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     ou: "après « Choisir la date », quand le client n'a ni numéro ni e-mail",
     intitule: "Envoyer à un client sans téléphone ni e-mail enregistré",
     motsCles: ["numero", "telephone", "mail", "email", "manque", "coordonnee", "joindre"],
-    geste: "Choisissez « Par SMS » ou « Par e-mail », tapez le numéro ou l'adresse, puis « Enregistrer et continuer ».",
+    geste: "Choisissez « Par SMS », « Par e-mail » ou « Par WhatsApp », tapez le numéro ou l'adresse, puis « Enregistrer et continuer ».",
     source: ENVOI,
-    preuves: ['titre: "Par SMS"', 'titre: "Par e-mail"', "Enregistrer et continuer"],
+    preuves: ['titre: "Par SMS"', 'titre: "Par e-mail"', 'titre: "Par WhatsApp"', "Enregistrer et continuer"],
   },
   {
     id: "devis-envoi-annuler",

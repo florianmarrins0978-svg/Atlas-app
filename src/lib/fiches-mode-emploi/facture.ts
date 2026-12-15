@@ -573,14 +573,14 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Prévenir un client que votre IBAN a changé",
     motsCles: ["iban", "rib", "banque", "compte", "change", "nouveau", "ancien", "prevenir"],
     geste:
-      "Sous la facture marquée « Ancien IBAN », appuyez sur « Prévenir », relisez le message, puis « Envoyer par SMS » ou « Par e-mail ».",
+      "Sous la facture marquée « Ancien IBAN », appuyez sur « Prévenir », relisez le message, puis « Par SMS », « Par WhatsApp » ou « Par e-mail ».",
     reserve: "La marque n'apparaît que sur une facture partie avec l'ancien IBAN.",
     source: ATT,
     preuves: ["<MarqueAncienIban"],
     ailleurs: [
       {
         source: "src/components/atlas/AlerteAncienIban.tsx",
-        preuves: ["Ancien IBAN", "Prévenir", "Envoyer par SMS", "Par e-mail", "Aucune coordonnée pour ce client"],
+        preuves: ["Ancien IBAN", "Prévenir", "Par SMS", "Par WhatsApp", "Par e-mail", "Aucune coordonnée pour ce client"],
       },
     ],
   },
@@ -596,7 +596,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     geste:
       "Touchez « Terminés », la ligne du chantier facturé, puis « Je fais un avoir ». Touchez « Toute la facture » ou « Une ligne », " +
       "écrivez le montant, choisissez « Geste commercial » ou « Un autre motif », puis « Faire l'avoir ». " +
-      "Sur l'écran suivant, « Lui envoyer par SMS » ou « Par e-mail » le transmet au client.",
+      "Sur l'écran suivant, « Lui envoyer par SMS », « Par e-mail » ou « Par WhatsApp » le transmet au client.",
     reserve:
       "Une facture envoyée ne se supprime pas : c'est l'avoir qui la corrige ou l'annule. " +
       "Vos avoirs se retrouvent sous la facture, et dans l'onglet « Avoirs » de la fiche du client.",
@@ -607,7 +607,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
       { source: "src/app/chantiers/[id]/facture/avoir/[avoirId]/page.tsx", preuves: ["<TransmettreLaFacture"] },
       { source: "src/app/chantiers/[id]/facture/avoir/AvoirClient.tsx", preuves: ['titre="Toute la facture"', 'titre="Une ligne"', "Faire l'avoir"] },
       { source: "src/app/chantiers/[id]/facture/avoir/ChoixDuMotif.tsx", preuves: ['titre="Geste commercial"', 'titre="Un autre motif"'] },
-      { source: "src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx", preuves: ['lui: "Lui envoyer par SMS"', 'court: "Par e-mail"'] },
+      { source: "src/app/chantiers/[id]/facture/TransmettreLaFacture.tsx", preuves: ['lui: "Lui envoyer par SMS"', 'court: "Par e-mail"', 'court: "Par WhatsApp"'] },
     ],
     lieu: true,
   },

@@ -63,6 +63,9 @@ async function main() {
   await page.goto(`${BASE}/chantiers/nouveau`, { waitUntil: "networkidle" });
   await page.getByLabel(/Nom du client/i).fill(nomClient);
   await page.fill('input[placeholder="06 12 34 56 78"]', TELEPHONE);
+  // Un numéro ET une adresse : c'est le cas où la feuille « Prévenir » de
+  // l'ancien IBAN porte ses trois canaux côte à côte (section 5).
+  await page.fill('input[placeholder="bernard@exemple.fr"]', "whatsapp@exemple.fr");
   // L'adresse du chantier est une mention de la facture : sans elle, l'émission
   // refuse (242 nonies A, I-2°).
   await page.fill('[placeholder="12 rue des Lilas, Nantes"]', "10 rue des Lilas, Nantes");
@@ -182,6 +185,65 @@ async function main() {
     assert.equal(rows[0]?.statut, "emise", "la facture n'a pas été arrêtée");
     assert.equal(rows[0]?.canal, "whatsapp", `le registre de la facture dit « ${rows[0]?.canal} »`);
   });
+
+  // ─── 5. L'IBAN change : on le prévient par WhatsApp ──────────────────────
+  // La feuille « Prévenir » porte un bouton par canal joignable. Le 15 décembre
+  // 2026, le troisième a fait passer « Envoyer par SMS » sur deux lignes à
+  // 390 px : vu sur la capture, jamais par un test. On mesure donc la rangée.
+  const { rows: entreprise } = await pool.query<{ id: string; iban: string | null }>(
+    `SELECT e.id, e.iban FROM entreprises e JOIN chantiers ch ON ch.entreprise_id = e.id WHERE ch.id = $1`,
+    [chantierId]
+  );
+  const NOUVEL_IBAN = "FR76 3000 6000 0112 3456 7890 189";
+  await pool.query(`UPDATE entreprises SET iban = $1 WHERE id = $2`, [NOUVEL_IBAN, entreprise[0].id]);
+  try {
+    await page.goto(`${BASE}/reglages/identite`, { waitUntil: "networkidle" });
+    const ligne = page.locator("li", { hasText: nomClient });
+    await ligne.getByRole("button", { name: "Prévenir" }).click();
+    const feuille = page.locator(".atlas-feuille");
+    await feuille.waitFor({ state: "visible", timeout: 20_000 });
+    const canaux = feuille.getByRole("button", { name: /(SMS|WhatsApp|e-mail)$/ });
+
+    await cas("la feuille « Prévenir » : trois canaux, chacun sur UNE ligne", async () => {
+      assert.equal(await canaux.count(), 3, `${await canaux.count()} canaux pour un client qui a numéro et adresse`);
+      // Son iPhone, puis le plus étroit des téléphones courants : l'appli sert
+      // tous les artisans, et 360 px est la largeur d'un petit Android.
+      const ecran = page.viewportSize();
+      try {
+        for (const largeur of [390, 360]) {
+          await page.setViewportSize({ width: largeur, height: ecran?.height ?? 664 });
+          await page.waitForTimeout(300);
+          const boites = await canaux.evaluateAll((els) =>
+            els.map((el) => ({ texte: el.textContent ?? "", haut: el.getBoundingClientRect().height }))
+          );
+          // 48 px : un libellé, son espacement. Une seconde ligne en ajoute vingt.
+          for (const b of boites) {
+            assert.ok(b.haut > 0, `« ${b.texte} » n'a aucune hauteur : rien n'a été mesuré`);
+            assert.ok(b.haut <= 56, `à ${largeur} px, « ${b.texte} » tient sur deux lignes (${Math.round(b.haut)} px)`);
+          }
+        }
+      } finally {
+        if (ecran) await page.setViewportSize(ecran);
+      }
+    });
+
+    await cas("« Par WhatsApp » ouvre WhatsApp vers son numéro, le nouvel IBAN dans le texte", async () => {
+      await page.evaluate(() => document.querySelectorAll("a[data-transmission-directe]").forEach((a) => a.remove()));
+      await feuille.getByRole("button", { name: /WhatsApp$/ }).click();
+      const porte = page.locator("a[data-transmission-directe]");
+      await porte.waitFor({ state: "attached", timeout: 20_000 });
+      const adresse = (await porte.getAttribute("href")) ?? "";
+      assert.ok(
+        adresse.startsWith(`whatsapp://send?phone=${INTERNATIONAL}&text=`),
+        `l'appui a ouvert « ${adresse.slice(0, 50)} » au lieu de WhatsApp vers ${INTERNATIONAL}`
+      );
+      assert.ok(decodeURIComponent(adresse).includes(NOUVEL_IBAN), "le message ne porte pas le nouvel IBAN");
+      await ligne.waitFor({ state: "detached", timeout: 20_000 });
+    });
+  } finally {
+    // L'IBAN du compte de démonstration appartient aux autres suites.
+    await pool.query(`UPDATE entreprises SET iban = $1 WHERE id = $2`, [entreprise[0].iban, entreprise[0].id]);
+  }
 
   await contexte.close();
   await navigateur.close();
