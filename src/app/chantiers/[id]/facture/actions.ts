@@ -91,7 +91,12 @@ export async function terminerChantierAction(chantierId: string): Promise<Result
 }
 
 export type ResultatEmission =
-  | { succes: true; numero: string }
+  | {
+      succes: true;
+      numero: string;
+      /** Partie par « Envoyer en PDF » : son jour, que l'écran dit sans attendre le serveur. */
+      envoyeeEnPdfLe?: string;
+    }
   | {
       succes: false;
       erreur: string;
@@ -115,7 +120,12 @@ export async function emettreFactureAction(
    */
   coordonneeTapee: { canal: CanalClient; saisie: string } | null = null,
   /** Son « L'envoyer sans TVA » sur l'arrêt du plafond (sa planche du 5 novembre 2026). */
-  malgreLePlafond = false
+  malgreLePlafond = false,
+  /**
+   * « Envoyer en PDF » (sa planche du 15 décembre 2026) : arrêtée pour que son
+   * PDF parte par la feuille de partage. Elle est alors PARTIE, sans canal.
+   */
+  enPdf = false
 ): Promise<ResultatEmission> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "émettre la facture");
@@ -134,8 +144,12 @@ export async function emettreFactureAction(
   const manques = await manquesDeLaFactureAEmettre(ctx, factureId);
   if (manques.length > 0) return { succes: false, erreur: phraseDesManques(manques), manques };
   try {
-    const facture = await emettreFacture(ctx, factureId, new Date(), { malgreLePlafond });
-    return { succes: true, numero: facture.numeroCommercial };
+    const facture = await emettreFacture(ctx, factureId, new Date(), { malgreLePlafond, enPdf });
+    return {
+      succes: true,
+      numero: facture.numeroCommercial,
+      ...(facture.envoyeeEnPdfLe ? { envoyeeEnPdfLe: jourIso(facture.envoyeeEnPdfLe) } : {}),
+    };
   } catch (err) {
     if (
       err instanceof FactureDejaEmiseError ||

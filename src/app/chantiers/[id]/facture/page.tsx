@@ -85,6 +85,14 @@ export default async function FacturePage({
   // le jour où sa messagerie refuse de s'ouvrir — précisément le jour où cet
   // écran doit le rattraper.
   const envoiDejaFait = existante ? await dernierEnvoiFacture(ctx, existante.facture.id) : null;
+  // **Partie par le lien du client OU en PDF** (« Envoyer en PDF », migration
+  // 0235) : l'écran dit le plus récent des deux départs. Le PDF n'a pas de
+  // lien, donc aucune ligne dans `envois_factures` ; sans lui, une facture
+  // partagée par WhatsApp se disait « Pas encore envoyée ».
+  const departs = [envoiDejaFait?.envoyeAt, existante?.facture.envoyeeEnPdfLe].filter(
+    (d): d is Date => d instanceof Date
+  );
+  const partieLe = departs.length ? new Date(Math.max(...departs.map((d) => d.getTime()))) : null;
   // **Son client supprimé, sa facture pas encore partie** (sa demande du
   // 3 novembre 2026) : la case de l'envoi s'offre. La même lecture que celle
   // du serveur au moment d'écrire le lien.
@@ -188,7 +196,7 @@ export default async function FacturePage({
           jetonDejaPrepare={envoiDejaFait?.jeton ?? null}
           jetonAcquittePrepare={jetonAcquitte}
           avoirs={avoirs}
-          envoyeeLe={envoiDejaFait ? jourIso(envoiDejaFait.envoyeAt) : null}
+          envoyeeLe={partieLe ? jourIso(partieLe) : null}
           // Ce qui suit une facture PARTIE : ses avoirs, et ce qu'il fait quand
           // le client ne paie pas (planches du 24 septembre 2026). Rendu ici,
           // au serveur, et posé par l'écran sous « arrêtée » (sa planche du

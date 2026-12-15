@@ -2931,6 +2931,11 @@ export const factures = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     createdBy: uuid("created_by").references(() => users.id),
     emiseLe: timestamp("emise_le", { withTimezone: true }),
+    /**
+     * Partie par « Envoyer en PDF » (migration 0235) : le jour, écrit dans
+     * l'arrêt. `null` : partie par le lien du client, ou pas encore partie.
+     */
+    envoyeeEnPdfLe: timestamp("envoyee_en_pdf_le", { withTimezone: true }),
   },
   (t) => [
     unique("factures_chantier_uk").on(t.chantierId),

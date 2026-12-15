@@ -231,9 +231,23 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     intitule: "Télécharger la facture, la garder sur le téléphone",
     motsCles: ["telecharger", "enregistrer", "garder", "sauvegarder", "fichier", "pdf", "partager", "ranger"],
     geste: "Sous le Total TTC, à côté de « Voir le PDF », appuyez sur « Télécharger » : le fichier porte le numéro de la facture.",
-    reserve: "Avant l'envoi, le fichier finit par brouillon.",
+    reserve: "Pas encore envoyée, la pastille dit « Envoyer en PDF » : elle l'envoie d'abord.",
     source: F,
-    preuves: ['dataAtlas="telecharger-facture"', "Télécharger", "-brouillon.pdf", 'libelle="Voir le PDF"'],
+    preuves: ['dataAtlas="telecharger-facture"', '"Télécharger"', '"Envoyer en PDF"', 'libelle="Voir le PDF"'],
+  },
+  {
+    // Sa planche du 15 décembre 2026, son choix « Télécharger l'envoie d'abord ».
+    id: "facture-envoyer-pdf",
+    ecran: "Facture",
+    ou: OU_FACTURE,
+    intitule: "Envoyer la facture en PDF, par WhatsApp ou Mail",
+    motsCles: ["pdf", "envoyer", "partager", "whatsapp", "mail", "fichier", "piece jointe", "telecharger"],
+    geste:
+      "Sous le Total TTC, appuyez sur « Envoyer en PDF » : la facture est envoyée et rangée chez votre client, puis le partage du téléphone s'ouvre. Choisissez WhatsApp, Mail ou Fichiers.",
+    reserve:
+      "En l'envoyant, vous l'arrêtez : une correction passerait par un avoir. Une mairie garde « Télécharger » : sa facture se dépose sur Chorus Pro.",
+    source: F,
+    preuves: ['"Envoyer en PDF"', 'arreterAvantLePdf("pdf")', "!clientPublic", "Une correction passerait par un avoir."],
   },
   {
     id: "facture-envoyer",

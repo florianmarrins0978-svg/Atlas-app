@@ -2512,15 +2512,22 @@ export async function emettreFacture(
   {
     malgreLePlafond = false,
     versLUrssaf = false,
+    enPdf = false,
   }: {
     /** Son « L'envoyer sans TVA », après l'arrêt du plafond : rien d'autre ne le pose. */
     malgreLePlafond?: boolean;
     /** « Envoyer à l'Urssaf » : la demande de paiement part dans la même transaction (lot 3). */
     versLUrssaf?: boolean;
+    /**
+     * « Envoyer en PDF » (sa planche du 15 décembre 2026) : le jour du départ
+     * s'écrit DANS l'arrêt, la seule écriture qu'une facture émise laisse
+     * passer (migration 0235).
+     */
+    enPdf?: boolean;
   } = {}
 ) {
   try {
-    return await emettreDansLaBase(ctx, factureId, maintenant, malgreLePlafond, versLUrssaf);
+    return await emettreDansLaBase(ctx, factureId, maintenant, { malgreLePlafond, versLUrssaf, enPdf });
   } catch (err) {
     // **Après le retour en arrière**, sinon la marque partirait avec lui : la
     // liaison dit « coupée » jusqu'à ce qu'il remplace ses identifiants.
@@ -2536,7 +2543,12 @@ export async function emettreFacture(
   }
 }
 
-async function emettreDansLaBase(ctx: Ctx, factureId: string, maintenant: Date, malgreLePlafond: boolean, versLUrssaf: boolean) {
+async function emettreDansLaBase(
+  ctx: Ctx,
+  factureId: string,
+  maintenant: Date,
+  { malgreLePlafond, versLUrssaf, enPdf }: { malgreLePlafond: boolean; versLUrssaf: boolean; enPdf: boolean }
+) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [avant] = await tx.select().from(factures).where(eq(factures.id, factureId)).limit(1);
     if (!avant) throw new Error("Facture introuvable");
@@ -2670,6 +2682,7 @@ async function emettreDansLaBase(ctx: Ctx, factureId: string, maintenant: Date, 
       .set({
         statut: "emise",
         emiseLe: maintenant,
+        envoyeeEnPdfLe: enPdf ? maintenant : null,
         ...emetteur,
         ...adresses,
         ...dates,
