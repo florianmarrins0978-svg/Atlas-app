@@ -1,8 +1,8 @@
 # État du projet
 
-## PLUS DE « (BROUILLON) » SUR LE PAPIER (15 décembre 2026) : SUR SA BRANCHE, BATTERIE EN ATTENTE DE SON « OUI »
+## PLUS DE « (BROUILLON) » SUR LE PAPIER (15 décembre 2026) : SUR `main` LE 15 DÉCEMBRE, BATTERIE VERTE
 
-Sa décision : le devis, la facture et le contrat en préparation portent le même titre que la pièce partie. Le risque du brouillon téléchargé puis partagé lui a été montré, il a choisi la mention seule (`ARCHITECTURE.md` §691). Le champ `statut` du papier de la facture et du contrat est retiré avec elle. Niveau 3 (argent) : suites PDF pures vertes, types verts ; les deux suites base touchées (`test-papier-facture-db`, `test-contrats-entretien-db`) et la batterie attendent son accord.
+Sa décision : le devis, la facture et le contrat en préparation portent le même titre que la pièce partie. Le risque du brouillon téléchargé puis partagé lui a été montré, il a choisi la mention seule (`ARCHITECTURE.md` §691). Le champ `statut` du papier de la facture et du contrat est retiré avec elle. Niveau 3 (argent) : batterie jouée sur son « oui », 704 sur 704 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Reste : sa planche « Envoyer par WhatsApp » (le canal WhatsApp au devis, et « Télécharger » qui envoie d'abord une facture non émise).
 
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS UNE ERREUR
 
