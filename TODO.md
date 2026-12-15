@@ -37,6 +37,27 @@ au vert, 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un
 proxy. **Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez
 lui (une facture pas encore envoyée, « Envoyer en PDF », puis WhatsApp).
 
+## ⏳ LA PAGE DES OUTILS DU SITE DE VENTE FAIT TOMBER LA PUBLICATION, AU HASARD (relevé le 15 décembre 2026)
+
+Trois publications rouges (`pages.yml`) depuis le 9 décembre, et chaque fois
+sur `appli/vente/outils.html`, jamais sur la planche que le lot apportait :
+
+| Publication | Ce qui est tombé |
+|---|---|
+| `cba7dec`, 9 décembre | « en descendant sans s'arrêter, les deux cartes du plan sont écrites » (Tests de bout en bout) |
+| `ad750c3`, 15 décembre, 1er essai | la même (Tests de bout en bout : déploiement sauté, la planche en 404) |
+| `ad750c3`, 15 décembre, relance | « le film outils-client se joue jusqu'au bout » et « reste sous sa dernière image » (Vérification du site en ligne, après un déploiement réussi), mesuré `joue: 0` |
+
+Le même état passe ici : 264 sur 264 (`appli/tests/e2e.js` contre
+`python3 -m http.server`). Ce sont donc des mesures au temps près (défilement
+à 260 px toutes les 700 ms ; treizième film attendu 25 s après douze autres)
+qui ne tiennent pas sur la machine de GitHub. **Une session qui voit sa
+publication rouge sur ces noms-là n'a pas cassé sa planche** : relancer les
+étapes tombées (`gh api -X POST repos/florianmarrins0978-svg/Atlas-app/actions/runs/<id>/rerun-failed-jobs`),
+puis interroger l'adresse. La racine reste à trouver (rendre ces mesures
+indépendantes de la vitesse de la machine) ; rien n'y a été touché, c'est
+hors du lot qui l'a relevé.
+
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 
 Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a
