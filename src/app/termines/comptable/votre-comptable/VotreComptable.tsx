@@ -49,8 +49,12 @@ export default function VotreComptable({ personnes, journal, voitEnCours }: { pe
   const [aRetirer, setARetirer] = useState<PersonneALEcran | null>(null);
   const [note, setNote] = useState<{ texte: string; ok: boolean } | null>(null);
 
+  // Chaque geste efface la phrase du précédent : laissée là pendant qu'il
+  // retire un accès, « Votre comptable voit aussi le dossier en cours. » se
+  // lirait comme la réponse au retrait.
   function inviter() {
     setRefus(null);
+    setNote(null);
     demarrer(async () => {
       const r = await inviterUnComptableAction({ email, nom });
       if (r.ok) {
@@ -68,6 +72,7 @@ export default function VotreComptable({ personnes, journal, voitEnCours }: { pe
   }
 
   function renvoyer(p: PersonneALEcran) {
+    setNote(null);
     demarrer(async () => {
       const r = await renvoyerLInvitationAction(p.id);
       setNote({ texte: r.message, ok: r.ok });
@@ -76,6 +81,7 @@ export default function VotreComptable({ personnes, journal, voitEnCours }: { pe
 
   function regler(enCours: boolean) {
     if (enCours === voitEnCours) return;
+    setNote(null);
     demarrer(async () => {
       const r = await reglerCeQueLeComptableVoitAction(enCours);
       setNote({ texte: r.message, ok: r.ok });
@@ -85,6 +91,7 @@ export default function VotreComptable({ personnes, journal, voitEnCours }: { pe
 
   function retirer(p: PersonneALEcran) {
     setARetirer(null);
+    setNote(null);
     demarrer(async () => {
       const r = await retirerUnComptableAction(p.id);
       // Une invitation jamais ouverte s'ANNULE : personne n'est entré, la phrase

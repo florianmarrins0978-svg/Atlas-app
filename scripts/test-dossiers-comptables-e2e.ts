@@ -196,7 +196,9 @@ async function main() {
     const bouton = carte.locator('[data-atlas="arreter-mon-dossier"]');
     assert.equal(await bouton.getAttribute("aria-disabled"), "true");
     assert.equal((await carte.locator('[data-atlas="arret-pas-encore"]').innerText()).trim(), `Possible à partir du ${jourEnMots(jour(1))}.`);
-    await bouton.click();
+    // Forcé : Playwright attend sinon un bouton actif, et c'est justement
+    // l'appui du patron sur le bouton grisé qu'il faut éprouver.
+    await bouton.click({ force: true });
     assert.equal(await carte.locator('[data-atlas="date-arret"]').count(), 0, "le bouton grisé a ouvert les dates");
     assert.equal(await carte.locator('[data-atlas="voir-le-dossier"]').count(), 0);
   });
