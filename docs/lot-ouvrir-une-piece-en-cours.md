@@ -36,7 +36,7 @@ La pièce s'ouvre à côté, dans un nouvel onglet. Rien d'autre ne bouge à l'�
 | `test-acces-comptables-db.ts` | le ticket et la facture s'ouvrent ; une ligne sans pièce, un numéro inventé, le ticket de l'autre client par votre accès, le réglage « arrêtés seulement », un autre comptable, une session inventée, un accès retiré : rien. **Rouge** quand on retire la garde du réglage |
 | `test-acces-comptable-e2e.ts` | dans un vrai navigateur : elle touche le ticket, la photo s'ouvre à côté ; une ligne « sans pièce » n'est pas un lien ; le patron, sans sa session, n'ouvre rien |
 
-**La batterie entière** : voir plus bas, une fois jouée.
+**La batterie entière**, le 15 décembre (niveau 3 : l'accès de votre comptable) : 709 suites base sur 709, 244 suites navigateur sur 244, la connexion derrière un proxy, au vert. Sur `main` le jour même.
 
 ## Ce qui reste, et qui le tranche
 

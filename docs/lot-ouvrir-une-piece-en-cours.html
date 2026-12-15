@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Chez votre comptable, chaque pièce du dossier en cours s'ouvre</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="chez-votre-comptable-chaque-pièce-du-dossier-en-cours-souvre">Chez votre comptable, chaque pièce du dossier en cours s'ouvre</h1>
+<p>15 décembre 2026. Votre consigne : <em>« continue de faire ce qu'il reste à faire »</em>. Votre planche du 8 décembre (<code>appli/soignee/comptable-acces.html</code>) le prévoyait : une ligne se touche et montre sa pièce. Jusqu'ici, dans le dossier en cours, votre comptable voyait les lignes sans pouvoir les ouvrir.</p>
+<h2 id="ce-qui-change-chez-elle">Ce qui change chez elle</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Elle touche</th>
+<th>Elle voit</th>
+</tr></thead><tbody>
+<tr>
+<td>une facture ou un avoir, dans Ventes</td>
+<td>le PDF émis, celui que votre client a reçu</td>
+</tr>
+<tr>
+<td>un ticket ou une facture de fournisseur, dans Achats et frais</td>
+<td>la photo ou le PDF que vous avez joint</td>
+</tr>
+<tr>
+<td>une ligne de banque justifiée</td>
+<td>sa pièce ; le virement d'un client montre la facture qu'il paie, même émise avant le dossier</td>
+</tr>
+<tr>
+<td>une ligne sans pièce</td>
+<td>rien : la ligne ne se touche pas</td>
+</tr>
+</tbody></table></div>
+<p>La pièce s'ouvre à côté, dans un nouvel onglet. Rien d'autre ne bouge à l'écran : les mêmes lignes, aux mêmes places.</p>
+<h2 id="ce-qui-la-protège">Ce qui la protège</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Seul un rang de sa liste s'ouvre</strong></td>
+<td>la page et l'adresse de la pièce lisent la même règle (<code>pieceDuRang</code>). Une ligne d'un autre client, d'un dossier déjà arrêté, ou un numéro inventé rendent « introuvable », sans dire ce qui existe</td>
+</tr>
+<tr>
+<td><strong>« Les dossiers arrêtés seulement » ferme aussi les pièces</strong></td>
+<td>votre réglage ne laisse rien passer par l'adresse tapée à la main</td>
+</tr>
+<tr>
+<td><strong>Rien ne s'écrit à votre journal</strong></td>
+<td>le journal dit ce qu'elle a <strong>téléchargé</strong> ; ici elle regarde, et le dossier en cours ne se télécharge pas</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-décidé-sans-vous-et-pourquoi">Ce qui a été décidé sans vous, et pourquoi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Décision</th>
+<th>Ce qu'elle évite</th>
+</tr></thead><tbody>
+<tr>
+<td>Une facture reçue en tableur ne s'ouvre pas</td>
+<td>elle n'a pas de fichier à montrer ; une ligne qui aurait l'air de s'ouvrir sans rien ouvrir serait pire qu'une ligne qui ne promet rien</td>
+</tr>
+<tr>
+<td>Pas de ligne au journal pour une pièce regardée</td>
+<td>il aurait fallu une migration de la base pour une ligne que vous ne lisez pas</td>
+</tr>
+</tbody></table></div>
+<h2 id="comment-cest-éprouvé">Comment c'est éprouvé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Ce qu'elle tient</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-acces-comptable.ts</code></td>
+<td>ce que chaque rang ouvre, et qu'un rang hors de la liste n'ouvre rien. <strong>Rouge avant</strong></td>
+</tr>
+<tr>
+<td><code>test-acces-comptables-db.ts</code></td>
+<td>le ticket et la facture s'ouvrent ; une ligne sans pièce, un numéro inventé, le ticket de l'autre client par votre accès, le réglage « arrêtés seulement », un autre comptable, une session inventée, un accès retiré : rien. <strong>Rouge</strong> quand on retire la garde du réglage</td>
+</tr>
+<tr>
+<td><code>test-acces-comptable-e2e.ts</code></td>
+<td>dans un vrai navigateur : elle touche le ticket, la photo s'ouvre à côté ; une ligne « sans pièce » n'est pas un lien ; le patron, sans sa session, n'ouvre rien</td>
+</tr>
+</tbody></table></div>
+<p><strong>La batterie entière</strong>, le 15 décembre (niveau 3 : l'accès de votre comptable) : 709 suites base sur 709, 244 suites navigateur sur 244, la connexion derrière un proxy, au vert. Sur <code>main</code> le jour même.</p>
+<h2 id="ce-qui-reste-et-qui-le-tranche">Ce qui reste, et qui le tranche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Un règlement retiré après l'arrêt du dossier qui l'a rangé</strong> : une écriture d'annulation au dossier suivant (ma recommandation), ou un refus. Toujours en attente de votre choix (<code>docs/lot-dossier-arrete-fige.md</code>)</td>
+<td><strong>vous</strong></td>
+</tr>
+<tr>
+<td>Le reste du lot B chez votre comptable : la recherche d'une pièce, « Nouveau depuis votre passage », le dossier en .zip, le dossier de clôture</td>
+<td>Cause, votre planche du 8 décembre est déjà validée</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>
