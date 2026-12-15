@@ -153,20 +153,25 @@ async function main() {
     assert.equal((await tarifNomme(A, "Taille de haie de photinia")).length, 0);
   });
 
-  await test("un devis écrit par un salarié ne crée ni ne corrige aucun tarif", async () => {
-    const [salarie] = await db
+  await test("un devis écrit par le commercial crée et corrige comme le sien, sans toucher ce qu'il a posé", async () => {
+    // Sa réponse du 15 décembre 2026 : *« si c'est un devis qui a été créé, il
+    // faut quand même que ça crée un tarif, même si ça a été créé par un
+    // salarié »*. Ses tarifs posés à la main restent à lui, quel que soit
+    // l'auteur du devis.
+    const [commercial] = await db
       .insert(users)
       .values({ email: "commercial@paves.local", nom: "Le commercial" })
       .returning({ id: users.id });
     await withEntreprise(A.utilisateurId, A.entrepriseId, async (tx) => {
-      await tx.insert(membresEntreprise).values({ entrepriseId: A.entrepriseId, utilisateurId: salarie.id, role: "commercial" });
+      await tx.insert(membresEntreprise).values({ entrepriseId: A.entrepriseId, utilisateurId: commercial.id, role: "commercial" });
     });
-    const B: Ctx = { utilisateurId: salarie.id, entrepriseId: A.entrepriseId };
-    const avant = (await listerTarifs(A)).length;
-    await ilEcrit(B, chantier.id, "Pose de dalles", "10", "m²", "45");
-    await ilEcrit(B, chantier.id, "Pose de pavé granit", "10", "m²", "99");
-    assert.equal((await listerTarifs(A)).length, avant, "le commercial a créé un tarif");
-    assert.equal((await tarifNomme(A, "Pose de pavé granit"))[0]?.prix, "80.00", "le commercial a corrigé un tarif");
+    const C: Ctx = { utilisateurId: commercial.id, entrepriseId: A.entrepriseId };
+    await ilEcrit(C, chantier.id, "Pose de dalles", "10", "m²", "45");
+    assert.equal((await tarifNomme(A, "Pose de dalles"))[0]?.prix, "45.00", "le devis du commercial n'a pas créé de tarif");
+    await ilEcrit(C, chantier.id, "Pose de pavé granit", "10", "m²", "90");
+    assert.equal((await tarifNomme(A, "Pose de pavé granit"))[0]?.prix, "90.00", "le devis du commercial n'a pas corrigé le tarif né d'un devis");
+    await ilEcrit(C, chantier.id, "Pose de bordures", "10", "ml", "40");
+    assert.equal((await tarifNomme(A, "Pose de bordures"))[0]?.prix, "30.00", "le commercial a réécrit un tarif posé par le patron");
   });
 
   await test("les lignes du devis restent intactes, quoi que l'apprentissage fasse", async () => {

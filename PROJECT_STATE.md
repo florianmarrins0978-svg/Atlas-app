@@ -2,7 +2,7 @@
 
 ## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : CODÉ SUR LA MÊME BRANCHE, MÊME BATTERIE
 
-Sa demande, juste après les haies : « pose de pavé, 50 € du m² » écrit sur un devis crée le tarif « Pose de pavé, 50 € le m² » dans Mes tarifs, et le devis suivant le reprend. Un tarif né d'un devis suit le dernier prix écrit ; celui qu'il a posé ou retouché ne bouge jamais ; un tarif retiré ne revient pas ; seul le propriétaire apprend. Un nom plus précis fait sa catégorie (« Pose de pavé granit »), et la ligne prend le tarif qu'elle nomme. La garde « plusieurs tarifs » du devis dicté juge travail par travail. Migration 0233 (expand seul). `ARCHITECTURE.md` §692. Règles pures vertes (rouges d'abord), types, lint et gardes verts ; suites base écrites, pas jouées. Une seule batterie de niveau 3 pour les deux lots.
+Sa demande, juste après les haies : « pose de pavé, 50 € du m² » écrit sur un devis crée le tarif « Pose de pavé, 50 € le m² » dans Mes tarifs, et le devis suivant le reprend. Un tarif né d'un devis suit le dernier prix écrit ; celui qu'il a posé ou retouché ne bouge jamais ; un tarif retiré ne revient pas ; le devis d'un commercial apprend aussi. Un nom plus précis fait sa catégorie (« Pose de pavé granit »), et la ligne prend le tarif qu'elle nomme. La garde « plusieurs tarifs » du devis dicté juge travail par travail. Migration 0233 (expand seul). `ARCHITECTURE.md` §692. Règles pures et suites base vertes (rouges d'abord), types, lint et gardes verts. Une seule batterie de niveau 3 pour les deux lots, lancée sur son « oui » du 15 décembre.
 
 ## UN PRIX DE HAIE PAR ESSENCE (15 décembre 2026) : CODÉ SUR `claude/optimistic-darwin-q7n3dc`, BATTERIE EN ATTENTE DE SON « OUI »
 

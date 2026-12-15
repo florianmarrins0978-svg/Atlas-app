@@ -40289,7 +40289,7 @@ connaît. Le prix qu'il écrit sur une ligne du devis (`modifierLigne`, à côt�
 | un tarif qu'il a posé, ou retouché, lui-même | **rien** : sa décision ne se réécrit pas |
 | un tarif qu'il a retiré | **rien** : il ne revient pas |
 | une nature de grille (haie, abattage…), de la main d'œuvre, un prix d'achat, un forfait de lignes, plusieurs travaux, un libellé en liste | **rien** : chacun a déjà sa place |
-| un devis écrit par un salarié | **rien** : seul le propriétaire modifie ses tarifs |
+| un devis écrit par un commercial ou un salarié | **pareil** : sa réponse du même jour, *« si c'est un devis qui a été créé, il faut quand même que ça crée un tarif »*. Mes tarifs, dans Réglages, reste au patron |
 
 **Ce qui distingue « né d'un devis » de « posé par lui »** : la colonne
 `tarifs.origine` (migration 0233, expand seul : nullable, `NULL` pour tout ce
@@ -40333,9 +40333,12 @@ défendent avec deux tarifs qu'aucune ligne ne nomme en entier, et la première
 vérifie aussi le choix nouveau.
 
 **Écarté** : une table de catégories à part (un second « Mes tarifs », et deux
-règles de rapprochement) ; apprendre aussi d'un salarié (sa règle : un salarié
-ne modifie pas les tarifs) ; faire revenir un tarif retiré (il l'a retiré).
+règles de rapprochement) ; faire revenir un tarif retiré (il l'a retiré). La
+première version n'apprenait que des devis du patron ; il l'a corrigée le
+jour même, et la suite base l'a vue rouge avant le retrait de la condition.
 
 Suites : `test-tarif-depuis-devis.ts` (rouge avant la règle, puis rouge sur la
 règle prudente pour la ligne générique), `test-tarif-depuis-devis-db.ts` (son
-exemple dans l'ordre, par la ligne du devis, et le devis à deux tâches).
+exemple dans l'ordre, par la ligne du devis ; le devis à deux tâches, vu rouge
+contre l'ancienne garde ; le commercial, vu rouge avant le retrait). Mise à jour
+de `docs/QUESTIONS.md` §16 sur son accord du 15 décembre 2026.

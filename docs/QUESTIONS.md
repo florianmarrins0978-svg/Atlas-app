@@ -1095,18 +1095,34 @@ trimestres de l'autre.
 
 ### Oui — et dans un ordre précis, qui ne laisse aucune place à l'invention
 
-Quand Atlas doit mettre un prix sur une ligne, il fait toujours la même chose,
-dans cet ordre :
+Quand Cause doit mettre un prix sur une ligne du devis dicté, il fait toujours
+la même chose, dans cet ordre (mis à jour le 15 décembre 2026) :
 
 | | Ce qu'il fait |
 |---|---|
-| **1** | Il cherche dans **vos tarifs**. Un seul correspond : il le prend, tel quel |
-| **2** | Plusieurs correspondent : **il ne choisit pas**. Il vous les montre et vous laissez trancher |
-| **3** | Aucun ne correspond : il **calcule** avec vos coûts (durée × ouvriers × coût journalier, + le chef, + le déplacement, + votre marge) |
-| **4** | Il ne peut pas calculer : il écrit **« prix à renseigner »** et se tait |
+| **1** | Le prix que vous avez **dicté** pour ce chantier passe avant tout |
+| **2** | Puis **vos grilles** (Réglages, Mes prix), puis **vos tarifs**. Un seul tarif répond : il le prend, tel quel |
+| **3** | Plusieurs tarifs répondent : il prend **celui que la ligne nomme en entier, le plus précis**. Une ligne « Pose de pavé granit » prend « Pose de pavé granit » ; une ligne « Pose de pavé » prend « Pose de pavé », même si le granit existe. Si la ligne n'en nomme aucun en entier, ou deux qui ne vont pas ensemble, **il ne choisit pas** : il vous les montre |
+| **4** | Aucun tarif : **votre prix d'achat** chez un fournisseur, plus votre marge |
+| **5** | Rien de tout cela : la ligne reste **« à chiffrer »**, jamais à zéro |
 
 Le code le dit dans ces mots : *« jamais de prix inventé, jamais de choix
-arbitraire »*.
+arbitraire »*. Le point 3 a changé le 15 décembre 2026, avec votre accord :
+avant, deux tarifs proches (« Élagage » et « Élagage haute tige ») vous
+laissaient toujours choisir, même sur une ligne qui disait juste « élagage ».
+
+### Vos tarifs s'apprennent de vos devis (15 décembre 2026)
+
+Le prix écrit sur une ligne d'un devis devient un tarif de **Mes tarifs** quand
+la tâche n'en a pas encore : « Pose de pavé, 50 € le m² ». Que le devis soit
+le vôtre ou celui de votre commercial.
+
+| | Ce qui se passe |
+|---|---|
+| un tarif né d'un devis | il suit le dernier prix écrit |
+| un tarif que vous avez posé ou retouché | **il ne bouge jamais**, quel que soit le devis |
+| un tarif que vous avez supprimé | il ne revient pas |
+| une haie | son prix va dans votre grille, par essence (« Photinia, 15 € ») |
 
 ### Ce qui ne part JAMAIS chez un fournisseur d'IA
 
@@ -1137,6 +1153,10 @@ par jour verra donc des prix trop bas — **sans jamais savoir d'où ils viennen
 C'est pire qu'un réglage absent : c'est un réglage qui existe, qui agit, et qu'on
 ne peut pas voir. L'écran est dessiné
 (`maquettes/atlas-reglages-tarifs.html`) ; il reste à le coder.
+
+**Depuis le 6 décembre 2026, le devis dicté ne tire plus aucun prix de ces cinq
+chiffres** : ce qui n'a ni prix dicté, ni grille, ni tarif, ni prix d'achat
+reste « à chiffrer ».
 
 ---
 

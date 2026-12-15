@@ -1,7 +1,6 @@
 import type { Ctx } from "../repositories/context";
 import { prestationsDeLaLigne } from "../repositories/lignes-prix";
 import { corrigerTarifAppris, creerTarifAppris, tarifsPourApprendre } from "../repositories/tarifs";
-import { estProprietaire } from "../autorisation";
 import { tarifDepuisLaLigne, type LigneDuDevis } from "../../lib/tarif-depuis-devis";
 import { logger } from "../logger";
 
@@ -11,16 +10,17 @@ import { logger } from "../logger";
  * La règle entière vit dans `src/lib/tarif-depuis-devis.ts` ; ce fichier lit
  * et écrit.
  *
- * **Seul le propriétaire l'enseigne.** Sa règle du 13 août 2026 : *« un
- * salarié ne doit évidemment pas pouvoir modifier les tarifs »*. Un devis écrit
- * par le commercial ne crée donc pas de tarif dans son dos, et n'en corrige
- * aucun.
+ * **Quiconque écrit le devis l'enseigne** (sa réponse du 15 décembre 2026 :
+ * *« si c'est un devis qui a été créé, il faut quand même que ça crée un
+ * tarif, même si ça a été créé par un salarié ; ce sera créé par un commercial
+ * de toute façon »*). Sa règle du 13 août 2026 tient toujours là où elle
+ * parle : Réglages, Mes tarifs reste au patron (`exigerProprietaire`), et un
+ * tarif qu'il a posé ou retouché ne bouge pour personne (`origine`).
  *
  * Non bloquant, comme les autres apprentissages : l'appelant l'enveloppe, et ne
  * pas savoir tirer une leçon d'une ligne n'empêche jamais d'écrire cette ligne.
  */
 export async function apprendreTarif(ctx: Ctx, ligne: LigneDuDevis & { id: string }): Promise<void> {
-  if (!(await estProprietaire(ctx))) return;
   const [travaux, tarifs] = await Promise.all([prestationsDeLaLigne(ctx, ligne.id), tarifsPourApprendre(ctx)]);
   const decision = tarifDepuisLaLigne(ligne, travaux, tarifs);
   if (decision.geste === "creer") {
