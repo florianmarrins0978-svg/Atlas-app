@@ -6,6 +6,10 @@ ajustements de test ne figurent pas ici : `git log` les porte déjà.
 Format : le plus récent en tête.
 
 ---
+## 2026-12-15
+
+- **Bridge, plateforme agréée, Pennylane : aucun agrément pour Cause** (sa question du 15 décembre, sur l'avis d'un comptable). Lu : les conditions de Bridge (l'artisan contracte avec Perspecteev et désigne Cause « Tiers Utilisateur »), l'ACPR sur les agents, les fiches des impôts (une solution compatible n'est pas immatriculée), l'aide de Pennylane (sa banque passe par Powens ou Bridge). Évite de croire qu'il faut une licence pour mettre Cause en ligne, ou qu'il faut Pennylane pour l'éviter. `docs/bridge-pdp-pennylane-conformite.md`.
+
 ## 2026-12-14
 
 - **L'invitation du comptable : le lien se touche, et rien n'est à retaper** (sa capture de l'e-mail reçu, 23 h 15). L'adresse arrivait en noir : Cause n'envoyait que du texte brut, et sa messagerie n'en a pas fait un lien. Un e-mail qui porte un lien part maintenant aussi en HTML, tiré du même texte, l'adresse en vrai lien, sans aucun style (`htmlDuCourriel`, `ARCHITECTURE.md` §690) ; les e-mails sans lien ne changent pas. Le texte ne dit plus « Tapez cette adresse e-mail » (le lien remplit déjà la case) mais « Appuyez sur « Recevoir un code », il arrive par e-mail », et « : rien » ne passe plus seul à la ligne (espace insécable avant « : » et « ? », aussi dans l'e-mail du code). Suites : `test-courriel-lien.ts` neuve, vue rouge sans la partie HTML ; `test-acces-comptable.ts`, deux contrôles neufs vus rouges sur l'ancien texte. Batterie (niveau 3, l'envoi des e-mails atteint 30 écrans) jouée sur son « oui » : 704 sur 704 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert ; sur `main` le 14 décembre.
