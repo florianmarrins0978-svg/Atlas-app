@@ -294,7 +294,7 @@ async function main() {
     await nettoyer();
     await pool.query(
       `INSERT INTO dossiers_comptables (entreprise_id, du, au, fichier_cle, taille_octets, empreinte, garde_jusqu_au, arrete_par)
-       SELECT $1, '2024-01-01', '2024-11-30', 'e2e-fin-exercice', 1, 'e2e', '2034-12-31', utilisateur_id FROM membres_entreprise WHERE entreprise_id = $1 LIMIT 1`,
+       SELECT $1, '2024-01-01', '2024-11-30', 'e2e-fin-exercice', 1, repeat('0', 64), '2034-12-31', utilisateur_id FROM membres_entreprise WHERE entreprise_id = $1 LIMIT 1`,
       [entreprise]
     );
     await pool.query(`UPDATE entreprises SET mois_fin_exercice = 12 WHERE id = $1`, [entreprise]);
