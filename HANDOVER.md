@@ -2,7 +2,15 @@
 
 ## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026)
 
-**Devant « Failed to type check » et un « Cannot find module » dans un `.next*/types/validator.ts`**, ce n'est pas le lot : c'est le validateur d'une autre construction, bâtie avant qu'un écran disparaisse. `scripts/_types-perimes.ts` l'écarte désormais à `next.config.ts` et à `npm run typecheck`, et le journal dit « Types périmés écartés : … ». **Les pièges :** ne pas exclure ces dossiers de `tsconfig.json` (la construction en cours perdrait le contrôle de ses écrans) ; ne pas effacer tous les types (une construction voisine du même dossier perdrait les siens en pleine mesure) ; l'outil est en `.ts` parce que `next.config.ts` se charge aussi sous Node 20 (la CI), qui ne `require` pas un `.mjs`. **Chez lui** : sa fiche du 10 décembre servait le code du 4 (« LA CONSTRUCTION A ÉCHOUÉ ») ; après ce lot, rallumer l'espace doit rebâtir. À vérifier sur sa fiche (« Code SERVI » égal au « Code récupéré »). `ARCHITECTURE.md` §700.
+**Devant « Failed to type check » et un « Cannot find module » dans un `.next*/types/validator.ts`**, ce n'est pas le lot : c'est le validateur d'une autre construction, bâtie avant qu'un écran disparaisse. `scripts/_types-perimes.ts` l'écarte désormais à `next.config.ts` et à `npm run typecheck`, et le journal dit « Types périmés écartés : … ». **Les pièges :** ne pas exclure ces dossiers de `tsconfig.json` (la construction en cours perdrait le contrôle de ses écrans) ; ne pas effacer tous les types (une construction voisine du même dossier perdrait les siens en pleine mesure) ; l'outil est en `.ts` parce que `next.config.ts` se charge aussi sous Node 20 (la CI), qui ne `require` pas un `.mjs`. **Chez lui** : sa fiche du 10 décembre servait le code du 4 (« LA CONSTRUCTION A ÉCHOUÉ ») ; après ce lot, rallumer l'espace doit rebâtir. À vérifier sur sa fiche (« Code SERVI » égal au « Code récupéré »). `ARCHITECTURE.md` §701.
+## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`
+
+`ARCHITECTURE.md` §700. Avant d'y toucher :
+
+- **un canal se lit dans `src/lib/canal-client.ts`, jamais en dur** : `CANAUX` pour les capsules, `coordonneeDuCanal` pour le destinataire, `parTelephone` pour ce qui prend un numéro. Un `canal === "sms" ? téléphone : e-mail` envoie un WhatsApp à l'adresse e-mail ;
+- **une action serveur qui reçoit un canal le revérifie** (`estUnCanal`, refus `CANAL_INCONNU` en valeur) ;
+- **le lien est `whatsapp://send`**, construit par `lienTransmission` (`message-client.ts`) avec `numeroInternational` ; `wa.me` remplacerait la page de Cause ;
+- **les suites navigateur interceptent `whatsapp:`** comme `sms:` (`RETENIR_LE_SAUT`, `scripts/e2e-browser.ts`) : sans quoi la navigation coupe la suite.
 
 ## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, AVEC LES HAIES
 

@@ -2,32 +2,35 @@
 
 ## ⏳ CHEZ LUI : SA CONSTRUCTION REPASSE-T-ELLE ? (15 décembre 2026)
 
-Le correctif des types périmés (`ARCHITECTURE.md` §700) est éprouvé ici, pas chez lui. Après le premier allumage qui le récupère, lire sa fiche (la fiche GitHub au titre fixe de `scripts/rapporter-espace.mjs`) : « Code SERVI » doit rejoindre « Code récupéré », sans « LA CONSTRUCTION A ÉCHOUÉ ». Si elle échoue encore, la fin de son journal dit pourquoi, et ce n'était pas (ou pas seulement) cette panne.
+Le correctif des types périmés (`ARCHITECTURE.md` §701) est éprouvé ici, pas chez lui. Après le premier allumage qui le récupère, lire sa fiche (la fiche GitHub au titre fixe de `scripts/rapporter-espace.mjs`) : « Code SERVI » doit rejoindre « Code récupéré », sans « LA CONSTRUCTION A ÉCHOUÉ ». Si elle échoue encore, la fin de son journal dit pourquoi, et ce n'était pas (ou pas seulement) cette panne.
 
 ## ✅ UN PRIX DE HAIE PAR ESSENCE, ET UNE TÂCHE INCONNUE DEVENUE TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §691 et §692, migration 0233. Une seule batterie pour les deux lots, sur son « oui » : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125). Écrans regardés : son geste joué au navigateur (« Pose de pavé, 30 m² à 50 € » crée le tarif à 50 € le m², visible dans Mes tarifs) ; Mes prix montre les essences sous le prix général.
 
-## ⏳ UNE PLANCHE À REGARDER : ENVOYER PAR WHATSAPP (15 décembre 2026)
+## ✅ LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Sa demande : un devis envoyé par WhatsApp doit compter comme envoyé et se
-ranger dans la fiche du client. Le devis s'y range déjà à l'appui d'« Envoyer
-le devis » ; ce qui manque, c'est le canal. Et une facture pas encore envoyée
-peut sortir par « Télécharger » sans être rangée (la fiche ne liste que les
-factures émises) : son choix, « Télécharger l'envoie d'abord ».
-`appli/envoyer-par-whatsapp.html`, figée par
-`appli/scripts/envoyer-par-whatsapp/`. **Rien n'est codé.** Sur son « oui »,
-deux lots à part, niveau 3 (argent) :
+Sa planche `appli/envoyer-par-whatsapp.html`, et sa consigne : *« Comme avec
+le SMS ou le mail envoyé. »* WhatsApp est un canal partout où l'on en choisit
+un (chantier neuf, devis, facture, avoir, contrat, dates du mois, fiche de
+chantier, ancien IBAN, attestations), tracé comme les deux autres ; le devis
+envoyé par WhatsApp se range dans la fiche du client. Migration 0234 (extension
+seule). `ARCHITECTURE.md` §700, `docs/lot-whatsapp.md`. Le lien est
+`whatsapp://send`, pas `wa.me` (qui remplacerait la page de Cause).
 
-1. **le canal WhatsApp** : migration en extension seule (les CHECK de
-   `envois_devis.canal`, `envois_factures.canal`, `clients.canal_communication`
-   et des dates du mois), `CanalClient` (`src/lib/message-client.ts`), un lien
-   `https://wa.me/33…?text=…`, `ChoixCanal`, `EnvoiAuClient`,
-   `TransmettreAuClient`. À lui demander : le contrat d'entretien et les dates
-   du mois suivent-ils ?
-2. **« Envoyer en PDF »** : `BoutonTelechargerDocument` avec `avant`, comme
-   « Télécharger pour Chorus Pro » (`FactureClient.tsx`, `arreterPourChorus`),
-   et le nom du fichier de la facture émise.
+Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy, au vert.
+**Pas vérifiable ici** : l'ouverture réelle de WhatsApp sur son iPhone
+(à jouer chez lui : un client « WhatsApp », « Envoyer le devis »).
+
+## ⏳ « ENVOYER EN PDF » : UNE FACTURE NON ÉMISE S'ÉMET AVANT DE SORTIR (15 décembre 2026)
+
+Son choix sur la même planche, « Télécharger l'envoie d'abord » : une facture
+pas encore envoyée peut sortir par « Télécharger » sans être rangée (la fiche
+du client ne liste que les factures émises). Lot à part, niveau 3 (argent) :
+`BoutonTelechargerDocument` avec `avant` = émettre, comme « Télécharger pour
+Chorus Pro » (`FactureClient.tsx`, `arreterPourChorus`, sans
+`enregistrerChorus`) ; libellé « Envoyer en PDF », nom de la facture émise ;
+une fois émise, « Télécharger » ne change pas. Test rouge d'abord.
 
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 

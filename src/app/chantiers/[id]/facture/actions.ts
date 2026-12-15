@@ -59,6 +59,7 @@ import {
   situationDeLEnvoi,
 } from "@/server/repositories/envois-factures";
 import { coordonneeDeCetEnvoi } from "@/lib/coordonnee-de-cet-envoi";
+import { CANAL_INCONNU, estUnCanal, type CanalClient } from "@/lib/canal-client";
 
 // Arrêt 3 du parcours (docs/AGENT.md §2.3) : le patron confirme le départ de
 // la facture. Décidé, pas optionnel — un chantier finit rarement exactement
@@ -112,7 +113,7 @@ export async function emettreFactureAction(
    * Ce qu'il a tapé pour l'envoi qui suit, quand son client est supprimé (sa
    * demande du 3 novembre 2026). Nul : le chemin habituel.
    */
-  coordonneeTapee: { canal: "sms" | "email"; saisie: string } | null = null,
+  coordonneeTapee: { canal: CanalClient; saisie: string } | null = null,
   /** Son « L'envoyer sans TVA » sur l'arrêt du plafond (sa planche du 5 novembre 2026). */
   malgreLePlafond = false
 ): Promise<ResultatEmission> {
@@ -122,6 +123,7 @@ export async function emettreFactureAction(
   // l'arrêt est sans retour, et une adresse refusée ensuite par le lien
   // laisserait une facture arrêtée qui n'est partie nulle part.
   if (coordonneeTapee) {
+    if (!estUnCanal(coordonneeTapee.canal)) return { succes: false, erreur: CANAL_INCONNU };
     const situation = await situationDeLEnvoi(ctx, factureId);
     if (!situation) return { succes: false, erreur: "Cette facture est introuvable." };
     const lue = coordonneeDeCetEnvoi(situation, coordonneeTapee.canal, coordonneeTapee.saisie);
@@ -256,7 +258,7 @@ export type ResultatLienFacture = { succes: true; jeton: string } | { succes: fa
 
 export async function preparerLienFactureAction(
   factureId: string,
-  canal: "sms" | "email",
+  canal: CanalClient,
   /**
    * Ce qu'il a tapé pour cet envoi, quand son client est supprimé. Le dépôt
    * rejoue la règle de l'écran dans la transaction qui écrit le lien, et la
@@ -266,6 +268,7 @@ export async function preparerLienFactureAction(
 ): Promise<ResultatLienFacture> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "préparer le lien de la facture");
+  if (!estUnCanal(canal)) return { succes: false, erreur: CANAL_INCONNU };
   try {
     // **Une coordonnée tapée ne reprend jamais un lien existant** : un lien
     // préparé veut dire une facture partie, et la règle la refuse alors
@@ -294,9 +297,10 @@ export async function preparerLienFactureAction(
  * revient en valeur, avec ses mots : une exception deviendrait un identifiant
  * opaque chez lui (`AGENTS.md`).
  */
-export async function preparerLienAcquitteAction(factureId: string, canal: "sms" | "email"): Promise<ResultatLienFacture> {
+export async function preparerLienAcquitteAction(factureId: string, canal: CanalClient): Promise<ResultatLienFacture> {
   const ctx = await getCurrentCtx();
   await exigerFacturation(ctx, "envoyer la facture acquittée");
+  if (!estUnCanal(canal)) return { succes: false, erreur: CANAL_INCONNU };
   try {
     const r = await preparerEnvoiAcquitte(ctx, factureId, canal);
     return r.ok ? { succes: true, jeton: r.jeton } : { succes: false, erreur: r.raison };

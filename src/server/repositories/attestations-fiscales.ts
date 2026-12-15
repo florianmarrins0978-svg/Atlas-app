@@ -14,6 +14,7 @@
  *
  * **Tout passe par `withEntreprise`** (`CLAUDE.md` §3).
  */
+import type { CanalClient } from "@/lib/canal-client";
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
@@ -63,7 +64,7 @@ export type AttestationDuClient = {
   /** Le dernier envoi de l'année, ou `null`. */
   envoyeeLe: Date | null;
   /** Le canal de sa dernière facture partie : « Par e-mail, comme ses factures. » */
-  canal: "sms" | "email" | null;
+  canal: CanalClient | null;
 };
 
 export type AttestationsDeLAnnee = {
@@ -202,7 +203,7 @@ async function lireLAnnee(tx: DbOrTx, entrepriseId: string, annee: number): Prom
   // Le plus récent d'abord : le premier vu par client est son dernier envoi.
   const dernierEnvoi = new Map<string, { empreinte: string; envoyeeLe: Date }>();
   for (const x of envois) if (!dernierEnvoi.has(x.clientId)) dernierEnvoi.set(x.clientId, x);
-  const canalParFacture = new Map<string, "sms" | "email">();
+  const canalParFacture = new Map<string, CanalClient>();
   for (const c of canaux) if (!canalParFacture.has(c.factureId)) canalParFacture.set(c.factureId, c.canal);
 
   const attestations: AttestationDuClient[] = [];

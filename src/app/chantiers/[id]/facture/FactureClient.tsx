@@ -17,7 +17,8 @@ import { enEuros } from "@/lib/euros";
 import { detailDeLaLigne } from "@/lib/detail-de-ligne";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
-import { composerMessageFacture, lienTransmission, type CanalClient } from "@/lib/message-client";
+import { composerMessageFacture, lienTransmission } from "@/lib/message-client";
+import { CANAUX, NOM_DU_CANAL, coordonneeDuCanal, parTelephone, type CanalClient } from "@/lib/canal-client";
 import { useRetourDeMessagerie, marquerDepartMessagerie } from "@/lib/depart-messagerie";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
 import { adressePourLeClient, ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
@@ -272,7 +273,7 @@ export default function FactureClient({
   // bougent : il imprimerait une autre date, un autre moyen.
   const [reglements, setReglements] = useState(initialFacture?.reglements ?? []);
   const [jetonAcquitte, setJetonAcquitte] = useState(jetonAcquittePrepare);
-  // « Renvoyer par SMS ou e-mail », sous « Il m'a payé » (sa planche du
+  // « Renvoyer par SMS, e-mail ou WhatsApp », sous « Il m'a payé » (sa planche du
   // 2 novembre 2026) : le renvoi se déplie d'un appui, il ne prend plus la
   // place du geste qui reste à faire.
   const [renvoiOuvert, setRenvoiOuvert] = useState(false);
@@ -444,7 +445,7 @@ export default function FactureClient({
     ? tapee.ok
       ? tapee.destinataire
       : ""
-    : ((canalEnvoi === "sms" ? clientTelephone : clientEmail) ?? "");
+    : coordonneeDuCanal(canalEnvoi, { telephone: clientTelephone, email: clientEmail });
 
   function choisirCanal(c: CanalClient) {
     if (c !== canalEnvoi) setSaisie("");
@@ -1326,7 +1327,7 @@ export default function FactureClient({
           {/* ─── LE RENVOI, SOUS LE GESTE QUI RESTE — sa planche du 2 novembre
               2026 : *« Envoyée, le bouton plein devient « Il m'a payé » : c'est
               le geste qui reste à faire. Renvoyer passe dessous. »* Un appui
-              sur « Renvoyer par SMS ou e-mail » déplie le message tout prêt,
+              sur « Renvoyer par SMS, e-mail ou WhatsApp » déplie le message tout prêt,
               par le canal de sa fiche ou par l'autre (`TransmettreLaFacture`,
               tout ce qu'il savait faire reste : la coordonnée qui manque, le
               lien pas encore prêt, l'exemplaire acquitté).
@@ -1391,7 +1392,7 @@ export default function FactureClient({
             >
               {/* Refusée à l'Urssaf, elle n'est jamais partie chez lui : c'est
                   un premier envoi, par son canal (sa planche, lot 3). */}
-              {premierEnvoiApresRefus ? (canalEnvoi === "sms" ? "L'envoyer par SMS" : "L'envoyer par e-mail") : "Renvoyer par SMS ou e-mail"}
+              {premierEnvoiApresRefus ? PREMIER_ENVOI_PAR[canalEnvoi] : "Renvoyer par SMS, e-mail ou WhatsApp"}
             </button>
           )}
         </section>
@@ -1454,21 +1455,20 @@ export default function FactureClient({
             <span className={smallCaps} style={{ color: colors.muted }}>
               Envoi
             </span>
+            {/* WhatsApp après l'e-mail, comme sa planche du 15 décembre 2026
+                (`appli/envoyer-par-whatsapp.html`) : il écrit au numéro. */}
             <span className="flex gap-1">
-              <ChoixCanal
-                apparence="reglage"
-                libelle="SMS"
-                actif={canalEnvoi === "sms"}
-                disponible={saisissable || Boolean(clientTelephone)}
-                onClick={() => choisirCanal("sms")}
-              />
-              <ChoixCanal
-                apparence="reglage"
-                libelle="E-mail"
-                actif={canalEnvoi === "email"}
-                disponible={saisissable || Boolean(clientEmail)}
-                onClick={() => choisirCanal("email")}
-              />
+              {CANAUX.map((c) => (
+                <ChoixCanal
+                  key={c}
+                  canal={c}
+                  apparence="reglage"
+                  libelle={NOM_DU_CANAL[c]}
+                  actif={canalEnvoi === c}
+                  disponible={saisissable || Boolean(parTelephone(c) ? clientTelephone : clientEmail)}
+                  onClick={() => choisirCanal(c)}
+                />
+              ))}
             </span>
           </fieldset>
           {saisissable ? (
@@ -1478,15 +1478,15 @@ export default function FactureClient({
                   confondrait. Son nom au-dessus, comme sur sa planche. */}
               <label className="block" data-atlas="case-de-cet-envoi">
                 <span className="mb-1.5 block text-[13px]" style={{ color: colors.inkSoft }}>
-                  {canalEnvoi === "sms" ? "Son numéro" : "Son e-mail"}
+                  {parTelephone(canalEnvoi) ? "Son numéro" : "Son e-mail"}
                 </span>
                 <input
-                  type={canalEnvoi === "sms" ? "tel" : "email"}
-                  inputMode={canalEnvoi === "sms" ? "tel" : "email"}
+                  type={parTelephone(canalEnvoi) ? "tel" : "email"}
+                  inputMode={parTelephone(canalEnvoi) ? "tel" : "email"}
                   autoComplete="off"
                   value={saisie}
                   onChange={(e) => setSaisie(e.target.value)}
-                  placeholder={canalEnvoi === "sms" ? "06 12 34 56 78" : "son.adresse@exemple.fr"}
+                  placeholder={parTelephone(canalEnvoi) ? "06 12 34 56 78" : "son.adresse@exemple.fr"}
                   data-atlas="coordonnee-de-cet-envoi"
                   className="w-full rounded-[4px] border-0 px-4 py-3 outline-none"
                   style={{ backgroundColor: colors.card, color: colors.ink, fontSize: "16px" }}
@@ -1503,7 +1503,7 @@ export default function FactureClient({
           ) : (
             <p className="text-center text-[12.5px]" style={{ color: colors.muted }}>
               {destinataire
-                ? `${canalEnvoi === "sms" ? "Au" : "À"} ${destinataireLisible(canalEnvoi, destinataire)}`
+                ? `${parTelephone(canalEnvoi) ? "Au" : "À"} ${destinataireLisible(canalEnvoi, destinataire)}`
                 : "Aucune coordonnée pour ce canal."}
             </p>
           )}
@@ -1635,6 +1635,13 @@ export default function FactureClient({
     </div>
   );
 }
+
+/** Refusée à l'Urssaf, elle n'est jamais partie : le premier envoi dit son canal. */
+const PREMIER_ENVOI_PAR: Record<CanalClient, string> = {
+  sms: "L'envoyer par SMS",
+  email: "L'envoyer par e-mail",
+  whatsapp: "L'envoyer par WhatsApp",
+};
 
 /**
  * Le nom du fichier que le patron retrouvera dans son dossier.

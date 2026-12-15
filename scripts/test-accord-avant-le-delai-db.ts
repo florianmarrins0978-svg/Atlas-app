@@ -45,6 +45,7 @@ import { envoisDevis } from "../src/server/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { nettoyerBase } from "./_test-db";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
+import type { CanalClient } from "../src/lib/canal-client";
 
 let reussis = 0;
 let echoues = 0;
@@ -73,7 +74,11 @@ const PREUVE = { adresseIp: "203.0.113.7", agentUtilisateur: "Essai" };
 type Ctx = { utilisateurId: string; entrepriseId: string };
 
 /** Un devis signé sans date, par Mme Aubry : le cas de la planche. */
-async function signeSansDate(nom: string): Promise<{ ctx: Ctx; chantierId: string; jeton: string }> {
+async function signeSansDate(
+  nom: string,
+  /** Le canal par lequel le devis est parti ; ailleurs que par SMS, le client a aussi une adresse e-mail. */
+  canal: CanalClient = "sms"
+): Promise<{ ctx: Ctx; chantierId: string; jeton: string }> {
   const { entreprise, utilisateurId } = await entreprisesRepo.creerEntreprise(
     { nom: "Eden Essai" },
     { email: `accord-${nom}-${Date.now()}@t.test` }
@@ -83,15 +88,16 @@ async function signeSansDate(nom: string): Promise<{ ctx: Ctx; chantierId: strin
     nom: "Aubry",
     civilite: "mme",
     telephone: "06 12 34 56 78",
+    ...(canal === "sms" ? {} : { email: "aubry@exemple.fr" }),
   });
-  await clientsRepo.mettreAJourClient(ctx, client.id, { canalCommunication: "sms" });
+  await clientsRepo.mettreAJourClient(ctx, client.id, { canalCommunication: canal });
   const chantier = await chantiersRepo.creerChantier(ctx, { nom: `Pose de clôture ${nom}`, clientId: client.id });
   await chantiersRepo.mettreAJourDureeEquipe(ctx, chantier.id, { dureePrevue: "1 jour" });
   const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
   const envoi = await creerEnvoi(ctx, {
     chantierId: chantier.id,
     devisId: devis.id,
-    canal: "sms",
+    canal,
     datesProposees: [],
     contenuDevis: nom,
   });
@@ -149,6 +155,16 @@ async function main() {
     assert.equal(demande?.destinataire.replace(/\s/g, ""), "0612345678");
     const page = await lireParJeton(jeton);
     assert.equal(page?.intervention?.etat, "question");
+  });
+
+  await test("par WhatsApp, la demande part au NUMÉRO, jamais à l'adresse e-mail", async () => {
+    // Le client a les deux coordonnées : un ternaire « sms, sinon l'e-mail »
+    // aurait ouvert WhatsApp vers son adresse (15 décembre 2026).
+    const { ctx, chantierId } = await signeSansDate("whatsapp", "whatsapp");
+    await chantiersRepo.planifierChantier(ctx, chantierId, DANS_LE_DELAI, undefined, "demander");
+    const demande = await demandeDAccordDuChantier(ctx, chantierId);
+    assert.equal(demande?.canal, "whatsapp");
+    assert.equal(demande?.destinataire.replace(/\s/g, ""), "0612345678", `la demande part vers « ${demande?.destinataire} »`);
   });
 
   await test("elle confirme par son lien (atlas_app, RLS) : demande expresse, preuve, carte « Date confirmée »", async () => {

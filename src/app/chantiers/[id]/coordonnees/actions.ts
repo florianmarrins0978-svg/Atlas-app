@@ -3,7 +3,8 @@
 import { exigerEcran } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { getChantier, reprendreChantier } from "@/server/repositories/chantiers";
-import { trouverOuCreerClient, mettreAJourClient, type CanalClient } from "@/server/repositories/clients";
+import { trouverOuCreerClient, mettreAJourClient } from "@/server/repositories/clients";
+import { canalRetenu, type CanalClient } from "@/lib/canal-client";
 import { nomDuChantier } from "@/lib/nom-chantier";
 import type { CiviliteClient } from "@/lib/civilite";
 import { jourIso } from "@/lib/jour";
@@ -69,12 +70,7 @@ export async function reprendreChantierAction(
     // Un canal sans la coordonnée correspondante est un cul-de-sac : l'envoi
     // s'annoncerait possible puis échouerait au dernier moment. Même règle
     // qu'à la création.
-    const canal =
-      data.canal === "sms" && telephone
-        ? "sms"
-        : data.canal === "email" && email
-          ? "email"
-          : undefined;
+    const canal = canalRetenu(data.canal, { telephone, email });
 
     // « Si différente de l'adresse du chantier » — alors identique par défaut.
     // C'est ce que l'écran promet sous ce champ, et le patron l'a lu ainsi.

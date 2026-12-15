@@ -1,3 +1,4 @@
+import type { CanalClient } from "@/lib/canal-client";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import { randomBytes } from "node:crypto";
 import { and, desc, eq, gt, inArray, isNotNull, isNull, ne, sql } from "drizzle-orm";
@@ -39,7 +40,7 @@ function nouveauJeton(): string {
 export type EnvoiFacture = {
   id: string;
   jeton: string;
-  canal: "sms" | "email";
+  canal: CanalClient;
   /** La coordonnée tapée pour cet envoi (client supprimé), sinon nul (migration 0160). */
   destinataire: string | null;
   expireAt: Date;
@@ -94,7 +95,7 @@ export async function situationDeLEnvoi(ctx: Ctx, factureId: string): Promise<Si
 export async function creerEnvoiFacture(
   ctx: Ctx,
   factureId: string,
-  canal: "sms" | "email",
+  canal: CanalClient,
   maintenant: Date = new Date(),
   /**
    * **Ce qu'il a tapé pour cet envoi**, quand son client est supprimé (sa
@@ -147,7 +148,7 @@ export async function creerEnvoiFacture(
     return {
       id: envoi.id,
       jeton: envoi.jeton,
-      canal: envoi.canal as "sms" | "email",
+      canal: envoi.canal,
       destinataire: envoi.destinataire,
       expireAt: envoi.expireAt,
       envoyeAt: envoi.envoyeAt,
@@ -170,7 +171,7 @@ export async function creerEnvoiFacture(
 export async function corrigerCanalEnvoiFacture(
   ctx: Ctx,
   envoiId: string,
-  canal: "sms" | "email"
+  canal: CanalClient
 ): Promise<void> {
   await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     // **La coordonnée tapée était celle de l'autre canal** (migration 0160) :
@@ -202,7 +203,7 @@ export async function dernierEnvoiFacture(ctx: Ctx, factureId: string): Promise<
     return {
       id: dernier.id,
       jeton: dernier.jeton,
-      canal: dernier.canal as "sms" | "email",
+      canal: dernier.canal,
       destinataire: dernier.destinataire,
       expireAt: dernier.expireAt,
       envoyeAt: dernier.envoyeAt,
@@ -266,7 +267,7 @@ export async function jetonAcquitteVivant(
 export async function preparerEnvoiAcquitte(
   ctx: Ctx,
   factureId: string,
-  canal: "sms" | "email",
+  canal: CanalClient,
   maintenant: Date = new Date()
 ): Promise<{ ok: true; jeton: string } | RefusEnvoiAcquitte> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {

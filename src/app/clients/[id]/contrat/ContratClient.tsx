@@ -14,7 +14,8 @@ import { enEuros } from "@/lib/euros";
 import { TAUX_SANS_TVA } from "@/lib/autoliquidation";
 import { memeLibelle, parFamilles } from "@/lib/prestations-entretien";
 import { adresseDeLaVisionneuse } from "@/lib/visionneuse-pdf";
-import { canalPourJoindre, composerMessageContrat, lienTransmission, type CanalClient } from "@/lib/message-client";
+import { canalPourJoindre, composerMessageContrat, lienTransmission } from "@/lib/message-client";
+import { CANAUX, PAR_LE_CANAL, coordonneeDuCanal, type CanalClient } from "@/lib/canal-client";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
 import { adressePourLeClient, ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
 import { useAdressePourLeClient } from "@/lib/use-adresse-client";
@@ -309,7 +310,7 @@ function Editeur({
 
   function envoyer() {
     if (!canal) return;
-    const destinataire = canal === "sms" ? client.telephone : client.email;
+    const destinataire = coordonneeDuCanal(canal, client);
     // **Le lien ne part pas s'il ne mène nulle part** : la leçon du compte rendu
     // (24 août 2026), une adresse locale ouverte sur le téléphone du client.
     const adresse = adressePourLeClient(origine);
@@ -731,8 +732,17 @@ function Editeur({
           par-dessus la page, et un bouton collant se glissait dessous. */}
       <div className="mt-4 pt-2.5">
         <div className="mb-2.5 flex justify-center gap-4">
-          <ChoixCanal libelle="Par SMS" actif={canal === "sms"} disponible={Boolean(client.telephone?.trim())} onClick={() => setCanal("sms")} apparence="reglage" />
-          <ChoixCanal libelle="Par e-mail" actif={canal === "email"} disponible={Boolean(client.email?.trim())} onClick={() => setCanal("email")} apparence="reglage" />
+          {CANAUX.map((c) => (
+            <ChoixCanal
+              key={c}
+              canal={c}
+              libelle={PAR_LE_CANAL[c]}
+              actif={canal === c}
+              disponible={Boolean(coordonneeDuCanal(c, client))}
+              onClick={() => setCanal(c)}
+              apparence="reglage"
+            />
+          ))}
         </div>
         <button
           type="button"

@@ -4,6 +4,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import type { Ctx } from "./context";
 import { nomAvecForme } from "../../lib/formes-juridiques";
 import type { CiviliteClient } from "../../lib/civilite";
+import { parTelephone, type CanalClient } from "../../lib/canal-client";
 import {
   accordADemander,
   accordAuPlanning,
@@ -236,7 +237,7 @@ export async function accordsDuPlanning(tx: Tx, entrepriseId: string, maintenant
  */
 export type DemandeDAccord = {
   jeton: string;
-  canal: "sms" | "email";
+  canal: CanalClient;
   /** Le numéro ou l'adresse, tels qu'ils sont sur sa fiche ; vide s'il n'y en a pas. */
   destinataire: string;
   clientNom: string;
@@ -276,8 +277,9 @@ export async function demandeDAccordDuChantier(ctx: Ctx, chantierId: string): Pr
     if (e.accordReponse !== null || e.poseSansAccordLe !== null) return null;
     // **Par où son devis lui est parvenu** : c'est le canal qu'elle lit, et
     // celui où elle retrouvera ce lien-là.
-    const destinataire =
-      e.canal === "sms" ? (e.telephone ?? e.telephoneDuChantier ?? "") : (e.email ?? "");
+    const destinataire = parTelephone(e.canal)
+      ? (e.telephone ?? e.telephoneDuChantier ?? "")
+      : (e.email ?? "");
     return {
       jeton: e.jeton,
       canal: e.canal,

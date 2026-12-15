@@ -17,9 +17,9 @@ import {
   completerLaFiche,
   getClient,
   reconnaitreLeClient,
-  type CanalClient,
   type ReconnaissanceClient,
 } from "@/server/repositories/clients";
+import { canalRetenu, type CanalClient } from "@/lib/canal-client";
 import { nomDuChantier } from "@/lib/nom-chantier";
 import { casesDuClient, type CiviliteClient } from "@/lib/civilite";
 import { referenceChorusLue } from "@/lib/facture-publique";
@@ -96,8 +96,7 @@ export async function creerChantierAction(data: CreerChantierInput): Promise<{ i
   // 11 septembre 2026 : le client reconnu à l'écran passe par la branche du
   // haut, qui l'ignorait. Il choisissait « SMS » sur la fiche qui facture, et
   // sa fiche ne le retenait jamais.
-  const canal =
-    data.canal === "sms" && telephone ? "sms" : data.canal === "email" && email ? "email" : undefined;
+  const canal = canalRetenu(data.canal, { telephone, email });
 
   if (clientConnu) {
     clientId = clientConnu.id;

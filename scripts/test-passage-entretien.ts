@@ -267,6 +267,16 @@ async function main() {
       empechementEnvoi({ ...prete, canal: "sms", telephone: "0612345678", email: null }),
       null
     );
+    // WhatsApp écrit au numéro, comme le SMS (15 décembre 2026) : sans
+    // téléphone il s'arrête, et jamais sur l'e-mail qu'il n'emploie pas.
+    assert.match(
+      empechementEnvoi({ ...prete, canal: "whatsapp", telephone: null, email: "a@b.c" }) ?? "",
+      /téléphone/i
+    );
+    assert.equal(
+      empechementEnvoi({ ...prete, canal: "whatsapp", telephone: "0612345678", email: null }),
+      null
+    );
   });
 
   await cas("une fiche s'ouvre COPIÉE du modèle, et refuse si le modèle est vide", async () => {
