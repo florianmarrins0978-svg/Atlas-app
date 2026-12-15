@@ -39,6 +39,8 @@ const EMAIL = "e2e.cabinet@exemple.fr";
 const INCONNUE = "inconnu.e2e@exemple.fr";
 const NOM = "Claire Essai";
 const CODE = "482913";
+const FOURNISSEUR = "ESSAI PIECE";
+const CLE_DE_LA_LIGNE = "e2e-piece-du-dossier-en-cours";
 
 let passed = 0;
 let failed = 0;
@@ -66,6 +68,8 @@ async function main() {
   assert.ok(secret, "AUTH_SECRET manque : le code posé ne serait pas celui que le serveur compare");
 
   const nettoyer = async () => {
+    await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle = $2`, [entreprise, CLE_DE_LA_LIGNE]);
+    await pool.query(`DELETE FROM achats_tva WHERE entreprise_id = $1 AND fournisseur = $2`, [entreprise, FOURNISSEUR]);
     await pool.query(`DELETE FROM acces_comptables WHERE entreprise_id = $1`, [entreprise]);
     await pool.query(`DELETE FROM codes_comptables WHERE email = ANY($1)`, [[EMAIL, INCONNUE]]);
     await pool.query(`DELETE FROM sessions_comptables WHERE email = $1`, [EMAIL]);
@@ -87,6 +91,20 @@ async function main() {
     [entreprise, pdf.storageKey, pdf.tailleOctets, pdf.checksum, fec.storageKey]
   );
   const dossierId = (d[0] as { id: string }).id;
+
+  // Un ticket photographié aujourd'hui, relié à sa ligne de banque : sa photo
+  // s'ouvrira depuis le dossier en cours.
+  const PHOTO = Buffer.from("photo du ticket, essai");
+  const photo = await enregistrerObjet("tickets", PHOTO, ".jpg");
+  const { rows: t } = await pool.query(
+    `INSERT INTO achats_tva (entreprise_id, date_achat, fournisseur, tva_deductible, total_ttc, saisie, photo_cle) VALUES ($1, $2, $3, 1.00, 6.00, 'main', $4) RETURNING id`,
+    [entreprise, jourIso(new Date()), FOURNISSEUR, photo.storageKey]
+  );
+  await pool.query(
+    `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle, justification, achat_id, relie_par, justifie_le) VALUES ($1, $2, $3, 6.00, 'sortie', 'CB ESSAI PIECE', 'ticket', $4, 'patron', now())`,
+    [entreprise, CLE_DE_LA_LIGNE, jourIso(new Date()), (t[0] as { id: string }).id]
+  );
+  let adresseDeLaPiece = "";
 
   const browser = await lancerNavigateur();
   const patron = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -219,6 +237,30 @@ async function main() {
       assert.equal(await c.locator('[data-atlas="rang"]').count(), (n[0] as { n: number }).n, "la rangée Banque ne montre pas toutes les lignes du dossier en cours");
     });
 
+    await test("un rang qui a sa pièce l'ouvre à côté ; une pièce d'ailleurs ne s'ouvre pas", async () => {
+      await c.goto(`${BASE}/comptable/clients/${accesId}/en-cours?rangee=achats`, { waitUntil: "networkidle" });
+      const lien = c.locator('[data-atlas="ouvrir-piece"]', { hasText: `Ticket ${FOURNISSEUR}` });
+      assert.equal(await lien.count(), 1, "le ticket photographié ne s'ouvre pas depuis Achats et frais");
+      adresseDeLaPiece = (await lien.getAttribute("href"))!;
+      const [onglet] = await Promise.all([cabinet.waitForEvent("page"), lien.click()]);
+      await onglet.waitForLoadState();
+      assert.equal(onglet.url(), `${BASE}${adresseDeLaPiece}`);
+      await onglet.close();
+      const r = await c.request.get(`${BASE}${adresseDeLaPiece}`);
+      assert.equal(r.status(), 200);
+      assert.equal(r.headers()["content-type"], "image/jpeg");
+      assert.ok(Buffer.from(await r.body()).equals(PHOTO), "la route ne rend pas la photo du ticket");
+      // Sans pièce, une ligne ne promet rien : elle n'est pas un lien.
+      await c.goto(`${BASE}/comptable/clients/${accesId}/en-cours?rangee=banque`, { waitUntil: "networkidle" });
+      const rangs = await c.locator('[data-atlas="rang"]').count();
+      const sansPiece = await c.locator('[data-atlas="rang"]', { hasText: "sans pièce" }).count();
+      assert.ok(await c.locator('[data-atlas="rang"] [data-atlas="ouvrir-piece"]').count() <= rangs - sansPiece);
+      assert.equal(await c.locator('[data-atlas="rang"]', { hasText: "sans pièce" }).locator('[data-atlas="ouvrir-piece"]').count(), 0);
+      // Un rang inventé, ou le patron sans la session de la comptable : rien.
+      assert.equal((await c.request.get(`${BASE}/comptable/clients/${accesId}/en-cours/piece/facture-0000-0000`)).status(), 404);
+      assert.equal((await p.request.get(`${BASE}${adresseDeLaPiece}`)).status(), 404);
+    });
+
     await test("« Les dossiers arrêtés seulement » : la ligne « En cours » disparaît, et son adresse le dit", async () => {
       await p.click('[data-atlas="voit-les-arretes"]');
       await p.locator('[data-atlas="note-acces"]').waitFor();
@@ -232,6 +274,7 @@ async function main() {
       assert.equal(await c.locator('[data-atlas="dossier"]', { hasText: "Du 1ᵉʳ janvier 2019 au 31 janvier 2019" }).count(), 1, "les dossiers arrêtés restent");
       await c.goto(`${BASE}/comptable/clients/${accesId}/en-cours`, { waitUntil: "networkidle" });
       assert.equal((await c.locator('[data-atlas="en-cours-cache"]').innerText()).trim(), "Votre client montre ses dossiers une fois arrêtés.");
+      assert.equal((await c.request.get(`${BASE}${adresseDeLaPiece}`)).status(), 404, "la pièce s'ouvre encore quand il ne montre que ses dossiers arrêtés");
 
       await p.click('[data-atlas="voit-au-fil-des-jours"]');
       await p.waitForFunction(() => document.querySelector('[data-atlas="voit-au-fil-des-jours"]')?.getAttribute("aria-pressed") === "true");

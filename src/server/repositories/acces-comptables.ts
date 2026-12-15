@@ -1,7 +1,7 @@
 import { and, asc, count, desc, eq, inArray, isNull, max, min, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
-import { accesComptables, codesComptables, dossiersComptables, entreprises, journalComptable, sessionsComptables } from "../db/schema";
+import { accesComptables, avoirs, codesComptables, dossiersComptables, entreprises, factures, journalComptable, sessionsComptables } from "../db/schema";
 import { getEnv } from "../env";
 import { envoyerCourriel } from "../courriel";
 import { logger } from "../logger";
@@ -13,6 +13,8 @@ import {
   courrielDInvitation,
   courrielDuCodeComptable,
   lireLInvitation,
+  pieceDuRang,
+  rangsDuDossierEnCours,
   type FormeDuDossier,
   type Invitation,
   type LigneEnCours,
@@ -22,7 +24,7 @@ import { nomDuFec } from "@/lib/fec-import";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { lireDossierEnCours } from "./dossiers-comptables";
-import { ligneAJustifier, lireLesLignesDuDossier } from "./pour-mon-comptable";
+import { ligneAJustifier, lireLesLignesDuDossier, pieceDeLaLigne } from "./pour-mon-comptable";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
 import type { Ctx } from "./context";
 
@@ -421,31 +423,73 @@ export async function dossierEnCoursDuClient(jeton: string, accesId: string, mai
       const ouvert = await ouvrirLeClient(tx, email, accesId);
       if (!ouvert) return null;
       if (!ouvert.entreprise.voitEnCours) return "cache";
-      const fenetre = await lireDossierEnCours(tx, maintenant);
-      const brutes = await lireLesLignesDuDossier(tx, fenetre);
-      const numerosPayes = brutes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
-      const factures = await lireFacturesDuDossier(tx, fenetre, numerosPayes);
-      return {
-        entreprise: ouvert.entreprise.nom,
-        du: fenetre.du,
-        au: fenetre.au,
-        lignes: brutes.map((l) => ({
-          id: l.id,
-          jour: l.jour,
-          montant: l.montant,
-          sens: l.sens,
-          libelle: l.libelle,
-          contrepartie: l.contrepartie,
-          justification: l.justification,
-          motif: l.motif,
-          ticket: l.ticket,
-          factureRecue: l.factureRecue,
-          pieceJointe: l.pieceJointe,
-          factureEmise: l.factureEmise,
-          aJustifier: ligneAJustifier(l),
-        })),
-        ventes: registreDesVentes(factures, fenetre).periode,
-      };
+      return (await lireLEnCours(tx, ouvert.entreprise.nom, maintenant)).dossier;
+    },
+    { accessMode: "read only" }
+  );
+}
+
+/** Le dossier en cours, dans une transaction dont la session et le client sont DÉJÀ ouverts ; les lignes brutes gardent leurs pièces. */
+async function lireLEnCours(tx: DbOrTx, entreprise: string, maintenant: Date) {
+  const fenetre = await lireDossierEnCours(tx, maintenant);
+  const brutes = await lireLesLignesDuDossier(tx, fenetre);
+  const numerosPayes = brutes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
+  const ventes = await lireFacturesDuDossier(tx, fenetre, numerosPayes);
+  const dossier: DossierEnCoursPourLeCabinet = {
+    entreprise,
+    du: fenetre.du,
+    au: fenetre.au,
+    lignes: brutes.map((l) => ({
+      id: l.id,
+      jour: l.jour,
+      montant: l.montant,
+      sens: l.sens,
+      libelle: l.libelle,
+      contrepartie: l.contrepartie,
+      justification: l.justification,
+      motif: l.motif,
+      ticket: l.ticket,
+      factureRecue: l.factureRecue,
+      pieceJointe: l.pieceJointe,
+      factureEmise: l.factureEmise,
+      aJustifier: ligneAJustifier(l),
+      piece: pieceDeLaLigne(l) !== null,
+    })),
+    ventes: registreDesVentes(ventes, fenetre).periode,
+  };
+  return { dossier, brutes };
+}
+
+/**
+ * LA PIÈCE D'UN RANG DU DOSSIER EN COURS : la photo du ticket, la facture
+ * reçue, celle faite hors de Cause, ou le PDF d'une facture ou d'un avoir
+ * émis. **Seul un rang de la liste qu'elle voit s'ouvre** (`pieceDuRang`, la
+ * règle de la page) : le dossier se relit, et une ligne d'un dossier arrêté,
+ * sans pièce, ou d'un autre client ne rend rien.
+ *
+ * Elle REGARDE, rien ne s'écrit au journal du patron : le journal dit ce qui
+ * a été téléchargé, et le dossier en cours ne se télécharge pas.
+ */
+export async function pieceDuDossierEnCours(jeton: string, accesId: string, rang: string, maintenant: Date = new Date()): Promise<{ cle: string } | null> {
+  return db.transaction(
+    async (tx) => {
+      const email = await ouvrirLaSession(tx, jeton);
+      if (!email) return null;
+      const ouvert = await ouvrirLeClient(tx, email, accesId);
+      if (!ouvert?.entreprise.voitEnCours) return null;
+      const { dossier, brutes } = await lireLEnCours(tx, ouvert.entreprise.nom, maintenant);
+      const piece = pieceDuRang(rangsDuDossierEnCours(dossier), rang);
+      if (!piece) return null;
+      if ("ligne" in piece) {
+        const ligne = brutes.find((l) => l.id === piece.ligne);
+        const fichier = ligne ? pieceDeLaLigne(ligne) : null;
+        return fichier ? { cle: fichier.cle } : null;
+      }
+      const [vente] =
+        piece.genre === "facture"
+          ? await tx.select({ cle: factures.pdfStorageKey }).from(factures).where(and(eq(factures.numeroCommercial, piece.numero), eq(factures.statut, "emise"))).limit(1)
+          : await tx.select({ cle: avoirs.pdfStorageKey }).from(avoirs).where(eq(avoirs.numero, piece.numero)).limit(1);
+      return vente?.cle ? { cle: vente.cle } : null;
     },
     { accessMode: "read only" }
   );
