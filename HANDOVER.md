@@ -1,5 +1,11 @@
 # Reprendre le travail
 
+## UN RÈGLEMENT RETIRÉ APRÈS L'ARRÊT S'ANNULE AU DOSSIER SUIVANT (15 décembre 2026)
+
+**Où vit la règle :** `src/lib/ecritures-correctives.ts` (pure : quel dossier reçoit une correction, ce que sa caisse reprend, si un virement attend sa facture, le libellé), les écritures dans `ecrituresDuDossier` (`src/lib/fec-import.ts`), le geste dans `retirerPaiementDans`, `delierLeVirementDans`, `noterLeVirementDans` et `remettrePaiement` (`src/server/repositories/paiements-facture.ts`). Les corrections se NOTENT au geste (table `ecritures_correctives`, migration 0237) : ne pas les recalculer à la composition, l'état d'un règlement au jour d'un arrêt passé ne se retrouve plus.
+
+**Les pièges :** une correction se note AVANT de retirer le règlement (sa part de TVA se lit sur les règlements de la facture) ; tout chemin qui relie un virement passe par `refusDuVirementFige` puis `noterLeVirementDans`, tout chemin qui le délie par `delierLeVirementDans` (un `update(virementsRecus)` à la main manquerait la correction) ; la caisse d'un dossier part de `especesEncoreEnCaisse`, sans quoi elle perd deux fois les espèces annulées. Suites : `test-ecritures-correctives.ts` (pure), `test-dossiers-comptables-db.ts` (les trois gestes de bout en bout).
+
 ## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026)
 
 **Devant « Failed to type check » et un « Cannot find module » dans un `.next*/types/validator.ts`**, ce n'est pas le lot : c'est le validateur d'une autre construction, bâtie avant qu'un écran disparaisse. `scripts/_types-perimes.ts` l'écarte désormais à `next.config.ts` et à `npm run typecheck`, et le journal dit « Types périmés écartés : … ». **Les pièges :** ne pas exclure ces dossiers de `tsconfig.json` (la construction en cours perdrait le contrôle de ses écrans) ; ne pas effacer tous les types (une construction voisine du même dossier perdrait les siens en pleine mesure) ; l'outil est en `.ts` parce que `next.config.ts` se charge aussi sous Node 20 (la CI), qui ne `require` pas un `.mjs`. **Chez lui** : sa fiche du 10 décembre servait le code du 4 (« LA CONSTRUCTION A ÉCHOUÉ ») ; après ce lot, rallumer l'espace doit rebâtir. À vérifier sur sa fiche (« Code SERVI » égal au « Code récupéré »). `ARCHITECTURE.md` §701.

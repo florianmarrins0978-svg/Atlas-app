@@ -26,7 +26,7 @@ const hasard = () => {
 const entier = (a: number, b: number) => a + Math.floor(hasard() * (b - a + 1));
 const un = <T,>(xs: readonly T[]) => xs[Math.floor(hasard() * xs.length)]!;
 const jour = () => `2026-10-${String(entier(1, 31)).padStart(2, "0")}`;
-const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
+const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452", attente: "471" };
 const OCTOBRE = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
 const txt = (c: number) => (c / 100).toFixed(2);
 
@@ -95,7 +95,7 @@ for (let t = 0; t < tours; t++) {
   }
   const ventes = registreDesVentes(factures, OCTOBRE).periode;
   const especes = encaissementsEnEspeces(factures, OCTOBRE);
-  const ecr = ecrituresDuDossier({ du: OCTOBRE.du, au: OCTOBRE.au, exigibilite, franchise, comptes: COMPTES, ventes, lignes, especes });
+  const ecr = ecrituresDuDossier({ du: OCTOBRE.du, au: OCTOBRE.au, exigibilite, franchise, comptes: COMPTES, ventes, lignes, especes, corrections: [] });
   dossiers++;
   const faute = (quoi: string) => {
     ecarts++;

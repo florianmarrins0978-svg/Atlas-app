@@ -1,5 +1,6 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
 import { codeDuTiers, tauxEnMots, type EncaissementEnEspeces, type LigneComptable, type RangDuRegistre, type ReglementDeFacture } from "./dossier-du-comptable";
+import { libelleDeLaCorrection, type Correction } from "./ecritures-correctives";
 
 /**
  * LE FEC D'IMPORT DU DOSSIER : les écritures en partie double, au format du
@@ -13,8 +14,9 @@ import { codeDuTiers, tauxEnMots, type EncaissementEnEspeces, type LigneComptabl
  * colonne ValidDate reste vide pour la même raison : ce n'est pas Cause qui
  * valide une écriture, c'est le comptable.
  *
- * **Quatre journaux** : VT les ventes, HA les factures de fournisseur, BQ la
- * banque, CA la caisse. Un ticket ou un prélèvement payé sur le moment va
+ * **Cinq journaux** : VT les ventes, HA les factures de fournisseur, BQ la
+ * banque, CA la caisse, OD ce qui corrige un dossier arrêté sans passer par
+ * la banque ni la caisse (`ecritures-correctives.ts`). Un ticket ou un prélèvement payé sur le moment va
  * droit de la banque à son compte : il n'a jamais été une dette.
  *
  * **Les espèces passent par la caisse** (sa planche « Le FEC, deux cas »,
@@ -40,7 +42,7 @@ export type Journal = "VT" | "HA" | "BQ" | "CA" | "OD";
 const NOM_JOURNAL: Record<Journal, string> = { VT: "Ventes", HA: "Achats", BQ: "Banque", CA: "Caisse", OD: "Opérations diverses" };
 
 /** Les numéros des comptes que le dossier emploie hors des catégories de dépenses. */
-export type ComptesDuDossier = Record<"clients" | "fournisseurs" | "banque" | "caisse" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee", string>;
+export type ComptesDuDossier = Record<"clients" | "fournisseurs" | "banque" | "caisse" | "ventes" | "tvaCollectee" | "tvaEnAttente" | "tvaDeductible" | "tvaAutoliquidee" | "attente", string>;
 
 export type EcritureFec = {
   journal: Journal;
@@ -71,6 +73,8 @@ export type EntreeDuFec = {
   lignes: readonly LigneComptable[];
   /** Les paiements reçus en espèces de la période (`encaissementsEnEspeces`). */
   especes: readonly EncaissementEnEspeces[];
+  /** Ce que le dossier corrige d'un dossier arrêté (`correctionsDuDossier`). */
+  corrections: readonly Correction[];
 };
 
 export const COLONNES_FEC = [
@@ -174,8 +178,10 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
 
   // Aux encaissements, la TVA de ce que le client paie devient due : celle que
   // l'écran TVA compte pour ce règlement (`reglementDe`), un virement ou des
-  // espèces, la même règle.
-  const partDue = (f: ReglementDeFacture) => (!e.franchise && e.exigibilite === "encaissements" ? f.tvaDue : 0);
+  // espèces, la même règle. Celle d'un règlement retiré repasse en attente
+  // par la même porte.
+  const aDue = (tva: number) => (!e.franchise && e.exigibilite === "encaissements" ? tva : 0);
+  const partDue = (f: ReglementDeFacture) => aDue(f.tvaDue);
 
   // ─── CA : les paiements reçus en espèces, au journal de caisse.
   for (const x of e.especes) {
@@ -186,6 +192,31 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       { compte: C.clients, aux: codeDuTiers(x.facture.client), auxLib: x.facture.client, credit: x.montant, lettre: lettre?.lettre, dateLettre: lettre?.date },
       { compte: C.tvaEnAttente, debit: part },
       { compte: C.tvaCollectee, credit: part },
+    ]);
+  }
+
+  // ─── Ce que le dossier corrige d'un dossier arrêté, au jour du geste. Rien
+  // n'y est lettré : la vente qu'elles touchent est dans un autre fichier.
+  for (const c of e.corrections) {
+    const lib = libelleDeLaCorrection(c);
+    const client: Mouvement = { compte: C.clients, aux: codeDuTiers(c.client), auxLib: c.client };
+    const attente: Mouvement = { compte: C.attente, lib: intitule(C.attente, "aClasser") };
+    const part = aDue(c.tva);
+    if (c.genre === "virement-note") {
+      ecrire("OD", c.jour, c.facture, c.jour, lib, [
+        { ...attente, debit: c.montant },
+        { ...client, credit: c.montant },
+        { compte: C.tvaEnAttente, debit: part },
+        { compte: C.tvaCollectee, credit: part },
+      ]);
+      continue;
+    }
+    const especes = c.genre === "especes-annulees";
+    ecrire(especes ? "CA" : "OD", c.jour, c.facture, c.jour, lib, [
+      { ...client, debit: c.montant },
+      especes ? { compte: C.caisse, credit: c.montant } : { ...attente, credit: c.montant },
+      { compte: C.tvaCollectee, debit: part },
+      { compte: C.tvaEnAttente, credit: part },
     ]);
   }
 

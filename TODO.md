@@ -302,16 +302,22 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 | la porte | une ligne « Votre comptable » sous « Mes dossiers justifiés », **posée sur le vrai écran figé le 14 décembre** (son « oui ») : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces-porte.html`, refigée par `appli/scripts/comptable-acces/` (`figer.mts` crée un compte d'essai et ses lignes de banque, rien ne se vide ; `composer.mjs` pose la ligne) |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
 
-## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : le règlement retiré, à trancher par lui
+## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : le règlement retiré CODÉ, il reste une fenêtre de quelques secondes et deux écrans
 
 Trouvé en vérifiant l'aspect comptable à sa demande. Rien n'est faux tant que
 rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
 (argent), le test rouge d'abord. Trois lignes réglées le 15 décembre au soir
-(`ARCHITECTURE.md` §696) ; une attend son choix.
+(`ARCHITECTURE.md` §696) ; la quatrième, le règlement retiré, codée le même
+soir sur sa décision (l'annulation au dossier suivant, `ARCHITECTURE.md` §705,
+`docs/lot-reglement-retire-apres-l-arret.md`), sur la branche, la batterie
+commune à venir.
 
 | | ce qui se passe | piste |
 |---|---|---|
-| retirer un règlement d'une facture déjà rangée (`retirerPaiementDans` : la ligne barrée de Ma TVA, ou un « oui » défait) | le FEC arrêté le garde, le suivant n'en sait rien. `remettrePaiement` garde son ancien `created_at` : retiré avant un arrêt et remis après, il manque aux deux. (`majReglementRecu` n'en est pas : il ne corrige qu'un acompte de brouillon) | une écriture d'annulation au dossier suivant (datée du jour du retrait), ou un refus qui dit pourquoi. **Son choix**. Recommandé : l'annulation, qui laisse corriger un « oui » donné à la mauvaise facture |
+| ~~retirer un règlement d'une facture déjà rangée (la ligne barrée de Ma TVA, ou un « oui » défait)~~ | ~~le FEC arrêté le garde, le suivant n'en sait rien ; remis après l'arrêt, il manque aux deux~~ | **CODÉ LE 15 décembre 2026**, sa décision : l'annulation au dossier suivant (`ecritures_correctives`, migration 0237) |
+| le PDF du dossier et la vue « en cours » de la comptable ne montrent pas les écritures correctives | le FEC et l'Excel les portent ; ces deux écrans non | une planche d'abord (changement visible) |
+| « Non » sur un virement délié d'un dossier arrêté | il reste au compte d'attente 471 : vrai (l'argent est arrivé), mais à solder par la comptable | à voir avec elle si ça arrive ; rien n'est faux |
+| la TVA d'une correction se recalcule au jour du retrait (`partsDesReglements` sur les règlements du moment) | si un autre règlement de la même facture a bougé entre l'arrêt et le retrait, elle peut différer de ce que l'arrêté avait écrit (arrondi, ou trop-perçu) | ranger à l'arrêt la part de TVA de chaque règlement, avec la table d'appartenance de la ligne suivante |
 | ~~retoucher une ligne d'un dossier arrêté (délier, catégorie, justificatif, motif)~~ | ~~aucune action serveur ne la refuse~~ | **FAIT le 15 décembre 2026** : `ligneFigee`, sauf la ligne que le comptable a rejetée |
 | ~~l'arrêt ne vérifie pas que le FEC est équilibré~~ | ~~`ecrituresEquilibrees` ne tourne qu'en suite~~ | **FAIT le 15 décembre 2026** : `refusDuDossierCompose` |
 | ~~un acompte noté sur le brouillon avant un arrêt, la facture émise après~~ | ~~il manque aux deux FEC~~ | **FAIT le 15 décembre 2026** : `reglementSaisiLe` |

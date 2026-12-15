@@ -3,7 +3,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { liaisonsBancaires, mouvementsBancaires, virementsRecus } from "../db/schema";
 import type { Ctx } from "./context";
-import { noterPaiementDans, retirerPaiementDans } from "./paiements-facture";
+import { delierLeVirementDans, noterLeVirementDans, noterPaiementDans, refusDuVirementFige, retirerPaiementDans } from "./paiements-facture";
 
 /**
  * MA BANQUE — la liaison et les virements reçus (migration 0140).
@@ -199,6 +199,9 @@ async function confirmerDans(
   factureId: string,
   montant: string
 ): Promise<ResultatReponse> {
+  // Avant tout règlement : un refus rendu après lui le laisserait noté.
+  const fige = await refusDuVirementFige(tx, v);
+  if (fige) return { ok: false as const, raison: fige };
   const note = await noterPaiementDans(tx, ctx, factureId, {
     date: v.jour,
     montant,
@@ -207,10 +210,7 @@ async function confirmerDans(
   });
   if (!note.ok) return note;
 
-  await tx
-    .update(virementsRecus)
-    .set({ etat: "confirme", factureId, paiementId: note.paiementId ?? null, reponduAt: new Date() })
-    .where(eq(virementsRecus.id, v.id));
+  await noterLeVirementDans(tx, ctx, v, factureId, note.paiementId ?? null);
   return { ok: true as const, paiementId: note.paiementId };
 }
 
@@ -267,18 +267,18 @@ export async function ecarterVirement(ctx: Ctx, virementId: string): Promise<Res
  *
  * Un « oui » défait retire le règlement qu'il avait noté, avec sa trace
  * (`retirerPaiementDans`, la ligne barrée de Ma TVA) : une erreur de doigt ne
- * laisse pas une TVA déclarée pour un argent qui n'était pas celui-là.
+ * laisse pas une TVA déclarée pour un argent qui n'était pas celui-là. Sa
+ * ligne dans un dossier arrêté, le dossier suivant la met au compte d'attente
+ * (`delierLeVirementDans`).
  */
 export async function defaireReponse(ctx: Ctx, virementId: string): Promise<ResultatReponse> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [v] = await tx.select().from(virementsRecus).where(eq(virementsRecus.id, virementId)).for("update");
     if (!v) return { ok: false as const, raison: "Ce virement est introuvable." };
     if (v.etat === "nouveau") return { ok: true as const };
+    // Son règlement retiré délie le virement ; sans règlement, il se délie seul.
     if (v.paiementId) await retirerPaiementDans(tx, ctx, v.paiementId);
-    await tx
-      .update(virementsRecus)
-      .set({ etat: "nouveau", factureId: null, paiementId: null, reponduAt: null })
-      .where(eq(virementsRecus.id, virementId));
+    else await delierLeVirementDans(tx, ctx, v);
     return { ok: true as const };
   });
 }

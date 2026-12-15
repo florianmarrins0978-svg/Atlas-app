@@ -34,6 +34,7 @@ import {
   envoisDatesContrat,
   facturesNonPayees,
   reglementsRetires,
+  ecrituresCorrectives,
   journalDesPaiements,
   cloturesDuJournal,
   attestationsCaisse,
@@ -284,6 +285,7 @@ export async function exporterEntreprise(
       sesLogos,
       sesAccesComptables,
       sonJournalComptable,
+      sesEcrituresCorrectives,
     ] = await Promise.all([
       tx.select().from(entreprises).where(eq(entreprises.id, e)),
       tx.select().from(entrepriseCompteurs).where(eq(entrepriseCompteurs.entrepriseId, e)),
@@ -587,6 +589,9 @@ export async function exporterEntreprise(
       // trace aussi lui appartient.
       tx.select().from(accesComptables).where(eq(accesComptables.entrepriseId, e)),
       tx.select().from(journalComptable).where(eq(journalComptable.entrepriseId, e)),
+      // Les règlements retirés après l'arrêt de leur dossier (0237) : sans
+      // elles, le dossier suivant restauré ne dirait plus pourquoi il annule.
+      tx.select().from(ecrituresCorrectives).where(eq(ecrituresCorrectives.entrepriseId, e)),
     ]);
 
     // Ordre volontaire : parents avant enfants. Une reprise qui rejouerait ce
@@ -729,6 +734,8 @@ export async function exporterEntreprise(
       // Parent avant enfants : l'accès, puis ce qu'il a ouvert.
       acces_comptables: sesAccesComptables,
       journal_comptable: sonJournalComptable,
+      // Après les factures, qu'elles désignent.
+      ecritures_correctives: sesEcrituresCorrectives,
     };
 
     const compte: Record<string, number> = {};

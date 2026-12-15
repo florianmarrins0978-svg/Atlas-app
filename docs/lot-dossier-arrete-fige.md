@@ -42,7 +42,7 @@ Effacer un ticket délierait la ligne qu'il justifie. Aucun écran n'appelle ce 
 
 | | Qui |
 |---|---|
-| **Un règlement retiré après l'arrêt du dossier qui l'a rangé** (la ligne barrée de Ma TVA, ou un « oui » défait sur un virement). Le FEC arrêté le garde, le suivant n'en sait rien. Deux voies : une écriture d'annulation au dossier suivant, datée du jour du retrait ; ou un refus qui dit pourquoi. **Ma recommandation : l'annulation.** Le refus vous empêcherait de corriger un « oui » donné à la mauvaise facture, et Cause continuerait de la croire payée | **vous** |
+| ~~**Un règlement retiré après l'arrêt du dossier qui l'a rangé**~~ **TRANCHÉ ET CODÉ le 15 décembre 2026** : l'annulation au dossier suivant, votre choix. Voir `docs/lot-reglement-retire-apres-l-arret.md` | fait |
 | ~~**Un dossier peut passer la fin de votre exercice**~~ (par exemple du 1er décembre au 15 janvier) : son FEC mélange alors deux exercices. Réglé le 15 décembre, `docs/lot-dossier-fin-d-exercice.md` | Cause, fait |
 | Une écriture commencée une seconde avant l'arrêt et validée juste après peut manquer aux deux dossiers. Fenêtre de quelques secondes ; la parade est connue (`TODO.md`) | Cause, plus tard |
 | Le reste du lot B chez votre comptable (rangement par exercice et par mois, recherche, « Nouveau depuis votre passage », le mois en .zip, ouvrir une pièce depuis l'en cours) | Cause, votre planche du 8 décembre est déjà validée |
