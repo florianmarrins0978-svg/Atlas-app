@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import EnTeteEcran from "@/components/atlas/EnTeteEcran";
 import BoutonTelechargerDocument from "@/components/atlas/BoutonTelechargerDocument";
 import Icone from "@/components/atlas/IconeTrait";
-import { colors, font, voile } from "@/lib/design-tokens";
+import { colors, font, surPlein, voile } from "@/lib/design-tokens";
 import { jourIso } from "@/lib/jour";
 import { jourComplet } from "@/lib/pour-mon-comptable";
 import {
@@ -34,7 +34,8 @@ const MOT: Record<FormeDuDossier, string> = { pdf: "PDF", excel: "Excel", fec: "
 /**
  * UN CLIENT : son dossier en cours, s'il le laisse voir (lot B1, sa demande du
  * 15 décembre 2026), puis ses dossiers arrêtés, du plus récent au plus ancien,
- * leurs trois fichiers, et le tout en un .zip rangé (`zip/route.ts`).
+ * leurs trois fichiers, le tout en un .zip rangé (`zip/route.ts`), et la
+ * vérification ligne à ligne (`verifier/page.tsx`).
  * **Rangés par exercice** (sa planche du 8 décembre,
  * « rangé comme dans son logiciel ») : la ligne sous le nom dit quand il se
  * clôt, et un client de plusieurs exercices les montre au-dessus de ses
@@ -156,6 +157,15 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
                         Tout le dossier, rangé
                       </BoutonTelechargerDocument>
                     </div>
+                    {/* Valider et rejeter ses lignes, comme par le lien du patron (sa planche, « Vérifier ligne à ligne »). */}
+                    <Link
+                      href={`/comptable/clients/${acces}/${d.id}/verifier`}
+                      className="mt-2 flex min-h-[52px] w-full items-center justify-center rounded-[18px] px-4 text-[15px] font-semibold"
+                      style={{ backgroundColor: colors.plein, color: surPlein }}
+                      data-atlas="verifier-ligne-a-ligne"
+                    >
+                      Vérifier ligne à ligne
+                    </Link>
                   </li>
                 );
               })}

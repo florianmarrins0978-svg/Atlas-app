@@ -6,7 +6,7 @@ import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { rangerDossier } from "../src/server/repositories/dossiers-comptables";
 import { ajouterMouvements } from "../src/server/repositories/banque";
 import { creerAchatTva } from "../src/server/repositories/achats-tva";
-import { lignesDuReleve, relierTicket } from "../src/server/repositories/pour-mon-comptable";
+import { LIGNE_ARRETEE, lignesDuReleve, poserCategorie, relierTicket } from "../src/server/repositories/pour-mon-comptable";
 import * as chantiersRepo from "../src/server/repositories/chantiers";
 import * as clientsRepo from "../src/server/repositories/clients";
 import * as devisRepo from "../src/server/repositories/devis";
@@ -33,6 +33,12 @@ import {
   retirerUnComptable,
   zipPourLeComptable,
 } from "../src/server/repositories/acces-comptables";
+import {
+  dossierAVerifierAuCabinet,
+  poserVerdictAuCabinet,
+  renvoyerAuCabinet,
+  verificationsDesDossiers,
+} from "../src/server/repositories/verification-comptable";
 import { empreinteDuCode, empreinteDuJeton } from "../src/server/empreinte-du-code";
 import { enregistrerObjet } from "../src/server/storage";
 import { getEnv } from "../src/server/env";
@@ -58,6 +64,9 @@ import { nettoyerBase } from "./_test-db";
 //     arrêt, ses ventes et ses lignes ; rien quand le patron ne le montre pas.
 //   · « Nouveau depuis votre passage » (migration 0236) : ce qui a bougé
 //     depuis sa séance d'avant, noté sur SON accès, et sur rien d'autre.
+//   · « Vérifier ligne à ligne » (sa planche du 8 décembre) : elle valide et
+//     rejette les lignes d'un dossier arrêté de SON client, le patron lit ses
+//     rejets ; rien d'autre ne s'ouvre ni ne s'écrit.
 
 let passed = 0;
 let failed = 0;
@@ -389,6 +398,73 @@ async function main() {
     assert.deepEqual(chezB.map((p) => p.nom).sort(), ["CB DE BATI SUD", `Facture n\u00b0\u00a0${venteB.numeroCommercial}`].sort());
   });
 
+  // Sa réponse du 15 décembre 2026 : « il faut que la comptable puisse
+  // rejeter une ligne ». Le geste du lien, depuis son espace : les mêmes
+  // verdicts, rangés par dossier, que le patron lit au même endroit.
+  await test("elle valide et rejette une ligne d'un dossier arrêté, et le patron lit son rejet", async () => {
+    const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
+    const avant = (await dossierAVerifierAuCabinet(jeton, accesA, idA))!;
+    assert.equal(avant.entreprise, "Atelier Démo");
+    assert.deepEqual(avant.lignes.map((l) => [l.id, l.verification.etat]), [[novembre.id, "a_verifier"]]);
+    // Sa pièce s'ouvre par la route de son espace, celle de la recherche.
+    assert.deepEqual(await pieceDuDossier(jeton, accesA, idA, novembre.id, MAINTENANT), { cle: "entreprises/a/tickets/novembre.jpg" });
+    // Le patron ne voit rien tant qu'elle n'a rien posé : aucun lien n'est parti.
+    assert.equal((await verificationsDesDossiers(a)).find((v) => v.dossierId === idA)?.suivie, false);
+    // La ligne est figée par l'arrêt : le patron n'y touche pas…
+    assert.deepEqual(await poserCategorie(a, novembre.id, null), { ok: false, raison: LIGNE_ARRETEE });
+
+    assert.deepEqual(await poserVerdictAuCabinet(jeton, accesA, idA, novembre.id, "valide", null, plus(70)), { ok: true });
+    assert.deepEqual(await poserVerdictAuCabinet(jeton, accesA, idA, novembre.id, "rejete", "  Le ticket ne dit pas ce montant  ", plus(71)), { ok: true });
+    const apres = (await dossierAVerifierAuCabinet(jeton, accesA, idA))!;
+    assert.deepEqual(apres.lignes[0].verification, { etat: "rejete", note: "Le ticket ne dit pas ce montant", avaitValide: true });
+
+    const chezLui = (await verificationsDesDossiers(a)).find((v) => v.dossierId === idA)!;
+    assert.equal(chezLui.suivie, true, "son rejet ne paraît pas chez le patron");
+    assert.deepEqual(
+      chezLui.rejets.map((r) => [r.ligne.id, r.note]),
+      [[novembre.id, "Le ticket ne dit pas ce montant"]]
+    );
+
+    // Renvoyer à corriger : le retour porte SON adresse, celle de sa session.
+    const renvoi = await renvoyerAuCabinet(jeton, accesA, idA, { message: "Merci de revoir" }, plus(72));
+    assert.ok(renvoi.ok, JSON.stringify(renvoi));
+    assert.deepEqual(
+      { message: renvoi.retour.message, email: renvoi.retour.email, rejetees: renvoi.retour.rejetees },
+      { message: "Merci de revoir", email: CLAIRE, rejetees: 1 }
+    );
+    assert.equal((await verificationsDesDossiers(a)).find((v) => v.dossierId === idA)!.retour?.email, CLAIRE);
+    // … sauf si sa comptable la rejette : c'est ce que dit le refus, et cela
+    // vaut pour un rejet de son espace comme pour un rejet du lien.
+    assert.deepEqual(await poserCategorie(a, novembre.id, null), { ok: true });
+    // Enlever le verdict : la ligne redevient à vérifier.
+    assert.deepEqual(await poserVerdictAuCabinet(jeton, accesA, idA, novembre.id, null, null, plus(73)), { ok: true });
+    assert.equal((await dossierAVerifierAuCabinet(jeton, accesA, idA))!.lignes[0].verification.etat, "a_verifier");
+    assert.deepEqual(await poserCategorie(a, novembre.id, null), { ok: false, raison: LIGNE_ARRETEE });
+  });
+
+  await test("son verdict ne s'écrit que sur une ligne du dossier ouvert, de SON client, par SA session", async () => {
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
+    const refuse = async (j: string, acces: string, dossier: string, ligne: string) => {
+      const r = await poserVerdictAuCabinet(j, acces, dossier, ligne, "rejete", "non", plus(74));
+      assert.equal(r.ok, false, `${acces} ${dossier} ${ligne}`);
+    };
+    await refuse(jeton, accesA, idA, leroy.id); // une ligne du dossier en cours
+    await refuse(jeton, accesA, idB, novembre.id); // le dossier d'un autre client
+    await refuse(jeton, accesB, idA, novembre.id); // le dossier de A par l'accès de B
+    await refuse(jeton, expert.id, idA, novembre.id); // l'accès d'un autre comptable
+    await refuse(jeton, accesA, "00000000-0000-4000-8000-000000000000", novembre.id);
+    await refuse(jeton, accesA, DOSSIER_EN_COURS, leroy.id);
+    await refuse("x".repeat(43), accesA, idA, novembre.id);
+    assert.equal(await dossierAVerifierAuCabinet(jeton, accesB, idA), null);
+    assert.equal(await dossierAVerifierAuCabinet(jeton, accesA, DOSSIER_EN_COURS), null);
+    assert.equal(await pieceDuDossier(jeton, accesA, idA, leroy.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossier(jeton, accesB, idA, novembre.id, MAINTENANT), null);
+    assert.equal((await renvoyerAuCabinet(jeton, accesB, idA, { message: null }, plus(74))).ok, false);
+    // Rien ne s'est écrit : aucun verdict sur la ligne de novembre.
+    assert.equal((await dossierAVerifierAuCabinet(jeton, accesA, idA))!.lignes[0].verification.etat, "a_verifier");
+  });
+
   await test("« les dossiers arrêtés seulement » : le dossier en cours ne s'ouvre plus, les dossiers arrêtés si", async () => {
     const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
     assert.equal((await accesDeLEntreprise(a)).voitEnCours, true);
@@ -491,6 +567,8 @@ async function main() {
     assert.equal(await piecesDeLExercice(jeton, accesA, 2026, plus(64)), null);
     assert.equal(await zipPourLeComptable(jeton, accesA, idA), null);
     assert.equal(await noterLeZip(jeton, accesA, "Atelier Démo, novembre 2026.zip", plus(64)), false);
+    assert.equal(await dossierAVerifierAuCabinet(jeton, accesA, idA), null);
+    assert.equal((await poserVerdictAuCabinet(jeton, accesA, idA, novembre.id, "valide", null, plus(64))).ok, false);
     assert.equal(await passerChezLeClient(jeton, accesA, plus(600)), null);
     assert.equal((await nouveautesDesClients(jeton, plus(600)))!.has(accesA), false);
     const apres = await accesDeLEntreprise(a);

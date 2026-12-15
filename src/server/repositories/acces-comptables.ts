@@ -697,6 +697,26 @@ export async function fichierPourLeComptable(
 }
 
 /**
+ * LE DOSSIER ARRÊTÉ QU'ELLE VÉRIFIE LIGNE À LIGNE (sa réponse du 15 décembre
+ * 2026, « il faut que la comptable puisse rejeter une ligne ») : sa session,
+ * l'accès à SON client, puis le dossier, lu sous l'entreprise ainsi posée. La
+ * transaction est celle de l'appelant, qui y écrit ses verdicts
+ * (`verification-comptable.ts`) : elle n'est donc pas en lecture seule.
+ *
+ * Le dossier en cours ne s'ouvre pas ici : il bouge encore, et un verdict se
+ * pose sur une ligne telle qu'un arrêt l'a figée.
+ */
+export async function ouvrirLeDossierDuCabinet(tx: DbOrTx, jeton: string, accesId: string, dossierId: string) {
+  if (!UUID.test(dossierId)) return null;
+  const email = await ouvrirLaSession(tx, jeton);
+  if (!email) return null;
+  const ouvert = await ouvrirLeClient(tx, email, accesId);
+  if (!ouvert) return null;
+  const [dossier] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
+  return dossier ? { email, entreprise: ouvert.entreprise.nom, dossier } : null;
+}
+
+/**
  * CE QU'UN DOSSIER ARRÊTÉ EMPORTE DANS SON .ZIP (sa planche du 8 décembre,
  * « Tout le mois, rangé ») : le nom du .zip, et chaque fichier rangé avec la
  * clé d'où il se lit (`fichiersDuZip`). Les lectures sont celles de l'arrêt,

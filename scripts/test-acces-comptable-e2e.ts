@@ -8,6 +8,7 @@ import { empreinteDuCode } from "../src/server/empreinte-du-code";
 import { enregistrerObjet } from "../src/server/storage";
 import { jourIso } from "../src/lib/jour";
 import { lendemain } from "../src/lib/pour-mon-comptable";
+import { allerALAnnee } from "./_choix-annee";
 
 /**
  * L'ACCÈS DU COMPTABLE, LOT A — le parcours des DEUX côtés, dans un vrai
@@ -24,7 +25,8 @@ import { lendemain } from "../src/lib/pour-mon-comptable";
  *      le tape, et voit son client ;
  *   4. elle télécharge le FEC d'un dossier arrêté ; le patron le lit au journal,
  *      et la personne passe au vert ; puis tout le dossier en un .zip rangé
- *      (`unzip` l'ouvre, comme son ordinateur) ;
+ *      (`unzip` l'ouvre, comme son ordinateur) ; puis elle rejette une ligne
+ *      de ce dossier depuis son espace, et le patron lit son rejet ;
  *   5. il retire l'accès : le client disparaît de chez elle, l'adresse du
  *      dossier ne s'ouvre plus ;
  *   6. elle se déconnecte, et la liste ne s'ouvre plus sans code.
@@ -43,6 +45,8 @@ const NOM = "Claire Essai";
 const CODE = "482913";
 const FOURNISSEUR = "ESSAI PIECE";
 const CLE_DE_LA_LIGNE = "e2e-piece-du-dossier-en-cours";
+const CLE_A_VERIFIER = "e2e-ligne-a-verifier";
+const RAISON = "Ce prélèvement attend sa facture";
 
 let passed = 0;
 let failed = 0;
@@ -70,7 +74,7 @@ async function main() {
   assert.ok(secret, "AUTH_SECRET manque : le code posé ne serait pas celui que le serveur compare");
 
   const nettoyer = async () => {
-    await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle = $2`, [entreprise, CLE_DE_LA_LIGNE]);
+    await pool.query(`DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND cle = ANY($2)`, [entreprise, [CLE_DE_LA_LIGNE, CLE_A_VERIFIER]]);
     await pool.query(`DELETE FROM achats_tva WHERE entreprise_id = $1 AND fournisseur = $2`, [entreprise, FOURNISSEUR]);
     await pool.query(`DELETE FROM acces_comptables WHERE entreprise_id = $1`, [entreprise]);
     await pool.query(`DELETE FROM codes_comptables WHERE email = ANY($1)`, [[EMAIL, INCONNUE]]);
@@ -82,6 +86,13 @@ async function main() {
     await pool.query(`UPDATE entreprises SET comptable_voit_en_cours = true WHERE id = $1`, [entreprise]);
   };
   await nettoyer();
+
+  // Une ligne de banque de janvier 2019, reçue AVANT l'arrêt du dossier : elle
+  // y entre, et c'est elle qu'elle vérifiera depuis son espace.
+  await pool.query(
+    `INSERT INTO mouvements_bancaires (entreprise_id, cle, jour, montant, sens, libelle, justification, relie_par, justifie_le) VALUES ($1, $2, '2019-01-15', 12.00, 'sortie', 'PRLV VERIF E2E', 'ticket_perdu', 'patron', now())`,
+    [entreprise, CLE_A_VERIFIER]
+  );
 
   // Un dossier arrêté de janvier 2019, avec son FEC : c'est ce qu'elle viendra
   // chercher.
@@ -210,6 +221,49 @@ async function main() {
 
       await p.reload({ waitUntil: "networkidle" });
       assert.ok((await p.locator('[data-atlas="journal"]').innerText()).includes(telechargement.suggestedFilename()));
+    });
+
+    // Sa réponse du 15 décembre 2026 : « il faut que la comptable puisse rejeter une ligne ».
+    await test("depuis son espace, elle rejette une ligne du dossier arrêté et renvoie ; le patron lit son rejet", async () => {
+      await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+      const dossier = c.locator('[data-atlas="dossier"]', { hasText: "Du 1ᵉʳ janvier 2019 au 31 janvier 2019" });
+      await dossier.locator('[data-atlas="verifier-ligne-a-ligne"]').click();
+      await c.waitForURL(`${BASE}/comptable/clients/${accesId}/${dossierId}/verifier`, { timeout: 15_000 });
+      assert.match(await c.locator('[data-atlas="avancement"]').innerText(), /0 sur 1/);
+      // Fermer la ramène à son client, à la place du dossier.
+      assert.equal(await c.locator('[data-atlas="fermer-apercu"]').getAttribute("href"), `/comptable/clients/${accesId}#dossier-${dossierId}`);
+
+      await c.locator('[data-atlas="ligne-du-comptable"]', { hasText: "PRLV VERIF E2E" }).locator('[data-atlas="ouvrir-justificatif"]').click();
+      await c.click('[data-atlas="rejeter"]');
+      await c.fill('[data-atlas="raison-du-rejet"]', RAISON);
+      await c.click('[data-atlas="confirmer-rejet"]');
+      assert.match(await c.locator('[data-atlas="accord"]').innerText(), new RegExp(`Rejetée : ${RAISON}`));
+      await c.locator('[data-atlas="panneau-justificatif"] button', { hasText: "Fermer" }).click();
+
+      // Le rejet est en base, sous ce dossier : c'est ce que le patron lit.
+      await c.reload({ waitUntil: "networkidle" });
+      assert.match(await c.locator('[data-atlas="ligne-du-comptable"]', { hasText: "PRLV VERIF E2E" }).innerText(), new RegExp(`Rejetée : ${RAISON}`));
+      // Pas de signature ici : l'attestation vit sur le lien.
+      assert.equal(await c.locator('[data-atlas="terminer-et-signer"]').count(), 0);
+
+      await c.click('[data-atlas="renvoyer-a-corriger"]');
+      // Son adresse est celle de sa session : rien ne la redemande.
+      assert.equal(await c.locator('[data-atlas="renvoi-comptable"] input[type="email"]').count(), 0);
+      await c.click('[data-atlas="renvoyer-a-l-artisan"]');
+      await c.locator('[data-atlas="renvoi-envoye"]').waitFor({ timeout: 15_000 });
+      assert.match(await c.locator('[data-atlas="renvoi-envoye"]').innerText(), new RegExp(`à ${EMAIL.replace(/\./g, "\\.")}`));
+      const { rows: retours } = await pool.query(`SELECT email, rejetees FROM retours_comptable WHERE dossier_id = $1`, [dossierId]);
+      assert.deepEqual(retours, [{ email: EMAIL, rejetees: 1 }]);
+
+      // Un autre onglet du patron : le sien reste sur « Votre comptable », où la suite continue.
+      const mesDossiers = await patron.newPage();
+      await mesDossiers.goto(`${BASE}/termines/comptable/dossiers`, { waitUntil: "networkidle" });
+      await allerALAnnee(mesDossiers, 2019);
+      assert.match(await mesDossiers.locator('[data-atlas="verification-du-comptable"]').innerText(), /Vérifié par votre comptable : 1 sur 1/);
+      const carte = mesDossiers.locator('[data-atlas="rejets-du-comptable"] [data-atlas="ligne-a-regarder"]');
+      assert.equal(await carte.count(), 1, "son rejet ne paraît pas chez le patron");
+      assert.match(await carte.innerText(), new RegExp(`Rejetée par votre comptable[\\s\\S]*« ${RAISON} »`));
+      await mesDossiers.close();
     });
 
     // Sa planche du 8 décembre 2026 : le client, l'exercice, puis ses dossiers.

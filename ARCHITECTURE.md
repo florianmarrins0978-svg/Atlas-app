@@ -40998,3 +40998,47 @@ dossier et annulées pendant ou après lui y sont encore au début
 **Ce qui ne les montre pas encore** : le PDF du dossier (un changement visible
 demande sa planche), et la vue « en cours » de la comptable. Le FEC et l'Excel
 les portent.
+
+## §706 : Chez la comptable, valider et rejeter depuis son espace
+
+Sa réponse du 15 décembre 2026 : *« il faut que la comptable puisse rejeter
+une ligne »*. Le bouton « Vérifier ligne à ligne » de sa planche du 8 décembre
+(`appli/soignee/comptable-acces.html`) est posé sous chaque dossier arrêté de
+la page d'un client. Il ouvre `/comptable/clients/<accès>/<dossier>/verifier`,
+l'écran même du lien (`Verification`) : Valider, Rejeter avec sa raison,
+Renvoyer à corriger, la pièce à côté.
+
+**Deux portes, un seul geste.** Le lien ouvre le dossier par l'empreinte de
+son jeton (`ouvrir`) ; son espace, par sa session, SON accès, puis le dossier
+lu sous l'entreprise ainsi posée (`ouvrirLeDossierDuCabinet`, dans
+`acces-comptables.ts`). Derrière la porte, le même code : `poserLeVerdict`,
+`renvoyer`, `lignesVerifiees`. Les verdicts se rangent par dossier et par
+ligne (`verdicts_comptable`, sans référence au lien) : le patron les lit dans
+Mes dossiers, au même endroit, quel que soit le chemin pris. Aucune migration :
+les politiques d'isolation de 0145 et 0152 suivent `app.entreprise_id`, que sa
+session pose déjà.
+
+**Le patron voit une vérification dès qu'elle a posé un verdict**
+(`VerificationDuDossier.suivie`, qui remplace `envoye`). Avant, rien ne
+paraissait tant qu'aucun lien n'était parti : un rejet posé depuis son espace
+serait resté invisible chez lui.
+
+**Ce qui reste sur le lien, et pourquoi.** L'attestation se signe et se sert
+par le jeton (`signerLAttestation`) : depuis son espace, « Terminer et signer »
+n'apparaît pas. Son adresse, au renvoi, est celle de sa session
+(`renvoyerAuCabinet`) : le champ disparaît, rien ne se garde sur l'appareil.
+Le dossier en cours ne se vérifie pas : un verdict porte sur une ligne telle
+qu'un arrêt l'a figée.
+
+**Sa pièce s'ouvre par la route de son espace** (`[dossier]/piece/[rang]`,
+`pieceDuDossier`), qui servait déjà les lignes d'un dossier arrêté à la
+recherche : une seconde route aurait été une seconde règle pour la même
+question. L'écran choisit l'adresse par sa porte (`adresseDeLaPiece`,
+`src/app/comptable/[jeton]/porte.ts`), et les lignes se mettent en forme une
+seule fois pour les deux pages (`lignesAVerifier`).
+
+**Les actions de son espace n'ont pas de rôle à exiger** : elle n'a pas de
+compte Cause. Sa session est la garde, relue à chaque appui avec son accès et
+le dossier ; l'accès et le dossier venus du navigateur désignent, ils
+n'ouvrent rien (`test-actions-gardees-db.ts`, `EXEMPTIONS`). La cadence est
+celle du lien, comptée par session.

@@ -88,7 +88,7 @@ export default async function PageMesDossiers() {
  * justification de la ligne, qui revient au comptable « corrigée ».
  */
 function verificationAffichee(v: VerificationDuDossier | undefined, tickets: TicketDeLaLigne[], enAttente: FactureARapprocher[]): DossierAffiche["verification"] {
-  if (!v || !v.envoye) return { texte: null, rejets: [] };
+  if (!v || !v.suivie) return { texte: null, rejets: [] };
   const rejets = v.rejets.map(({ ligne: l, note }): ARegarder => {
     const choix = checkUp([{ id: l.id, jour: l.jour, montant: l.montant }], tickets.map((t) => ({ id: t.id, dateAchat: t.dateAchat, totalTtc: t.totalTtc }))).get(l.id);
     const ids = choix?.genre === "relie" ? [choix.ticketId] : choix?.genre === "choix" ? choix.ticketIds : [];

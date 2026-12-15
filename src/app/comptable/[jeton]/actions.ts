@@ -9,7 +9,7 @@ import { logger } from "@/server/logger";
 import { verifierLimite, LIMITES } from "@/server/rate-limit";
 import { horsProductionReelle, sourceDuVisiteur } from "@/server/source-visiteur";
 import { SOURCE_NON_ETABLIE } from "@/lib/source-visiteur";
-import type { VerdictDuComptable } from "@/lib/pour-mon-comptable";
+import { refusDuVerdict, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 
 /**
  * LE VERDICT DU COMPTABLE — la seule écriture de sa page, ouverte SANS
@@ -22,8 +22,8 @@ export async function poserVerdictAction(
   verdict: VerdictDuComptable | null,
   note: string | null
 ): Promise<{ ok: true } | { ok: false; raison: string }> {
-  if (verdict !== null && verdict !== "valide" && verdict !== "rejete") return { ok: false, raison: "Ce choix n'est pas lisible." };
-  if (!/^[0-9a-f-]{36}$/i.test(mouvementId)) return { ok: false, raison: "Cette ligne n'est pas dans le dossier." };
+  const illisible = refusDuVerdict(verdict, mouvementId);
+  if (illisible) return { ok: false, raison: illisible };
 
   const source = await sourceDuVisiteur(horsProductionReelle());
   const seuils: Array<readonly [string, { max: number; fenetreMs: number }]> = [[`verdict-comptable:${jeton}`, LIMITES.verdictComptable]];

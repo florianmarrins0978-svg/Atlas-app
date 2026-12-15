@@ -6,7 +6,7 @@ import { colors, couleursDocument, font, surPlein, voile } from "@/lib/design-to
 import { COULEUR_CATEGORIE, NOM_CATEGORIE } from "@/lib/couleurs-comptable";
 import { avancementDeLaVerification, libellePeriode, type Categorie, type EtatDeVerification, type VerdictDuComptable } from "@/lib/pour-mon-comptable";
 import { moisSeul } from "@/lib/termines-par-mois";
-import { poserVerdictAction } from "./actions";
+import { adresseDeLaPiece, poserParLaPorte, type PorteDeLaVerification } from "./porte";
 import Icone, { type NomIcone } from "@/components/atlas/IconeTrait";
 import { useRouter } from "next/navigation";
 import { MOT_DE_LA_CONCLUSION, type Conclusion } from "@/lib/attestation-comptable";
@@ -96,21 +96,22 @@ function fondDeLaLigne(l: LigneAVerifier, ouverte: boolean): string | undefined 
 }
 
 export default function Verification({
-  jeton,
+  porte,
   titre,
   periode,
-  envoye,
+  quand,
   entreprise,
   lignes: depart,
   dossier,
   attestation,
   renvoye,
-  apercu = false,
+  fermer = null,
 }: {
-  jeton: string;
+  porte: PorteDeLaVerification;
   titre: string;
   periode: string;
-  envoye: string;
+  /** « Envoyé le 3 novembre » par le lien, « Arrêté le 2 novembre » depuis son espace. */
+  quand: string;
   entreprise: string;
   lignes: LigneAVerifier[];
   dossier: { du: string; au: string; empreinte: string };
@@ -118,8 +119,12 @@ export default function Verification({
   attestation: { conclusion: Conclusion; signee: string; aJour: boolean } | null;
   /** « Renvoyé le 27 octobre. », le dernier renvoi à corriger, ou rien. */
   renvoye: string | null;
-  /** Ouverte par le patron pour voir ce que voit son comptable : un bouton Fermer le ramène à ses dossiers. */
-  apercu?: boolean;
+  /**
+   * Où mène le bouton Fermer : les dossiers du patron qui regarde ce que voit
+   * son comptable, ou le client qu'elle a quitté. Rien pour le lien nu : le
+   * comptable n'a rien à fermer (sa remarque du 27 octobre 2026).
+   */
+  fermer?: string | null;
 }) {
   const router = useRouter();
   const [signer, setSigner] = useState(false);
@@ -160,7 +165,7 @@ export default function Verification({
     setLignes((ls) => ls.map((l) => (l.id === id ? { ...l, verification: etatApres(l.verification, verdict, texte) } : l)));
     ensuite?.();
     demarrer(async () => {
-      const r = await poserVerdictAction(jeton, id, verdict, texte);
+      const r = await poserParLaPorte(porte, id, verdict, texte);
       if (!r.ok) {
         setLignes((ls) => ls.map((l) => (l.id === id ? { ...l, verification: avant.verification } : l)));
         setRefus(r.raison);
@@ -190,8 +195,8 @@ export default function Verification({
     <div className="flex min-h-dvh items-start" style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body }}>
       <main className="min-w-0 flex-1 px-4 pb-12 pt-5 md:px-6 lg:px-8 lg:pt-6" data-atlas="verification-comptable">
         <div className="mx-auto max-w-[1116px]">
-          {apercu && (
-            <Link href="/termines/comptable/dossiers" className="-ml-2 mb-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[15px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }} data-atlas="fermer-apercu">
+          {fermer && (
+            <Link href={fermer} className="-ml-2 mb-2 inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-[15px] font-medium" style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }} data-atlas="fermer-apercu">
               <Icone nom="croix" taille={19} epaisseur={2} />
               Fermer
             </Link>
@@ -201,7 +206,7 @@ export default function Verification({
               {titre}
             </h1>
             <span className="text-[14px] md:whitespace-nowrap" style={{ color: colors.inkSoft }}>
-              {envoye}
+              {quand}
             </span>
           </div>
           <p className="mt-1.5 text-[15px]" style={{ color: colors.inkSoft }}>
@@ -320,9 +325,9 @@ export default function Verification({
             sur le dossier entier. Signée et rien n'a bougé depuis, la barre dit
             la conclusion et donne le PDF ; un verdict changé la rend à signer.
           */}
-          {!ligne && tout.total > 0 && (tout.verifiees === tout.total || tout.rejetees > 0) && (
+          {!ligne && tout.total > 0 && ((tout.verifiees === tout.total && porte.par === "lien") || tout.rejetees > 0) && (
             <div className="sticky bottom-0 -mx-4 mt-4 px-4 pb-[max(16px,env(safe-area-inset-bottom))] pt-3 md:-mx-6 md:px-6" style={{ background: `linear-gradient(to top, ${colors.cream} 78%, ${voile(colors.cream, 0)})` }} data-atlas="fin-de-verification">
-              {tout.verifiees === tout.total && attestation?.aJour ? (
+              {tout.verifiees === tout.total && attestation?.aJour && porte.par === "lien" ? (
                 <div className="flex items-center gap-3 rounded-[14px] py-1 pl-4 pr-2" style={{ backgroundColor: colors.card }} data-atlas="attestation-signee">
                   <span className="min-w-0 flex-1 py-2 text-[14px]" style={{ color: colors.inkSoft }}>
                     <b className="block text-[15px] font-semibold" style={{ color: colors.ink }}>
@@ -330,13 +335,14 @@ export default function Verification({
                     </b>
                     {attestation.signee}
                   </span>
-                  <BoutonTelechargerDocument fichier={`/comptable/${jeton}/attestation/pdf`} nom="Attestation de vérification.pdf" className="flex min-h-[44px] items-center px-2 text-[15px] font-medium" style={{ color: colors.ink }}>
+                  <BoutonTelechargerDocument fichier={`/comptable/${porte.jeton}/attestation/pdf`} nom="Attestation de vérification.pdf" className="flex min-h-[44px] items-center px-2 text-[15px] font-medium" style={{ color: colors.ink }}>
                     Télécharger
                   </BoutonTelechargerDocument>
                 </div>
               ) : (
                 <div className="mx-auto flex w-full max-w-[560px] flex-col gap-2">
-                  {tout.verifiees === tout.total && (
+                  {/* L'attestation vit sur le lien, qui la signe et la sert : depuis son espace, elle n'existe pas encore. */}
+                  {tout.verifiees === tout.total && porte.par === "lien" && (
                     <button type="button" onClick={() => setSigner(true)} className="flex min-h-[56px] w-full items-center justify-center rounded-full px-5 text-[17px] font-semibold" style={{ backgroundColor: colors.plein, color: surPlein }} data-atlas="terminer-et-signer">
                       Terminer et signer
                     </button>
@@ -363,7 +369,7 @@ export default function Verification({
 
       {renvoyer && (
         <Renvoi
-          jeton={jeton}
+          porte={porte}
           entreprise={entreprise}
           lignes={lignes
             .filter((l) => l.verification.etat === "rejete")
@@ -373,9 +379,9 @@ export default function Verification({
         />
       )}
 
-      {signer && (
+      {signer && porte.par === "lien" && (
         <Attestation
-          jeton={jeton}
+          jeton={porte.jeton}
           entreprise={entreprise}
           du={dossier.du}
           au={dossier.au}
@@ -426,7 +432,7 @@ export default function Verification({
                 </span>
               </div>
 
-              <Piece key={ligne.id} jeton={jeton} ligne={ligne} entreprise={entreprise} />
+              <Piece key={ligne.id} adresse={adresseDeLaPiece(porte, ligne.id)} ligne={ligne} entreprise={entreprise} />
 
               {ligne.ecart && (
                 <p className="mt-3.5 flex items-start gap-2 text-[14px] font-medium" style={{ color: ligne.ecart.signale ? colors.carteAmbreTexte : colors.inkSoft }} data-atlas="ecart-de-la-piece">
@@ -661,11 +667,10 @@ function Accord({ etat, demandeRouge }: { etat: EtatDeVerification; demandeRouge
  * points à glisser ne disaient pas qu'une photo attendait. L'origine reste
  * montée, cachée, pour que l'onglet l'ouvre sans attendre.
  */
-function Piece({ jeton, ligne, entreprise }: { jeton: string; ligne: LigneAVerifier; entreprise: string }) {
+function Piece({ adresse, ligne, entreprise }: { adresse: string; ligne: LigneAVerifier; entreprise: string }) {
   const [vue, setVue] = useState<"reconstituee" | "origine">("reconstituee");
   const p = ligne.piece;
   const original = (p.genre === "ticket" || p.genre === "facture" || p.genre === "hors_atlas") && p.original ? p.original : null;
-  const adresse = `/comptable/${jeton}/piece/${ligne.id}`;
 
   const reconstituee = <Reconstituee piece={p} entreprise={entreprise} />;
   if (!original) return <div className="mt-3.5 flex justify-center">{reconstituee}</div>;
@@ -701,8 +706,8 @@ function Piece({ jeton, ligne, entreprise }: { jeton: string; ligne: LigneAVerif
           </div>
         ) : (
           <div className="flex justify-center rounded-lg p-3" style={{ backgroundColor: voile(colors.ink, 0.08) }}>
-            {/* Une photo servie par la route du jeton : `next/image` la ferait
-                passer par l'optimiseur, qui n'a pas le jeton. */}
+            {/* Une photo servie par la route du jeton ou de sa session : `next/image`
+                la ferait passer par l'optimiseur, qui n'a ni l'un ni l'autre. */}
             <img src={adresse} alt="Pièce d’origine" className="max-h-[60dvh] max-w-full rounded" data-atlas="original" />
           </div>
         )}

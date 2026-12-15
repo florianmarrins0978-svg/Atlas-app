@@ -1,5 +1,11 @@
 # Reprendre le travail
 
+## CHEZ LA COMPTABLE, VALIDER ET REJETER DEPUIS SON ESPACE (15 décembre 2026)
+
+**Où vit la règle :** `src/server/repositories/verification-comptable.ts`. Deux portes ouvrent le même dossier : le lien (`ouvrir`, par le jeton) et son espace (`ouvrirLeDossierDuCabinet`, dans `acces-comptables.ts` : session, accès, dossier). Derrière, un seul code : `poserLeVerdict`, `renvoyer`, `lignesVerifiees`. À l'écran, `Verification` et `Renvoi` reçoivent une `porte` (`src/app/comptable/[jeton]/porte.ts`) qui choisit l'action et l'adresse des pièces ; les lignes se mettent en forme dans `lignes-a-verifier.ts` pour les deux pages.
+
+**Les pièges :** un geste nouveau de vérification s'écrit derrière la porte, jamais dans un `...ParJeton` ou un `...AuCabinet` (deux copies divergeraient) ; Mes dossiers montre une vérification quand `suivie` est vrai (un lien parti OU un verdict posé), pas seulement `envoye` ; l'attestation ne vit que sur le lien. Suites : `test-acces-comptables-db.ts` (le geste, le patron qui lit, six refus d'isolation, le retrait), `test-acces-comptable-e2e.ts` (le parcours des deux côtés).
+
 ## UN RÈGLEMENT RETIRÉ APRÈS L'ARRÊT S'ANNULE AU DOSSIER SUIVANT (15 décembre 2026)
 
 **Où vit la règle :** `src/lib/ecritures-correctives.ts` (pure : quel dossier reçoit une correction, ce que sa caisse reprend, si un virement attend sa facture, le libellé), les écritures dans `ecrituresDuDossier` (`src/lib/fec-import.ts`), le geste dans `retirerPaiementDans`, `delierLeVirementDans`, `noterLeVirementDans` et `remettrePaiement` (`src/server/repositories/paiements-facture.ts`). Les corrections se NOTENT au geste (table `ecritures_correctives`, migration 0237) : ne pas les recalculer à la composition, l'état d'un règlement au jour d'un arrêt passé ne se retrouve plus.

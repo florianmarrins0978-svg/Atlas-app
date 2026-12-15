@@ -746,6 +746,17 @@ export function etatDeVerification(
   return verdict.verdict === "valide" ? { etat: "valide" } : { etat: "rejete", note: verdict.note, avaitValide: verdict.avaitValide };
 }
 
+/**
+ * Un verdict venu du navigateur, relu avant d'ouvrir aucune porte : le choix
+ * doit en être un, la ligne doit avoir la forme d'un identifiant. Le reste
+ * (la ligne est-elle DANS le dossier) se décide derrière la porte.
+ */
+export function refusDuVerdict(verdict: unknown, mouvementId: unknown): string | null {
+  if (verdict !== null && verdict !== "valide" && verdict !== "rejete") return "Ce choix n'est pas lisible.";
+  if (typeof mouvementId !== "string" || !/^[0-9a-f-]{36}$/i.test(mouvementId)) return "Cette ligne n'est pas dans le dossier.";
+  return null;
+}
+
 /** La raison d'un rejet, propre : rien d'écrit reste rien, jamais une chaîne vide. */
 export function noteDuRejet(texte: string | null | undefined): string | null {
   const propre = (texte ?? "").replace(/\s+/g, " ").trim().slice(0, 1000);
