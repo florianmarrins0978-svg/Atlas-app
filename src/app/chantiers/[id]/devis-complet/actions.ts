@@ -32,6 +32,7 @@ import { reponsesSousLesLignes } from "@/lib/reponses-sous-le-travail";
 import { listerPrestationsDuDevis } from "@/server/repositories/prestations";
 import { noterRetenu } from "@/server/repositories/termes-metier";
 import { apprendrePrixGrille } from "@/server/services/apprendre-grille";
+import { apprendreTarif } from "@/server/services/apprendre-tarif";
 import { mettreAJourAdresseChantier } from "@/server/repositories/chantiers";
 import {
   mettreAJourEnTeteDevis,
@@ -179,6 +180,21 @@ export async function majLigneAction(
       });
     } catch {
       // Même règle : l'apprentissage ne gêne pas le travail.
+    }
+
+    // **Et une tâche qu'elle ne connaît pas devient un tarif** (sa demande du
+    // 15 décembre 2026 : *« je mets 50 € du mètre carré ; à chaque fois qu'il y
+    // a une tâche qu'elle ne connaît pas, elle crée une catégorie avec un
+    // prix »*). La ligne que la base vient de rendre, pas ce que l'écran a
+    // envoyé : quantité, unité et prix y sont ceux qui sont enregistrés.
+    try {
+      await apprendreTarif(ctx, ligne);
+    } catch (err) {
+      // Même règle, mais dite : un tarif qui ne naît pas sans un mot ne se
+      // diagnostique pas (`AGENTS.md`).
+      logger.warn("Tarif non appris depuis la ligne du devis", {
+        erreur: err instanceof Error ? err.message : String(err),
+      });
     }
   }
 

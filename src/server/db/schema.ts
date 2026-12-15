@@ -1473,6 +1473,12 @@ export const tarifs = pgTable(
     intitule: text("intitule").notNull(),
     prix: numeric("prix", { precision: 10, scale: 2 }).notNull(), // correction v2 §4 : Decimal, jamais Float
     unite: text("unite"),
+    /**
+     * `devis` : né du prix qu'il a écrit sur une ligne du devis (migration
+     * 0233, sa demande du 15 décembre 2026). Un devis suivant le corrige.
+     * NULL : posé par lui, ou d'avant ; aucun devis ne le touche.
+     */
+    origine: text("origine", { enum: ["devis"] }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),

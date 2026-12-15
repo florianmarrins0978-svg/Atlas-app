@@ -1,7 +1,7 @@
 import Decimal from "decimal.js";
 import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-client";
 import { rangerParNom } from "./bandes-clients";
-import { tarifsCorrespondants } from "./tarifs-correspondants";
+import { tarifsCorrespondants, tarifsLesPlusPrecis } from "./tarifs-correspondants";
 import { tarifAvecSonHomme } from "./main-oeuvre-dictee";
 import { enEuros } from "./euros";
 
@@ -442,7 +442,10 @@ export function prixDUneLigneDictee(
     repondent.length > 1 && hommesDictes !== null
       ? repondent.filter((t) => tarifAvecSonHomme(t.intitule) === hommesDictes)
       : [];
-  const tarifs = selonLesHommes.length === 1 ? selonLesHommes : repondent;
+  // Sa règle des hommes d'abord, puis le plus précis (`tarifsLesPlusPrecis`) :
+  // « Pose de pavé granit », né d'un prix changé, ne rend pas « à chiffrer »
+  // la ligne de granit.
+  const tarifs = tarifsLesPlusPrecis(texte, selonLesHommes.length === 1 ? selonLesHommes : repondent);
   if (tarifs.length === 1) {
     const t = tarifs[0];
     const parSonUnite =

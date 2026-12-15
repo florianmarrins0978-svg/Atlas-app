@@ -1,5 +1,30 @@
 # Prochaines tâches
 
+## ✅ UN PRIX DE HAIE PAR ESSENCE, ET UNE TÂCHE INCONNUE DEVENUE TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`ARCHITECTURE.md` §691 et §692, migration 0233. Une seule batterie pour les deux lots, sur son « oui » : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125). Écrans regardés : son geste joué au navigateur (« Pose de pavé, 30 m² à 50 € » crée le tarif à 50 € le m², visible dans Mes tarifs) ; Mes prix montre les essences sous le prix général.
+
+## ⏳ UNE PLANCHE À REGARDER : ENVOYER PAR WHATSAPP (15 décembre 2026)
+
+Sa demande : un devis envoyé par WhatsApp doit compter comme envoyé et se
+ranger dans la fiche du client. Le devis s'y range déjà à l'appui d'« Envoyer
+le devis » ; ce qui manque, c'est le canal. Et une facture pas encore envoyée
+peut sortir par « Télécharger » sans être rangée (la fiche ne liste que les
+factures émises) : son choix, « Télécharger l'envoie d'abord ».
+`appli/envoyer-par-whatsapp.html`, figée par
+`appli/scripts/envoyer-par-whatsapp/`. **Rien n'est codé.** Sur son « oui »,
+deux lots à part, niveau 3 (argent) :
+
+1. **le canal WhatsApp** : migration en extension seule (les CHECK de
+   `envois_devis.canal`, `envois_factures.canal`, `clients.canal_communication`
+   et des dates du mois), `CanalClient` (`src/lib/message-client.ts`), un lien
+   `https://wa.me/33…?text=…`, `ChoixCanal`, `EnvoiAuClient`,
+   `TransmettreAuClient`. À lui demander : le contrat d'entretien et les dates
+   du mois suivent-ils ?
+2. **« Envoyer en PDF »** : `BoutonTelechargerDocument` avec `avant`, comme
+   « Télécharger pour Chorus Pro » (`FactureClient.tsx`, `arreterPourChorus`),
+   et le nom du fichier de la facture émise.
+
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 
 Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a

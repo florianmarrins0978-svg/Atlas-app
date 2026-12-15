@@ -40220,6 +40220,129 @@ l'adresse de la porte s'ouvre ailleurs que sur sa machine
 Cause enverrait un lien `localhost` au comptable (`TODO.md`).
 
 
+## §691 : Un prix de haie par essence, et le général pour ce qui n'en a pas
+
+**Sa demande du 15 décembre 2026**, devant « Tailler une haie, 15,00 € d'un
+devis » pris sur son devis de photinia : *« une taille de haie de Photinia et
+une taille de haie de cyprès ou de thuya ou de laurier ne sera sûrement pas le
+même prix. Donc ce qui serait bien, c'est qu'à chaque fois, il crée une
+catégorie. Photinia, 15 € du mètre linéaire. Et puis si un jour je fais un
+devis avec une haie de thuya, il peut me proposer le prix de Photinia. Mais si
+moi je change et que je mets 20 €, il recréera une catégorie. »*
+
+| case | ce qu'elle porte |
+|---|---|
+| `ml|Photinia` | le prix de SON essence, né du premier prix de haie qu'il écrit sur un devis qui la nomme |
+| `ml` | le général : le dernier prix de haie écrit sur un devis, ou celui qu'il a posé à la main |
+
+**Le devis propose** le prix de l'essence, sinon le général, et dit lequel
+(« de la catégorie Photinia », « Thuya n'a pas encore le sien »). Une essence
+sans prix n'emprunte **jamais** celui d'une autre : choisir laquelle lui
+ressemble serait deviner. **Un devis apprend** dans la case de l'essence et
+dans le général ; un général posé à la main ne bouge pas (`setWhere` de
+`poserPrixGrille`, inchangé).
+
+**L'essence vient de `prestations.espece`**, que la dictée remplit quand il la
+prononce, lue dans les seuls travaux de la ligne (`prestationsDeLaLigne`), et
+parmi eux ceux de nature haie. Deux essences sur une ligne : aucune. Jamais une
+lecture du libellé (`comparabilite-prix.ts`, même règle). « Thuyas » et
+« thuya » sont la même catégorie (`cleEssence` : accents, casse, pluriel par
+mot) ; la case garde le mot du premier devis.
+
+**Pourquoi l'essence vit dans la clé de la case**, sans colonne ni axe : une
+catégorie n'existe que par son prix. L'effacer dans les réglages efface la
+ligne, donc la catégorie. Pas de migration, donc rien à étendre puis
+contracter. `celluleDeNature` reconnaît une clé `ml|…` sous la seule grille de
+la haie, et seulement si elle est exactement celle que `celluleEssence`
+fabrique : une clé forgée (« ml|photinia », « ml|A|B », 200 caractères)
+n'écrit nulle part.
+
+**Écarté** : une liste fermée d'essences dans le code (elle manquerait
+l'éléagnus de quelqu'un, et l'appli sert tous les artisans) ; un axe « essence »
+dans `tranches_grille` (une migration et toutes les signatures des axes pour un
+mot que la clé porte déjà) ; retrouver après coup l'essence de ses devis passés
+(rien n'est réécrit dans sa base : la catégorie naît au prochain prix touché).
+
+À l'écran, les catégories se lisent sous « Prix du mètre linéaire », au même
+dessin que les autres cases, par ordre alphabétique ; la ligne générale garde
+sa place et son texte. Suites : `test-haie-par-essence.ts` (vue rouge avant la
+règle), `test-haie-par-essence-db.ts` (son exemple dans l'ordre, par la ligne
+du devis).
+
+## §692 : Une tâche que Cause ne connaît pas devient un tarif, à son prix
+
+**Sa demande du 15 décembre 2026**, après les haies (§691) : *« Je fais un
+devis, pose de pavé, et je mets 50 € du mètre carré. Ça serait bien qu'elle
+crée des catégories à chaque fois. À chaque fois qu'il y a une tâche qu'elle ne
+connaît pas, elle crée une catégorie avec un prix. »*
+
+**La catégorie est un tarif de « Mes tarifs »**, pas une case de grille : les
+tarifs portent déjà un nom, un prix et une unité, se lisent par leur nom sur la
+dictée suivante (`tarifsCorrespondants`), et s'éditent dans l'écran qu'il
+connaît. Le prix qu'il écrit sur une ligne du devis (`modifierLigne`, à côté de
+`apprendrePrixGrille`) passe par `tarifDepuisLaLigne` (`src/lib/tarif-depuis-devis.ts`) :
+
+| la ligne | ce qui se passe |
+|---|---|
+| une tâche sans tarif à ce nom | **un tarif naît**, au prix à l'unité de la ligne (50 € le m², jamais le total) ; une chose sans unité, un forfait ; des choses comptées sans unité, « unité » |
+| un tarif né d'un devis, au même nom | il **suit** le dernier prix écrit |
+| un tarif qu'il a posé, ou retouché, lui-même | **rien** : sa décision ne se réécrit pas |
+| un tarif qu'il a retiré | **rien** : il ne revient pas |
+| une nature de grille (haie, abattage…), de la main d'œuvre, un prix d'achat, un forfait de lignes, plusieurs travaux, un libellé en liste | **rien** : chacun a déjà sa place |
+| un devis écrit par un commercial ou un salarié | **pareil** : sa réponse du même jour, *« si c'est un devis qui a été créé, il faut quand même que ça crée un tarif »*. Mes tarifs, dans Réglages, reste au patron |
+
+**Ce qui distingue « né d'un devis » de « posé par lui »** : la colonne
+`tarifs.origine` (migration 0233, expand seul : nullable, `NULL` pour tout ce
+qui existe). `modifierTarif` la remet à `NULL` : un tarif qu'il touche devient
+le sien. `corrigerTarifAppris` ne touche que `origine = 'devis'` et non
+supprimé, dans sa clause même : la règle pure décide, la requête l'interdit
+encore. Le nom se compare par `normaliserPourRecherche` (« Pose de pavés »
+retrouve « Pose de pavé »), et la parenthèse de quantité tombe (« Pose de pavé
+(20 m²) »).
+
+**Le plus précis l'emporte** (`tarifsLesPlusPrecis`). « Pose de pavé granit »,
+né d'un prix changé, répond aussi à la ligne « Pose de pavé », et inversement :
+
+| la ligne | ce qu'elle prend |
+|---|---|
+| « Pose de pavé granit » | le granit, qui contient l'autre |
+| « Pose de pavé », « Pose de pavé béton » | « Pose de pavé » : le granit dit un mot que la ligne n'a pas dit |
+| « pavé » | rien, il choisit : aucun tarif n'est nommé en entier |
+
+C'est la règle des haies, le même jour : l'essence qui a son prix le prend, les
+autres prennent le général. **Elle ne fait qu'ôter une hésitation, jamais
+changer un prix** : une ligne à laquelle un seul tarif répondait garde le même.
+La règle prudente (ne trancher que si la ligne nomme TOUS les tarifs) a été
+écrite puis écartée : chaque variante apprise (« Évacuation des déchets verts »)
+rendait « à chiffrer » la ligne générique (« Évacuation ») qui avait son prix.
+Elle ne tranche **jamais** entre un engin seul et l'engin avec son homme : ce
+choix reste à sa règle des hommes (sa règle du 21 octobre 2026, `prixDUneLigneDictee`).
+
+**La garde « plusieurs tarifs » du devis dicté juge travail par travail**
+(`tarifsDUneLigne`, `propositionDeVente`). Elle comptait tous les tarifs du
+devis ensemble : pavé et bordures, chacun le sien, passaient pour deux tarifs
+en concurrence, et le devis restait sans une ligne. Le lot rendait ce cas
+courant ; seuls des tarifs qui répondent au même travail se disputent
+désormais. Le bilan de l'année (`vos-prix.ts`) lit la même fonction.
+
+**Changé dans les suites existantes, et pourquoi** : `test-prix-achat`
+(« ciment » face à « Ciment » et « Ciment colle ») et `test-proposition-prix`
+(« Élagage » face à « Élagage » et « Élagage haute tige ») défendaient
+l'hésitation avec un exemple que la règle tranche désormais. Elles la
+défendent avec deux tarifs qu'aucune ligne ne nomme en entier, et la première
+vérifie aussi le choix nouveau.
+
+**Écarté** : une table de catégories à part (un second « Mes tarifs », et deux
+règles de rapprochement) ; faire revenir un tarif retiré (il l'a retiré). La
+première version n'apprenait que des devis du patron ; il l'a corrigée le
+jour même, et la suite base l'a vue rouge avant le retrait de la condition.
+
+Suites : `test-tarif-depuis-devis.ts` (rouge avant la règle, puis rouge sur la
+règle prudente pour la ligne générique), `test-tarif-depuis-devis-db.ts` (son
+exemple dans l'ordre, par la ligne du devis ; le devis à deux tâches, vu rouge
+contre l'ancienne garde ; le commercial, vu rouge avant le retrait). Mise à jour
+de `docs/QUESTIONS.md` §16 sur son accord du 15 décembre 2026.
+
 ## §693 : Le comptable regarde le dossier en cours avec les lectures de l'arrêt
 
 **Sa demande du 15 décembre 2026** : *« ce qui serait bien, c'est qu'il puisse

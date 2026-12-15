@@ -183,9 +183,13 @@ async function main() {
   // === 4. Tarifs ambigus ===================================================
 
   await test("Plusieurs tarifs correspondants : aucun choix automatique, tous exposés", async () => {
+    // Aucun des deux n'est nommé en entier par la prestation. (« Élagage » face
+    // à son tarif « Élagage » et à « Élagage haute tige » ne l'est plus depuis
+    // le 15 décembre 2026 : la ligne nomme « Élagage », `tarifsLesPlusPrecis`.)
     const chantier = await chantiersRepo.creerChantier(A, { nom: "Chantier ambigu" });
-    await prestationsRepo.ajouterPrestation(A, chantier.id, "Élagage");
-    await tarifsRepo.creerTarif(A, { intitule: "Élagage haute tige", prix: "700.00" });
+    await prestationsRepo.ajouterPrestation(A, chantier.id, "Débroussaillage");
+    await tarifsRepo.creerTarif(A, { intitule: "Débroussaillage léger", prix: "300.00" });
+    await tarifsRepo.creerTarif(A, { intitule: "Débroussaillage dense", prix: "600.00" });
 
     const p = await preparerPropositionPrix(A, chantier.id);
     assert.equal(p!.origine, "tarifs_ambigus");

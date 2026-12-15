@@ -10,6 +10,7 @@ import {
   type LigneDeFactureDuForfait,
 } from "../src/lib/lier-en-forfait";
 import { mainDoeuvreDesLignes } from "../src/lib/main-doeuvre-devis";
+import { formeDuLibelle, texteDeLaForme } from "../src/lib/mise-en-forme";
 
 /**
  * LIER DES LIGNES EN UN FORFAIT : la règle, sans base ni navigateur.
@@ -118,6 +119,98 @@ cas("la virgule du clavier se lit comme en base", () => {
   const r = forfaitDesLignes([{ ...taille, prixUnitaire: "12,5" }, evacuation], "20.00");
   assert.ok(r.ok);
   assert.equal(r.forfait.prixUnitaire, "680.00");
+});
+
+// ─── La mise en forme suit les lignes liées ────────────────────────────────
+// Sa capture du 15 décembre 2026 : « Cyprès : » était en gras sur sa ligne,
+// et le forfait l'a rendu en texte simple. Le texte était gardé, sa forme
+// jetée : `forfaitDesLignes` ne rendait qu'un libellé.
+
+const cypres = {
+  id: "cy",
+  libelle: "Cyprès :\nAbattage par démontage des trois cyprès côté garage",
+  miseEnForme: {
+    blocs: [
+      { bouts: [{ texte: "Cyprès :", gras: true }] },
+      { bouts: [{ texte: "Abattage par démontage des trois cyprès côté garage" }] },
+    ],
+  },
+  quantite: "1",
+  prixUnitaire: "800",
+  tauxTva: null,
+};
+const chene = { id: "ch", libelle: "Abattage d'un chêne mort", quantite: "1", prixUnitaire: "200", tauxTva: null };
+
+cas("le gras d'une ligne liée reste en gras dans le forfait", () => {
+  const r = forfaitDesLignes([cypres, chene], "20.00");
+  assert.ok(r.ok, !r.ok ? r.raison : "");
+  assert.equal(r.forfait.libelle, "Cyprès :\nAbattage par démontage des trois cyprès côté garage\nAbattage d'un chêne mort");
+  assert.deepEqual(r.forfait.miseEnForme, {
+    blocs: [
+      { bouts: [{ texte: "Cyprès :", gras: true }] },
+      { bouts: [{ texte: "Abattage par démontage des trois cyprès côté garage" }] },
+      { bouts: [{ texte: "Abattage d'un chêne mort" }] },
+    ],
+  });
+  assert.deepEqual(formeDuLibelle(r.forfait.libelle, r.forfait.miseEnForme), r.forfait.miseEnForme);
+});
+
+cas("la forme d'une ligne placée après une ligne simple garde sa place", () => {
+  const r = forfaitDesLignes([chene, cypres], "20.00");
+  assert.ok(r.ok);
+  assert.ok(r.forfait.miseEnForme);
+  assert.deepEqual(r.forfait.miseEnForme.blocs[1], { bouts: [{ texte: "Cyprès :", gras: true }] });
+  assert.equal(texteDeLaForme(r.forfait.miseEnForme), r.forfait.libelle);
+});
+
+cas("une description bordée d'espaces garde sa forme une fois rognée", () => {
+  const r = forfaitDesLignes(
+    [
+      {
+        ...cypres,
+        libelle: "\n Cyprès :\nAbattage  ",
+        miseEnForme: { blocs: [{ bouts: [] }, { bouts: [{ texte: " Cyprès :", gras: true }] }, { bouts: [{ texte: "Abattage  " }] }] },
+      },
+      chene,
+    ],
+    "20.00"
+  );
+  assert.ok(r.ok);
+  assert.equal(r.forfait.libelle, "Cyprès :\nAbattage\nAbattage d'un chêne mort");
+  assert.ok(r.forfait.miseEnForme);
+  assert.deepEqual(r.forfait.miseEnForme.blocs[0], { bouts: [{ texte: "Cyprès :", gras: true }] });
+  assert.equal(texteDeLaForme(r.forfait.miseEnForme), r.forfait.libelle);
+});
+
+cas("une liste à puces reste une liste dans le forfait", () => {
+  const r = forfaitDesLignes(
+    [{ ...chene, id: "p", libelle: "Taille\nRamassage", miseEnForme: { blocs: [{ liste: "puces", bouts: [{ texte: "Taille" }] }, { liste: "puces", bouts: [{ texte: "Ramassage" }] }] } }, chene],
+    "20.00"
+  );
+  assert.ok(r.ok);
+  assert.ok(r.forfait.miseEnForme);
+  assert.equal(r.forfait.miseEnForme.blocs[0].liste, "puces");
+  assert.equal(r.forfait.miseEnForme.blocs[2].liste, undefined);
+});
+
+cas("une forme qui ne redonne plus son texte ne s'applique pas : le texte gagne", () => {
+  const r = forfaitDesLignes([{ ...cypres, libelle: "Cyprès réécrit par la dictée" }, chene], "20.00");
+  assert.ok(r.ok);
+  assert.equal(r.forfait.miseEnForme, null);
+});
+
+cas("sans aucune forme sur les lignes, le forfait n'en porte pas", () => {
+  const r = forfaitDesLignes([taille, evacuation], "20.00");
+  assert.ok(r.ok);
+  assert.equal(r.forfait.miseEnForme, null);
+});
+
+cas("la ligne de main d'œuvre sans description garde sa place dans la forme", () => {
+  const r = forfaitDesLignes([cypres, { ...mo, tauxTva: null }], "20.00");
+  assert.ok(r.ok);
+  assert.ok(r.forfait.miseEnForme);
+  assert.equal(texteDeLaForme(r.forfait.miseEnForme), r.forfait.libelle);
+  assert.deepEqual(r.forfait.miseEnForme.blocs.at(-1), { bouts: [{ texte: "Main d’œuvre" }] });
 });
 
 cas("le forfait prend la place de la première ligne choisie, les autres s'en vont", () => {

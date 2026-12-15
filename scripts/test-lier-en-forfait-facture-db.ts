@@ -184,6 +184,26 @@ async function main() {
     );
   });
 
+  await essai("le gras d'une ligne reste en gras sur le forfait, délier le rend à sa ligne", async () => {
+    // Sa capture du 15 décembre 2026 : « Cyprès : » en gras, perdu au forfait.
+    const ch = await chantiersRepo.creerChantier(ctx, { nom: "Mise en forme", clientId: client.id });
+    const fac = await creerFactureSansDevis(ctx, ch.id, MAINTENANT);
+    const cypres = await poser(fac.id, "Cyprès :\nAbattage des trois cyprès", "1", "800");
+    const chene = await poser(fac.id, "Abattage d'un chêne mort", "1", "200");
+    const forme = { blocs: [{ bouts: [{ texte: "Cyprès :", gras: true }] }, { bouts: [{ texte: "Abattage des trois cyprès" }] }] };
+    const m = await majLigneDeFacture(ctx, fac.id, cypres, { libelle: "Cyprès :\nAbattage des trois cyprès", miseEnForme: forme });
+    assert.ok(m.ok, m.ok ? "" : m.raison);
+    const fait = await lierEnForfaitSurLaFacture(ctx, fac.id, [cypres, chene]);
+    assert.ok(fait.ok, fait.ok ? "" : fait.raison);
+    const [f] = (await getFacturePourChantier(ctx, ch.id))!.lignes;
+    assert.deepEqual(f.miseEnForme, { blocs: [...forme.blocs, { bouts: [{ texte: "Abattage d'un chêne mort" }] }] });
+    const rendu = await delierLeForfaitDeLaFacture(ctx, fac.id, f.id);
+    assert.ok(rendu.ok, rendu.ok ? "" : rendu.raison);
+    const [revenue, simple] = (await getFacturePourChantier(ctx, ch.id))!.lignes;
+    assert.deepEqual(revenue.miseEnForme, forme);
+    assert.equal(simple.miseEnForme, null);
+  });
+
   console.log("\n=== Une facture partie ===\n");
 
   await essai("une facture arrêtée ne se lie ni ne se délie plus", async () => {

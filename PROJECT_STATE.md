@@ -1,5 +1,13 @@
 # État du projet
 
+## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Sa demande, juste après les haies : « pose de pavé, 50 € du m² » écrit sur un devis crée le tarif « Pose de pavé, 50 € le m² » dans Mes tarifs, et le devis suivant le reprend. Un tarif né d'un devis suit le dernier prix écrit ; celui qu'il a posé ou retouché ne bouge jamais ; un tarif retiré ne revient pas ; le devis d'un commercial apprend aussi. Un nom plus précis fait sa catégorie (« Pose de pavé granit »), et la ligne prend le tarif qu'elle nomme. La garde « plusieurs tarifs » du devis dicté juge travail par travail. Migration 0233 (expand seul). `ARCHITECTURE.md` §692. Règles pures et suites base vertes (rouges d'abord), types, lint et gardes verts. Une seule batterie pour les deux lots : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125).
+
+## UN PRIX DE HAIE PAR ESSENCE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Sa demande : une catégorie par essence (« Photinia, 15 € du mètre linéaire »), le prix de photinia proposé à une haie de thuya tant que le thuya n'a pas le sien, et une catégorie neuve dès qu'il change le prix. Le devis apprend dans l'essence et dans le général, propose l'essence d'abord, et dit quand le prix est emprunté. Réglages, Mes prix : les catégories sous « Prix du mètre linéaire ». `ARCHITECTURE.md` §691. Règle pure verte (16 sur 16, rouge d'abord) ; types, lint et contrôles de garde verts ; suite base verte ; Mes prix regardé. Livré avec le lot des tarifs, même batterie.
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS UNE ERREUR
 
 Sa demande : *« Faut 0 erreur ! »*. `test-devis-complet-e2e` lisait la base à heure fixe pendant que le devis enregistre ses cases l'une après l'autre : elle attend désormais en base ce qu'elle affirme (reproduit en ralentissant les envois, aucune case perdue). `test-main-oeuvre-sur-une-ligne-e2e` attendait une carte que sa règle des trois choix retenus ne montrait plus : `oublierLeChoixDeMainOeuvre` (`scripts/_main-oeuvre-e2e.ts`). `docs/rouges-du-devis-dans-la-batterie.md`.
