@@ -271,7 +271,7 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 | | |
 |---|---|
 | éprouvé | `test-acces-comptables-db.ts` 23 sur 23, sous `atlas_app` (vu rouge en retirant le réglage, puis en faisant partir l'en cours du 1er janvier) ; `test-acces-comptable.ts` 17 sur 17 (vu rouge en forçant « sans pièce » à faux) ; contrôles statiques verts |
-| joué | les 9 suites navigateur de la comptabilité, 9 sur 9 ; la batterie entière sur son « oui » du 15 décembre (*« Tu peux faire des tests »*) : base 704 sur 705, navigateur 244 sur 244, connexion verte ; le seul rouge (la ligne « En cours » prise pour un bouton carré par `test-boutons-arrondis.ts`, déclarée plage bornée à son repère) rejoué seul, base 705 sur 705 |
+| joué | les 9 suites navigateur de la comptabilité, 9 sur 9 ; la batterie entière sur son « oui » du 15 décembre (*« Tu peux faire des tests »*) : base 704 sur 705, navigateur 244 sur 244, connexion verte ; le seul rouge (la ligne « En cours » prise pour un bouton carré par `test-boutons-arrondis.ts`, déclarée plage bornée à son repère) rejoué seul, base 705 sur 705 ; puis la batterie entière sur l'arbre fusionné avec `main` : base 709 sur 709, navigateur 244 sur 244, connexion verte |
 | regardé | à 390 px, sur une démo remplie : chez la comptable son client, l'en cours, chaque rangée ; chez lui « Votre comptable » et « Pour mon comptable » |
 | corrigé en jouant | « Votre comptable » gardait la phrase du geste précédent (chaque geste l'efface, `VotreComptable.tsx`) ; deux suites navigateur qui lisaient trop tôt |
 | pas encore | ouvrir une pièce depuis le dossier en cours (les rangs ne s'ouvrent pas) ; le reste du lot B ci-dessous |

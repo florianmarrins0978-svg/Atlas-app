@@ -49,7 +49,7 @@ Du lendemain de votre dernier dossier arrêté jusqu'à aujourd'hui. Sans dossie
 | Types, lint du lot | verts |
 | Aucun tiret, aucune flèche, pas de code mort, les couches, pas de pansement, chartes, nom Cause, une seule recherche, chiffres dans la case, liste des tâches | verts |
 | Les 9 suites navigateur de la comptabilité | 9 sur 9, après trois corrections (ci-dessous) |
-| Batterie entière (niveau 3 : migration, base, argent), sur votre « oui » du 15 décembre | suites base 704 sur 705, navigateur 244 sur 244, connexion derrière un proxy verte. Le seul rouge, corrigé puis rejoué : types, lint et suites base, 705 sur 705 |
+| Batterie entière (niveau 3 : migration, base, argent), sur votre « oui » du 15 décembre | suites base 704 sur 705, navigateur 244 sur 244, connexion derrière un proxy verte. Le seul rouge, corrigé puis rejoué : types, lint et suites base, 705 sur 705. Rejouée en entier après la fusion de `main` (une autre session avait touché le même fichier de la base) : base 709 sur 709, navigateur 244 sur 244, connexion verte |
 | Les écrans regardés, à la largeur d'un téléphone | chez la comptable : son client avec « En cours », le dossier en cours (« Peut encore changer », Ventes 2 factures, Banque 3 lignes dont 3 sans pièce), chaque rangée ouverte ; chez vous : « Votre comptable » et son réglage, « Pour mon comptable » |
 
 **Ce que la batterie et les suites navigateur ont trouvé, corrigé à la racine :**
