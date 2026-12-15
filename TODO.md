@@ -2,7 +2,7 @@
 
 ## ⏳ UN PRIX DE HAIE PAR ESSENCE : BATTERIE, ÉCRANS, PUIS `main` (15 décembre 2026)
 
-Codé sur `claude/optimistic-darwin-q7n3dc` (`ARCHITECTURE.md` §691). Sur son « oui » : `npm run verifier:avant-livraison` (niveau 3), `npm run voir -- /reglages/prix` et un devis de haie regardés, puis `main`.
+Codé sur `claude/optimistic-darwin-q7n3dc` (`ARCHITECTURE.md` §691). Le lot « une tâche inconnue devient un tarif » (§692, migration 0233) est sur la même branche et passe dans la même batterie ; écrans à regarder en plus : Réglages, Mes tarifs, et un devis de pavé. Sur son « oui » : `npm run verifier:avant-livraison` (niveau 3), `npm run voir -- /reglages/prix` et un devis de haie regardés, puis `main`.
 
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 

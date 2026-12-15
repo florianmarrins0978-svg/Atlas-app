@@ -1,5 +1,9 @@
 # État du projet
 
+## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : CODÉ SUR LA MÊME BRANCHE, MÊME BATTERIE
+
+Sa demande, juste après les haies : « pose de pavé, 50 € du m² » écrit sur un devis crée le tarif « Pose de pavé, 50 € le m² » dans Mes tarifs, et le devis suivant le reprend. Un tarif né d'un devis suit le dernier prix écrit ; celui qu'il a posé ou retouché ne bouge jamais ; un tarif retiré ne revient pas ; seul le propriétaire apprend. Un nom plus précis fait sa catégorie (« Pose de pavé granit »), et la ligne prend le tarif qu'elle nomme. La garde « plusieurs tarifs » du devis dicté juge travail par travail. Migration 0233 (expand seul). `ARCHITECTURE.md` §692. Règles pures vertes (rouges d'abord), types, lint et gardes verts ; suites base écrites, pas jouées. Une seule batterie de niveau 3 pour les deux lots.
+
 ## UN PRIX DE HAIE PAR ESSENCE (15 décembre 2026) : CODÉ SUR `claude/optimistic-darwin-q7n3dc`, BATTERIE EN ATTENTE DE SON « OUI »
 
 Sa demande : une catégorie par essence (« Photinia, 15 € du mètre linéaire »), le prix de photinia proposé à une haie de thuya tant que le thuya n'a pas le sien, et une catégorie neuve dès qu'il change le prix. Le devis apprend dans l'essence et dans le général, propose l'essence d'abord, et dit quand le prix est emprunté. Réglages, Mes prix : les catégories sous « Prix du mètre linéaire ». `ARCHITECTURE.md` §691. Règle pure verte (16 sur 16, rouge d'abord) ; types, lint et contrôles de garde verts ; suite base écrite, pas jouée (elle vide la base) ; écrans pas encore regardés (le serveur attend son accord). Niveau 3 : batterie entière avant `main`.

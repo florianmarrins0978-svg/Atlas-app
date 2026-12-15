@@ -50,7 +50,7 @@ import {
 import { mesuresResolues, reserveDeContradiction, type MesuresResolues } from "../../lib/mesures-prestation";
 import { prixConnusDe } from "../repositories/grille-prix";
 import { lireGrilles } from "../repositories/grilles-reglables";
-import { tarifsCorrespondants, type TarifCandidat } from "../../lib/tarifs-correspondants";
+import { tarifsDUneLigne, type TarifCandidat } from "../../lib/tarifs-correspondants";
 import { dernieresReponses, listerPrecisions } from "../repositories/precisions-chantier";
 import type { QuestionChiffrage } from "../../lib/questions-chiffrage";
 import { lireMarges, prixAchatCandidats } from "../repositories/fournisseurs-partenaires";
@@ -337,12 +337,19 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
   }
 
   // --- Rapprochement tarifaire --------------------------------------------
-  const candidats = tarifsCorrespondants(
-    tarifs,
-    prestations.map((p) => p.libelle)
-  );
+  //
+  // **Travail par travail — 15 décembre 2026.** La garde comptait tous les
+  // tarifs du devis ensemble : pavé et bordures, chacun le sien, passaient
+  // pour deux tarifs en concurrence, et le devis restait sans une ligne. Or
+  // chaque tâche de prix changé devient un tarif (`tarif-depuis-devis.ts`) : ce
+  // cas devenait la règle. Seuls des tarifs qui répondent au MÊME travail se
+  // disputent, et c'est à lui de choisir (`docs/QUESTIONS.md` §16).
+  const parTravail = prestations.map((p) => tarifsDUneLigne(tarifs, p.libelle));
+  const sansDoublon = (liste: TarifCandidat[]) => [...new Map(liste.map((t) => [t.tarifId, t])).values()];
+  const enConcurrence = sansDoublon(parTravail.filter((c) => c.length > 1).flat());
+  const candidats = sansDoublon(parTravail.flat());
 
-  if (candidats.length > 1) {
+  if (enConcurrence.length > 0) {
     return {
       origine: "tarifs_ambigus",
       prixPropose: null,
@@ -350,12 +357,12 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
       // Aucune ligne : choisir un tarif à sa place serait choisir son prix.
       lignes: [],
       tarifId: null,
-      tarifsCandidats: candidats,
+      tarifsCandidats: enConcurrence,
       explication: {
         origine:
           "Plusieurs tarifs de l'entreprise correspondent à ces prestations. Le choix vous revient : aucun n'est retenu automatiquement.",
         elementsPrisEnCompte,
-        calcul: candidats.map((c) => ({
+        calcul: enConcurrence.map((c) => ({
           libelle: c.intitule,
           detail: `${c.prix} €${c.unite ? ` / ${c.unite}` : ""}, tarif enregistré par l'entreprise.`,
         })),
@@ -371,7 +378,7 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
   // répondait. Chaque travail prend désormais son prix ligne par ligne
   // (`prixDeLaLigne` : sa grille, puis son tarif nommé), et ce qui n'en a pas
   // reste à chiffrer.
-  if (candidats.length === 1) {
+  if (candidats.length > 0) {
     // Les quantités de la dictée CONFIRMÉE complètent les prestations qui n'en
     // portent pas en colonne (celles d'avant le 26 août 2026) : « 12 m² » de
     // carrelage se multiplient par son tarif au m², jamais une quantité supposée.

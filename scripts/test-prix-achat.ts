@@ -231,9 +231,14 @@ test("« 3 sacs de ciment » retrouve son tarif « Sac de ciment » comme il ret
 
 test("deux de ses tarifs qui répondent ne laissent pas passer un prix d'achat devant eux", () => {
   const t = (intitule: string) => ({ tarifId: intitule, intitule, prix: "12.00", unite: "sac" });
-  const p = prixDUneLigneDictee("ciment", 1, { tarifs: [t("Ciment"), t("Ciment colle")], achats: [ciment], marges: { materiel: "1.30", mainOeuvre: null } });
+  // Ni l'un ni l'autre n'est nommé en entier par la ligne. (« Ciment » face à
+  // « Ciment colle » ne l'est plus depuis le 15 décembre 2026 : la ligne nomme
+  // « Ciment », et c'est lui qu'elle prend, `tarifsLesPlusPrecis`.)
+  const p = prixDUneLigneDictee("ciment", 1, { tarifs: [t("Ciment gris"), t("Ciment blanc")], achats: [ciment], marges: { materiel: "1.30", mainOeuvre: null } });
   assert.equal(p.origine, "a_chiffrer");
   assert.equal(p.montant, null);
+  const nomme = prixDUneLigneDictee("ciment", 1, { tarifs: [t("Ciment"), t("Ciment colle")], achats: [ciment], marges: { materiel: "1.30", mainOeuvre: null } });
+  assert.equal(nomme.tarif?.intitule, "Ciment");
 });
 
 test("l'adresse d'un fournisseur : vide ou juste, jamais une phrase", () => {

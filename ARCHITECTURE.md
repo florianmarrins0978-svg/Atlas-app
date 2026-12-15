@@ -40268,3 +40268,74 @@ dessin que les autres cases, par ordre alphabétique ; la ligne générale garde
 sa place et son texte. Suites : `test-haie-par-essence.ts` (vue rouge avant la
 règle), `test-haie-par-essence-db.ts` (son exemple dans l'ordre, par la ligne
 du devis).
+
+## §692 : Une tâche que Cause ne connaît pas devient un tarif, à son prix
+
+**Sa demande du 15 décembre 2026**, après les haies (§691) : *« Je fais un
+devis, pose de pavé, et je mets 50 € du mètre carré. Ça serait bien qu'elle
+crée des catégories à chaque fois. À chaque fois qu'il y a une tâche qu'elle ne
+connaît pas, elle crée une catégorie avec un prix. »*
+
+**La catégorie est un tarif de « Mes tarifs »**, pas une case de grille : les
+tarifs portent déjà un nom, un prix et une unité, se lisent par leur nom sur la
+dictée suivante (`tarifsCorrespondants`), et s'éditent dans l'écran qu'il
+connaît. Le prix qu'il écrit sur une ligne du devis (`modifierLigne`, à côté de
+`apprendrePrixGrille`) passe par `tarifDepuisLaLigne` (`src/lib/tarif-depuis-devis.ts`) :
+
+| la ligne | ce qui se passe |
+|---|---|
+| une tâche sans tarif à ce nom | **un tarif naît**, au prix à l'unité de la ligne (50 € le m², jamais le total) ; une chose sans unité, un forfait ; des choses comptées sans unité, « unité » |
+| un tarif né d'un devis, au même nom | il **suit** le dernier prix écrit |
+| un tarif qu'il a posé, ou retouché, lui-même | **rien** : sa décision ne se réécrit pas |
+| un tarif qu'il a retiré | **rien** : il ne revient pas |
+| une nature de grille (haie, abattage…), de la main d'œuvre, un prix d'achat, un forfait de lignes, plusieurs travaux, un libellé en liste | **rien** : chacun a déjà sa place |
+| un devis écrit par un salarié | **rien** : seul le propriétaire modifie ses tarifs |
+
+**Ce qui distingue « né d'un devis » de « posé par lui »** : la colonne
+`tarifs.origine` (migration 0233, expand seul : nullable, `NULL` pour tout ce
+qui existe). `modifierTarif` la remet à `NULL` : un tarif qu'il touche devient
+le sien. `corrigerTarifAppris` ne touche que `origine = 'devis'` et non
+supprimé, dans sa clause même : la règle pure décide, la requête l'interdit
+encore. Le nom se compare par `normaliserPourRecherche` (« Pose de pavés »
+retrouve « Pose de pavé »), et la parenthèse de quantité tombe (« Pose de pavé
+(20 m²) »).
+
+**Le plus précis l'emporte** (`tarifsLesPlusPrecis`). « Pose de pavé granit »,
+né d'un prix changé, répond aussi à la ligne « Pose de pavé », et inversement :
+
+| la ligne | ce qu'elle prend |
+|---|---|
+| « Pose de pavé granit » | le granit, qui contient l'autre |
+| « Pose de pavé », « Pose de pavé béton » | « Pose de pavé » : le granit dit un mot que la ligne n'a pas dit |
+| « pavé » | rien, il choisit : aucun tarif n'est nommé en entier |
+
+C'est la règle des haies, le même jour : l'essence qui a son prix le prend, les
+autres prennent le général. **Elle ne fait qu'ôter une hésitation, jamais
+changer un prix** : une ligne à laquelle un seul tarif répondait garde le même.
+La règle prudente (ne trancher que si la ligne nomme TOUS les tarifs) a été
+écrite puis écartée : chaque variante apprise (« Évacuation des déchets verts »)
+rendait « à chiffrer » la ligne générique (« Évacuation ») qui avait son prix.
+Elle ne tranche **jamais** entre un engin seul et l'engin avec son homme : ce
+choix reste à sa règle des hommes (sa règle du 21 octobre 2026, `prixDUneLigneDictee`).
+
+**La garde « plusieurs tarifs » du devis dicté juge travail par travail**
+(`tarifsDUneLigne`, `propositionDeVente`). Elle comptait tous les tarifs du
+devis ensemble : pavé et bordures, chacun le sien, passaient pour deux tarifs
+en concurrence, et le devis restait sans une ligne. Le lot rendait ce cas
+courant ; seuls des tarifs qui répondent au même travail se disputent
+désormais. Le bilan de l'année (`vos-prix.ts`) lit la même fonction.
+
+**Changé dans les suites existantes, et pourquoi** : `test-prix-achat`
+(« ciment » face à « Ciment » et « Ciment colle ») et `test-proposition-prix`
+(« Élagage » face à « Élagage » et « Élagage haute tige ») défendaient
+l'hésitation avec un exemple que la règle tranche désormais. Elles la
+défendent avec deux tarifs qu'aucune ligne ne nomme en entier, et la première
+vérifie aussi le choix nouveau.
+
+**Écarté** : une table de catégories à part (un second « Mes tarifs », et deux
+règles de rapprochement) ; apprendre aussi d'un salarié (sa règle : un salarié
+ne modifie pas les tarifs) ; faire revenir un tarif retiré (il l'a retiré).
+
+Suites : `test-tarif-depuis-devis.ts` (rouge avant la règle, puis rouge sur la
+règle prudente pour la ligne générique), `test-tarif-depuis-devis-db.ts` (son
+exemple dans l'ordre, par la ligne du devis, et le devis à deux tâches).

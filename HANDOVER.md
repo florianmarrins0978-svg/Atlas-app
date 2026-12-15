@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : MÊME BRANCHE, MÊME BATTERIE QUE LES HAIES
+
+La règle : `src/lib/tarif-depuis-devis.ts` (`tarifDepuisLaLigne`, `intituleDeLaLigne`) ; le service `src/server/services/apprendre-tarif.ts`, appelé par `modifierLigne` (`src/app/chantiers/[id]/devis-complet/actions.ts`) juste après `apprendrePrixGrille` ; le dépôt `tarifs.ts` (`tarifsPourApprendre`, `creerTarifAppris`, `corrigerTarifAppris`, et `modifierTarif` qui remet `origine` à `NULL`) ; migration `drizzle/0233_tarif_ne_d_un_devis.sql` (0232 a été prise par une autre branche). Le rapprochement : `tarifsLesPlusPrecis` et `tarifsDUneLigne` (`src/lib/tarifs-correspondants.ts`), lus par `prixDUneLigneDictee`, la garde de `propositionDeVente` et `vos-prix.ts`. **Reste à faire** : la batterie des deux lots sur son « oui », les écrans (Mes tarifs, un devis de pavé), `main`. `ARCHITECTURE.md` §692.
+
 ## UN PRIX DE HAIE PAR ESSENCE (15 décembre 2026) : SUR SA BRANCHE, BATTERIE À LANCER SUR SON « OUI »
 
 Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`, section « La haie, essence par essence » (`cleEssence`, `celluleEssence`, `prixDeHaie`, `casesDeHaieAApprendre`, `essenceDesPrestations`) ; branchée dans `apprendre-grille.ts` (branche haie), `proposition-prix.ts` (`prixDeLaHaie`, `dOuVientLePrixDeLaHaie`) et `GrillesPrixClient.tsx` (forme une-case). **Reste à faire, dans l'ordre, sur son accord** : `npm run verifier:avant-livraison` (niveau 3, argent) ; regarder `/reglages/prix` et le devis d'une haie (`npm run voir`) ; pousser sur `main`. Sa base garde son « Prix du mètre linéaire » à 15 € : la catégorie Photinia naîtra au prochain prix de haie de photinia qu'il touchera sur un devis (rien n'est réécrit chez lui). `ARCHITECTURE.md` §691.
