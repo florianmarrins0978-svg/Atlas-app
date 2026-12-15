@@ -506,6 +506,18 @@ const HORS_CHARTE: Array<{
     pourquoi: "ligne du fichier du dossier, à 18 px comme la planche choisie",
   },
   {
+    // **LA LIGNE « EN COURS » CHEZ LA COMPTABLE** (lot B1, 15 décembre 2026,
+    // sa planche du 8 décembre `appli/soignee/comptable-acces.html`, réponse
+    // « au fil des jours ») : le mois en cours y est une `.ligne.touche`, une
+    // plage qu'on parcourt au rayon des plages du kit (`--r-plage`, 6 px),
+    // posée au-dessus des dossiers arrêtés qui portent les mêmes 6 px. Une
+    // plage, pas un geste en capsule ; les trois boutons de téléchargement de
+    // la même page gardent la leur, et restent surveillés.
+    motif: /^src[/\\]app[/\\]comptable[/\\]clients[/\\]\[acces\][/\\]page\.tsx$/,
+    seulement: /data-atlas="en-cours"/,
+    pourquoi: "ligne du dossier en cours chez la comptable, plage à 6 px de sa planche du 8 décembre",
+  },
+  {
     // **LA PLAGE DE L'AGENDA À RELIER** (même planche) : seul, la phrase qui
     // renvoie à l'agenda devient une plage qui se touche tout entière. C'est
     // une plage qu'on parcourt, à 6 px comme ses voisines, et non un geste.
