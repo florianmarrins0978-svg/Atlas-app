@@ -40686,7 +40686,7 @@ route rend le même 404 que pour une pièce qui n'existe pas.
 
 Trouvé le 15 décembre 2026 en livrant la recherche de la comptable, qui
 déplaçait une route. La construction est tombée sur « Cannot find module
-…/en-cours/piece/[rang]/route.js » dans `.next-batie/types/validator.ts` :
+…/en-cours/piece/[rang]/route.js » dans le validateur de types de `.next-batie` :
 le validateur d'une AUTRE construction, bâtie avant le déplacement.
 
 **Le piège.** Chaque construction écrit `<son dossier>/types/validator.ts`, qui
