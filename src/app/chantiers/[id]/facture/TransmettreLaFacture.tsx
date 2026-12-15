@@ -4,7 +4,8 @@ import type { CiviliteClient } from "@/lib/civilite";
 import { useState } from "react";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { colors } from "@/lib/design-tokens";
-import { composerMessageAvoir, composerMessageFacture, lienTransmission, type CanalClient } from "@/lib/message-client";
+import { composerMessageAvoir, composerMessageFacture, lienTransmission } from "@/lib/message-client";
+import { CANAUX, coordonneeDuCanal, parTelephone, type CanalClient } from "@/lib/canal-client";
 import { ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
 import { useAdressePourLeClient } from "@/lib/use-adresse-client";
 import { marquerDepartMessagerie, useRetourDeMessagerie } from "@/lib/depart-messagerie";
@@ -63,6 +64,17 @@ const LIBELLE: Record<
     exemple: "client@exemple.fr",
     manque: "n'a pas d'adresse e-mail enregistrée",
     invite: "saisissez-la ci-dessous.",
+  },
+  // WhatsApp écrit au numéro, comme le SMS (sa demande du 15 décembre 2026).
+  whatsapp: {
+    bouton: "Envoyer par WhatsApp",
+    bascule: "Envoyer par WhatsApp",
+    lui: "Lui envoyer par WhatsApp",
+    court: "Par WhatsApp",
+    champ: "Numéro de téléphone",
+    exemple: "06 12 34 56 78",
+    manque: "n'a pas de numéro enregistré",
+    invite: "saisissez-le ci-dessous.",
   },
 };
 
@@ -141,7 +153,8 @@ export default function TransmettreLaFacture({
   // trouve plus rien.
   useRetourDeMessagerie("/");
   const [canalChoisi, setCanalChoisi] = useState<CanalClient>(canal);
-  const [coordonnees, setCoordonnees] = useState<Record<CanalClient, string>>({ sms: telephone, email });
+  // Le numéro sert au SMS ET à WhatsApp : saisi pour l'un, il vaut pour l'autre.
+  const [coordonnees, setCoordonnees] = useState({ telephone, email });
   const [saisie, setSaisie] = useState("");
   // **Jamais `useState(jetonInitial)` — le piège coûte un appui.**
   //
@@ -157,8 +170,8 @@ export default function TransmettreLaFacture({
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
 
-  const autre: CanalClient = canalChoisi === "sms" ? "email" : "sms";
-  const destinataire = coordonnees[canalChoisi];
+  const autres = CANAUX.filter((c) => c !== canalChoisi);
+  const destinataire = coordonneeDuCanal(canalChoisi, coordonnees);
   // L'adresse du navigateur dès qu'il a la main (`use-adresse-client.ts`).
   const adresseSite = useAdressePourLeClient(origine);
 
@@ -221,7 +234,7 @@ export default function TransmettreLaFacture({
     }
   }
 
-  async function basculer() {
+  async function basculer(autre: CanalClient) {
     setCanalChoisi(autre);
     setSaisie("");
     setErreur(null);
@@ -250,7 +263,7 @@ export default function TransmettreLaFacture({
       // Et il n'existe aucun autre écran pour la renseigner — renvoyer le
       // patron « sur la fiche du client » l'enverrait vers une porte fermée.
       if (clientId) await enregistrerCoordonneeClientAction(clientId, canalChoisi, valeur);
-      setCoordonnees((c) => ({ ...c, [canalChoisi]: valeur }));
+      setCoordonnees((c) => (parTelephone(canalChoisi) ? { ...c, telephone: valeur } : { ...c, email: valeur }));
       setSaisie("");
       const jetonPret = jeton ?? (await preparerLien(canalChoisi));
       if (!jetonPret) return;
@@ -351,7 +364,7 @@ export default function TransmettreLaFacture({
           <input
             value={saisie}
             onChange={(e) => setSaisie(e.target.value)}
-            inputMode={canalChoisi === "sms" ? "tel" : "email"}
+            inputMode={parTelephone(canalChoisi) ? "tel" : "email"}
             placeholder={LIBELLE[canalChoisi].exemple}
             aria-label={LIBELLE[canalChoisi].champ}
             className="w-full rounded-[4px] border-0 px-4 py-3 outline-none"
@@ -377,31 +390,37 @@ export default function TransmettreLaFacture({
           **Sans coordonnée, il bascule encore** — et c'est le seul cas où il le
           doit : c'est ainsi que le champ de saisie apparaît, et sans lui la
           voie serait fermée pour toujours. */}
-      {lienFacture && coordonnees[autre] ? (
-        <a
-          href={adresse(coordonnees[autre], autre)}
-          onClick={() => {
-            marquerDepartMessagerie(quoi, clientNom);
-            // Le registre doit dire par où la facture est REELLEMENT partie.
-            // L'échec ne le concerne pas : son message part quand même.
-            void preparer(factureId, autre).catch(() => undefined);
-          }}
-          data-bascule-canal={autre}
-          className="mt-2 block w-full text-center text-[15px] font-bold"
-          style={{ color: colors.or }}
-        >
-          {avoir ? LIBELLE[autre].court : LIBELLE[autre].bascule}
-        </a>
-      ) : (
-        <button
-          type="button"
-          onClick={basculer}
-          data-bascule-canal={autre}
-          className="mt-2 block w-full text-center text-[15px] font-bold"
-          style={{ color: colors.or }}
-        >
-          {avoir ? LIBELLE[autre].court : LIBELLE[autre].bascule}
-        </button>
+      {/* **Une voie par autre canal**, à la même place et du même dessin,
+          depuis l'arrivée de WhatsApp (15 décembre 2026) : il y en a deux. */}
+      {autres.map((autre) =>
+        lienFacture && coordonneeDuCanal(autre, coordonnees) ? (
+          <a
+            key={autre}
+            href={adresse(coordonneeDuCanal(autre, coordonnees), autre)}
+            onClick={() => {
+              marquerDepartMessagerie(quoi, clientNom);
+              // Le registre doit dire par où la facture est REELLEMENT partie.
+              // L'échec ne le concerne pas : son message part quand même.
+              void preparer(factureId, autre).catch(() => undefined);
+            }}
+            data-bascule-canal={autre}
+            className="mt-2 block w-full text-center text-[15px] font-bold"
+            style={{ color: colors.or }}
+          >
+            {avoir ? LIBELLE[autre].court : LIBELLE[autre].bascule}
+          </a>
+        ) : (
+          <button
+            key={autre}
+            type="button"
+            onClick={() => basculer(autre)}
+            data-bascule-canal={autre}
+            className="mt-2 block w-full text-center text-[15px] font-bold"
+            style={{ color: colors.or }}
+          >
+            {avoir ? LIBELLE[autre].court : LIBELLE[autre].bascule}
+          </button>
+        )
       )}
 
       {erreur && (

@@ -19,6 +19,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { filtrerClientsParNom, normaliserPourRecherche } from "./recherche-client";
+import { parTelephone, type CanalClient } from "./canal-client";
 
 /** Une ligne de la fiche en cours — copiée du modèle, jamais lue dedans. */
 export type LignePassage = {
@@ -144,7 +145,7 @@ export function empechementEnvoi(passage: {
   lignes: readonly LignePassage[];
   envoyeLe: Date | null;
   /** Par quoi il compte l'envoyer, et ce que la fiche du client porte. */
-  canal?: "sms" | "email";
+  canal?: CanalClient;
   telephone?: string | null;
   email?: string | null;
 }): string | null {
@@ -160,7 +161,7 @@ export function empechementEnvoi(passage: {
   // **Le canal choisi doit avoir une coordonnée, sinon l'appui ouvre un message
   // SANS destinataire** — et il ne le découvre que dans Messages, c'est-à-dire
   // trop tard. Le dire ici plutôt que de laisser partir un envoi borgne.
-  if (passage.canal === "sms" && !passage.telephone?.trim()) {
+  if (passage.canal && parTelephone(passage.canal) && !passage.telephone?.trim()) {
     return "Ce client n'a pas de téléphone dans sa fiche. Choisissez l'e-mail, ou ajoutez-le.";
   }
   if (passage.canal === "email" && !passage.email?.trim()) {

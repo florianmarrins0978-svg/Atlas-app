@@ -1,5 +1,17 @@
 # Reprendre le travail
 
+## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026)
+
+**Devant « Failed to type check » et un « Cannot find module » dans un `.next*/types/validator.ts`**, ce n'est pas le lot : c'est le validateur d'une autre construction, bâtie avant qu'un écran disparaisse. `scripts/_types-perimes.ts` l'écarte désormais à `next.config.ts` et à `npm run typecheck`, et le journal dit « Types périmés écartés : … ». **Les pièges :** ne pas exclure ces dossiers de `tsconfig.json` (la construction en cours perdrait le contrôle de ses écrans) ; ne pas effacer tous les types (une construction voisine du même dossier perdrait les siens en pleine mesure) ; l'outil est en `.ts` parce que `next.config.ts` se charge aussi sous Node 20 (la CI), qui ne `require` pas un `.mjs`. **Chez lui** : sa fiche du 10 décembre servait le code du 4 (« LA CONSTRUCTION A ÉCHOUÉ ») ; après ce lot, rallumer l'espace doit rebâtir. À vérifier sur sa fiche (« Code SERVI » égal au « Code récupéré »). `ARCHITECTURE.md` §701.
+## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`
+
+`ARCHITECTURE.md` §700. Avant d'y toucher :
+
+- **un canal se lit dans `src/lib/canal-client.ts`, jamais en dur** : `CANAUX` pour les capsules, `coordonneeDuCanal` pour le destinataire, `parTelephone` pour ce qui prend un numéro. Un `canal === "sms" ? téléphone : e-mail` envoie un WhatsApp à l'adresse e-mail ;
+- **une action serveur qui reçoit un canal le revérifie** (`estUnCanal`, refus `CANAL_INCONNU` en valeur) ;
+- **le lien est `whatsapp://send`**, construit par `lienTransmission` (`message-client.ts`) avec `numeroInternational` ; `wa.me` remplacerait la page de Cause ;
+- **les suites navigateur interceptent `whatsapp:`** comme `sms:` (`RETENIR_LE_SAUT`, `scripts/e2e-browser.ts`) : sans quoi la navigation coupe la suite.
+
 ## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, AVEC LES HAIES
 
 La règle : `src/lib/tarif-depuis-devis.ts` (`tarifDepuisLaLigne`, `intituleDeLaLigne`) ; le service `src/server/services/apprendre-tarif.ts`, appelé par `modifierLigne` (`src/app/chantiers/[id]/devis-complet/actions.ts`) juste après `apprendrePrixGrille` ; le dépôt `tarifs.ts` (`tarifsPourApprendre`, `creerTarifAppris`, `corrigerTarifAppris`, et `modifierTarif` qui remet `origine` à `NULL`) ; migration `drizzle/0233_tarif_ne_d_un_devis.sql` (0232 a été prise par une autre branche). Le rapprochement : `tarifsLesPlusPrecis` et `tarifsDUneLigne` (`src/lib/tarifs-correspondants.ts`), lus par `prixDUneLigneDictee`, la garde de `propositionDeVente` et `vos-prix.ts`. Livré : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125) ; son geste joué au navigateur, Mes tarifs et Mes prix regardés. `ARCHITECTURE.md` §692.
@@ -10,7 +22,7 @@ Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`,
 
 ## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1, ET LES DEUX DÉFAUTS COMPTABLES DU 15 DÉCEMBRE 2026 : SUR `main`
 
-`ARCHITECTURE.md` §693, §694, §696, §697, §698, §699 et §700, `docs/lot-acces-du-comptable-b1.md`, `docs/lot-dossier-arrete-fige.md`, `docs/lot-dossier-fin-d-exercice.md`, `docs/lot-ouvrir-une-piece-en-cours.md`, `docs/lot-chercher-une-piece.md`. Avant d'y toucher :
+`ARCHITECTURE.md` §693, §694, §696, §697, §698, §699 et §702, `docs/lot-acces-du-comptable-b1.md`, `docs/lot-dossier-arrete-fige.md`, `docs/lot-dossier-fin-d-exercice.md`, `docs/lot-ouvrir-une-piece-en-cours.md`, `docs/lot-chercher-une-piece.md`. Avant d'y toucher :
 
 - **le comptable lit l'en cours dans SA transaction** (`dossierEnCoursDuClient`, `acces-comptables.ts`) : session, client, réglage, puis les lecteurs de l'arrêt au niveau de la transaction (`lireDossierEnCours`, `lireLesLignesDuDossier`, `lireFacturesDuDossier`). Ne jamais passer par `withEntreprise` pour lui : il n'est membre de rien, et se faire passer pour le patron lui donnerait ses droits ;
 - **un lecteur de l'arrêt qu'on change change aussi ce que voit le comptable** : c'est voulu, et ce qu'il regarde doit rester ce qu'il recevra ;
@@ -24,8 +36,8 @@ Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`,
 - **les refus de l'arrêt vivent dans `refusDuDossierCompose`** : un refus neuf s'y ajoute, et la suite du refus « lignes en attente » éprouve le branchement.
 - **un dossier ne passe pas la fin de l'exercice** (`refusDExercice`, lu dans `composerLeDossier`) et **l'écran propose une date que le serveur accepte** (`finProposee`, calculée par la page `termines/comptable`) : une règle de date neuve se pose des deux côtés, jamais au serveur seul. Une suite qui arrête un dossier daté de la veille prend un exercice loin d'aujourd'hui (`exerciceLoinDAujourdhui`), sinon elle rougit au 1er janvier ;
 - **chez la comptable, un client se lit par exercice** (`exercicesDuClient`, `dossiersDeLExercice`, `exerciceChoisi` dans `src/lib/acces-comptable.ts`) : un écran neuf du côté de la comptable (recherche, .zip) porte sur l'exercice choisi, lu dans `?exercice=`. Une suite qui y cherche un dossier précis vide d'abord ceux du compte de démonstration ;
-- **un rang n'ouvre que ce que la liste de SON dossier montre** (`ouvre` dans `rangsDuDossierEnCours`, relu par `pieceDuRang` dans `pieceDuDossier`, `ARCHITECTURE.md` §699 et §700) : le dossier en cours (`en-cours`) ou un dossier arrêté par son identifiant, une seule route `[dossier]/piece/[rang]`. Une pièce neuve à montrer chez la comptable (le .zip) passe par ces deux-là, jamais par une clé de stockage reçue du navigateur. Le serveur dit si une ligne a un fichier (`piece`, par `pieceDeLaLigne`) ; rien ne s'écrit au journal, qui ne dit que les téléchargements.
-- **la recherche sur l'exercice charge ses rangs avec l'écran du client** (`piecesDeLExercice`) et l'écran les filtre (`piecesTrouvees`, `ARCHITECTURE.md` §700) : un montant se compare par sa partie entière, jamais par le début du nombre (« 1250 » ne rend pas 12 500 €).
+- **un rang n'ouvre que ce que la liste de SON dossier montre** (`ouvre` dans `rangsDuDossierEnCours`, relu par `pieceDuRang` dans `pieceDuDossier`, `ARCHITECTURE.md` §699 et §702) : le dossier en cours (`en-cours`) ou un dossier arrêté par son identifiant, une seule route `[dossier]/piece/[rang]`. Une pièce neuve à montrer chez la comptable (le .zip) passe par ces deux-là, jamais par une clé de stockage reçue du navigateur. Le serveur dit si une ligne a un fichier (`piece`, par `pieceDeLaLigne`) ; rien ne s'écrit au journal, qui ne dit que les téléchargements.
+- **la recherche sur l'exercice charge ses rangs avec l'écran du client** (`piecesDeLExercice`) et l'écran les filtre (`piecesTrouvees`, `ARCHITECTURE.md` §702) : un montant se compare par sa partie entière, jamais par le début du nombre (« 1250 » ne rend pas 12 500 €).
 
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026)
 

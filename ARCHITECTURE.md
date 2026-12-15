@@ -40681,7 +40681,131 @@ si elle attend sa pièce (`aJustifier`) : la règle reste à un seul endroit.
 **Le réglage « les dossiers arrêtés seulement » ferme aussi les pièces** : la
 route rend le même 404 que pour une pièce qui n'existe pas.
 
-## §700 : Chez la comptable, chercher une pièce sur tout l'exercice
+## §700 : WhatsApp est un canal comme le SMS et l'e-mail, et la liste des canaux vit à un seul endroit
+
+**Sa demande du 15 décembre 2026**, après sa planche
+(`appli/envoyer-par-whatsapp.html`) : *« si l'utilisateur envoie le devis via
+WhatsApp, il faut que l'appli l'enregistre comme un devis envoyé […] que le
+devis aille se ranger dans la catégorie du client »*, puis *« je veux que tout
+fonctionne du premier coup. Comme avec le SMS ou le mail envoyé. »*
+
+**Partout où un canal se choisit, WhatsApp s'ajoute** : création du chantier,
+envoi et relance du devis, facture et avoir, contrat d'entretien, dates du
+mois, fiche de chantier, alerte « Ancien IBAN », phrase des attestations.
+L'envoi se trace comme les deux autres (`envois_devis`, `envois_factures`,
+`envois_dates_contrat`, `canal = 'whatsapp'`) : le devis passe « envoyé » et se
+range dans la fiche du client à l'appui, exactement comme par SMS.
+
+**La liste vit dans `src/lib/canal-client.ts`, et nulle part ailleurs.**
+`"sms" | "email"` était recopié dans une quarantaine de fichiers, et les
+décisions s'écrivaient `canal === "sms" ? téléphone : e-mail`. Ajouter un
+troisième canal ainsi aurait laissé des écrans à deux canaux et, pire, trois
+endroits qui envoyaient un WhatsApp **à l'adresse e-mail** : la préparation de
+l'envoi du devis (`preparation-envoi.ts`), la demande d'accord du planning
+(`accord-avant-le-delai.ts`) et le devis complet (`DevisCompletClient`). Les
+deux premiers sont tenus par un test vu rouge sur l'ancien ternaire
+(`test-preparation-envoi.ts`, `test-accord-avant-le-delai-db.ts`). Le module
+donne `CANAUX`, `NOM_DU_CANAL`, `PAR_LE_CANAL`, `ENVOYER_PAR`, `estUnCanal`,
+`parTelephone`, `coordonneeDuCanal`, `canalRetenu` et `CANAL_INCONNU` ; le
+schéma de la base (`{ enum: CANAUX }`), les dépôts, les actions et les écrans
+le lisent.
+
+**Une action serveur revérifie le canal reçu** (`estUnCanal`, refus
+`CANAL_INCONNU` rendu en valeur) : le type ne protège que le code qui compile,
+et la contrainte de la base lèverait une exception dont le message ne lui
+parviendrait pas (`AGENTS.md`).
+
+**Le lien est `whatsapp://send?phone=…&text=…`, pas `https://wa.me/…`.** Le
+schéma de l'application se comporte comme `sms:` : WhatsApp s'ouvre et la page
+de Cause reste où elle est. `wa.me`, touché pour lui, remplacerait la page de
+Cause par celle de WhatsApp. Le numéro passe en international par
+`numeroInternational` (`src/lib/numero-telephone.ts`) : 33 sans le 0, et les
+indicatifs des départements d'outre-mer (590, 594, 596, 262) lus sur les
+préfixes 0590, 0690, 0596, 0694, 0262, 0692… Illisible, le numéro est omis et
+WhatsApp demande le contact, le message prêt. Pas d'objet, comme en SMS.
+
+**La capsule nomme son repère par son canal** (`ChoixCanal`, prop `canal`,
+`canal-sms`, `canal-email`, `canal-whatsapp`). Il se déduisait du libellé
+(« sms » dedans, sinon « email ») : la capsule WhatsApp aurait porté le repère
+de l'e-mail, et les suites l'auraient prise pour lui.
+
+**Migration 0234, extension seule** : les quatre contraintes CHECK
+(`clients.canal_communication`, `envois_devis.canal`, `envois_factures.canal`,
+`envois_dates_contrat.canal`) acceptent `'whatsapp'`. Aucune ligne n'est
+réécrite ; l'ancien code tourne sur le nouveau schéma sans rien voir.
+`test-migration-0234-base-habitee.ts` l'éprouve sur quatre tables sous FORCE
+RLS habitées par deux entreprises, et rougit quand une table est oubliée.
+
+**Ce qui n'est pas vérifiable ici** : que WhatsApp s'ouvre vraiment sur son
+iPhone depuis Cause. Aucun navigateur d'ici n'a l'application ;
+`test-envoi-whatsapp-e2e.ts` lit l'adresse touchée pour lui, la trace en base
+et la fiche du client.
+
+**Trois canaux côte à côte se disent « Par X ».** La feuille « Prévenir » de
+l'ancien IBAN pose un bouton par canal joignable, chacun d'un tiers de la
+largeur : 108 px sur un iPhone. « Envoyer par SMS » y passait sur deux lignes,
+vu sur la capture et jamais par un test. Le bouton dit « Par SMS », comme
+« Par WhatsApp » et « Par e-mail » : le mot change, la place reste.
+`test-envoi-whatsapp-e2e.ts` mesure la rangée à 390 et à 360 px.
+
+
+## §701 : Les types d'une autre construction ne font plus tomber la nôtre
+
+Trouvé le 15 décembre 2026 en livrant la recherche de la comptable, qui
+déplaçait une route. La construction est tombée sur « Cannot find module
+…/en-cours/piece/[rang]/route.js » dans le validateur de types de `.next-batie` :
+le validateur d'une AUTRE construction, bâtie avant le déplacement.
+
+**Le piège.** Chaque construction écrit `<son dossier>/types/validator.ts`, qui
+fait `import("../../src/app/…/page.js")` pour chaque écran du code d'où elle a
+été bâtie. `tsconfig.json` inclut les types de tous les dossiers de
+construction, et Next y remet seul ceux qu'on retire. Un écran supprimé ou
+déplacé fait donc échouer le contrôle de types de TOUTE construction suivante,
+et de `tsc --noEmit`, sur du code intact.
+
+**Chez lui, l'échec se répète pour toujours.** Son banc bâtit dans
+`.next-batie-neuve` pendant que `.next-batie`, la version servie, garde ses
+types d'avant. La construction échoue, la bascule n'a pas lieu, `.next-batie`
+reste l'ancienne, et l'allumage suivant échoue de la même façon. Sa fiche du
+10 décembre dit « Code SERVI : ccfbdd5 » (4 décembre) et « LA CONSTRUCTION A
+ÉCHOUÉ » ; un écran a été supprimé le 6 (`double-verification`). Confiance de
+l'ordre de 85 % que ce soit la même panne : sa fin de journal est celle de
+notre échec, mais son journal entier ne se lit que chez lui.
+
+**La racine, et ce qui la répare.** Un validateur qui nomme un fichier disparu
+décrit un code qui n'existe plus : il ne peut plus rien prouver.
+`scripts/_types-perimes.ts` écarte un tel dossier de types, et lui seul. Deux
+portes, et seulement deux, mènent à un contrôle de types : `next.config.ts`
+(toute commande `next`, avant son contrôle) et `npm run typecheck` (par
+`scripts/effacer-types-perimes.ts`, avant `tsc`). Une ligne du journal dit ce
+qui a été écarté et quel fichier manquait.
+
+**Ce qui a été écarté, et pourquoi.**
+
+| | |
+|---|---|
+| exclure ces dossiers de `tsconfig.json` | exclurait aussi ceux de la construction en cours : Next ne vérifierait plus les écrans, sans un mot |
+| effacer tous les types sauf les siens | les types d'une construction voisine, dans le même dossier, décrivent l'arbre d'aujourd'hui : on les lui retirerait en pleine mesure |
+| retirer les entrées d'`include` | Next les remet à la construction suivante (`test-tsconfig-sans-restes-dev.ts`) |
+
+**Pourquoi effacer est sans risque** : `next start` ne lit pas ces dossiers, et
+chaque construction réécrit les siens. Une lecture qui échoue dans
+`next.config.ts` se dit au journal et laisse la construction continuer : un
+outil de ménage ne doit jamais empêcher l'application de démarrer.
+
+**Ce qui reste, plus large et pour une autre raison** : le banc efface toujours
+`.next/types` (personne n'y bâtit chez lui) et la batterie son propre dossier
+avant de le rebâtir (le 5 septembre, un validateur périmé y rendait
+`Type 'Route' does not satisfy the constraint 'never'`, sans fichier manquant).
+
+Éprouvé le 15 décembre : `tsc --noEmit` rouge sur `main` intact avec le
+`.next/types` d'une autre branche, vert avec l'outil ; `next build` dans
+`.next-batie-neuve`, la configuration de son banc, avec un validateur périmé
+dans `.next-batie` : l'outil l'écarte et la construction passe.
+`scripts/test-types-perimes.ts` tient l'outil et ses deux portes.
+
+
+## §702 : Chez la comptable, chercher une pièce sur tout l'exercice
 
 Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« une
 recherche sur tout l'exercice : un numéro de facture, un nom, un montant

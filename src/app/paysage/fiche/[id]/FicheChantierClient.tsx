@@ -13,6 +13,7 @@ import { parFamilles } from "@/lib/prestations-entretien";
 import { MINUTES_MAX, PAS_MINUTES, constatDesCoches, empechementEnvoi } from "@/lib/passage-entretien";
 import { composerMessageEntretien, lienTransmission } from "@/lib/message-client";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
+import { CANAUX, ENVOYER_PAR, NOM_DU_CANAL, coordonneeDuCanal, type CanalClient } from "@/lib/canal-client";
 import type { CiviliteChoisie } from "@/lib/civilite";
 import {
   cocherLigneAction,
@@ -40,7 +41,7 @@ type Client = {
   adresse: string | null;
   telephone: string | null;
   email: string | null;
-  canal: "sms" | "email" | null;
+  canal: CanalClient | null;
 };
 
 export type PassageAffiche = {
@@ -51,7 +52,7 @@ export type PassageAffiche = {
   clientTelephone: string | null;
   clientEmail: string | null;
   clientCivilite: string | null;
-  clientCanal: "sms" | "email" | null;
+  clientCanal: CanalClient | null;
   minutes: number | null;
   tempsVisible: boolean;
   observations: string | null;
@@ -141,7 +142,7 @@ export default function FicheChantierClient({
    * client, pas un réglage de l'application. Il reste changeable ici — il
    * change d'avis au moment d'envoyer, pas au moment de créer la fiche.
    */
-  const [canal, setCanal] = useState<"sms" | "email">(
+  const [canal, setCanal] = useState<CanalClient>(
     passage.clientCanal ?? (passage.clientTelephone ? "sms" : "email")
   );
   const [recherche, setRecherche] = useState("");
@@ -259,8 +260,8 @@ export default function FicheChantierClient({
     setJeton(jetonNeuf);
     if (!jetonNeuf) return;
 
-    const destinataire = canal === "sms" ? telephone : email;
-    if (!destinataire?.trim()) return;
+    const destinataire = coordonneeDuCanal(canal, { telephone, email });
+    if (!destinataire) return;
 
     // **LE LIEN NE PART PAS S'IL NE MÈNE NULLE PART — sa capture du 24 août
     // 2026 : « Connexion au serveur impossible. »** Le client avait ouvert le
@@ -646,10 +647,11 @@ export default function FicheChantierClient({
 /**
  * « Envoyé par » — **sa demande du 20 août 2026**, sous le nom du client.
  *
- * **Deux pastilles, pas une liste déroulante.** Il y a exactement deux réponses
- * possibles, et il choisit d'un pouce, sur un chantier : dérouler pour choisir
- * entre deux est un geste de plus pour rien. C'est aussi la forme que l'écran
- * du devis emploie déjà pour changer de canal.
+ * **Une pastille par canal, pas une liste déroulante.** Il y a trois réponses
+ * possibles (SMS, e-mail, WhatsApp depuis le 15 décembre 2026), et il choisit
+ * d'un pouce, sur un chantier : dérouler pour choisir entre trois est un geste
+ * de plus pour rien. C'est aussi la forme que l'écran du devis emploie déjà
+ * pour changer de canal.
  *
  * **Ce qui manque se DIT, et ne se cache pas.** Un canal sans coordonnée reste
  * proposé — il sait peut-être que le numéro est ailleurs —, mais il porte la
@@ -662,15 +664,16 @@ function ChoixDuCanal({
   telephone,
   email,
 }: {
-  canal: "sms" | "email";
-  setCanal: (c: "sms" | "email") => void;
+  canal: CanalClient;
+  setCanal: (c: CanalClient) => void;
   telephone: string | null;
   email: string | null;
 }) {
-  const cases: { valeur: "sms" | "email"; mot: string; coordonnee: string | null }[] = [
-    { valeur: "sms", mot: "SMS", coordonnee: telephone },
-    { valeur: "email", mot: "E-mail", coordonnee: email },
-  ];
+  const cases = CANAUX.map((valeur) => ({
+    valeur,
+    mot: NOM_DU_CANAL[valeur],
+    coordonnee: coordonneeDuCanal(valeur, { telephone, email }),
+  }));
 
   return (
     <div className="mt-[14px] flex flex-wrap items-center gap-[8px]" data-atlas="choix-du-canal">
@@ -699,7 +702,7 @@ function ChoixDuCanal({
             }}
           >
             {c.mot}
-            {!c.coordonnee?.trim() && (
+            {!c.coordonnee && (
               <span style={{ opacity: 0.85 }}>, absent</span>
             )}
           </button>
@@ -877,8 +880,8 @@ function RapportParti({
   clientNom: string | null;
   clientCivilite: string | null;
   entrepriseNom: string;
-  /** Ce qu'il a choisi sous le nom du client — « envoyé par SMS / par e-mail ». */
-  canal: "sms" | "email";
+  /** Ce qu'il a choisi sous le nom du client : « envoyé par SMS », par e-mail ou par WhatsApp. */
+  canal: CanalClient;
   telephone: string | null;
   email: string | null;
 }) {
@@ -899,8 +902,8 @@ function RapportParti({
   // coordonnée n'ouvrirait qu'un message sans destinataire — le refus d'envoi
   // le barre avant (`empechementEnvoi`), mais un rapport figé hier se rouvre
   // aujourd'hui sur une fiche client qui a pu changer.
-  const disponible = (c: "sms" | "email") => (c === "sms" ? telephone : email)?.trim();
-  const canal: "sms" | "email" = disponible(choisi)
+  const disponible = (c: CanalClient) => coordonneeDuCanal(c, { telephone, email });
+  const canal: CanalClient = disponible(choisi)
     ? choisi
     : disponible("sms")
       ? "sms"
@@ -911,7 +914,7 @@ function RapportParti({
     entrepriseNom,
     lien,
   });
-  const destinataire = canal === "sms" ? telephone : email;
+  const destinataire = disponible(canal);
 
   // **Deux paragraphes gris ont été RETIRÉS le 24 août 2026, à sa demande** :
   // *« Ce rapport est figé en gris supprime, et tout ce qui est en gris en
@@ -943,11 +946,11 @@ function RapportParti({
     <div>
       {destinataire ? (
         <PrimaryButton
-          repere={canal === "sms" ? "ouvrir-sms-fiche" : "ouvrir-email-fiche"}
+          repere={`ouvrir-${canal}-fiche`}
           href={lienTransmission({ canal, destinataire, message })}
           onClick={() => marquerDepartMessagerie("fiche", clientNom ?? "")}
         >
-          {canal === "sms" ? "Envoyer par SMS" : "Envoyer par e-mail"}
+          {ENVOYER_PAR[canal]}
         </PrimaryButton>
       ) : (
         // **Ni téléphone ni courriel : le dire, et donner le lien quand même.**

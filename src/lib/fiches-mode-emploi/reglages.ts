@@ -318,10 +318,10 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     ou: `${R}, puis Mon entreprise, après un changement d'IBAN`,
     intitule: "Prévenir les clients dont la facture porte l'ancien IBAN",
     motsCles: ["iban", "ancien", "prevenir", "client", "facture", "changement", "banque", "sms"],
-    geste: "Sur chaque facture listée, touchez « Prévenir », puis « Envoyer par SMS » ou « Par e-mail ».",
+    geste: "Sur chaque facture listée, touchez « Prévenir », puis « Par SMS », « Par WhatsApp » ou « Par e-mail ».",
     reserve: "Seules les factures envoyées et pas encore réglées sont listées. « Plus tard » ferme l'écran sans rien envoyer.",
     source: "src/components/atlas/AlerteAncienIban.tsx",
-    preuves: ["Prévenir", "Envoyer par SMS", "Par e-mail"],
+    preuves: ["Prévenir", "Par SMS", "Par WhatsApp", "Par e-mail"],
     ailleurs: [{ source: "src/app/reglages/identite/IdentiteClient.tsx", preuves: ["Votre IBAN a changé", "Plus tard"] }],
   },
   {

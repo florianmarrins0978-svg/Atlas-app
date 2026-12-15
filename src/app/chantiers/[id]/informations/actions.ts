@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { chantierDuGeste } from "@/server/ai/tools/chantier-vise";
 import { jourIso } from "@/lib/jour";
+import { estUnCanal } from "@/lib/canal-client";
 import { montantEcrivable } from "@/lib/montant-ecrivable";
 import { exigerDureeEtEquipeModifiables, exigerEcran } from "@/server/garde-action";
 import { getCurrentCtx } from "@/server/session-ctx";
@@ -643,7 +644,7 @@ export async function appliquerPropositionsAction(
             }
           }
           const canal = donnees.canalCommunication;
-          if (canal === "sms" || canal === "email") maj.canalCommunication = canal;
+          if (estUnCanal(canal)) maj.canalCommunication = canal;
           if (Object.keys(maj).length === 0) {
             resultats.push({ ...base, statut: "conflit", categorie: "donnee_invalide", message: "Rien à corriger." });
             break;

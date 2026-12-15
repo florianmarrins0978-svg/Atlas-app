@@ -1,29 +1,36 @@
 # Prochaines tâches
 
+## ⏳ CHEZ LUI : SA CONSTRUCTION REPASSE-T-ELLE ? (15 décembre 2026)
+
+Le correctif des types périmés (`ARCHITECTURE.md` §701) est éprouvé ici, pas chez lui. Après le premier allumage qui le récupère, lire sa fiche (la fiche GitHub au titre fixe de `scripts/rapporter-espace.mjs`) : « Code SERVI » doit rejoindre « Code récupéré », sans « LA CONSTRUCTION A ÉCHOUÉ ». Si elle échoue encore, la fin de son journal dit pourquoi, et ce n'était pas (ou pas seulement) cette panne.
+
 ## ✅ UN PRIX DE HAIE PAR ESSENCE, ET UNE TÂCHE INCONNUE DEVENUE TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 `ARCHITECTURE.md` §691 et §692, migration 0233. Une seule batterie pour les deux lots, sur son « oui » : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125). Écrans regardés : son geste joué au navigateur (« Pose de pavé, 30 m² à 50 € » crée le tarif à 50 € le m², visible dans Mes tarifs) ; Mes prix montre les essences sous le prix général.
 
-## ⏳ UNE PLANCHE À REGARDER : ENVOYER PAR WHATSAPP (15 décembre 2026)
+## ✅ LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Sa demande : un devis envoyé par WhatsApp doit compter comme envoyé et se
-ranger dans la fiche du client. Le devis s'y range déjà à l'appui d'« Envoyer
-le devis » ; ce qui manque, c'est le canal. Et une facture pas encore envoyée
-peut sortir par « Télécharger » sans être rangée (la fiche ne liste que les
-factures émises) : son choix, « Télécharger l'envoie d'abord ».
-`appli/envoyer-par-whatsapp.html`, figée par
-`appli/scripts/envoyer-par-whatsapp/`. **Rien n'est codé.** Sur son « oui »,
-deux lots à part, niveau 3 (argent) :
+Sa planche `appli/envoyer-par-whatsapp.html`, et sa consigne : *« Comme avec
+le SMS ou le mail envoyé. »* WhatsApp est un canal partout où l'on en choisit
+un (chantier neuf, devis, facture, avoir, contrat, dates du mois, fiche de
+chantier, ancien IBAN, attestations), tracé comme les deux autres ; le devis
+envoyé par WhatsApp se range dans la fiche du client. Migration 0234 (extension
+seule). `ARCHITECTURE.md` §700, `docs/lot-whatsapp.md`. Le lien est
+`whatsapp://send`, pas `wa.me` (qui remplacerait la page de Cause).
 
-1. **le canal WhatsApp** : migration en extension seule (les CHECK de
-   `envois_devis.canal`, `envois_factures.canal`, `clients.canal_communication`
-   et des dates du mois), `CanalClient` (`src/lib/message-client.ts`), un lien
-   `https://wa.me/33…?text=…`, `ChoixCanal`, `EnvoiAuClient`,
-   `TransmettreAuClient`. À lui demander : le contrat d'entretien et les dates
-   du mois suivent-ils ?
-2. **« Envoyer en PDF »** : `BoutonTelechargerDocument` avec `avant`, comme
-   « Télécharger pour Chorus Pro » (`FactureClient.tsx`, `arreterPourChorus`),
-   et le nom du fichier de la facture émise.
+Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy, au vert.
+**Pas vérifiable ici** : l'ouverture réelle de WhatsApp sur son iPhone
+(à jouer chez lui : un client « WhatsApp », « Envoyer le devis »).
+
+## ⏳ « ENVOYER EN PDF » : UNE FACTURE NON ÉMISE S'ÉMET AVANT DE SORTIR (15 décembre 2026)
+
+Son choix sur la même planche, « Télécharger l'envoie d'abord » : une facture
+pas encore envoyée peut sortir par « Télécharger » sans être rangée (la fiche
+du client ne liste que les factures émises). Lot à part, niveau 3 (argent) :
+`BoutonTelechargerDocument` avec `avant` = émettre, comme « Télécharger pour
+Chorus Pro » (`FactureClient.tsx`, `arreterPourChorus`, sans
+`enregistrerChorus`) ; libellé « Envoyer en PDF », nom de la facture émise ;
+une fois émise, « Télécharger » ne change pas. Test rouge d'abord.
 
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 
@@ -280,7 +287,7 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 
 ## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B1 sur `main` le 15 décembre ; le reste du lot B à faire
 
-**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B1, sur `main` le 15 décembre** (entrée juste au-dessus) : le dossier en cours et le réglage « Ce que votre comptable voit ». **Le rangement par exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §698, sur `main` le 15 décembre, batterie verte) : la ligne « exercice clos le … » sous le nom du client, ses exercices au-dessus de ses dossiers. Le mot « mois » de la planche reste « dossier » (B1). **Ouvrir une pièce depuis le dossier en cours, codé le 15 décembre 2026** (`ARCHITECTURE.md` §699) : chaque rang qui a sa pièce l'ouvre à côté. **Chercher une pièce sur l'exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §700) : un numéro, un nom, un montant, sur le dossier en cours et les dossiers arrêtés ; la pièce d'un dossier arrêté s'ouvre aussi. **Le reste du lot B, à faire** : « Nouveau depuis votre passage », le dossier en .zip, le dossier de clôture.
+**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B1, sur `main` le 15 décembre** (entrée juste au-dessus) : le dossier en cours et le réglage « Ce que votre comptable voit ». **Le rangement par exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §698, sur `main` le 15 décembre, batterie verte) : la ligne « exercice clos le … » sous le nom du client, ses exercices au-dessus de ses dossiers. Le mot « mois » de la planche reste « dossier » (B1). **Ouvrir une pièce depuis le dossier en cours, codé le 15 décembre 2026** (`ARCHITECTURE.md` §699) : chaque rang qui a sa pièce l'ouvre à côté. **Chercher une pièce sur l'exercice, codé le 15 décembre 2026** (`ARCHITECTURE.md` §702) : un numéro, un nom, un montant, sur le dossier en cours et les dossiers arrêtés ; la pièce d'un dossier arrêté s'ouvre aussi. **Le reste du lot B, à faire** : « Nouveau depuis votre passage », le dossier en .zip, le dossier de clôture.
 
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule. **Rien n'est codé.**

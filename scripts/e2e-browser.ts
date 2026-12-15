@@ -53,7 +53,7 @@ export const ECRAN_DU_PATRON = devices["iPhone 13"];
  * **Retenir le saut vers Messages, sans jamais annuler le geste.**
  *
  * Depuis le 18 août 2026, l'appui sur « Envoyer le devis » touche pour le
- * patron un lien `sms:` ou `mailto:` (`ExportClient.ouvrirLaMessagerie`) : sa
+ * patron un lien `sms:`, `mailto:` ou `whatsapp:` (`ExportClient.ouvrirLaMessagerie`) : sa
  * demande, *« tout de suite ça m'ouvre l'application […] supprime les étapes
  * qu'il y a entre »*.
  *
@@ -80,7 +80,7 @@ export const ECRAN_DU_PATRON = devices["iPhone 13"];
 const RETENIR_LE_SAUT_VERS_LA_MESSAGERIE = `
   document.addEventListener("click", function (e) {
     var cible = e.target && e.target.closest
-      ? e.target.closest("a[href^='sms:'],a[href^='mailto:']")
+      ? e.target.closest("a[href^='sms:'],a[href^='mailto:'],a[href^='whatsapp:']")
       : null;
     if (cible) e.preventDefault();
   }, true);

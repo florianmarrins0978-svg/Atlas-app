@@ -1,9 +1,10 @@
 "use client";
 
 import { colors } from "@/lib/design-tokens";
+import type { CanalClient } from "@/lib/canal-client";
 
 /**
- * « Par SMS » ou « Par e-mail » — la capsule, partout où l'on choisit un canal.
+ * « Par SMS », « Par e-mail » ou « Par WhatsApp » : la capsule, partout où l'on choisit un canal.
  *
  * ───────────────────────────────────────────────────────────────────────────
  * **Extraite le 22 août 2026, à sa demande.** Devant la planche 84, sur l'écran
@@ -36,12 +37,19 @@ import { colors } from "@/lib/design-tokens";
  * coordonnée manquante se rattrape, et il n'a pas voulu l'étendre.
  */
 export default function ChoixCanal({
+  canal,
   libelle,
   actif,
   disponible,
   onClick,
   apparence = "capsule",
 }: {
+  /**
+   * Le canal que la capsule choisit : il nomme son repère. Le repère se
+   * déduisait du libellé (« sms » dedans, sinon « email »), et une capsule
+   * WhatsApp aurait porté celui de l'e-mail (15 décembre 2026).
+   */
+  canal: CanalClient;
   libelle: string;
   actif: boolean;
   /**
@@ -71,7 +79,7 @@ export default function ChoixCanal({
    */
   apparence?: "capsule" | "reglage";
 }) {
-  const repere = `canal-${libelle.toLowerCase().includes("sms") ? "sms" : "email"}`;
+  const repere = `canal-${canal}`;
 
   if (apparence === "reglage") {
     return (

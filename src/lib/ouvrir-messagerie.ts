@@ -1,6 +1,7 @@
 "use client";
 
 import { composerMessageClient, lienTransmission, type EnvoiDuDevis } from "@/lib/message-client";
+import { coordonneeDuCanal, type CanalClient } from "@/lib/canal-client";
 import { ouvrableParLeClient } from "./adresse-du-client";
 import type { CiviliteChoisie } from "@/lib/civilite";
 
@@ -22,7 +23,7 @@ export type OuvertureMessagerie = {
   chemin: string;
   /** L'origine complète, bâtie côté serveur : un chemin seul ne s'ouvre nulle part. */
   origine: string;
-  canalClient: "sms" | "email";
+  canalClient: CanalClient;
   clientTelephone: string;
   clientEmail: string;
   clientNom: string;
@@ -89,7 +90,7 @@ export function ouvrirLaMessagerie({
   modele,
   envoi,
 }: OuvertureMessagerie): VerdictOuverture {
-  const destinataire = canalClient === "sms" ? clientTelephone : clientEmail;
+  const destinataire = coordonneeDuCanal(canalClient, { telephone: clientTelephone, email: clientEmail });
   // Sans coordonnée, il n'y a rien à ouvrir — l'écran de repli la demande.
   // (L'envoi est d'ailleurs déjà bloqué en amont dans ce cas.)
   if (!destinataire.trim()) return { ok: false, motif: "sans-destinataire" };
@@ -140,7 +141,7 @@ export function ouvrirLaMessagerie({
 }
 
 /**
- * La mécanique nue : toucher pour lui un lien `sms:` ou `mailto:`.
+ * La mécanique nue : toucher pour lui un lien `sms:`, `mailto:` ou `whatsapp:`.
  *
  * **Extraite le 20 août 2026**, quand la fiche de chantier a eu besoin du même
  * geste pour son compte rendu (`FicheChantierClient`). Le message, lui, n'est
@@ -151,7 +152,7 @@ export function ouvrirLaMessagerie({
  * Le raisonnement complet — pourquoi un lien plutôt que `location.assign`, et
  * pourquoi il reste dans le document — est juste au-dessus.
  */
-export function ouvrirAdresse(adresse: string, canal: "sms" | "email"): void {
+export function ouvrirAdresse(adresse: string, canal: CanalClient): void {
   if (typeof document === "undefined") return;
   const porte = document.createElement("a");
   porte.href = adresse;

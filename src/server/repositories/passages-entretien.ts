@@ -7,6 +7,7 @@
 // nomme quand il veut — arrangement C. Le récit et les règles pures sont en
 // tête de `src/lib/passage-entretien.ts`.
 
+import type { CanalClient } from "@/lib/canal-client";
 import { createHash, randomBytes } from "node:crypto";
 import { signatureAuDoigtValable } from "@/lib/signature-au-doigt";
 import { avecCivilite, type CiviliteClient } from "@/lib/civilite";
@@ -35,7 +36,7 @@ export type Passage = {
   /** Sert au « Bonjour Mr. Martins » du message — la même que sur son devis. */
   clientCivilite: string | null;
   /** Le canal convenu sur SA fiche — un défaut proposé, jamais une contrainte. */
-  clientCanal: "sms" | "email" | null;
+  clientCanal: CanalClient | null;
   jour: string;
   minutes: number | null;
   /** Le temps paraît-il sur le retour d'intervention du client ? Vrai par défaut. */

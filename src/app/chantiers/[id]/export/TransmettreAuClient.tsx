@@ -3,7 +3,8 @@
 import { useState } from "react";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import { colors } from "@/lib/design-tokens";
-import { composerMessageClient, lienTransmission, type CanalClient, type EnvoiDuDevis } from "@/lib/message-client";
+import { composerMessageClient, lienTransmission, type EnvoiDuDevis } from "@/lib/message-client";
+import { CANAUX, coordonneeDuCanal, parTelephone, type CanalClient } from "@/lib/canal-client";
 import { ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
 import { useLienPourLeClient } from "@/lib/use-adresse-client";
 import { destinataireLisible } from "@/lib/numero-lisible";
@@ -103,6 +104,16 @@ const LIBELLE: Record<
     manque: "n'a pas d'adresse e-mail enregistrée",
     invite: "saisissez-la ci-dessous.",
   },
+  // WhatsApp écrit au numéro, comme le SMS (sa demande du 15 décembre 2026).
+  whatsapp: {
+    bouton: "Ouvrir le WhatsApp tout prêt",
+    relance: "Rouvrir WhatsApp",
+    bascule: "Plutôt par WhatsApp",
+    champ: "Numéro de téléphone",
+    exemple: "06 12 34 56 78",
+    manque: "n'a pas de numéro enregistré",
+    invite: "saisissez-le ci-dessous.",
+  },
 };
 
 export default function TransmettreAuClient({
@@ -119,7 +130,8 @@ export default function TransmettreAuClient({
   relance,
 }: Props) {
   const [erreur, setErreur] = useState<string | null>(null);
-  const [coordonnees, setCoordonnees] = useState<Record<CanalClient, string>>({ sms: telephone, email });
+  // Le numéro sert au SMS ET à WhatsApp : saisi pour l'un, il vaut pour l'autre.
+  const [coordonnees, setCoordonnees] = useState({ telephone, email });
   // Le canal retenu ici prime sur celui de la fiche : le patron change d'avis
   // au moment d'envoyer, pas au moment de créer le chantier.
   const [canalChoisi, setCanalChoisi] = useState<CanalClient>(canal);
@@ -151,8 +163,8 @@ export default function TransmettreAuClient({
     modele: modeleMessage,
     envoi,
   });
-  const autre: CanalClient = canalChoisi === "sms" ? "email" : "sms";
-  const destinataire = coordonnees[canalChoisi];
+  const autres = CANAUX.filter((c) => c !== canalChoisi);
+  const destinataire = coordonneeDuCanal(canalChoisi, coordonnees);
 
   /**
    * L'adresse `sms:` ou `mailto:`, destinataire compris.
@@ -175,7 +187,7 @@ export default function TransmettreAuClient({
       // Conservée sur la fiche du client, pas seulement pour cet envoi : la
       // ressaisir au chantier suivant serait le même geste perdu deux fois.
       if (clientId) await enregistrerCoordonneeClientAction(clientId, canalChoisi, valeur);
-      setCoordonnees((c) => ({ ...c, [canalChoisi]: valeur }));
+      setCoordonnees((c) => (parTelephone(canalChoisi) ? { ...c, telephone: valeur } : { ...c, email: valeur }));
       setSaisie("");
       // La coordonnée vient d'être saisie : aucun lien de la page ne la portait
       // encore. On en fabrique un et on le déclenche — `location.assign` plutôt
@@ -226,7 +238,7 @@ export default function TransmettreAuClient({
               de porter le numéro brut — c'est `lienTransmission` qui retire les
               espaces, et non cette ligne. */}
           <p className="mt-2 text-center text-[12px]" style={{ color: colors.muted }}>
-            {`${canalChoisi === "sms" ? "Au" : "À"} ${destinataireLisible(canalChoisi, destinataire)}. C'est vous qui l'envoyez.`}
+            {`${parTelephone(canalChoisi) ? "Au" : "À"} ${destinataireLisible(canalChoisi, destinataire)}. C'est vous qui l'envoyez.`}
           </p>
         </>
       ) : (
@@ -244,7 +256,7 @@ export default function TransmettreAuClient({
           <input
             value={saisie}
             onChange={(e) => setSaisie(e.target.value)}
-            inputMode={canalChoisi === "sms" ? "tel" : "email"}
+            inputMode={parTelephone(canalChoisi) ? "tel" : "email"}
             placeholder={LIBELLE[canalChoisi].exemple}
             aria-label={LIBELLE[canalChoisi].champ}
             className="w-full rounded-[4px] border-0 px-4 py-3 outline-none"
@@ -268,26 +280,31 @@ export default function TransmettreAuClient({
           e-mail, je ne peux pas revenir le choisir ». Il reprend donc sa place
           juste sous la ligne du destinataire, qui nomme déjà le canal — c'est
           là qu'on se rend compte qu'on s'est trompé de voie. */}
-      <button
-        type="button"
-        onClick={() => {
-          setCanalChoisi(autre);
-          setSaisie("");
-          setErreur(null);
-        }}
-        className="mt-3 block w-full text-center text-[15px] font-semibold"
-        // **L'or, et non le gris — sa demande du 13 août.** Il était en gris
-        // 13 px sous la ligne du destinataire, et se lisait comme une mention
-        // légale : « il faut le mettre en gras ou en doré, et légèrement plus
-        // gros ». L'or est la couleur de ce qu'on LIT dans la charte, mais
-        // c'est ici le seul endroit où il porte un geste — assumé : cette ligne
-        // n'est pas une action de plus, c'est la MÊME action par l'autre voie.
-        // Quinze pixels : deux de plus que la rangée du dessous, un de moins
-        // que le bouton plein. Elle se voit sans disputer la place.
-        style={{ color: colors.or }}
-      >
-        {LIBELLE[autre].bascule}
-      </button>
+      {/* **Une ligne par autre canal**, à la même place et du même dessin,
+          depuis l'arrivée de WhatsApp (15 décembre 2026) : il y en a deux. */}
+      {autres.map((autre) => (
+        <button
+          key={autre}
+          type="button"
+          onClick={() => {
+            setCanalChoisi(autre);
+            setSaisie("");
+            setErreur(null);
+          }}
+          className="mt-3 block w-full text-center text-[15px] font-semibold"
+          // **L'or, et non le gris — sa demande du 13 août.** Il était en gris
+          // 13 px sous la ligne du destinataire, et se lisait comme une mention
+          // légale : « il faut le mettre en gras ou en doré, et légèrement plus
+          // gros ». L'or est la couleur de ce qu'on LIT dans la charte, mais
+          // c'est ici le seul endroit où il porte un geste — assumé : cette ligne
+          // n'est pas une action de plus, c'est la MÊME action par l'autre voie.
+          // Quinze pixels : deux de plus que la rangée du dessous, un de moins
+          // que le bouton plein. Elle se voit sans disputer la place.
+          style={{ color: colors.or }}
+        >
+          {LIBELLE[autre].bascule}
+        </button>
+      ))}
 
       {/* **« Télécharger le PDF · Partager » a été retiré le 21 août 2026, à sa
           demande.** Devant cet écran : *« garde quand même un seul bouton »*,
@@ -304,8 +321,9 @@ export default function TransmettreAuClient({
           (`src/app/clients/[id]/page.tsx`). Un devis parti s'y classe donc tout
           seul, sans geste de sa part.
 
-          Ce que cela coûte quand même, et qui est assumé : « Partager » était le
-          seul chemin vers WhatsApp depuis cet écran.
+          Ce que cela coûtait, et qui l'était : « Partager » était le seul
+          chemin vers WhatsApp depuis cet écran. Depuis le 15 décembre 2026,
+          WhatsApp est un canal comme le SMS (`canal-client.ts`).
 
           **La bascule de canal, elle, RESTE**, et ce n'est pas un oubli : c'est
           le seul endroit où une coordonnée manquante se saisit — il n'existe

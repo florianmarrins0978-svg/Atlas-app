@@ -6,6 +6,7 @@ import { enEuros } from "@/lib/euros";
 import { jourEtMois } from "@/lib/jour";
 import { lienTransmission } from "@/lib/message-client";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
+import { coordonneeDuCanal, type CanalClient } from "@/lib/canal-client";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import type { FactureAPrevenir } from "@/server/repositories/factures";
 
@@ -74,8 +75,8 @@ export default function AlerteAncienIban({
    * l'artisan. Attendre une preuve qu'on n'aura jamais laisserait l'alerte
    * réclamer indéfiniment.
    */
-  function envoyer(f: FactureAPrevenir, canal: "sms" | "email") {
-    const destinataire = canal === "sms" ? f.clientTelephone : f.clientEmail;
+  function envoyer(f: FactureAPrevenir, canal: CanalClient) {
+    const destinataire = coordonneeDuCanal(canal, { telephone: f.clientTelephone, email: f.clientEmail });
     ouvrirAdresse(
       lienTransmission({
         canal,
@@ -181,8 +182,8 @@ export function MarqueAncienIban({
   // celle qu'elle a toujours été.
   if (!facture || fait) return null;
 
-  function envoyer(f: FactureAPrevenir, canal: "sms" | "email") {
-    const destinataire = canal === "sms" ? f.clientTelephone : f.clientEmail;
+  function envoyer(f: FactureAPrevenir, canal: CanalClient) {
+    const destinataire = coordonneeDuCanal(canal, { telephone: f.clientTelephone, email: f.clientEmail });
     ouvrirAdresse(
       lienTransmission({
         canal,
@@ -236,7 +237,7 @@ function FeuillePrevenir({
 }: {
   facture: FactureAPrevenir | null;
   onFermer: () => void;
-  onEnvoyer: (f: FactureAPrevenir, canal: "sms" | "email") => void;
+  onEnvoyer: (f: FactureAPrevenir, canal: CanalClient) => void;
 }) {
   const ouverte = facture;
   return (
@@ -264,22 +265,40 @@ function FeuillePrevenir({
                 sur un client dont on n'a pas le numéro ouvre un message vide,
                 et l'artisan ne s'en aperçoit que dans sa messagerie — trop
                 tard. C'est le défaut déjà payé sur l'envoi du devis. */}
-            <div className="mt-3 flex gap-2">
+            {/* **« Par SMS », et non plus « Envoyer par SMS »** (15 décembre
+                2026) : avec WhatsApp, trois boutons se partagent 342 px, et
+                « Envoyer par SMS » passait sur deux lignes. Le mot change, la
+                place reste. Et un libellé ne se coupe jamais : à 360 px,
+                « Par SMS » passait encore sur deux lignes. Chaque bouton garde
+                sa ligne, et la rangée ne passe à la ligne que sur un écran
+                trop étroit pour les trois. `test-envoi-whatsapp-e2e` mesure la
+                rangée à 390 et 360 px. */}
+            <div className="mt-3 flex flex-wrap gap-2">
               {ouverte.clientTelephone && (
                 <button
                   type="button"
                   onClick={() => onEnvoyer(ouverte, "sms")}
-                  className="atlas-plein flex-1 rounded-full py-3 text-[16px]"
+                  className="atlas-plein flex-1 whitespace-nowrap rounded-full py-3 text-[16px]"
                   style={{ backgroundColor: colors.plein, color: colors.card, fontFamily: font.display }}
                 >
-                  Envoyer par SMS
+                  Par SMS
+                </button>
+              )}
+              {ouverte.clientTelephone && (
+                <button
+                  type="button"
+                  onClick={() => onEnvoyer(ouverte, "whatsapp")}
+                  className="flex-1 whitespace-nowrap rounded-full py-3 text-[15px] font-medium"
+                  style={{ color: colors.rust, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
+                >
+                  Par WhatsApp
                 </button>
               )}
               {ouverte.clientEmail && (
                 <button
                   type="button"
                   onClick={() => onEnvoyer(ouverte, "email")}
-                  className="flex-1 rounded-full py-3 text-[15px] font-medium"
+                  className="flex-1 whitespace-nowrap rounded-full py-3 text-[15px] font-medium"
                   style={{ color: colors.rust, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
                 >
                   Par e-mail
