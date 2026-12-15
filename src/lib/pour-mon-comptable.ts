@@ -2,6 +2,7 @@ import type { NatureAchat } from "./achat-tva";
 import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
 import { jourIso } from "./jour";
+import { COURRIEL_DE_CAUSE } from "./contact-cause";
 
 /**
  * POUR MON COMPTABLE — les règles pures du dossier : quelle pièce justifie
@@ -599,6 +600,23 @@ export function refusDArret(a: { du: string; au: string; aujourdhui: string }): 
   if (!jour.test(a.du) || !jour.test(a.au)) return "La date n'est pas lisible.";
   if (a.au < a.du) return "La date d'arrêt est avant le début du dossier.";
   if (a.au > a.aujourdhui) return "Un dossier ne s'arrête pas à une date qui n'est pas encore passée.";
+  return null;
+}
+
+/**
+ * Pourquoi un dossier composé ne se range pas, ou `null`. Une ligne qui
+ * attend sa pièce se règle au Check up. Un FEC qui ne tombe pas juste
+ * (`ecrituresEquilibrees`) ne se range jamais (le 15 décembre 2026) : le
+ * dossier arrêté ne change plus, et son comptable l'importerait tel quel.
+ * C'est une erreur de Cause, pas la sienne, et la phrase le dit.
+ */
+export function refusDuDossierCompose(d: { enAttente: number; desequilibrees: readonly string[] }): string | null {
+  if (d.enAttente > 0) {
+    return `${d.enAttente} ${d.enAttente > 1 ? "lignes attendent" : "ligne attend"} encore un justificatif avant cette date. Réglez-les d'abord au Check up.`;
+  }
+  if (d.desequilibrees.length > 0) {
+    return `Le FEC de ce dossier ne tombe pas juste (écriture ${d.desequilibrees[0]}). C'est une erreur de Cause : le dossier n'est pas arrêté. Écrivez-nous à ${COURRIEL_DE_CAUSE}.`;
+  }
   return null;
 }
 

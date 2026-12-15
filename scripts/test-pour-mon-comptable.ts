@@ -38,9 +38,11 @@ import {
   totalSigne,
   arretQuiRange,
   ligneFigee,
+  refusDuDossierCompose,
   type LigneDuDossier,
 } from "../src/lib/pour-mon-comptable";
 import { CHARTES, contraste } from "../src/lib/chartes";
+import { ecrituresEquilibrees, type EcritureFec } from "../src/lib/fec-import";
 import { enEuros as enEurosAttendu } from "../src/lib/euros";
 
 // POUR MON COMPTABLE, LOT 2 — les règles du dossier, avec les chiffres de la
@@ -524,6 +526,18 @@ test("une ligne rangée est figée, sauf si le comptable l'a rejetée", () => {
   assert.equal(ligneFigee(true, null), true);
   assert.equal(ligneFigee(true, "valide"), true);
   assert.equal(ligneFigee(true, "rejete"), false);
+});
+
+// Le 15 décembre 2026 : `ecrituresEquilibrees` ne tournait qu'en suite.
+// Un FEC qui ne tombe pas juste se rangerait, et ne changerait plus.
+test("un dossier dont le FEC ne tombe pas juste ne s'arrête pas", () => {
+  const ecriture = (num: string, debit: number, credit: number) => ({ num, debit, credit }) as EcritureFec;
+  const juste = ecrituresEquilibrees([ecriture("VT202601010001", 1200, 0), ecriture("VT202601010001", 0, 1200)]);
+  assert.equal(refusDuDossierCompose({ enAttente: 0, desequilibrees: juste.desequilibrees }), null);
+  const faux = ecrituresEquilibrees([ecriture("BQ202601010002", 1200, 0), ecriture("BQ202601010002", 0, 1199)]);
+  assert.match(refusDuDossierCompose({ enAttente: 0, desequilibrees: faux.desequilibrees }) ?? "", /^Le FEC de ce dossier ne tombe pas juste \(écriture BQ202601010002\)\. C'est une erreur de Cause/);
+  assert.match(refusDuDossierCompose({ enAttente: 2, desequilibrees: [] }) ?? "", /^2 lignes attendent encore un justificatif/);
+  assert.match(refusDuDossierCompose({ enAttente: 1, desequilibrees: [] }) ?? "", /^1 ligne attend encore un justificatif/);
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

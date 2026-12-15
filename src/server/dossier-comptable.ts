@@ -1,4 +1,4 @@
-import { avantLeDossier, gardeJusquAu, libelleMotif, refusDArret, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { avantLeDossier, gardeJusquAu, libelleMotif, refusDArret, refusDuDossierCompose, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosChoisis, type CleCompta } from "@/lib/categories-comptables";
 import {
   cleDeLaTva,
@@ -15,7 +15,7 @@ import {
   type FactureDuDossier,
   type Justificatif,
 } from "@/lib/dossier-du-comptable";
-import { ecrituresDuDossier, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
+import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
 import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { logger } from "./logger";
@@ -69,6 +69,8 @@ export type DossierCompose = {
    * l'arrêt refuse tant qu'il en reste une.
    */
   enAttente: number;
+  /** Les écritures du FEC qui ne tombent pas juste : l'arrêt refuse s'il y en a une. */
+  desequilibrees: string[];
 };
 export type ResultatComposition = { ok: true; dossier: DossierCompose } | { ok: false; raison: string };
 
@@ -335,19 +337,20 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
   const excel = await ecrireClasseur(feuilles, demande.maintenant);
 
-  return { ok: true, dossier: { du, au: demande.au, arreteLe, gardeJusquAu: garde, pdf, excel, feuilles, fec, enAttente } };
+  const { desequilibrees } = ecrituresEquilibrees(ecritures);
+  return { ok: true, dossier: { du, au: demande.au, arreteLe, gardeJusquAu: garde, pdf, excel, feuilles, fec, enAttente, desequilibrees } };
 }
 
 /** « Arrêter et ranger » : le dossier composé comme l'aperçu l'a montré, puis rangé, et il ne change plus. */
 export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatArret> {
   const c = await composerLeDossier(ctx, demande);
   if (!c.ok) return c;
-  const manquent = c.dossier.enAttente;
-  if (manquent > 0) {
-    return {
-      ok: false,
-      raison: `${manquent} ${manquent > 1 ? "lignes attendent" : "ligne attend"} encore un justificatif avant cette date. Réglez-les d'abord au Check up.`,
-    };
+  const refus = refusDuDossierCompose(c.dossier);
+  if (refus) {
+    if (c.dossier.desequilibrees.length > 0) {
+      logger.error("Un FEC qui ne tombe pas juste : le dossier n'est pas arrêté", { du: c.dossier.du, au: c.dossier.au, ecritures: c.dossier.desequilibrees });
+    }
+    return { ok: false, raison: refus };
   }
   const { du, au, arreteLe, gardeJusquAu: garde, pdf, excel, fec } = c.dossier;
   const dossier = `entreprises/${ctx.entrepriseId}/dossiers`;
