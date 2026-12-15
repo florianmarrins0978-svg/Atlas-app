@@ -1,8 +1,8 @@
 # État du projet
 
-## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026) : BATTERIE À JOUER
+## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Trouvé en livrant la recherche de la comptable : un écran supprimé ou déplacé faisait échouer toute construction suivante, et `tsc --noEmit`, sur « Cannot find module » dans le validateur de types d'une AUTRE construction. Chez lui, le banc garde les types de la version servie : sa fiche du 10 décembre servait le code du 4 et disait « LA CONSTRUCTION A ÉCHOUÉ » (un écran supprimé le 6). `scripts/_types-perimes.ts` écarte un dossier de types qui nomme un fichier disparu, à `next.config.ts` (toute commande `next`) et à `npm run typecheck`. `ARCHITECTURE.md` §700, `docs/types-perimes.md`. Rouge d'abord : `tsc --noEmit` sur `main` intact, et `test-types-perimes.ts`. Chez lui : rallumer l'espace, puis lire « Code SERVI » sur sa fiche.
+Trouvé en livrant la recherche de la comptable : un écran supprimé ou déplacé faisait échouer toute construction suivante, et `tsc --noEmit`, sur « Cannot find module » dans le validateur de types d'une AUTRE construction. Chez lui, le banc garde les types de la version servie : sa fiche du 10 décembre servait le code du 4 et disait « LA CONSTRUCTION A ÉCHOUÉ » (un écran supprimé le 6). `scripts/_types-perimes.ts` écarte un dossier de types qui nomme un fichier disparu, à `next.config.ts` (toute commande `next`) et à `npm run typecheck`. `ARCHITECTURE.md` §700, `docs/types-perimes.md`. Rouge d'abord : `tsc --noEmit` sur `main` intact, et `test-types-perimes.ts`. Niveau 3 (configuration) : 710 sur 710 suites base, 244 sur 244 navigateur, construction et connexion derrière un proxy au vert. Chez lui : rallumer l'espace, puis lire « Code SERVI » sur sa fiche.
 
 ## CHEZ LA COMPTABLE, CHAQUE PIÈCE DU DOSSIER EN COURS S'OUVRE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 

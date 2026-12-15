@@ -35,7 +35,7 @@ chez toi.
 | rouge d'abord | le contrôle de types tombait sur du code intact ; il passe avec le correctif |
 | la vraie construction | jouée comme ton banc la joue, avec une vieille liste en place : elle passe |
 | la garde | `scripts/test-types-perimes.ts`, 6 cas |
-| la batterie entière | voir plus bas, une fois jouée |
+| la batterie entière | 710 sur 710 suites base, 244 sur 244 navigateur, la construction, la connexion derrière un proxy : au vert. Un rouge de documentation (deux chemins cités comme des fichiers) corrigé et rejoué seul |
 
 ## Ce que tu as à faire
 
