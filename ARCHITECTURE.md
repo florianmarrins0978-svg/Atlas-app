@@ -40648,7 +40648,7 @@ désormais tous les dossiers du compte de démonstration en arrivant. La liste
 s'ouvre sur l'exercice le plus récent, et un dossier laissé par une autre suite
 y aurait caché celui de 2019 qu'elle vient chercher.
 
-## §699 : WhatsApp est un canal comme le SMS et l'e-mail, et la liste des canaux vit à un seul endroit
+## §700 : WhatsApp est un canal comme le SMS et l'e-mail, et la liste des canaux vit à un seul endroit
 
 **Sa demande du 15 décembre 2026**, après sa planche
 (`appli/envoyer-par-whatsapp.html`) : *« si l'utilisateur envoie le devis via
