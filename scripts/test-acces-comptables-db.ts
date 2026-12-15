@@ -26,8 +26,10 @@ import {
   fermerLaSessionComptable,
   fichierPourLeComptable,
   inviterUnComptable,
+  noterLeZip,
   reglerCeQueLeComptableVoit,
   retirerUnComptable,
+  zipPourLeComptable,
 } from "../src/server/repositories/acces-comptables";
 import { empreinteDuCode, empreinteDuJeton } from "../src/server/empreinte-du-code";
 import { enregistrerObjet } from "../src/server/storage";
@@ -270,6 +272,33 @@ async function main() {
     assert.equal((await accesDeLEntreprise(b)).journal.length, 0);
   });
 
+  // Sa planche du 8 décembre, « Tout le mois, rangé ».
+  await test("le .zip d'un dossier arrêté range ses pièces, et le patron ne le lit au journal qu'une fois parti", async () => {
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const zip = (await zipPourLeComptable(jeton, accesA, idA))!;
+    assert.equal(zip.nom, "Atelier Démo, novembre 2026.zip");
+    assert.deepEqual(zip.fichiers, [
+      { chemin: "Achats et frais/ticket-2026-11-20-brico-depot.jpg", cle: "entreprises/a/tickets/novembre.jpg" },
+      { chemin: "Banque/Dossier justifié du 2026-11-01 au 2026-11-30.pdf", cle: pdfA.storageKey },
+    ]);
+    // Lire ce qu'il emporte n'écrit rien.
+    assert.equal((await accesDeLEntreprise(a)).journal.length, 1);
+    // Le dossier de Bâti Sud par l'accès de A, un dossier inventé, un autre comptable, sans session : rien.
+    assert.equal(await zipPourLeComptable(jeton, accesA, idB), null);
+    assert.equal(await zipPourLeComptable(jeton, accesB, idA), null);
+    assert.equal(await zipPourLeComptable(jeton, accesA, "00000000-0000-4000-8000-000000000000"), null);
+    assert.equal(await zipPourLeComptable(jeton, accesA, "../en-cours"), null);
+    const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
+    assert.equal(await zipPourLeComptable(jeton, expert.id, idA), null);
+    assert.equal(await zipPourLeComptable("x".repeat(43), accesA, idA), null);
+    // Parti : sa ligne au journal de A, et rien chez B. Un accès qui n'est pas le sien n'écrit rien.
+    assert.equal(await noterLeZip(jeton, expert.id, zip.nom, plus(63)), false);
+    assert.equal(await noterLeZip("x".repeat(43), accesA, zip.nom, plus(63)), false);
+    assert.equal(await noterLeZip(jeton, accesA, zip.nom, plus(63.5)), true);
+    assert.deepEqual((await accesDeLEntreprise(a)).journal.map((j) => [j.fichier, j.nom])[0], ["Atelier Démo, novembre 2026.zip", "Claire Martin"]);
+    assert.equal((await accesDeLEntreprise(b)).journal.length, 0);
+  });
+
   // Le dossier en cours : celui de décembre, après le dossier de novembre de A.
   const AUJOURDHUI = jourIso(MAINTENANT);
   // Une ligne de novembre que la banque donne après l'arrêt de novembre : elle
@@ -404,9 +433,12 @@ async function main() {
     assert.equal(await pieceDuDossier(jeton, accesA, DOSSIER_EN_COURS, leroy.id, plus(64)), null);
     assert.equal(await pieceDuDossier(jeton, accesA, idA, novembre.id, plus(64)), null);
     assert.equal(await piecesDeLExercice(jeton, accesA, 2026, plus(64)), null);
+    assert.equal(await zipPourLeComptable(jeton, accesA, idA), null);
+    assert.equal(await noterLeZip(jeton, accesA, "Atelier Démo, novembre 2026.zip", plus(64)), false);
     const apres = await accesDeLEntreprise(a);
     assert.equal(apres.personnes.some((p) => p.email === CLAIRE), false);
-    assert.equal(apres.journal.length, 1);
+    // Le PDF de novembre et son .zip.
+    assert.equal(apres.journal.length, 2);
     assert.deepEqual(await retirerUnComptable(a, claire.id, plus(65)), { ok: false, raison: "Cet accès n’existe plus." });
   });
 

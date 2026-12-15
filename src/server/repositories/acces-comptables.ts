@@ -24,8 +24,7 @@ import {
   type PersonneInvitee,
   type RangDuCabinet,
 } from "@/lib/acces-comptable";
-import { nomDuFec } from "@/lib/fec-import";
-import { nomDeLExcel } from "@/lib/excel-du-dossier";
+import { fichiersDuDossierArrete, fichiersDuZip, nomDuZip, type FichierDuZip, type VenteDuZip } from "@/lib/zip-du-dossier";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
@@ -510,14 +509,29 @@ export async function pieceDuDossier(jeton: string, accesId: string, dossier: st
         const fichier = ligne ? pieceDeLaLigne(ligne) : null;
         return fichier ? { cle: fichier.cle } : null;
       }
-      const [vente] =
-        piece.genre === "facture"
-          ? await tx.select({ cle: factures.pdfStorageKey }).from(factures).where(and(eq(factures.numeroCommercial, piece.numero), eq(factures.statut, "emise"))).limit(1)
-          : await tx.select({ cle: avoirs.pdfStorageKey }).from(avoirs).where(eq(avoirs.numero, piece.numero)).limit(1);
+      const [vente] = await clesDesVentes(tx, [piece]);
       return vente?.cle ? { cle: vente.cle } : null;
     },
     { accessMode: "read only" }
   );
+}
+
+/**
+ * La clé du PDF de chaque vente, lue par son numéro : une facture émise, ou
+ * un avoir. La même lecture pour une pièce ouverte et pour le .zip : une
+ * vente ne se lit pas de deux façons selon la porte. `null` : la vente est au
+ * dossier, son PDF n'a pas été rangé.
+ */
+async function clesDesVentes(tx: DbOrTx, ventes: readonly { genre: "facture" | "avoir"; numero: string }[]): Promise<VenteDuZip[]> {
+  const numeros = (genre: "facture" | "avoir") => ventes.filter((v) => v.genre === genre).map((v) => v.numero);
+  const [lesFactures, lesAvoirs] = await Promise.all([
+    numeros("facture").length
+      ? tx.select({ numero: factures.numeroCommercial, cle: factures.pdfStorageKey }).from(factures).where(and(inArray(factures.numeroCommercial, numeros("facture")), eq(factures.statut, "emise")))
+      : [],
+    numeros("avoir").length ? tx.select({ numero: avoirs.numero, cle: avoirs.pdfStorageKey }).from(avoirs).where(inArray(avoirs.numero, numeros("avoir"))) : [],
+  ]);
+  const cle = { facture: new Map(lesFactures.map((f) => [f.numero, f.cle])), avoir: new Map(lesAvoirs.map((a) => [a.numero, a.cle])) };
+  return ventes.map((v) => ({ genre: v.genre, numero: v.numero, cle: cle[v.genre].get(v.numero) ?? null }));
 }
 
 /** Un rang trouvé par la recherche, et le dossier où sa pièce s'ouvre. */
@@ -581,12 +595,61 @@ export async function fichierPourLeComptable(
     if (!ouvert) return null;
     const [d] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
     if (!d) return null;
-    const fec = nomDuFec(ouvert.entreprise.siret, d.du, d.au);
-    const choix = { pdf: { cle: d.fichierCle, nom: `Dossier justifié du ${d.du} au ${d.au}.pdf` }, excel: { cle: d.excelCle, nom: nomDeLExcel(fec) }, fec: { cle: d.fecCle, nom: fec } }[forme];
+    const choix = fichiersDuDossierArrete(d, ouvert.entreprise.siret)[forme];
     // Un dossier rangé avant le 24 novembre 2026 n'a que son PDF.
     if (!choix.cle) return null;
     const contenu = await lireObjet(choix.cle);
     await tx.insert(journalComptable).values({ entrepriseId: ouvert.acces.entrepriseId, accesId: ouvert.acces.id, quoi: "telechargement", fichier: choix.nom, le: maintenant });
     return { contenu: new Uint8Array(contenu), nom: choix.nom, forme };
+  });
+}
+
+/**
+ * CE QU'UN DOSSIER ARRÊTÉ EMPORTE DANS SON .ZIP (sa planche du 8 décembre,
+ * « Tout le mois, rangé ») : le nom du .zip, et chaque fichier rangé avec la
+ * clé d'où il se lit (`fichiersDuZip`). Les lectures sont celles de l'arrêt,
+ * dans une transaction qui ne fait que lire : les fichiers, eux, se lisent
+ * hors d'elle, un à un, pendant que le .zip part (`zip/route.ts`).
+ *
+ * Rien ne s'écrit ici au journal du patron : c'est `noterLeZip`, une fois
+ * tout parti.
+ */
+export async function zipPourLeComptable(jeton: string, accesId: string, dossierId: string): Promise<{ nom: string; fichiers: FichierDuZip[] } | null> {
+  if (!UUID.test(dossierId)) return null;
+  return db.transaction(
+    async (tx) => {
+      const email = await ouvrirLaSession(tx, jeton);
+      if (!email) return null;
+      const ouvert = await ouvrirLeClient(tx, email, accesId);
+      if (!ouvert) return null;
+      const [d] = await tx.select().from(dossiersComptables).where(eq(dossiersComptables.id, dossierId)).limit(1);
+      if (!d) return null;
+      const lu = await lireLeDossier(tx, ouvert.entreprise.nom, await lireFenetreDuDossier(tx, d));
+      const lignes = lu.brutes.flatMap((l) => {
+        const piece = pieceDeLaLigne(l);
+        return piece ? [{ ...l, cle: piece.cle }] : [];
+      });
+      return {
+        nom: nomDuZip(ouvert.entreprise.nom, d),
+        fichiers: fichiersDuZip({ ventes: await clesDesVentes(tx, lu.dossier.ventes), lignes, dossier: d, siret: ouvert.entreprise.siret }),
+      };
+    },
+    { accessMode: "read only" }
+  );
+}
+
+/**
+ * Le .zip est parti : sa ligne au journal du patron, qu'il voit sous « Votre
+ * comptable ». `false` quand la session ou l'accès ne tient plus : la route
+ * fait alors tomber le .zip, qui ne part pas sans que l'artisan le voie.
+ */
+export async function noterLeZip(jeton: string, accesId: string, nom: string, maintenant: Date = new Date()): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const email = await ouvrirLaSession(tx, jeton);
+    if (!email) return false;
+    const ouvert = await ouvrirLeClient(tx, email, accesId);
+    if (!ouvert) return false;
+    await tx.insert(journalComptable).values({ entrepriseId: ouvert.acces.entrepriseId, accesId: ouvert.acces.id, quoi: "telechargement", fichier: nom, le: maintenant });
+    return true;
   });
 }

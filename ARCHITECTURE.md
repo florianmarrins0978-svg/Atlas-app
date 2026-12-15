@@ -40847,3 +40847,54 @@ lettre, comme la liste de ses clients (`ListeDesClients`). Une recherche par le
 serveur aurait relu tous les dossiers à chaque lettre. Le champ ne paraît que
 s'il a de quoi trouver. Les rangs se dessinent par `RangsDuCabinet`, le même
 pour l'écran du dossier en cours et pour la recherche.
+
+## §703 : Chez la comptable, tout un dossier arrêté en un .zip rangé
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`, « Tout le
+mois, rangé ») : *« le mois entier en un .zip, rangé dans les mêmes dossiers,
+avec l'Excel et le FEC à part »*. Codé le 15 décembre, sur sa consigne
+*« continue de faire ce qu'il reste à faire »*.
+
+**Ce qu'il emporte, et où** (`fichiersDuZip`, `src/lib/zip-du-dossier.ts`).
+« Ventes » : les factures et les avoirs du registre du dossier, puis les
+factures faites hors de Cause, qui entrent à la banque. « Achats et frais » :
+la pièce de chaque ligne qui sort. « Banque » : le dossier justifié, qui la
+porte ligne à ligne. « Pour votre logiciel » : l'Excel et le FEC, quand le
+dossier les a (un dossier rangé avant le 24 novembre n'a que son PDF). Une
+ligne sans pièce n'a rien à emporter. Les noms sont ceux de sa planche :
+« facture-2026-0012.pdf », « ticket-2026-11-03-leroy-merlin.jpg »,
+« facture-recue-… », et « facture-hors-cause-… » pour une vente faite ailleurs.
+Deux noms égaux à la casse près sont numérotés : l'app Fichiers et Windows les
+confondraient, et le second écraserait le premier.
+
+**Une seule règle par nom.** Les trois fichiers d'un dossier arrêté se nomment
+par `fichiersDuDossierArrete`, qu'elle les prenne un à un (`[forme]`) ou dans le
+.zip. Le mois entier se lit par `moisEntier`, sorti de `nomDuFec` : le FEC et le
+.zip se nomment par lui (« Eden Nature, novembre 2026.zip »). Le tiret d'un nom
+vient d'`enTirets`, sorti du nom de la sauvegarde, qui coupe désormais à
+quarante AVANT d'ôter les tirets du bout : il finissait parfois sur un tiret.
+La clé du PDF d'une vente se lit par `clesDesVentes`, pour une pièce ouverte et
+pour le .zip. Le fichier est à part de `acces-comptable.ts`, qui part dans le
+navigateur avec la recherche : le nom du FEC et de l'Excel n'a rien à y faire.
+
+**La base lit, le .zip se remplit hors d'elle.** `zipPourLeComptable` lit ce
+qu'il emporte et ses clés sous l'isolation du client, en lecture seule, avec les
+refus de `fichierPourLeComptable` (un dossier d'un autre client, inventé, un
+autre comptable, sans session : rien, et la route rend le même 404). Les
+fichiers se lisent un à un pendant que le .zip part (`ecrireArchiveZip`) :
+cinquante photos ne tiennent pas une connexion à la base. Une pièce que le
+stockage ne rend pas n'arrête rien et se DIT dans « A lire.txt », comme le
+dossier d'un client.
+
+**Le journal du patron s'écrit avant le catalogue du .zip** (`noterLeZip`, à
+la fin des entrées). Sans catalogue, aucun .zip ne s'ouvre : un journal qui
+refuse (accès retiré pendant l'envoi) fait tomber le .zip avec lui. Rien ne part
+chez elle que l'artisan ne voie, et le journal ne dit jamais « téléchargé » pour
+un .zip qui n'a pas fini de partir.
+
+**Ce qui a été fait autrement que la planche.** La planche ouvrait une feuille
+qui montrait l'arbre avant « Télécharger ». Le vrai écran télécharge d'un appui,
+comme les trois fichiers juste au-dessus : la feuille demandait de relire chaque
+dossier à l'ouverture de l'écran pour dire ce qu'elle trouverait en ouvrant le
+.zip. Le bouton dit « Tout le dossier, rangé » : un dossier arrêté n'est pas
+toujours un mois.

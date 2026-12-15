@@ -1,4 +1,5 @@
 import assert from "node:assert";
+import { execFileSync } from "node:child_process";
 import type { Page } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
@@ -22,7 +23,8 @@ import { lendemain } from "../src/lib/pour-mon-comptable";
  *   3. la comptable arrive par le lien (adresse déjà tapée), reçoit un code,
  *      le tape, et voit son client ;
  *   4. elle télécharge le FEC d'un dossier arrêté ; le patron le lit au journal,
- *      et la personne passe au vert ;
+ *      et la personne passe au vert ; puis tout le dossier en un .zip rangé
+ *      (`unzip` l'ouvre, comme son ordinateur) ;
  *   5. il retire l'accès : le client disparaît de chez elle, l'adresse du
  *      dossier ne s'ouvre plus ;
  *   6. elle se déconnecte, et la liste ne s'ouvre plus sans code.
@@ -191,6 +193,25 @@ async function main() {
       assert.ok((await p.locator('[data-atlas="journal"]').innerText()).includes(telechargement.suggestedFilename()));
     });
 
+    // Sa planche du 8 décembre : « Tout le mois, rangé ».
+    await test("tout le dossier en un .zip, rangé comme sur sa planche ; le patron le lit au journal", async () => {
+      const { rows: e } = await pool.query(`SELECT nom FROM entreprises WHERE id = $1`, [entreprise]);
+      const dossier = c.locator('[data-atlas="dossier"]', { hasText: "Du 1ᵉʳ janvier 2019 au 31 janvier 2019" });
+      const [telechargement] = await Promise.all([c.waitForEvent("download", { timeout: 30_000 }), dossier.locator('[data-atlas="telecharger-zip"]').click()]);
+      assert.equal(telechargement.suggestedFilename(), `${(e[0] as { nom: string }).nom}, janvier 2019.zip`);
+      const fichier = await telechargement.path();
+      const noms = execFileSync("unzip", ["-Z1", fichier]).toString().trim().split("\n");
+      assert.equal(noms.length, 2, noms.join(", "));
+      assert.equal(noms[0], "Banque/Dossier justifié du 2019-01-01 au 2019-01-31.pdf");
+      assert.match(noms[1]!, /^Pour votre logiciel\/\d{9}_import_FEC_2019-01\.txt$/);
+      // Les octets rangés, pas une copie refaite.
+      assert.equal(execFileSync("unzip", ["-p", fichier, noms[0]!]).toString(), "%PDF-1.4 essai");
+      assert.equal(execFileSync("unzip", ["-p", fichier, noms[1]!]).toString(), "JournalCode|JournalLib\n");
+
+      await p.reload({ waitUntil: "networkidle" });
+      assert.ok((await p.locator('[data-atlas="journal"]').innerText()).includes(telechargement.suggestedFilename()));
+    });
+
     // Sa planche du 8 décembre 2026 : le client, l'exercice, puis ses dossiers.
     await test("ses dossiers se rangent par exercice : le plus récent d'abord, l'autre d'un appui", async () => {
       const { rows: r } = await pool.query(
@@ -318,6 +339,7 @@ async function main() {
       assert.match(await c.locator('[data-atlas="clients"]').innerText(), /Aucun client pour l’instant\./);
       const reponse = await c.request.get(`${BASE}/comptable/clients/${accesId}/${dossierId}/fec`);
       assert.equal(reponse.status(), 404);
+      assert.equal((await c.request.get(`${BASE}/comptable/clients/${accesId}/${dossierId}/zip`)).status(), 404, "le .zip s'ouvre encore après le retrait");
     });
 
     await test("se déconnecter ferme la session : la liste ramène à la porte", async () => {

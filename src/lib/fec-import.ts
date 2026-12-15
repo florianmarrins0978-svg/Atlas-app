@@ -366,10 +366,16 @@ export function enIso885915(texte: string): Uint8Array {
  */
 export function nomDuFec(siret: string | null, du: string, au: string): string {
   const siren = (siret ?? "").replace(/\D/g, "").slice(0, 9) || "sans-siren";
-  const finDuMois = (j: string) => {
-    const [a, m] = j.split("-").map(Number);
-    return new Date(Date.UTC(a!, m!, 0)).toISOString().slice(0, 10);
-  };
-  const moisEntier = du.slice(0, 7) === au.slice(0, 7) && du.endsWith("-01") && au === finDuMois(au);
-  return `${siren}_import_FEC_${moisEntier ? du.slice(0, 7) : `${du}_${au}`}.txt`;
+  return `${siren}_import_FEC_${moisEntier(du, au) ?? `${du}_${au}`}.txt`;
+}
+
+/**
+ * Le mois (« 2026-10 ») quand un dossier le couvre tout entier, du premier au
+ * dernier jour ; `null` sinon. Le FEC et le .zip du comptable se nomment par
+ * lui : deux règles finiraient par nommer le même dossier de deux façons.
+ */
+export function moisEntier(du: string, au: string): string | null {
+  const [a, m] = au.split("-").map(Number);
+  const finDuMois = new Date(Date.UTC(a!, m!, 0)).toISOString().slice(0, 10);
+  return du.slice(0, 7) === au.slice(0, 7) && du.endsWith("-01") && au === finDuMois ? du.slice(0, 7) : null;
 }

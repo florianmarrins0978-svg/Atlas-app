@@ -17,6 +17,7 @@ import {
   situationDuDossierEnCours,
   type FormeDuDossier,
 } from "@/lib/acces-comptable";
+import { nomDuZip } from "@/lib/zip-du-dossier";
 import { clientDuComptable, comptableDeLaSession, piecesDeLExercice, type PieceDeLExercice } from "@/server/repositories/acces-comptables";
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { garderLaPage } from "@/server/garde-page";
@@ -32,7 +33,8 @@ const MOT: Record<FormeDuDossier, string> = { pdf: "PDF", excel: "Excel", fec: "
 /**
  * UN CLIENT : son dossier en cours, s'il le laisse voir (lot B1, sa demande du
  * 15 décembre 2026), puis ses dossiers arrêtés, du plus récent au plus ancien,
- * et leurs trois fichiers. **Rangés par exercice** (sa planche du 8 décembre,
+ * leurs trois fichiers, et le tout en un .zip rangé (`zip/route.ts`).
+ * **Rangés par exercice** (sa planche du 8 décembre,
  * « rangé comme dans son logiciel ») : la ligne sous le nom dit quand il se
  * clôt, et un client de plusieurs exercices les montre au-dessus de ses
  * dossiers, le plus récent choisi. L'exercice vit dans l'adresse
@@ -134,6 +136,20 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
                           {MOT[f]}
                         </BoutonTelechargerDocument>
                       ))}
+                    </div>
+                    <div className="mt-2">
+                      <BoutonTelechargerDocument
+                        fichier={`/comptable/clients/${acces}/${d.id}/zip`}
+                        nom={nomDuZip(client.entreprise, d)}
+                        className="flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-[18px] px-4 text-[15px] font-semibold"
+                        style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, color: colors.ink }}
+                        dataAtlas="telecharger-zip"
+                      >
+                        <span style={{ color: colors.or }}>
+                          <Icone nom="telecharger" taille={20} />
+                        </span>
+                        Tout le dossier, rangé
+                      </BoutonTelechargerDocument>
                     </div>
                   </li>
                 );
