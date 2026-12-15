@@ -6,8 +6,9 @@ Sur `claude/hopeful-fermi-tlu0vz`. Niveau 3 : `npm run verifier:avant-livraison`
 
 Restés ouverts, hors de ce lot :
 
-- **les conditions générales** n'ont pas le téléphone de Scaleway (« [À COMPLÉTER] ») ni le contrat de sous-traitance des données : la fiche `atlas-securite` ne dit que ce qui est écrit ;
-- **« Ajouter sans son accord »** (commencer avant la fin du délai) : la fiche ne dit pas ce que la loi en dit. À écrire seulement s'il le veut, et avec une source.
+- **le téléphone de l'hébergeur** dans les conditions générales (« [À COMPLÉTER] », version 6) : il a proposé le sien le 15 décembre, mais la loi demande celui de Scaleway, et le sien est déjà en article 1 comme éditeur. Scaleway n'en publie aucun dans ses mentions légales (lues le 15 décembre : courrier et ticket). Proposé : la ligne telle que Scaleway la publie, sans téléphone, en version 7 (chaque compte réaccepte). **Attend son choix** ;
+- **le contrat de sous-traitance des données** reste à faire rédiger : la fiche `atlas-securite` ne dit que ce qui est écrit ;
+- ~~**« Ajouter sans son accord »** : la fiche ne disait pas ce que la loi en dit.~~ **Écrit le 15 décembre 2026**, sur son « oui » : article L221-25, relu sur service-public.gouv.fr (F10485).
 
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 

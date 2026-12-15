@@ -17,7 +17,7 @@ mort.
 | Fiches | 359 | **459** |
 | Écrans sans aucune fiche | **19** | 0 (3 exceptions déclarées) |
 | Fiches qui décrivaient un écran disparu ou changé | 16 | 0 connue |
-| Questions éprouvées | 421 | **553** |
+| Questions éprouvées | 421 | **554** |
 
 ## Ce qu'il a appris : 100 fiches
 
@@ -81,13 +81,36 @@ défaut : c'était la seule.
 | Point | Qui tranche |
 |---|---|
 | Lancer la batterie, puis passer sur `main` | toi |
-| Les conditions générales : le téléphone de Scaleway est à « [À COMPLÉTER] », et le contrat de sous-traitance des données reste à faire rédiger | toi |
-| « Ajouter sans son accord » : la fiche ne dit pas ce que la loi en dit. À écrire seulement si tu le veux, avec une source | toi |
+| Le téléphone de l'hébergeur dans les conditions générales (voir plus bas) | toi |
+| Le contrat de sous-traitance des données, à faire rédiger | toi |
+
+## Après ta réponse du 15 décembre
+
+**« Ajouter sans son accord » : écrit**, sur ton « oui ». La fiche dit
+maintenant : un particulier qui se rétracte dans ses 14 jours ne te doit rien
+pour le travail fait sans son accord ; avec son accord, il paie ce qui est
+fait. C'est l'article L221-25 du Code de la consommation, relu sur
+service-public.gouv.fr (fiche F10485, vérifiée le 1er janvier 2026) ;
+Légifrance refuse les lectures automatiques. L'assistant le dit aussi à la
+question « si je commence sans son accord et qu'il se rétracte, il me doit
+quelque chose ».
+
+**Le téléphone : pas mis, et voici pourquoi.** Ton numéro est déjà dans
+l'article 1, comme éditeur de Cause. Le trou est sur la ligne de
+**l'hébergeur**, et la loi demande là le numéro de Scaleway, pas le tien : y
+mettre le tien serait une information fausse. Or Scaleway ne publie **aucun**
+téléphone dans ses propres mentions légales (lues le 15 décembre sur
+scaleway.com) : un courrier, et l'assistance par ticket. Je n'invente pas le
+numéro.
+
+Ce que je propose : écrire la ligne comme Scaleway la publie, nom, adresse et
+RCS, sans téléphone. C'est une version 7 des conditions générales : chaque
+compte les réaccepte à sa prochaine ouverture.
 
 ## Les fichiers
 
 `src/lib/fiches-mode-emploi/` (comptable, entreprise, crédit d'impôt, devis,
 facture, planning, paysage, chantier, réglages, fonctionnement) ;
 `scripts/test-mode-emploi.ts` ; `scripts/_questions-mode-emploi.ts` ;
-`docs/assistant-questions-reponses.md` (la liste des 553 questions et de ses
+`docs/assistant-questions-reponses.md` (la liste des 554 questions et de ses
 réponses) ; `ARCHITECTURE.md` §691.

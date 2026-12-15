@@ -794,8 +794,13 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     geste:
       "Posez le chantier : si le jour tombe dans le délai du client, Cause demande « Commencer le … ? ». " +
       "« Lui demander son accord » pose le chantier et ouvre votre messagerie avec le lien du devis ; « Ajouter sans son accord » le pose quand même ; « Choisir un autre jour » ne pose rien.",
+    // Ce que la loi en dit, sur son « oui » du 15 décembre 2026 : relu sur
+    // service-public.gouv.fr (F10485, vérifié le 1er janvier 2026), qui renvoie
+    // à L221-25. Légifrance refuse les lectures automatiques.
     reserve:
-      "Tant qu'il n'a pas répondu, le chantier porte « Attend l'accord de » en rouge : touchez-le pour « Continuer sans son accord » ou « Renvoyer le message ».",
+      "Tant qu'il n'a pas répondu, le chantier porte « Attend l'accord de » en rouge : touchez-le pour « Continuer sans son accord » ou « Renvoyer le message ». " +
+      "Un particulier qui se rétracte dans ses 14 jours ne vous doit rien pour le travail fait sans son accord ; avec son accord, il paie ce qui est fait. " +
+      "C'est l'article L221-25 du Code de la consommation.",
     source: "src/app/planning/FeuillesDeLAccord.tsx",
     preuves: ["Commencer le {jourDuTitre(accord.jour)} ?", "Lui demander son accord", "Ajouter sans son accord", "Choisir un autre jour", "Continuer sans son accord", "Renvoyer le message"],
     ailleurs: [

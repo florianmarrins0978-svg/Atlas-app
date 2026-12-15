@@ -583,6 +583,7 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["où je vois la signature du client sur le devis", "devis-signature-client"],
     ["le client doit signer le devis comment il fait", "devis-client-accepter"],
     ["je veux commencer le chantier avant la fin du délai de rétractation", "devis-accord-avant-delai"],
+    ["si je commence sans son accord et qu'il se rétracte, il me doit quelque chose", "devis-accord-avant-delai"],
     ["comment le client confirme qu'on commence avant son délai de rétractation", "devis-client-accord-delai"],
     // La mise en page et la lecture du PDF.
     ["comment ajouter un saut de page dans le devis", "devis-mise-en-page"],
