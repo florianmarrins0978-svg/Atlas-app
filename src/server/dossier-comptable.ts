@@ -1,29 +1,30 @@
-import { gardeJusquAu, libelleMotif, refusDArret } from "@/lib/pour-mon-comptable";
+import { avantLeDossier, gardeJusquAu, libelleMotif, refusDArret, refusDExercice, refusDuDossierCompose, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { categorieDeLaLigneComptable, numeroDuCompte, situationDe, lireNumerosChoisis, type CleCompta } from "@/lib/categories-comptables";
 import {
   cleDeLaTva,
   enCentimes,
   encaissementsEnEspeces,
-  factureApresAvoirs,
   jourOuLaCaisseManque,
   refusDeLaCaisse,
   montantsDeLaLigne,
   numerosDesPieces,
   prendUnNumeroA,
   registreDesVentes,
+  reglementDe,
   type ChiffresDeLaPiece,
   type FactureDuDossier,
   type Justificatif,
 } from "@/lib/dossier-du-comptable";
-import { ecrituresDuDossier, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
+import { ecrituresDuDossier, ecrituresEquilibrees, enIso885915, nomDuFec, texteDuFec } from "@/lib/fec-import";
 import { feuillesDuDossier } from "@/lib/excel-du-dossier";
 import { ecrireClasseur, type Feuille } from "@/lib/xlsx";
 import { logger } from "./logger";
 import { enregistrerObjet, lireObjet, supprimerObjet } from "./storage";
 import { getEntreprise } from "./repositories/entreprises";
 import { liaisonDeLEntreprise } from "./repositories/banque";
-import { ligneAJustifier, lignesDuReleve, pieceDeLaLigne, type LigneDuReleve } from "./repositories/pour-mon-comptable";
-import { dossierEnCours, premierJourDesDossiers, rangerDossier } from "./repositories/dossiers-comptables";
+import { ligneAJustifier, lignesDuDossier, lignesDuReleve, pieceDeLaLigne, type LigneDuReleve } from "./repositories/pour-mon-comptable";
+import { dossierEnCours, instantDeLaBase, rangerDossier } from "./repositories/dossiers-comptables";
 import { especesRecuesAvant, facturesDuDossier } from "./repositories/ventes-du-dossier";
 import { composerDossierComptable, type Fichier, type LignePourLeDossier, type PieceDeLaLigne } from "./pdf/dossier-comptable-pdf";
 import type { Ctx } from "./repositories/context";
@@ -56,6 +57,8 @@ export type ResultatArret = { ok: true; id: string } | { ok: false; raison: stri
 export type DossierCompose = {
   du: string;
   au: string;
+  /** L'instant pris avant de lire (`instantDeLaBase`) : ce qui est saisi après va au dossier suivant. */
+  arreteLe: Date;
   gardeJusquAu: string;
   pdf: Uint8Array;
   excel: Uint8Array;
@@ -67,6 +70,8 @@ export type DossierCompose = {
    * l'arrêt refuse tant qu'il en reste une.
    */
   enAttente: number;
+  /** Les écritures du FEC qui ne tombent pas juste : l'arrêt refuse s'il y en a une. */
+  desequilibrees: string[];
 };
 export type ResultatComposition = { ok: true; dossier: DossierCompose } | { ok: false; raison: string };
 
@@ -147,13 +152,16 @@ function categorieDe(l: LigneDuReleve): CleCompta {
 }
 
 /**
- * Ce qu'il y a en caisse la veille du dossier : les espèces reçues depuis
+ * Ce qu'il y a en caisse avant le dossier : les espèces reçues depuis
  * toujours, moins celles déjà déposées à la banque. C'est d'où part la caisse
- * du dossier, pour savoir si un dépôt la ferait passer sous zéro.
+ * du dossier, pour savoir si un dépôt la ferait passer sous zéro. Ce qui est
+ * arrivé après l'arrêt d'avant est du dossier, pas d'avant lui.
  */
-async function caisseAvant(ctx: Ctx, du: string): Promise<number> {
-  const [recues, lignes] = await Promise.all([especesRecuesAvant(ctx, du), lignesDuReleve(ctx, "0001-01-01", veille(du))]);
-  const deposees = lignes.filter((l) => categorieDe(l) === "especesDeposees").reduce((s, l) => s + enCentimes(l.montant), 0);
+async function caisseAvant(ctx: Ctx, f: FenetreDuDossier): Promise<number> {
+  const [recues, lignes] = await Promise.all([especesRecuesAvant(ctx, f), lignesDuReleve(ctx, "0001-01-01", veille(f.du))]);
+  const deposees = lignes
+    .filter((l) => avantLeDossier(f, l.jour, l.saisiLe) && categorieDe(l) === "especesDeposees")
+    .reduce((s, l) => s + enCentimes(l.montant), 0);
   return recues - deposees;
 }
 
@@ -201,7 +209,7 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promis
     tiers: l.ticket?.fournisseur ?? l.factureRecue?.societe ?? facture?.client ?? l.contrepartie ?? null,
     pieceDate: l.justification === "ticket" && l.ticket ? l.ticket.dateAchat : null,
     achat: l.sens === "sortie" && (l.justification === "facture" || l.justification === "facture_hors_atlas"),
-    facture: facture ? factureApresAvoirs(facture) : null,
+    facture: facture && l.factureEmise ? reglementDe(facture, l.factureEmise.paiementId) : null,
     justificatif: justificatif.genre,
     pieceEnMots: justificatif.mots,
     piece,
@@ -212,16 +220,27 @@ async function pourLeDossier(l: LigneDuReleve, ref: string, x: Contexte): Promis
 }
 
 /**
- * Combien de pièces « A » l'année a déjà rangées avant ce dossier : les lignes
- * de l'année depuis le tout premier dossier, jusqu'à la veille de celui-ci.
+ * Combien de pièces « A » chaque année a déjà rangées dans les dossiers
+ * d'avant, pour les années que ce dossier touche. Une ligne de décembre
+ * arrivée en janvier, après l'arrêt de décembre, prend la suite de décembre :
+ * compter la seule année du dossier lui redonnerait un A 001 déjà donné.
+ *
+ * Seulement depuis le tout premier dossier : une ligne d'avant lui n'a jamais
+ * reçu de numéro, la compter ferait commencer le premier dossier à A 061 sans
+ * qu'A 001 existe nulle part.
  */
-async function piecesDejaRangees(ctx: Ctx, du: string): Promise<Record<string, number>> {
-  const annee = du.slice(0, 4);
-  const premier = (await premierJourDesDossiers(ctx)) ?? du;
-  const debut = [`${annee}-01-01`, premier].sort().at(-1)!;
-  if (debut >= du) return { [annee]: 0 };
-  const avant = await lignesDuReleve(ctx, debut, veille(du));
-  return { [annee]: avant.filter((l) => prendUnNumeroA({ factureEmise: l.factureEmise?.numero ?? null })).length };
+async function piecesDejaRangees(ctx: Ctx, f: FenetreDuDossier, lignes: readonly LigneDuReleve[]): Promise<Record<string, number>> {
+  if (f.debut === null) return {};
+  const premiereAnnee = [f.du, ...lignes.map((l) => l.jour)].sort()[0]!.slice(0, 4);
+  const depuis = [`${premiereAnnee}-01-01`, f.debut].sort().at(-1)!;
+  if (depuis >= f.du) return {};
+  const deja: Record<string, number> = {};
+  for (const l of await lignesDuReleve(ctx, depuis, veille(f.du))) {
+    if (!avantLeDossier(f, l.jour, l.saisiLe) || !prendUnNumeroA({ factureEmise: l.factureEmise?.numero ?? null })) continue;
+    const annee = l.jour.slice(0, 4);
+    deja[annee] = (deja[annee] ?? 0) + 1;
+  }
+  return deja;
 }
 
 /**
@@ -237,24 +256,27 @@ async function piecesDejaRangees(ctx: Ctx, du: string): Promise<Record<string, n
  * stockage ; un dossier rangé, lui, ne change plus (0144).
  */
 export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatComposition> {
-  const enCours = await dossierEnCours(ctx, demande.maintenant);
+  // L'instant de l'arrêt se prend AVANT toute lecture : ce qui est saisi
+  // pendant que le dossier se compose va au suivant (`dansLeDossier`).
+  const [enCours, arreteLe, entreprise] = await Promise.all([dossierEnCours(ctx, demande.maintenant), instantDeLaBase(ctx), getEntreprise(ctx)]);
   // Le début ne se choisit qu'au PREMIER dossier ; ensuite, c'est le lendemain
   // du précédent, et rien d'autre : deux dossiers ne couvrent jamais un même jour.
   const du = enCours.premier && demande.du ? demande.du : enCours.du;
   const aujourdhui = jourIso(demande.maintenant);
-  const refus = refusDArret({ du, au: demande.au, aujourdhui });
+  const refus = refusDArret({ du, au: demande.au, aujourdhui }) ?? refusDExercice({ du, au: demande.au, moisFin: entreprise?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT });
   if (refus) return { ok: false, raison: refus };
+  const fenetre: FenetreDuDossier = { du, au: demande.au, debut: enCours.debut, apres: enCours.apres, jusqua: arreteLe };
 
   // Une ligne qui attend sa pièce n'entre dans aucun des trois fichiers :
   // l'aperçu montre le dossier tel qu'il est, et dit combien attendent (sa
   // planche du 4 décembre 2026). C'est l'arrêt qui refuse, pas la composition.
-  const duReleve = await lignesDuReleve(ctx, du, demande.au);
+  const duReleve = await lignesDuDossier(ctx, fenetre);
   const lignes = duReleve.filter((l) => !ligneAJustifier(l));
   const enAttente = duReleve.length - lignes.length;
 
-  const [entreprise, liaison, deja] = await Promise.all([getEntreprise(ctx), liaisonDeLEntreprise(ctx), piecesDejaRangees(ctx, du)]);
+  const [liaison, deja] = await Promise.all([liaisonDeLEntreprise(ctx), piecesDejaRangees(ctx, fenetre, lignes)]);
   const numerosPayes = lignes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
-  const factures = await facturesDuDossier(ctx, du, demande.au, numerosPayes);
+  const factures = await facturesDuDossier(ctx, fenetre, numerosPayes);
   const x: Contexte = {
     situation: situationDe({ formeJuridique: entreprise?.formeJuridique ?? null }),
     choisis: lireNumerosChoisis(entreprise?.numerosComptes ?? {}),
@@ -269,14 +291,14 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   );
   const pourLePdf: LignePourLeDossier[] = [];
   for (const [i, l] of lignes.entries()) pourLePdf.push(await pourLeDossier(l, refs[i]!, x));
-  const ventes = registreDesVentes(factures, du, demande.au);
+  const ventes = registreDesVentes(factures, fenetre);
 
   // La caisse ne passe jamais sous zéro (sa planche « Le FEC, deux cas ») :
   // un dépôt d'espèces qu'aucun paiement noté n'explique se dit AVANT de
   // ranger quoi que ce soit.
-  const especes = encaissementsEnEspeces(factures, du, demande.au);
+  const especes = encaissementsEnEspeces(factures, fenetre);
   const refusCaisse = refusDeLaCaisse(
-    jourOuLaCaisseManque(await caisseAvant(ctx, du), [
+    jourOuLaCaisseManque(await caisseAvant(ctx, fenetre), [
       ...especes.map((e) => ({ jour: e.jour, montant: e.montant })),
       ...pourLePdf.filter((l) => l.cle === "especesDeposees").map((l) => ({ jour: l.jour, montant: -l.ttc })),
     ])
@@ -316,21 +338,22 @@ export async function composerLeDossier(ctx: Ctx, demande: { du: string | null; 
   const feuilles = feuillesDuDossier({ ventes: ventes.periode, lignes: pourLePdf, ecritures, comptes, compteDesVentes: comptes.ventes, pageDe, compteDe: compte });
   const excel = await ecrireClasseur(feuilles, demande.maintenant);
 
-  return { ok: true, dossier: { du, au: demande.au, gardeJusquAu: garde, pdf, excel, feuilles, fec, enAttente } };
+  const { desequilibrees } = ecrituresEquilibrees(ecritures);
+  return { ok: true, dossier: { du, au: demande.au, arreteLe, gardeJusquAu: garde, pdf, excel, feuilles, fec, enAttente, desequilibrees } };
 }
 
 /** « Arrêter et ranger » : le dossier composé comme l'aperçu l'a montré, puis rangé, et il ne change plus. */
 export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; au: string; maintenant: Date }): Promise<ResultatArret> {
   const c = await composerLeDossier(ctx, demande);
   if (!c.ok) return c;
-  const manquent = c.dossier.enAttente;
-  if (manquent > 0) {
-    return {
-      ok: false,
-      raison: `${manquent} ${manquent > 1 ? "lignes attendent" : "ligne attend"} encore un justificatif avant cette date. Réglez-les d'abord au Check up.`,
-    };
+  const refus = refusDuDossierCompose(c.dossier);
+  if (refus) {
+    if (c.dossier.desequilibrees.length > 0) {
+      logger.error("Un FEC qui ne tombe pas juste : le dossier n'est pas arrêté", { du: c.dossier.du, au: c.dossier.au, ecritures: c.dossier.desequilibrees });
+    }
+    return { ok: false, raison: refus };
   }
-  const { du, au, gardeJusquAu: garde, pdf, excel, fec } = c.dossier;
+  const { du, au, arreteLe, gardeJusquAu: garde, pdf, excel, fec } = c.dossier;
   const dossier = `entreprises/${ctx.entrepriseId}/dossiers`;
   const [objetPdf, objetExcel, objetFec] = await Promise.all([
     enregistrerObjet(dossier, Buffer.from(pdf), ".pdf", "application/pdf"),
@@ -340,6 +363,7 @@ export async function arreterLeDossier(ctx: Ctx, demande: { du: string | null; a
   const r = await rangerDossier(ctx, {
     du,
     au,
+    arreteLe,
     fichierCle: objetPdf.storageKey,
     tailleOctets: objetPdf.tailleOctets,
     empreinte: objetPdf.checksum,

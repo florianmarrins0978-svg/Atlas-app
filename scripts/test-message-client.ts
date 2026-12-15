@@ -166,6 +166,38 @@ test("Destinataire absent : le message s'ouvre quand même", () => {
   assert.ok(lienTransmission({ canal: "sms", destinataire: "", message: m }).startsWith("sms:?"));
 });
 
+// ═══ WHATSAPP, COMME LE SMS — sa demande du 15 décembre 2026 ═══════════════
+//
+// *« Comme avec le SMS ou le mail envoyé. »* WhatsApp ouvre l'application sur
+// la conversation du client, le message prêt, et la page de Cause reste où
+// elle est : c'est le schéma `whatsapp://`, comme `sms:`. Un lien `wa.me`
+// ouvert pour lui remplacerait la page de Cause par celle de WhatsApp.
+//
+// WhatsApp ne lit qu'un numéro INTERNATIONAL, sans « + » ni zéro devant :
+// « 06 79 98 45 14 » laissé tel quel ouvre une conversation avec personne.
+
+test("WhatsApp : la conversation de SON client s'ouvre, le message prêt", () => {
+  const m = composerMessageClient({ clientNom: "M. Bernard", entrepriseNom: "Eden Nature", lien: LIEN, envoi: ENVOI });
+  const url = lienTransmission({ canal: "whatsapp", destinataire: "06 79 98 45 14", message: m });
+  assert.ok(url.startsWith("whatsapp://send?phone=33679984514&text="), `adresse : ${url.slice(0, 60)}`);
+  assert.equal(new URL(url).searchParams.get("text"), m.corps, "le message ne passe pas en entier");
+});
+
+test("WhatsApp sans numéro lisible : il choisit le contact, le message reste prêt", () => {
+  const m = composerMessageClient({ clientNom: "M. Bernard", entrepriseNom: "Eden Nature", lien: LIEN, envoi: ENVOI });
+  for (const destinataire of ["", null, "85 45"]) {
+    const url = lienTransmission({ canal: "whatsapp", destinataire, message: m });
+    assert.ok(url.startsWith("whatsapp://send?text="), `« ${destinataire} » : ${url.slice(0, 40)}`);
+  }
+});
+
+test("WhatsApp convenu : il prime, et seulement si le client a un numéro", () => {
+  assert.equal(canalPourJoindre({ canal: "whatsapp", telephone: "0612345678", email: "a@b.c" }), "whatsapp");
+  assert.equal(canalPourJoindre({ canal: "whatsapp", telephone: "0612345678", email: null }), "whatsapp");
+  assert.equal(canalPourJoindre({ canal: "whatsapp", telephone: null, email: "a@b.c" }), "email");
+  assert.equal(canalPourJoindre({ canal: "whatsapp", telephone: "", email: "" }), null);
+});
+
 
 // ─── Ce que le CLIENT lit, et que le patron a corrigé le 13 août 2026 ────────
 //

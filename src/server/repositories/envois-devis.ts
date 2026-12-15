@@ -1,6 +1,7 @@
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import { ligneDeTvaFranchise, sousFranchise } from "@/lib/franchise-tva";
 import type { CiviliteClient } from "../../lib/civilite";
+import type { CanalClient } from "@/lib/canal-client";
 import { dansDelaiRetractation, jourIso } from "@/lib/jour";
 import { accordAttendu, interventionPourLeClient, type InterventionPourLeClient } from "@/lib/accord-avant-le-delai";
 import { randomBytes, createHash } from "node:crypto";
@@ -72,8 +73,6 @@ export function genererJeton(): string {
 export function empreinteDevis(contenu: string): string {
   return createHash("sha256").update(contenu, "utf8").digest("hex");
 }
-
-export type CanalCommunication = "sms" | "email";
 
 /**
  * Jours déjà occupés par un chantier planifié, sur une fenêtre bornée.
@@ -243,7 +242,7 @@ export async function contrainteDuPlanning(
 export type CreationEnvoi = {
   chantierId: string;
   devisId: string;
-  canal: CanalCommunication;
+  canal: CanalClient;
   /**
    * Aucune, une ou deux dates — la forme est tranchée par le patron à la
    * validation. Aucune depuis sa demande du 8 décembre 2026 : le devis part

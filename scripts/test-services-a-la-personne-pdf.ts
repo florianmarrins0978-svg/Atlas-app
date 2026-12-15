@@ -51,7 +51,6 @@ const DEVIS: DevisPdfData = {
 
 const FACTURE: FacturePdfData = {
   numeroCommercial: "F2026-000041",
-  statut: "emise",
   dateEmission: "2026-11-05",
   entrepriseNom: "Jardins Démo",
   entrepriseSiret: "123 456 789 00012",

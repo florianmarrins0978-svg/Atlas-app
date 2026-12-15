@@ -186,9 +186,10 @@ async function main() {
     console.log("  ✓ la rangée des actions a bien disparu — deux gestes, pas six");
 
     // ── 5 · On peut encore changer de canal ───────────────────────────────
+    // Une bascule par AUTRE canal : deux depuis l'arrivée de WhatsApp (15 décembre 2026).
     assert.equal(
       await page.getByRole("button", { name: /Plutôt par/ }).count(),
-      1,
+      2,
       "La bascule de canal a disparu. Elle manquait déjà à mes cinq maquettes — mais c'est une demande du 4 août : « si je veux l'envoyer par e-mail, je ne peux pas revenir le choisir »."
     );
     console.log("  ✓ on peut encore changer de canal");

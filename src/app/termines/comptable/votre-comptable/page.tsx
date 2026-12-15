@@ -21,16 +21,15 @@ export const dynamic = "force-dynamic";
  * comptable », pas cette porte. Une adresse tapée à la main revient au dossier
  * plutôt que de montrer un écran dont chaque geste serait refusé.
  *
- * **Ce qui n'est pas encore ici** (lot B) : « Ce que votre comptable voit » et
- * les mois en cours. L'accès n'ouvre aujourd'hui que les dossiers arrêtés, et
- * l'écran ne dit rien d'autre.
+ * « Ce que votre comptable voit » (lot B1, sa demande du 15 décembre 2026) :
+ * le dossier en cours aussi, par défaut, ou les dossiers arrêtés seulement.
  */
 export default async function PageVotreComptable() {
   await garderLaPage();
   const ctx = await getCurrentCtx();
   if (!(await estProprietaire(ctx))) redirect("/termines/comptable");
 
-  const { personnes, journal } = await accesDeLEntreprise(ctx);
+  const { personnes, journal, voitEnCours } = await accesDeLEntreprise(ctx);
   const jour = (d: Date) => jourIso(d);
 
   return (
@@ -49,6 +48,7 @@ export default async function PageVotreComptable() {
         <VotreComptable
           personnes={personnes.map((p) => ({ id: p.id, nom: p.nom, email: p.email, ...etatDeLaPersonne(p, jour) }))}
           journal={journal.map((j) => ({ fichier: j.fichier, qui: `${j.nom}, ${jourLisible(jour(j.le))}` }))}
+          voitEnCours={voitEnCours}
         />
       </div>
     </div>

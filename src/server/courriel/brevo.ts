@@ -1,3 +1,4 @@
+import { htmlDuCourriel } from "@/lib/courriel-html";
 import { logger } from "@/server/logger";
 import type { Courriel, ResultatEnvoi } from "./index";
 
@@ -9,7 +10,8 @@ import type { Courriel, ResultatEnvoi } from "./index";
  * (Expéditeurs) : sans cela Brevo répond 400 et rien ne part — c'est pourquoi
  * `env.ts` refuse une clé sans `COURRIEL_EXPEDITEUR`.
  *
- * **Ce qui sort d'ici : une adresse, un objet, un texte**, et le seul document
+ * **Ce qui sort d'ici : une adresse, un objet, un texte** (et sa copie HTML
+ * quand il porte un lien, pour que le lien se touche : `htmlDuCourriel`), et le seul document
  * qu'il a accepté d'y faire passer : l'attestation signée de son comptable
  * (29 octobre 2026). Jamais le contenu d'un chantier, jamais une donnée client. Une réponse qui n'est pas 2xx est un échec dit à l'appelant, pas
  * une exception — l'écran doit pouvoir proposer « Renvoyer ».
@@ -20,6 +22,7 @@ export async function envoyerParBrevo(
   courriel: Courriel,
   acces: { cle: string; expediteur: string }
 ): Promise<ResultatEnvoi> {
+  const html = htmlDuCourriel(courriel.texte);
   const controleur = new AbortController();
   const delai = setTimeout(() => controleur.abort(), 15_000);
   try {
@@ -35,6 +38,7 @@ export async function envoyerParBrevo(
         to: [{ email: courriel.a }],
         subject: courriel.objet,
         textContent: courriel.texte,
+        ...(html ? { htmlContent: html } : {}),
         ...(courriel.pieceJointe
           ? { attachment: [{ name: courriel.pieceJointe.nom, content: Buffer.from(courriel.pieceJointe.contenu).toString("base64") }] }
           : {}),

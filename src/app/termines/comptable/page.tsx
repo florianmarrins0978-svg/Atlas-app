@@ -7,6 +7,7 @@ import {
   categorieDeLaLigne,
   checkUp,
   debutCouvert,
+  debutDesTickets,
   etatDeLaPeriode,
   jourEnMots,
   libelleDansLeDossier,
@@ -17,7 +18,9 @@ import {
   totauxDuReleve,
   type Decoupage,
   type ResumePeriode,
+  finProposee,
 } from "@/lib/pour-mon-comptable";
+import { MOIS_FIN_PAR_DEFAUT } from "@/lib/exercice";
 import { getCurrentCtx } from "@/server/session-ctx";
 import { lireLaBanque } from "@/server/banque/lecture";
 import { liaisonDeLEntreprise } from "@/server/repositories/banque";
@@ -26,6 +29,7 @@ import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
 import {
   facturesRecuesLibres,
   ligneAJustifier,
+  lignesDuDossier,
   lignesDuReleve,
   premierJourDuReleve,
   ticketsLibres,
@@ -59,13 +63,15 @@ export default async function PageDossierEnCours() {
   await garderLaPage();
   const ctx = await getCurrentCtx();
   const maintenant = new Date();
-  const { du, au, premier } = await dossierEnCours(ctx, maintenant);
+  const enCours = await dossierEnCours(ctx, maintenant);
+  const { du, au, premier } = enCours;
 
   const liaison = await liaisonDeLEntreprise(ctx);
   if (liaison) after(() => lireLaBanque(ctx, { maintenant }).then(() => undefined));
 
-  const debutTickets = new Date(`${du}T12:00:00Z`);
-  debutTickets.setUTCDate(debutTickets.getUTCDate() - 5);
+  // Lues d'abord : une ligne arrivée en retard porte un jour d'avant le
+  // dossier, et ses tickets se cherchent avant elle (`debutDesTickets`).
+  const lignes = await lignesDuDossier(ctx, enCours);
   // **L'année, à côté du dossier** — sa demande du 8 novembre 2026, planche
   // `appli/soignee/banque-entrees-sorties.html` : « à côté, une autre case pour
   // voir toutes les dépenses depuis le 1er janvier ». Elle commence au premier
@@ -73,10 +79,9 @@ export default async function PageDossierEnCours() {
   // année comptée sur 90 jours ne se dit pas « l'année ».
   const annee = au.slice(0, 4);
   const debutAnnee = debutCouvert(`${annee}-01-01`, await premierJourDuReleve(ctx));
-  const [lignes, lignesAnnee, tickets, factures, enAttente, entreprise, patron] = await Promise.all([
-    lignesDuReleve(ctx, du, au),
+  const [lignesAnnee, tickets, factures, enAttente, entreprise, patron] = await Promise.all([
     lignesDuReleve(ctx, debutAnnee, au),
-    ticketsLibres(ctx, debutTickets.toISOString().slice(0, 10), au),
+    ticketsLibres(ctx, debutDesTickets(du, lignes), au),
     facturesRecuesLibres(ctx),
     facturesARapprocher(ctx),
     getEntreprise(ctx),
@@ -173,7 +178,7 @@ export default async function PageDossierEnCours() {
           titre="Pour mon comptable"
         />
         <DossierEnCours
-          dossier={{ du, premier, aujourdhui: au }}
+          dossier={{ du, premier, aujourdhui: au, finProposee: finProposee({ du, aujourdhui: au, moisFin: entreprise?.moisFinExercice ?? MOIS_FIN_PAR_DEFAUT }) }}
           banque={liaison ? { nom: liaison.banque || "Banque reliée", lue: liaison.luLe ? jourLisible(jourIso(liaison.luLe)) : null } : null}
           perdus={ticketsPerdusEnMots(perdus)}
           periodes={periodes}

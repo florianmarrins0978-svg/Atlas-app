@@ -1,3 +1,5 @@
+import { parTelephone, type CanalClient } from "./canal-client";
+
 // Un numéro de téléphone écrit pour être RELU, pas pour être composé.
 //
 // **Pourquoi cette fonction existe.** L'écran du devis annonçait « Au
@@ -58,6 +60,6 @@ export function grouperParDeux(chiffres: string): string {
  * refactor serait exactement le genre de bêtise qu'un aiguillage explicite
  * empêche.
  */
-export function destinataireLisible(canal: "sms" | "email", destinataire: string): string {
-  return canal === "sms" ? numeroLisible(destinataire) : destinataire.trim();
+export function destinataireLisible(canal: CanalClient, destinataire: string): string {
+  return parTelephone(canal) ? numeroLisible(destinataire) : destinataire.trim();
 }

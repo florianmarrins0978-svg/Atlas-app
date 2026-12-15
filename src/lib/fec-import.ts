@@ -1,5 +1,5 @@
 import { intituleDuCompte, nomCategorie, type CleCompta } from "./categories-comptables";
-import { codeDuTiers, tauxEnMots, tvaDuPaiement, type EncaissementEnEspeces, type LigneComptable, type RangDuRegistre } from "./dossier-du-comptable";
+import { codeDuTiers, tauxEnMots, type EncaissementEnEspeces, type LigneComptable, type RangDuRegistre, type ReglementDeFacture } from "./dossier-du-comptable";
 
 /**
  * LE FEC D'IMPORT DU DOSSIER : les écritures en partie double, au format du
@@ -172,15 +172,15 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
     }
   }
 
-  // Aux encaissements, la TVA de ce que le client paie devient due, au prorata
-  // de la facture après ses avoirs (`exigibilite-tva.ts`) : un virement ou des
+  // Aux encaissements, la TVA de ce que le client paie devient due : celle que
+  // l'écran TVA compte pour ce règlement (`reglementDe`), un virement ou des
   // espèces, la même règle.
-  const partDue = (montant: number, f: { tva: number; ttc: number }) => (!e.franchise && e.exigibilite === "encaissements" ? tvaDuPaiement(montant, f) : 0);
+  const partDue = (f: ReglementDeFacture) => (!e.franchise && e.exigibilite === "encaissements" ? f.tvaDue : 0);
 
   // ─── CA : les paiements reçus en espèces, au journal de caisse.
   for (const x of e.especes) {
     const lettre = lettreDuClient(x.facture.numero);
-    const part = partDue(x.montant, x.facture);
+    const part = partDue(x.facture);
     ecrire("CA", x.jour, x.facture.numero, x.jour, `Règlement en espèces, ${x.facture.client}`, [
       { compte: C.caisse, debit: x.montant },
       { compte: C.clients, aux: codeDuTiers(x.facture.client), auxLib: x.facture.client, credit: x.montant, lettre: lettre?.lettre, dateLettre: lettre?.date },
@@ -196,7 +196,7 @@ export function ecrituresDuDossier(e: EntreeDuFec, intitule: (compte: string, cl
       if (l.cle === "clients") {
         const client = l.facture?.client ?? l.tiers;
         const lettre = l.facture ? lettreDuClient(l.facture.numero) : undefined;
-        const part = l.facture ? partDue(l.ttc, l.facture) : 0;
+        const part = l.facture ? partDue(l.facture) : 0;
         ecrire("BQ", l.jour, l.ref, l.jour, lib, [
           { compte: C.banque, debit: l.ttc },
           { compte: C.clients, aux: codeDuTiers(client), auxLib: client ?? "Divers", credit: l.ttc, lettre: lettre?.lettre, dateLettre: lettre?.date },

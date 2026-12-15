@@ -15,6 +15,7 @@ import type { SourcesVehicule } from "../../lib/vehicules";
 import type { LigneImprimee } from "../../lib/ticket-imprime";
 import type { PlanFige, SaisieDuPlan } from "../../lib/arrosage/plan-enregistre";
 import { NATURES_ABSENCE } from "../../lib/nature-absence";
+import { CANAUX } from "../../lib/canal-client";
 
 import {
   pgTable,
@@ -311,6 +312,12 @@ export const entreprises = pgTable("entreprises", {
    */
   fondStorageKey: text("fond_storage_key"),
   fondMime: text("fond_mime"),
+  /**
+   * CE QUE SON COMPTABLE VOIT (migration 0232) : vrai, le dossier en cours
+   * aussi, en lecture ; faux, ses dossiers arrêtés seulement. Vrai par défaut,
+   * son choix du 8 décembre 2026.
+   */
+  comptableVoitEnCours: boolean("comptable_voit_en_cours").notNull().default(true),
 
   /**
    * Les deux rappels de la rubrique « Notifications » (migration 0043).
@@ -1004,7 +1011,8 @@ export const clients = pgTable(
     codeService: text("code_service"),
     // Canal convenu avec le client pour l'envoi du devis (docs/AGENT.md §2.1).
     // Sans lui, l'envoi est impossible : mieux vaut bloquer qu'envoyer dans le vide.
-    canalCommunication: text("canal_communication", { enum: ["sms", "email"] }),
+    // WhatsApp depuis la migration 0234 ; la liste vit dans `canal-client.ts`.
+    canalCommunication: text("canal_communication", { enum: CANAUX }),
     /**
      * L'hivernage de son arrosage (migration 0171, sa planche du 5 novembre
      * 2026). Trois faits posés par LUI, sur la fiche du client ou dans ses
@@ -1100,7 +1108,7 @@ export const envoisDatesContrat = pgTable(
     contratEntretienId: uuid("contrat_entretien_id").notNull(),
     mois: date("mois").notNull(),
     jeton: text("jeton").notNull().unique(),
-    canal: text("canal", { enum: ["sms", "email"] }).notNull(),
+    canal: text("canal", { enum: CANAUX }).notNull(),
     autreDateAutorisee: boolean("autre_date_autorisee").notNull().default(true),
     envoyeLe: timestamp("envoye_le", { withTimezone: true }).notNull().defaultNow(),
     reponduLe: timestamp("repondu_le", { withTimezone: true }),
@@ -1467,6 +1475,12 @@ export const tarifs = pgTable(
     intitule: text("intitule").notNull(),
     prix: numeric("prix", { precision: 10, scale: 2 }).notNull(), // correction v2 §4 : Decimal, jamais Float
     unite: text("unite"),
+    /**
+     * `devis` : né du prix qu'il a écrit sur une ligne du devis (migration
+     * 0233, sa demande du 15 décembre 2026). Un devis suivant le corrige.
+     * NULL : posé par lui, ou d'avant ; aucun devis ne le touche.
+     */
+    origine: text("origine", { enum: ["devis"] }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -2491,7 +2505,7 @@ export const envoisDevis = pgTable(
     // identifiant existant.
     jeton: text("jeton").notNull(),
     expireAt: timestamp("expire_at", { withTimezone: true }).notNull(),
-    canal: text("canal", { enum: ["sms", "email"] }).notNull(),
+    canal: text("canal", { enum: CANAUX }).notNull(),
     datesProposees: date("dates_proposees").array().notNull(),
     /**
      * Celles qu'il a proposées alors que la journée était DÉJÀ PLEINE.
@@ -2917,6 +2931,11 @@ export const factures = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     createdBy: uuid("created_by").references(() => users.id),
     emiseLe: timestamp("emise_le", { withTimezone: true }),
+    /**
+     * Partie par « Envoyer en PDF » (migration 0235) : le jour, écrit dans
+     * l'arrêt. `null` : partie par le lien du client, ou pas encore partie.
+     */
+    envoyeeEnPdfLe: timestamp("envoyee_en_pdf_le", { withTimezone: true }),
   },
   (t) => [
     unique("factures_chantier_uk").on(t.chantierId),
@@ -3236,7 +3255,7 @@ export const envoisFactures = pgTable(
     // identifiant existant.
     jeton: text("jeton").notNull(),
     expireAt: timestamp("expire_at", { withTimezone: true }).notNull(),
-    canal: text("canal", { enum: ["sms", "email"] }).notNull(),
+    canal: text("canal", { enum: CANAUX }).notNull(),
     envoyeAt: timestamp("envoye_at", { withTimezone: true }).notNull().defaultNow(),
     /**
      * **L'e-mail ou le numéro tapé pour CET envoi** (migration 0160), quand le

@@ -17,6 +17,7 @@ import {
   supprimerPassage,
 } from "@/server/repositories/passages-entretien";
 import { PHRASE_REFUS_PASSAGE, type LignePassage } from "@/lib/passage-entretien";
+import { CANAL_INCONNU, estUnCanal, type CanalClient } from "@/lib/canal-client";
 
 /** Une ligne telle que l'écran l'affiche — la règle pure, plus son identifiant. */
 type LignePassageAffichee = LignePassage & { id: string };
@@ -139,7 +140,7 @@ export async function supprimerFicheAction(passageId: string): Promise<Resultat>
  */
 export async function envoyerFicheAction(
   passageId: string,
-  canal: "sms" | "email",
+  canal: CanalClient,
   /** Le client était là et a signé : le trait et ses points, jugés par le dépôt. */
   signature: { png: string; points: number } | null = null
 ): Promise<
@@ -149,6 +150,8 @@ export async function envoyerFicheAction(
   const ctx = await getCurrentCtx();
   await exigerEcran(ctx, "/paysage", "envoyer le retour d'intervention au client");
   await exigerFonction(ctx, "fiche-chantier", "envoyer le retour d'intervention au client");
+  // Avant le figeage : un rapport figé ne se refige pas.
+  if (!estUnCanal(canal)) return { ok: false, phrase: CANAL_INCONNU };
   const r = await figerPassage(ctx, passageId, signature);
   if (!r.ok) return { ok: false, phrase: r.phrase };
   revalidatePath("/paysage/fiche");
@@ -164,7 +167,7 @@ export async function envoyerFicheAction(
 async function laFactureQuiPartAvec(
   ctx: Awaited<ReturnType<typeof getCurrentCtx>>,
   passageId: string,
-  canal: "sms" | "email"
+  canal: CanalClient
 ): Promise<{ ok: true; lien: string } | { ok: false; phrase: string } | null> {
   const role = await getRole(ctx);
   const r = await factureDuPassageAvecSonCompteRendu(

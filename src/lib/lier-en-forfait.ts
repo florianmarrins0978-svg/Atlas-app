@@ -2,6 +2,7 @@ import { Decimal } from "decimal.js";
 import { montantDeLaLigne } from "./montant-de-ligne";
 import { mainDoeuvreDeLaLigne } from "./main-doeuvre-devis";
 import { tauxTvaValide } from "./reduction-devis";
+import { formeDuLibelle, formeSimple, rognerLaForme, texteDeLaForme, type MiseEnForme } from "./mise-en-forme";
 
 /**
  * LIER DES LIGNES DU DEVIS EN UN FORFAIT — sa planche du 9 décembre 2026
@@ -19,6 +20,7 @@ import { tauxTvaValide } from "./reduction-devis";
  * | « dont main d'œuvre » | la part du forfait est celle que ses lignes portaient (`mainDoeuvreDeLaLigne`) : le crédit d'impôt de son client n'y perd rien |
  * | une ligne à chiffrer | refusée : son prix n'existe pas, le forfait en inventerait un (`docs/AGENT.md` §3) |
  * | deux TVA | refusées : un forfait n'a qu'un taux, et fondre 10 % dans 20 % changerait ce que paie le client |
+ * | la mise en forme | chaque tâche garde la sienne (son gras, sa couleur, sa liste) dans la description du forfait |
  *
  * Une seule fonction décide, et le serveur la rejoue sur les lignes qu'il lit
  * en base : l'écran n'envoie que des identifiants (`CLAUDE.md` §3).
@@ -33,6 +35,7 @@ export type LigneALier = {
   tauxTva?: string | null;
   mainDoeuvre?: boolean | null;
   partMainDoeuvre?: string | null;
+  miseEnForme?: unknown;
 };
 
 export type ForfaitNeuf = {
@@ -43,6 +46,8 @@ export type ForfaitNeuf = {
   /** Le taux tel que la première ligne le portait : `null` suit toujours le devis. */
   tauxTva: string | null;
   partMainDoeuvre: string | null;
+  /** `null` quand aucune tâche n'était mise en forme : le texte simple suffit. */
+  miseEnForme: MiseEnForme | null;
 };
 
 export type ForfaitOuRefus = { ok: true; forfait: ForfaitNeuf } | { ok: false; raison: string };
@@ -82,19 +87,32 @@ export function forfaitDesLignes(lignes: readonly LigneALier[], tauxDuDevis: str
       ),
     new Decimal(0)
   );
-  const taches = lignes.map(nomDeLaTache).filter((t) => t !== "");
+  const nommees = lignes.filter((l) => nomDeLaTache(l) !== "");
+  const libelle = nommees.length > 0 ? nommees.map(nomDeLaTache).join("\n") : "Forfait";
 
   return {
     ok: true,
     forfait: {
-      libelle: taches.length > 0 ? taches.join("\n") : "Forfait",
+      libelle,
       quantite: "1",
       prixUnitaire: total.toFixed(2),
       unite: "forfait",
       tauxTva: sansTva ? null : (lignes[0].tauxTva ?? null),
       partMainDoeuvre: part.greaterThan(0) ? part.toFixed(2) : null,
+      // Sa capture du 15 décembre 2026 : « Cyprès : » en gras sur sa ligne,
+      // en texte simple dans le forfait. La forme se recoud dans l'ordre des
+      // tâches, et le texte gagne comme partout (`formeDuLibelle`).
+      miseEnForme: formeDuLibelle(libelle, { blocs: nommees.flatMap((l) => formeDeLaTache(l).blocs) }),
     },
   };
+}
+
+/** La forme d'une tâche, rognée comme son texte ; sans forme qui lui corresponde, son texte simple. */
+function formeDeLaTache(l: LigneALier): MiseEnForme {
+  const dit = nomDeLaTache(l);
+  const forme = formeDuLibelle(l.libelle, l.miseEnForme);
+  const rognee = forme && rognerLaForme(forme);
+  return rognee && texteDeLaForme(rognee) === dit ? rognee : formeSimple(dit);
 }
 
 /** Le texte d'une tâche dans le forfait : sa description, ou « Main d'œuvre » pour la ligne de son équipe laissée vide. */

@@ -19,8 +19,8 @@
 import { avecCivilite, type CiviliteChoisie } from "./civilite";
 import { VALIDITE_LIEN_JOURS } from "./etat-envoi";
 import { jourLisible } from "./jour";
-
-export type CanalClient = "sms" | "email";
+import { numeroInternational } from "./numero-telephone";
+import { parTelephone, type CanalClient } from "./canal-client";
 
 export type MessageClient = {
   objet: string;
@@ -653,7 +653,7 @@ export function composerMessageAccord(params: {
 }
 
 /**
- * Adresse `mailto:` ou `sms:` ouvrant l'application du patron, message prêt.
+ * Adresse `mailto:`, `sms:` ou `whatsapp:` ouvrant l'application du patron, message prêt.
  *
  * Le destinataire peut manquer : le message s'ouvre alors sans lui plutôt que
  * de ne pas s'ouvrir du tout — le patron le complète, il connaît son client.
@@ -682,6 +682,17 @@ export function lienTransmission(params: {
     // L'objet, lui, n'existe pas en SMS : tout tient dans le corps.
     const numero = cible.replace(/[\s.()-]/g, "");
     return `sms:${numero}?&body=${encodeURIComponent(message.corps)}`;
+  }
+
+  if (canal === "whatsapp") {
+    // **Le schéma de l'application, comme `sms:`** : WhatsApp s'ouvre et la
+    // page de Cause reste où elle est. `wa.me`, touché pour lui, remplacerait
+    // la page de Cause par celle de WhatsApp. Le numéro passe en international
+    // (`numeroInternational`) ; illisible, il est omis, et WhatsApp demande le
+    // contact, le message prêt. Pas d'objet, comme en SMS.
+    const numero = numeroInternational(cible);
+    const texte = `text=${encodeURIComponent(message.corps)}`;
+    return numero ? `whatsapp://send?phone=${numero}&${texte}` : `whatsapp://send?${texte}`;
   }
 
   return (
@@ -722,7 +733,7 @@ export function canalPourJoindre(client: {
 }): CanalClient | null {
   const aTelephone = Boolean(client.telephone?.trim());
   const aEmail = Boolean(client.email?.trim());
-  if (client.canal === "sms" && aTelephone) return "sms";
+  if (client.canal && parTelephone(client.canal) && aTelephone) return client.canal;
   if (client.canal === "email" && aEmail) return "email";
   if (aTelephone && !aEmail) return "sms";
   if (aEmail && !aTelephone) return "email";

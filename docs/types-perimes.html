@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Ton espace ne se rebâtissait plus depuis le 6 décembre</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="ton-espace-ne-se-rebâtissait-plus-depuis-le-6-décembre">Ton espace ne se rebâtissait plus depuis le 6 décembre</h1>
+<p><em>15 décembre 2026. Trouvé en livrant la recherche de la comptable.</em></p>
+<h2 id="ce-qui-se-passait">Ce qui se passait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Ta fiche du 10 décembre disait deux choses :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>Code récupéré</td>
+<td><code>f6d4488</code>, du 10 décembre</td>
+</tr>
+<tr>
+<td>Code <strong>servi</strong></td>
+<td><code>ccfbdd5</code>, du <strong>4 décembre</strong></td>
+</tr>
+<tr>
+<td>et</td>
+<td>« LA CONSTRUCTION A ÉCHOUÉ : le banc reste en mode développement »</td>
+</tr>
+</tbody></table></div>
+<p>Ton espace récupérait bien les corrections, mais ne savait plus les bâtir. Il te servait donc la version du 4 décembre, en mode lent.</p>
+<p><strong>La cause</strong> : quand un écran est supprimé ou déplacé, la version rapide déjà bâtie garde une liste des écrans d'avant. À la construction suivante, Cause relisait cette vieille liste, cherchait un écran qui n'existe plus, et s'arrêtait. La construction ratée laissait la vieille liste en place : l'échec se répétait à chaque allumage, pour toujours. Un écran a été supprimé le 6 décembre.</p>
+<p><strong>Mon niveau de confiance : environ 85 %.</strong> La fin de ton journal est exactement celle de l'échec reproduit ici ; le journal entier ne se lit que chez toi.</p>
+<h2 id="ce-qui-est-fait">Ce qui est fait</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>le correctif</td>
+<td>avant chaque construction et chaque contrôle, une liste d'écrans qui nomme un fichier disparu est écartée (<code>scripts/_types-perimes.ts</code>)</td>
+</tr>
+<tr>
+<td>ce qu'il ne touche pas</td>
+<td>la liste d'une construction à jour ; rien de ce que Cause sert ; aucune donnée</td>
+</tr>
+<tr>
+<td>rouge d'abord</td>
+<td>le contrôle de types tombait sur du code intact ; il passe avec le correctif</td>
+</tr>
+<tr>
+<td>la vraie construction</td>
+<td>jouée comme ton banc la joue, avec une vieille liste en place : elle passe</td>
+</tr>
+<tr>
+<td>la garde</td>
+<td><code>scripts/test-types-perimes.ts</code>, 6 cas</td>
+</tr>
+<tr>
+<td>la batterie entière</td>
+<td>710 sur 710 suites base, 244 sur 244 navigateur, la construction, la connexion derrière un proxy : au vert. Un rouge de documentation (deux chemins cités comme des fichiers) corrigé et rejoué seul</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-que-tu-as-à-faire">Ce que tu as à faire</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p><strong>Rallumer ton espace.</strong> C'est le geste sûr : il ne touche à aucune donnée. Le premier allumage récupère le correctif et rebâtit ; la construction prend plusieurs minutes, pendant lesquelles Cause reste en mode lent.</p>
+<p><strong>Comment savoir que ça a marché</strong> : dans Réglages, la version servie doit porter la date du 15 décembre ou plus tard.</p>
+<h2 id="ce-qui-a-été-écarté">Ce qui a été écarté</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>ne plus vérifier ces listes du tout</td>
+<td>la construction ne vérifierait plus que chaque écran est bien formé, sans le dire</td>
+</tr>
+<tr>
+<td>effacer toutes les vieilles listes</td>
+<td>une construction lancée en même temps perdrait la sienne en pleine mesure</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Rien qui dépende de toi, à part l'allumage. Si la construction échoue encore ensuite, la fin de ton journal dira pourquoi, et ce ne sera pas (ou pas seulement) cette panne.</p>
+</main>
+</body>
+</html>

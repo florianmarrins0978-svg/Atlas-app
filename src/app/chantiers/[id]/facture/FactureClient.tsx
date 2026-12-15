@@ -17,7 +17,8 @@ import { enEuros } from "@/lib/euros";
 import { detailDeLaLigne } from "@/lib/detail-de-ligne";
 import { LIBELLE_MAIN_DOEUVRE } from "@/lib/main-doeuvre-devis";
 import { visionneuseDeLaFacture } from "@/lib/visionneuse-pdf";
-import { composerMessageFacture, lienTransmission, type CanalClient } from "@/lib/message-client";
+import { composerMessageFacture, lienTransmission } from "@/lib/message-client";
+import { CANAUX, NOM_DU_CANAL, coordonneeDuCanal, parTelephone, type CanalClient } from "@/lib/canal-client";
 import { useRetourDeMessagerie, marquerDepartMessagerie } from "@/lib/depart-messagerie";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
 import { adressePourLeClient, ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
@@ -66,6 +67,9 @@ import { coordonneeDeCetEnvoi, peutTaperSaCoordonnee, type SituationDeLEnvoi } f
 // 1772,00 € » : la copie d'`Intl` qui vivait ici gardait l'espace fine des
 // milliers, que la police de l'écran ne dessine pas. Une seule façon d'écrire
 // un euro (`src/lib/euros.ts`).
+
+/** Ce qu'un appui sur un PDF arrête d'abord : le dépôt sur Chorus Pro, ou l'envoi en PDF. */
+type PdfApresLArret = "chorus" | "pdf";
 
 export type FacturePourEcran = {
   id: string;
@@ -189,9 +193,10 @@ export default function FactureClient({
    */
   avanceImmediate?: SituationUrssafDeLaFacture | null;
   /**
-   * Le jour où le lien du client a été préparé, donc où la messagerie s'est
-   * ouverte avec lui (`dernierEnvoiFacture`) : la pastille « Envoyée le » de
-   * sa planche du 2 novembre 2026. `null` : arrêtée sans être partie.
+   * Le jour où elle est partie : le lien du client préparé, donc la messagerie
+   * ouverte avec lui (`dernierEnvoiFacture`), ou son PDF remis à la feuille de
+   * partage par « Envoyer en PDF » (migration 0235). La pastille « Envoyée
+   * le » de sa planche du 2 novembre 2026. `null` : arrêtée sans être partie.
    */
   envoyeeLe: string | null;
   /**
@@ -266,13 +271,18 @@ export default function FactureClient({
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [emise, setEmise] = useState(initialFacture?.statut === "emise");
+  // Partie en PDF à l'instant (« Envoyer en PDF ») : le serveur le redira au
+  // rafraîchissement, mais l'écran ne doit pas dire « Pas encore envoyée »
+  // pendant que la feuille de partage est ouverte par-dessus.
+  const [envoyeeIci, setEnvoyeeIci] = useState<string | null>(null);
+  const envoyee = envoyeeLe ?? envoyeeIci;
   // **Les règlements vivent ICI, pas seulement dans leur bloc** : l'envoi en
   // dépend. Une facture soldée part en exemplaire acquitté (23 octobre 2026),
   // et le lien préparé pour d'autres règlements ne vaut plus dès qu'ils
   // bougent : il imprimerait une autre date, un autre moyen.
   const [reglements, setReglements] = useState(initialFacture?.reglements ?? []);
   const [jetonAcquitte, setJetonAcquitte] = useState(jetonAcquittePrepare);
-  // « Renvoyer par SMS ou e-mail », sous « Il m'a payé » (sa planche du
+  // « Renvoyer par SMS, e-mail ou WhatsApp », sous « Il m'a payé » (sa planche du
   // 2 novembre 2026) : le renvoi se déplie d'un appui, il ne prend plus la
   // place du geste qui reste à faire.
   const [renvoiOuvert, setRenvoiOuvert] = useState(false);
@@ -315,8 +325,10 @@ export default function FactureClient({
   const [manques, setManques] = useState<Manque[]>([]);
   // L'arrêt du plafond de la franchise (sa planche du 5 novembre 2026) : le
   // compte de l'année avec cette facture, et le geste à reprendre s'il
-  // l'envoie sans TVA, l'envoi ou le dépôt sur Chorus Pro.
-  const [arretPlafond, setArretPlafond] = useState<{ arret: Arret; reprendre: "envoi" | "chorus" } | null>(null);
+  // l'envoie sans TVA : l'envoi, le dépôt sur Chorus Pro ou l'envoi en PDF.
+  const [arretPlafond, setArretPlafond] = useState<{ arret: Arret; reprendre: "envoi" | PdfApresLArret } | null>(
+    null
+  );
 
   // La case « Services à la personne » : posée tout de suite, remise où elle
   // était si le serveur refuse (la facture est partie entre-temps, la
@@ -444,7 +456,7 @@ export default function FactureClient({
     ? tapee.ok
       ? tapee.destinataire
       : ""
-    : ((canalEnvoi === "sms" ? clientTelephone : clientEmail) ?? "");
+    : coordonneeDuCanal(canalEnvoi, { telephone: clientTelephone, email: clientEmail });
 
   function choisirCanal(c: CanalClient) {
     if (c !== canalEnvoi) setSaisie("");
@@ -524,22 +536,30 @@ export default function FactureClient({
    * deux lignes sous le bouton, qui le disent.
    */
   /**
-   * Arrête la facture d'une mairie avant d'en remettre le PDF : celui qu'on
-   * dépose sur Chorus Pro doit porter son numéro définitif, jamais
-   * « brouillon ». Les refus sont ceux de l'envoi, dits aux mêmes endroits.
+   * Arrête la facture avant d'en remettre le PDF, dans le même appui :
+   *
+   *   · « Télécharger pour Chorus Pro », pour une mairie : celui qu'on dépose
+   *     doit porter son numéro définitif (22 octobre 2026) ;
+   *   · « Envoyer en PDF », pour tout autre client (sa planche du 15 décembre
+   *     2026) : le PDF part par la feuille de partage, et la facture qui sort
+   *     du téléphone est une facture ENVOYÉE, rangée chez son client.
+   *
+   * Une seule fonction pour les deux, parce que c'est la même règle : on ne
+   * remet jamais le PDF d'une facture que l'appli ne tient pas pour partie.
+   * Les refus sont ceux de l'envoi, dits aux mêmes endroits.
    */
-  async function arreterPourChorus(malgreLePlafond = false): Promise<boolean> {
+  async function arreterAvantLePdf(geste: PdfApresLArret, malgreLePlafond = false): Promise<boolean> {
     if (!initialFacture) return false;
     setEnCours(true);
     setErreur(null);
     setManques([]);
     try {
       // Ce qu'il vient de taper part avec elle, même s'il n'a pas quitté la case.
-      await enregistrerChorus();
-      const emission = await emettreFactureAction(initialFacture.id, null, malgreLePlafond);
+      if (geste === "chorus") await enregistrerChorus();
+      const emission = await emettreFactureAction(initialFacture.id, null, malgreLePlafond, geste === "pdf");
       if (!emission.succes) {
         if (emission.plafond) {
-          setArretPlafond({ arret: emission.plafond, reprendre: "chorus" });
+          setArretPlafond({ arret: emission.plafond, reprendre: geste });
         } else if (emission.manques?.length) {
           setManques(emission.manques);
           setErreur("Il manque une mention obligatoire.");
@@ -549,6 +569,7 @@ export default function FactureClient({
         return false;
       }
       setEmise(true);
+      if (emission.envoyeeEnPdfLe) setEnvoyeeIci(emission.envoyeeEnPdfLe);
       return true;
     } catch {
       setErreur("La facture n'a pas pu être arrêtée.");
@@ -730,9 +751,22 @@ export default function FactureClient({
    * Le reste du temps, « Il m'a payé » est le geste, et le renvoi passe dessous.
    * Refusée à l'Urssaf, elle attend son « L'envoyer par SMS » : jamais partie
    * chez lui, elle ne se déplie pas d'office.
+   *
+   * **Partie en PDF, elle est partie** (sa planche du 15 décembre 2026) : sans
+   * lien préparé, elle se dépliait en disant « Votre client ne l'a pas encore
+   * reçue » sous le PDF qu'il venait de lui envoyer.
    */
   const premierEnvoiApresRefus = apresUnRefus && !jetonDejaPrepare;
-  const renvoiVisible = premierEnvoiApresRefus ? renvoiOuvert : renvoiOuvert || !jetonDejaPrepare || acquittee;
+  const renvoiVisible = premierEnvoiApresRefus ? renvoiOuvert : renvoiOuvert || !envoyee || acquittee;
+  /**
+   * « Envoyer en PDF » à la place de « Télécharger » (sa planche du
+   * 15 décembre 2026, son choix « Télécharger l'envoie d'abord ») : tant
+   * qu'elle n'est pas partie, la pastille l'arrête avant de remettre son PDF.
+   * Une mairie garde « Télécharger » : sa facture se dépose sur Chorus Pro, par
+   * son propre bouton. Le client inscrit à l'avance immédiate aussi : la
+   * sienne part à l'Urssaf.
+   */
+  const enPdf = !emise && !clientPublic && !voieUrssaf;
   const pastilleUrssaf = demandeUrssaf ? pastilleDeLaDemande(demandeUrssaf, initialFacture.clientNom, initialFacture.clientCivilite) : null;
 
   return (
@@ -803,13 +837,13 @@ export default function FactureClient({
               renvoi, plus bas, qui le rattrape. */}
           {emise ? (
             // Partie par l'Urssaf (lot 3) : son état à elle, comme la planche.
-            pastilleUrssaf && !(apresUnRefus && envoyeeLe) ? (
+            pastilleUrssaf && !(apresUnRefus && envoyee) ? (
               <EtatEcrit ton={pastilleUrssaf.ton} dataAtlas="etat-facture">
                 {pastilleUrssaf.texte}
               </EtatEcrit>
-            ) : envoyeeLe ? (
+            ) : envoyee ? (
               <EtatEcrit ton="vert" dataAtlas="etat-facture">
-                Envoyée le {jourEtMois(envoyeeLe)}
+                Envoyée le {jourEtMois(envoyee)}
               </EtatEcrit>
             ) : (
               <EtatEcrit dataAtlas="etat-facture">Pas encore envoyée</EtatEcrit>
@@ -1192,7 +1226,13 @@ export default function FactureClient({
             (`nomDuFichier`) ; la pastille, elle, ne dit plus que « Télécharger »,
             comme sa planche. Elle emprunte le dessin de `PastilleAjout` : c'est
             son propre bouton qui va chercher le fichier, elle ne peut pas en
-            être une. */}
+            être une.
+
+            **Pas encore partie, elle dit « Envoyer en PDF »** (sa planche du
+            15 décembre 2026), à la même place et au même dessin : le PDF qui
+            sort du téléphone est envoyé, donc la facture s'arrête d'abord et
+            se range chez son client (`arreterAvantLePdf`). Éteinte, comme
+            « Envoyer la facture », tant qu'elle ne peut pas partir. */}
         <div className="mt-4 flex flex-wrap items-start justify-center gap-2">
           <PastilleAjout
             libelle="Voir le PDF"
@@ -1203,13 +1243,16 @@ export default function FactureClient({
           <div className="flex flex-col items-center">
             <BoutonTelechargerDocument
               fichier={`/api/factures/${initialFacture.id}/pdf`}
-              nom={nomDuFichier(initialFacture, emise)}
+              nom={nomDuFichier(initialFacture, emise || enPdf)}
               dataAtlas="telecharger-facture"
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full pl-3 pr-4 text-[14.5px] font-semibold active:scale-[0.98]"
+              disabled={enPdf && (enCours || !verdictEnvoi.possible)}
+              avant={enPdf ? () => arreterAvantLePdf("pdf") : undefined}
+              onFini={enPdf ? () => router.refresh() : undefined}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full pl-3 pr-4 text-[14.5px] font-semibold active:scale-[0.98] disabled:opacity-50"
               style={{ color: colors.ink, boxShadow: `inset 0 0 0 1.5px ${colors.line}` }}
             >
               <IconeTrait nom="telecharger" taille={17} />
-              Télécharger
+              {enPdf ? "Envoyer en PDF" : "Télécharger"}
             </BoutonTelechargerDocument>
           </div>
         </div>
@@ -1326,7 +1369,7 @@ export default function FactureClient({
           {/* ─── LE RENVOI, SOUS LE GESTE QUI RESTE — sa planche du 2 novembre
               2026 : *« Envoyée, le bouton plein devient « Il m'a payé » : c'est
               le geste qui reste à faire. Renvoyer passe dessous. »* Un appui
-              sur « Renvoyer par SMS ou e-mail » déplie le message tout prêt,
+              sur « Renvoyer par SMS, e-mail ou WhatsApp » déplie le message tout prêt,
               par le canal de sa fiche ou par l'autre (`TransmettreLaFacture`,
               tout ce qu'il savait faire reste : la coordonnée qui manque, le
               lien pas encore prêt, l'exemplaire acquitté).
@@ -1368,6 +1411,7 @@ export default function FactureClient({
                 echeanceLisible={dateEcheance ? jourLisible(dateEcheance) : null}
                 canal={canalEnvoi}
                 jetonInitial={jetonDejaPrepare}
+                partieEnPdf={envoyee !== null && !jetonDejaPrepare}
                 telephone={clientTelephone ?? ""}
                 email={clientEmail ?? ""}
                 origine={origine}
@@ -1391,7 +1435,7 @@ export default function FactureClient({
             >
               {/* Refusée à l'Urssaf, elle n'est jamais partie chez lui : c'est
                   un premier envoi, par son canal (sa planche, lot 3). */}
-              {premierEnvoiApresRefus ? (canalEnvoi === "sms" ? "L'envoyer par SMS" : "L'envoyer par e-mail") : "Renvoyer par SMS ou e-mail"}
+              {premierEnvoiApresRefus ? PREMIER_ENVOI_PAR[canalEnvoi] : "Renvoyer par SMS, e-mail ou WhatsApp"}
             </button>
           )}
         </section>
@@ -1454,21 +1498,20 @@ export default function FactureClient({
             <span className={smallCaps} style={{ color: colors.muted }}>
               Envoi
             </span>
+            {/* WhatsApp après l'e-mail, comme sa planche du 15 décembre 2026
+                (`appli/envoyer-par-whatsapp.html`) : il écrit au numéro. */}
             <span className="flex gap-1">
-              <ChoixCanal
-                apparence="reglage"
-                libelle="SMS"
-                actif={canalEnvoi === "sms"}
-                disponible={saisissable || Boolean(clientTelephone)}
-                onClick={() => choisirCanal("sms")}
-              />
-              <ChoixCanal
-                apparence="reglage"
-                libelle="E-mail"
-                actif={canalEnvoi === "email"}
-                disponible={saisissable || Boolean(clientEmail)}
-                onClick={() => choisirCanal("email")}
-              />
+              {CANAUX.map((c) => (
+                <ChoixCanal
+                  key={c}
+                  canal={c}
+                  apparence="reglage"
+                  libelle={NOM_DU_CANAL[c]}
+                  actif={canalEnvoi === c}
+                  disponible={saisissable || Boolean(parTelephone(c) ? clientTelephone : clientEmail)}
+                  onClick={() => choisirCanal(c)}
+                />
+              ))}
             </span>
           </fieldset>
           {saisissable ? (
@@ -1478,15 +1521,15 @@ export default function FactureClient({
                   confondrait. Son nom au-dessus, comme sur sa planche. */}
               <label className="block" data-atlas="case-de-cet-envoi">
                 <span className="mb-1.5 block text-[13px]" style={{ color: colors.inkSoft }}>
-                  {canalEnvoi === "sms" ? "Son numéro" : "Son e-mail"}
+                  {parTelephone(canalEnvoi) ? "Son numéro" : "Son e-mail"}
                 </span>
                 <input
-                  type={canalEnvoi === "sms" ? "tel" : "email"}
-                  inputMode={canalEnvoi === "sms" ? "tel" : "email"}
+                  type={parTelephone(canalEnvoi) ? "tel" : "email"}
+                  inputMode={parTelephone(canalEnvoi) ? "tel" : "email"}
                   autoComplete="off"
                   value={saisie}
                   onChange={(e) => setSaisie(e.target.value)}
-                  placeholder={canalEnvoi === "sms" ? "06 12 34 56 78" : "son.adresse@exemple.fr"}
+                  placeholder={parTelephone(canalEnvoi) ? "06 12 34 56 78" : "son.adresse@exemple.fr"}
                   data-atlas="coordonnee-de-cet-envoi"
                   className="w-full rounded-[4px] border-0 px-4 py-3 outline-none"
                   style={{ backgroundColor: colors.card, color: colors.ink, fontSize: "16px" }}
@@ -1503,7 +1546,7 @@ export default function FactureClient({
           ) : (
             <p className="text-center text-[12.5px]" style={{ color: colors.muted }}>
               {destinataire
-                ? `${canalEnvoi === "sms" ? "Au" : "À"} ${destinataireLisible(canalEnvoi, destinataire)}`
+                ? `${parTelephone(canalEnvoi) ? "Au" : "À"} ${destinataireLisible(canalEnvoi, destinataire)}`
                 : "Aucune coordonnée pour ce canal."}
             </p>
           )}
@@ -1553,7 +1596,7 @@ export default function FactureClient({
                 nom={nomDuFichier(initialFacture, true)}
                 dataAtlas="telecharger-pour-chorus"
                 disabled={enCours || !verdictEnvoi.possible}
-                avant={arreterPourChorus}
+                avant={() => arreterAvantLePdf("chorus")}
                 onFini={() => router.refresh()}
                 className="atlas-plein inline-flex items-center justify-center gap-2 px-9 py-[13px] text-[17px] disabled:opacity-50"
                 style={{ borderRadius: 9999, fontFamily: font.display, backgroundColor: colors.plein, color: colors.card }}
@@ -1591,7 +1634,9 @@ export default function FactureClient({
                 const reprendre = arretPlafond.reprendre;
                 setArretPlafond(null);
                 if (reprendre === "envoi") await envoyerLaFacture(true);
-                else if (await arreterPourChorus(true)) router.refresh();
+                // Le PDF attend l'appui suivant : la pastille dit alors
+                // « Télécharger », et la feuille de partage veut un geste frais.
+                else if (await arreterAvantLePdf(reprendre, true)) router.refresh();
               }}
             />
           )}
@@ -1635,6 +1680,13 @@ export default function FactureClient({
     </div>
   );
 }
+
+/** Refusée à l'Urssaf, elle n'est jamais partie : le premier envoi dit son canal. */
+const PREMIER_ENVOI_PAR: Record<CanalClient, string> = {
+  sms: "L'envoyer par SMS",
+  email: "L'envoyer par e-mail",
+  whatsapp: "L'envoyer par WhatsApp",
+};
 
 /**
  * Le nom du fichier que le patron retrouvera dans son dossier.

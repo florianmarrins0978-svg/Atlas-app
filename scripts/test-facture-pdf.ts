@@ -15,7 +15,6 @@ import { PIED_DOCUMENT, type TraceDocument } from "../src/server/pdf/document-co
 
 const FACTURE: FacturePdfData = {
   numeroCommercial: "F-2026-0004",
-  statut: "emise",
   dateEmission: "2026-08-03",
   dateEcheance: "2026-09-02",
   numeroDevis: "2026-0006",
@@ -158,14 +157,6 @@ async function main() {
     assert.ok(
       !contenus(trace).some((t) => t.includes("Bon pour accord")),
       "« Bon pour accord » invite le client à croire qu'il lui reste à accepter."
-    );
-  });
-
-  await cas("un brouillon le dit sur le papier", async () => {
-    const { trace } = await composerFacturePdf({ ...FACTURE, statut: "brouillon" });
-    assert.ok(
-      contenus(trace).includes("FACTURE (BROUILLON)"),
-      "Une facture non émise qui ne se signale pas peut partir par erreur."
     );
   });
 

@@ -20,6 +20,7 @@ import { terminerChantier, listerChantiersTermines, getFacturePourChantier } fro
 import { ouvrirPassage, nommerClient, cocherLigne, figerPassage } from "../src/server/repositories/passages-entretien";
 import type { ContratSaisi } from "../src/lib/contrats-entretien";
 import { SIGNATURE_ESSAI } from "./_signature-essai";
+import { texteDuPdf } from "./_lecteur-pdf-protege";
 
 // Les contrats d'entretien, sous `atlas_app` : c'est ce rôle qui prouve la RLS.
 //
@@ -120,10 +121,15 @@ async function main() {
   });
 
   let jeton = "";
-  await cas("l'aperçu PDF du brouillon se compose", async () => {
+  await cas("l'aperçu PDF du brouillon se compose, sans « brouillon » au titre", async () => {
     const pdf = await pdfDuContratPourLePatron(a.ctx, contratId);
     assert.ok(pdf && pdf.length > 1000);
     assert.equal(Buffer.from(pdf.slice(0, 5)).toString(), "%PDF-");
+    // Sa décision du 15 décembre 2026 : plus de « (BROUILLON) » sur le papier.
+    // Le titre est posé lettre à lettre : on tolère les blancs entre elles.
+    const texte = texteDuPdf(pdf);
+    assert.ok(/C\s*O\s*N\s*T\s*R\s*A\s*T/.test(texte), "le titre du contrat manque au PDF");
+    assert.ok(!/B\s*R\s*O\s*U\s*I\s*L\s*L\s*O\s*N/i.test(texte), "le brouillon porte encore la mention retirée");
   });
 
   await cas("un brouillon ne se lit jamais par jeton ; l'envoi le fige, et rend le même jeton deux fois", async () => {

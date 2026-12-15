@@ -6,6 +6,9 @@ import { allerALAnnee } from "./_choix-annee";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
+import { jourEnMots } from "../src/lib/pour-mon-comptable";
+import { exerciceDuJour } from "../src/lib/exercice";
+import { adresseDeLApercu } from "../src/lib/apercu-du-dossier";
 
 /**
  * POUR MON COMPTABLE, LOT 3 — arrêter le dossier, et « Mes dossiers justifiés ».
@@ -17,7 +20,8 @@ import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
  *   1. tant qu'une ligne attend sa pièce, « Arrêter et ranger » n'est pas
  *      proposé, et l'écran dit combien attendent ;
  *   2. le premier dossier demande son début, se range, et mène à Mes dossiers ;
- *   3. le dossier suivant part du lendemain, sans demander de début ;
+ *   3. arrêté au jour même, rien ne s'arrête avant demain ; le dossier suivant
+ *      part du lendemain, sans demander de début ;
  *   4. Ouvrir sert le PDF, Télécharger le donne à garder ;
  *   5. le bilan du comptable s'ajoute, s'ouvre et se retire ;
  *   6. le menu Année retrouve un dossier d'une autre année ;
@@ -95,6 +99,10 @@ async function main() {
   // décide s'il peut s'arrêter.
   const hier = jour(-1);
   const aujourdhui = jour(0);
+  // Au premier jour d'un exercice, hier est dans le précédent, et un dossier
+  // ne passe pas sa fin (`refusDExercice`) : il tient alors sur aujourd'hui.
+  const { rows: [{ mois }] } = await pool.query(`SELECT mois_fin_exercice AS mois FROM entreprises WHERE id = $1`, [entreprise]);
+  const debut = exerciceDuJour(hier, mois) === exerciceDuJour(aujourdhui, mois) ? hier : aujourdhui;
   await pool.query(
     `DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND jour BETWEEN $2 AND $3`,
     [entreprise, hier, aujourdhui]
@@ -154,7 +162,7 @@ async function main() {
   await test("le premier dossier demande son début, se voit, se range, et mène à Mes dossiers", async () => {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
     await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
-    await carte.locator('[data-atlas="date-debut"]').fill(hier);
+    await carte.locator('[data-atlas="date-debut"]').fill(debut);
     await carte.locator('[data-atlas="date-arret"]').fill(aujourdhui);
     // Sa demande du 30 novembre 2026 : voir le dossier avant de l'arrêter. La
     // feuille ne range plus rien ; l'aperçu montre les trois fichiers.
@@ -186,11 +194,34 @@ async function main() {
     assert.match(await page.locator("body").innerText(), /Gardés dix ans avec leur bilan, puis effacés\./);
   });
 
-  await test("le dossier suivant part du lendemain, sans demander de début", async () => {
+  // Sa capture du 15 décembre 2026 : arrêté au jour même, le bouton ouvrait
+  // « du 16 décembre au 15 décembre », et l'aperçu refusait.
+  await test("arrêté au jour même, rien ne s'arrête avant demain", async () => {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
-    assert.match(await page.locator("main, body").first().innerText(), /Dossier en cours depuis le/);
-    await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
-    assert.equal(await carte.locator('[data-atlas="date-debut"]').count(), 0);
+    assert.match(await page.locator("main, body").first().innerText(), new RegExp(`Prochain dossier à partir du ${jourEnMots(jour(1))}`));
+    const bouton = carte.locator('[data-atlas="arreter-mon-dossier"]');
+    assert.equal(await bouton.getAttribute("aria-disabled"), "true");
+    assert.equal((await carte.locator('[data-atlas="arret-pas-encore"]').innerText()).trim(), `Possible à partir du ${jourEnMots(jour(1))}.`);
+    // Forcé : Playwright attend sinon un bouton actif, et c'est justement
+    // l'appui du patron sur le bouton grisé qu'il faut éprouver.
+    await bouton.click({ force: true });
+    assert.equal(await carte.locator('[data-atlas="date-arret"]').count(), 0, "le bouton grisé a ouvert les dates");
+    assert.equal(await carte.locator('[data-atlas="voir-le-dossier"]').count(), 0);
+  });
+
+  await test("le dossier suivant part du lendemain, sans demander de début", async () => {
+    // Le dossier rangé finit hier, le temps de ce cas : le suivant commence
+    // aujourd'hui, et peut s'arrêter.
+    await pool.query(`UPDATE dossiers_comptables SET du = LEAST(du, $2::date), au = $2 WHERE entreprise_id = $1`, [entreprise, hier]);
+    try {
+      await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+      assert.match(await page.locator("main, body").first().innerText(), /Dossier en cours depuis le/);
+      await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
+      await carte.locator('[data-atlas="date-arret"]').waitFor();
+      assert.equal(await carte.locator('[data-atlas="date-debut"]').count(), 0);
+    } finally {
+      await pool.query(`UPDATE dossiers_comptables SET du = $2, au = $3 WHERE entreprise_id = $1`, [entreprise, debut, aujourdhui]);
+    }
   });
 
   await test("Ouvrir mène à la visionneuse d'Atlas, Télécharger fait descendre le PDF", async () => {
@@ -253,6 +284,35 @@ async function main() {
     assert.equal(await echeance.count(), 0);
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.locator('[data-atlas="echeance-dossier"]').count(), 0, "la carte revient après « J’ai compris »");
+  });
+
+  // Trouvé le 15 décembre 2026 : arrêté en janvier depuis décembre, un dossier
+  // passait la fin d'exercice, et son FEC mêlait deux exercices. L'écran
+  // propose d'arrêter à cette fin (`finProposee`), l'aperçu de ce qu'il
+  // propose s'ouvre, et une date au-delà est refusée (`refusDExercice`).
+  await test("un dossier en cours qui passe la fin d'exercice propose de s'arrêter à sa fin", async () => {
+    await nettoyer();
+    await pool.query(
+      `INSERT INTO dossiers_comptables (entreprise_id, du, au, fichier_cle, taille_octets, empreinte, garde_jusqu_au, arrete_par)
+       SELECT $1, '2024-01-01', '2024-11-30', 'e2e-fin-exercice', 1, repeat('0', 64), '2034-12-31', utilisateur_id FROM membres_entreprise WHERE entreprise_id = $1 LIMIT 1`,
+      [entreprise]
+    );
+    await pool.query(`UPDATE entreprises SET mois_fin_exercice = 12 WHERE id = $1`, [entreprise]);
+    try {
+      await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+      await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
+      assert.equal(await carte.locator('[data-atlas="date-arret"]').inputValue(), "2024-12-31");
+      assert.match(await carte.innerText(), /Le dossier ira du 1ᵉʳ décembre 2024 au 31 décembre 2024\./);
+      await carte.locator('[data-atlas="voir-le-dossier"]').click();
+      await page.waitForURL(/\/termines\/comptable\/apercu\?/, { timeout: 60_000 });
+      assert.match(page.url(), /au=2024-12-31/);
+      assert.doesNotMatch(await page.locator("main, body").first().innerText(), /fin de votre exercice/);
+
+      await page.goto(`${BASE}${adresseDeLApercu({ du: null, au: "2025-01-15" })}`, { waitUntil: "networkidle" });
+      assert.match(await page.locator("main, body").first().innerText(), /Un dossier ne passe pas la fin de votre exercice\. Arrêtez celui-ci au 31 décembre 2024\./);
+    } finally {
+      await pool.query(`UPDATE entreprises SET mois_fin_exercice = $2 WHERE id = $1`, [entreprise, mois]);
+    }
   });
 
   await nettoyer();

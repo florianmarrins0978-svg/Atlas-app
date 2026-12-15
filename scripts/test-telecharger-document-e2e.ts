@@ -4,6 +4,7 @@ import { devices } from "playwright";
 import { lancerNavigateur } from "./e2e-browser";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
+import { factureNeuve } from "./_facture-neuve-e2e";
 import { messageDeTelechargementRate } from "../src/lib/remise-de-fichier";
 
 /**
@@ -51,18 +52,6 @@ async function cas(nom: string, verifier: () => Promise<void>) {
 async function main() {
   console.log("=== Télécharger un document : il descend, ou l'écran le dit ===\n");
 
-  // Un chantier dont le devis est parti : la facture s'y crée en un appui, et
-  // c'est l'écran exact de sa capture du 12 septembre.
-  const { rows } = await pool.query(
-    `SELECT c.id
-       FROM devis d
-       JOIN chantiers c ON c.id = d.chantier_id
-      WHERE d.statut = 'envoye' AND c.deleted_at IS NULL
-      LIMIT 1`
-  );
-  const chantierId = rows[0]?.id as string | undefined;
-  if (!chantierId) throw new Error("aucun chantier avec un devis parti dans le jeu de démonstration");
-
   const navigateur = await lancerNavigateur();
   const contexte = await navigateur.newContext({ ...devices["iPhone 13"] });
   const page = await contexte.newPage();
@@ -73,12 +62,12 @@ async function main() {
   await page.click('button[type="submit"]');
   await page.waitForURL(`${BASE}/`, { timeout: 30_000 });
 
-  await page.goto(`${BASE}/chantiers/${chantierId}/facture`, { waitUntil: "networkidle" });
-  const creer = page.getByRole("button", { name: /Créer la facture/i });
-  if (await creer.count()) {
-    await creer.click();
-    await page.waitForSelector('[data-atlas="telecharger-facture"]', { timeout: 45_000 });
-  }
+  // Un chantier dont le devis est parti : la facture s'y crée en un appui, et
+  // c'est l'écran exact de sa capture du 12 septembre. **Le sien, plus un
+  // chantier de démonstration** : le premier appui l'envoie en PDF depuis le
+  // 15 décembre 2026, et l'arrêter sous les pieds des suites qui l'empruntent
+  // les ferait tomber (`_facture-neuve-e2e.ts`).
+  await factureNeuve(page, `Télécharger ${Date.now()}`);
 
   const geste = page.locator('[data-atlas="telecharger-facture"]');
   await cas("le geste est là, et il se vise au doigt", async () => {
@@ -89,7 +78,9 @@ async function main() {
   });
 
   await cas("un appui fait DESCENDRE le fichier, non vide, sous le nom de la facture", async () => {
-    const descente = page.waitForEvent("download", { timeout: 30_000 });
+    // Soixante secondes : le premier appui arrête la facture avant de la
+    // remettre (« Envoyer en PDF »), et l'arrêt fige son PDF.
+    const descente = page.waitForEvent("download", { timeout: 60_000 });
     await geste.click();
     const fichier = await descente.catch(() => null);
     assert.ok(fichier, "l'appui n'a fait descendre aucun fichier");

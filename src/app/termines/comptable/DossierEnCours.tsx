@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE, ORDRE_CATEGORIES } from "@/lib/couleurs-comptable";
-import { jourComplet, jourEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
+import { debutDuDossierEnMots, jourComplet, jourEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
 import { checkUpAction } from "./actions";
 import ArretDuDossier from "./ArretDuDossier";
 import CarteARegarder from "./CarteARegarder";
@@ -57,7 +57,8 @@ export default function DossierEnCours({
   joursTravailles,
   votreComptable,
 }: {
-  dossier: { du: string; premier: boolean; aujourdhui: string };
+  /** `finProposee` : la date d'arrêt proposée, jamais après la fin de l'exercice (`finProposee`). */
+  dossier: { du: string; premier: boolean; aujourdhui: string; finProposee: string };
   banque: { nom: string; lue: string | null } | null;
   /** Les tickets perdus depuis le début du dossier : « 3 tickets perdus ». */
   perdus: string | null;
@@ -116,11 +117,13 @@ export default function DossierEnCours({
   const aDesLignes = periodes.mois.length > 0;
   // Sans banque et sans ligne, le Check up n'aurait rien à vérifier.
   const avecCheckUp = (banque !== null || aDesLignes) && !arretOuvert;
+  const enMots = debutDuDossierEnMots(dossier);
 
   return (
     <div className={avecCheckUp ? "pb-28" : ""}>
       <p className="mx-6 mt-2 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Dossier en cours depuis le {jourComplet(dossier.du)}
+        {/* Arrêté au jour même, « depuis le 16 décembre » se lisait le 15. */}
+        {enMots.titre} {enMots.depuis} {jourComplet(dossier.du)}
       </p>
 
       {banque || aDesLignes ? (
@@ -179,7 +182,7 @@ export default function DossierEnCours({
           <div className="mx-6 mt-3 grid grid-cols-2 gap-2" role="group" aria-label="Ce qui est compté">
             {(
               [
-                ["dossier", "Dossier en cours", `depuis le ${jourEnMots(dossier.du)}`, totalDossier],
+                ["dossier", enMots.titre, `${enMots.depuis} ${jourEnMots(dossier.du)}`, totalDossier],
                 ["annee", annee.titre, annee.sous, annee],
               ] as const
             ).map(([cle, titre, sous, total]) => (
@@ -293,7 +296,7 @@ export default function DossierEnCours({
       <h2 className={rubrique} style={{ color: colors.inkSoft, fontFamily: font.body }}>
         Le dossier
       </h2>
-      <ArretDuDossier du={dossier.du} premier={dossier.premier} aujourdhui={dossier.aujourdhui} aJustifier={n} ouvert={arretOuvert} onOuvert={setArretOuvert} onPasse={setPasse} />
+      <ArretDuDossier du={dossier.du} premier={dossier.premier} aujourdhui={dossier.aujourdhui} finProposee={dossier.finProposee} aJustifier={n} ouvert={arretOuvert} onOuvert={setArretOuvert} onPasse={setPasse} />
       <Link href="/termines/comptable/dossiers" className="mx-6 mt-2.5 flex min-h-[64px] items-center gap-3.5 py-2" data-atlas="mes-dossiers">
         <span className="inline-flex h-11 w-11 flex-none items-center justify-center rounded-full" style={{ boxShadow: `inset 0 0 0 1px ${colors.line}`, color: colors.or }}>
           <Icone nom="document" taille={21} />

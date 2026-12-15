@@ -13,6 +13,7 @@ import { mettreAJourClient } from "@/server/repositories/clients";
 import { getEntreprise } from "@/server/repositories/entreprises";
 import { jourIso } from "@/lib/jour";
 import type { EnvoiDuDevis } from "@/lib/message-client";
+import { estUnCanal, parTelephone, type CanalClient } from "@/lib/canal-client";
 import { MOTIF_DEVIS_VIDE } from "@/lib/devis-envoyable";
 import { datesHorsFenetre, motifDatesRefusees, nombreDeDatesRecevable, partiSansDate } from "@/lib/dates-envoi";
 import { fenetrePatron } from "@/lib/disponibilites";
@@ -174,7 +175,7 @@ export type ResultatEnvoiClient =
   | {
       succes: true;
       lien: string;
-      canal: "sms" | "email";
+      canal: CanalClient;
       destinataire: string | null;
       /**
        * SON message de devis, relu au moment du départ, ou `null` s'il n'en a
@@ -274,14 +275,14 @@ export async function envoyerAuClientAction(
   if (preparation.blocage === "canal_absent") {
     return {
       succes: false,
-      erreur: "Indiquez d'abord comment joindre ce client, par SMS ou par e-mail.",
+      erreur: "Indiquez d'abord comment joindre ce client, par SMS, par e-mail ou par WhatsApp.",
     };
   }
   if (preparation.blocage === "coordonnee_absente") {
     return {
       succes: false,
       erreur:
-        preparation.canal === "sms"
+        preparation.canal && parTelephone(preparation.canal)
           ? "Ce client n'a pas de numéro de téléphone enregistré."
           : "Ce client n'a pas d'adresse e-mail enregistrée.",
     };
@@ -416,16 +417,18 @@ function raisonLisible(err: unknown): string {
  */
 export async function enregistrerCoordonneeClientAction(
   clientId: string,
-  canal: "sms" | "email",
+  canal: CanalClient,
   valeur: string
 ) {
   const ctx = await getCurrentCtx();
   await exigerGestionDevis(ctx, "enregistrer les coordonnées du client");
   const propre = valeur.trim().slice(0, 200);
-  if (!propre) return { succes: false as const };
+  // Le canal vient du navigateur : un canal inconnu ne s'écrit pas, et ce
+  // n'est jamais l'e-mail par défaut.
+  if (!propre || !estUnCanal(canal)) return { succes: false as const };
   await mettreAJourClient(ctx, clientId, {
     canalCommunication: canal,
-    ...(canal === "sms" ? { telephone: propre } : { email: propre }),
+    ...(parTelephone(canal) ? { telephone: propre } : { email: propre }),
   });
   return { succes: true as const };
 }

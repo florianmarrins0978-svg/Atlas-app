@@ -49,7 +49,6 @@ const DEVIS: DevisPdfData = {
 
 const FACTURE: FacturePdfData = {
   numeroCommercial: "F-2026-0001",
-  statut: "emise",
   dateEmission: "2026-08-31",
   entrepriseNom: "Atlas",
   clientNom: "Huguette Groupiron",

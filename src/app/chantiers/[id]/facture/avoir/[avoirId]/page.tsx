@@ -96,7 +96,7 @@ export default async function PageAvoirFait({ params }: { params: Promise<{ id: 
             echeanceLisible={null}
             canal={
               canalPourJoindre({
-                canal: (client?.canalCommunication as "sms" | "email" | null) ?? null,
+                canal: client?.canalCommunication ?? null,
                 telephone: client?.telephone,
                 email: client?.email,
               }) ?? "sms"

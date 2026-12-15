@@ -246,11 +246,32 @@ export function entreesDuReleve(
     ];
   }
 
-  // **Aux encaissements, seul ce qui est payé entre** : la TVA de chaque
-  // règlement se compte au prorata de ce que la facture vaut APRÈS ses avoirs.
-  // Réserve connue, écrite dans TODO.md : un avoir émis APRÈS un acompte, sur
-  // une ligne d'un autre taux que le reste, déplace de quelques centimes la
-  // part de TVA de cet acompte déjà déclaré.
+  return partsDesReglements(facture, paiements).map(({ reglement, ht, tva }) => ({
+    date: reglement.date,
+    ht,
+    tva,
+    ttc: d(reglement.montant).toFixed(2),
+    motif: "paiement" as const,
+  }));
+}
+
+/**
+ * La part de HT et de TVA de chaque règlement, aux encaissements, chacune
+ * rendue avec SON règlement : l'écran TVA en fait ses lignes, le FEC du
+ * comptable la TVA qu'un virement ou des espèces rendent due. Une seule règle
+ * pour les deux, sans quoi la comptable recevrait une autre TVA que celle que
+ * le patron déclare (15 décembre 2026 : 166,68 € au FEC, 166,67 € à l'écran,
+ * pour une facture payée en trois fois).
+ *
+ * **Seul ce qui est payé entre**, au prorata de ce que la facture vaut APRÈS
+ * ses avoirs. Réserve connue, écrite dans TODO.md : un avoir émis APRÈS un
+ * acompte, sur une ligne d'un autre taux que le reste, déplace la part de TVA
+ * de cet acompte déjà déclaré.
+ */
+export function partsDesReglements<R extends Paiement>(
+  facture: FacturePourTva,
+  paiements: readonly R[]
+): { reglement: R; ht: string; tva: string }[] {
   const net = apresAvoirs(facture);
   const ttc = d(net.totalTtc);
   if (ttc.lessThanOrEqualTo(0)) return [];
@@ -275,13 +296,7 @@ export function entreesDuReleve(
     htCumule = htCumule.plus(htArrondi);
     tvaCumulee = tvaCumulee.plus(tvaArrondie);
 
-    return {
-      date: p.date,
-      ht: htArrondi.toFixed(2),
-      tva: tvaArrondie.toFixed(2),
-      ttc: montant.toFixed(2),
-      motif: "paiement" as const,
-    };
+    return { reglement: p, ht: htArrondi.toFixed(2), tva: tvaArrondie.toFixed(2) };
   });
 }
 

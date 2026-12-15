@@ -48,14 +48,66 @@ export async function creerTarif(ctx: Ctx, data: { intitule: string; prix: strin
   });
 }
 
+/**
+ * Il modifie un tarif : il devient le sien.
+ *
+ * **`origine` repasse à NULL**, même sur un tarif né d'un devis (migration
+ * 0233) : ce qu'il a touché de sa main est sa décision, et un devis suivant ne
+ * la réécrit plus (`tarif-depuis-devis.ts`). Tous les appelants sont des gestes
+ * de lui : l'écran Mes tarifs, l'import de sa liste, un geste de l'assistant
+ * qu'il a coché. L'apprentissage passe par `corrigerTarifAppris`.
+ */
 export async function modifierTarif(ctx: Ctx, id: string, data: { intitule?: string; prix?: string; unite?: string }) {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
     const [row] = await tx
       .update(tarifs)
-      .set({ ...data, ...(data.prix === undefined ? {} : { prix: prixLu(data.prix) }), updatedAt: new Date() })
+      .set({ ...data, ...(data.prix === undefined ? {} : { prix: prixLu(data.prix) }), origine: null, updatedAt: new Date() })
       .where(and(eq(tarifs.id, id), isNull(tarifs.deletedAt)))
       .returning();
     return row;
+  });
+}
+
+/**
+ * Ses tarifs, retirés compris : un tarif qu'il a retiré ne doit pas revenir
+ * par un devis (`tarif-depuis-devis.ts`).
+ */
+export async function tarifsPourApprendre(ctx: Ctx) {
+  const lignes = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => tx.select().from(tarifs));
+  return lignes.map((t) => ({
+    id: t.id,
+    intitule: t.intitule,
+    prix: t.prix,
+    unite: t.unite,
+    origine: t.origine ?? null,
+    retire: t.deletedAt !== null,
+  }));
+}
+
+/** Un tarif né d'un prix écrit sur un devis (migration 0233). */
+export async function creerTarifAppris(ctx: Ctx, data: { intitule: string; prix: string; unite: string | null }) {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [row] = await tx
+      .insert(tarifs)
+      .values({ entrepriseId: ctx.entrepriseId, intitule: data.intitule, prix: prixLu(data.prix), unite: data.unite, origine: "devis" })
+      .returning();
+    return row;
+  });
+}
+
+/**
+ * Un devis corrige le tarif qu'un devis a créé, et celui-là seul : la condition
+ * sur `origine` est dans la requête, pas seulement dans la règle. S'il a
+ * modifié ce tarif entre-temps, l'écriture ne touche rien.
+ */
+export async function corrigerTarifAppris(ctx: Ctx, id: string, data: { prix: string; unite: string | null }) {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    const [row] = await tx
+      .update(tarifs)
+      .set({ prix: prixLu(data.prix), unite: data.unite, updatedAt: new Date() })
+      .where(and(eq(tarifs.id, id), eq(tarifs.origine, "devis"), isNull(tarifs.deletedAt)))
+      .returning();
+    return row ?? null;
   });
 }
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { colors } from "@/lib/design-tokens";
-import { jourComplet } from "@/lib/pour-mon-comptable";
+import { jourComplet, jourEnMots, rienAArreter } from "@/lib/pour-mon-comptable";
 import { adresseDeLApercu } from "@/lib/apercu-du-dossier";
 import Icone from "@/components/atlas/IconeTrait";
 
@@ -11,7 +11,8 @@ import Icone from "@/components/atlas/IconeTrait";
  * « ARRÊTER MON DOSSIER ICI » — sa règle du 24 octobre 2026 : *« l'utilisateur
  * décide quand il veut l'arrêter, avec une touche »*.
  *
- * La date d'arrêt se choisit (aujourd'hui par défaut) ; celle du début ne se
+ * La date d'arrêt se choisit (aujourd'hui par défaut, ou la fin de l'exercice
+ * s'il est passé : `finProposee`) ; celle du début ne se
  * choisit qu'au tout premier dossier. **Tant qu'une ligne attend sa pièce, le
  * bouton le dit d'avance** (planche du 25 octobre) : il s'ouvrait sur un refus,
  * c'est-à-dire après qu'il avait déjà touché. Le serveur refuse de toute façon
@@ -22,11 +23,17 @@ import Icone from "@/components/atlas/IconeTrait";
  * que vit « Arrêter et ranger » (`apercu/ApercuDuDossier.tsx`). Et tant que
  * des lignes attendent, « Voir le dossier » se tient sous le bouton grisé
  * (planche `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`).
+ *
+ * **Arrêté au jour même, le bouton se grise jusqu'à demain** (sa capture du
+ * 15 décembre 2026) : il s'ouvrait sur « du 16 décembre au 15 décembre »,
+ * qu'aucune date ne pouvait corriger. La même forme que l'attente d'une pièce,
+ * à la même place.
  */
 export default function ArretDuDossier({
   du,
   premier,
   aujourdhui,
+  finProposee,
   aJustifier,
   ouvert,
   onOuvert,
@@ -35,6 +42,8 @@ export default function ArretDuDossier({
   du: string;
   premier: boolean;
   aujourdhui: string;
+  /** Aujourd'hui, ou la fin de l'exercice si le dossier la passerait : le serveur refuse un dossier qui la passe. */
+  finProposee: string;
   aJustifier: number;
   /** Ouvert, le Check up du bas se retire : un seul bouton plein à la fois. */
   ouvert: boolean;
@@ -42,10 +51,14 @@ export default function ArretDuDossier({
   onPasse: (texte: string) => void;
 }) {
   const [debut, setDebut] = useState(du);
-  const [fin, setFin] = useState(aujourdhui);
+  const [fin, setFin] = useState(finProposee);
 
   const champ = { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.cream, color: colors.ink };
-  const attend = aJustifier > 0;
+  // Plus de jour à fermer passe avant les lignes : il n'y en a aucune dans un
+  // dossier qui n'a pas commencé.
+  const pasEncore = rienAArreter({ du, aujourdhui });
+  const attend = !pasEncore && aJustifier > 0;
+  const grise = pasEncore || attend;
 
   return (
     <section className="mx-6 mt-3 rounded-[18px] px-[18px] py-[18px]" style={{ backgroundColor: colors.card }} data-atlas="dossier-en-cours">
@@ -53,15 +66,20 @@ export default function ArretDuDossier({
         <>
           <button
             type="button"
-            aria-disabled={attend}
-            onClick={() => (attend ? onPasse("Justifiez d’abord les lignes du dessus.") : onOuvert(true))}
+            aria-disabled={grise}
+            onClick={() => (pasEncore ? onPasse(`Possible à partir du ${jourEnMots(du)}.`) : attend ? onPasse("Justifiez d’abord les lignes du dessus.") : onOuvert(true))}
             className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium"
-            style={attend ? { backgroundColor: colors.lineSoft, color: colors.inkSoft } : { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
+            style={grise ? { backgroundColor: colors.lineSoft, color: colors.inkSoft } : { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
             data-atlas="arreter-mon-dossier"
           >
             <Icone nom="cadenas" taille={21} />
             Arrêter mon dossier ici
           </button>
+          {pasEncore && (
+            <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-pas-encore">
+              Possible à partir du {jourEnMots(du)}.
+            </p>
+          )}
           {attend && (
             <>
               <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-attend">
@@ -71,7 +89,7 @@ export default function ArretDuDossier({
                   tout justifié. L'aperçu se compose sans les lignes qui
                   attendent et le dit ; l'arrêt, lui, attend toujours. */}
               <Link
-                href={adresseDeLApercu({ du: premier ? du : null, au: aujourdhui })}
+                href={adresseDeLApercu({ du: premier ? du : null, au: finProposee })}
                 className="mt-3.5 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium"
                 style={{ boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
                 data-atlas="voir-le-dossier"

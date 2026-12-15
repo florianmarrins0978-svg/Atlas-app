@@ -855,29 +855,56 @@
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p><em>Question posée le 13 août 2026, en dessinant l'écran des tarifs.</em></p>
 <h3 id="oui--et-dans-un-ordre-précis-qui-ne-laisse-aucune-place-à-linvention">Oui — et dans un ordre précis, qui ne laisse aucune place à l'invention</h3>
-<p>Quand Atlas doit mettre un prix sur une ligne, il fait toujours la même chose, dans cet ordre :</p>
+<p>Quand Cause doit mettre un prix sur une ligne du devis dicté, il fait toujours la même chose, dans cet ordre (mis à jour le 15 décembre 2026) :</p>
 <div class="tablewrap"><table><thead><tr>
 <th></th>
 <th>Ce qu'il fait</th>
 </tr></thead><tbody>
 <tr>
 <td><strong>1</strong></td>
-<td>Il cherche dans <strong>vos tarifs</strong>. Un seul correspond : il le prend, tel quel</td>
+<td>Le prix que vous avez <strong>dicté</strong> pour ce chantier passe avant tout</td>
 </tr>
 <tr>
 <td><strong>2</strong></td>
-<td>Plusieurs correspondent : <strong>il ne choisit pas</strong>. Il vous les montre et vous laissez trancher</td>
+<td>Puis <strong>vos grilles</strong> (Réglages, Mes prix), puis <strong>vos tarifs</strong>. Un seul tarif répond : il le prend, tel quel</td>
 </tr>
 <tr>
 <td><strong>3</strong></td>
-<td>Aucun ne correspond : il <strong>calcule</strong> avec vos coûts (durée × ouvriers × coût journalier, + le chef, + le déplacement, + votre marge)</td>
+<td>Plusieurs tarifs répondent : il prend <strong>celui que la ligne nomme en entier, le plus précis</strong>. Une ligne « Pose de pavé granit » prend « Pose de pavé granit » ; une ligne « Pose de pavé » prend « Pose de pavé », même si le granit existe. Si la ligne n'en nomme aucun en entier, ou deux qui ne vont pas ensemble, <strong>il ne choisit pas</strong> : il vous les montre</td>
 </tr>
 <tr>
 <td><strong>4</strong></td>
-<td>Il ne peut pas calculer : il écrit <strong>« prix à renseigner »</strong> et se tait</td>
+<td>Aucun tarif : <strong>votre prix d'achat</strong> chez un fournisseur, plus votre marge</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td>Rien de tout cela : la ligne reste <strong>« à chiffrer »</strong>, jamais à zéro</td>
 </tr>
 </tbody></table></div>
-<p>Le code le dit dans ces mots : <em>« jamais de prix inventé, jamais de choix arbitraire »</em>.</p>
+<p>Le code le dit dans ces mots : <em>« jamais de prix inventé, jamais de choix arbitraire »</em>. Le point 3 a changé le 15 décembre 2026, avec votre accord : avant, deux tarifs proches (« Élagage » et « Élagage haute tige ») vous laissaient toujours choisir, même sur une ligne qui disait juste « élagage ».</p>
+<h3 id="vos-tarifs-sapprennent-de-vos-devis-15-décembre-2026">Vos tarifs s'apprennent de vos devis (15 décembre 2026)</h3>
+<p>Le prix écrit sur une ligne d'un devis devient un tarif de <strong>Mes tarifs</strong> quand la tâche n'en a pas encore : « Pose de pavé, 50 € le m² ». Que le devis soit le vôtre ou celui de votre commercial.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui se passe</th>
+</tr></thead><tbody>
+<tr>
+<td>un tarif né d'un devis</td>
+<td>il suit le dernier prix écrit</td>
+</tr>
+<tr>
+<td>un tarif que vous avez posé ou retouché</td>
+<td><strong>il ne bouge jamais</strong>, quel que soit le devis</td>
+</tr>
+<tr>
+<td>un tarif que vous avez supprimé</td>
+<td>il ne revient pas</td>
+</tr>
+<tr>
+<td>une haie</td>
+<td>son prix va dans votre grille, par essence (« Photinia, 15 € »)</td>
+</tr>
+</tbody></table></div>
 <h3 id="ce-qui-ne-part-jamais-chez-un-fournisseur-dia">Ce qui ne part JAMAIS chez un fournisseur d'IA</h3>
 <p><strong>Votre identité — nom, adresse, SIRET, IBAN — n'est jamais envoyée au modèle.</strong> Elle est recopiée dans le document au moment où il est créé, c'est tout. Ce qui identifie votre entreprise et votre banque ne sort pas de chez vous.</p>
 <p>Ce qui sert au modèle, en revanche : <strong>le vocabulaire du métier</strong> (les mots, pour comprendre votre dictée) et <strong>ce que vous avez chiffré par le passé</strong>.</p>
@@ -910,6 +937,7 @@
 </tbody></table></div>
 <p><strong>Aucun écran ne permet de les changer.</strong> Ils décident pourtant du prix proposé chaque fois qu'aucun tarif ne correspond. Un artisan dont l'ouvrier coûte 260 € par jour verra donc des prix trop bas — <strong>sans jamais savoir d'où ils viennent</strong>.</p>
 <p>C'est pire qu'un réglage absent : c'est un réglage qui existe, qui agit, et qu'on ne peut pas voir. L'écran est dessiné (<code>maquettes/atlas-reglages-tarifs.html</code>) ; il reste à le coder.</p>
+<p><strong>Depuis le 6 décembre 2026, le devis dicté ne tire plus aucun prix de ces cinq chiffres</strong> : ce qui n'a ni prix dicté, ni grille, ni tarif, ni prix d'achat reste « à chiffrer ».</p>
 <hr>
 <h2 id="17-le--deuxième-cerveau---ce-qui-apprend-déjà-et-ce-qui-ne-retient-rien">17. Le « deuxième cerveau » : ce qui apprend déjà, et ce qui ne retient rien</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>

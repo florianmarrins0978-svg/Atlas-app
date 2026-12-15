@@ -21,7 +21,12 @@ import { envoyerEnDev } from "./dev";
 export type Courriel = {
   a: string;
   objet: string;
-  /** Texte brut. Un code à recopier n'a pas besoin de HTML, et le texte passe partout. */
+  /**
+   * Texte brut. Un code à recopier n'a pas besoin de HTML, et le texte passe
+   * partout. Un texte qui porte un lien part AUSSI en HTML, tiré de lui
+   * (`htmlDuCourriel`, dans `brevo.ts`) : sans cela, sa messagerie l'a montré
+   * en noir, à recopier (14 décembre 2026).
+   */
   texte: string;
   /**
    * Un document joint, et un seul : l'attestation signée du comptable, ses

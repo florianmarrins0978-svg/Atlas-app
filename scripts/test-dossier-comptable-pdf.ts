@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { FenetreDuDossier } from "../src/lib/pour-mon-comptable";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { PDFDocument, PDFName, rgb } from "pdf-lib";
@@ -172,12 +173,16 @@ const COLONNES = /PIÈCE DATE LIGNE DE BANQUE TTC JUSTIFICATIF/;
 const pageDe = (pages: PageLue[], titre: string) => pages.find((p) => p.texte.startsWith(titre) && !p.texte.startsWith(`${titre}, suite`) && COLONNES.test(p.texte));
 
 /** Les ventes d'octobre de la planche : une facture soldée, une payée en partie et corrigée d'un avoir, une d'avant. */
+/** Le dossier d'octobre, sans arrêt avant lui : ses jours seuls décident. */
+const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
+
 const FACTURES: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ date: "2026-10-08", montant: 257400, especes: false }] },
-  { numero: "F-2026-041", date: "2026-10-05", client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ date: "2026-10-20", montant: 378000, especes: false }] },
+  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, especes: false }] },
+  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, especes: false }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
+    emiseLe: null,
     client: "M. Roux",
     chantier: "Arrosage automatique",
     parTaux: [
@@ -187,8 +192,8 @@ const FACTURES: FactureDuDossier[] = [
     ht: 330000,
     tva: 37000,
     ttc: 367000,
-    avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
-    paiements: [{ date: "2026-10-25", montant: 100000, especes: false }],
+    avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
+    paiements: [{ id: "p42", date: "2026-10-25", saisiLe: null, montant: 100000, especes: false }],
   },
 ];
 
@@ -209,7 +214,7 @@ async function main() {
     ligne({ ref: "A 172", jour: "2026-09-08", libelle: "CB LA POSTE", sens: "sortie", montant: "18.50", ticketPerdu: true, justificatif: "perdu" }),
     ligne({ ref: "A 173", jour: "2026-09-10", libelle: "CB ESSO", sens: "sortie", montant: "54.10", cle: "carburant", ht: 4508, tva: 902, compteTva: "44566", piece: ticket({ fournisseur: "Esso", date: "2026-09-09", totalTtc: "52.00", tva: "8.67", photo: { octets: Uint8Array.from([1, 2, 3, 4]), nature: "image" } }), ecart: { genre: "ecart", ligne: 5410, piece: 5200 } }),
   ];
-  const ventes = registreDesVentes(FACTURES, "2026-10-01", "2026-10-31");
+  const ventes = registreDesVentes(FACTURES, OCTOBRE);
   const compose = await composer(lignes, {
     entreprise: { nom: "Jardins Exemple", siret: "000 000 000 00000", adresse: "12 chemin des Oliviers, 13400 Aubagne" },
     banque: "Crédit Mutuel",

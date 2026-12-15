@@ -30,7 +30,7 @@ const longue = (id: string, libelle: string): Ligne => ({ id, libelle, quantite:
 /** Identité de démonstration : le dépôt est public. */
 function facture(lignes: Ligne[]): FacturePdfData {
   return {
-    numeroCommercial: "F2026-000004", statut: "emise", dateEmission: "2026-11-03", dateEcheance: "2026-12-03", numeroDevis: "2026-000072",
+    numeroCommercial: "F2026-000004", dateEmission: "2026-11-03", dateEcheance: "2026-12-03", numeroDevis: "2026-000072",
     entrepriseNom: "Atelier Démo", entrepriseAdresse: "12 rue des Lilas 78200 Mantes la Jolie", entrepriseSiret: "123 456 789 00012",
     entrepriseTelephone: "06 00 00 00 00", entrepriseEmail: "contact@atelier-demo.fr", entrepriseIban: "FR76 3000 1000 0000 0000 0000 000",
     clientNom: "M. Bernard", clientAdresse: "34 Rue Lecourbe 75015 Paris", clientTelephone: "06 12 34 56 78",

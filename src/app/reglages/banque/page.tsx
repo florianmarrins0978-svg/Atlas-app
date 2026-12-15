@@ -17,6 +17,7 @@ import { estProprietaire } from "@/server/autorisation";
 import { banquesFrancaises, cleDeposee } from "@/server/banque/enable-banking";
 import { lireLaBanque, type ResultatLecture } from "@/server/banque/lecture";
 import { debutDuReleve, NIVEAUX_D_HISTORIQUE_JOURS } from "@/lib/releve-bancaire";
+import { debutDuDossierEnMots } from "@/lib/pour-mon-comptable";
 import { facturesARapprocher } from "@/server/banque/questions";
 import {
   liaisonDeLEntreprise,
@@ -25,7 +26,7 @@ import {
   type VirementLuEnBase,
 } from "@/server/repositories/banque";
 import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
-import { lignesDuReleve } from "@/server/repositories/pour-mon-comptable";
+import { lignesDuDossier } from "@/server/repositories/pour-mon-comptable";
 import { adresseDeRetour, retourConfigure } from "@/server/paiement/retour";
 import RubriqueReservee from "../RubriqueReservee";
 import ReponseVirement from "../../ReponseVirement";
@@ -276,7 +277,8 @@ function CompteRelie({
 async function LeReleve({ maintenant }: { maintenant: Date }) {
   const ctx = await getCurrentCtx();
   const dossier = await dossierEnCours(ctx, maintenant);
-  const compte = compteDuReleve(await lignesDuReleve(ctx, dossier.du, jourIso(maintenant)));
+  const compte = compteDuReleve(await lignesDuDossier(ctx, dossier));
+  const enMots = debutDuDossierEnMots({ du: dossier.du, aujourdhui: dossier.au });
   const colonne = (mot: string, nombre: number, centimes: number, couleur: string) => (
     <div>
       <span className="block text-[14px] font-semibold" style={{ color: colors.inkSoft }}>
@@ -305,7 +307,7 @@ async function LeReleve({ maintenant }: { maintenant: Date }) {
             Pour mon comptable
           </span>
           <span className="mt-[3px] block text-[14.5px] leading-[1.4]" style={{ color: colors.inkSoft }}>
-            Dossier en cours depuis le {jourEtMois(dossier.du)}
+            {enMots.titre} {enMots.depuis} {jourEtMois(dossier.du)}
           </span>
         </span>
         <span aria-hidden className="flex-none" style={{ color: colors.or }}>

@@ -80,8 +80,7 @@ export async function checkUpAction(): Promise<BilanDuCheckUp> {
   const maintenant = new Date();
   const lecture = await lireLaBanque(ctx, { maintenant });
   if (!lecture.ok) return lecture;
-  const { du, au } = await dossierEnCours(ctx, maintenant);
-  const b = await appliquerCheckUp(ctx, du, au);
+  const b = await appliquerCheckUp(ctx, await dossierEnCours(ctx, maintenant));
   revalidatePath("/termines/comptable", "layout");
   return { ok: true, vues: b.vues, relies: b.relies.length, restent: b.choix.size + b.aucun.length };
 }

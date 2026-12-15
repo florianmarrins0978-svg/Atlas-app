@@ -5,14 +5,27 @@ import {
   adresseDeConnexion,
   clientsTrouves,
   courrielDInvitation,
+  courrielDuCodeComptable,
   estFormeDuDossier,
   etatDeLaPersonne,
   lireLInvitation,
   periodeDuDossier,
   porteDuComptable,
+  rangsDuDossierEnCours,
+  situationDeLaRangee,
   situationDesAcces,
   situationDuClient,
+  situationDuDossierEnCours,
+  nomDeLExercice,
+  situationDeLExercice,
+  exercicesDuClient,
+  dossiersDeLExercice,
+  exerciceChoisi,
+  pieceDuRang,
+  type LigneEnCours,
 } from "../src/lib/acces-comptable";
+import { motDeLaPiece } from "../src/lib/pour-mon-comptable";
+import type { RangDuRegistre } from "../src/lib/dossier-du-comptable";
 
 // L'accès permanent du comptable : les règles, sans base (`src/lib/acces-comptable.ts`).
 
@@ -84,6 +97,19 @@ test("l'invitation ne porte aucun lien qui ouvre : la porte, et le code", () => 
   assert.equal(c.objet, "Eden Nature vous donne accès à ses dossiers sur Cause");
   assert.ok(c.texte.includes("https://cause.fr/comptable/connexion"));
   assert.ok(!/[—–·]/.test(c.texte + c.objet), "ni tiret ni point médian dans un texte qu'il lit");
+  // Sa capture du 14 décembre : le lien remplit déjà son adresse sur la page.
+  assert.ok(!/Tapez/.test(c.texte), "rien à taper : le lien porte déjà son adresse");
+});
+
+test("un deux-points ou un point d'interrogation ne passe jamais seul à la ligne (sa capture du 14 décembre)", () => {
+  const courriels = [
+    courrielDInvitation({ entreprise: "Eden Nature", adresse: "https://cause.fr/comptable/connexion?email=c%40x.fr" }),
+    courrielDuCodeComptable("123456"),
+  ];
+  for (const c of courriels) {
+    const tout = `${c.objet}\n${c.texte}`;
+    assert.ok(!/ [:?!;]/.test(tout), `une espace ordinaire avant la ponctuation se coupe : ${JSON.stringify(tout.match(/.{0,12} [:?!;]/)?.[0])}`);
+  }
 });
 
 test("trois formes se téléchargent, pas une de plus", () => {
@@ -112,6 +138,168 @@ test("la recherche d'un client ignore les accents et les capitales, et une saisi
   assert.deepEqual(clientsTrouves(clients, "  DEMO ").map((c) => c.entreprise), ["Atelier Démo"]);
   assert.equal(clientsTrouves(clients, "").length, 3);
   assert.equal(clientsTrouves(clients, "plombier").length, 0);
+});
+
+// ─── Le dossier en cours, chez le comptable (lot B1) ─────────────────────────
+
+const ligne = (x: Partial<LigneEnCours>): LigneEnCours => ({
+  id: x.libelle ?? "l",
+  jour: "2026-12-03",
+  montant: "12.50",
+  sens: "sortie",
+  libelle: "CB",
+  contrepartie: null,
+  justification: null,
+  motif: null,
+  ticket: null,
+  factureRecue: null,
+  pieceJointe: null,
+  factureEmise: null,
+  aJustifier: false,
+  piece: false,
+  ...x,
+});
+const vente = (x: Partial<RangDuRegistre>): RangDuRegistre => ({
+  numero: "2026-0041",
+  genre: "facture",
+  facture: "2026-0041",
+  date: "2026-12-02",
+  client: "Mme Durand",
+  chantier: null,
+  parTaux: [],
+  ht: 15000,
+  tva: 3000,
+  ttc: 18000,
+  payeeLe: null,
+  enPartie: false,
+  reste: 18000,
+  ...x,
+});
+
+test("le mot de la pièce : la justification d'abord, la facture de Cause ensuite", () => {
+  assert.equal(motDeLaPiece(ligne({ justification: "ticket", ticket: { fournisseur: "LEROY" } })), "Ticket");
+  // Un ticket effacé ne se nomme plus « Ticket ».
+  assert.equal(motDeLaPiece(ligne({ justification: "ticket" })), "Aucune pièce");
+  assert.equal(motDeLaPiece(ligne({ justification: "facture_hors_atlas", pieceJointe: {} })), "Facture du fournisseur");
+  assert.equal(motDeLaPiece(ligne({ sens: "entree", justification: "facture_hors_atlas", pieceJointe: {} })), "Facture faite hors de Cause");
+  assert.equal(motDeLaPiece(ligne({ sens: "entree", factureEmise: { numero: "2026-0041" } })), "Facture 2026-0041");
+  assert.equal(motDeLaPiece(ligne({ justification: "ticket_perdu" })), "Ticket perdu");
+});
+
+test("les trois rangées : ventes du registre, achats justifiés, toutes les lignes de la banque", () => {
+  const r = rangsDuDossierEnCours({
+    lignes: [
+      ligne({ libelle: "CB LEROY", montant: "48.11", justification: "ticket", ticket: { fournisseur: "LEROY MERLIN" } }),
+      ligne({ libelle: "CB POSTE", aJustifier: true }),
+      ligne({ libelle: "VIR DURAND", sens: "entree", montant: "180.00", factureEmise: { numero: "2026-0041" } }),
+    ],
+    ventes: [vente({}), vente({ numero: "AV-2026-0003", genre: "avoir", date: "2026-12-04", ttc: -2400 })],
+  });
+  assert.deepEqual(
+    r.ventes.map((v) => [v.nom, v.situation, v.montant]),
+    [
+      ["Facture n\u00b0\u00a02026-0041", "Le 2 décembre, Mme Durand.", "180,00\u00a0€"],
+      ["Avoir n\u00b0\u00a0AV-2026-0003", "Le 4 décembre, Mme Durand.", "\u221224,00\u00a0€"],
+    ]
+  );
+  assert.deepEqual(r.achats.map((a) => [a.nom, a.situation, a.montant]), [["Ticket LEROY MERLIN", "Le 3 décembre.", "\u221248,11\u00a0€"]]);
+  assert.deepEqual(
+    r.banque.map((b) => [b.nom, b.situation, b.montant, b.sansPiece]),
+    [
+      ["CB LEROY", "Le 3 décembre, ticket LEROY MERLIN.", "\u221248,11\u00a0€", false],
+      ["CB POSTE", "Le 3 décembre, sans pièce.", "\u221212,50\u00a0€", true],
+      ["VIR DURAND", "Le 3 décembre, facture 2026-0041.", "+180,00\u00a0€", false],
+    ]
+  );
+});
+
+test("la ligne sous chaque rangée compte ce qu'elle porte, au singulier comme au pluriel", () => {
+  const r = rangsDuDossierEnCours({ lignes: [ligne({ libelle: "A", aJustifier: true }), ligne({ libelle: "B" })], ventes: [vente({}), vente({ numero: "2026-0042" }), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })] });
+  assert.equal(situationDeLaRangee("ventes", r.ventes), "2 factures, 1 avoir.");
+  assert.equal(situationDeLaRangee("achats", r.achats), "Aucune pièce pour l\u2019instant.");
+  assert.equal(situationDeLaRangee("banque", r.banque), "2 lignes, 1 sans pièce.");
+  assert.equal(situationDeLaRangee("banque", r.banque.slice(1)), "1 ligne, justifiée.");
+  assert.equal(situationDeLaRangee("banque", []), "Aucune ligne pour l\u2019instant.");
+});
+
+test("« En cours » dit depuis quand ; arrêté le jour même, il n'a encore rien", () => {
+  assert.equal(situationDuDossierEnCours({ du: "2026-12-01", au: "2026-12-15" }), "Depuis le 1ᵉʳ décembre 2026.");
+  assert.equal(situationDuDossierEnCours({ du: "2026-12-16", au: "2026-12-15" }), "Prochain dossier à partir du 16 décembre 2026.");
+});
+
+// Le rangement par exercice (planche `appli/soignee/comptable-acces.html`,
+// validée le 8 décembre 2026) : le client, l'exercice, puis ses dossiers.
+test("un exercice se nomme comme chez le comptable, et la ligne dit quand il se clôt", () => {
+  assert.equal(nomDeLExercice(2026, 12), "2026");
+  assert.equal(nomDeLExercice(2027, 3), "2026-2027");
+  assert.equal(situationDeLExercice({ forme: "SARL", moisFin: 3 }), "SARL, exercice clos le 31 mars.");
+  assert.equal(situationDeLExercice({ forme: null, moisFin: 12 }), "Exercice clos le 31 décembre.");
+  assert.equal(situationDeLExercice({ forme: "  ", moisFin: 6 }), "Exercice clos le 30 juin.");
+});
+
+test("les exercices d'un client, le plus récent d'abord, et ses dossiers rangés dans le leur", () => {
+  const dossiers = [
+    { du: "2026-04-01", au: "2026-06-30" },
+    { du: "2025-12-01", au: "2026-01-15" }, // arrêté avant le 15 décembre 2026 : à cheval
+    { du: "2025-01-01", au: "2025-11-30" },
+  ];
+  assert.deepEqual(exercicesDuClient({ dossiers, enCours: { du: "2026-07-01", au: "2026-12-15" }, moisFin: 12 }), [2026, 2025]);
+  // Le dossier en cours peut ouvrir un exercice qu'aucun arrêt n'a encore touché.
+  assert.deepEqual(exercicesDuClient({ dossiers, enCours: { du: "2027-01-01", au: "2027-01-03" }, moisFin: 12 }), [2027, 2026, 2025]);
+  assert.deepEqual(exercicesDuClient({ dossiers: [], enCours: null, moisFin: 12 }), []);
+  // Un dossier à cheval se range dans les DEUX exercices qu'il touche : il manquerait à l'un sinon.
+  assert.deepEqual(dossiersDeLExercice(dossiers, 2026, 12).map((d) => d.du), ["2026-04-01", "2025-12-01"]);
+  assert.deepEqual(dossiersDeLExercice(dossiers, 2025, 12).map((d) => d.du), ["2025-12-01", "2025-01-01"]);
+  // Une société close au 31 mars : avril 2026 ouvre l'exercice 2027.
+  assert.deepEqual(exercicesDuClient({ dossiers, enCours: null, moisFin: 3 }), [2027, 2026, 2025]);
+});
+
+// ─── Ouvrir une pièce depuis le dossier en cours (lot B) ─────────────────────
+
+test("chaque rang dit ce qu'il ouvre : la vente par son numéro, la ligne par elle-même, rien sans pièce", () => {
+  const r = rangsDuDossierEnCours({
+    lignes: [
+      ligne({ id: "l-ticket", justification: "ticket", ticket: { fournisseur: "LEROY MERLIN" }, piece: true }),
+      // Une facture reçue en tableur se range aux achats, mais n'a rien à montrer.
+      ligne({ id: "l-tableur", justification: "facture", factureRecue: { societe: "POINT P" } }),
+      ligne({ id: "l-sans", aJustifier: true }),
+      ligne({ id: "l-vir", sens: "entree", montant: "180.00", factureEmise: { numero: "2026-0041" } }),
+    ],
+    ventes: [vente({}), vente({ numero: "AV-2026-0003", genre: "avoir", ttc: -2400 })],
+  });
+  assert.deepEqual(r.ventes.map((v) => v.ouvre), ["facture-2026-0041", "avoir-AV-2026-0003"]);
+  assert.deepEqual(r.achats.map((a) => [a.cle, a.ouvre]), [["l-ticket", "l-ticket"], ["l-tableur", null]]);
+  // Le virement d'un client s'ouvre sur la facture qu'il paie.
+  assert.deepEqual(r.banque.map((b) => b.ouvre), ["l-ticket", null, null, "facture-2026-0041"]);
+});
+
+test("seul un rang de la liste s'ouvre, et il dit où est sa pièce", () => {
+  const rangs = rangsDuDossierEnCours({
+    lignes: [
+      ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000001", justification: "ticket", ticket: { fournisseur: "LEROY" }, piece: true }),
+      ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000002", aJustifier: true }),
+      ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000003", sens: "entree", factureEmise: { numero: "2025-0099" } }),
+    ],
+    ventes: [vente({}), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })],
+  });
+  assert.deepEqual(pieceDuRang(rangs, "6f1c2a90-1111-4c4c-8a8a-000000000001"), { ligne: "6f1c2a90-1111-4c4c-8a8a-000000000001" });
+  assert.deepEqual(pieceDuRang(rangs, "facture-2026-0041"), { genre: "facture", numero: "2026-0041" });
+  assert.deepEqual(pieceDuRang(rangs, "avoir-AV-1"), { genre: "avoir", numero: "AV-1" });
+  // Une facture d'avant le dossier, que le virement paie : elle s'ouvre par lui.
+  assert.deepEqual(pieceDuRang(rangs, "facture-2025-0099"), { genre: "facture", numero: "2025-0099" });
+  // Une ligne sans pièce, une facture d'ailleurs, un identifiant inventé : rien.
+  assert.equal(pieceDuRang(rangs, "6f1c2a90-1111-4c4c-8a8a-000000000002"), null);
+  assert.equal(pieceDuRang(rangs, "facture-2026-0099"), null);
+  assert.equal(pieceDuRang(rangs, "avoir-2026-0041"), null);
+  assert.equal(pieceDuRang(rangs, ""), null);
+});
+
+test("l'exercice choisi vient de l'adresse s'il est le sien, sinon c'est le plus récent", () => {
+  assert.equal(exerciceChoisi("2025", [2026, 2025]), 2025);
+  assert.equal(exerciceChoisi(undefined, [2026, 2025]), 2026);
+  assert.equal(exerciceChoisi("2019", [2026, 2025]), 2026);
+  assert.equal(exerciceChoisi("2025x", [2026, 2025]), 2026);
+  assert.equal(exerciceChoisi("2025", []), null);
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

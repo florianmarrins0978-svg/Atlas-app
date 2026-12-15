@@ -105,3 +105,37 @@ export function telephoneLu(saisi: string | null | undefined): string | null {
   }
   return /^0\d{9}$/.test(enregistre) ? enregistre : null;
 }
+
+/**
+ * Les départements d'outre-mer ont leur propre indicatif, et leurs numéros
+ * commencent par ces quatre chiffres (plan de numérotation de l'Arcep). Le
+ * « 33 » de métropole collé devant un numéro de la Réunion compose un numéro
+ * qui n'existe pas.
+ */
+const INDICATIF_OUTRE_MER: Record<string, string> = {
+  "0590": "590", "0690": "590", "0691": "590", // Guadeloupe, Saint-Martin, Saint-Barthélemy
+  "0596": "596", "0696": "596", "0697": "596", // Martinique
+  "0594": "594", "0694": "594", // Guyane
+  "0262": "262", "0263": "262", "0692": "262", "0693": "262", // La Réunion
+  "0269": "262", "0639": "262", // Mayotte
+};
+
+/**
+ * Le numéro tel que WhatsApp l'attend : l'indicatif, puis le numéro sans son
+ * zéro, en chiffres seuls (« 06 79 98 45 14 » devient « 33679984514 »).
+ *
+ * `null` quand le numéro ne joint personne : WhatsApp s'ouvre alors sur le
+ * choix du contact, le message prêt, plutôt que sur une conversation avec un
+ * numéro inventé. Lit aussi les numéros enregistrés avant `telephoneLu`, qui
+ * gardaient leurs espaces.
+ */
+export function numeroInternational(numero: string | null | undefined): string | null {
+  const brut = (numero ?? "").trim();
+  const chiffres = brut.replace(/\D/g, "");
+  const international = brut.startsWith("+") ? chiffres : chiffres.startsWith("00") ? chiffres.slice(2) : null;
+  if (international !== null) {
+    return international.length >= 8 && international.length <= 15 ? international : null;
+  }
+  if (!/^0\d{9}$/.test(chiffres)) return null;
+  return (INDICATIF_OUTRE_MER[chiffres.slice(0, 4)] ?? "33") + chiffres.slice(1);
+}

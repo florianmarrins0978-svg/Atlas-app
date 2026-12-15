@@ -31,7 +31,7 @@ import {
   type ChantierPlanifie,
   type JourIso,
 } from "@/lib/disponibilites";
-import type { CanalCommunication } from "./envois-devis";
+import { coordonneeDuCanal, type CanalClient } from "@/lib/canal-client";
 
 // Ce que l'écran d'envoi doit savoir avant de poser au patron son unique
 // question : « une date, ou deux ? » (docs/AGENT.md §2.2).
@@ -43,7 +43,7 @@ const CRENEAUX_SUGGERES = 6;
 
 export type PreparationEnvoi = {
   /** Canal convenu avec le client. Sans lui, l'envoi est impossible. */
-  canal: CanalCommunication | null;
+  canal: CanalClient | null;
   clientNom: string | null;
   /**
    * L'identifiant du client, pour que l'écran d'envoi puisse RÉPARER un envoi
@@ -386,7 +386,10 @@ async function preparerSurUneCarte(
       dureeImposee ?? chantier?.dureeDemiJournees ?? deduite ?? DUREE_PAR_DEFAUT_DEMI_JOURNEES;
 
     const canal = client?.canalCommunication ?? null;
-    const destinataire = canal === "sms" ? client?.telephone ?? null : client?.email ?? null;
+    // La coordonnée DU canal : WhatsApp écrit au numéro, comme le SMS. Le
+    // ternaire d'avant (« sms », sinon l'e-mail) aurait envoyé un WhatsApp à
+    // une adresse e-mail.
+    const destinataire = canal && client ? coordonneeDuCanal(canal, client) || null : null;
 
     // L'ordre des blocages suit celui que le patron doit corriger : à quoi bon
     // signaler une coordonnée manquante si le canal n'est pas encore choisi ?

@@ -45,7 +45,7 @@ cas("un client vivant garde sa fiche : aucune case", () => {
 });
 
 cas("une facture déjà partie ne prend plus de coordonnée tapée", () => {
-  // Elle se renvoie depuis « Renvoyer par SMS ou e-mail », sur le lien qui existe.
+  // Elle se renvoie depuis « Renvoyer par SMS, e-mail ou WhatsApp », sur le lien qui existe.
   assert.equal(peutTaperSaCoordonnee(PARTIE), false);
   const r = coordonneeDeCetEnvoi(PARTIE, "email", "jean@exemple.fr");
   assert.equal(r.ok === false && r.motif, "partie");
@@ -61,6 +61,13 @@ cas("le numéro tapé part en chiffres, comme la fiche l'enregistre (`telephoneL
   assert.deepEqual(r, { ok: true, destinataire: "0612345678" });
   const international = coordonneeDeCetEnvoi(SUPPRIME, "sms", "+32 470 12 34 56");
   assert.equal(international.ok, true, "un numéro international a été refusé");
+});
+
+cas("WhatsApp prend le numéro, comme le SMS, jamais l'e-mail", () => {
+  assert.deepEqual(coordonneeDeCetEnvoi(SUPPRIME, "whatsapp", "06 12 34 56 78"), { ok: true, destinataire: "0612345678" });
+  assert.equal(coordonneeDeCetEnvoi(SUPPRIME, "whatsapp", "jean@exemple.fr").ok, false);
+  const vide = coordonneeDeCetEnvoi(SUPPRIME, "whatsapp", "  ");
+  assert.equal(vide.ok === false && vide.raison, "Tapez son numéro.");
 });
 
 cas("la case suit le canal : un e-mail dans la case du numéro ne passe pas, et l'inverse", () => {
@@ -84,7 +91,7 @@ cas("une forme fausse se refuse, avec sa phrase", () => {
 });
 
 cas("une case vide n'est pas une faute de forme : rien à dire sous elle", () => {
-  for (const canal of ["sms", "email"] as const) {
+  for (const canal of ["sms", "email", "whatsapp"] as const) {
     const r = coordonneeDeCetEnvoi(SUPPRIME, canal, "   ");
     assert.equal(r.ok === false && r.motif, "vide", `une case vide (${canal}) n'est pas lue comme vide`);
   }

@@ -1,5 +1,41 @@
 # État du projet
 
+## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Son choix sur sa planche `appli/envoyer-par-whatsapp.html`, « Télécharger l'envoie d'abord ». Sur une facture pas encore partie, « Télécharger » devient « Envoyer en PDF » : l'appui l'arrête (rangée chez le client), puis ouvre le partage du téléphone ; l'écran la dit « Envoyée le », sans canal inventé. Une mairie et le client de l'avance immédiate gardent « Télécharger ». Migration 0235 (expand seul). `ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`. Suite rouge sur le code d'avant puis verte, écran regardé à 390 et 360 px, batterie (niveau 3) verte : 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un proxy. Pas vérifiable ici : la feuille de partage d'iOS.
+
+## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Trouvé en livrant la recherche de la comptable : un écran supprimé ou déplacé faisait échouer toute construction suivante, et `tsc --noEmit`, sur « Cannot find module » dans le validateur de types d'une AUTRE construction. Chez lui, le banc garde les types de la version servie : sa fiche du 10 décembre servait le code du 4 et disait « LA CONSTRUCTION A ÉCHOUÉ » (un écran supprimé le 6). `scripts/_types-perimes.ts` écarte un dossier de types qui nomme un fichier disparu, à `next.config.ts` (toute commande `next`) et à `npm run typecheck`. `ARCHITECTURE.md` §701, `docs/types-perimes.md`. Rouge d'abord : `tsc --noEmit` sur `main` intact, et `test-types-perimes.ts`. Niveau 3 (configuration) : 710 sur 710 suites base, 244 sur 244 navigateur, construction et connexion derrière un proxy au vert. Chez lui : rallumer l'espace, puis lire « Code SERVI » sur sa fiche.
+
+## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Sa planche `appli/envoyer-par-whatsapp.html` : WhatsApp est un canal comme le SMS et l'e-mail, partout où l'on en choisit un, tracé en base, et le devis parti par WhatsApp se range dans la fiche du client. Liste unique des canaux : `src/lib/canal-client.ts`. Lien `whatsapp://send`, numéro en international (`numeroInternational`). Migration 0234 (extension seule). `ARCHITECTURE.md` §700, `docs/lot-whatsapp.md`. Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy, au vert. Reste : l'ouverture réelle de WhatsApp sur son iPhone, à jouer chez lui.
+
+## CHEZ LA COMPTABLE, CHAQUE PIÈCE DU DOSSIER EN COURS S'OUVRE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Suite du lot B (sa planche du 8 décembre), sur sa consigne « continue de faire ce qu'il reste à faire ». Un rang du dossier en cours qui a sa pièce (ticket photographié, facture reçue en PDF, facture émise ou avoir de Cause) l'ouvre dans un onglet à côté ; un rang sans pièce reste une ligne. La route ne sert que ce que la liste montre (`pieceDuRang`, la même règle que l'écran), relue à chaque appel sous la session de la comptable, le réglage « en cours » et la RLS du client. `ARCHITECTURE.md` §699, `docs/lot-ouvrir-une-piece-en-cours.md`. Rouge d'abord : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`. Niveau 3 (accès du comptable) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Sur `main` le 15 décembre. Reste du lot B : la recherche, « Nouveau depuis votre passage », le .zip, le dossier de clôture.
+
+## UN DOSSIER NE PASSE PLUS LA FIN DE L'EXERCICE, ET LA COMPTABLE RANGE PAR EXERCICE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Trouvé en poursuivant la vérification comptable. Arrêté en janvier depuis décembre, un dossier mêlait deux exercices dans un même FEC. L'aperçu et l'arrêt le refusent avec la date où l'arrêter (`refusDExercice`) ; l'écran propose cette date d'office (`finProposee`). Une société close au 30 juin arrête d'abord au 30 juin. `ARCHITECTURE.md` §697, `docs/lot-dossier-fin-d-exercice.md`. Dans la même vague, sa planche du 8 décembre : chez la comptable, les dossiers d'un client se rangent par exercice (`ARCHITECTURE.md` §698). Niveau 3 (argent, accès du comptable) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Sur `main` le 15 décembre.
+
+## CE QU'UN DOSSIER ARRÊTÉ A REÇU NE CHANGE PLUS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Sa consigne : « continue de faire ce qu'il reste à faire ». Trois défauts comptables invisibles à l'écran, corrigés à la racine, tests rouges d'abord. Une ligne de banque d'un dossier arrêté ne se retouche plus, sauf celle que le comptable a rejetée (`ligneFigee`). L'arrêt refuse un FEC dont une écriture ne tombe pas juste (`refusDuDossierCompose`). Un acompte noté sur le brouillon avant un arrêt, la facture émise après, entre au dossier où la facture est émise (`reglementSaisiLe` ; il manquait aux deux FEC). `ARCHITECTURE.md` §696, `docs/lot-dossier-arrete-fige.md`. Niveau 3 (argent) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Reste à trancher par lui : le règlement retiré après un arrêt (`TODO.md`).
+
+## PLUS DE « (BROUILLON) » SUR LE PAPIER (15 décembre 2026) : BATTERIE VERTE, REJOUÉE APRÈS LA FUSION DE `main`
+
+Sa décision : le devis, la facture et le contrat en préparation portent le même titre que la pièce partie. Le risque du brouillon téléchargé puis partagé lui a été montré, il a choisi la mention seule (`ARCHITECTURE.md` §695). Le champ `statut` du papier de la facture et du contrat est retiré avec elle. Niveau 3 (argent) : batterie jouée sur son « oui », 704 sur 704 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Reste : sa planche « Envoyer par WhatsApp » (le canal WhatsApp au devis, et « Télécharger » qui envoie d'abord une facture non émise).
+
+## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Sa demande, juste après les haies : « pose de pavé, 50 € du m² » écrit sur un devis crée le tarif « Pose de pavé, 50 € le m² » dans Mes tarifs, et le devis suivant le reprend. Un tarif né d'un devis suit le dernier prix écrit ; celui qu'il a posé ou retouché ne bouge jamais ; un tarif retiré ne revient pas ; le devis d'un commercial apprend aussi. Un nom plus précis fait sa catégorie (« Pose de pavé granit »), et la ligne prend le tarif qu'elle nomme. La garde « plusieurs tarifs » du devis dicté juge travail par travail. Migration 0233 (expand seul). `ARCHITECTURE.md` §692. Règles pures et suites base vertes (rouges d'abord), types, lint et gardes verts. Une seule batterie pour les deux lots : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125).
+
+## UN PRIX DE HAIE PAR ESSENCE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Sa demande : une catégorie par essence (« Photinia, 15 € du mètre linéaire »), le prix de photinia proposé à une haie de thuya tant que le thuya n'a pas le sien, et une catégorie neuve dès qu'il change le prix. Le devis apprend dans l'essence et dans le général, propose l'essence d'abord, et dit quand le prix est emprunté. Réglages, Mes prix : les catégories sous « Prix du mètre linéaire ». `ARCHITECTURE.md` §691. Règle pure verte (16 sur 16, rouge d'abord) ; types, lint et contrôles de garde verts ; suite base verte ; Mes prix regardé. Livré avec le lot des tarifs, même batterie.
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS UNE ERREUR
 
 Sa demande : *« Faut 0 erreur ! »*. `test-devis-complet-e2e` lisait la base à heure fixe pendant que le devis enregistre ses cases l'une après l'autre : elle attend désormais en base ce qu'elle affirme (reproduit en ralentissant les envois, aucune case perdue). `test-main-oeuvre-sur-une-ligne-e2e` attendait une carte que sa règle des trois choix retenus ne montrait plus : `oublierLeChoixDeMainOeuvre` (`scripts/_main-oeuvre-e2e.ts`). `docs/rouges-du-devis-dans-la-batterie.md`.
@@ -77,9 +113,15 @@ Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (de
 
 Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Le tiroir pose de même, et une durée inconnue ouvre les cases de la carte. Niveau 3 ; batterie jouée avec les sept autres (voir en tête), où sa suite « Poser une date » a rougi sur un chantier sans durée, corrigé dans le contrôle. `ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`.
 
+## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1, ET DEUX DÉFAUTS COMPTABLES CORRIGÉS (15 décembre 2026) : SUR `main`
+
+Sa demande du 15 décembre : voir l'évolution, pas seulement le dossier arrêté. Chez le comptable, « En cours » sous le nom du client : du lendemain du dernier arrêt à aujourd'hui, « Peut encore changer », Ventes, Achats et frais, Banque, rien à télécharger. Chez le patron, « Ce que votre comptable voit » (au fil des jours par défaut, ou les dossiers arrêtés seulement). Migration 0232, `ARCHITECTURE.md` §693, `docs/lot-acces-du-comptable-b1.md`. Batterie jouée sur son « oui » (base 704 sur 705, navigateur 244 sur 244, connexion verte ; le seul rouge, un contrôle de forme, corrigé et rejoué) ; écrans regardés chez la comptable et chez lui.
+
+**Vérifié à sa demande le même jour** (*« il faut qu'on n'ait aucun problème sur l'aspect comptable »*), deux défauts corrigés à la racine, `ARCHITECTURE.md` §694 : ce qui était saisi après un arrêt en étant daté d'un jour arrêté n'entrait dans aucun dossier (il entre au suivant, une seule fois) ; le FEC rendait due une autre TVA que l'écran TVA (une seule règle, `partsDesReglements`, et `test-fec-au-hasard.ts` sur 1 500 dossiers). Ses deux captures du matin aussi : « Arrêter mon dossier ici » se grise jusqu'à demain après un arrêt au jour même. Restent à trancher par lui : ce qui se retouche après un arrêt (`TODO.md`).
+
 ## L'ACCÈS DU COMPTABLE, LOT A (14 décembre 2026) : SUR `main`
 
-La porte « Votre comptable » sous « Mes dossiers justifiés » (patron seul) ; inviter (preuve récente), renvoyer, annuler, retirer, le journal des téléchargements. Chez le comptable, un code e-mail la première fois, puis connectée sans limite (sa décision), tous ses clients, les dossiers arrêtés en PDF, Excel et FEC. Migration 0231 (quatre tables sous FORCE RLS), `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Niveau 3 : suites pure, base et navigateur vertes, treize écrans regardés, batterie jouée (ses trois rouges, tous du lot, corrigés et rejoués). Lot B (mois en cours, rangement, recherche, zip, dossier de clôture) à faire.
+La porte « Votre comptable » sous « Mes dossiers justifiés » (patron seul) ; inviter (preuve récente), renvoyer, annuler, retirer, le journal des téléchargements. Chez le comptable, un code e-mail la première fois, puis connectée sans limite (sa décision), tous ses clients, les dossiers arrêtés en PDF, Excel et FEC. Migration 0231 (quatre tables sous FORCE RLS), `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Niveau 3 : suites pure, base et navigateur vertes, treize écrans regardés, batterie jouée (ses trois rouges, tous du lot, corrigés et rejoués). Lot B1 (le dossier en cours) sur `main` le 15 décembre, ci-dessus ; le reste du lot B (rangement, recherche, zip, dossier de clôture) à faire.
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES, L'ACCÈS CODÉ EN PARTIE (ci-dessus)
 
