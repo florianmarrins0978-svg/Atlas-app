@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+
+L'apprentissage : `src/server/services/apprendre-de-la-ligne.ts`, appelé par `majLigneAction` et le `case "ajouter"` d'`appliquerRetouchesAction` (`src/app/chantiers/[id]/devis-complet/actions.ts`) et par `appliquerPropositionPrix` quand la ligne porte `dicte` (`src/server/chiffrage/appliquer-proposition.ts`). Le marqueur `dicte` naît dans `proposition-prix.ts` (branche du prix dicté, et `horsMO.dicte` du chemin main d'œuvre). La mesure : `auTauxSiJuste` (`src/lib/quantite-commerciale.ts`). Le prix à l'unité : `prixUnitaire` (`src/server/ai/schemas/extraction.ts`, l'invite d'`extraction-service.ts`), additionné dans `structureDeLaPrestation` ; dit sans quantité, `prixSansQuantite` le met dans « à vérifier ». Un forfait qui vend un travail mesuré fait un tarif à l'unité (`laMesure`, `tarif-depuis-devis.ts`). La technique : `techniqueDite` et `techniqueDeLAbattage` (`src/lib/grille-prix.ts`). Le diamètre : l'ordre des motifs de `mesures-arbre.ts`. La décimale de la désignation : `motsDe` (`libelle-client.ts`). La fiche de l'assistant : `reglages-tarifs-appris`. Pour rejouer : `npx tsx scripts/test-tarif-depuis-dictee-db.ts` (base d'essai). `ARCHITECTURE.md` §703.
+
 ## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`
 
 `ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`, migration 0235. Avant d'y toucher :

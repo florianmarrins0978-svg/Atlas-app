@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { ATTENDU, ATTENDU_DU_6_DECEMBRE, lireLaChaine } from "./verifier-chaine-dictee.mjs";
+import { ATTENDU, ATTENDU_DES_PRIX, ATTENDU_DU_6_DECEMBRE, lireLaChaine } from "./verifier-chaine-dictee.mjs";
 import { PropositionExtractionSchema, type PropositionExtraction } from "../src/server/ai/schemas/extraction";
 
 // **Le contrôle du contrôle.**
@@ -166,6 +166,65 @@ cas("le camion pris pour un travail est vu", () => {
   ]);
   p.prestations.push(PropositionExtractionSchema.parse({ prestations: [{ libelle: "Camion" }] }).prestations[0]);
   assert.ok(verdictDu6Decembre(p).some((q) => /camion/.test(q)));
+});
+
+console.log("\n=== Sa dictée avec des prix : le prix au mètre reste au mètre ===\n");
+
+/** Ce que le modèle DOIT rendre de sa dictée du 15 décembre. */
+function reponseDesPrix(): PropositionExtraction {
+  return PropositionExtractionSchema.parse({
+    prestations: [
+      { libelle: "Pose de pavés", quantite: "30", unite: "m²", prixUnitaire: "50" },
+      { libelle: "Pose de bordures", quantite: "12", unite: "ml", prix: "300" },
+      { libelle: "Apport de terre végétale", quantite: "8", unite: "m³", prixUnitaire: "45" },
+      {
+        libelle: "Démontage d'un cyprès",
+        description: "45 cm de diamètre",
+        quantite: "1",
+        unite: "arbre",
+        nature: "abattage",
+        espece: "cyprès",
+        prix: "1200",
+      },
+      { libelle: "Tonte de la pelouse", quantite: "200", unite: "m²", nature: "tonte" },
+    ],
+  });
+}
+
+function verdictDesPrix(p: PropositionExtraction): string[] {
+  const lu = lireLaChaine(p);
+  return ATTENDU_DES_PRIX.map(({ quoi, verifier }) => (verifier(lu) ? quoi : null)).filter((x): x is string => x !== null);
+}
+
+cas("une réponse juste : les cinq points passent", () => {
+  const perdus = verdictDesPrix(reponseDesPrix());
+  assert.deepEqual(perdus, [], `perdus : ${perdus.join(", ")}`);
+});
+
+cas("le prix au m² recopié comme total (50 € l'allée) est vu", () => {
+  const p = reponseDesPrix();
+  p.prestations[0].prixUnitaire = null;
+  p.prestations[0].prix = "50";
+  assert.ok(verdictDesPrix(p).some((q) => /pavé/.test(q)), "une allée à 50 € est passée");
+});
+
+cas("un total multiplié de travers par le modèle est vu", () => {
+  const p = reponseDesPrix();
+  p.prestations[2].prixUnitaire = null;
+  p.prestations[2].prix = "450";
+  assert.ok(verdictDesPrix(p).some((q) => /terre/.test(q)));
+});
+
+cas("le cyprès sans le mot « démontage » est vu : sa case ne saurait pas où s'inscrire", () => {
+  const p = reponseDesPrix();
+  p.prestations[3].libelle = "Abattage d'un cyprès";
+  assert.ok(verdictDesPrix(p).some((q) => /cyprès/.test(q)));
+});
+
+cas("un prix inventé sur la tonte est vu", () => {
+  const p = reponseDesPrix();
+  p.prestations[4].prix = "120";
+  assert.ok(verdictDesPrix(p).some((q) => /tonte/.test(q)));
 });
 
 console.log(`\n${reussites} réussite(s), ${echecs} échec(s).`);

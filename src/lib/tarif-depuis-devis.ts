@@ -108,6 +108,25 @@ function prixALUnite(ligne: LigneDuDevis): { prix: string; unite: string | null 
 }
 
 /**
+ * La mesure qui décompose le prix : celle de la ligne, ou, quand la ligne
+ * s'écrit au forfait, celle du seul travail qu'elle vend.
+ *
+ * **1 000 € pour une allée de 30 m² ne se range pas en forfait** (15 décembre
+ * 2026). La ligne reste au forfait parce que 30 ne divise pas 1 000 au centime
+ * (`auTauxSiJuste`) ; le tarif, lui, vendrait 1 000 € la prochaine allée de
+ * 80 m². Il naît au m², son prix divisé par sa surface.
+ */
+function laMesure(ligne: LigneDuDevis, travaux: readonly TravailVendu[]): LigneDuDevis {
+  const auForfait = !ligne.unite?.trim() && positif(ligne.quantite)?.equals(1);
+  const seul = travaux.length === 1 ? travaux[0] : null;
+  if (!auForfait || !seul?.quantite || !positif(seul.quantite) || !seul.unite?.trim()) return ligne;
+  return { ...ligne, quantite: seul.quantite, unite: seul.unite.trim(), prixUnitaire: "0" };
+}
+
+/** Ce que la base sait d'un travail vendu par la ligne (migration 0069). */
+type TravailVendu = { nature?: string | null; quantite?: string | null; unite?: string | null };
+
+/**
  * Ce qu'un prix écrit sur une ligne du devis fait à ses tarifs.
  *
  * `travaux` : ce que la ligne vend (migration 0069), vide pour une ligne qu'il
@@ -116,7 +135,7 @@ function prixALUnite(ligne: LigneDuDevis): { prix: string; unite: string | null 
  */
 export function tarifDepuisLaLigne(
   ligne: LigneDuDevis,
-  travaux: readonly { nature?: string | null }[],
+  travaux: readonly TravailVendu[],
   tarifs: readonly TarifConnu[]
 ): Apprentissage {
   if (ligne.mainDoeuvre) return { geste: "rien", raison: "ligne de main d'œuvre" };
@@ -132,7 +151,7 @@ export function tarifDepuisLaLigne(
   if (nature && AVEC_GRILLE.has(nature)) return { geste: "rien", raison: "apprise dans sa grille" };
   if (estMainDOeuvre(intitule, ligne.unite)) return { geste: "rien", raison: "main d'œuvre" };
 
-  const lu = prixALUnite(ligne);
+  const lu = prixALUnite(laMesure(ligne, travaux));
   if (!lu) return { geste: "rien", raison: "pas de prix" };
 
   const nom = normaliserPourRecherche(intitule);

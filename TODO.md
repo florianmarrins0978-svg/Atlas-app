@@ -1,5 +1,15 @@
 # Prochaines tâches
 
+## ⏳ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+
+`ARCHITECTURE.md` §703. Suites vertes ici, rouges d'abord : `test-tarif-depuis-dictee-db` (30 cas, de la réponse du modèle à Mes tarifs et Mes prix), `test-grille-prix`, `test-quantite-commerciale`, `test-prestation-structuree`, `test-tarif-depuis-devis`, `test-libelle-client`, `test-chaine-dictee-attendue` ; `npm test` 711 sur 713 (les deux rouges ci-dessous ne viennent pas du lot). Reste :
+
+1. **La batterie**, une seule avec les lots voisins, sur son « oui ». Le lot touche le prix : niveau 3.
+2. **Sur son espace** : `npm run verifier:chaine-dictee`. Sa troisième dictée dit si le vrai modèle range « 50 € le mètre carré » en prix à l'unité. Pas vérifiable ici (aucune clé).
+3. **Un prix à l'unité dit SANS quantité** (« la pose de pavé, 50 € le m² ») est signalé « à vérifier » mais ne crée pas de tarif : la prestation n'a pas de case pour un prix unitaire. Il faudrait une colonne `prestations.prix_unitaire_dicte` et son unité (migration d'extension, numéro au-dessus de ceux que `main` et les branches actives posent).
+4. **`test-fermeture-compte-db` rougit sur `main` tel quel** après 23 h (heure UTC) : le règlement de douze ans se date un jour avant sa facture (« Ce règlement est daté d'avant la facture »). Mesuré le 15 décembre sur `182d1f458` sans ce lot.
+5. **`test-documents-legaux` rougit sur une base d'essai qui a reçu la version 7 des CGU d'une autre branche**, et passe sur une base propre (12 sur 12). Le constat, pas un défaut du produit.
+
 ## ⏳ CHEZ LUI : SA CONSTRUCTION REPASSE-T-ELLE ? (15 décembre 2026)
 
 Le correctif des types périmés (`ARCHITECTURE.md` §701) est éprouvé ici, pas chez lui. Après le premier allumage qui le récupère, lire sa fiche (la fiche GitHub au titre fixe de `scripts/rapporter-espace.mjs`) : « Code SERVI » doit rejoindre « Code récupéré », sans « LA CONSTRUCTION A ÉCHOUÉ ». Si elle échoue encore, la fin de son journal dit pourquoi, et ce n'était pas (ou pas seulement) cette panne.

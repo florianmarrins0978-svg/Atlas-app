@@ -165,6 +165,34 @@ export const FICHES_REGLAGES: FicheModeEmploi[] = [
     source: "src/app/reglages/ImportTarifs.tsx",
     preuves: ["Reprendre mes prix d'un fichier Excel ou CSV", "Enregistrer ces tarifs", "Annuler"],
   },
+  {
+    // Sa demande du 15 décembre 2026 : *« à chaque fois qu'il y a une tâche
+    // qu'elle ne connaît pas, elle crée une catégorie avec un prix »*, à l'écrit
+    // puis à la dictée.
+    id: "reglages-tarifs-appris",
+    ecran: "Mes tarifs",
+    ou: `${R}, puis Tarifs & catalogue`,
+    intitule: "Un prix écrit ou dicté sur un devis devient un tarif",
+    motsCles: ["categorie", "nouveau", "creer", "cree", "apprend", "retient", "automatique", "dicte", "dictee", "devis", "tarif", "prix", "grille", "inscrit", "remplace"],
+    geste:
+      "Écrivez ou dictez son prix sur un devis : un travail que vos tarifs ne connaissent pas y entre, " +
+      "au prix de l'unité (30 m² pour 1 500 € donnent 50 € le m²).",
+    reserve:
+      "Un tarif que vous avez posé vous-même ne bouge pas, un tarif retiré ne revient pas : le prix dit ne vaut alors que pour ce devis. " +
+      "L'abattage, la fente, la souche, les grumes et la haie s'inscrivent dans Mes prix, à la case de la façon et du diamètre dits. " +
+      "La main d'œuvre et un prix d'achat ne créent pas de tarif.",
+    source: "src/lib/tarif-depuis-devis.ts",
+    preuves: ['geste: "creer"', 'raison: "son tarif"', 'raison: "tarif retiré"', 'raison: "apprise dans sa grille"'],
+    ailleurs: [
+      { source: "src/server/services/apprendre-de-la-ligne.ts", preuves: ['["tarif", () => apprendreTarif(ctx, ligne)]'] },
+      { source: "src/server/chiffrage/appliquer-proposition.ts", preuves: ["if (proposee.dicte) await apprendreDeLaLigne(ctx, ligne);"] },
+      { source: "src/lib/grille-prix.ts", preuves: ["export function techniqueDite(", "export function techniqueDeLAbattage("] },
+      {
+        source: "src/app/chantiers/[id]/devis-complet/actions.ts",
+        preuves: ["await apprendreDeLaLigne(ctx, ligne);", "await apprendreDeLaLigne(ctx, ajoutee);"],
+      },
+    ],
+  },
   // --- Mes prix et mes mesures ------------------------------------------------
   {
     id: "reglages-prix-case",

@@ -60,6 +60,37 @@ cas("50 € le m² sur une pose de pavé : le tarif « Pose de pavé », 50 € 
   });
 });
 
+// 15 décembre 2026 : 1 000 € pour 30 m² ne tombe pas au centime, la ligne
+// reste au forfait ; le tarif, lui, vendrait 1 000 € la prochaine allée de 80 m².
+cas("un forfait qui vend UN travail mesuré : le tarif naît à son unité", () => {
+  assert.deepEqual(
+    tarifDepuisLaLigne(
+      ligne({ libelle: "Pose de dalles", quantite: "1.00", unite: null, prixUnitaire: "1000.00", montant: "1000.00" }),
+      [{ nature: null, quantite: "30.00", unite: "m²" }],
+      aucunTarif
+    ),
+    { geste: "creer", intitule: "Pose de dalles", prix: "33.33", unite: "m²" }
+  );
+});
+
+cas("un forfait dont le travail n'a pas de mesure : un tarif au forfait", () => {
+  assert.deepEqual(
+    tarifDepuisLaLigne(
+      ligne({ libelle: "Nettoyage du chantier", quantite: "1.00", unite: null, prixUnitaire: "150.00", montant: "150.00" }),
+      [{ nature: null, quantite: null, unite: null }],
+      aucunTarif
+    ),
+    { geste: "creer", intitule: "Nettoyage du chantier", prix: "150.00", unite: null }
+  );
+});
+
+cas("une ligne qui porte déjà son unité garde la sienne, pas celle du travail", () => {
+  assert.deepEqual(
+    tarifDepuisLaLigne(ligne(), [{ nature: null, quantite: "12.00", unite: "ml" }], aucunTarif),
+    { geste: "creer", intitule: "Pose de pavé", prix: "50.00", unite: "m²" }
+  );
+});
+
 cas("une ligne d'une seule chose, sans unité : un forfait", () => {
   assert.deepEqual(
     tarifDepuisLaLigne(ligne({ libelle: "Nettoyage du chantier", quantite: "1.00", unite: null, prixUnitaire: "150.00", montant: "150.00" }), [], aucunTarif),

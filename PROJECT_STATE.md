@@ -1,5 +1,9 @@
 # État du projet
 
+## UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+
+Sa demande : la dictée crée les catégories comme l'écriture, et le prix qu'il dicte s'inscrit, même quand un prix est déjà enregistré. La ligne dictée garde sa mesure (« 30 m² × 50 € »), le prix dit au m² est multiplié par le code, la ligne ajoutée au micro apprend aussi, et la technique dite (« démontage ») désigne la case de sa grille. Son tarif à lui et sa case à lui ne bougent pas. `ARCHITECTURE.md` §703. Suites vertes (rouges d'abord), `npm test` 711 sur 713 (deux rouges hors du lot, `TODO.md`). Reste : la batterie, et `npm run verifier:chaine-dictee` sur son espace.
+
 ## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
 Son choix sur sa planche `appli/envoyer-par-whatsapp.html`, « Télécharger l'envoie d'abord ». Sur une facture pas encore partie, « Télécharger » devient « Envoyer en PDF » : l'appui l'arrête (rangée chez le client), puis ouvre le partage du téléphone ; l'écran la dit « Envoyée le », sans canal inventé. Une mairie et le client de l'avance immédiate gardent « Télécharger ». Migration 0235 (expand seul). `ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`. Suite rouge sur le code d'avant puis verte, écran regardé à 390 et 360 px, batterie (niveau 3) verte : 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un proxy. Pas vérifiable ici : la feuille de partage d'iOS.

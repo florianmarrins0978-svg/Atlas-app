@@ -11,6 +11,7 @@ import {
   essenceDesPrestations,
   celluleDessouchage,
   celluleFendage,
+  techniqueDeLAbattage,
 } from "../../lib/grille-prix";
 import { mesuresResolues } from "../../lib/mesures-prestation";
 import { prixAttribuable, prixAttribuableDes } from "../../lib/prix-attribuable";
@@ -197,7 +198,11 @@ export async function apprendrePrixGrille(
       ? celluleDessouchage(mesures.diametreCm.valeur, axes)
       : nature === "abattage"
         ? celluleAbattage(
-            precisions.find((p) => p.sujet.startsWith("abattage.technique"))?.valeur ?? null,
+            // La même lecture que le prix : sa réponse, la colonne, ses mots.
+            techniqueDeLAbattage(
+              precisions.find((p) => p.sujet.startsWith("abattage.technique"))?.valeur ?? null,
+              prestations
+            ),
             mesures.diametreCm.valeur,
             axes
           )

@@ -131,6 +131,27 @@ cas("la tonte : les deux écritures de la mesure partent", () => {
   );
 });
 
+// **Une quantité à virgule — 15 décembre 2026.** « 12,5 m² » se lisait en deux
+// nombres, 12 et 5, qu'aucune colonne ne porte : la mesure restait sur la
+// désignation (« Engazonnement 12,5 m² ») et nommait le tarif appris de la
+// ligne, que le travail suivant ne retrouvait plus.
+cas("une quantité à virgule part comme une entière", () => {
+  for (const libelle of ["Engazonnement (12,5 m²)", "Engazonnement (12.5 m²)"]) {
+    assert.equal(
+      libelleClient({ libelle, quantite: "12.50", unite: "m²", caracteristiques: {} }),
+      "Engazonnement",
+      libelle
+    );
+  }
+});
+
+cas("une mesure à virgule qu'aucune colonne ne porte reste écrite", () => {
+  assert.equal(
+    libelleClient({ libelle: "Engazonnement (12,5 m²)", quantite: "12.00", unite: "m²", caracteristiques: {} }),
+    "Engazonnement 12,5 m²"
+  );
+});
+
 console.log("\n=== AUCUN tiret d'assemblage ne survit ===\n");
 
 cas("les quatre libellés produits ne portent aucun tiret", () => {
