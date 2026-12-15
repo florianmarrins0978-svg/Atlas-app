@@ -7,6 +7,8 @@ import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
 import { jourEnMots } from "../src/lib/pour-mon-comptable";
+import { exerciceDuJour } from "../src/lib/exercice";
+import { adresseDeLApercu } from "../src/lib/apercu-du-dossier";
 
 /**
  * POUR MON COMPTABLE, LOT 3 — arrêter le dossier, et « Mes dossiers justifiés ».
@@ -97,6 +99,10 @@ async function main() {
   // décide s'il peut s'arrêter.
   const hier = jour(-1);
   const aujourdhui = jour(0);
+  // Au premier jour d'un exercice, hier est dans le précédent, et un dossier
+  // ne passe pas sa fin (`refusDExercice`) : il tient alors sur aujourd'hui.
+  const { rows: [{ mois }] } = await pool.query(`SELECT mois_fin_exercice AS mois FROM entreprises WHERE id = $1`, [entreprise]);
+  const debut = exerciceDuJour(hier, mois) === exerciceDuJour(aujourdhui, mois) ? hier : aujourdhui;
   await pool.query(
     `DELETE FROM mouvements_bancaires WHERE entreprise_id = $1 AND jour BETWEEN $2 AND $3`,
     [entreprise, hier, aujourdhui]
@@ -156,7 +162,7 @@ async function main() {
   await test("le premier dossier demande son début, se voit, se range, et mène à Mes dossiers", async () => {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
     await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
-    await carte.locator('[data-atlas="date-debut"]').fill(hier);
+    await carte.locator('[data-atlas="date-debut"]').fill(debut);
     await carte.locator('[data-atlas="date-arret"]').fill(aujourdhui);
     // Sa demande du 30 novembre 2026 : voir le dossier avant de l'arrêter. La
     // feuille ne range plus rien ; l'aperçu montre les trois fichiers.
@@ -206,7 +212,7 @@ async function main() {
   await test("le dossier suivant part du lendemain, sans demander de début", async () => {
     // Le dossier rangé finit hier, le temps de ce cas : le suivant commence
     // aujourd'hui, et peut s'arrêter.
-    await pool.query(`UPDATE dossiers_comptables SET au = $2 WHERE entreprise_id = $1`, [entreprise, hier]);
+    await pool.query(`UPDATE dossiers_comptables SET du = LEAST(du, $2::date), au = $2 WHERE entreprise_id = $1`, [entreprise, hier]);
     try {
       await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
       assert.match(await page.locator("main, body").first().innerText(), /Dossier en cours depuis le/);
@@ -214,7 +220,7 @@ async function main() {
       await carte.locator('[data-atlas="date-arret"]').waitFor();
       assert.equal(await carte.locator('[data-atlas="date-debut"]').count(), 0);
     } finally {
-      await pool.query(`UPDATE dossiers_comptables SET au = $2 WHERE entreprise_id = $1`, [entreprise, aujourdhui]);
+      await pool.query(`UPDATE dossiers_comptables SET du = $2, au = $3 WHERE entreprise_id = $1`, [entreprise, debut, aujourdhui]);
     }
   });
 
@@ -278,6 +284,35 @@ async function main() {
     assert.equal(await echeance.count(), 0);
     await page.reload({ waitUntil: "networkidle" });
     assert.equal(await page.locator('[data-atlas="echeance-dossier"]').count(), 0, "la carte revient après « J’ai compris »");
+  });
+
+  // Trouvé le 15 décembre 2026 : arrêté en janvier depuis décembre, un dossier
+  // passait la fin d'exercice, et son FEC mêlait deux exercices. L'écran
+  // propose d'arrêter à cette fin (`finProposee`), l'aperçu de ce qu'il
+  // propose s'ouvre, et une date au-delà est refusée (`refusDExercice`).
+  await test("un dossier en cours qui passe la fin d'exercice propose de s'arrêter à sa fin", async () => {
+    await nettoyer();
+    await pool.query(
+      `INSERT INTO dossiers_comptables (entreprise_id, du, au, fichier_cle, taille_octets, empreinte, garde_jusqu_au, arrete_par)
+       SELECT $1, '2024-01-01', '2024-11-30', 'e2e-fin-exercice', 1, 'e2e', '2034-12-31', utilisateur_id FROM membres_entreprise WHERE entreprise_id = $1 LIMIT 1`,
+      [entreprise]
+    );
+    await pool.query(`UPDATE entreprises SET mois_fin_exercice = 12 WHERE id = $1`, [entreprise]);
+    try {
+      await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+      await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
+      assert.equal(await carte.locator('[data-atlas="date-arret"]').inputValue(), "2024-12-31");
+      assert.match(await carte.innerText(), /Le dossier ira du 1ᵉʳ décembre 2024 au 31 décembre 2024\./);
+      await carte.locator('[data-atlas="voir-le-dossier"]').click();
+      await page.waitForURL(/\/termines\/comptable\/apercu\?/, { timeout: 60_000 });
+      assert.match(page.url(), /au=2024-12-31/);
+      assert.doesNotMatch(await page.locator("main, body").first().innerText(), /fin de votre exercice/);
+
+      await page.goto(`${BASE}${adresseDeLApercu({ du: null, au: "2025-01-15" })}`, { waitUntil: "networkidle" });
+      assert.match(await page.locator("main, body").first().innerText(), /Un dossier ne passe pas la fin de votre exercice\. Arrêtez celui-ci au 31 décembre 2024\./);
+    } finally {
+      await pool.query(`UPDATE entreprises SET mois_fin_exercice = $2 WHERE id = $1`, [entreprise, mois]);
+    }
   });
 
   await nettoyer();

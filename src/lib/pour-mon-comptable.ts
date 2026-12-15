@@ -3,6 +3,7 @@ import { enCentimes } from "./rapprochement-bancaire";
 import { enEuros } from "./euros";
 import { jourIso } from "./jour";
 import { COURRIEL_DE_CAUSE } from "./contact-cause";
+import { finDeLExercice } from "./exercice";
 
 /**
  * POUR MON COMPTABLE — les règles pures du dossier : quelle pièce justifie
@@ -612,6 +613,25 @@ export function refusDArret(a: { du: string; au: string; aujourdhui: string }): 
   if (a.au < a.du) return "La date d'arrêt est avant le début du dossier.";
   if (a.au > a.aujourdhui) return "Un dossier ne s'arrête pas à une date qui n'est pas encore passée.";
   return null;
+}
+
+/**
+ * Un dossier ne passe pas la fin de l'exercice (le 15 décembre 2026). Rien ne
+ * l'empêchait : arrêté le 15 janvier depuis le 1er décembre, son FEC mêlait
+ * deux exercices, que le comptable clôt séparément, et aucun rangement par
+ * exercice ne pouvait plus le tenir. Écrit à part de `refusDArret`, que
+ * `rienAArreter` lit au jour même : passer la fin d'exercice ne grise pas le
+ * bouton, la date proposée s'y arrête (`finProposee`).
+ */
+export function refusDExercice(a: { du: string; au: string; moisFin: number }): string | null {
+  const fin = finDeLExercice(a.du, a.moisFin);
+  return a.au > fin ? `Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au ${jourComplet(fin)}.` : null;
+}
+
+/** La date d'arrêt que l'écran propose : aujourd'hui, ou la fin de l'exercice s'il est passé. Le serveur l'accepte toujours. */
+export function finProposee(a: { du: string; aujourdhui: string; moisFin: number }): string {
+  const fin = finDeLExercice(a.du, a.moisFin);
+  return a.aujourdhui > fin ? fin : a.aujourdhui;
 }
 
 /**

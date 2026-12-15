@@ -99,6 +99,17 @@ const veilleDe = (jour: string) => {
   return d.toISOString().slice(0, 10);
 };
 
+/**
+ * Un exercice qui finit à six mois d'aujourd'hui. Un cas daté de la veille ou
+ * du lendemain ne passe alors jamais sa fin (`refusDExercice`), quel que soit
+ * le jour où la suite tourne : au 1er janvier, « hier et aujourd'hui » passent
+ * celle d'un exercice civil.
+ */
+async function exerciceLoinDAujourdhui(ctx: Ctx) {
+  const mois = new Date().getUTCMonth() + 1;
+  await entreprisesRepo.mettreAJourEntreprise(ctx, { moisFinExercice: ((mois + 5) % 12) + 1 });
+}
+
 async function main() {
   await nettoyerBase();
   const ctx = await contexte("a");
@@ -287,6 +298,7 @@ async function main() {
   // horodatages sont ceux de la base, réels : la suite travaille au jour vrai.
   await test("ce qui est saisi après un arrêt, daté d'un jour déjà arrêté, entre au dossier suivant, et une seule fois", async () => {
     const tard = await contexte("tard");
+    await exerciceLoinDAujourdhui(tard);
     const aujourdhui = jourIso(new Date());
     const hier = veilleDe(aujourdhui);
     await ajouterMouvements(tard, [sortie("TARD-AVANT", hier, "10.00")]);
@@ -337,6 +349,7 @@ async function main() {
   // (`test-verification-comptable-db.ts`).
   await test("une ligne d'un dossier arrêté ne se retouche plus ; arrivée après lui, datée d'avant, oui", async () => {
     const fige = await contexte("fige");
+    await exerciceLoinDAujourdhui(fige);
     const aujourdhui = jourIso(new Date());
     const hier = veilleDe(aujourdhui);
     await ajouterMouvements(fige, [sortie("FIGE-RANGEE", hier, "12.00")]);
@@ -395,6 +408,7 @@ async function main() {
   // débiteur de tout chez son comptable.
   await test("un acompte noté sur le brouillon entre au dossier où la facture est émise", async () => {
     const acompte = await contexte("acompte");
+    await exerciceLoinDAujourdhui(acompte);
     await reglerExigibilite(acompte, "encaissements");
     const ilYa = (n: number) => {
       const d = new Date();
@@ -416,6 +430,25 @@ async function main() {
     const rangees = (suivant as { dossier: DossierCompose }).dossier.fec.split("\r\n").map((r) => r.split("\t"));
     const caisse = rangees.filter((r) => r[0] === "CA");
     assert.ok(caisse.some((r) => r[4]!.startsWith("411") && r[12] === "50,00"), "l'acompte en espèces manque au FEC du dossier où la facture est émise");
+  });
+
+  // Trouvé le 15 décembre 2026 : rien n'empêchait un dossier de passer la fin
+  // d'exercice, et son FEC mêlait alors deux exercices.
+  await test("un dossier ne passe pas la fin de l'exercice, ni à l'aperçu ni à l'arrêt", async () => {
+    const ex = await contexte("exercice");
+    const passe = await composerLeDossier(ex, { du: "2025-12-01", au: "2026-01-15", maintenant: MAINTENANT });
+    assert.deepEqual(passe, { ok: false, raison: "Un dossier ne passe pas la fin de votre exercice. Arrêtez celui-ci au 31 décembre 2025." });
+    const arret = await arreterLeDossier(ex, { du: "2025-12-01", au: "2026-01-15", maintenant: MAINTENANT });
+    assert.equal(arret.ok, false);
+    assert.equal((await listerDossiers(ex)).length, 0, "rien ne doit avoir été rangé");
+    const juste = await composerLeDossier(ex, { du: "2025-12-01", au: "2025-12-31", maintenant: MAINTENANT });
+    assert.equal(juste.ok, true, JSON.stringify(juste).slice(0, 200));
+
+    // Une société close au 30 juin : c'est SON exercice qui compte.
+    await entreprisesRepo.mettreAJourEntreprise(ex, { moisFinExercice: 6 });
+    const juin = await composerLeDossier(ex, { du: "2026-06-01", au: "2026-07-15", maintenant: MAINTENANT });
+    assert.match((juin as { raison?: string }).raison ?? "", /au 30 juin 2026\.$/);
+    assert.equal((await composerLeDossier(ex, { du: "2026-07-01", au: "2026-10-24", maintenant: MAINTENANT })).ok, true);
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);
