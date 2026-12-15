@@ -41,7 +41,7 @@ Le mot « mois » de la planche reste « dossier », comme au lot B1 : un dossie
 | `test-acces-comptable.ts`, `test-acces-comptables-db.ts` | le nom des exercices, leur ordre, l'ancien dossier à cheval rangé dans les deux, la forme et la clôture de chaque client. **Rouge avant** |
 | `test-acces-comptable-e2e.ts` | chez votre comptable : « 2020 » et « 2019 », le plus récent choisi, un appui sur l'autre change la liste et l'adresse |
 
-**La batterie entière** : voir plus bas, une fois jouée.
+**La batterie entière**, le 15 décembre : 709 suites base sur 709, 244 suites navigateur sur 244, la connexion derrière un proxy, au vert. Sur `main` le jour même.
 
 ## Ce qui reste, et qui le tranche
 

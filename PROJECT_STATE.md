@@ -1,8 +1,8 @@
 # État du projet
 
-## UN DOSSIER NE PASSE PLUS LA FIN DE L'EXERCICE, ET LA COMPTABLE RANGE PAR EXERCICE (15 décembre 2026) : SUR LA BRANCHE, BATTERIE À JOUER
+## UN DOSSIER NE PASSE PLUS LA FIN DE L'EXERCICE, ET LA COMPTABLE RANGE PAR EXERCICE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Trouvé en poursuivant la vérification comptable. Arrêté en janvier depuis décembre, un dossier mêlait deux exercices dans un même FEC. L'aperçu et l'arrêt le refusent avec la date où l'arrêter (`refusDExercice`) ; l'écran propose cette date d'office (`finProposee`). Une société close au 30 juin arrête d'abord au 30 juin. `ARCHITECTURE.md` §697, `docs/lot-dossier-fin-d-exercice.md`. Dans la même vague, sa planche du 8 décembre : chez la comptable, les dossiers d'un client se rangent par exercice (`ARCHITECTURE.md` §698). Lot sur `claude/dossier-fin-exercice`, posé sur celui du dossier arrêté figé.
+Trouvé en poursuivant la vérification comptable. Arrêté en janvier depuis décembre, un dossier mêlait deux exercices dans un même FEC. L'aperçu et l'arrêt le refusent avec la date où l'arrêter (`refusDExercice`) ; l'écran propose cette date d'office (`finProposee`). Une société close au 30 juin arrête d'abord au 30 juin. `ARCHITECTURE.md` §697, `docs/lot-dossier-fin-d-exercice.md`. Dans la même vague, sa planche du 8 décembre : chez la comptable, les dossiers d'un client se rangent par exercice (`ARCHITECTURE.md` §698). Niveau 3 (argent, accès du comptable) : 709 sur 709 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Sur `main` le 15 décembre.
 
 ## CE QU'UN DOSSIER ARRÊTÉ A REÇU NE CHANGE PLUS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
