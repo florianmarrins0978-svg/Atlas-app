@@ -87,6 +87,42 @@ export function libelleMotif(m: Motif, sens: Sens): string {
   return (LIBELLE_ENVOYE as Record<string, string>)[m] ?? m;
 }
 
+/** Ce que le mot de la pièce d'une ligne lit : la justification qui tient, et ce qui la porte. */
+export type PieceDeLaLigne = {
+  sens: Sens;
+  justification: Justification | null;
+  motif: Motif | null;
+  ticket: { fournisseur: string } | null;
+  factureRecue: { societe: string } | null;
+  pieceJointe: object | null;
+  factureEmise: { numero: string } | null;
+};
+
+/**
+ * Le mot de la pièce d'une ligne : « Ticket », « Facture F-2026-041 », le
+ * motif, « Aucune pièce ». **La justification d'abord**, la facture de Cause
+ * confirmée seulement quand rien d'autre ne justifie la ligne : l'ordre où
+ * la lecture des lignes (`completer`) compare les montants. Une seule règle pour le lien privé du
+ * comptable et le dossier en cours de son accès : la même ligne ne porte pas
+ * deux noms selon la porte par où elle la lit.
+ */
+export function motDeLaPiece(l: PieceDeLaLigne): string {
+  if (l.justification === "ticket" && l.ticket) return "Ticket";
+  if (l.justification === "facture" && l.factureRecue) return "Facture";
+  if (l.justification === "facture_hors_atlas" && l.pieceJointe) return l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause";
+  if (l.justification === "ticket_perdu") return "Ticket perdu";
+  if (l.justification === "motif" && l.motif) return libelleMotif(l.motif, l.sens);
+  if (l.factureEmise) return `Facture ${l.factureEmise.numero}`;
+  return "Aucune pièce";
+}
+
+/** Ce que le mot ne dit pas : le fournisseur d'un ticket ou d'une facture reçue. */
+export function fournisseurDeLaPiece(l: PieceDeLaLigne): string {
+  if (l.justification === "ticket" && l.ticket) return l.ticket.fournisseur;
+  if (l.justification === "facture" && l.factureRecue) return l.factureRecue.societe;
+  return "";
+}
+
 /** Une réponse permise pour ce sens. Un salaire ne s'écrit pas sur ce qui entre. */
 export function estMotif(v: unknown, sens: Sens): v is Motif {
   return typeof v === "string" && (motifsDuSens(sens) as readonly string[]).includes(v);
@@ -446,6 +482,96 @@ export function periodeDuDossierEnCours(maintenant: Date, dernierAu: string | nu
 }
 
 /**
+ * CE QU'UN DOSSIER CONTIENT : ses jours, et ce qui a été saisi après l'arrêt
+ * d'avant en portant un jour déjà arrêté.
+ *
+ * Trouvé le 15 décembre 2026, en vérifiant l'aspect comptable à sa demande :
+ * la date seule décidait. Une facture faite le soir d'un arrêt au jour même,
+ * un avoir, un paiement noté après coup, une ligne de banque qui arrive trois
+ * jours plus tard (ce que fait toute banque) n'entraient dans AUCUN dossier, et
+ * le comptable ne les recevait jamais. Désormais chaque chose entre dans le
+ * premier dossier arrêté après sa saisie, et dans un seul.
+ *
+ * `debut` : le premier jour du tout premier dossier ; rien d'avant n'entre
+ * jamais (l'historique que donne une banque reliée tard). `apres` : l'arrêt
+ * d'avant. `jusqua` : son propre arrêt, ou rien pour le dossier en cours ; ce
+ * qui est saisi après lui appartient au suivant.
+ */
+export type FenetreDuDossier = { du: string; au: string; debut: string | null; apres: Date | null; jusqua: Date | null };
+
+/**
+ * Une chose (facture, avoir, paiement, ligne de banque) est-elle dans ce
+ * dossier ? `saisiLe` inconnu (une saisie d'avant les horodatages) : sa date
+ * seule décide, comme avant.
+ */
+export function dansLeDossier(f: FenetreDuDossier, jour: string, saisiLe: Date | null): boolean {
+  if (!connuALaFin(f, jour, saisiLe)) return false;
+  if (jour >= f.du) return true;
+  return f.apres !== null && saisiLe !== null && saisiLe > f.apres && (f.debut === null || jour >= f.debut);
+}
+
+/**
+ * Ce que le dossier sait à sa fin : daté au plus tard de son dernier jour, et
+ * saisi au plus tard à son arrêt. C'est sur cela que se compte ce qu'une
+ * facture doit encore au dernier jour du dossier.
+ */
+export function connuALaFin(f: FenetreDuDossier, jour: string, saisiLe: Date | null): boolean {
+  return jour <= f.au && !(f.jusqua !== null && saisiLe !== null && saisiLe > f.jusqua);
+}
+
+/**
+ * Ce qui précède le dossier : rangé dans un dossier d'avant, ou daté d'avant le
+ * tout premier. La caisse d'un dossier en part, et la suite de ses numéros de
+ * pièce aussi.
+ */
+export function avantLeDossier(f: FenetreDuDossier, jour: string, saisiLe: Date | null): boolean {
+  return jour < f.du && connuALaFin(f, jour, saisiLe) && !dansLeDossier(f, jour, saisiLe);
+}
+
+/** Un dossier arrêté, tel que la base le garde : ses jours et l'instant de son arrêt. */
+export type Arret = { du: string; au: string; arreteLe: Date };
+
+/** Le jour où commence le tout premier dossier, ou rien. */
+const premierDebut = (arrets: readonly Arret[]) => arrets.map((a) => a.du).sort()[0] ?? null;
+
+/** L'arrêt le plus récent parmi ceux-là, ou rien. */
+const dernierArret = (arrets: readonly Arret[]) => [...arrets].sort((a, b) => b.au.localeCompare(a.au))[0] ?? null;
+
+/**
+ * La fenêtre du dossier en cours : du lendemain du dernier arrêt à aujourd'hui,
+ * plus ce qui a été saisi depuis cet arrêt en portant un jour déjà arrêté.
+ */
+export function fenetreDuDossierEnCours(maintenant: Date, arrets: readonly Arret[]): FenetreDuDossier & { premier: boolean } {
+  const dernier = dernierArret(arrets);
+  return {
+    ...periodeDuDossierEnCours(maintenant, dernier?.au ?? null),
+    debut: premierDebut(arrets),
+    apres: dernier?.arreteLe ?? null,
+    jusqua: null,
+    premier: dernier === null,
+  };
+}
+
+/**
+ * La fenêtre d'un dossier rangé : ce qu'il a reçu à son arrêt, et rien de ce
+ * qui est arrivé après lui. Relu par son comptable, il garde ses lignes.
+ */
+export function fenetreDuDossierRange(d: Arret, arrets: readonly Arret[]): FenetreDuDossier {
+  return { du: d.du, au: d.au, debut: premierDebut(arrets), apres: dernierArret(arrets.filter((a) => a.au < d.du))?.arreteLe ?? null, jusqua: d.arreteLe };
+}
+
+/**
+ * D'où se cherchent les tickets d'un dossier : cinq jours avant sa ligne la
+ * plus ancienne. Un achat du 30 septembre peut passer à la banque le
+ * 2 octobre ; une ligne arrivée en retard porte un jour d'avant le dossier.
+ */
+export function debutDesTickets(du: string, lignes: readonly { jour: string }[]): string {
+  const d = new Date(`${[du, ...lignes.map((l) => l.jour)].sort()[0]}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 5);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
  * Pourquoi un arrêt est refusé, ou `null`. Les lignes qui attendent encore
  * leur pièce se comptent à part, sur la base : celle-ci ne regarde que les
  * dates.
@@ -456,6 +582,26 @@ export function refusDArret(a: { du: string; au: string; aujourdhui: string }): 
   if (a.au < a.du) return "La date d'arrêt est avant le début du dossier.";
   if (a.au > a.aujourdhui) return "Un dossier ne s'arrête pas à une date qui n'est pas encore passée.";
   return null;
+}
+
+/**
+ * Plus aucun jour ne peut fermer le dossier en cours : arrêté au jour même, le
+ * suivant commence demain. Sa capture du 15 décembre 2026 : l'écran proposait
+ * encore « du 16 décembre 2026 au 15 décembre 2026 », et l'aperçu refusait.
+ * L'écran lit la règle du serveur, au plus tard possible (aujourd'hui) : une
+ * comparaison de dates écrite à côté finirait par en dire une autre.
+ */
+export function rienAArreter(a: { du: string; aujourdhui: string }): boolean {
+  return refusDArret({ du: a.du, au: a.aujourdhui, aujourdhui: a.aujourdhui }) !== null;
+}
+
+/**
+ * Ce qui précède le premier jour du dossier en cours, sur chaque écran qui le
+ * dit : le jour d'un arrêt, ce jour est demain, et « en cours depuis demain »
+ * ne se lit pas (sa capture du 15 décembre 2026).
+ */
+export function debutDuDossierEnMots(a: { du: string; aujourdhui: string }): { titre: string; depuis: string } {
+  return rienAArreter(a) ? { titre: "Prochain dossier", depuis: "à partir du" } : { titre: "Dossier en cours", depuis: "depuis le" };
 }
 
 /**

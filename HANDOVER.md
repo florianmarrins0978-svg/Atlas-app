@@ -1,5 +1,25 @@
 # Reprendre le travail
 
+## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, AVEC LES HAIES
+
+La règle : `src/lib/tarif-depuis-devis.ts` (`tarifDepuisLaLigne`, `intituleDeLaLigne`) ; le service `src/server/services/apprendre-tarif.ts`, appelé par `modifierLigne` (`src/app/chantiers/[id]/devis-complet/actions.ts`) juste après `apprendrePrixGrille` ; le dépôt `tarifs.ts` (`tarifsPourApprendre`, `creerTarifAppris`, `corrigerTarifAppris`, et `modifierTarif` qui remet `origine` à `NULL`) ; migration `drizzle/0233_tarif_ne_d_un_devis.sql` (0232 a été prise par une autre branche). Le rapprochement : `tarifsLesPlusPrecis` et `tarifsDUneLigne` (`src/lib/tarifs-correspondants.ts`), lus par `prixDUneLigneDictee`, la garde de `propositionDeVente` et `vos-prix.ts`. Livré : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125) ; son geste joué au navigateur, Mes tarifs et Mes prix regardés. `ARCHITECTURE.md` §692.
+
+## UN PRIX DE HAIE PAR ESSENCE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`, section « La haie, essence par essence » (`cleEssence`, `celluleEssence`, `prixDeHaie`, `casesDeHaieAApprendre`, `essenceDesPrestations`) ; branchée dans `apprendre-grille.ts` (branche haie), `proposition-prix.ts` (`prixDeLaHaie`, `dOuVientLePrixDeLaHaie`) et `GrillesPrixClient.tsx` (forme une-case). Livré avec le lot des tarifs, même batterie verte. Sa base garde son « Prix du mètre linéaire » à 15 € : la catégorie Photinia naîtra au prochain prix de haie de photinia qu'il touchera sur un devis (rien n'est réécrit chez lui). `ARCHITECTURE.md` §691.
+
+## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1, ET LES DEUX DÉFAUTS COMPTABLES DU 15 DÉCEMBRE 2026 : SUR `main`
+
+`ARCHITECTURE.md` §693 et §694, `docs/lot-acces-du-comptable-b1.md`. Avant d'y toucher :
+
+- **le comptable lit l'en cours dans SA transaction** (`dossierEnCoursDuClient`, `acces-comptables.ts`) : session, client, réglage, puis les lecteurs de l'arrêt au niveau de la transaction (`lireDossierEnCours`, `lireLesLignesDuDossier`, `lireFacturesDuDossier`). Ne jamais passer par `withEntreprise` pour lui : il n'est membre de rien, et se faire passer pour le patron lui donnerait ses droits ;
+- **un lecteur de l'arrêt qu'on change change aussi ce que voit le comptable** : c'est voulu, et ce qu'il regarde doit rester ce qu'il recevra ;
+- **le mot de la pièce d'une ligne vit dans `motDeLaPiece`** (`src/lib/pour-mon-comptable.ts`), lu par l'en cours ET par le lien privé ;
+- **le réglage est `entreprises.comptable_voit_en_cours`** (0232, `true` par défaut), lu dans la transaction du comptable, jamais à l'écran : « Les dossiers arrêtés seulement » doit fermer l'adresse même tapée à la main (`"cache"`).
+- **ce qu'un dossier contient se lit dans `dansLeDossier`, jamais dans une date seule** (`ARCHITECTURE.md` §694) : une saisie faite après un arrêt, datée d'un jour déjà arrêté, entre au dossier suivant. Toute lecture neuve d'un dossier (lignes, factures, avoirs, règlements) prend la FENÊTRE (`FenetreDuDossier`), pas `du` et `au` ; `lireLesLignes(tx, du, au)` n'est plus exportée pour cette raison ;
+- **l'instant de l'arrêt se prend à la base AVANT les lectures** (`instantDeLaBase`) et devient `arrete_le` : le prendre après ferait tomber dans les deux dossiers ce qui est saisi pendant la composition ;
+- **la TVA qu'un règlement rend due vient de `partsDesReglements`** (`exigibilite-tva.ts`), pour l'écran TVA comme pour le FEC (`reglementDe`). Une ligne de banque porte le règlement de son « oui » (`virements_recus.paiement_id`) : jamais un prorata du montant viré. `scripts/test-fec-au-hasard.ts` tient l'égalité des deux, au centime.
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026)
 
 Deux règles pour les suites du devis (`docs/rouges-du-devis-dans-la-batterie.md`) :

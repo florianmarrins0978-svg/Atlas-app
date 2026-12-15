@@ -1158,7 +1158,7 @@ export type AttestationDocument = { octets: Uint8Array; mime: string };
 export type ServicesALaPersonneDocument = { logo: LogoDocument | null; mention: string };
 
 export type OptionsDocument = {
-  /** « DEVIS », « FACTURE », le même pour un brouillon (`ARCHITECTURE.md` §691). */
+  /** « DEVIS », « FACTURE », le même pour un brouillon (`ARCHITECTURE.md` §695). */
   titre: string;
   /**
    * L'allure réglée par le patron — typographie, fond, accent.

@@ -1,5 +1,5 @@
 import { auJourParHomme } from "./tarif-main-oeuvre";
-import { tarifsCorrespondants } from "./tarifs-correspondants";
+import { tarifsDUneLigne } from "./tarifs-correspondants";
 
 /**
  * VOS PRIX, dans Mon année : ce que rapporte une journée d'équipe, tarif par
@@ -10,8 +10,9 @@ import { tarifsCorrespondants } from "./tarifs-correspondants";
  * liste de métiers : sa question du même jour, *« si c'est un électricien et
  * qu'il a marqué tableau électrique, la nomenclature va changer ? »*.
  *
- * **Le tarif d'une ligne se lit sur son libellé, par `tarifsCorrespondants`**,
- * la règle même du chiffrage (une ligne née d'un tarif porte son intitulé).
+ * **Le tarif d'une ligne se lit sur son libellé, par `tarifsDUneLigne`**,
+ * la règle même du chiffrage (une ligne née d'un tarif porte son intitulé ;
+ * « Pose de pavé granit » est au granit, pas aux deux).
  * Une ligne qui répond à plusieurs tarifs, ou à aucun, n'est à personne :
  * rien ne se devine. Ce qui a été écarté, et pourquoi : faire retenir le
  * tarif à la naissance de chaque ligne demandait de toucher le moteur de
@@ -58,7 +59,7 @@ function tarifsDeTravaux(tarifs: readonly TarifPourPrix[]): TarifPourPrix[] {
 
 /** Le tarif d'une ligne : le seul qui réponde à son libellé, sinon personne. */
 export function tarifDeLaLigne(libelle: string, tarifs: readonly TarifPourPrix[]): string | null {
-  const trouves = tarifsCorrespondants(tarifsDeTravaux(tarifs), [libelle]);
+  const trouves = tarifsDUneLigne(tarifsDeTravaux(tarifs), libelle);
   return trouves.length === 1 ? trouves[0].tarifId : null;
 }
 

@@ -10,7 +10,7 @@ import { terminerChantier, emettreFacture } from "../src/server/repositories/fac
 import { facturesEnAttente } from "../src/server/repositories/paiements-facture";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import { sql } from "drizzle-orm";
-import { suiteDeLaPiece } from "../src/lib/pour-mon-comptable";
+import { suiteDeLaPiece, type FenetreDuDossier } from "../src/lib/pour-mon-comptable";
 import { creerAchatTva, supprimerAchatTva } from "../src/server/repositories/achats-tva";
 import { ajouterDevisRecu, creerSociete, poserTotauxDuDevisRecu } from "../src/server/repositories/fournisseurs-partenaires";
 import {
@@ -70,6 +70,9 @@ async function contexte(suffixe: string): Promise<Ctx> {
   return { utilisateurId, entrepriseId: entreprise.id };
 }
 
+/** Le dossier d'octobre, sans arrêt avant lui : ses jours seuls décident. */
+const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
+
 const sortie = (cle: string, jour: string, montant: string, libelle = `CB ${cle}`): MouvementEnBase => ({
   cle,
   date: jour,
@@ -119,7 +122,7 @@ async function main() {
   const tInterB = await ticket(ctx, "2026-10-14", 23.8, "INTERMARCHE");
 
   await test("le Check up relie seul le ticket qui tombe juste, et dit que c'est lui", async () => {
-    const b = await appliquerCheckUp(ctx, "2026-10-01", "2026-10-31");
+    const b = await appliquerCheckUp(ctx, OCTOBRE);
     assert.equal(b.vues, 3);
     const k = await ligne(ctx, "KILOU");
     assert.equal(b.relies.includes(k.id), true);
@@ -132,18 +135,18 @@ async function main() {
   await test("deux tickets possibles : il demande, sans rien relier", async () => {
     const i = await ligne(ctx, "INTER");
     assert.equal(i.justification, null);
-    const b = await appliquerCheckUp(ctx, "2026-10-01", "2026-10-31");
+    const b = await appliquerCheckUp(ctx, OCTOBRE);
     assert.deepEqual([...(b.choix.get(i.id) ?? [])].sort(), [tInterA, tInterB].sort());
   });
 
   await test("aucun ticket : il prévient", async () => {
     const t = await ligne(ctx, "TOTAL");
-    const b = await appliquerCheckUp(ctx, "2026-10-01", "2026-10-31");
+    const b = await appliquerCheckUp(ctx, OCTOBRE);
     assert.ok(b.aucun.includes(t.id));
   });
 
   await test("une ligne déjà justifiée n'est plus passée en revue", async () => {
-    const b = await appliquerCheckUp(ctx, "2026-10-01", "2026-10-31");
+    const b = await appliquerCheckUp(ctx, OCTOBRE);
     assert.equal(b.vues, 2);
   });
 

@@ -36,10 +36,12 @@
 // démontage, 1 400 € avec rétention. La hauteur, elle, ne décide de rien — c'est
 // pourtant elle que les dictées donnent (`docs/EXEMPLE-DICTEE.md`).
 //
-// **La haie n'a qu'une case**, et ce n'est pas un oubli : son devis du 5 août
-// dit « 350 € pour 20 ml », soit 17,50 €/ml, sans mention de hauteur. Lui
-// inventer une seconde dimension qu'il n'a jamais nommée ferait quarante cases
-// vides à remplir pour rien.
+// **La haie n'a pas de tranches**, et ce n'est pas un oubli : son devis du
+// 5 août dit « 350 € pour 20 ml », soit 17,50 €/ml, sans mention de hauteur.
+// Lui inventer une seconde dimension qu'il n'a jamais nommée ferait quarante
+// cases vides à remplir pour rien. **Ce qu'il a nommé, le 15 décembre 2026,
+// c'est l'ESSENCE** : une case par essence dite sur un devis, à côté d'une case
+// générale (voir « La haie, essence par essence » plus bas).
 //
 // **La grille naît VIDE, et c'est le point entier.** Aucun prix n'y est posé par
 // ce dépôt : un prix inventé serait exactement ce que `docs/AGENT.md` §3 interdit,
@@ -375,7 +377,7 @@ export const NATURES_PAR_DEFAUT: readonly Nature[] = [
   {
     cle: "haie",
     titre: "Tailler une haie",
-    aide: "Un seul prix, au mètre linéaire. Cause le multiplie par la longueur du chantier.",
+    aide: "Un prix au mètre linéaire, et un par essence dite sur un devis. Cause le multiplie par la longueur du chantier.",
     axe: "",
     forme: "une-case",
     cleUnique: CELLULE_HAIE,
@@ -563,7 +565,165 @@ export function cellulesDe(cleNature: string, grilles: Grilles): Cellule[] {
  * inventée depuis un navigateur n'écrit nulle part (voir `poserPrixGrille`).
  */
 export function celluleDeNature(cleNature: string, cle: string, grilles: Grilles): Cellule | null {
-  return cellulesDe(cleNature, grilles).find((c) => c.cle === cle) ?? null;
+  const nature = grilles.natures.find((n) => n.cle === cleNature);
+  if (!nature) return null;
+  // Les cases d'essence ne se fabriquent pas depuis des axes : elles naissent
+  // des devis. Elles se reconnaissent donc à leur FORME, et seulement sous la
+  // grille de la haie : une clé « ml|… » n'écrit nulle part ailleurs.
+  if (nature.cleUnique === CELLULE_HAIE && cle.startsWith(PREFIXE_ESSENCE)) {
+    const c = celluleEssence(cle.slice(PREFIXE_ESSENCE.length));
+    return c && c.cle === cle ? c : null;
+  }
+  return cellulesDeNature(nature, grilles.axes).find((c) => c.cle === cle) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// La haie, essence par essence — sa demande du 15 décembre 2026
+// ---------------------------------------------------------------------------
+//
+// *« Une taille de haie de Photinia et une taille de haie de cyprès ou de
+// thuya ou de laurier ne sera sûrement pas le même prix. Donc ce qui serait
+// bien, c'est qu'à chaque fois, il crée une catégorie. Photinia, 15 € du mètre
+// linéaire. Et puis si un jour je fais un devis avec une haie de thuya, il peut
+// me proposer le prix de Photinia. Mais si moi je change et que je mets 20 €,
+// il recréera une catégorie, thuya c'est 20 € le mètre linéaire. »*
+//
+// **Deux sortes de cases, et chacune a un rôle :**
+//
+// | `ml|Photinia` | le prix de SON essence, né du premier devis qui la nomme |
+// | `ml`          | le prix général : le dernier prix de haie écrit sur un devis, ou celui qu'il a posé à la main |
+//
+// Une essence sans prix emprunte le général : c'est son « il peut me proposer
+// le prix de Photinia ». Elle n'emprunte JAMAIS le prix d'une autre essence :
+// choisir laquelle lui ressemble serait deviner.
+//
+// **L'essence vient de la colonne `prestations.espece`**, celle que la dictée
+// remplit quand il la PRONONCE (`extraction-service.ts`), jamais d'une lecture
+// du libellé : une essence devinée rangerait un prix dans la case d'une haie
+// qu'il n'a pas taillée (`comparabilite-prix.ts`, même règle).
+//
+// **Pourquoi l'essence vit dans la clé de la case**, et pas dans une colonne
+// ou un axe : une essence n'existe que par son prix. L'effacer dans les
+// réglages efface la case, donc l'essence, et rien ne traîne derrière. Une
+// colonne aurait demandé une migration pour porter un mot que la clé porte déjà.
+
+const PREFIXE_ESSENCE = `${CELLULE_HAIE}|`;
+
+/** Au-delà, ce n'est plus le nom d'une essence : c'est une phrase. */
+const ESSENCE_MAX = 40;
+
+/**
+ * Ce qui fait que deux mots désignent la même essence.
+ *
+ * « Thuyas » et « thuya », « Cyprès » et « cypres », « lauriers palmes » et
+ * « Laurier palme » : une faute d'accord ne doit pas créer une seconde
+ * catégorie. Le pluriel se retire mot par mot (s, x) ; « cyprès » devient
+ * « cypre » au passage, et ce n'est pas grave : la clé ne s'affiche jamais, elle
+ * ne sert qu'à comparer, et elle traite le singulier et le pluriel pareil.
+ */
+export function cleEssence(espece: string): string {
+  return espece
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map((mot) => (mot.length >= 3 && /[sx]$/.test(mot) ? mot.slice(0, -1) : mot))
+    .join("_");
+}
+
+/** Le nom qu'il lit : son mot, une majuscule en tête. `null` s'il ne nomme rien. */
+function libelleEssence(espece: string): string | null {
+  const propre = espece.replace(/\|/g, " ").replace(/\s+/g, " ").trim();
+  if (!propre || propre.length > ESSENCE_MAX || !cleEssence(propre)) return null;
+  return propre[0].toLocaleUpperCase("fr") + propre.slice(1);
+}
+
+/** La case d'une essence de haie, « ml|Photinia ». `null` si le mot ne nomme rien. */
+export function celluleEssence(espece: string): Cellule | null {
+  const libelle = libelleEssence(espece);
+  if (!libelle) return null;
+  const cle = `${PREFIXE_ESSENCE}${libelle}`;
+  return {
+    cle,
+    hauteur: { cle, de: 0, a: null, libelle },
+    diametre: { cle, de: 0, a: null, libelle },
+    libelle,
+  };
+}
+
+/** L'essence d'une case de haie, « Photinia » ; `null` pour la case générale. */
+export function essenceDeCase(cle: string): string | null {
+  return cle.startsWith(PREFIXE_ESSENCE) ? cle.slice(PREFIXE_ESSENCE.length) || null : null;
+}
+
+/** La case déjà rangée pour cette essence, quelle que soit la façon de la dire. */
+function caseDeLEssence(espece: string, cles: Iterable<string>): string | null {
+  const cherchee = cleEssence(espece);
+  if (!cherchee) return null;
+  for (const cle of cles) {
+    const essence = essenceDeCase(cle);
+    if (essence !== null && cleEssence(essence) === cherchee) return cle;
+  }
+  return null;
+}
+
+/**
+ * Le prix au mètre d'une haie : celui de son essence, sinon le général.
+ *
+ * `essence` dit d'où vient le prix : le nom de la case quand c'est la sienne,
+ * `null` quand c'est le général. Le devis doit pouvoir dire « Thuya n'a pas
+ * encore le sien » : un prix emprunté qui se présenterait comme le sien serait
+ * exactement l'autorité usurpée que ce dépôt refuse.
+ */
+export function prixDeHaie(
+  espece: string | null,
+  prixConnus: ReadonlyMap<string, string>
+): { prix: string; essence: string | null } | null {
+  const sienne = espece ? caseDeLEssence(espece, prixConnus.keys()) : null;
+  if (sienne) return { prix: prixConnus.get(sienne)!, essence: essenceDeCase(sienne) };
+  const general = prixConnus.get(CELLULE_HAIE);
+  return general === undefined ? null : { prix: general, essence: null };
+}
+
+/**
+ * Les cases où se range un prix de haie écrit sur un devis.
+ *
+ * **La sienne ET la générale.** La générale devient ainsi le dernier prix de
+ * haie qu'il a pratiqué : c'est ce que la prochaine essence inconnue empruntera.
+ * Un général posé à la main ne bouge pas pour autant : une observation ne
+ * piétine pas une décision (`poserPrixGrille`).
+ *
+ * Une essence déjà rangée garde sa case, même dite autrement (« Thuyas ») :
+ * une catégorie par essence, jamais deux.
+ */
+export function casesDeHaieAApprendre(espece: string | null, existantes: Iterable<string>): string[] {
+  if (!espece) return [CELLULE_HAIE];
+  const sienne = caseDeLEssence(espece, existantes) ?? celluleEssence(espece)?.cle ?? null;
+  return sienne ? [sienne, CELLULE_HAIE] : [CELLULE_HAIE];
+}
+
+/**
+ * L'essence d'une ligne de haie, quand ses travaux n'en nomment qu'une.
+ *
+ * Deux essences sur une même ligne : aucune. Le prix est alors celui des deux
+ * haies ensemble, et le ranger chez l'une ferait facturer l'autre à ce tarif
+ * sans qu'il l'ait décidé.
+ *
+ * **Seuls les travaux de haie comptent.** Une ligne réunit parfois la taille et
+ * ce qui la suit ; un accessoire qui nommerait une autre plante ne décide pas
+ * de l'essence de la haie. Un travail d'avant la colonne `nature` (NULL) compte,
+ * puisque la ligne, elle, a été reconnue comme une haie.
+ */
+export function essenceDesPrestations(
+  prestations: readonly { espece?: string | null; nature?: string | null }[]
+): string | null {
+  const dites = prestations
+    .filter((p) => !p.nature || p.nature === "haie")
+    .map((p) => p.espece?.trim() ?? "")
+    .filter((e) => cleEssence(e) !== "");
+  if (dites.length === 0) return null;
+  return new Set(dites.map(cleEssence)).size === 1 ? dites[0] : null;
 }
 
 /**

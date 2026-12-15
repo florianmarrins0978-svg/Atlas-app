@@ -200,7 +200,7 @@ export async function composerFacturePdf(
     attestation: options.attestation ?? null,
     servicesALaPersonne: options.servicesALaPersonne ?? null,
     // Le brouillon porte le même titre que l'émise : sa décision du
-    // 15 décembre 2026 (`ARCHITECTURE.md` §691).
+    // 15 décembre 2026 (`ARCHITECTURE.md` §695).
     titre: "FACTURE",
     numero: data.numeroCommercial,
     titreLibre: data.titre,

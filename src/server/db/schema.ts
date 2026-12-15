@@ -311,6 +311,12 @@ export const entreprises = pgTable("entreprises", {
    */
   fondStorageKey: text("fond_storage_key"),
   fondMime: text("fond_mime"),
+  /**
+   * CE QUE SON COMPTABLE VOIT (migration 0232) : vrai, le dossier en cours
+   * aussi, en lecture ; faux, ses dossiers arrêtés seulement. Vrai par défaut,
+   * son choix du 8 décembre 2026.
+   */
+  comptableVoitEnCours: boolean("comptable_voit_en_cours").notNull().default(true),
 
   /**
    * Les deux rappels de la rubrique « Notifications » (migration 0043).
@@ -1467,6 +1473,12 @@ export const tarifs = pgTable(
     intitule: text("intitule").notNull(),
     prix: numeric("prix", { precision: 10, scale: 2 }).notNull(), // correction v2 §4 : Decimal, jamais Float
     unite: text("unite"),
+    /**
+     * `devis` : né du prix qu'il a écrit sur une ligne du devis (migration
+     * 0233, sa demande du 15 décembre 2026). Un devis suivant le corrige.
+     * NULL : posé par lui, ou d'avant ; aucun devis ne le touche.
+     */
+    origine: text("origine", { enum: ["devis"] }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),

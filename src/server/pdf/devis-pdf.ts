@@ -384,7 +384,7 @@ export async function composerDevisPdf(
     // **Le brouillon porte le même titre que l'envoyé** : sa décision du
     // 15 décembre 2026, « l'utilisateur sait que c'est un brouillon, il ne l'a
     // pas envoyé encore ». Le risque qu'un brouillon téléchargé parte sans
-    // le dire lui a été montré, et il l'a pris (`ARCHITECTURE.md` §691).
+    // le dire lui a été montré, et il l'a pris (`ARCHITECTURE.md` §695).
     titre: sansPrix ? "FEUILLE DE CHANTIER" : "DEVIS",
     // Le numéro à droite du titre, plus dans les références (sa planche).
     numero: numeroDuDevisSurLePapier(data.numeroCommercial, data.numeroVersion),

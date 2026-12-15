@@ -1,5 +1,30 @@
 # Prochaines tâches
 
+## ✅ UN PRIX DE HAIE PAR ESSENCE, ET UNE TÂCHE INCONNUE DEVENUE TARIF (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+
+`ARCHITECTURE.md` §691 et §692, migration 0233. Une seule batterie pour les deux lots, sur son « oui » : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125). Écrans regardés : son geste joué au navigateur (« Pose de pavé, 30 m² à 50 € » crée le tarif à 50 € le m², visible dans Mes tarifs) ; Mes prix montre les essences sous le prix général.
+
+## ⏳ UNE PLANCHE À REGARDER : ENVOYER PAR WHATSAPP (15 décembre 2026)
+
+Sa demande : un devis envoyé par WhatsApp doit compter comme envoyé et se
+ranger dans la fiche du client. Le devis s'y range déjà à l'appui d'« Envoyer
+le devis » ; ce qui manque, c'est le canal. Et une facture pas encore envoyée
+peut sortir par « Télécharger » sans être rangée (la fiche ne liste que les
+factures émises) : son choix, « Télécharger l'envoie d'abord ».
+`appli/envoyer-par-whatsapp.html`, figée par
+`appli/scripts/envoyer-par-whatsapp/`. **Rien n'est codé.** Sur son « oui »,
+deux lots à part, niveau 3 (argent) :
+
+1. **le canal WhatsApp** : migration en extension seule (les CHECK de
+   `envois_devis.canal`, `envois_factures.canal`, `clients.canal_communication`
+   et des dates du mois), `CanalClient` (`src/lib/message-client.ts`), un lien
+   `https://wa.me/33…?text=…`, `ChoixCanal`, `EnvoiAuClient`,
+   `TransmettreAuClient`. À lui demander : le contrat d'entretien et les dates
+   du mois suivent-ils ?
+2. **« Envoyer en PDF »** : `BoutonTelechargerDocument` avec `avant`, comme
+   « Télécharger pour Chorus Pro » (`FactureClient.tsx`, `arreterPourChorus`),
+   et le nom du fichier de la facture émise.
+
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 
 Joué ici, sur `main` : facture de démonstration de 1 440 € TTC, « Il m'a
@@ -239,9 +264,23 @@ Sa capture : le lien en noir, « Tapez cette adresse e-mail », « : rien » seu
 
 **Trou connu, à corriger** : l'invitation n'applique pas `ouvrableParLeClient` comme le devis. Cause ouvert par la redirection de port (`localhost`) enverrait au comptable un lien mort, et l'invitation serait quand même posée. À faire : refuser avant de poser l'invitation, avec une phrase pour le comptable (celle du devis parle du client) ; la suite navigateur tourne sur `127.0.0.1`, il lui faudra `ATLAS_URL_PUBLIQUE`.
 
-## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B à faire
+## Le comptable voit le dossier en cours (lot B1, 15 décembre 2026) : codé, deux défauts comptables corrigés, batterie au vert, sur `main`
 
-**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B, à faire** : les mois en cours et le réglage « Ce que votre comptable voit », le rangement par exercice et par mois, la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture.
+Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puisse avoir accès en temps réel au dossier comptable et voir l'évolution, pas seulement au dossier arrêté »*. C'était sa planche du 8 décembre (« Les mois en cours »), déjà tranchée. Codé sur la branche `claude/charming-cori-10kc7n` : chez le comptable, la ligne « En cours » sous le nom du client, puis `/comptable/clients/<accès>/en-cours` (« Peut encore changer », Ventes, Achats et frais, Banque ; chaque rangée s'ouvre, « sans pièce » en ambre ; rien ne se télécharge) ; chez le patron, « Ce que votre comptable voit » dans « Votre comptable » (« Tout, au fil des jours » par défaut, ou « Les dossiers arrêtés seulement »). Migration 0232 (une colonne, `true` par défaut, expand seul). Les lectures sont celles de l'arrêt (`ARCHITECTURE.md` §693). Le mot « mois » de la planche est devenu « dossier » : un dossier arrêté couvre une période choisie, et l'en cours part du lendemain du dernier arrêt.
+
+| | |
+|---|---|
+| éprouvé | `test-acces-comptables-db.ts` 23 sur 23, sous `atlas_app` (vu rouge en retirant le réglage, puis en faisant partir l'en cours du 1er janvier) ; `test-acces-comptable.ts` 17 sur 17 (vu rouge en forçant « sans pièce » à faux) ; contrôles statiques verts |
+| joué | les 9 suites navigateur de la comptabilité, 9 sur 9 ; la batterie entière sur son « oui » du 15 décembre (*« Tu peux faire des tests »*) : base 704 sur 705, navigateur 244 sur 244, connexion verte ; le seul rouge (la ligne « En cours » prise pour un bouton carré par `test-boutons-arrondis.ts`, déclarée plage bornée à son repère) rejoué seul, base 705 sur 705 ; puis la batterie entière sur l'arbre fusionné avec `main` : base 709 sur 709, navigateur 244 sur 244, connexion verte |
+| regardé | à 390 px, sur une démo remplie : chez la comptable son client, l'en cours, chaque rangée ; chez lui « Votre comptable » et « Pour mon comptable » |
+| corrigé en jouant | « Votre comptable » gardait la phrase du geste précédent (chaque geste l'efface, `VotreComptable.tsx`) ; deux suites navigateur qui lisaient trop tôt |
+| pas encore | ouvrir une pièce depuis le dossier en cours (les rangs ne s'ouvrent pas) ; le reste du lot B ci-dessous |
+| ajouté au lot, ses captures du 15 décembre | arrêté au jour même, « Arrêter mon dossier ici » proposait « du 16 décembre au 15 décembre » et l'aperçu refusait : le bouton se grise jusqu'à demain (`rienAArreter`), l'en-tête dit « Prochain dossier à partir du ». Suite pure rouge puis verte ; `test-dossiers-comptables-e2e.ts` adaptée, verte |
+| ajouté au lot, sa demande « aucun problème sur l'aspect comptable » | ce qui était saisi après un arrêt, daté d'un jour arrêté, n'entrait dans aucun dossier : il entre au suivant (`ARCHITECTURE.md` §694, suite base rouge puis verte). Le FEC rendait due une autre TVA que l'écran TVA : une seule règle (`partsDesReglements`), `test-fec-au-hasard.ts` (1 500 dossiers, rouge sur 584 sur 2 000 avec l'ancienne règle) et le chemin d'un virement confirmé en base |
+
+## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B1 sur `main` le 15 décembre ; le reste du lot B à faire
+
+**CODÉ LE 14 décembre 2026** (*« tu peux coder la planche aussi »*), lot A : la porte « Votre comptable » (patron seul), inviter avec une preuve récente, renvoyer, annuler, retirer, le journal ; chez le comptable, `/comptable/connexion` (un code e-mail, puis connectée sans limite : sa décision du 14 décembre), `/comptable/clients`, `/comptable/clients/<accès>` et ses fichiers PDF, Excel, FEC. Migration 0231, `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts`, `test-acces-comptable-e2e.ts` (7 sur 7), toutes vertes ; batterie jouée sur son « oui » du 14 décembre (navigateur 244 sur 244, ses trois rouges de suites base corrigés : la sauvegarde, les actions de la porte, le rôle commercial ; rejouée en entier au vert, 703 sur 703 et 244 sur 244). **Lot B1, sur `main` le 15 décembre** (entrée juste au-dessus) : le dossier en cours et le réglage « Ce que votre comptable voit ». **Le reste du lot B, à faire** : le rangement par exercice et par mois, la recherche d'une pièce, « Nouveau depuis votre passage », le mois en .zip, le dossier de clôture.
 
 
 `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces.html`. Son « oui » du 8 décembre. Deux écrans neufs dessinés au kit, qui se pilotent : « Votre comptable » chez l'artisan (inviter par e-mail, une deuxième personne du cabinet, renvoyer, annuler, retirer l'accès d'un geste, le journal de ce qui a été téléchargé) ; « Vos clients sur Cause » chez le comptable (connexion par code e-mail à chaque fois, tous ses clients Cause, les dossiers arrêtés en PDF, Excel, FEC, le dossier de clôture). Lecture seule. **Rien n'est codé.**
@@ -255,6 +294,19 @@ Sa capture : le lien en noir, « Tapez cette adresse e-mail », « : rien » seu
 | tranché par lui, le 14 décembre | elle reste connectée **sans limite** (*« tout le temps sans limite »*) : un code à la première entrée, puis seulement si elle se déconnecte ou change de navigateur |
 | la porte | une ligne « Votre comptable » sous « Mes dossiers justifiés », **posée sur le vrai écran figé le 14 décembre** (son « oui ») : `https://florianmarrins0978-svg.github.io/Atlas-app/soignee/comptable-acces-porte.html`, refigée par `appli/scripts/comptable-acces/` (`figer.mts` crée un compte d'essai et ses lignes de banque, rien ne se vide ; `composer.mjs` pose la ligne) |
 | ce que ça demande | niveau 3 : un compte d'un genre neuf (pas membre de l'entreprise), son isolation sous RLS, le journal, l'invitation à jeton, le code e-mail limité en essais |
+
+## ⏳ CE QUI SE RETOUCHE APRÈS UN ARRÊT (trouvé le 15 décembre 2026) : à trancher par lui
+
+Trouvé en vérifiant l'aspect comptable à sa demande. Rien n'est faux tant que
+rien n'est retouché ; tout est faux en silence si quelque chose l'est. Niveau 3
+(argent), le test rouge d'abord, et une planche pour le premier point.
+
+| | ce qui se passe | piste |
+|---|---|---|
+| retirer ou corriger un règlement d'une facture déjà rangée (`retirerPaiement`, `majReglementRecu`) | le FEC arrêté le garde, le suivant n'en sait rien ; une date déplacée dans l'en cours le compte deux fois. `remettrePaiement` garde son ancien `created_at` : retiré avant un arrêt et remis après, il manque aux deux | une contre-passation au dossier suivant (l'écriture qui annule, datée du jour du retrait), ou un refus qui dit pourquoi. **Son choix** |
+| retoucher une ligne d'un dossier arrêté (délier, catégorie, justificatif, motif) | aucun écran ne la montre, mais aucune action serveur ne la refuse ; la relecture du lien privé divergerait de son PDF | refuser côté serveur une ligne qu'un dossier arrêté contient (`connuALaFin` d'un dossier rangé) |
+| l'arrêt ne vérifie pas que le FEC est équilibré | `ecrituresEquilibrees` ne tourne qu'en suite ; 1 500 dossiers au hasard n'en trouvent aucun déséquilibré | refuser l'arrêt, avec une phrase, si une écriture ne tombe pas juste |
+| une écriture commencée avant l'instant de l'arrêt et validée après ses lectures (`ARCHITECTURE.md` §694) | elle porte une heure d'avant l'arrêt sans avoir été lue : elle manque aux deux dossiers. Fenêtre de quelques secondes | ranger à l'arrêt CE QUE le dossier a pris (une table d'appartenance) plutôt que de le déduire des heures |
 
 ## ⏳ À VÉRIFIER (8 décembre 2026) : la TVA d'un acompte encaissé sur devis, dans le FEC
 

@@ -12,8 +12,8 @@ import ListeTermines from "./ListeTermines";
 import { listerFacturesNonPayees } from "@/server/repositories/factures-non-payees";
 import { facturesAvecPaiements } from "@/server/repositories/paiements-facture";
 import { tvaDeLaPeriodeCourante } from "@/server/tva-courante";
-import { dossierEnCours as periodeEnCours } from "@/server/repositories/dossiers-comptables";
-import { ligneAJustifier, lignesDuReleve } from "@/server/repositories/pour-mon-comptable";
+import { dossierEnCours } from "@/server/repositories/dossiers-comptables";
+import { ligneAJustifier, lignesDuDossier } from "@/server/repositories/pour-mon-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import { compteDeLaFranchise } from "@/server/repositories/franchise-plafond";
 import { LigneDeLaFranchise } from "@/components/atlas/FranchiseDeTva";
@@ -100,8 +100,7 @@ async function lireLesTermines(ctx: Ctx, chantierDemande: string | undefined) {
   const tva = await tvaDeLaPeriodeCourante(ctx);
   // Le dossier du comptable, sous la carte de la TVA (sa planche du 23 octobre
   // 2026, écran 1) : combien de lignes de banque attendent leur pièce.
-  const dossierEnCours = await periodeEnCours(ctx, new Date());
-  const sansTicket = (await lignesDuReleve(ctx, dossierEnCours.du, dossierEnCours.au)).filter(ligneAJustifier).length;
+  const sansTicket = (await lignesDuDossier(ctx, await dossierEnCours(ctx, new Date()))).filter(ligneAJustifier).length;
 
   // **Le compte des retours, TOUS mois confondus** — sa règle du 8 septembre
   // 2026 : « il faut pouvoir les garder longtemps ». Le limiter au mois affiché

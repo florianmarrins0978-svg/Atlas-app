@@ -37,10 +37,12 @@ import {
 import { quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
 import {
   CELLULE_GRUMES,
-  CELLULE_HAIE,
   celluleAbattage,
   celluleDessouchage,
+  celluleEssence,
   celluleFendage,
+  essenceDesPrestations,
+  prixDeHaie,
   prixDuFendage,
   type Cellule,
   type NatureGrille,
@@ -48,7 +50,7 @@ import {
 import { mesuresResolues, reserveDeContradiction, type MesuresResolues } from "../../lib/mesures-prestation";
 import { prixConnusDe } from "../repositories/grille-prix";
 import { lireGrilles } from "../repositories/grilles-reglables";
-import { tarifsCorrespondants, type TarifCandidat } from "../../lib/tarifs-correspondants";
+import { tarifsDUneLigne, type TarifCandidat } from "../../lib/tarifs-correspondants";
 import { dernieresReponses, listerPrecisions } from "../repositories/precisions-chantier";
 import type { QuestionChiffrage } from "../../lib/questions-chiffrage";
 import { lireMarges, prixAchatCandidats } from "../repositories/fournisseurs-partenaires";
@@ -335,12 +337,19 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
   }
 
   // --- Rapprochement tarifaire --------------------------------------------
-  const candidats = tarifsCorrespondants(
-    tarifs,
-    prestations.map((p) => p.libelle)
-  );
+  //
+  // **Travail par travail — 15 décembre 2026.** La garde comptait tous les
+  // tarifs du devis ensemble : pavé et bordures, chacun le sien, passaient
+  // pour deux tarifs en concurrence, et le devis restait sans une ligne. Or
+  // chaque tâche de prix changé devient un tarif (`tarif-depuis-devis.ts`) : ce
+  // cas devenait la règle. Seuls des tarifs qui répondent au MÊME travail se
+  // disputent, et c'est à lui de choisir (`docs/QUESTIONS.md` §16).
+  const parTravail = prestations.map((p) => tarifsDUneLigne(tarifs, p.libelle));
+  const sansDoublon = (liste: TarifCandidat[]) => [...new Map(liste.map((t) => [t.tarifId, t])).values()];
+  const enConcurrence = sansDoublon(parTravail.filter((c) => c.length > 1).flat());
+  const candidats = sansDoublon(parTravail.flat());
 
-  if (candidats.length > 1) {
+  if (enConcurrence.length > 0) {
     return {
       origine: "tarifs_ambigus",
       prixPropose: null,
@@ -348,12 +357,12 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
       // Aucune ligne : choisir un tarif à sa place serait choisir son prix.
       lignes: [],
       tarifId: null,
-      tarifsCandidats: candidats,
+      tarifsCandidats: enConcurrence,
       explication: {
         origine:
           "Plusieurs tarifs de l'entreprise correspondent à ces prestations. Le choix vous revient : aucun n'est retenu automatiquement.",
         elementsPrisEnCompte,
-        calcul: candidats.map((c) => ({
+        calcul: enConcurrence.map((c) => ({
           libelle: c.intitule,
           detail: `${c.prix} €${c.unite ? ` / ${c.unite}` : ""}, tarif enregistré par l'entreprise.`,
         })),
@@ -369,7 +378,7 @@ async function propositionDeVente(ctx: Ctx, chantierId: string): Promise<Proposi
   // répondait. Chaque travail prend désormais son prix ligne par ligne
   // (`prixDeLaLigne` : sa grille, puis son tarif nommé), et ce qui n'en a pas
   // reste à chiffrer.
-  if (candidats.length === 1) {
+  if (candidats.length > 0) {
     // Les quantités de la dictée CONFIRMÉE complètent les prestations qui n'en
     // portent pas en colonne (celles d'avant le 26 août 2026) : « 12 m² » de
     // carrelage se multiplient par son tarif au m², jamais une quantité supposée.
@@ -1469,13 +1478,22 @@ async function prixDesGrumes(
   };
 }
 
-/** La haie : un prix au mètre linéaire, multiplié par la longueur. */
+/**
+ * La haie : un prix au mètre linéaire, multiplié par la longueur.
+ *
+ * **Le prix de SON essence d'abord** (sa demande du 15 décembre 2026), le
+ * général sinon : c'est son « il peut me proposer le prix de Photinia ». Le
+ * calcul dit lequel des deux a servi, pour qu'un prix emprunté ne se lise pas
+ * comme le sien (`prixDeHaie`).
+ */
 async function prixDeLaHaie(
   ctx: Ctx,
   mesures: MesuresResolues,
   ligne: LigneVendable
 ): Promise<PrixLigne> {
-  const auMetre = (await prixConnusDe(ctx, "haie")).get(CELLULE_HAIE);
+  const espece = essenceDesPrestations(ligne.prestations);
+  const trouve = prixDeHaie(espece, await prixConnusDe(ctx, "haie"));
+  const auMetre = trouve?.prix;
   // Même contrat que partout : la colonne d'abord, le libellé ensuite, et
   // aucun arbitrage quand les deux divergent — la mesure reste alors inconnue,
   // et la réserve posée plus haut dit au patron laquelle corriger.
@@ -1511,11 +1529,27 @@ async function prixDeLaHaie(
     calcul: [
       {
         libelle: "Taille de haie",
-        detail: `${longueur} ml × ${auMetre} € = ${montant.toFixed(2)} €, votre prix au mètre linéaire.`,
+        detail: `${longueur} ml × ${auMetre} € = ${montant.toFixed(2)} €, ${dOuVientLePrixDeLaHaie(trouve?.essence ?? null, espece)}`,
       },
     ],
     donneesManquantes: [],
   };
+}
+
+/**
+ * D'où vient le prix au mètre de la haie, en une fin de phrase.
+ *
+ * Trois cas, et le devis doit dire lequel : sa catégorie, le général faute de
+ * catégorie pour l'essence dite, le général pour une haie sans essence. Le nom
+ * de l'essence s'écrit tel que sa case le porte ; aucun article (« du », « de
+ * la ») ne se devine.
+ */
+function dOuVientLePrixDeLaHaie(essenceDuPrix: string | null, especeDite: string | null): string {
+  if (essenceDuPrix) return `votre prix au mètre linéaire de la catégorie ${essenceDuPrix}.`;
+  const nom = especeDite ? celluleEssence(especeDite)?.libelle : null;
+  return nom
+    ? `votre prix général au mètre linéaire : ${nom} n'a pas encore le sien.`
+    : "votre prix au mètre linéaire.";
 }
 
 /** Le prix d'une case, quand elle existe et qu'elle est remplie. */

@@ -122,7 +122,7 @@ export async function composerContratPdf(
       autresLogos: habillage.autresLogos ?? [],
       imageDuFond: habillage.imageDuFond ?? null,
       // Le brouillon porte le même titre que l'envoyé, comme le devis : sa
-      // décision du 15 décembre 2026 (`ARCHITECTURE.md` §691).
+      // décision du 15 décembre 2026 (`ARCHITECTURE.md` §695).
       titre: "CONTRAT D'ENTRETIEN",
       references: [
         ["Date", jourNumerique(d.dateDuDocument)],

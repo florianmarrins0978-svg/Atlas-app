@@ -3,11 +3,20 @@ import { sql } from "drizzle-orm";
 import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
-import { ajouterMouvements, type MouvementEnBase } from "../src/server/repositories/banque";
+import { ajouterMouvements, confirmerLaLigneRecue, type MouvementEnBase } from "../src/server/repositories/banque";
 import { marquerTicketPerdu, lignesDuReleve, poserMotif } from "../src/server/repositories/pour-mon-comptable";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
+import { jourIso } from "../src/lib/jour";
+import { lendemain } from "../src/lib/pour-mon-comptable";
+import * as chantiersRepo from "../src/server/repositories/chantiers";
+import * as clientsRepo from "../src/server/repositories/clients";
+import * as devisRepo from "../src/server/repositories/devis";
+import * as prixRepo from "../src/server/repositories/lignes-prix";
+import { emettreFacture, terminerChantier } from "../src/server/repositories/factures";
+import { noterPaiement, reglerExigibilite } from "../src/server/repositories/paiements-facture";
+import { faireUnAvoir } from "../src/server/repositories/avoirs";
 import { lireObjet } from "../src/server/storage";
 import { fermerLimiteur } from "../src/server/rate-limit";
 import { nettoyerBase } from "./_test-db";
@@ -73,6 +82,22 @@ async function codeDuRefus(fn: () => Promise<unknown>): Promise<string | null> {
 
 const MAINTENANT = new Date("2026-10-24T10:00:00Z");
 
+/** Une facture émise pour de bon, à l'instant donné (sa date en sort). */
+async function factureEmise(ctx: Ctx, client: string, ht: string, quand: Date) {
+  const c = await clientsRepo.creerClient(ctx, { nom: client, telephone: "0612345678" });
+  const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Taille", clientId: c.id });
+  await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille de haie", ht);
+  const devis = await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+  await devisRepo.envoyerDevis(ctx, devis.id);
+  return emettreFacture(ctx, (await terminerChantier(ctx, chantier.id, quand)).id, quand);
+}
+
+const veilleDe = (jour: string) => {
+  const d = new Date(`${jour}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+};
+
 async function main() {
   await nettoyerBase();
   const ctx = await contexte("a");
@@ -80,7 +105,7 @@ async function main() {
 
   await test("le tout premier dossier se dit « premier », et part du 1er janvier par défaut", async () => {
     const d = await dossierEnCours(ctx, MAINTENANT);
-    assert.deepEqual(d, { du: "2026-01-01", au: "2026-10-24", premier: true });
+    assert.deepEqual({ du: d.du, au: d.au, premier: d.premier, apres: d.apres }, { du: "2026-01-01", au: "2026-10-24", premier: true, apres: null });
   });
 
   await ajouterMouvements(ctx, [sortie("GASOIL", "2026-03-10", "61.40"), sortie("ROUEN", "2026-06-02", "18.00")]);
@@ -168,7 +193,9 @@ async function main() {
   });
 
   await test("le dossier suivant part du lendemain, et la date demandée est ignorée", async () => {
-    assert.deepEqual(await dossierEnCours(ctx, MAINTENANT), { du: "2026-07-01", au: "2026-10-24", premier: false });
+    const d = await dossierEnCours(ctx, MAINTENANT);
+    assert.deepEqual({ du: d.du, au: d.au, premier: d.premier, debut: d.debut }, { du: "2026-07-01", au: "2026-10-24", premier: false, debut: "2026-02-01" });
+    assert.ok(d.apres instanceof Date, "le dossier en cours sait quand le précédent a été arrêté");
     const r = await arreterLeDossier(ctx, { du: "2025-01-01", au: "2026-09-30", maintenant: MAINTENANT });
     assert.equal(r.ok, true, JSON.stringify(r));
     const [dernier] = await listerDossiers(ctx);
@@ -176,7 +203,7 @@ async function main() {
   });
 
   await test("le même dossier ne se range pas deux fois (deux appuis rapprochés)", async () => {
-    const r = await rangerDossier(ctx, { du: "2026-07-01", au: "2026-09-30", fichierCle: "x", tailleOctets: 1, empreinte: "0".repeat(64), gardeJusquAu: "2036-09-30", excelCle: null, fecCle: null });
+    const r = await rangerDossier(ctx, { du: "2026-07-01", au: "2026-09-30", fichierCle: "x", tailleOctets: 1, empreinte: "0".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-09-30", excelCle: null, fecCle: null });
     assert.deepEqual(r, { ok: false, raison: "Ce dossier est déjà rangé." });
   });
 
@@ -250,6 +277,79 @@ async function main() {
     assert.equal((await poserMotif(caisse, depot!.id, "entre_comptes")).ok, true);
     const ok = await arreterLeDossier(caisse, { du: "2026-02-01", au: "2026-06-30", maintenant: MAINTENANT });
     assert.equal(ok.ok, true, JSON.stringify(ok));
+  });
+
+  // Trouvé le 15 décembre 2026, en vérifiant l'aspect comptable à sa demande :
+  // la date seule décidait de ce qu'un dossier contient. Une facture faite le
+  // soir d'un arrêt au jour même, un avoir, un paiement noté après coup, une
+  // ligne de banque arrivée en retard n'entraient dans AUCUN dossier. Les
+  // horodatages sont ceux de la base, réels : la suite travaille au jour vrai.
+  await test("ce qui est saisi après un arrêt, daté d'un jour déjà arrêté, entre au dossier suivant, et une seule fois", async () => {
+    const tard = await contexte("tard");
+    const aujourdhui = jourIso(new Date());
+    const hier = veilleDe(aujourdhui);
+    await ajouterMouvements(tard, [sortie("TARD-AVANT", hier, "10.00")]);
+    const [avant] = await lignesDuReleve(tard, hier, hier);
+    assert.equal((await marquerTicketPerdu(tard, avant!.id)).ok, true);
+    const f1 = await factureEmise(tard, "Mme Avant", "100", new Date());
+    const arret = await arreterLeDossier(tard, { du: hier, au: aujourdhui, maintenant: new Date() });
+    assert.equal(arret.ok, true, JSON.stringify(arret));
+
+    // Après l'arrêt, tout daté d'un jour déjà arrêté.
+    const f2 = await factureEmise(tard, "M. Le Soir", "200", new Date());
+    const numeroF2 = (f2 as { numeroCommercial: string }).numeroCommercial;
+    await ajouterMouvements(tard, [sortie("TARD-BANQUE", hier, "48.11")]);
+    const enRetard = (await lignesDuReleve(tard, hier, hier)).find((l) => l.libelle === "CB TARD-BANQUE");
+    assert.equal((await marquerTicketPerdu(tard, enRetard!.id)).ok, true);
+    const idF1 = (f1 as { id: string }).id;
+    assert.equal((await noterPaiement(tard, idF1, { date: aujourdhui, montant: "50.00", moyen: "especes" })).ok, true);
+    const avoir = await faireUnAvoir(tard, idF1, { portee: null, montantTtc: "24", motif: "Geste commercial" });
+    assert.equal(avoir.ok, true, JSON.stringify(avoir));
+    const numeroAvoir = (avoir as { avoir: { numero: string } }).avoir.numero;
+
+    const demain = new Date(Date.now() + 86_400_000);
+    const enCours = await dossierEnCours(tard, demain);
+    assert.equal(enCours.du, lendemain(aujourdhui));
+    const suivant = await composerLeDossier(tard, { du: null, au: jourIso(demain), maintenant: demain });
+    assert.equal(suivant.ok, true, JSON.stringify(suivant).slice(0, 200));
+    const { fec } = (suivant as { dossier: DossierCompose }).dossier;
+    assert.match(fec, new RegExp(`\\tFacture ${numeroF2}, M\\. Le Soir\\t`), "la facture du soir manque au dossier suivant");
+    assert.match(fec, new RegExp(`\\tAvoir ${numeroAvoir} sur `), "l'avoir fait après l'arrêt manque");
+    assert.match(fec, /\tRèglement en espèces, Mme Avant\t/, "les espèces notées après l'arrêt manquent");
+    assert.match(fec, /\tCB TARD-BANQUE\t/, "la ligne de banque arrivée en retard manque");
+    // Sa pièce suit celles du dossier arrêté : A 001 y est déjà donnée.
+    const pieces = [...new Set(fec.split("\r\n").filter((r) => r.includes("\tCB TARD-BANQUE\t")).map((r) => r.split("\t")[8]))];
+    assert.deepEqual(pieces, ["A 002"], "la ligne arrivée en retard reprend un numéro déjà donné");
+    assert.doesNotMatch(fec, /CB TARD-AVANT/, "une ligne du dossier arrêté revient au suivant");
+    assert.doesNotMatch(fec, /\tFacture [^\t]*, Mme Avant\t/, "la facture du dossier arrêté revient au suivant");
+
+    // Le dossier arrêté, relu, ne compte que ce qu'il a reçu.
+    const [range] = await listerDossiers(tard);
+    assert.equal(range!.lignes, 1, "le dossier arrêté s'approprie la ligne arrivée après lui");
+  });
+
+  // Trouvé le 15 décembre 2026 avec le FEC tiré au hasard
+  // (`test-fec-au-hasard.ts`) : un virement plus grand que le dû rendait due la
+  // TVA du montant viré, pas celle du règlement noté. Ici, le chemin entier :
+  // le « oui » du patron, la ligne relue, le FEC composé.
+  await test("un virement plus grand que le dû ne rend due au FEC que la TVA du règlement noté, celle de l'écran TVA", async () => {
+    const vir = await contexte("virement");
+    await reglerExigibilite(vir, "encaissements");
+    const aujourdhui = jourIso(new Date());
+    const f = (await factureEmise(vir, "M. Caron", "100", new Date())) as { id: string; totalTva: string; totalTtc: string };
+    const ttc = Number(f.totalTtc);
+    await ajouterMouvements(vir, [{ cle: "VIR-CARON", date: aujourdhui, montant: (ttc + 10).toFixed(2), sens: "entree", contrepartie: null, libelle: "VIR CARON" }]);
+    const [ligne] = await lignesDuReleve(vir, aujourdhui, aujourdhui);
+    assert.equal((await confirmerLaLigneRecue(vir, ligne!.id, f.id, f.totalTtc)).ok, true);
+
+    const compose = await composerLeDossier(vir, { du: null, au: aujourdhui, maintenant: new Date() });
+    assert.equal(compose.ok, true, JSON.stringify(compose).slice(0, 200));
+    const rangees = (compose as { dossier: DossierCompose }).dossier.fec.split("\r\n").map((r) => r.split("\t"));
+    const duVirement = rangees.filter((r) => r[0] === "BQ" && r[10] === "VIR CARON");
+    const tvaRendueDue = duVirement.filter((r) => r[4]!.startsWith("4457") && r[12] !== "0,00").map((r) => r[12]);
+    assert.deepEqual(tvaRendueDue, [Number(f.totalTva).toFixed(2).replace(".", ",")], "le FEC rend due la TVA du montant viré");
+    const auClient = duVirement.find((r) => r[4]!.startsWith("411"));
+    assert.equal(auClient?.[12], (ttc + 10).toFixed(2).replace(".", ","), "le client n'est pas crédité de tout ce qu'il a viré");
   });
 
   console.log(`\n${passed} test(s) réussi(s), ${failed} échoué(s).`);

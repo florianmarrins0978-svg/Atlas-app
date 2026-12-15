@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import type { FenetreDuDossier } from "../src/lib/pour-mon-comptable";
 import { inflateRawSync } from "node:zlib";
 import {
   codeDuTiers,
@@ -9,10 +10,12 @@ import {
   numerosDesPieces,
   ordreDesCategories,
   registreDesVentes,
+  reglementDe,
   tauxDuRegistre,
   type FactureDuDossier,
   type LigneComptable,
 } from "../src/lib/dossier-du-comptable";
+import { entreesDuReleve } from "../src/lib/exigibilite-tva";
 import { COLONNES_FEC, ecrituresDuDossier, ecrituresEquilibrees, enIso885915, montantFec, nomDuFec, texteDuFec, type EntreeDuFec } from "../src/lib/fec-import";
 import { feuillesDuDossier, nomDeLExcel, sortiesDansLOrdre } from "../src/lib/excel-du-dossier";
 import { ecrireClasseur } from "../src/lib/xlsx";
@@ -49,12 +52,16 @@ async function test(nom: string, fn: () => void | Promise<void>) {
 
 const COMPTES = { clients: "411", fournisseurs: "401", banque: "512", caisse: "530", ventes: "706", tvaCollectee: "44571", tvaEnAttente: "44574", tvaDeductible: "44566", tvaAutoliquidee: "4452" };
 
+/** Le dossier d'octobre, sans arrêt avant lui : ses jours seuls décident. */
+const OCTOBRE: FenetreDuDossier = { du: "2026-10-01", au: "2026-10-31", debut: null, apres: null, jusqua: null };
+
 const factures: FactureDuDossier[] = [
-  { numero: "F-2026-038", date: "2026-09-17", client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ date: "2026-10-08", montant: 257400, especes: false }] },
-  { numero: "F-2026-041", date: "2026-10-05", client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ date: "2026-10-20", montant: 378000, especes: false }] },
+  { numero: "F-2026-038", date: "2026-09-17", emiseLe: null, client: "M. Lefèvre", chantier: "Création de massif", parTaux: [{ taux: "10.00", ht: 234000, tva: 23400 }], ht: 234000, tva: 23400, ttc: 257400, avoirs: [], paiements: [{ id: "p38", date: "2026-10-08", saisiLe: null, montant: 257400, especes: false }] },
+  { numero: "F-2026-041", date: "2026-10-05", emiseLe: null, client: "Mairie de Cholet", chantier: "Élagage des platanes", parTaux: [{ taux: "20.00", ht: 315000, tva: 63000 }], ht: 315000, tva: 63000, ttc: 378000, avoirs: [], paiements: [{ id: "p41", date: "2026-10-20", saisiLe: null, montant: 378000, especes: false }] },
   {
     numero: "F-2026-042",
     date: "2026-10-12",
+    emiseLe: null,
     client: "M. Roux",
     chantier: "Arrosage automatique",
     parTaux: [
@@ -64,10 +71,10 @@ const factures: FactureDuDossier[] = [
     ht: 330000,
     tva: 37000,
     ttc: 367000,
-    avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
+    avoirs: [{ numero: "AV-2026-001", date: "2026-10-28", saisiLe: null, parTaux: [{ taux: "20.00", ht: 10000, tva: 2000 }], ht: 10000, tva: 2000, ttc: 12000 }],
     paiements: [
-      { date: "2026-10-25", montant: 100000, especes: false },
-      { date: "2026-11-03", montant: 50000, especes: false },
+      { id: "p42a", date: "2026-10-25", saisiLe: null, montant: 100000, especes: false },
+      { id: "p42b", date: "2026-11-03", saisiLe: null, montant: 50000, especes: false },
     ],
   },
 ];
@@ -88,16 +95,16 @@ const ligne = (l: Partial<LigneComptable> & Pick<LigneComptable, "ref" | "jour" 
 
 const lignes: LigneComptable[] = [
   ligne({ ref: "A 181", jour: "2026-10-02", libelle: "PRLV AXA FRANCE IARD", sens: "sortie", ttc: 10320, cle: "assurances", compte: "616" }),
-  ligne({ ref: "F-2026-038", jour: "2026-10-08", libelle: "VIR M LEFEVRE", sens: "entree", ttc: 257400, cle: "clients", compte: "411", facture: { numero: "F-2026-038", client: "M. Lefèvre", tva: 23400, ttc: 257400 }, justificatif: "facture-emise" }),
+  ligne({ ref: "F-2026-038", jour: "2026-10-08", libelle: "VIR M LEFEVRE", sens: "entree", ttc: 257400, cle: "clients", compte: "411", facture: reglementDe(factures[0]!, "p38"), justificatif: "facture-emise" }),
   ligne({ ref: "A 182", jour: "2026-10-13", libelle: "CB TOTALENERGIES", sens: "sortie", ttc: 8115, ht: 6762, tva: 1353, cle: "carburant", compte: "6061", compteTva: "44566", tiers: "TotalEnergies", justificatif: "ticket", pieceEnMots: "Ticket" }),
   ligne({ ref: "A 183", jour: "2026-10-15", libelle: "VIR SEPA PEPINIERES DURAND", sens: "sortie", ttc: 174000, ht: 145000, tva: 29000, cle: "materiaux", compte: "601", compteTva: "44566", tiers: "Pépinières Durand", pieceDate: "2026-09-29", achat: true, justificatif: "facture", pieceEnMots: "Facture 2026-418" }),
-  ligne({ ref: "F-2026-041", jour: "2026-10-20", libelle: "VIR MAIRIE DE CHOLET", sens: "entree", ttc: 378000, cle: "clients", compte: "411", facture: { numero: "F-2026-041", client: "Mairie de Cholet", tva: 63000, ttc: 378000 }, justificatif: "facture-emise" }),
-  ligne({ ref: "F-2026-042", jour: "2026-10-25", libelle: "VIR ROUX", sens: "entree", ttc: 100000, cle: "clients", compte: "411", facture: { numero: "F-2026-042", client: "M. Roux", tva: 35000, ttc: 355000 }, justificatif: "facture-emise" }),
+  ligne({ ref: "F-2026-041", jour: "2026-10-20", libelle: "VIR MAIRIE DE CHOLET", sens: "entree", ttc: 378000, cle: "clients", compte: "411", facture: reglementDe(factures[1]!, "p41"), justificatif: "facture-emise" }),
+  ligne({ ref: "F-2026-042", jour: "2026-10-25", libelle: "VIR ROUX", sens: "entree", ttc: 100000, cle: "clients", compte: "411", facture: reglementDe(factures[2]!, "p42a"), justificatif: "facture-emise" }),
   ligne({ ref: "A 184", jour: "2026-10-28", libelle: "VIR SALAIRE OCTOBRE", sens: "sortie", ttc: 185000, cle: "salaires", compte: "421" }),
   ligne({ ref: "A 185", jour: "2026-10-30", libelle: "VIR LIVRET", sens: "entree", ttc: 50000, cle: "entreComptes", compte: "580" }),
 ];
 
-const registre = registreDesVentes(factures, "2026-10-01", "2026-10-31");
+const registre = registreDesVentes(factures, OCTOBRE);
 const entree = (autour: Partial<EntreeDuFec> = {}): EntreeDuFec => ({
   du: "2026-10-01",
   au: "2026-10-31",
@@ -341,6 +348,7 @@ async function main() {
   const garnier: FactureDuDossier = {
     numero: "F-2026-050",
     date: "2026-10-09",
+    emiseLe: null,
     client: "Mme Garnier",
     chantier: "Taille de haie",
     parTaux: [{ taux: "10.00", ht: 60000, tva: 6000 }],
@@ -348,12 +356,12 @@ async function main() {
     tva: 6000,
     ttc: 66000,
     avoirs: [],
-    paiements: [{ date: "2026-10-14", montant: 66000, especes: true }],
+    paiements: [{ id: "p50", date: "2026-10-14", saisiLe: null, montant: 66000, especes: true }],
   };
   const avecGarnier = [...factures, garnier];
   const depot = ligne({ ref: "A 186", jour: "2026-10-21", libelle: "VERSEMENT ESPECES", sens: "entree", ttc: 66000, cle: "especesDeposees", compte: "580" });
   const especes = ecrituresDuDossier(
-    entree({ ventes: registreDesVentes(avecGarnier, "2026-10-01", "2026-10-31").periode, lignes: [...lignes, depot], especes: encaissementsEnEspeces(avecGarnier, "2026-10-01", "2026-10-31") })
+    entree({ ventes: registreDesVentes(avecGarnier, OCTOBRE).periode, lignes: [...lignes, depot], especes: encaissementsEnEspeces(avecGarnier, OCTOBRE) })
   );
 
   await test("un paiement en espèces passe au journal de caisse, et sa TVA devient due", () => {
@@ -410,9 +418,87 @@ async function main() {
     );
     // Seuls les paiements en espèces de la période entrent en caisse.
     assert.deepEqual(
-      encaissementsEnEspeces(avecGarnier, "2026-10-01", "2026-10-31").map((x) => [x.jour, x.montant, x.facture.numero, x.facture.tva, x.facture.ttc]),
-      [["2026-10-14", 66000, "F-2026-050", 6000, 66000]]
+      encaissementsEnEspeces(avecGarnier, OCTOBRE).map((x) => [x.jour, x.montant, x.facture.numero, x.facture.tvaDue]),
+      [["2026-10-14", 66000, "F-2026-050", 6000]]
     );
+  });
+
+  // La TVA qu'un règlement rend due, aux encaissements : le FEC donne à la
+  // comptable la MÊME que l'écran TVA donne au patron (`entreesDuReleve`), au
+  // centime près. Deux calculs finiraient par donner deux déclarations.
+  const centimesEnTexte = (c: number) => (c / 100).toFixed(2);
+  const tvaDuReleve = (f: FactureDuDossier) =>
+    entreesDuReleve(
+      {
+        dateEmission: f.date,
+        totalHt: centimesEnTexte(f.ht),
+        totalTva: centimesEnTexte(f.tva),
+        totalTtc: centimesEnTexte(f.ttc),
+        avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, ht: centimesEnTexte(a.ht), tva: centimesEnTexte(a.tva), ttc: centimesEnTexte(a.ttc) })),
+      },
+      f.paiements.map((p) => ({ date: p.date, montant: centimesEnTexte(p.montant) })),
+      "encaissements"
+    ).reduce((s, e) => s + Math.round(Number(e.tva) * 100), 0);
+  const tvaRendueDue = (ecritures: readonly { compte: string; credit: number; journal: string }[]) =>
+    ecritures.filter((x) => x.compte === "44571" && x.journal !== "VT").reduce((s, x) => s + x.credit, 0);
+
+  await test("une facture payée en trois fois rend due exactement sa TVA, celle de l'écran TVA", () => {
+    const enTrois: FactureDuDossier = {
+      numero: "F-2026-060",
+      date: "2026-10-02",
+      emiseLe: null,
+      client: "Mme Perrin",
+      chantier: null,
+      parTaux: [{ taux: "20.00", ht: 83333, tva: 16667 }],
+      ht: 83333,
+      tva: 16667,
+      ttc: 100000,
+      avoirs: [],
+      paiements: [
+        { id: "p1", date: "2026-10-05", saisiLe: null, montant: 33333, especes: true },
+        { id: "p2", date: "2026-10-12", saisiLe: null, montant: 33333, especes: true },
+        { id: "p3", date: "2026-10-19", saisiLe: null, montant: 33334, especes: true },
+      ],
+    };
+    const registreEnTrois = registreDesVentes([enTrois], OCTOBRE);
+    const ecr = ecrituresDuDossier(entree({ ventes: registreEnTrois.periode, lignes: [], especes: encaissementsEnEspeces([enTrois], OCTOBRE) }));
+    assert.equal(tvaDuReleve(enTrois), 16667, "l'écran TVA solde la facture au centime");
+    assert.equal(tvaRendueDue(ecr), 16667, "le FEC rend due une autre TVA que l'écran TVA");
+    const enAttente = ecr.filter((x) => x.compte === "44574").reduce((s, x) => s + x.credit - x.debit, 0);
+    assert.equal(enAttente, 0, "une facture soldée laisse de la TVA en attente");
+  });
+
+  await test("un virement plus grand que ce qui restait dû ne rend due que la TVA du règlement noté", () => {
+    // Le client vire 1 000 € ; il ne restait que 900 € : le patron en note 900
+    // (`montantANoter`), les 100 € de trop restent au crédit du client.
+    const surpaye: FactureDuDossier = {
+      numero: "F-2026-061",
+      date: "2026-10-02",
+      emiseLe: null,
+      client: "M. Caron",
+      chantier: null,
+      parTaux: [{ taux: "20.00", ht: 75000, tva: 15000 }],
+      ht: 75000,
+      tva: 15000,
+      ttc: 90000,
+      avoirs: [],
+      paiements: [{ id: "p9", date: "2026-10-09", saisiLe: null, montant: 90000, especes: false }],
+    };
+    const vir = ligne({ ref: "F-2026-061", jour: "2026-10-09", libelle: "VIR CARON", sens: "entree", ttc: 100000, cle: "clients", compte: "411", facture: reglementDe(surpaye, "p9"), justificatif: "facture-emise" });
+    const ecr = ecrituresDuDossier(entree({ ventes: registreDesVentes([surpaye], OCTOBRE).periode, lignes: [vir], especes: [] }));
+    assert.equal(tvaRendueDue(ecr), tvaDuReleve(surpaye));
+    assert.equal(tvaRendueDue(ecr), 15000);
+    assert.equal(ecr.filter((x) => x.compte === "411" && x.journal === "BQ").reduce((s, x) => s + x.credit, 0), 100000, "le client est crédité de tout ce qu'il a viré");
+    assert.ok(ecrituresEquilibrees(ecr).ok);
+  });
+
+  await test("un virement dont le règlement a été retiré de la facture ne rend aucune TVA due", () => {
+    const retire: FactureDuDossier = { numero: "F-2026-062", date: "2026-10-02", emiseLe: null, client: "M. Gilles", chantier: null, parTaux: [{ taux: "20.00", ht: 50000, tva: 10000 }], ht: 50000, tva: 10000, ttc: 60000, avoirs: [], paiements: [] };
+    const vir = ligne({ ref: "F-2026-062", jour: "2026-10-09", libelle: "VIR GILLES", sens: "entree", ttc: 60000, cle: "clients", compte: "411", facture: reglementDe(retire, null), justificatif: "facture-emise" });
+    const ecr = ecrituresDuDossier(entree({ ventes: registreDesVentes([retire], OCTOBRE).periode, lignes: [vir], especes: [] }));
+    assert.equal(tvaRendueDue(ecr), tvaDuReleve(retire));
+    assert.equal(tvaRendueDue(ecr), 0);
+    assert.ok(ecrituresEquilibrees(ecr).ok);
   });
 
   console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

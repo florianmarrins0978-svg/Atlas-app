@@ -1,5 +1,7 @@
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
-import { jourComplet, jourEnMots } from "@/lib/pour-mon-comptable";
+import { fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, rienAArreter, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
+import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
+import { enEuros } from "@/lib/euros";
 
 /**
  * L'ACCÈS PERMANENT DU COMPTABLE — les règles, sans base ni écran.
@@ -141,4 +143,96 @@ function pourChercher(texte: string): string {
 export function clientsTrouves<T extends { entreprise: string }>(clients: readonly T[], saisie: string): T[] {
   const q = pourChercher(saisie);
   return q ? clients.filter((c) => pourChercher(c.entreprise).includes(q)) : [...clients];
+}
+
+// ─── Le dossier en cours, chez le comptable ──────────────────────────────────
+//
+// Sa demande du 15 décembre 2026 : *« ce qui serait bien, c'est qu'il puisse
+// avoir accès en temps réel au dossier comptable et voir l'évolution, pas
+// seulement au dossier arrêté »*. Sa planche du 8 décembre le dessinait déjà
+// (« Les mois en cours », `appli/soignee/comptable-acces.html`) : elle le
+// regarde au fil des jours, marqué « peut encore changer », rangé en Ventes,
+// Achats et frais, Banque ; il ne se télécharge qu'une fois arrêté, sans quoi
+// une copie prise avant deviendrait fausse chez elle sans qu'elle le sache.
+
+/** Les trois rangées du dossier en cours, dans l'ordre de sa planche. */
+export const RANGEES_EN_COURS = [
+  { cle: "ventes", nom: "Ventes", icone: "facture" },
+  { cle: "achats", nom: "Achats et frais", icone: "carte" },
+  { cle: "banque", nom: "Banque", icone: "banque" },
+] as const;
+export type RangeeEnCours = (typeof RANGEES_EN_COURS)[number]["cle"];
+
+export function estUneRangee(valeur: unknown): valeur is RangeeEnCours {
+  return RANGEES_EN_COURS.some((r) => r.cle === valeur);
+}
+
+/** Une ligne du relevé telle que le dossier en cours la lit : le serveur dit si elle attend sa pièce (`ligneAJustifier`). */
+export type LigneEnCours = PieceDeLaLigne & { id: string; jour: string; montant: string; libelle: string; contrepartie: string | null; aJustifier: boolean };
+
+/** Un rang d'une rangée : son nom, sa date et ce qui la porte, son montant. */
+export type RangDuCabinet = { cle: string; nom: string; situation: string; montant: string; sansPiece: boolean };
+
+const minuscule = (t: string) => t.charAt(0).toLocaleLowerCase("fr-FR") + t.slice(1);
+const leJour = (jour: string) => `Le ${jourEnMots(jour)}`;
+const signe = (l: Pick<LigneEnCours, "sens" | "montant">) => `${l.sens === "entree" ? "+" : "\u2212"}${enEuros(l.montant)}`;
+
+/**
+ * Les trois rangées. **Les ventes sont celles du registre du dossier**
+ * (`registreDesVentes`, la période seule) et **la pièce d'une ligne porte le
+ * mot du lien privé** (`motDeLaPiece`) : ce qu'elle lit en cours est ce
+ * qu'elle recevra à l'arrêt, sous les mêmes noms.
+ */
+export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; ventes: readonly RangDuRegistre[] }): Record<RangeeEnCours, RangDuCabinet[]> {
+  const ventes = a.ventes.map((r) => ({
+    cle: `${r.genre}-${r.numero}`,
+    nom: `${r.genre === "avoir" ? "Avoir" : "Facture"} n\u00b0\u00a0${r.numero}`,
+    situation: `${leJour(r.date)}, ${r.client}.`,
+    montant: `${r.ttc < 0 ? "\u2212" : ""}${enEuros(Math.abs(r.ttc) / 100)}`,
+    sansPiece: false,
+  }));
+  const achats = a.lignes
+    .filter((l) => l.sens === "sortie" && ((l.justification === "ticket" && l.ticket) || (l.justification === "facture" && l.factureRecue) || (l.justification === "facture_hors_atlas" && l.pieceJointe)))
+    .map((l) => {
+      const fournisseur = fournisseurDeLaPiece(l);
+      return { cle: l.id, nom: `${motDeLaPiece(l)}${fournisseur ? ` ${fournisseur}` : ""}`, situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false };
+    });
+  const banque = a.lignes.map((l) => {
+    const fournisseur = fournisseurDeLaPiece(l);
+    return {
+      cle: l.id,
+      nom: l.libelle || l.contrepartie || "Ligne sans libellé",
+      situation: l.aJustifier ? `${leJour(l.jour)}, sans pièce.` : `${leJour(l.jour)}, ${minuscule(motDeLaPiece(l))}${fournisseur ? ` ${fournisseur}` : ""}.`,
+      montant: signe(l),
+      sansPiece: l.aJustifier,
+    };
+  });
+  return { ventes, achats, banque };
+}
+
+const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;
+
+/** La ligne sous le nom d'une rangée : « 3 factures, 1 avoir. », « 12 lignes, 2 sans pièce. » */
+export function situationDeLaRangee(cle: RangeeEnCours, rangs: readonly RangDuCabinet[]): string {
+  if (cle === "ventes") {
+    const avoirs = rangs.filter((r) => r.cle.startsWith("avoir-")).length;
+    const factures = rangs.length - avoirs;
+    if (!rangs.length) return "Aucune facture pour l\u2019instant.";
+    return `${pluriel(factures, "facture", "factures")}${avoirs ? `, ${pluriel(avoirs, "avoir", "avoirs")}` : ""}.`;
+  }
+  if (cle === "achats") return rangs.length ? `${pluriel(rangs.length, "pièce", "pièces")}.` : "Aucune pièce pour l\u2019instant.";
+  if (!rangs.length) return "Aucune ligne pour l\u2019instant.";
+  const sans = rangs.filter((r) => r.sansPiece).length;
+  if (rangs.length === 1) return sans ? "1 ligne, sans pièce." : "1 ligne, justifiée.";
+  return `${rangs.length} lignes, ${sans ? `${sans} sans pièce` : "toutes justifiées"}.`;
+}
+
+/**
+ * La ligne « En cours » chez son client : depuis quand. Un dossier arrêté le
+ * jour même laisse un dossier en cours qui commence demain ; il peut pourtant
+ * porter déjà ce qui a été saisi le soir même (`dansLeDossier`), donc il ne se
+ * dit pas vide : il dit quand il commence, comme chez le patron.
+ */
+export function situationDuDossierEnCours(p: { du: string; au: string }): string {
+  return rienAArreter({ du: p.du, aujourdhui: p.au }) ? `Prochain dossier à partir du ${jourComplet(p.du)}.` : `Depuis le ${jourComplet(p.du)}.`;
 }

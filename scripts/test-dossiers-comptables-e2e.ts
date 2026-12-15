@@ -6,6 +6,7 @@ import { allerALAnnee } from "./_choix-annee";
 import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
+import { jourEnMots } from "../src/lib/pour-mon-comptable";
 
 /**
  * POUR MON COMPTABLE, LOT 3 — arrêter le dossier, et « Mes dossiers justifiés ».
@@ -17,7 +18,8 @@ import { fichierDemandeALaVisionneuse } from "../src/lib/visionneuse-pdf";
  *   1. tant qu'une ligne attend sa pièce, « Arrêter et ranger » n'est pas
  *      proposé, et l'écran dit combien attendent ;
  *   2. le premier dossier demande son début, se range, et mène à Mes dossiers ;
- *   3. le dossier suivant part du lendemain, sans demander de début ;
+ *   3. arrêté au jour même, rien ne s'arrête avant demain ; le dossier suivant
+ *      part du lendemain, sans demander de début ;
  *   4. Ouvrir sert le PDF, Télécharger le donne à garder ;
  *   5. le bilan du comptable s'ajoute, s'ouvre et se retire ;
  *   6. le menu Année retrouve un dossier d'une autre année ;
@@ -186,11 +188,34 @@ async function main() {
     assert.match(await page.locator("body").innerText(), /Gardés dix ans avec leur bilan, puis effacés\./);
   });
 
-  await test("le dossier suivant part du lendemain, sans demander de début", async () => {
+  // Sa capture du 15 décembre 2026 : arrêté au jour même, le bouton ouvrait
+  // « du 16 décembre au 15 décembre », et l'aperçu refusait.
+  await test("arrêté au jour même, rien ne s'arrête avant demain", async () => {
     await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
-    assert.match(await page.locator("main, body").first().innerText(), /Dossier en cours depuis le/);
-    await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
-    assert.equal(await carte.locator('[data-atlas="date-debut"]').count(), 0);
+    assert.match(await page.locator("main, body").first().innerText(), new RegExp(`Prochain dossier à partir du ${jourEnMots(jour(1))}`));
+    const bouton = carte.locator('[data-atlas="arreter-mon-dossier"]');
+    assert.equal(await bouton.getAttribute("aria-disabled"), "true");
+    assert.equal((await carte.locator('[data-atlas="arret-pas-encore"]').innerText()).trim(), `Possible à partir du ${jourEnMots(jour(1))}.`);
+    // Forcé : Playwright attend sinon un bouton actif, et c'est justement
+    // l'appui du patron sur le bouton grisé qu'il faut éprouver.
+    await bouton.click({ force: true });
+    assert.equal(await carte.locator('[data-atlas="date-arret"]').count(), 0, "le bouton grisé a ouvert les dates");
+    assert.equal(await carte.locator('[data-atlas="voir-le-dossier"]').count(), 0);
+  });
+
+  await test("le dossier suivant part du lendemain, sans demander de début", async () => {
+    // Le dossier rangé finit hier, le temps de ce cas : le suivant commence
+    // aujourd'hui, et peut s'arrêter.
+    await pool.query(`UPDATE dossiers_comptables SET au = $2 WHERE entreprise_id = $1`, [entreprise, hier]);
+    try {
+      await page.goto(`${BASE}/termines/comptable`, { waitUntil: "networkidle" });
+      assert.match(await page.locator("main, body").first().innerText(), /Dossier en cours depuis le/);
+      await carte.locator('[data-atlas="arreter-mon-dossier"]').click();
+      await carte.locator('[data-atlas="date-arret"]').waitFor();
+      assert.equal(await carte.locator('[data-atlas="date-debut"]').count(), 0);
+    } finally {
+      await pool.query(`UPDATE dossiers_comptables SET au = $2 WHERE entreprise_id = $1`, [entreprise, aujourdhui]);
+    }
   });
 
   await test("Ouvrir mène à la visionneuse d'Atlas, Télécharger fait descendre le PDF", async () => {
