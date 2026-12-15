@@ -561,6 +561,24 @@ export function fenetreDuDossierRange(d: Arret, arrets: readonly Arret[]): Fenet
 }
 
 /**
+ * Le dossier arrêté qui a reçu cette ligne à son arrêt, ou rien. Ce qui est
+ * arrivé après, même daté d'un jour arrêté, appartient au suivant.
+ */
+export function arretQuiRange<A extends Arret>(arrets: readonly A[], jour: string, saisiLe: Date | null): A | null {
+  return arrets.find((d) => dansLeDossier(fenetreDuDossierRange(d, arrets), jour, saisiLe)) ?? null;
+}
+
+/**
+ * Une ligne d'un dossier arrêté ne se retouche plus (le 15 décembre 2026) : son
+ * comptable a le PDF, et la relecture du dossier doit rester ce PDF. Sauf celle
+ * qu'il a rejetée : c'est lui qui demande la correction, et elle lui revient
+ * « corrigée » (`etatDeVerification`) tant qu'il ne l'a pas revue.
+ */
+export function ligneFigee(rangee: boolean, verdict: VerdictDuComptable | null): boolean {
+  return rangee && verdict !== "rejete";
+}
+
+/**
  * D'où se cherchent les tickets d'un dossier : cinq jours avant sa ligne la
  * plus ancienne. Un achat du 30 septembre peut passer à la banque le
  * 2 octobre ; une ligne arrivée en retard porte un jour d'avant le dossier.

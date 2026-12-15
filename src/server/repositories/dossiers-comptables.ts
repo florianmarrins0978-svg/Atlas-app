@@ -2,7 +2,7 @@ import { asc, desc, eq, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { bilansComptables, dossiersComptables, mouvementsBancaires } from "../db/schema";
-import { dansLeDossier, fenetreDuDossierEnCours, fenetreDuDossierRange, type Arret, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
+import { arretQuiRange, dansLeDossier, fenetreDuDossierEnCours, fenetreDuDossierRange, type Arret, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import type { Ctx } from "./context";
 
 /**
@@ -28,6 +28,12 @@ export async function lireDossierEnCours(tx: DbOrTx, maintenant: Date): Promise<
 /** Le dossier en cours : du lendemain du dernier arrêt jusqu'à aujourd'hui, et ce qui est arrivé en retard depuis cet arrêt. */
 export async function dossierEnCours(ctx: Ctx, maintenant: Date): Promise<FenetreDuDossier & { premier: boolean }> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireDossierEnCours(tx, maintenant));
+}
+
+/** Le dossier arrêté qui a reçu ce jour, saisi à cet instant (`arretQuiRange`), ou rien. */
+export async function dossierQuiRange(tx: DbOrTx, jour: string, saisiLe: Date | null): Promise<string | null> {
+  const arrets = await tx.select({ id: dossiersComptables.id, du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe }).from(dossiersComptables);
+  return arretQuiRange(arrets, jour, saisiLe)?.id ?? null;
 }
 
 /** Un dossier rangé tel qu'il a été arrêté (`fenetreDuDossierRange`) : relu, il garde ses lignes. */

@@ -36,6 +36,8 @@ import {
   justesDAbord,
   ticketsPerdusEnMots,
   totalSigne,
+  arretQuiRange,
+  ligneFigee,
   type LigneDuDossier,
 } from "../src/lib/pour-mon-comptable";
 import { CHARTES, contraste } from "../src/lib/chartes";
@@ -501,6 +503,27 @@ test("les totaux d'un relevé se comptent en centimes, entrées et sorties à pa
     { montant: "500.00", sens: "entree" },
   ]);
   assert.deepEqual(t, { entrees: 50000, sorties: 6270 });
+});
+
+// Le 15 décembre 2026 : ce qu'un dossier arrêté a reçu ne se retouche plus,
+// sauf la ligne que son comptable a rejetée.
+test("le dossier qui range une ligne : celui qui l'a reçue à son arrêt, jamais le suivant", () => {
+  const janvier = { id: "jan", du: "2026-01-01", au: "2026-01-31", arreteLe: new Date("2026-02-05T10:00:00Z") };
+  const fevrier = { id: "fev", du: "2026-02-01", au: "2026-02-28", arreteLe: new Date("2026-03-04T10:00:00Z") };
+  const arrets = [janvier, fevrier];
+  assert.equal(arretQuiRange(arrets, "2026-01-20", new Date("2026-01-21T08:00:00Z"))?.id, "jan");
+  // Datée de janvier, saisie après son arrêt : elle va au dossier de février.
+  assert.equal(arretQuiRange(arrets, "2026-01-20", new Date("2026-02-10T08:00:00Z"))?.id, "fev");
+  // Saisie après le dernier arrêt : elle est dans l'en cours, aucun ne la range.
+  assert.equal(arretQuiRange(arrets, "2026-02-20", new Date("2026-03-05T08:00:00Z")), null);
+  assert.equal(arretQuiRange([], "2026-01-20", new Date("2026-01-21T08:00:00Z")), null);
+});
+
+test("une ligne rangée est figée, sauf si le comptable l'a rejetée", () => {
+  assert.equal(ligneFigee(false, null), false);
+  assert.equal(ligneFigee(true, null), true);
+  assert.equal(ligneFigee(true, "valide"), true);
+  assert.equal(ligneFigee(true, "rejete"), false);
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

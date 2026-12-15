@@ -4,7 +4,8 @@ import { pool } from "../src/server/db/client";
 import { withEntreprise } from "../src/server/db/with-entreprise";
 import * as entreprisesRepo from "../src/server/repositories/entreprises";
 import { ajouterMouvements, confirmerLaLigneRecue, type MouvementEnBase } from "../src/server/repositories/banque";
-import { marquerTicketPerdu, lignesDuReleve, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { delier, marquerTicketPerdu, lignesDuReleve, poserCategorie, poserMotif } from "../src/server/repositories/pour-mon-comptable";
+import { categoriesDuSens } from "../src/lib/categories-comptables";
 import { ajouterBilan, dossierEnCours, fichierDuBilan, fichierDuDossier, listerDossiers, rangerDossier, retirerBilan } from "../src/server/repositories/dossiers-comptables";
 import { arreterLeDossier, composerLeDossier, type DossierCompose } from "../src/server/dossier-comptable";
 import { enIso885915 } from "../src/lib/fec-import";
@@ -326,6 +327,41 @@ async function main() {
     // Le dossier arrêté, relu, ne compte que ce qu'il a reçu.
     const [range] = await listerDossiers(tard);
     assert.equal(range!.lignes, 1, "le dossier arrêté s'approprie la ligne arrivée après lui");
+  });
+
+  // Trouvé le 15 décembre 2026 en vérifiant l'aspect comptable à sa demande :
+  // aucune action serveur ne refusait de retoucher une ligne d'un dossier
+  // arrêté. Déliée ou recatégorisée après coup, elle aurait changé la relecture
+  // du dossier par son comptable, sans changer le PDF qu'il a reçu, et sans
+  // entrer au dossier suivant. Seul un rejet du comptable la rouvre
+  // (`test-verification-comptable-db.ts`).
+  await test("une ligne d'un dossier arrêté ne se retouche plus ; arrivée après lui, datée d'avant, oui", async () => {
+    const fige = await contexte("fige");
+    const aujourdhui = jourIso(new Date());
+    const hier = veilleDe(aujourdhui);
+    await ajouterMouvements(fige, [sortie("FIGE-RANGEE", hier, "12.00")]);
+    const [rangee] = await lignesDuReleve(fige, hier, hier);
+    assert.equal((await marquerTicketPerdu(fige, rangee!.id)).ok, true);
+    const arret = await arreterLeDossier(fige, { du: hier, au: aujourdhui, maintenant: new Date() });
+    assert.equal(arret.ok, true, JSON.stringify(arret));
+
+    const refuse = /dossier arrêté/;
+    for (const [geste, r] of [
+      ["délier", await delier(fige, rangee!.id)],
+      ["la catégorie", await poserCategorie(fige, rangee!.id, categoriesDuSens("sortie")[0]!)],
+      ["un motif", await poserMotif(fige, rangee!.id, "fournisseur")],
+    ] as const) {
+      assert.equal(r.ok, false, `${geste} a retouché une ligne d'un dossier arrêté`);
+      assert.match((r as { raison: string }).raison, refuse);
+    }
+    const [relue] = await lignesDuReleve(fige, hier, hier);
+    assert.equal(relue!.justification, "ticket_perdu", "la ligne rangée a changé malgré le refus");
+
+    // Arrivée après l'arrêt, elle appartient au dossier suivant : elle se règle.
+    await ajouterMouvements(fige, [sortie("FIGE-TARD", hier, "7.00")]);
+    const tard = (await lignesDuReleve(fige, hier, hier)).find((l) => l.libelle === "CB FIGE-TARD")!;
+    assert.equal((await marquerTicketPerdu(fige, tard.id)).ok, true);
+    assert.equal((await delier(fige, tard.id)).ok, true, "une ligne du dossier suivant doit rester réglable");
   });
 
   // Trouvé le 15 décembre 2026 avec le FEC tiré au hasard

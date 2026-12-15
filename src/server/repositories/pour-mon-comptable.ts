@@ -1,13 +1,14 @@
 import { and, asc, eq, gt, gte, inArray, isNull, lte, min, or } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
-import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, virementsRecus } from "../db/schema";
+import { achatsTva, devisRecus, factures, mouvementsBancaires, societesAchat, verdictsComptable, virementsRecus } from "../db/schema";
 import type { NatureAchat } from "@/lib/achat-tva";
 import type { LigneImprimee } from "@/lib/ticket-imprime";
-import { checkUp, dansLeDossier, debutDesTickets, ecartDeMontant, estMotif, type Ecart, type FenetreDuDossier, type Justification, type Motif, type Verdict } from "@/lib/pour-mon-comptable";
+import { checkUp, dansLeDossier, debutDesTickets, ecartDeMontant, estMotif, ligneFigee, type Ecart, type FenetreDuDossier, type Justification, type Motif, type Verdict } from "@/lib/pour-mon-comptable";
 import { categoriesDuSens, estCleCompta, type CleCompta } from "@/lib/categories-comptables";
 import { natureDeLaCle } from "@/lib/type-de-fichier";
 import type { Ctx } from "./context";
+import { dossierQuiRange } from "./dossiers-comptables";
 
 /**
  * POUR MON COMPTABLE — les lignes du relevé et ce qui les justifie
@@ -286,6 +287,24 @@ function codeDeLErreur(err: unknown): string | undefined {
 
 type LigneEnBase = typeof mouvementsBancaires.$inferSelect;
 
+const LIGNE_ARRETEE = "Cette ligne est dans un dossier arrêté. Elle ne change plus, sauf si votre comptable la rejette.";
+
+/**
+ * `ligneFigee`, lue en base, là où passe chaque geste sur une ligne : le
+ * dossier arrêté qui l'a reçue, et le verdict qu'y a posé son comptable.
+ */
+async function estFigee(tx: DbOrTx, ligne: { id: string; jour: string; createdAt: Date }): Promise<boolean> {
+  const dossierId = await dossierQuiRange(tx, ligne.jour, ligne.createdAt);
+  const [verdict] =
+    dossierId === null
+      ? []
+      : await tx
+          .select({ verdict: verdictsComptable.verdict })
+          .from(verdictsComptable)
+          .where(and(eq(verdictsComptable.dossierId, dossierId), eq(verdictsComptable.mouvementId, ligne.id)));
+  return ligneFigee(dossierId !== null, verdict?.verdict ?? null);
+}
+
 /**
  * Pose une justification. `controle` lit la ligne, VERROUILLÉE, dans la même
  * transaction que l'écriture : entre les deux, rien ne peut changer le montant
@@ -303,6 +322,7 @@ async function poser(
       if (!ligne || (options.seulementSiLibre && ligne.justification !== null)) {
         return { ok: false as const, raison: "Cette ligne n'existe plus, ou elle est déjà justifiée." };
       }
+      if (await estFigee(tx, ligne)) return { ok: false as const, raison: LIGNE_ARRETEE };
       const refus = options.controle ? await options.controle(ligne, tx) : null;
       if (refus) return refus;
       await tx.update(mouvementsBancaires).set(valeurs).where(eq(mouvementsBancaires.id, mouvementId));
@@ -446,8 +466,13 @@ async function factureConfirmee(tx: DbOrTx, cle: string): Promise<boolean> {
  */
 export async function poserCategorie(ctx: Ctx, mouvementId: string, cle: CleCompta | null): Promise<Fait> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [ligne] = await tx.select({ sens: mouvementsBancaires.sens }).from(mouvementsBancaires).where(eq(mouvementsBancaires.id, mouvementId)).limit(1);
+    const [ligne] = await tx
+      .select({ id: mouvementsBancaires.id, sens: mouvementsBancaires.sens, jour: mouvementsBancaires.jour, createdAt: mouvementsBancaires.createdAt })
+      .from(mouvementsBancaires)
+      .where(eq(mouvementsBancaires.id, mouvementId))
+      .for("update");
     if (!ligne) return { ok: false, raison: "Cette ligne n'existe pas." };
+    if (await estFigee(tx, ligne)) return { ok: false, raison: LIGNE_ARRETEE };
     if (cle !== null && !categoriesDuSens(ligne.sens).includes(cle)) {
       return { ok: false, raison: ligne.sens === "sortie" ? "Cette catégorie va à l'argent qui entre." : "Cette catégorie va à l'argent qui sort." };
     }
