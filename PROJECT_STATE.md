@@ -1,5 +1,9 @@
 # État du projet
 
+## UN PRIX DE HAIE PAR ESSENCE (15 décembre 2026) : CODÉ SUR `claude/optimistic-darwin-q7n3dc`, BATTERIE EN ATTENTE DE SON « OUI »
+
+Sa demande : une catégorie par essence (« Photinia, 15 € du mètre linéaire »), le prix de photinia proposé à une haie de thuya tant que le thuya n'a pas le sien, et une catégorie neuve dès qu'il change le prix. Le devis apprend dans l'essence et dans le général, propose l'essence d'abord, et dit quand le prix est emprunté. Réglages, Mes prix : les catégories sous « Prix du mètre linéaire ». `ARCHITECTURE.md` §691. Règle pure verte (16 sur 16, rouge d'abord) ; types, lint et contrôles de garde verts ; suite base écrite, pas jouée (elle vide la base) ; écrans pas encore regardés (le serveur attend son accord). Niveau 3 : batterie entière avant `main`.
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026) : SUR `main` LE 11 DÉCEMBRE, BATTERIE SANS UNE ERREUR
 
 Sa demande : *« Faut 0 erreur ! »*. `test-devis-complet-e2e` lisait la base à heure fixe pendant que le devis enregistre ses cases l'une après l'autre : elle attend désormais en base ce qu'elle affirme (reproduit en ralentissant les envois, aucune case perdue). `test-main-oeuvre-sur-une-ligne-e2e` attendait une carte que sa règle des trois choix retenus ne montrait plus : `oublierLeChoixDeMainOeuvre` (`scripts/_main-oeuvre-e2e.ts`). `docs/rouges-du-devis-dans-la-batterie.md`.

@@ -15,6 +15,7 @@ import {
   casesDUneForme,
   casesParTranche,
   cellulesDeNature,
+  essenceDeCase,
   uniteDeAxe,
   uniteDeCaseUnique,
   type Axes,
@@ -351,8 +352,22 @@ function Grille(p: PropsGrille) {
   );
 
   if (nature.forme === "une-case") {
+    const unite = uniteDeCaseUnique(nature) ?? undefined;
+    // **Les catégories de la haie, sous le prix général** (sa demande du
+    // 15 décembre 2026 : *« Photinia, 15 € du mètre linéaire »*). Elles naissent
+    // des devis et n'existent que par leur prix : la lire dans les cases posées
+    // suffit, et effacer son prix la fait partir. Le prix général garde sa
+    // place, en tête : c'est lui qu'il connaît.
+    const essences = [...cases.values()]
+      .filter((c) => c.nature === nature.cle)
+      .map((c) => ({ cle: c.cle, essence: essenceDeCase(c.cle) }))
+      .filter((c): c is { cle: string; essence: string } => c.essence !== null)
+      .sort((x, y) => x.essence.localeCompare(y.essence, "fr"));
     return (
-      <ul>{ligneCase(cellules[0].cle, cellules[0].libelle, nature.titre, undefined, uniteDeCaseUnique(nature) ?? undefined)}</ul>
+      <ul>
+        {ligneCase(cellules[0].cle, cellules[0].libelle, nature.titre, undefined, unite)}
+        {essences.map((e) => ligneCase(e.cle, e.essence, nature.titre, undefined, unite))}
+      </ul>
     );
   }
 

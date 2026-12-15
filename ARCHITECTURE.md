@@ -40219,3 +40219,52 @@ l'adresse de la porte s'ouvre ailleurs que sur sa machine
 (`ouvrableParLeClient`, comme le devis). Ouvert par la redirection de port,
 Cause enverrait un lien `localhost` au comptable (`TODO.md`).
 
+
+## §691 : Un prix de haie par essence, et le général pour ce qui n'en a pas
+
+**Sa demande du 15 décembre 2026**, devant « Tailler une haie, 15,00 € d'un
+devis » pris sur son devis de photinia : *« une taille de haie de Photinia et
+une taille de haie de cyprès ou de thuya ou de laurier ne sera sûrement pas le
+même prix. Donc ce qui serait bien, c'est qu'à chaque fois, il crée une
+catégorie. Photinia, 15 € du mètre linéaire. Et puis si un jour je fais un
+devis avec une haie de thuya, il peut me proposer le prix de Photinia. Mais si
+moi je change et que je mets 20 €, il recréera une catégorie. »*
+
+| case | ce qu'elle porte |
+|---|---|
+| `ml|Photinia` | le prix de SON essence, né du premier prix de haie qu'il écrit sur un devis qui la nomme |
+| `ml` | le général : le dernier prix de haie écrit sur un devis, ou celui qu'il a posé à la main |
+
+**Le devis propose** le prix de l'essence, sinon le général, et dit lequel
+(« de la catégorie Photinia », « Thuya n'a pas encore le sien »). Une essence
+sans prix n'emprunte **jamais** celui d'une autre : choisir laquelle lui
+ressemble serait deviner. **Un devis apprend** dans la case de l'essence et
+dans le général ; un général posé à la main ne bouge pas (`setWhere` de
+`poserPrixGrille`, inchangé).
+
+**L'essence vient de `prestations.espece`**, que la dictée remplit quand il la
+prononce, lue dans les seuls travaux de la ligne (`prestationsDeLaLigne`), et
+parmi eux ceux de nature haie. Deux essences sur une ligne : aucune. Jamais une
+lecture du libellé (`comparabilite-prix.ts`, même règle). « Thuyas » et
+« thuya » sont la même catégorie (`cleEssence` : accents, casse, pluriel par
+mot) ; la case garde le mot du premier devis.
+
+**Pourquoi l'essence vit dans la clé de la case**, sans colonne ni axe : une
+catégorie n'existe que par son prix. L'effacer dans les réglages efface la
+ligne, donc la catégorie. Pas de migration, donc rien à étendre puis
+contracter. `celluleDeNature` reconnaît une clé `ml|…` sous la seule grille de
+la haie, et seulement si elle est exactement celle que `celluleEssence`
+fabrique : une clé forgée (« ml|photinia », « ml|A|B », 200 caractères)
+n'écrit nulle part.
+
+**Écarté** : une liste fermée d'essences dans le code (elle manquerait
+l'éléagnus de quelqu'un, et l'appli sert tous les artisans) ; un axe « essence »
+dans `tranches_grille` (une migration et toutes les signatures des axes pour un
+mot que la clé porte déjà) ; retrouver après coup l'essence de ses devis passés
+(rien n'est réécrit dans sa base : la catégorie naît au prochain prix touché).
+
+À l'écran, les catégories se lisent sous « Prix du mètre linéaire », au même
+dessin que les autres cases, par ordre alphabétique ; la ligne générale garde
+sa place et son texte. Suites : `test-haie-par-essence.ts` (vue rouge avant la
+règle), `test-haie-par-essence-db.ts` (son exemple dans l'ordre, par la ligne
+du devis).

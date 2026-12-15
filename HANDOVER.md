@@ -1,5 +1,9 @@
 # Reprendre le travail
 
+## UN PRIX DE HAIE PAR ESSENCE (15 décembre 2026) : SUR SA BRANCHE, BATTERIE À LANCER SUR SON « OUI »
+
+Lot sur `claude/optimistic-darwin-q7n3dc`. La règle : `src/lib/grille-prix.ts`, section « La haie, essence par essence » (`cleEssence`, `celluleEssence`, `prixDeHaie`, `casesDeHaieAApprendre`, `essenceDesPrestations`) ; branchée dans `apprendre-grille.ts` (branche haie), `proposition-prix.ts` (`prixDeLaHaie`, `dOuVientLePrixDeLaHaie`) et `GrillesPrixClient.tsx` (forme une-case). **Reste à faire, dans l'ordre, sur son accord** : `npm run verifier:avant-livraison` (niveau 3, argent) ; regarder `/reglages/prix` et le devis d'une haie (`npm run voir`) ; pousser sur `main`. Sa base garde son « Prix du mètre linéaire » à 15 € : la catégorie Photinia naîtra au prochain prix de haie de photinia qu'il touchera sur un devis (rien n'est réécrit chez lui). `ARCHITECTURE.md` §691.
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026)
 
 Deux règles pour les suites du devis (`docs/rouges-du-devis-dans-la-batterie.md`) :

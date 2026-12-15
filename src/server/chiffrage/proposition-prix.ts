@@ -37,10 +37,12 @@ import {
 import { quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
 import {
   CELLULE_GRUMES,
-  CELLULE_HAIE,
   celluleAbattage,
   celluleDessouchage,
+  celluleEssence,
   celluleFendage,
+  essenceDesPrestations,
+  prixDeHaie,
   prixDuFendage,
   type Cellule,
   type NatureGrille,
@@ -1469,13 +1471,22 @@ async function prixDesGrumes(
   };
 }
 
-/** La haie : un prix au mètre linéaire, multiplié par la longueur. */
+/**
+ * La haie : un prix au mètre linéaire, multiplié par la longueur.
+ *
+ * **Le prix de SON essence d'abord** (sa demande du 15 décembre 2026), le
+ * général sinon : c'est son « il peut me proposer le prix de Photinia ». Le
+ * calcul dit lequel des deux a servi, pour qu'un prix emprunté ne se lise pas
+ * comme le sien (`prixDeHaie`).
+ */
 async function prixDeLaHaie(
   ctx: Ctx,
   mesures: MesuresResolues,
   ligne: LigneVendable
 ): Promise<PrixLigne> {
-  const auMetre = (await prixConnusDe(ctx, "haie")).get(CELLULE_HAIE);
+  const espece = essenceDesPrestations(ligne.prestations);
+  const trouve = prixDeHaie(espece, await prixConnusDe(ctx, "haie"));
+  const auMetre = trouve?.prix;
   // Même contrat que partout : la colonne d'abord, le libellé ensuite, et
   // aucun arbitrage quand les deux divergent — la mesure reste alors inconnue,
   // et la réserve posée plus haut dit au patron laquelle corriger.
@@ -1511,11 +1522,27 @@ async function prixDeLaHaie(
     calcul: [
       {
         libelle: "Taille de haie",
-        detail: `${longueur} ml × ${auMetre} € = ${montant.toFixed(2)} €, votre prix au mètre linéaire.`,
+        detail: `${longueur} ml × ${auMetre} € = ${montant.toFixed(2)} €, ${dOuVientLePrixDeLaHaie(trouve?.essence ?? null, espece)}`,
       },
     ],
     donneesManquantes: [],
   };
+}
+
+/**
+ * D'où vient le prix au mètre de la haie, en une fin de phrase.
+ *
+ * Trois cas, et le devis doit dire lequel : sa catégorie, le général faute de
+ * catégorie pour l'essence dite, le général pour une haie sans essence. Le nom
+ * de l'essence s'écrit tel que sa case le porte ; aucun article (« du », « de
+ * la ») ne se devine.
+ */
+function dOuVientLePrixDeLaHaie(essenceDuPrix: string | null, especeDite: string | null): string {
+  if (essenceDuPrix) return `votre prix au mètre linéaire de la catégorie ${essenceDuPrix}.`;
+  const nom = especeDite ? celluleEssence(especeDite)?.libelle : null;
+  return nom
+    ? `votre prix général au mètre linéaire : ${nom} n'a pas encore le sien.`
+    : "votre prix au mètre linéaire.";
 }
 
 /** Le prix d'une case, quand elle existe et qu'elle est remplie. */

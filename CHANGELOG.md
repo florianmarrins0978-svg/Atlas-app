@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-15
 
+- **Un prix de haie par essence** (sa demande du 15 décembre, devant « Tailler une haie, 15,00 € d'un devis » pris sur un photinia). Le prix qu'il écrit sur une haie dont il a dit l'essence crée sa catégorie (« Photinia, 15 € ») et devient aussi le prix général ; une essence sans catégorie se voit proposer le général, et le devis le dit (« Thuya n'a pas encore le sien ») ; un prix changé crée la sienne. Une essence n'emprunte jamais le prix d'une autre. « Thuyas » retrouve « Thuya ». Les catégories se lisent dans Réglages, Mes prix, sous le prix général ; effacer un prix retire sa catégorie. Aucune migration (l'essence vit dans la clé de la case). `ARCHITECTURE.md` §691. Suites : `test-haie-par-essence.ts` (rouge avant la règle, verte après), `test-haie-par-essence-db.ts` écrite. Niveau 3 (devis) : batterie en attente de son accord.
 - **Bridge, plateforme agréée, Pennylane : aucun agrément pour Cause** (sa question du 15 décembre, sur l'avis d'un comptable). Lu : les conditions de Bridge (l'artisan contracte avec Perspecteev et désigne Cause « Tiers Utilisateur »), l'ACPR sur les agents, les fiches des impôts (une solution compatible n'est pas immatriculée), l'aide de Pennylane (sa banque passe par Powens ou Bridge). Évite de croire qu'il faut une licence pour mettre Cause en ligne, ou qu'il faut Pennylane pour l'éviter. `docs/bridge-pdp-pennylane-conformite.md`.
 
 ## 2026-12-14
