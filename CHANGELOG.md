@@ -8,6 +8,7 @@ Format : le plus récent en tête.
 ---
 ## 2026-12-15
 
+- **Lier des lignes garde leur mise en forme** (sa capture du 15 décembre : « Cyprès : » en gras sur sa ligne, en texte simple dans le forfait). `forfaitDesLignes` ne rendait que le texte des tâches ; il recoud maintenant leur forme dans l'ordre (gras, couleur, police, listes), chaque tâche rognée avec sa forme (`rognerLaForme`), et le texte gagne comme partout (`formeDuLibelle`). Devis et facture l'écrivent sur le forfait ; « Délier » rendait déjà la forme de chaque ligne. Vu rouge d'abord : `test-lier-en-forfait.ts` (7 cas rouges sur l'ancien code, verts après) ; un cas neuf dans `test-lier-en-forfait-db.ts` et `test-lier-en-forfait-facture-db.ts`, pas encore joué. Niveau 3 (devis, facture) : batterie à jouer sur son « oui ».
 - **Bridge, plateforme agréée, Pennylane : aucun agrément pour Cause** (sa question du 15 décembre, sur l'avis d'un comptable). Lu : les conditions de Bridge (l'artisan contracte avec Perspecteev et désigne Cause « Tiers Utilisateur »), l'ACPR sur les agents, les fiches des impôts (une solution compatible n'est pas immatriculée), l'aide de Pennylane (sa banque passe par Powens ou Bridge). Évite de croire qu'il faut une licence pour mettre Cause en ligne, ou qu'il faut Pennylane pour l'éviter. `docs/bridge-pdp-pennylane-conformite.md`.
 
 ## 2026-12-14

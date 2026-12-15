@@ -1544,6 +1544,7 @@ export async function lierEnForfaitSurLaFacture(
         entrepriseId: ctx.entrepriseId,
         factureId,
         libelle: forfait.libelle,
+        miseEnForme: forfait.miseEnForme,
         quantite: forfait.quantite,
         prixUnitaire: forfait.prixUnitaire,
         montant: montantDeLaLigne(forfait.quantite, forfait.prixUnitaire),

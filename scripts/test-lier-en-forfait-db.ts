@@ -78,6 +78,24 @@ async function main() {
     assert.deepEqual(fait.ok && fait.ecrites, [f.id]);
   });
 
+  await essai("lier : le gras d'une ligne reste en gras sur le forfait, délier le rend à sa ligne", async () => {
+    // Sa capture du 15 décembre 2026 : « Cyprès : » en gras, perdu au forfait.
+    const c = await chantiersRepo.creerChantier(ctx, { nom: "Mise en forme" });
+    const forme = { blocs: [{ bouts: [{ texte: "Cyprès :", gras: true }] }, { bouts: [{ texte: "Abattage des trois cyprès" }] }] };
+    const cypres = await prixRepo.ajouterLignePrix(ctx, c.id, "Cyprès :\nAbattage des trois cyprès", "800.00", { miseEnForme: forme });
+    const chene = await prixRepo.ajouterLignePrix(ctx, c.id, "Abattage d'un chêne mort", "200.00");
+    const fait = await prixRepo.lierEnForfait(ctx, c.id, [cypres.id, chene.id], "20.00");
+    assert.ok(fait.ok, !fait.ok ? fait.raison : "");
+    const [f] = await lignesDe(c.id);
+    assert.equal(f.libelle, "Cyprès :\nAbattage des trois cyprès\nAbattage d'un chêne mort");
+    assert.deepEqual(f.miseEnForme, { blocs: [...forme.blocs, { bouts: [{ texte: "Abattage d'un chêne mort" }] }] });
+    const rendu = await prixRepo.delierLeForfait(ctx, c.id, f.id);
+    assert.ok(rendu.ok, !rendu.ok ? rendu.raison : "");
+    const [revenue, simple] = await lignesDe(c.id);
+    assert.deepEqual(revenue.miseEnForme, forme);
+    assert.equal(simple.miseEnForme, null);
+  });
+
   await essai("le devis du client garde son total et sa main d'œuvre, au centime", async () => {
     const { c, taille, evacuation, mo } = await unDevis("Devis du client");
     const avant = await devisRepo.getOuCreerDevisBrouillon(ctx, c.id);
