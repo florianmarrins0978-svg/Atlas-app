@@ -17,7 +17,7 @@ export const lireClients: Outil = {
   nom: "LireClients",
   description:
     "Liste les clients de l'entreprise avec leur identifiant, leur téléphone, leur e-mail, leur adresse et le " +
-    "canal convenu (SMS ou e-mail). Filtre sur un bout du nom. À utiliser avant de proposer une correction " +
+    "canal convenu (SMS, e-mail ou WhatsApp). Filtre sur un bout du nom. À utiliser avant de proposer une correction " +
     "de fiche client.",
   // `nom` est accepté comme `motCle` : les outils voisins emploient l'un ou
   // l'autre, et un modèle qui se trompe de champ perdait toute la réponse

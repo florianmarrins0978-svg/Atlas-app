@@ -130,6 +130,7 @@ import { sansAcompteAuDevis } from "@/lib/urssaf/branchement";
 import type { UrssafDuDevis } from "@/server/repositories/avance-immediate";
 import { phraseSousLaCase } from "@/lib/services-a-la-personne";
 import { preload } from "react-dom";
+import { parTelephone, type CanalClient } from "@/lib/canal-client";
 
 // **Le devis, seul sur sa page — et à l'image du papier.**
 //
@@ -294,7 +295,7 @@ type Props = {
    * du client, jamais sur le devis. L'origine, elle, est bâtie côté serveur —
    * composée dans le navigateur, elle diffèrerait de ce que le serveur a rendu.
    */
-  canalClient: "sms" | "email";
+  canalClient: CanalClient;
   origine: string;
   adresseChantier: string;
   lignesInitiales: Ligne[];
@@ -2866,7 +2867,7 @@ export default function DevisCompletClient(props: Props) {
             chemin: envoi.lien,
             origine: props.origine,
             canalClient: envoi.canal,
-            clientTelephone: envoi.canal === "sms" ? envoi.destinataire ?? "" : client.telephone,
+            clientTelephone: parTelephone(envoi.canal) ? envoi.destinataire ?? "" : client.telephone,
             clientEmail: envoi.canal === "email" ? envoi.destinataire ?? "" : client.email,
             clientNom: client.nom,
             clientCivilite: client.civilite,

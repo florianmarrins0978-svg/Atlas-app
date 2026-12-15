@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { espacerNumero, numeroEnregistre, telephoneLu } from "../src/lib/numero-telephone";
+import { espacerNumero, numeroEnregistre, numeroInternational, telephoneLu } from "../src/lib/numero-telephone";
 
 // **« Les dix chiffres à la suite, avec les bons espaces »** — sa demande du
 // 21 août 2026. Devant le client, on ne s'arrête pas toutes les deux touches.
@@ -134,6 +134,44 @@ cas("une case vide n'est pas une faute", () => {
 cas("l'international se lit s'il porte de 8 à 15 chiffres, intact", () => {
   assert.equal(telephoneLu("+32 475 12 34 56"), "+32 475 12 34 56");
   assert.equal(telephoneLu("+33 85"), null);
+});
+
+console.log("\n=== Le numéro que WhatsApp attend : l'indicatif, sans le zéro ===\n");
+
+// WhatsApp n'ouvre une conversation que sur un numéro international. Un
+// « 06… » laissé tel quel, ou un « 33 » collé devant un numéro de la Réunion,
+// ouvre une conversation avec personne, et il ne le voit que dans WhatsApp.
+
+cas("un numéro de métropole prend 33 et perd son zéro", () => {
+  assert.equal(numeroInternational("0679984514"), "33679984514");
+  assert.equal(numeroInternational("06 79 98 45 14"), "33679984514");
+  assert.equal(numeroInternational("01 23 45 67 89"), "33123456789");
+});
+
+cas("un numéro d'outre-mer prend l'indicatif de son département, jamais 33", () => {
+  assert.equal(numeroInternational("0690123456"), "590690123456"); // Guadeloupe
+  assert.equal(numeroInternational("0590123456"), "590590123456");
+  assert.equal(numeroInternational("0696123456"), "596696123456"); // Martinique
+  assert.equal(numeroInternational("0596123456"), "596596123456");
+  assert.equal(numeroInternational("0694123456"), "594694123456"); // Guyane
+  assert.equal(numeroInternational("0594123456"), "594594123456");
+  assert.equal(numeroInternational("0692123456"), "262692123456"); // La Réunion
+  assert.equal(numeroInternational("0262123456"), "262262123456");
+  assert.equal(numeroInternational("0639123456"), "262639123456"); // Mayotte
+  assert.equal(numeroInternational("0269123456"), "262269123456");
+});
+
+cas("un numéro international garde ses chiffres, sans le + ni ses espaces", () => {
+  assert.equal(numeroInternational("+32 475 12 34 56"), "32475123456");
+  assert.equal(numeroInternational("+33 6 79 98 45 14"), "33679984514");
+  assert.equal(numeroInternational("0032 475 12 34 56"), "32475123456");
+});
+
+cas("ce qui ne joint personne ne devient pas un numéro", () => {
+  assert.equal(numeroInternational(""), null);
+  assert.equal(numeroInternational(null), null);
+  assert.equal(numeroInternational("85 45"), null);
+  assert.equal(numeroInternational("+33 85"), null);
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} ${echecs} échec(s).`);

@@ -40648,7 +40648,107 @@ désormais tous les dossiers du compte de démonstration en arrivant. La liste
 s'ouvre sur l'exercice le plus récent, et un dossier laissé par une autre suite
 y aurait caché celui de 2019 qu'elle vient chercher.
 
-## §699 : Chaque écran a sa fiche, et c'est le contrôle qui le tient
+
+## §699 : Chez la comptable, un rang du dossier en cours ouvre sa pièce
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : chaque
+ligne d'une rangée se touche et montre sa pièce. Au lot B1 les rangs ne
+s'ouvraient pas ; codé le 15 décembre, sur sa consigne *« continue de faire ce
+qu'il reste à faire »*.
+
+**Ce qui s'ouvre** : la photo du ticket, la facture reçue, la facture faite hors
+de Cause (la pièce que `pieceDeLaLigne` donne au patron, la même), et le PDF
+émis d'une facture ou d'un avoir. Le virement d'un client montre la facture
+qu'il paie, même émise avant le dossier. Une facture reçue en tableur, ou une
+ligne sans pièce, ne se touche pas : une ligne qui aurait l'air de s'ouvrir
+sans rien ouvrir serait pire qu'une ligne qui ne promet rien.
+
+**Une seule règle pour la page et la route.** `rangsDuDossierEnCours` dit ce
+que chaque rang ouvre (`ouvre` : l'identifiant de la ligne, ou
+`facture-<numéro>` / `avoir-<numéro>`), et `pieceDuRang` n'accepte qu'un rang
+de cette liste. La route (`/comptable/clients/<accès>/en-cours/piece/<rang>`)
+relit le dossier dans la transaction de sa session et passe par la même
+fonction : une ligne d'un dossier arrêté, d'un autre client, ou inventée ne
+rend rien, et jamais une clé de stockage ne vient du navigateur. Le serveur dit
+si une ligne a un fichier (`piece`, lu par `pieceDeLaLigne`), comme il dit déjà
+si elle attend sa pièce (`aJustifier`) : la règle reste à un seul endroit.
+
+**Elle regarde, rien ne s'écrit au journal du patron.** Le journal dit ce qui a
+été téléchargé ; le dossier en cours ne se télécharge pas, et la pièce s'ouvre
+`inline`, à côté. L'écrire aurait demandé un troisième genre dans le `CHECK` de
+`journal_comptable`, donc une migration, pour une ligne qu'il ne lit pas.
+
+**Le réglage « les dossiers arrêtés seulement » ferme aussi les pièces** : la
+route rend le même 404 que pour une pièce qui n'existe pas.
+
+## §700 : WhatsApp est un canal comme le SMS et l'e-mail, et la liste des canaux vit à un seul endroit
+
+**Sa demande du 15 décembre 2026**, après sa planche
+(`appli/envoyer-par-whatsapp.html`) : *« si l'utilisateur envoie le devis via
+WhatsApp, il faut que l'appli l'enregistre comme un devis envoyé […] que le
+devis aille se ranger dans la catégorie du client »*, puis *« je veux que tout
+fonctionne du premier coup. Comme avec le SMS ou le mail envoyé. »*
+
+**Partout où un canal se choisit, WhatsApp s'ajoute** : création du chantier,
+envoi et relance du devis, facture et avoir, contrat d'entretien, dates du
+mois, fiche de chantier, alerte « Ancien IBAN », phrase des attestations.
+L'envoi se trace comme les deux autres (`envois_devis`, `envois_factures`,
+`envois_dates_contrat`, `canal = 'whatsapp'`) : le devis passe « envoyé » et se
+range dans la fiche du client à l'appui, exactement comme par SMS.
+
+**La liste vit dans `src/lib/canal-client.ts`, et nulle part ailleurs.**
+`"sms" | "email"` était recopié dans une quarantaine de fichiers, et les
+décisions s'écrivaient `canal === "sms" ? téléphone : e-mail`. Ajouter un
+troisième canal ainsi aurait laissé des écrans à deux canaux et, pire, trois
+endroits qui envoyaient un WhatsApp **à l'adresse e-mail** : la préparation de
+l'envoi du devis (`preparation-envoi.ts`), la demande d'accord du planning
+(`accord-avant-le-delai.ts`) et le devis complet (`DevisCompletClient`). Les
+deux premiers sont tenus par un test vu rouge sur l'ancien ternaire
+(`test-preparation-envoi.ts`, `test-accord-avant-le-delai-db.ts`). Le module
+donne `CANAUX`, `NOM_DU_CANAL`, `PAR_LE_CANAL`, `ENVOYER_PAR`, `estUnCanal`,
+`parTelephone`, `coordonneeDuCanal`, `canalRetenu` et `CANAL_INCONNU` ; le
+schéma de la base (`{ enum: CANAUX }`), les dépôts, les actions et les écrans
+le lisent.
+
+**Une action serveur revérifie le canal reçu** (`estUnCanal`, refus
+`CANAL_INCONNU` rendu en valeur) : le type ne protège que le code qui compile,
+et la contrainte de la base lèverait une exception dont le message ne lui
+parviendrait pas (`AGENTS.md`).
+
+**Le lien est `whatsapp://send?phone=…&text=…`, pas `https://wa.me/…`.** Le
+schéma de l'application se comporte comme `sms:` : WhatsApp s'ouvre et la page
+de Cause reste où elle est. `wa.me`, touché pour lui, remplacerait la page de
+Cause par celle de WhatsApp. Le numéro passe en international par
+`numeroInternational` (`src/lib/numero-telephone.ts`) : 33 sans le 0, et les
+indicatifs des départements d'outre-mer (590, 594, 596, 262) lus sur les
+préfixes 0590, 0690, 0596, 0694, 0262, 0692… Illisible, le numéro est omis et
+WhatsApp demande le contact, le message prêt. Pas d'objet, comme en SMS.
+
+**La capsule nomme son repère par son canal** (`ChoixCanal`, prop `canal`,
+`canal-sms`, `canal-email`, `canal-whatsapp`). Il se déduisait du libellé
+(« sms » dedans, sinon « email ») : la capsule WhatsApp aurait porté le repère
+de l'e-mail, et les suites l'auraient prise pour lui.
+
+**Migration 0234, extension seule** : les quatre contraintes CHECK
+(`clients.canal_communication`, `envois_devis.canal`, `envois_factures.canal`,
+`envois_dates_contrat.canal`) acceptent `'whatsapp'`. Aucune ligne n'est
+réécrite ; l'ancien code tourne sur le nouveau schéma sans rien voir.
+`test-migration-0234-base-habitee.ts` l'éprouve sur quatre tables sous FORCE
+RLS habitées par deux entreprises, et rougit quand une table est oubliée.
+
+**Ce qui n'est pas vérifiable ici** : que WhatsApp s'ouvre vraiment sur son
+iPhone depuis Cause. Aucun navigateur d'ici n'a l'application ;
+`test-envoi-whatsapp-e2e.ts` lit l'adresse touchée pour lui, la trace en base
+et la fiche du client.
+
+**Trois canaux côte à côte se disent « Par X ».** La feuille « Prévenir » de
+l'ancien IBAN pose un bouton par canal joignable, chacun d'un tiers de la
+largeur : 108 px sur un iPhone. « Envoyer par SMS » y passait sur deux lignes,
+vu sur la capture et jamais par un test. Le bouton dit « Par SMS », comme
+« Par WhatsApp » et « Par e-mail » : le mot change, la place reste.
+`test-envoi-whatsapp-e2e.ts` mesure la rangée à 390 et à 360 px.
+
+## §701 : Chaque écran a sa fiche, et c'est le contrôle qui le tient
 
 **Sa demande du 15 décembre 2026** : *« je pense que l'assistant n'est pas au
 fait de toutes les nouvelles tâches qu'un utilisateur peut faire »*. Il avait

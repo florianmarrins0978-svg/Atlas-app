@@ -1,4 +1,5 @@
 import type { CiviliteClient } from "./civilite";
+import type { CanalClient } from "./canal-client";
 
 /**
  * La fiche client porte-t-elle une saisie à ENREGISTRER avant d'en sortir ?
@@ -26,7 +27,7 @@ export type SaisieFicheClient = {
   civilite: CiviliteClient | null;
   telephone: string;
   email: string;
-  canal: "sms" | "email" | null;
+  canal: CanalClient | null;
   adresseChantier: string;
   adresseClient: string;
   /** Photos de la dernière fois qu'il a cochées : elles aussi partent à l'enregistrement. */

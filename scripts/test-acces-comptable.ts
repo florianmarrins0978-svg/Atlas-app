@@ -21,6 +21,7 @@ import {
   exercicesDuClient,
   dossiersDeLExercice,
   exerciceChoisi,
+  pieceDuRang,
   type LigneEnCours,
 } from "../src/lib/acces-comptable";
 import { motDeLaPiece } from "../src/lib/pour-mon-comptable";
@@ -155,6 +156,7 @@ const ligne = (x: Partial<LigneEnCours>): LigneEnCours => ({
   pieceJointe: null,
   factureEmise: null,
   aJustifier: false,
+  piece: false,
   ...x,
 });
 const vente = (x: Partial<RangDuRegistre>): RangDuRegistre => ({
@@ -250,6 +252,46 @@ test("les exercices d'un client, le plus récent d'abord, et ses dossiers rangé
   assert.deepEqual(dossiersDeLExercice(dossiers, 2025, 12).map((d) => d.du), ["2025-12-01", "2025-01-01"]);
   // Une société close au 31 mars : avril 2026 ouvre l'exercice 2027.
   assert.deepEqual(exercicesDuClient({ dossiers, enCours: null, moisFin: 3 }), [2027, 2026, 2025]);
+});
+
+// ─── Ouvrir une pièce depuis le dossier en cours (lot B) ─────────────────────
+
+test("chaque rang dit ce qu'il ouvre : la vente par son numéro, la ligne par elle-même, rien sans pièce", () => {
+  const r = rangsDuDossierEnCours({
+    lignes: [
+      ligne({ id: "l-ticket", justification: "ticket", ticket: { fournisseur: "LEROY MERLIN" }, piece: true }),
+      // Une facture reçue en tableur se range aux achats, mais n'a rien à montrer.
+      ligne({ id: "l-tableur", justification: "facture", factureRecue: { societe: "POINT P" } }),
+      ligne({ id: "l-sans", aJustifier: true }),
+      ligne({ id: "l-vir", sens: "entree", montant: "180.00", factureEmise: { numero: "2026-0041" } }),
+    ],
+    ventes: [vente({}), vente({ numero: "AV-2026-0003", genre: "avoir", ttc: -2400 })],
+  });
+  assert.deepEqual(r.ventes.map((v) => v.ouvre), ["facture-2026-0041", "avoir-AV-2026-0003"]);
+  assert.deepEqual(r.achats.map((a) => [a.cle, a.ouvre]), [["l-ticket", "l-ticket"], ["l-tableur", null]]);
+  // Le virement d'un client s'ouvre sur la facture qu'il paie.
+  assert.deepEqual(r.banque.map((b) => b.ouvre), ["l-ticket", null, null, "facture-2026-0041"]);
+});
+
+test("seul un rang de la liste s'ouvre, et il dit où est sa pièce", () => {
+  const rangs = rangsDuDossierEnCours({
+    lignes: [
+      ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000001", justification: "ticket", ticket: { fournisseur: "LEROY" }, piece: true }),
+      ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000002", aJustifier: true }),
+      ligne({ id: "6f1c2a90-1111-4c4c-8a8a-000000000003", sens: "entree", factureEmise: { numero: "2025-0099" } }),
+    ],
+    ventes: [vente({}), vente({ numero: "AV-1", genre: "avoir", ttc: -100 })],
+  });
+  assert.deepEqual(pieceDuRang(rangs, "6f1c2a90-1111-4c4c-8a8a-000000000001"), { ligne: "6f1c2a90-1111-4c4c-8a8a-000000000001" });
+  assert.deepEqual(pieceDuRang(rangs, "facture-2026-0041"), { genre: "facture", numero: "2026-0041" });
+  assert.deepEqual(pieceDuRang(rangs, "avoir-AV-1"), { genre: "avoir", numero: "AV-1" });
+  // Une facture d'avant le dossier, que le virement paie : elle s'ouvre par lui.
+  assert.deepEqual(pieceDuRang(rangs, "facture-2025-0099"), { genre: "facture", numero: "2025-0099" });
+  // Une ligne sans pièce, une facture d'ailleurs, un identifiant inventé : rien.
+  assert.equal(pieceDuRang(rangs, "6f1c2a90-1111-4c4c-8a8a-000000000002"), null);
+  assert.equal(pieceDuRang(rangs, "facture-2026-0099"), null);
+  assert.equal(pieceDuRang(rangs, "avoir-2026-0041"), null);
+  assert.equal(pieceDuRang(rangs, ""), null);
 });
 
 test("l'exercice choisi vient de l'adresse s'il est le sien, sinon c'est le plus récent", () => {

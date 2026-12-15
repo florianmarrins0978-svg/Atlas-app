@@ -117,6 +117,9 @@ La fiche des relevés le dit maintenant. Et `main` a ajouté un réglage à
 « Votre comptable » : « Tout, au fil des jours » lui montre aussi le dossier en
 cours. La fiche de ce qu'il voit le dit aussi, avec une question de plus.
 
+Puis, juste avant de pousser, le lot WhatsApp : il a mis ses fiches à jour lui
+même (« SMS, e-mail ou WhatsApp »), et le contrôle des fiches est resté vert.
+
 ## La batterie, sur ton « oui »
 
 **La première a rougi une fois, et c'était moi.** 708 sur 709 suites base : la
@@ -137,4 +140,4 @@ fiche « arrêter le dossier » le dit, avec une question de plus (556).
 facture, planning, paysage, chantier, réglages, fonctionnement) ;
 `scripts/test-mode-emploi.ts` ; `scripts/_questions-mode-emploi.ts` ;
 `docs/assistant-questions-reponses.md` (la liste des 556 questions et de ses
-réponses) ; `ARCHITECTURE.md` §699.
+réponses) ; `ARCHITECTURE.md` §701.

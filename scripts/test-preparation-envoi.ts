@@ -173,6 +173,39 @@ async function main() {
     assert.ok(p.joursLibres.length > 0);
   });
 
+  await test("WHATSAPP écrit au NUMÉRO, jamais à l'adresse e-mail", async () => {
+    // Le client a les deux coordonnées : c'est le seul cas où un ternaire
+    // « sms, sinon l'e-mail » se trompe sans bruit. WhatsApp serait parti vers
+    // son adresse, et il ne l'aurait vu que dans l'application (15 décembre 2026).
+    const ctx = await contexte(`whatsapp-${Date.now()}@t.test`);
+    const client = await clientsRepo.creerClient(ctx, {
+      nom: "Mme Lemaire",
+      telephone: "0622334455",
+      email: "lemaire@exemple.fr",
+    });
+    await clientsRepo.mettreAJourClient(ctx, client.id, { canalCommunication: "whatsapp" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Tonte", clientId: client.id });
+    await prixRepo.ajouterLignePrix(ctx, chantier.id, "Tonte d'une pelouse", "120.00");
+    await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+
+    const p = await preparerEnvoi(ctx, chantier.id, LUNDI);
+    assert.strictEqual(p.blocage, null);
+    assert.strictEqual(p.canal, "whatsapp");
+    assert.strictEqual(p.destinataire, "0622334455", `WhatsApp part vers « ${p.destinataire} »`);
+  });
+
+  await test("WhatsApp sans téléphone : bloqué, comme le SMS", async () => {
+    const ctx = await contexte(`whatsapp-sanstel-${Date.now()}@t.test`);
+    const client = await clientsRepo.creerClient(ctx, { nom: "M. Garnier", email: "garnier@exemple.fr" });
+    await clientsRepo.mettreAJourClient(ctx, client.id, { canalCommunication: "whatsapp" });
+    const chantier = await chantiersRepo.creerChantier(ctx, { nom: "Haie", clientId: client.id });
+    await prixRepo.ajouterLignePrix(ctx, chantier.id, "Taille d'une haie", "300.00");
+    await devisRepo.getOuCreerDevisBrouillon(ctx, chantier.id);
+
+    const p = await preparerEnvoi(ctx, chantier.id, LUNDI);
+    assert.strictEqual(p.blocage, "coordonnee_absente", `blocage : ${p.blocage}`);
+  });
+
   await test("les jours déjà pris remontent bien depuis la base", async () => {
     const ctx = await contexte(`occupes-${Date.now()}@t.test`);
     const client = await clientsRepo.creerClient(ctx, { nom: "M. Faucher", email: "f@ex.test" });

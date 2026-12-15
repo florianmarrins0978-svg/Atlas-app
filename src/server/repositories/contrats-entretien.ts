@@ -1,3 +1,4 @@
+import type { CanalClient } from "@/lib/canal-client";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import { avecCivilite, type CiviliteClient } from "../../lib/civilite";
 import { signatureAuDoigtValable } from "../../lib/signature-au-doigt";
@@ -525,7 +526,7 @@ export async function pdfDuContratParJeton(jeton: string, maintenant: Date = new
 export async function factureDuPassageAvecSonCompteRendu(
   ctx: Ctx,
   passageEntretienId: string,
-  canal: "sms" | "email",
+  canal: CanalClient,
   maintenant: Date = new Date(),
   peutFacturer = true
 ): Promise<{ ok: true; jeton: string } | { ok: false; phrase: string } | null> {

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { transmettreLePdf } from "@/components/atlas/transmettre-le-pdf";
 import { colors, surPlein } from "@/lib/design-tokens";
 import { noterLEnvoiAction } from "../actions";
+import { PAR_LE_CANAL, type CanalClient } from "@/lib/canal-client";
 
 /**
  * « ENVOYER À MME VASSEUR » — une attestation, seule (sa demande du
@@ -34,7 +35,7 @@ export default function EnvoyerLAttestation({
   adresseDuPdf: string;
   nomDuFichier: string;
   /** Le canal de sa dernière facture partie, ou `null`. */
-  canal: "sms" | "email" | null;
+  canal: CanalClient | null;
   /** Déjà partie, mais elle a changé depuis. */
   renvoi: boolean;
 }) {
@@ -75,7 +76,7 @@ export default function EnvoyerLAttestation({
       </button>
       {(refus || canal) && (
         <p className="mb-0 mt-2.5 text-center text-[14px] leading-[1.45]" style={{ color: refus ? colors.alert : colors.inkSoft }}>
-          {refus ?? `Par ${canal === "sms" ? "SMS" : "e-mail"}, comme ses factures.`}
+          {refus ?? (canal && `${PAR_LE_CANAL[canal]}, comme ses factures.`)}
         </p>
       )}
       <Link
