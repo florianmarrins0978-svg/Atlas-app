@@ -7,8 +7,9 @@ import { ACCES_COMPTABLES_MAX } from "@/lib/acces-comptable";
 import Icone, { type NomIcone } from "@/components/atlas/IconeTrait";
 import LigneReglage, { styleValeurReglage } from "@/components/atlas/reglages/LigneReglage";
 import BottomSheet from "@/components/atlas/BottomSheet";
+import CarteChoix from "@/components/atlas/reglages/CarteChoix";
 import DemanderPreuve from "@/components/atlas/DemanderPreuve";
-import { inviterUnComptableAction, renvoyerLInvitationAction, retirerUnComptableAction } from "./actions";
+import { inviterUnComptableAction, reglerCeQueLeComptableVoitAction, renvoyerLInvitationAction, retirerUnComptableAction } from "./actions";
 
 /**
  * L'ÉCRAN « VOTRE COMPTABLE » : ce que la page a lu, et les trois gestes.
@@ -27,14 +28,17 @@ export type LigneDuJournal = { fichier: string; qui: string };
 
 const rubrique = "mx-6 mt-7 text-[13px] font-semibold uppercase tracking-[0.14em]";
 
-/** Ce que l'accès ouvre AUJOURD'HUI (lot A) : les mois en cours viendront avec leur réglage. */
-const CE_QUE_L_ACCES_OUVRE: { oui: boolean; texte: string }[] = [
-  { oui: true, texte: "Vos dossiers arrêtés, en PDF, Excel et FEC" },
-  { oui: false, texte: "Ni vos devis, ni vos chantiers, ni vos fiches clients" },
-  { oui: false, texte: "Rien ne se modifie, rien ne s’envoie" },
-];
+/** Ce que l'accès ouvre : le dossier en cours seulement quand il le laisse voir. */
+function ceQueLAccesOuvre(voitEnCours: boolean): { oui: boolean; texte: string }[] {
+  return [
+    { oui: true, texte: "Vos dossiers arrêtés, en PDF, Excel et FEC" },
+    ...(voitEnCours ? [{ oui: true, texte: "Votre dossier en cours, à regarder" }] : []),
+    { oui: false, texte: "Ni vos devis, ni vos chantiers, ni vos fiches clients" },
+    { oui: false, texte: "Rien ne se modifie, rien ne s’envoie" },
+  ];
+}
 
-export default function VotreComptable({ personnes, journal }: { personnes: PersonneALEcran[]; journal: LigneDuJournal[] }) {
+export default function VotreComptable({ personnes, journal, voitEnCours }: { personnes: PersonneALEcran[]; journal: LigneDuJournal[]; voitEnCours: boolean }) {
   const router = useRouter();
   const [enCours, demarrer] = useTransition();
   const [email, setEmail] = useState("");
@@ -67,6 +71,15 @@ export default function VotreComptable({ personnes, journal }: { personnes: Pers
     demarrer(async () => {
       const r = await renvoyerLInvitationAction(p.id);
       setNote({ texte: r.message, ok: r.ok });
+    });
+  }
+
+  function regler(enCours: boolean) {
+    if (enCours === voitEnCours) return;
+    demarrer(async () => {
+      const r = await reglerCeQueLeComptableVoitAction(enCours);
+      setNote({ texte: r.message, ok: r.ok });
+      if (r.ok) router.refresh();
     });
   }
 
@@ -107,7 +120,7 @@ export default function VotreComptable({ personnes, journal }: { personnes: Pers
             Ce que l’accès ouvre
           </h2>
           <ul className="mx-[22px] mt-2.5 rounded-[6px] px-[18px] py-1.5" style={{ backgroundColor: colors.card }} data-atlas="ce-que-l-acces-ouvre">
-            {CE_QUE_L_ACCES_OUVRE.map((l) => (
+            {ceQueLAccesOuvre(voitEnCours).map((l) => (
               <li key={l.texte} className="flex min-h-[48px] items-center gap-3 py-1.5 text-[15.5px] leading-[1.4]">
                 <span className="flex-none" style={{ color: l.oui ? colors.montantEntree : colors.montantSortie }}>
                   <Icone nom={l.oui ? "coche" : "croix"} taille={19} epaisseur={2} />
@@ -170,6 +183,14 @@ export default function VotreComptable({ personnes, journal }: { personnes: Pers
           )}
         </>
       )}
+
+      <h2 className={rubrique} style={{ color: colors.inkSoft, fontFamily: font.body }}>
+        Ce que votre comptable voit
+      </h2>
+      <div className="mx-[22px] mt-2.5 grid grid-cols-2 gap-2.5" data-atlas="ce-que-votre-comptable-voit">
+        <CarteChoix pris={voitEnCours} onChoix={() => regler(true)} titre="Tout, au fil des jours" detail="Le dossier en cours aussi, en lecture." dataAtlas="voit-au-fil-des-jours" />
+        <CarteChoix pris={!voitEnCours} onChoix={() => regler(false)} titre="Les dossiers arrêtés seulement" detail="Rien avant que vous arrêtiez le dossier." dataAtlas="voit-les-arretes" />
+      </div>
 
       {personnes.some((p) => p.ouvert) && (
         <>

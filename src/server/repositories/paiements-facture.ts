@@ -116,76 +116,84 @@ export async function reglerExigibilite(ctx: Ctx, regime: Exigibilite): Promise<
  * afficher deux totaux différents sur le même écran.
  */
 export async function facturesAvecPaiements(ctx: Ctx): Promise<FactureEnAttente[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [lignes, regles] = await Promise.all([
-      tx
-        .select({
-          id: factures.id,
-          numeroCommercial: factures.numeroCommercial,
-          dateEmission: factures.dateEmission,
-          dateEcheance: factures.dateEcheance,
-          clientNom: factures.clientNom,
-          chantierId: factures.chantierId,
-          totalHt: factures.totalHt,
-          totalTva: factures.totalTva,
-          totalTtc: factures.totalTtc,
-          // Ce qui permet de prévenir quand l'IBAN change — voir le type.
-          entrepriseIban: factures.entrepriseIban,
-          entrepriseTitulaireCompte: factures.entrepriseTitulaireCompte,
-          ibanSignale: factures.ibanSignale,
-          entrepriseNom: factures.entrepriseNom,
-          clientTelephone: factures.clientTelephone,
-          clientEmail: factures.clientEmail,
-          clientCivilite: factures.clientCivilite,
-        })
-        .from(factures)
-        .where(eq(factures.statut, "emise"))
-        .orderBy(desc(factures.dateEmission), desc(factures.numeroCommercial)),
-      tx.select().from(paiementsFacture).orderBy(asc(paiementsFacture.datePaiement)),
-    ]);
-    const retires = await tx
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireFacturesAvecPaiements);
+}
+
+/**
+ * La lecture elle-même, dans une transaction dont l'entreprise est DÉJÀ posée :
+ * celle du patron (`facturesAvecPaiements`) ou celle de son comptable, qui lit
+ * le dossier en cours (`dossierEnCoursDuClient`). Une seule lecture, donc un
+ * seul compte des règlements.
+ */
+export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAttente[]> {
+  const [lignes, regles] = await Promise.all([
+    tx
       .select({
-        id: reglementsRetires.id,
-        factureId: reglementsRetires.factureId,
-        date: reglementsRetires.datePaiement,
-        montant: reglementsRetires.montant,
-        retireLe: reglementsRetires.retireLe,
+        id: factures.id,
+        numeroCommercial: factures.numeroCommercial,
+        dateEmission: factures.dateEmission,
+        dateEcheance: factures.dateEcheance,
+        clientNom: factures.clientNom,
+        chantierId: factures.chantierId,
+        totalHt: factures.totalHt,
+        totalTva: factures.totalTva,
+        totalTtc: factures.totalTtc,
+        // Ce qui permet de prévenir quand l'IBAN change — voir le type.
+        entrepriseIban: factures.entrepriseIban,
+        entrepriseTitulaireCompte: factures.entrepriseTitulaireCompte,
+        ibanSignale: factures.ibanSignale,
+        entrepriseNom: factures.entrepriseNom,
+        clientTelephone: factures.clientTelephone,
+        clientEmail: factures.clientEmail,
+        clientCivilite: factures.clientCivilite,
       })
-      .from(reglementsRetires)
-      .orderBy(asc(reglementsRetires.datePaiement), asc(reglementsRetires.retireLe));
-    const retiresParFacture = new Map<string, ReglementRetire[]>();
-    for (const { factureId, ...r } of retires) {
-      retiresParFacture.set(factureId, [...(retiresParFacture.get(factureId) ?? []), r]);
-    }
+      .from(factures)
+      .where(eq(factures.statut, "emise"))
+      .orderBy(desc(factures.dateEmission), desc(factures.numeroCommercial)),
+    tx.select().from(paiementsFacture).orderBy(asc(paiementsFacture.datePaiement)),
+  ]);
+  const retires = await tx
+    .select({
+      id: reglementsRetires.id,
+      factureId: reglementsRetires.factureId,
+      date: reglementsRetires.datePaiement,
+      montant: reglementsRetires.montant,
+      retireLe: reglementsRetires.retireLe,
+    })
+    .from(reglementsRetires)
+    .orderBy(asc(reglementsRetires.datePaiement), asc(reglementsRetires.retireLe));
+  const retiresParFacture = new Map<string, ReglementRetire[]>();
+  for (const { factureId, ...r } of retires) {
+    retiresParFacture.set(factureId, [...(retiresParFacture.get(factureId) ?? []), r]);
+  }
 
-    const parFacture = new Map<string, PaiementEnregistre[]>();
-    for (const p of regles) {
-      const liste = parFacture.get(p.factureId) ?? [];
-      liste.push({
-        id: p.id,
-        date: p.datePaiement,
-        montant: p.montant,
-        moyen: p.moyen,
-        note: p.note,
-        origine: p.origine,
-      });
-      parFacture.set(p.factureId, liste);
-    }
-
-    const avoirsParFacture = await avoirsDesFactures(tx, lignes.map((f) => f.id));
-
-    return lignes.map((f) => {
-      const paiements = parFacture.get(f.id) ?? [];
-      const pourTva: FacturePourTva = { ...f, avoirs: avoirsParFacture.get(f.id) ?? [] };
-      return {
-        ...f,
-        avoirs: pourTva.avoirs,
-        paiements,
-        retires: retiresParFacture.get(f.id) ?? [],
-        reste: resteDu(pourTva, paiements),
-        etat: etatPaiement(pourTva, paiements),
-      };
+  const parFacture = new Map<string, PaiementEnregistre[]>();
+  for (const p of regles) {
+    const liste = parFacture.get(p.factureId) ?? [];
+    liste.push({
+      id: p.id,
+      date: p.datePaiement,
+      montant: p.montant,
+      moyen: p.moyen,
+      note: p.note,
+      origine: p.origine,
     });
+    parFacture.set(p.factureId, liste);
+  }
+
+  const avoirsParFacture = await avoirsDesFactures(tx, lignes.map((f) => f.id));
+
+  return lignes.map((f) => {
+    const paiements = parFacture.get(f.id) ?? [];
+    const pourTva: FacturePourTva = { ...f, avoirs: avoirsParFacture.get(f.id) ?? [] };
+    return {
+      ...f,
+      avoirs: pourTva.avoirs,
+      paiements,
+      retires: retiresParFacture.get(f.id) ?? [],
+      reste: resteDu(pourTva, paiements),
+      etat: etatPaiement(pourTva, paiements),
+    };
   });
 }
 

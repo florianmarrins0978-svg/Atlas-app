@@ -40219,3 +40219,58 @@ l'adresse de la porte s'ouvre ailleurs que sur sa machine
 (`ouvrableParLeClient`, comme le devis). Ouvert par la redirection de port,
 Cause enverrait un lien `localhost` au comptable (`TODO.md`).
 
+
+## §691 : Le comptable regarde le dossier en cours avec les lectures de l'arrêt
+
+**Sa demande du 15 décembre 2026** : *« ce qui serait bien, c'est qu'il puisse
+avoir accès en temps réel au dossier comptable et voir l'évolution, pas
+seulement au dossier arrêté »*. Sa planche du 8 décembre le dessinait déjà
+(« Les mois en cours », `appli/soignee/comptable-acces.html`) : regardé au fil
+des jours, « peut encore changer », rangé en Ventes, Achats et frais, Banque,
+et rien à télécharger avant l'arrêt (une copie prise avant deviendrait fausse
+chez lui sans qu'il le sache, et un FEC importé deux fois double les écritures).
+
+**Ce qu'il lit est ce que l'arrêt rangera, par les MÊMES lectures.** Quatre
+lectures du dossier du patron prenaient un `Ctx`, donc une adhésion que le
+comptable n'a pas. Elles ont gardé leur corps et sont descendues d'un cran, au
+niveau de la transaction dont l'entreprise est déjà posée, comme
+`lireLesLignes` l'était déjà pour le lien privé :
+
+| lecture | sert à |
+|---|---|
+| `lireDernierAu(tx)` | la période : du lendemain du dernier arrêt à aujourd'hui (`periodeDuDossierEnCours`) |
+| `lireLesLignes(tx, du, au)` | la banque et les pièces de chaque ligne |
+| `lireFacturesAvecPaiements(tx)`, `lireFacturesDuDossier(tx, …)` | les ventes, puis `registreDesVentes` (la période seule) |
+
+Leur forme `Ctx` les enveloppe dans `withEntreprise` et ne fait rien d'autre :
+le patron lit exactement ce qu'il lisait. `dossierEnCoursDuClient` les appelle
+dans la transaction de la session du comptable, **en lecture seule**, après
+`ouvrirLaSession` et `ouvrirLeClient` (§689) : l'entreprise vient de l'accès,
+jamais du navigateur.
+
+**Écarté : composer en se faisant passer pour le patron** (`composerLeDossier`
+sous l'identité de celui qui a invité). Cela aurait montré le PDF, l'Excel et
+le FEC tels quels, mais avec les droits entiers du patron derrière une session
+de comptable, et un `invite_par` qui peut devenir nul. Écarté aussi :
+recopier les requêtes pour le comptable (deux lectures qui divergeraient,
+`CLAUDE.md` §3).
+
+**Le mot de la pièce d'une ligne est descendu dans `src/lib/`**
+(`motDeLaPiece`, `fournisseurDeLaPiece`) : la page du lien privé l'écrivait
+dans son propre fichier, et le dossier en cours en avait besoin. Une seule
+règle : la même ligne ne porte pas deux noms selon la porte.
+
+**« Ce que votre comptable voit »** (migration 0232,
+`entreprises.comptable_voit_en_cours`, vrai par défaut : son choix du
+8 décembre) : faux, la ligne « En cours » disparaît chez le comptable et son
+adresse répond « Votre client montre ses dossiers une fois arrêtés. ». Pas de
+preuve récente pour le régler : montrer plus ne sert qu'à une adresse déjà
+invitée, et l'invitation en exige une. La planche disait « les mois » ; l'appli
+arrête des dossiers, l'écran dit donc « le dossier en cours ».
+
+**Pas encore** : ouvrir une pièce depuis le dossier en cours (ses rangs ne
+s'ouvrent pas, plutôt que d'avoir l'air de s'ouvrir), le rangement par
+exercice et par mois, la recherche, « Nouveau depuis votre passage » (lot B).
+Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts` (sous
+`atlas_app`, vues rouges sur deux mutations : le réglage ignoré, la période
+prise au 1er janvier), `test-acces-comptable-e2e.ts`.

@@ -5,6 +5,8 @@ import { pool } from "../src/server/db/client";
 import { ADRESSE } from "./_adresse";
 import { empreinteDuCode } from "../src/server/empreinte-du-code";
 import { enregistrerObjet } from "../src/server/storage";
+import { jourIso } from "../src/lib/jour";
+import { lendemain } from "../src/lib/pour-mon-comptable";
 
 /**
  * L'ACCÈS DU COMPTABLE, LOT A — le parcours des DEUX côtés, dans un vrai
@@ -68,6 +70,7 @@ async function main() {
     await pool.query(`DELETE FROM codes_comptables WHERE email = ANY($1)`, [[EMAIL, INCONNUE]]);
     await pool.query(`DELETE FROM sessions_comptables WHERE email = $1`, [EMAIL]);
     await pool.query(`DELETE FROM dossiers_comptables WHERE entreprise_id = $1 AND du = '2019-01-01'`, [entreprise]);
+    await pool.query(`UPDATE entreprises SET comptable_voit_en_cours = true WHERE id = $1`, [entreprise]);
   };
   await nettoyer();
 
@@ -166,6 +169,43 @@ async function main() {
       assert.match(await p.locator('[data-atlas="personne"]').innerText(), /Accès ouvert le/);
       assert.equal(await p.locator('[data-atlas="renvoyer"]').count(), 0, "une personne entrée n'a plus d'invitation à renvoyer");
       assert.ok((await p.locator('[data-atlas="journal"]').innerText()).includes(telechargement.suggestedFilename()));
+    });
+
+    await test("« En cours » ouvre le dossier en cours : peut encore changer, ses trois rangées, toutes ses lignes de banque", async () => {
+      await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+      await c.click('[data-atlas="en-cours"]');
+      await c.waitForURL(`${BASE}/comptable/clients/${accesId}/en-cours`);
+      assert.equal((await c.locator('[data-atlas="peut-encore-changer"]').innerText()).trim(), "Peut encore changer");
+      const rangees = await c.locator('[data-atlas="rangees"]').innerText();
+      for (const nom of ["Ventes", "Achats et frais", "Banque"]) assert.ok(rangees.includes(nom), `la rangée « ${nom} » manque`);
+      assert.equal(await c.locator('[data-atlas="telecharger-pdf"]').count(), 0, "un dossier en cours ne se télécharge pas");
+
+      // Ce que la base porte depuis le lendemain du dernier arrêt, compté à part.
+      const { rows: fin } = await pool.query(`SELECT max(au)::text AS au FROM dossiers_comptables WHERE entreprise_id = $1`, [entreprise]);
+      const du = fin[0].au ? lendemain(fin[0].au as string) : `${jourIso(new Date()).slice(0, 4)}-01-01`;
+      const { rows: n } = await pool.query(`SELECT count(*)::int AS n FROM mouvements_bancaires WHERE entreprise_id = $1 AND jour BETWEEN $2 AND $3`, [entreprise, du, jourIso(new Date())]);
+      await c.click('[data-atlas="ouvrir-banque"]');
+      await c.waitForURL(`${BASE}/comptable/clients/${accesId}/en-cours?rangee=banque`);
+      await c.locator('[data-atlas="rangee-banque"]').waitFor();
+      assert.equal(await c.locator('[data-atlas="rang"]').count(), (n[0] as { n: number }).n, "la rangée Banque ne montre pas toutes les lignes du dossier en cours");
+    });
+
+    await test("« Les dossiers arrêtés seulement » : la ligne « En cours » disparaît, et son adresse le dit", async () => {
+      await p.click('[data-atlas="voit-les-arretes"]');
+      await p.locator('[data-atlas="note-acces"]').waitFor();
+      assert.equal((await p.locator('[data-atlas="note-acces"]').innerText()).trim(), "Votre comptable ne voit plus que vos dossiers arrêtés.");
+      assert.equal(await p.locator('[data-atlas="voit-les-arretes"]').getAttribute("aria-pressed"), "true");
+
+      await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+      assert.equal(await c.locator('[data-atlas="en-cours"]').count(), 0);
+      assert.equal(await c.locator('[data-atlas="dossier"]', { hasText: "Du 1ᵉʳ janvier 2019 au 31 janvier 2019" }).count(), 1, "les dossiers arrêtés restent");
+      await c.goto(`${BASE}/comptable/clients/${accesId}/en-cours`, { waitUntil: "networkidle" });
+      assert.equal((await c.locator('[data-atlas="en-cours-cache"]').innerText()).trim(), "Votre client montre ses dossiers une fois arrêtés.");
+
+      await p.click('[data-atlas="voit-au-fil-des-jours"]');
+      await p.waitForFunction(() => document.querySelector('[data-atlas="voit-au-fil-des-jours"]')?.getAttribute("aria-pressed") === "true");
+      await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+      assert.equal(await c.locator('[data-atlas="en-cours"]').count(), 1);
     });
 
     await test("retirer l'accès vide sa liste, et l'adresse du fichier ne s'ouvre plus", async () => {

@@ -4,7 +4,8 @@ import { avoirs, chantiers, factures, lignesFacture } from "../db/schema";
 import { categoriesDeLAvoir, categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
 import { enCentimes, type FactureDuDossier, type PartDeTaux } from "@/lib/dossier-du-comptable";
 import type { LigneRemisable } from "@/lib/reduction-devis";
-import { facturesAvecPaiements } from "./paiements-facture";
+import { facturesAvecPaiements, lireFacturesAvecPaiements } from "./paiements-facture";
+import type { DbOrTx } from "../db/client";
 import type { Ctx } from "./context";
 
 /**
@@ -19,29 +20,35 @@ import type { Ctx } from "./context";
  * Tout passe par `withEntreprise` : la RLS ne laisse voir que ses factures.
  */
 export async function facturesDuDossier(ctx: Ctx, du: string, au: string, numerosPayes: readonly string[]): Promise<FactureDuDossier[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireFacturesDuDossier(tx, du, au, numerosPayes));
+}
+
+/**
+ * La lecture elle-même, dans une transaction dont l'entreprise est DÉJÀ posée :
+ * le dossier qu'il arrête, et celui que son comptable regarde en cours
+ * (`dossierEnCoursDuClient`). Les mêmes ventes des deux côtés.
+ */
+export async function lireFacturesDuDossier(tx: DbOrTx, du: string, au: string, numerosPayes: readonly string[]): Promise<FactureDuDossier[]> {
   const dedans = (j: string) => j >= du && j <= au;
-  const toutes = await facturesAvecPaiements(ctx);
+  const toutes = await lireFacturesAvecPaiements(tx);
   const utiles = toutes.filter(
     (f) => dedans(f.dateEmission) || f.paiements.some((p) => dedans(p.date)) || f.avoirs.some((a) => dedans(a.date)) || numerosPayes.includes(f.numeroCommercial)
   );
   if (utiles.length === 0) return [];
   const ids = utiles.map((f) => f.id);
 
-  const { pieces, lignes, avoirsLus } = await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [pieces, lignes, avoirsLus] = await Promise.all([
-      tx
-        .select({ id: factures.id, tauxTva: factures.tauxTva, reductionPourcent: factures.reductionPourcent, chantier: chantiers.nom })
-        .from(factures)
-        .leftJoin(chantiers, eq(chantiers.id, factures.chantierId))
-        .where(inArray(factures.id, ids)),
-      tx
-        .select({ factureId: lignesFacture.factureId, montant: lignesFacture.montant, tauxTva: lignesFacture.tauxTva, supplement: lignesFacture.supplement })
-        .from(lignesFacture)
-        .where(inArray(lignesFacture.factureId, ids)),
-      tx.select({ factureId: avoirs.factureId, numero: avoirs.numero, totalTva: avoirs.totalTva, lignes: avoirs.lignes }).from(avoirs).where(inArray(avoirs.factureId, ids)),
-    ]);
-    return { pieces, lignes, avoirsLus };
-  });
+  const [pieces, lignes, avoirsLus] = await Promise.all([
+    tx
+      .select({ id: factures.id, tauxTva: factures.tauxTva, reductionPourcent: factures.reductionPourcent, chantier: chantiers.nom })
+      .from(factures)
+      .leftJoin(chantiers, eq(chantiers.id, factures.chantierId))
+      .where(inArray(factures.id, ids)),
+    tx
+      .select({ factureId: lignesFacture.factureId, montant: lignesFacture.montant, tauxTva: lignesFacture.tauxTva, supplement: lignesFacture.supplement })
+      .from(lignesFacture)
+      .where(inArray(lignesFacture.factureId, ids)),
+    tx.select({ factureId: avoirs.factureId, numero: avoirs.numero, totalTva: avoirs.totalTva, lignes: avoirs.lignes }).from(avoirs).where(inArray(avoirs.factureId, ids)),
+  ]);
   const lignesPar = new Map<string, LigneRemisable[]>();
   for (const l of lignes) lignesPar.set(l.factureId, [...(lignesPar.get(l.factureId) ?? []), l]);
   const piecePar = new Map(pieces.map((p) => [p.id, p]));

@@ -311,6 +311,12 @@ export const entreprises = pgTable("entreprises", {
    */
   fondStorageKey: text("fond_storage_key"),
   fondMime: text("fond_mime"),
+  /**
+   * CE QUE SON COMPTABLE VOIT (migration 0232) : vrai, le dossier en cours
+   * aussi, en lecture ; faux, ses dossiers arrêtés seulement. Vrai par défaut,
+   * son choix du 8 décembre 2026.
+   */
+  comptableVoitEnCours: boolean("comptable_voit_en_cours").notNull().default(true),
 
   /**
    * Les deux rappels de la rubrique « Notifications » (migration 0043).

@@ -87,6 +87,42 @@ export function libelleMotif(m: Motif, sens: Sens): string {
   return (LIBELLE_ENVOYE as Record<string, string>)[m] ?? m;
 }
 
+/** Ce que le mot de la pièce d'une ligne lit : la justification qui tient, et ce qui la porte. */
+export type PieceDeLaLigne = {
+  sens: Sens;
+  justification: Justification | null;
+  motif: Motif | null;
+  ticket: { fournisseur: string } | null;
+  factureRecue: { societe: string } | null;
+  pieceJointe: object | null;
+  factureEmise: { numero: string } | null;
+};
+
+/**
+ * Le mot de la pièce d'une ligne : « Ticket », « Facture F-2026-041 », le
+ * motif, « Aucune pièce ». **La justification d'abord**, la facture de Cause
+ * confirmée seulement quand rien d'autre ne justifie la ligne : l'ordre où
+ * `lireLesLignes` compare les montants. Une seule règle pour le lien privé du
+ * comptable et le dossier en cours de son accès : la même ligne ne porte pas
+ * deux noms selon la porte par où elle la lit.
+ */
+export function motDeLaPiece(l: PieceDeLaLigne): string {
+  if (l.justification === "ticket" && l.ticket) return "Ticket";
+  if (l.justification === "facture" && l.factureRecue) return "Facture";
+  if (l.justification === "facture_hors_atlas" && l.pieceJointe) return l.sens === "sortie" ? "Facture du fournisseur" : "Facture faite hors de Cause";
+  if (l.justification === "ticket_perdu") return "Ticket perdu";
+  if (l.justification === "motif" && l.motif) return libelleMotif(l.motif, l.sens);
+  if (l.factureEmise) return `Facture ${l.factureEmise.numero}`;
+  return "Aucune pièce";
+}
+
+/** Ce que le mot ne dit pas : le fournisseur d'un ticket ou d'une facture reçue. */
+export function fournisseurDeLaPiece(l: PieceDeLaLigne): string {
+  if (l.justification === "ticket" && l.ticket) return l.ticket.fournisseur;
+  if (l.justification === "facture" && l.factureRecue) return l.factureRecue.societe;
+  return "";
+}
+
 /** Une réponse permise pour ce sens. Un salaire ne s'écrit pas sur ce qui entre. */
 export function estMotif(v: unknown, sens: Sens): v is Motif {
   return typeof v === "string" && (motifsDuSens(sens) as readonly string[]).includes(v);

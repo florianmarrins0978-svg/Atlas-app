@@ -77,9 +77,13 @@ Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (de
 
 Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Le tiroir pose de même, et une durée inconnue ouvre les cases de la carte. Niveau 3 ; batterie jouée avec les sept autres (voir en tête), où sa suite « Poser une date » a rougi sur un chantier sans durée, corrigé dans le contrôle. `ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`.
 
+## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1 (15 décembre 2026) : CODÉ SUR LA BRANCHE, BATTERIE EN ATTENTE DE SON « OUI »
+
+Sa demande du 15 décembre : voir l'évolution, pas seulement le dossier arrêté. Chez le comptable, « En cours » sous le nom du client : du lendemain du dernier arrêt à aujourd'hui, « Peut encore changer », Ventes, Achats et frais, Banque, rien à télécharger. Chez le patron, « Ce que votre comptable voit » (au fil des jours par défaut, ou les dossiers arrêtés seulement). Migration 0232, `ARCHITECTURE.md` §691, `docs/lot-acces-du-comptable-b1.md`. Suites pure et base vertes ; suite navigateur écrite, écrans pas encore regardés, batterie pas jouée : tous trois attendent son « oui ».
+
 ## L'ACCÈS DU COMPTABLE, LOT A (14 décembre 2026) : SUR `main`
 
-La porte « Votre comptable » sous « Mes dossiers justifiés » (patron seul) ; inviter (preuve récente), renvoyer, annuler, retirer, le journal des téléchargements. Chez le comptable, un code e-mail la première fois, puis connectée sans limite (sa décision), tous ses clients, les dossiers arrêtés en PDF, Excel et FEC. Migration 0231 (quatre tables sous FORCE RLS), `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Niveau 3 : suites pure, base et navigateur vertes, treize écrans regardés, batterie jouée (ses trois rouges, tous du lot, corrigés et rejoués). Lot B (mois en cours, rangement, recherche, zip, dossier de clôture) à faire.
+La porte « Votre comptable » sous « Mes dossiers justifiés » (patron seul) ; inviter (preuve récente), renvoyer, annuler, retirer, le journal des téléchargements. Chez le comptable, un code e-mail la première fois, puis connectée sans limite (sa décision), tous ses clients, les dossiers arrêtés en PDF, Excel et FEC. Migration 0231 (quatre tables sous FORCE RLS), `ARCHITECTURE.md` §689, `docs/lot-acces-du-comptable-a.md`. Niveau 3 : suites pure, base et navigateur vertes, treize écrans regardés, batterie jouée (ses trois rouges, tous du lot, corrigés et rejoués). Lot B1 (le dossier en cours) codé le 15 décembre, ci-dessous ; le reste du lot B (rangement, recherche, zip, dossier de clôture) à faire.
 
 ## LE DOSSIER DE CLÔTURE ET L'ACCÈS DU COMPTABLE (8 décembre 2026) : DEUX PLANCHES, L'ACCÈS CODÉ EN PARTIE (ci-dessus)
 

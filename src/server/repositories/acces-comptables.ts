@@ -15,10 +15,16 @@ import {
   lireLInvitation,
   type FormeDuDossier,
   type Invitation,
+  type LigneEnCours,
   type PersonneInvitee,
 } from "@/lib/acces-comptable";
 import { nomDuFec } from "@/lib/fec-import";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
+import { periodeDuDossierEnCours } from "@/lib/pour-mon-comptable";
+import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
+import { lireDernierAu } from "./dossiers-comptables";
+import { ligneAJustifier, lireLesLignes } from "./pour-mon-comptable";
+import { lireFacturesDuDossier } from "./ventes-du-dossier";
 import type { Ctx } from "./context";
 
 /**
@@ -49,6 +55,8 @@ export type TelechargementDuJournal = { fichier: string; nom: string; le: Date }
 export type AccesDeLEntreprise = {
   personnes: (PersonneInvitee & { id: string })[];
   journal: TelechargementDuJournal[];
+  /** « Ce que votre comptable voit » : le dossier en cours aussi (migration 0232). */
+  voitEnCours: boolean;
 };
 
 // ─── Le côté du patron ───────────────────────────────────────────────────────
@@ -77,10 +85,26 @@ export async function accesDeLEntreprise(ctx: Ctx): Promise<AccesDeLEntreprise> 
       .where(eq(journalComptable.quoi, "telechargement"))
       .orderBy(desc(journalComptable.le))
       .limit(30);
+    const [ent] = await tx.select({ voitEnCours: entreprises.comptableVoitEnCours }).from(entreprises).where(eq(entreprises.id, ctx.entrepriseId)).limit(1);
+    // Sa propre entreprise se lit toujours : absente, c'est le contexte qui est
+    // faux, et un réglage montré « par défaut » le cacherait.
+    if (!ent) throw new Error("accesDeLEntreprise : l'entreprise du contexte ne se lit pas.");
     return {
       personnes: vivants.map((v) => ({ ...v, premiereConnexion: premiere.get(v.id) ?? null })),
       journal: journal.map((j) => ({ fichier: j.fichier ?? "", nom: j.nom, le: j.le })),
+      voitEnCours: ent.voitEnCours,
     };
+  });
+}
+
+/**
+ * « Ce que votre comptable voit » : le dossier en cours aussi, ou les dossiers
+ * arrêtés seulement. Réglé une fois pour l'entreprise, valable pour chaque
+ * personne invitée ; il prend effet à la page suivante qu'elle ouvre.
+ */
+export async function reglerCeQueLeComptableVoit(ctx: Ctx, voitEnCours: boolean): Promise<void> {
+  await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
+    await tx.update(entreprises).set({ comptableVoitEnCours: voitEnCours, updatedAt: new Date() }).where(eq(entreprises.id, ctx.entrepriseId));
   });
 }
 
@@ -302,7 +326,11 @@ async function ouvrirLeClient(tx: DbOrTx, email: string, accesId: string) {
     .limit(1);
   if (!a) return null;
   await tx.execute(sql`SELECT set_config('app.entreprise_id', ${a.entrepriseId}, true)`);
-  const [ent] = await tx.select({ nom: entreprises.nom, siret: entreprises.siret }).from(entreprises).where(eq(entreprises.id, a.entrepriseId)).limit(1);
+  const [ent] = await tx
+    .select({ nom: entreprises.nom, siret: entreprises.siret, voitEnCours: entreprises.comptableVoitEnCours })
+    .from(entreprises)
+    .where(eq(entreprises.id, a.entrepriseId))
+    .limit(1);
   return ent ? { acces: a, entreprise: ent } : null;
 }
 
@@ -333,11 +361,15 @@ export async function comptableDeLaSession(jeton: string): Promise<{ email: stri
 
 export type DossierPourLeCabinet = { id: string; du: string; au: string; excel: boolean; fec: boolean; arreteLe: Date };
 
-/** Un client : ses dossiers arrêtés, du plus récent au plus ancien. */
+/**
+ * Un client : son dossier en cours, s'il le laisse voir (`null` sinon), et ses
+ * dossiers arrêtés, du plus récent au plus ancien.
+ */
 export async function clientDuComptable(
   jeton: string,
-  accesId: string
-): Promise<{ email: string; entreprise: string; dossiers: DossierPourLeCabinet[] } | null> {
+  accesId: string,
+  maintenant: Date = new Date()
+): Promise<{ email: string; entreprise: string; enCours: { du: string; au: string } | null; dossiers: DossierPourLeCabinet[] } | null> {
   return db.transaction(
     async (tx) => {
       const email = await ouvrirLaSession(tx, jeton);
@@ -351,7 +383,60 @@ export async function clientDuComptable(
       return {
         email,
         entreprise: ouvert.entreprise.nom,
+        enCours: ouvert.entreprise.voitEnCours ? periodeDuDossierEnCours(maintenant, await lireDernierAu(tx)) : null,
         dossiers: dossiers.map((d) => ({ id: d.id, du: d.du, au: d.au, excel: Boolean(d.excelCle), fec: Boolean(d.fecCle), arreteLe: d.arreteLe })),
+      };
+    },
+    { accessMode: "read only" }
+  );
+}
+
+export type DossierEnCoursPourLeCabinet = { entreprise: string; du: string; au: string; lignes: LigneEnCours[]; ventes: RangDuRegistre[] };
+
+/**
+ * LE DOSSIER EN COURS d'un client, tel que son comptable le regarde (sa
+ * demande du 15 décembre 2026). **Les lectures sont celles de l'arrêt** :
+ * la période (`lireDernierAu`, `periodeDuDossierEnCours`), les lignes et leurs
+ * pièces (`lireLesLignes`), les ventes (`lireFacturesDuDossier`, puis
+ * `registreDesVentes`), dans la transaction de sa session, en lecture seule.
+ *
+ * `"cache"` : le patron montre ses dossiers une fois arrêtés seulement
+ * (« Ce que votre comptable voit »). `null` : l'accès n'est pas à elle, ou
+ * plus, et la page n'existe pas.
+ */
+export async function dossierEnCoursDuClient(jeton: string, accesId: string, maintenant: Date = new Date()): Promise<DossierEnCoursPourLeCabinet | "cache" | null> {
+  return db.transaction(
+    async (tx) => {
+      const email = await ouvrirLaSession(tx, jeton);
+      if (!email) return null;
+      const ouvert = await ouvrirLeClient(tx, email, accesId);
+      if (!ouvert) return null;
+      if (!ouvert.entreprise.voitEnCours) return "cache";
+      const { du, au } = periodeDuDossierEnCours(maintenant, await lireDernierAu(tx));
+      if (du > au) return { entreprise: ouvert.entreprise.nom, du, au, lignes: [], ventes: [] };
+      const brutes = await lireLesLignes(tx, du, au);
+      const numerosPayes = brutes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
+      const factures = await lireFacturesDuDossier(tx, du, au, numerosPayes);
+      return {
+        entreprise: ouvert.entreprise.nom,
+        du,
+        au,
+        lignes: brutes.map((l) => ({
+          id: l.id,
+          jour: l.jour,
+          montant: l.montant,
+          sens: l.sens,
+          libelle: l.libelle,
+          contrepartie: l.contrepartie,
+          justification: l.justification,
+          motif: l.motif,
+          ticket: l.ticket,
+          factureRecue: l.factureRecue,
+          pieceJointe: l.pieceJointe,
+          factureEmise: l.factureEmise,
+          aJustifier: ligneAJustifier(l),
+        })),
+        ventes: registreDesVentes(factures, du, au).periode,
       };
     },
     { accessMode: "read only" }

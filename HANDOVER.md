@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1 (15 décembre 2026) : SUR LA BRANCHE, BATTERIE EN ATTENTE
+
+`ARCHITECTURE.md` §691, `docs/lot-acces-du-comptable-b1.md`. Avant d'y toucher :
+
+- **le comptable lit l'en cours dans SA transaction** (`dossierEnCoursDuClient`, `acces-comptables.ts`) : session, client, réglage, puis les lecteurs de l'arrêt au niveau de la transaction (`lireDernierAu`, `lireLesLignes`, `lireFacturesDuDossier`). Ne jamais passer par `withEntreprise` pour lui : il n'est membre de rien, et se faire passer pour le patron lui donnerait ses droits ;
+- **un lecteur de l'arrêt qu'on change change aussi ce que voit le comptable** : c'est voulu, et ce qu'il regarde doit rester ce qu'il recevra ;
+- **le mot de la pièce d'une ligne vit dans `motDeLaPiece`** (`src/lib/pour-mon-comptable.ts`), lu par l'en cours ET par le lien privé ;
+- **le réglage est `entreprises.comptable_voit_en_cours`** (0232, `true` par défaut), lu dans la transaction du comptable, jamais à l'écran : « Les dossiers arrêtés seulement » doit fermer l'adresse même tapée à la main (`"cache"`).
+
 ## LES DEUX ROUGES DU DEVIS DANS LA BATTERIE (11 décembre 2026)
 
 Deux règles pour les suites du devis (`docs/rouges-du-devis-dans-la-batterie.md`) :

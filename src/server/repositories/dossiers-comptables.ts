@@ -1,5 +1,6 @@
 import { asc, count, desc, eq, min } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
+import type { DbOrTx } from "../db/client";
 import { bilansComptables, dossiersComptables, mouvementsBancaires } from "../db/schema";
 import { lignesDeLaPeriode } from "./pour-mon-comptable";
 import { periodeDuDossierEnCours } from "@/lib/pour-mon-comptable";
@@ -13,10 +14,18 @@ import type { Ctx } from "./context";
 
 /** Le jour de fin du dernier dossier arrêté, ou rien. */
 export async function dernierAu(ctx: Ctx): Promise<string | null> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [d] = await tx.select({ au: dossiersComptables.au }).from(dossiersComptables).orderBy(desc(dossiersComptables.au)).limit(1);
-    return d?.au ?? null;
-  });
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireDernierAu);
+}
+
+/**
+ * La lecture elle-même, dans une transaction dont l'entreprise est DÉJÀ posée :
+ * celle du patron, ou celle de son comptable qui regarde le dossier en cours
+ * (`dossierEnCoursDuClient`). Le même dernier jour des deux côtés, donc le même
+ * dossier en cours.
+ */
+export async function lireDernierAu(tx: DbOrTx): Promise<string | null> {
+  const [d] = await tx.select({ au: dossiersComptables.au }).from(dossiersComptables).orderBy(desc(dossiersComptables.au)).limit(1);
+  return d?.au ?? null;
 }
 
 /**
