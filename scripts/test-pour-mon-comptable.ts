@@ -14,6 +14,7 @@ import {
   ressembleAUnVirement,
   periodeDuDossierEnCours,
   refusDArret,
+  rienAArreter,
   gardeJusquAu,
   echeanceProche,
   jourComplet,
@@ -272,6 +273,18 @@ test("un arrêt dans le futur, avant le début, ou illisible est refusé", () =>
   assert.match(refusDArret({ du: "2026-05-01", au: "2026-04-30", aujourdhui }) ?? "", /avant le début/);
   assert.match(refusDArret({ du: "2026-01-01", au: "24/10/2026", aujourdhui }) ?? "", /pas lisible/);
   assert.match(refusDArret({ du: "2026-01-01", au: "2026-10-24x", aujourdhui }) ?? "", /pas lisible/);
+});
+
+// Sa capture du 15 décembre 2026 : arrêté au jour même, l'écran proposait
+// « Le dossier ira du 16 décembre 2026 au 15 décembre 2026 », puis l'aperçu
+// refusait. Le lendemain du dernier arrêt est demain : rien à arrêter avant.
+test("le jour d'un arrêt, il n'y a plus rien à arrêter avant demain", () => {
+  const aujourdhui = "2026-12-15";
+  const { du } = periodeDuDossierEnCours(new Date("2026-12-15T05:55:00Z"), aujourdhui);
+  assert.equal(du, "2026-12-16");
+  assert.equal(rienAArreter({ du, aujourdhui }), true);
+  assert.equal(rienAArreter({ du: "2026-12-15", aujourdhui }), false, "arrêté la veille, aujourd'hui s'arrête");
+  assert.equal(rienAArreter({ du: "2026-01-01", aujourdhui }), false);
 });
 
 test("un dossier est gardé dix ans, et un 29 février devient le 28", () => {

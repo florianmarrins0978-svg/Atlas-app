@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { colors } from "@/lib/design-tokens";
-import { jourComplet } from "@/lib/pour-mon-comptable";
+import { jourComplet, jourEnMots, rienAArreter } from "@/lib/pour-mon-comptable";
 import { adresseDeLApercu } from "@/lib/apercu-du-dossier";
 import Icone from "@/components/atlas/IconeTrait";
 
@@ -22,6 +22,11 @@ import Icone from "@/components/atlas/IconeTrait";
  * que vit « Arrêter et ranger » (`apercu/ApercuDuDossier.tsx`). Et tant que
  * des lignes attendent, « Voir le dossier » se tient sous le bouton grisé
  * (planche `appli/soignee/voir-le-dossier-avant-de-tout-justifier.html`).
+ *
+ * **Arrêté au jour même, le bouton se grise jusqu'à demain** (sa capture du
+ * 15 décembre 2026) : il s'ouvrait sur « du 16 décembre au 15 décembre »,
+ * qu'aucune date ne pouvait corriger. La même forme que l'attente d'une pièce,
+ * à la même place.
  */
 export default function ArretDuDossier({
   du,
@@ -45,7 +50,11 @@ export default function ArretDuDossier({
   const [fin, setFin] = useState(aujourdhui);
 
   const champ = { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.cream, color: colors.ink };
-  const attend = aJustifier > 0;
+  // Plus de jour à fermer passe avant les lignes : il n'y en a aucune dans un
+  // dossier qui n'a pas commencé.
+  const pasEncore = rienAArreter({ du, aujourdhui });
+  const attend = !pasEncore && aJustifier > 0;
+  const grise = pasEncore || attend;
 
   return (
     <section className="mx-6 mt-3 rounded-[18px] px-[18px] py-[18px]" style={{ backgroundColor: colors.card }} data-atlas="dossier-en-cours">
@@ -53,15 +62,20 @@ export default function ArretDuDossier({
         <>
           <button
             type="button"
-            aria-disabled={attend}
-            onClick={() => (attend ? onPasse("Justifiez d’abord les lignes du dessus.") : onOuvert(true))}
+            aria-disabled={grise}
+            onClick={() => (pasEncore ? onPasse(`Possible à partir du ${jourEnMots(du)}.`) : attend ? onPasse("Justifiez d’abord les lignes du dessus.") : onOuvert(true))}
             className="inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full px-5 text-[16px] font-medium"
-            style={attend ? { backgroundColor: colors.lineSoft, color: colors.inkSoft } : { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
+            style={grise ? { backgroundColor: colors.lineSoft, color: colors.inkSoft } : { boxShadow: `inset 0 0 0 1.5px ${colors.line}`, backgroundColor: colors.card, color: colors.ink }}
             data-atlas="arreter-mon-dossier"
           >
             <Icone nom="cadenas" taille={21} />
             Arrêter mon dossier ici
           </button>
+          {pasEncore && (
+            <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-pas-encore">
+              Possible à partir du {jourEnMots(du)}.
+            </p>
+          )}
           {attend && (
             <>
               <p className="mt-2.5 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }} data-atlas="arret-attend">

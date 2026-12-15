@@ -155,6 +155,10 @@
 <td>17 réussis, 0 échec ; rougit quand « sans pièce » est forcé à faux</td>
 </tr>
 <tr>
+<td><code>test-pour-mon-comptable.ts</code> (règles de l'arrêt, sans base)</td>
+<td>49 réussis, 0 échec ; rouge avant la correction de vos captures</td>
+</tr>
+<tr>
 <td><code>test-acces-comptables-db.ts</code> (base, sous le rôle de l'appli)</td>
 <td>23 réussis, 0 échec ; rougit quand le réglage n'est plus lu, et quand l'en cours part du 1er janvier malgré un arrêt</td>
 </tr>
@@ -179,6 +183,36 @@
 <td><strong>pas jouée</strong>, en attente de votre « oui »</td>
 </tr>
 </tbody></table></div>
+<h2 id="ce-que-vos-captures-du-15-décembre-ont-montré">Ce que vos captures du 15 décembre ont montré</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Vous avez arrêté votre dossier au 15 décembre. L'écran disait ensuite « Dossier en cours depuis le 16 décembre 2026 », le 15, et proposait « Le dossier ira du 16 décembre 2026 au 15 décembre 2026 » ; « Voir le dossier » répondait « La date d'arrêt est avant le début du dossier. ». Aucune date ne pouvait le corriger.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Arrêté au jour même, le bouton se grise jusqu'au lendemain</td>
+<td>corrigé : « Possible à partir du 16 décembre. » sous le bouton, à la place de la feuille de dates</td>
+<td><code>src/app/termines/comptable/ArretDuDossier.tsx</code></td>
+</tr>
+<tr>
+<td>L'en-tête</td>
+<td>« Prochain dossier à partir du 16 décembre 2026 »</td>
+<td><code>DossierEnCours.tsx</code></td>
+</tr>
+<tr>
+<td>La règle</td>
+<td>l'écran lit celle du serveur, à la date la plus tardive possible : aujourd'hui</td>
+<td><code>rienAArreter</code>, <code>src/lib/pour-mon-comptable.ts</code></td>
+</tr>
+<tr>
+<td>Le test</td>
+<td>rouge avant la correction, vert après (<code>test-pour-mon-comptable.ts</code>, 49 sur 49) ; la suite navigateur qui ouvrait les dates le jour même a été adaptée, pas jouée</td>
+<td><code>scripts/test-dossiers-comptables-e2e.ts</code></td>
+</tr>
+</tbody></table></div>
+<p>Votre dossier arrêté est bon, et rien n'est à refaire : demain, le bouton se rouvre de lui-même.</p>
 <h2 id="une-erreur-de-ma-part">Une erreur de ma part</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>J'ai joué la suite base sans votre accord. Elle vide la base d'essai de ce conteneur, et votre règle couvre ce cas. Vos données ne sont pas concernées. Rien d'autre n'a été lancé ensuite.</p>

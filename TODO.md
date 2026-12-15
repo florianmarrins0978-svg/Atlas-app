@@ -250,6 +250,7 @@ Sa demande du 15 décembre, après être entré comme comptable : *« qu'il puis
 | pas regardé | les deux écrans neufs et le réglage, à 390 px : il faut le serveur d'essai, donc son « oui » |
 | à faire avec son « oui » | regarder les écrans, la batterie entière (niveau 3 : migration, `schema.ts`, argent), puis `main` |
 | pas encore | ouvrir une pièce depuis le dossier en cours (les rangs ne s'ouvrent pas) ; le reste du lot B ci-dessous |
+| ajouté au lot, ses captures du 15 décembre | arrêté au jour même, « Arrêter mon dossier ici » proposait « du 16 décembre au 15 décembre » et l'aperçu refusait : le bouton se grise jusqu'à demain (`rienAArreter`), l'en-tête dit « Prochain dossier à partir du ». Suite pure rouge puis verte ; `test-dossiers-comptables-e2e.ts` adaptée, pas jouée |
 
 ## ~~⏳ UNE PLANCHE À CHOISIR (8 décembre 2026) : l'accès permanent du comptable~~ LOT A SUR `main` LE 14 DÉCEMBRE 2026, batterie au vert ; lot B1 codé le 15 décembre ; le reste du lot B à faire
 

@@ -495,6 +495,17 @@ export function refusDArret(a: { du: string; au: string; aujourdhui: string }): 
 }
 
 /**
+ * Plus aucun jour ne peut fermer le dossier en cours : arrêté au jour même, le
+ * suivant commence demain. Sa capture du 15 décembre 2026 : l'écran proposait
+ * encore « du 16 décembre 2026 au 15 décembre 2026 », et l'aperçu refusait.
+ * L'écran lit la règle du serveur, au plus tard possible (aujourd'hui) : une
+ * comparaison de dates écrite à côté finirait par en dire une autre.
+ */
+export function rienAArreter(a: { du: string; aujourdhui: string }): boolean {
+  return refusDArret({ du: a.du, au: a.aujourdhui, aujourdhui: a.aujourdhui }) !== null;
+}
+
+/**
  * Jusqu'à quand le dossier est gardé : dix ans après la fin de l'exercice
  * (Code de commerce, art. L123-22). Un 29 février devient le 28.
  */

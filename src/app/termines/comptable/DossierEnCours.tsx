@@ -5,7 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { colors, font, voile } from "@/lib/design-tokens";
 import { COULEUR_CATEGORIE, NOM_CATEGORIE, ORDRE_CATEGORIES } from "@/lib/couleurs-comptable";
-import { jourComplet, jourEnMots, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
+import { jourComplet, jourEnMots, rienAArreter, type Categorie, type Decoupage } from "@/lib/pour-mon-comptable";
 import { checkUpAction } from "./actions";
 import ArretDuDossier from "./ArretDuDossier";
 import CarteARegarder from "./CarteARegarder";
@@ -120,7 +120,8 @@ export default function DossierEnCours({
   return (
     <div className={avecCheckUp ? "pb-28" : ""}>
       <p className="mx-6 mt-2 text-[15px] leading-[1.45]" style={{ color: colors.inkSoft }}>
-        Dossier en cours depuis le {jourComplet(dossier.du)}
+        {/* Arrêté au jour même, « depuis le 16 décembre » se lisait le 15. */}
+        {rienAArreter(dossier) ? "Prochain dossier à partir du" : "Dossier en cours depuis le"} {jourComplet(dossier.du)}
       </p>
 
       {banque || aDesLignes ? (
