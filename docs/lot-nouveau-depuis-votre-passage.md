@@ -49,7 +49,9 @@ Une **séance** : ses ouvertures de la page à moins de deux heures d'intervalle
 |---|---|
 | `test-passage-du-comptable.ts` | jamais venue, rien ; la séance suivante voit tout depuis la fin de la précédente ; revenir pendant la séance n'efface rien ; le seuil des deux heures à la milliseconde ; **sa liste et la page disent le même compte**, sur mille séquences au hasard (**rouge** sur une règle de séance fausse : 3 cas tombent) ; l'ordre et les phrases ; chaque ligne mène où elle se lit, dans le bon exercice. 8 sur 8 |
 | `test-acces-comptables-db.ts` | sous le rôle de l'application : rien la première fois ; deux jours après, « En cours, 2 pièces ajoutées, 2 lignes sans pièce » et le dossier de novembre ; la liste dit 2 sans rien écrire ; la même séance garde tout ; la suivante, plus rien ; le passage noté sur son accès seul, ni l'expert du même client, ni l'autre client ; rien sans session, rien après le retrait (**rouge** sans le droit d'écrire le passage). 29 sur 29 |
-| `test-acces-comptable-e2e.ts` | dans un vrai navigateur : sa liste annonce N nouveautés, la page du client en montre N ; recharger ne les efface pas ; la ligne du dossier de janvier 2019 mène à sa carte, dans l'exercice 2019 |
+| `test-acces-comptable-e2e.ts` | dans un vrai navigateur : sa liste annonce N nouveautés, la page du client en montre N ; recharger ne les efface pas ; la ligne du dossier de janvier 2019 mène à sa carte, dans l'exercice 2019. 14 sur 14 avec le reste du parcours de la comptable |
+
+**L'écran, regardé** à la largeur d'un téléphone : « 1 nouveauté depuis votre passage. » sous Atelier Démo dans sa liste ; sur la page du client, « Nouveau depuis votre passage » au-dessus d'« En cours », avec le dossier d'octobre arrêté le jour même ; l'appui mène à sa carte.
 
 **La batterie entière** : pas encore jouée. Votre consigne du 15 décembre (*« ne jouez qu'une seule batterie pour vous 3 »*) : ce lot attend la même batterie que le .zip.
 
