@@ -24,7 +24,7 @@ export const metadata = { title: "Dossier justifié", robots: { index: false, fo
  *
  * **La pièce montrée est celle de la JUSTIFICATION d'abord**, la facture
  * d'Atlas confirmée seulement quand rien d'autre ne justifie la ligne : c'est
- * l'ordre dans lequel `lireLesLignes` compare les montants. Montrer la facture
+ * l'ordre dans lequel la lecture des lignes (`completer`) compare les montants. Montrer la facture
  * d'Atlas au-dessus de l'écart d'une autre pièce dirait au comptable que
  * l'écart porte sur elle.
  */

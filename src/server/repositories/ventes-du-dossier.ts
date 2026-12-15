@@ -3,15 +3,17 @@ import { withEntreprise } from "../db/with-entreprise";
 import { avoirs, chantiers, factures, lignesFacture } from "../db/schema";
 import { categoriesDeLAvoir, categoriesDeLaFacture, type CategoriePiece } from "@/lib/tva-par-taux";
 import { enCentimes, type FactureDuDossier, type PartDeTaux } from "@/lib/dossier-du-comptable";
+import { avantLeDossier, dansLeDossier, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import type { LigneRemisable } from "@/lib/reduction-devis";
 import { facturesAvecPaiements, lireFacturesAvecPaiements } from "./paiements-facture";
 import type { DbOrTx } from "../db/client";
 import type { Ctx } from "./context";
 
 /**
- * Les factures que le registre des ventes du dossier lit : celles de la
- * période, celles qu'un client a payées pendant, celles qu'un avoir de la
- * période corrige, et celles que paie une ligne de la banque du dossier.
+ * Les factures que le registre des ventes du dossier lit : celles du dossier,
+ * celles qu'un client a payées pendant, celles qu'un avoir du dossier
+ * corrige, et celles que paie une ligne de la banque du dossier. « Du
+ * dossier » se lit dans `dansLeDossier`, saisies tardives comprises.
  *
  * **La TVA par taux est celle de l'émission** (`categoriesDeLaFacture`, remise
  * comprise), la même que le relevé de TVA : une seconde façon de ventiler
@@ -19,8 +21,8 @@ import type { Ctx } from "./context";
  *
  * Tout passe par `withEntreprise` : la RLS ne laisse voir que ses factures.
  */
-export async function facturesDuDossier(ctx: Ctx, du: string, au: string, numerosPayes: readonly string[]): Promise<FactureDuDossier[]> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireFacturesDuDossier(tx, du, au, numerosPayes));
+export async function facturesDuDossier(ctx: Ctx, fenetre: FenetreDuDossier, numerosPayes: readonly string[]): Promise<FactureDuDossier[]> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireFacturesDuDossier(tx, fenetre, numerosPayes));
 }
 
 /**
@@ -28,11 +30,15 @@ export async function facturesDuDossier(ctx: Ctx, du: string, au: string, numero
  * le dossier qu'il arrête, et celui que son comptable regarde en cours
  * (`dossierEnCoursDuClient`). Les mêmes ventes des deux côtés.
  */
-export async function lireFacturesDuDossier(tx: DbOrTx, du: string, au: string, numerosPayes: readonly string[]): Promise<FactureDuDossier[]> {
-  const dedans = (j: string) => j >= du && j <= au;
+export async function lireFacturesDuDossier(tx: DbOrTx, fenetre: FenetreDuDossier, numerosPayes: readonly string[]): Promise<FactureDuDossier[]> {
+  const dedans = (jour: string, saisiLe: Date | null) => dansLeDossier(fenetre, jour, saisiLe);
   const toutes = await lireFacturesAvecPaiements(tx);
   const utiles = toutes.filter(
-    (f) => dedans(f.dateEmission) || f.paiements.some((p) => dedans(p.date)) || f.avoirs.some((a) => dedans(a.date)) || numerosPayes.includes(f.numeroCommercial)
+    (f) =>
+      dedans(f.dateEmission, f.emiseLe) ||
+      f.paiements.some((p) => dedans(p.date, p.saisiLe)) ||
+      f.avoirs.some((a) => dedans(a.date, a.saisiLe)) ||
+      numerosPayes.includes(f.numeroCommercial)
   );
   if (utiles.length === 0) return [];
   const ids = utiles.map((f) => f.id);
@@ -60,24 +66,29 @@ export async function lireFacturesDuDossier(tx: DbOrTx, du: string, au: string, 
     return {
       numero: f.numeroCommercial,
       date: f.dateEmission,
+      emiseLe: f.emiseLe,
       client: f.clientNom ?? "Client sans nom",
       chantier: piece?.chantier ?? null,
       parTaux: piece ? enParts(categoriesDeLaFacture(lignesPar.get(f.id) ?? [], piece.tauxTva, piece.reductionPourcent)) : [],
       ht: enCentimes(f.totalHt),
       tva: enCentimes(f.totalTva),
       ttc: enCentimes(f.totalTtc),
-      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, parTaux: enParts(partsDeLAvoir.get(a.numero) ?? []), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
+      avoirs: f.avoirs.map((a) => ({ numero: a.numero, date: a.date, saisiLe: a.saisiLe, parTaux: enParts(partsDeLAvoir.get(a.numero) ?? []), ht: enCentimes(a.ht), tva: enCentimes(a.tva), ttc: enCentimes(a.ttc) })),
       // Les espèces entrent en caisse ; tout le reste passe par la banque, qui les voit.
-      paiements: f.paiements.map((p) => ({ date: p.date, montant: enCentimes(p.montant), especes: p.moyen === "especes" })),
+      paiements: f.paiements.map((p) => ({ id: p.id, date: p.date, saisiLe: p.saisiLe, montant: enCentimes(p.montant), especes: p.moyen === "especes" })),
     };
   });
 }
 
 /**
- * Les espèces reçues AVANT ce jour, en centimes, toutes factures confondues :
- * le point de départ de la caisse d'un dossier (`caisseAvant`).
+ * Les espèces reçues AVANT le dossier, en centimes, toutes factures
+ * confondues : le point de départ de sa caisse (`caisseAvant`). Celles notées
+ * après l'arrêt d'avant sont du dossier, pas d'avant lui (`avantLeDossier`).
  */
-export async function especesRecuesAvant(ctx: Ctx, du: string): Promise<number> {
+export async function especesRecuesAvant(ctx: Ctx, fenetre: FenetreDuDossier): Promise<number> {
   const toutes = await facturesAvecPaiements(ctx);
-  return toutes.flatMap((f) => f.paiements).filter((p) => p.moyen === "especes" && p.date < du).reduce((s, p) => s + enCentimes(p.montant), 0);
+  return toutes
+    .flatMap((f) => f.paiements)
+    .filter((p) => p.moyen === "especes" && avantLeDossier(fenetre, p.date, p.saisiLe))
+    .reduce((s, p) => s + enCentimes(p.montant), 0);
 }

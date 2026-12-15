@@ -64,6 +64,30 @@ Vous avez arrêté votre dossier au 15 décembre. L'écran disait ensuite « Dos
 
 Votre dossier arrêté est bon, et rien n'est à refaire : demain, le bouton se rouvre de lui-même.
 
+## La vérification comptable que vous avez demandée
+
+Votre consigne : *« il faut qu'on n'ait aucun problème sur l'aspect comptable »*. J'ai fait le parcours du dossier comme vous, puis soumis l'écriture du FEC à des milliers de dossiers tirés au hasard. Deux défauts réels, corrigés à la racine, chacun prouvé par un test rouge avant la correction.
+
+| | Ce qui se passait | Verdict | Où |
+|---|---|---|---|
+| Une saisie faite après un arrêt, datée d'un jour déjà arrêté | une facture émise le soir, des espèces notées après coup, un avoir, une ligne de banque arrivée en retard : **dans aucun dossier**, donc jamais chez votre comptable | corrigé : elle entre au dossier suivant, une seule fois, avec sa vraie date | `dansLeDossier`, `src/lib/pour-mon-comptable.ts` ; `ARCHITECTURE.md` §692 |
+| La TVA d'une facture payée en plusieurs fois | le FEC disait 166,68 €, votre écran TVA 166,67 €, et 0,01 € restait en attente pour toujours | corrigé : le FEC prend la règle de l'écran TVA | `partsDesReglements`, `src/lib/exigibilite-tva.ts` |
+| Un client qui vire plus que ce qu'il doit | 1 000 € virés sur 900 € dus : le FEC rendait due la TVA des 1 000 € (166,67 € au lieu de 150,00 €) | corrigé : seule la TVA des 900 € notés ; les 100 € restent au crédit du client | `reglementDe`, `src/lib/dossier-du-comptable.ts` |
+
+**Ce qui le tient désormais** : 1 500 dossiers tirés au hasard à chaque batterie (factures à un, deux ou trois taux, avoirs, règlements en plusieurs fois, espèces, virements, toutes les catégories de dépenses, les deux régimes de TVA et la franchise). Chaque écriture équilibrée, aucun montant négatif, la TVA du FEC égale à celle de votre écran TVA au centime, la banque, la caisse et les clients justes. Avec l'ancienne règle, 584 dossiers sur 2 000 tombaient faux.
+
+**Ce que j'ai vérifié et trouvé juste** : l'Excel (il ne calcule aucune TVA de son côté, il lit le registre et les lignes), la caisse jamais sous zéro, la numérotation des pièces d'une année sur l'autre.
+
+**Ce qui reste, et c'est à vous de trancher** (tout est écrit dans `TODO.md`) :
+
+| | Ce qui se passe | Ma recommandation |
+|---|---|---|
+| Retirer ou corriger un règlement d'une facture déjà dans un dossier arrêté | le dossier arrêté le garde, le suivant n'en sait rien | une écriture qui l'annule dans le dossier suivant, comme le ferait votre comptable. Une planche d'abord |
+| Retoucher une ligne de banque d'un dossier arrêté | aucun écran ne le permet, mais le serveur ne le refuse pas | le refuser côté serveur : rien à choisir, je peux le faire |
+| L'arrêt ne vérifie pas que le FEC est équilibré | aucun cas trouvé sur 1 500 dossiers | refuser l'arrêt avec une phrase si cela arrivait un jour |
+| Un chèque noté à la main, sans banque reliée | déjà connu : il n'est pas dans le FEC | déjà dans la liste, planche à faire |
+| Un avoir fait après un acompte, sur un autre taux que le reste | la part de TVA de l'acompte déjà déclaré bouge de quelques euros, à l'écran TVA comme au FEC | déjà dans la liste ; rare |
+
 ## Une erreur de ma part
 
 J'ai joué la suite base sans votre accord. Elle vide la base d'essai de ce conteneur, et votre règle couvre ce cas. Vos données ne sont pas concernées. Rien d'autre n'a été lancé ensuite.

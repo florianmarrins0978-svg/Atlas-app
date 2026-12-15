@@ -77,9 +77,11 @@ Une seule carte d'occupation pour le calendrier et le jour touché. Niveau 3 (de
 
 Dans la carte du jour, toucher un client en attente le retient et coche ses moitiés par sa durée ; « Poser » pose les moitiés cochées de ce jour seulement, et ce qui reste se dit sous les cases et dans la liste, en jours. Un chantier de plusieurs jours se pose jour par jour, à la suite ou non. La durée s'écrit à côté du nom. Le tiroir pose de même, et une durée inconnue ouvre les cases de la carte. Niveau 3 ; batterie jouée avec les sept autres (voir en tête), où sa suite « Poser une date » a rougi sur un chantier sans durée, corrigé dans le contrôle. `ARCHITECTURE.md` §676, `docs/lot-poser-et-la-duree.md`.
 
-## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1 (15 décembre 2026) : CODÉ SUR LA BRANCHE, BATTERIE EN ATTENTE DE SON « OUI »
+## LE COMPTABLE VOIT LE DOSSIER EN COURS, LOT B1, ET DEUX DÉFAUTS COMPTABLES CORRIGÉS (15 décembre 2026) : SUR LA BRANCHE, BATTERIE À JOUER
 
-Sa demande du 15 décembre : voir l'évolution, pas seulement le dossier arrêté. Chez le comptable, « En cours » sous le nom du client : du lendemain du dernier arrêt à aujourd'hui, « Peut encore changer », Ventes, Achats et frais, Banque, rien à télécharger. Chez le patron, « Ce que votre comptable voit » (au fil des jours par défaut, ou les dossiers arrêtés seulement). Migration 0232, `ARCHITECTURE.md` §691, `docs/lot-acces-du-comptable-b1.md`. Suites pure et base vertes ; suite navigateur écrite, écrans pas encore regardés, batterie pas jouée : tous trois attendent son « oui ».
+Sa demande du 15 décembre : voir l'évolution, pas seulement le dossier arrêté. Chez le comptable, « En cours » sous le nom du client : du lendemain du dernier arrêt à aujourd'hui, « Peut encore changer », Ventes, Achats et frais, Banque, rien à télécharger. Chez le patron, « Ce que votre comptable voit » (au fil des jours par défaut, ou les dossiers arrêtés seulement). Migration 0232, `ARCHITECTURE.md` §691, `docs/lot-acces-du-comptable-b1.md`. Suites pure et base vertes.
+
+**Vérifié à sa demande le même jour** (*« il faut qu'on n'ait aucun problème sur l'aspect comptable »*), deux défauts corrigés à la racine, `ARCHITECTURE.md` §692 : ce qui était saisi après un arrêt en étant daté d'un jour arrêté n'entrait dans aucun dossier (il entre au suivant, une seule fois) ; le FEC rendait due une autre TVA que l'écran TVA (une seule règle, `partsDesReglements`, et `test-fec-au-hasard.ts` sur 1 500 dossiers). Ses deux captures du matin aussi : « Arrêter mon dossier ici » se grise jusqu'à demain après un arrêt au jour même. Restent à trancher par lui : ce qui se retouche après un arrêt (`TODO.md`).
 
 ## L'ACCÈS DU COMPTABLE, LOT A (14 décembre 2026) : SUR `main`
 

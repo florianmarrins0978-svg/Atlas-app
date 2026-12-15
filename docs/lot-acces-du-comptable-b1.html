@@ -213,6 +213,68 @@
 </tr>
 </tbody></table></div>
 <p>Votre dossier arrêté est bon, et rien n'est à refaire : demain, le bouton se rouvre de lui-même.</p>
+<h2 id="la-vérification-comptable-que-vous-avez-demandée">La vérification comptable que vous avez demandée</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Votre consigne : <em>« il faut qu'on n'ait aucun problème sur l'aspect comptable »</em>. J'ai fait le parcours du dossier comme vous, puis soumis l'écriture du FEC à des milliers de dossiers tirés au hasard. Deux défauts réels, corrigés à la racine, chacun prouvé par un test rouge avant la correction.</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui se passait</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>Une saisie faite après un arrêt, datée d'un jour déjà arrêté</td>
+<td>une facture émise le soir, des espèces notées après coup, un avoir, une ligne de banque arrivée en retard : <strong>dans aucun dossier</strong>, donc jamais chez votre comptable</td>
+<td>corrigé : elle entre au dossier suivant, une seule fois, avec sa vraie date</td>
+<td><code>dansLeDossier</code>, <code>src/lib/pour-mon-comptable.ts</code> ; <code>ARCHITECTURE.md</code> §692</td>
+</tr>
+<tr>
+<td>La TVA d'une facture payée en plusieurs fois</td>
+<td>le FEC disait 166,68 €, votre écran TVA 166,67 €, et 0,01 € restait en attente pour toujours</td>
+<td>corrigé : le FEC prend la règle de l'écran TVA</td>
+<td><code>partsDesReglements</code>, <code>src/lib/exigibilite-tva.ts</code></td>
+</tr>
+<tr>
+<td>Un client qui vire plus que ce qu'il doit</td>
+<td>1 000 € virés sur 900 € dus : le FEC rendait due la TVA des 1 000 € (166,67 € au lieu de 150,00 €)</td>
+<td>corrigé : seule la TVA des 900 € notés ; les 100 € restent au crédit du client</td>
+<td><code>reglementDe</code>, <code>src/lib/dossier-du-comptable.ts</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Ce qui le tient désormais</strong> : 1 500 dossiers tirés au hasard à chaque batterie (factures à un, deux ou trois taux, avoirs, règlements en plusieurs fois, espèces, virements, toutes les catégories de dépenses, les deux régimes de TVA et la franchise). Chaque écriture équilibrée, aucun montant négatif, la TVA du FEC égale à celle de votre écran TVA au centime, la banque, la caisse et les clients justes. Avec l'ancienne règle, 584 dossiers sur 2 000 tombaient faux.</p>
+<p><strong>Ce que j'ai vérifié et trouvé juste</strong> : l'Excel (il ne calcule aucune TVA de son côté, il lit le registre et les lignes), la caisse jamais sous zéro, la numérotation des pièces d'une année sur l'autre.</p>
+<p><strong>Ce qui reste, et c'est à vous de trancher</strong> (tout est écrit dans <code>TODO.md</code>) :</p>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Ce qui se passe</th>
+<th>Ma recommandation</th>
+</tr></thead><tbody>
+<tr>
+<td>Retirer ou corriger un règlement d'une facture déjà dans un dossier arrêté</td>
+<td>le dossier arrêté le garde, le suivant n'en sait rien</td>
+<td>une écriture qui l'annule dans le dossier suivant, comme le ferait votre comptable. Une planche d'abord</td>
+</tr>
+<tr>
+<td>Retoucher une ligne de banque d'un dossier arrêté</td>
+<td>aucun écran ne le permet, mais le serveur ne le refuse pas</td>
+<td>le refuser côté serveur : rien à choisir, je peux le faire</td>
+</tr>
+<tr>
+<td>L'arrêt ne vérifie pas que le FEC est équilibré</td>
+<td>aucun cas trouvé sur 1 500 dossiers</td>
+<td>refuser l'arrêt avec une phrase si cela arrivait un jour</td>
+</tr>
+<tr>
+<td>Un chèque noté à la main, sans banque reliée</td>
+<td>déjà connu : il n'est pas dans le FEC</td>
+<td>déjà dans la liste, planche à faire</td>
+</tr>
+<tr>
+<td>Un avoir fait après un acompte, sur un autre taux que le reste</td>
+<td>la part de TVA de l'acompte déjà déclaré bouge de quelques euros, à l'écran TVA comme au FEC</td>
+<td>déjà dans la liste ; rare</td>
+</tr>
+</tbody></table></div>
 <h2 id="une-erreur-de-ma-part">Une erreur de ma part</h2>
 <a class="retour" href="#sommaire">↑ Sommaire</a>
 <p>J'ai joué la suite base sans votre accord. Elle vide la base d'essai de ce conteneur, et votre règle couvre ce cas. Vos données ne sont pas concernées. Rien d'autre n'a été lancé ensuite.</p>

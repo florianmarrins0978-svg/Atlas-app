@@ -217,7 +217,7 @@ test("la ligne sous chaque rangée compte ce qu'elle porte, au singulier comme a
 
 test("« En cours » dit depuis quand ; arrêté le jour même, il n'a encore rien", () => {
   assert.equal(situationDuDossierEnCours({ du: "2026-12-01", au: "2026-12-15" }), "Depuis le 1ᵉʳ décembre 2026.");
-  assert.equal(situationDuDossierEnCours({ du: "2026-12-16", au: "2026-12-15" }), "Rien depuis le dernier dossier.");
+  assert.equal(situationDuDossierEnCours({ du: "2026-12-16", au: "2026-12-15" }), "Prochain dossier à partir du 16 décembre 2026.");
 });
 
 console.log(`\n${passed} réussi(s), ${failed} échoué(s)`);

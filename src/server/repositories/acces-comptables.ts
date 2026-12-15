@@ -20,10 +20,9 @@ import {
 } from "@/lib/acces-comptable";
 import { nomDuFec } from "@/lib/fec-import";
 import { nomDeLExcel } from "@/lib/excel-du-dossier";
-import { periodeDuDossierEnCours } from "@/lib/pour-mon-comptable";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
-import { lireDernierAu } from "./dossiers-comptables";
-import { ligneAJustifier, lireLesLignes } from "./pour-mon-comptable";
+import { lireDossierEnCours } from "./dossiers-comptables";
+import { ligneAJustifier, lireLesLignesDuDossier } from "./pour-mon-comptable";
 import { lireFacturesDuDossier } from "./ventes-du-dossier";
 import type { Ctx } from "./context";
 
@@ -383,7 +382,7 @@ export async function clientDuComptable(
       return {
         email,
         entreprise: ouvert.entreprise.nom,
-        enCours: ouvert.entreprise.voitEnCours ? periodeDuDossierEnCours(maintenant, await lireDernierAu(tx)) : null,
+        enCours: ouvert.entreprise.voitEnCours ? await enCoursEnJours(tx, maintenant) : null,
         dossiers: dossiers.map((d) => ({ id: d.id, du: d.du, au: d.au, excel: Boolean(d.excelCle), fec: Boolean(d.fecCle), arreteLe: d.arreteLe })),
       };
     },
@@ -391,14 +390,22 @@ export async function clientDuComptable(
   );
 }
 
+/** Les deux jours du dossier en cours : ce que la carte du client en dit. */
+async function enCoursEnJours(tx: DbOrTx, maintenant: Date): Promise<{ du: string; au: string }> {
+  const { du, au } = await lireDossierEnCours(tx, maintenant);
+  return { du, au };
+}
+
 export type DossierEnCoursPourLeCabinet = { entreprise: string; du: string; au: string; lignes: LigneEnCours[]; ventes: RangDuRegistre[] };
 
 /**
  * LE DOSSIER EN COURS d'un client, tel que son comptable le regarde (sa
  * demande du 15 décembre 2026). **Les lectures sont celles de l'arrêt** :
- * la période (`lireDernierAu`, `periodeDuDossierEnCours`), les lignes et leurs
- * pièces (`lireLesLignes`), les ventes (`lireFacturesDuDossier`, puis
+ * le dossier (`lireDossierEnCours`), ses lignes et leurs pièces
+ * (`lireLesLignesDuDossier`), ses ventes (`lireFacturesDuDossier`, puis
  * `registreDesVentes`), dans la transaction de sa session, en lecture seule.
+ * Le jour d'un arrêt, le dossier suivant n'a encore aucun jour à lui, mais
+ * peut déjà porter ce qui a été saisi depuis : la même règle le dit.
  *
  * `"cache"` : le patron montre ses dossiers une fois arrêtés seulement
  * (« Ce que votre comptable voit »). `null` : l'accès n'est pas à elle, ou
@@ -412,15 +419,14 @@ export async function dossierEnCoursDuClient(jeton: string, accesId: string, mai
       const ouvert = await ouvrirLeClient(tx, email, accesId);
       if (!ouvert) return null;
       if (!ouvert.entreprise.voitEnCours) return "cache";
-      const { du, au } = periodeDuDossierEnCours(maintenant, await lireDernierAu(tx));
-      if (du > au) return { entreprise: ouvert.entreprise.nom, du, au, lignes: [], ventes: [] };
-      const brutes = await lireLesLignes(tx, du, au);
+      const fenetre = await lireDossierEnCours(tx, maintenant);
+      const brutes = await lireLesLignesDuDossier(tx, fenetre);
       const numerosPayes = brutes.flatMap((l) => (l.factureEmise ? [l.factureEmise.numero] : []));
-      const factures = await lireFacturesDuDossier(tx, du, au, numerosPayes);
+      const factures = await lireFacturesDuDossier(tx, fenetre, numerosPayes);
       return {
         entreprise: ouvert.entreprise.nom,
-        du,
-        au,
+        du: fenetre.du,
+        au: fenetre.au,
         lignes: brutes.map((l) => ({
           id: l.id,
           jour: l.jour,
@@ -436,7 +442,7 @@ export async function dossierEnCoursDuClient(jeton: string, accesId: string, mai
           factureEmise: l.factureEmise,
           aJustifier: ligneAJustifier(l),
         })),
-        ventes: registreDesVentes(factures, du, au).periode,
+        ventes: registreDesVentes(factures, fenetre).periode,
       };
     },
     { accessMode: "read only" }

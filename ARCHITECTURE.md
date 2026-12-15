@@ -40238,9 +40238,9 @@ niveau de la transaction dont l'entreprise est déjà posée, comme
 
 | lecture | sert à |
 |---|---|
-| `lireDernierAu(tx)` | la période : du lendemain du dernier arrêt à aujourd'hui (`periodeDuDossierEnCours`) |
-| `lireLesLignes(tx, du, au)` | la banque et les pièces de chaque ligne |
-| `lireFacturesAvecPaiements(tx)`, `lireFacturesDuDossier(tx, …)` | les ventes, puis `registreDesVentes` (la période seule) |
+| `lireDossierEnCours(tx, maintenant)` | la fenêtre : du lendemain du dernier arrêt à aujourd'hui, et ce qui a été saisi depuis lui (§692) |
+| `lireLesLignesDuDossier(tx, fenetre)` | la banque et les pièces de chaque ligne |
+| `lireFacturesAvecPaiements(tx)`, `lireFacturesDuDossier(tx, …)` | les ventes, puis `registreDesVentes` (la fenêtre seule) |
 
 Leur forme `Ctx` les enveloppe dans `withEntreprise` et ne fait rien d'autre :
 le patron lit exactement ce qu'il lisait. `dossierEnCoursDuClient` les appelle
@@ -40274,3 +40274,85 @@ exercice et par mois, la recherche, « Nouveau depuis votre passage » (lot B).
 Suites : `test-acces-comptable.ts`, `test-acces-comptables-db.ts` (sous
 `atlas_app`, vues rouges sur deux mutations : le réglage ignoré, la période
 prise au 1er janvier), `test-acces-comptable-e2e.ts`.
+
+## §692 : Ce qui est saisi après un arrêt entre au dossier suivant, et la TVA d'un règlement est celle de l'écran TVA
+
+**Trouvé le 15 décembre 2026, en vérifiant l'aspect comptable à sa demande** :
+*« il faut qu'on n'ait aucun problème sur l'aspect comptable »*. Deux défauts,
+tous deux invisibles à l'écran et faux chez la comptable.
+
+### 1. La date seule décidait de ce qu'un dossier contient
+
+Un dossier arrêté au 15 décembre, le 15 au matin. Le soir, il émet une facture
+datée du 15, note 50 € d'espèces reçues le 14, fait un avoir, et la banque
+livre une ligne du 14. Le dossier arrêté ne les avait pas (elles n'existaient
+pas encore) ; le suivant commence au 16 et les écartait par leur date. **Elles
+n'entraient dans AUCUN dossier**, donc dans aucun FEC : un chiffre d'affaires
+jamais déclaré à la comptable.
+
+**La règle** (`src/lib/pour-mon-comptable.ts`, fonctions pures) :
+`FenetreDuDossier = { du, au, debut, apres, jusqua }`.
+
+| | |
+|---|---|
+| `dansLeDossier` | daté entre `du` et `au`, **ou** saisi après l'arrêt d'avant (`apres`) en étant daté d'un jour d'avant `du`, mais pas d'avant le tout premier dossier (`debut`) |
+| `connuALaFin` | daté au plus tard `au`, et pas saisi après SON arrêt (`jusqua`) |
+| `avantLeDossier` | ce qui appartient aux dossiers d'avant : la caisse de départ, les numéros de pièces déjà donnés |
+
+**Les moments de saisie** : `mouvements_bancaires.created_at`,
+`avoirs.created_at`, `paiements_facture.created_at` (horloge de la base),
+`factures.emise_le` (celle de l'appli). Nul : la date seule décide, comme
+avant (une facture d'avant les horodatages).
+
+**L'instant de l'arrêt** est pris à la base (`instantDeLaBase`,
+`clock_timestamp()`) AVANT toute lecture, et rangé dans
+`dossiers_comptables.arrete_le` : ce qui est saisi pendant la composition passe
+au suivant, jamais aux deux. Une seule lecture des lignes pour tous les
+lecteurs (`lireLesLignesDuDossier`) : le patron, le comptable du dossier en
+cours (§691), la relecture d'un dossier rangé par le lien privé.
+
+**Limite connue, écrite dans `TODO.md`** : `now()` est l'heure du DÉBUT d'une
+transaction. Une écriture commencée avant l'instant de l'arrêt et validée après
+ses lectures (une synchronisation bancaire, une facture qui fabrique son PDF)
+porte une heure d'avant l'arrêt sans avoir été lue : elle manquerait aux deux.
+La fenêtre se compte en secondes, au moment précis où il appuie. La parade
+entière est de ranger, à l'arrêt, CE QUE le dossier a pris (une table
+d'appartenance) plutôt que de le déduire des heures ; elle n'est pas faite.
+
+**Écarté** : dater une saisie tardive au premier jour du dossier suivant. Ce
+serait réécrire la date d'une pièce (une facture du 15 émise le 15 doit rester
+du 15) ; le FEC porte sa vraie date, et la comptable la voit hors de la période,
+ce qui est exactement l'information.
+
+### 2. Le FEC rendait due une autre TVA que l'écran TVA
+
+Aux encaissements, la TVA d'un règlement devient due au prorata de la facture.
+Deux règles le calculaient : `entreesDuReleve` pour l'écran TVA (le règlement
+qui solde porte le reliquat d'arrondi) et `tvaDuPaiement` pour le FEC (chaque
+part arrondie seule, sur le MONTANT VIRÉ). Deux écarts en sortaient :
+
+| | écran TVA | FEC d'avant |
+|---|---|---|
+| 1 000 € payés en trois fois, 166,67 € de TVA | 166,67 € | 166,68 €, et 0,01 € qui reste en attente pour toujours |
+| 1 000 € virés sur 900 € dus (900 € notés) | 150,00 € | 166,67 € : de la TVA sur un trop perçu qui n'est pas un prix |
+
+**Une seule règle** : `partsDesReglements` (`src/lib/exigibilite-tva.ts`) rend
+la part de HT et de TVA de chaque règlement AVEC son règlement ; l'écran TVA en
+fait ses lignes, le dossier la TVA de chacun (`reglementDe`,
+`src/lib/dossier-du-comptable.ts`). Une ligne de banque porte le règlement que
+son « oui » a noté (`virements_recus.paiement_id`) : c'est sa TVA, jamais celle
+du montant viré, et un règlement retiré de la facture n'en rend aucune.
+`tvaDuPaiement` et `factureApresAvoirs` sont partis.
+
+**Ce qui le tient** : `scripts/test-fec-au-hasard.ts`, 1 500 dossiers tirés au
+hasard (graine fixe) : écritures équilibrées, aucun montant négatif, la TVA
+collectée du FEC égale celle de l'écran TVA, le 44574 égal à la TVA de ce qui
+n'est pas payé, la banque, la caisse et le client justes. Avec l'ancienne
+règle, 584 dossiers sur 2 000 tombaient faux. Et, en base, le chemin entier
+d'un virement confirmé (`test-dossiers-comptables-db.ts`).
+
+**Réserve qui reste, la même qu'à l'écran TVA** : un avoir émis APRÈS un
+acompte, sur un taux autre que le reste de la facture, déplace la part de cet
+acompte déjà déclaré. Les deux lecteurs se trompent désormais ensemble, de la
+même façon, et `TODO.md` le porte.
+

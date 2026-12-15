@@ -14,7 +14,10 @@ import {
   ressembleAUnVirement,
   periodeDuDossierEnCours,
   refusDArret,
+  debutDuDossierEnMots,
   rienAArreter,
+  dansLeDossier,
+  type FenetreDuDossier,
   gardeJusquAu,
   echeanceProche,
   jourComplet,
@@ -285,6 +288,33 @@ test("le jour d'un arrêt, il n'y a plus rien à arrêter avant demain", () => {
   assert.equal(rienAArreter({ du, aujourdhui }), true);
   assert.equal(rienAArreter({ du: "2026-12-15", aujourdhui }), false, "arrêté la veille, aujourd'hui s'arrête");
   assert.equal(rienAArreter({ du: "2026-01-01", aujourdhui }), false);
+  // Ce que disent l'en-tête, la case du relevé et la banque : jamais « en cours depuis demain ».
+  assert.deepEqual(debutDuDossierEnMots({ du, aujourdhui }), { titre: "Prochain dossier", depuis: "à partir du" });
+  assert.deepEqual(debutDuDossierEnMots({ du: "2026-12-01", aujourdhui }), { titre: "Dossier en cours", depuis: "depuis le" });
+});
+
+// Trouvé le 15 décembre 2026 en vérifiant l'aspect comptable, à sa demande :
+// une facture faite le soir d'un arrêt au jour même, une ligne de banque qui
+// arrive trois jours après, un paiement noté après coup n'entraient dans
+// AUCUN dossier. Ce qui fait partie d'un dossier se lit par la date ET par le
+// moment où la chose a été saisie.
+test("ce qui arrive après un arrêt, daté d'un jour déjà arrêté, va au dossier suivant, et une seule fois", () => {
+  const arret15 = new Date("2026-12-15T05:55:00Z");
+  const arret31 = new Date("2027-01-02T09:00:00Z");
+  const premier: FenetreDuDossier = { du: "2026-12-01", au: "2026-12-15", debut: "2026-12-01", apres: null, jusqua: arret15 };
+  const second: FenetreDuDossier = { du: "2026-12-16", au: "2026-12-31", debut: "2026-12-01", apres: arret15, jusqua: arret31 };
+  const enCours: FenetreDuDossier = { du: "2027-01-01", au: "2027-01-05", debut: "2026-12-01", apres: arret31, jusqua: null };
+  const dossiers = [premier, second, enCours];
+  const ou = (jour: string, saisiLe: Date | null) => dossiers.flatMap((f, i) => (dansLeDossier(f, jour, saisiLe) ? [i] : []));
+
+  assert.deepEqual(ou("2026-12-10", new Date("2026-12-10T10:00:00Z")), [0], "saisie à son jour");
+  assert.deepEqual(ou("2026-12-15", new Date("2026-12-15T17:00:00Z")), [1], "la facture du soir de l'arrêt");
+  assert.deepEqual(ou("2026-12-11", new Date("2026-12-18T08:00:00Z")), [1], "la ligne de banque en retard");
+  assert.deepEqual(ou("2026-12-31", new Date("2027-01-03T08:00:00Z")), [2], "la ligne du 31 arrivée le 3 janvier");
+  assert.deepEqual(ou("2026-12-20", new Date("2026-12-20T08:00:00Z")), [1]);
+  assert.deepEqual(ou("2026-11-28", new Date("2026-12-18T08:00:00Z")), [], "avant le tout premier dossier, rien n'entre jamais");
+  assert.deepEqual(ou("2027-01-06", new Date("2027-01-06T08:00:00Z")), [], "après le dernier jour, pas encore");
+  assert.deepEqual(ou("2026-12-10", null), [0], "saisie d'avant les horodatages : sa date seule décide");
 });
 
 test("un dossier est gardé dix ans, et un 29 février devient le 28", () => {

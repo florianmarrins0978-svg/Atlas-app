@@ -1,5 +1,5 @@
 import { adresseEnvoyable, adresseNormalisee } from "@/lib/donner-un-acces";
-import { fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
+import { fournisseurDeLaPiece, jourComplet, jourEnMots, motDeLaPiece, rienAArreter, type PieceDeLaLigne } from "@/lib/pour-mon-comptable";
 import type { RangDuRegistre } from "@/lib/dossier-du-comptable";
 import { enEuros } from "@/lib/euros";
 
@@ -229,9 +229,10 @@ export function situationDeLaRangee(cle: RangeeEnCours, rangs: readonly RangDuCa
 
 /**
  * La ligne « En cours » chez son client : depuis quand. Un dossier arrêté le
- * jour même laisse un dossier en cours qui commence demain : il n'a encore
- * rien, et le dit.
+ * jour même laisse un dossier en cours qui commence demain ; il peut pourtant
+ * porter déjà ce qui a été saisi le soir même (`dansLeDossier`), donc il ne se
+ * dit pas vide : il dit quand il commence, comme chez le patron.
  */
 export function situationDuDossierEnCours(p: { du: string; au: string }): string {
-  return p.du > p.au ? "Rien depuis le dernier dossier." : `Depuis le ${jourComplet(p.du)}.`;
+  return rienAArreter({ du: p.du, aujourdhui: p.au }) ? `Prochain dossier à partir du ${jourComplet(p.du)}.` : `Depuis le ${jourComplet(p.du)}.`;
 }

@@ -9,14 +9,13 @@ import {
   type EtatPaiement,
   type Exigibilite,
   type FacturePourTva,
-  type AvoirPourTva,
   type Paiement,
 } from "../../lib/exigibilite-tva";
 import { estUnMoyenDePaiement, netAPayer, refusDuReglementRecu, type MoyenDePaiement, type ReglementRecu } from "../../lib/acomptes-facture";
 import { totauxAvecReduction } from "../../lib/reduction-devis";
 import type { DbOrTx } from "../db/client";
 import type { CiviliteClient } from "../../lib/civilite";
-import { avoirsDesFactures } from "./avoirs";
+import { avoirsDesFactures, type AvoirEnregistre } from "./avoirs";
 
 /**
  * Les règlements reçus, et le régime de TVA de l'entreprise.
@@ -38,6 +37,8 @@ export type PaiementEnregistre = Paiement & {
   note: string | null;
   /** `reprise` : supposé par la migration 0045, et l'écran doit le dire. */
   origine: "saisi" | "reprise" | "banque";
+  /** Quand il a été noté : un paiement noté après un arrêt va au dossier suivant (`dansLeDossier`). */
+  saisiLe: Date;
 };
 
 /** Une facture qui attend son règlement, telle que l'écran la montre. */
@@ -45,6 +46,8 @@ export type FactureEnAttente = {
   id: string;
   numeroCommercial: string;
   dateEmission: string;
+  /** L'instant de l'émission : faite après un arrêt, elle va au dossier suivant (`dansLeDossier`). */
+  emiseLe: Date | null;
   /**
    * L'échéance IMPRIMÉE (`null` : aucun délai, due à réception). L'écran
    * « Que voulez-vous faire ? » la redit sous son titre (planche du
@@ -57,7 +60,7 @@ export type FactureEnAttente = {
   totalTva: string;
   totalTtc: string;
   /** Les avoirs qui la corrigent : le reste dû et la TVA se comptent après eux. */
-  avoirs: readonly AvoirPourTva[];
+  avoirs: readonly AvoirEnregistre[];
   /**
    * **De quoi prévenir son client quand l'IBAN change** (8 septembre 2026).
    *
@@ -132,6 +135,7 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
         id: factures.id,
         numeroCommercial: factures.numeroCommercial,
         dateEmission: factures.dateEmission,
+        emiseLe: factures.emiseLe,
         dateEcheance: factures.dateEcheance,
         clientNom: factures.clientNom,
         chantierId: factures.chantierId,
@@ -177,6 +181,7 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
       moyen: p.moyen,
       note: p.note,
       origine: p.origine,
+      saisiLe: p.createdAt,
     });
     parFacture.set(p.factureId, liste);
   }
@@ -185,10 +190,11 @@ export async function lireFacturesAvecPaiements(tx: DbOrTx): Promise<FactureEnAt
 
   return lignes.map((f) => {
     const paiements = parFacture.get(f.id) ?? [];
-    const pourTva: FacturePourTva = { ...f, avoirs: avoirsParFacture.get(f.id) ?? [] };
+    const avoirs = avoirsParFacture.get(f.id) ?? [];
+    const pourTva: FacturePourTva = { ...f, avoirs };
     return {
       ...f,
-      avoirs: pourTva.avoirs,
+      avoirs,
       paiements,
       retires: retiresParFacture.get(f.id) ?? [],
       reste: resteDu(pourTva, paiements),

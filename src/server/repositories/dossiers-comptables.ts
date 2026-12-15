@@ -1,9 +1,8 @@
-import { asc, count, desc, eq, min } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { withEntreprise } from "../db/with-entreprise";
 import type { DbOrTx } from "../db/client";
 import { bilansComptables, dossiersComptables, mouvementsBancaires } from "../db/schema";
-import { lignesDeLaPeriode } from "./pour-mon-comptable";
-import { periodeDuDossierEnCours } from "@/lib/pour-mon-comptable";
+import { dansLeDossier, fenetreDuDossierEnCours, fenetreDuDossierRange, type Arret, type FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import type { Ctx } from "./context";
 
 /**
@@ -12,39 +11,40 @@ import type { Ctx } from "./context";
  * lui donne que SELECT et INSERT.
  */
 
-/** Le jour de fin du dernier dossier arrêté, ou rien. */
-export async function dernierAu(ctx: Ctx): Promise<string | null> {
-  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, lireDernierAu);
+/** Les dossiers arrêtés : leurs jours et l'instant de leur arrêt. C'est d'eux que se déduit ce que chaque dossier contient. */
+async function lireLesArrets(tx: DbOrTx): Promise<Arret[]> {
+  return tx.select({ du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe }).from(dossiersComptables);
 }
 
 /**
- * La lecture elle-même, dans une transaction dont l'entreprise est DÉJÀ posée :
- * celle du patron, ou celle de son comptable qui regarde le dossier en cours
- * (`dossierEnCoursDuClient`). Le même dernier jour des deux côtés, donc le même
- * dossier en cours.
+ * Le dossier en cours (`fenetreDuDossierEnCours`), dans une transaction dont
+ * l'entreprise est DÉJÀ posée : celle du patron, ou celle de son comptable qui
+ * le regarde (`dossierEnCoursDuClient`). Le même dossier des deux côtés.
  */
-export async function lireDernierAu(tx: DbOrTx): Promise<string | null> {
-  const [d] = await tx.select({ au: dossiersComptables.au }).from(dossiersComptables).orderBy(desc(dossiersComptables.au)).limit(1);
-  return d?.au ?? null;
+export async function lireDossierEnCours(tx: DbOrTx, maintenant: Date): Promise<FenetreDuDossier & { premier: boolean }> {
+  return fenetreDuDossierEnCours(maintenant, await lireLesArrets(tx));
+}
+
+/** Le dossier en cours : du lendemain du dernier arrêt jusqu'à aujourd'hui, et ce qui est arrivé en retard depuis cet arrêt. */
+export async function dossierEnCours(ctx: Ctx, maintenant: Date): Promise<FenetreDuDossier & { premier: boolean }> {
+  return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) => lireDossierEnCours(tx, maintenant));
+}
+
+/** Un dossier rangé tel qu'il a été arrêté (`fenetreDuDossierRange`) : relu, il garde ses lignes. */
+export async function lireFenetreDuDossier(tx: DbOrTx, d: Arret): Promise<FenetreDuDossier> {
+  return fenetreDuDossierRange(d, await lireLesArrets(tx));
 }
 
 /**
- * Le premier jour du tout premier dossier, ou rien. Les numéros de pièce
- * comptent les lignes rangées depuis ce jour-là (`numerosDesPieces`) : une
- * ligne d'avant le premier dossier n'a jamais reçu de numéro, la compter
- * ferait commencer le premier dossier à A 061 sans qu'A 001 existe nulle part.
+ * L'instant de la base, qui horodate chaque saisie. Un dossier qui s'arrête
+ * prend le sien AVANT de lire : ce qui arrive pendant qu'il se compose va au
+ * suivant, au lieu de n'aller nulle part.
  */
-export async function premierJourDesDossiers(ctx: Ctx): Promise<string | null> {
+export async function instantDeLaBase(ctx: Ctx): Promise<Date> {
   return withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {
-    const [d] = await tx.select({ du: min(dossiersComptables.du) }).from(dossiersComptables);
-    return d?.du ?? null;
+    const r = await tx.execute<{ maintenant: string | Date }>(sql`SELECT clock_timestamp() AS maintenant`);
+    return new Date(r.rows[0]!.maintenant);
   });
-}
-
-/** La période du dossier en cours : du lendemain du dernier arrêt jusqu'à aujourd'hui. */
-export async function dossierEnCours(ctx: Ctx, maintenant: Date): Promise<{ du: string; au: string; premier: boolean }> {
-  const fin = await dernierAu(ctx);
-  return { ...periodeDuDossierEnCours(maintenant, fin), premier: fin === null };
 }
 
 export type DossierRange = {
@@ -68,12 +68,13 @@ export async function listerDossiers(ctx: Ctx): Promise<DossierRange[]> {
     const dossiers = await tx.select().from(dossiersComptables).orderBy(desc(dossiersComptables.au));
     const bilans = await tx.select().from(bilansComptables).orderBy(asc(bilansComptables.ajouteLe));
     // Compté ici, sous la même isolation que le reste : une ligne d'une autre
-    // entreprise ne peut pas grossir le compte.
-    const lignes: number[] = [];
-    for (const d of dossiers) {
-      const [{ n }] = await tx.select({ n: count() }).from(mouvementsBancaires).where(lignesDeLaPeriode(d.du, d.au));
-      lignes.push(n);
-    }
+    // entreprise ne peut pas grossir le compte. Et par la même règle que
+    // l'arrêt (`dansLeDossier`) : une ligne arrivée après lui ne le grossit pas.
+    const saisies = await tx.select({ jour: mouvementsBancaires.jour, saisiLe: mouvementsBancaires.createdAt }).from(mouvementsBancaires);
+    const lignes = dossiers.map((d) => {
+      const fenetre = fenetreDuDossierRange(d, dossiers);
+      return saisies.filter((l) => dansLeDossier(fenetre, l.jour, l.saisiLe)).length;
+    });
     return dossiers.map((d, i) => ({
       id: d.id,
       du: d.du,
@@ -98,7 +99,7 @@ export async function listerDossiers(ctx: Ctx): Promise<DossierRange[]> {
  */
 export async function rangerDossier(
   ctx: Ctx,
-  d: { du: string; au: string; fichierCle: string; tailleOctets: number; empreinte: string; gardeJusquAu: string; excelCle: string | null; fecCle: string | null }
+  d: { du: string; au: string; arreteLe: Date; fichierCle: string; tailleOctets: number; empreinte: string; gardeJusquAu: string; excelCle: string | null; fecCle: string | null }
 ): Promise<{ ok: true; id: string } | { ok: false; raison: string }> {
   try {
     return await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, async (tx) => {

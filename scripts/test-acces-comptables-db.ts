@@ -124,13 +124,16 @@ async function main() {
   const a = await contexte("Atelier Démo");
   const b = await contexte("Bâti Sud");
 
-  // Un dossier chez chacun, avec son PDF rangé pour de vrai.
+  // Un dossier chez chacun, avec son PDF rangé pour de vrai, arrêté une fois
+  // sa ligne de novembre arrivée.
+  const sortie = (libelle: string, date: string, montant: string) => ({ cle: `${libelle}-${date}`, date, montant, sens: "sortie" as const, contrepartie: null, libelle });
+  await ajouterMouvements(a, [sortie("CB NOVEMBRE", "2026-11-20", "10.00")]);
   const pdfA = await enregistrerObjet(`entreprises/${a.entrepriseId}/dossiers`, Buffer.from("%PDF A novembre"), ".pdf", "application/pdf");
-  const dossierA = await rangerDossier(a, { du: "2026-11-01", au: "2026-11-30", fichierCle: pdfA.storageKey, tailleOctets: pdfA.tailleOctets, empreinte: "a".repeat(64), gardeJusquAu: "2036-11-30", excelCle: null, fecCle: null });
+  const dossierA = await rangerDossier(a, { du: "2026-11-01", au: "2026-11-30", fichierCle: pdfA.storageKey, tailleOctets: pdfA.tailleOctets, empreinte: "a".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-11-30", excelCle: null, fecCle: null });
   assert.ok(dossierA.ok);
   const idA = (dossierA as { id: string }).id;
   const pdfB = await enregistrerObjet(`entreprises/${b.entrepriseId}/dossiers`, Buffer.from("%PDF B octobre"), ".pdf", "application/pdf");
-  const dossierB = await rangerDossier(b, { du: "2026-10-01", au: "2026-10-31", fichierCle: pdfB.storageKey, tailleOctets: pdfB.tailleOctets, empreinte: "b".repeat(64), gardeJusquAu: "2036-10-31", excelCle: null, fecCle: null });
+  const dossierB = await rangerDossier(b, { du: "2026-10-01", au: "2026-10-31", fichierCle: pdfB.storageKey, tailleOctets: pdfB.tailleOctets, empreinte: "b".repeat(64), arreteLe: new Date(), gardeJusquAu: "2036-10-31", excelCle: null, fecCle: null });
   const idB = (dossierB as { id: string }).id;
 
   await test("le patron invite : l'adresse entre en minuscules, la personne attend sa première connexion", async () => {
@@ -252,8 +255,9 @@ async function main() {
 
   // Le dossier en cours : celui de décembre, après le dossier de novembre de A.
   const AUJOURDHUI = jourIso(MAINTENANT);
-  const sortie = (libelle: string, date: string, montant: string) => ({ cle: `${libelle}-${date}`, date, montant, sens: "sortie" as const, contrepartie: null, libelle });
-  await ajouterMouvements(a, [sortie("CB NOVEMBRE", "2026-11-20", "10.00"), sortie("CB LEROY", "2026-12-02", "48.11"), sortie("CB POSTE", "2026-12-03", "12.55")]);
+  // Une ligne de novembre que la banque donne après l'arrêt de novembre : elle
+  // va au dossier en cours, et son comptable la voit là.
+  await ajouterMouvements(a, [sortie("CB EN RETARD", "2026-11-28", "7.90"), sortie("CB LEROY", "2026-12-02", "48.11"), sortie("CB POSTE", "2026-12-03", "12.55")]);
   await ajouterMouvements(b, [sortie("CB DE BATI SUD", "2026-12-02", "99.00")]);
   const ticketA = await creerAchatTva(a, { dateAchat: "2026-12-02", fournisseur: "LEROY MERLIN", totalTtc: 48.11, tauxTva: 20, tvaTicket: 8.02, nature: "materiel", saisie: "main" });
   const leroy = (await lignesDuReleve(a, "2026-12-01", AUJOURDHUI)).find((l) => l.libelle === "CB LEROY")!;
@@ -267,9 +271,10 @@ async function main() {
     const enCours = await dossierEnCoursDuClient(jeton, accesA, MAINTENANT);
     assert.ok(enCours && enCours !== "cache");
     assert.deepEqual([enCours.du, enCours.au], ["2026-12-01", AUJOURDHUI]);
-    // Novembre est arrêté : sa ligne n'y est plus. Bâti Sud n'y entre jamais.
-    assert.deepEqual(enCours.lignes.map((l) => [l.libelle, l.aJustifier]), [["CB LEROY", false], ["CB POSTE", true]]);
-    assert.equal(enCours.lignes[0].ticket?.fournisseur, "LEROY MERLIN");
+    // Novembre est arrêté : sa ligne n'y est plus, celle arrivée après l'arrêt
+    // si. Bâti Sud n'y entre jamais.
+    assert.deepEqual(enCours.lignes.map((l) => [l.libelle, l.aJustifier]), [["CB EN RETARD", true], ["CB LEROY", false], ["CB POSTE", true]]);
+    assert.equal(enCours.lignes[1].ticket?.fournisseur, "LEROY MERLIN");
     assert.deepEqual(enCours.ventes.map((v) => [v.numero, v.client, v.ttc]), [[venteA.numeroCommercial, "Mme Durand", 18000]]);
     const chezB = await dossierEnCoursDuClient(jeton, accesB, MAINTENANT);
     assert.ok(chezB && chezB !== "cache");
