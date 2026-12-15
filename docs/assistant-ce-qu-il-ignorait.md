@@ -146,4 +146,4 @@ fichier.
 facture, planning, paysage, chantier, réglages, fonctionnement) ;
 `scripts/test-mode-emploi.ts` ; `scripts/_questions-mode-emploi.ts` ;
 `docs/assistant-questions-reponses.md` (la liste des 556 questions et de ses
-réponses) ; `ARCHITECTURE.md` §702.
+réponses) ; `ARCHITECTURE.md` §703.

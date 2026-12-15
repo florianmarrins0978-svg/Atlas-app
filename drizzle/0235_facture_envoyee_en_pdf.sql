@@ -1,0 +1,20 @@
+-- UNE FACTURE PARTIE EN PDF — sa planche du 15 décembre 2026, son choix :
+-- *« Télécharger l'envoie d'abord »*.
+--
+-- Sur une facture pas encore envoyée, « Télécharger » devient « Envoyer en
+-- PDF » : l'appui l'arrête, puis remet son PDF à la feuille de partage du
+-- téléphone (WhatsApp, Mail, Fichiers). Elle est alors PARTIE, sans qu'aucun
+-- lien du client ne porte de canal : l'appli ne sait pas ce qu'il a touché
+-- dans la feuille, et n'invente rien (`envois_factures` reste vide).
+--
+-- La colonne dit le jour de ce départ-là :
+--
+--   NULL : partie par le lien du client, pas encore partie, ou d'avant cette
+--          migration (le PDF ne s'envoyait pas encore) ;
+--   posée : arrêtée par « Envoyer en PDF ». Elle s'écrit DANS l'arrêt, la
+--          seule écriture que le déclencheur d'immuabilité laisse passer
+--          (`empecher_modification_facture_emise`, migration 0209).
+--
+-- **EXPAND SEUL** : une colonne nullable, aucune ligne réécrite, aucune
+-- contrainte sur ce qui existe. Le code d'avant l'ignore.
+ALTER TABLE "factures" ADD COLUMN IF NOT EXISTS "envoyee_en_pdf_le" timestamp with time zone;

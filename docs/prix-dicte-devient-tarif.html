@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — Un prix dicté fait ce que fait un prix écrit</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="un-prix-dicté-fait-ce-que-fait-un-prix-écrit">Un prix dicté fait ce que fait un prix écrit</h1>
+<p><em>15 décembre 2026. Ta demande : « je veux qu'à la dictée ça fonctionne aussi », puis le cyprès en démontage à son prix, et « si tu penses à d'autres choses, teste-les aussi ».</em></p>
+<h2 id="ce-qui-ne-marchait-pas">Ce qui ne marchait pas</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce que tu faisais</th>
+<th>Ce qui se passait</th>
+</tr></thead><tbody>
+<tr>
+<td>tu écrivais le prix sur la ligne du devis</td>
+<td>le tarif naissait (lot de ce matin)</td>
+</tr>
+<tr>
+<td>tu <strong>dictais</strong> « pose de pavé, 30 m², 1 500 € »</td>
+<td>la ligne disait « 1 × 1 500 € », et <strong>aucun tarif</strong> ne naissait</td>
+</tr>
+<tr>
+<td>tu dictais « 50 € le mètre carré »</td>
+<td>aucun prix : la dictée n'avait pas de case pour un prix au m²</td>
+</tr>
+<tr>
+<td>tu ajoutais une ligne au micro du devis</td>
+<td>aucun tarif non plus</td>
+</tr>
+<tr>
+<td>tu dictais « démontage d'un cyprès, 45 cm, 1 200 € »</td>
+<td>le devis portait 1 200 €, mais <strong>ta case démontage ne s'inscrivait pas</strong></td>
+</tr>
+<tr>
+<td>tu dictais le même démontage <strong>sans</strong> prix</td>
+<td>la ligne ne prenait même pas le prix de ta grille</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-est-corrigé">Ce qui est corrigé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<ol>
+<li><strong>Le prix dicté apprend comme le prix écrit.</strong> Un seul endroit apprend d'une ligne du devis, et trois chemins y passent : la ligne tapée, la ligne ajoutée au micro, et la ligne dictée qui porte TON prix. Un prix calculé par Cause (grille, tarif, main d'œuvre) n'apprend jamais. (<code>src/server/services/apprendre-de-la-ligne.ts</code>)</li>
+<li><strong>La ligne dictée garde sa mesure</strong> : « 30 m², 1 500 € » donne « 30 m² × 50 € ». (<code>src/lib/quantite-commerciale.ts</code>)</li>
+<li><strong>Un prix dit au mètre reste au mètre</strong> : « 50 € le m² » se range à part, et c'est Cause qui multiplie, jamais l'IA. Dit sans la surface, rien n'est inventé : « à vérifier » te le dit. (<code>src/lib/prestation-structuree.ts</code>)</li>
+<li><strong>La technique que tu dis compte</strong> : « démontage », « avec rétention », « au pied » désignent ta case, comme si tu avais répondu à la question. (<code>src/lib/grille-prix.ts</code>)</li>
+</ol>
+<h2 id="trouvé-en-route-et-corrigé-aussi">Trouvé en route, et corrigé aussi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>« 45 cm au pied »</td>
+<td>se lisait « abattage au pied » : la question de la technique n'était pas posée, et le prix n'était pas trouvé. C'est un diamètre.</td>
+</tr>
+<tr>
+<td>« 65 cm de diamètre, 1 arbre »</td>
+<td>se lisait « diamètre 1 » : ta case ne s'inscrivait pas. (<code>src/lib/mesures-arbre.ts</code>)</td>
+</tr>
+<tr>
+<td>« Engazonnement (12,5 m²) »</td>
+<td>laissait « 12,5 m² » dans la désignation du client et le nom du tarif. (<code>src/lib/libelle-client.ts</code>)</td>
+</tr>
+<tr>
+<td>un forfait qui vend 30 m²</td>
+<td>le tarif naissait au forfait ; il naît au m². (<code>src/lib/tarif-depuis-devis.ts</code>)</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-cas-éprouvés-un-par-un">Les cas éprouvés, un par un</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Chaque cas part de la réponse de l'IA et va jusqu'à Mes tarifs et Mes prix, sous les droits de l'appli. Chacun a d'abord été vu <strong>rouge</strong>.</p>
+<div class="tablewrap"><table><thead><tr>
+<th>Ce que tu dictes</th>
+<th>Le devis</th>
+<th>Ce qui s'inscrit</th>
+</tr></thead><tbody>
+<tr>
+<td>pavé, 30 m², 1 500 €</td>
+<td>30 m² × 50 €</td>
+<td>tarif 50 € le m²</td>
+</tr>
+<tr>
+<td>pavé, 30 m², « 50 € le m² »</td>
+<td>30 m² × 50 € = 1 500 €</td>
+<td>tarif 50 € le m²</td>
+</tr>
+<tr>
+<td>bordures, 12 ml, « 25 € le mètre »</td>
+<td>12 ml × 25 € = 300 €</td>
+<td>tarif 25 € le ml</td>
+</tr>
+<tr>
+<td>terre végétale, 8 m³, « 45 € le m³ »</td>
+<td>8 m³ × 45 € = 360 €</td>
+<td>tarif 45 € le m³</td>
+</tr>
+<tr>
+<td>engazonnement, 12,5 m², « 8,40 € le m² »</td>
+<td>12,5 m² × 8,40 € = 105 €</td>
+<td>tarif 8,40 € le m²</td>
+</tr>
+<tr>
+<td>« mètres carrés », « m2 », « mètres linéaires », « mètres cubes »</td>
+<td>m², m², ml, m³</td>
+<td>tarifs dans la bonne unité</td>
+</tr>
+<tr>
+<td>1 m³ de sable, 80 €</td>
+<td>1 m³ × 80 €</td>
+<td>tarif 80 € le m³</td>
+</tr>
+<tr>
+<td>5 arbustes, 200 €</td>
+<td>5 × 40 €</td>
+<td>tarif 40 € l'unité</td>
+</tr>
+<tr>
+<td>nettoyage, 150 €, sans quantité</td>
+<td>150 € au forfait</td>
+<td>tarif au forfait</td>
+</tr>
+<tr>
+<td>dalles, 30 m², 1 000 €</td>
+<td>1 000 € (33,333… ne se facture pas)</td>
+<td>tarif 33,33 € le m²</td>
+</tr>
+<tr>
+<td>trois travaux ensemble</td>
+<td>trois lignes mesurées</td>
+<td>trois tarifs</td>
+</tr>
+<tr>
+<td>pavé à 50 € alors que <strong>ton</strong> tarif est à 45 €</td>
+<td>50 €</td>
+<td>ton tarif reste à 45 €</td>
+</tr>
+<tr>
+<td>pavé à 50 € sur un tarif né d'un devis à 40 €</td>
+<td>50 €</td>
+<td>le tarif passe à 50 €</td>
+</tr>
+<tr>
+<td>un tarif que tu as retiré</td>
+<td>ton prix</td>
+<td>le tarif ne revient pas</td>
+</tr>
+<tr>
+<td>la même dictée rejouée</td>
+<td>aucune ligne doublée</td>
+<td>aucun tarif doublé</td>
+</tr>
+<tr>
+<td>haie de photinia, 40 ml, « 15 € du mètre »</td>
+<td>40 ml × 15 €</td>
+<td>case photinia et prix général à 15 €</td>
+</tr>
+<tr>
+<td>démontage d'un cyprès, 45 cm au pied, 1 200 €</td>
+<td>1 200 €</td>
+<td>case démontage 40 à 50 cm à 1 200 €, <strong>sans question</strong></td>
+</tr>
+<tr>
+<td>la même, avec ta case <strong>à toi</strong> à 800 €</td>
+<td>1 200 €</td>
+<td>ta case reste à 800 €</td>
+</tr>
+<tr>
+<td>la même, sur une case née d'un devis à 900 €</td>
+<td>1 200 €</td>
+<td>la case passe à 1 200 €</td>
+</tr>
+<tr>
+<td>démontage avec rétention d'un chêne de 65 cm, 2 000 €</td>
+<td>2 000 €</td>
+<td>case rétention 60 à 70 cm</td>
+</tr>
+<tr>
+<td>abattage au pied d'un bouleau de 35 cm, 350 €</td>
+<td>350 €</td>
+<td>case au pied 30 à 40 cm</td>
+</tr>
+<tr>
+<td>démontage d'un cyprès, 45 cm, <strong>sans prix</strong>, ta case à 900 €</td>
+<td>900 €</td>
+<td>rien (prix calculé)</td>
+</tr>
+<tr>
+<td>abattage d'un érable de 45 cm au pied</td>
+<td>la question « Comment s'abat-il ? »</td>
+<td>rien tant qu'il n'a pas répondu</td>
+</tr>
+<tr>
+<td>3 tonnes de grumes, 300 €</td>
+<td>300 €</td>
+<td>case grumes à 100 € la tonne</td>
+</tr>
+<tr>
+<td>2 jours à 2 hommes, et le pavé à 50 € le m²</td>
+<td>ligne mesurée</td>
+<td>tarif 50 € le m²</td>
+</tr>
+<tr>
+<td>un travail sans prix, chiffré par ton tarif</td>
+<td>ton tarif</td>
+<td>aucun tarif de plus</td>
+</tr>
+<tr>
+<td>un prix dicté et un travail sans prix</td>
+<td>les deux lignes</td>
+<td>un seul tarif</td>
+</tr>
+<tr>
+<td>une ligne ajoutée au micro du devis, avec prix</td>
+<td>la ligne</td>
+<td>son tarif</td>
+</tr>
+<tr>
+<td>une ligne ajoutée au micro, sans prix</td>
+<td>à chiffrer</td>
+<td>rien</td>
+</tr>
+</tbody></table></div>
+<p><strong>30 cas sur 30 verts.</strong> Les quatre corrections ont été cassées exprès une fois chacune : les cas concernés sont redevenus rouges, puis la correction a été remise.</p>
+<h2 id="les-vérifications-jouées">Les vérifications jouées</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th></th>
+</tr></thead><tbody>
+<tr>
+<td>les suites de la base (<code>npm test</code>)</td>
+<td>711 sur 713 ; les deux rouges ne viennent pas de ce lot, voir plus bas</td>
+</tr>
+<tr>
+<td>les 31 suites qui touchent le prix, la grille, la dictée</td>
+<td>toutes vertes, rejouées après les deux dernières corrections</td>
+</tr>
+<tr>
+<td>types, style, pansements, couches, code mort, tirets, flèches, nom Cause</td>
+<td>verts</td>
+</tr>
+<tr>
+<td>la fiche de l'assistant</td>
+<td>« Un prix écrit ou dicté sur un devis devient un tarif », 5 questions ; 32 sur 32</td>
+</tr>
+<tr>
+<td>la batterie complète</td>
+<td><strong>pas jouée</strong> : elle attend ton « oui », une seule avec les lots voisins</td>
+</tr>
+</tbody></table></div>
+<h2 id="les-deux-rouges-qui-ne-viennent-pas-de-ce-lot">Les deux rouges qui ne viennent pas de ce lot</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Suite</th>
+<th>Ce qui se passe</th>
+</tr></thead><tbody>
+<tr>
+<td>fermeture de compte</td>
+<td>rouge sur <code>main</code> tel quel, sans ce lot, après 23 h (heure UTC) : un règlement de douze ans se date un jour avant sa facture. Noté dans <code>TODO.md</code>.</td>
+</tr>
+<tr>
+<td>documents légaux</td>
+<td>rouge seulement sur une base d'essai qui a reçu les CGU d'une autre branche ; verte sur une base propre (12 sur 12).</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste">Ce qui reste</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Quoi</th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>la batterie complète, une seule pour les lots qui attendent</td>
+<td>toi : ton « oui »</td>
+</tr>
+<tr>
+<td>ce que la <strong>vraie</strong> IA fait de « 50 € le mètre carré » : <code>npm run verifier:chaine-dictee</code> sur ton espace (ta dictée avec des prix y est la troisième)</td>
+<td>toi, une commande ; pas vérifiable ici, il n'y a pas de clé</td>
+</tr>
+<tr>
+<td>un prix au m² dit <strong>sans</strong> la surface ne crée pas de tarif : il est signalé « à vérifier ». Le faire demande une case de plus en base</td>
+<td>à décider plus tard ; noté dans <code>TODO.md</code></td>
+</tr>
+</tbody></table></div>
+<p>Le détail technique : <code>ARCHITECTURE.md</code> §704.</p>
+</main>
+</body>
+</html>

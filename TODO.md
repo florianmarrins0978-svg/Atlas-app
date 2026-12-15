@@ -1,8 +1,19 @@
 # Prochaines tâches
 
-## ✅ L'ASSISTANT : CENT FICHES NEUVES (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+## ⏳ UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
+
+`ARCHITECTURE.md` §704. Suites vertes ici, rouges d'abord : `test-tarif-depuis-dictee-db` (30 cas, de la réponse du modèle à Mes tarifs et Mes prix), `test-grille-prix`, `test-quantite-commerciale`, `test-prestation-structuree`, `test-tarif-depuis-devis`, `test-libelle-client`, `test-chaine-dictee-attendue` ; `npm test` 711 sur 713 (les deux rouges ci-dessous ne viennent pas du lot). Reste :
+
+1. **La batterie**, une seule avec les lots voisins, sur son « oui ». Le lot touche le prix : niveau 3.
+2. **Sur son espace** : `npm run verifier:chaine-dictee`. Sa troisième dictée dit si le vrai modèle range « 50 € le mètre carré » en prix à l'unité. Pas vérifiable ici (aucune clé).
+3. **Un prix à l'unité dit SANS quantité** (« la pose de pavé, 50 € le m² ») est signalé « à vérifier » mais ne crée pas de tarif : la prestation n'a pas de case pour un prix unitaire. Il faudrait une colonne `prestations.prix_unitaire_dicte` et son unité (migration d'extension, numéro au-dessus de ceux que `main` et les branches actives posent).
+4. **`test-fermeture-compte-db` rougit sur `main` tel quel** après 23 h (heure UTC) : le règlement de douze ans se date un jour avant sa facture (« Ce règlement est daté d'avant la facture »). Mesuré le 15 décembre sur `182d1f458` sans ce lot.
+
+## ⏳ L'ASSISTANT : CENT FICHES NEUVES (15 décembre 2026) : BATTERIE VERTE, PAS ENCORE SUR `main`
 
 Batterie complète verte le 15 décembre, sur son « oui » : 711 sur 711 suites base (dont `test-assistant-explique-l-appli`), 245 sur 245 navigateur, connexion derrière un proxy, jouée une dernière fois après la fusion du canal WhatsApp, qui touchait les mêmes fiches. Une première batterie avait rendu 708 sur 709 : la fiche de la franchise recopiait « TVA non applicable, art. 293 B du CGI », que `test-mention-franchise` réserve à `franchise-tva.ts` (la phrase change le 1er janvier 2027) ; la fiche dit désormais ce que la ligne fait, sans la recopier. Reste à faire, sur son espace : regarder sur son espace trois réponses de l'assistant (« comment je relie ma banque », « comment j'envoie mon dossier au comptable », « comment je mets le crédit d'impôt sur un devis »), avec la clé.
+
+`main` a avancé (« Envoyer en PDF ») avant sa poussée : la rencontre se joue dans la batterie commune, sur son « oui ».
 
 Restés ouverts, hors de ce lot :
 
@@ -32,15 +43,20 @@ Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 nav
 **Pas vérifiable ici** : l'ouverture réelle de WhatsApp sur son iPhone
 (à jouer chez lui : un client « WhatsApp », « Envoyer le devis »).
 
-## ⏳ « ENVOYER EN PDF » : UNE FACTURE NON ÉMISE S'ÉMET AVANT DE SORTIR (15 décembre 2026)
+## ✅ « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Son choix sur la même planche, « Télécharger l'envoie d'abord » : une facture
-pas encore envoyée peut sortir par « Télécharger » sans être rangée (la fiche
-du client ne liste que les factures émises). Lot à part, niveau 3 (argent) :
-`BoutonTelechargerDocument` avec `avant` = émettre, comme « Télécharger pour
-Chorus Pro » (`FactureClient.tsx`, `arreterPourChorus`, sans
-`enregistrerChorus`) ; libellé « Envoyer en PDF », nom de la facture émise ;
-une fois émise, « Télécharger » ne change pas. Test rouge d'abord.
+Son choix sur sa planche, « Télécharger l'envoie d'abord ». Sur une facture
+pas encore partie, la pastille dit « Envoyer en PDF » : l'appui l'arrête
+(rangée chez le client), puis ouvre le partage du téléphone ; partie, elle
+redit « Télécharger ». Le départ s'écrit dans l'arrêt (migration 0235), sans
+canal inventé. Une mairie et le client de l'avance immédiate gardent
+« Télécharger ». `ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`.
+
+Sur son « oui » : `test-envoyer-en-pdf-e2e` rouge sur le code d'avant (5 sur
+7), puis vert (7 sur 7) ; l'écran regardé à 390 et 360 px ; batterie (niveau 3)
+au vert, 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un
+proxy. **Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez
+lui (une facture pas encore envoyée, « Envoyer en PDF », puis WhatsApp).
 
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 

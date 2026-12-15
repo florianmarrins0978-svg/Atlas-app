@@ -1,8 +1,12 @@
 # Reprendre le travail
 
-## L'ASSISTANT ET LES ÉCRANS NEUFS (15 décembre 2026) : SUR `main`, BATTERIE VERTE
+## UN PRIX DICTÉ FAIT CE QUE FAIT UN PRIX ÉCRIT (15 décembre 2026) : CODÉ, LA BATTERIE ATTEND SON « OUI »
 
-`ARCHITECTURE.md` §702, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
+L'apprentissage : `src/server/services/apprendre-de-la-ligne.ts`, appelé par `majLigneAction` et le `case "ajouter"` d'`appliquerRetouchesAction` (`src/app/chantiers/[id]/devis-complet/actions.ts`) et par `appliquerPropositionPrix` quand la ligne porte `dicte` (`src/server/chiffrage/appliquer-proposition.ts`). Le marqueur `dicte` naît dans `proposition-prix.ts` (branche du prix dicté, et `horsMO.dicte` du chemin main d'œuvre). La mesure : `auTauxSiJuste` (`src/lib/quantite-commerciale.ts`). Le prix à l'unité : `prixUnitaire` (`src/server/ai/schemas/extraction.ts`, l'invite d'`extraction-service.ts`), additionné dans `structureDeLaPrestation` ; dit sans quantité, `prixSansQuantite` le met dans « à vérifier ». Un forfait qui vend un travail mesuré fait un tarif à l'unité (`laMesure`, `tarif-depuis-devis.ts`). La technique : `techniqueDite` et `techniqueDeLAbattage` (`src/lib/grille-prix.ts`). Le diamètre : l'ordre des motifs de `mesures-arbre.ts`. La décimale de la désignation : `motsDe` (`libelle-client.ts`). La fiche de l'assistant : `reglages-tarifs-appris`. Pour rejouer : `npx tsx scripts/test-tarif-depuis-dictee-db.ts` (base d'essai). `ARCHITECTURE.md` §704.
+
+## L'ASSISTANT ET LES ÉCRANS NEUFS (15 décembre 2026) : BATTERIE VERTE, PAS ENCORE SUR `main`
+
+`ARCHITECTURE.md` §703, `docs/assistant-ce-qu-il-ignorait.md`. Avant de toucher au mode d'emploi :
 
 - **un écran neuf demande sa fiche dans le même lot** : `test-mode-emploi.ts` rougit sur tout `src/app/**/page.tsx` qu'aucune fiche ne couvre (sa `source`, un `ailleurs`, ou un fichier que la page importe). Une page sans geste à expliquer (redirection, maquette, écran de l'éditeur) s'écrit dans `ECRANS_SANS_FICHE`, avec sa raison ;
 - **le classement est fragile** : les mots-clés pèsent selon leur rareté, et une fiche neuve aux mots-clés communs (« facture », « client », « payé ») chasse une réponse ancienne. Devant un rouge des ATTENDUS, on change les mots-clés de la fiche neuve, jamais la question ;
@@ -10,9 +14,20 @@
 - **une preuve n'est pas un libellé visible** : `aria-label` et le `libelle` d'`Interrupteur` ne s'affichent pas. La fiche cite ce qu'il LIT (« Sur les chantiers »), la preuve peut viser l'attribut ;
 - les zones neuves : `comptable.ts`, `entreprise.ts`, `credit-d-impot.ts`, et leurs questions sous `comptable`, `entreprise`, `redaction`, `terrain` dans `scripts/_questions-mode-emploi.ts`.
 
+## « ENVOYER EN PDF » (15 décembre 2026) : SUR `main`
+
+`ARCHITECTURE.md` §702, `docs/lot-envoyer-en-pdf.md`, migration 0235. Avant d'y toucher :
+
+- **un PDF de facture ne sort jamais d'une facture que l'appli ne tient pas pour partie** : la pastille du haut (`telecharger-facture`) et « Télécharger pour Chorus Pro » passent par `arreterAvantLePdf` (`FactureClient.tsx`), qui arrête d'abord. Un geste neuf qui remet le PDF d'une facture en préparation passe par elle ;
+- **le départ en PDF s'écrit dans l'arrêt** (`emettreFacture`, option `enPdf`, colonne `factures.envoyee_en_pdf_le`) : après l'arrêt, la facture est immuable et l'écriture serait refusée ;
+- **« partie » se lit sur les deux départs** : `page.tsx` donne à l'écran le plus récent (lien du client ou PDF). Ne jamais revenir à `envois_factures` seul, ni y écrire une ligne au canal inventé ;
+- **une mairie et le client de l'avance immédiate gardent « Télécharger »** (`enPdf`, `!clientPublic && !voieUrssaf`) ;
+- **une suite qui appuie sur la pastille du PDF prend son propre chantier** (`scripts/_facture-neuve-e2e.ts`) : l'appui arrête la facture.
+
 ## UNE CONSTRUCTION NE TOMBE PLUS SUR LES TYPES D'UNE AUTRE (15 décembre 2026)
 
 **Devant « Failed to type check » et un « Cannot find module » dans un `.next*/types/validator.ts`**, ce n'est pas le lot : c'est le validateur d'une autre construction, bâtie avant qu'un écran disparaisse. `scripts/_types-perimes.ts` l'écarte désormais à `next.config.ts` et à `npm run typecheck`, et le journal dit « Types périmés écartés : … ». **Les pièges :** ne pas exclure ces dossiers de `tsconfig.json` (la construction en cours perdrait le contrôle de ses écrans) ; ne pas effacer tous les types (une construction voisine du même dossier perdrait les siens en pleine mesure) ; l'outil est en `.ts` parce que `next.config.ts` se charge aussi sous Node 20 (la CI), qui ne `require` pas un `.mjs`. **Chez lui** : sa fiche du 10 décembre servait le code du 4 (« LA CONSTRUCTION A ÉCHOUÉ ») ; après ce lot, rallumer l'espace doit rebâtir. À vérifier sur sa fiche (« Code SERVI » égal au « Code récupéré »). `ARCHITECTURE.md` §701.
+
 ## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`
 
 `ARCHITECTURE.md` §700. Avant d'y toucher :

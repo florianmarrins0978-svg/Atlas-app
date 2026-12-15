@@ -34,7 +34,7 @@ import {
   type LigneVendable,
   type PrestationAGrouper,
 } from "../../lib/lignes-vendables";
-import { quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
+import { auTauxSiJuste, quantiteCommerciale, prevenirQuantiteNonMultipliee } from "../../lib/quantite-commerciale";
 import {
   CELLULE_GRUMES,
   celluleAbattage,
@@ -44,6 +44,7 @@ import {
   essenceDesPrestations,
   prixDeHaie,
   prixDuFendage,
+  techniqueDeLAbattage,
   type Cellule,
   type NatureGrille,
 } from "../../lib/grille-prix";
@@ -126,6 +127,12 @@ export type LigneProposee = {
    * Absents pour un partenaire.
    */
   hommesMainDoeuvre?: number;
+  /**
+   * Le montant est celui qu'il a DICTÉ pour ce travail : une décision, comme un
+   * prix écrit sur le devis. La ligne enseigne donc ses tarifs et sa grille
+   * (`apprendre-de-la-ligne.ts`) ; un prix calculé ici, jamais.
+   */
+  dicte?: true;
 };
 
 export type PropositionPrix = {
@@ -561,6 +568,8 @@ type TravauxDeLaMainOeuvre = {
     rang: number;
     vendable: LigneVendable;
     montant: string;
+    /** Son prix dicté, et non un tarif nommé : la ligne enseigne. */
+    dicte: boolean;
     calcul: LigneExplication;
   }[];
   /** Ce que la main d'œuvre peut couvrir, avec le prix que sa grille en donnerait. */
@@ -601,6 +610,7 @@ async function travauxDeLaMainOeuvre(
         rang,
         vendable: l,
         montant: dicte,
+        dicte: true,
         calcul: {
           libelle: "Prix dicté",
           detail: `${membresDuLibelle(l.libelle)[0]} : ${dicte} €, le prix que vous avez dicté.`,
@@ -614,6 +624,7 @@ async function travauxDeLaMainOeuvre(
         rang,
         vendable: l,
         montant: nomme.montant,
+        dicte: false,
         calcul: { libelle: "Tarif appliqué", detail: nomme.detail },
       });
       continue;
@@ -861,20 +872,17 @@ async function propositionAvecMainOeuvre(
     // dicté. Sinon, un forfait juste vaut mieux qu'un prix unitaire arrondi
     // dont le total ne tomberait plus sur sa main d'œuvre.
     const q = mesure?.quantite !== undefined ? { quantite: mesure.quantite, unite: mesure.unite ?? null } : quantiteCommerciale(l.prestations);
-    const nombre = Number(q.quantite);
-    if (nombre > 1) {
-      const pu = new Decimal(montant).div(nombre);
-      if (pu.toDecimalPlaces(2).times(nombre).equals(new Decimal(montant))) {
-        return { libelle: l.libelle, montant, quantite: q.quantite, unite: q.unite, prixUnitaire: pu.toFixed(2), prestationIds: ids(l) };
-      }
-    }
-    return { libelle: l.libelle, montant, quantite: "1", unite: null, prixUnitaire: montant, prestationIds: ids(l) };
+    const auTaux = auTauxSiJuste(montant, q);
+    return auTaux
+      ? { libelle: l.libelle, montant, ...auTaux, prestationIds: ids(l) }
+      : { libelle: l.libelle, montant, quantite: "1", unite: null, prixUnitaire: montant, prestationIds: ids(l) };
   };
 
   const placees: { rang: number; ligne: LigneProposee }[] = [];
   for (const h of t.horsMO) {
     calcul.push(h.calcul);
-    placees.push({ rang: h.rang, ligne: auForfait(h.vendable, h.montant) });
+    const ligne = auForfait(h.vendable, h.montant);
+    placees.push({ rang: h.rang, ligne: h.dicte ? { ...ligne, dicte: true } : ligne });
   }
   // Un travail à SON prix, hors de la main d'œuvre : sa grille, sinon à
   // chiffrer, et la phrase le dit.
@@ -1049,6 +1057,8 @@ export type PrixLigne = {
   quantite?: string;
   unite?: string | null;
   prixUnitaire?: string;
+  /** Le prix est celui qu'il a dicté (`LigneProposee.dicte`). */
+  dicte?: true;
   calcul: LigneExplication[];
   donneesManquantes: string[];
 };
@@ -1146,6 +1156,8 @@ async function decouperEnLignes(
       unite: auTaux ? (c.unite ?? null) : null,
       prixUnitaire: auTaux ? c.prixUnitaire! : montant,
       prestationIds,
+      // Un montant imposé par une répartition n'est plus celui qu'il a dit.
+      ...(c.dicte && montantImpose === undefined ? { dicte: true as const } : {}),
     };
   };
 
@@ -1265,10 +1277,17 @@ export async function prixDeLaLigne(
   // **Le prix qu'il a dicté pour ce travail passe avant sa grille.** Une case
   // de grille est son prix d'habitude ; celui-là est sa décision pour ce
   // chantier (21 octobre 2026).
+  //
+  // **Et sa mesure reste sur la ligne** (15 décembre 2026) : « 30 m² × 50 € »,
+  // jamais « 1 × 1 500 € ». Le client lisait un forfait là où il avait dit une
+  // surface, et le tarif qu'on en tirait vendait 1 500 € n'importe quelle allée.
   const dicte = prixDicteDeLaLigne(ligne.prestations);
   if (dicte !== null) {
+    const auTaux = auTauxSiJuste(dicte, quantiteCommerciale(ligne.prestations));
     return {
       prix: dicte,
+      ...(auTaux ?? {}),
+      dicte: true,
       calcul: [{ libelle: "Prix dicté", detail: `${membresDuLibelle(ligne.libelle)[0]} : ${dicte} €, le prix que vous avez dicté.` }],
       donneesManquantes: [],
     };
@@ -1406,8 +1425,12 @@ async function prixDeSaGrille(
   }
 
   // La ligne d'abattage : un prix de grille quand la technique ET le diamètre
-  // sont connus.
-  const technique = precisions.find((p) => p.sujet.startsWith("abattage.technique"))?.valeur ?? null;
+  // sont connus. **La technique DITE compte** : l'arrêt ne la redemande pas,
+  // et ne lire que ses réponses laissait « démontage d'un cyprès » sans prix.
+  const technique = techniqueDeLAbattage(
+    precisions.find((p) => p.sujet.startsWith("abattage.technique"))?.valeur ?? null,
+    ligne.prestations
+  );
   return avecReserves(
     await prixDepuisCase(ctx, "abattage", celluleAbattage(technique, diametreCm, axes), ligne, {
       manquant: [

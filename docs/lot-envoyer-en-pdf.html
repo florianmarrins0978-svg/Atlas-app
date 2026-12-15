@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas — « Envoyer en PDF » : la facture partagée est une facture envoyée</title>
+<style>
+  :root{
+    --ground:#f5f3ee; --surface:#faf9f5; --raised:#ece9e1;
+    --ink:#1c1c1a; --ink-soft:#4a4a44; --muted:#8a8578;
+    --accent:#2f3b2f; --alert:#b5562a; --line:rgba(28,28,26,0.13);
+    --serif:Georgia,'Times New Roman',serif;
+    --sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --ground:#161815; --surface:#1d201c; --raised:#252924;
+      --ink:#eae7df; --ink-soft:#c2bdb1; --muted:#948f83;
+      --accent:#9fbd82; --alert:#e0885a; --line:rgba(234,231,223,0.17);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;}
+  main{max-width:44rem;margin:0 auto;padding:2.5rem 1.2rem 5rem;}
+  h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;
+    text-wrap:balance;margin:2rem 0 0.6rem;scroll-margin-top:1rem;}
+  h1{font-size:2rem;margin-top:0;}
+  h2{font-size:1.5rem;padding-top:1.2rem;border-top:1px solid var(--line);}
+  h3{font-size:1.12rem;}
+  h4{font-size:1rem;}
+  p{margin:0 0 0.9rem;}
+  a{color:var(--accent);text-underline-offset:3px;}
+  a:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px;}
+  ul,ol{margin:0 0 1rem;padding-left:1.3rem;}
+  li{margin-bottom:0.4rem;}
+  li::marker{color:var(--muted);}
+  /* Le sommaire : des cibles larges, confortables au doigt sur téléphone. */
+  ol li a{display:inline-block;padding:0.15rem 0;}
+  blockquote{margin:1rem 0;padding:0.85rem 1.05rem;background:var(--raised);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;color:var(--ink-soft);}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:0.87em;
+    background:var(--raised);padding:0.1rem 0.35rem;border-radius:5px;}
+  hr{border:0;border-top:1px solid var(--line);margin:2rem 0;}
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;
+    background:var(--surface);margin:0 0 1.2rem;}
+  table{border-collapse:collapse;width:100%;font-size:0.92rem;min-width:22rem;}
+  th,td{text-align:left;padding:0.55rem 0.8rem;border-bottom:1px solid var(--line);
+    vertical-align:top;}
+  th{font-size:0.72rem;letter-spacing:0.08em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap;}
+  tr:last-child td{border-bottom:none;}
+  .retour{display:inline-block;font-size:0.76rem;color:var(--muted);
+    text-decoration:none;margin:-0.3rem 0 1rem;}
+  .retour:hover{color:var(--accent);text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+<h1 id="-envoyer-en-pdf---la-facture-partagée-est-une-facture-envoyée">« Envoyer en PDF » : la facture partagée est une facture envoyée</h1>
+<p>15 décembre 2026. Ta planche : <code>appli/envoyer-par-whatsapp.html</code>. Ton choix : <em>« Télécharger l'envoie d'abord »</em>.</p>
+<h2 id="ce-qui-change-pour-toi">Ce qui change pour toi</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Où</th>
+<th>Ce que tu vois</th>
+</tr></thead><tbody>
+<tr>
+<td>Facture pas encore envoyée, sous le Total TTC</td>
+<td>« Envoyer en PDF » à la place de « Télécharger », au même endroit</td>
+</tr>
+<tr>
+<td>Un appui</td>
+<td>la facture est envoyée et rangée chez ton client, puis le partage du téléphone s'ouvre : WhatsApp, Mail, Fichiers</td>
+</tr>
+<tr>
+<td>Juste après</td>
+<td>« Envoyée le 15 déc. », « Il m'a payé », et « Renvoyer par SMS, e-mail ou WhatsApp » replié dessous</td>
+</tr>
+<tr>
+<td>La pastille</td>
+<td>redevient « Télécharger »</td>
+</tr>
+<tr>
+<td>Fiche du client, Factures</td>
+<td>la facture y est</td>
+</tr>
+<tr>
+<td>Mairie</td>
+<td>rien ne change : « Télécharger » en haut, « Télécharger pour Chorus Pro » en bas</td>
+</tr>
+<tr>
+<td>Client inscrit à l'avance immédiate</td>
+<td>rien ne change : sa facture part à l'Urssaf</td>
+</tr>
+</tbody></table></div>
+<p>Comme « Envoyer la facture » : en l'envoyant, tu l'arrêtes. Une correction passe ensuite par un avoir. La phrase sous le bouton le dit déjà.</p>
+<h2 id="ce-que-lappli-retient-et-ce-quelle-ninvente-pas">Ce que l'appli retient, et ce qu'elle n'invente pas</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Elle retient <strong>le jour</strong> où la facture est partie en PDF. Elle ne sait pas si tu as choisi WhatsApp, Mail ou Fichiers dans le partage du téléphone, donc elle <strong>n'écrit aucun canal</strong> : écrire « SMS » par défaut aurait menti dans la fiche du client.</p>
+<p>Si tu fermes le partage sans rien choisir, la facture reste envoyée : c'est le même risque que pour le devis, que tu as accepté (« au pire il le supprimera »). Pour une facture, la correction est un avoir.</p>
+<h2 id="point-par-point">Point par point</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Point</th>
+<th>Verdict</th>
+<th>Où</th>
+</tr></thead><tbody>
+<tr>
+<td>« Télécharger » devient « Envoyer en PDF » avant l'envoi</td>
+<td>fait</td>
+<td><code>FactureClient.tsx</code> (<code>enPdf</code>)</td>
+</tr>
+<tr>
+<td>L'appui envoie d'abord, puis partage</td>
+<td>fait, par la même fonction que Chorus Pro (<code>arreterAvantLePdf</code>)</td>
+<td><code>FactureClient.tsx</code></td>
+</tr>
+<tr>
+<td>Rangée chez le client</td>
+<td>fait : la fiche range toute facture envoyée</td>
+<td><code>fiche-client.ts</code></td>
+</tr>
+<tr>
+<td>L'écran dit « Envoyée le »</td>
+<td>fait, aussi après rechargement</td>
+<td><code>page.tsx</code>, migration 0235</td>
+</tr>
+<tr>
+<td>« Votre client ne l'a pas encore reçue »</td>
+<td>retiré quand elle est partie en PDF</td>
+<td><code>TransmettreLaFacture.tsx</code></td>
+</tr>
+<tr>
+<td>Fiche d'aide</td>
+<td>« Envoyer la facture en PDF, par WhatsApp ou Mail » ajoutée</td>
+<td><code>fiches-mode-emploi/facture.ts</code></td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-fait-autrement-que-la-planche">Ce qui a été fait autrement que la planche</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Pourquoi</th>
+</tr></thead><tbody>
+<tr>
+<td>Une colonne en base (migration 0235)</td>
+<td>sans elle, la facture partagée se disait « Pas encore envoyée » et dépliait « Votre client ne l'a pas encore reçue ». Une facture envoyée ne se modifie plus : le jour s'écrit au moment même de l'envoi. Ajout seul, rien n'est réécrit</td>
+</tr>
+<tr>
+<td>Mairie et avance immédiate gardent « Télécharger »</td>
+<td>une mairie se facture sur Chorus Pro ; la facture d'un client inscrit à l'Urssaf part à l'Urssaf. « Envoyée en PDF » les aurait dites parties là où elles ne doivent pas aller</td>
+</tr>
+<tr>
+<td>Pastille grisée quand la facture ne peut pas partir</td>
+<td>comme « Envoyer la facture » (facture vide, par exemple)</td>
+</tr>
+<tr>
+<td>Après « L'envoyer sans TVA » (plafond de la franchise)</td>
+<td>la facture s'envoie, puis tu touches « Télécharger » pour la partager : le téléphone veut un appui frais pour ouvrir le partage, comme pour Chorus Pro</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-a-été-trouvé-en-route">Ce qui a été trouvé en route</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<p>Le test de téléchargement prenait un chantier de démonstration. Depuis ce lot, son premier appui envoie la facture, ce qui fait passer le chantier dans « Terminés » : neuf autres tests empruntent ces chantiers et seraient tombés dans la batterie. Il prend maintenant son propre chantier.</p>
+<h2 id="lécran-regardé">L'écran, regardé</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Largeur</th>
+<th>Avant l'appui</th>
+<th>Après</th>
+</tr></thead><tbody>
+<tr>
+<td>390 px (ton iPhone)</td>
+<td>« Voir le PDF » et « Envoyer en PDF » sur une ligne, comme la planche</td>
+<td>« Envoyée le 15 décembre », « Télécharger », « Il m'a payé », le renvoi replié</td>
+</tr>
+<tr>
+<td>360 px (petit Android)</td>
+<td>« Envoyer en PDF » passe sous « Voir le PDF », centré, entier</td>
+<td>les deux sur une ligne</td>
+</tr>
+</tbody></table></div>
+<p>À 360 px, la rangée passe à la ligne : elle est faite pour ça, et rien n'est coupé. Laissé tel quel : le mot et l'icône sont ceux de ta planche.</p>
+<h2 id="les-tests">Les tests</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th>Test</th>
+<th>Ce qu'il tient</th>
+<th>Résultat</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test-envoyer-en-pdf-e2e</code> (neuf)</td>
+<td>« Envoyer en PDF », la facture arrêtée, son PDF sous son numéro, « Envoyée le » avant et après rechargement, aucun canal inventé, la fiche du client, la mairie qui garde « Télécharger »</td>
+<td>rouge sur le code d'avant (5 cas sur 7 : « Télécharger », « -brouillon.pdf », « Brouillon », absente de la fiche du client), puis 7 sur 7</td>
+</tr>
+<tr>
+<td><code>test-telecharger-document-e2e</code></td>
+<td>le fichier descend, et l'écran dit quand il ne descend pas</td>
+<td>4 sur 4</td>
+</tr>
+<tr>
+<td>Types, style, fiches d'aide, contrôles rapides</td>
+<td></td>
+<td>au vert</td>
+</tr>
+<tr>
+<td>Batterie (niveau 3, argent)</td>
+<td>tout le reste de l'appli</td>
+<td>au vert : 711 sur 711 suites base, 246 sur 246 navigateur, connexion derrière un proxy</td>
+</tr>
+</tbody></table></div>
+<h2 id="ce-qui-reste-ouvert">Ce qui reste ouvert</h2>
+<a class="retour" href="#sommaire">↑ Sommaire</a>
+<div class="tablewrap"><table><thead><tr>
+<th></th>
+<th>Qui</th>
+</tr></thead><tbody>
+<tr>
+<td>La feuille de partage sur ton iPhone : une facture neuve, « Envoyer en PDF », choisir WhatsApp</td>
+<td>toi, rien ne l'a ici</td>
+</tr>
+</tbody></table></div>
+</main>
+</body>
+</html>

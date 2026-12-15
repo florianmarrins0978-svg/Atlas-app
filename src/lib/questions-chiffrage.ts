@@ -25,7 +25,7 @@
 // **taire** les autres que de poser celles-là.
 
 import { diametreLu, futLu } from "./mesures-arbre";
-import { TECHNIQUES_PAR_DEFAUT, type Technique } from "./grille-prix";
+import { TECHNIQUES_PAR_DEFAUT, techniqueDite, type Technique } from "./grille-prix";
 import { lireCaracteristiques } from "./prestation-structuree";
 import { choixLisible, lireChoix, type QuestionMainOeuvre } from "./main-oeuvre-dictee";
 
@@ -82,13 +82,15 @@ const ABATTAGE = /\b(abattage|abattre|abatt|démont|demont|dessouch)/i;
  * « Abattage » est le mot **générique** du métier, pas une technique.
  * La technique, c'est ce qui suit : au pied, démontage, avec rétention.
  */
-function techniqueDeja(ligne: LignePourQuestions): boolean {
+function techniqueDeja(ligne: LignePourQuestions, techniques: readonly Technique[]): boolean {
   // La colonne fait foi quand elle existe : c'est une valeur posée, pas une
   // ressemblance de mots. Le texte reste le repli des prestations d'avant.
   if (ligne.methode?.trim()) return true;
-  return /\b(au\s+pied|démont|demont|rétention|retention)/i.test(
-    [ligne.libelle, ligne.description ?? ""].join(" ")
-  );
+  // **Dite, elle n'est connue que si SA grille a cette rangée** : sinon le
+  // prix ne la trouve pas, et se taire laisserait la ligne sans prix ni
+  // question. La même lecture que le prix et la grille (`techniqueDite`).
+  const dite = techniqueDite([ligne.libelle, ligne.description ?? ""].join(" "));
+  return dite !== null && techniques.some((t) => t.cle === dite);
 }
 /**
  * Mots qui désignent une SOUCHE, c'est-à-dire un arbre DÉJÀ abattu.
@@ -338,7 +340,7 @@ export function questionsAvantChiffrage(
       // **Elle n'appartient qu'à l'abattage.** Une souche ne s'abat pas : elle
       // se rogne, ou elle s'arrache. Deux sessions l'ont corrigé le même jour,
       // et c'est la formulation de `main` qui est gardée.
-      if (!souche && !techniqueDeja(ligne)) {
+      if (!souche && !techniqueDeja(ligne, techniques)) {
         questions.push({
           id: `abattage.technique#${rang}`,
           libellePrestation: libelle,
