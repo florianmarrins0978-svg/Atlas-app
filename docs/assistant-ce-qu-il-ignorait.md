@@ -81,7 +81,6 @@ défaut : c'était la seule.
 | Point | Qui tranche |
 |---|---|
 | Lancer la batterie, puis passer sur `main` | toi |
-| Le téléphone de l'hébergeur dans les conditions générales (voir plus bas) | toi |
 | Le contrat de sous-traitance des données, à faire rédiger | toi |
 
 ## Après ta réponse du 15 décembre
@@ -103,9 +102,13 @@ téléphone dans ses propres mentions légales (lues le 15 décembre sur
 scaleway.com) : un courrier, et l'assistance par ticket. Je n'invente pas le
 numéro.
 
-Ce que je propose : écrire la ligne comme Scaleway la publie, nom, adresse et
-RCS, sans téléphone. C'est une version 7 des conditions générales : chaque
-compte les réaccepte à sa prochaine ouverture.
+**Ta décision, le même jour : fait.** Les conditions générales passent en
+version 7, et seule la ligne de l'hébergeur change : nom, adresse et RCS de
+Scaleway, comme Scaleway les publie. Elle s'impose le 15 janvier 2027, après
+les trente jours de préavis de l'article 15 ; chaque compte l'accepte alors.
+La même ligne perd aussi son « Téléphone à compléter » dans les mentions
+légales du site de vente. Il ne reste qu'un [À COMPLÉTER] : le contrat de
+sous-traitance des données.
 
 ## Les fichiers
 
