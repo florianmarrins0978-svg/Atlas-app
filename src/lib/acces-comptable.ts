@@ -168,11 +168,19 @@ export function estUneRangee(valeur: unknown): valeur is RangeeEnCours {
   return RANGEES_EN_COURS.some((r) => r.cle === valeur);
 }
 
-/** Une ligne du relevé telle que le dossier en cours la lit : le serveur dit si elle attend sa pièce (`ligneAJustifier`). */
-export type LigneEnCours = PieceDeLaLigne & { id: string; jour: string; montant: string; libelle: string; contrepartie: string | null; aJustifier: boolean };
+/**
+ * Une ligne du relevé telle que le dossier en cours la lit : le serveur dit si
+ * elle attend sa pièce (`ligneAJustifier`) et si elle a un fichier à montrer
+ * (`pieceDeLaLigne`), les deux règles du patron.
+ */
+export type LigneEnCours = PieceDeLaLigne & { id: string; jour: string; montant: string; libelle: string; contrepartie: string | null; aJustifier: boolean; piece: boolean };
 
-/** Un rang d'une rangée : son nom, sa date et ce qui la porte, son montant. */
-export type RangDuCabinet = { cle: string; nom: string; situation: string; montant: string; sansPiece: boolean };
+/**
+ * Un rang d'une rangée : son nom, sa date et ce qui la porte, son montant, et
+ * ce qu'il ouvre (`null` : rien à montrer). Une vente s'ouvre par son numéro,
+ * une ligne par elle-même.
+ */
+export type RangDuCabinet = { cle: string; nom: string; situation: string; montant: string; sansPiece: boolean; ouvre: string | null };
 
 const minuscule = (t: string) => t.charAt(0).toLocaleLowerCase("fr-FR") + t.slice(1);
 const leJour = (jour: string) => `Le ${jourEnMots(jour)}`;
@@ -191,12 +199,13 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
     situation: `${leJour(r.date)}, ${r.client}.`,
     montant: `${r.ttc < 0 ? "\u2212" : ""}${enEuros(Math.abs(r.ttc) / 100)}`,
     sansPiece: false,
+    ouvre: `${r.genre}-${r.numero}`,
   }));
   const achats = a.lignes
     .filter((l) => l.sens === "sortie" && ((l.justification === "ticket" && l.ticket) || (l.justification === "facture" && l.factureRecue) || (l.justification === "facture_hors_atlas" && l.pieceJointe)))
     .map((l) => {
       const fournisseur = fournisseurDeLaPiece(l);
-      return { cle: l.id, nom: `${motDeLaPiece(l)}${fournisseur ? ` ${fournisseur}` : ""}`, situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false };
+      return { cle: l.id, nom: `${motDeLaPiece(l)}${fournisseur ? ` ${fournisseur}` : ""}`, situation: `${leJour(l.jour)}.`, montant: signe(l), sansPiece: false, ouvre: l.piece ? l.id : null };
     });
   const banque = a.lignes.map((l) => {
     const fournisseur = fournisseurDeLaPiece(l);
@@ -206,9 +215,26 @@ export function rangsDuDossierEnCours(a: { lignes: readonly LigneEnCours[]; vent
       situation: l.aJustifier ? `${leJour(l.jour)}, sans pièce.` : `${leJour(l.jour)}, ${minuscule(motDeLaPiece(l))}${fournisseur ? ` ${fournisseur}` : ""}.`,
       montant: signe(l),
       sansPiece: l.aJustifier,
+      // Le virement d'un client montre la facture qu'il paie, même émise avant le dossier.
+      ouvre: l.piece ? l.id : l.factureEmise ? `facture-${l.factureEmise.numero}` : null,
     };
   });
   return { ventes, achats, banque };
+}
+
+/** Où est la pièce d'un rang : la ligne du relevé, ou la vente par son numéro. */
+export type PieceDUnRang = { ligne: string } | { genre: "facture" | "avoir"; numero: string };
+
+/**
+ * La pièce qu'un rang demandé ouvre, **s'il est dans la liste qu'elle voit**
+ * (`rangsDuDossierEnCours`) : la page et la route lisent la même règle, et
+ * rien d'autre ne s'ouvre, ni une ligne sans pièce, ni une facture hors du
+ * dossier. Un identifiant de ligne ne commence jamais par « facture- ».
+ */
+export function pieceDuRang(rangs: Record<RangeeEnCours, readonly RangDuCabinet[]>, demande: string): PieceDUnRang | null {
+  if (!demande || !Object.values(rangs).some((liste) => liste.some((r) => r.ouvre === demande))) return null;
+  const vente = /^(facture|avoir)-(.+)$/.exec(demande);
+  return vente ? { genre: vente[1] as "facture" | "avoir", numero: vente[2] } : { ligne: demande };
 }
 
 const pluriel = (n: number, un: string, plusieurs: string) => `${n} ${n > 1 ? plusieurs : un}`;

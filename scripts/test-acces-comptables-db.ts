@@ -19,6 +19,7 @@ import {
   comptableDeLaSession,
   demanderUnCodeComptable,
   dossierEnCoursDuClient,
+  pieceDuDossierEnCours,
   entrerAvecLeCode,
   fermerLaSessionComptable,
   fichierPourLeComptable,
@@ -269,11 +270,15 @@ async function main() {
   // va au dossier en cours, et son comptable la voit là.
   await ajouterMouvements(a, [sortie("CB EN RETARD", "2026-11-28", "7.90"), sortie("CB LEROY", "2026-12-02", "48.11"), sortie("CB POSTE", "2026-12-03", "12.55")]);
   await ajouterMouvements(b, [sortie("CB DE BATI SUD", "2026-12-02", "99.00")]);
-  const ticketA = await creerAchatTva(a, { dateAchat: "2026-12-02", fournisseur: "LEROY MERLIN", totalTtc: 48.11, tauxTva: 20, tvaTicket: 8.02, nature: "materiel", saisie: "main" });
+  const ticketA = await creerAchatTva(a, { dateAchat: "2026-12-02", fournisseur: "LEROY MERLIN", totalTtc: 48.11, tauxTva: 20, tvaTicket: 8.02, nature: "materiel", photoCle: "entreprises/a/tickets/leroy.jpg", saisie: "main" });
   const leroy = (await lignesDuReleve(a, "2026-12-01", AUJOURDHUI)).find((l) => l.libelle === "CB LEROY")!;
   assert.equal((await relierTicket(a, leroy.id, ticketA.id, "patron")).ok, true);
   const venteA = await factureEmise(a, "Mme Durand", "150.00");
-  await factureEmise(b, "M. Petit", "80.00");
+  const venteB = await factureEmise(b, "M. Petit", "80.00");
+  // Bâti Sud a aussi son ticket photographié : ce qui s'ouvre chez lui ne s'ouvre jamais par l'accès de A.
+  const ticketB = await creerAchatTva(b, { dateAchat: "2026-12-02", fournisseur: "POINT P", totalTtc: 99, tauxTva: 20, tvaTicket: 16.5, nature: "materiel", photoCle: "entreprises/b/tickets/pointp.jpg", saisie: "main" });
+  const ligneB = (await lignesDuReleve(b, "2026-12-01", AUJOURDHUI)).find((l) => l.libelle === "CB DE BATI SUD")!;
+  assert.equal((await relierTicket(b, ligneB.id, ticketB.id, "patron")).ok, true);
 
   await test("le dossier en cours de son client : depuis le lendemain du dernier arrêt, ses lignes et ses ventes", async () => {
     const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
@@ -293,12 +298,35 @@ async function main() {
     assert.deepEqual(chezB.ventes.map((v) => v.client), ["M. Petit"]);
   });
 
+  await test("une pièce du dossier en cours s'ouvre : la photo du ticket, la facture émise, et rien d'autre", async () => {
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const enCours = await dossierEnCoursDuClient(jeton, accesA, MAINTENANT);
+    assert.ok(enCours && enCours !== "cache");
+    assert.deepEqual(enCours.lignes.map((l) => [l.libelle, l.piece]), [["CB EN RETARD", false], ["CB LEROY", true], ["CB POSTE", false]]);
+    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesA, leroy.id, MAINTENANT), { cle: "entreprises/a/tickets/leroy.jpg" });
+    assert.ok(venteA.pdfStorageKey);
+    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesA, `facture-${venteA.numeroCommercial}`, MAINTENANT), { cle: venteA.pdfStorageKey });
+    // Une ligne sans pièce, une facture qui n'existe pas, un mot inventé : rien.
+    const poste = enCours.lignes.find((l) => l.libelle === "CB POSTE")!;
+    assert.equal(await pieceDuDossierEnCours(jeton, accesA, poste.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossierEnCours(jeton, accesA, "facture-2099-9999", MAINTENANT), null);
+    assert.equal(await pieceDuDossierEnCours(jeton, accesA, "../../etc/passwd", MAINTENANT), null);
+    // Bâti Sud : son ticket s'ouvre par son accès, jamais par celui de A.
+    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesB, ligneB.id, MAINTENANT), { cle: "entreprises/b/tickets/pointp.jpg" });
+    assert.equal(await pieceDuDossierEnCours(jeton, accesA, ligneB.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossierEnCours(jeton, accesB, leroy.id, MAINTENANT), null);
+    // Les deux factures peuvent porter le même numéro : chacune ouvre la sienne.
+    assert.deepEqual(await pieceDuDossierEnCours(jeton, accesB, `facture-${venteB.numeroCommercial}`, MAINTENANT), { cle: venteB.pdfStorageKey });
+    assert.notEqual(venteA.pdfStorageKey, venteB.pdfStorageKey);
+  });
+
   await test("« les dossiers arrêtés seulement » : le dossier en cours ne s'ouvre plus, les dossiers arrêtés si", async () => {
     const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
     assert.equal((await accesDeLEntreprise(a)).voitEnCours, true);
     await reglerCeQueLeComptableVoit(a, false);
     assert.equal((await accesDeLEntreprise(a)).voitEnCours, false);
     assert.equal(await dossierEnCoursDuClient(jeton, accesA, MAINTENANT), "cache");
+    assert.equal(await pieceDuDossierEnCours(jeton, accesA, leroy.id, MAINTENANT), null);
     const chezA = (await clientDuComptable(jeton, accesA, MAINTENANT))!;
     assert.equal(chezA.enCours, null);
     assert.deepEqual(chezA.dossiers.map((d) => d.id), [idA]);
@@ -311,8 +339,10 @@ async function main() {
   await test("le dossier en cours ne s'ouvre ni par l'accès d'un autre comptable, ni sans session", async () => {
     const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
     assert.equal(await dossierEnCoursDuClient(jeton, expert.id, MAINTENANT), null);
+    assert.equal(await pieceDuDossierEnCours(jeton, expert.id, leroy.id, MAINTENANT), null);
     const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
     assert.equal(await dossierEnCoursDuClient("x".repeat(43), accesA, MAINTENANT), null);
+    assert.equal(await pieceDuDossierEnCours("x".repeat(43), accesA, leroy.id, MAINTENANT), null);
     assert.equal(await dossierEnCoursDuClient(jeton, "00000000-0000-4000-8000-000000000000", MAINTENANT), null);
   });
 
@@ -329,6 +359,7 @@ async function main() {
     assert.deepEqual((await comptableDeLaSession(jeton))!.clients.map((c) => c.entreprise), ["Bâti Sud"]);
     assert.equal(await clientDuComptable(jeton, accesA), null);
     assert.equal(await fichierPourLeComptable(jeton, accesA, idA, "pdf", plus(64)), null);
+    assert.equal(await pieceDuDossierEnCours(jeton, accesA, leroy.id, plus(64)), null);
     const apres = await accesDeLEntreprise(a);
     assert.equal(apres.personnes.some((p) => p.email === CLAIRE), false);
     assert.equal(apres.journal.length, 1);

@@ -40648,3 +40648,35 @@ désormais tous les dossiers du compte de démonstration en arrivant. La liste
 s'ouvre sur l'exercice le plus récent, et un dossier laissé par une autre suite
 y aurait caché celui de 2019 qu'elle vient chercher.
 
+
+## §699 : Chez la comptable, un rang du dossier en cours ouvre sa pièce
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : chaque
+ligne d'une rangée se touche et montre sa pièce. Au lot B1 les rangs ne
+s'ouvraient pas ; codé le 15 décembre, sur sa consigne *« continue de faire ce
+qu'il reste à faire »*.
+
+**Ce qui s'ouvre** : la photo du ticket, la facture reçue, la facture faite hors
+de Cause (la pièce que `pieceDeLaLigne` donne au patron, la même), et le PDF
+émis d'une facture ou d'un avoir. Le virement d'un client montre la facture
+qu'il paie, même émise avant le dossier. Une facture reçue en tableur, ou une
+ligne sans pièce, ne se touche pas : une ligne qui aurait l'air de s'ouvrir
+sans rien ouvrir serait pire qu'une ligne qui ne promet rien.
+
+**Une seule règle pour la page et la route.** `rangsDuDossierEnCours` dit ce
+que chaque rang ouvre (`ouvre` : l'identifiant de la ligne, ou
+`facture-<numéro>` / `avoir-<numéro>`), et `pieceDuRang` n'accepte qu'un rang
+de cette liste. La route (`/comptable/clients/<accès>/en-cours/piece/<rang>`)
+relit le dossier dans la transaction de sa session et passe par la même
+fonction : une ligne d'un dossier arrêté, d'un autre client, ou inventée ne
+rend rien, et jamais une clé de stockage ne vient du navigateur. Le serveur dit
+si une ligne a un fichier (`piece`, lu par `pieceDeLaLigne`), comme il dit déjà
+si elle attend sa pièce (`aJustifier`) : la règle reste à un seul endroit.
+
+**Elle regarde, rien ne s'écrit au journal du patron.** Le journal dit ce qui a
+été téléchargé ; le dossier en cours ne se télécharge pas, et la pièce s'ouvre
+`inline`, à côté. L'écrire aurait demandé un troisième genre dans le `CHECK` de
+`journal_comptable`, donc une migration, pour une ligne qu'il ne lit pas.
+
+**Le réglage « les dossiers arrêtés seulement » ferme aussi les pièces** : la
+route rend le même 404 que pour une pièce qui n'existe pas.
