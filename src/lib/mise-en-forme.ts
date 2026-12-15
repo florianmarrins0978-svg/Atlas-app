@@ -237,6 +237,35 @@ export function formeDuLibelle(libelle: string, brut: unknown): MiseEnForme | nu
 }
 
 /**
+ * La forme dont le texte est celui de `trim()` : les espaces et les lignes
+ * vides des deux bords s'en vont, la forme de ce qui reste ne bouge pas. Sans
+ * elle, une description rognée (le forfait rogne chaque tâche) perdait toute
+ * sa forme pour une espace en trop au bout.
+ */
+export function rognerLaForme(forme: MiseEnForme): MiseEnForme {
+  const blocs: Bloc[] = forme.blocs.map((b) => ({ ...b, bouts: b.bouts.map((x) => ({ ...x })) }));
+  while (blocs.length > 0) {
+    const bouts = blocs[0].bouts;
+    while (bouts.length > 0 && bouts[0].texte.trimStart() === "") bouts.shift();
+    if (bouts.length > 0) {
+      bouts[0].texte = bouts[0].texte.trimStart();
+      break;
+    }
+    blocs.shift();
+  }
+  while (blocs.length > 0) {
+    const bouts = blocs[blocs.length - 1].bouts;
+    while (bouts.length > 0 && bouts[bouts.length - 1].texte.trimEnd() === "") bouts.pop();
+    if (bouts.length > 0) {
+      bouts[bouts.length - 1].texte = bouts[bouts.length - 1].texte.trimEnd();
+      break;
+    }
+    blocs.pop();
+  }
+  return { blocs };
+}
+
+/**
  * La forme en lignes de texte simple : ce qui s'écrit quand la forme ne
  * s'applique pas, découpé comme elle (une ligne par `\n`).
  */
