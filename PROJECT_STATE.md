@@ -1,8 +1,12 @@
 # État du projet
 
+## « ENVOYER EN PDF » (15 décembre 2026) : CODÉ SUR LA BRANCHE, BATTERIE À JOUER SUR SON « OUI »
+
+Son choix sur sa planche `appli/envoyer-par-whatsapp.html`, « Télécharger l'envoie d'abord ». Sur une facture pas encore partie, « Télécharger » devient « Envoyer en PDF » : l'appui l'arrête (rangée chez le client), puis ouvre le partage du téléphone ; l'écran la dit « Envoyée le », sans canal inventé. Une mairie et le client de l'avance immédiate gardent « Télécharger ». Migration 0235 (expand seul). `ARCHITECTURE.md` §701, `docs/lot-envoyer-en-pdf.md`. Types, style, fiches d'aide et contrôles rapides au vert. Reste : `test-envoyer-en-pdf-e2e` (rouge puis vert), l'écran regardé, la batterie (niveau 3), puis `main`.
+
 ## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 
-Sa planche `appli/envoyer-par-whatsapp.html` : WhatsApp est un canal comme le SMS et l'e-mail, partout où l'on en choisit un, tracé en base, et le devis parti par WhatsApp se range dans la fiche du client. Liste unique des canaux : `src/lib/canal-client.ts`. Lien `whatsapp://send`, numéro en international (`numeroInternational`). Migration 0234 (extension seule). `ARCHITECTURE.md` §700, `docs/lot-whatsapp.md`. Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy, au vert. Reste : l'ouverture réelle de WhatsApp sur son iPhone, à jouer chez lui ; ensuite le lot « Envoyer en PDF » (`TODO.md`).
+Sa planche `appli/envoyer-par-whatsapp.html` : WhatsApp est un canal comme le SMS et l'e-mail, partout où l'on en choisit un, tracé en base, et le devis parti par WhatsApp se range dans la fiche du client. Liste unique des canaux : `src/lib/canal-client.ts`. Lien `whatsapp://send`, numéro en international (`numeroInternational`). Migration 0234 (extension seule). `ARCHITECTURE.md` §700, `docs/lot-whatsapp.md`. Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 navigateur, connexion derrière un proxy, au vert. Reste : l'ouverture réelle de WhatsApp sur son iPhone, à jouer chez lui.
 
 ## CHEZ LA COMPTABLE, CHAQUE PIÈCE DU DOSSIER EN COURS S'OUVRE (15 décembre 2026) : SUR `main`, BATTERIE VERTE
 

@@ -40747,3 +40747,60 @@ largeur : 108 px sur un iPhone. « Envoyer par SMS » y passait sur deux lignes,
 vu sur la capture et jamais par un test. Le bouton dit « Par SMS », comme
 « Par WhatsApp » et « Par e-mail » : le mot change, la place reste.
 `test-envoi-whatsapp-e2e.ts` mesure la rangée à 390 et à 360 px.
+
+## §701 : Une facture qui sort du téléphone est une facture envoyée (« Envoyer en PDF »)
+
+**Son choix du 15 décembre 2026**, sur sa planche
+(`appli/envoyer-par-whatsapp.html`) : *« Télécharger l'envoie d'abord »*.
+Depuis §695, le PDF d'une facture en préparation porte le même titre que celui
+d'une facture partie. « Télécharger » en faisait donc sortir un exemplaire
+définitif d'aspect, que l'appli ne tenait pas pour parti : la fiche du client
+ne range que les factures arrêtées, l'arrêt seul la compte, et elle restait
+modifiable alors que le client l'avait dans WhatsApp.
+
+**Pas encore partie, la pastille dit « Envoyer en PDF »**, à la place de
+« Télécharger », au même dessin. L'appui l'arrête (`emettreFactureAction`,
+quatrième argument `enPdf`), puis remet le PDF arrêté à la feuille de partage
+(`BoutonTelechargerDocument`, `avant`). Partie, la pastille redevient
+« Télécharger ». Éteinte, comme « Envoyer la facture », tant que la facture ne
+peut pas partir (`peutPreparerLaPiece`).
+
+**Le dépôt sur Chorus Pro et l'envoi en PDF ont une seule fonction d'arrêt**
+(`arreterAvantLePdf`, qui remplace `arreterPourChorus`) : c'est la même règle,
+on ne remet jamais le PDF d'une facture que l'appli ne tient pas pour partie.
+Seul le dépôt enregistre d'abord les références Chorus.
+
+**Le départ en PDF s'écrit DANS l'arrêt** (migration 0235,
+`factures.envoyee_en_pdf_le`, nullable, expand seul). Une facture arrêtée est
+immuable (`empecher_modification_facture_emise`, migration 0209) : l'écrire
+après l'arrêt serait refusé. L'écran dit « Envoyée le » au plus récent des deux
+départs, le lien du client (`envois_factures`) ou le PDF (`page.tsx`), et le
+renvoi reste replié sous « Il m'a payé ». Sans cela, la facture qu'il vient
+d'envoyer par WhatsApp se disait « Pas encore envoyée » et dépliait « Votre
+client ne l'a pas encore reçue » (`TransmettreLaFacture`, `partieEnPdf`).
+
+**Aucun canal n'est inventé.** La feuille de partage ne dit pas ce qu'il a
+touché (WhatsApp, Mail, Fichiers) : aucune ligne dans `envois_factures`, qui
+porte un canal et un lien que le client ouvrirait. Écrire « SMS » par défaut
+aurait menti dans la fiche du client et dans le suivi de réception.
+
+**Une mairie garde « Télécharger »** : sa facture se dépose sur Chorus Pro, par
+son propre bouton, et « envoyée en PDF » la dirait partie alors qu'elle n'est
+pas où elle doit être. **Le client de l'avance immédiate aussi** : sa facture
+part à l'Urssaf (`voieUrssaf`). Pour ces deux-là, « Télécharger » fait descendre
+le PDF en préparation comme avant, sous le nom `-brouillon.pdf`.
+
+**Après « L'envoyer sans TVA »** (l'arrêt du plafond de la franchise), la
+facture s'arrête et la pastille redit « Télécharger » : le PDF part à l'appui
+suivant, la feuille de partage d'iOS voulant un geste frais, comme pour Chorus.
+
+**La suite de téléchargement prend son propre chantier** : son premier appui
+arrête désormais la facture, et l'arrêt fait passer le chantier dans
+« Terminés ». Neuf suites empruntent un chantier de démonstration au devis
+parti ; l'arrêter sous leurs pieds les aurait fait tomber dans l'ordre de la
+batterie (`scripts/_facture-neuve-e2e.ts`).
+
+**Ce qui n'est pas vérifiable ici** : la feuille de partage d'iOS. Chromium
+prend la voie du lien local ; `test-envoyer-en-pdf-e2e.ts` lit le fichier
+descendu, la base, l'écran avant et après rechargement, la fiche du client, et
+la mairie qui garde « Télécharger ».

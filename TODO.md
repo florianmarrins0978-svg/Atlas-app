@@ -18,15 +18,21 @@ Batterie (niveau 3) sur son « oui » : 711 sur 711 suites base, 245 sur 245 nav
 **Pas vérifiable ici** : l'ouverture réelle de WhatsApp sur son iPhone
 (à jouer chez lui : un client « WhatsApp », « Envoyer le devis »).
 
-## ⏳ « ENVOYER EN PDF » : UNE FACTURE NON ÉMISE S'ÉMET AVANT DE SORTIR (15 décembre 2026)
+## ⏳ « ENVOYER EN PDF » (15 décembre 2026) : CODÉ SUR LA BRANCHE, BATTERIE À JOUER SUR SON « OUI »
 
-Son choix sur la même planche, « Télécharger l'envoie d'abord » : une facture
-pas encore envoyée peut sortir par « Télécharger » sans être rangée (la fiche
-du client ne liste que les factures émises). Lot à part, niveau 3 (argent) :
-`BoutonTelechargerDocument` avec `avant` = émettre, comme « Télécharger pour
-Chorus Pro » (`FactureClient.tsx`, `arreterPourChorus`, sans
-`enregistrerChorus`) ; libellé « Envoyer en PDF », nom de la facture émise ;
-une fois émise, « Télécharger » ne change pas. Test rouge d'abord.
+Son choix sur sa planche, « Télécharger l'envoie d'abord ». Sur une facture
+pas encore partie, la pastille dit « Envoyer en PDF » : l'appui l'arrête
+(rangée chez le client), puis ouvre le partage du téléphone ; partie, elle
+redit « Télécharger ». Le départ s'écrit dans l'arrêt (migration 0235), sans
+canal inventé. Une mairie et le client de l'avance immédiate gardent
+« Télécharger ». `ARCHITECTURE.md` §701, `docs/lot-envoyer-en-pdf.md`.
+
+Fait : types, style, fiches d'aide, contrôles rapides au vert ; migration
+appliquée sur la base du conteneur. **Reste, sur son « oui »** (le serveur et
+la base d'essai) : `test-envoyer-en-pdf-e2e` rouge sur le code d'avant puis
+vert, `test-telecharger-document-e2e` vert, l'écran de la facture regardé à la
+largeur d'un iPhone, puis la batterie (niveau 3, argent) et `main`.
+**Pas vérifiable ici** : la feuille de partage d'iOS, à essayer chez lui.
 
 ## ⏳ UN CHÈQUE OU UN VIREMENT NOTÉ À LA MAIN N'ENTRE PAS DANS LE FEC (trouvé le 14 décembre 2026)
 

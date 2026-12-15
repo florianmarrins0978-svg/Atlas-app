@@ -1,5 +1,15 @@
 # Reprendre le travail
 
+## « ENVOYER EN PDF » (15 décembre 2026) : CODÉ SUR LA BRANCHE, BATTERIE À JOUER
+
+`ARCHITECTURE.md` §701, `docs/lot-envoyer-en-pdf.md`, migration 0235. Avant d'y toucher :
+
+- **un PDF de facture ne sort jamais d'une facture que l'appli ne tient pas pour partie** : la pastille du haut (`telecharger-facture`) et « Télécharger pour Chorus Pro » passent par `arreterAvantLePdf` (`FactureClient.tsx`), qui arrête d'abord. Un geste neuf qui remet le PDF d'une facture en préparation passe par elle ;
+- **le départ en PDF s'écrit dans l'arrêt** (`emettreFacture`, option `enPdf`, colonne `factures.envoyee_en_pdf_le`) : après l'arrêt, la facture est immuable et l'écriture serait refusée ;
+- **« partie » se lit sur les deux départs** : `page.tsx` donne à l'écran le plus récent (lien du client ou PDF). Ne jamais revenir à `envois_factures` seul, ni y écrire une ligne au canal inventé ;
+- **une mairie et le client de l'avance immédiate gardent « Télécharger »** (`enPdf`, `!clientPublic && !voieUrssaf`) ;
+- **une suite qui appuie sur la pastille du PDF prend son propre chantier** (`scripts/_facture-neuve-e2e.ts`) : l'appui arrête la facture.
+
 ## LE CANAL WHATSAPP (15 décembre 2026) : SUR `main`
 
 `ARCHITECTURE.md` §700. Avant d'y toucher :
