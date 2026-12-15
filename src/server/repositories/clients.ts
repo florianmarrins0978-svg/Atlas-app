@@ -4,6 +4,7 @@ import { withEntreprise } from "../db/with-entreprise";
 import { chantiers, clients } from "../db/schema";
 import type { Ctx } from "./context";
 import type { CiviliteClient } from "@/lib/civilite";
+import type { CanalClient } from "@/lib/canal-client";
 import {
   rapprocherClient,
   complementsPourFiche,
@@ -28,7 +29,6 @@ export async function getClient(ctx: Ctx, id: string) {
   });
 }
 
-export type CanalClient = "sms" | "email";
 
 /**
  * Les clients contre lesquels on reconnaît quelqu'un.

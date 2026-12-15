@@ -1,6 +1,6 @@
 import { adresseEnvoyable } from "./donner-un-acces";
 import { telephoneLu } from "./numero-telephone";
-import type { CanalClient } from "./message-client";
+import { parTelephone, type CanalClient } from "./canal-client";
 
 /**
  * ─── LA COORDONNÉE TAPÉE POUR UN SEUL ENVOI ────────────────────────────────
@@ -34,7 +34,7 @@ export type SituationDeLEnvoi = {
   clientSupprime: boolean;
   /**
    * Le lien de la facture a déjà été préparé : elle est partie. Elle se renvoie
-   * alors par « Renvoyer par SMS ou e-mail », sur le lien qui existe.
+   * alors par « Renvoyer par SMS, e-mail ou WhatsApp », sur le lien qui existe.
    */
   partie: boolean;
 };
@@ -69,14 +69,15 @@ export function coordonneeDeCetEnvoi(s: SituationDeLEnvoi, canal: CanalClient, s
     return {
       ok: false,
       motif: "partie",
-      raison: "Cette facture est déjà partie : renvoyez-la par « Renvoyer par SMS ou e-mail ».",
+      raison: "Cette facture est déjà partie : renvoyez-la par « Renvoyer par SMS, e-mail ou WhatsApp ».",
     };
   }
   if (saisie.trim() === "") {
-    return { ok: false, motif: "vide", raison: canal === "sms" ? "Tapez son numéro." : "Tapez son e-mail." };
+    return { ok: false, motif: "vide", raison: parTelephone(canal) ? "Tapez son numéro." : "Tapez son e-mail." };
   }
-  if (canal === "sms") {
-    // Les chiffres, comme la fiche les enregistre : le lien `sms:` les compose.
+  if (parTelephone(canal)) {
+    // Les chiffres, comme la fiche les enregistre : le lien `sms:` ou
+    // `whatsapp:` les compose.
     const numero = telephoneLu(saisie);
     return numero
       ? { ok: true, destinataire: numero }

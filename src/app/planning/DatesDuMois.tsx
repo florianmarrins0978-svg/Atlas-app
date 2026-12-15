@@ -8,6 +8,7 @@ import { avecCivilite } from "@/lib/civilite";
 import { duMois, prestationDuPassage, type EnvoiDesDates, type GroupeDuMois } from "@/lib/dates-du-mois";
 import { canalPourJoindre, composerMessageDatesDuMois, lienTransmission } from "@/lib/message-client";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
+import { CANAUX, PAR_LE_CANAL, coordonneeDuCanal } from "@/lib/canal-client";
 import { adressePourLeClient, ouvrableParLeClient, phraseAdresseLocale } from "@/lib/adresse-du-client";
 import type { JourIso } from "@/lib/disponibilites";
 import type { ContactDuContrat } from "@/server/repositories/dates-du-mois";
@@ -91,7 +92,7 @@ export function DatesAEnvoyer({
         lien: `${adresse}/contrat/dates/${r.jeton}`,
       });
       ouvrirAdresse(
-        lienTransmission({ canal, destinataire: canal === "sms" ? contact.telephone : contact.email, message }),
+        lienTransmission({ canal, destinataire: coordonneeDuCanal(canal, contact), message }),
         canal
       );
       onEnvoye({
@@ -149,8 +150,17 @@ export function DatesAEnvoyer({
       </div>
 
       <div className="mx-[18px] mt-3 flex justify-center gap-4">
-        <ChoixCanal libelle="Par SMS" actif={canal === "sms"} disponible={Boolean(contact?.telephone?.trim())} onClick={() => setCanal("sms")} apparence="reglage" />
-        <ChoixCanal libelle="Par e-mail" actif={canal === "email"} disponible={Boolean(contact?.email?.trim())} onClick={() => setCanal("email")} apparence="reglage" />
+        {CANAUX.map((c) => (
+          <ChoixCanal
+            key={c}
+            canal={c}
+            libelle={PAR_LE_CANAL[c]}
+            actif={canal === c}
+            disponible={Boolean(contact && coordonneeDuCanal(c, contact))}
+            onClick={() => setCanal(c)}
+            apparence="reglage"
+          />
+        ))}
       </div>
       <div className="mx-[18px] mb-2 mt-2.5">
         <button

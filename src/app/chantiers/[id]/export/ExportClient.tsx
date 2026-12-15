@@ -13,6 +13,7 @@ import { useRetraits } from "@/components/atlas/useRetraits";
 import { enEuros } from "@/lib/euros";
 import { joursEnToutesLettres } from "@/lib/jour";
 import type { EnvoiDuDevis } from "@/lib/message-client";
+import type { CanalClient } from "@/lib/canal-client";
 import { type CiviliteClient } from "@/lib/civilite";
 
 
@@ -50,7 +51,7 @@ export default function ExportClient({
   entrepriseNom: string;
   /** Son gabarit de message, ou `null` pour celui d'Atlas. */
   modeleMessage: string | null;
-  canalClient: "sms" | "email";
+  canalClient: CanalClient;
   totalTtc: string;
   /** Le numéro commercial, pour nommer le fichier téléchargé. */
   numeroDevis: string;

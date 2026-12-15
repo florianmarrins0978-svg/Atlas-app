@@ -1,5 +1,9 @@
 # État du projet
 
+## LE CANAL WHATSAPP (15 décembre 2026) : CODÉ, BATTERIE EN ATTENTE DE SON « OUI »
+
+Sa planche `appli/envoyer-par-whatsapp.html` : WhatsApp est un canal comme le SMS et l'e-mail, partout où l'on en choisit un, tracé en base, et le devis parti par WhatsApp se range dans la fiche du client. Liste unique des canaux : `src/lib/canal-client.ts`. Lien `whatsapp://send`, numéro en international (`numeroInternational`). Migration 0234 (extension seule). `ARCHITECTURE.md` §696, `docs/lot-whatsapp.md`. Reste : la batterie (niveau 3), puis `main` ; ensuite le lot « Envoyer en PDF » (`TODO.md`).
+
 ## PLUS DE « (BROUILLON) » SUR LE PAPIER (15 décembre 2026) : BATTERIE VERTE, REJOUÉE APRÈS LA FUSION DE `main`
 
 Sa décision : le devis, la facture et le contrat en préparation portent le même titre que la pièce partie. Le risque du brouillon téléchargé puis partagé lui a été montré, il a choisi la mention seule (`ARCHITECTURE.md` §695). Le champ `statut` du papier de la facture et du contrat est retiré avec elle. Niveau 3 (argent) : batterie jouée sur son « oui », 704 sur 704 suites base, 244 sur 244 navigateur, connexion derrière un proxy, au vert. Reste : sa planche « Envoyer par WhatsApp » (le canal WhatsApp au devis, et « Télécharger » qui envoie d'abord une facture non émise).

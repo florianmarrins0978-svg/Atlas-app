@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { colors, font, libelleCaps, smallCaps, surPlein } from "@/lib/design-tokens";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
+import { CANAUX, NOM_DU_CANAL, parTelephone, type CanalClient } from "@/lib/canal-client";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import ChampAdresse from "@/components/atlas/ChampAdresse";
 import { BoutonDicter, PhraseDictee, useDicterCoordonnees } from "./DicterCoordonnees";
@@ -129,7 +130,7 @@ export type ChantierRepris = {
   civilite: CiviliteClient | null;
   telephone: string;
   email: string;
-  canal: "sms" | "email" | null;
+  canal: CanalClient | null;
   adresseChantier: string;
   /** Vide quand elle est la même que celle du chantier — l'écran ne la montre
    *  alors pas, comme à la création. */
@@ -153,7 +154,7 @@ export type ClientDeDepart = {
   civilite: CiviliteClient | null;
   telephone: string;
   email: string;
-  canal: "sms" | "email" | null;
+  canal: CanalClient | null;
   adresseClient: string;
   /** Ce qu'on avait photographié chez lui, sur ses AUTRES chantiers. */
   anciennesPhotos: { id: string; storageKey: string; chantierNom: string }[];
@@ -227,7 +228,7 @@ export default function FormulaireNouveauChantier({
   const [numeroTva, setNumeroTva] = useState(DEBUT_NUMERO_TVA);
   // Un service public : son code service, pour Chorus Pro (22 octobre 2026).
   const [codeService, setCodeService] = useState("");
-  const [canalChoisi, setCanalChoisi] = useState<"sms" | "email" | null>(depart?.canal ?? null);
+  const [canalChoisi, setCanalChoisi] = useState<CanalClient | null>(depart?.canal ?? null);
   const [adresseChantier, setAdresseChantier] = useState(reprise?.adresseChantier ?? "");
   // **L'adresse du CLIENT sert d'adresse de chantier par défaut quand on vient
   // de sa fiche** — c'est là qu'on retourne neuf fois sur dix. Elle reste
@@ -1385,21 +1386,20 @@ export default function FormulaireNouveauChantier({
             <span className={libelleCaps} style={{ color: colors.muted }}>
               Envoi
             </span>
+            {/* WhatsApp après l'e-mail, comme sa planche du 15 décembre 2026
+                (`appli/envoyer-par-whatsapp.html`) : il écrit au numéro. */}
             <span className="flex gap-1">
-              <ChoixCanal
-                apparence="reglage"
-                libelle="SMS"
-                actif={canal === "sms"}
-                disponible={aTelephone}
-                onClick={() => setCanalChoisi("sms")}
-              />
-              <ChoixCanal
-                apparence="reglage"
-                libelle="E-mail"
-                actif={canal === "email"}
-                disponible={aEmail}
-                onClick={() => setCanalChoisi("email")}
-              />
+              {CANAUX.map((c) => (
+                <ChoixCanal
+                  key={c}
+                  canal={c}
+                  apparence="reglage"
+                  libelle={NOM_DU_CANAL[c]}
+                  actif={canal === c}
+                  disponible={parTelephone(c) ? aTelephone : aEmail}
+                  onClick={() => setCanalChoisi(c)}
+                />
+              ))}
             </span>
           </fieldset>
 

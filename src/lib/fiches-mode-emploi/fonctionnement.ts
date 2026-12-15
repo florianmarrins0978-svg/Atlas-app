@@ -195,7 +195,7 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     // l'assistant enseignerait un geste introuvable.
     reserve:
       "Réservé au patron. Tant que la ligne n'est pas dans Réglages, Cause envoie la facture à votre client " +
-      "par SMS ou par e-mail, sans plateforme.",
+      "par SMS, par e-mail ou par WhatsApp, sans plateforme.",
     source: "src/app/reglages/facture-electronique/page.tsx",
     preuves: ['libelle="Relier mon compte"', "Identifiant", "Secret"],
     ailleurs: [
@@ -443,7 +443,7 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
   {
     id: "lien-client",
     ecran: "Devis",
-    ou: "le lien envoyé au client par SMS ou par e-mail",
+    ou: "le lien envoyé au client par SMS, par e-mail ou par WhatsApp",
     intitule: "Le lien du devis envoyé au client est-il sûr",
     motsCles: ["lien", "securise", "ouvrir", "autre", "transferer", "deviner", "partage", "jeton"],
     geste:

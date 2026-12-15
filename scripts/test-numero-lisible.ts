@@ -59,6 +59,7 @@ cas("une adresse e-mail n'est JAMAIS groupée", () => {
   // chiffres et un zéro devant, il ne doit pas partir en paires.
   assert.equal(destinataireLisible("email", " client@exemple.fr "), "client@exemple.fr");
   assert.equal(destinataireLisible("sms", "0679984514"), "06 79 98 45 14");
+  assert.equal(destinataireLisible("whatsapp", "0679984514"), "06 79 98 45 14");
 });
 
 console.log(`\n${echecs === 0 ? "✅" : "❌"} Numéro lisible — ${echecs} échec(s).`);

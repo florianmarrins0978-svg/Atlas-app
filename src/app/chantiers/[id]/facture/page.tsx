@@ -182,7 +182,7 @@ export default async function FacturePage({
           clientId={chantier.clientId ?? null}
           clientTelephone={client?.telephone ?? null}
           clientEmail={client?.email ?? null}
-          canalClient={(client?.canalCommunication as "sms" | "email" | null) ?? null}
+          canalClient={client?.canalCommunication ?? null}
           situationEnvoi={situationEnvoi}
           avanceImmediate={avanceImmediate}
           jetonDejaPrepare={envoiDejaFait?.jeton ?? null}

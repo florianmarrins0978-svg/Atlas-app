@@ -331,7 +331,7 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     motsCles: ["fiche", "chantier", "entretien", "cocher", "rapport", "compte", "rendu", "envoyer", "passage", "intervention"],
     geste:
       "Touchez « Créer une fiche », puis « Ajouter un client », cochez les prestations faites, ajoutez vos observations, " +
-      "puis « Enregistrer et envoyer » : le SMS ou l'e-mail s'ouvre, prêt à partir.",
+      "puis « Enregistrer et envoyer » : le SMS, l'e-mail ou WhatsApp s'ouvre, prêt à partir.",
     reserve: "Sans client nommé et sans une prestation cochée, l'envoi est refusé. Un rapport parti ne se modifie plus.",
     source: FICHE,
     preuves: ["Ajouter un client", "Enregistrer et envoyer", "Observations"],
@@ -383,12 +383,13 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     id: "fiche-chantier-sms-email",
     ecran: "Fiche de chantier",
     ou: "« Outils », Fiche de chantier, une fiche ouverte, sous le nom du client",
-    intitule: "Envoyer la fiche par SMS ou par e-mail",
-    motsCles: ["sms", "email", "mail", "texto", "message", "canal", "envoyer", "choisir"],
-    geste: "Sous le nom du client, à « Envoyé par », touchez « SMS » ou « E-mail ».",
+    intitule: "Envoyer la fiche par SMS, par e-mail ou par WhatsApp",
+    motsCles: ["sms", "email", "mail", "whatsapp", "texto", "message", "canal", "envoyer", "choisir"],
+    geste: "Sous le nom du client, à « Envoyé par », touchez « SMS », « E-mail » ou « WhatsApp ».",
     reserve: "« absent » veut dire que ce numéro ou cet e-mail manque dans sa fiche : l'envoi par ce moyen est alors refusé.",
     source: FICHE,
-    preuves: ["Envoyé par", 'mot: "SMS"', 'mot: "E-mail"', ", absent"],
+    preuves: ["Envoyé par", "mot: NOM_DU_CANAL[valeur]", ", absent"],
+    ailleurs: [{ source: "src/lib/canal-client.ts", preuves: ['sms: "SMS"', 'email: "E-mail"', 'whatsapp: "WhatsApp"'] }],
   },
   {
     id: "fiche-chantier-temps",
@@ -406,12 +407,19 @@ export const FICHES_PAYSAGE: FicheModeEmploi[] = [
     ecran: "Fiche de chantier",
     ou: "« Outils », Fiche de chantier, un rapport déjà envoyé",
     intitule: "Rouvrir le message d'une fiche déjà envoyée",
-    motsCles: ["renvoyer", "relancer", "message", "sms", "email", "lien", "envoye", "copier"],
-    geste: "Ouvrez la fiche envoyée, puis touchez « Envoyer par SMS » ou « Envoyer par e-mail » : le message se rouvre.",
+    motsCles: ["renvoyer", "relancer", "message", "sms", "email", "whatsapp", "lien", "envoye", "copier"],
+    geste:
+      "Ouvrez la fiche envoyée, puis touchez « Envoyer par SMS », « Envoyer par e-mail » ou « Envoyer par WhatsApp » : le message se rouvre.",
     reserve:
       "Les cases ne se modifient plus. Si le client n'a ni téléphone ni e-mail, copiez le lien affiché sous la phrase.",
     source: FICHE,
-    preuves: ['"Envoyer par SMS"', '"Envoyer par e-mail"', "Copiez le lien ci-dessous.", "Envoyé le"],
+    preuves: ["{ENVOYER_PAR[canal]}", "Copiez le lien ci-dessous.", "Envoyé le"],
+    ailleurs: [
+      {
+        source: "src/lib/canal-client.ts",
+        preuves: ['"Envoyer par SMS"', '"Envoyer par e-mail"', '"Envoyer par WhatsApp"'],
+      },
+    ],
   },
   {
     id: "fiche-chantier-supprimer",

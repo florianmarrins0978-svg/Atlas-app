@@ -10,6 +10,7 @@ import BottomSheet from "@/components/atlas/BottomSheet";
 import ListeDesManques from "@/components/atlas/ListeDesManques";
 import PrimaryButton from "@/components/atlas/PrimaryButton";
 import ChoixCanal from "@/components/atlas/ChoixCanal";
+import { CANAUX, parTelephone, type CanalClient } from "@/lib/canal-client";
 import { jourIso, jourLisible } from "@/lib/jour";
 import MoisCharge from "@/components/atlas/MoisCharge";
 import { useOccupation } from "@/components/atlas/useOccupation";
@@ -113,10 +114,11 @@ const AUCUNE_PROPOSITION: EtatDesPropositions = { propositions: [], secondeVoulu
  */
 const RETRAIT_BAS_FEUILLE = 36;
 
-const LIBELLE_CANAL = {
+const LIBELLE_CANAL: Record<CanalClient, { titre: string; champ: string; exemple: string }> = {
   sms: { titre: "Par SMS", champ: "Numéro de téléphone", exemple: "06 12 34 56 78" },
   email: { titre: "Par e-mail", champ: "Adresse e-mail", exemple: "client@exemple.fr" },
-} as const;
+  whatsapp: { titre: "Par WhatsApp", champ: "Numéro de téléphone", exemple: "06 12 34 56 78" },
+};
 
 /**
  * « 1 journée », « ½ journée » — le mot de la molette, pas une seconde
@@ -154,7 +156,7 @@ type Props = {
    */
   onEnvoye: (envoi: {
     lien: string;
-    canal: "sms" | "email";
+    canal: CanalClient;
     destinataire: string | null;
     modeleMessage: string | null;
     envoiDuDevis: EnvoiDuDevis;
@@ -278,7 +280,7 @@ function Contenu({
   // Le canal et la coordonnée saisis ici même, quand ils manquent. `rejouer`
   // relance la préparation après l'enregistrement : sans lui, l'écran garderait
   // le blocage qu'on vient de lever.
-  const [canalChoisi, setCanalChoisi] = useState<"sms" | "email">("sms");
+  const [canalChoisi, setCanalChoisi] = useState<CanalClient>("sms");
   const [coordonnee, setCoordonnee] = useState("");
   const [enregistrement, setEnregistrement] = useState(false);
   const [rejouer, setRejouer] = useState(0);
@@ -610,9 +612,10 @@ function Contenu({
               saisit, et éteindre les deux capsules fermerait la seule porte.
               ═══════════════════════════════════════════════════════════════ */}
           <div className="mb-2.5 flex gap-2">
-            {(["sms", "email"] as const).map((c) => (
+            {CANAUX.map((c) => (
               <ChoixCanal
                 key={c}
+                canal={c}
                 libelle={LIBELLE_CANAL[c].titre}
                 actif={canalChoisi === c}
                 disponible
@@ -626,9 +629,9 @@ function Contenu({
             onChange={(e) => setCoordonnee(e.target.value)}
             // Le clavier du téléphone suit le canal : composer un numéro sur un
             // clavier de texte est une corvée qu'on peut simplement éviter.
-            type={canalChoisi === "sms" ? "tel" : "email"}
-            inputMode={canalChoisi === "sms" ? "tel" : "email"}
-            autoComplete={canalChoisi === "sms" ? "tel" : "email"}
+            type={parTelephone(canalChoisi) ? "tel" : "email"}
+            inputMode={parTelephone(canalChoisi) ? "tel" : "email"}
+            autoComplete={parTelephone(canalChoisi) ? "tel" : "email"}
             aria-label={LIBELLE_CANAL[canalChoisi].champ}
             placeholder={LIBELLE_CANAL[canalChoisi].exemple}
             // L'exemple se lisait dans le gris du navigateur, qui n'est d'aucune

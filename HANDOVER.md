@@ -1,5 +1,14 @@
 # Reprendre le travail
 
+## LE CANAL WHATSAPP (15 décembre 2026) : CODÉ, BATTERIE EN ATTENTE
+
+`ARCHITECTURE.md` §696. Avant d'y toucher :
+
+- **un canal se lit dans `src/lib/canal-client.ts`, jamais en dur** : `CANAUX` pour les capsules, `coordonneeDuCanal` pour le destinataire, `parTelephone` pour ce qui prend un numéro. Un `canal === "sms" ? téléphone : e-mail` envoie un WhatsApp à l'adresse e-mail ;
+- **une action serveur qui reçoit un canal le revérifie** (`estUnCanal`, refus `CANAL_INCONNU` en valeur) ;
+- **le lien est `whatsapp://send`**, construit par `lienTransmission` (`message-client.ts`) avec `numeroInternational` ; `wa.me` remplacerait la page de Cause ;
+- **les suites navigateur interceptent `whatsapp:`** comme `sms:` (`RETENIR_LE_SAUT`, `scripts/e2e-browser.ts`) : sans quoi la navigation coupe la suite.
+
 ## UNE TÂCHE INCONNUE DEVIENT UN TARIF (15 décembre 2026) : SUR `main`, AVEC LES HAIES
 
 La règle : `src/lib/tarif-depuis-devis.ts` (`tarifDepuisLaLigne`, `intituleDeLaLigne`) ; le service `src/server/services/apprendre-tarif.ts`, appelé par `modifierLigne` (`src/app/chantiers/[id]/devis-complet/actions.ts`) juste après `apprendrePrixGrille` ; le dépôt `tarifs.ts` (`tarifsPourApprendre`, `creerTarifAppris`, `corrigerTarifAppris`, et `modifierTarif` qui remet `origine` à `NULL`) ; migration `drizzle/0233_tarif_ne_d_un_devis.sql` (0232 a été prise par une autre branche). Le rapprochement : `tarifsLesPlusPrecis` et `tarifsDUneLigne` (`src/lib/tarifs-correspondants.ts`), lus par `prixDUneLigneDictee`, la garde de `propositionDeVente` et `vos-prix.ts`. Livré : batterie complète verte le 15 décembre (708 sur 708 suites base, 244 sur 244 navigateur, connexion derrière un proxy), puis la rencontre avec `main` verte (125 sur 125) ; son geste joué au navigateur, Mes tarifs et Mes prix regardés. `ARCHITECTURE.md` §692.

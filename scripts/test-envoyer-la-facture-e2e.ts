@@ -122,7 +122,8 @@ async function main() {
 
   await cas("l'encart du canal est là, à la forme de la fiche client", async () => {
     const capsules = page.locator('[data-atlas^="canal-"]');
-    assert.equal(await capsules.count(), 2, "les deux boutons SMS / e-mail ne sont pas tous deux à l'écran");
+    // Trois depuis le 15 décembre 2026 : WhatsApp part comme le SMS et l'e-mail.
+    assert.equal(await capsules.count(), 3, "les trois boutons SMS, e-mail et WhatsApp ne sont pas tous à l'écran");
     // `aria-pressed` les distingue d'un bouton ordinaire, et c'est ce que porte
     // `ChoixCanal`.
     assert.ok(

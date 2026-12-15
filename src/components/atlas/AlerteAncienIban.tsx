@@ -6,6 +6,7 @@ import { enEuros } from "@/lib/euros";
 import { jourEtMois } from "@/lib/jour";
 import { lienTransmission } from "@/lib/message-client";
 import { ouvrirAdresse } from "@/lib/ouvrir-messagerie";
+import { coordonneeDuCanal, type CanalClient } from "@/lib/canal-client";
 import BottomSheet from "@/components/atlas/BottomSheet";
 import type { FactureAPrevenir } from "@/server/repositories/factures";
 
@@ -74,8 +75,8 @@ export default function AlerteAncienIban({
    * l'artisan. Attendre une preuve qu'on n'aura jamais laisserait l'alerte
    * réclamer indéfiniment.
    */
-  function envoyer(f: FactureAPrevenir, canal: "sms" | "email") {
-    const destinataire = canal === "sms" ? f.clientTelephone : f.clientEmail;
+  function envoyer(f: FactureAPrevenir, canal: CanalClient) {
+    const destinataire = coordonneeDuCanal(canal, { telephone: f.clientTelephone, email: f.clientEmail });
     ouvrirAdresse(
       lienTransmission({
         canal,
@@ -181,8 +182,8 @@ export function MarqueAncienIban({
   // celle qu'elle a toujours été.
   if (!facture || fait) return null;
 
-  function envoyer(f: FactureAPrevenir, canal: "sms" | "email") {
-    const destinataire = canal === "sms" ? f.clientTelephone : f.clientEmail;
+  function envoyer(f: FactureAPrevenir, canal: CanalClient) {
+    const destinataire = coordonneeDuCanal(canal, { telephone: f.clientTelephone, email: f.clientEmail });
     ouvrirAdresse(
       lienTransmission({
         canal,
@@ -236,7 +237,7 @@ function FeuillePrevenir({
 }: {
   facture: FactureAPrevenir | null;
   onFermer: () => void;
-  onEnvoyer: (f: FactureAPrevenir, canal: "sms" | "email") => void;
+  onEnvoyer: (f: FactureAPrevenir, canal: CanalClient) => void;
 }) {
   const ouverte = facture;
   return (
@@ -273,6 +274,16 @@ function FeuillePrevenir({
                   style={{ backgroundColor: colors.plein, color: colors.card, fontFamily: font.display }}
                 >
                   Envoyer par SMS
+                </button>
+              )}
+              {ouverte.clientTelephone && (
+                <button
+                  type="button"
+                  onClick={() => onEnvoyer(ouverte, "whatsapp")}
+                  className="flex-1 rounded-full py-3 text-[15px] font-medium"
+                  style={{ color: colors.rust, boxShadow: `inset 0 0 0 1px ${colors.line}` }}
+                >
+                  Par WhatsApp
                 </button>
               )}
               {ouverte.clientEmail && (

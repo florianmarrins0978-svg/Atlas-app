@@ -46,18 +46,18 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     ecran: "Devis",
     ou: "un chantier, écran Devis, bouton « Choisir la date » en bas",
     intitule: "Envoyer le devis au client",
-    motsCles: ["envoyer", "envoi", "devis", "client", "sms", "mail", "email", "transmettre"],
+    motsCles: ["envoyer", "envoi", "devis", "client", "sms", "mail", "email", "whatsapp", "transmettre"],
     geste:
       "Appuyez sur « Choisir la date », touchez la date, puis « Envoyer le devis ». " +
       "Votre messagerie s'ouvre avec le message tout prêt : c'est vous qui l'envoyez.",
     reserve:
       "Tant qu'une ligne est à chiffrer, « Choisir la date » est remplacé par « Poser le prix ». " +
-      "Si la messagerie ne s'ouvre pas, rouvrez le chantier et appuyez sur « Rouvrir le SMS » ou « Rouvrir l’e-mail ».",
+      "Si la messagerie ne s'ouvre pas, rouvrez le chantier et appuyez sur « Rouvrir le SMS », « Rouvrir l’e-mail » ou « Rouvrir WhatsApp ».",
     source: ENVOI,
-    preuves: ["Envoyer le devis", "Par SMS", "Par e-mail"],
+    preuves: ["Envoyer le devis", "Par SMS", "Par e-mail", "Par WhatsApp"],
     ailleurs: [
       { source: DC, preuves: ["Choisir la date", '"Poser le prix"', "ouvrirLaMessagerie"] },
-      { source: TRANSMETTRE, preuves: ['relance: "Rouvrir le SMS"', 'relance: "Rouvrir l’e-mail"'] },
+      { source: TRANSMETTRE, preuves: ['relance: "Rouvrir le SMS"', 'relance: "Rouvrir l’e-mail"', 'relance: "Rouvrir WhatsApp"'] },
     ],
   },
   {
@@ -466,22 +466,22 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
     ou: "un chantier dont le devis est parti, écran Devis, en bas",
     intitule: "Relancer le client qui n'a pas répondu",
     motsCles: ["relancer", "relance", "rappeler", "renvoyer", "lien", "nouvelles", "reponse"],
-    geste: "Appuyez sur « Rouvrir le SMS » ou « Rouvrir l’e-mail » : le message s'ouvre avec le lien du devis.",
+    geste: "Appuyez sur « Rouvrir le SMS », « Rouvrir l’e-mail » ou « Rouvrir WhatsApp » : le message s'ouvre avec le lien du devis.",
     reserve: "Le bouton n'est là que tant que le client n'a pas répondu.",
     source: TRANSMETTRE,
-    preuves: ['relance: "Rouvrir le SMS"', 'relance: "Rouvrir l’e-mail"'],
+    preuves: ['relance: "Rouvrir le SMS"', 'relance: "Rouvrir l’e-mail"', 'relance: "Rouvrir WhatsApp"'],
   },
   {
     id: "devis-changer-canal",
     ecran: "Devis",
     ou: "un chantier dont le devis est parti, écran Devis, en bas",
-    intitule: "Envoyer par e-mail plutôt que par SMS, ou l'inverse",
-    motsCles: ["mail", "email", "sms", "plutot", "changer", "canal", "message"],
-    geste: "Appuyez sur « Plutôt par e-mail » ou « Plutôt par SMS ».",
+    intitule: "Envoyer par un autre moyen : SMS, e-mail ou WhatsApp",
+    motsCles: ["mail", "email", "sms", "whatsapp", "plutot", "changer", "canal", "message"],
+    geste: "Appuyez sur « Plutôt par e-mail », « Plutôt par SMS » ou « Plutôt par WhatsApp ».",
     reserve:
       "S'il manque le numéro ou l'adresse, tapez-le dans la case qui apparaît, puis « Enregistrer et ouvrir le message ».",
     source: TRANSMETTRE,
-    preuves: ['bascule: "Plutôt par e-mail"', 'bascule: "Plutôt par SMS"', "Enregistrer et ouvrir le message"],
+    preuves: ['bascule: "Plutôt par e-mail"', 'bascule: "Plutôt par SMS"', 'bascule: "Plutôt par WhatsApp"', "Enregistrer et ouvrir le message"],
   },
   {
     id: "devis-correction-demandee",
@@ -509,7 +509,7 @@ export const FICHES_DEVIS: FicheModeEmploi[] = [
   {
     id: "devis-client-page",
     ecran: "Page du devis chez le client",
-    ou: "le lien reçu par le client, dans son SMS ou son e-mail",
+    ou: "le lien reçu par le client, dans son SMS, son e-mail ou son WhatsApp",
     intitule: "Ce que le client voit quand il ouvre le devis",
     motsCles: ["client", "voit", "recoit", "page", "lien", "affiche", "apercu"],
     geste:

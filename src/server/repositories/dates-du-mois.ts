@@ -1,3 +1,4 @@
+import { estUnCanal, type CanalClient } from "@/lib/canal-client";
 import { nomAvecForme } from "@/lib/formes-juridiques";
 import { randomBytes } from "node:crypto";
 import { and, asc, eq, gte, isNull, sql } from "drizzle-orm";
@@ -34,7 +35,7 @@ export type ContactDuContrat = {
   clientCivilite: CiviliteChoisie | null;
   telephone: string | null;
   email: string | null;
-  canal: "sms" | "email" | null;
+  canal: CanalClient | null;
 };
 
 /**
@@ -83,7 +84,7 @@ export async function datesDuMoisPourLePlanning(
       contacts: contacts.map((c) => ({
         ...c,
         clientCivilite: (c.clientCivilite ?? null) as CiviliteChoisie | null,
-        canal: c.canal === "sms" || c.canal === "email" ? c.canal : null,
+        canal: estUnCanal(c.canal) ? c.canal : null,
       })),
     };
   });
@@ -125,7 +126,7 @@ async function passagesDuMois(
  */
 export async function envoyerDatesDuMois(
   ctx: Ctx,
-  demande: { contratEntretienId: string; mois: string; canal: "sms" | "email"; autreDateAutorisee: boolean },
+  demande: { contratEntretienId: string; mois: string; canal: CanalClient; autreDateAutorisee: boolean },
   aujourdhui: string,
   maintenant: Date = new Date()
 ): Promise<{ ok: true; jeton: string } | { ok: false; refus: string }> {

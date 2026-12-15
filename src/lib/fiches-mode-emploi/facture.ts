@@ -240,17 +240,16 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     ecran: "Facture",
     ou: "« Terminés » dans la barre du bas, la ligne du chantier, puis le bas de l'écran Facture",
     intitule: "Envoyer la facture au client",
-    motsCles: ["envoyer", "facture", "client", "sms", "mail", "email", "transmettre", "expedier"],
+    motsCles: ["envoyer", "facture", "client", "sms", "mail", "email", "whatsapp", "transmettre", "expedier"],
     geste:
-      "À côté de « Envoi », touchez SMS ou E-mail, puis « Envoyer la facture » : votre messagerie s'ouvre avec le message et le lien tout prêts.",
+      "À côté de « Envoi », touchez SMS, E-mail ou WhatsApp, puis « Envoyer la facture » : votre messagerie s'ouvre avec le message et le lien tout prêts.",
     reserve:
       "Grisé si le client n'a pas de coordonnée pour ce canal, ou si la facture est vide. Client supprimé : tapez son e-mail ou son numéro dans la case, il sert à cet envoi seulement. " +
       "En l'envoyant, vous l'arrêtez : une correction passerait par un avoir.",
     source: F,
     preuves: [
       "Envoyer la facture",
-      'libelle="E-mail"',
-      'libelle="SMS"',
+      "libelle={NOM_DU_CANAL[c]}",
       "Aucune coordonnée pour ce canal.",
       "Son e-mail",
       "Son numéro",
@@ -282,15 +281,15 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
     id: "facture-renvoyer",
     ecran: "Facture",
     ou: "« Terminés » dans la barre du bas, puis la ligne du chantier déjà facturé",
-    intitule: "Renvoyer une facture déjà envoyée, ou l'envoyer par l'autre moyen",
-    motsCles: ["renvoyer", "relancer", "nouveau", "encore", "sms", "email", "mail", "autre", "recu"],
+    intitule: "Renvoyer une facture déjà envoyée, ou l'envoyer par un autre moyen",
+    motsCles: ["renvoyer", "relancer", "nouveau", "encore", "sms", "email", "mail", "whatsapp", "autre", "recu"],
     geste:
-      "Sous « Il m’a payé », appuyez sur « Renvoyer par SMS ou e-mail », puis « Envoyer par SMS » ou « Envoyer par e-mail » : le même message se rouvre.",
+      "Sous « Il m’a payé », appuyez sur « Renvoyer par SMS, e-mail ou WhatsApp », puis « Envoyer par SMS », « Envoyer par e-mail » ou « Envoyer par WhatsApp » : le même message se rouvre.",
     reserve: "Si le lien n'est pas encore prêt, le message est déjà ouvert, et le bouton s'appelle « Envoyer la facture au client ».",
     source: T,
-    preuves: ['bouton: "Envoyer par SMS"', 'bouton: "Envoyer par e-mail"', "Envoyer la facture au client"],
+    preuves: ['bouton: "Envoyer par SMS"', 'bouton: "Envoyer par e-mail"', 'bouton: "Envoyer par WhatsApp"', "Envoyer la facture au client"],
     ailleurs: [
-      { source: F, preuves: ["arrêtée.", "<TransmettreLaFacture", "Renvoyer par SMS ou e-mail"] },
+      { source: F, preuves: ["arrêtée.", "<TransmettreLaFacture", "Renvoyer par SMS, e-mail ou WhatsApp"] },
       { source: "src/app/chantiers/[id]/facture/SuiteDeLaFacture.tsx", preuves: ["Il m’a payé"] },
     ],
   },
@@ -325,7 +324,7 @@ export const FICHES_FACTURE: FicheModeEmploi[] = [
   {
     id: "facture-page-client",
     ecran: "Facture (page du client)",
-    ou: "le lien que le client reçoit par SMS ou e-mail",
+    ou: "le lien que le client reçoit par SMS, e-mail ou WhatsApp",
     intitule: "Ce que le client voit en ouvrant le lien de sa facture",
     motsCles: ["client", "voit", "lien", "page", "recoit", "iban", "regler", "payer", "copier"],
     geste:
