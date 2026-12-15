@@ -6,6 +6,11 @@
  * Un écart ne se corrige pas en changeant la question : on corrige les
  * mots-clés de la fiche, ou la recherche (`src/lib/mode-emploi.ts`).
  */
+import { QUESTIONS_LOT_COMPTABLE } from "./_questions-lot-comptable";
+import { QUESTIONS_LOT_ENTREPRISE } from "./_questions-lot-entreprise";
+import { QUESTIONS_LOT_REDACTION } from "./_questions-lot-redaction";
+import { QUESTIONS_LOT_TERRAIN } from "./_questions-lot-terrain";
+
 export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
   // Les fiches d'avant le 24 septembre 2026, qu'aucune question ne visait.
   anciennes: [
@@ -469,4 +474,8 @@ export const QUESTIONS_PAR_ZONE: Record<string, [string, string][]> = {
     ["comment faire pour que au-delà soit à partir de deux chantiers", "reglages-nombre-chantiers"],
     ["comment faire pour que au-delà soit à partir de trois chantiers", "reglages-nombre-chantiers"],
   ],
+  lotComptable: QUESTIONS_LOT_COMPTABLE,
+  lotEntreprise: QUESTIONS_LOT_ENTREPRISE,
+  lotRedaction: QUESTIONS_LOT_REDACTION,
+  lotTerrain: QUESTIONS_LOT_TERRAIN,
 };

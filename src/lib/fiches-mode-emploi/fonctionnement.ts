@@ -290,13 +290,25 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
     ou: "l'assistant, depuis n'importe quel écran",
     intitule: "Ce que l'assistant peut faire à votre place, et ce qu'il ne fait jamais",
     motsCles: ["assistant", "place", "capable", "sait", "envoyer", "creer", "tout", "seul", "demander", "doit", "argent"],
+    // **Il lisait plus que la fiche ne le disait** (15 décembre 2026) : depuis
+    // novembre il lit aussi la banque, les tickets, les bilans du comptable,
+    // les papiers des véhicules et les pièces des fournisseurs. Chacun est
+    // prouvé par son outil inscrit au registre, sinon la fiche le promettrait
+    // le jour où l'outil part.
     geste:
-      "L'assistant lit vos chantiers, devis, factures, planning et tarifs. Demandez-lui par exemple « qui me doit " +
-      "de l'argent », « combien j'ai encaissé en septembre », « qu'est-ce que j'ai demain » ou « crée un chantier " +
-      "pour Martin » : il prépare, vous cochez puis validez. Il n'envoie jamais un devis, ne facture jamais, et " +
-      "n'écrit rien sans votre validation.",
+      "L'assistant lit vos chantiers, clients, devis, factures, planning et tarifs, mais aussi votre banque " +
+      "reliée, vos tickets, les factures de vos fournisseurs, vos bilans et les papiers des véhicules. Demandez-lui " +
+      "par exemple « qui me doit de l'argent », « combien j'ai dépensé en octobre », « l'assurance du camion » ou " +
+      "« crée un chantier pour Martin » : il prépare, vous cochez puis validez. Il n'envoie jamais un devis, ne " +
+      "facture jamais, et n'écrit rien sans votre validation.",
     source: "src/server/ai/services/assistant-service.ts",
     preuves: ["Ne valide, n'envoie et ne facture jamais un devis.", "JAMAIS écrire toi-même dans les données"],
+    ailleurs: [
+      {
+        source: "src/server/ai/tools/registre.ts",
+        preuves: ["lireClients,", "lireReleve,", "rechercherTickets,", "rechercherPiecesFournisseurs,", "lireBilans,", "lirePapiersVehicules,"],
+      },
+    ],
   },
   {
     id: "atlas-langue",
@@ -330,7 +342,7 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
   // comment l'exploiter au maximum. »* « Est-ce que Atlas est sécurisé »
   // rendait la fiche de sécurité d'un CHANTIER. Chaque affirmation ci-dessous
   // est prouvée par le fichier qui la rend vraie ; ce qui n'est pas encore
-  // décidé (l'hébergeur, le contrat de sous-traitance) se dit comme tel.
+  // décidé (le contrat de sous-traitance) se dit comme tel.
   {
     id: "atlas-securite",
     ecran: "Cause",
@@ -341,11 +353,15 @@ export const FICHES_FONCTIONNEMENT: FicheModeEmploi[] = [
       "Les échanges avec Cause sont toujours chiffrés (https). Chaque entreprise est cloisonnée dans la base " +
       "elle-même : aucune autre n'y a accès. Votre mot de passe est gardé chiffré, les essais répétés sont " +
       "freinés, et vous pouvez entrer avec Face ID.",
-    reserve: "Le chiffrement des données sur le disque dépend de l'hébergeur, qui n'est pas encore désigné.",
+    // **L'hébergeur est désigné depuis la version 4 des conditions** : la
+    // réserve disait « pas encore désigné » alors que Cause tourne chez
+    // Scaleway (15 décembre 2026). Le chiffrement sur disque, lui, n'est écrit
+    // nulle part dans les conditions : il ne s'affirme pas.
+    reserve: "Cause est hébergé chez Scaleway. Le chiffrement des données sur ses disques n'est pas écrit dans les conditions.",
     source: "next.config.ts",
     preuves: ["Strict-Transport-Security"],
     ailleurs: [
-      { source: CONDITIONS, preuves: ["cloisonnement des entreprises appliqué au niveau de la base de données", "Hébergeur : [À COMPLÉTER"] },
+      { source: CONDITIONS, preuves: ["cloisonnement des entreprises appliqué au niveau de la base de données", "Hébergeur : Scaleway SAS"] },
       { source: "src/server/repositories/compte.ts", preuves: ['from "bcryptjs"'] },
     ],
   },

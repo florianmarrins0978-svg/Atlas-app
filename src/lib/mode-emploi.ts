@@ -36,6 +36,9 @@ import { FICHES_PLANNING } from "./fiches-mode-emploi/planning";
 import { FICHES_PAYSAGE } from "./fiches-mode-emploi/paysage";
 import { FICHES_REGLAGES } from "./fiches-mode-emploi/reglages";
 import { FICHES_FONCTIONNEMENT } from "./fiches-mode-emploi/fonctionnement";
+import { FICHES_COMPTABLE } from "./fiches-mode-emploi/comptable";
+import { FICHES_ENTREPRISE } from "./fiches-mode-emploi/entreprise";
+import { FICHES_CREDIT_IMPOT } from "./fiches-mode-emploi/credit-d-impot";
 
 export type FicheModeEmploi = {
   /** Stable : il sert au diagnostic et aux suites. */
@@ -93,6 +96,9 @@ export const FICHES_MODE_EMPLOI: FicheModeEmploi[] = [
   ...FICHES_PAYSAGE,
   ...FICHES_REGLAGES,
   ...FICHES_FONCTIONNEMENT,
+  ...FICHES_COMPTABLE,
+  ...FICHES_ENTREPRISE,
+  ...FICHES_CREDIT_IMPOT,
 ];
 
 // --- La recherche ---------------------------------------------------------
