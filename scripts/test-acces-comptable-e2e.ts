@@ -239,6 +239,35 @@ async function main() {
       }
     });
 
+    await test("« Nouveau depuis votre passage » : sa liste et la page du client disent le même compte, et le dossier arrêté depuis s'ouvre à sa place", async () => {
+      // Sa séance d'avant a fini il y a trois heures : janvier 2019 et le
+      // ticket du jour sont arrivés depuis.
+      await pool.query(`UPDATE acces_comptables SET dernier_passage = now() - interval '3 hours', passage_precedent = NULL WHERE id = $1`, [accesId]);
+      try {
+        await c.goto(`${BASE}/comptable/clients`, { waitUntil: "networkidle" });
+        const ligne = await c.locator('[data-atlas="clients"]').innerText();
+        const annonce = /(\d+) nouveautés? depuis votre passage\./.exec(ligne);
+        assert.ok(annonce, `sa liste ne dit rien de nouveau : ${ligne}`);
+        assert.doesNotMatch(ligne, /le dernier jusqu’au/, "la ligne change de texte, pas de place");
+
+        await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
+        const rangs = c.locator('[data-atlas="nouveau"] > li');
+        assert.equal(await rangs.count(), Number(annonce[1]), "sa liste et la page du client ne disent pas le même compte");
+        const arrete = c.locator('[data-atlas="nouveau-arrete"]');
+        assert.match((await arrete.innerText()).replace(/\s+/g, " "), /^Du 1ᵉʳ janvier 2019 au 31 janvier 2019 Arrêté le \d+/);
+        assert.match((await c.locator('[data-atlas="nouveau-en-cours"]').innerText()).replace(/\s+/g, " "), /^En cours \d+ pièces? ajoutées?/, "le ticket relié aujourd'hui");
+        // Elle revient : la même séance, « Nouveau » est toujours là.
+        await c.reload({ waitUntil: "networkidle" });
+        assert.equal(await rangs.count(), Number(annonce[1]));
+        await arrete.click();
+        await c.waitForURL(`${BASE}/comptable/clients/${accesId}?exercice=2019#dossier-${dossierId}`);
+        assert.ok(await c.locator(`#dossier-${dossierId}`).isVisible(), "la carte du dossier n'est pas à l'écran");
+      } finally {
+        // Une séance qui commence : les suites d'après lisent la page sans « Nouveau ».
+        await pool.query(`UPDATE acces_comptables SET dernier_passage = now(), passage_precedent = NULL WHERE id = $1`, [accesId]);
+      }
+    });
+
     await test("« En cours » ouvre le dossier en cours : peut encore changer, ses trois rangées, toutes ses lignes de banque", async () => {
       await c.goto(`${BASE}/comptable/clients/${accesId}`, { waitUntil: "networkidle" });
       await c.click('[data-atlas="en-cours"]');

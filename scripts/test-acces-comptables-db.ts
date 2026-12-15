@@ -27,6 +27,8 @@ import {
   fichierPourLeComptable,
   inviterUnComptable,
   noterLeZip,
+  nouveautesDesClients,
+  passerChezLeClient,
   reglerCeQueLeComptableVoit,
   retirerUnComptable,
   zipPourLeComptable,
@@ -54,6 +56,8 @@ import { nettoyerBase } from "./_test-db";
 //   · retirer coupe à l'instant ; se déconnecter et expirer aussi ;
 //   · le dossier en cours (lot B1) : celui de SON client, depuis le dernier
 //     arrêt, ses ventes et ses lignes ; rien quand le patron ne le montre pas.
+//   · « Nouveau depuis votre passage » (migration 0236) : ce qui a bougé
+//     depuis sa séance d'avant, noté sur SON accès, et sur rien d'autre.
 
 let passed = 0;
 let failed = 0;
@@ -423,6 +427,58 @@ async function main() {
     assert.equal(await comptableDeLaSession(`${jeton}'--`), null);
   });
 
+  await test("« Nouveau depuis votre passage » : rien la première fois, puis ce qui a bougé depuis sa séance d'avant", async () => {
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const heures = (h: number) => plus(h * 60);
+    // Avant-hier, sa première séance : rien n'est « nouveau » pour qui n'est jamais venue.
+    assert.deepEqual(await passerChezLeClient(jeton, accesA, heures(-48)), []);
+    assert.deepEqual(await passerChezLeClient(jeton, accesA, heures(-47)), []);
+    // Depuis, novembre a été arrêté, le ticket Leroy relié, la facture émise ;
+    // deux lignes attendent leur pièce. Sa liste le compte sans rien noter…
+    assert.equal((await nouveautesDesClients(jeton, heures(1)))!.get(accesA), 2);
+    assert.equal((await nouveautesDesClients(jeton, heures(1)))!.get(accesB), 0, "Bâti Sud : jamais ouvert");
+    // … et la page du client dit les mêmes deux.
+    const attendu = [
+      { genre: "en-cours", ajoutees: 2, sansPiece: 2 },
+      { genre: "arrete", id: idA, du: "2026-11-01", au: "2026-11-30" },
+    ];
+    const sansDate = (n: unknown[]) => n.map((x) => Object.fromEntries(Object.entries(x as object).filter(([k]) => k !== "arreteLe")));
+    assert.deepEqual(sansDate((await passerChezLeClient(jeton, accesA, heures(1)))!), attendu);
+    // Elle revient d'« En cours » : la même séance, les mêmes nouveautés.
+    assert.deepEqual(sansDate((await passerChezLeClient(jeton, accesA, heures(1.5)))!), attendu);
+    assert.equal((await nouveautesDesClients(jeton, heures(1.5)))!.get(accesA), 2);
+    // La séance suivante : tout a été vu.
+    assert.equal((await nouveautesDesClients(jeton, heures(5)))!.get(accesA), 0);
+    assert.deepEqual(await passerChezLeClient(jeton, accesA, heures(5)), []);
+  });
+
+  await test("un passage ne se note que sur SON accès : ni l'expert du même client, ni un autre client, ni sans session", async () => {
+    const [accesA, accesB] = (await comptableDeLaSession(jeton))!.clients.map((c) => c.accesId);
+    const expert = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === "expert@cabinet.test")!;
+    assert.equal(await passerChezLeClient(jeton, expert.id, plus(400)), null);
+    assert.equal(await passerChezLeClient("x".repeat(43), accesA, plus(400)), null);
+    assert.equal(await passerChezLeClient(jeton, "00000000-0000-4000-8000-000000000000", plus(400)), null);
+    assert.equal(await nouveautesDesClients("x".repeat(43), plus(400)), null);
+    const passages = async (ctx: Ctx) =>
+      (
+        (await withEntreprise(ctx.utilisateurId, ctx.entrepriseId, (tx) =>
+          tx.execute<{ email: string; dernier: Date | null }>(sql`SELECT email, dernier_passage AS dernier FROM acces_comptables ORDER BY email`)
+        )) as unknown as { rows: { email: string; dernier: Date | null }[] }
+      ).rows.map((r) => [r.email, r.dernier ? new Date(r.dernier).getTime() : null]);
+    assert.deepEqual(await passages(a), [
+      [CLAIRE, plus(5 * 60).getTime()],
+      ["expert@cabinet.test", null],
+      ["stagiaire@cabinet.test", null],
+    ]);
+    assert.deepEqual(await passages(b), [[CLAIRE, null]], "ouvrir Atelier Démo ne note rien chez Bâti Sud");
+    assert.deepEqual(await passerChezLeClient(jeton, accesB, plus(400)), []);
+    assert.deepEqual(await passages(a), [
+      [CLAIRE, plus(5 * 60).getTime()],
+      ["expert@cabinet.test", null],
+      ["stagiaire@cabinet.test", null],
+    ]);
+  });
+
   await test("retirer coupe à l'instant ; le journal garde ce qui a été téléchargé", async () => {
     const claire = (await accesDeLEntreprise(a)).personnes.find((p) => p.email === CLAIRE)!;
     const accesA = (await comptableDeLaSession(jeton))!.clients[0].accesId;
@@ -435,6 +491,8 @@ async function main() {
     assert.equal(await piecesDeLExercice(jeton, accesA, 2026, plus(64)), null);
     assert.equal(await zipPourLeComptable(jeton, accesA, idA), null);
     assert.equal(await noterLeZip(jeton, accesA, "Atelier Démo, novembre 2026.zip", plus(64)), false);
+    assert.equal(await passerChezLeClient(jeton, accesA, plus(600)), null);
+    assert.equal((await nouveautesDesClients(jeton, plus(600)))!.has(accesA), false);
     const apres = await accesDeLEntreprise(a);
     assert.equal(apres.personnes.some((p) => p.email === CLAIRE), false);
     // Le PDF de novembre et son .zip.

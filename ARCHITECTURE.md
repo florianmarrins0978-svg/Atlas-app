@@ -40898,3 +40898,45 @@ comme les trois fichiers juste au-dessus : la feuille demandait de relire chaque
 dossier à l'ouverture de l'écran pour dire ce qu'elle trouverait en ouvrant le
 .zip. Le bouton dit « Tout le dossier, rangé » : un dossier arrêté n'est pas
 toujours un mois.
+
+## §704 : Chez la comptable, « Nouveau depuis votre passage »
+
+Sa planche du 8 décembre 2026 (`appli/soignee/comptable-acces.html`) : *« En
+haut, ce qui a bougé depuis son dernier passage : le mois en cours qui avance,
+le mois que vous venez d'arrêter. Elle n'a plus à chercher ce qui a changé. »*
+Et sous chaque client de sa liste : « 2 nouveautés depuis votre passage. »
+
+**Un passage est une séance, pas une ouverture de page.** Si chaque ouverture
+comptait, « Nouveau » s'effacerait dès qu'elle touche « En cours » et revient,
+au moment même où elle s'en sert. Les ouvertures à moins de deux heures
+d'intervalle (`SEANCE_MS`) font une séance ; ce qui est nouveau l'est depuis la
+fin de la séance d'avant, et le reste tant que dure celle-ci. Deux instants
+suffisent, sur SON accès à ce client (migration 0236, `dernier_passage`,
+`passage_precedent`) : la base ne gardait rien (le journal ne note que ses
+connexions et ses téléchargements, et c'est ce que le patron lit).
+
+**La liste lit, la page du client écrit, et les deux disent le même compte.**
+`repereDuPassage` et `apresLePassage` (`src/lib/passage-du-comptable.ts`) sont
+écrits pour que le repère lu avant une ouverture soit celui d'après ; la suite
+pure le vérifie sur mille séquences au hasard, et la suite navigateur compare
+le chiffre de la liste aux lignes de la page. `passerChezLeClient` note le
+passage dans la transaction de sa session, l'adresse redite dans le `WHERE` :
+l'entreprise posée ouvrirait aussi l'accès d'un autre comptable de ce client.
+Seules les deux colonnes s'ajoutent aux droits d'écriture de la table ; le
+patron ne peut toujours réécrire ni une adresse ni un nom.
+
+**Ce qui compte comme nouveau**, lu comme elle le lit (`lireLeDossier`, les
+lectures de l'arrêt) : dans le dossier en cours, s'il le montre, une vente
+émise depuis (une facture à son émission, un avoir à sa création), ou une
+ligne justifiée depuis PAR UNE PIÈCE (`pieceDeLaLigne` ; un motif ou un ticket
+perdu n'en apporte aucune) ; puis chaque dossier arrêté depuis. Les lignes sans
+pièce se comptent telles qu'elles sont maintenant. Jamais venue : rien n'est
+« nouveau ».
+
+**Ce qui a été fait autrement que la planche.** « 1 ligne corrigée depuis votre
+rejet » n'y est pas : la comptable ne rejette encore rien dans Cause. La ligne
+d'un dossier arrêté mène à SA carte, dans son exercice (`?exercice=…#dossier-…`),
+puisque le vrai écran n'a pas d'écran par mois. Sous un client de sa liste, la
+ligne garde le compte de ses dossiers quand rien n'a bougé, plutôt que « Rien
+de nouveau depuis votre passage » : elle dit quelque chose d'utile au même
+endroit.

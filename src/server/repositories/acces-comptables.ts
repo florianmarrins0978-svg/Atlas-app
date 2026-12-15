@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, isNull, max, min, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNull, max, min, sql } from "drizzle-orm";
 import { db, type DbOrTx } from "../db/client";
 import { withEntreprise } from "../db/with-entreprise";
 import { accesComptables, avoirs, codesComptables, dossiersComptables, entreprises, factures, journalComptable, sessionsComptables } from "../db/schema";
@@ -25,6 +25,7 @@ import {
   type RangDuCabinet,
 } from "@/lib/acces-comptable";
 import { fichiersDuDossierArrete, fichiersDuZip, nomDuZip, type FichierDuZip, type VenteDuZip } from "@/lib/zip-du-dossier";
+import { apresLePassage, nouveautesDuClient, repereDuPassage, type Nouveaute } from "@/lib/passage-du-comptable";
 import { registreDesVentes, type RangDuRegistre } from "@/lib/dossier-du-comptable";
 import type { FenetreDuDossier } from "@/lib/pour-mon-comptable";
 import { lireDossierEnCours, lireFenetreDuDossier } from "./dossiers-comptables";
@@ -396,6 +397,97 @@ export async function clientDuComptable(
     },
     { accessMode: "read only" }
   );
+}
+
+// ─── « Nouveau depuis votre passage » (planche du 8 décembre 2026) ──────────
+
+/**
+ * La page d'un client, ouverte par elle : ce qui a bougé depuis son passage,
+ * puis ce passage noté sur SON accès à ce client (`apresLePassage`). Le
+ * repère se lit avant d'écrire ; il vaut celui d'après, et sa liste de
+ * clients, qui ne fait que lire, dit donc le même compte. `null` : l'accès
+ * n'est pas à elle, ou plus.
+ */
+export async function passerChezLeClient(jeton: string, accesId: string, maintenant: Date = new Date()): Promise<Nouveaute[] | null> {
+  return db.transaction(async (tx) => {
+    const email = await ouvrirLaSession(tx, jeton);
+    if (!email) return null;
+    const ouvert = await ouvrirLeClient(tx, email, accesId);
+    if (!ouvert) return null;
+    const nouveautes = await nouveautesDuClientOuvert(tx, ouvert, maintenant);
+    const apres = apresLePassage(passageDe(ouvert.acces), maintenant);
+    // L'adresse se redit, comme dans `ouvrirLeClient` : l'entreprise posée
+    // ouvrirait aussi l'accès d'un autre comptable de ce client.
+    await tx
+      .update(accesComptables)
+      .set({ dernierPassage: apres.dernier, passagePrecedent: apres.precedent })
+      .where(and(eq(accesComptables.id, ouvert.acces.id), eq(accesComptables.email, email)));
+    return nouveautes;
+  });
+}
+
+/** Combien de nouveautés chez chacun de ses clients, par accès. Rien ne s'écrit : seule la page du client note un passage. */
+export async function nouveautesDesClients(jeton: string, maintenant: Date = new Date()): Promise<Map<string, number> | null> {
+  return db.transaction(
+    async (tx) => {
+      const email = await ouvrirLaSession(tx, jeton);
+      if (!email) return null;
+      const acces = await tx.select({ id: accesComptables.id }).from(accesComptables).where(invitationsVivantes(email));
+      const parAcces = new Map<string, number>();
+      for (const a of acces) {
+        const ouvert = await ouvrirLeClient(tx, email, a.id);
+        if (ouvert) parAcces.set(a.id, (await nouveautesDuClientOuvert(tx, ouvert, maintenant)).length);
+      }
+      return parAcces;
+    },
+    { accessMode: "read only" }
+  );
+}
+
+const passageDe = (a: { dernierPassage: Date | null; passagePrecedent: Date | null }) => ({ dernier: a.dernierPassage, precedent: a.passagePrecedent });
+
+/**
+ * Ce qui a bougé chez un client DÉJÀ ouvert : son dossier en cours, s'il le
+ * montre, et ses dossiers arrêtés depuis le repère. Rien quand elle n'est
+ * jamais passée.
+ */
+async function nouveautesDuClientOuvert(tx: DbOrTx, ouvert: ClientOuvert, maintenant: Date): Promise<Nouveaute[]> {
+  const repere = repereDuPassage(passageDe(ouvert.acces), maintenant);
+  if (!repere) return [];
+  const dossiers = await tx
+    .select({ id: dossiersComptables.id, du: dossiersComptables.du, au: dossiersComptables.au, arreteLe: dossiersComptables.arreteLe })
+    .from(dossiersComptables)
+    .where(gt(dossiersComptables.arreteLe, repere));
+  const enCours = ouvert.entreprise.voitEnCours ? await enCoursDepuis(tx, ouvert.entreprise.nom, repere, maintenant) : null;
+  return nouveautesDuClient({ repere, enCours, dossiers });
+}
+
+/**
+ * Le dossier en cours depuis le repère, **lu comme elle le lit** (`lireLeDossier`,
+ * les lectures de l'arrêt) : une pièce ajoutée est une vente émise depuis, ou
+ * une ligne justifiée depuis PAR UNE PIÈCE (`pieceDeLaLigne`) ; un motif ou un
+ * ticket perdu n'en apporte aucune. Les lignes sans pièce se comptent telles
+ * qu'elles sont maintenant.
+ */
+async function enCoursDepuis(tx: DbOrTx, entreprise: string, repere: Date, maintenant: Date): Promise<{ ajoutees: number; sansPiece: number }> {
+  const { dossier, brutes } = await lireLeDossier(tx, entreprise, await lireDossierEnCours(tx, maintenant));
+  const lignes = brutes.filter((l) => pieceDeLaLigne(l) !== null && l.justifieLe !== null && l.justifieLe.getTime() > repere.getTime()).length;
+  return { ajoutees: lignes + (await ventesEmisesDepuis(tx, dossier.ventes, repere)), sansPiece: dossier.lignes.filter((l) => l.aJustifier).length };
+}
+
+/** Les ventes du dossier émises depuis le repère : une facture à son émission, un avoir à sa création (il naît émis). */
+async function ventesEmisesDepuis(tx: DbOrTx, ventes: readonly { genre: "facture" | "avoir"; numero: string }[], repere: Date): Promise<number> {
+  const numeros = (genre: "facture" | "avoir") => ventes.filter((v) => v.genre === genre).map((v) => v.numero);
+  const [lesFactures, lesAvoirs] = await Promise.all([
+    numeros("facture").length
+      ? tx
+          .select({ n: count() })
+          .from(factures)
+          .where(and(inArray(factures.numeroCommercial, numeros("facture")), eq(factures.statut, "emise"), gt(factures.emiseLe, repere)))
+      : [{ n: 0 }],
+    numeros("avoir").length ? tx.select({ n: count() }).from(avoirs).where(and(inArray(avoirs.numero, numeros("avoir")), gt(avoirs.createdAt, repere))) : [{ n: 0 }],
+  ]);
+  return Number(lesFactures[0]?.n ?? 0) + Number(lesAvoirs[0]?.n ?? 0);
 }
 
 /** Les deux jours du dossier en cours : ce que la carte du client en dit. */

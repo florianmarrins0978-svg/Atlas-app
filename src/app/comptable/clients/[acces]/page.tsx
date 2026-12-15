@@ -18,7 +18,8 @@ import {
   type FormeDuDossier,
 } from "@/lib/acces-comptable";
 import { nomDuZip } from "@/lib/zip-du-dossier";
-import { clientDuComptable, comptableDeLaSession, piecesDeLExercice, type PieceDeLExercice } from "@/server/repositories/acces-comptables";
+import { adresseDeLaNouveaute, situationDeLaNouveaute, type Nouveaute } from "@/lib/passage-du-comptable";
+import { clientDuComptable, comptableDeLaSession, passerChezLeClient, piecesDeLExercice, type PieceDeLExercice } from "@/server/repositories/acces-comptables";
 import { jetonDeLaSessionComptable } from "@/server/session-comptable";
 import { garderLaPage } from "@/server/garde-page";
 import SeDeconnecter from "../SeDeconnecter";
@@ -40,7 +41,9 @@ const MOT: Record<FormeDuDossier, string> = { pdf: "PDF", excel: "Excel", fec: "
  * dossiers, le plus récent choisi. L'exercice vit dans l'adresse
  * (`?exercice=2026`) : un lien gardé rouvre le même. **Sous les exercices,
  * la recherche d'une pièce** sur l'exercice choisi (`ChercherDansLExercice`) :
- * ce qu'elle trouve prend la place des dossiers tant qu'elle écrit.
+ * ce qu'elle trouve prend la place des dossiers tant qu'elle écrit. **Au-dessus
+ * de tout, ce qui a bougé depuis son passage** (sa planche, « Nouveau depuis
+ * votre passage ») : ouvrir cette page note le passage (`passerChezLeClient`).
  *
  * Un accès qui n'est pas à elle, ou retiré, ne se distingue pas d'un accès
  * inventé : la page n'existe pas.
@@ -59,6 +62,7 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
   const dossiers = choisi === null ? client.dossiers : dossiersDeLExercice(client.dossiers, choisi, client.moisFin);
   const enCours = enCoursDansLExercice(client.enCours, choisi, client.moisFin) ? client.enCours : null;
   const pieces = (await piecesDeLExercice(jeton, acces, choisi)) ?? [];
+  const nouveautes = (await passerChezLeClient(jeton, acces)) ?? [];
 
   return (
     <div style={{ backgroundColor: colors.cream, color: colors.ink, fontFamily: font.body, minHeight: "100dvh" }}>
@@ -81,6 +85,7 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
           </nav>
         )}
         <Recherche acces={acces} pieces={pieces}>
+          {nouveautes.length > 0 && <Nouveau acces={acces} nouveautes={nouveautes} moisFin={client.moisFin} />}
           {enCours && (
             <Link
               href={`/comptable/clients/${acces}/en-cours`}
@@ -113,7 +118,7 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
               {dossiers.map((d) => {
                 const formes: FormeDuDossier[] = ["pdf", ...(d.excel ? (["excel"] as const) : []), ...(d.fec ? (["fec"] as const) : [])];
                 return (
-                  <li key={d.id} className="mx-[22px] rounded-[6px] px-[18px] py-4" style={{ backgroundColor: colors.card }} data-atlas="dossier">
+                  <li key={d.id} id={`dossier-${d.id}`} className="mx-[22px] scroll-mt-4 rounded-[6px] px-[18px] py-4" style={{ backgroundColor: colors.card }} data-atlas="dossier">
                     <p className="text-[18px] leading-[1.25]" style={{ fontFamily: font.display }}>
                       {periodeDuDossier(d)}
                     </p>
@@ -159,6 +164,34 @@ export default async function PageClientDuComptable({ params, searchParams }: { 
         </Recherche>
       </div>
     </div>
+  );
+}
+
+/** Ce qui a bougé depuis son passage : chaque ligne mène où cela se lit. */
+function Nouveau({ acces, nouveautes, moisFin }: { acces: string; nouveautes: readonly Nouveaute[]; moisFin: number }) {
+  return (
+    <>
+      <h2 className="mx-[22px] mb-2.5 mt-7 text-[13px] font-semibold uppercase tracking-[0.12em]" style={{ color: colors.inkSoft, fontFamily: font.body }}>
+        Nouveau depuis votre passage
+      </h2>
+      <ul className="mx-[22px] rounded-[6px] px-[18px]" style={{ backgroundColor: colors.card }} data-atlas="nouveau">
+        {nouveautes.map((n, i) => (
+          <li key={n.genre === "arrete" ? n.id : n.genre} style={i ? { borderTop: `1px solid ${colors.line}` } : undefined}>
+            <Link href={adresseDeLaNouveaute(acces, n, moisFin)} className="flex min-h-[64px] items-center gap-3 py-2.5" data-atlas={`nouveau-${n.genre}`}>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[16px] leading-[1.3]">{n.genre === "arrete" ? periodeDuDossier(n) : "En cours"}</span>
+                <span className="mt-0.5 block text-[14px]" style={{ color: colors.inkSoft }}>
+                  {situationDeLaNouveaute(n)}
+                </span>
+              </span>
+              <span style={{ color: colors.chevron }}>
+                <Icone nom="suivant" taille={20} epaisseur={2} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }
 
